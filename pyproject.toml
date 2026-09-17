@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "investment-engine"
+version = "0.0.1"
+description = "Phase 0.5: external-component evaluation framework mechanism. No investment methodology, data ingestion, or LLM analyst roles are implemented yet — see docs/IMPLEMENTATION_PLAN.md."
+requires-python = ">=3.10"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]

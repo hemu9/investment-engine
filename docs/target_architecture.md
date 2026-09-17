@@ -1,0 +1,171 @@
+# Target Architecture
+
+**Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`. Consistent with `docs/IMPLEMENTATION_PLAN.md` (all corrections from `docs/PLAN_REVIEW_PROMPT.md` are carried forward here).
+
+This document describes the target shape of the system: its layers, components, module/process boundaries, and the deterministic/LLM/human split. It does not specify database schemas (see `data_model.md`), OSS admission mechanics (see `open_source_policy.md`), or security controls (see `security.md`).
+
+---
+
+## 1. Architecture map
+
+```
+                         GOVERNANCE / CONTROL PLANE
+        (methodology_version, RFC process §65, OSS admission §10-14,
+         shadow mode §13, model lifecycle §59, security §16)
+                                    │
+┌───────────────────────────────────────────────────────────────────────┐
+│                    POINT-IN-TIME DATA PLATFORM (§3.1, Phase 1)        │
+│  Universe Snapshots §8 → Source Documents/Provenance §9 →              │
+│  Sandboxed Extraction §16 → Structured Facts → Company State §17 →     │
+│  Data Health §15                                                       │
+└───────────────────────────────────────────────────────────────────────┘
+                │                                    │
+   ┌────────────▼────────────┐         ┌─────────────▼────────────────┐
+   │ A. CHANGE DISCOVERY §6   │         │ B. MISPRICING DISCOVERY §7    │
+   │ delta→comparability→     │         │ valuation state→reverse-      │
+   │ materiality→repricing    │         │ implied expectations→         │
+   │ (price NOT the trigger)  │         │ deterioration-vs-dislocation  │
+   └────────────┬─────────────┘         └─────────────┬────────────────┘
+                └───────────────┬────────────────────┘
+                                 ▼
+              SHARED RESEARCH & UNDERWRITING SPINE
+   EV-of-Information §30 → Research Queue §31 → Specialist Routing §32
+   → Causal Analyst §33.2 → Reverse Expectations §24 → Reference Class
+   §28-29 → Adversarial Analyst §33.4 → Research Synthesizer §33.5 →
+   Scenarios §36 → Forecast Ledger §37 → Expectation Calendar §38
+                                 ▼
+                        THESIS OBJECT §39 (frozen after decision)
+                                 ▼
+   ┌───────────────────────┬───────────────────────┬───────────────────────┐
+   │ C. THESIS/VALUATION    │ D. PORTFOLIO SHARED-   │ E. REGIME/CRASH        │
+   │ WATCH §46              │ ASSUMPTION RISK §44-45 │ WARNING (plan-level;   │
+   │                        │                        │ see §5 below)          │
+   └───────────────────────┴───────────────────────┴───────────────────────┘
+                                 ▼
+   DECISION-SUPPORT FRAMEWORK §40-41 (structured, repeatable comparison)
+                                 ▼
+                          HUMAN DECISION §41
+                                 ▼
+        DECISION JOURNAL + COUNTERFACTUAL LEDGER §42 + OPPORTUNITY
+                          COST §43 (frozen snapshot)
+                                 ▼
+   OUTCOME EVALUATION §56 → POSTMORTEM §33.6 → JUDGMENT DATASET §47-48
+                                 ▼
+        LEARNING GOVERNANCE: benchmarks §51, complexity attribution §52,
+        blind eval §53-54, missed-opportunity audit §55, label quality §49
+```
+
+Causal graph, reference-class library, forecast ledger, expectation calendar, decision journal, outcome evaluation, judgment dataset, benchmarks, model evaluation, data health, and security are cross-cutting (§5), shared by all four workflows (A–D) and the added regime-monitoring concern (E).
+
+---
+
+## 2. Process/module shape: this is a pipeline of functions, not a fleet of agents
+
+This is the single most important architectural decision this document makes explicit, per the user's correction: **do not assume every logical Analyst role requires a separate autonomous agent or service.**
+
+- §33 opens with "Keep the number [of LLM components] small," and lists six named roles (Evidence Extractor, Causal Analyst, Expectations Analyst, Adversarial Analyst, Research Synthesizer, Postmortem Analyst) plus a Scenario Builder implied by §36. §72's build philosophy ranks `deterministic code > validated structured LLM reasoning > free-form agent behavior`. Nothing in the spec calls for an agent framework, agent memory, or agent-to-agent orchestration — §79 explicitly excludes "an agent framework," "a multi-agent debate system," and "all research agents" from even the first implementation milestone.
+- **Default implementation shape:** each named LLM role is a **function**: a typed input, a single LLM call (or a small fixed number of calls if genuinely needed, e.g., one call per scenario branch), and a schema-validated typed output (§34's structured reasoning contract: `facts`, `inferences`, `unknowns`, `contradicting_evidence`, `source_ids`, `confidence`, plus `model`, `model_version`, `prompt_version`, `input_hash`, `output`, `latency`, `token_usage`, `cost`). No independent memory beyond what's explicitly persisted to the data layer (research_claims, causal_nodes/edges, etc.). No autonomous tool use beyond read access to the evidence/data layer needed to perform that specific role.
+- **These functions run inside the deterministic pipeline**, not as standing services: the pipeline (change discovery → repricing → research spine → thesis → decision) is orchestrated by deterministic code that calls into an LLM function at specific, well-defined points, validates the output against a schema, and persists it. The LLM function does not decide what happens next in the pipeline; deterministic control flow does.
+- **Agentizing a role (giving it multi-step autonomy, tool use beyond read access, or persistent independent memory) is a deliberate upgrade, not a default.** It requires the same justification the spec requires of any added complexity: a benchmarked, measurable improvement over the simple schema-constrained-call baseline (§3.5, §51-52). Until such a benchmark exists, every LLM role in the component table below defaults to the plain function shape.
+- **Process boundary:** nothing here requires more than one deployable process/package at this stage. The suggested repository structure (§68) is a single Python package (`src/investment_engine/`) with internal module boundaries (`ingestion/`, `discovery/`, `causal/`, `llm/`, etc.), invoked via a single CLI (§69). Splitting any module into a separately deployed service is a future decision that would need its own justification (e.g., a concrete scaling or isolation requirement) — it is not assumed here.
+
+## 3. Component inventory
+
+Reproduced from `docs/IMPLEMENTATION_PLAN.md` §2–4, which remains the authoritative version of this table; presented here for architectural completeness.
+
+| Component | Spec § | Shape | Det./LLM/Human |
+|---|---|---|---|
+| Universe Snapshot Manager | §8 | module | Det |
+| Point-in-time Ingestion / Source Store | §3.1, §9, §66-67 | module | Det |
+| Evidence Extractor | §16, §33.1 | function, sandboxed | LLM |
+| Company State History builder | §17 | module | Det |
+| Data Health Monitor | §15 | module | Det |
+| External Component Adapter/AcceptanceSuite/ShadowComparator | §10-14 | framework module | Det + human promotion |
+| Prior/Current Delta + Comparability Check | §19 | module | Det |
+| Change Candidate generator | §18, §20 | module | Det |
+| Materiality Gate | §21 | module | Det |
+| Immediate Repricing Gate | §22 | module | Det |
+| Long-term Rerating Context | §23 | module | Det |
+| Reverse-Implied Expectations engine | §24 | module (numerical solvers) | Det |
+| Expectations Analyst | §33.3 | function | LLM |
+| Reference Class / Base-Rate engine | §28-29 | module | Det (+ semantic matching, TBD) |
+| Causal Analyst | §26-27, §33.2 | function | LLM |
+| Adversarial Analyst | §33.4 | function | LLM |
+| Research Synthesizer | §33.5 | function | LLM |
+| Scenario Builder | §36 | function (LLM) + module (Det math) | Hybrid |
+| EV-of-Information scorer / Research Queue | §30-31, §61 | module | Det |
+| Specialist Routing | §32 | module — mechanism **TBD**: rule-based classification vs. a constrained LLM classifier is not decided (ambiguity #9). Do not implement this as deterministic-by-default; the choice is deferred until the relevant phase can benchmark which mechanism performs better and is justified by that evidence. | TBD (ambiguity #9) |
+| Forecast Ledger | §37 | module | Det storage, LLM-authored content |
+| Expectation Calendar | §38 | module | Det |
+| Thesis Object manager | §39 | module | Det |
+| Decision-Support Framework (Decision Discipline) | §40-41 | module | Det |
+| Human Decision | §40-41 | — | Human |
+| Counterfactual Ledger | §42 | module | Det |
+| Opportunity Cost comparator | §43 | module | Det |
+| Cross-company Causal Graph | §45 | module | Hybrid |
+| Thesis Watch | §46 | module (trigger) + function (LLM re-analysis) | Det + LLM |
+| Portfolio Causal Model | §44 | module | Det + LLM-assisted clustering |
+| Regime/Crash Warning Monitor *(plan-level; see §5 below)* | none directly | module | Det aggregation over TBD warning families |
+| Outcome Evaluation | §56.1-56.6 | module | Det (+ LLM/human for process outcome) |
+| Postmortem Analyst | §33.6 | function | LLM |
+| Judgment Dataset / Human Labels | §47-49 | module | Det storage; labeling is human |
+| Missed-Opportunity Auditor | §55 | module | Det sampling (+ LLM/human classification) |
+| Benchmarks & Complexity Attribution | §51-52 | module | Det |
+| Blind Evaluation partitioning | §53-54 | process discipline | Det |
+| Model Lifecycle / Shadow Evaluation | §59 | module | Det harness; human review gate |
+| Rejection Memory | §63 | module | Det |
+| Methodology Versioning / RFC | §64-65 | module + document | Human-approved |
+
+## 4. Decision-support framework (explicit, per user correction)
+
+The final decision — `BUY / ADD / HOLD / TRIM / EXIT / WATCH / AVOID / NO_ACTION` — is always human-owned (§41). The architecture's job is to make the comparison the human sees **structurally identical every time**, so decisions remain comparable across cases rather than the reasoning framework silently drifting from one review to the next. Per §40, extended with §42-44:
+
+Before a human chooses an action, the Decision-Support Framework module produces a structured comparison covering, at minimum:
+
+1. Thesis change (which causal-chain variables actually changed — §40)
+2. Evidence change (new facts, contradicting evidence)
+3. Valuation / implied-expectations change (old vs. new implied expectations, old vs. new EV — §40, §24-25)
+4. Catalyst / expectation-calendar change (occurred/delayed/failed-to-occur milestones — §38)
+5. Downside / falsification evidence (which falsifiers from the causal chain and forecasts have fired or moved — §26-27, §37)
+6. Opportunity cost (current position vs. best available alternative — §43)
+7. Portfolio / shared-driver risk (§44) and, where applicable, an active regime/crash warning (§5 below)
+8. Relevant uncertainty and missing information (carried through from the Research Synthesizer's preserved unknowns — §4 of `data_model.md`)
+
+This module is deterministic in the sense that it always assembles the same fixed set of fields from upstream state; it does not itself judge whether the change is "enough" to act on — that judgment stays with the human, and the framework explicitly allows a decision with **no** thesis-variable change (e.g., trimming on volatility alone) as long as that fact is made visible rather than hidden (§40's own example). This is decision *support*, never decision *automation* — it must never be extended into autonomous capital allocation (explicit constraint from `docs/PLAN_REVIEW_PROMPT.md`, consistent with §1 and §41).
+
+## 5. Portfolio risk vs. regime/crash warning (explicit, per user correction)
+
+Four concepts are kept structurally distinct and must never be collapsed into a single signal:
+
+1. **Company thesis deterioration** (Thesis Watch, §46) — has a specific company's causal story broken?
+2. **Valuation/expectations deterioration** (Expectations pipeline, §24-25, §33.3) — has the market's implied view moved against the thesis, independent of any operating change?
+3. **Shared-driver portfolio risk** (Portfolio Causal Model, §44-45) — do multiple positions depend on the same causal assumption?
+4. **Regime/crash warning** — a portfolio- or market-wide severe-drawdown warning, independent of 1–3.
+
+**Regime/crash warning is a plan-level addition, not present verbatim in `ENGINE_SPEC.md`.** It was introduced at the user's explicit request (`docs/PLAN_REVIEW_PROMPT.md`) and is carried into this architecture with the following hard constraints already fixed by that request, even though its detailed methodology is not yet defined:
+
+- Must use **multiple independent warning families** — not a single signal, and not price alone.
+- Must include **non-price evidence**.
+- **Triggers human review only.** It has no authority to sell, hedge, or reweight positions, under any circumstance (consistent with §1's prohibition on autonomous trading).
+
+What is **not** decided here, and must go through an `ENGINE_SPEC.md` update or a Method Change RFC (§65) before implementation: which warning families to use, how "independence" between families is defined or verified, how family-level signals combine into a single warning state, and what threshold constitutes a "warning." This is tracked as ambiguity #17 in `docs/IMPLEMENTATION_PLAN.md` and is not resolved here or elsewhere in this document set.
+
+## 6. Storage and technology shape
+
+Per §66-68 (explicitly labeled "Recommended"/"Suggested" in the spec, not mandatory):
+
+- Recommended initial storage: DuckDB + Parquet, accessed only through repository interfaces so a different backend (e.g., Postgres) can replace it later without changing methodology code (§66). This is a low-complexity default consistent with §3.5 ("prefer the simpler system") given a greenfield repo with no existing data-platform constraints.
+- Suggested package layout: a single Python package `src/investment_engine/` with the module boundaries listed in §68 (`ingestion/`, `providers/`, `discovery/{change,mispricing}/`, `expectations/`, `causal/`, `research_priority/`, `routing/`, `research/`, `underwriting/`, `forecasts/`, `relationships/`, `portfolio/`, `monitoring/`, `decisions/`, `counterfactuals/`, `learning/`, `evaluation/`, `security/`, `llm/`, `external_components/`, `db/`, `workflows/`, `cli.py`), plus `config/`, `tests/{unit,integration,point_in_time,leakage,security,data_health,providers,golden_cases,blind_evaluation,regression}/`.
+- A `monitoring/` (or an added `regime/`) module boundary is the natural home for the Regime/Crash Warning Monitor once its methodology is defined — no new top-level infrastructure is implied by adding it.
+- No message queue, workflow orchestrator, web framework, or agent-orchestration framework is introduced. The system is CLI-invoked (§69) and does not require a running service for its first several phases. Nothing in the spec calls for real-time/streaming infrastructure.
+
+## 7. What this document does not decide
+
+Consistent with `docs/IMPLEMENTATION_PLAN.md` §9 and the constraint against resolving methodology ambiguities merely because this document touches nearby architecture:
+
+- No materiality thresholds, EV-of-Information formula, canonical valuation methodology, reference-class matching method, or LLM vendor/model choice is fixed here (ambiguities #2, #3, #4, #8, #10).
+- No universe inclusion criteria, ingestion cadence, or UI surface beyond the CLI is fixed here (ambiguities #5, #6, #11).
+- No regime/crash warning family, combination rule, or threshold is fixed here (ambiguity #17).
+- No Specialist Routing implementation mechanism (rule-based vs. constrained classifier) is fixed here (ambiguity #9) — an earlier version of this document incorrectly labeled it deterministic/rule-based by default; that has been corrected in §3's component table.
+
+These remain open and are to be resolved via the methodology decision process (RFC, §65) at the phase where they first become load-bearing — not silently by this document.
