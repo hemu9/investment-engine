@@ -30,7 +30,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Callable, Mapping, Optional, Sequence
 
-from investment_engine.external_components._immutable import canonical_hash, deep_freeze
+from investment_engine._immutable import canonical_hash, deep_freeze
 from investment_engine.external_components.errors import (
     CriteriaFrozenError,
     CriteriaNotFrozenError,

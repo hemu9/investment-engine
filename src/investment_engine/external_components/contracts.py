@@ -41,7 +41,7 @@ from enum import Enum
 from types import MappingProxyType
 from typing import Any, Mapping, Optional
 
-from investment_engine.external_components._immutable import deep_freeze, iter_keys
+from investment_engine._immutable import deep_freeze, iter_keys
 from investment_engine.external_components.errors import (
     ContractViolationError,
     MethodologyLeakageError,
