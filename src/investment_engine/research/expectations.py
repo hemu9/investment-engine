@@ -138,6 +138,20 @@ class ExpectationsInterpretation:
                     "model_applicability APPLICABLE) — flagging a 'mismatch' against a scalar that is not "
                     "even meaningful would misrepresent what Phase 4 actually established"
                 )
+            # Round-2 correction: a "mismatch" is a comparison between the
+            # valuation-implied scalar AND validated business-side
+            # evidence — it takes two sides. A meaningful Phase 4 scalar
+            # alone is only half of that; without at least one surviving
+            # business_evidence_claim_id or supporting_causal_edge_id,
+            # there is nothing validated on the business side to be
+            # "mismatched" against.
+            if not self.business_evidence_claim_ids and not self.supporting_causal_edge_ids:
+                raise ValueError(
+                    "potential_mismatch_note may only be set when at least one validated business-side "
+                    "reference survives (business_evidence_claim_ids or supporting_causal_edge_ids) — a "
+                    "mismatch compares the valuation-implied scalar against business evidence, not against "
+                    "nothing"
+                )
 
     @property
     def treated_as_meaningful_market_expectation(self) -> bool:
@@ -241,6 +255,27 @@ class InMemoryExpectationsInterpretationRepository(ExpectationsInterpretationRep
                 raise ValueError(
                     f"ExpectationsInterpretation {interpretation.interpretation_id!r} references "
                     f"causal_analysis_id {interpretation.causal_analysis_id!r}, which does not exist"
+                )
+            # Round-2 correction: a CausalAnalysis from an unrelated
+            # company/security must never be treated as this
+            # interpretation's context merely because the id exists — it
+            # must actually be ABOUT the same company/security as the
+            # ExpectationsGap being interpreted.
+            if causal_analysis.company_id != gap.company_id:
+                raise ValueError(
+                    f"ExpectationsInterpretation {interpretation.interpretation_id!r} cites CausalAnalysis "
+                    f"{causal_analysis.analysis_id!r} whose company_id {causal_analysis.company_id!r} does not "
+                    f"match the ExpectationsGap's company_id {gap.company_id!r}"
+                )
+            if (
+                causal_analysis.security_id is not None
+                and gap.security_id is not None
+                and causal_analysis.security_id != gap.security_id
+            ):
+                raise ValueError(
+                    f"ExpectationsInterpretation {interpretation.interpretation_id!r} cites CausalAnalysis "
+                    f"{causal_analysis.analysis_id!r} whose security_id {causal_analysis.security_id!r} does not "
+                    f"match the ExpectationsGap's security_id {gap.security_id!r}"
                 )
             require_dependent_not_before_dependency(
                 dependent_publicly_available_at=interpretation.as_of_time,

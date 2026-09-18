@@ -71,6 +71,7 @@ class ExpectationsRejectionReason(Enum):
     INVENTED_CAUSAL_EDGE_ID = "INVENTED_CAUSAL_EDGE_ID"
     CONFIDENCE_OUT_OF_RANGE = "CONFIDENCE_OUT_OF_RANGE"
     MISMATCH_NOTE_NOT_MEANINGFUL = "MISMATCH_NOTE_NOT_MEANINGFUL"
+    MISMATCH_NOTE_WITHOUT_BUSINESS_SUPPORT = "MISMATCH_NOTE_WITHOUT_BUSINESS_SUPPORT"
 
 
 @dataclass(frozen=True)
@@ -186,6 +187,26 @@ class ExpectationsAnalyst:
                 f"CausalAnalysis {causal_analysis.analysis_id!r}'s own as_of_time "
                 f"({causal_analysis.as_of_time}) is after this interpretation's as_of={as_of}"
             )
+        # Round-2 correction: a CausalAnalysis about an unrelated company/
+        # security is a caller-contract violation, not contextual evidence
+        # — it must never be silently accepted merely because it exists.
+        # Re-verified as defense-in-depth by
+        # InMemoryExpectationsInterpretationRepository at storage time.
+        if causal_analysis is not None and causal_analysis.company_id != expectations_gap.company_id:
+            raise ExpectationsInterpretationValidationError(
+                f"CausalAnalysis {causal_analysis.analysis_id!r}'s company_id {causal_analysis.company_id!r} "
+                f"does not match the ExpectationsGap's company_id {expectations_gap.company_id!r}"
+            )
+        if (
+            causal_analysis is not None
+            and causal_analysis.security_id is not None
+            and expectations_gap.security_id is not None
+            and causal_analysis.security_id != expectations_gap.security_id
+        ):
+            raise ExpectationsInterpretationValidationError(
+                f"CausalAnalysis {causal_analysis.analysis_id!r}'s security_id {causal_analysis.security_id!r} "
+                f"does not match the ExpectationsGap's security_id {expectations_gap.security_id!r}"
+            )
         for claim in claims:
             if claim.publicly_available_at > as_of:
                 raise ExpectationsInterpretationValidationError(
@@ -276,6 +297,27 @@ class ExpectationsAnalyst:
                         f"identifiability_status={identifiability_status}, model_applicability="
                         f"{model_applicability} — the underlying scalar is not treated as a meaningful "
                         "market expectation, so a mismatch cannot be flagged against it"
+                    ),
+                )
+            )
+            mismatch_note = None
+        elif mismatch_note is not None and not business_evidence_ids and not supporting_causal_edge_ids:
+            # Round-2 correction: a "mismatch" compares the valuation-implied
+            # scalar against validated BUSINESS-SIDE evidence. A meaningful
+            # Phase 4 scalar is only one side of that comparison; with no
+            # surviving business_evidence_claim_id/supporting_causal_edge_id
+            # (whether none were proposed, or all proposed ones were
+            # themselves invented and filtered out above), there is nothing
+            # validated on the business side to compare against. Never
+            # manufacture business evidence to keep the note alive.
+            rejected.append(
+                RejectedReference(
+                    field="potential_mismatch_note", value=mismatch_note,
+                    reason=ExpectationsRejectionReason.MISMATCH_NOTE_WITHOUT_BUSINESS_SUPPORT,
+                    detail=(
+                        "no business_evidence_claim_ids or supporting_causal_edge_ids survived validation — a "
+                        "mismatch note requires validated business-side support to compare against, not just a "
+                        "meaningful Phase 4 scalar"
                     ),
                 )
             )

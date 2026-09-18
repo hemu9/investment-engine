@@ -1,6 +1,6 @@
 # Phase 5 Checkpoint Report — Structured Research: Expectations Analyst
 
-**Status: third coherent slice complete, ready for review.** Builds on `docs/PHASE_5_EVIDENCE_EXTRACTOR_CHECKPOINT.md` (role 1) and `docs/PHASE_5_CAUSAL_ANALYST_CHECKPOINT.md` (role 2, round-2 corrected). This slice adds role 3, the Expectations Analyst (`docs/ENGINE_SPEC.md` §33.3). Full suite: **424/424 passing** (402 frozen + 22 new). No Phase 0.5-4 file, and no file from the Evidence Extractor/Causal Analyst slices, was modified. `docs/ENGINE_SPEC.md` and every governance document are untouched. `methodology_v2.2` unchanged.
+**Status: round 2 correction applied, ready for review.** Builds on `docs/PHASE_5_EVIDENCE_EXTRACTOR_CHECKPOINT.md` (role 1) and `docs/PHASE_5_CAUSAL_ANALYST_CHECKPOINT.md` (role 2, round-2 corrected). Round 1 added role 3, the Expectations Analyst (`docs/ENGINE_SPEC.md` §33.3), at 424/424. An independent review found two narrow contract gaps, corrected in round 2 (see §12 below). Full suite: **433/433 passing** (402 pre-Expectations-Analyst + 31 in this file, up from round 1's 22). No Phase 0.5-4 file, and no file from the Evidence Extractor/Causal Analyst slices, was modified. `docs/ENGINE_SPEC.md` and every governance document are untouched. `methodology_v2.2` unchanged.
 
 ## 1. Expectations Analyst architecture
 
@@ -62,18 +62,18 @@ The LLM proposes: a qualitative `interpretation_text`, which supplied claims/edg
 - `src/investment_engine/research/expectations.py`, `expectations_analyst.py` — new.
 - `src/investment_engine/research/__init__.py` — new exports (additive).
 - `src/investment_engine/research/errors.py` — added `ExpectationsInterpretationValidationError` (additive).
-- `tests/research/expectations_fixtures.py`, `test_expectations_analyst.py` — new (22 tests).
+- `tests/research/expectations_fixtures.py`, `test_expectations_analyst.py` — round 2: extended to 31 tests (up from round 1's 22; one round-1 test updated to supply business support alongside its mismatch note).
 - No Phase 0.5-4 file, and no file from the Evidence Extractor/Causal Analyst slices, was modified.
 
 ## 9. Tests and results
 
-22 new tests, full suite green:
+31 tests in `test_expectations_analyst.py` (round 2), full suite green:
 
 ```
-Ran 424 tests in 0.435s — OK
+Ran 433 tests in 0.473s — OK
 ```
 
-(402 pre-existing tests untouched and passing, + 22 new.)
+(402 pre-existing tests untouched and passing, + 31 in this file.)
 
 | Area | Covered by |
 |---|---|
@@ -81,15 +81,17 @@ Ran 424 tests in 0.435s — OK
 | `UNDERIDENTIFIED` preserves multiple alternatives, never treated as meaningful | `UnderidentifiedTests` |
 | `MODEL_INAPPLICABLE` cannot produce a normal interpretation; rejects a mismatch note | `ModelInapplicableTests` |
 | `NOT_ASSESSED` applicability remains not assessed, never silently assumed | `ModelApplicabilityNotAssessedTests` |
-| Applicable + partially identified allows a mismatch note; no spurious rejections | `MeaningfulExpectationTests` |
+| Applicable + partially identified allows a mismatch note when business support is supplied; no spurious rejections | `MeaningfulExpectationTests` |
 | Missing consensus remains missing; LLM cannot fabricate a consensus field | `MissingConsensusTests` |
 | LLM cannot alter implied numeric values, change identifiability, or produce recommendation-shaped output; interpretation object structurally has no numeric duplicate fields | `NumericIntegrityTests` |
 | Relevant causal context may be cited; invented causal/claim references rejected; unsupported prose cannot substitute for validated edges | `CausalContextTests` |
+| Round 2: company mismatch and security mismatch between a cited `CausalAnalysis` and the `ExpectationsGap` are each rejected eagerly; matching company/security is accepted; the repository independently re-verifies the same rule when the analyst is bypassed | `CausalContextCompanySecurityMismatchTests` |
+| Round 2: a meaningful scalar with no business evidence rejects a proposed mismatch note; a valid `ResearchClaim` or a valid causal edge each independently permit it; all-invented business references reject it after filtering; the invariant also holds at direct construction | `MismatchNoteRequiresBusinessSupportTests` |
 | Future gap/causal-analysis/claim cannot leak backward | `PointInTimeTests` |
 | Malformed output; missing interpretation_text; confidence out of range dropped, not fatal | `LLMBoundaryTests` |
 | Deterministic validation/storage across independent runs | `DeterminismTests` |
 
-No existing test anywhere in the suite was weakened.
+No existing test anywhere in the suite was weakened — the one round-1 test affected by the tightened rule (`test_applicable_and_partially_identified_allows_a_mismatch_note`) was updated to supply a `ResearchClaim` alongside its mismatch note, matching what the corrected contract now actually requires, not loosened to bypass it.
 
 ## 10. Unresolved methodology decisions
 
@@ -99,7 +101,17 @@ No existing test anywhere in the suite was weakened.
 
 ## 11. Intentionally unbuilt
 
-Confirmed **not built** in this pass: External Validation Analyst, Survival/Reality Assessor, Adversarial Analyst, Research Synthesizer, and all of Phase 6. Nothing in `expectations.py`/`expectations_analyst.py` reads or writes any External Validation / Survival-Reality / Reference-Class concept.
+Confirmed **not built** in this pass: External Validation Analyst, Survival/Reality Assessor, Adversarial Analyst, Research Synthesizer, Validated-Asymmetry classification, and all of Phase 6. Nothing in `expectations.py`/`expectations_analyst.py` reads or writes any External Validation / Survival-Reality / Reference-Class concept.
+
+## 12. Round-2 correction (this update)
+
+An independent review accepted the round-1 architecture but found two narrow contract gaps, corrected here without otherwise redesigning the component:
+
+**1. Causal context must belong to the analyzed company/security.** Round 1 validated that a cited `causal_analysis_id`/`supporting_causal_edge_ids` *existed* (via `CausalAnalysisRepository`) but never checked that the `CausalAnalysis` was actually *about* the same company/security as the `ExpectationsGap` being interpreted — a `CausalAnalysis` for an unrelated company could, in principle, have been cited merely because its id and edge ids were valid. Fixed by adding an explicit `company_id`/`security_id` compatibility check in two places: eagerly in `ExpectationsAnalyst.interpret()` (before the semantic call, raising `ExpectationsInterpretationValidationError` — a mismatch is a caller-contract violation, not contextual evidence, so it is not itemized/downgraded) and again in `InMemoryExpectationsInterpretationRepository._validate()` as defense-in-depth (so even a caller that bypasses the analyst and constructs `ExpectationsInterpretation` directly cannot smuggle a mismatched `CausalAnalysis` past storage). `company_id` must match exactly; `security_id` must match only when both sides actually know it (an `ExpectationsGap`/`CausalAnalysis` pair that only shares a company, with one side's security unset, is not treated as a mismatch — there is nothing to compare).
+
+**2. A "potential expectations mismatch" requires business-side support, not just a meaningful Phase 4 scalar.** Round 1's `treated_as_meaningful_market_expectation` gate correctly required a real, interpretable Phase 4 result, but a "mismatch" is a *comparison* — valuation-implied scalar versus validated business evidence — and round 1 only ever checked one side of it. Fixed by tightening the rule in two places, consistently: `ExpectationsInterpretation.__post_init__` now also requires at least one of `business_evidence_claim_ids`/`supporting_causal_edge_ids` to be non-empty whenever `potential_mismatch_note` is set (a direct-construction invariant, not just an analyst-level convention), and `ExpectationsAnalyst.interpret()` pre-checks this using the *already-filtered* (invented-reference-free) id lists — so a mismatch note is downgraded (dropped, recorded as `MISMATCH_NOTE_WITHOUT_BUSINESS_SUPPORT`) both when no business-side reference was ever proposed and when every proposed one turned out to be invented and was filtered out. Nothing manufactures a stand-in claim or edge to keep the note alive in either case.
+
+Neither fix touched `CausalAnalyst`, `EvidenceExtractor`, `ResearchClaim`, or any Phase 0.5-4 file. The `treated_as_meaningful_market_expectation` property and its underlying identifiability/applicability logic (round 1) are unchanged — the business-support rule composes with it (both conditions are required) rather than replacing it.
 
 ## Scope confirmation
 
@@ -107,7 +119,7 @@ Confirmed **not built** in this pass: External Validation Analyst, Survival/Real
 - No autonomous trading/sizing — nothing in this module can produce a trade action; the schema has no field for one.
 - No multi-agent framework — one plain method (`ExpectationsAnalyst.interpret()`), zero agent loop/memory/tool-use, matching every prior Phase 5 slice.
 - No LLM-generated implied expectations — every numeric/status value the interpretation carries is copied from, and re-verified against, the real Phase 4 `ExpectationsGap`/`IdentifiabilityAssessment`.
-- No automatic mispricing or investment conclusion — `potential_mismatch_note` is explicitly a flag for further research (structurally gated to only exist when the underlying scalar is even meaningful), never a BUY/SELL/UNDERVALUED verdict; no such field exists in the schema at all.
+- No automatic mispricing or investment conclusion — `potential_mismatch_note` is explicitly a flag for further research (structurally gated to require both a meaningful scalar AND validated business-side support), never a BUY/SELL/UNDERVALUED verdict; no such field exists in the schema at all.
 
 ## Recommendation for next slice
 

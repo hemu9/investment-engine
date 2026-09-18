@@ -16,6 +16,7 @@ import unittest
 
 from investment_engine.expectations import ReverseDCFAssumptions, TargetVariable
 from investment_engine.expectations.identifiability import IdentifiabilityStatus, ModelApplicabilityStatus
+from investment_engine.repricing.enums import ValuationConsensusStatus
 from investment_engine.research import (
     ExpectationsInterpretationValidationError,
     ExpectationsRejectionReason,
@@ -121,12 +122,16 @@ class ModelApplicabilityNotAssessedTests(unittest.TestCase):
 
 
 class MeaningfulExpectationTests(unittest.TestCase):
-    def test_applicable_and_partially_identified_allows_a_mismatch_note(self) -> None:
-        bundle = new_expectations_bundle(lambda inputs: {**_BASE_OUTPUT, "potential_mismatch_note": "Business evidence suggests faster growth than implied; worth further research."})
+    def test_applicable_and_partially_identified_allows_a_mismatch_note_with_business_support(self) -> None:
+        bundle = new_expectations_bundle(lambda inputs: {
+            **_BASE_OUTPUT, "business_evidence_claim_ids": ["CLAIM-1"],
+            "potential_mismatch_note": "Business evidence suggests faster growth than implied; worth further research.",
+        })
         gap = _solve(bundle, model_applicability_assessment=True, model_applicability_rationale="Mature, profitable company.")
         self.assertTrue(gap.identifiability.model_applicability == ModelApplicabilityStatus.APPLICABLE)
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Backlog accelerating faster than guidance implies.", publicly_available_at=utc(2025, 1, 1))
 
-        result = _interpret(bundle, gap)
+        result = _interpret(bundle, gap, claims=[claim])
 
         self.assertTrue(result.interpretation.treated_as_meaningful_market_expectation)
         self.assertIsNotNone(result.interpretation.potential_mismatch_note)
@@ -257,6 +262,203 @@ class CausalContextTests(unittest.TestCase):
         result = _interpret(bundle, gap)
 
         self.assertEqual(result.interpretation.supporting_causal_edge_ids, ())
+
+
+class CausalContextCompanySecurityMismatchTests(unittest.TestCase):
+    """Round-2 correction: a CausalAnalysis must actually belong to the
+    company/security being interpreted -- citing one from elsewhere is a
+    caller-contract violation, not contextual evidence."""
+
+    def test_company_mismatch_is_rejected_eagerly(self) -> None:
+        bundle = new_expectations_bundle(lambda inputs: _BASE_OUTPUT)
+        gap = _solve(bundle)
+
+        from investment_engine.research import CausalAnalyst
+        causal_analyst = CausalAnalyst(analyses=bundle["analyses"], semantic_fn=lambda inputs: {
+            "observed_change": "x", "possible_causes": [], "preferred_cause_id": None,
+            "preferred_explanation_rationale": None, "persistence": None, "financial_consequences": None, "unknowns": [],
+        })
+        unrelated_causal_result = causal_analyst.analyze(
+            company_id="OTHER-COMPANY", security_id="OTHER-SEC", change_candidate=None, claims=[], event_repricing=None,
+            as_of=utc(2025, 3, 2), detected_at=utc(2025, 3, 2), run_id="causal-run-unrelated", methodology_version="methodology_v2.2",
+            **_MODEL_KWARGS,
+        )
+
+        with self.assertRaises(ExpectationsInterpretationValidationError):
+            _interpret(bundle, gap, causal_analysis=unrelated_causal_result.analysis)
+
+    def test_security_mismatch_is_rejected_eagerly(self) -> None:
+        bundle = new_expectations_bundle(lambda inputs: _BASE_OUTPUT)
+        gap = _solve(bundle)
+
+        from investment_engine.research import CausalAnalyst
+        causal_analyst = CausalAnalyst(analyses=bundle["analyses"], semantic_fn=lambda inputs: {
+            "observed_change": "x", "possible_causes": [], "preferred_cause_id": None,
+            "preferred_explanation_rationale": None, "persistence": None, "financial_consequences": None, "unknowns": [],
+        })
+        # Same company, but a different security -- e.g. a different share class.
+        wrong_security_result = causal_analyst.analyze(
+            company_id="COMPANY-1", security_id="OTHER-SEC", change_candidate=None, claims=[], event_repricing=None,
+            as_of=utc(2025, 3, 2), detected_at=utc(2025, 3, 2), run_id="causal-run-wrong-sec", methodology_version="methodology_v2.2",
+            **_MODEL_KWARGS,
+        )
+
+        with self.assertRaises(ExpectationsInterpretationValidationError):
+            _interpret(bundle, gap, causal_analysis=wrong_security_result.analysis)
+
+    def test_matching_company_and_security_is_accepted(self) -> None:
+        bundle = new_expectations_bundle(lambda inputs: _BASE_OUTPUT)
+        gap = _solve(bundle)
+
+        from investment_engine.research import CausalAnalyst
+        causal_analyst = CausalAnalyst(analyses=bundle["analyses"], semantic_fn=lambda inputs: {
+            "observed_change": "x", "possible_causes": [], "preferred_cause_id": None,
+            "preferred_explanation_rationale": None, "persistence": None, "financial_consequences": None, "unknowns": [],
+        })
+        matching_result = causal_analyst.analyze(
+            company_id="COMPANY-1", security_id="SEC-1", change_candidate=None, claims=[], event_repricing=None,
+            as_of=utc(2025, 3, 2), detected_at=utc(2025, 3, 2), run_id="causal-run-matching", methodology_version="methodology_v2.2",
+            **_MODEL_KWARGS,
+        )
+
+        result = _interpret(bundle, gap, causal_analysis=matching_result.analysis)
+        self.assertEqual(result.interpretation.causal_analysis_id, matching_result.analysis.analysis_id)
+
+    def test_repository_re_verifies_company_match_as_defense_in_depth(self) -> None:
+        """Bypass the analyst's eager check entirely and try to construct
+        the interpretation object directly against the repository -- the
+        repository must independently catch the same mismatch."""
+        bundle = new_expectations_bundle(lambda inputs: _BASE_OUTPUT)
+        gap = _solve(bundle)
+
+        from investment_engine.research import CausalAnalyst, ExpectationsInterpretation
+        causal_analyst = CausalAnalyst(analyses=bundle["analyses"], semantic_fn=lambda inputs: {
+            "observed_change": "x", "possible_causes": [], "preferred_cause_id": None,
+            "preferred_explanation_rationale": None, "persistence": None, "financial_consequences": None, "unknowns": [],
+        })
+        unrelated_causal_result = causal_analyst.analyze(
+            company_id="OTHER-COMPANY", security_id="OTHER-SEC", change_candidate=None, claims=[], event_repricing=None,
+            as_of=utc(2025, 3, 2), detected_at=utc(2025, 3, 2), run_id="causal-run-unrelated-2", methodology_version="methodology_v2.2",
+            **_MODEL_KWARGS,
+        )
+
+        bad_interpretation = ExpectationsInterpretation(
+            interpretation_id="direct-1", run_id="direct-run", methodology_version="methodology_v2.2",
+            expectations_gap_id=gap.expectations_gap_id, company_id=gap.company_id, security_id=gap.security_id,
+            interpretation_text="text", identifiability_status=gap.identifiability.status if gap.identifiability else None,
+            model_applicability=gap.identifiability.model_applicability if gap.identifiability else None,
+            consensus_status=gap.consensus_and_internal_status,
+            business_evidence_claim_ids=(), evidence_against_interpretation=(), supporting_causal_edge_ids=(),
+            causal_analysis_id=unrelated_causal_result.analysis.analysis_id,
+            unknowns=(), falsifier=None, confidence=None, potential_mismatch_note=None,
+            as_of_time=utc(2025, 3, 3), detected_at=utc(2025, 3, 3), ingested_at=utc(2025, 3, 3), recorded_at=utc(2025, 3, 3),
+        )
+        with self.assertRaises(ValueError):
+            bundle["interpretations"].add(bad_interpretation)
+
+
+class MismatchNoteRequiresBusinessSupportTests(unittest.TestCase):
+    """Round-2 correction: a meaningful Phase 4 scalar alone is only half
+    of a "mismatch" -- there must also be validated business-side support."""
+
+    def test_meaningful_scalar_with_no_business_evidence_rejects_the_note(self) -> None:
+        bundle = new_expectations_bundle(lambda inputs: {**_BASE_OUTPUT, "potential_mismatch_note": "Looks undervalued relative to business momentum."})
+        gap = _solve(bundle, model_applicability_assessment=True, model_applicability_rationale="Mature company.")
+
+        result = _interpret(bundle, gap)
+
+        self.assertIsNone(result.interpretation.potential_mismatch_note)
+        self.assertTrue(any(r.reason == ExpectationsRejectionReason.MISMATCH_NOTE_WITHOUT_BUSINESS_SUPPORT for r in result.rejected_references))
+
+    def test_meaningful_scalar_with_a_valid_research_claim_permits_the_note(self) -> None:
+        bundle = new_expectations_bundle(lambda inputs: {
+            **_BASE_OUTPUT, "business_evidence_claim_ids": ["CLAIM-1"], "potential_mismatch_note": "Backlog evidence outpaces implied growth.",
+        })
+        gap = _solve(bundle, model_applicability_assessment=True, model_applicability_rationale="Mature company.")
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Backlog up sharply.", publicly_available_at=utc(2025, 1, 1))
+
+        result = _interpret(bundle, gap, claims=[claim])
+
+        self.assertIsNotNone(result.interpretation.potential_mismatch_note)
+        self.assertEqual(result.rejected_references, ())
+
+    def test_meaningful_scalar_with_a_valid_causal_edge_permits_the_note(self) -> None:
+        edge_holder: dict = {}
+
+        def causal_fn(inputs):
+            return {
+                "observed_change": "Orders grew.",
+                "possible_causes": [{
+                    "cause_id": "cause-A", "description": "New contract", "edges": [{
+                        "from_node": "ORDERS", "to_node": "REVENUE", "relationship": "converts to revenue",
+                        "evidence_ids": ["CLAIM-1"], "contradictory_evidence_ids": [], "confidence": 0.8,
+                        "falsification_condition": "Reverses if canceled.",
+                    }],
+                }],
+                "preferred_cause_id": "cause-A", "preferred_explanation_rationale": "Direct evidence.",
+                "persistence": None, "financial_consequences": None, "unknowns": [],
+            }
+
+        def expectations_fn(inputs):
+            return {
+                **_BASE_OUTPUT, "supporting_causal_edge_ids": [edge_holder["edge_id"]],
+                "potential_mismatch_note": "Causal chain suggests more durable growth than implied.",
+            }
+
+        bundle = new_expectations_bundle(expectations_fn)
+        gap = _solve(bundle, model_applicability_assessment=True, model_applicability_rationale="Mature company.")
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "New enterprise customer signed.", publicly_available_at=utc(2025, 1, 1))
+
+        from investment_engine.research import CausalAnalyst
+        causal_analyst = CausalAnalyst(analyses=bundle["analyses"], semantic_fn=causal_fn)
+        causal_result = causal_analyst.analyze(
+            company_id="COMPANY-1", security_id="SEC-1", change_candidate=None, claims=[claim], event_repricing=None,
+            as_of=utc(2025, 3, 2), detected_at=utc(2025, 3, 2), run_id="causal-run", methodology_version="methodology_v2.2",
+            **_MODEL_KWARGS,
+        )
+        edge_holder["edge_id"] = causal_result.analysis.possible_causes[0].edges[0].edge_id
+
+        result = bundle["expectations_analyst"].interpret(
+            gap, causal_analysis=causal_result.analysis, claims=[claim],
+            as_of=utc(2025, 3, 3), detected_at=utc(2025, 3, 3), run_id="run-2", methodology_version="methodology_v2.2",
+            **_MODEL_KWARGS,
+        )
+
+        self.assertIsNotNone(result.interpretation.potential_mismatch_note)
+        self.assertEqual(result.rejected_references, ())
+
+    def test_all_proposed_business_references_invented_rejects_the_note(self) -> None:
+        bundle = new_expectations_bundle(lambda inputs: {
+            **_BASE_OUTPUT, "business_evidence_claim_ids": ["GHOST-CLAIM"], "supporting_causal_edge_ids": ["GHOST-EDGE"],
+            "potential_mismatch_note": "Looks undervalued.",
+        })
+        gap = _solve(bundle, model_applicability_assessment=True, model_applicability_rationale="Mature company.")
+
+        result = _interpret(bundle, gap)
+
+        self.assertIsNone(result.interpretation.potential_mismatch_note)
+        reasons = {r.reason for r in result.rejected_references}
+        self.assertIn(ExpectationsRejectionReason.INVENTED_CLAIM_ID, reasons)
+        self.assertIn(ExpectationsRejectionReason.INVENTED_CAUSAL_EDGE_ID, reasons)
+        self.assertIn(ExpectationsRejectionReason.MISMATCH_NOTE_WITHOUT_BUSINESS_SUPPORT, reasons)
+
+    def test_construction_level_invariant_rejects_a_note_without_business_support(self) -> None:
+        """Direct construction, bypassing the analyst entirely, must also
+        refuse this combination -- the invariant is structural."""
+        from investment_engine.research import ExpectationsInterpretation
+
+        with self.assertRaises(ValueError):
+            ExpectationsInterpretation(
+                interpretation_id="direct-1", run_id="direct-run", methodology_version="methodology_v2.2",
+                expectations_gap_id="GAP-1", company_id="COMPANY-1", security_id="SEC-1",
+                interpretation_text="text", identifiability_status=IdentifiabilityStatus.PARTIALLY_IDENTIFIED,
+                model_applicability=ModelApplicabilityStatus.APPLICABLE,
+                consensus_status=ValuationConsensusStatus.NOT_YET_ASSESSED,
+                business_evidence_claim_ids=(), evidence_against_interpretation=(), supporting_causal_edge_ids=(),
+                causal_analysis_id=None,
+                unknowns=(), falsifier=None, confidence=None, potential_mismatch_note="Looks undervalued.",
+                as_of_time=utc(2025, 3, 3), detected_at=utc(2025, 3, 3), ingested_at=utc(2025, 3, 3), recorded_at=utc(2025, 3, 3),
+            )
 
 
 class PointInTimeTests(unittest.TestCase):
