@@ -1,8 +1,8 @@
-# Investment Engine — Implementation Plan (Pre-Code Understanding Checkpoint)
+# Investment Engine — Implementation Plan and Design Checkpoint
 
-**Status:** Understanding/planning artifact only. No source code has been written.
+**Status:** Planning artifact, updated for the proposed V2.2 design amendment. The original pre-code sections remain historical planning context; the current repository contains completed Phase 0.5/1/2/3 implementation and additional Phase 4 work in the working tree.
 **Source of truth:** `docs/ENGINE_SPEC.md` (all section numbers below refer to it).
-**Repo state at time of writing:** empty except for `CLAUDE.md` and `docs/ENGINE_SPEC.md`. No commits, no source tree. Phase 0 ("existing-system audit") therefore has nothing to inspect beyond confirming this.
+**Original repo state at time of writing:** empty except for `CLAUDE.md` and `docs/ENGINE_SPEC.md`; that statement is historical and does not describe the current repository.
 
 This document is the output of CLAUDE.md's required pre-implementation workflow: read the spec, state understanding, identify assumptions/ambiguities, and produce a plan — before writing any implementation code.
 
@@ -33,8 +33,10 @@ This document is the output of CLAUDE.md's required pre-implementation workflow:
               SHARED RESEARCH & UNDERWRITING SPINE
    EV-of-Information §30 → Research Queue §31 → Specialist Routing §32
    → Causal Analyst §33.2 → Reverse Expectations §24 → Reference Class
-   §28-29 → Adversarial Analyst §33.4 → Research Synthesizer §33.5 →
-   Scenarios §36 → Forecast Ledger §37 → Expectation Calendar §38
+   §28-29 → Survival/Reality + External Validation §35.1-35.3 →
+   Adversarial Analyst §33.4 → Research Synthesizer §33.5 →
+   Scenarios §36 → Validated Asymmetry Classification §35.3 →
+   Forecast Ledger §37 → Expectation Calendar §38
                                  ▼
                         THESIS OBJECT §39 (frozen after decision)
                                  ▼
@@ -57,7 +59,7 @@ This document is the output of CLAUDE.md's required pre-implementation workflow:
         blind eval §53-54, missed-opportunity audit §55, label quality §49
 ```
 
-Causal graph, reference-class library, forecast ledger, expectation calendar, decision journal, outcome evaluation, judgment dataset, benchmarks, model evaluation, data health, and security are cross-cutting (§5), not owned by any single workflow.
+Causal graph, reference-class library, forecast ledger, expectation calendar, decision journal, outcome evaluation, historical market-truth, evidence lineage, experiment/lockbox governance, judgment dataset, benchmarks, model evaluation, data health, and security are cross-cutting (§5, proposed §81), not owned by any single workflow.
 
 ---
 
@@ -67,6 +69,8 @@ Causal graph, reference-class library, forecast ledger, expectation calendar, de
 |---|---|---|---|---|
 | Universe Snapshot Manager | §8 | exchange/reference data | dated `UniverseSnapshot` rows | Det |
 | Point-in-time Ingestion / Source Store | §3.1, §9, §66-67 | filings, transcripts, gov databases, prices, consensus | `source_documents`, provenance fields | Det |
+| Evidence Lineage / Dependence Graph | proposed §81.5 | source and evidence records | originating-source lineage and independence groups | Det |
+| Historical Market-Truth / Security Outcome Layer | proposed §81.2 | prices, corporate actions, stable security identities | economically correct security outcomes, including delistings | Det |
 | Sandboxed Extraction / Evidence Extractor | §16, §33.1 | raw untrusted documents | structured facts, no recommendation | LLM (privilege-isolated, schema-validated) |
 | Company State History builder | §17 | structured facts | per-metric time series | Det |
 | Data Health Monitor | §15 | ingestion/provider telemetry | `GOOD/DEGRADED/INVALID` | Det |
@@ -76,13 +80,16 @@ Causal graph, reference-class library, forecast ledger, expectation calendar, de
 | Materiality Gate | §21 | ChangeCandidate | separate magnitude/persistence/transmission/evidence-quality/novelty scores | Det |
 | Immediate Repricing Gate | §22 | event-time prices, market/sector indices, consensus | `UNPRICED/PARTIAL/HEAVY/EXTREME/UNKNOWN` | Det |
 | Long-term Rerating Context | §23 | 6m/1y/3y/5y valuation & estimate history | rerating context | Det |
-| Reverse-Implied Expectations engine | §24 | price + valuation model | `implied_expectation`, assumptions, sensitivity | Det (numerical solve) |
+| Reverse-Implied Expectations engine | §24-25, proposed §81.6 | price + valuation model | implied state or `UNDERIDENTIFIED` expectation surface/range | Det (numerical solve) |
 | Expectations Analyst | §33.3 | reverse-implied output, consensus, valuation, narrative | interpretation of the gap | LLM (interprets, does not invent) |
 | Reference Class / Base-Rate engine | §28-29 | historical event library | sample_size, distribution, success rate, selection biases | Det (statistics); matching may need semantic judgment |
 | Causal Analyst | §26-27, §33.2 | facts, state, deltas | causal chain w/ evidence/counterevidence/confidence/falsifier | LLM |
 | Adversarial Analyst | §33.4 | causal chain | attacks on specific assumptions | LLM |
-| Research Synthesizer | §33.5 | validated structured outputs (causal, adversarial, expectations) | combined synthesis that preserves, per claim: supporting evidence, counterevidence, source provenance, confidence, falsifier, unresolved disagreement, and missing information — never forced consensus | LLM (single schema-constrained call by default; see note below) |
-| Scenario Builder (Bull/Base/Bear) | §36 | causal chain, reference class | probability-weighted ranges (sum to 1) | Hybrid: LLM assumptions under schema, Det valuation math |
+| Research Synthesizer | §33.5 | validated structured outputs (causal, adversarial, expectations, survival, external validation) | combined synthesis that preserves, per claim: supporting evidence, counterevidence, source provenance, confidence, falsifier, unresolved disagreement, and missing information — never forced consensus | LLM (single schema-constrained call by default; see note below) |
+| Survival / Reality Assessor | §35.1 | balance sheet, cash flow/burn, debt, dilution, governance/accounting evidence, catalyst requirements | `PASS/WATCH/FAIL/UNKNOWN` + component evidence | Hybrid: deterministic calculations + schema-constrained interpretation of sourced flags |
+| External Validation Analyst | §9.1, §35.2 | contracts, customer/partner evidence, ownership/board relationships, strategic financing, technical validation | validator relationships + component assessments + independence groups | Hybrid: extraction/semantic interpretation + deterministic de-duplication/aggregation |
+| Validated Asymmetry Classifier | §35.3 | survival, validation, expectations gap, payoff asymmetry, confirmability | 5-state underwriting classification | Deterministic rule shell over explicit components; methodology changes require RFC |
+| Scenario Builder (Bull/Base/Bear) | §36, proposed §81.9 | causal chain, reference class, omitted-risk prompts | probability-weighted ranges plus completeness assessment | Hybrid: LLM assumptions under schema, Det valuation math/checks |
 | EV-of-Information scorer / Research Queue | §30-31, §61 | unknowns, decision sensitivity, cost estimates | `EV_INFORMATION_PRIORITY`, ranked queue | Det scoring; question phrasing may be LLM |
 | Specialist Routing | §32 | discovered candidate | assigned research lens | **TBD — see ambiguity #9; do not read as decided** |
 | Forecast Ledger | §37 | thesis, falsifiable questions | immutable forecast records, later Brier score | Det storage; content LLM-authored |
@@ -91,28 +98,31 @@ Causal graph, reference-class library, forecast ledger, expectation calendar, de
 | Decision Discipline engine | §40-41 | old vs. new thesis | structured diff | Det |
 | Human Decision | §40-41 | decision discipline diff | `BUY/ADD/HOLD/TRIM/EXIT/WATCH/AVOID/NO_ACTION` + reason | Human |
 | Counterfactual Ledger | §42 | actual decision + alternatives | tracked 30/90/180d counterfactual paths | Det |
+| Decision/Execution Context | proposed §81.3 | frozen decision-support state, market session | decision time, earliest executable time, entry convention, costs/liquidity | Det; human supplies decision |
 | Opportunity Cost comparator | §43 | position vs. best alternative | comparison | Det |
 | Cross-company Causal Graph | §45 | company relationships, evidence | edges, second-order candidates | Hybrid |
 | Thesis Watch | §46 | monitored variables | trigger → causal update → new thesis version | Det trigger, LLM re-analysis |
 | Portfolio Causal Model | §44 | positions, driver clusters | `risk_state` per position (shared-driver risk only) | Det, LLM-assisted clustering |
 | Regime/Crash Warning Monitor *(plan clarification — not named verbatim in spec; see note below)* | none directly; generalizes §44's risk-state concept to a portfolio/market level | multiple independent, price- and non-price warning families (families themselves TBD — see ambiguity #17) | portfolio-level regime warning; triggers human review only — never autonomous selling, hedging, or reweighting | Det aggregation of warning families; family definitions are a methodology decision, not yet made |
-| Outcome Evaluation | §56.1-56.6 | fundamentals, forecasts, prices, decision record | outcome breakdown across 6 dimensions | Det; process outcome (56.6) needs LLM/human |
+| Outcome Evaluation | §56.1-56.6, proposed §81.2/§81.11-81.15 | fundamentals, forecasts, corporate actions, prices, decision context | truth-aware, attainable, factor/contextualized outcome breakdown | Det; process outcome (56.6) needs LLM/human |
+| Factor / Opportunity-Set Attribution | proposed §81.11-81.12 | outcome, benchmarks, historical opportunity set | common-risk and relative-alternative attribution | Det; benchmark choice explicit/frozen |
 | Postmortem Analyst | §33.6 | original evidence/forecast, new evidence, outcome | postmortem, not price-outcome-only | LLM |
 | Judgment Dataset / Human Labels | §47-49 | model + human judgments, outcomes | labeled dataset w/ disputed/revised states | Det storage; labeling is Human |
 | Missed-Opportunity Auditor | §55 | sampled non-promoted candidates | classification (`MISSED_DISCOVERY` etc.) | Det sampling; classification LLM/human |
 | Benchmarks & Complexity Attribution | §51-52 | system outputs w/ and w/o component | precision/recall/calibration deltas | Det |
 | Blind Evaluation partitioning | §53-54 | historical data | DEVELOPMENT/VALIDATION/HIDDEN TEST | Det (process discipline) |
 | Model Lifecycle / Shadow Evaluation | §59 | candidate model version | shadow → review → promote/reject | Det harness; Human review gate |
+| Methodology Trial / Evaluation Lockbox Registry | proposed §81.7, §81.15 | experiments, variants, evaluation partitions | exposure history, retirement and selection-bias metadata | Det records; human methodology decisions |
 | Rejection Memory | §63 | rejected candidates | reason, evidence, reopen conditions | Det |
 | Methodology Versioning / RFC | §64-65 | proposed method change | `METHOD CHANGE RFC` | Human-approved; Claude may draft only |
 
-**Note on every row marked "LLM" or "Hybrid" above (Evidence Extractor, Expectations Analyst, Causal Analyst, Adversarial Analyst, Research Synthesizer, Scenario Builder, Postmortem Analyst):** these are logical responsibilities (named roles per §33), not a mandate for autonomous agents. The default implementation for each is the simplest schema-constrained LLM operation capable of performing the role — a single validated call/response, not an agent loop, independent memory, agent framework, multi-agent orchestration, or agent-to-agent debate. Agentizing any of these roles is an architectural choice that requires benchmarked evidence of incremental value (§3.5, §51-52), not the default reading of a role name like "Analyst." This applies uniformly and is not re-stated per row.
+**Note on every row marked "LLM" or "Hybrid" above (including Evidence Extractor, Expectations Analyst, Causal Analyst, Survival / Reality Assessor, External Validation Analyst, Adversarial Analyst, Research Synthesizer, Scenario Builder, and Postmortem Analyst):** these are logical responsibilities (named roles per §33), not a mandate for autonomous agents. The default implementation for each is the simplest schema-constrained LLM operation capable of performing the role — a single validated call/response, not an agent loop, independent memory, agent framework, multi-agent orchestration, or agent-to-agent debate. Agentizing any of these roles is an architectural choice that requires benchmarked evidence of incremental value (§3.5, §51-52), not the default reading of a role name like "Analyst." This applies uniformly and is not re-stated per row.
 
 **Note on the Research Synthesizer specifically:** agreement between separate LLM calls (e.g., Causal Analyst and Adversarial Analyst converging) is not independent evidence and must not be treated as increasing confidence on its own (§3.4, Principle 2). The Synthesizer's job is to preserve disagreement, not resolve it into consensus.
 
 ### Portfolio risk vs. regime/crash warning are distinct concerns
 
-The Portfolio Causal Model (§44) answers "what hidden bet does this portfolio share across positions" — a position-level, shared-driver question. This plan adds a separate, portfolio/market-level concept, the **Regime/Crash Warning Monitor**, at the user's explicit request in `docs/PLAN_REVIEW_PROMPT.md`. It is not named verbatim anywhere in `ENGINE_SPEC.md` and should be treated as a plan-level clarification pending reconciliation with the spec (via an update to `ENGINE_SPEC.md` itself, or a Method Change RFC per §65) before it is implemented. Four concepts must be kept distinct and never collapsed into one signal:
+The Portfolio Causal Model (§44) answers "what hidden bet does this portfolio share across positions" — a position-level, shared-driver question. This plan adds a separate, portfolio/market-level concept, the **Regime/Crash Warning Monitor**, at the user's explicit request in `docs/PLAN_REVIEW_PROMPT.md`. It began as a plan-level clarification and is now carried in proposed `ENGINE_SPEC.md` §81; its detailed methodology remains pending the V2.2 RFC before implementation. Four concepts must be kept distinct and never collapsed into one signal:
 
 1. **Company thesis deterioration** — handled by Thesis Watch (§46): has a specific company's causal story broken?
 2. **Valuation/expectations deterioration** — handled by the Expectations/Reverse-Implied pipeline (§24-25, §33.3): has the market's implied view moved against the thesis, independent of any operational change?
@@ -148,13 +158,16 @@ From §67, grouped by function:
 - **Discovery**: `events`, `change_candidates`, `change_baselines`
 - **Repricing**: `price_observations`, `event_repricing`
 - **Expectations**: `implied_expectations`, `reference_classes`
+- **Market truth / security outcomes**: `corporate_actions`, `security_return_observations`, `security_outcome_events`
 - **Research/causal**: `research_runs`, `research_claims`, `causal_nodes`, `causal_edges`, `company_relationships`
+- **Evidence dependence**: `evidence_lineage_edges`
 - **Forward-looking**: `scenario_sets`, `forecasts`, `expectation_calendar`
 - **Thesis**: `theses`, `thesis_versions` (immutable once frozen — §39, §75)
 - **Learning**: `human_labels`, `model_judgments`, `disagreements`
 - **Decisions**: `decisions`, `decision_counterfactuals`
 - **Portfolio**: `portfolio_snapshots`, `positions`, `causal_driver_exposures`, `regime_warnings` (new — records for the Regime/Crash Warning Monitor described above; warning family, evidence, independence rationale, and status; exact schema deferred to `data_model.md` and the underlying methodology decision, not specified here)
 - **Evaluation**: `outcome_snapshots`, `postmortems`
+- **Evaluation governance**: `methodology_trials`, `evaluation_partitions`, `factor_exposure_observations`, `opportunity_set_snapshots`
 - **Model ops**: `model_runs`, `agent_traces`
 - **Governance**: `component_evaluations`, `oss_component_reviews`, `methodology_versions`
 
@@ -207,6 +220,12 @@ SEC/regulatory filings + XBRL, company earnings releases, government/regulatory 
 - Uncontrolled model/OSS drift — all promotions go through shadow mode and acceptance criteria (§13, §59).
 - Irreversible thesis mutation — frozen thesis versions are never overwritten (§39, §75).
 - Complexity without measurable benefit (§3.5, §52).
+- False certainty from guessed public-availability times; strict queries must use the latest plausible availability (§3.1, proposed §81.4).
+- Evidence-count inflation from syndicated, derivative or circular reporting; provenance without dependence lineage is insufficient (proposed §81.5).
+- False investment skill from incorrect corporate-action or delisting treatment, pre-information entry prices, factor exposure or unattainable gross returns (proposed §81.2-81.3, §81.11).
+- Reverse-valuation overconfidence when several parameter combinations explain the price (proposed §81.6).
+- Multiple-testing and hidden-set contamination from repeated methodology trials (proposed §81.7, §81.15).
+- Reference-class cherry-picking and scenario incompleteness despite probabilities summing to 100% (proposed §81.8-81.9).
 - Absence-of-event blindness — a failed-to-occur milestone must be actively tracked as evidence (§38, Principle 7).
 - Regime/crash false alarms from a single warning family — relying on one signal (especially a price-only one) risks both false positives that erode trust and false negatives when that one family fails to fire; the requirement for multiple *independent* families with non-price evidence exists specifically to guard against this.
 - Regime warnings collapsing into autonomous action — a warning is a review trigger, never authorization to sell, hedge, or reweight; conflating the two would violate the no-autonomous-trading rule (§1, Principle-level human ownership, §41).
@@ -236,6 +255,19 @@ Flagged rather than silently resolved, per CLAUDE.md:
 17. **Regime/Crash Warning Monitor is a plan-level addition, not present verbatim in `ENGINE_SPEC.md`.** Neither the specific warning families, their independence criteria, combination logic, nor trigger thresholds are defined anywhere. This requirement is stated in this plan at the user's explicit request (`docs/PLAN_REVIEW_PROMPT.md`) but still needs either an `ENGINE_SPEC.md` update or a Method Change RFC (§65) before implementation, and the family/threshold choices themselves are exactly the kind of materiality/methodology decision Claude Code may not make unilaterally (§77).
 18. **`company_relationships` category is undecided** — some edges (e.g., a disclosed supplier relationship in a filing) are FACT-sourced, others (e.g., an LLM-inferred competitive relationship) are INFERENCE (§45 doesn't specify sourcing or storage discriminator). Centralized here from `docs/data_model.md` §7; see that document for full framing. Recommend resolving when Phase 13 (Cross-Company Graph) is actually built.
 
+The following V2.2 questions are also intentionally deferred until their phases make them load-bearing:
+
+- source-specific availability-envelope derivation and confidence rules;
+- the canonical corporate-action/return source and exact executable-price/cost conventions;
+- the evidence-independence grouping and dependence-graph adjudication rules;
+- valuation-model applicability, identifiability thresholds and expectation-surface representation;
+- lockbox retirement policy, trial-count caution and any statistical multiple-testing correction;
+- reference-class fallback/shrinkage rules and scenario-completeness thresholds;
+- factor benchmark selection, thesis-duration comparison and research-latency valuation;
+- joint-stress definitions, sizing evaluation policy and the long-only/short-enabled boundary.
+
+These are architecture-ready interfaces, not silently resolved methodology decisions.
+
 Recommendation: treat #2, #3, #4, #8, #10, and #17 as first Method Change RFC candidates (§65) once the relevant phase is reached, rather than resolving them by convention now — they fall squarely under what Claude Code may not autonomously define (§77). #18 is a data-modeling/engineering ambiguity, not a methodology one, and can be resolved by ordinary implementation-phase design work rather than an RFC. This revision intentionally does not resolve any of #1–#18 even though it touches nearby architecture (portfolio risk, decision framework, LLM roles, point-in-time semantics, OSS acceptance process, security) — per `docs/PLAN_REVIEW_PROMPT.md`'s explicit constraint.
 
 ---
@@ -244,15 +276,15 @@ Recommendation: treat #2, #3, #4, #8, #10, and #17 as first Method Change RFC ca
 
 Following §73/§74/§79 as written, mapped onto the current (empty) repo:
 
-1. **Phase 0 — Existing-system audit.** Trivial here: no code exists. Still produces `current_system_audit.md`, `target_architecture.md`, `migration_plan.md` per §79, with the finding that this is a greenfield build.
+1. **Phase 0 — Existing-system audit.** The original audit found a greenfield repository. The current repository has since completed the Phase 0.5/1/2/3 implementation sequence; current-state details are maintained in the audit addendum rather than inferred from the original baseline.
 2. **Phase 0.5 — External component framework.** `ExternalComponentAdapter`, `AcceptanceSuite`, `ShadowComparator`, `ComponentEvaluationReport` — mechanism only; no library integrated yet (§10-14).
 3. **Phase 1 — Point-in-time data foundation.** Entity IDs, universe snapshots, raw source store, provenance, bitemporal fields, metric observations, data-health framework, plus leakage tests proving: (a) future info can't enter historical queries, (b) restatements don't overwrite history, (c) missing data yields explicit degraded/invalid states, (d) raw external text can't alter trusted instructions, (e) provider output is swappable without changing methodology (§74, §79).
 4. **Stop.** Do not proceed to Phase 2 automatically — produce a checkpoint report (what was implemented, test results, unresolved architectural risks, data-provider limitations, deviations from spec, Phase 2 recommendations) per §79's explicit instruction.
-5. **Phases 2–15**, in the order fixed by §73: Change Discovery (2) → Repricing (3) → Reverse Expectations (4) → Structured Research (5) → Reference Classes (6) → EV-of-Information (7) → Underwriting/Forecasts (8) → Decision Journal/Counterfactuals (9) → Portfolio Risk (10) → Outcome Evaluation (11) → Mispricing Engine (12, deliberately last of the two discovery engines) → Cross-Company Graph (13) → Judgment Dataset (14) → Learned Models (15, evidence-gated, never for autonomous stock selection).
+5. **Phases 2–15**, in the order fixed by §73 and extended by proposed §81.16: Change Discovery (2) → Repricing (3) → Reverse Expectations (4) → Structured Research (5) → Reference Classes (6) → EV-of-Information (7) → Underwriting/Forecasts (8) → Decision Journal/Counterfactuals (9) → Portfolio Risk (10) → Outcome Evaluation (11) → Mispricing Engine (12, deliberately last of the two discovery engines) → Cross-Company Graph (13) → Judgment Dataset (14) → Learned Models (15, evidence-gated, never for autonomous stock selection).
 
-### Outstanding conflict to resolve before Phase 0.5 begins
+### Historical Phase 0 prerequisite note
 
-§79 requires six docs before any Phase 0.5/1 implementation: `current_system_audit.md`, `target_architecture.md`, `migration_plan.md`, `data_model.md`, `open_source_policy.md`, `security.md`. `docs/IMPLEMENTATION_PLAN.md` (this file) is not one of the six — it is a separate pre-implementation understanding/planning artifact. **All six** of the required documents remain outstanding relative to the spec's required sequence and should be produced next, before any Phase 0.5 code is written.
+§79 required six documents before the original Phase 0.5/1 implementation: `current_system_audit.md`, `target_architecture.md`, `migration_plan.md`, `data_model.md`, `open_source_policy.md`, and `security.md`. They now exist and have been used as the design baseline. The original statement that all six remained outstanding is retained only as historical context and is no longer a current blocker.
 
 ---
 
@@ -270,3 +302,58 @@ Per CLAUDE.md workflow step 5 ("define acceptance tests" before implementing) an
 - [ ] Data-health framework producing `GOOD/DEGRADED/INVALID` from source freshness, arrival expectations, error rate, missingness, schema drift, provider disagreement, price/universe completeness (§15).
 - [ ] Automated leakage tests demonstrating: a `RESEARCH_AS_OF(T)` query cannot see information whose `publicly_available_at` is after T, including for backfilled records ingested long after T (`docs/data_model.md` §2.3's backfill case); a later restatement does not overwrite the historically-known value; missing source data produces an explicit degraded/invalid state rather than a fabricated value; raw external document text cannot alter trusted system instructions, and extraction output is treated as an untrusted candidate observation rather than an automatically-trusted fact (`docs/security.md` §1, §5); swapping a provider implementation does not require changing investment methodology code.
 - [ ] No agent framework, automated trading, fine-tuning, portfolio optimization, multi-agent debate system, full backtesting stack, or blanket OSS integration introduced at this stage (§79 explicit exclusions).
+
+
+## 11. V2.1 methodology amendment — Validated Asymmetry
+
+This plan must implement the source-of-truth changes in `ENGINE_SPEC.md` §9.1 and §35.1-35.3 when the relevant phases begin. It is deliberately **not** an extra Phase-1 scoring feature. Phase 1 only ensures the data/provenance platform can later store the necessary point-in-time evidence.
+
+Implementation timing:
+
+- **Phase 1:** no validation scoring; preserve provenance and bitemporal source data needed later.
+- **Phase 5:** implement typed extraction/assessment for survival and external-validation evidence, including validator de-duplication and point-in-time relationship state.
+- **Phase 8:** integrate survival + validation + mispricing + payoff + confirmability into the five-state validated-asymmetry classification.
+- **Phase 11:** measure incremental value versus simpler baselines; remove or simplify components that do not improve out-of-sample quality.
+
+Hard acceptance cases are those added to `ENGINE_SPEC.md` §71.
+
+
+## 12. Proposed V2.2 adversarial design amendment
+
+The detailed requirements are in `docs/ENGINE_SPEC.md` proposed §81. This section maps them to the existing plan and does not activate `methodology_v2.2`; the RFC remains human-approval-required.
+
+### Cross-cutting requirements
+
+- Use the objective hierarchy: epistemic/PIT integrity → forecast quality and calibration → human decision quality relative to the contemporaneous opportunity set → after-cost, risk-aware outcomes → research-cost reduction. Discovery counts, hit rate and raw returns remain diagnostic metrics.
+- Preserve historical security outcomes independently of current universe membership. The future market-truth layer must retain corporate actions, total-return methodology, delistings, bankruptcies, mergers, tenders, spin-offs, dividends, splits, ticker changes and share-class changes.
+- Freeze decision and evaluation timing: information availability, analysis/decision time, market-session state, earliest realistically executable time, entry/reference price, execution method, liquidity and cost assumptions.
+- Add an availability envelope for uncertain public timestamps. Strict historical queries use the latest plausible availability; exploratory estimates are labeled and cannot silently enter strict evaluation.
+- Extend provenance to a lineage/dependence graph. Derivative reporting, syndication, management-originated claims, common datasets, common counterparties and circular citations must remain visible; document count is not independent evidence count.
+- Allow reverse expectations to be `UNDERIDENTIFIED` and preserve feasible surfaces/ranges, fixed-variable justifications, sensitivity and model disagreement.
+- Record methodology trials, failed variants, hidden-set exposure, information that influenced changes, ablations and lockbox retirement. Hidden evaluation is not reusable after it materially influences methodology.
+- Record reference-class alternatives, matching methodology, inclusions/exclusions, point-in-time eligibility, sample sizes, selection rationale and sensitivity before using a class to support a conclusion.
+- Require scenario-completeness/omitted-risk checks. Bull/base/bear probabilities summing to 100% are not sufficient evidence of completeness.
+- Keep V2.1 validation separate from economic attractiveness, survival, relationship economics and valuation/mispricing.
+
+### Phase-local sequencing
+
+| Phase | Additional design work | Why it is deferred |
+|---|---|---|
+| Phase 1 | Availability uncertainty, evidence lineage and corporate-action-ready interfaces | Foundation only; no investment scoring |
+| Phase 3 | Event overlap, session state and contamination flags | Return interpretation becomes load-bearing here |
+| Phase 4 | Consensus vintages, model applicability and underidentified expectations | Reverse valuation is implemented here |
+| Phase 5 | Causal-edge epistemic strength and validation economics/incentives | Structured research owns semantic evidence assessment |
+| Phase 6 | Pre-registered reference-class construction and alternatives | Matching methodology becomes load-bearing here |
+| Phase 7 | Research latency, value-of-delay and frozen rejected-idea sampling | Research allocation needs timing and selection-bias controls |
+| Phase 8 | Scenario completeness, thesis horizons and duration-aware forecasts | Underwriting defines the future-state comparison |
+| Phase 9 | Executable-time conventions, attainable-return assumptions and opportunity-set snapshots | Counterfactuals need a frozen decision context |
+| Phase 10 | Common exposures and simple joint stress scenarios | Portfolio risk needs positions and drivers |
+| Phase 11 | Market-truth outcomes, factor attribution, rolling walk-forward evaluation, lockboxes, trial-history awareness and regime-warning decision value | Evaluation must measure whether added complexity improves decisions |
+
+### Deferred methodology decisions
+
+The following remain open and must not be filled in by convention: exact materiality thresholds; universal EV-of-Information or valuation formulas; reference-class similarity weights; factor model; scenario count; availability-source confidence rules; exact execution/trading-cost assumptions; LLM/provider choice; research cadence; short-enabled scope beyond the initial long-oriented taxonomy; portfolio-risk thresholds; and the regime-warning formula/families/thresholds. These are tracked as phase-local questions and require the RFC process when they change investment logic.
+
+### Required future evaluation cases
+
+The phase test plans must cover: delisted and corporate-action-adjusted outcomes; after-hours events and next executable prices; uncertain availability; derivative articles versus independent corroboration; underidentified valuations; strong validation with poor economics; unnamed contractual counterparties; reference-class selection sensitivity; contemporaneous winners and losers; sampled rejected ideas; factor-explained returns; slow theses; late research; and crash warnings with false-positive opportunity cost.

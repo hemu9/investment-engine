@@ -1,0 +1,837 @@
+"""The reverse-DCF engine, per docs/ENGINE_SPEC.md §§24-25.
+
+Deterministic only: no LLM reasoning, no agent orchestration, no
+portfolio optimization, no automated trading, and — per §24 explicitly —
+no LLM-invented implied expectation. This module produces ONLY the
+numeric ExpectationsGap; a future Expectations Analyst (§33.3, not built
+here) may later READ an already-stored, immutable ExpectationsGap and
+produce a SEPARATE interpretation object, but can never write into or
+substitute values inside this one.
+
+Model (round-1 slice — the smallest coherent reverse-expectations model,
+not every §24 method): a two-stage reverse DCF that solves for EXACTLY ONE
+of {implied revenue growth, implied FCF margin, implied terminal growth}
+per evaluation, holding the other two — plus the discount rate and
+forecast horizon — fixed at caller-supplied assumptions. Free cash flow is
+modeled simply as `revenue * fcf_margin` (flat margin, no separate capex/
+D&A/working-capital detail) — a documented simplification, not every
+possible DCF refinement. Reverse TAM-penetration, reverse clinical-
+probability, reverse capacity-utilization, reverse commodity-price, and
+reverse subscriber/ARPU (also listed in §24) are NOT built in this slice.
+
+    revenue_t = base_revenue * (1 + revenue_growth) ** t         for t=1..N
+    fcf_t     = revenue_t * fcf_margin
+    PV(FCF)   = sum_{t=1}^{N} fcf_t / (1 + discount_rate) ** t
+    terminal  = fcf_N * (1 + terminal_growth) / (discount_rate - terminal_growth)
+    PV(term)  = terminal / (1 + discount_rate) ** N
+    equity    = PV(FCF) + PV(term) - net_debt
+    implied_price_per_share = equity / diluted_shares
+
+Solved via bisection on the single target variable over an explicit,
+caller-supplied bound (no invented default — which growth/margin/
+terminal-growth range is "reasonable" is a methodology decision this
+engine refuses to make). `discount_rate` strictly exceeding every
+reachable terminal-growth value (bound or fixed) is validated eagerly at
+ReverseDCFAssumptions construction time — it depends only on the
+assumptions themselves, never on resolved data, so it is a configuration
+error (ReverseDCFConfigurationError), not a stored GapStatus.
+
+Missing/conflicting inputs (revenue, net_debt, diluted shares, market
+price) are resolved through Phase 1's MetricObservationRepository (FACT
+observations only, same category-trust boundary as Phase 2/3) and Phase
+3's PriceObservationRepository — reused directly, unmodified, exactly the
+established pattern of building each phase on the frozen ones before it.
+A missing or genuinely conflicting (disagreeing independent claims) input
+blocks the whole evaluation (INSUFFICIENT_EVIDENCE / CONFLICTING_EVIDENCE)
+before any numeric solve is attempted — never a fabricated substitute.
+
+Round-2 review fixed two further correctness gaps:
+
+  - A latest-date price group whose independent claims agree on the price
+    but declare DIFFERENT PriceAdjustmentBasis values is now itself
+    rejected (CONFLICTING_EVIDENCE, both observation_ids preserved as
+    evidence) — picking one member's basis by observation_id and
+    discarding the other's, as round-1 did, could silently corrupt the
+    market_price used, exactly the class of bug Phase 3 already fixed for
+    its own excess-return computation. All input-resolution control flow
+    now runs on a typed, internal `_ResolutionReason` enum rather than
+    substring-matching a human-readable note.
+  - Every numeric assumption/override is validated finite and
+    sign-appropriate eagerly (ReverseDCFConfigurationError) where that is
+    knowable from the assumptions alone (discount_rate > -1,
+    diluted_shares_override > 0, no NaN/inf anywhere); a non-positive or
+    non-finite value that only shows up in RESOLVED DATA (not an
+    override) is instead a GapStatus.INSUFFICIENT_EVIDENCE outcome; and
+    every valuation-function evaluation inside the solver itself is
+    wrapped so a division-by-zero, overflow, or NaN/inf result becomes an
+    explicit GapStatus.NUMERICAL_ERROR — never an uncaught exception or a
+    silently-propagating NaN.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import math
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Any, Mapping, Optional
+
+from investment_engine._immutable import deep_freeze
+from investment_engine.expectations.enums import GapStatus, TargetVariable
+from investment_engine.expectations.errors import ReverseDCFConfigurationError
+from investment_engine.expectations.expectations_gap import (
+    ExpectationsGap,
+    ExpectationsGapRepository,
+    SensitivityPoint,
+    SolverDiagnostics,
+)
+from investment_engine.point_in_time.data_health import DataHealthRunRepository, DataHealthStatus
+from investment_engine.point_in_time.metrics import (
+    MetricObservation,
+    MetricObservationRepository,
+    MetricValueCategory,
+)
+from investment_engine.point_in_time.temporal import require_timezone_aware
+from investment_engine.repricing.enums import PriceAdjustmentBasis, ValuationConsensusStatus
+from investment_engine.repricing.prices import PriceObservation, PriceObservationRepository
+
+MODEL_NAME = "REVERSE_DCF_TWO_STAGE_FLAT_MARGIN_V1"
+
+_SUITABLE_PRICE_BASES = {
+    PriceAdjustmentBasis.SPLIT_AND_DIVIDEND_ADJUSTED,
+    PriceAdjustmentBasis.SPLIT_ADJUSTED_ONLY,
+}
+
+_FIXED_ASSUMPTION_NAMES = {"discount_rate", "fixed_revenue_growth", "fixed_fcf_margin", "fixed_terminal_growth"}
+
+_TARGET_TO_FIXED_NAME = {
+    TargetVariable.REVENUE_GROWTH: "fixed_revenue_growth",
+    TargetVariable.FCF_MARGIN: "fixed_fcf_margin",
+    TargetVariable.TERMINAL_GROWTH: "fixed_terminal_growth",
+}
+
+_TARGET_TO_GAP_FIELD = {
+    TargetVariable.REVENUE_GROWTH: "implied_revenue_growth",
+    TargetVariable.FCF_MARGIN: "implied_margin",
+    TargetVariable.TERMINAL_GROWTH: "implied_terminal_growth",
+}
+
+
+class _ResolutionReason(Enum):
+    """Internal, typed classification of why one input (revenue, net_debt,
+    diluted_shares, or market_price) could not be resolved to a single
+    usable value — replaces round-1's fragile `"disagree" in note` string
+    matching (round-2 review) with an explicit enum the engine switches
+    on. Never exposed on ExpectationsGap itself; `GapStatus` is the
+    public, typed vocabulary the caller sees."""
+
+    MISSING = "MISSING"
+    VALUE_CONFLICT = "VALUE_CONFLICT"
+    BASIS_CONFLICT = "BASIS_CONFLICT"
+    UNSUITABLE_BASIS = "UNSUITABLE_BASIS"
+    NON_NUMERIC = "NON_NUMERIC"
+    NON_POSITIVE = "NON_POSITIVE"
+
+
+_CONFLICT_REASONS = {_ResolutionReason.VALUE_CONFLICT, _ResolutionReason.BASIS_CONFLICT}
+
+
+@dataclass(frozen=True)
+class ReverseDCFAssumptions:
+    """Every fixed input the model needs, explicit and caller-supplied.
+    Nothing here has an invented default that encodes an investment
+    judgment; `solver_tolerance`/`max_iterations`/`monotonicity_check_points`
+    are numerical-precision engineering knobs (not methodology), so they
+    alone carry sensible defaults."""
+
+    target_variable: TargetVariable
+    lower_bound: float
+    upper_bound: float
+
+    discount_rate: float
+    forecast_years: int
+
+    fixed_revenue_growth: float
+    fixed_fcf_margin: float
+    fixed_terminal_growth: float
+
+    revenue_metric_id: str = "REVENUE"
+    net_debt_metric_id: str = "NET_DEBT"
+    diluted_shares_metric_id: str = "DILUTED_SHARES_OUTSTANDING"
+
+    revenue_override: Optional[float] = None
+    net_debt_override: Optional[float] = None
+    diluted_shares_override: Optional[float] = None
+    market_price_override: Optional[float] = None
+
+    solver_tolerance: float = 1e-6
+    max_iterations: int = 200
+    monotonicity_check_points: int = 7
+
+    sensitivity_perturbations: Mapping[str, tuple[float, ...]] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        # Round-2 review: every caller-supplied numeric assumption (and
+        # override, if given) must be finite before anything else is
+        # checked — a NaN/inf slipping in here would otherwise poison
+        # every downstream comparison silently rather than crash loudly,
+        # which is worse. This is a pure assumptions-level check (no data
+        # involved), so it is a configuration error like the others.
+        for field_name in (
+            "lower_bound", "upper_bound", "discount_rate", "fixed_revenue_growth", "fixed_fcf_margin",
+            "fixed_terminal_growth", "solver_tolerance",
+        ):
+            value = getattr(self, field_name)
+            if not math.isfinite(value):
+                raise ReverseDCFConfigurationError(f"{field_name} must be a finite number, got {value!r}")
+        for field_name in ("revenue_override", "net_debt_override", "diluted_shares_override", "market_price_override"):
+            value = getattr(self, field_name)
+            if value is not None and not math.isfinite(value):
+                raise ReverseDCFConfigurationError(f"{field_name} must be a finite number, got {value!r}")
+
+        if self.lower_bound >= self.upper_bound:
+            raise ReverseDCFConfigurationError(
+                f"lower_bound ({self.lower_bound}) must be strictly less than upper_bound ({self.upper_bound})"
+            )
+        if self.forecast_years <= 0:
+            raise ReverseDCFConfigurationError(f"forecast_years must be positive, got {self.forecast_years}")
+        if self.solver_tolerance <= 0:
+            raise ReverseDCFConfigurationError(f"solver_tolerance must be positive, got {self.solver_tolerance}")
+        if self.max_iterations <= 0:
+            raise ReverseDCFConfigurationError(f"max_iterations must be positive, got {self.max_iterations}")
+        if self.monotonicity_check_points < 2:
+            raise ReverseDCFConfigurationError(
+                f"monotonicity_check_points must be >= 2, got {self.monotonicity_check_points}"
+            )
+        # discount_rate appears as (1 + discount_rate) in every
+        # denominator in the model; at exactly -1 that denominator is
+        # zero (a guaranteed ZeroDivisionError), and below -1 the sign
+        # alternates every period in a way no real discount rate models.
+        # Known purely from the assumption itself — a configuration error.
+        if self.discount_rate <= -1.0:
+            raise ReverseDCFConfigurationError(f"discount_rate must be greater than -1.0, got {self.discount_rate}")
+        # diluted_shares is a divisor in the final implied-price step; an
+        # overridden value's sign/zero-ness is known purely from the
+        # assumption itself (a data-SOURCED zero/negative share count is
+        # instead a GapStatus.INSUFFICIENT_EVIDENCE outcome — see
+        # _resolve_latest_metric_fact's require_positive handling).
+        if self.diluted_shares_override is not None and self.diluted_shares_override <= 0:
+            raise ReverseDCFConfigurationError(
+                f"diluted_shares_override must be positive, got {self.diluted_shares_override}"
+            )
+        # The discount rate must exceed every reachable terminal-growth
+        # value for the Gordon-growth terminal value to be defined. This
+        # depends only on the assumptions themselves (never on resolved
+        # data), so it is checked eagerly here rather than surfaced as a
+        # data-dependent GapStatus.
+        if self.target_variable is TargetVariable.TERMINAL_GROWTH:
+            if self.upper_bound >= self.discount_rate:
+                raise ReverseDCFConfigurationError(
+                    f"terminal_growth upper_bound ({self.upper_bound}) must be strictly less than "
+                    f"discount_rate ({self.discount_rate})"
+                )
+        elif self.fixed_terminal_growth >= self.discount_rate:
+            raise ReverseDCFConfigurationError(
+                f"fixed_terminal_growth ({self.fixed_terminal_growth}) must be strictly less than "
+                f"discount_rate ({self.discount_rate})"
+            )
+        for name in self.sensitivity_perturbations:
+            if name not in _FIXED_ASSUMPTION_NAMES:
+                raise ReverseDCFConfigurationError(
+                    f"sensitivity_perturbations key {name!r} is not a recognized fixed assumption name "
+                    f"({sorted(_FIXED_ASSUMPTION_NAMES)})"
+                )
+            if name == _TARGET_TO_FIXED_NAME[self.target_variable]:
+                raise ReverseDCFConfigurationError(
+                    f"cannot perturb {name!r} — it is the target_variable being solved for, not a fixed "
+                    "assumption in this evaluation"
+                )
+
+
+def _implied_price_per_share(
+    *,
+    base_revenue: float,
+    revenue_growth: float,
+    fcf_margin: float,
+    discount_rate: float,
+    terminal_growth: float,
+    forecast_years: int,
+    net_debt: float,
+    diluted_shares: float,
+) -> float:
+    pv_fcf_sum = 0.0
+    fcf_t = 0.0
+    for t in range(1, forecast_years + 1):
+        revenue_t = base_revenue * (1.0 + revenue_growth) ** t
+        fcf_t = revenue_t * fcf_margin
+        pv_fcf_sum += fcf_t / (1.0 + discount_rate) ** t
+    terminal_value = fcf_t * (1.0 + terminal_growth) / (discount_rate - terminal_growth)
+    pv_terminal = terminal_value / (1.0 + discount_rate) ** forecast_years
+    equity_value = pv_fcf_sum + pv_terminal - net_debt
+    return equity_value / diluted_shares
+
+
+def _value_for_target(
+    x: float,
+    *,
+    target_variable: TargetVariable,
+    base_revenue: float,
+    assumptions: ReverseDCFAssumptions,
+    net_debt: float,
+    diluted_shares: float,
+) -> float:
+    revenue_growth = x if target_variable is TargetVariable.REVENUE_GROWTH else assumptions.fixed_revenue_growth
+    fcf_margin = x if target_variable is TargetVariable.FCF_MARGIN else assumptions.fixed_fcf_margin
+    terminal_growth = x if target_variable is TargetVariable.TERMINAL_GROWTH else assumptions.fixed_terminal_growth
+    return _implied_price_per_share(
+        base_revenue=base_revenue,
+        revenue_growth=revenue_growth,
+        fcf_margin=fcf_margin,
+        discount_rate=assumptions.discount_rate,
+        terminal_growth=terminal_growth,
+        forecast_years=assumptions.forecast_years,
+        net_debt=net_debt,
+        diluted_shares=diluted_shares,
+    )
+
+
+def _safe_eval(f, x: float) -> Optional[float]:
+    """Evaluates `f(x)`, catching any arithmetic exception (division by
+    zero, overflow, ...) and rejecting a non-finite (NaN/inf) result.
+    Returns None on any such failure — the caller is responsible for
+    turning that into an explicit GapStatus.NUMERICAL_ERROR, never letting
+    a raw exception or a silently-propagating NaN escape the solver
+    (round-2 review)."""
+    try:
+        result = f(x)
+    except (ArithmeticError, ValueError):
+        return None
+    if not isinstance(result, (int, float)) or isinstance(result, bool):
+        return None
+    if not math.isfinite(result):
+        return None
+    return float(result)
+
+
+def _numerical_error(lower: float, upper: float, at: float) -> SolverDiagnostics:
+    return SolverDiagnostics(
+        converged=False, iterations_used=0, final_residual=None, bracket_lower=lower, bracket_upper=upper,
+        notes=f"the valuation function raised or produced a non-finite value at x={at!r}",
+    )
+
+
+def _solve_bisection(
+    f,
+    *,
+    lower: float,
+    upper: float,
+    target_value: float,
+    tolerance: float,
+    max_iterations: int,
+    monotonicity_check_points: int,
+) -> tuple[Optional[float], GapStatus, SolverDiagnostics]:
+    f_lower = _safe_eval(f, lower)
+    if f_lower is None:
+        return None, GapStatus.NUMERICAL_ERROR, _numerical_error(lower, upper, lower)
+    f_upper = _safe_eval(f, upper)
+    if f_upper is None:
+        return None, GapStatus.NUMERICAL_ERROR, _numerical_error(lower, upper, upper)
+
+    if f_lower == f_upper:
+        return (
+            None,
+            GapStatus.NON_CONVERGENT,
+            SolverDiagnostics(
+                converged=False, iterations_used=0, final_residual=None, bracket_lower=lower, bracket_upper=upper,
+                notes="the valuation function is constant across the supplied bounds; no root can be bracketed",
+            ),
+        )
+
+    increasing = f_upper > f_lower
+
+    # Round-1 safety net: this model is analytically monotonic in each of
+    # its three target variables (holding the others fixed, with a
+    # positive base_revenue and non-degenerate discount_rate), so true
+    # multiple roots should not arise — but a cheap empirical spot-check
+    # is kept as defense-in-depth rather than trusting the analytic
+    # argument silently. A caller-supplied bound spanning a genuinely
+    # non-monotonic region (e.g. via a future, different valuation model)
+    # is reported as AMBIGUOUS_SOLUTION, never bisected anyway.
+    step = (upper - lower) / (monotonicity_check_points - 1)
+    sample_values: list[float] = []
+    for i in range(monotonicity_check_points):
+        x = lower + i * step
+        value = _safe_eval(f, x)
+        if value is None:
+            return None, GapStatus.NUMERICAL_ERROR, _numerical_error(lower, upper, x)
+        sample_values.append(value)
+    for previous, current in zip(sample_values, sample_values[1:]):
+        if (increasing and current < previous) or (not increasing and current > previous):
+            return (
+                None,
+                GapStatus.AMBIGUOUS_SOLUTION,
+                SolverDiagnostics(
+                    converged=False, iterations_used=0, final_residual=None, bracket_lower=lower,
+                    bracket_upper=upper, notes="the valuation function is not monotonic across the supplied bounds",
+                ),
+            )
+
+    lo, hi = lower, upper
+    lo_residual, hi_residual = f_lower - target_value, f_upper - target_value
+
+    if lo_residual == 0:
+        return lo, GapStatus.SOLVED, SolverDiagnostics(True, 0, 0.0, lower, upper, "exact match at lower bound")
+    if hi_residual == 0:
+        return hi, GapStatus.SOLVED, SolverDiagnostics(True, 0, 0.0, lower, upper, "exact match at upper bound")
+
+    if (lo_residual > 0) == (hi_residual > 0):
+        # No sign change: the market price cannot be reproduced anywhere
+        # within the supplied bounds.
+        below = (increasing and lo_residual > 0) or (not increasing and lo_residual < 0)
+        status = GapStatus.NO_SOLUTION_BELOW_LOWER_BOUND if below else GapStatus.NO_SOLUTION_ABOVE_UPPER_BOUND
+        return (
+            None,
+            status,
+            SolverDiagnostics(
+                converged=False, iterations_used=0, final_residual=min(abs(lo_residual), abs(hi_residual)),
+                bracket_lower=lower, bracket_upper=upper,
+                notes="the valuation function does not bracket the market price within the supplied bounds",
+            ),
+        )
+
+    for iteration in range(1, max_iterations + 1):
+        mid = (lo + hi) / 2.0
+        mid_value = _safe_eval(f, mid)
+        if mid_value is None:
+            return None, GapStatus.NUMERICAL_ERROR, _numerical_error(lo, hi, mid)
+        mid_residual = mid_value - target_value
+        if abs(mid_residual) <= tolerance or (hi - lo) / 2.0 <= tolerance:
+            return (
+                mid,
+                GapStatus.SOLVED,
+                SolverDiagnostics(True, iteration, abs(mid_residual), lo, hi, "bisection converged"),
+            )
+        if (mid_residual > 0) == (lo_residual > 0):
+            lo, lo_residual = mid, mid_residual
+        else:
+            hi, hi_residual = mid, mid_residual
+
+    mid = (lo + hi) / 2.0
+    final_value = _safe_eval(f, mid)
+    final_residual = abs(final_value - target_value) if final_value is not None else None
+    return (
+        None,
+        GapStatus.NON_CONVERGENT,
+        SolverDiagnostics(
+            False, max_iterations, final_residual, lo, hi,
+            "max_iterations exhausted without meeting solver_tolerance",
+        ),
+    )
+
+
+def _values_conflict(values: list[Any]) -> bool:
+    if len(values) <= 1:
+        return False
+    first = values[0]
+    return any(v != first for v in values[1:])
+
+
+def _resolve_latest_metric_fact(
+    metric_observations: MetricObservationRepository,
+    metric_id: str,
+    company_id: str,
+    as_of: dt.datetime,
+    *,
+    require_positive: bool = False,
+) -> tuple[Optional[MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
+    """Returns (observation, reason, note, candidate_ids). `observation` is
+    None if the metric could not be resolved to a single usable value;
+    `reason`/`note` explain why — only ever consulted when `observation`
+    is None. `candidate_ids` names every observation_id that was actually
+    considered for the latest period, populated on BOTH success and
+    failure, so a caller can preserve evidence even for a blocked
+    evaluation (round-2 review)."""
+    facts = [
+        o
+        for o in metric_observations.research_as_of(metric_id, company_id, as_of)
+        if o.category is MetricValueCategory.FACT
+    ]
+    if not facts:
+        return (
+            None, _ResolutionReason.MISSING,
+            f"no FACT observation for metric_id={metric_id!r} is visible as of the query time", (),
+        )
+    latest_effective_at = max(o.effective_at for o in facts)
+    latest_group = [o for o in facts if o.effective_at == latest_effective_at]
+    candidate_ids = tuple(sorted(o.observation_id for o in latest_group))
+    if _values_conflict([o.reported_value for o in latest_group]):
+        return (
+            None, _ResolutionReason.VALUE_CONFLICT,
+            f"independent FACT observations for metric_id={metric_id!r} disagree for the latest period",
+            candidate_ids,
+        )
+    representative = sorted(latest_group, key=lambda o: o.observation_id)[0]
+    value = representative.reported_value
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
+        return (
+            None, _ResolutionReason.NON_NUMERIC,
+            f"metric_id={metric_id!r}'s latest value is not a finite number", candidate_ids,
+        )
+    if require_positive and value <= 0:
+        return (
+            None, _ResolutionReason.NON_POSITIVE,
+            f"metric_id={metric_id!r}'s latest value ({value!r}) must be positive", candidate_ids,
+        )
+    return representative, None, "", candidate_ids
+
+
+def _resolve_latest_price(
+    prices: PriceObservationRepository, security_id: str, as_of: dt.datetime
+) -> tuple[Optional[PriceObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
+    """Same (observation, reason, note, candidate_ids) contract as
+    _resolve_latest_metric_fact. Round-2 review: a latest-date group whose
+    members agree on price but declare DIFFERENT PriceAdjustmentBasis
+    values is itself unusable — picking one member's basis and discarding
+    the others' would silently corrupt whichever basis turned out to be
+    wrong, exactly the bug Phase 3 fixed for its own basis-consistency
+    check (see repricing_engine.py's _group_adjustment_basis)."""
+    observations = prices.research_as_of(security_id, as_of)
+    if not observations:
+        return None, _ResolutionReason.MISSING, "no price observation is visible for this security as of the query time", ()
+    latest_date = max(o.trading_date for o in observations)
+    latest_group = [o for o in observations if o.trading_date == latest_date]
+    candidate_ids = tuple(sorted(o.observation_id for o in latest_group))
+    if _values_conflict([o.close_price for o in latest_group]):
+        return (
+            None, _ResolutionReason.VALUE_CONFLICT,
+            "independent price observations disagree for the latest available trading date", candidate_ids,
+        )
+    bases = {o.adjustment_basis for o in latest_group}
+    if len(bases) != 1:
+        return (
+            None, _ResolutionReason.BASIS_CONFLICT,
+            "independent price observations for the latest available trading date agree on price but "
+            "declare different adjustment_basis values", candidate_ids,
+        )
+    basis = next(iter(bases))
+    if basis not in _SUITABLE_PRICE_BASES:
+        return (
+            None, _ResolutionReason.UNSUITABLE_BASIS,
+            f"the latest price's adjustment_basis ({basis.value}) is unsuitable", candidate_ids,
+        )
+    representative = sorted(latest_group, key=lambda o: o.observation_id)[0]
+    if not math.isfinite(representative.close_price):
+        return None, _ResolutionReason.NON_NUMERIC, "the latest price is not a finite number", candidate_ids
+    return representative, None, "", candidate_ids
+
+
+class ReverseDCFEngine:
+    """Orchestrates one deterministic §24/§25 reverse-DCF evaluation.
+
+    Reuses Phase 1's MetricObservationRepository (for revenue/net_debt/
+    diluted shares — company "fundamentals" facts, §17) and Phase 3's
+    PriceObservationRepository (for market_price) directly, unmodified —
+    the same "build on the frozen foundation" pattern every phase has
+    used. Never imports investment_engine.change_discovery.
+    """
+
+    def __init__(
+        self,
+        *,
+        metric_observations: MetricObservationRepository,
+        prices: PriceObservationRepository,
+        data_health: DataHealthRunRepository,
+        expectations_gaps: ExpectationsGapRepository,
+        methodology_version: str,
+        run_id: str,
+    ) -> None:
+        self._metric_observations = metric_observations
+        self._prices = prices
+        self._data_health = data_health
+        self._expectations_gaps = expectations_gaps
+        self._methodology_version = methodology_version
+        self._run_id = run_id
+        self._seq = 0
+
+    def evaluate(
+        self,
+        *,
+        company_id: str,
+        security_id: str,
+        as_of: dt.datetime,
+        assumptions: ReverseDCFAssumptions,
+        detected_at: Optional[dt.datetime] = None,
+    ) -> ExpectationsGap:
+        require_timezone_aware("as_of", as_of)
+        detected_at = detected_at if detected_at is not None else as_of
+        require_timezone_aware("detected_at", detected_at)
+
+        # AmbiguousRevisionError from any repository call below is
+        # deliberately never caught here — a genuine simultaneous-revision
+        # ambiguity must propagate, not be silently absorbed (same
+        # invariant every prior phase preserves).
+        health_run = self._data_health.latest_as_of(as_of)
+        data_health_status = health_run.status if health_run is not None else None
+        if data_health_status is DataHealthStatus.INVALID:
+            return self._store(
+                company_id=company_id, security_id=security_id, as_of=as_of, detected_at=detected_at,
+                assumptions=assumptions, gap_status=GapStatus.DATA_UNHEALTHY, data_health_status=data_health_status,
+                market_price=None, market_price_source_id=None, evidence=(),
+                uncertainty=SolverDiagnostics(False, 0, None, None, None, "blocked: data health is INVALID"),
+            )
+
+        revenue_obs, revenue_reason, revenue_note, revenue_ids = self._resolve_or_override(
+            assumptions.revenue_override, self._metric_observations, assumptions.revenue_metric_id,
+            company_id, as_of,
+        )
+        net_debt_obs, net_debt_reason, net_debt_note, net_debt_ids = self._resolve_or_override(
+            assumptions.net_debt_override, self._metric_observations, assumptions.net_debt_metric_id,
+            company_id, as_of,
+        )
+        shares_obs, shares_reason, shares_note, shares_ids = self._resolve_or_override(
+            assumptions.diluted_shares_override, self._metric_observations, assumptions.diluted_shares_metric_id,
+            company_id, as_of, require_positive=True,
+        )
+
+        price_obs: Optional[PriceObservation] = None
+        price_reason: Optional[_ResolutionReason] = None
+        price_note = ""
+        price_ids: tuple[str, ...] = ()
+        if assumptions.market_price_override is None:
+            price_obs, price_reason, price_note, price_ids = _resolve_latest_price(self._prices, security_id, as_of)
+
+        resolutions = [
+            ("revenue", revenue_obs, revenue_reason, revenue_note, revenue_ids, assumptions.revenue_override),
+            ("net_debt", net_debt_obs, net_debt_reason, net_debt_note, net_debt_ids, assumptions.net_debt_override),
+            (
+                "diluted_shares", shares_obs, shares_reason, shares_note, shares_ids,
+                assumptions.diluted_shares_override,
+            ),
+            ("market_price", price_obs, price_reason, price_note, price_ids, assumptions.market_price_override),
+        ]
+
+        # Round-2 review: control flow is now driven by the typed
+        # _ResolutionReason each helper returns, never by substring
+        # matching on a human-readable note. Evidence is preserved even
+        # for a FAILED resolution — the candidate observation_ids that
+        # were actually considered (e.g. both sides of a basis conflict)
+        # are recorded, not just the ones that successfully resolved.
+        failed = [(name, reason, note, ids) for name, obs, reason, note, ids, override in resolutions if obs is None and override is None]
+        conflict_entry = next((entry for entry in failed if entry[1] in _CONFLICT_REASONS), None)
+        blocking_entry = conflict_entry or (failed[0] if failed else None)
+
+        evidence_ids: set[str] = set()
+        for _name, obs, _reason, _note, ids, override in resolutions:
+            if override is not None:
+                continue
+            if obs is not None:
+                evidence_ids.add(obs.observation_id)
+            else:
+                evidence_ids.update(ids)
+        evidence_so_far = tuple(sorted(evidence_ids))
+
+        if blocking_entry is not None:
+            _name, _reason, note, _ids = blocking_entry
+            gap_status = GapStatus.CONFLICTING_EVIDENCE if conflict_entry is not None else GapStatus.INSUFFICIENT_EVIDENCE
+            if assumptions.market_price_override is not None:
+                blocked_market_price = assumptions.market_price_override
+            elif price_obs is not None:
+                blocked_market_price = price_obs.close_price
+            else:
+                blocked_market_price = None
+            return self._store(
+                company_id=company_id, security_id=security_id, as_of=as_of, detected_at=detected_at,
+                assumptions=assumptions, gap_status=gap_status, data_health_status=data_health_status,
+                market_price=blocked_market_price,
+                market_price_source_id=price_obs.observation_id if price_obs else None,
+                evidence=evidence_so_far,
+                uncertainty=SolverDiagnostics(False, 0, None, None, None, f"blocked: {note}"),
+            )
+
+        base_revenue = assumptions.revenue_override if assumptions.revenue_override is not None else revenue_obs.reported_value
+        net_debt = assumptions.net_debt_override if assumptions.net_debt_override is not None else net_debt_obs.reported_value
+        diluted_shares = assumptions.diluted_shares_override if assumptions.diluted_shares_override is not None else shares_obs.reported_value
+        market_price = assumptions.market_price_override if assumptions.market_price_override is not None else price_obs.close_price
+        market_price_source_id = price_obs.observation_id if (price_obs is not None and assumptions.market_price_override is None) else None
+
+        def value_fn(x: float, *, override_assumptions: ReverseDCFAssumptions = assumptions) -> float:
+            return _value_for_target(
+                x, target_variable=override_assumptions.target_variable, base_revenue=base_revenue,
+                assumptions=override_assumptions, net_debt=net_debt, diluted_shares=diluted_shares,
+            )
+
+        solved_x, gap_status, diagnostics = _solve_bisection(
+            value_fn, lower=assumptions.lower_bound, upper=assumptions.upper_bound, target_value=market_price,
+            tolerance=assumptions.solver_tolerance, max_iterations=assumptions.max_iterations,
+            monotonicity_check_points=assumptions.monotonicity_check_points,
+        )
+
+        sensitivity_ranges = self._compute_sensitivity(
+            assumptions=assumptions, base_revenue=base_revenue, net_debt=net_debt, diluted_shares=diluted_shares,
+            market_price=market_price,
+        )
+
+        return self._store(
+            company_id=company_id, security_id=security_id, as_of=as_of, detected_at=detected_at,
+            assumptions=assumptions, gap_status=gap_status, data_health_status=data_health_status,
+            market_price=market_price, market_price_source_id=market_price_source_id,
+            evidence=evidence_so_far, uncertainty=diagnostics, solved_x=solved_x,
+            base_revenue=base_revenue, net_debt=net_debt, diluted_shares=diluted_shares,
+            sensitivity_ranges=sensitivity_ranges,
+        )
+
+    def _resolve_or_override(
+        self, override: Optional[float], metric_observations: MetricObservationRepository, metric_id: str,
+        company_id: str, as_of: dt.datetime, *, require_positive: bool = False,
+    ) -> tuple[Optional[MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
+        if override is not None:
+            return None, None, "", ()
+        return _resolve_latest_metric_fact(
+            metric_observations, metric_id, company_id, as_of, require_positive=require_positive
+        )
+
+    def _compute_sensitivity(
+        self, *, assumptions: ReverseDCFAssumptions, base_revenue: float, net_debt: float, diluted_shares: float,
+        market_price: float,
+    ) -> tuple[SensitivityPoint, ...]:
+        points: list[SensitivityPoint] = []
+        for assumption_name, alt_values in assumptions.sensitivity_perturbations.items():
+            for alt_value in alt_values:
+                try:
+                    perturbed = _replace_fixed_assumption(assumptions, assumption_name, alt_value)
+                except ReverseDCFConfigurationError:
+                    # A perturbation that makes the assumptions
+                    # self-contradictory (e.g. pushing discount_rate down
+                    # to/through terminal_growth) is reported AS a
+                    # sensitivity finding, not a crash — this is exactly
+                    # the case GapStatus.INFEASIBLE_ASSUMPTIONS exists for.
+                    points.append(
+                        SensitivityPoint(
+                            perturbed_assumption=assumption_name, perturbed_value=alt_value,
+                            resulting_status=GapStatus.INFEASIBLE_ASSUMPTIONS, resulting_solved_value=None,
+                        )
+                    )
+                    continue
+
+                def perturbed_value_fn(x: float, *, _perturbed: ReverseDCFAssumptions = perturbed) -> float:
+                    return _value_for_target(
+                        x, target_variable=_perturbed.target_variable, base_revenue=base_revenue,
+                        assumptions=_perturbed, net_debt=net_debt, diluted_shares=diluted_shares,
+                    )
+
+                solved_x, status, _diagnostics = _solve_bisection(
+                    perturbed_value_fn, lower=perturbed.lower_bound, upper=perturbed.upper_bound,
+                    target_value=market_price, tolerance=perturbed.solver_tolerance,
+                    max_iterations=perturbed.max_iterations,
+                    monotonicity_check_points=perturbed.monotonicity_check_points,
+                )
+                points.append(
+                    SensitivityPoint(
+                        perturbed_assumption=assumption_name, perturbed_value=alt_value, resulting_status=status,
+                        resulting_solved_value=solved_x if status is GapStatus.SOLVED else None,
+                    )
+                )
+        return tuple(points)
+
+    def _store(
+        self,
+        *,
+        company_id: str,
+        security_id: str,
+        as_of: dt.datetime,
+        detected_at: dt.datetime,
+        assumptions: ReverseDCFAssumptions,
+        gap_status: GapStatus,
+        data_health_status,
+        market_price: Optional[float],
+        market_price_source_id: Optional[str],
+        evidence: tuple[str, ...],
+        uncertainty: SolverDiagnostics,
+        solved_x: Optional[float] = None,
+        base_revenue: Optional[float] = None,
+        net_debt: Optional[float] = None,
+        diluted_shares: Optional[float] = None,
+        sensitivity_ranges: tuple[SensitivityPoint, ...] = (),
+    ) -> ExpectationsGap:
+        self._seq += 1
+        gap_id = f"{self._run_id}-gap-{self._seq}"
+
+        implied_revenue_growth: Optional[float] = None
+        implied_margin: Optional[float] = None
+        implied_terminal_growth: Optional[float] = None
+        solved_variable: Optional[TargetVariable] = None
+
+        if gap_status is GapStatus.SOLVED:
+            solved_variable = assumptions.target_variable
+            field_name = _TARGET_TO_GAP_FIELD[assumptions.target_variable]
+            values = {
+                "implied_revenue_growth": assumptions.fixed_revenue_growth,
+                "implied_margin": assumptions.fixed_fcf_margin,
+                "implied_terminal_growth": assumptions.fixed_terminal_growth,
+            }
+            values[field_name] = solved_x
+            implied_revenue_growth = values["implied_revenue_growth"]
+            implied_margin = values["implied_margin"]
+            implied_terminal_growth = values["implied_terminal_growth"]
+
+        assumptions_record: Mapping[str, Any] = deep_freeze(
+            {
+                "target_variable": assumptions.target_variable.value,
+                "lower_bound": assumptions.lower_bound,
+                "upper_bound": assumptions.upper_bound,
+                "discount_rate": assumptions.discount_rate,
+                "forecast_years": assumptions.forecast_years,
+                "fixed_revenue_growth": assumptions.fixed_revenue_growth,
+                "fixed_fcf_margin": assumptions.fixed_fcf_margin,
+                "fixed_terminal_growth": assumptions.fixed_terminal_growth,
+                "revenue_metric_id": assumptions.revenue_metric_id,
+                "net_debt_metric_id": assumptions.net_debt_metric_id,
+                "diluted_shares_metric_id": assumptions.diluted_shares_metric_id,
+                "solver_tolerance": assumptions.solver_tolerance,
+                "max_iterations": assumptions.max_iterations,
+                "monotonicity_check_points": assumptions.monotonicity_check_points,
+                "base_revenue": base_revenue,
+                "net_debt": net_debt,
+                "diluted_shares": diluted_shares,
+            }
+        )
+
+        gap = ExpectationsGap(
+            expectations_gap_id=gap_id,
+            run_id=self._run_id,
+            methodology_version=self._methodology_version,
+            model_name=MODEL_NAME,
+            company_id=company_id,
+            security_id=security_id,
+            as_of_time=as_of,
+            detected_at=detected_at,
+            market_price=market_price,
+            market_price_source_id=market_price_source_id,
+            target_variable=assumptions.target_variable,
+            solved_variable=solved_variable,
+            implied_revenue_growth=implied_revenue_growth,
+            implied_margin=implied_margin,
+            implied_terminal_growth=implied_terminal_growth,
+            other_implied_variables={},
+            consensus_forecast=None,
+            internal_base_case=None,
+            implied_vs_consensus=None,
+            implied_vs_internal=None,
+            consensus_and_internal_status=ValuationConsensusStatus.NOT_YET_ASSESSED,
+            sensitivity_ranges=sensitivity_ranges,
+            evidence=evidence,
+            assumptions=assumptions_record,
+            uncertainty=uncertainty,
+            gap_status=gap_status,
+            data_health_status=data_health_status,
+        )
+        self._expectations_gaps.add(gap)
+        return gap
+
+
+def _replace_fixed_assumption(
+    assumptions: ReverseDCFAssumptions, name: str, value: float
+) -> ReverseDCFAssumptions:
+    from dataclasses import replace
+
+    return replace(assumptions, **{name: value})

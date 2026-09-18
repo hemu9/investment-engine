@@ -24,9 +24,22 @@ The repository contains exactly four files:
 | `docs/IMPLEMENTATION_PLAN.md` | Pre-implementation understanding/planning artifact produced against the spec, subsequently revised per `docs/PLAN_REVIEW_PROMPT.md` |
 | `docs/PLAN_REVIEW_PROMPT.md` | A one-time review instruction that requested specific corrections to `IMPLEMENTATION_PLAN.md`; those corrections have been applied |
 
+## Current repository state for the V2.2 review
+
+The greenfield finding above is the original Phase 0 baseline, not the current checkout. Since that audit, the repository has completed and committed the Phase 0.5/1/2/3 implementation sequence:
+
+- Phase 0.5 external-component evaluation framework;
+- Phase 1 point-in-time data foundation;
+- Phase 2 deterministic Change Discovery;
+- Phase 3 deterministic Repricing.
+
+Phase 4 Reverse Expectations work is present in the working tree but is not part of the current `HEAD` commit at the time of this review. The V2.2 documentation pass does not modify that code or its tests. The existing Phase 3 checkpoint explicitly records that corporate actions are not yet consulted directly; the proposed V2.2 market-truth layer therefore remains a later evaluation/data-foundation extension rather than a claim about current implementation coverage.
+
+No legacy system, service, database or migration source has been discovered. The repository remains a greenfield build with completed increments, not a replacement of an older production system.
+
 **This document does not invent legacy systems, services, databases, or technical debt.** None exist. Manufacturing findings to fill out a conventional "audit" template would violate `CLAUDE.md`'s prohibition on fabricating facts to complete a workflow (§3.3 of the spec applies this principle to data; the same discipline applies here to this document).
 
-## Component-by-component classification
+## Component-by-component classification at the original Phase 0 baseline
 
 Per §73/§79's required classification (KEEP / REFACTOR / MIGRATE / REPLACE / DELETE / NEEDS REVIEW):
 
@@ -41,6 +54,8 @@ Per §73/§79's required classification (KEEP / REFACTOR / MIGRATE / REPLACE / D
 ## Consequence for `migration_plan.md`
 
 Because there is no existing system, there is no legacy data to migrate, no cutover to sequence, and no decommissioning to plan. `docs/migration_plan.md` accordingly documents the **build sequencing** from an empty repository to Phase 1 completion (per §73's build order), not a migration from a prior implementation. This is stated explicitly there to avoid implying a migration exists where none does.
+
+That finding remains true about legacy migration. It does not mean the current incremental implementation should be discarded or rebuilt. The current plan extends the existing Phase 0.5/1/2/3 boundaries and treats the V2.2 additions as later, phase-local capabilities.
 
 ## Unresolved items
 

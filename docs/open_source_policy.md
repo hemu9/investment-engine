@@ -1,6 +1,6 @@
 # Open-Source & External Component Policy
 
-**Phase:** 0 deliverable. This document *defines* the Phase 0.5 mechanism required by §73/§79 ("build the mechanism first," "do not yet adopt an open-source package merely because it appears useful"); it does not itself constitute starting Phase 0.5 implementation, which has not begun (see `docs/migration_plan.md`). **Source of truth:** `docs/ENGINE_SPEC.md` §10-14. Consistent with `docs/target_architecture.md` §6 and `docs/IMPLEMENTATION_PLAN.md`.
+**Phase:** 0 governance document, maintained through the V2.2 review. The Phase 0.5 mechanism now exists in the current repository; this policy still does not approve any external component. **Source of truth:** `docs/ENGINE_SPEC.md` §10-14 and proposed §81. Consistent with `docs/target_architecture.md` §6/§9 and `docs/IMPLEMENTATION_PLAN.md`.
 
 This document defines the policy and mechanism for admitting external code into the system. **It does not adopt, approve, or pre-select any specific library.** No library named anywhere in this document (or in `ENGINE_SPEC.md` §10, which lists examples like EdgarTools, OpenBB, FinRobot, Qlib, TradingAgents, FinMem, LEAN) is thereby approved for use. Provider/library selection remains open (`docs/IMPLEMENTATION_PLAN.md` ambiguity #1).
 
@@ -145,6 +145,18 @@ judgments → compare forecasts → compare costs → compare disagreement
 ```
 
 Model versions are pinned wherever possible (§59). This policy document treats "which external component" and "which model version" as the same governance question with the same answer: nothing material is silently swapped in.
+
+## 6.1 V2.2 admission implications
+
+An external data, valuation, backtesting or evaluation component must be assessed against the repository's temporal and evaluation contracts before it enters a material workflow. Where relevant, the candidate must preserve:
+
+- stable security identity and corporate-action/delisting outcomes;
+- public-availability uncertainty separately from system ingestion/recording time;
+- source and evidence lineage, including derivative reporting and dependence groups;
+- decision/execution timing and the entry-price convention used for evaluation;
+- explicit missing, underidentified, error and unavailable states.
+
+An external component may supply data, parsing, calculations or comparison results, but cannot choose the objective hierarchy, define investment truth, select a favorable reference class, collapse an expectation surface to one scalar, or turn a human decision into an automated action. These are contract and methodology boundaries, not features to be delegated to a popular library.
 
 ## 7. What this document does not decide
 

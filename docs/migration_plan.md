@@ -1,22 +1,22 @@
 # Migration Plan
 
-**Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`. Consistent with `docs/current_system_audit.md`, `docs/IMPLEMENTATION_PLAN.md`, and `docs/target_architecture.md`.
+**Phase:** 0 design document, maintained through the V2.2 review (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`. Consistent with `docs/current_system_audit.md`, `docs/IMPLEMENTATION_PLAN.md`, and `docs/target_architecture.md`.
 
 ## There is no migration
 
 `docs/current_system_audit.md` establishes that this repository contains no prior implementation: no application code, no database, no services, no data, no dependencies. There is nothing to migrate, no legacy system to decommission, and no cutover to sequence. A conventional "migration plan" that invented phased data migrations, dual-write periods, or legacy-system sunset dates would be fabricating requirements that do not exist, which this document does not do.
 
-What this document instead provides, to satisfy the spirit of §79's request (a plan for getting from current state to target state), is the **build sequencing plan** from an empty repository to the target architecture in `docs/target_architecture.md` — i.e., a restatement of `ENGINE_SPEC.md` §73's build order, scoped to what is actually being asked for right now.
+What this document instead provides, to satisfy the spirit of §79's request (a plan for getting from current state to target state), is the **build sequencing plan** from the original empty repository through the current incremental implementation and the remaining target architecture in `docs/target_architecture.md`. It is a sequencing plan, not a claim that the current checkout is still empty.
 
 ## Build sequence (from `ENGINE_SPEC.md` §73, restated for this repo's actual starting point)
 
 | Step | Scope | Status |
 |---|---|---|
 | Phase 0 | Existing-system audit | **Done** — `docs/current_system_audit.md` (finding: greenfield) |
-| Phase 0 (docs) | `current_system_audit.md`, `target_architecture.md`, `migration_plan.md`, `data_model.md`, `open_source_policy.md`, `security.md` | **In progress — this batch of six documents** |
-| Phase 0.5 | External component framework (`ExternalComponentAdapter`, `AcceptanceSuite`, `ShadowComparator`, `ComponentEvaluationReport`) — mechanism only, no library integrated | **Not started** (explicitly out of scope for this task per user instruction) |
-| Phase 1 | Point-in-time data foundation: entity IDs, universe snapshots, raw source store, provenance, bitemporal fields, metric observations, data-health framework, leakage tests | **Not started** |
-| Phase 2–15 | Per §73: Change Discovery → Repricing → Reverse Expectations → Structured Research → Reference Classes → EV-of-Information → Underwriting/Forecasts → Decision Journal/Counterfactuals → Portfolio Risk → Outcome Evaluation → Mispricing Engine → Cross-Company Graph → Judgment Dataset → Learned Models | **Not started** |
+| Phase 0 (docs) | `current_system_audit.md`, `target_architecture.md`, `migration_plan.md`, `data_model.md`, `open_source_policy.md`, `security.md` | **Done; maintained as design documents** |
+| Phase 0.5 | External component framework (`ExternalComponentAdapter`, `AcceptanceSuite`, `ShadowComparator`, `ComponentEvaluationReport`) — mechanism only, no library integrated | **Done** in the current repository |
+| Phase 1 | Point-in-time data foundation: entity IDs, universe snapshots, raw source store, provenance, bitemporal fields, metric observations, data-health framework, leakage tests | **Done** in the current repository |
+| Phase 2–15 | Per §73 and proposed §81.16: Change Discovery → Repricing → Reverse Expectations → Structured Research → Reference Classes → EV-of-Information → Underwriting/Forecasts → Decision Journal/Counterfactuals → Portfolio Risk → Outcome Evaluation → Mispricing Engine → Cross-Company Graph → Judgment Dataset → Learned Models | **Later phases; Phase 2/3 are complete in the current repository, with Phase 4 work in the working tree** |
 
 No step in this table is a "migration" in the conventional sense (moving existing data/traffic from an old system to a new one). Each step is new construction.
 
@@ -30,4 +30,14 @@ Per `CLAUDE.md`'s engineering principles ("make small reversible changes") and �
 
 ## Unresolved items
 
-None specific to this document. See `docs/IMPLEMENTATION_PLAN.md` §9 for the centrally tracked list of open methodology and architecture ambiguities (#1–#17), none of which are resolved here.
+None specific to this document. See `docs/IMPLEMENTATION_PLAN.md` §9 and proposed §81 for the centrally tracked open methodology and architecture questions; none are resolved here.
+
+
+## V2.1 validated-asymmetry sequencing note
+
+The methodology amendment does not change Phase 1 scope. Its data requirements ride on the existing point-in-time/provenance foundation. The actual survival/validation analysis is introduced in Phase 5 and the combined validated-asymmetry underwriting state in Phase 8, with incremental-value evaluation in Phase 11. This preserves the current build order and avoids prematurely turning Phase 1 into a stock-scoring implementation.
+
+
+## Proposed V2.2 sequencing note
+
+The adversarial design review extends the existing interfaces rather than creating a parallel pipeline. Proposed §81 stages availability uncertainty, evidence lineage and corporate-action-ready outcome interfaces around the existing foundation; event timing and underidentified expectations at Phases 3–4; validation economics and reference-class controls at Phases 5–6; research latency and selection-bias controls at Phase 7; scenario completeness and thesis horizons at Phase 8; executable-time and attainable-return context at Phase 9; joint stress at Phase 10; and market-truth, factor attribution, rolling walk-forward evaluation and lockbox governance at Phase 11. The detailed choices remain phase-local and methodology-controlled.

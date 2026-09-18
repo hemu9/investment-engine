@@ -96,6 +96,14 @@ Keep discovery separate from final investment judgment.
 
 A high score is evidence for further investigation, not proof that an investment should be made.
 
+Validated-asymmetry methodology is a hard requirement:
+- prestigious names, passive ownership, or generic institutional ownership are not strong validation by themselves;
+- store the underlying relationship/commitment evidence and point-in-time status;
+- de-duplicate correlated validators;
+- high theoretical upside cannot bypass the survival/reality gate;
+- strong validation does not imply a good investment if the evidence is already priced in;
+- `EMERGING_VALIDATION` remains researchable rather than being discarded.
+
 Store enough information to reproduce historical decisions and evaluate whether the process actually added value.
 
 ## Change control

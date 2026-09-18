@@ -1,9 +1,15 @@
 # Automated Investment Research & Decision Engine
-## Consolidated V2.0 Implementation Specification
+## Consolidated V2.1 Implementation Specification with Proposed V2.2 Design Addendum
 
 **Status:** Target architecture  
 **Purpose:** Claude Code implementation specification  
 **Primary objective:** Build a continuously improving, point-in-time investment research and decision-support system for U.S.-listed equities.
+
+**V2.1 methodology amendment:** Adds the Survival / Reality Gate, External Validation Assessment, and Validated-Asymmetry Classification. This amendment is explicitly user-authorized and must be treated as binding methodology, not an optional implementation heuristic.
+
+**V2.2 design review status:** The adversarial design review is incorporated below as a proposed architecture and evaluation addendum. `methodology_v2.1` remains the active methodology version until the human approves the V2.2 RFC in `docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`. Proposed controls may be implemented as infrastructure and tests only where they do not activate an unapproved investment rule.
+
+**Temporal naming note:** Older schemas in this specification use `available_at` as a shorthand. The canonical Phase 1 field vocabulary is defined in `docs/data_model.md` §2: `source_published_at`, `publicly_available_at` (or its uncertainty envelope), `ingested_at`, `recorded_at`, and the two supersession fields. The detailed data model governs where the shorthand is ambiguous.
 
 ---
 
@@ -11,7 +17,7 @@
 
 Build a system that answers:
 
-> **What is materially changing, what is materially mispriced, why might the market be wrong, what would have to happen for us to be right or wrong, how much is already priced in, what information should we obtain next, and how should new evidence change an existing decision?**
+> **What is materially changing, what is materially mispriced, why might the market be wrong, what would have to happen for us to be right or wrong, how much is already priced in, what independent external evidence validates the thesis, who has meaningful skin in the game, what information should we obtain next, and how should new evidence change an existing decision?**
 
 The system should improve because it accumulates:
 
@@ -107,9 +113,12 @@ Important records therefore require:
 
 ```text
 effective_at
-available_at
+source_published_at
+publicly_available_at or an availability envelope
+ingested_at
 recorded_at
-superseded_at
+superseded_publicly_at
+superseded_in_system_at
 ```
 
 Historical evaluation must not access future:
@@ -320,13 +329,19 @@ The four workflows share:
 ```text
 POINT-IN-TIME DATA PLATFORM
 EVIDENCE / PROVENANCE LAYER
+EVIDENCE LINEAGE / DEPENDENCE GRAPH
 CAUSAL GRAPH
 REFERENCE CLASS LIBRARY
 FORECAST LEDGER
 EXPECTATION CALENDAR
 DECISION JOURNAL
 OUTCOME EVALUATION
+MARKET-TRUTH / SECURITY OUTCOME LAYER
 JUDGMENT DATASET
+EXPERIMENT / METHODOLOGY-TRIAL LEDGER
+SURVIVAL / REALITY GATE
+EXTERNAL VALIDATION EVIDENCE
+VALIDATED-ASYMMETRY CLASSIFICATION
 SYSTEM BENCHMARKS
 MODEL EVALUATION
 DATA HEALTH
@@ -483,9 +498,74 @@ Every factual claim must preserve:
 source_id
 source_type
 source_date
-available_at
+source_published_at
+publicly_available_at or an availability envelope
 document_location
 ```
+
+## 9.1 External validation is evidence, not a prestige score
+
+The system must explicitly distinguish **independent validation with economic or reputational exposure** from generic institutional presence.
+
+Examples of weak evidence by itself:
+
+```text
+passive index ownership
+generic institutional ownership
+a famous fund name with no known diligence depth
+an underwriter/auditor name alone
+a historical VC backer that has substantially exited
+management claims that a prestigious counterparty is interested
+```
+
+Potentially stronger evidence, subject to source verification and context:
+
+```text
+meaningful current specialist-VC ownership
+board involvement by a domain-relevant investor
+recent insider or strategic-investor capital at an economically meaningful size
+credible third-party technical validation
+customer pilot with disclosed scope
+commercial deployment
+material signed revenue contract
+non-cancellable / take-or-pay customer commitment
+multiple independent sophisticated customers committing capital
+```
+
+The engine must never convert a prestigious name into a strong validation conclusion without storing the underlying evidence.
+
+For each validator relationship preserve, where knowable:
+
+```text
+validator_id
+validator_type
+domain_relevance
+relationship_type
+relationship_start
+relationship_end
+current_status
+diligence_depth
+economic_exposure
+reputational_exposure
+recency
+source_ids
+independence_group
+confidence
+```
+
+Correlated evidence must be de-duplicated. One counterparty acting as investor + customer + board observer is not three independent validators.
+
+An undisclosed/unnamed counterparty may still provide strong **economic validation** when contractual terms are source-grounded (for example, material committed revenue, deposits, minimum purchases or take-or-pay economics). In that case:
+
+```text
+validator_id = UNKNOWN / UNDISCLOSED
+identity_prestige_credit = NONE
+contract_economic_evidence = assessed from disclosed terms
+```
+
+The system must not infer a famous counterparty identity merely from deal size, industry clues or management hints. If identity is later disclosed, record a new point-in-time relationship/version; do not retroactively give historical runs information that was unavailable then.
+
+Validation evidence is point-in-time. Historical runs may use only relationships and commitments known at that timestamp.
 
 ---
 
@@ -837,7 +917,7 @@ ChangeCandidate:
 
     detected_at
     event_time
-    available_at
+    publicly_available_at
 
     change_family
     change_summary
@@ -1383,9 +1463,9 @@ cost
 
 ---
 
-# 35. Three-dimensional conviction model
+# 35. Conviction and validated-asymmetry model
 
-Do not collapse everything into `CONVICTION`.
+Do not collapse everything into `CONVICTION` or one opaque score.
 
 Maintain separately:
 
@@ -1432,6 +1512,108 @@ high urgency
 ```
 
 These are different opportunities.
+
+## 35.1 Survival / Reality Gate
+
+Before an opportunity can qualify as high-conviction validated asymmetry, assess whether the company can plausibly survive long enough for the thesis to resolve.
+
+Minimum dimensions:
+
+```text
+cash_runway
+free_cash_flow_or_burn
+near_term_financing_need
+debt_maturities
+interest_burden
+dilution_overhang
+going_concern_flags
+accounting_or_restatement_flags
+related_party_or_governance_flags
+ability_to_fund_required_capex
+ability_to_reach_next_major_catalyst
+```
+
+Output:
+
+```text
+SURVIVAL_STATUS = PASS | WATCH | FAIL | UNKNOWN
+```
+
+Rules:
+
+- `FAIL` prevents classification as `VALIDATED_ASYMMETRY`; it does not instruct the human to trade.
+- `UNKNOWN` must remain unknown rather than being imputed optimistically.
+- Strong upside never overrides a failed survival/reality gate.
+- Established profitable companies may pass trivially; the gate is not intended to penalize them for lacking venture-style evidence.
+
+## 35.2 External Validation Assessment
+
+External validation asks:
+
+> What sophisticated third party has independently evaluated the company or product, what did they actually commit, and what do they stand to lose if they are wrong?
+
+Do not use a single prestige variable. Preserve component assessments:
+
+```text
+VALIDATOR_CREDIBILITY
+DOMAIN_RELEVANCE
+DILIGENCE_DEPTH
+ECONOMIC_EXPOSURE
+REPUTATIONAL_EXPOSURE
+RECENCY
+INDEPENDENCE
+EVIDENCE_DIRECTNESS
+```
+
+A deterministic aggregation may be used for research ranking only after calibration, but raw component values and evidence must remain visible.
+
+Important distinctions:
+
+```text
+passive ownership << active specialist ownership
+historical backing << meaningful current exposure
+pilot < deployment < signed contract < non-cancellable commitment
+one validator in several roles != several independent validators
+prestige without underlying evidence = weak/unknown validation
+```
+
+## 35.3 Validated-Asymmetry Classification
+
+After survival, validation, expectations/mispricing, scenario payoff and catalyst/confirmability are separately assessed, classify the opportunity:
+
+```text
+VALIDATED_ASYMMETRY
+EMERGING_VALIDATION
+UNVALIDATED_OPTIONALITY
+LOTTERY_NARRATIVE
+BROKEN_OR_UNDERMINED
+```
+
+Definitions:
+
+- `VALIDATED_ASYMMETRY`: survival is acceptable; independent evidence materially supports the thesis; upside remains meaningfully asymmetric; and price/expectations still appear to understate the evidence.
+- `EMERGING_VALIDATION`: credible validation is appearing but remains incomplete, economically small, concentrated in one validator, or too early to justify the highest-confidence bucket. Keep in the research queue.
+- `UNVALIDATED_OPTIONALITY`: large theoretical upside exists, but independent real-world validation is insufficient.
+- `LOTTERY_NARRATIVE`: the thesis is driven mainly by TAM, story, extreme right-tail upside or promotional interpretation without adequate evidence that the probability distribution has improved.
+- `BROKEN_OR_UNDERMINED`: survival, accounting, governance or thesis-integrity problems overwhelm the apparent upside.
+
+This classification is **not a trade instruction**. It is an underwriting state used for research prioritization, thesis comparison and later evaluation.
+
+Conceptually, the desired opportunity has all of the following:
+
+```text
+SURVIVAL
++ INDEPENDENT VALIDATION
++ MISPRICING / EXPECTATIONS GAP
++ PAYOFF ASYMMETRY
++ CATALYST OR CONFIRMABILITY
+```
+
+Do not mechanically multiply these into one score unless an RFC-supported calibration later demonstrates that the product improves out-of-sample decision quality.
+
+Most importantly:
+
+> Validation can increase confidence in an underlying fact. It cannot substitute for the underlying fact, and a credible company can still be a poor investment if the validation is already fully priced.
 
 ---
 
@@ -1565,6 +1747,13 @@ invalidation_conditions
 
 valuation
 expected_value
+
+survival_status
+survival_assessment
+validation_evidence
+validation_components
+validator_independence
+validated_asymmetry_class
 
 evidence_confidence
 payoff_asymmetry
@@ -2235,10 +2424,15 @@ change_magnitude
 persistence
 financial_transmission
 expectations_gap
+survival_status
+validation_strength
+validation_independence
+validation_recency
 timing
 confirmability
 downside_identifiability
 base_rate_support
+payoff_asymmetry
 action_urgency
 ```
 
@@ -2292,7 +2486,7 @@ Prevents repeated wasted research.
 Investment methodology version:
 
 ```text
-methodology_v2.0
+methodology_v2.1
 ```
 
 independent from:
@@ -2369,6 +2563,12 @@ event_repricing
 implied_expectations
 reference_classes
 
+external_validators
+validation_relationships
+validation_evidence
+survival_assessments
+validated_asymmetry_assessments
+
 research_runs
 research_claims
 causal_nodes
@@ -2404,6 +2604,19 @@ component_evaluations
 oss_component_reviews
 
 methodology_versions
+
+proposed_v2.2 additions
+corporate_actions
+security_return_observations
+security_outcome_events
+decision_execution_context
+evidence_lineage_edges
+methodology_trials
+evaluation_partitions
+reference_class_queries
+scenario_completeness_assessments
+factor_exposure_observations
+opportunity_set_snapshots
 ```
 
 ---
@@ -2460,6 +2673,9 @@ investment-engine/
 │   ├── routing/
 │   ├── research/
 │   ├── underwriting/
+│   │   ├── survival.py
+│   │   ├── validation.py
+│   │   └── asymmetry.py
 │   ├── forecasts/
 │   ├── relationships/
 │   ├── portfolio/
@@ -2598,6 +2814,21 @@ model disagreement
 
 ---
 
+Additional validated-asymmetry golden cases must include:
+
+```text
+passive index ownership does not count as strong external validation
+prestigious historical VC that has exited is weaker than meaningful current exposure
+pilot < deployment < signed contract < non-cancellable commitment
+same entity acting as investor + customer + board member is de-duplicated
+high theoretical upside + failed survival gate cannot become validated asymmetry
+strong validation + no expectations gap cannot become validated asymmetry
+emerging validation remains in the research queue rather than being discarded
+historical run cannot use validator relationships or contract terms revealed later
+unnamed material contract can earn economic-validation credit but no counterparty-prestige credit
+```
+
+
 # 72. Build philosophy
 
 Prefer:
@@ -2734,9 +2965,15 @@ Implement:
 Evidence Extractor
 Causal Analyst
 Expectations Analyst
+External Validation Analyst
+Survival / Reality Assessor
 Adversarial Analyst
 Research Synthesizer
 ```
+
+External Validation must extract/store the underlying relationship evidence rather than infer strength from famous names. It must de-duplicate correlated validators and preserve point-in-time status.
+
+Survival / Reality assessment must explicitly surface cash runway, financing/dilution, debt/capital needs, accounting/governance flags and ability to reach the relevant catalyst.
 
 Strict schemas.
 
@@ -2754,6 +2991,9 @@ Examples:
 backlog acceleration
 margin inflection
 guidance revision
+customer pilot -> commercial deployment
+strategic investment with continuing exposure
+material signed customer commitment
 ```
 
 Do not attempt to solve every event category immediately.
@@ -2783,7 +3023,12 @@ probabilities
 valuation
 forecast ledger
 expectation calendar
+survival gate integration
+external-validation assessment
+validated-asymmetry classification
 ```
+
+The highest-confidence asymmetric bucket requires evidence that the thesis is both real **and still mispriced**. Large theoretical upside by itself must not promote an opportunity. `EMERGING_VALIDATION` remains researchable so the engine can identify opportunities before validation becomes fully obvious.
 
 ---
 
@@ -2828,7 +3073,12 @@ expectations
 market
 counterfactual
 process
+validation-resolution
+survival-gate accuracy
+validated-asymmetry class transitions
 ```
+
+Evaluate whether validation/survival features improve precision, calibration, drawdown avoidance or opportunity capture versus simpler baselines. Do not preserve the added complexity merely because it sounds sensible.
 
 ---
 
@@ -2957,6 +3207,9 @@ repricing methodology
 scenario methodology
 expectations methodology
 research ranking philosophy
+validated-asymmetry methodology
+validation evidence weighting / aggregation
+survival-gate methodology
 decision taxonomy
 portfolio-risk methodology
 learning labels
@@ -3029,7 +3282,41 @@ The architecture is functioning when:
 
 29. Complexity that fails to produce measurable benefit can be removed.
 
-30. No component can execute trades.
+30. Prestigious names or passive institutional ownership cannot independently create strong validation.
+
+31. Validation evidence is stored at the relationship/evidence level and correlated validators are de-duplicated.
+
+32. High theoretical upside cannot bypass a failed survival/reality gate.
+
+33. A credible, validated company cannot be classified as validated asymmetry unless a meaningful expectations/mispricing gap remains.
+
+34. `EMERGING_VALIDATION` opportunities remain discoverable for further research.
+
+35. No component can execute trades.
+
+36. The system objective hierarchy prevents local metrics from silently becoming the system objective.
+
+37. Historical evaluation preserves economically correct outcomes for corporate actions, delistings and disappeared securities.
+
+38. Decision time, earliest executable time and evaluation entry price are frozen and cannot be confused with pre-information prices.
+
+39. Uncertain public availability is represented explicitly and cannot silently pass a strict historical query.
+
+40. Evidence lineage makes derivative reporting and dependence visible; repeated reporting is not counted as independent corroboration.
+
+41. Reverse expectations can remain `UNDERIDENTIFIED` rather than manufacturing a precise scalar.
+
+42. Methodology trials, failed variants, hidden-set exposure and lockbox retirement are preserved.
+
+43. Reference-class alternatives and selection rationale are retained before a class supports a conclusion.
+
+44. Scenario completeness is assessed separately from probabilities summing to 100%.
+
+45. Outcomes distinguish attainable, factor-attributed and opportunity-set-relative performance from raw returns.
+
+46. Research latency, thesis-specific horizons and rejected-idea sampling are evaluable.
+
+47. Portfolio joint stress, sizing scope and long-only/short scope remain explicit and human-owned.
 
 ---
 
@@ -3155,4 +3442,240 @@ Use this exact sequence:
 
 ### Principle 10
 
+**Prestige is not validation.** Store the underlying economic, technical or contractual evidence and the validator's current exposure.
+
+### Principle 11
+
 **The accumulated dataset of evidence, forecasts, decisions, disagreements, errors and outcomes is the durable asset.**
+
+---
+
+# 81. Proposed V2.2 adversarial design addendum
+
+**Status:** Proposed design amendment; human approval is required before `methodology_v2.2` becomes active.
+
+**Source:** `investment_engine_adversarial_design_review_v2.2.md`, semantically integrated into this specification. The current pipeline remains:
+
+```text
+point-in-time data
+→ deterministic facts/transforms
+→ evidence
+→ structured inference/research
+→ expectations and valuation
+→ scenarios / forecasts / thesis
+→ structured decision support
+→ human decision
+→ frozen decision record
+→ outcome evaluation
+→ postmortem / learning
+```
+
+This addendum makes the architecture able to absorb the review's findings without creating parallel scoring systems, autonomous agents, autonomous capital allocation, or a replacement for the V2.1 methodology. New investment rules remain subject to §64-65 and §77.
+
+## 81.1 Objective hierarchy
+
+The engine must not optimize a component-local proxy by default. Its evaluation and governance hierarchy is:
+
+1. Preserve epistemic integrity and point-in-time correctness.
+2. Improve the quality and calibration of investment-relevant forecasts.
+3. Improve human decision quality relative to the contemporaneous opportunity set.
+4. Improve after-cost, risk-aware economic outcomes over sufficiently long samples.
+5. Reduce research cost, only subject to 1–4.
+
+Evidence quality, forecast calibration, thesis quality, discovery precision/recall, decision quality, realized returns, risk-adjusted returns and opportunity cost are separate evaluation dimensions. Candidate count, hit rate or raw return must not silently become the system objective. Final investment decisions remain human-owned (§40-41).
+
+## 81.2 Historical market truth and security outcomes
+
+Historical outcome evaluation must use economically correct security histories, including securities that later disappear from the active universe. The design therefore requires point-in-time, append-only records for:
+
+```text
+corporate_actions
+security_return_observations
+security_outcome_events
+```
+
+Where applicable, these records must represent split factors, cash and stock dividends, mergers and acquisitions, tender consideration, spin-offs and distributions, bankruptcies, delistings and delisting proceeds/returns, trading halts, ticker changes, share-class changes and security-to-company mappings. `security_return_observations` must state its adjustment and total-return methodology and preserve the underlying price/action observations. A missing terminal outcome or a delisted security is an explicit data state, never a silent exclusion.
+
+The historical universe (§8) and the historical security outcome layer are separate: universe membership answers whether a security was eligible or discoverable then; outcome records answer what economically happened to that security afterward.
+
+## 81.3 Decision time, executable time and evaluation entry
+
+Decision-support and economic evaluation must distinguish:
+
+```text
+publicly_available_at or an availability envelope
+analysis_started_at
+decision_timestamp
+market_session_state
+earliest_executable_timestamp
+evaluation_entry_price
+execution_price_method
+reference_execution_price
+spread_slippage_assumption
+liquidity_state
+```
+
+An after-hours release cannot be evaluated using a pre-release price. The engine does not execute trades, but every evaluated decision or counterfactual must use a frozen, realistically executable entry convention. Exact intraday execution rules, cost assumptions and market-impact models remain phase-local decisions until specified through the methodology process.
+
+## 81.4 Uncertain public availability
+
+`publicly_available_at` must not imply false precision. Where the exact public-availability instant cannot be established, preserve an availability envelope:
+
+```text
+public_availability_earliest
+public_availability_latest
+availability_precision = EXACT | BOUNDED | DATE_ONLY | UNKNOWN
+availability_evidence
+availability_confidence
+```
+
+`publicly_available_at` may be populated as the canonical exact value only when justified by the stated precision. Strict historical evaluation must exclude a record when its latest plausible availability is after the query time, and must label bounded or unknown availability rather than treating a guessed time as exact. Exploratory queries may use a documented looser policy, but that result is not a strict backtest result.
+
+## 81.5 Evidence lineage and dependence
+
+Source provenance must support dependence analysis across all evidence, not only external validators. Evidence and source records should preserve, where applicable:
+
+```text
+origin_source_id
+derived_from_source_ids
+evidence_independence_group
+is_primary_observation
+is_derivative_reporting
+claim_directness
+```
+
+The lineage graph must make syndication, derived reporting, management-originated claims, common datasets, common counterparties and circular citations visible. Ten articles repeating one press release are one underlying evidence family unless independent origin is demonstrated. Corroboration must never be counted mechanically by document count. This extends §9.1's validator de-duplication rule without weakening the unnamed-counterparty rule.
+
+## 81.6 Reverse expectations may be underidentified
+
+Reverse-implied expectations (§24-25) must be able to return:
+
+```text
+identifiability_status = IDENTIFIED | PARTIALLY_IDENTIFIED | UNDERIDENTIFIED | MODEL_INAPPLICABLE
+fixed_variables_and_justification
+feasible_parameter_combinations_or_expectation_surface
+sensitivity_ranges
+alternative_model_results
+model_disagreement
+```
+
+When multiple materially different parameter combinations explain the observed valuation, the output is a range, surface or sensitivity set. A numerical solver must not manufacture a single precise expectation merely because it can find one solution. The Expectations Analyst interprets this output; it does not invent the expectation.
+
+## 81.7 Methodology trials and evaluation lockboxes
+
+Repeated methodology experimentation is itself a source of historical overfitting. Persist a trial ledger, including failed trials, with at least:
+
+```text
+trial_id
+hypothesis_or_proposed_change
+methodology_version
+features_rules_and_parameter_variants
+datasets_and_periods_examined
+evaluation_partition_ids
+hidden_information_exposed
+information_influencing_the_change
+complexity_or_ablation_comparison
+validation_results
+final_decision
+```
+
+Evaluation partitions must also preserve creation, access/exposure history and `test_set_retired_at`. A hidden set that materially influences a methodology change is retired and replaced rather than treated as permanently hidden. The architecture supports multiple-testing and selection-bias caution without prescribing a particular statistical correction. §51-54's simple baselines, complexity attribution and blind evaluation remain required.
+
+## 81.8 Reference-class selection integrity
+
+Reference-class queries (§28-29) must record the ex-ante matching methodology, hierarchy/fallback rules, candidate classes considered where appropriate, inclusion and exclusion logic, sample sizes, time-window choice, selected class and rationale, point-in-time reconstructability, and sensitivity to other reasonable classes. Matching inputs used for a historical run must themselves be knowable at the original event time. The system must make cherry-picking detectable; the exact matching method and any shrinkage rule remain unresolved methodology decisions.
+
+## 81.9 Scenario completeness and omitted risk
+
+Bull/base/bear probabilities summing to 100% do not establish completeness. Scenario sets (§36) must carry an explicit completeness/omitted-risk assessment that considers material applicable states such as financing failure, unexpected dilution, fraud or accounting failure, regulatory change, litigation, customer loss or concentration, supply constraints, competitive disruption, timing delay, technological failure and macro/regime shocks.
+
+The check may identify an `OTHER/TAIL` state or document why a material omitted state is not applicable. It must preserve probability anchors, reference-class priors, company-specific adjustments, probability uncertainty and tail-loss mechanisms. It must detect material omissions without mechanically generating dozens of scenarios.
+
+## 81.10 Validation verifies reality, not attractiveness
+
+V2.1 external validation (§9.1, §35.2) remains evidence about whether a company or product is real and has been independently assessed. It must remain separate from:
+
+```text
+economic quality of the relationship
+survival / financing burden
+valuation / mispricing
+payoff asymmetry
+```
+
+For example, a large customer commitment can validate product reality while creating poor margins, capex or working-capital stress, concentration, cancellation risk, unfavorable pricing or new financing needs. Future validation records should therefore preserve validator incentives/conflicts, termination rights, pricing and margin economics, capex/working-capital burden, concentration, counterparty credit quality, exclusivity and later exit/reversal. Validation cannot automatically increase investment attractiveness.
+
+## 81.11 Attainable returns and common-risk attribution
+
+Outcome evaluation (§56) must distinguish observed or gross theoretical returns from realistically attainable results. The model must have room for signal-to-action delay, bid/ask, slippage, commissions or other trading costs, liquidity, market impact and borrow costs if shorts are ever approved. Taxes remain out of scope unless explicitly added later.
+
+Where applicable, evaluation should report market, sector, size, growth/value, momentum and other reasonable systematic exposures, plus matched-peer, reference-class, cash/risk-free and contemporaneous-opportunity-set comparisons. No single canonical factor model is selected here; the purpose is to avoid equating raw return with stock-selection skill.
+
+## 81.12 Research timing, opportunity set and rejected ideas
+
+Research outputs must preserve when they became usable, not only when a question was opened. Research evaluation must distinguish correctness from timeliness and record information latency, deadline, catalyst window and value-of-delay where relevant.
+
+Opportunity-cost comparisons must use the historical opportunity set that was realistically eligible and discoverable at the decision time. Rejected and non-promoted candidates must be audited through a frozen, statistically sensible sampling rule, including ordinary rejected ideas rather than only spectacular historical winners. Audit outcomes must distinguish good rejection, missed discovery, bad ranking, insufficient data, incorrect thesis rejection and hindsight-only visibility.
+
+## 81.13 Thesis horizons and duration-aware value
+
+Standardized 30/90/180-day snapshots remain useful operational views, but every thesis must preserve its primary evaluation horizon, expected catalyst window and expected fundamental realization period. Outcome evaluation must not choose a favorable horizon after the result is known.
+
+Where appropriate, forecasts and opportunity comparisons must retain enough information to distinguish the same expected return over six months from over five years. The exact annualization convention remains a phase-local methodology decision.
+
+## 81.14 Portfolio dependence, sizing and scope
+
+Portfolio risk (§44-45) must eventually support shared fundamental drivers, shared funding/liquidity dependencies, common customer/counterparty exposure, common factor exposure and simple joint stress scenarios. A shared-driver label is not a complete dependence model, and this requirement does not authorize a portfolio optimizer.
+
+The system may provide structured sizing-relevant information and evaluate human sizing decisions retrospectively. It must preserve current weight, proposed/actual weight, thesis-specific downside, shared-driver exposure, liquidity, concentration, sizing rationale and human override where sizing is in scope. Final sizing remains human-owned.
+
+The initial decision taxonomy is long-oriented (`BUY/ADD/HOLD/TRIM/EXIT/WATCH/AVOID/NO_ACTION`). Short-enabled analysis is deferred and must not enter implicitly; if added, it requires separate actions, borrow and recall economics, different loss mechanics and dedicated risk treatment.
+
+## 81.15 Evaluation protocol and regime-warning discipline
+
+Phase 11 evaluation must support expanding or rolling walk-forward folds, out-of-time reporting, purge/embargo handling when outcome windows overlap, regime/subperiod reporting, uncertainty intervals where appropriate, a final untouched lockbox and comparison against simpler baselines. The final lockbox must not be repeatedly consulted during methodology development.
+
+The plan-level Regime/Crash Warning Monitor remains separate from company thesis deterioration, valuation/expectations deterioration and shared-driver portfolio risk. It remains human-review only. It may become a core signal only after evaluation of warning frequency, false positives, lead time, conditional drawdown information, calibration, behavior across regimes, drawdowns avoided and opportunity cost from defensive reactions. Until then it is informational context.
+
+## 81.16 Phase placement and implementation constraints
+
+The additions are staged without changing the core pipeline:
+
+| Phase | V2.2 design responsibility |
+|---|---|
+| Phase 1 | Preserve availability uncertainty, source/evidence lineage, security identity and corporate-action-ready outcome interfaces. No scoring is added. |
+| Phase 3 | Resolve event overlap, session state and contamination flags before return evaluation is treated as economically interpretable. |
+| Phase 4 | Add consensus vintages, valuation-model applicability and `UNDERIDENTIFIED` expectation outputs. |
+| Phase 5 | Add causal-edge epistemic strength and validation economics/incentives while preserving V2.1 validator independence and unnamed-counterparty rules. |
+| Phase 6 | Pre-register reference-class construction, alternatives and sensitivity before selecting a class. |
+| Phase 7 | Add research latency, value-of-delay and frozen rejected-idea audit sampling. |
+| Phase 8 | Add scenario completeness, thesis-specific horizons and duration-aware forecast fields. |
+| Phase 9 | Add executable-time conventions, attainable-return assumptions and opportunity-set snapshots. |
+| Phase 10 | Add simple joint portfolio stress and dependence dimensions. |
+| Phase 11 | Add market-truth outcomes, factor attribution, walk-forward/lockbox evaluation, trial-history awareness and regime-warning decision-value tests. |
+
+No item in this addendum requires an agent framework, distributed service, message queue, autonomous trading, autonomous capital allocation or a blanket external-component integration. New methodology choices remain governed by §64-65, §77 and the V2.2 RFC.
+
+## 81.17 Required adversarial test families
+
+The appropriate later phases must cover at least:
+
+```text
+delisted security and corporate-action-adjusted outcome
+after-hours event and next executable price
+uncertain source availability
+many derivative reports from one originating source
+genuinely independent corroboration
+underidentified reverse valuation
+prestigious validator with poor economics
+unnamed counterparty with real contractual economics
+reference-class conclusion changed by reasonable alternatives
+historical winner correctly rejected with contemporaneous information
+historical loser that looked compelling contemporaneously
+promoted candidate plus sampled rejected candidate
+raw return explained by common-factor exposure
+correct thesis realized too slowly
+correct research delivered after repricing
+crash warning with high false-positive opportunity cost
+```
+
+These are golden, regression, blind or evaluation cases as appropriate; they are not a requirement to fabricate data or implement all future components now.

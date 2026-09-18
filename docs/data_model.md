@@ -1,6 +1,6 @@
 # Data Model
 
-**Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`, especially §3.1–3.3 (point-in-time correctness, fact/calculation/interpretation separation, `UNKNOWN` as legitimate output), §9 (evidence provenance), §17–21 (company state and change schema), §67 (core tables). Consistent with `docs/target_architecture.md`, `docs/security.md`, and `docs/IMPLEMENTATION_PLAN.md`.
+**Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`, especially §3.1–3.3 (point-in-time correctness, fact/calculation/interpretation separation, `UNKNOWN` as legitimate output), §9 (evidence provenance), §17–21 (company state and change schema), §67 (core tables), and proposed §81 (V2.2 adversarial design addendum). Consistent with `docs/target_architecture.md`, `docs/security.md`, and `docs/IMPLEMENTATION_PLAN.md`.
 
 This document defines the logical data model: entities, their category (fact vs. derived vs. inference vs. judgment), the point-in-time/bitemporal fields each requires, and immutability rules. It does not choose a physical schema (column types, indexes) beyond what's needed to state these rules — that is implementation-phase work, done against the recommended DuckDB + Parquet backend behind repository interfaces (§66), and does not change based on which storage engine is chosen.
 
@@ -62,7 +62,7 @@ These are two different questions requiring two different fields and two differe
 |---|---|---|---|
 | 1 | **Event/effective time** | When the underlying fact was true in the world (e.g., the fiscal quarter a metric describes) | `effective_at` |
 | 2 | **Source publication time** | When the source document/data point was published or released by its originator | `source_published_at` |
-| 3 | **Public/market information availability time** | When the information actually became obtainable by a reasonably diligent market participant — the *true historical* date, independent of when this engine happened to ingest it | `publicly_available_at` |
+| 3 | **Public/market information availability time** | When the information actually became obtainable by a reasonably diligent market participant — the *true historical* date, independent of when this engine happened to ingest it; exactness is governed by the availability envelope in §9.1 | `publicly_available_at` plus `public_availability_earliest` / `public_availability_latest` where needed |
 | 4 | **System ingestion time** | When this system's ingestion pipeline actually fetched/received the raw source | `ingested_at` |
 | 5 | **System recording time** | When this system persisted the resulting structured observation (after any extraction/validation), always ≥ `ingested_at` | `recorded_at` |
 | 6 | **Revision/restatement time** | When a value was later corrected or restated | Represented by the **new row's own** `publicly_available_at` / `ingested_at` / `recorded_at` — a restatement is a new row, never an edit (see §3) |
@@ -95,6 +95,8 @@ OPERATIONAL_REPLAY_AS_OF(T): a record R is visible if and only if
 This answers a different question — reconstructing what the running system actually had on hand at a past operational moment (useful for auditing what a live decision was actually based on, or diagnosing a past data-health incident) — and will correctly *exclude* backfilled data for dates before the backfill's own `recorded_at`, because the engine genuinely did not possess it then.
 
 **These two rules will diverge whenever ingestion lags publication — which is expected, not an error.** A document with `publicly_available_at` = 2026-08-01 but `ingested_at`/`recorded_at` = 2026-09-15 (a 45-day backfill) is correctly visible to a `RESEARCH_AS_OF('2026-08-15')` query and correctly invisible to an `OPERATIONAL_REPLAY_AS_OF('2026-08-15')` query. Both answers are right for the question each is asking.
+
+When exact public availability is not established, strict `RESEARCH_AS_OF(T)` uses `public_availability_latest <= T` as the conservative leakage boundary. A `BOUNDED`, `DATE_ONLY` or `UNKNOWN` record is never silently treated as an exact timestamp; exploratory use of a looser boundary must be labeled separately from a strict historical result. The system's own `recorded_at` remains the independent operational-replay boundary in all cases (§9.1).
 
 **Reconciled with the Phase 1 implementation (supersession is computed, not mutated):** the paragraph above describes the *logical* meaning of `superseded_publicly_at`/`superseded_in_system_at` — the point at which a row stopped being current. The reference implementation does **not** achieve this by writing to the prior row when a new one arrives. Mutating a "prior current" row at insertion time is only correct if versions arrive in non-decreasing timestamp order; a real ingestion process can encounter a restatement before its own original is backfilled, which would make naive mutation pick the wrong row as "current." Instead, "which version was current at T" is **recomputed from the full, untouched set of versions for a logical key on every query** (`resolve_current_per_key`/`resolve_current_state_per_key` in `temporal.py`): among versions with a qualifying timestamp `<= T`, the one with the latest such timestamp wins — order of insertion is irrelevant. `superseded_publicly_at`/`superseded_in_system_at` remain part of the schema and are validated for internal consistency when a caller does populate them (they must not precede the row's own `publicly_available_at`/`recorded_at`), but they are informational annotations, not the mechanism the query engine relies on. This does not change the *rule* stated above — a query at T still sees exactly the row that rule describes — it changes how "current" is determined so that the answer is correct regardless of insertion order.
 
@@ -175,7 +177,7 @@ Grouped as in `docs/IMPLEMENTATION_PLAN.md` §6. **All entities below carry `ing
 |---|---|---|---|---|
 | `companies`, `securities` | FACT | publicly_available_at, superseded_publicly_at (for renames/reclassification) | append-only per change | §8 |
 | `universe_snapshots` | FACT | effective_at (=snapshot_date), publicly_available_at | append-only; two-tier resolution (§2.1) — same-`snapshot_date` corrections resolve by knowledge time, then the latest arrived effective date wins | §8 |
-| `source_documents`, `source_chunks`, `source_metadata` | FACT | source_published_at, publicly_available_at | append-only; keyed by logical `source_id` for as-of resolution, by immutable `document_version_id`/`chunk_id` for exact lookup (§1.2); a chunk/observation citing a document must not predate it (temporal-consistency check, §3) | §9 |
+| `source_documents`, `source_chunks`, `source_metadata` | FACT | source_published_at, publicly_available_at / availability envelope | append-only; keyed by logical `source_id` for as-of resolution, by immutable `document_version_id`/`chunk_id` for exact lookup (§1.2); a chunk/observation citing a document must not predate it (temporal-consistency check, §3) | §9, proposed §81.4 |
 | `metric_definitions` | DERIVED (methodology config) | publicly_available_at, superseded_publicly_at (definitions can change) | new version on change, old preserved | §17 |
 | `metric_observations` | FACT (source-reported value — see §1.1; not verified truth) | effective_at, source_published_at, publicly_available_at, superseded_publicly_at | append-only; revision lineage keyed by (metric_id, company_id, effective_at, category, claim_id) — see §3; exact lookup by observation_id | §17-19 |
 | `data_health_runs` | DERIVED | *(recorded_at only — no research-facing PIT fields)* | append-only log | §15 |
@@ -184,6 +186,11 @@ Grouped as in `docs/IMPLEMENTATION_PLAN.md` §6. **All entities below carry `ing
 | `price_observations` | FACT | effective_at, publicly_available_at | append-only | §22 |
 | `event_repricing` | DERIVED | publicly_available_at (computed at) | append-only | §22 |
 | `implied_expectations` | DERIVED (numerical solve) | effective_at (as_of_time), publicly_available_at | append-only; recompute = new row | §24-25 |
+| `external_validators` | FACT/ENTITY | publicly_available_at, ingested_at, recorded_at | append/versioned | §9.1, §35.2 |
+| `validation_relationships` | FACT + INFERENCE fields separated | effective_at, publicly_available_at, ingested_at, recorded_at, superseded_publicly_at, superseded_in_system_at | bitemporal/versioned | §9.1, §35.2 |
+| `validation_evidence` | FACT | source_published_at, publicly_available_at, recorded_at | append-only | §9.1, §35.2 |
+| `survival_assessments` | DERIVED + INFERENCE components separated | as_of_time, recorded_at | append-only/versioned | §35.1 |
+| `validated_asymmetry_assessments` | DERIVED + INFERENCE (not human judgment) | as_of_time, recorded_at | append-only/versioned | §35.3 |
 | `reference_classes` | DERIVED (statistical) | publicly_available_at (constructed at); must itself be point-in-time constructible when used historically (§28) | new version on reconstruction | §28-29 |
 | `research_runs` | INFERENCE (metadata) | *(recorded_at only)* | append-only | §34 |
 | `research_claims` | INFERENCE | publicly_available_at | append-only; superseded by newer research_run, not edited | §33.2-33.5 |
@@ -200,8 +207,16 @@ Grouped as in `docs/IMPLEMENTATION_PLAN.md` §6. **All entities below carry `ing
 | `decision_counterfactuals` | DERIVED | *(recorded_at, tracked at 30/90/180d)* | append-only | §42 |
 | `portfolio_snapshots`, `positions` | FACT | effective_at (snapshot date), publicly_available_at | append-only | §44 |
 | `causal_driver_exposures` | DERIVED | effective_at, publicly_available_at | append-only | §44-45 |
-| `regime_warnings` | **DERIVED — schema TBD, see §7 below** | effective_at, publicly_available_at | append-only (proposed; not finalized) | *(plan-level; not in spec — see `docs/target_architecture.md` §5)* |
+| `regime_warnings` | **DERIVED — schema TBD, see §7 below** | effective_at, publicly_available_at | append-only (proposed; not finalized) | proposed §81.15; detailed methodology remains open |
 | `outcome_snapshots` | DERIVED | effective_at (30/90/180d horizon), publicly_available_at | append-only | §56 |
+| `corporate_actions` | FACT | effective_at, publicly_available_at | append-only; action terms and later corrections versioned | proposed §81.2 |
+| `security_return_observations`, `security_outcome_events` | DERIVED / FACT inputs | effective_at, publicly_available_at | append-only; adjustment and total-return method retained; delisting/bankruptcy outcomes are not dropped | proposed §81.2, §81.11 |
+| `decision_execution_context` | FACT / DERIVED | decision_timestamp, earliest_executable_timestamp, recorded_at | immutable with the decision/counterfactual snapshot | proposed §81.3 |
+| `evidence_lineage_edges` | FACT / DERIVED relationship | effective_at, publicly_available_at, recorded_at | append-only; dependence is represented, not inferred from document count | proposed §81.5 |
+| `methodology_trials`, `evaluation_partitions` | DERIVED / JUDGMENT metadata | recorded_at, test-set exposure/retirement timestamps | append-only; exposure history and retired lockboxes preserved | proposed §81.7 |
+| `reference_class_queries` | DERIVED / INFERENCE metadata | as_of_time, recorded_at | append-only; candidate classes, exclusions and sensitivities retained | proposed §81.8 |
+| `scenario_completeness_assessments` | DERIVED + INFERENCE components | effective_at, publicly_available_at, recorded_at | append-only per scenario set | proposed §81.9 |
+| `factor_exposure_observations`, `opportunity_set_snapshots` | DERIVED / FACT inputs | effective_at, publicly_available_at | append-only; benchmark/opportunity choice frozen to decision time | proposed §81.11-81.12 |
 | `postmortems` | INFERENCE | *(recorded_at only)* | append-only | §33.6 |
 | `model_runs`, `agent_traces` | Infra/observability (not FACT/DERIVED/INFERENCE/JUDGMENT in the investment sense — operational metadata) | *(recorded_at only)* | append-only log | §34 |
 | `component_evaluations`, `oss_component_reviews` | DERIVED (test results) + JUDGMENT (promotion decision) | *(recorded_at only; criteria frozen before results, per `docs/open_source_policy.md` §2.1)* | append-only | §14 |
@@ -214,7 +229,7 @@ Grouped as in `docs/IMPLEMENTATION_PLAN.md` §6. **All entities below carry `ing
 Per the instruction to surface ambiguities rather than silently choose:
 
 - **`company_relationships` category is undecided.** Some relationship edges (e.g., a disclosed supplier relationship in a 10-K) are genuinely FACT-sourced; others (e.g., an LLM-inferred "this company competes with that one" edge) are INFERENCE. §45 does not specify how edges are sourced or whether the two are stored in the same table with a `source_type` discriminator or in separate tables. Recommend resolving this when Phase 13 (Cross-Company Graph) is actually built, not now. *(Not yet reflected in `docs/IMPLEMENTATION_PLAN.md`'s numbered ambiguity list — see the consistency review.)*
-- **`regime_warnings` schema is a placeholder.** Its category is DERIVED in the sense that it aggregates warning-family signals deterministically, but the warning families themselves, their independence criteria, and combination logic are undefined (`docs/IMPLEMENTATION_PLAN.md` ambiguity #17). No column list is committed here beyond the point-in-time fields every entity needs.
+- **`regime_warnings` schema is a placeholder.** Its category is DERIVED in the sense that it aggregates warning-family signals deterministically, but the warning families themselves, their independence criteria, and combination logic are undefined (`docs/IMPLEMENTATION_PLAN.md` ambiguity #17 and proposed `ENGINE_SPEC.md` §81.15). No column list is committed here beyond the point-in-time fields every entity needs.
 - **Bitemporal scope per table** (`docs/IMPLEMENTATION_PLAN.md` ambiguity #13): the table above states which PIT fields are "meaningfully distinct" per entity as a reasonable reading of §3.1's general principle, but this is this document's judgment call about applicability, not a spec-mandated per-table list — flagged in case a future methodology decision narrows or widens it.
 - **Reference class point-in-time reconstruction mechanics** (§28's "must be point-in-time constructible where used historically") are stated as a requirement here but the actual reconstruction algorithm (how a reference class is rebuilt as of a past date without using information unavailable then) is not designed in this document — it depends on the reference-class matching methodology, which is ambiguity #8.
 - **How `publicly_available_at` is actually determined at ingestion/backfill time is not designed here.** For same-day ingestion it's straightforward (approximately "now"); for a backfill, correctly setting it to the *true* historical public-availability date depends on the source itself carrying a reliable publication timestamp (which filings/press releases generally do, but which some secondary sources may not). Where a source's true public-availability time cannot be determined with confidence, the correct system behavior is to record that uncertainty explicitly (e.g., an `UNKNOWN`-bounded estimate) rather than silently defaulting to ingestion time — but the exact mechanism for this is left to implementation, not designed here.
@@ -223,3 +238,78 @@ Per the instruction to surface ambiguities rather than silently choose:
 - **Whether `INFERENCE`/`JUDGMENT` `MetricObservation`s should be constructible at all in Phase 1 is an open question, currently answered "no."** They are legitimate `MetricValueCategory` members (reserved for later phases) but Phase 1 defines no validation rules for them, so construction is refused outright rather than allowing an object with no defined invariants. This is a conservative default, not a spec requirement; revisit when the LLM analyst / human-decision roles that would populate these categories are actually designed.
 
 None of these are resolved by this document. They are tracked here so they are visible when the relevant phase begins.
+
+The availability question above remains open at the source-specific derivation level, but proposed §9.1 now fixes the minimum representation and strict-query behavior. It does not authorize silently defaulting an uncertain historical timestamp to system ingestion time.
+
+
+## 8. V2.1 validated-asymmetry data constraints
+
+`validation_relationships` must preserve the raw relationship before any strength label is derived. Minimum fields should support: `validator_id`, `company_id`, `validator_type`, `relationship_type`, `effective_at`, `publicly_available_at`, `ingested_at`, `recorded_at`, `current_status`, `economic_exposure`, `reputational_exposure`, `domain_relevance`, `diligence_depth`, `recency`, `independence_group`, `confidence`, and source references.
+
+Do not duplicate one underlying relationship into several independent validators merely because the same counterparty is simultaneously an investor, customer and board participant. Preserve each role if useful, but assign a shared `independence_group`.
+
+`survival_assessments` must retain component observations rather than only `PASS/WATCH/FAIL/UNKNOWN`, so later evaluation can determine which checks actually added value.
+
+`validated_asymmetry_assessments` stores the classification state and component references; it is not a trade recommendation and must remain separate from `human_decisions`.
+
+
+## 9. Proposed V2.2 data extensions
+
+These structures are design requirements for later phases. They do not imply that the current Phase 1/2/3 implementation already supports them, and they do not activate `methodology_v2.2` before the RFC is approved.
+
+### 9.1 Availability uncertainty
+
+Records whose public availability cannot be established exactly must carry:
+
+```text
+public_availability_earliest
+public_availability_latest
+availability_precision = EXACT | BOUNDED | DATE_ONLY | UNKNOWN
+availability_evidence
+availability_confidence
+```
+
+`publicly_available_at` is retained as the exact canonical value when the evidence supports it. Otherwise the envelope is authoritative. Strict `RESEARCH_AS_OF(T)` excludes a record when `public_availability_latest > T`; an `UNKNOWN` record cannot pass a strict historical query. An exploratory query may use a different, explicitly labeled policy. `ingested_at` and `recorded_at` never substitute for public availability.
+
+### 9.2 Security identity, corporate actions and outcome lineage
+
+`corporate_actions` must identify the affected `security_id`/`company_id`, action type, terms, effective time, public availability and system possession times. The logical model must support split, dividend, merger/acquisition, tender, spin-off, delisting, bankruptcy, trading halt, ticker change and share-class change events. `security_return_observations` must retain the price/action inputs, adjustment basis, total-return method, liquidity/execution assumptions and any missing terminal outcome. A delisted or bankrupt security remains queryable by stable ID and cannot disappear because it is absent from today's universe.
+
+### 9.3 Decision and execution context
+
+Decision records and counterfactuals must preserve `decision_timestamp`, `market_session_state`, `earliest_executable_timestamp`, `evaluation_entry_price`, `execution_price_method`, `reference_execution_price`, `spread_slippage_assumption` and `liquidity_state`. These fields are frozen with the evaluated decision context. They answer which price was realistically available after the decision, rather than allowing an evaluation to select a pre-information price later.
+
+### 9.4 Evidence lineage and independence
+
+In addition to document-level provenance, an evidence lineage edge should preserve:
+
+```text
+origin_source_id
+derived_from_source_ids
+evidence_independence_group
+is_primary_observation
+is_derivative_reporting
+claim_directness
+```
+
+Lineage may represent syndication, a management-originated claim, common datasets, common counterparties and circular citations. A downstream inference may cite many derivative documents while still depending on one originating source. Independence is an assessed relationship with evidence, not a count of rows.
+
+### 9.5 Underidentified expectations
+
+`implied_expectations` must retain `identifiability_status`, variables fixed and their justification, feasible parameter combinations or an expectation surface, sensitivity ranges, alternative model results and model disagreement. A single scalar is valid only when the model and constraints make the result sufficiently identified; otherwise the explicit `UNDERIDENTIFIED` state is preserved.
+
+### 9.6 Trials, partitions and reference classes
+
+`methodology_trials` must preserve the hypothesis, rules/features, parameter variants, datasets and periods examined, partition IDs, hidden-data exposure, information that influenced the change, validation result, final decision and complexity/ablation comparison. `evaluation_partitions` must preserve creation, access/exposure history and `test_set_retired_at`; a lockbox that influenced a methodology change is retired.
+
+`reference_class_queries` must preserve ex-ante matching inputs, methodology/version, fallback rules, candidate classes considered, inclusions, exclusions, sample sizes, selected class and rationale, point-in-time reconstruction status, and sensitivity to alternative reasonable classes. The selected class must not be the only surviving record.
+
+### 9.7 Scenario, horizon and evaluation context
+
+Scenario sets must link to a `scenario_completeness_assessment` that records applicable omitted-risk mechanisms, probability anchors, reference-class prior, company-specific adjustments, probability uncertainty and any `OTHER/TAIL` state. Probabilities summing to 1 are not themselves a completeness proof.
+
+Theses and forecasts must preserve the primary thesis horizon, expected catalyst window and expected fundamental realization period. Outcome records should retain research latency, opportunity-set snapshot, factor/common-risk attribution and attainable-return assumptions alongside standardized 30/90/180-day observations. These are separate dimensions: a correct thesis can be late, too slow, or economically unattractive after costs.
+
+### 9.8 Portfolio dependence and sizing scope
+
+Future portfolio records should support shared fundamental drivers, funding/liquidity dependencies, customer/counterparty exposure, common factors and joint stress scenarios. If sizing is evaluated, preserve current and proposed/actual weight, downside, liquidity, concentration, rationale and human override. The system may support and evaluate human sizing decisions; it does not allocate capital autonomously. Short-enabled analysis is not implied by these fields.

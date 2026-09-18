@@ -31,8 +31,12 @@ This document describes the target shape of the system: its layers, components, 
               SHARED RESEARCH & UNDERWRITING SPINE
    EV-of-Information §30 → Research Queue §31 → Specialist Routing §32
    → Causal Analyst §33.2 → Reverse Expectations §24 → Reference Class
-   §28-29 → Adversarial Analyst §33.4 → Research Synthesizer §33.5 →
+   §28-29 → External Validation + Survival/Reality §35.1-35.3 →
+   Adversarial Analyst §33.4 → Research Synthesizer §33.5 →
    Scenarios §36 → Forecast Ledger §37 → Expectation Calendar §38
+                                 ▼
+                VALIDATED ASYMMETRY LAYER §35.1-35.3
+      (survival → validation → mispricing → payoff → confirmability)
                                  ▼
                         THESIS OBJECT §39 (frozen after decision)
                                  ▼
@@ -55,7 +59,7 @@ This document describes the target shape of the system: its layers, components, 
         blind eval §53-54, missed-opportunity audit §55, label quality §49
 ```
 
-Causal graph, reference-class library, forecast ledger, expectation calendar, decision journal, outcome evaluation, judgment dataset, benchmarks, model evaluation, data health, and security are cross-cutting (§5), shared by all four workflows (A–D) and the added regime-monitoring concern (E).
+Causal graph, reference-class library, forecast ledger, expectation calendar, decision journal, outcome evaluation, historical market-truth, evidence lineage, experiment/lockbox governance, judgment dataset, benchmarks, model evaluation, data health, and security are cross-cutting (§5, proposed §81), shared by all four workflows (A–D) and the added regime-monitoring concern (E).
 
 ---
 
@@ -63,7 +67,7 @@ Causal graph, reference-class library, forecast ledger, expectation calendar, de
 
 This is the single most important architectural decision this document makes explicit, per the user's correction: **do not assume every logical Analyst role requires a separate autonomous agent or service.**
 
-- §33 opens with "Keep the number [of LLM components] small," and lists six named roles (Evidence Extractor, Causal Analyst, Expectations Analyst, Adversarial Analyst, Research Synthesizer, Postmortem Analyst) plus a Scenario Builder implied by §36. §72's build philosophy ranks `deterministic code > validated structured LLM reasoning > free-form agent behavior`. Nothing in the spec calls for an agent framework, agent memory, or agent-to-agent orchestration — §79 explicitly excludes "an agent framework," "a multi-agent debate system," and "all research agents" from even the first implementation milestone.
+- §33 opens with "Keep the number [of LLM components] small," and lists six named roles (Evidence Extractor, Causal Analyst, Expectations Analyst, Adversarial Analyst, Research Synthesizer, Postmortem Analyst) plus a Scenario Builder implied by §36. V2.1 adds two hybrid logical responsibilities under §35 — Survival / Reality Assessor and External Validation Analyst — whose semantic portions follow the same schema-constrained-call rule rather than implying new autonomous agents. §72's build philosophy ranks `deterministic code > validated structured LLM reasoning > free-form agent behavior`. Nothing in the spec calls for an agent framework, agent memory, or agent-to-agent orchestration — §79 explicitly excludes "an agent framework," "a multi-agent debate system," and "all research agents" from even the first implementation milestone.
 - **Default implementation shape:** each named LLM role is a **function**: a typed input, a single LLM call (or a small fixed number of calls if genuinely needed, e.g., one call per scenario branch), and a schema-validated typed output (§34's structured reasoning contract: `facts`, `inferences`, `unknowns`, `contradicting_evidence`, `source_ids`, `confidence`, plus `model`, `model_version`, `prompt_version`, `input_hash`, `output`, `latency`, `token_usage`, `cost`). No independent memory beyond what's explicitly persisted to the data layer (research_claims, causal_nodes/edges, etc.). No autonomous tool use beyond read access to the evidence/data layer needed to perform that specific role.
 - **These functions run inside the deterministic pipeline**, not as standing services: the pipeline (change discovery → repricing → research spine → thesis → decision) is orchestrated by deterministic code that calls into an LLM function at specific, well-defined points, validates the output against a schema, and persists it. The LLM function does not decide what happens next in the pipeline; deterministic control flow does.
 - **Agentizing a role (giving it multi-step autonomy, tool use beyond read access, or persistent independent memory) is a deliberate upgrade, not a default.** It requires the same justification the spec requires of any added complexity: a benchmarked, measurable improvement over the simple schema-constrained-call baseline (§3.5, §51-52). Until such a benchmark exists, every LLM role in the component table below defaults to the plain function shape.
@@ -77,6 +81,8 @@ Reproduced from `docs/IMPLEMENTATION_PLAN.md` §2–4, which remains the authori
 |---|---|---|---|
 | Universe Snapshot Manager | §8 | module | Det |
 | Point-in-time Ingestion / Source Store | §3.1, §9, §66-67 | module | Det |
+| Evidence Lineage / Dependence Graph | proposed §81.5 | module over source/evidence repositories | Det; independence remains evidence-based |
+| Historical Market-Truth / Security Outcome Layer | proposed §81.2 | module over prices, corporate actions and stable security identities | Det |
 | Evidence Extractor | §16, §33.1 | function, sandboxed | LLM |
 | Company State History builder | §17 | module | Det |
 | Data Health Monitor | §15 | module | Det |
@@ -92,6 +98,9 @@ Reproduced from `docs/IMPLEMENTATION_PLAN.md` §2–4, which remains the authori
 | Causal Analyst | §26-27, §33.2 | function | LLM |
 | Adversarial Analyst | §33.4 | function | LLM |
 | Research Synthesizer | §33.5 | function | LLM |
+| Survival / Reality Assessor | §35.1 | module (Det calculations) + function (schema-constrained sourced-flag interpretation where needed) | Hybrid |
+| External Validation Analyst | §9.1, §35.2 | module (relationship/de-dup logic) + function (schema-constrained evidence interpretation where needed) | Hybrid |
+| Validated Asymmetry Classifier | §35.3 | deterministic rule shell over explicit component states | Det |
 | Scenario Builder | §36 | function (LLM) + module (Det math) | Hybrid |
 | EV-of-Information scorer / Research Queue | §30-31, §61 | module | Det |
 | Specialist Routing | §32 | module — mechanism **TBD**: rule-based classification vs. a constrained LLM classifier is not decided (ambiguity #9). Do not implement this as deterministic-by-default; the choice is deferred until the relevant phase can benchmark which mechanism performs better and is justified by that evidence. | TBD (ambiguity #9) |
@@ -107,6 +116,10 @@ Reproduced from `docs/IMPLEMENTATION_PLAN.md` §2–4, which remains the authori
 | Portfolio Causal Model | §44 | module | Det + LLM-assisted clustering |
 | Regime/Crash Warning Monitor *(plan-level; see §5 below)* | none directly | module | Det aggregation over TBD warning families |
 | Outcome Evaluation | §56.1-56.6 | module | Det (+ LLM/human for process outcome) |
+| Decision/Execution Context | proposed §81.3 | module + immutable decision snapshot | Det; human supplies decision |
+| Factor / Opportunity-Set Attribution | proposed §81.11-81.12 | module | Det; benchmark choice is frozen and explicit |
+| Methodology Trial / Evaluation Lockbox Registry | proposed §81.7, §81.15 | module + governance records | Det; human methodology decisions |
+| Scenario Completeness Check | proposed §81.9 | module over scenario inputs | Det check; semantic omission identification may be LLM-assisted |
 | Postmortem Analyst | §33.6 | function | LLM |
 | Judgment Dataset / Human Labels | §47-49 | module | Det storage; labeling is human |
 | Missed-Opportunity Auditor | §55 | module | Det sampling (+ LLM/human classification) |
@@ -142,7 +155,7 @@ Four concepts are kept structurally distinct and must never be collapsed into a 
 3. **Shared-driver portfolio risk** (Portfolio Causal Model, §44-45) — do multiple positions depend on the same causal assumption?
 4. **Regime/crash warning** — a portfolio- or market-wide severe-drawdown warning, independent of 1–3.
 
-**Regime/crash warning is a plan-level addition, not present verbatim in `ENGINE_SPEC.md`.** It was introduced at the user's explicit request (`docs/PLAN_REVIEW_PROMPT.md`) and is carried into this architecture with the following hard constraints already fixed by that request, even though its detailed methodology is not yet defined:
+**Regime/crash warning began as a plan-level addition and is now carried in proposed `ENGINE_SPEC.md` §81.** Its detailed methodology is not active until the V2.2 RFC is approved. The following hard constraints remain fixed:
 
 - Must use **multiple independent warning families** — not a single signal, and not price alone.
 - Must include **non-price evidence**.
@@ -167,5 +180,38 @@ Consistent with `docs/IMPLEMENTATION_PLAN.md` §9 and the constraint against res
 - No universe inclusion criteria, ingestion cadence, or UI surface beyond the CLI is fixed here (ambiguities #5, #6, #11).
 - No regime/crash warning family, combination rule, or threshold is fixed here (ambiguity #17).
 - No Specialist Routing implementation mechanism (rule-based vs. constrained classifier) is fixed here (ambiguity #9) — an earlier version of this document incorrectly labeled it deterministic/rule-based by default; that has been corrected in §3's component table.
+- No validated-asymmetry evidence weighting, survival-gate threshold, validator-independence rule, or classification calibration is fixed here beyond the binding qualitative requirements in `ENGINE_SPEC.md` §9.1 and §35.1-35.3; these remain methodology decisions for the relevant phases.
 
 These remain open and are to be resolved via the methodology decision process (RFC, §65) at the phase where they first become load-bearing — not silently by this document.
+
+
+## 8. Validated-asymmetry layer (V2.1 methodology amendment)
+
+This is a cross-cutting underwriting layer, not a fifth discovery engine and not an autonomous trade signal.
+
+Required separation:
+
+1. **Survival / Reality Gate** — can the company fund itself and reach the thesis catalyst without unacceptable financing, accounting or governance risk?
+2. **External Validation** — what independent sophisticated party has actually validated the product/company, what evidence supports that conclusion, and what current economic/reputational exposure do they bear?
+3. **Mispricing / Expectations Gap** — is the validation already fully reflected in price?
+4. **Payoff Asymmetry** — what is the probability-weighted upside/downside distribution?
+5. **Catalyst / Confirmability** — what evidence can resolve the thesis and on what horizon?
+
+The layer outputs one of `VALIDATED_ASYMMETRY`, `EMERGING_VALIDATION`, `UNVALIDATED_OPTIONALITY`, `LOTTERY_NARRATIVE`, `BROKEN_OR_UNDERMINED`. Raw evidence remains inspectable. A single famous validator, passive institutional ownership, or several roles held by the same counterparty must not be counted as multiple independent validations. An unnamed counterparty may receive economic-validation credit from disclosed contractual commitments, but receives no prestige/identity credit until the identity is actually public.
+
+
+## 9. V2.2 adversarial design extensions (proposed)
+
+The V2.2 additions extend the existing layers; they do not create a second investment pipeline.
+
+- The **objective hierarchy** governs evaluation across the system: epistemic and point-in-time integrity first, forecast quality/calibration second, human decision quality relative to the contemporaneous opportunity set third, after-cost risk-aware outcomes fourth, and research-cost reduction fifth. Local metrics such as idea count, hit rate or raw return remain diagnostic measures.
+- The **historical market-truth layer** joins stable security identity, corporate-action history, delisting/bankruptcy outcomes and total-return methodology. It prevents disappeared securities from vanishing from evaluation.
+- The **decision/execution context** sits between frozen decision support and outcome evaluation. It records when the decision was made, the market session, the earliest realistic execution, entry-price convention, liquidity and cost assumptions. It never executes an order.
+- The **availability envelope** is part of the point-in-time platform. Strict research queries use the latest plausible public-availability time; exploratory estimates are labeled and cannot silently enter strict evaluation.
+- The **evidence lineage graph** traces derivative reports to originating sources and exposes shared datasets, management origin, common counterparties, syndication and circular citations. Document count is not an independence count.
+- The **trial/lockbox registry** records methodology variants, failed experiments, hidden-data exposure, information influencing changes, ablations and test-set retirement. A repeatedly consulted hidden set is no longer treated as untouched.
+- The **reference-class interface** records candidate classes, matching methodology, inclusion/exclusion rules, sample sizes, selection rationale and sensitivity to reasonable alternatives before a class is used to support a conclusion.
+- The **scenario completeness check** detects material omitted states without requiring a large scenario tree. Bull/base/bear probabilities summing to 100% are insufficient by themselves.
+- **Factor attribution, contemporaneous opportunity sets, research latency, thesis-specific horizons and attainable-return assumptions** are evaluation context. They do not become new investment scores automatically.
+
+All V2.2 components default to deterministic modules with explicit typed inputs and outputs. Semantic work may use the existing schema-constrained logical LLM responsibilities. No component becomes an autonomous agent, trader or capital allocator. Methodology-affecting thresholds, model choices and combination rules remain pending the V2.2 RFC and the relevant phase-local decision process.
