@@ -1,0 +1,47 @@
+"""Phase 5: Structured Research, per docs/ENGINE_SPEC.md §§16, 26-27, 33,
+34, 35, 81.5, 81.10.
+
+This pass builds only the shared structured-research contract
+(`ResearchClaim`) and the first of seven Phase 5 roles, the Evidence
+Extractor. The remaining six roles (Causal Analyst, Expectations Analyst,
+External Validation Analyst, Survival / Reality Assessor, Adversarial
+Analyst, Research Synthesizer) are intentionally not built here — see
+docs/PHASE_5_EVIDENCE_EXTRACTOR_CHECKPOINT.md.
+
+Built on the frozen Phase 1 point-in-time foundation
+(`investment_engine.point_in_time`, including the corrected evidence-
+lineage module) — reused directly, never modified. Entirely decoupled
+from `investment_engine.change_discovery`/`repricing`/`expectations`:
+none of those modules are imported here, and `change_candidate_id` is an
+opaque, caller-supplied correlation string, matching every prior phase's
+decoupled-identity convention.
+"""
+
+from investment_engine.research.claims import (
+    EvidenceReference,
+    InMemoryResearchClaimRepository,
+    ResearchClaim,
+    ResearchClaimRepository,
+)
+from investment_engine.research.errors import ResearchError, ResearchExtractionValidationError
+from investment_engine.research.evidence_extractor import (
+    EvidenceExtractor,
+    ExtractionResult,
+    ExtractionRejectionReason,
+    RawExtractionFn,
+    RejectedExtractionItem,
+)
+
+__all__ = [
+    "EvidenceReference",
+    "ResearchClaim",
+    "ResearchClaimRepository",
+    "InMemoryResearchClaimRepository",
+    "ResearchError",
+    "ResearchExtractionValidationError",
+    "EvidenceExtractor",
+    "ExtractionResult",
+    "ExtractionRejectionReason",
+    "RejectedExtractionItem",
+    "RawExtractionFn",
+]
