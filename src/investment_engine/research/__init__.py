@@ -17,13 +17,34 @@ opaque, caller-supplied correlation string, matching every prior phase's
 decoupled-identity convention.
 """
 
+from investment_engine.research.causal import (
+    CausalAnalysis,
+    CausalAnalysisRepository,
+    CausalEdge,
+    InMemoryCausalAnalysisRepository,
+    PossibleCause,
+    RepricingEvidenceRef,
+    RepricingEvidenceRole,
+)
+from investment_engine.research.causal_analyst import (
+    CausalAnalysisInputs,
+    CausalAnalysisResult,
+    CausalAnalyst,
+    CausalRejectionReason,
+    CausalSemanticFn,
+)
+from investment_engine.research.causal_analyst import RejectedItem as CausalRejectedItem
 from investment_engine.research.claims import (
     EvidenceReference,
     InMemoryResearchClaimRepository,
     ResearchClaim,
     ResearchClaimRepository,
 )
-from investment_engine.research.errors import ResearchError, ResearchExtractionValidationError
+from investment_engine.research.errors import (
+    CausalAnalysisValidationError,
+    ResearchError,
+    ResearchExtractionValidationError,
+)
 from investment_engine.research.evidence_extractor import (
     EvidenceExtractor,
     ExtractionResult,
@@ -44,4 +65,18 @@ __all__ = [
     "ExtractionRejectionReason",
     "RejectedExtractionItem",
     "RawExtractionFn",
+    "CausalAnalysisValidationError",
+    "CausalEdge",
+    "PossibleCause",
+    "CausalAnalysis",
+    "CausalAnalysisRepository",
+    "InMemoryCausalAnalysisRepository",
+    "RepricingEvidenceRef",
+    "RepricingEvidenceRole",
+    "CausalAnalyst",
+    "CausalAnalysisInputs",
+    "CausalAnalysisResult",
+    "CausalRejectionReason",
+    "CausalRejectedItem",
+    "CausalSemanticFn",
 ]

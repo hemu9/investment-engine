@@ -18,3 +18,19 @@ class ResearchExtractionValidationError(ResearchError, ValueError):
     for a structural failure severe enough that there is nothing safe to
     iterate over.
     """
+
+
+class CausalAnalysisValidationError(ResearchError, ValueError):
+    """Raised when either (a) a caller-supplied input to the Causal
+    Analyst violates a hard contract before any semantic call is even
+    made — a `ResearchClaim`/`ChangeCandidate`/`EventRepricing` not yet
+    knowable as of the analysis's own `as_of` cutoff — or (b) raw
+    semantic-interpretation output does not have the minimum required
+    top-level shape to validate possible-cause entries against. Case (a)
+    is a caller contract violation (the caller explicitly chose these
+    inputs), not a per-item defect, so it is always raised rather than
+    downgraded to an itemized rejection. Case (b) mirrors
+    `ResearchExtractionValidationError`'s "structural failure, nothing
+    safe to iterate over" scope — a per-cause or per-edge defect within an
+    otherwise well-shaped batch is reported as a `RejectedItem` instead.
+    """
