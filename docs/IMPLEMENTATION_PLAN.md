@@ -1,6 +1,6 @@
 # Investment Engine — Implementation Plan and Design Checkpoint
 
-**Status:** Planning artifact, updated for the proposed V2.2 design amendment. The original pre-code sections remain historical planning context; the current repository contains completed Phase 0.5/1/2/3 implementation and additional Phase 4 work in the working tree.
+**Status:** Planning artifact, updated for the proposed V2.2 design amendment. The original pre-code sections remain historical planning context; the current repository contains completed Phase 0.5/1/2/3 implementation and Phase 4 work (see `docs/PHASE_4_CHECKPOINT.md`).
 **Source of truth:** `docs/ENGINE_SPEC.md` (all section numbers below refer to it).
 **Original repo state at time of writing:** empty except for `CLAUDE.md` and `docs/ENGINE_SPEC.md`; that statement is historical and does not describe the current repository.
 

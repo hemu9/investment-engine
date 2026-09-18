@@ -16,7 +16,7 @@ What this document instead provides, to satisfy the spirit of §79's request (a 
 | Phase 0 (docs) | `current_system_audit.md`, `target_architecture.md`, `migration_plan.md`, `data_model.md`, `open_source_policy.md`, `security.md` | **Done; maintained as design documents** |
 | Phase 0.5 | External component framework (`ExternalComponentAdapter`, `AcceptanceSuite`, `ShadowComparator`, `ComponentEvaluationReport`) — mechanism only, no library integrated | **Done** in the current repository |
 | Phase 1 | Point-in-time data foundation: entity IDs, universe snapshots, raw source store, provenance, bitemporal fields, metric observations, data-health framework, leakage tests | **Done** in the current repository |
-| Phase 2–15 | Per §73 and proposed §81.16: Change Discovery → Repricing → Reverse Expectations → Structured Research → Reference Classes → EV-of-Information → Underwriting/Forecasts → Decision Journal/Counterfactuals → Portfolio Risk → Outcome Evaluation → Mispricing Engine → Cross-Company Graph → Judgment Dataset → Learned Models | **Later phases; Phase 2/3 are complete in the current repository, with Phase 4 work in the working tree** |
+| Phase 2–15 | Per §73 and proposed §81.16: Change Discovery → Repricing → Reverse Expectations → Structured Research → Reference Classes → EV-of-Information → Underwriting/Forecasts → Decision Journal/Counterfactuals → Portfolio Risk → Outcome Evaluation → Mispricing Engine → Cross-Company Graph → Judgment Dataset → Learned Models | **Later phases; Phase 2/3/4 are complete in the current repository (see `docs/PHASE_4_CHECKPOINT.md`)** |
 
 No step in this table is a "migration" in the conventional sense (moving existing data/traffic from an old system to a new one). Each step is new construction.
 

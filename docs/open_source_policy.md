@@ -146,9 +146,9 @@ judgments → compare forecasts → compare costs → compare disagreement
 
 Model versions are pinned wherever possible (§59). This policy document treats "which external component" and "which model version" as the same governance question with the same answer: nothing material is silently swapped in.
 
-## 6.1 V2.2 admission implications
+## 6.1 Proposed V2.2 admission implications
 
-An external data, valuation, backtesting or evaluation component must be assessed against the repository's temporal and evaluation contracts before it enters a material workflow. Where relevant, the candidate must preserve:
+The following controls come from the proposed, not-yet-approved V2.2 addendum (`ENGINE_SPEC.md` §81; see `docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`). They inform how future admission review should be scoped and do not themselves block or govern admission decisions made under the currently active `methodology_v2.1`. If and when the V2.2 RFC is approved, an external data, valuation, backtesting or evaluation component must be assessed against the repository's temporal and evaluation contracts before it enters a material workflow. Where relevant, the candidate must preserve:
 
 - stable security identity and corporate-action/delisting outcomes;
 - public-availability uncertainty separately from system ingestion/recording time;

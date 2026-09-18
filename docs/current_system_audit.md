@@ -33,7 +33,7 @@ The greenfield finding above is the original Phase 0 baseline, not the current c
 - Phase 2 deterministic Change Discovery;
 - Phase 3 deterministic Repricing.
 
-Phase 4 Reverse Expectations work is present in the working tree but is not part of the current `HEAD` commit at the time of this review. The V2.2 documentation pass does not modify that code or its tests. The existing Phase 3 checkpoint explicitly records that corporate actions are not yet consulted directly; the proposed V2.2 market-truth layer therefore remains a later evaluation/data-foundation extension rather than a claim about current implementation coverage.
+Phase 4 Reverse Expectations work (see `docs/PHASE_4_CHECKPOINT.md`) is committed and present at `HEAD`. The V2.2 documentation pass does not modify that code or its tests. The existing Phase 3 checkpoint explicitly records that corporate actions are not yet consulted directly; the proposed V2.2 market-truth layer therefore remains a later evaluation/data-foundation extension rather than a claim about current implementation coverage.
 
 No legacy system, service, database or migration source has been discovered. The repository remains a greenfield build with completed increments, not a replacement of an older production system.
 

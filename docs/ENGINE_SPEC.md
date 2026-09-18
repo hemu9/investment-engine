@@ -348,6 +348,8 @@ DATA HEALTH
 SECURITY
 ```
 
+`EVIDENCE LINEAGE / DEPENDENCE GRAPH`, `MARKET-TRUTH / SECURITY OUTCOME LAYER`, and `EXPERIMENT / METHODOLOGY-TRIAL LEDGER` are part of the proposed, not-yet-approved V2.2 addendum (§81) and are listed here for architectural completeness only — they are not active under `methodology_v2.1`. The remaining items, including `SURVIVAL / REALITY GATE`, `EXTERNAL VALIDATION EVIDENCE`, and `VALIDATED-ASYMMETRY CLASSIFICATION`, are active under `methodology_v2.1`.
+
 ---
 
 # 6. Canonical Change Discovery workflow
@@ -3293,6 +3295,8 @@ The architecture is functioning when:
 34. `EMERGING_VALIDATION` opportunities remain discoverable for further research.
 
 35. No component can execute trades.
+
+Items 36-47 describe the success criteria for the proposed, not-yet-approved V2.2 addendum (§81). They are not part of the current `methodology_v2.1` Definition of Done and do not apply unless and until a human approves `methodology_v2.2` (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`).
 
 36. The system objective hierarchy prevents local metrics from silently becoming the system objective.
 
