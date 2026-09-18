@@ -35,6 +35,23 @@ class ExpectationsInterpretationValidationError(ResearchError, ValueError):
     """
 
 
+class ValidationAssessmentValidationError(ResearchError, ValueError):
+    """Raised when either (a) a caller-supplied input to the External
+    Validation Analyst violates a hard contract before any semantic call
+    is made — a `ResearchClaim` not yet knowable as of the assessment's
+    own `as_of` cutoff — or (b) raw semantic-interpretation output does
+    not have the minimum required top-level shape to validate individual
+    relationship entries against (not a mapping, a non-list
+    `relationships`/`unknowns` field, or an unrecognized top-level field —
+    including any field shaped like an investment-attractiveness
+    conclusion, since no such field is ever allowlisted). An individual
+    invented source_id, an inferred (non-pre-vetted) validator identity, a
+    HIGH exposure rating without supporting evidence, or an out-of-range
+    confidence value is NOT raised as this exception — see
+    `RejectedRelationship` for that itemized, non-fatal path.
+    """
+
+
 class CausalAnalysisValidationError(ResearchError, ValueError):
     """Raised when either (a) a caller-supplied input to the Causal
     Analyst violates a hard contract before any semantic call is even

@@ -48,6 +48,7 @@ from investment_engine.research.errors import (
     ExpectationsInterpretationValidationError,
     ResearchError,
     ResearchExtractionValidationError,
+    ValidationAssessmentValidationError,
 )
 from investment_engine.research.evidence_extractor import (
     EvidenceExtractor,
@@ -68,6 +69,26 @@ from investment_engine.research.expectations_analyst import (
     ExpectationsRejectionReason,
     ExpectationsSemanticFn,
     RejectedReference,
+)
+from investment_engine.research.validation import (
+    AssessmentLevel,
+    InMemoryValidatorRelationshipRepository,
+    RelationshipCurrentStatus,
+    ValidatorIdentityStatus,
+    ValidatorIndependenceAssessment,
+    ValidatorRelationship,
+    ValidatorRelationshipRepository,
+    assess_source_independence,
+    assess_validator_independence,
+    resolve_validator_independence_group,
+)
+from investment_engine.research.validation_analyst import (
+    ExternalValidationAnalyst,
+    RejectedRelationship,
+    ValidationAnalysisInputs,
+    ValidationAssessmentResult,
+    ValidationRejectionReason,
+    ValidationSemanticFn,
 )
 
 __all__ = [
@@ -109,4 +130,21 @@ __all__ = [
     "ExpectationsRejectionReason",
     "ExpectationsSemanticFn",
     "RejectedReference",
+    "ValidationAssessmentValidationError",
+    "AssessmentLevel",
+    "RelationshipCurrentStatus",
+    "ValidatorIdentityStatus",
+    "ValidatorRelationship",
+    "ValidatorRelationshipRepository",
+    "InMemoryValidatorRelationshipRepository",
+    "ValidatorIndependenceAssessment",
+    "assess_validator_independence",
+    "resolve_validator_independence_group",
+    "assess_source_independence",
+    "ExternalValidationAnalyst",
+    "ValidationAnalysisInputs",
+    "ValidationAssessmentResult",
+    "ValidationRejectionReason",
+    "ValidationSemanticFn",
+    "RejectedRelationship",
 ]
