@@ -22,9 +22,12 @@ from investment_engine.research.causal import (
     CausalAnalysisRepository,
     CausalEdge,
     InMemoryCausalAnalysisRepository,
+    ObservedChange,
+    ObservedChangeProvenance,
     PossibleCause,
     RepricingEvidenceRef,
     RepricingEvidenceRole,
+    event_association_mismatch_reason,
 )
 from investment_engine.research.causal_analyst import (
     CausalAnalysisInputs,
@@ -73,6 +76,9 @@ __all__ = [
     "InMemoryCausalAnalysisRepository",
     "RepricingEvidenceRef",
     "RepricingEvidenceRole",
+    "ObservedChange",
+    "ObservedChangeProvenance",
+    "event_association_mismatch_reason",
     "CausalAnalyst",
     "CausalAnalysisInputs",
     "CausalAnalysisResult",

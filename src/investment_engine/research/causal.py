@@ -40,12 +40,63 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
 
+from investment_engine.change_discovery.change_candidate import ChangeCandidate, ChangeCandidateRepository
 from investment_engine.change_discovery.enums import Direction
-from investment_engine.change_discovery.change_candidate import ChangeCandidateRepository
 from investment_engine.point_in_time.temporal import require_dependent_not_before_dependency, require_timezone_aware
 from investment_engine.repricing.enums import EconomicInterpretabilityStatus
-from investment_engine.repricing.event_repricing import EventRepricingRepository
+from investment_engine.repricing.event_repricing import EventRepricing, EventRepricingRepository
 from investment_engine.research.claims import ResearchClaimRepository
+
+
+def event_association_mismatch_reason(
+    event_repricing: EventRepricing,
+    *,
+    company_id: str,
+    security_id: Optional[str],
+    change_candidate: Optional[ChangeCandidate],
+) -> Optional[str]:
+    """Round-2 correction: a CLEAN `EventRepricing` must never become
+    `CLEAN_SUPPORTIVE_EVIDENCE` merely because its own
+    `economic_interpretability` happens to be CLEAN — it must actually
+    correspond to the event this causal analysis is about. Returns `None`
+    when association is confirmed; otherwise a human-readable reason it
+    is not (used both by the analyst's own validation and, as defense in
+    depth, by `InMemoryCausalAnalysisRepository`).
+
+    Deliberately conservative: without a `ChangeCandidate` to correlate
+    against (`EventRepricing.event_reference_id`/`event_time`), there is
+    no independent "event identity" to confirm correspondence against —
+    company/security matching alone is not treated as sufficient, since
+    a company can have several distinct events. In that case association
+    is reported as NOT established, not as confirmed by default.
+    """
+    if event_repricing.company_id != company_id:
+        return (
+            f"EventRepricing.company_id {event_repricing.company_id!r} does not match the analysis's "
+            f"company_id {company_id!r}"
+        )
+    if (
+        security_id is not None
+        and event_repricing.security_id is not None
+        and event_repricing.security_id != security_id
+    ):
+        return (
+            f"EventRepricing.security_id {event_repricing.security_id!r} does not match the analysis's "
+            f"security_id {security_id!r}"
+        )
+    if change_candidate is None:
+        return "no ChangeCandidate was supplied to corroborate which specific event this repricing is about"
+    if event_repricing.event_reference_id != change_candidate.candidate_id:
+        return (
+            f"EventRepricing.event_reference_id {event_repricing.event_reference_id!r} does not match "
+            f"ChangeCandidate.candidate_id {change_candidate.candidate_id!r}"
+        )
+    if event_repricing.event_time != change_candidate.event_time:
+        return (
+            f"EventRepricing.event_time {event_repricing.event_time} does not match "
+            f"ChangeCandidate.event_time {change_candidate.event_time}"
+        )
+    return None
 
 
 class RepricingEvidenceRole(Enum):
@@ -119,6 +170,22 @@ class CausalEdge:
     stop at any point in that chain — a missing downstream link is
     represented by simply not having an edge for it, never by a
     placeholder edge with fabricated content.
+
+    Round-2 correction: §26 states every causal link has evidence,
+    counterevidence, confidence AND a falsifier — this is now enforced on
+    EVERY edge (not only a preferred cause's edges), structurally, here.
+    `evidence_ids` must be non-empty (an edge with zero supporting
+    evidence is an unsupported hypothesis, not a validated link — see
+    causal_analyst.py's "no valid edges survive" handling, which routes
+    such a hypothesis into `CausalAnalysis.unknowns` instead of storing
+    it). `confidence`/`falsification_condition` are no longer `Optional`
+    — a `CausalEdge` simply cannot be constructed without them.
+    `contradictory_evidence_ids` may legitimately be an empty tuple (no
+    counterevidence was found) — that is distinct from the counterevidence
+    question never having been asked at all, which is rejected before
+    construction ever reaches this class (see
+    causal_analyst.py's `_COUNTEREVIDENCE_NOT_SUPPLIED` sentinel) and
+    therefore never appears here as an ambiguous `()`.
     """
 
     edge_id: str
@@ -133,9 +200,9 @@ class CausalEdge:
     evidence_ids: tuple[str, ...]
     contradictory_evidence_ids: tuple[str, ...]
 
-    confidence: Optional[float]
-    horizon: Optional[str]
-    falsification_condition: Optional[str]
+    confidence: float
+    falsification_condition: str
+    horizon: Optional[str] = None
 
     repricing_evidence: Optional[RepricingEvidenceRef] = None
 
@@ -146,16 +213,64 @@ class CausalEdge:
                 raise ValueError(f"{field_name} must be a non-empty string")
         if self.direction is not None and not isinstance(self.direction, Direction):
             raise ValueError(f"direction must be None or a Direction member, got {self.direction!r}")
-        if self.confidence is not None:
-            if (
-                not isinstance(self.confidence, (int, float))
-                or isinstance(self.confidence, bool)
-                or not math.isfinite(self.confidence)
-                or not (0.0 <= self.confidence <= 1.0)
-            ):
-                raise ValueError(f"confidence must be None or a finite number in [0, 1], got {self.confidence!r}")
+        if (
+            not isinstance(self.confidence, (int, float))
+            or isinstance(self.confidence, bool)
+            or not math.isfinite(self.confidence)
+            or not (0.0 <= self.confidence <= 1.0)
+        ):
+            raise ValueError(f"confidence must be a finite number in [0, 1], got {self.confidence!r}")
+        if not self.falsification_condition or not self.falsification_condition.strip():
+            raise ValueError("falsification_condition must be a non-empty string — every causal link needs a falsifier (§26)")
         object.__setattr__(self, "evidence_ids", tuple(self.evidence_ids))
+        if not self.evidence_ids:
+            raise ValueError(
+                "evidence_ids must be non-empty — an edge with no supporting evidence is an unsupported "
+                "hypothesis, not a validated causal link (§26)"
+            )
         object.__setattr__(self, "contradictory_evidence_ids", tuple(self.contradictory_evidence_ids))
+
+
+class ObservedChangeProvenance(Enum):
+    """Round-2 correction: an LLM-described observed change and a
+    Phase-2-established one are epistemically different things and must
+    never be silently collapsed into one untyped string."""
+
+    PHASE_2_CHANGE_CANDIDATE = "PHASE_2_CHANGE_CANDIDATE"
+    LLM_DESCRIBED = "LLM_DESCRIBED"
+
+
+@dataclass(frozen=True)
+class ObservedChange:
+    """What the Causal Analyst treats as "the observed change" for this
+    analysis. When a `ChangeCandidate` is supplied, this is built
+    DETERMINISTICALLY from it (see causal_analyst.py) — an LLM's own
+    "observed_change" text is never used as the authoritative description
+    in that case, and cannot replace or contradict what Phase 2 actually
+    detected. When no `ChangeCandidate` is supplied, the LLM's own
+    description is used, but `provenance` records that plainly so a
+    reader never mistakes it for a Phase-2-verified fact.
+    """
+
+    description: str
+    provenance: ObservedChangeProvenance
+    change_candidate_id: Optional[str] = None
+    change_family: Optional[str] = None
+    metric_id: Optional[str] = None
+    direction: Optional[Direction] = None
+    magnitude: Optional[float] = None
+
+    def __post_init__(self) -> None:
+        if not self.description or not self.description.strip():
+            raise ValueError("description must be a non-empty string")
+        if not isinstance(self.provenance, ObservedChangeProvenance):
+            raise ValueError(f"provenance must be an ObservedChangeProvenance member, got {self.provenance!r}")
+        if self.provenance is ObservedChangeProvenance.PHASE_2_CHANGE_CANDIDATE and self.change_candidate_id is None:
+            raise ValueError("PHASE_2_CHANGE_CANDIDATE provenance requires a change_candidate_id")
+        if self.provenance is ObservedChangeProvenance.LLM_DESCRIBED and self.change_candidate_id is not None:
+            raise ValueError("LLM_DESCRIBED provenance must not carry a change_candidate_id")
+        if self.direction is not None and not isinstance(self.direction, Direction):
+            raise ValueError(f"direction must be None or a Direction member, got {self.direction!r}")
 
 
 @dataclass(frozen=True)
@@ -205,7 +320,7 @@ class CausalAnalysis:
     change_candidate_id: Optional[str]
     event_repricing_id: Optional[str]
 
-    observed_change: str
+    observed_change: ObservedChange
     possible_causes: tuple[PossibleCause, ...]
     preferred_cause_id: Optional[str]
     preferred_explanation_rationale: Optional[str]
@@ -232,8 +347,13 @@ class CausalAnalysis:
         require_timezone_aware("detected_at", self.detected_at)
         require_timezone_aware("ingested_at", self.ingested_at)
         require_timezone_aware("recorded_at", self.recorded_at)
-        if not self.observed_change or not self.observed_change.strip():
-            raise ValueError("observed_change must be a non-empty string")
+        if not isinstance(self.observed_change, ObservedChange):
+            raise ValueError(f"observed_change must be an ObservedChange, got {type(self.observed_change).__name__}")
+        if self.observed_change.provenance is ObservedChangeProvenance.PHASE_2_CHANGE_CANDIDATE:
+            if self.observed_change.change_candidate_id != self.change_candidate_id:
+                raise ValueError(
+                    "observed_change.change_candidate_id must match this analysis's own change_candidate_id"
+                )
 
         object.__setattr__(self, "possible_causes", tuple(self.possible_causes))
         object.__setattr__(self, "unknowns", tuple(self.unknowns))
@@ -254,14 +374,13 @@ class CausalAnalysis:
             )
         if not self.preferred_explanation_rationale or not self.preferred_explanation_rationale.strip():
             raise ValueError("a preferred_cause_id requires a non-empty preferred_explanation_rationale")
-        incomplete = [
-            edge for edge in preferred.edges if edge.confidence is None or edge.falsification_condition is None
-        ]
-        if incomplete:
-            raise ValueError(
-                f"every edge in the preferred cause {self.preferred_cause_id!r} must carry both confidence and "
-                f"falsification_condition; {len(incomplete)} edge(s) do not"
-            )
+        # Round-2 correction: confidence/falsification_condition/non-empty
+        # evidence_ids are now required on EVERY CausalEdge (see
+        # CausalEdge.__post_init__), not only a preferred cause's — so a
+        # preferred cause's edges satisfy this by construction. Preserved
+        # here only as a documented, defense-in-depth restatement of "a
+        # preferred cause must survive all normal edge validation."
+        assert all(edge.confidence is not None and edge.falsification_condition for edge in preferred.edges)
 
     @property
     def evidence_for(self) -> tuple[str, ...]:
@@ -373,6 +492,22 @@ class InMemoryCausalAnalysisRepository(CausalAnalysisRepository):
                 f"real EventRepricing {ref.event_repricing_id!r}'s actual "
                 f"{event_repricing.economic_interpretability.value}"
             )
+        if ref.role is RepricingEvidenceRole.CLEAN_SUPPORTIVE_EVIDENCE:
+            change_candidate = (
+                self._change_candidates.get(analysis.change_candidate_id)
+                if analysis.change_candidate_id is not None
+                else None
+            )
+            mismatch = event_association_mismatch_reason(
+                event_repricing, company_id=analysis.company_id, security_id=analysis.security_id,
+                change_candidate=change_candidate,
+            )
+            if mismatch is not None:
+                raise ValueError(
+                    f"CausalAnalysis {analysis.analysis_id!r}'s repricing_evidence claims "
+                    f"CLEAN_SUPPORTIVE_EVIDENCE from {ref.event_repricing_id!r}, but event association with the "
+                    f"analysis target is not confirmed: {mismatch}"
+                )
         require_dependent_not_before_dependency(
             dependent_publicly_available_at=analysis.as_of_time,
             dependent_recorded_at=analysis.recorded_at,

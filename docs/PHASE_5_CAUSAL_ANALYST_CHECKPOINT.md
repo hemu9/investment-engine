@@ -1,6 +1,6 @@
 # Phase 5 Checkpoint Report — Structured Research: Causal Analyst
 
-**Status: second coherent slice complete, ready for review.** Builds on `docs/PHASE_5_EVIDENCE_EXTRACTOR_CHECKPOINT.md` (role 1 of 7). This slice adds role 2, the Causal Analyst (`docs/ENGINE_SPEC.md` §26, §27, §33.2). Full suite: **387/387 passing** (363 frozen + 24 new). No file outside the new `causal.py`/`causal_analyst.py` (and their tests/checkpoint) was touched. `docs/ENGINE_SPEC.md` and every governance document are untouched. `methodology_v2.2` unchanged.
+**Status: round 2 correction applied, ready for review.** Builds on `docs/PHASE_5_EVIDENCE_EXTRACTOR_CHECKPOINT.md` (role 1 of 7). Round 1 added role 2, the Causal Analyst (`docs/ENGINE_SPEC.md` §26, §27, §33.2), at 387/387. An independent review found three narrow structural gaps, corrected in round 2 (see §11 below). Full suite: **402/402 passing** (363 pre-Causal-Analyst + 39 in this file, up from round 1's 24 — 15 net new/rewritten to match the tightened contract). No file outside `causal.py`/`causal_analyst.py` (and their tests/checkpoint) was touched. `docs/ENGINE_SPEC.md` and every governance document are untouched. `methodology_v2.2` unchanged.
 
 ## 1. Causal Analyst architecture
 
@@ -55,39 +55,54 @@ The LLM proposes: `observed_change`, candidate causes and their edges (`from_nod
 - `src/investment_engine/research/causal.py`, `causal_analyst.py` — new.
 - `src/investment_engine/research/__init__.py` — new exports (additive).
 - `src/investment_engine/research/errors.py` — added `CausalAnalysisValidationError` (additive).
-- `tests/research/causal_fixtures.py`, `test_causal_analyst.py` — new (24 tests).
+- `tests/research/causal_fixtures.py`, `test_causal_analyst.py` — round 2: fully rewritten to the tightened contract (39 tests, up from round 1's 24).
 - No Phase 0.5-4 file, and no file from the Evidence Extractor slice, was modified.
 
 ## 8. Tests and results
 
-24 new tests, full suite green:
+39 tests in `test_causal_analyst.py` (round 2), full suite green:
 
 ```
-Ran 387 tests in 0.288s — OK
+Ran 402 tests in 0.423s — OK
 ```
 
-(363 pre-existing tests untouched and passing, + 24 new.)
+(363 pre-existing tests untouched and passing, + 39 in this file.)
 
 | Area | Covered by |
 |---|---|
-| Supported cause, multiple causes preserved, no-defensible-preference is valid, preferred explanation requires evidence/counterevidence/confidence/falsifier | `BasicCausalStructureTests` |
+| Supported cause, multiple causes preserved, no-defensible-preference is valid, a supported alternative survives even when not preferred, preferred explanation requires evidence/counterevidence/confidence/falsifier | `BasicCausalStructureTests` |
+| Round 2: ChangeCandidate.change_summary cannot be overwritten by contradictory LLM text; Phase 2 fields (candidate_id/change_family/metric_id/direction/magnitude) preserved; LLM-described change is labeled as such absent a ChangeCandidate; observed_change required absent one, optional in raw output when one is supplied | `ObservedChangeProvenanceTests` |
 | CLEAN referenceable-but-not-proof; CONTAMINATED cannot be CLEAN_SUPPORTIVE; CONTAMINATED as CONTEXTUAL_ONLY with overlap preserved; UNKNOWN cannot be treated as CLEAN; structural enforcement survives direct construction | `RepricingEpistemicsTests` |
-| Evidence ids must exist; counterevidence retained; invented ids rejected; derivative evidence does not silently become independent confirmation (lineage composition) | `EvidenceDisciplineTests` |
+| Round 2: company mismatch, security mismatch, event_reference_id mismatch, and "no ChangeCandidate at all" each block CLEAN_SUPPORTIVE_EVIDENCE; confirmed association (matching company/security/event_reference_id/event_time) allows it | `RepricingEventCorrespondenceTests` |
+| Evidence ids must exist; round 2: an edge with no supporting evidence, missing confidence, or missing a falsifier is rejected; omitted counterevidence assessment is distinguishable from an explicit empty list; counterevidence retained; invented ids rejected; derivative evidence does not silently become independent confirmation (lineage composition) | `EvidenceDisciplineTests` |
 | Future claim/candidate/repricing cannot enter an earlier analysis | `PointInTimeTests` |
-| Malformed output; unsupported edge; invented claim id; missing falsifier downgrades (not crashes) a preferred-explanation request; confidence out of range; hostile instruction-like text stays inert | `LLMBoundaryTests` |
+| Malformed output; unsupported edge; invented claim id; round 2: missing falsifier now rejects the edge outright (cause has none left, preference downgrades because the cause itself is gone, not merely because the preference bar failed); confidence out of range; hostile instruction-like text stays inert | `LLMBoundaryTests` |
 | Deterministic validation across independent runs; claim insertion order does not change the deterministic input hash | `DeterminismAndInvariantTests` |
 
-No existing test anywhere in the suite was weakened.
+No existing test anywhere in the suite was weakened — round 1's tests were extended/rewritten to satisfy the now-tightened contract (e.g. every `_one_edge_cause`/`_edge` fixture call now supplies confidence+falsifier+explicit contradictory_evidence_ids by default), not loosened.
 
 ## 9. Unresolved methodology decisions
 
 1. **`relationship`/`horizon` remain free text** — no canonical vocabulary exists in `ENGINE_SPEC.md` for either; inventing one would be an uncontrolled methodology decision.
 2. **Whether an edge citing repricing evidence should ever be REQUIRED (vs. optional) for an edge whose `to_node` is a market/price concept** was considered and left undecided — this slice makes `repricing_evidence` opt-in per edge, not structurally mandatory, since forcing it would itself be a methodology position about when market reaction is relevant.
-3. **The completeness bar for "preferred explanation"** (every edge needs confidence + falsifier) is an implementation choice satisfying the kickoff's literal requirements, not an RFC-blessed methodology threshold — a future methodology decision could tighten or loosen it.
+3. **The completeness bar for "preferred explanation"** is now identical to the baseline §26 bar (round 2 made confidence/falsifier/evidence mandatory on every edge) — the remaining preference-specific requirement is just a non-empty rationale. Whether that alone is enough methodology-wise, or whether preference should require something more, is left open.
+4. **Round 2's event-association check requires an exact `event_time` match** between `EventRepricing` and `ChangeCandidate` when both exist — no tolerance window was introduced, since inventing one would itself be a methodology decision (how much clock drift between two independently-recorded timestamps of "the same event" is acceptable is not specified anywhere in `ENGINE_SPEC.md`).
 
 ## 10. Intentionally unbuilt
 
 Confirmed **not built** in this pass: Expectations Analyst, External Validation Analyst, Survival/Reality Assessor, Adversarial Analyst, Research Synthesizer. Nothing in `causal.py`/`causal_analyst.py` reads `ExpectationsGap`/`IdentifiabilityAssessment` — that remains the next slice's explicit responsibility, per the kickoff's own dependency ordering.
+
+## 11. Round-2 correction (this update)
+
+An independent review found three narrow structural gaps in the round-1 Causal Analyst, corrected here without redesigning the component:
+
+**1. Observed change was trusting the LLM even when Phase 2 already knew better.** Round 1 stored whatever free-text `observed_change` the semantic function returned, unconditionally — even when a `ChangeCandidate` was supplied, meaning Phase 2's own detected change could be silently restated, softened, or contradicted by the LLM's text. Fixed by introducing `ObservedChangeProvenance` (`PHASE_2_CHANGE_CANDIDATE` / `LLM_DESCRIBED`) and `ObservedChange` (`causal.py`): when a `ChangeCandidate` is supplied, `CausalAnalysis.observed_change` is now built **deterministically** from it (`change_summary`, `candidate_id`, `change_family`, `metric_id`, `direction`, `magnitude`) — the LLM's own `observed_change` field is not even read in that path (it becomes optional in the raw schema, per `_validate_top_level`). Without a `ChangeCandidate`, the LLM's description is still used (there is no other source), but is explicitly tagged `LLM_DESCRIBED` so a reader never mistakes it for a Phase-2-verified fact. The LLM's semantic contribution is unaffected — it still fully drives `possible_causes`/`persistence`/`financial_consequences`.
+
+**2. A CLEAN repricing from an unrelated event could become supportive evidence.** Round 1's `RepricingEvidenceRef` correctly refused `CLEAN_SUPPORTIVE_EVIDENCE` unless the cited `EventRepricing`'s own `economic_interpretability` was `CLEAN` — but never checked whether that repricing was actually **about the event being analyzed**. A company with several `EventRepricing` records could have had an unrelated one's cleanliness applied to this analysis. Fixed with `causal.py`'s new `event_association_mismatch_reason()`, checked before any `CLEAN_SUPPORTIVE_EVIDENCE` role is honored (both in `causal_analyst.py`'s validator and, as defense-in-depth, in `InMemoryCausalAnalysisRepository`): `company_id` must match; `security_id` must match where both are known; and — deliberately conservative — **without a `ChangeCandidate` supplied, association cannot be established at all** (company/security matching alone is not treated as sufficient, since a company can have multiple distinct events), so `CLEAN_SUPPORTIVE_EVIDENCE` is unreachable in that case regardless of interpretability. With a `ChangeCandidate`, `EventRepricing.event_reference_id` must equal `ChangeCandidate.candidate_id` and `event_time` must match exactly. A mismatch yields the same treatment as `CONTAMINATED`/`UNKNOWN`: the edge is rejected outright (`REPRICING_EVENT_MISMATCH`), never silently downgraded to `CONTEXTUAL_ONLY`, consistent with round 1's existing "reject, don't reinterpret" convention for dishonest repricing claims.
+
+**3. §26 evidence discipline was only enforced on a preferred cause's edges.** Round 1 allowed a stored `CausalEdge` to have empty `evidence_ids`, no `confidence`, and no `falsification_condition`, as long as it wasn't the preferred cause. This meant a wholly unsupported hypothesis could be recorded as a "causal edge" — exactly what §26 ("every causal link has evidence, counterevidence, confidence and a falsifier") forbids. Fixed by moving the full bar onto `CausalEdge.__post_init__` itself (`evidence_ids` must be non-empty; `confidence`/`falsification_condition` are no longer `Optional` — the dataclass cannot be constructed without them) and onto `_validate_edge` (which now also requires `contradictory_evidence_ids` to be **explicitly present** in raw output, even if an empty list — its total absence is a distinct, rejected condition, `COUNTEREVIDENCE_NOT_ASSESSED`, from an assessed-and-empty list). A cause for which no edge survives this bar is dropped entirely (as round 1 already did via `NO_VALID_EDGES`), and — new in round 2 — a human-readable note describing exactly which proposed cause was dropped and why is folded into `CausalAnalysis.unknowns`, so the uncertainty is preserved rather than silently vanishing. The now-redundant preferred-cause-specific completeness check in `CausalAnalysis.__post_init__` was simplified to a defensive `assert` (documented as unreachable by construction) rather than removed outright, keeping the "a preferred cause must survive all normal edge validation" invariant visible at the point where preference is chosen.
+
+None of these three fixes touched `ResearchClaim`, `EvidenceExtractor`, or any Phase 0.5-4 file. `RepricingEvidenceRole`/`RepricingEvidenceRef`'s existing CLEAN/CONTAMINATED/UNKNOWN structural enforcement (round 1) is unchanged and now composes with the new event-association check rather than being replaced by it.
 
 ## Recommendation for next slice
 
