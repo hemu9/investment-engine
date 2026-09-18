@@ -67,9 +67,15 @@ class DerivativeFamilyTests(unittest.TestCase):
 
         assessment = assess_independence(lineage, ["PR-1", *report_ids], utc(2025, 1, 2))
 
+        # The 10 wires are a confirmed single family (they all explicitly
+        # cite PR-1 as their origin). PR-1 ITSELF carries no independence
+        # assertion of its own — round-2 correction: being primary does
+        # not, by itself, confirm anything about PR-1's relationship to
+        # other evidence — so it is correctly reported as unknown, never
+        # silently folded into the family or given its own separate one.
         self.assertEqual(assessment.known_family_count, 1)
-        self.assertEqual(set(assessment.known_family_groups["PR-1"]), {"PR-1", *report_ids})
-        self.assertEqual(assessment.unknown_document_ids, ())
+        self.assertEqual(set(assessment.known_family_groups["PR-1"]), set(report_ids))
+        self.assertEqual(assessment.unknown_document_ids, ("PR-1",))
 
     def test_transitive_origin_chain_resolves_to_the_ultimate_root(self) -> None:
         documents = InMemorySourceDocumentRepository()
@@ -111,13 +117,47 @@ class DerivativeFamilyTests(unittest.TestCase):
 
 
 class GenuineIndependenceTests(unittest.TestCase):
-    def test_genuinely_independent_primary_observations_remain_separate(self) -> None:
+    def test_being_primary_alone_never_establishes_independence_from_another_primary_document(self) -> None:
+        """Round-2 correction, the core regression: three primary
+        documents with NO other assertion must all be UNKNOWN relative to
+        each other — never silently counted as three independent
+        families merely because none derives from another. This is
+        exactly the bug: 'primary' means 'not a known derivative,' not
+        'confirmed independent of every other primary document' (they
+        could share an undisclosed counterparty, relationship, or
+        dataset)."""
         documents = InMemorySourceDocumentRepository()
         lineage = InMemoryEvidenceLineageRepository(documents)
         ids = ["OBS-A", "OBS-B", "OBS-C"]
         for doc_id in ids:
             documents.add(make_document(doc_id, doc_id, publicly_available_at=utc(2025, 1, 1), ingested_at=utc(2025, 1, 1), recorded_at=utc(2025, 1, 1)))
             lineage.add(_record(doc_id, is_primary_observation=True, claim_directness=ClaimDirectness.DIRECT, publicly_available_at=utc(2025, 1, 1)))
+
+        assessment = assess_independence(lineage, ids, utc(2025, 1, 2))
+
+        self.assertEqual(assessment.known_family_count, 0)
+        self.assertEqual(set(assessment.unknown_document_ids), set(ids))
+        for doc_id in ids:
+            self.assertIsNone(resolve_independence_group(lineage, doc_id, utc(2025, 1, 2)))
+
+    def test_explicitly_established_independence_remains_representable(self) -> None:
+        """Genuine independence between primary documents is still
+        expressible — it just now requires a positive, explicit
+        assertion (e.g. an analyst who has actually confirmed the two
+        documents trace to unrelated counterparties/relationships), never
+        an automatic inference from both merely being primary."""
+        documents = InMemorySourceDocumentRepository()
+        lineage = InMemoryEvidenceLineageRepository(documents)
+        ids = ["OBS-A", "OBS-B", "OBS-C"]
+        for doc_id in ids:
+            documents.add(make_document(doc_id, doc_id, publicly_available_at=utc(2025, 1, 1), ingested_at=utc(2025, 1, 1), recorded_at=utc(2025, 1, 1)))
+            lineage.add(
+                _record(
+                    doc_id, is_primary_observation=True, claim_directness=ClaimDirectness.DIRECT,
+                    evidence_independence_group=doc_id,  # explicit: each established as its own family
+                    publicly_available_at=utc(2025, 1, 1),
+                )
+            )
 
         assessment = assess_independence(lineage, ids, utc(2025, 1, 2))
 
@@ -142,10 +182,13 @@ class UnknownDependenceTests(unittest.TestCase):
         self.assertIsNone(resolve_independence_group(lineage, "DOC-1", utc(2025, 1, 2)))
 
     def test_unknown_dependence_is_not_silently_promoted_to_independence(self) -> None:
-        """A mix of two known-dependent reports and two totally unassessed
-        documents must report exactly ONE known family and TWO unknowns —
-        never four independent items and never the unknowns folded into
-        the known family."""
+        """A known-dependent pair (WIRE-1 explicitly derives from PR-1),
+        PR-1 itself (primary, but with no independence assertion of its
+        own — round-2 correction), and two totally unassessed documents
+        must report exactly ONE known family (WIRE-1 alone, keyed by
+        PR-1's id) and THREE unknowns — never four independent items, and
+        never PR-1 silently folded into the family or given its own
+        separate one merely for being primary."""
         documents = InMemorySourceDocumentRepository()
         lineage = InMemoryEvidenceLineageRepository(documents)
         for doc_id in ("PR-1", "WIRE-1", "MYSTERY-1", "MYSTERY-2"):
@@ -157,7 +200,8 @@ class UnknownDependenceTests(unittest.TestCase):
         assessment = assess_independence(lineage, ["PR-1", "WIRE-1", "MYSTERY-1", "MYSTERY-2"], utc(2025, 1, 2))
 
         self.assertEqual(assessment.known_family_count, 1)
-        self.assertEqual(set(assessment.unknown_document_ids), {"MYSTERY-1", "MYSTERY-2"})
+        self.assertEqual(assessment.known_family_groups["PR-1"], ("WIRE-1",))
+        self.assertEqual(set(assessment.unknown_document_ids), {"PR-1", "MYSTERY-1", "MYSTERY-2"})
 
     def test_cycle_is_rejected_not_silently_broken(self) -> None:
         documents = InMemorySourceDocumentRepository()
@@ -239,6 +283,66 @@ class ProvenanceAndValidationTests(unittest.TestCase):
         record = _record("DOC-1", is_primary_observation=True, publicly_available_at=utc(2025, 1, 1))
         forbidden = {"score", "validation_score", "confidence_score", "rank", "classification"}
         self.assertFalse(forbidden & set(record.__dataclass_fields__))
+
+
+class Round2CorrectionRegressionTests(unittest.TestCase):
+    """The four scenarios the round-2 correction (before Phase 5
+    consumption) was explicitly required to prove, stated directly and
+    minimally rather than via the broader tests above."""
+
+    def test_two_documents_explicitly_tied_to_one_origin_are_one_evidence_family(self) -> None:
+        documents = InMemorySourceDocumentRepository()
+        lineage = InMemoryEvidenceLineageRepository(documents)
+        for doc_id in ("ORIGIN", "COPY-A", "COPY-B"):
+            documents.add(make_document(doc_id, doc_id, publicly_available_at=utc(2025, 1, 1), ingested_at=utc(2025, 1, 1), recorded_at=utc(2025, 1, 1)))
+        lineage.add(_record("COPY-A", origin_source_id="ORIGIN", is_derivative_reporting=True, publicly_available_at=utc(2025, 1, 1)))
+        lineage.add(_record("COPY-B", origin_source_id="ORIGIN", is_derivative_reporting=True, publicly_available_at=utc(2025, 1, 1)))
+
+        assessment = assess_independence(lineage, ["COPY-A", "COPY-B"], utc(2025, 1, 2))
+
+        self.assertEqual(assessment.known_family_count, 1)
+        self.assertEqual(set(assessment.known_family_groups["ORIGIN"]), {"COPY-A", "COPY-B"})
+
+    def test_two_unassessed_documents_remain_unknown(self) -> None:
+        documents = InMemorySourceDocumentRepository()
+        lineage = InMemoryEvidenceLineageRepository(documents)
+        for doc_id in ("DOC-A", "DOC-B"):
+            documents.add(make_document(doc_id, doc_id, publicly_available_at=utc(2025, 1, 1), ingested_at=utc(2025, 1, 1), recorded_at=utc(2025, 1, 1)))
+        # No lineage record at all for either.
+
+        assessment = assess_independence(lineage, ["DOC-A", "DOC-B"], utc(2025, 1, 2))
+
+        self.assertEqual(assessment.known_family_count, 0)
+        self.assertEqual(set(assessment.unknown_document_ids), {"DOC-A", "DOC-B"})
+
+    def test_two_primary_observations_are_not_automatically_economically_independent(self) -> None:
+        documents = InMemorySourceDocumentRepository()
+        lineage = InMemoryEvidenceLineageRepository(documents)
+        for doc_id in ("DOC-A", "DOC-B"):
+            documents.add(make_document(doc_id, doc_id, publicly_available_at=utc(2025, 1, 1), ingested_at=utc(2025, 1, 1), recorded_at=utc(2025, 1, 1)))
+            lineage.add(_record(doc_id, is_primary_observation=True, publicly_available_at=utc(2025, 1, 1)))
+
+        assessment = assess_independence(lineage, ["DOC-A", "DOC-B"], utc(2025, 1, 2))
+
+        self.assertEqual(assessment.known_family_count, 0)
+        self.assertEqual(set(assessment.unknown_document_ids), {"DOC-A", "DOC-B"})
+
+    def test_explicit_established_independence_remains_representable(self) -> None:
+        documents = InMemorySourceDocumentRepository()
+        lineage = InMemoryEvidenceLineageRepository(documents)
+        for doc_id in ("DOC-A", "DOC-B"):
+            documents.add(make_document(doc_id, doc_id, publicly_available_at=utc(2025, 1, 1), ingested_at=utc(2025, 1, 1), recorded_at=utc(2025, 1, 1)))
+            lineage.add(
+                _record(
+                    doc_id, is_primary_observation=True, evidence_independence_group=doc_id,
+                    publicly_available_at=utc(2025, 1, 1),
+                )
+            )
+
+        assessment = assess_independence(lineage, ["DOC-A", "DOC-B"], utc(2025, 1, 2))
+
+        self.assertEqual(assessment.known_family_count, 2)
+        self.assertEqual(assessment.unknown_document_ids, ())
 
 
 if __name__ == "__main__":

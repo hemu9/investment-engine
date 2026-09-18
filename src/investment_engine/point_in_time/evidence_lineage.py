@@ -17,8 +17,28 @@ different publisher, similar text, shared keywords) — every
 value must come from actually-established evidence (e.g. the document
 itself cites another source; an editorial/extraction process identified
 the relationship). A document with no lineage assertion at all, or one
-that asserts neither an origin nor primary status, resolves to UNKNOWN
-independence — never silently treated as its own independent family.
+that asserts neither an origin nor an explicit independence group,
+resolves to UNKNOWN independence — never silently treated as its own
+independent family.
+
+Round-2 correction (before Phase 5 consumption): `is_primary_observation`
+records only that a document is not itself known to be a relayed/
+derivative copy of another source — it says nothing about whether that
+document's underlying content is independent of OTHER primary documents.
+Two primary observations can still be economically dependent (the same
+counterparty, the same underlying relationship or dataset, coordinated
+disclosures, a shared undisclosed origin). The original round-1
+implementation treated `is_primary_observation is True` as sufficient, by
+itself, to place a document in its own independence-group — which meant
+any two unrelated-looking primary documents were automatically counted as
+independent of EACH OTHER merely because neither derived from the other.
+That was wrong: origin/primary status and independence are separate
+concepts, and only an EXPLICIT `evidence_independence_group` (or a
+resolvable `origin_source_id` chain, which is itself an explicit fact, not
+an inference) may now establish group membership. `is_primary_observation`
+remains a real, useful field — it still anchors an origin chain for
+OTHERS' `origin_source_id` references (see `_resolve`, step 3) — but it no
+longer, by itself, produces a group for the document that carries it.
 
 Deliberately NOT built here: any score, ranking, or classification of
 "how validated" a company or claim is (that is a later, LLM-assisted
@@ -71,10 +91,15 @@ class EvidenceLineageRecord:
     entity uses.
 
     `is_primary_observation`/`is_derivative_reporting` are `Optional[bool]`
-    — `None` means "not assessed," never a silent `False`. A record with
-    neither positively established, no `origin_source_id`, and no explicit
-    `evidence_independence_group` carries no usable lineage information at
-    all; `resolve_independence_group` returns `None` (UNKNOWN) for it.
+    — `None` means "not assessed," never a silent `False`. Neither field,
+    by itself, establishes independence-group membership (round-2
+    correction — see module docstring): `is_primary_observation=True`
+    means only "not known to be derived from another source," not
+    "confirmed independent of every other primary document." A record
+    with no `origin_source_id` and no explicit `evidence_independence_group`
+    carries no usable independence information at all, regardless of
+    `is_primary_observation`; `resolve_independence_group` returns `None`
+    (UNKNOWN) for it.
     """
 
     document_version_id: str
@@ -213,18 +238,34 @@ def resolve_independence_group(
 
     1. No lineage record at all for this document -> `None` (UNKNOWN).
     2. An explicit `evidence_independence_group` on the record -> returned
-       directly; an explicit assertion always wins.
+       directly; an explicit assertion always wins. This is the ONLY way
+       to positively assert that a document is independent of another —
+       see the round-2 correction below.
     3. An `origin_source_id` -> resolved TRANSITIVELY: if the origin has
        its own resolvable group, that group is returned; otherwise the
        origin's own `document_version_id` becomes the family's group key
-       (the un-annotated origin is the implicit root of its own family).
-       Cycles (A derives from B derives from A) raise
-       `EvidenceLineageCycleError` rather than looping forever.
-    4. `is_primary_observation is True` with neither of the above -> the
-       document's own `document_version_id` (an established, unannotated
-       origin is trivially its own singleton family).
-    5. Otherwise -> `None` (UNKNOWN). A record existing at all does not by
-       itself establish independence; only a positive assertion does.
+       (the un-annotated origin is treated as the implicit root of its
+       OWN derivative chain — this reflects the explicit, caller-asserted
+       fact that these documents derive from it, not a claim about the
+       origin's own independence from anything else). Cycles (A derives
+       from B derives from A) raise `EvidenceLineageCycleError` rather
+       than looping forever.
+    4. Otherwise -> `None` (UNKNOWN). A record existing at all — including
+       one with `is_primary_observation=True` — does not by itself
+       establish independence; only step 2 or step 3 does.
+
+    Round-2 correction (before Phase 5 consumption): step 4 previously
+    also matched `is_primary_observation is True`, returning the
+    document's own id as a self-group. That was wrong: two SEPARATE
+    primary documents would then resolve to two DIFFERENT group keys and
+    be silently counted as confirmed-independent by `assess_independence`,
+    even though "primary" only means "not a known derivative" — it says
+    nothing about whether the document shares an undisclosed counterparty,
+    relationship, or dataset with some OTHER primary document. Genuine
+    independence between two primary documents must now be asserted
+    explicitly (step 2), e.g. by giving each its own distinct
+    `evidence_independence_group` once independence has actually been
+    established — never inferred merely from both being primary.
 
     Two documents whose groups both resolve to `None` are NOT thereby
     known to be independent OR dependent — `None` must never be compared
@@ -260,8 +301,10 @@ def _resolve(
             repository, record.origin_source_id, as_of, mode, visiting=visiting | {document_version_id}
         )
         return origin_group if origin_group is not None else record.origin_source_id
-    if record.is_primary_observation is True:
-        return document_version_id
+    # Round-2 correction: is_primary_observation is deliberately NOT
+    # consulted here. See module/function docstrings — being "not a known
+    # derivative" never by itself establishes independence from another
+    # primary document.
     return None
 
 
@@ -290,11 +333,15 @@ def assess_independence(
 ) -> IndependenceAssessment:
     """Partition `document_version_ids` into known independence families
     (documents that resolve to the SAME group key are the SAME family;
-    different group keys are DIFFERENT, established-independent families)
-    and an UNKNOWN bucket (documents whose lineage does not establish
-    either). The UNKNOWN bucket is never split into one-family-per-item —
-    that would silently promote unknown dependence to independence, which
-    this function exists specifically to prevent."""
+    different group keys are DIFFERENT, established-independent families —
+    every group key comes from an explicit `evidence_independence_group`
+    assertion or a resolvable `origin_source_id` chain, per
+    `resolve_independence_group`, never from `is_primary_observation`
+    alone) and an UNKNOWN bucket (documents whose lineage does not
+    establish either). The UNKNOWN bucket is never split into
+    one-family-per-item — that would silently promote unknown dependence
+    to independence, which this function exists specifically to
+    prevent."""
     groups: dict[str, list[str]] = {}
     unknown: list[str] = []
     for document_version_id in document_version_ids:
