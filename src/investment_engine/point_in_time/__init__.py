@@ -28,9 +28,19 @@ from investment_engine.point_in_time.documents import (
 )
 from investment_engine.point_in_time.errors import (
     AmbiguousRevisionError,
+    EvidenceLineageCycleError,
     PointInTimeError,
     ProvenanceError,
     TemporalIntegrityError,
+)
+from investment_engine.point_in_time.evidence_lineage import (
+    ClaimDirectness,
+    EvidenceLineageRecord,
+    EvidenceLineageRepository,
+    IndependenceAssessment,
+    InMemoryEvidenceLineageRepository,
+    assess_independence,
+    resolve_independence_group,
 )
 from investment_engine.point_in_time.identity import (
     Company,
@@ -86,6 +96,14 @@ __all__ = [
     "ProvenanceError",
     "TemporalIntegrityError",
     "AmbiguousRevisionError",
+    "EvidenceLineageCycleError",
+    "ClaimDirectness",
+    "EvidenceLineageRecord",
+    "EvidenceLineageRepository",
+    "InMemoryEvidenceLineageRepository",
+    "IndependenceAssessment",
+    "resolve_independence_group",
+    "assess_independence",
     "Company",
     "CompanyRepository",
     "InMemoryCompanyRepository",

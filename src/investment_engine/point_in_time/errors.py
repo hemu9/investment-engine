@@ -27,6 +27,14 @@ class ProvenanceError(PointInTimeError, ValueError):
     """
 
 
+class EvidenceLineageCycleError(PointInTimeError, ValueError):
+    """Raised when resolving an evidence-lineage independence group would
+    loop forever (document A's origin_source_id chain eventually points
+    back to A). A caller-data integrity problem, never silently broken by
+    picking an arbitrary point in the cycle to stop at.
+    """
+
+
 class AmbiguousRevisionError(TemporalIntegrityError):
     """Raised when two or more versions of the same logical key are tied
     for "current" under a given as-of mode — identical publicly_available_at
