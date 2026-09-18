@@ -65,6 +65,33 @@ class RepricingBlockingReason(Enum):
     INSUFFICIENT_PRICE_HISTORY = "INSUFFICIENT_PRICE_HISTORY"
 
 
+class EconomicInterpretabilityStatus(Enum):
+    """V2.2 §81.16 retrofit: whether a computed repricing return may be
+    treated as clean evidence about the SPECIFIC event it is attached to.
+    Never an attribution/allocation across confounding events — this
+    engine has no causal-attribution model and does not build one here.
+    It only ever reflects what the CALLER has explicitly asserted (via
+    RepricingEngine.evaluate_event_repricing's overlap/session-state
+    parameters); it is never inferred automatically from price behavior.
+
+    CLEAN         both overlap and session-state were explicitly assessed,
+                  and neither found a problem.
+    CONTAMINATED  a materially overlapping event was asserted, or the
+                  session was explicitly asserted abnormal (halt,
+                  shortened session, etc.). The numeric return fields are
+                  still computed and stored where mathematically possible
+                  (per the same "never withhold a computable number"
+                  principle as everything else in this engine) — this
+                  status exists so a downstream consumer knows NOT to
+                  treat that number as clean single-event evidence.
+    UNKNOWN       overlap and/or session-state were never assessed by the
+                  caller. Never silently promoted to CLEAN."""
+
+    CLEAN = "CLEAN"
+    CONTAMINATED = "CONTAMINATED"
+    UNKNOWN = "UNKNOWN"
+
+
 class ValuationConsensusStatus(Enum):
     """§22 lists pre/post-event valuation and consensus fields, but the
     valuation model and consensus data source are Phase 4 subsystems

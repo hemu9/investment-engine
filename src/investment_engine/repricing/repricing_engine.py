@@ -81,19 +81,38 @@ point-in-time at EACH point that needs it — the event session for §22, and
 EACH horizon's own resolved session for §23 (a company's sector
 classification may have been different further back), never at "today" or
 at the query's `as_of`.
+
+Economic interpretability (round 8, V2.2 §81.16 retrofit — approved
+`methodology_v2.2`): `evaluate_event_repricing()` accepts two optional,
+purely caller-supplied assertions, never inferred or computed by this
+engine: `overlapping_event_reference_ids` (other known material events for
+this same security that materially overlap the event's return window —
+this module remains decoupled from `change_discovery`, so it cannot look
+these up itself) and `session_state_is_normal` (whether the relevant
+trading session is known to be free of a halt/shortened-session/other
+abnormality this engine's `TradingCalendar` does not model). These combine
+into one `EconomicInterpretabilityStatus` (CLEAN/CONTAMINATED/UNKNOWN,
+repricing/enums.py) stored on `EventRepricing`. The numeric return fields
+are still computed and stored exactly as before when mathematically
+possible — this status never nulls out a computable number and never
+attempts to allocate/attribute the move across the overlapping events; it
+only tells a downstream consumer whether the number is safe to treat as
+clean single-event evidence. Neither parameter is required: omitting both
+(the pre-retrofit calling convention) yields UNKNOWN, never a silent CLEAN.
 """
 
 from __future__ import annotations
 
 import calendar
 import datetime as dt
-from typing import Mapping, Optional
+from typing import Mapping, Optional, Sequence
 
 from investment_engine.point_in_time.data_health import DataHealthRunRepository, DataHealthStatus
 from investment_engine.point_in_time.temporal import require_timezone_aware
 from investment_engine.point_in_time.universe import UniverseSnapshotRepository
 from investment_engine.repricing.classification import RepricingClassificationFn, RepricingClassificationInputs
 from investment_engine.repricing.enums import (
+    EconomicInterpretabilityStatus,
     PriceAdjustmentBasis,
     RepricingBlockingReason,
     RepricingClassification,
@@ -137,6 +156,27 @@ def _sorted_by_observation_id(group: list[PriceObservation]) -> list[PriceObserv
 
 def _source_ids(observations: list[PriceObservation]) -> tuple[str, ...]:
     return tuple(sorted({o.source_id for o in observations if o.source_id is not None}))
+
+
+def _economic_interpretability(
+    overlapping_event_reference_ids: Optional[Sequence[str]],
+    session_state_is_normal: Optional[bool],
+) -> tuple[EconomicInterpretabilityStatus, Optional[tuple[str, ...]]]:
+    """V2.2 §81.16 retrofit: combines two caller-supplied assertions (never
+    inferred by this engine — see EconomicInterpretabilityStatus's
+    docstring) into one typed status. Contamination is sticky (either
+    condition being bad makes the whole return CONTAMINATED); either
+    condition being unassessed makes it UNKNOWN unless contamination was
+    already found; CLEAN requires both to be explicitly assessed and both
+    to be fine."""
+    overlap_ids = tuple(overlapping_event_reference_ids) if overlapping_event_reference_ids is not None else None
+    overlap_found = bool(overlap_ids)
+    session_abnormal = session_state_is_normal is False
+    if overlap_found or session_abnormal:
+        return EconomicInterpretabilityStatus.CONTAMINATED, overlap_ids
+    if overlap_ids is None or session_state_is_normal is None:
+        return EconomicInterpretabilityStatus.UNKNOWN, overlap_ids
+    return EconomicInterpretabilityStatus.CLEAN, overlap_ids
 
 
 def _values_conflict(group: list[PriceObservation]) -> bool:
@@ -282,6 +322,8 @@ class RepricingEngine:
         detected_at: Optional[dt.datetime] = None,
         event_reference_id: Optional[str] = None,
         event_session_override: Optional[dt.date] = None,
+        overlapping_event_reference_ids: Optional[Sequence[str]] = None,
+        session_state_is_normal: Optional[bool] = None,
     ) -> EventRepricing:
         require_timezone_aware("event_time", event_time)
         require_timezone_aware("as_of", as_of)
@@ -486,6 +528,10 @@ class RepricingEngine:
         primary_source_ids = _source_ids(event_group + prior_group)
         secondary_source_ids = tuple(sorted(set(market_sources) | set(sector_sources)))
 
+        interpretability, overlap_ids = _economic_interpretability(
+            overlapping_event_reference_ids, session_state_is_normal
+        )
+
         return self._store_event_repricing(
             company_id=company_id,
             security_id=security_id,
@@ -516,6 +562,9 @@ class RepricingEngine:
             data_health_status=data_health_status,
             primary_source_ids=primary_source_ids,
             secondary_source_ids=secondary_source_ids,
+            economic_interpretability=interpretability,
+            overlapping_event_reference_ids=overlap_ids,
+            session_state_is_normal=session_state_is_normal,
         )
 
     # --- §23: Long-term rerating context -----------------------------------
@@ -823,6 +872,9 @@ class RepricingEngine:
         sector_excess_blocking_reason: Optional[RepricingBlockingReason] = None,
         primary_source_ids: tuple[str, ...] = (),
         secondary_source_ids: tuple[str, ...] = (),
+        economic_interpretability: EconomicInterpretabilityStatus = EconomicInterpretabilityStatus.UNKNOWN,
+        overlapping_event_reference_ids: Optional[tuple[str, ...]] = None,
+        session_state_is_normal: Optional[bool] = None,
     ) -> EventRepricing:
         self._event_seq += 1
         record = EventRepricing(
@@ -863,6 +915,9 @@ class RepricingEngine:
             data_health_status=data_health_status,
             primary_source_ids=primary_source_ids,
             secondary_source_ids=secondary_source_ids,
+            economic_interpretability=economic_interpretability,
+            overlapping_event_reference_ids=overlapping_event_reference_ids,
+            session_state_is_normal=session_state_is_normal,
         )
         self._event_repricings.add(record)
         return record

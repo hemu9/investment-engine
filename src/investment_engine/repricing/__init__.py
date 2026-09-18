@@ -12,6 +12,7 @@ from investment_engine.repricing.classification import (
     RepricingClassificationInputs,
 )
 from investment_engine.repricing.enums import (
+    EconomicInterpretabilityStatus,
     PriceAdjustmentBasis,
     RepricingBlockingReason,
     RepricingClassification,
@@ -46,6 +47,7 @@ __all__ = [
     "RepricingClassification",
     "RerateHorizon",
     "ValuationConsensusStatus",
+    "EconomicInterpretabilityStatus",
     "RepricingClassificationContractError",
     "EventRepricing",
     "EventRepricingRepository",

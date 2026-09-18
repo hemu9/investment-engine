@@ -18,6 +18,7 @@ from typing import Optional
 from investment_engine.point_in_time.data_health import DataHealthStatus
 from investment_engine.point_in_time.temporal import require_timezone_aware
 from investment_engine.repricing.enums import (
+    EconomicInterpretabilityStatus,
     RepricingBlockingReason,
     RepricingClassification,
     ValuationConsensusStatus,
@@ -87,6 +88,16 @@ class EventRepricing:
     primary_source_ids: tuple[str, ...]
     secondary_source_ids: tuple[str, ...]
 
+    # V2.2 §81.16 retrofit (round 8): whether event_day_return/1d/5d may be
+    # treated as clean single-event evidence, per repricing/enums.py's
+    # EconomicInterpretabilityStatus docstring. Defaulted (not inserted
+    # earlier in the field list) so the pre-existing direct-construction
+    # test in tests/repricing/test_valuation_consensus_fields.py, which
+    # predates this retrofit, keeps working unmodified.
+    economic_interpretability: EconomicInterpretabilityStatus = EconomicInterpretabilityStatus.UNKNOWN
+    overlapping_event_reference_ids: Optional[tuple[str, ...]] = None
+    session_state_is_normal: Optional[bool] = None
+
     def __post_init__(self) -> None:
         require_timezone_aware("event_time", self.event_time)
         require_timezone_aware("detected_at", self.detected_at)
@@ -119,6 +130,33 @@ class EventRepricing:
                 "valuation/consensus fields must be None while valuation_consensus_status is "
                 "NOT_YET_ASSESSED — Phase 3 has no valuation model or consensus source to populate them"
             )
+        if not isinstance(self.economic_interpretability, EconomicInterpretabilityStatus):
+            raise ValueError(
+                f"economic_interpretability must be an EconomicInterpretabilityStatus member, got "
+                f"{self.economic_interpretability!r}"
+            )
+        overlap_found = bool(self.overlapping_event_reference_ids)
+        overlap_assessed = self.overlapping_event_reference_ids is not None
+        session_assessed = self.session_state_is_normal is not None
+        session_abnormal = self.session_state_is_normal is False
+        if self.economic_interpretability is EconomicInterpretabilityStatus.CLEAN:
+            if not (overlap_assessed and not overlap_found and session_assessed and not session_abnormal):
+                raise ValueError(
+                    "economic_interpretability may only be CLEAN when overlap was assessed and found "
+                    "none AND session state was assessed and found normal"
+                )
+        elif self.economic_interpretability is EconomicInterpretabilityStatus.CONTAMINATED:
+            if not (overlap_found or session_abnormal):
+                raise ValueError(
+                    "economic_interpretability may only be CONTAMINATED when an overlap was actually "
+                    "found or the session state was actually found abnormal"
+                )
+        else:  # UNKNOWN
+            if overlap_found or session_abnormal:
+                raise ValueError(
+                    "economic_interpretability must not be UNKNOWN when a contaminating condition was "
+                    "actually found — it should be CONTAMINATED"
+                )
 
 
 class EventRepricingRepository(ABC):
