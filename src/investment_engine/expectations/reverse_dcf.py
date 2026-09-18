@@ -118,6 +118,7 @@ from investment_engine.expectations.expectations_gap import (
     SensitivityPoint,
     SolverDiagnostics,
 )
+from investment_engine.expectations.identifiability import IdentifiabilityAssessment, assess_identifiability
 from investment_engine.point_in_time.data_health import DataHealthRunRepository, DataHealthStatus
 from investment_engine.point_in_time.metrics import (
     MetricObservation,
@@ -213,6 +214,19 @@ class ReverseDCFAssumptions:
 
     sensitivity_perturbations: Mapping[str, tuple[float, ...]] = field(default_factory=dict)
 
+    # V2.2 §81.6/§81.16 retrofit (round 3): model applicability is, for
+    # this smallest correct first implementation, an explicit caller
+    # assertion — never inferred from company characteristics this engine
+    # has no access to. `None` means NOT_ASSESSED, never silently
+    # APPLICABLE. `identifiability_materiality_threshold` governs whether
+    # a sensitivity perturbation's alternate solution counts as
+    # "materially different" (see identifiability.py); left `None`, the
+    # engine simply does not attempt that comparison rather than invent a
+    # threshold — this is a methodology decision, not an engineering knob.
+    model_applicability_assessment: Optional[bool] = None
+    model_applicability_rationale: Optional[str] = None
+    identifiability_materiality_threshold: Optional[float] = None
+
     def __post_init__(self) -> None:
         # Round-2 review: every caller-supplied numeric assumption (and
         # override, if given) must be finite before anything else is
@@ -227,10 +241,23 @@ class ReverseDCFAssumptions:
             value = getattr(self, field_name)
             if not math.isfinite(value):
                 raise ReverseDCFConfigurationError(f"{field_name} must be a finite number, got {value!r}")
-        for field_name in ("revenue_override", "net_debt_override", "diluted_shares_override", "market_price_override"):
+        for field_name in (
+            "revenue_override", "net_debt_override", "diluted_shares_override", "market_price_override",
+            "identifiability_materiality_threshold",
+        ):
             value = getattr(self, field_name)
             if value is not None and not math.isfinite(value):
                 raise ReverseDCFConfigurationError(f"{field_name} must be a finite number, got {value!r}")
+        if self.identifiability_materiality_threshold is not None and self.identifiability_materiality_threshold <= 0:
+            raise ReverseDCFConfigurationError(
+                "identifiability_materiality_threshold must be positive, got "
+                f"{self.identifiability_materiality_threshold!r}"
+            )
+        if self.model_applicability_rationale is not None and self.model_applicability_assessment is None:
+            raise ReverseDCFConfigurationError(
+                "model_applicability_rationale may only be set when model_applicability_assessment is "
+                "not None (True or False) — a rationale without an assessment is meaningless"
+            )
 
         if self.lower_bound >= self.upper_bound:
             raise ReverseDCFConfigurationError(
@@ -821,6 +848,16 @@ class ReverseDCFEngine:
             implied_margin = values["implied_margin"]
             implied_terminal_growth = values["implied_terminal_growth"]
 
+        identifiability: Optional[IdentifiabilityAssessment] = assess_identifiability(
+            target_variable=assumptions.target_variable,
+            solved=gap_status is GapStatus.SOLVED,
+            solved_x=solved_x,
+            model_applicability_assessment=assumptions.model_applicability_assessment,
+            model_applicability_rationale=assumptions.model_applicability_rationale,
+            materiality_threshold=assumptions.identifiability_materiality_threshold,
+            sensitivity_ranges=sensitivity_ranges,
+        )
+
         assumptions_record: Mapping[str, Any] = deep_freeze(
             {
                 "target_variable": assumptions.target_variable.value,
@@ -871,6 +908,7 @@ class ReverseDCFEngine:
             uncertainty=uncertainty,
             gap_status=gap_status,
             data_health_status=data_health_status,
+            identifiability=identifiability,
         )
         self._expectations_gaps.add(gap)
         return gap

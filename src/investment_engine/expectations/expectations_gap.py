@@ -19,12 +19,19 @@ from __future__ import annotations
 import datetime as dt
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any, Mapping, Optional
+from typing import TYPE_CHECKING, Any, Mapping, Optional
 
 from investment_engine.expectations.enums import GapStatus, TargetVariable
 from investment_engine.point_in_time.data_health import DataHealthStatus
 from investment_engine.point_in_time.temporal import require_timezone_aware
 from investment_engine.repricing.enums import ValuationConsensusStatus
+
+if TYPE_CHECKING:
+    # identifiability.py imports SensitivityPoint FROM this module, so this
+    # side stays a type-checking-only import to avoid a circular import at
+    # runtime (from __future__ import annotations, above, keeps every
+    # annotation in this file a lazily-evaluated string).
+    from investment_engine.expectations.identifiability import IdentifiabilityAssessment
 
 _SOLVABLE_FIELDS = {
     TargetVariable.REVENUE_GROWTH: "implied_revenue_growth",
@@ -111,6 +118,16 @@ class ExpectationsGap:
     gap_status: GapStatus
     data_health_status: Optional[DataHealthStatus]
 
+    # V2.2 §81.6/§81.16 retrofit (round 3): whether a SOLVED scalar may be
+    # treated as pinning down an economic market expectation, and whether
+    # the underlying valuation model was even asserted appropriate for
+    # this company/security. `None` only when there is genuinely nothing
+    # to assess (no scalar solved and the model was not asserted
+    # inapplicable) — see identifiability.py's assess_identifiability.
+    # Defaulted so pre-retrofit direct constructions (this module's own
+    # round-1/2 tests) keep working unmodified.
+    identifiability: Optional[IdentifiabilityAssessment] = None
+
     def __post_init__(self) -> None:
         require_timezone_aware("as_of_time", self.as_of_time)
         require_timezone_aware("detected_at", self.detected_at)
@@ -124,7 +141,20 @@ class ExpectationsGap:
             solved_field = _SOLVABLE_FIELDS[self.target_variable]
             if getattr(self, solved_field) is None:
                 raise ValueError(f"{solved_field} must be populated when gap_status is SOLVED")
+            if self.identifiability is None:
+                raise ValueError(
+                    "identifiability must be populated when gap_status is SOLVED — a solved scalar must "
+                    "never be presented without an explicit identifiability assessment"
+                )
         else:
+            if self.identifiability is not None:
+                from investment_engine.expectations.identifiability import IdentifiabilityStatus
+
+                if self.identifiability.status is not IdentifiabilityStatus.MODEL_INAPPLICABLE:
+                    raise ValueError(
+                        "identifiability may only be populated on a non-SOLVED gap when it reports "
+                        "MODEL_INAPPLICABLE — every other identifiability status requires an actual solve"
+                    )
             if self.solved_variable is not None:
                 raise ValueError("solved_variable must be None unless gap_status is SOLVED")
             for field_name in _SOLVABLE_FIELDS.values():

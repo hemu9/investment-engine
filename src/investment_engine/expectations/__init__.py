@@ -15,6 +15,12 @@ from investment_engine.expectations.expectations_gap import (
     SensitivityPoint,
     SolverDiagnostics,
 )
+from investment_engine.expectations.identifiability import (
+    IdentifiabilityAssessment,
+    IdentifiabilityStatus,
+    ModelApplicabilityStatus,
+    assess_identifiability,
+)
 from investment_engine.expectations.reverse_dcf import (
     MODEL_NAME,
     ReverseDCFAssumptions,
@@ -30,6 +36,10 @@ __all__ = [
     "InMemoryExpectationsGapRepository",
     "SensitivityPoint",
     "SolverDiagnostics",
+    "IdentifiabilityAssessment",
+    "IdentifiabilityStatus",
+    "ModelApplicabilityStatus",
+    "assess_identifiability",
     "MODEL_NAME",
     "ReverseDCFAssumptions",
     "ReverseDCFEngine",
