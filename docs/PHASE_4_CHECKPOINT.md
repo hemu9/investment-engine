@@ -1,6 +1,6 @@
 # Phase 4 Checkpoint Report — Deterministic Reverse Expectations
 
-**Status: round 2 corrections applied, ready for review.** Round 1 shipped 272/272 green tests; an independent review found two further correctness gaps in what those tests covered. This document reflects the round-2 corrections. Full suite: **293/293 passing** (242 frozen Phase 0.5/1/2/3 + 51 Phase 4 tests). `docs/ENGINE_SPEC.md` and all Phase 1–3 files are untouched.
+**Status: round 3 correction applied, ready for review.** Round 1 shipped 272/272 green tests; round 2 fixed two further correctness gaps (basis-conflict handling, invalid numeric inputs). An independent review of round 2 found one further, more fundamental correctness bug — Phase 4 was reusing Phase 3's return-oriented price-adjustment-basis rule for an absolute-price-level comparison, which was both economically inconsistent and a point-in-time leakage risk. This document reflects the round-3 correction. Full suite: **299/299 passing** (242 frozen Phase 0.5/1/2/3 + 57 Phase 4 tests). `docs/ENGINE_SPEC.md` and all Phase 1–3 files are untouched.
 
 **Baseline note (unchanged since round 1):** no `phase-3-complete` git tag exists (only `phase-2-complete`, pointing at commit `1952300`) — HEAD is still `5a2e223 "phase 3 completed"`, confirmed at 242/242 both at round-1 kickoff and again just before this round's changes. Phase 4 continues to build on that commit; no tag has been created unilaterally.
 
@@ -31,7 +31,7 @@ implied_price_per_share = equity / diluted_shares
 | `base_revenue` | currency, most recent annual | Phase 1 `MetricObservationRepository` (FACT only), metric_id caller-configurable (default `"REVENUE"`), or `revenue_override` | yes |
 | `net_debt` | currency | same pattern, default metric_id `"NET_DEBT"`, or `net_debt_override` | yes |
 | `diluted_shares` | share count | same pattern, default metric_id `"DILUTED_SHARES_OUTSTANDING"`, or `diluted_shares_override` | yes |
-| `market_price` | currency per share | Phase 3 `PriceObservationRepository` (latest available, split/dividend-adjusted only), or `market_price_override` | yes |
+| `market_price` | currency per share | Phase 3 `PriceObservationRepository` (latest available, **UNADJUSTED basis only** — round-3 correction, see §1.9), or `market_price_override` | yes |
 | `discount_rate`, `forecast_years`, `fixed_revenue_growth`, `fixed_fcf_margin`, `fixed_terminal_growth` | decimal / int | caller-supplied assumption, no default | yes |
 | `lower_bound`/`upper_bound` (of the target variable) | decimal, same units as the target | caller-supplied, **no invented default** — which range is "reasonable" is a methodology decision this engine refuses to make | yes |
 | `solver_tolerance`, `max_iterations`, `monotonicity_check_points` | engineering (not methodology) | defaulted (`1e-6`, `200`, `7`) since these are numerical-precision knobs, not investment judgment | no |
@@ -89,25 +89,55 @@ An independent review of the round-1 implementation found two further correctnes
      - `_resolve_latest_price()` similarly rejects a non-finite resolved close price.
      - `_solve_bisection()` now routes every valuation-function evaluation through a new `_safe_eval()` wrapper that catches `ArithmeticError`/`ValueError` and rejects a non-finite result; any failure — at either bound, at a monotonicity sample point, or at a bisection midpoint — returns the new `GapStatus.NUMERICAL_ERROR` (added to the enum) instead of propagating an exception or a NaN. This is defense-in-depth for the solver itself, independent of whether the *validated* real model can still reach a degenerate evaluation (an extreme combination of otherwise-legal bounds could, in principle, overflow `(1+discount_rate)**forecast_years`).
 
+## 1.9 Round-3 correction: price-adjustment-basis was economically wrong for this phase (this update)
+
+An independent review raised a specific correctness concern: rounds 1–2 accepted the same two `PriceAdjustmentBasis` values Phase 3 accepts (`SPLIT_AND_DIVIDEND_ADJUSTED`, `SPLIT_ADJUSTED_ONLY`) as suitable `market_price` inputs, reusing `_SUITABLE_PRICE_BASES` from Phase 3's repricing module.
+
+**Investigation.** Phase 3's two "adjusted" bases exist for a **RETURN** computation between two dates — `PriceAdjustmentBasis`'s own docstring (`repricing/enums.py`) states this explicitly ("only the two 'adjusted' bases are usable for normal repricing output... UNADJUSTED and UNKNOWN prices would silently corrupt a return computation across a split/dividend boundary"). A retroactive split/dividend adjustment factor is a single multiplicative constant applied uniformly across a security's whole price history; it cancels out of a ratio between two same-basis prices, which is exactly what a return is.
+
+Phase 4 does not compute a return. It compares an **absolute price level** — `equity_value / diluted_shares` — against `market_price` as of one specific historical timestamp. `diluted_shares` is resolved from Phase 1's `MetricObservationRepository` as a plain FACT (confirmed by inspection: `point_in_time/metrics.py` has no split-adjustment concept anywhere) — it is always whatever share count was actually reported/outstanding as of that historical date, never retroactively rescaled for a later split. Pairing that contemporaneous, unadjusted share count against a price that *has* been retroactively rescaled by a split/dividend factor is:
+
+1. **An economic-basis mismatch.** If a 2:1 split happens after the historical date, a split-adjusted price series shows half the price that actually traded that day, while `diluted_shares` remains on the pre-split count — `equity_value / diluted_shares` and `market_price` are then on different denominators by exactly the split ratio, and the "implied" growth/margin solved from that mismatch is fabricated, not backed out of the real market.
+2. **A point-in-time leakage risk**, not merely a units bug. The split ratio used to build a "split-adjusted" historical price is only knowable once the split has actually happened — using it to interpret an evaluation whose `as_of` may predate that split embeds future corporate-action information into a supposedly point-in-time-correct result, exactly the class of leakage `CLAUDE.md` and every prior phase's `research_as_of`/`RESEARCH_AS_OF` discipline exists to prevent.
+3. **Economically meaningless for `SPLIT_AND_DIVIDEND_ADJUSTED` specifically**, independent of the leakage question: that basis is a synthetic total-return series (assumes dividends are reinvested), not a price that was ever actually tradeable — comparing an intrinsic-value-per-share estimate against it doesn't answer "what does the market price imply," because the market never traded at that number.
+
+`ENGINE_SPEC.md` §24-25 does not specify an adjustment-basis contract for `market_price` (it says only "CURRENT PRICE" in the worked example) — this is a real implementation-level bug, not a spec conflict requiring escalation.
+
+**Fix (smallest principled correction).** `_SUITABLE_PRICE_BASES` in `reverse_dcf.py` is now `{PriceAdjustmentBasis.UNADJUSTED}` — the one basis guaranteed to be the actual, as-traded historical closing price on the same contemporaneous basis as the FACT share count it is divided against. `SPLIT_ADJUSTED_ONLY`, `SPLIT_AND_DIVIDEND_ADJUSTED`, and `UNKNOWN` now all resolve to `_ResolutionReason.UNSUITABLE_BASIS` → `GapStatus.INSUFFICIENT_EVIDENCE`, exactly like any other unusable input (evidence preserved, no substitution, no silent basis coercion). No new `GapStatus` member was needed — "the only price available is on an unusable basis" is a genuine non-answer, the same category `UNSUITABLE_BASIS` already existed for.
+
+No schema change was needed (`ExpectationsGap` is unaffected); no change to Phase 1 or Phase 3 was needed or made (`PriceAdjustmentBasis` itself, and Phase 3's own use of it, are correct for Phase 3's own return-computation purpose and are left exactly as they are).
+
+**Data-contract implication, documented as a limitation, not resolved here:** this now means a data feed that supplies *only* adjusted price series (the common case for many off-the-shelf providers, which often don't retain a raw/unadjusted series at all) cannot feed Phase 4 at all until an `UNADJUSTED` observation is also ingested for the relevant historical date. This is a real operational constraint on the eventual Phase 1 price-ingestion pipeline, not something Phase 4 can or should paper over by accepting an unsuitable basis.
+
+**Tests added (`tests/expectations/test_price_basis_valuation_consistency.py`, 6 new tests):**
+- Each basis tested individually (no conflict): `UNADJUSTED` → `SOLVED`; `SPLIT_ADJUSTED_ONLY`, `SPLIT_AND_DIVIDEND_ADJUSTED`, `UNKNOWN` → `INSUFFICIENT_EVIDENCE`.
+- A concrete split-leakage scenario: 100 diluted shares outstanding (contemporaneous FACT) paired with a price available only on a `SPLIT_ADJUSTED_ONLY` basis (simulating a data feed that only ever retroactively adjusts for a later split) → refused (`INSUFFICIENT_EVIDENCE`, `market_price` is `None`, evidence preserved), proving the engine does not silently solve against a mismatched basis.
+- The same scenario re-run with an `UNADJUSTED` observation instead → `SOLVED`, confirming the fix doesn't just reject everything.
+
+**Existing tests updated to preserve their original intent** (none of these assert different *behavior* than before for a case that was already correct — they update which basis is used to exercise the path each test actually means to test):
+- `tests/expectations/fixtures.py`: `add_price()`'s default `adjustment_basis` changed from `SPLIT_AND_DIVIDEND_ADJUSTED` to `UNADJUSTED`, since that is now the only basis that resolves successfully; every test that relies on the default (the large majority) is otherwise unchanged.
+- `tests/expectations/test_price_basis_conflict.py::test_two_claims_on_the_same_suitable_basis_still_resolve_normally`: both observations changed from `SPLIT_ADJUSTED_ONLY` to `UNADJUSTED` — the test's point (two agreeing claims on a *suitable* basis still resolve) requires a basis that is actually suitable post-fix. The other two tests in that file were untouched, since they test basis *disagreement* within a group, which triggers `BASIS_CONFLICT` regardless of which bases are individually suitable.
+- `tests/expectations/test_invalid_numeric_inputs.py::test_a_nan_resolved_price_is_insufficient_evidence_not_a_crash`: the directly-constructed NaN price observation's basis changed from `SPLIT_AND_DIVIDEND_ADJUSTED` to `UNADJUSTED`. Left unchanged, that basis would now be rejected as `UNSUITABLE_BASIS` before ever reaching the finiteness check — the test would still pass, but for the wrong reason, and would silently stop exercising the NaN-handling path it exists to prove.
+
 ## 2. Files
 
 - `src/investment_engine/expectations/enums.py` — `TargetVariable`, `GapStatus` (11 members: `SOLVED` plus 10 legitimate non-answers, including round-2's `NUMERICAL_ERROR`).
 - `src/investment_engine/expectations/errors.py` — `ReverseDCFConfigurationError` (caller-contract violations only, never a data-dependent outcome).
 - `src/investment_engine/expectations/expectations_gap.py` — `SolverDiagnostics`, `SensitivityPoint`, `ExpectationsGap`, `ExpectationsGapRepository`/`InMemoryExpectationsGapRepository`.
-- `src/investment_engine/expectations/reverse_dcf.py` — `ReverseDCFAssumptions`, `ReverseDCFEngine`, the bisection solver (`_solve_bisection`, now wrapped by `_safe_eval`), the FACT-resolution helpers (`_resolve_latest_metric_fact`, `_resolve_latest_price`), and the internal `_ResolutionReason` enum (round 2).
+- `src/investment_engine/expectations/reverse_dcf.py` — `ReverseDCFAssumptions`, `ReverseDCFEngine`, the bisection solver (`_solve_bisection`, now wrapped by `_safe_eval`), the FACT-resolution helpers (`_resolve_latest_metric_fact`, `_resolve_latest_price`), and the internal `_ResolutionReason` enum (round 2). `_SUITABLE_PRICE_BASES` narrowed to `{UNADJUSTED}` (round 3).
 - `src/investment_engine/expectations/__init__.py` — public API surface.
 
 ## 3. Tests and results
 
-51 tests in `tests/expectations/` (30 from round 1, 21 new for round 2), plus the full pre-existing suite, all green:
+57 tests in `tests/expectations/` (30 from round 1, 21 from round 2, 6 new for round 3), plus the full pre-existing suite, all green:
 
 ```
-Ran 293 tests in 0.375s — OK
+Ran 299 tests in 0.282s — OK
 ```
 
-(242 pre-existing Phase 0.5/1/2/3 tests untouched and passing, + 51 Phase 4 tests.)
+(242 pre-existing Phase 0.5/1/2/3 tests untouched and passing, + 57 Phase 4 tests.)
 
-No round-1 test's expectations changed this round — round 2 is additive only (new gates that only activate on genuinely invalid input; no prior test constructed one).
+No round-1 test's expectations changed in round 2 (round 2 was additive only). Round 3 changed three existing tests' *fixture inputs* (which `PriceAdjustmentBasis` they construct with) so each keeps testing what it was designed to test now that the suitable-basis set has narrowed — see §1.9 for exactly which and why. No test's *asserted outcome* for a case that was already behaving correctly changed.
 
 | Area | Test file |
 |---|---|
@@ -119,6 +149,7 @@ No round-1 test's expectations changed this round — round 2 is additive only (
 | Sensitivity ranges (none/present/infeasible-perturbation/skipped-when-inputs-missing); consensus/internal-base-case fields present, `None`, explicit status, invariant enforcement | `test_sensitivity_and_consensus_fields.py` |
 | Price basis conflict: equal prices with different bases (`CONFLICTING_EVIDENCE`, both preserved as evidence); same-basis agreement still solves; a 3-way split with one dissenting basis *(round 2)* | `test_price_basis_conflict.py` |
 | Invalid numeric inputs: `diluted_shares_override`/resolved `diluted_shares` `<=0`; `discount_rate <= -1`; NaN/inf in every assumption field, override, and resolved metric/price; `_solve_bisection` unit-tested directly for a raising function, a NaN-returning function, an inf-returning function, and a function that only blows up at a specific bisection midpoint *(round 2)* | `test_invalid_numeric_inputs.py` |
+| Price-basis economic suitability for absolute valuation: each basis tested individually; a concrete split-adjusted-price/pre-split-share-count mismatch refused; the same scenario solving once given the raw unadjusted price *(round 3)* | `test_price_basis_valuation_consistency.py` |
 
 One correctness fix applied during round-1 self-audit: the "blocked" storage path's `market_price` display used `assumptions.market_price_override or (...)`, which would have silently discarded a legitimate `market_price_override=0.0` (falsy but valid) in favor of a repository lookup. Changed to explicit `is not None` checks.
 
@@ -132,6 +163,7 @@ One correctness fix applied during round-1 self-audit: the "blocked" storage pat
 6. **Currency-unit consistency is entirely the caller's responsibility.** Phase 4 does not detect or reject a revenue figure and a market price expressed in different currencies or scales — this would silently produce a nonsensical but "successfully solved" result. Flagged as a real limitation, not resolved here.
 7. **`GapStatus.NUMERICAL_ERROR` (new, round 2) is not currently reachable through the real DCF model with validated assumptions** — the eager config-time checks (finiteness, `discount_rate > -1`, `diluted_shares_override > 0`) and the data-outcome checks (non-finite/non-positive resolved values) between them prevent every degenerate case this round's review named. It remains reachable only via an extreme *combination* of otherwise-individually-legal bounds causing a floating-point overflow (e.g. a very high `discount_rate` upper bound with a large `forecast_years`), and is directly exercised only via unit tests on `_solve_bisection` with artificial functions (`test_invalid_numeric_inputs.py::SolverNumericalErrorTests`) — mirroring how `AMBIGUOUS_SOLUTION` was handled in round 1.
 8. **Basis-conflict detection (round 2) checks only the LATEST-date price group** — the same scope the original `_resolve_latest_price()` already had. It does not, and is not asked to, detect a basis inconsistency across *different* trading dates (that concern belongs to Phase 3's own return-computation logic, not Phase 4's single-point-in-time price lookup).
+9. **Narrowing `_SUITABLE_PRICE_BASES` to `{UNADJUSTED}` (round 3) has a real data-ingestion implication**: any price feed that supplies only split/dividend-adjusted series for a historical date (common for off-the-shelf providers that don't retain a raw series) cannot feed Phase 4 for that date at all — it will report `INSUFFICIENT_EVIDENCE`, not a wrong answer, but a Phase 1 ingestion decision (does the raw/unadjusted close get captured as its own `PriceObservation`?) now directly gates Phase 4's coverage. Whether/how to backfill or reconstruct an unadjusted price from an adjusted one plus corporate-action history is a Phase 1/data-sourcing question, explicitly out of scope for Phase 4 to solve by relaxing its own suitability rule.
 
 ## 5. Known limitations
 
@@ -143,10 +175,10 @@ One correctness fix applied during round-1 self-audit: the "blocked" storage pat
 
 ## 6. Deviations from ENGINE_SPEC.md
 
-None identified — no §24/§25 requirement was reinterpreted, simplified, or dropped without being flagged in section 4 above. All schema fields §25 lists literally are present; the additive fields are justified in §1.4.
+None identified — no §24/§25 requirement was reinterpreted, simplified, or dropped without being flagged in section 4 above. All schema fields §25 lists literally are present; the additive fields are justified in §1.4. §24-25 do not specify a price-adjustment-basis contract (the worked example only says "CURRENT PRICE"), so round 3's fix is an implementation-correctness fix, not a resolution of a spec ambiguity that needed surfacing as a conflict.
 
 ## Recommendation for next phase
 
-Phase 1 (156 tests), Phase 2 (36 tests), and Phase 3 (50 tests) remain untouched and frozen; Phase 4 changes across both rounds are additive/corrective only, scoped to `src/investment_engine/expectations/` and its tests. Before Phase 5, the open items most worth resolving are: (a) whether Phase 3's `EventRepricing` should eventually gain a schema revision to actually carry Phase 4's output (§1.6), and (b) whether a canonical metric-ID registry (item 2 above) belongs in Phase 1 before more phases each invent their own default metric-ID conventions.
+Phase 1 (156 tests), Phase 2 (36 tests), and Phase 3 (50 tests) remain untouched and frozen; Phase 4 changes across all three rounds are additive/corrective only, scoped to `src/investment_engine/expectations/` and its tests. Before Phase 5, the open items most worth resolving are: (a) whether Phase 3's `EventRepricing` should eventually gain a schema revision to actually carry Phase 4's output (§1.6); (b) whether a canonical metric-ID registry (item 2 above) belongs in Phase 1 before more phases each invent their own default metric-ID conventions; and (c) the round-3 data-ingestion implication (item 9 above) — whether Phase 1's price-ingestion design guarantees an `UNADJUSTED` observation is captured for every security/date Phase 4 will need.
 
 **Not beginning Phase 5** — stopping here for review, per instructions.

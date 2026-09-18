@@ -62,11 +62,11 @@ class PriceAdjustmentBasisConflictTests(unittest.TestCase):
         _seed_fundamentals(bundle)
         add_price(
             bundle, "OBS-PRICE-A", "SEC-1", dt.date(2025, 3, 1), 34.42857142857142,
-            publicly_available_at=utc(2025, 3, 1, 20), adjustment_basis=PriceAdjustmentBasis.SPLIT_ADJUSTED_ONLY,
+            publicly_available_at=utc(2025, 3, 1, 20), adjustment_basis=PriceAdjustmentBasis.UNADJUSTED,
         )
         add_price(
             bundle, "OBS-PRICE-B", "SEC-1", dt.date(2025, 3, 1), 34.42857142857142,
-            publicly_available_at=utc(2025, 3, 1, 21), adjustment_basis=PriceAdjustmentBasis.SPLIT_ADJUSTED_ONLY,
+            publicly_available_at=utc(2025, 3, 1, 21), adjustment_basis=PriceAdjustmentBasis.UNADJUSTED,
         )
 
         gap = bundle["engine"].evaluate(

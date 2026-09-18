@@ -66,6 +66,39 @@ Round-2 review fixed two further correctness gaps:
     wrapped so a division-by-zero, overflow, or NaN/inf result becomes an
     explicit GapStatus.NUMERICAL_ERROR — never an uncaught exception or a
     silently-propagating NaN.
+
+Round-3 review fixed a real correctness/leakage bug in which price basis
+is usable here at all:
+
+  - Round 1/2 reused Phase 3's `_SUITABLE_PRICE_BASES` verbatim
+    ({SPLIT_AND_DIVIDEND_ADJUSTED, SPLIT_ADJUSTED_ONLY}). That set is
+    correct for Phase 3's use case — a RETURN between two dates on the
+    SAME adjustment basis, where any single retroactive adjustment factor
+    cancels out of the ratio — but wrong for Phase 4's use case, which
+    compares an ABSOLUTE price level (`equity_value / diluted_shares`)
+    against `market_price` as of one specific historical timestamp.
+    `diluted_shares` is a Phase 1 FACT metric with no split-adjustment
+    concept at all (it is always whatever share count was actually
+    reported/outstanding as of that historical date). A
+    SPLIT_ADJUSTED_ONLY or SPLIT_AND_DIVIDEND_ADJUSTED price, by
+    contrast, has been retroactively rescaled by a split/dividend factor
+    that may not even have existed yet as of `as_of` — comparing it
+    against a contemporaneous, unadjusted share count is not just a
+    units mismatch, it can leak a FUTURE corporate action's ratio into a
+    historical point-in-time evaluation (the exact look-ahead-bias
+    failure CLAUDE.md and the rest of this codebase are built to
+    prevent). A SPLIT_AND_DIVIDEND_ADJUSTED price additionally represents
+    a synthetic total-return series, not a price ever actually
+    tradeable — comparing an intrinsic-value-per-share estimate against
+    it is economically meaningless regardless of the leakage question.
+  - Fix: `_SUITABLE_PRICE_BASES` is now `{UNADJUSTED}` only — the one
+    basis that is guaranteed to be the actual, as-traded price on that
+    historical date, on the same (unadjusted, contemporaneous) basis as
+    the FACT share count it is divided against. SPLIT_ADJUSTED_ONLY,
+    SPLIT_AND_DIVIDEND_ADJUSTED, and UNKNOWN are all now
+    `_ResolutionReason.UNSUITABLE_BASIS` -> `GapStatus.INSUFFICIENT_EVIDENCE`,
+    exactly like any other unusable input: no substitution, no silent
+    basis coercion, evidence preserved.
 """
 
 from __future__ import annotations
@@ -97,9 +130,19 @@ from investment_engine.repricing.prices import PriceObservation, PriceObservatio
 
 MODEL_NAME = "REVERSE_DCF_TWO_STAGE_FLAT_MARGIN_V1"
 
+# Round-3 review: unlike Phase 3's return-oriented adjustment-basis rule
+# (repricing/enums.py's PriceAdjustmentBasis docstring — those two
+# "adjusted" bases exist specifically so a RETURN between two dates is
+# split/dividend-safe), Phase 4 compares an ABSOLUTE price level against
+# `equity_value / diluted_shares`, where `diluted_shares` is a Phase 1
+# FACT with no split-adjustment concept. Only UNADJUSTED is guaranteed to
+# be the actual, as-traded historical price on the same contemporaneous
+# basis as that share count — an "adjusted" price may be retroactively
+# rescaled by a split/dividend factor that postdates `as_of` entirely,
+# which is both a units mismatch and a point-in-time leakage risk (see
+# module docstring, "Round-3 review").
 _SUITABLE_PRICE_BASES = {
-    PriceAdjustmentBasis.SPLIT_AND_DIVIDEND_ADJUSTED,
-    PriceAdjustmentBasis.SPLIT_ADJUSTED_ONLY,
+    PriceAdjustmentBasis.UNADJUSTED,
 }
 
 _FIXED_ASSUMPTION_NAMES = {"discount_rate", "fixed_revenue_growth", "fixed_fcf_margin", "fixed_terminal_growth"}
@@ -494,7 +537,11 @@ def _resolve_latest_price(
     values is itself unusable — picking one member's basis and discarding
     the others' would silently corrupt whichever basis turned out to be
     wrong, exactly the bug Phase 3 fixed for its own basis-consistency
-    check (see repricing_engine.py's _group_adjustment_basis)."""
+    check (see repricing_engine.py's _group_adjustment_basis). Round-3
+    review: only PriceAdjustmentBasis.UNADJUSTED is a suitable basis here
+    at all — see _SUITABLE_PRICE_BASES and the module docstring for why
+    Phase 3's own "adjusted" bases are wrong for this absolute-price-level
+    comparison."""
     observations = prices.research_as_of(security_id, as_of)
     if not observations:
         return None, _ResolutionReason.MISSING, "no price observation is visible for this security as of the query time", ()

@@ -141,7 +141,7 @@ class NonFiniteResolvedDataTests(unittest.TestCase):
         )
         nan_price = PriceObservation(
             observation_id="OBS-PRICE-NAN", security_id="SEC-1", trading_date=dt.date(2025, 3, 5),
-            close_price=float("nan"), adjustment_basis=PriceAdjustmentBasis.SPLIT_AND_DIVIDEND_ADJUSTED,
+            close_price=float("nan"), adjustment_basis=PriceAdjustmentBasis.UNADJUSTED,
             publicly_available_at=utc(2025, 3, 5, 21), ingested_at=utc(2025, 3, 5, 21), recorded_at=utc(2025, 3, 5, 21),
             source_id="DOC-OBS-PRICE-NAN",
         )

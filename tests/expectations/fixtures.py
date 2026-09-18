@@ -90,7 +90,7 @@ def add_price(
     close_price: float,
     *,
     publicly_available_at: dt.datetime,
-    adjustment_basis: PriceAdjustmentBasis = PriceAdjustmentBasis.SPLIT_AND_DIVIDEND_ADJUSTED,
+    adjustment_basis: PriceAdjustmentBasis = PriceAdjustmentBasis.UNADJUSTED,
     claim_id: Optional[str] = None,
     ingested_at: Optional[dt.datetime] = None,
     recorded_at: Optional[dt.datetime] = None,
