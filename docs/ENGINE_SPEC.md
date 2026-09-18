@@ -1,13 +1,13 @@
 # Automated Investment Research & Decision Engine
-## Consolidated V2.1 Implementation Specification with Proposed V2.2 Design Addendum
+## Consolidated V2.2 Implementation Specification (Adversarial Design Addendum Approved)
 
 **Status:** Target architecture  
 **Purpose:** Claude Code implementation specification  
 **Primary objective:** Build a continuously improving, point-in-time investment research and decision-support system for U.S.-listed equities.
 
-**V2.1 methodology amendment:** Adds the Survival / Reality Gate, External Validation Assessment, and Validated-Asymmetry Classification. This amendment is explicitly user-authorized and must be treated as binding methodology, not an optional implementation heuristic.
+**V2.1 methodology amendment:** Adds the Survival / Reality Gate, External Validation Assessment, and Validated-Asymmetry Classification. This amendment is explicitly user-authorized and must be treated as binding methodology, not an optional implementation heuristic. It remains fully in force under V2.2 (unchanged, unweakened — see below).
 
-**V2.2 design review status:** The adversarial design review is incorporated below as a proposed architecture and evaluation addendum. `methodology_v2.1` remains the active methodology version until the human approves the V2.2 RFC in `docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`. Proposed controls may be implemented as infrastructure and tests only where they do not activate an unapproved investment rule.
+**V2.2 methodology status:** `methodology_v2.2` is the active methodology version, approved by the user on 2026-09-17 (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`), superseding `methodology_v2.1`. The adversarial design review's controls (§81) are now binding methodology, not a discussion draft. Approval is a methodology-status change, not an implementation-completeness claim: which §81 controls are actually built, versus still pending, is tracked per phase (see each phase's checkpoint report, e.g. `docs/PHASE_4_CHECKPOINT.md`, and the Phase 1/3/4 adoption-gap audit performed alongside this approval) — a control being "active" methodology does not mean it is yet implemented. Phase-local methodology choices §81 explicitly defers (exact factor models, statistical corrections, cost schedules, valuation models, crash-warning formulas) remain undecided and are not resolved by this approval.
 
 **Temporal naming note:** Older schemas in this specification use `available_at` as a shorthand. The canonical Phase 1 field vocabulary is defined in `docs/data_model.md` §2: `source_published_at`, `publicly_available_at` (or its uncertainty envelope), `ingested_at`, `recorded_at`, and the two supersession fields. The detailed data model governs where the shorthand is ambiguous.
 
@@ -348,7 +348,7 @@ DATA HEALTH
 SECURITY
 ```
 
-`EVIDENCE LINEAGE / DEPENDENCE GRAPH`, `MARKET-TRUTH / SECURITY OUTCOME LAYER`, and `EXPERIMENT / METHODOLOGY-TRIAL LEDGER` are part of the proposed, not-yet-approved V2.2 addendum (§81) and are listed here for architectural completeness only — they are not active under `methodology_v2.1`. The remaining items, including `SURVIVAL / REALITY GATE`, `EXTERNAL VALIDATION EVIDENCE`, and `VALIDATED-ASYMMETRY CLASSIFICATION`, are active under `methodology_v2.1`.
+`EVIDENCE LINEAGE / DEPENDENCE GRAPH`, `MARKET-TRUTH / SECURITY OUTCOME LAYER`, and `EXPERIMENT / METHODOLOGY-TRIAL LEDGER` are part of the approved V2.2 addendum (§81, `methodology_v2.2`) — they are active methodology requirements, but as of this approval none of them is yet implemented (see the Phase 1/3/4 adoption-gap audit); they are listed here for architectural completeness, not as a claim of current implementation coverage. `SURVIVAL / REALITY GATE`, `EXTERNAL VALIDATION EVIDENCE`, and `VALIDATED-ASYMMETRY CLASSIFICATION` were already active under `methodology_v2.1` and remain active, unchanged, under `methodology_v2.2`.
 
 ---
 
@@ -2488,8 +2488,10 @@ Prevents repeated wasted research.
 Investment methodology version:
 
 ```text
-methodology_v2.1
+methodology_v2.2
 ```
+
+Prior version: `methodology_v2.1` (superseded 2026-09-17 per `docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`; preserved, not deleted, in the append-only `methodology_versions` table, §67).
 
 independent from:
 
@@ -2607,7 +2609,7 @@ oss_component_reviews
 
 methodology_versions
 
-proposed_v2.2 additions
+v2.2 additions (approved; not yet implemented — §81.16 phase placement)
 corporate_actions
 security_return_observations
 security_outcome_events
@@ -3296,7 +3298,7 @@ The architecture is functioning when:
 
 35. No component can execute trades.
 
-Items 36-47 describe the success criteria for the proposed, not-yet-approved V2.2 addendum (§81). They are not part of the current `methodology_v2.1` Definition of Done and do not apply unless and until a human approves `methodology_v2.2` (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`).
+Items 36-47 describe the success criteria for the approved V2.2 addendum (§81, `methodology_v2.2`, approved 2026-09-17 — `docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`). They are now part of the active Definition of Done as methodology requirements. Being "active" does not mean satisfied: each item should be treated as unmet until the relevant phase's own tests confirm it (see the Phase 1/3/4 adoption-gap audit for the items already-built phases can currently claim).
 
 36. The system objective hierarchy prevents local metrics from silently becoming the system objective.
 
@@ -3454,9 +3456,9 @@ Use this exact sequence:
 
 ---
 
-# 81. Proposed V2.2 adversarial design addendum
+# 81. V2.2 adversarial design addendum (approved)
 
-**Status:** Proposed design amendment; human approval is required before `methodology_v2.2` becomes active.
+**Status:** Approved by the user on 2026-09-17 (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`). `methodology_v2.2` is the active methodology version, superseding `methodology_v2.1` — whose validated-asymmetry requirements (§9.1, §35.1-35.3) remain fully in force, unchanged. Approval activates these controls as binding methodology; it does not certify that they are implemented. §81.16 fixes phase placement; implementation status per phase is tracked in that phase's own checkpoint report, and a Phase 1/3/4 adoption-gap audit was performed alongside this approval.
 
 **Source:** `investment_engine_adversarial_design_review_v2.2.md`, semantically integrated into this specification. The current pipeline remains:
 

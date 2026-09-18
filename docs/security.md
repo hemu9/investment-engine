@@ -1,6 +1,6 @@
 # Security
 
-**Phase:** 0 (§73, §79), maintained through the proposed V2.2 design addendum. **Source of truth:** `docs/ENGINE_SPEC.md` §16, proposed §81 (hostile-input and evaluation-integrity controls), plus safeguards distributed across §1, §41, §65, §70, §77. Consistent with `docs/target_architecture.md` and `docs/open_source_policy.md`.
+**Phase:** 0 (§73, §79), maintained through V2.2 approval. **Source of truth:** `docs/ENGINE_SPEC.md` §16, §81 (hostile-input and evaluation-integrity controls, approved as `methodology_v2.2`), plus safeguards distributed across §1, §41, §65, §70, §77. Consistent with `docs/target_architecture.md` and `docs/open_source_policy.md`.
 
 This document covers, as explicitly requested: prompt injection from external documents, credential/API-key handling, privilege separation, model/tool permissions, and prevention of autonomous trading or methodology modification. It does not specify a physical secrets-management product (e.g., a specific vault vendor) — see §6 for why.
 
@@ -56,7 +56,7 @@ Per §1, this system is explicitly **not** an autonomous trading bot, and Princi
 Per §65, §75, and §77, Claude Code (and, by extension, no automated component of the running system) may alter investment methodology without going through the RFC process:
 
 - **Immutable-unless-RFC'd:** materiality rules, change definitions, repricing methodology, scenario methodology, expectations methodology, research ranking philosophy, validated-asymmetry methodology, validation evidence weighting/aggregation, survival-gate methodology, decision taxonomy, portfolio-risk methodology, learning labels, evaluation methodology (§77's explicit list, extended by this plan's regime/crash-warning constraints in `docs/target_architecture.md` §5).
-- **V2.2 governance additions:** objective hierarchy, outcome/return methodology, execution-price conventions, evidence-dependence rules, identifiability rules, reference-class selection rules, scenario-completeness rules, factor-attribution methodology and lockbox/trial policy are also methodology-controlled when they affect investment conclusions (proposed `ENGINE_SPEC.md` §81).
+- **V2.2 governance additions:** objective hierarchy, outcome/return methodology, execution-price conventions, evidence-dependence rules, identifiability rules, reference-class selection rules, scenario-completeness rules, factor-attribution methodology and lockbox/trial policy are also methodology-controlled when they affect investment conclusions (`ENGINE_SPEC.md` §81, approved as `methodology_v2.2`).
 - **Structural enforcement:** `methodology_versions` is an append-only, human-approved table (per `data_model.md` §5); nothing in the pipeline writes to it except through the RFC-approval step. No LLM role has write access to it (consistent with §1's extraction-stage constraints, generalized to every LLM role, not just the Evidence Extractor).
 - **RFC content is Claude-draftable, not Claude-approvable.** Per `docs/IMPLEMENTATION_PLAN.md` §5, Claude may draft a `METHOD CHANGE RFC` (§65's format: Problem / Evidence / Proposed change / Alternative explanations / Historical cases affected / Expected benefit / Potential failure mode / Simple baseline comparison / Validation results / Hidden-test result / Decision), but the `Decision` field is filled by the human, not by Claude.
 - **Model and OSS-component promotion follow the same non-autonomy rule** (`open_source_policy.md` §3, §6): shadow → review → promote/reject, with the review/promote step being a human gate.
@@ -72,7 +72,7 @@ Per `docs/target_architecture.md` §2, each named LLM role (Evidence Extractor, 
 
 This minimizes the blast radius of both prompt injection (§1 above) and ordinary model error: even a fully manipulated single call can only produce a malformed or misleading typed output, which downstream deterministic validation and human review can catch, not an arbitrary action.
 
-## 4.1 Evaluation-integrity permissions (proposed §81.7 and §81.15)
+## 4.1 Evaluation-integrity permissions (§81.7 and §81.15)
 
 Evaluation partitions, hidden lockboxes and trial-history records are governance-sensitive data. Research and model roles may receive only the partition they are authorized to use. They must not read an untouched hidden set while proposing or tuning methodology, and they must not rewrite exposure history or test-set retirement timestamps. A hidden set that materially influences a methodology change is recorded as exposed and retired. Raw external content cannot create, rename or authorize an evaluation partition, alter the objective hierarchy, or change a methodology trial's decision.
 

@@ -1,6 +1,6 @@
 # Data Model
 
-**Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`, especially §3.1–3.3 (point-in-time correctness, fact/calculation/interpretation separation, `UNKNOWN` as legitimate output), §9 (evidence provenance), §17–21 (company state and change schema), §67 (core tables), and proposed §81 (V2.2 adversarial design addendum). Consistent with `docs/target_architecture.md`, `docs/security.md`, and `docs/IMPLEMENTATION_PLAN.md`.
+**Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`, especially §3.1–3.3 (point-in-time correctness, fact/calculation/interpretation separation, `UNKNOWN` as legitimate output), §9 (evidence provenance), §17–21 (company state and change schema), §67 (core tables), and §81 (V2.2 adversarial design addendum). Consistent with `docs/target_architecture.md`, `docs/security.md`, and `docs/IMPLEMENTATION_PLAN.md`.
 
 This document defines the logical data model: entities, their category (fact vs. derived vs. inference vs. judgment), the point-in-time/bitemporal fields each requires, and immutability rules. It does not choose a physical schema (column types, indexes) beyond what's needed to state these rules — that is implementation-phase work, done against the recommended DuckDB + Parquet backend behind repository interfaces (§66), and does not change based on which storage engine is chosen.
 
@@ -177,7 +177,7 @@ Grouped as in `docs/IMPLEMENTATION_PLAN.md` §6. **All entities below carry `ing
 |---|---|---|---|---|
 | `companies`, `securities` | FACT | publicly_available_at, superseded_publicly_at (for renames/reclassification) | append-only per change | §8 |
 | `universe_snapshots` | FACT | effective_at (=snapshot_date), publicly_available_at | append-only; two-tier resolution (§2.1) — same-`snapshot_date` corrections resolve by knowledge time, then the latest arrived effective date wins | §8 |
-| `source_documents`, `source_chunks`, `source_metadata` | FACT | source_published_at, publicly_available_at / availability envelope | append-only; keyed by logical `source_id` for as-of resolution, by immutable `document_version_id`/`chunk_id` for exact lookup (§1.2); a chunk/observation citing a document must not predate it (temporal-consistency check, §3) | §9, proposed §81.4 |
+| `source_documents`, `source_chunks`, `source_metadata` | FACT | source_published_at, publicly_available_at / availability envelope | append-only; keyed by logical `source_id` for as-of resolution, by immutable `document_version_id`/`chunk_id` for exact lookup (§1.2); a chunk/observation citing a document must not predate it (temporal-consistency check, §3) | §9, §81.4 |
 | `metric_definitions` | DERIVED (methodology config) | publicly_available_at, superseded_publicly_at (definitions can change) | new version on change, old preserved | §17 |
 | `metric_observations` | FACT (source-reported value — see §1.1; not verified truth) | effective_at, source_published_at, publicly_available_at, superseded_publicly_at | append-only; revision lineage keyed by (metric_id, company_id, effective_at, category, claim_id) — see §3; exact lookup by observation_id | §17-19 |
 | `data_health_runs` | DERIVED | *(recorded_at only — no research-facing PIT fields)* | append-only log | §15 |
@@ -207,16 +207,16 @@ Grouped as in `docs/IMPLEMENTATION_PLAN.md` §6. **All entities below carry `ing
 | `decision_counterfactuals` | DERIVED | *(recorded_at, tracked at 30/90/180d)* | append-only | §42 |
 | `portfolio_snapshots`, `positions` | FACT | effective_at (snapshot date), publicly_available_at | append-only | §44 |
 | `causal_driver_exposures` | DERIVED | effective_at, publicly_available_at | append-only | §44-45 |
-| `regime_warnings` | **DERIVED — schema TBD, see §7 below** | effective_at, publicly_available_at | append-only (proposed; not finalized) | proposed §81.15; detailed methodology remains open |
+| `regime_warnings` | **DERIVED — schema TBD, see §7 below** | effective_at, publicly_available_at | append-only (proposed; not finalized) | §81.15; detailed methodology remains open |
 | `outcome_snapshots` | DERIVED | effective_at (30/90/180d horizon), publicly_available_at | append-only | §56 |
-| `corporate_actions` | FACT | effective_at, publicly_available_at | append-only; action terms and later corrections versioned | proposed §81.2 |
-| `security_return_observations`, `security_outcome_events` | DERIVED / FACT inputs | effective_at, publicly_available_at | append-only; adjustment and total-return method retained; delisting/bankruptcy outcomes are not dropped | proposed §81.2, §81.11 |
-| `decision_execution_context` | FACT / DERIVED | decision_timestamp, earliest_executable_timestamp, recorded_at | immutable with the decision/counterfactual snapshot | proposed §81.3 |
-| `evidence_lineage_edges` | FACT / DERIVED relationship | effective_at, publicly_available_at, recorded_at | append-only; dependence is represented, not inferred from document count | proposed §81.5 |
-| `methodology_trials`, `evaluation_partitions` | DERIVED / JUDGMENT metadata | recorded_at, test-set exposure/retirement timestamps | append-only; exposure history and retired lockboxes preserved | proposed §81.7 |
-| `reference_class_queries` | DERIVED / INFERENCE metadata | as_of_time, recorded_at | append-only; candidate classes, exclusions and sensitivities retained | proposed §81.8 |
-| `scenario_completeness_assessments` | DERIVED + INFERENCE components | effective_at, publicly_available_at, recorded_at | append-only per scenario set | proposed §81.9 |
-| `factor_exposure_observations`, `opportunity_set_snapshots` | DERIVED / FACT inputs | effective_at, publicly_available_at | append-only; benchmark/opportunity choice frozen to decision time | proposed §81.11-81.12 |
+| `corporate_actions` | FACT | effective_at, publicly_available_at | append-only; action terms and later corrections versioned | §81.2 |
+| `security_return_observations`, `security_outcome_events` | DERIVED / FACT inputs | effective_at, publicly_available_at | append-only; adjustment and total-return method retained; delisting/bankruptcy outcomes are not dropped | §81.2, §81.11 |
+| `decision_execution_context` | FACT / DERIVED | decision_timestamp, earliest_executable_timestamp, recorded_at | immutable with the decision/counterfactual snapshot | §81.3 |
+| `evidence_lineage_edges` | FACT / DERIVED relationship | effective_at, publicly_available_at, recorded_at | append-only; dependence is represented, not inferred from document count | §81.5 |
+| `methodology_trials`, `evaluation_partitions` | DERIVED / JUDGMENT metadata | recorded_at, test-set exposure/retirement timestamps | append-only; exposure history and retired lockboxes preserved | §81.7 |
+| `reference_class_queries` | DERIVED / INFERENCE metadata | as_of_time, recorded_at | append-only; candidate classes, exclusions and sensitivities retained | §81.8 |
+| `scenario_completeness_assessments` | DERIVED + INFERENCE components | effective_at, publicly_available_at, recorded_at | append-only per scenario set | §81.9 |
+| `factor_exposure_observations`, `opportunity_set_snapshots` | DERIVED / FACT inputs | effective_at, publicly_available_at | append-only; benchmark/opportunity choice frozen to decision time | §81.11-81.12 |
 | `postmortems` | INFERENCE | *(recorded_at only)* | append-only | §33.6 |
 | `model_runs`, `agent_traces` | Infra/observability (not FACT/DERIVED/INFERENCE/JUDGMENT in the investment sense — operational metadata) | *(recorded_at only)* | append-only log | §34 |
 | `component_evaluations`, `oss_component_reviews` | DERIVED (test results) + JUDGMENT (promotion decision) | *(recorded_at only; criteria frozen before results, per `docs/open_source_policy.md` §2.1)* | append-only | §14 |
@@ -253,9 +253,9 @@ Do not duplicate one underlying relationship into several independent validators
 `validated_asymmetry_assessments` stores the classification state and component references; it is not a trade recommendation and must remain separate from `human_decisions`.
 
 
-## 9. Proposed V2.2 data extensions
+## 9. V2.2 data extensions (approved methodology; phased implementation)
 
-These structures are design requirements for later phases. They do not imply that the current Phase 1/2/3 implementation already supports them, and they do not activate `methodology_v2.2` before the RFC is approved.
+`methodology_v2.2` was approved by the user on 2026-09-17 (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`), so these structures are now binding design requirements, not a discussion draft. They are still design requirements **for later phases** per §81.16 — approval does not imply that the current Phase 1/2/3/4 implementation already supports them; see the Phase 1/3/4 adoption-gap audit for exactly what already exists versus what remains to be built.
 
 ### 9.1 Availability uncertainty
 

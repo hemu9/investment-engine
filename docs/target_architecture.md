@@ -59,7 +59,7 @@ This document describes the target shape of the system: its layers, components, 
         blind eval §53-54, missed-opportunity audit §55, label quality §49
 ```
 
-Causal graph, reference-class library, forecast ledger, expectation calendar, decision journal, outcome evaluation, historical market-truth, evidence lineage, experiment/lockbox governance, judgment dataset, benchmarks, model evaluation, data health, and security are cross-cutting (§5, proposed §81), shared by all four workflows (A–D) and the added regime-monitoring concern (E).
+Causal graph, reference-class library, forecast ledger, expectation calendar, decision journal, outcome evaluation, historical market-truth, evidence lineage, experiment/lockbox governance, judgment dataset, benchmarks, model evaluation, data health, and security are cross-cutting (§5, §81), shared by all four workflows (A–D) and the added regime-monitoring concern (E).
 
 ---
 
@@ -81,8 +81,8 @@ Reproduced from `docs/IMPLEMENTATION_PLAN.md` §2–4, which remains the authori
 |---|---|---|---|
 | Universe Snapshot Manager | §8 | module | Det |
 | Point-in-time Ingestion / Source Store | §3.1, §9, §66-67 | module | Det |
-| Evidence Lineage / Dependence Graph | proposed §81.5 | module over source/evidence repositories | Det; independence remains evidence-based |
-| Historical Market-Truth / Security Outcome Layer | proposed §81.2 | module over prices, corporate actions and stable security identities | Det |
+| Evidence Lineage / Dependence Graph | §81.5 | module over source/evidence repositories | Det; independence remains evidence-based |
+| Historical Market-Truth / Security Outcome Layer | §81.2 | module over prices, corporate actions and stable security identities | Det |
 | Evidence Extractor | §16, §33.1 | function, sandboxed | LLM |
 | Company State History builder | §17 | module | Det |
 | Data Health Monitor | §15 | module | Det |
@@ -116,10 +116,10 @@ Reproduced from `docs/IMPLEMENTATION_PLAN.md` §2–4, which remains the authori
 | Portfolio Causal Model | §44 | module | Det + LLM-assisted clustering |
 | Regime/Crash Warning Monitor *(plan-level; see §5 below)* | none directly | module | Det aggregation over TBD warning families |
 | Outcome Evaluation | §56.1-56.6 | module | Det (+ LLM/human for process outcome) |
-| Decision/Execution Context | proposed §81.3 | module + immutable decision snapshot | Det; human supplies decision |
-| Factor / Opportunity-Set Attribution | proposed §81.11-81.12 | module | Det; benchmark choice is frozen and explicit |
-| Methodology Trial / Evaluation Lockbox Registry | proposed §81.7, §81.15 | module + governance records | Det; human methodology decisions |
-| Scenario Completeness Check | proposed §81.9 | module over scenario inputs | Det check; semantic omission identification may be LLM-assisted |
+| Decision/Execution Context | §81.3 | module + immutable decision snapshot | Det; human supplies decision |
+| Factor / Opportunity-Set Attribution | §81.11-81.12 | module | Det; benchmark choice is frozen and explicit |
+| Methodology Trial / Evaluation Lockbox Registry | §81.7, §81.15 | module + governance records | Det; human methodology decisions |
+| Scenario Completeness Check | §81.9 | module over scenario inputs | Det check; semantic omission identification may be LLM-assisted |
 | Postmortem Analyst | §33.6 | function | LLM |
 | Judgment Dataset / Human Labels | §47-49 | module | Det storage; labeling is human |
 | Missed-Opportunity Auditor | §55 | module | Det sampling (+ LLM/human classification) |
@@ -155,7 +155,7 @@ Four concepts are kept structurally distinct and must never be collapsed into a 
 3. **Shared-driver portfolio risk** (Portfolio Causal Model, §44-45) — do multiple positions depend on the same causal assumption?
 4. **Regime/crash warning** — a portfolio- or market-wide severe-drawdown warning, independent of 1–3.
 
-**Regime/crash warning began as a plan-level addition and is now carried in proposed `ENGINE_SPEC.md` §81.** Its detailed methodology is not active until the V2.2 RFC is approved. The following hard constraints remain fixed:
+**Regime/crash warning began as a plan-level addition and is now carried in `ENGINE_SPEC.md` §81 (approved as `methodology_v2.2`).** Its detailed methodology remains an open, phase-local decision (§81.16) — approval activates the requirement to build it, not any specific formula. The following hard constraints remain fixed:
 
 - Must use **multiple independent warning families** — not a single signal, and not price alone.
 - Must include **non-price evidence**.
@@ -200,9 +200,9 @@ Required separation:
 The layer outputs one of `VALIDATED_ASYMMETRY`, `EMERGING_VALIDATION`, `UNVALIDATED_OPTIONALITY`, `LOTTERY_NARRATIVE`, `BROKEN_OR_UNDERMINED`. Raw evidence remains inspectable. A single famous validator, passive institutional ownership, or several roles held by the same counterparty must not be counted as multiple independent validations. An unnamed counterparty may receive economic-validation credit from disclosed contractual commitments, but receives no prestige/identity credit until the identity is actually public.
 
 
-## 9. V2.2 adversarial design extensions (proposed)
+## 9. V2.2 adversarial design extensions (approved 2026-09-17; implementation phased per §81.16)
 
-The V2.2 additions extend the existing layers; they do not create a second investment pipeline.
+The V2.2 additions extend the existing layers; they do not create a second investment pipeline. Approval (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`) makes the items below binding methodology; none of the deterministic modules described here exist yet as of this approval (see the Phase 1/3/4 adoption-gap audit).
 
 - The **objective hierarchy** governs evaluation across the system: epistemic and point-in-time integrity first, forecast quality/calibration second, human decision quality relative to the contemporaneous opportunity set third, after-cost risk-aware outcomes fourth, and research-cost reduction fifth. Local metrics such as idea count, hit rate or raw return remain diagnostic measures.
 - The **historical market-truth layer** joins stable security identity, corporate-action history, delisting/bankruptcy outcomes and total-return methodology. It prevents disappeared securities from vanishing from evaluation.
@@ -214,4 +214,4 @@ The V2.2 additions extend the existing layers; they do not create a second inves
 - The **scenario completeness check** detects material omitted states without requiring a large scenario tree. Bull/base/bear probabilities summing to 100% are insufficient by themselves.
 - **Factor attribution, contemporaneous opportunity sets, research latency, thesis-specific horizons and attainable-return assumptions** are evaluation context. They do not become new investment scores automatically.
 
-All V2.2 components default to deterministic modules with explicit typed inputs and outputs. Semantic work may use the existing schema-constrained logical LLM responsibilities. No component becomes an autonomous agent, trader or capital allocator. Methodology-affecting thresholds, model choices and combination rules remain pending the V2.2 RFC and the relevant phase-local decision process.
+All V2.2 components default to deterministic modules with explicit typed inputs and outputs. Semantic work may use the existing schema-constrained logical LLM responsibilities. No component becomes an autonomous agent, trader or capital allocator. The V2.2 RFC is approved; methodology-affecting thresholds, model choices and combination rules nonetheless remain open, phase-local decisions (§81.16) that this approval does not resolve.

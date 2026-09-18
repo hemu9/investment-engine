@@ -1,6 +1,6 @@
 # Open-Source & External Component Policy
 
-**Phase:** 0 governance document, maintained through the V2.2 review. The Phase 0.5 mechanism now exists in the current repository; this policy still does not approve any external component. **Source of truth:** `docs/ENGINE_SPEC.md` §10-14 and proposed §81. Consistent with `docs/target_architecture.md` §6/§9 and `docs/IMPLEMENTATION_PLAN.md`.
+**Phase:** 0 governance document, maintained through the V2.2 review. The Phase 0.5 mechanism now exists in the current repository; this policy still does not approve any external component. **Source of truth:** `docs/ENGINE_SPEC.md` §10-14 and §81. Consistent with `docs/target_architecture.md` §6/§9 and `docs/IMPLEMENTATION_PLAN.md`.
 
 This document defines the policy and mechanism for admitting external code into the system. **It does not adopt, approve, or pre-select any specific library.** No library named anywhere in this document (or in `ENGINE_SPEC.md` §10, which lists examples like EdgarTools, OpenBB, FinRobot, Qlib, TradingAgents, FinMem, LEAN) is thereby approved for use. Provider/library selection remains open (`docs/IMPLEMENTATION_PLAN.md` ambiguity #1).
 
@@ -146,9 +146,9 @@ judgments → compare forecasts → compare costs → compare disagreement
 
 Model versions are pinned wherever possible (§59). This policy document treats "which external component" and "which model version" as the same governance question with the same answer: nothing material is silently swapped in.
 
-## 6.1 Proposed V2.2 admission implications
+## 6.1 V2.2 admission implications (approved; not yet enforced by any built admission tooling)
 
-The following controls come from the proposed, not-yet-approved V2.2 addendum (`ENGINE_SPEC.md` §81; see `docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`). They inform how future admission review should be scoped and do not themselves block or govern admission decisions made under the currently active `methodology_v2.1`. If and when the V2.2 RFC is approved, an external data, valuation, backtesting or evaluation component must be assessed against the repository's temporal and evaluation contracts before it enters a material workflow. Where relevant, the candidate must preserve:
+The following controls come from the approved V2.2 addendum (`ENGINE_SPEC.md` §81; `methodology_v2.2`, approved 2026-09-17 — see `docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`). They are now active methodology requirements governing admission review, superseding the "if and when approved" framing this section previously carried. Approval does not mean an admission-review mechanism enforcing these checks has been built — Phase 0.5's `AcceptanceSuite`/`ComponentEvaluationReport` mechanism (§5 above) predates V2.2 and has not yet been extended to check the items below; that extension is unimplemented work, not a methodology question. An external data, valuation, backtesting or evaluation component must be assessed against the repository's temporal and evaluation contracts before it enters a material workflow. Where relevant, the candidate must preserve:
 
 - stable security identity and corporate-action/delisting outcomes;
 - public-availability uncertainty separately from system ingestion/recording time;

@@ -16,7 +16,7 @@ What this document instead provides, to satisfy the spirit of §79's request (a 
 | Phase 0 (docs) | `current_system_audit.md`, `target_architecture.md`, `migration_plan.md`, `data_model.md`, `open_source_policy.md`, `security.md` | **Done; maintained as design documents** |
 | Phase 0.5 | External component framework (`ExternalComponentAdapter`, `AcceptanceSuite`, `ShadowComparator`, `ComponentEvaluationReport`) — mechanism only, no library integrated | **Done** in the current repository |
 | Phase 1 | Point-in-time data foundation: entity IDs, universe snapshots, raw source store, provenance, bitemporal fields, metric observations, data-health framework, leakage tests | **Done** in the current repository |
-| Phase 2–15 | Per §73 and proposed §81.16: Change Discovery → Repricing → Reverse Expectations → Structured Research → Reference Classes → EV-of-Information → Underwriting/Forecasts → Decision Journal/Counterfactuals → Portfolio Risk → Outcome Evaluation → Mispricing Engine → Cross-Company Graph → Judgment Dataset → Learned Models | **Later phases; Phase 2/3/4 are complete in the current repository (see `docs/PHASE_4_CHECKPOINT.md`)** |
+| Phase 2–15 | Per §73 and §81.16: Change Discovery → Repricing → Reverse Expectations → Structured Research → Reference Classes → EV-of-Information → Underwriting/Forecasts → Decision Journal/Counterfactuals → Portfolio Risk → Outcome Evaluation → Mispricing Engine → Cross-Company Graph → Judgment Dataset → Learned Models | **Later phases; Phase 2/3/4 are complete in the current repository (see `docs/PHASE_4_CHECKPOINT.md`)** |
 
 No step in this table is a "migration" in the conventional sense (moving existing data/traffic from an old system to a new one). Each step is new construction.
 
@@ -30,7 +30,7 @@ Per `CLAUDE.md`'s engineering principles ("make small reversible changes") and �
 
 ## Unresolved items
 
-None specific to this document. See `docs/IMPLEMENTATION_PLAN.md` §9 and proposed §81 for the centrally tracked open methodology and architecture questions; none are resolved here.
+None specific to this document. See `docs/IMPLEMENTATION_PLAN.md` §9 and §81 for the centrally tracked open methodology and architecture questions; none are resolved here.
 
 
 ## V2.1 validated-asymmetry sequencing note
@@ -38,6 +38,6 @@ None specific to this document. See `docs/IMPLEMENTATION_PLAN.md` §9 and propos
 The methodology amendment does not change Phase 1 scope. Its data requirements ride on the existing point-in-time/provenance foundation. The actual survival/validation analysis is introduced in Phase 5 and the combined validated-asymmetry underwriting state in Phase 8, with incremental-value evaluation in Phase 11. This preserves the current build order and avoids prematurely turning Phase 1 into a stock-scoring implementation.
 
 
-## Proposed V2.2 sequencing note
+## V2.2 sequencing note (approved 2026-09-17)
 
-The adversarial design review extends the existing interfaces rather than creating a parallel pipeline. Proposed §81 stages availability uncertainty, evidence lineage and corporate-action-ready outcome interfaces around the existing foundation; event timing and underidentified expectations at Phases 3–4; validation economics and reference-class controls at Phases 5–6; research latency and selection-bias controls at Phase 7; scenario completeness and thesis horizons at Phase 8; executable-time and attainable-return context at Phase 9; joint stress at Phase 10; and market-truth, factor attribution, rolling walk-forward evaluation and lockbox governance at Phase 11. The detailed choices remain phase-local and methodology-controlled.
+The adversarial design review extends the existing interfaces rather than creating a parallel pipeline. §81 stages availability uncertainty, evidence lineage and corporate-action-ready outcome interfaces around the existing foundation; event timing and underidentified expectations at Phases 3–4; validation economics and reference-class controls at Phases 5–6; research latency and selection-bias controls at Phase 7; scenario completeness and thesis horizons at Phase 8; executable-time and attainable-return context at Phase 9; joint stress at Phase 10; and market-truth, factor attribution, rolling walk-forward evaluation and lockbox governance at Phase 11. Approval (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`) fixes this sequencing as binding methodology; it does not itself build any of it — see the Phase 1/3/4 adoption-gap audit for what already exists. The detailed choices remain phase-local and methodology-controlled.
