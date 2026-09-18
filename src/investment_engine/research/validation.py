@@ -31,6 +31,22 @@ invent one. This is what makes "the system must not infer a famous
 counterparty identity merely from deal size, industry clues or management
 hints" (§9.1) structural rather than a prompt instruction: there is no
 code path by which free-text LLM output becomes a `validator_id` at all.
+
+Round-2 correction: `validator_independence_group` is, for the exact same
+reason, never LLM-authored free text either. Independence (unlike, say, a
+qualitative assessment) is a claim that two THIRD PARTIES are actually the
+same or actually different — an LLM inventing an arbitrary group string
+per relationship could otherwise manufacture either false independence
+(two UNDISCLOSED counterparties given different made-up strings, silently
+"proving" they're distinct validators) or false correlation (two genuinely
+distinct named validators given the same made-up string). Only
+deterministic/pre-vetted information may establish this field's value:
+`resolve_validator_independence_group` derives it from a vetted
+`validator_id` by default, and `validation_analyst.py`'s
+`disclosed_validator_group_keys` mechanism (mirroring
+`disclosed_validator_identities` exactly) is the only way a caller-vetted
+override/merge can be applied — the semantic function may SELECT a
+pre-vetted key, never invent a group value directly.
 """
 
 from __future__ import annotations
@@ -119,6 +135,7 @@ class ValidatorRelationship:
     validator_identity_status: ValidatorIdentityStatus
     validator_id: Optional[str]
     validator_type: Optional[str]
+    validator_credibility: AssessmentLevel
     domain_relevance: AssessmentLevel
 
     relationship_type: str
@@ -144,6 +161,14 @@ class ValidatorRelationship:
     # (see module docstring). None = not assessed; a shared value across
     # relationships = known-correlated (the same underlying counterparty);
     # a value unique to one relationship = independently established.
+    # Round-2 correction: this value must originate from deterministic/
+    # pre-vetted information only (a vetted `validator_id`, or a caller-
+    # vetted `disclosed_validator_group_keys` selection resolved in
+    # validation_analyst.py) — never raw LLM free text. There is no
+    # constructor-level way to distinguish a vetted value from an unvetted
+    # one here (this dataclass has no LLM awareness at all), which is
+    # exactly why the trust boundary is enforced one layer up, in
+    # validation_analyst.py's raw-output schema, not here.
     validator_independence_group: Optional[str]
 
     confidence: Optional[float]
@@ -187,9 +212,9 @@ class ValidatorRelationship:
             if self.validator_id is not None:
                 raise ValueError("validator_id must be None when validator_identity_status is UNDISCLOSED — no identity/prestige credit is possible without a name")
         for field_name, value in (
-            ("domain_relevance", self.domain_relevance), ("diligence_depth", self.diligence_depth),
-            ("economic_exposure", self.economic_exposure), ("reputational_exposure", self.reputational_exposure),
-            ("recency", self.recency),
+            ("validator_credibility", self.validator_credibility), ("domain_relevance", self.domain_relevance),
+            ("diligence_depth", self.diligence_depth), ("economic_exposure", self.economic_exposure),
+            ("reputational_exposure", self.reputational_exposure), ("recency", self.recency),
         ):
             if not isinstance(value, AssessmentLevel):
                 raise ValueError(f"{field_name} must be an AssessmentLevel member, got {value!r}")
@@ -238,10 +263,15 @@ def resolve_validator_independence_group(relationship: ValidatorRelationship) ->
     counterparty acting as investor + customer + board observer is not
     three independent validators") — this is a structural fact, not an
     inference. An explicit `validator_independence_group` overrides this
-    (e.g. two different-looking validator_ids later established as the
-    same underlying counterparty, or the reverse). Absent either, the
-    relationship's independence is UNKNOWN — never assumed independent
-    merely because two UNDISCLOSED counterparties look different."""
+    (e.g. two different-looking validator_ids later established, via
+    caller-vetted evidence, as the same underlying counterparty) — but,
+    per the round-2 correction, that value can only ever have been set
+    from deterministic/pre-vetted information (see module docstring and
+    validation_analyst.py's `disclosed_validator_group_keys`), never from
+    unvetted LLM free text. Absent either signal, the relationship's
+    independence is UNKNOWN — never assumed independent merely because two
+    UNDISCLOSED counterparties look different, and never assumed merged
+    merely because an unvetted process asserted a shared label."""
     if relationship.validator_independence_group is not None:
         return relationship.validator_independence_group
     if relationship.validator_identity_status is ValidatorIdentityStatus.NAMED:

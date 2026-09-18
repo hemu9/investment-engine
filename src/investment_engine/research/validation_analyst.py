@@ -18,6 +18,22 @@ system must not infer a famous counterparty identity merely from deal
 size, industry clues or management hints" (§9.1) a schema guarantee
 rather than a prompt instruction.
 
+Round-2 correction: validator INDEPENDENCE grouping is subject to the
+exact same discipline. The raw schema has no `validator_independence_group`
+field at all — an LLM emitting one is simply an unrecognized field,
+rejected outright. The only way a relationship's independence group can be
+set to anything other than its default (derived from a vetted
+`validator_id`, or left `None`/UNKNOWN) is `validator_group_key`: the
+semantic function may SELECT a key from the caller-supplied
+`disclosed_validator_group_keys` mapping (pre-vetted, exactly like
+disclosed identities), which resolves deterministically to the actual
+group value. A key outside that mapping is rejected
+(`INFERRED_VALIDATOR_GROUP`), never silently accepted as a fresh group.
+This closes the exact failure the review found: two UNDISCLOSED
+relationships can no longer "prove" their own independence (or their own
+correlation) merely because the LLM assigned them different (or matching)
+made-up group strings.
+
 No aggregation: §35.2's eight component assessments
 (VALIDATOR_CREDIBILITY / DOMAIN_RELEVANCE / DILIGENCE_DEPTH /
 ECONOMIC_EXPOSURE / REPUTATIONAL_EXPOSURE / RECENCY / INDEPENDENCE /
@@ -50,13 +66,17 @@ from investment_engine.research.validation import (
 )
 
 _TOP_LEVEL_ALLOWED_KEYS = frozenset({"relationships", "unknowns"})
+# Note: "validator_independence_group" is deliberately NOT in this set —
+# see the module docstring's round-2 correction. Only "validator_group_key"
+# (a SELECTION from a pre-vetted mapping, never a raw group value) is
+# accepted.
 _RELATIONSHIP_ALLOWED_KEYS = frozenset(
-    {"validator_id", "validator_type", "domain_relevance", "relationship_type", "relationship_start",
-     "relationship_end", "current_status", "diligence_depth", "economic_exposure", "reputational_exposure",
-     "recency", "evidence_directness", "source_ids", "economic_validation_evidence", "validator_independence_group",
-     "confidence", "validator_incentives_or_conflicts", "termination_rights", "pricing_and_margin_economics",
-     "capex_or_working_capital_burden", "customer_concentration", "counterparty_credit_quality", "exclusivity",
-     "exit_or_reversal_evidence"}
+    {"validator_id", "validator_type", "validator_credibility", "domain_relevance", "relationship_type",
+     "relationship_start", "relationship_end", "current_status", "diligence_depth", "economic_exposure",
+     "reputational_exposure", "recency", "evidence_directness", "source_ids", "economic_validation_evidence",
+     "validator_group_key", "confidence", "validator_incentives_or_conflicts", "termination_rights",
+     "pricing_and_margin_economics", "capex_or_working_capital_burden", "customer_concentration",
+     "counterparty_credit_quality", "exclusivity", "exit_or_reversal_evidence"}
 )
 _ASSESSMENT_LEVEL_VALUES = {member.value for member in AssessmentLevel}
 _CURRENT_STATUS_VALUES = {member.value for member in RelationshipCurrentStatus}
@@ -89,10 +109,19 @@ class ValidationAnalysisInputs:
     passed to the semantic function. `disclosed_validator_identities`
     maps a caller-chosen `validator_id` to a human-readable label — it is
     the ONLY source of truth for identity; the semantic function may
-    select from it but never invent an entry."""
+    select from it but never invent an entry. `disclosed_validator_group_keys`
+    is the analogous mechanism for validator INDEPENDENCE: it maps a
+    caller-chosen key to the actual (also caller-vetted) group value that
+    key resolves to — e.g. the caller has independently established that
+    two differently-labeled validators, or two otherwise-undisclosed
+    counterparties, are the same underlying entity, and offers the
+    semantic function a key to select if it judges the merge relevant to
+    a given relationship. The semantic function may select a key; it may
+    never supply a group value directly."""
 
     claims: tuple[ResearchClaim, ...]
     disclosed_validator_identities: Mapping[str, str]
+    disclosed_validator_group_keys: Mapping[str, str]
 
 
 class ValidationRejectionReason(Enum):
@@ -100,6 +129,7 @@ class ValidationRejectionReason(Enum):
     INVALID_FIELD_TYPE = "INVALID_FIELD_TYPE"
     MISSING_REQUIRED_FIELD = "MISSING_REQUIRED_FIELD"
     INFERRED_VALIDATOR_IDENTITY = "INFERRED_VALIDATOR_IDENTITY"
+    INFERRED_VALIDATOR_GROUP = "INFERRED_VALIDATOR_GROUP"
     NO_SOURCE_EVIDENCE = "NO_SOURCE_EVIDENCE"
     INVENTED_SOURCE_ID = "INVENTED_SOURCE_ID"
     HIGH_EXPOSURE_WITHOUT_EVIDENCE = "HIGH_EXPOSURE_WITHOUT_EVIDENCE"
@@ -186,6 +216,7 @@ def _parse_date(value: Any) -> "tuple[bool, Optional[dt.date]]":
 def _validate_relationship(
     raw: Any, *, index: int, claims_by_id: Mapping[str, ResearchClaim],
     disclosed_validator_identities: Mapping[str, str],
+    disclosed_validator_group_keys: Mapping[str, str],
 ) -> "RejectedRelationship | dict[str, Any]":
     def reject(reason: ValidationRejectionReason, detail: str) -> RejectedRelationship:
         return RejectedRelationship(index=index, reason=reason, detail=detail)
@@ -215,7 +246,7 @@ def _validate_relationship(
         return reject(ValidationRejectionReason.INVALID_FIELD_TYPE, "'validator_type' must be a string or null")
 
     level_fields: dict[str, AssessmentLevel] = {}
-    for name in ("domain_relevance", "diligence_depth", "economic_exposure", "reputational_exposure", "recency"):
+    for name in ("validator_credibility", "domain_relevance", "diligence_depth", "economic_exposure", "reputational_exposure", "recency"):
         raw_value = raw.get(name, AssessmentLevel.UNKNOWN.value)
         if raw_value not in _ASSESSMENT_LEVEL_VALUES:
             return reject(ValidationRejectionReason.INVALID_FIELD_TYPE, f"{name!r} must be one of {sorted(_ASSESSMENT_LEVEL_VALUES)}, got {raw_value!r}")
@@ -259,9 +290,20 @@ def _validate_relationship(
             "rest on unstated reasoning",
         )
 
-    validator_independence_group = raw.get("validator_independence_group")
-    if validator_independence_group is not None and not isinstance(validator_independence_group, str):
-        return reject(ValidationRejectionReason.INVALID_FIELD_TYPE, "'validator_independence_group' must be a string or null")
+    # Validator independence: the LLM may only SELECT a pre-vetted key; the
+    # actual group value it resolves to is looked up here, never taken
+    # from raw output directly (round-2 correction — see module docstring).
+    validator_group_key = raw.get("validator_group_key")
+    validator_independence_group: Optional[str] = None
+    if validator_group_key is not None:
+        if not isinstance(validator_group_key, str) or validator_group_key not in disclosed_validator_group_keys:
+            return reject(
+                ValidationRejectionReason.INFERRED_VALIDATOR_GROUP,
+                f"validator_group_key {validator_group_key!r} was not among the caller-supplied "
+                "disclosed_validator_group_keys — validator independence/correlation may never be asserted "
+                "by the semantic function itself",
+            )
+        validator_independence_group = disclosed_validator_group_keys[validator_group_key]
 
     is_valid_confidence, confidence = _validate_confidence(raw.get("confidence"))
     if not is_valid_confidence:
@@ -318,6 +360,7 @@ class ExternalValidationAnalyst:
         security_id: Optional[str],
         claims: Sequence[ResearchClaim],
         disclosed_validator_identities: Optional[Mapping[str, str]] = None,
+        disclosed_validator_group_keys: Optional[Mapping[str, str]] = None,
         as_of: dt.datetime,
         detected_at: dt.datetime,
         run_id: str,
@@ -329,6 +372,7 @@ class ExternalValidationAnalyst:
         require_timezone_aware("as_of", as_of)
         require_timezone_aware("detected_at", detected_at)
         disclosed_validator_identities = dict(disclosed_validator_identities or {})
+        disclosed_validator_group_keys = dict(disclosed_validator_group_keys or {})
 
         for claim in claims:
             if claim.publicly_available_at > as_of:
@@ -342,10 +386,14 @@ class ExternalValidationAnalyst:
             {
                 "claim_ids": sorted(claims_by_id),
                 "disclosed_validator_identities": sorted(disclosed_validator_identities),
+                "disclosed_validator_group_keys": sorted(disclosed_validator_group_keys),
             }
         )
 
-        inputs = ValidationAnalysisInputs(claims=tuple(claims), disclosed_validator_identities=disclosed_validator_identities)
+        inputs = ValidationAnalysisInputs(
+            claims=tuple(claims), disclosed_validator_identities=disclosed_validator_identities,
+            disclosed_validator_group_keys=disclosed_validator_group_keys,
+        )
         started = time.perf_counter()
         raw_output = self._semantic_fn(inputs)
         latency_ms = (time.perf_counter() - started) * 1000.0
@@ -358,6 +406,7 @@ class ExternalValidationAnalyst:
             outcome = _validate_relationship(
                 raw_relationship, index=index, claims_by_id=claims_by_id,
                 disclosed_validator_identities=disclosed_validator_identities,
+                disclosed_validator_group_keys=disclosed_validator_group_keys,
             )
             if isinstance(outcome, RejectedRelationship):
                 rejected.append(outcome)
@@ -379,6 +428,7 @@ class ExternalValidationAnalyst:
                 validator_identity_status=validator_identity_status,
                 validator_id=validator_id,
                 validator_type=outcome["validator_type"],
+                validator_credibility=outcome["validator_credibility"],
                 domain_relevance=outcome["domain_relevance"],
                 relationship_type=outcome["relationship_type"],
                 relationship_start=outcome["relationship_start"],

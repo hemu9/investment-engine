@@ -36,10 +36,14 @@ def _rel(**overrides):
     return base
 
 
-def _assess(bundle, *, claims, disclosed_validator_identities=None, as_of=None, run_id="run-1", **overrides):
+def _assess(
+    bundle, *, claims, disclosed_validator_identities=None, disclosed_validator_group_keys=None,
+    as_of=None, run_id="run-1", **overrides,
+):
     kwargs = dict(
         company_id="COMPANY-1", security_id="SEC-1", claims=claims,
         disclosed_validator_identities=disclosed_validator_identities or {},
+        disclosed_validator_group_keys=disclosed_validator_group_keys or {},
         as_of=as_of or utc(2025, 3, 3), detected_at=as_of or utc(2025, 3, 3),
         run_id=run_id, methodology_version="methodology_v2.2",
     )
@@ -87,6 +91,25 @@ class PrestigeVsEvidenceTests(unittest.TestCase):
         self.assertEqual(relationship.domain_relevance, AssessmentLevel.UNKNOWN)
         self.assertEqual(relationship.diligence_depth, AssessmentLevel.UNKNOWN)
         self.assertEqual(relationship.economic_exposure, AssessmentLevel.UNKNOWN)
+        self.assertEqual(relationship.validator_credibility, AssessmentLevel.UNKNOWN)
+
+    def test_named_famous_validator_without_credibility_evidence_is_unknown(self) -> None:
+        bundle = new_validation_bundle(lambda inputs: {
+            "relationships": [_rel(validator_id="FAMOUS-FUND")],
+        })
+        claim = _one_claim(bundle)
+        result = _assess(bundle, claims=[claim], disclosed_validator_identities={"FAMOUS-FUND": "A Famous Fund"})
+
+        self.assertEqual(result.relationships[0].validator_credibility, AssessmentLevel.UNKNOWN)
+
+    def test_source_grounded_evidence_can_support_an_assessed_credibility_level(self) -> None:
+        bundle = new_validation_bundle(lambda inputs: {
+            "relationships": [_rel(validator_id="ACME", validator_credibility=AssessmentLevel.MEDIUM.value)],
+        })
+        claim = _one_claim(bundle)
+        result = _assess(bundle, claims=[claim], disclosed_validator_identities={"ACME": "Acme Corp"})
+
+        self.assertEqual(result.relationships[0].validator_credibility, AssessmentLevel.MEDIUM)
 
 
 class SourceDependenceTests(unittest.TestCase):
@@ -135,6 +158,13 @@ class SourceDependenceTests(unittest.TestCase):
 
 
 class ValidatorIndependenceTests(unittest.TestCase):
+    """Round-2: validator independence must come only from deterministic/
+    pre-vetted information. `validator_group_key` is the only field the
+    semantic function may populate, and only a key already present in the
+    caller-supplied `disclosed_validator_group_keys` mapping is honored —
+    an arbitrary LLM-invented group string is rejected outright, never
+    silently accepted as either a merge or a proof of distinctness."""
+
     def test_same_named_validator_across_two_relationships_is_one_family(self) -> None:
         bundle = new_validation_bundle(lambda inputs: {
             "relationships": [
@@ -149,7 +179,7 @@ class ValidatorIndependenceTests(unittest.TestCase):
         self.assertEqual(assessment.known_family_count, 1)
         self.assertEqual(len(assessment.known_family_groups["ACME"]), 2)
 
-    def test_two_distinct_named_validators_are_separate_families(self) -> None:
+    def test_two_distinct_pre_vetted_validators_remain_distinct(self) -> None:
         bundle = new_validation_bundle(lambda inputs: {
             "relationships": [_rel(validator_id="ACME"), _rel(validator_id="BETA")],
         })
@@ -159,18 +189,54 @@ class ValidatorIndependenceTests(unittest.TestCase):
         assessment = assess_validator_independence(result.relationships)
         self.assertEqual(assessment.known_family_count, 2)
 
-    def test_explicit_independence_group_overrides_default_id_based_grouping(self) -> None:
+    def test_caller_pre_vetted_common_underlying_entity_merges_two_distinct_labels(self) -> None:
         bundle = new_validation_bundle(lambda inputs: {
             "relationships": [
-                _rel(validator_id="ACME", validator_independence_group="SAME-UNDERLYING-ENTITY"),
-                _rel(validator_id="BETA", validator_independence_group="SAME-UNDERLYING-ENTITY"),
+                _rel(validator_id="ACME", validator_group_key="acme-beta-common-entity"),
+                _rel(validator_id="BETA", validator_group_key="acme-beta-common-entity"),
             ],
         })
         claim = _one_claim(bundle)
-        result = _assess(bundle, claims=[claim], disclosed_validator_identities={"ACME": "Acme Corp", "BETA": "Beta Inc"})
+        result = _assess(
+            bundle, claims=[claim], disclosed_validator_identities={"ACME": "Acme Corp", "BETA": "Beta Inc"},
+            disclosed_validator_group_keys={"acme-beta-common-entity": "COMBINED-UNDERLYING-ENTITY"},
+        )
 
         assessment = assess_validator_independence(result.relationships)
         self.assertEqual(assessment.known_family_count, 1)
+
+    def test_arbitrary_llm_group_string_outside_the_pre_vetted_mapping_is_rejected(self) -> None:
+        bundle = new_validation_bundle(lambda inputs: {
+            "relationships": [_rel(validator_id="ACME", validator_group_key="made-up-key")],
+        })
+        claim = _one_claim(bundle)
+        result = _assess(
+            bundle, claims=[claim], disclosed_validator_identities={"ACME": "Acme Corp"},
+            disclosed_validator_group_keys={},
+        )
+
+        self.assertEqual(result.relationships, ())
+        self.assertEqual(result.rejected_relationships[0].reason, ValidationRejectionReason.INFERRED_VALIDATOR_GROUP)
+
+    def test_two_undisclosed_relationships_cannot_become_independent_via_llm_created_group_ids(self) -> None:
+        # The exact failure the review found: previously the LLM could
+        # emit two different made-up group strings for two UNDISCLOSED
+        # relationships and have them counted as two INDEPENDENT
+        # validators, with no actual evidence of distinctness. Now, with
+        # no pre-vetted mapping supplied, any validator_group_key is
+        # rejected and both relationships fall back to UNKNOWN.
+        bundle = new_validation_bundle(lambda inputs: {
+            "relationships": [
+                _rel(validator_id=None, validator_group_key="A"),
+                _rel(validator_id=None, validator_group_key="B"),
+            ],
+        })
+        claim = _one_claim(bundle)
+        result = _assess(bundle, claims=[claim], disclosed_validator_identities={}, disclosed_validator_group_keys={})
+
+        self.assertEqual(result.relationships, ())
+        self.assertEqual(len(result.rejected_relationships), 2)
+        self.assertTrue(all(r.reason == ValidationRejectionReason.INFERRED_VALIDATOR_GROUP for r in result.rejected_relationships))
 
     def test_undisclosed_validators_are_never_assumed_independent(self) -> None:
         bundle = new_validation_bundle(lambda inputs: {
