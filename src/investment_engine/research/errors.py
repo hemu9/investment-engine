@@ -20,6 +20,21 @@ class ResearchExtractionValidationError(ResearchError, ValueError):
     """
 
 
+class ExpectationsInterpretationValidationError(ResearchError, ValueError):
+    """Raised when either (a) a caller-supplied input to the Expectations
+    Analyst violates a hard contract before any semantic call is made — an
+    `ExpectationsGap`/`CausalAnalysis`/`ResearchClaim` not yet knowable as
+    of the interpretation's own `as_of` cutoff — or (b) raw semantic-
+    interpretation output does not have the minimum required shape (not a
+    mapping, a required field missing/wrong-typed, or an unrecognized
+    top-level field — including any field shaped like a recommendation or
+    a restated Phase 4 number, since no such field is ever allowlisted).
+    An individual invented claim/edge reference or an out-of-range
+    confidence value is NOT raised as this exception — see
+    `RejectedReference` for that itemized, non-fatal path.
+    """
+
+
 class CausalAnalysisValidationError(ResearchError, ValueError):
     """Raised when either (a) a caller-supplied input to the Causal
     Analyst violates a hard contract before any semantic call is even

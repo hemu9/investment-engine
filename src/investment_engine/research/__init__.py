@@ -45,6 +45,7 @@ from investment_engine.research.claims import (
 )
 from investment_engine.research.errors import (
     CausalAnalysisValidationError,
+    ExpectationsInterpretationValidationError,
     ResearchError,
     ResearchExtractionValidationError,
 )
@@ -54,6 +55,19 @@ from investment_engine.research.evidence_extractor import (
     ExtractionRejectionReason,
     RawExtractionFn,
     RejectedExtractionItem,
+)
+from investment_engine.research.expectations import (
+    ExpectationsInterpretation,
+    ExpectationsInterpretationRepository,
+    InMemoryExpectationsInterpretationRepository,
+)
+from investment_engine.research.expectations_analyst import (
+    ExpectationsAnalysisInputs,
+    ExpectationsAnalyst,
+    ExpectationsInterpretationResult,
+    ExpectationsRejectionReason,
+    ExpectationsSemanticFn,
+    RejectedReference,
 )
 
 __all__ = [
@@ -85,4 +99,14 @@ __all__ = [
     "CausalRejectionReason",
     "CausalRejectedItem",
     "CausalSemanticFn",
+    "ExpectationsInterpretationValidationError",
+    "ExpectationsInterpretation",
+    "ExpectationsInterpretationRepository",
+    "InMemoryExpectationsInterpretationRepository",
+    "ExpectationsAnalyst",
+    "ExpectationsAnalysisInputs",
+    "ExpectationsInterpretationResult",
+    "ExpectationsRejectionReason",
+    "ExpectationsSemanticFn",
+    "RejectedReference",
 ]
