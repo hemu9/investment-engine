@@ -1,8 +1,10 @@
 # Phase 6 Checkpoint Report — Reference-Class Preregistration and Selection Integrity
 
-**Status: ready for review.** Phase 5 (all seven structured-research roles) is formally closed as of `docs/PHASE_5_RESEARCH_SYNTHESIZER_CHECKPOINT.md`'s round-2 correction (committed as `446957a`). This checkpoint covers Phase 6's first slice: reference-class preregistration and selection integrity, per `docs/ENGINE_SPEC.md` §28 (outside-view/base-rate engine), §29 (inside vs. outside view — deferred, see §16), §81.8 (reference-class selection integrity), and §81.17's required adversarial test family "reference-class conclusion changed by reasonable alternatives." Full suite: **622/622 passing** (610 pre-existing + 12 new in `test_reference_class_selection.py`). No Phase 0.5-5 file was modified. `docs/ENGINE_SPEC.md` and every governance document are untouched. `methodology_v2.2` unchanged.
+**Status: ready for review.** Phase 5 (all seven structured-research roles) is formally closed as of `docs/PHASE_5_RESEARCH_SYNTHESIZER_CHECKPOINT.md`'s round-2 correction (committed as `446957a`). This checkpoint covers Phase 6's first slice: reference-class preregistration and selection integrity, per `docs/ENGINE_SPEC.md` §28 (outside-view/base-rate engine), §29 (inside vs. outside view — deferred, see §16), §81.8 (reference-class selection integrity), and §81.17's required adversarial test family "reference-class conclusion changed by reasonable alternatives." Full suite: **627/627 passing** (622 pre-existing + 5 new in `test_reference_class_selection.py`). No Phase 0.5-5 file was modified. `docs/ENGINE_SPEC.md` and every governance document are untouched. `methodology_v2.2` unchanged.
 
-**Round 2 (this pass):** implements the four canonical Phase 6 integrity contracts committed to `docs/ENGINE_SPEC.md` §28/§81.8 (commit `cd03038`) — see §0.1 below. This is a code-compliance pass only; no methodology beyond what `cd03038` already committed was introduced, and every item §81.8 explicitly leaves unresolved (§13) remains unresolved.
+**Round 2:** implements the four canonical Phase 6 integrity contracts committed to `docs/ENGINE_SPEC.md` §28/§81.8 (commit `cd03038`) — see §0.1 below.
+
+**Round 3 (this pass):** implements the two further canonical §81.8 contracts committed in `7ab0e61` — see §0.2 below. Both rounds are code-compliance passes only; no methodology beyond what was already committed to `docs/ENGINE_SPEC.md` was introduced, and every item §81.8 explicitly leaves unresolved (§13) remains unresolved.
 
 ## 0.1 Round 2: closing the four V2.2 reference-class integrity gaps
 
@@ -14,6 +16,15 @@ Each fix is a structural/typed enforcement, not a documentation-only or process 
 4. **Frozen, preregistered materiality threshold (gap 4).** `ReferenceClassSelectionResult` gained a `materiality_threshold: Optional[float]` field, copied from `specification.materiality_threshold` at `ReferenceClassSelector.select()` time and validated non-negative. `alternative_differs_materially(class_id)` no longer accepts a `materiality_threshold` keyword argument at all — it reads only `self.materiality_threshold`. Post-hoc threshold shopping (calling the same result with a different threshold to get a different materiality answer) is now structurally unavailable, not merely discouraged; if no threshold was preregistered, the frozen field is `None` and the method always returns `None` (`test_result_freezes_the_specifications_own_materiality_threshold_at_selection_time`, `test_alternative_differs_materially_no_longer_accepts_a_call_time_threshold`).
 
 All four fixes are confined to `src/investment_engine/reference_class/{specification,cases,selection}.py` and their tests/fixtures; no other package was touched.
+
+## 0.2 Round 3: success-rule identity and persisted-result re-validation
+
+Closes the two further contracts committed to `docs/ENGINE_SPEC.md` §81.8 in `7ab0e61`:
+
+5. **`success_rule_id` identifies one immutable success-rule definition, not an arbitrary label (gap 5).** `ReferenceClassSpecification` gained `success_rule_signature()`, returning `(success_definition, outcome_definition, outcome_horizon_description, outcome_resolution_rule)` — the exact content §81.8 means by "success-rule definition / outcome-resolution semantics." `InMemoryReferenceClassSpecificationRepository` now tracks, across every specification it has ever accepted, which signature each `success_rule_id` is already bound to; `add()` rejects a new specification that reuses an existing `success_rule_id` with a *different* signature, while a specification that reuses the id with an *identical* signature is accepted normally (legitimate reuse across specifications genuinely sharing one success rule remains possible) (`test_success_rule_id_cannot_be_reused_for_a_different_success_rule_definition`, `test_success_rule_id_cannot_be_reused_for_a_different_outcome_resolution_rule`, `test_success_rule_id_can_be_reused_when_the_underlying_success_rule_is_identical`). This required updating one pre-existing test (`test_post_hoc_success_rule_modification_cannot_rewrite_an_existing_result`) to give its second, deliberately-different-success-definition specification its own `success_rule_id`, matching what the test's own comment already said conceptually ("a different success rule... requires a new specification"). Note: the signature check is exact-text equality over the four fields, not a semantic-equivalence judgment — a genuinely identical rule reworded with different wording would (correctly, if conservatively) be treated as a conflict requiring a new id, rather than the module attempting to infer semantic sameness.
+6. **Persisted `ReferenceClassSelectionResult` records are independently re-validated against their referenced `ReferenceClassSpecification` at storage time (gap 6).** `InMemoryReferenceClassSelectionResultRepository.add()` now re-checks exact equality, field by field, of every value a result claims to have copied from its own specification: `methodology_version`, `company_id`, `security_id`, and — the specific case §81.8 calls out — `materiality_threshold`. A hand-constructed (or otherwise tampered) result that carries a different value than its own specification's preregistered one is rejected at storage, independent of how the result was built; this is the same defense-in-depth re-validation pattern Phase 5 repositories already use (e.g. `ComponentStatus` re-derivation) rather than a new mechanism (`test_selection_result_storage_rejects_a_materiality_threshold_that_does_not_match_its_specification`, `test_selection_result_storage_rejects_a_company_id_that_does_not_match_its_specification`).
+
+Both fixes are confined to `specification.py` and `selection.py` and their tests; no new file, no new public export, and no change to `cases.py`, `fixtures.py`, or `__init__.py` was needed.
 
 ## 0. Final Phase-5 corrections and closure (already committed)
 
@@ -91,28 +102,28 @@ None. Per §17's own instruction ("use an LLM only if there is a genuinely seman
 Original slice (unchanged from round 1):
 - `src/investment_engine/reference_class/__init__.py` — package docstring + exports (unchanged in round 2 — no new public name was introduced; the new fields/enum members live on existing exported classes).
 
-Round 1 build, round 2 modified in place (no new files):
-- `src/investment_engine/reference_class/specification.py` — round 2 added `candidate_case_universe`, `success_rule_id`, `inclusion_rules`, `exclusion_rules`, `required_matching_input_features` to `ReferenceClassSpecification` plus their `__post_init__` validation (see §0.1, §2).
-- `src/investment_engine/reference_class/cases.py` — round 2 added `success_rule_id` to `CaseOutcome` and re-keyed `CaseOutcomeRepository`/`InMemoryCaseOutcomeRepository` by `(case_id, success_rule_id)` (see §0.1, §3).
-- `src/investment_engine/reference_class/selection.py` — round 2 removed the `candidate_case_ids` parameter from `_evaluate_candidate`/`ReferenceClassSelector.select()`, added three new `ExclusionReason` members and their enforcement, and froze `materiality_threshold` onto `ReferenceClassSelectionResult` (see §0.1, §5, §6, §8).
+Round 1 build, modified in place across rounds 2-3 (no new files):
+- `src/investment_engine/reference_class/specification.py` — round 2 added `candidate_case_universe`, `success_rule_id`, `inclusion_rules`, `exclusion_rules`, `required_matching_input_features` to `ReferenceClassSpecification` plus their `__post_init__` validation (§0.1, §2). Round 3 added `success_rule_signature()` and the `success_rule_id`-reuse consistency check inside `InMemoryReferenceClassSpecificationRepository.add()` (§0.2).
+- `src/investment_engine/reference_class/cases.py` — round 2 added `success_rule_id` to `CaseOutcome` and re-keyed `CaseOutcomeRepository`/`InMemoryCaseOutcomeRepository` by `(case_id, success_rule_id)` (§0.1, §3). Untouched in round 3.
+- `src/investment_engine/reference_class/selection.py` — round 2 removed the `candidate_case_ids` parameter from `_evaluate_candidate`/`ReferenceClassSelector.select()`, added three new `ExclusionReason` members and their enforcement, and froze `materiality_threshold` onto `ReferenceClassSelectionResult` (§0.1, §5, §6, §8). Round 3 added the field-by-field frozen-value re-validation inside `InMemoryReferenceClassSelectionResultRepository.add()` (§0.2).
 - `tests/reference_class/__init__.py` — unchanged.
-- `tests/reference_class/fixtures.py` — round 2 updated `make_specification()`/`add_outcome()` to supply/accept the five new fields, all with fixture defaults so existing call sites needed only the newly-required `candidate_case_universe`.
-- `tests/reference_class/test_reference_class_selection.py` — round 2 updated every existing call site to the new `.select()`/`alternative_differs_materially()` signatures, and added a new `IntegrityGapRegressionTests` class plus two new `PreregistrationTests` cases (12 net new tests; see §0.1 and §12).
+- `tests/reference_class/fixtures.py` — round 2 updated `make_specification()`/`add_outcome()` to supply/accept the five new fields, all with fixture defaults so existing call sites needed only the newly-required `candidate_case_universe`. Untouched in round 3 (all round-3 tests use fixture defaults or explicit overrides already supported).
+- `tests/reference_class/test_reference_class_selection.py` — round 2 updated every existing call site to the new `.select()`/`alternative_differs_materially()` signatures and added `IntegrityGapRegressionTests` plus two new `PreregistrationTests` cases (12 net new tests). Round 3 added 5 more tests to `IntegrityGapRegressionTests` (§0.2) and fixed `test_post_hoc_success_rule_modification_cannot_rewrite_an_existing_result` to give its second specification its own `success_rule_id` (see §0.2, item 5).
 - No Phase 0.5-5 file was modified — `investment_engine.reference_class` imports nothing from `investment_engine.research`, `investment_engine.expectations`, `investment_engine.repricing`, or `investment_engine.change_discovery` (verified directly by AST-based import inspection in `test_package_does_not_import_phase_5_research`); it reuses only `investment_engine._immutable` and `investment_engine.point_in_time.temporal`.
 
 ## 12. Tests and results
 
-36 tests in `test_reference_class_selection.py` (24 from round 1 + 12 new in round 2), full suite green:
+41 tests in `test_reference_class_selection.py` (24 round 1 + 12 round 2 + 5 round 3), full suite green:
 
 ```
-Ran 622 tests in 0.521s — OK
+Ran 627 tests in 0.523s — OK
 ```
 
-(610 pre-existing tests untouched and passing, + 12 net new in this file.)
+(622 pre-existing tests untouched and passing, + 5 net new in round 3.)
 
 | Category | Count | Covered by |
 |---|---|---|
-| Preregistration | 6 (+2) | `PreregistrationTests` |
+| Preregistration | 6 | `PreregistrationTests` |
 | Outcome blindness | 2 | `OutcomeBlindnessTests` |
 | Point in time | 3 | `PointInTimeTests` |
 | Selection integrity | 4 | `SelectionIntegrityTests` |
@@ -120,9 +131,9 @@ Ran 622 tests in 0.521s — OK
 | Alternatives / sensitivity | 4 | `AlternativeSensitivityTests` |
 | No cherry-picking | 3 | `NoCherryPickingTests` |
 | Scope | 3 | `ScopeTests` |
-| Integrity gap regression (round 2) | 10 | `IntegrityGapRegressionTests` |
+| Integrity gap regression (rounds 2-3) | 15 (10 + 5) | `IntegrityGapRegressionTests` |
 
-No existing test anywhere in the suite was weakened — every round-1 test still asserts the same behavior it did before, just via the updated (frozen-universe, frozen-threshold) call signatures.
+No existing test anywhere in the suite was weakened — every earlier-round test still asserts the same behavior it did before; one test (`test_post_hoc_success_rule_modification_cannot_rewrite_an_existing_result`) needed a `success_rule_id` addition to stay valid under the new round-3 identity check, without changing what it actually proves.
 
 ## 13. Unresolved methodology decisions
 

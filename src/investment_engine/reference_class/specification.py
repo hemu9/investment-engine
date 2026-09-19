@@ -331,6 +331,15 @@ class ReferenceClassSpecification:
     def candidates_by_hierarchy(self) -> tuple[ReferenceClassCandidateDefinition, ...]:
         return tuple(sorted(self.candidate_classes, key=lambda c: c.hierarchy_position))
 
+    def success_rule_signature(self) -> tuple[str, str, str, str]:
+        """§81.8: `success_rule_id` identifies one immutable success-rule
+        definition / outcome-resolution semantics — not merely an
+        arbitrary label. This is the exact content that identity is bound
+        to: the same `success_rule_id` may only be reused by another
+        specification when this signature is identical (enforced by
+        `InMemoryReferenceClassSpecificationRepository.add()`)."""
+        return (self.success_definition, self.outcome_definition, self.outcome_horizon_description, self.outcome_resolution_rule)
+
 
 class ReferenceClassSpecificationRepository(ABC):
     @abstractmethod
@@ -345,10 +354,20 @@ class InMemoryReferenceClassSpecificationRepository(ReferenceClassSpecificationR
     concept at all: `add()` unconditionally refuses a duplicate id, which
     is what makes "a specification is immutable after use" and "changing
     rules requires a new specification/version" structural rather than a
-    convention callers must remember to honor."""
+    convention callers must remember to honor.
+
+    Also tracks, across every specification ever added, which
+    `success_rule_id` values are already bound to which success-rule
+    definition (§81.8, §0.1 gap 5): a `success_rule_id` identifies one
+    immutable success-rule definition, so reuse of the same id by a
+    later specification is only permitted when its own
+    `success_rule_signature()` matches exactly what that id was first
+    bound to — never a conflicting definition under the same identity.
+    """
 
     def __init__(self) -> None:
         self._by_id: dict[str, ReferenceClassSpecification] = {}
+        self._success_rule_signatures: dict[str, tuple[str, str, str, str]] = {}
 
     def add(self, specification: ReferenceClassSpecification) -> None:
         if specification.reference_class_query_id in self._by_id:
@@ -357,7 +376,18 @@ class InMemoryReferenceClassSpecificationRepository(ReferenceClassSpecificationR
                 "specifications are permanent and immutable — construct a new specification (a new id) to "
                 "change any matching rule, candidate hierarchy, time window, or success definition"
             )
+        new_signature = specification.success_rule_signature()
+        existing_signature = self._success_rule_signatures.get(specification.success_rule_id)
+        if existing_signature is not None and existing_signature != new_signature:
+            raise ValueError(
+                f"success_rule_id {specification.success_rule_id!r} is already bound to a different "
+                "success-rule definition (success_definition/outcome_definition/outcome_horizon_description/"
+                "outcome_resolution_rule) by another specification — a success_rule_id identifies one "
+                "immutable success-rule definition (§81.8) and must not be reused for conflicting semantics; "
+                "preregister a new success_rule_id instead"
+            )
         self._by_id[specification.reference_class_query_id] = specification
+        self._success_rule_signatures[specification.success_rule_id] = new_signature
 
     def get(self, reference_class_query_id: str) -> Optional[ReferenceClassSpecification]:
         return self._by_id.get(reference_class_query_id)

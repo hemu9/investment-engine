@@ -226,7 +226,19 @@ class InMemoryReferenceClassSelectionResultRepository(ReferenceClassSelectionRes
     run against the SAME specification is always a new record, never a
     mutation, matching every Phase 5 derived-analysis-object repository.
     This is what makes "later knowledge does not alter an earlier frozen
-    reference-class result" automatic."""
+    reference-class result" automatic.
+
+    `add()` independently re-validates every frozen value the result
+    claims to have copied from its own referenced specification (§81.8,
+    §0.1 gap 6) — defense-in-depth, the same pattern Phase 5 repositories
+    use to re-derive/re-check a caller-constructed record against its
+    own referenced source of truth rather than trusting the caller. In
+    particular, `materiality_threshold` is re-checked for EXACT equality:
+    a result must never persist a different threshold than the one its
+    own specification actually preregistered.
+    """
+
+    _FROZEN_SPECIFICATION_FIELDS: tuple[str, ...] = ("methodology_version", "company_id", "security_id", "materiality_threshold")
 
     def __init__(self, specifications: ReferenceClassSpecificationRepository) -> None:
         self._specifications = specifications
@@ -248,6 +260,17 @@ class InMemoryReferenceClassSelectionResultRepository(ReferenceClassSelectionRes
                 f"{specification.preregistered_at} — selection cannot occur before the specification it "
                 "uses was preregistered"
             )
+        for field_name in self._FROZEN_SPECIFICATION_FIELDS:
+            result_value = getattr(result, field_name)
+            specification_value = getattr(specification, field_name)
+            if result_value != specification_value:
+                raise ValueError(
+                    f"ReferenceClassSelectionResult {result.selection_result_id!r} has {field_name}="
+                    f"{result_value!r}, which does not match its own specification "
+                    f"{specification.reference_class_query_id!r}'s {field_name}={specification_value!r} — a "
+                    "persisted result must not substitute a different frozen value than the one its own "
+                    "specification preregistered (§81.8)"
+                )
         self._by_id[result.selection_result_id] = result
 
     def get(self, selection_result_id: str) -> Optional[ReferenceClassSelectionResult]:

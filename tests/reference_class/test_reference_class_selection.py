@@ -332,9 +332,11 @@ class NoCherryPickingTests(unittest.TestCase):
 
         # A different success rule can only be represented as a NEW
         # specification (a new id) -- there is no way to edit SPEC-1's
-        # success_definition in place.
+        # success_definition in place. It also needs its own
+        # success_rule_id: the same id cannot denote two different
+        # success-rule definitions (§81.8).
         candidate_v2 = make_candidate("C1", hierarchy_position=0, criteria=(_SECTOR_EQUALS_SOFTWARE,))
-        make_specification(bundle, "SPEC-2", candidate_classes=(candidate_v2,), candidate_case_universe=("CASE-1",), preregistered_at=utc(2025, 1, 1), success_definition="Revenue conversion exceeds 50%.")
+        make_specification(bundle, "SPEC-2", candidate_classes=(candidate_v2,), candidate_case_universe=("CASE-1",), preregistered_at=utc(2025, 1, 1), success_definition="Revenue conversion exceeds 50%.", success_rule_id="fixture-success-rule-v2")
 
         untouched = bundle["results"].get(original_result.selection_result_id)
         self.assertIs(untouched, original_result)
@@ -561,6 +563,98 @@ class IntegrityGapRegressionTests(unittest.TestCase):
         self.assertEqual(result.materiality_threshold, 0.15)
         with self.assertRaises(dataclasses.FrozenInstanceError):
             result.materiality_threshold = 0.99
+
+    # --- Gap 5: success_rule_id identifies one immutable definition -----
+
+    def test_success_rule_id_cannot_be_reused_for_a_different_success_rule_definition(self) -> None:
+        bundle = new_reference_class_bundle()
+        candidate_a = make_candidate("C1", hierarchy_position=0)
+        make_specification(
+            bundle, "SPEC-A", candidate_classes=(candidate_a,), candidate_case_universe=("CASE-1",),
+            preregistered_at=utc(2025, 1, 1), success_rule_id="SHARED-RULE",
+            success_definition="Revenue conversion exceeds 20% within 12 months.",
+        )
+        candidate_b = make_candidate("C1", hierarchy_position=0)
+        # SAME success_rule_id, but a genuinely different success
+        # definition -- the id must not be reusable for conflicting
+        # semantics (§81.8).
+        with self.assertRaises(ValueError):
+            make_specification(
+                bundle, "SPEC-B", candidate_classes=(candidate_b,), candidate_case_universe=("CASE-1",),
+                preregistered_at=utc(2025, 1, 1), success_rule_id="SHARED-RULE",
+                success_definition="Revenue conversion exceeds 50% within 12 months.",
+            )
+
+    def test_success_rule_id_cannot_be_reused_for_a_different_outcome_resolution_rule(self) -> None:
+        bundle = new_reference_class_bundle()
+        candidate_a = make_candidate("C1", hierarchy_position=0)
+        make_specification(
+            bundle, "SPEC-A", candidate_classes=(candidate_a,), candidate_case_universe=("CASE-1",),
+            preregistered_at=utc(2025, 1, 1), success_rule_id="SHARED-RULE",
+            outcome_resolution_rule="Outcome resolves when the 12-month revenue figure is disclosed.",
+        )
+        candidate_b = make_candidate("C1", hierarchy_position=0)
+        # Same success_definition, but different outcome-resolution
+        # semantics under the SAME id -- also a conflicting definition.
+        with self.assertRaises(ValueError):
+            make_specification(
+                bundle, "SPEC-B", candidate_classes=(candidate_b,), candidate_case_universe=("CASE-1",),
+                preregistered_at=utc(2025, 1, 1), success_rule_id="SHARED-RULE",
+                outcome_resolution_rule="Outcome resolves on the earlier of disclosure or contract termination.",
+            )
+
+    def test_success_rule_id_can_be_reused_when_the_underlying_success_rule_is_identical(self) -> None:
+        bundle = new_reference_class_bundle()
+        candidate_a = make_candidate("C1", hierarchy_position=0)
+        specification_a = make_specification(
+            bundle, "SPEC-A", candidate_classes=(candidate_a,), candidate_case_universe=("CASE-1",),
+            preregistered_at=utc(2025, 1, 1), success_rule_id="SHARED-RULE",
+        )
+        candidate_b = make_candidate("C1", hierarchy_position=0)
+        # Genuinely the same success rule (identical fixture defaults for
+        # success_definition/outcome_definition/outcome_horizon_description/
+        # outcome_resolution_rule) -- reuse of the same id is legitimate.
+        specification_b = make_specification(
+            bundle, "SPEC-B", candidate_classes=(candidate_b,), candidate_case_universe=("CASE-2",),
+            preregistered_at=utc(2025, 1, 1), success_rule_id="SHARED-RULE",
+        )
+        self.assertEqual(specification_a.success_rule_signature(), specification_b.success_rule_signature())
+
+    # --- Gap 6: persisted results are independently re-validated --------
+
+    def test_selection_result_storage_rejects_a_materiality_threshold_that_does_not_match_its_specification(self) -> None:
+        bundle = new_reference_class_bundle()
+        candidate = make_candidate("C1", hierarchy_position=0, criteria=(_SECTOR_EQUALS_SOFTWARE,))
+        specification = make_specification(
+            bundle, "SPEC-1", candidate_classes=(candidate,), candidate_case_universe=("CASE-1",),
+            preregistered_at=utc(2025, 1, 1), materiality_threshold=0.15,
+        )
+        add_case(bundle, "CASE-1", event_time=utc(2021, 6, 1), matching_inputs={"sector": "SOFTWARE"})
+        add_outcome(bundle, "CASE-1", is_success=True, outcome_metric_value=0.5, outcome_resolved_at=utc(2022, 6, 1))
+        genuine_result = bundle["selector"].select(specification, as_of=utc(2025, 3, 1), detected_at=utc(2025, 3, 1), run_id="run-1")
+
+        # A hand-constructed result claiming a DIFFERENT threshold than
+        # the one its own specification actually preregistered must be
+        # rejected at storage time -- independent re-validation, not
+        # merely trusting whatever the caller copied in.
+        tampered_result = dataclasses.replace(genuine_result, selection_result_id="run-1-tampered-threshold", materiality_threshold=0.99)
+        with self.assertRaises(ValueError):
+            bundle["results"].add(tampered_result)
+
+    def test_selection_result_storage_rejects_a_company_id_that_does_not_match_its_specification(self) -> None:
+        bundle = new_reference_class_bundle()
+        candidate = make_candidate("C1", hierarchy_position=0, criteria=(_SECTOR_EQUALS_SOFTWARE,))
+        specification = make_specification(
+            bundle, "SPEC-1", candidate_classes=(candidate,), candidate_case_universe=("CASE-1",),
+            preregistered_at=utc(2025, 1, 1), company_id="COMPANY-1",
+        )
+        add_case(bundle, "CASE-1", event_time=utc(2021, 6, 1), matching_inputs={"sector": "SOFTWARE"})
+        add_outcome(bundle, "CASE-1", is_success=True, outcome_metric_value=0.5, outcome_resolved_at=utc(2022, 6, 1))
+        genuine_result = bundle["selector"].select(specification, as_of=utc(2025, 3, 1), detected_at=utc(2025, 3, 1), run_id="run-1")
+
+        tampered_result = dataclasses.replace(genuine_result, selection_result_id="run-1-tampered-company", company_id="COMPANY-DIFFERENT")
+        with self.assertRaises(ValueError):
+            bundle["results"].add(tampered_result)
 
 
 if __name__ == "__main__":
