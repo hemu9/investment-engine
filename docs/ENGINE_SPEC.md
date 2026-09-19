@@ -3740,7 +3740,7 @@ The additions are staged without changing the core pipeline:
 | Phase 3 | Resolve event overlap, session state and contamination flags before return evaluation is treated as economically interpretable. |
 | Phase 4 | Add consensus vintages, valuation-model applicability and `UNDERIDENTIFIED` expectation outputs. |
 | Phase 5 | Add causal-edge epistemic strength and validation economics/incentives while preserving V2.1 validator independence and unnamed-counterparty rules. |
-| Phase 6 | Pre-register reference-class construction, alternatives and sensitivity before selecting a class. |
+| Phase 6 | Pre-register reference-class construction, alternatives and sensitivity before selecting a class; then compare the selected outside view against an existing inside-view `ResearchSynthesis` (§29). |
 | Phase 7 | Add research latency, value-of-delay and frozen rejected-idea audit sampling. |
 | Phase 8 | Add scenario completeness, thesis-specific horizons and duration-aware forecast fields. |
 | Phase 9 | Add executable-time conventions, attainable-return assumptions and opportunity-set snapshots. |
@@ -3779,6 +3779,9 @@ These are golden, regression, blind or evaluation cases as appropriate; they are
 The §29 comparison (`INSIDE_OUTSIDE_COMPARISON`) binds an existing Phase 5 `ResearchSynthesis` and an existing Phase 6 `ReferenceClassSelectionResult` and must not become a parallel source of investment conclusions:
 
 - The comparison references its inside-view (`research_synthesis_id`) and outside-view (`reference_class_selection_result_id`) source records by id only. Both remain immutable and independently retrievable; the comparison must not copy, recompute, or restate their underlying reasoning, findings, disagreements, statistics, or exclusion reasons — only cite them.
+- The referenced `ResearchSynthesis` and `ReferenceClassSelectionResult` must both actually exist and must each match the comparison's own `company_id`/`security_id`. A cross-company or cross-security pairing is invalid and must be rejected outright — never semantically interpreted as an `AGREEMENT`/`DISAGREEMENT`/`INSUFFICIENT_REFERENCE_CLASS` judgment.
+- Point-in-time integrity binds the comparison itself: neither referenced record may contain or reflect information later than the comparison's own `as_of_time`. The comparison preserves each source record's own already-established point-in-time boundary rather than letting later information leak backward into an earlier comparison.
+- Deterministic validation/storage must independently re-check the entity/security correspondence and point-in-time constraints above against the actual referenced `ResearchSynthesis`/`ReferenceClassSelectionResult` records — never trust a copied id, `company_id`/`security_id`, or timestamp supplied by model output or by the caller alone.
 - `comparison_state = INSUFFICIENT_REFERENCE_CLASS` is determined solely by the referenced `ReferenceClassSelectionResult.status`; the comparison layer must not independently infer it or upgrade it to `AGREEMENT`/`DISAGREEMENT`.
 - `AGREEMENT`/`DISAGREEMENT` describe only the relationship between the two views — never a combined confidence score, a probability, a recommendation, a position size, an expected-value estimate, or a Validated-Asymmetry classification.
 - No mechanical averaging or numeric blending of inside-view content with outside-view statistics is permitted (§29).
