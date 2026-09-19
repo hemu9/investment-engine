@@ -47,6 +47,7 @@ separate, non-conflatable questions `assess_validator_independence`
 from __future__ import annotations
 
 import datetime as dt
+import re
 import time
 from dataclasses import dataclass
 from enum import Enum
@@ -90,9 +91,16 @@ _OPTIONAL_TEXT_FIELDS = (
 # semantic_fn: no field in the accepted schema is shaped like an
 # investment conclusion, but a free-text field could still try to smuggle
 # one. Mirrors evidence_extractor.py's/_causal_analyst.py's denylists.
+# Matched on WORD boundaries (see _contains_disallowed_term) — a plain
+# substring check would false-positive on ordinary words like
+# "shareholder"/"stakeholder" (contain "hold") or "seller"/"cross-sell"
+# (contain "sell").
 _DISALLOWED_FREE_TEXT_TERMS = frozenset(
     {"buy", "sell", "hold", "undervalued", "overvalued", "recommendation", "conviction", "attractive",
-     "investment_signal", "price_target"}
+     "investment signal", "price target"}
+)
+_DISALLOWED_FREE_TEXT_PATTERN = re.compile(
+    r"\b(" + "|".join(re.escape(term) for term in _DISALLOWED_FREE_TEXT_TERMS) + r")\b", re.IGNORECASE
 )
 
 
@@ -165,7 +173,7 @@ class ValidationAssessmentResult:
 
 def _contains_disallowed_term(*texts: Optional[str]) -> bool:
     for text in texts:
-        if text and any(term in text.lower() for term in _DISALLOWED_FREE_TEXT_TERMS):
+        if text and _DISALLOWED_FREE_TEXT_PATTERN.search(text):
             return True
     return False
 

@@ -52,6 +52,25 @@ class ValidationAssessmentValidationError(ResearchError, ValueError):
     """
 
 
+class SurvivalAssessmentValidationError(ResearchError, ValueError):
+    """Raised when either (a) a caller-supplied input to the Survival /
+    Reality Assessor violates a hard contract before any semantic call is
+    made — a `ResearchClaim`/`ValidatorRelationship`/`SurvivalFinancialFacts`
+    not yet knowable as of the assessment's own `as_of` cutoff, or one
+    belonging to an unrelated company — or (b) raw semantic-interpretation
+    output does not have the minimum required shape: not a mapping, an
+    unrecognized top-level field (including any deterministic-only field
+    such as a numeric runway, or any recommendation/trade-shaped field,
+    since neither is ever allowlisted), a missing/invalid `survival_status`,
+    a `dimensions` list that does not cover every `SurvivalDimension`
+    exactly once, or free text anywhere containing a disallowed
+    investment-conclusion-shaped term. An individual invented claim
+    reference within one dimension, or an out-of-range confidence value,
+    is NOT raised as this exception — see `SurvivalRejectionReason` for
+    that itemized, non-fatal path.
+    """
+
+
 class CausalAnalysisValidationError(ResearchError, ValueError):
     """Raised when either (a) a caller-supplied input to the Causal
     Analyst violates a hard contract before any semantic call is even

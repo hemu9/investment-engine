@@ -48,6 +48,7 @@ from investment_engine.research.errors import (
     ExpectationsInterpretationValidationError,
     ResearchError,
     ResearchExtractionValidationError,
+    SurvivalAssessmentValidationError,
     ValidationAssessmentValidationError,
 )
 from investment_engine.research.evidence_extractor import (
@@ -89,6 +90,30 @@ from investment_engine.research.validation_analyst import (
     ValidationAssessmentResult,
     ValidationRejectionReason,
     ValidationSemanticFn,
+)
+from investment_engine.research.survival import (
+    ConcernLevel,
+    DebtMaturity,
+    DimensionAssessment,
+    InMemorySurvivalAssessmentRepository,
+    RunwayVsCatalystStatus,
+    SurvivalAssessment,
+    SurvivalAssessmentRepository,
+    SurvivalDimension,
+    SurvivalFinancialFacts,
+    SurvivalStatus,
+    compute_cash_runway_months,
+    compute_near_term_debt_maturities,
+    compute_runway_vs_catalyst,
+    is_self_funding,
+)
+from investment_engine.research.survival_analyst import (
+    RejectedReference as SurvivalRejectedReference,
+    SurvivalAnalysisInputs,
+    SurvivalAssessmentResult,
+    SurvivalRealityAssessor,
+    SurvivalRejectionReason,
+    SurvivalSemanticFn,
 )
 
 __all__ = [
@@ -147,4 +172,25 @@ __all__ = [
     "ValidationRejectionReason",
     "ValidationSemanticFn",
     "RejectedRelationship",
+    "SurvivalAssessmentValidationError",
+    "ConcernLevel",
+    "DebtMaturity",
+    "DimensionAssessment",
+    "SurvivalStatus",
+    "SurvivalDimension",
+    "RunwayVsCatalystStatus",
+    "SurvivalFinancialFacts",
+    "SurvivalAssessment",
+    "SurvivalAssessmentRepository",
+    "InMemorySurvivalAssessmentRepository",
+    "compute_cash_runway_months",
+    "is_self_funding",
+    "compute_near_term_debt_maturities",
+    "compute_runway_vs_catalyst",
+    "SurvivalRealityAssessor",
+    "SurvivalAnalysisInputs",
+    "SurvivalAssessmentResult",
+    "SurvivalRejectionReason",
+    "SurvivalSemanticFn",
+    "SurvivalRejectedReference",
 ]
