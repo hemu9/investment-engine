@@ -113,3 +113,18 @@ Treat `docs/ENGINE_SPEC.md` as immutable unless I explicitly ask you to modify t
 If you believe the design should change, propose the modification and rationale first.
 
 Do not alter investment methodology simply to make implementation easier.
+
+## Git workflow
+
+Work only on a dedicated feature branch unless explicitly told otherwise. If the current branch is the trunk branch (`main` or, in this repository, `master`), create an appropriately named feature branch before making or committing any changes.
+
+After completing a coherent unit of work:
+
+1. Run all relevant tests.
+2. If tests pass, inspect the full diff for unintended changes.
+3. Do not commit unrelated changes — if there are pre-existing uncommitted changes that are not part of the current task, preserve them and exclude them from the commit.
+4. Create a descriptive Git commit.
+5. Push the commit to GitHub so it can be reviewed remotely.
+6. Report: branch name, commit hash, commit message, tests run and whether they passed, and a concise summary of what changed.
+
+Never force-push. Never rewrite published Git history. Never bypass hooks with `--no-verify`. Never push directly to the trunk branch (`master`) unless explicitly instructed to.
