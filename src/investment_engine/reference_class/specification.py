@@ -190,16 +190,52 @@ class ReferenceClassSpecification:
     matching_rule_version: str
     candidate_classes: tuple[ReferenceClassCandidateDefinition, ...]
 
+    # §81.8 (V2.2 integrity gap 1): the historical case universe a query
+    # draws from must be DEFINED AND FROZEN as part of the ex-ante query
+    # itself — never arbitrarily assembled, extended, or narrowed at
+    # selection time. `ReferenceClassSelector.select()` reads this field
+    # directly; it no longer accepts a caller-supplied case-id list.
+    candidate_case_universe: tuple[str, ...]
+
+    # Free-text rationale, preserved for human audit — NOT the
+    # enforceable rule itself (see `inclusion_rules`/`exclusion_rules`
+    # below, which close V2.2 integrity gap 3).
     inclusion_criteria: tuple[str, ...]
     exclusion_criteria: tuple[str, ...]
+
+    # §81.8 (V2.2 integrity gap 3): any inclusion/exclusion rule that
+    # affects selection must have a typed, enforceable representation —
+    # descriptive text alone does not satisfy this requirement. Reuses
+    # the same `MatchingCriterion` primitive as candidate matching
+    # criteria. Semantics applied in selection.py: a case must satisfy
+    # ALL `inclusion_rules` (if any are preregistered) and must satisfy
+    # NONE of `exclusion_rules` to remain eligible.
+    inclusion_rules: tuple[MatchingCriterion, ...]
+    exclusion_rules: tuple[MatchingCriterion, ...]
 
     time_window_start: Optional[dt.date]
     time_window_end: Optional[dt.date]
 
     outcome_definition: str
     success_definition: str
+
+    # §81.8 (V2.2 integrity gap 2): success/failure evaluation must be
+    # bound to this specification's own preregistered success
+    # definition via an immutable identity — an outcome determination is
+    # valid evidence only for the specification whose success-rule
+    # identity it was evaluated under. Paired with `CaseOutcome.
+    # success_rule_id` in cases.py; the selector only ever looks up an
+    # outcome recorded under THIS id.
+    success_rule_id: str
+
     outcome_horizon_description: str
     outcome_resolution_rule: str
+
+    # §81.8 (V2.2 integrity gap 3): the typed minimum-data rule — a case
+    # is ineligible unless its `matching_inputs` contain every named
+    # feature here. `minimum_data_requirements` below remains free-text
+    # rationale, not the enforceable rule.
+    required_matching_input_features: tuple[str, ...]
 
     minimum_data_requirements: Optional[str]
     known_limitations: tuple[str, ...]
@@ -245,12 +281,32 @@ class ReferenceClassSpecification:
         if len(set(positions)) != len(positions):
             raise ValueError(f"candidate_classes must have unique hierarchy_position values, got {positions}")
 
+        object.__setattr__(self, "candidate_case_universe", tuple(self.candidate_case_universe))
+        if not self.candidate_case_universe:
+            raise ValueError(
+                "candidate_case_universe must be non-empty — the historical case universe a query draws from "
+                "must be defined and frozen as part of the ex-ante query (§81.8)"
+            )
+        if len(set(self.candidate_case_universe)) != len(self.candidate_case_universe):
+            raise ValueError(
+                f"candidate_case_universe must have unique case ids, got {self.candidate_case_universe}"
+            )
+
+        object.__setattr__(self, "inclusion_rules", tuple(self.inclusion_rules))
+        object.__setattr__(self, "exclusion_rules", tuple(self.exclusion_rules))
+        object.__setattr__(self, "required_matching_input_features", tuple(self.required_matching_input_features))
+
         if not self.outcome_definition or not self.outcome_definition.strip():
             raise ValueError("outcome_definition must be a non-empty string")
         if not self.success_definition or not self.success_definition.strip():
             raise ValueError(
                 "success_definition must be a non-empty string — success_rate is meaningless unless success "
                 "was defined ex ante, before any case was examined (§81.8)"
+            )
+        if not self.success_rule_id or not self.success_rule_id.strip():
+            raise ValueError(
+                "success_rule_id must be a non-empty string — success/failure evaluation must be bound to "
+                "this specification's own preregistered success rule via an immutable identity (§81.8)"
             )
         if not self.outcome_horizon_description or not self.outcome_horizon_description.strip():
             raise ValueError("outcome_horizon_description must be a non-empty string")

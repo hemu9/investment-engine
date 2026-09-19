@@ -89,6 +89,15 @@ class CaseOutcome:
     `success_definition` (§81.8/§10) — this package only ever aggregates
     already-determined outcomes, never defines or re-defines success.
 
+    `success_rule_id` binds this outcome determination to the exact
+    preregistered success-rule identity it was evaluated under (§81.8,
+    V2.2 integrity gap 2) — it is valid evidence only for a
+    `ReferenceClassSpecification` whose own `success_rule_id` matches.
+    The same historical case may carry multiple `CaseOutcome` records
+    under different `success_rule_id`s (e.g. two specifications with
+    different success definitions evaluating the same case); these are
+    structurally distinct records, keyed together with `case_id`.
+
     `outcome_resolved_at` is the second point-in-time anchor §81.8
     requires: an outcome must have resolved and been knowable by an
     engine run's `as_of` before it may enter that run's outside-view
@@ -99,6 +108,7 @@ class CaseOutcome:
     """
 
     case_id: str
+    success_rule_id: str
     is_success: bool
     outcome_metric_value: Optional[float]
     outcome_resolved_at: dt.datetime
@@ -109,6 +119,11 @@ class CaseOutcome:
         require_timezone_aware("recorded_at", self.recorded_at)
         if not self.case_id or not self.case_id.strip():
             raise ValueError("case_id must be a non-empty string")
+        if not self.success_rule_id or not self.success_rule_id.strip():
+            raise ValueError(
+                "success_rule_id must be a non-empty string — an outcome determination is valid evidence "
+                "only for the specification whose success-rule identity it was evaluated under (§81.8)"
+            )
         if not isinstance(self.is_success, bool):
             raise ValueError(f"is_success must be a bool, got {self.is_success!r}")
         if self.outcome_metric_value is not None:
@@ -121,23 +136,32 @@ class CaseOutcomeRepository(ABC):
     def add(self, outcome: CaseOutcome) -> None: ...
 
     @abstractmethod
-    def get(self, case_id: str) -> Optional[CaseOutcome]: ...
+    def get(self, case_id: str, success_rule_id: str) -> Optional[CaseOutcome]: ...
 
 
 class InMemoryCaseOutcomeRepository(CaseOutcomeRepository):
-    """Keyed by permanent `case_id` (one outcome record per historical
-    case) — validated against a real `HistoricalCaseRepository` so an
-    outcome can never be asserted for a case that does not exist, and
-    never resolved before the case's own `event_time` (an outcome cannot
+    """Keyed by permanent `(case_id, success_rule_id)` — one outcome
+    record per historical case PER preregistered success rule it was
+    evaluated under (§81.8, V2.2 integrity gap 2). The same case may
+    legitimately carry multiple outcome records, one per distinct
+    `success_rule_id` — that is a different determination, not a
+    correction, so it is a different key rather than an overwrite.
+    Validated against a real `HistoricalCaseRepository` so an outcome
+    can never be asserted for a case that does not exist, and never
+    resolved before the case's own `event_time` (an outcome cannot
     predate the event it describes)."""
 
     def __init__(self, cases: HistoricalCaseRepository) -> None:
         self._cases = cases
-        self._by_id: dict[str, CaseOutcome] = {}
+        self._by_key: dict[tuple[str, str], CaseOutcome] = {}
 
     def add(self, outcome: CaseOutcome) -> None:
-        if outcome.case_id in self._by_id:
-            raise ValueError(f"case_id {outcome.case_id!r} already has an outcome; outcomes are permanent")
+        key = (outcome.case_id, outcome.success_rule_id)
+        if key in self._by_key:
+            raise ValueError(
+                f"case_id {outcome.case_id!r} already has an outcome recorded under success_rule_id "
+                f"{outcome.success_rule_id!r}; outcomes are permanent"
+            )
         case = self._cases.get(outcome.case_id)
         if case is None:
             raise ValueError(f"CaseOutcome references case_id {outcome.case_id!r}, which does not exist")
@@ -147,7 +171,7 @@ class InMemoryCaseOutcomeRepository(CaseOutcomeRepository):
                 f"before the case's own event_time {case.event_time} — an outcome cannot predate the event it "
                 "describes"
             )
-        self._by_id[outcome.case_id] = outcome
+        self._by_key[key] = outcome
 
-    def get(self, case_id: str) -> Optional[CaseOutcome]:
-        return self._by_id.get(case_id)
+    def get(self, case_id: str, success_rule_id: str) -> Optional[CaseOutcome]:
+        return self._by_key.get((case_id, success_rule_id))

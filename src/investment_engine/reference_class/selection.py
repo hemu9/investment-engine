@@ -31,7 +31,7 @@ import statistics as _statistics
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
-from typing import Mapping, Optional, Sequence
+from typing import Mapping, Optional
 
 from investment_engine.point_in_time.temporal import require_timezone_aware
 from investment_engine.reference_class.cases import CaseOutcomeRepository, HistoricalCaseRepository
@@ -64,10 +64,17 @@ class ExclusionReason(Enum):
     """Every exclusion is rule-grounded and typed — never a bare drop.
     `MATCHING_INPUT_NOT_PIT_VALID` and `OUTCOME_NOT_YET_RESOLVED` are the
     two structural point-in-time gates §81.8/§6 require; `FAILS_CRITERION`
-    is the ordinary "does not belong to this candidate class" outcome."""
+    is the ordinary "does not belong to this candidate class" outcome.
+    `INSUFFICIENT_MATCHING_DATA`, `FAILS_EXCLUSION_RULE`, and
+    `FAILS_INCLUSION_RULE` enforce the specification's own typed,
+    preregistered minimum-data/exclusion/inclusion rules (§81.8, V2.2
+    integrity gap 3) — never merely descriptive text."""
 
     CASE_NOT_FOUND = "CASE_NOT_FOUND"
     MATCHING_INPUT_NOT_PIT_VALID = "MATCHING_INPUT_NOT_PIT_VALID"
+    INSUFFICIENT_MATCHING_DATA = "INSUFFICIENT_MATCHING_DATA"
+    FAILS_EXCLUSION_RULE = "FAILS_EXCLUSION_RULE"
+    FAILS_INCLUSION_RULE = "FAILS_INCLUSION_RULE"
     FAILS_CRITERION = "FAILS_CRITERION"
     OUTCOME_MISSING = "OUTCOME_MISSING"
     OUTCOME_NOT_YET_RESOLVED = "OUTCOME_NOT_YET_RESOLVED"
@@ -141,6 +148,14 @@ class ReferenceClassSelectionResult:
     selection_rationale: str
     known_selection_biases: tuple[str, ...]
 
+    # §81.8 (V2.2 integrity gap 4): copied/frozen from the specification's
+    # own preregistered `materiality_threshold` at selection time — never
+    # a call-time parameter. If no threshold was preregistered, this is
+    # `None` and `alternative_differs_materially()` always returns `None`
+    # (materiality remains explicitly unassessed, never inferred after
+    # the fact).
+    materiality_threshold: Optional[float]
+
     as_of_time: dt.datetime
     detected_at: dt.datetime
     ingested_at: dt.datetime
@@ -165,6 +180,8 @@ class ReferenceClassSelectionResult:
             raise ValueError("selected_class_id must be None when status is INSUFFICIENT_REFERENCE_CLASS")
         if not self.selection_rationale or not self.selection_rationale.strip():
             raise ValueError("selection_rationale must be a non-empty string")
+        if self.materiality_threshold is not None and self.materiality_threshold < 0:
+            raise ValueError("materiality_threshold must be None or a non-negative number")
 
     def candidate_result(self, class_id: str) -> Optional[CandidateClassResult]:
         for result in self.candidate_results:
@@ -175,17 +192,17 @@ class ReferenceClassSelectionResult:
     def alternative_results(self) -> tuple[CandidateClassResult, ...]:
         return tuple(r for r in self.candidate_results if r.class_id != self.selected_class_id)
 
-    def alternative_differs_materially(self, class_id: str, *, materiality_threshold: Optional[float]) -> Optional[bool]:
+    def alternative_differs_materially(self, class_id: str) -> Optional[bool]:
         """§11: never invent a numerical definition of "materially
-        different." Returns `None` (not "immaterial") whenever no
-        `materiality_threshold` is supplied, or either side's
-        `success_rate` is unavailable to compare — the caller must
-        explicitly supply an approved threshold to get a boolean answer
-        at all. Deliberately not stored on the result itself: the
-        comparison is a reporting lens over already-computed statistics,
-        recomputable at any threshold without needing a new specification
-        version."""
-        if materiality_threshold is None or self.selected_class_id is None:
+        different." Uses ONLY `self.materiality_threshold` — the value
+        frozen onto this result from the specification's own
+        preregistered threshold at selection time (§81.8, V2.2 integrity
+        gap 4). There is no way to pass a different threshold after
+        results are observed: post-hoc threshold shopping is structurally
+        unavailable, not merely discouraged. Returns `None` (not
+        "immaterial") whenever no threshold was preregistered, or either
+        side's `success_rate` is unavailable to compare."""
+        if self.materiality_threshold is None or self.selected_class_id is None:
             return None
         selected = self.candidate_result(self.selected_class_id)
         alternative = self.candidate_result(class_id)
@@ -193,7 +210,7 @@ class ReferenceClassSelectionResult:
             return None
         if selected.success_rate is None or alternative.success_rate is None:
             return None
-        return abs(selected.success_rate - alternative.success_rate) > materiality_threshold
+        return abs(selected.success_rate - alternative.success_rate) > self.materiality_threshold
 
 
 class ReferenceClassSelectionResultRepository(ABC):
@@ -238,7 +255,7 @@ class InMemoryReferenceClassSelectionResultRepository(ReferenceClassSelectionRes
 
 
 def _evaluate_candidate(
-    candidate: ReferenceClassCandidateDefinition, *, candidate_case_ids: Sequence[str],
+    candidate: ReferenceClassCandidateDefinition, *, specification: ReferenceClassSpecification,
     cases: HistoricalCaseRepository, outcomes: CaseOutcomeRepository, as_of: dt.datetime,
 ) -> CandidateClassResult:
     included: list[str] = []
@@ -247,7 +264,10 @@ def _evaluate_candidate(
     successes: list[bool] = []
     metric_values: list[float] = []
 
-    for case_id in candidate_case_ids:
+    # §81.8 (V2.2 integrity gap 1): the case universe is read from the
+    # specification's own frozen `candidate_case_universe` — never a
+    # caller-supplied list at selection time.
+    for case_id in specification.candidate_case_universe:
         case = cases.get(case_id)
         if case is None:
             excluded.append(case_id)
@@ -262,13 +282,40 @@ def _evaluate_candidate(
             reasons[case_id] = ExclusionReason.MATCHING_INPUT_NOT_PIT_VALID
             continue
 
+        # §81.8 (V2.2 integrity gap 3): typed, enforceable minimum-data/
+        # exclusion/inclusion rules — checked ahead of the candidate's own
+        # matching criteria since they bind the whole specification, not
+        # just one candidate class.
+        if specification.required_matching_input_features and not all(
+            feature in case.matching_inputs for feature in specification.required_matching_input_features
+        ):
+            excluded.append(case_id)
+            reasons[case_id] = ExclusionReason.INSUFFICIENT_MATCHING_DATA
+            continue
+
+        if any(rule.matches(case.matching_inputs) for rule in specification.exclusion_rules):
+            excluded.append(case_id)
+            reasons[case_id] = ExclusionReason.FAILS_EXCLUSION_RULE
+            continue
+
+        if specification.inclusion_rules and not all(
+            rule.matches(case.matching_inputs) for rule in specification.inclusion_rules
+        ):
+            excluded.append(case_id)
+            reasons[case_id] = ExclusionReason.FAILS_INCLUSION_RULE
+            continue
+
         # Outcome-blind matching (§5): only matching_inputs are consulted.
         if not candidate.matches(case.matching_inputs):
             excluded.append(case_id)
             reasons[case_id] = ExclusionReason.FAILS_CRITERION
             continue
 
-        outcome = outcomes.get(case_id)
+        # §81.8 (V2.2 integrity gap 2): only an outcome recorded under
+        # THIS specification's own preregistered success_rule_id is valid
+        # evidence for it — an outcome recorded under a different rule is
+        # indistinguishable from no outcome at all.
+        outcome = outcomes.get(case_id, specification.success_rule_id)
         if outcome is None:
             excluded.append(case_id)
             reasons[case_id] = ExclusionReason.OUTCOME_MISSING
@@ -303,9 +350,10 @@ def _evaluate_candidate(
 
 
 class ReferenceClassSelector:
-    """Applies a preregistered `ReferenceClassSpecification` to an
-    explicit, caller-curated universe of historical case ids — never
-    queries "every historical case" automatically. Walks the
+    """Applies a preregistered `ReferenceClassSpecification` to its OWN
+    frozen `candidate_case_universe` (§81.8, V2.2 integrity gap 1) — never
+    queries "every historical case" automatically, and never accepts a
+    caller-supplied case-id list at selection time. Walks the
     specification's own hierarchy in order; the first candidate with
     `sample_size > 0` is selected — the deterministic fallback mechanism
     §7/§81.8 calls for. If NO candidate has any eligible, outcome-resolved
@@ -323,7 +371,7 @@ class ReferenceClassSelector:
         self._results = results
 
     def select(
-        self, specification: ReferenceClassSpecification, *, candidate_case_ids: Sequence[str],
+        self, specification: ReferenceClassSpecification, *,
         as_of: dt.datetime, detected_at: dt.datetime, run_id: str,
     ) -> ReferenceClassSelectionResult:
         require_timezone_aware("as_of", as_of)
@@ -338,7 +386,7 @@ class ReferenceClassSelector:
         ordered_candidates = specification.candidates_by_hierarchy()
         candidate_results = tuple(
             _evaluate_candidate(
-                candidate, candidate_case_ids=candidate_case_ids,
+                candidate, specification=specification,
                 cases=self._cases, outcomes=self._outcomes, as_of=as_of,
             )
             for candidate in ordered_candidates
@@ -388,6 +436,7 @@ class ReferenceClassSelector:
             status=status,
             selection_rationale=selection_rationale,
             known_selection_biases=specification.known_limitations + specification.anticipated_biases,
+            materiality_threshold=specification.materiality_threshold,
             as_of_time=as_of,
             detected_at=detected_at,
             ingested_at=detected_at,
