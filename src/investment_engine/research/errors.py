@@ -88,6 +88,29 @@ class AdversarialAnalysisValidationError(ResearchError, ValueError):
     """
 
 
+class ResearchSynthesisValidationError(ResearchError, ValueError):
+    """Raised when either (a) a caller-supplied component to the Research
+    Synthesizer violates a hard contract before any semantic call is made
+    — a `CausalAnalysis`/`ResearchClaim`/`ExpectationsInterpretation`/
+    `ExternalValidationAssessment`/`ValidatorRelationship`/
+    `SurvivalAssessment`/`AdversarialAssessment`/`AdversarialChallenge`
+    not yet knowable as of the synthesis's own `as_of` cutoff, belonging
+    to an unrelated company/security, a `ValidatorRelationship`/
+    `AdversarialChallenge` not actually part of the supplied assessment
+    envelope that anchors it, or an `AdversarialAssessment` targeting a
+    different `CausalAnalysis` than the one supplied — or (b) raw
+    semantic-interpretation output does not have the minimum required
+    top-level shape (not a mapping, a non-list `findings`/`disagreements`
+    field, an unrecognized top-level field — including any field shaped
+    like a component reference, recommendation, score, or sizing decision,
+    since none is ever allowlisted — or disallowed investment-conclusion/
+    hidden-decision-shaped text anywhere in the narrative-level fields).
+    An individual ungrounded finding, invented claim/edge/relationship/
+    challenge reference, or invalid per-item shape is NOT raised as this
+    exception — see `RejectedItem` for that itemized, non-fatal path.
+    """
+
+
 class CausalAnalysisValidationError(ResearchError, ValueError):
     """Raised when either (a) a caller-supplied input to the Causal
     Analyst violates a hard contract before any semantic call is even

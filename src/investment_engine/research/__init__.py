@@ -49,6 +49,7 @@ from investment_engine.research.errors import (
     ExpectationsInterpretationValidationError,
     ResearchError,
     ResearchExtractionValidationError,
+    ResearchSynthesisValidationError,
     SurvivalAssessmentValidationError,
     ValidationAssessmentValidationError,
 )
@@ -138,6 +139,22 @@ from investment_engine.research.adversarial_analyst import (
     AdversarialSemanticFn,
 )
 from investment_engine.research.adversarial_analyst import RejectedItem as AdversarialRejectedItem
+from investment_engine.research.synthesis import (
+    ComponentStatus,
+    InMemoryResearchSynthesisRepository,
+    ResearchSynthesis,
+    ResearchSynthesisRepository,
+    SynthesisDisagreement,
+    SynthesisFinding,
+)
+from investment_engine.research.research_synthesizer import (
+    ResearchSynthesisInputs,
+    ResearchSynthesisResult,
+    ResearchSynthesisSemanticFn,
+    ResearchSynthesizer,
+    SynthesisRejectionReason,
+)
+from investment_engine.research.research_synthesizer import RejectedItem as SynthesisRejectedItem
 
 __all__ = [
     "EvidenceReference",
@@ -235,4 +252,17 @@ __all__ = [
     "AdversarialAssessment",
     "AdversarialAssessmentRepository",
     "InMemoryAdversarialAssessmentRepository",
+    "ResearchSynthesisValidationError",
+    "ComponentStatus",
+    "SynthesisFinding",
+    "SynthesisDisagreement",
+    "ResearchSynthesis",
+    "ResearchSynthesisRepository",
+    "InMemoryResearchSynthesisRepository",
+    "ResearchSynthesizer",
+    "ResearchSynthesisInputs",
+    "ResearchSynthesisResult",
+    "ResearchSynthesisSemanticFn",
+    "SynthesisRejectionReason",
+    "SynthesisRejectedItem",
 ]

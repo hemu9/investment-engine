@@ -28,9 +28,11 @@ from investment_engine.research import (
     ConcernLevel,
     DimensionAssessment,
     ExpectationsInterpretation,
+    ExternalValidationAssessment,
     InMemoryAdversarialAssessmentRepository,
     InMemoryAdversarialChallengeRepository,
     InMemoryExpectationsInterpretationRepository,
+    InMemoryExternalValidationAssessmentRepository,
     InMemorySurvivalAssessmentRepository,
     InMemoryValidatorRelationshipRepository,
     ObservedChange,
@@ -44,7 +46,8 @@ from investment_engine.research import (
 
 __all__ = [
     "utc", "make_document", "add_fact_claim", "add_validator_relationship", "new_adversarial_bundle",
-    "make_causal_analysis", "make_expectations_interpretation", "make_survival_assessment", "solve_gap",
+    "make_causal_analysis", "make_expectations_interpretation", "make_survival_assessment",
+    "make_external_validation_assessment", "solve_gap",
 ]
 
 
@@ -56,6 +59,7 @@ def new_adversarial_bundle(semantic_fn):
     metric_observations = InMemoryMetricObservationRepository(bundle["documents"], bundle["chunks"])
     relationships = InMemoryValidatorRelationshipRepository(bundle["claims"])
     survival_assessments = InMemorySurvivalAssessmentRepository(bundle["claims"], relationships, metric_observations)
+    validation_assessments = InMemoryExternalValidationAssessmentRepository(relationships)
 
     engine_bundle = new_engine_bundle()
     interpretations = InMemoryExpectationsInterpretationRepository(
@@ -71,6 +75,7 @@ def new_adversarial_bundle(semantic_fn):
     bundle["metric_observations"] = metric_observations
     bundle["relationships"] = relationships
     bundle["survival_assessments"] = survival_assessments
+    bundle["validation_assessments"] = validation_assessments
     bundle["adversarial_assessments"] = adversarial_assessments
     bundle["engine_bundle"] = engine_bundle
     bundle["expectations_gaps"] = engine_bundle["expectations_gaps"]
@@ -178,4 +183,18 @@ def make_survival_assessment(
         as_of_time=as_of_time, detected_at=as_of_time, ingested_at=as_of_time, recorded_at=as_of_time,
     )
     bundle["survival_assessments"].add(assessment)
+    return assessment
+
+
+def make_external_validation_assessment(
+    bundle, assessment_id: str, *, company_id: str = "COMPANY-1", security_id: Optional[str] = "SEC-1",
+    relationship_ids: tuple[str, ...] = (), unknowns: tuple[str, ...] = (), as_of_time: dt.datetime,
+) -> ExternalValidationAssessment:
+    assessment = ExternalValidationAssessment(
+        assessment_id=assessment_id, run_id="fixture-run", methodology_version="methodology_v2.2",
+        company_id=company_id, security_id=security_id,
+        relationship_ids=relationship_ids, unknowns=unknowns,
+        as_of_time=as_of_time, detected_at=as_of_time, ingested_at=as_of_time, recorded_at=as_of_time,
+    )
+    bundle["validation_assessments"].add(assessment)
     return assessment
