@@ -60,6 +60,8 @@ from investment_engine.research.claims import ResearchClaim
 from investment_engine.research.errors import ValidationAssessmentValidationError
 from investment_engine.research.validation import (
     AssessmentLevel,
+    ExternalValidationAssessment,
+    ExternalValidationAssessmentRepository,
     RelationshipCurrentStatus,
     ValidatorIdentityStatus,
     ValidatorRelationship,
@@ -156,8 +158,12 @@ class RejectedRelationship:
 @dataclass(frozen=True)
 class ValidationAssessmentResult:
     """Everything one assessment call produced, successes and rejections
-    alike (CLAUDE.md: preserve negative evidence)."""
+    alike (CLAUDE.md: preserve negative evidence). `assessment` is the
+    persisted, run-level `ExternalValidationAssessment` envelope (stored
+    even when `relationships` is empty) — see that class's docstring for
+    why it exists."""
 
+    assessment: ExternalValidationAssessment
     relationships: tuple[ValidatorRelationship, ...]
     rejected_relationships: tuple[RejectedRelationship, ...]
     unknowns: tuple[str, ...]
@@ -356,9 +362,11 @@ class ExternalValidationAnalyst:
     Extractor — those are separate, upstream concerns."""
 
     def __init__(
-        self, *, relationships: ValidatorRelationshipRepository, semantic_fn: ValidationSemanticFn,
+        self, *, relationships: ValidatorRelationshipRepository, assessments: ExternalValidationAssessmentRepository,
+        semantic_fn: ValidationSemanticFn,
     ) -> None:
         self._relationships = relationships
+        self._assessments = assessments
         self._semantic_fn = semantic_fn
 
     def assess(
@@ -471,7 +479,33 @@ class ExternalValidationAnalyst:
             self._relationships.add(relationship)
             relationships.append(relationship)
 
+        # Round-2 correction (integration): persist a run-level envelope
+        # even when zero relationships survive validation, so a later
+        # query can distinguish "this run happened and found nothing" from
+        # "this role was never run" — see ExternalValidationAssessment's
+        # docstring.
+        assessment = ExternalValidationAssessment(
+            assessment_id=f"{run_id}-validation",
+            run_id=run_id,
+            methodology_version=methodology_version,
+            company_id=company_id,
+            security_id=security_id,
+            relationship_ids=tuple(r.relationship_id for r in relationships),
+            unknowns=parsed["unknowns"],
+            as_of_time=as_of,
+            detected_at=detected_at,
+            ingested_at=detected_at,
+            recorded_at=detected_at,
+            model_name=model_name,
+            model_version=model_version,
+            prompt_version=prompt_version,
+            input_hash=input_hash,
+            latency_ms=latency_ms,
+        )
+        self._assessments.add(assessment)
+
         return ValidationAssessmentResult(
+            assessment=assessment,
             relationships=tuple(relationships),
             rejected_relationships=tuple(rejected),
             unknowns=parsed["unknowns"],

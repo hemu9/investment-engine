@@ -1,6 +1,6 @@
 # Phase 5 Checkpoint Report — Structured Research: Adversarial Analyst
 
-**Status: ready for review.** Builds on `docs/PHASE_5_EVIDENCE_EXTRACTOR_CHECKPOINT.md` (role 1), `docs/PHASE_5_CAUSAL_ANALYST_CHECKPOINT.md` (role 2, round-2 corrected), `docs/PHASE_5_EXPECTATIONS_ANALYST_CHECKPOINT.md` (role 3, round-2 corrected), `docs/PHASE_5_EXTERNAL_VALIDATION_ANALYST_CHECKPOINT.md` (role 4, round-2 corrected), and `docs/PHASE_5_SURVIVAL_REALITY_ASSESSOR_CHECKPOINT.md` (role 5, round-2 corrected). This pass first applied the Survival / Reality Assessor round-2 corrections (§0 below — already committed as `bd62a13`), then added role 6, the Adversarial Analyst (`docs/ENGINE_SPEC.md` §33.4). Full suite: **531/531 passing** (500 pre-existing + 31 new in `test_adversarial_analyst.py`). No Phase 0.5-4 file, and no file from the Evidence Extractor/Causal Analyst/Expectations Analyst/External Validation Analyst slices, was modified. `docs/ENGINE_SPEC.md` and every governance document are untouched. `methodology_v2.2` unchanged.
+**Status: round 2 (integration) correction applied, ready for review.** Builds on `docs/PHASE_5_EVIDENCE_EXTRACTOR_CHECKPOINT.md` (role 1), `docs/PHASE_5_CAUSAL_ANALYST_CHECKPOINT.md` (role 2, round-2 corrected), `docs/PHASE_5_EXPECTATIONS_ANALYST_CHECKPOINT.md` (role 3, round-2 corrected), `docs/PHASE_5_EXTERNAL_VALIDATION_ANALYST_CHECKPOINT.md` (role 4, round-3 corrected), and `docs/PHASE_5_SURVIVAL_REALITY_ASSESSOR_CHECKPOINT.md` (role 5, round-2 corrected). This pass first applied the Survival / Reality Assessor round-2 corrections (§0 below — already committed as `bd62a13`), then added role 6, the Adversarial Analyst (`docs/ENGINE_SPEC.md` §33.4), at 531/531 (round 1). An independent review, conducted specifically ahead of the Research Synthesizer kickoff, then found two narrow integration/audit gaps, corrected in round 2 (see §13 below). Full suite: **537/537 passing** (502 pre-existing + 35 in `test_adversarial_analyst.py`, up from round 1's 31). No Phase 0.5-4 file, and no file from the Evidence Extractor/Causal Analyst/Expectations Analyst/External Validation Analyst slices, was modified. `docs/ENGINE_SPEC.md` and every governance document are untouched. `methodology_v2.2` unchanged.
 
 ## 0. Survival / Reality Assessor corrections (already committed)
 
@@ -66,22 +66,23 @@ Hard failures (`AdversarialAnalysisValidationError`): output not a mapping; `cha
 
 ## 9. Files changed
 
-- `src/investment_engine/research/adversarial.py` — new (schema: `ChallengeType`, `ChallengeEvidenceStatus`, `context_association_mismatch_reason`, `AdversarialChallenge`, repository).
-- `src/investment_engine/research/adversarial_analyst.py` — new (role: `AdversarialAnalyst`, `AdversarialAnalysisInputs`, `AdversarialRejectionReason`, `AdversarialAnalysisResult`).
-- `src/investment_engine/research/errors.py` — added `AdversarialAnalysisValidationError` (additive).
+- `src/investment_engine/research/adversarial.py` — new; round 2: added `AdversarialAssessment` run-level envelope + `AdversarialAssessmentRepository`/`InMemoryAdversarialAssessmentRepository`.
+- `src/investment_engine/research/adversarial_analyst.py` — new; round 2: canonicalized `claims`/`validator_relationships` ordering before both hashing and building `AdversarialAnalysisInputs`; construct and store an `AdversarialAssessment` at the end of every `.challenge()` call; `AdversarialAnalyst.__init__` gained an `assessments` constructor dependency; `AdversarialAnalysisResult` gained an `assessment` field.
+- `src/investment_engine/research/errors.py` — added `AdversarialAnalysisValidationError` (additive, round 1).
 - `src/investment_engine/research/__init__.py` — new exports (additive).
-- `tests/research/adversarial_fixtures.py`, `tests/research/test_adversarial_analyst.py` — new, 31 tests.
+- `tests/research/adversarial_fixtures.py` — round 2: wires `InMemoryAdversarialAssessmentRepository` into `new_adversarial_bundle`.
+- `tests/research/test_adversarial_analyst.py` — round 1: 31 tests; round 2: extended to 35 (4 new: 2 canonical-ordering, 2 persisted-envelope).
 - No Phase 0.5-4 file, and no file from the Evidence Extractor/Causal Analyst/Expectations Analyst/External Validation Analyst slices, was modified.
 
 ## 10. Tests and results
 
-31 tests in `test_adversarial_analyst.py`, full suite green:
+35 tests in `test_adversarial_analyst.py` (round 2), full suite green:
 
 ```
-Ran 531 tests in 0.345s — OK
+Ran 537 tests in 0.335s — OK
 ```
 
-(500 pre-existing tests untouched and passing, + 31 in this file.)
+(502 pre-existing tests untouched and passing, + 35 in this file, up from round 1's 31.)
 
 | Category | Count | Covered by |
 |---|---|---|
@@ -93,7 +94,8 @@ Ran 531 tests in 0.345s — OK
 | Expectations context | 3 | `ExpectationsContextTests` |
 | Point in time / association | 4 | `PointInTimeAssociationTests` |
 | LLM boundary | 5 | `LLMBoundaryTests` |
-| Determinism | 2 | `DeterminismTests` |
+| Determinism | 4 (was 2) | `DeterminismTests` |
+| Persisted assessment envelope (round 2) | 2 | `PersistedAssessmentEnvelopeTests` |
 
 No existing test anywhere in the suite was weakened.
 
@@ -103,10 +105,21 @@ No existing test anywhere in the suite was weakened.
 2. **`falsification_condition` is optional, not required, even for `EVIDENCE_BACKED` challenges** — §33.4 asks for a falsification/resolution condition "where meaningful," which this slice interprets literally rather than making it unconditionally mandatory (unlike `CausalEdge`, where §26 makes it an absolute requirement for every edge). Whether adversarial challenges should be held to the same absolute standard is a defensible tightening a future review could make.
 3. **`unresolved_questions` and `falsification_condition` are both free text with no cross-check between them** — a challenge could, in principle, state a falsification condition that does not actually address its own unresolved questions. Not enforced here, matching the "do not invent a huge ontology" scope discipline.
 4. **The denylist-based disallowed-free-text check rejects the whole challenge item**, not just the offending field — a design choice for simplicity (an "attack" with its core narrative blanked out is not obviously still a coherent object). A future review could instead blank just the offending field and preserve the rest of the challenge, matching `survival_analyst.py`'s per-dimension-rationale precedent more closely.
+5. **(Round 2) `ExternalValidationAnalyst`/`SurvivalRealityAssessor` may have the same actual-input-vs-hash canonicalization gap this round fixed here** — both already sort ids for their own `input_hash` but, like this module before round 2, do not necessarily reorder the actual `claims`/`validator_relationships` sequences passed to their semantic functions. This was flagged, not fixed, since the review scoped this correction explicitly to the Adversarial Analyst; a future pass should verify and, if needed, apply the identical fix there.
 
 ## 12. Intentionally unbuilt
 
 Confirmed **not built** in this pass: Research Synthesizer, Validated-Asymmetry classification, and all of Phase 6. Nothing in `adversarial.py`/`adversarial_analyst.py` reads or writes any Reference-Class concept, and no synthesis, resolution, or aggregation of a `CausalEdge` against its challenges is performed anywhere in this slice — `AdversarialChallenge` and the original `CausalAnalysis` remain two separate, equally-visible objects for a future Research Synthesizer to reconcile.
+
+## 13. Round-2 correction (integration, this update)
+
+An independent review, conducted specifically ahead of the Research Synthesizer kickoff, accepted the round-1 architecture but found two narrow integration/audit gaps:
+
+**1. The input hash was canonicalized, but the actual semantic inputs were not.** Round 1's `input_hash` already sorted claim/relationship ids before hashing, but `AdversarialAnalysisInputs.claims`/`validator_relationships` still carried the caller's raw, un-sorted tuple ordering — so two calls could share one `input_hash` while the semantic function actually received differently-ordered inputs, which is exactly the inconsistency an input hash exists to rule out. Fixed by sorting `claims` by `claim_id` and `validator_relationships` by `relationship_id` ONCE, before either the hash or `AdversarialAnalysisInputs` is built, so both are derived from the identical canonical sequence. Permanent, immutable ids make this a stable, content-derived canonicalization, not a new place for ordering to leak back in. `test_reversed_caller_ordering_produces_the_same_actual_semantic_input_ordering` captures what the semantic function actually receives (via a capturing stand-in) across two differently-ordered calls and confirms both orderings are identical (and sorted); `test_materially_different_claim_ids_produce_a_different_hash` confirms the hash still discriminates genuinely different inputs, not just reordered identical ones.
+
+**2. Zero-challenge adversarial runs left no durable trace of having run.** The same representational ambiguity identified for External Validation (see `docs/PHASE_5_EXTERNAL_VALIDATION_ANALYST_CHECKPOINT.md` §14) applies here: `AdversarialAnalyst.challenge()` returns a transient `AdversarialAnalysisResult`; only individual `AdversarialChallenge`s were ever persisted, so "no genuine vulnerability found" and "never run" both resolve to zero stored challenges once that transient result is discarded. Fixed identically in shape: a new `AdversarialAssessment` envelope references `challenge_ids` (possibly empty), `target_causal_analysis_id`, and the run's `unknowns`; `AdversarialAnalyst.challenge()` now always constructs and stores one via a new `InMemoryAdversarialAssessmentRepository` (new constructor dependency); `AdversarialAnalysisResult` now carries the stored `assessment` directly. `test_zero_challenge_run_persists_an_assessed_no_findings_envelope` and `test_non_empty_run_envelope_references_challenge_ids_without_duplicating_fields` cover this.
+
+Neither fix touched `CausalAnalyst`, `ExpectationsAnalyst`, `SurvivalRealityAssessor`, or any Phase 0.5-4 file. The same claim/relationship-ordering issue could in principle also apply to `ExternalValidationAnalyst`/`SurvivalRealityAssessor`'s own `input_hash` construction, but fixing those was out of scope for this correction (which was scoped explicitly to the Adversarial Analyst) — flagged as an open consistency question in §11.
 
 ## Scope confirmation
 
@@ -116,9 +129,10 @@ Confirmed **not built** in this pass: Research Synthesizer, Validated-Asymmetry 
 - No generic bear-case generator — every `AdversarialChallenge` targets an exact `target_causal_analysis_id`/`target_edge_id` pair from a real, supplied `CausalAnalysis`; an invented edge is rejected outright, and there is no company-level free-text negativity field anywhere in the schema.
 - No mutation of original causal reasoning — `CausalAnalysis`/`CausalEdge` are frozen dataclasses already; `test_challenge_to_one_edge_does_not_mutate_another` and `test_original_causal_analysis_remains_unchanged` confirm the stored analysis is bit-for-bit, reference-identical before and after challenging it.
 - No automatic investment decision — the schema has no recommendation/score/attractiveness field, and free text is screened (word-boundary matched) against a denylist of investment-conclusion-shaped terms.
+- (Round 2) A zero-challenge completed run is durably distinguishable from the role never having run — `AdversarialAssessment` persists this state; the Research Synthesizer relies on this to represent `NOT_ASSESSED` vs. `ASSESSED_NO_FINDINGS` correctly.
 
 ## Recommendation for next slice
 
-Research Synthesizer is next per the kickoff's dependency order: the final Phase 5 role, responsible for reconciling each `CausalEdge` against its `AdversarialChallenge`s (preserving disagreement rather than resolving it away) and assembling the full research picture — Evidence, Causal, Expectations, External Validation, Survival/Reality, and Adversarial — into whatever typed structure Validated-Asymmetry classification (Phase 6) will eventually consume.
+Research Synthesizer is next per the kickoff's dependency order: the final Phase 5 role, responsible for reconciling each `CausalEdge` against its `AdversarialChallenge`s (preserving disagreement rather than resolving it away) and assembling the full research picture — Evidence, Causal, Expectations, External Validation, Survival/Reality, and Adversarial — into whatever typed structure Validated-Asymmetry classification (Phase 6) will eventually consume. See `docs/PHASE_5_RESEARCH_SYNTHESIZER_CHECKPOINT.md` for that slice, built directly after this correction in the same pass.
 
 **Not continuing automatically** — stopping here for review, per instructions.

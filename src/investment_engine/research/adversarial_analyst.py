@@ -31,6 +31,8 @@ from typing import Any, Mapping, Optional, Protocol, Sequence
 from investment_engine._immutable import canonical_hash
 from investment_engine.point_in_time.temporal import require_timezone_aware
 from investment_engine.research.adversarial import (
+    AdversarialAssessment,
+    AdversarialAssessmentRepository,
     AdversarialChallenge,
     AdversarialChallengeRepository,
     ChallengeEvidenceStatus,
@@ -113,6 +115,11 @@ class RejectedItem:
 
 @dataclass(frozen=True)
 class AdversarialAnalysisResult:
+    """`assessment` is the persisted, run-level `AdversarialAssessment`
+    envelope (stored even when `challenges` is empty) — see that class's
+    docstring for why it exists."""
+
+    assessment: AdversarialAssessment
     target_causal_analysis_id: str
     challenges: tuple[AdversarialChallenge, ...]
     rejected_items: tuple[RejectedItem, ...]
@@ -286,8 +293,12 @@ class AdversarialAnalyst:
     convention). Never recomputes Expectations/External Validation/
     Survival — those are referenced by id only."""
 
-    def __init__(self, *, challenges: AdversarialChallengeRepository, semantic_fn: AdversarialSemanticFn) -> None:
+    def __init__(
+        self, *, challenges: AdversarialChallengeRepository, assessments: AdversarialAssessmentRepository,
+        semantic_fn: AdversarialSemanticFn,
+    ) -> None:
         self._challenges = challenges
+        self._assessments = assessments
         self._semantic_fn = semantic_fn
 
     def challenge(
@@ -373,24 +384,37 @@ class AdversarialAnalyst:
             if mismatch is not None:
                 raise AdversarialAnalysisValidationError(mismatch)
 
+        # Round-2 correction (integration): canonicalize the ACTUAL inputs
+        # handed to the semantic function, not merely the hash — sorting
+        # only the ids used for hashing while leaving the caller's
+        # original tuple ordering in `AdversarialAnalysisInputs` would let
+        # two calls share one input_hash while the LLM actually saw
+        # differently-ordered claims/relationships. Both must be built
+        # from the SAME canonical (claim_id-/relationship_id-sorted)
+        # sequence. Permanent, immutable ids make sorting by id a stable,
+        # content-derived canonicalization — not itself a place ordering
+        # can leak back in.
+        sorted_claims = tuple(sorted(claims, key=lambda c: c.claim_id))
+        sorted_relationships = tuple(sorted(validator_relationships, key=lambda r: r.relationship_id))
+
         valid_edge_ids = {edge.edge_id for cause in causal_analysis.possible_causes for edge in cause.edges}
-        claims_by_id = {c.claim_id: c for c in claims}
-        valid_relationship_ids = {r.relationship_id for r in validator_relationships}
+        claims_by_id = {c.claim_id: c for c in sorted_claims}
+        valid_relationship_ids = {r.relationship_id for r in sorted_relationships}
         expectations_interpretation_id = expectations_interpretation.interpretation_id if expectations_interpretation else None
         survival_assessment_id = survival_assessment.assessment_id if survival_assessment else None
 
         input_hash = canonical_hash({
             "causal_analysis_id": causal_analysis.analysis_id,
-            "claim_ids": sorted(claims_by_id),
+            "claim_ids": [c.claim_id for c in sorted_claims],
             "expectations_interpretation_id": expectations_interpretation_id,
-            "validator_relationship_ids": sorted(valid_relationship_ids),
+            "validator_relationship_ids": [r.relationship_id for r in sorted_relationships],
             "survival_assessment_id": survival_assessment_id,
         })
 
         inputs = AdversarialAnalysisInputs(
-            causal_analysis=causal_analysis, claims=tuple(claims),
+            causal_analysis=causal_analysis, claims=sorted_claims,
             expectations_interpretation=expectations_interpretation,
-            validator_relationships=tuple(validator_relationships), survival_assessment=survival_assessment,
+            validator_relationships=sorted_relationships, survival_assessment=survival_assessment,
         )
         started = time.perf_counter()
         raw_output = self._semantic_fn(inputs)
@@ -444,7 +468,33 @@ class AdversarialAnalyst:
             self._challenges.add(challenge)
             challenges.append(challenge)
 
+        # Round-2 correction (integration): persist a run-level envelope
+        # even when zero challenges survive validation, so a later query
+        # can distinguish "this run happened and found nothing" from
+        # "this role was never run" — see AdversarialAssessment's docstring.
+        assessment = AdversarialAssessment(
+            assessment_id=f"{run_id}-adversarial",
+            run_id=run_id,
+            methodology_version=methodology_version,
+            company_id=company_id,
+            security_id=security_id,
+            target_causal_analysis_id=causal_analysis.analysis_id,
+            challenge_ids=tuple(c.challenge_id for c in challenges),
+            unknowns=parsed["unknowns"],
+            as_of_time=as_of,
+            detected_at=detected_at,
+            ingested_at=detected_at,
+            recorded_at=detected_at,
+            model_name=model_name,
+            model_version=model_version,
+            prompt_version=prompt_version,
+            input_hash=input_hash,
+            latency_ms=latency_ms,
+        )
+        self._assessments.add(assessment)
+
         return AdversarialAnalysisResult(
+            assessment=assessment,
             target_causal_analysis_id=causal_analysis.analysis_id,
             challenges=tuple(challenges),
             rejected_items=tuple(rejected),

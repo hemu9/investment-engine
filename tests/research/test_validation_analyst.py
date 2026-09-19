@@ -402,5 +402,36 @@ class DeterminismTests(unittest.TestCase):
         self.assertEqual(result.relationships[0].publicly_available_at, utc(2025, 3, 2))
 
 
+class PersistedAssessmentEnvelopeTests(unittest.TestCase):
+    """Round-2 integration correction: a validation run producing zero
+    `ValidatorRelationship`s must still leave a durable, queryable trace —
+    otherwise "assessed, found nothing" is indistinguishable from "never
+    run" once the transient `ValidationAssessmentResult` disappears."""
+
+    def test_zero_relationship_run_persists_an_assessed_no_findings_envelope(self) -> None:
+        bundle = new_validation_bundle(lambda inputs: {"relationships": [], "unknowns": ["No disclosed counterparty relationships were found in the supplied claims."]})
+        claim = _one_claim(bundle)
+
+        result = _assess(bundle, claims=[claim], run_id="run-empty")
+
+        self.assertEqual(result.relationships, ())
+        self.assertEqual(result.assessment.relationship_ids, ())
+        self.assertEqual(result.assessment.unknowns, ("No disclosed counterparty relationships were found in the supplied claims.",))
+        stored = bundle["validation_assessments"].get("run-empty-validation")
+        self.assertIsNotNone(stored)
+        self.assertEqual(stored.relationship_count, 0)
+
+    def test_non_empty_run_envelope_references_relationship_ids_without_duplicating_fields(self) -> None:
+        bundle = new_validation_bundle(lambda inputs: {"relationships": [_rel()]})
+        claim = _one_claim(bundle)
+
+        result = _assess(bundle, claims=[claim], run_id="run-nonempty")
+
+        self.assertEqual(result.assessment.relationship_ids, (result.relationships[0].relationship_id,))
+        field_names = {f.name for f in dataclasses.fields(result.assessment)}
+        self.assertNotIn("economic_exposure", field_names)
+        self.assertNotIn("validator_id", field_names)
+
+
 if __name__ == "__main__":
     unittest.main()

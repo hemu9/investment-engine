@@ -358,3 +358,136 @@ class InMemoryAdversarialChallengeRepository(AdversarialChallengeRepository):
 
     def for_causal_analysis(self, target_causal_analysis_id: str) -> tuple[AdversarialChallenge, ...]:
         return tuple(c for c in self._by_id.values() if c.target_causal_analysis_id == target_causal_analysis_id)
+
+
+@dataclass(frozen=True)
+class AdversarialAssessment:
+    """The persisted, run-level envelope for one `AdversarialAnalyst.challenge()`
+    call. Exists solely to close a representational ambiguity: an
+    adversarial run legitimately producing zero `AdversarialChallenge`s (no
+    genuine vulnerability found) is otherwise indistinguishable, after the
+    transient `AdversarialAnalysisResult` disappears, from the role never
+    having been run at all. The Research Synthesizer checks for the
+    PRESENCE of one of these records — with `challenge_ids` possibly
+    empty — to know "ASSESSED (zero findings)" rather than "NOT_ASSESSED".
+
+    Deliberately minimal: references `challenge_ids` only, never
+    duplicates a single `AdversarialChallenge` field. Rejected/malformed
+    LLM items are NOT preserved here — they already have their own
+    itemized audit trail via `AdversarialAnalysisResult.rejected_items` at
+    call time; this envelope's job is durable run-level auditability, not
+    a second copy of the itemized review process.
+    """
+
+    assessment_id: str
+    run_id: str
+    methodology_version: str
+
+    company_id: str
+    security_id: Optional[str]
+    target_causal_analysis_id: str
+
+    challenge_ids: tuple[str, ...]
+    unknowns: tuple[str, ...]
+
+    as_of_time: dt.datetime
+    detected_at: dt.datetime
+    ingested_at: dt.datetime
+    recorded_at: dt.datetime
+
+    model_name: Optional[str] = None
+    model_version: Optional[str] = None
+    prompt_version: Optional[str] = None
+    input_hash: Optional[str] = None
+    latency_ms: Optional[float] = None
+    token_usage: Optional[int] = None
+    cost: Optional[float] = None
+
+    def __post_init__(self) -> None:
+        require_timezone_aware("as_of_time", self.as_of_time)
+        require_timezone_aware("detected_at", self.detected_at)
+        require_timezone_aware("ingested_at", self.ingested_at)
+        require_timezone_aware("recorded_at", self.recorded_at)
+        object.__setattr__(self, "challenge_ids", tuple(self.challenge_ids))
+        object.__setattr__(self, "unknowns", tuple(self.unknowns))
+
+    @property
+    def challenge_count(self) -> int:
+        return len(self.challenge_ids)
+
+
+class AdversarialAssessmentRepository(ABC):
+    @abstractmethod
+    def add(self, assessment: AdversarialAssessment) -> None: ...
+
+    @abstractmethod
+    def get(self, assessment_id: str) -> Optional[AdversarialAssessment]: ...
+
+    @abstractmethod
+    def for_causal_analysis(self, target_causal_analysis_id: str) -> tuple[AdversarialAssessment, ...]: ...
+
+
+class InMemoryAdversarialAssessmentRepository(AdversarialAssessmentRepository):
+    """Keyed by permanent `assessment_id` — no revision concept, matching
+    every other Phase 5 derived-analysis-object repository. Validates
+    `target_causal_analysis_id` against a real `CausalAnalysis` and every
+    `challenge_id` against a real, already-stored `AdversarialChallenge`."""
+
+    def __init__(self, challenges: AdversarialChallengeRepository, causal_analyses: CausalAnalysisRepository) -> None:
+        self._challenges = challenges
+        self._causal_analyses = causal_analyses
+        self._by_id: dict[str, AdversarialAssessment] = {}
+
+    def add(self, assessment: AdversarialAssessment) -> None:
+        if assessment.assessment_id in self._by_id:
+            raise ValueError(f"assessment_id {assessment.assessment_id!r} already exists; assessments are permanent")
+
+        causal_analysis = self._causal_analyses.get(assessment.target_causal_analysis_id)
+        if causal_analysis is None:
+            raise ValueError(
+                f"AdversarialAssessment {assessment.assessment_id!r} targets CausalAnalysis "
+                f"{assessment.target_causal_analysis_id!r}, which does not exist"
+            )
+        if causal_analysis.company_id != assessment.company_id:
+            raise ValueError(
+                f"AdversarialAssessment {assessment.assessment_id!r} (company {assessment.company_id!r}) targets "
+                f"CausalAnalysis {assessment.target_causal_analysis_id!r} belonging to company "
+                f"{causal_analysis.company_id!r}"
+            )
+        require_dependent_not_before_dependency(
+            dependent_publicly_available_at=assessment.as_of_time,
+            dependent_recorded_at=assessment.recorded_at,
+            dependency_publicly_available_at=causal_analysis.as_of_time,
+            dependency_recorded_at=causal_analysis.recorded_at,
+            dependent_label=f"AdversarialAssessment {assessment.assessment_id!r}",
+            dependency_label=f"its targeted CausalAnalysis {assessment.target_causal_analysis_id!r}",
+        )
+
+        for challenge_id in assessment.challenge_ids:
+            challenge = self._challenges.get(challenge_id)
+            if challenge is None:
+                raise ValueError(
+                    f"AdversarialAssessment {assessment.assessment_id!r} references challenge_id "
+                    f"{challenge_id!r}, which does not exist"
+                )
+            if challenge.target_causal_analysis_id != assessment.target_causal_analysis_id:
+                raise ValueError(
+                    f"AdversarialAssessment {assessment.assessment_id!r} references challenge {challenge_id!r}, "
+                    f"which targets a different CausalAnalysis ({challenge.target_causal_analysis_id!r})"
+                )
+            require_dependent_not_before_dependency(
+                dependent_publicly_available_at=assessment.as_of_time,
+                dependent_recorded_at=assessment.recorded_at,
+                dependency_publicly_available_at=challenge.as_of_time,
+                dependency_recorded_at=challenge.recorded_at,
+                dependent_label=f"AdversarialAssessment {assessment.assessment_id!r}",
+                dependency_label=f"its referenced challenge {challenge_id!r}",
+            )
+
+        self._by_id[assessment.assessment_id] = assessment
+
+    def get(self, assessment_id: str) -> Optional[AdversarialAssessment]:
+        return self._by_id.get(assessment_id)
+
+    def for_causal_analysis(self, target_causal_analysis_id: str) -> tuple[AdversarialAssessment, ...]:
+        return tuple(a for a in self._by_id.values() if a.target_causal_analysis_id == target_causal_analysis_id)

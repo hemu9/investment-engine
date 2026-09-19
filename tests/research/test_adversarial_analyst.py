@@ -469,6 +469,83 @@ class DeterminismTests(unittest.TestCase):
 
         self.assertEqual(first.input_hash, second.input_hash)
 
+    def test_reversed_caller_ordering_produces_the_same_actual_semantic_input_ordering(self) -> None:
+        # Round-2 correction: the hash was already order-independent, but
+        # AdversarialAnalysisInputs.claims/validator_relationships still
+        # carried the caller's raw ordering — two calls could share one
+        # input_hash while the LLM actually saw differently-ordered
+        # inputs. Both must now be built from the same canonical,
+        # claim_id-/relationship_id-sorted sequence.
+        captured_orderings = []
+
+        def semantic_fn(inputs):
+            captured_orderings.append(
+                ([c.claim_id for c in inputs.claims], [r.relationship_id for r in inputs.validator_relationships])
+            )
+            return _output([])
+
+        bundle = new_adversarial_bundle(semantic_fn)
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        claim_a = add_fact_claim(bundle, "CLAIM-A", "DOC-A", "Fact A.", publicly_available_at=utc(2025, 3, 1))
+        claim_b = add_fact_claim(bundle, "CLAIM-B", "DOC-B", "Fact B.", publicly_available_at=utc(2025, 3, 1))
+        relationship_a = add_validator_relationship(bundle, "REL-A", "CLAIM-A", publicly_available_at=utc(2025, 3, 1))
+        relationship_b = add_validator_relationship(bundle, "REL-B", "CLAIM-B", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+
+        _challenge(bundle, analysis, claims=[claim, claim_b, claim_a], validator_relationships=[relationship_b, relationship_a], run_id="run-order-1")
+        _challenge(bundle, analysis, claims=[claim, claim_a, claim_b], validator_relationships=[relationship_a, relationship_b], run_id="run-order-2")
+
+        self.assertEqual(len(captured_orderings), 2)
+        self.assertEqual(captured_orderings[0], captured_orderings[1])
+        self.assertEqual(captured_orderings[0][0], sorted(captured_orderings[0][0]))
+        self.assertEqual(captured_orderings[0][1], sorted(captured_orderings[0][1]))
+
+    def test_materially_different_claim_ids_produce_a_different_hash(self) -> None:
+        bundle = new_adversarial_bundle(lambda inputs: _output([]))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        claim_a = add_fact_claim(bundle, "CLAIM-A", "DOC-A", "Fact A.", publicly_available_at=utc(2025, 3, 1))
+        claim_c = add_fact_claim(bundle, "CLAIM-C", "DOC-C", "A materially different fact.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+
+        first = _challenge(bundle, analysis, claims=[claim, claim_a], run_id="run-a")
+        second = _challenge(bundle, analysis, claims=[claim, claim_c], run_id="run-b")
+
+        self.assertNotEqual(first.input_hash, second.input_hash)
+
+
+class PersistedAssessmentEnvelopeTests(unittest.TestCase):
+    """Round-2 integration correction: an adversarial run producing zero
+    `AdversarialChallenge`s must still leave a durable, queryable trace —
+    otherwise "assessed, no valid challenges" is indistinguishable from
+    "never run" once the transient `AdversarialAnalysisResult` disappears."""
+
+    def test_zero_challenge_run_persists_an_assessed_no_findings_envelope(self) -> None:
+        bundle = new_adversarial_bundle(lambda inputs: _output([], unknowns=["No genuine vulnerability was identified in the supplied CausalAnalysis."]))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+
+        result = _challenge(bundle, analysis, claims=[claim], run_id="run-empty")
+
+        self.assertEqual(result.challenges, ())
+        self.assertEqual(result.assessment.challenge_ids, ())
+        self.assertEqual(result.assessment.unknowns, ("No genuine vulnerability was identified in the supplied CausalAnalysis.",))
+        stored = bundle["adversarial_assessments"].get("run-empty-adversarial")
+        self.assertIsNotNone(stored)
+        self.assertEqual(stored.challenge_count, 0)
+        self.assertEqual(stored.target_causal_analysis_id, "ANALYSIS-1")
+
+    def test_non_empty_run_envelope_references_challenge_ids_without_duplicating_fields(self) -> None:
+        bundle = new_adversarial_bundle(lambda inputs: _output([_chal()]))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+
+        result = _challenge(bundle, analysis, claims=[claim], run_id="run-nonempty")
+
+        self.assertEqual(result.assessment.challenge_ids, (result.challenges[0].challenge_id,))
+        field_names = {f.name for f in dataclasses.fields(result.assessment)}
+        self.assertNotIn("challenge_text", field_names)
+        self.assertNotIn("evidence_status", field_names)
+
 
 if __name__ == "__main__":
     unittest.main()

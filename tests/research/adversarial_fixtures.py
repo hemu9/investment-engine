@@ -28,6 +28,7 @@ from investment_engine.research import (
     ConcernLevel,
     DimensionAssessment,
     ExpectationsInterpretation,
+    InMemoryAdversarialAssessmentRepository,
     InMemoryAdversarialChallengeRepository,
     InMemoryExpectationsInterpretationRepository,
     InMemorySurvivalAssessmentRepository,
@@ -64,11 +65,13 @@ def new_adversarial_bundle(semantic_fn):
     challenges = InMemoryAdversarialChallengeRepository(
         bundle["claims"], bundle["analyses"], interpretations, relationships, survival_assessments,
     )
-    analyst = AdversarialAnalyst(challenges=challenges, semantic_fn=semantic_fn)
+    adversarial_assessments = InMemoryAdversarialAssessmentRepository(challenges, bundle["analyses"])
+    analyst = AdversarialAnalyst(challenges=challenges, assessments=adversarial_assessments, semantic_fn=semantic_fn)
 
     bundle["metric_observations"] = metric_observations
     bundle["relationships"] = relationships
     bundle["survival_assessments"] = survival_assessments
+    bundle["adversarial_assessments"] = adversarial_assessments
     bundle["engine_bundle"] = engine_bundle
     bundle["expectations_gaps"] = engine_bundle["expectations_gaps"]
     bundle["reverse_dcf_engine"] = engine_bundle["engine"]

@@ -19,6 +19,7 @@ from investment_engine.point_in_time.metrics import MetricValueCategory
 from investment_engine.research import (
     EvidenceReference,
     ExternalValidationAnalyst,
+    InMemoryExternalValidationAssessmentRepository,
     InMemoryValidatorRelationshipRepository,
     ResearchClaim,
 )
@@ -29,8 +30,10 @@ __all__ = ["utc", "make_document", "new_validation_bundle", "add_fact_claim", "a
 def new_validation_bundle(semantic_fn):
     bundle = new_extractor_bundle(lambda raw: {"facts": [], "inferences": [], "unknowns": [], "contradicting_evidence": [], "source_ids": [], "confidence": None})
     relationships = InMemoryValidatorRelationshipRepository(bundle["claims"])
-    analyst = ExternalValidationAnalyst(relationships=relationships, semantic_fn=semantic_fn)
+    assessments = InMemoryExternalValidationAssessmentRepository(relationships)
+    analyst = ExternalValidationAnalyst(relationships=relationships, assessments=assessments, semantic_fn=semantic_fn)
     bundle["relationships"] = relationships
+    bundle["validation_assessments"] = assessments
     bundle["analyst"] = analyst
     return bundle
 

@@ -1,6 +1,6 @@
 # Phase 5 Checkpoint Report — Structured Research: External Validation Analyst
 
-**Status: round 2 correction applied, ready for review.** Builds on `docs/PHASE_5_EVIDENCE_EXTRACTOR_CHECKPOINT.md` (role 1), `docs/PHASE_5_CAUSAL_ANALYST_CHECKPOINT.md` (role 2, round-2 corrected), and `docs/PHASE_5_EXPECTATIONS_ANALYST_CHECKPOINT.md` (role 3, round-2 corrected). This pass first applied two narrow Expectations Analyst corrections (§0 below — carried over from the prior checkpoint's own round-2 section, already committed as `d6522b0`; no further change needed to `expectations.py`/`expectations_analyst.py` in this pass), then added role 4, the External Validation Analyst (`docs/ENGINE_SPEC.md` §9.1, §35.2, §81.5, §81.10), at 456/456 (round 1). An independent review then found two structural External Validation contract gaps, corrected in round 2 (see §13 below). Full suite: **460/460 passing** (433 pre-existing + 27 in `test_validation_analyst.py`, up from round 1's 23). No Phase 0.5-4 file, and no file from the Evidence Extractor/Causal Analyst/Expectations Analyst slices, was modified. `docs/ENGINE_SPEC.md` and every governance document are untouched. `methodology_v2.2` unchanged.
+**Status: round 3 (integration) correction applied, ready for review.** Builds on `docs/PHASE_5_EVIDENCE_EXTRACTOR_CHECKPOINT.md` (role 1), `docs/PHASE_5_CAUSAL_ANALYST_CHECKPOINT.md` (role 2, round-2 corrected), and `docs/PHASE_5_EXPECTATIONS_ANALYST_CHECKPOINT.md` (role 3, round-2 corrected). This pass first applied two narrow Expectations Analyst corrections (§0 below — carried over from the prior checkpoint's own round-2 section, already committed as `d6522b0`; no further change needed to `expectations.py`/`expectations_analyst.py` in this pass), then added role 4, the External Validation Analyst (`docs/ENGINE_SPEC.md` §9.1, §35.2, §81.5, §81.10), at 456/456 (round 1). An independent review then found two structural External Validation contract gaps, corrected in round 2 (see §13 below), at 460/460. A later, integration-focused review (during the Research Synthesizer kickoff) found one further gap specific to this role — zero-relationship runs were not durably distinguishable from "never run" — corrected in round 3 (§14 below). Full suite: **537/537 passing** (508 pre-existing + 29 in `test_validation_analyst.py`, up from round 2's 27). No Phase 0.5-4 file, and no file from the Evidence Extractor/Causal Analyst/Expectations Analyst slices, was modified. `docs/ENGINE_SPEC.md` and every governance document are untouched. `methodology_v2.2` unchanged.
 
 ## 0. Expectations Analyst corrections (carried forward, already committed)
 
@@ -76,28 +76,29 @@ The LLM proposes: a relationship's qualitative characterization (type, the seven
 - `src/investment_engine/research/validation_analyst.py` — new; round 2: replaced the raw `validator_independence_group` field with `validator_group_key` (selection-only) + `disclosed_validator_group_keys` resolution, added `validator_credibility` to the assessed-level fields, added `INFERRED_VALIDATOR_GROUP` rejection reason.
 - `src/investment_engine/research/errors.py` — added `ValidationAssessmentValidationError` (additive, round 1).
 - `src/investment_engine/research/__init__.py` — new exports (additive, round 1).
-- `tests/research/validation_fixtures.py`, `tests/research/test_validation_analyst.py` — round 1: 23 tests; round 2: extended to 27 (4 new: 2 credibility, 2 independence-trust-boundary; `ValidatorIndependenceTests` rewritten to use the pre-vetted group-key mechanism throughout).
+- `tests/research/validation_fixtures.py`, `tests/research/test_validation_analyst.py` — round 1: 23 tests; round 2: extended to 27 (4 new: 2 credibility, 2 independence-trust-boundary; `ValidatorIndependenceTests` rewritten to use the pre-vetted group-key mechanism throughout); round 3: extended to 29 (2 new: `PersistedAssessmentEnvelopeTests`).
 - No Phase 0.5-4 file, and no file from the Evidence Extractor/Causal Analyst/Expectations Analyst slices, was modified.
 
 ## 10. Tests and results
 
-27 tests in `test_validation_analyst.py` (round 2), full suite green:
+29 tests in `test_validation_analyst.py` (round 3), full suite green:
 
 ```
-Ran 460 tests in 0.327s — OK
+Ran 537 tests in 0.335s — OK
 ```
 
-(433 pre-existing tests untouched and passing, + 27 in this file, up from round 1's 23.)
+(508 pre-existing tests untouched and passing, + 29 in this file, up from round 2's 27.)
 
 | Category | Count | Covered by |
 |---|---|---|
-| Prestige vs. evidence | 4 (was 2) | `PrestigeVsEvidenceTests` |
+| Prestige vs. evidence | 4 | `PrestigeVsEvidenceTests` |
 | Source dependence | 3 | `SourceDependenceTests` |
-| Validator independence | 6 (was 4) | `ValidatorIndependenceTests` |
+| Validator independence | 6 | `ValidatorIndependenceTests` |
 | Unnamed counterparties | 4 | `UnnamedCounterpartyTests` |
 | Economics separation | 3 | `EconomicsSeparationTests` |
 | Evidence integrity | 5 | `EvidenceIntegrityTests` |
 | Determinism | 2 | `DeterminismTests` |
+| Persisted assessment envelope (round 3) | 2 | `PersistedAssessmentEnvelopeTests` |
 
 No existing test anywhere in the suite was weakened. The one round-1 test that directly exercised the removed trust path (`test_explicit_independence_group_overrides_default_id_based_grouping`) was replaced by `test_caller_pre_vetted_common_underlying_entity_merges_two_distinct_labels`, which proves the same outcome (two distinct named validators merged into one family) through the corrected, pre-vetted mechanism rather than raw LLM free text.
 
@@ -122,6 +123,14 @@ An independent review accepted the round-1 architecture but found two structural
 
 Neither fix touched `EvidenceExtractor`, `CausalAnalyst`, `ExpectationsAnalyst`, `ResearchClaim`, `evidence_lineage.py`, or any Phase 0.5-4 file. `assess_validator_independence`/`resolve_validator_independence_group`'s own logic (round 1) is unchanged — only where `validator_independence_group`'s *value* is permitted to come from changed.
 
+## 14. Round-3 correction (integration, this update)
+
+An independent review, conducted specifically ahead of the Research Synthesizer kickoff, accepted the round-2 architecture but found one integration/audit gap: **a validation run producing zero `ValidatorRelationship`s left no durable trace of having run at all.** `ExternalValidationAnalyst.assess()` returns a transient `ValidationAssessmentResult`; only the individual `ValidatorRelationship`s it produces were ever persisted. Once that transient result is discarded, "the role ran and found nothing" and "the role was never run" both resolve to the same observable state — zero stored relationships — which the Research Synthesizer (and any later historical evaluation) needs to be able to tell apart.
+
+Fixed by adding `ExternalValidationAssessment` — a small, permanent, run-level envelope referencing `relationship_ids` (possibly empty) and the run's `unknowns`, plus the usual point-in-time and §34 model/run metadata. `ExternalValidationAnalyst.assess()` now always constructs and stores one, via a new `InMemoryExternalValidationAssessmentRepository` (new constructor dependency), regardless of how many relationships survived validation; `ValidationAssessmentResult` now carries the stored `assessment` directly. The envelope deliberately duplicates nothing from `ValidatorRelationship` itself (no `economic_exposure`, `validator_id`, etc. — verified by direct field introspection in `test_non_empty_run_envelope_references_relationship_ids_without_duplicating_fields`) and does not preserve rejected/malformed LLM items (those already have their own itemized audit trail in `ValidationAssessmentResult.rejected_relationships` at call time). `test_zero_relationship_run_persists_an_assessed_no_findings_envelope` proves a zero-relationship run is now durably queryable and distinguishable from "never run."
+
+This correction touched only `validation.py`/`validation_analyst.py`/fixtures/tests — no other Phase 5 role's file was modified.
+
 ## Scope confirmation
 
 - `methodology_v2.2` remains active (unedited by this pass).
@@ -131,7 +140,8 @@ Neither fix touched `EvidenceExtractor`, `CausalAnalyst`, `ExpectationsAnalyst`,
 - No automatic investment-attractiveness conclusion — the schema has no recommendation/score/attractiveness field, and free text is screened against a denylist of investment-conclusion-shaped terms.
 - Unnamed counterparties never receive inferred identity or prestige credit — `validator_id` can only ever be `None` or a key from the caller-supplied `disclosed_validator_identities` mapping; there is no code path from free-text LLM output to a stored identity.
 - Validator independence can never be manufactured by the LLM — `validator_independence_group`'s value can only ever be `None`, a vetted `validator_id`, or a value resolved from the caller-supplied `disclosed_validator_group_keys` mapping; there is no code path from free-text LLM output to a stored group.
+- (Round 3) A zero-relationship completed run is durably distinguishable from the role never having run — `ExternalValidationAssessment` persists this state; the Research Synthesizer relies on this to represent `NOT_ASSESSED` vs. `ASSESSED_NO_FINDINGS` correctly.
 
 ## Recommendation for next slice
 
-Survival/Reality Assessor is next per the kickoff's dependency order: the first role to synthesize whether the company's fundamentals/cash position support continued operation, drawing on validated evidence (including validator relationships from this slice) without yet forming an investment judgment. See `docs/PHASE_5_SURVIVAL_REALITY_ASSESSOR_CHECKPOINT.md` for that slice, built directly after this correction in the same pass.
+(Superseded — recorded when this was role 4 of 6.) See `docs/PHASE_5_SURVIVAL_REALITY_ASSESSOR_CHECKPOINT.md` (role 5), `docs/PHASE_5_ADVERSARIAL_ANALYST_CHECKPOINT.md` (role 6), and `docs/PHASE_5_RESEARCH_SYNTHESIZER_CHECKPOINT.md` (role 7, final) for the slices built after this correction.

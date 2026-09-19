@@ -74,6 +74,9 @@ from investment_engine.research.expectations_analyst import (
 )
 from investment_engine.research.validation import (
     AssessmentLevel,
+    ExternalValidationAssessment,
+    ExternalValidationAssessmentRepository,
+    InMemoryExternalValidationAssessmentRepository,
     InMemoryValidatorRelationshipRepository,
     RelationshipCurrentStatus,
     ValidatorIdentityStatus,
@@ -117,10 +120,13 @@ from investment_engine.research.survival_analyst import (
     SurvivalSemanticFn,
 )
 from investment_engine.research.adversarial import (
+    AdversarialAssessment,
+    AdversarialAssessmentRepository,
     AdversarialChallenge,
     AdversarialChallengeRepository,
     ChallengeEvidenceStatus,
     ChallengeType,
+    InMemoryAdversarialAssessmentRepository,
     InMemoryAdversarialChallengeRepository,
     context_association_mismatch_reason,
 )
@@ -189,6 +195,9 @@ __all__ = [
     "ValidationRejectionReason",
     "ValidationSemanticFn",
     "RejectedRelationship",
+    "ExternalValidationAssessment",
+    "ExternalValidationAssessmentRepository",
+    "InMemoryExternalValidationAssessmentRepository",
     "SurvivalAssessmentValidationError",
     "ConcernLevel",
     "DebtMaturity",
@@ -223,4 +232,7 @@ __all__ = [
     "AdversarialRejectionReason",
     "AdversarialSemanticFn",
     "AdversarialRejectedItem",
+    "AdversarialAssessment",
+    "AdversarialAssessmentRepository",
+    "InMemoryAdversarialAssessmentRepository",
 ]

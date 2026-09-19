@@ -399,3 +399,115 @@ class InMemoryValidatorRelationshipRepository(ValidatorRelationshipRepository):
         return tuple(
             self._store.as_of_matching(as_of, AsOfMode.RESEARCH, lambda r: r.company_id == company_id)  # type: ignore[attr-defined]
         )
+
+
+@dataclass(frozen=True)
+class ExternalValidationAssessment:
+    """The persisted, run-level envelope for one `ExternalValidationAnalyst.assess()`
+    call. Exists solely to close a representational ambiguity: a validation
+    run legitimately producing zero `ValidatorRelationship`s (nothing
+    passed the evidence bar) is otherwise indistinguishable, after the
+    transient `ValidationAssessmentResult` disappears, from the role never
+    having been run at all. Later code (the Research Synthesizer) checks
+    for the PRESENCE of one of these records — with `relationship_ids`
+    possibly empty — to know "ASSESSED (zero findings)" rather than
+    "NOT_ASSESSED".
+
+    Deliberately minimal: references `relationship_ids` only, never
+    duplicates a single `ValidatorRelationship` field. Rejected/malformed
+    LLM items are NOT preserved here — they already have their own
+    itemized audit trail via `ValidationAssessmentResult.rejected_relationships`
+    at call time; this envelope's job is durable run-level auditability,
+    not a second copy of the itemized review process.
+    """
+
+    assessment_id: str
+    run_id: str
+    methodology_version: str
+
+    company_id: str
+    security_id: Optional[str]
+
+    relationship_ids: tuple[str, ...]
+    unknowns: tuple[str, ...]
+
+    as_of_time: dt.datetime
+    detected_at: dt.datetime
+    ingested_at: dt.datetime
+    recorded_at: dt.datetime
+
+    model_name: Optional[str] = None
+    model_version: Optional[str] = None
+    prompt_version: Optional[str] = None
+    input_hash: Optional[str] = None
+    latency_ms: Optional[float] = None
+    token_usage: Optional[int] = None
+    cost: Optional[float] = None
+
+    def __post_init__(self) -> None:
+        require_timezone_aware("as_of_time", self.as_of_time)
+        require_timezone_aware("detected_at", self.detected_at)
+        require_timezone_aware("ingested_at", self.ingested_at)
+        require_timezone_aware("recorded_at", self.recorded_at)
+        object.__setattr__(self, "relationship_ids", tuple(self.relationship_ids))
+        object.__setattr__(self, "unknowns", tuple(self.unknowns))
+
+    @property
+    def relationship_count(self) -> int:
+        return len(self.relationship_ids)
+
+
+class ExternalValidationAssessmentRepository(ABC):
+    @abstractmethod
+    def add(self, assessment: ExternalValidationAssessment) -> None: ...
+
+    @abstractmethod
+    def get(self, assessment_id: str) -> Optional[ExternalValidationAssessment]: ...
+
+    @abstractmethod
+    def research_as_of(self, company_id: str, as_of: dt.datetime) -> tuple[ExternalValidationAssessment, ...]: ...
+
+
+class InMemoryExternalValidationAssessmentRepository(ExternalValidationAssessmentRepository):
+    """Keyed by permanent `assessment_id` — no revision concept, matching
+    every other Phase 5 derived-analysis-object repository (a later,
+    better-informed run is always a new record). Validates every
+    `relationship_id` against the real, already-stored `ValidatorRelationship`
+    it claims to summarize."""
+
+    def __init__(self, relationships: ValidatorRelationshipRepository) -> None:
+        self._relationships = relationships
+        self._by_id: dict[str, ExternalValidationAssessment] = {}
+
+    def add(self, assessment: ExternalValidationAssessment) -> None:
+        if assessment.assessment_id in self._by_id:
+            raise ValueError(f"assessment_id {assessment.assessment_id!r} already exists; assessments are permanent")
+        for relationship_id in assessment.relationship_ids:
+            relationship = self._relationships.get(relationship_id)
+            if relationship is None:
+                raise ValueError(
+                    f"ExternalValidationAssessment {assessment.assessment_id!r} references relationship_id "
+                    f"{relationship_id!r}, which does not exist"
+                )
+            if relationship.company_id != assessment.company_id:
+                raise ValueError(
+                    f"ExternalValidationAssessment {assessment.assessment_id!r} (company {assessment.company_id!r}) "
+                    f"references relationship {relationship_id!r} belonging to company {relationship.company_id!r}"
+                )
+            require_dependent_not_before_dependency(
+                dependent_publicly_available_at=assessment.as_of_time,
+                dependent_recorded_at=assessment.recorded_at,
+                dependency_publicly_available_at=relationship.publicly_available_at,
+                dependency_recorded_at=relationship.recorded_at,
+                dependent_label=f"ExternalValidationAssessment {assessment.assessment_id!r}",
+                dependency_label=f"its referenced relationship {relationship_id!r}",
+            )
+        self._by_id[assessment.assessment_id] = assessment
+
+    def get(self, assessment_id: str) -> Optional[ExternalValidationAssessment]:
+        return self._by_id.get(assessment_id)
+
+    def research_as_of(self, company_id: str, as_of: dt.datetime) -> tuple[ExternalValidationAssessment, ...]:
+        return tuple(
+            a for a in self._by_id.values() if a.company_id == company_id and a.as_of_time <= as_of
+        )
