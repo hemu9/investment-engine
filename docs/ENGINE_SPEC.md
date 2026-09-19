@@ -1209,6 +1209,23 @@ large guidance cut
 
 Reference classes must be point-in-time constructible where used historically.
 
+Preregister, before any historical case is examined (see §81.8 for the integrity requirements this binds):
+
+```text
+REFERENCE_CLASS_QUERY
+reference_question
+event_family
+matching_methodology
+candidate_case_universe
+inclusion_rule
+exclusion_rule
+minimum_data_rule
+success_rule_id
+candidate_classes
+materiality_threshold
+preregistered_at
+```
+
 Return:
 
 ```text
@@ -3589,7 +3606,16 @@ Evaluation partitions must also preserve creation, access/exposure history and `
 
 ## 81.8 Reference-class selection integrity
 
-Reference-class queries (§28-29) must record the ex-ante matching methodology, hierarchy/fallback rules, candidate classes considered where appropriate, inclusion and exclusion logic, sample sizes, time-window choice, selected class and rationale, point-in-time reconstructability, and sensitivity to other reasonable classes. Matching inputs used for a historical run must themselves be knowable at the original event time. The system must make cherry-picking detectable; the exact matching method and any shrinkage rule remain unresolved methodology decisions.
+Reference-class queries (§28-29) must record the ex-ante matching methodology, hierarchy/fallback rules, candidate classes considered where appropriate, inclusion and exclusion logic, sample sizes, time-window choice, selected class and rationale, point-in-time reconstructability, and sensitivity to other reasonable classes. Matching inputs used for a historical run must themselves be knowable at the original event time. The system must make cherry-picking detectable.
+
+The following bind the `REFERENCE_CLASS_QUERY` (§28) itself, not merely how a selection is later reported:
+
+- The historical case universe (`candidate_case_universe`) a query draws from must be defined and frozen as part of the ex-ante query — never arbitrarily assembled, extended or narrowed at selection time.
+- Success/failure evaluation must be bound to the query's own preregistered specification via an immutable `success_rule_id`; an outcome determination is valid evidence only for the specification whose success-rule identity it was evaluated under.
+- Any inclusion rule, exclusion rule or minimum-data rule that affects which cases are selected must have a typed, enforceable representation as part of the query — descriptive text alone does not satisfy this requirement.
+- An alternative-class `materiality_threshold`, if preregistered, is frozen as part of the query and must not be substituted after results are observed. If no threshold was preregistered, materiality remains explicitly unassessed rather than inferred after the fact.
+
+These requirements bind what must be preregistered and frozen, not how matching, weighting, shrinkage or minimum-sample sufficiency are ultimately decided: the exact matching method, any similarity weights, any shrinkage rule, and the default minimum sample-size policy all remain unresolved methodology decisions.
 
 ## 81.9 Scenario completeness and omitted risk
 
