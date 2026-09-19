@@ -33,11 +33,13 @@ from enum import Enum
 from typing import Any, Mapping, Optional, Protocol, Sequence
 
 from investment_engine._immutable import canonical_hash
+from investment_engine.point_in_time.metrics import MetricObservation
 from investment_engine.point_in_time.temporal import require_timezone_aware
 from investment_engine.research.claims import ResearchClaim
 from investment_engine.research.errors import SurvivalAssessmentValidationError
 from investment_engine.research.survival import (
     ConcernLevel,
+    DebtMaturity,
     DimensionAssessment,
     RunwayVsCatalystStatus,
     SurvivalAssessment,
@@ -49,6 +51,7 @@ from investment_engine.research.survival import (
     compute_near_term_debt_maturities,
     compute_runway_vs_catalyst,
     is_self_funding,
+    resolve_financial_facts_publicly_available_at,
 )
 from investment_engine.research.validation import ValidatorRelationship
 
@@ -95,6 +98,7 @@ class SurvivalAnalysisInputs:
     claims: tuple[ResearchClaim, ...]
     validator_relationships: tuple[ValidatorRelationship, ...]
     financial_facts: Optional[SurvivalFinancialFacts]
+    financial_facts_publicly_available_at: Optional[dt.datetime]
     cash_runway_months: Optional[float]
     is_self_funding: Optional[bool]
     near_term_debt_maturities: tuple
@@ -135,6 +139,34 @@ def _contains_disallowed_term(*texts: Optional[str]) -> bool:
         if text and _DISALLOWED_FREE_TEXT_PATTERN.search(text):
             return True
     return False
+
+
+def _canonical_debt_maturity(maturity: DebtMaturity) -> dict[str, Any]:
+    return {"amount": maturity.amount, "due_date": maturity.due_date.isoformat(), "description": maturity.description}
+
+
+def _canonical_financial_facts(facts: Optional[SurvivalFinancialFacts]) -> Optional[dict[str, Any]]:
+    """Round-2 correction: a lossless, order-independent, JSON-like
+    normalization of EVERY materially relevant field the semantic function
+    actually receives — raw cash/burn (not just the derived runway ratio),
+    the full debt-maturity schedule (sorted, so caller ordering is
+    irrelevant), and the catalyst horizon. Two `SurvivalFinancialFacts`
+    that differ in any of these must never normalize to the same value —
+    see `test_different_debt_maturity_schedule_changes_input_hash` and
+    `test_different_cash_and_burn_with_same_runway_ratio_changes_input_hash`."""
+    if facts is None:
+        return None
+    return {
+        "facts_as_of": facts.facts_as_of.isoformat(),
+        "cash_and_equivalents": facts.cash_and_equivalents,
+        "monthly_free_cash_flow": facts.monthly_free_cash_flow,
+        "catalyst_horizon_months": facts.catalyst_horizon_months,
+        "debt_maturities": sorted(
+            (_canonical_debt_maturity(m) for m in facts.debt_maturities),
+            key=lambda d: (d["due_date"], d["amount"], d["description"] or ""),
+        ),
+        "source_observation_ids": sorted(facts.source_observation_ids),
+    }
 
 
 def _validate_confidence(value: Any) -> tuple[bool, Optional[float]]:
@@ -326,6 +358,7 @@ class SurvivalRealityAssessor:
         claims: Sequence[ResearchClaim] = (),
         validator_relationships: Sequence[ValidatorRelationship] = (),
         financial_facts: Optional[SurvivalFinancialFacts] = None,
+        financial_observations: Sequence[MetricObservation] = (),
         as_of: dt.datetime,
         detected_at: dt.datetime,
         run_id: str,
@@ -362,11 +395,35 @@ class SurvivalRealityAssessor:
                     f"{relationship.company_id!r}, not the assessed company {company_id!r}"
                 )
 
-        if financial_facts is not None and financial_facts.facts_as_of > as_of.date():
-            raise SurvivalAssessmentValidationError(
-                f"SurvivalFinancialFacts are as of {financial_facts.facts_as_of}, which is after "
-                f"as_of={as_of} — future financial information cannot be used in a historical assessment"
-            )
+        # Round-2 correction: financial facts are gated on their own
+        # source MetricObservations' publicly_available_at, never on the
+        # economic facts_as_of measurement date (see survival.py's module
+        # docstring) — a Dec-31 balance is not knowable simply because
+        # Dec 31 has passed; it is knowable once its disclosing filing
+        # actually became public.
+        observations_by_id = {o.observation_id: o for o in financial_observations}
+        for observation in financial_observations:
+            if observation.publicly_available_at > as_of:
+                raise SurvivalAssessmentValidationError(
+                    f"MetricObservation {observation.observation_id!r} is not publicly available until "
+                    f"{observation.publicly_available_at}, which is after as_of={as_of}"
+                )
+            if observation.company_id != company_id:
+                raise SurvivalAssessmentValidationError(
+                    f"MetricObservation {observation.observation_id!r} belongs to company "
+                    f"{observation.company_id!r}, not the assessed company {company_id!r} — financial facts "
+                    "from an unrelated company can never back this assessment"
+                )
+
+        if financial_facts is not None:
+            missing = [oid for oid in financial_facts.source_observation_ids if oid not in observations_by_id]
+            if missing:
+                raise SurvivalAssessmentValidationError(
+                    f"SurvivalFinancialFacts reference source_observation_ids {missing}, which were not among "
+                    "the explicitly supplied financial_observations"
+                )
+
+        financial_facts_publicly_available_at = resolve_financial_facts_publicly_available_at(financial_facts, observations_by_id)
 
         claims_by_id = {c.claim_id: c for c in claims}
         relationships_by_id = {r.relationship_id: r for r in validator_relationships}
@@ -380,17 +437,25 @@ class SurvivalRealityAssessor:
         catalyst_horizon = financial_facts.catalyst_horizon_months if financial_facts else None
         runway_vs_catalyst = compute_runway_vs_catalyst(cash_runway_months, catalyst_horizon)
 
+        # Round-2 correction: the hash must represent the COMPLETE
+        # canonical input to the semantic step — previously it only
+        # covered the derived cash_runway_months/is_self_funding/
+        # runway_vs_catalyst_status, so two genuinely different raw
+        # cash/burn/debt-maturity/provenance inputs that happened to
+        # produce the same derived ratio silently shared one hash.
         input_hash = canonical_hash({
             "claim_ids": sorted(claims_by_id),
             "validator_relationship_ids": sorted(relationships_by_id),
-            "cash_runway_months": cash_runway_months,
-            "is_self_funding": self_funding,
-            "runway_vs_catalyst_status": runway_vs_catalyst.value,
+            "financial_facts": _canonical_financial_facts(financial_facts),
+            "financial_facts_publicly_available_at": (
+                financial_facts_publicly_available_at.isoformat() if financial_facts_publicly_available_at else None
+            ),
         })
 
         inputs = SurvivalAnalysisInputs(
             claims=tuple(claims), validator_relationships=tuple(validator_relationships),
-            financial_facts=financial_facts, cash_runway_months=cash_runway_months,
+            financial_facts=financial_facts, financial_facts_publicly_available_at=financial_facts_publicly_available_at,
+            cash_runway_months=cash_runway_months,
             is_self_funding=self_funding, near_term_debt_maturities=near_term_maturities,
             runway_vs_catalyst_status=runway_vs_catalyst,
         )
@@ -437,6 +502,7 @@ class SurvivalRealityAssessor:
             status_rationale=parsed["status_rationale"],
             dimensions=tuple(dimensions),
             financial_facts=financial_facts,
+            financial_facts_publicly_available_at=financial_facts_publicly_available_at,
             cash_runway_months=cash_runway_months,
             is_self_funding=self_funding,
             near_term_debt_maturities=near_term_maturities,

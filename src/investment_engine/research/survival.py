@@ -40,6 +40,27 @@ allowlist has no field for any of them; there is no code path by which
 semantic-function output can alter a number this module already computed
 deterministically. When the required facts are missing, the deterministic
 functions return `None`/`UNKNOWN` rather than fabricating an estimate.
+
+Round-2 correction — financial-fact availability vs. economic measurement
+date: `SurvivalFinancialFacts.facts_as_of` is the ECONOMIC measurement
+date (e.g. a balance-sheet date) — it does NOT establish when those facts
+became knowable to research. A cash balance measured December 31 and
+first disclosed in a filing made public February 15 is not knowable on
+January 15, even though its own `facts_as_of` is in the past relative to
+that date. Per this codebase's existing typed-observation precedent
+(`point_in_time.metrics.MetricObservation`, which already separates
+`effective_at` from `publicly_available_at` and carries full source/chunk
+provenance), `SurvivalFinancialFacts.source_observation_ids` references
+real `MetricObservation`s BY ID — composition, not a parallel provenance
+abstraction — and `resolve_financial_facts_publicly_available_at` derives
+the actual point-in-time gate from those observations' own
+`publicly_available_at` (the max across all cited observations, mirroring
+`ValidatorRelationship.publicly_available_at`'s "max of cited claims"
+convention from the previous slice). `survival_analyst.py`'s eager
+point-in-time checks gate on THIS resolved value — and, per-observation,
+on each observation's own `publicly_available_at` — never on
+`facts_as_of`. `facts_as_of` remains stored, unchanged by publication
+timing, purely as descriptive economic context.
 """
 
 from __future__ import annotations
@@ -49,8 +70,9 @@ import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
+from typing import Mapping, Optional
 
+from investment_engine.point_in_time.metrics import MetricObservation, MetricObservationRepository
 from investment_engine.point_in_time.temporal import (
     require_dependent_not_before_dependency,
     require_timezone_aware,
@@ -137,15 +159,30 @@ class DebtMaturity:
 @dataclass(frozen=True)
 class SurvivalFinancialFacts:
     """The explicit, caller-supplied typed financial facts this role uses
-    for deterministic arithmetic. Every field is optional and independent
-    — a caller with only some of these facts supplies only those, and the
-    deterministic functions below honestly return `None`/`UNKNOWN` for
-    whatever cannot be computed, rather than inventing an estimate for a
-    missing one. This is deliberately NOT a full financial model (per the
-    kickoff's explicit "do not build a full financial model merely to
-    satisfy this slice") — just enough typed structure for cash-runway and
-    near-term-maturity arithmetic to be genuine arithmetic rather than LLM
-    guesswork.
+    for deterministic arithmetic. Every numeric field is optional and
+    independent — a caller with only some of these facts supplies only
+    those, and the deterministic functions below honestly return
+    `None`/`UNKNOWN` for whatever cannot be computed, rather than
+    inventing an estimate for a missing one. This is deliberately NOT a
+    full financial model (per the kickoff's explicit "do not build a full
+    financial model merely to satisfy this slice") — just enough typed
+    structure for cash-runway and near-term-maturity arithmetic to be
+    genuine arithmetic rather than LLM guesswork.
+
+    `facts_as_of` is the ECONOMIC measurement date only (see module
+    docstring's round-2 correction) — never used as a point-in-time gate.
+    `source_observation_ids` is the actual provenance/availability
+    mechanism: real `MetricObservation` ids (resolved against an
+    explicitly-supplied set in `survival_analyst.py`, and independently
+    re-verified at repository storage time) whose own `publicly_available_at`
+    values establish when these facts actually became knowable to
+    research. Required non-empty whenever a reported financial fact
+    (`cash_and_equivalents`, `monthly_free_cash_flow`, or
+    `debt_maturities`) is populated — mirroring `ValidatorRelationship
+    .source_ids`'s "no evidence-free record" rule. `catalyst_horizon_months`
+    is deliberately exempt: it is an analytical assumption about catalyst
+    timing, not a reported/measured financial fact, so no `MetricObservation`
+    could plausibly back it.
     """
 
     facts_as_of: dt.date
@@ -153,6 +190,7 @@ class SurvivalFinancialFacts:
     monthly_free_cash_flow: Optional[float] = None
     debt_maturities: tuple[DebtMaturity, ...] = ()
     catalyst_horizon_months: Optional[float] = None
+    source_observation_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.facts_as_of, dt.date):
@@ -167,6 +205,33 @@ class SurvivalFinancialFacts:
             if not isinstance(self.catalyst_horizon_months, (int, float)) or isinstance(self.catalyst_horizon_months, bool) or not math.isfinite(self.catalyst_horizon_months) or self.catalyst_horizon_months <= 0:
                 raise ValueError(f"catalyst_horizon_months must be None or a finite positive number, got {self.catalyst_horizon_months!r}")
         object.__setattr__(self, "debt_maturities", tuple(self.debt_maturities))
+        object.__setattr__(self, "source_observation_ids", tuple(self.source_observation_ids))
+        if (
+            (self.cash_and_equivalents is not None or self.monthly_free_cash_flow is not None or self.debt_maturities)
+            and not self.source_observation_ids
+        ):
+            raise ValueError(
+                "source_observation_ids must be non-empty whenever cash_and_equivalents, "
+                "monthly_free_cash_flow, or debt_maturities is populated — a reported financial fact must "
+                "be traceable to a real MetricObservation, never asserted without provenance"
+            )
+
+
+def resolve_financial_facts_publicly_available_at(
+    facts: Optional[SurvivalFinancialFacts], observations_by_id: Mapping[str, MetricObservation],
+) -> Optional[dt.datetime]:
+    """The actual point-in-time gate for `SurvivalFinancialFacts` (round-2
+    correction) — the max `publicly_available_at` across every observation
+    `facts.source_observation_ids` cites, mirroring
+    `ValidatorRelationship.publicly_available_at`'s "max of cited claims"
+    convention. `None` when there is nothing to resolve (no facts, or a
+    facts object that only carries the un-sourced `catalyst_horizon_months`
+    assumption) — never defaulted to "now" or to `facts_as_of`. Callers
+    must have already verified every id in `source_observation_ids`
+    resolves within `observations_by_id` before calling this."""
+    if facts is None or not facts.source_observation_ids:
+        return None
+    return max(observations_by_id[observation_id].publicly_available_at for observation_id in facts.source_observation_ids)
 
 
 def compute_cash_runway_months(facts: Optional[SurvivalFinancialFacts]) -> Optional[float]:
@@ -273,6 +338,7 @@ class SurvivalAssessment:
     # Deterministic-only fields (see module docstring) — never populated
     # from raw semantic-function output.
     financial_facts: Optional[SurvivalFinancialFacts]
+    financial_facts_publicly_available_at: Optional[dt.datetime]
     cash_runway_months: Optional[float]
     is_self_funding: Optional[bool]
     near_term_debt_maturities: tuple[DebtMaturity, ...]
@@ -307,6 +373,8 @@ class SurvivalAssessment:
         require_timezone_aware("detected_at", self.detected_at)
         require_timezone_aware("ingested_at", self.ingested_at)
         require_timezone_aware("recorded_at", self.recorded_at)
+        if self.financial_facts_publicly_available_at is not None:
+            require_timezone_aware("financial_facts_publicly_available_at", self.financial_facts_publicly_available_at)
         if not isinstance(self.survival_status, SurvivalStatus):
             raise ValueError(f"survival_status must be a SurvivalStatus member, got {self.survival_status!r}")
         if self.survival_status is not SurvivalStatus.UNKNOWN and (not self.status_rationale or not self.status_rationale.strip()):
@@ -376,14 +444,21 @@ class InMemorySurvivalAssessmentRepository(SurvivalAssessmentRepository):
     `research_as_of` filters directly on each record's own `as_of_time`,
     never exposing one whose `as_of_time` is after the query's `as_of`."""
 
-    def __init__(self, claims: ResearchClaimRepository, validator_relationships: ValidatorRelationshipRepository) -> None:
+    def __init__(
+        self, claims: ResearchClaimRepository, validator_relationships: ValidatorRelationshipRepository,
+        metric_observations: MetricObservationRepository,
+    ) -> None:
         self._claims = claims
         self._validator_relationships = validator_relationships
+        self._metric_observations = metric_observations
         self._by_id: dict[str, SurvivalAssessment] = {}
 
     def add(self, assessment: SurvivalAssessment) -> None:
         if assessment.assessment_id in self._by_id:
             raise ValueError(f"assessment_id {assessment.assessment_id!r} already exists; assessments are permanent")
+
+        if assessment.financial_facts is not None:
+            self._validate_financial_facts(assessment)
 
         claim_ids = {
             claim_id
@@ -432,6 +507,51 @@ class InMemorySurvivalAssessmentRepository(SurvivalAssessmentRepository):
             )
 
         self._by_id[assessment.assessment_id] = assessment
+
+    def _validate_financial_facts(self, assessment: SurvivalAssessment) -> None:
+        """Round-2 correction, defense-in-depth: re-verify every
+        `source_observation_id` against the real `MetricObservationRepository`
+        — mirroring every other Phase 5 repository's "eagerly checked in
+        the analyst, re-verified at storage" pattern. Never trusts the
+        `SurvivalAssessment`'s own already-computed
+        `financial_facts_publicly_available_at` — recomputes it from the
+        real observations and requires an exact match, so a caller
+        constructing a `SurvivalAssessment` directly (bypassing
+        `SurvivalRealityAssessor`) cannot smuggle a stale or
+        earlier-than-true availability timestamp past storage."""
+        facts = assessment.financial_facts
+        assert facts is not None
+        observations_by_id: dict[str, MetricObservation] = {}
+        for observation_id in facts.source_observation_ids:
+            observation = self._metric_observations.get(observation_id)
+            if observation is None:
+                raise ValueError(
+                    f"SurvivalAssessment {assessment.assessment_id!r}'s financial_facts reference "
+                    f"source_observation_id {observation_id!r}, which does not exist"
+                )
+            if observation.company_id != assessment.company_id:
+                raise ValueError(
+                    f"SurvivalAssessment {assessment.assessment_id!r} (company {assessment.company_id!r}) "
+                    f"references financial MetricObservation {observation_id!r} belonging to company "
+                    f"{observation.company_id!r} — financial facts from an unrelated company can never "
+                    "back this assessment"
+                )
+            require_dependent_not_before_dependency(
+                dependent_publicly_available_at=assessment.as_of_time,
+                dependent_recorded_at=assessment.recorded_at,
+                dependency_publicly_available_at=observation.publicly_available_at,
+                dependency_recorded_at=observation.recorded_at,
+                dependent_label=f"SurvivalAssessment {assessment.assessment_id!r}",
+                dependency_label=f"its financial MetricObservation {observation_id!r}",
+            )
+            observations_by_id[observation_id] = observation
+        recomputed = resolve_financial_facts_publicly_available_at(facts, observations_by_id)
+        if recomputed != assessment.financial_facts_publicly_available_at:
+            raise ValueError(
+                f"SurvivalAssessment {assessment.assessment_id!r}'s financial_facts_publicly_available_at "
+                f"({assessment.financial_facts_publicly_available_at}) does not match what its cited "
+                f"MetricObservations actually establish ({recomputed})"
+            )
 
     def get(self, assessment_id: str) -> Optional[SurvivalAssessment]:
         return self._by_id.get(assessment_id)

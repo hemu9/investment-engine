@@ -19,16 +19,25 @@ from investment_engine.research import (
     AssessmentLevel,
     ConcernLevel,
     DebtMaturity,
+    DimensionAssessment,
     RunwayVsCatalystStatus,
+    SurvivalAssessment,
     SurvivalAssessmentValidationError,
     SurvivalDimension,
     SurvivalFinancialFacts,
     SurvivalRejectionReason,
     SurvivalStatus,
 )
-from tests.research.survival_fixtures import add_fact_claim, add_validator_relationship, new_survival_bundle, utc
+from tests.research.survival_fixtures import (
+    add_fact_claim,
+    add_financial_observation,
+    add_validator_relationship,
+    new_survival_bundle,
+    utc,
+)
 
 _MODEL_KWARGS = dict(model_name="test-llm", model_version="v1", prompt_version="p1")
+_OBS_SEQ = iter(range(1, 1_000_000))
 
 
 def _dims(overrides=None):
@@ -45,10 +54,17 @@ def _output(*, status=SurvivalStatus.PASS.value, status_rationale="Adequate liqu
     return out
 
 
-def _assess(bundle, *, claims=(), validator_relationships=(), financial_facts=None, as_of=None, run_id="run-1", **overrides):
+def _assess(
+    bundle, *, claims=(), validator_relationships=(), financial_facts=None, financial_observations=None,
+    as_of=None, run_id="run-1", **overrides,
+):
     kwargs = dict(
         company_id="COMPANY-1", security_id="SEC-1", claims=claims, validator_relationships=validator_relationships,
-        financial_facts=financial_facts, as_of=as_of or utc(2025, 3, 3), detected_at=as_of or utc(2025, 3, 3),
+        financial_facts=financial_facts,
+        financial_observations=(
+            financial_observations if financial_observations is not None else bundle.get("financial_observations", [])
+        ),
+        as_of=as_of or utc(2025, 3, 3), detected_at=as_of or utc(2025, 3, 3),
         run_id=run_id, methodology_version="methodology_v2.2",
     )
     kwargs.update(_MODEL_KWARGS)
@@ -56,9 +72,27 @@ def _assess(bundle, *, claims=(), validator_relationships=(), financial_facts=No
     return bundle["assessor"].assess(**kwargs)
 
 
-def _facts(**overrides):
+def _facts(bundle, *, publicly_available_at=None, effective_at=None, **overrides):
+    """Builds a `SurvivalFinancialFacts` for tests that don't care about
+    the exact provenance mechanics (see `FinancialFactsProvenanceTests`
+    for tests that do) — auto-creates one backing `MetricObservation`,
+    published well before this file's default `as_of` (utc(2025, 3, 3)),
+    whenever a reported financial fact is present."""
     defaults = dict(facts_as_of=dt.date(2025, 3, 1))
     defaults.update(overrides)
+    needs_provenance = (
+        defaults.get("cash_and_equivalents") is not None
+        or defaults.get("monthly_free_cash_flow") is not None
+        or defaults.get("debt_maturities")
+    )
+    if needs_provenance and "source_observation_ids" not in overrides:
+        facts_as_of = defaults["facts_as_of"]
+        observation = add_financial_observation(
+            bundle, f"FIN-OBS-{next(_OBS_SEQ)}", "FIN-FACTS", 0.0,
+            effective_at=effective_at or utc(facts_as_of.year, facts_as_of.month, facts_as_of.day),
+            publicly_available_at=publicly_available_at or utc(2025, 3, 1),
+        )
+        defaults["source_observation_ids"] = (observation.observation_id,)
     return SurvivalFinancialFacts(**defaults)
 
 
@@ -72,7 +106,7 @@ class HealthyCompanyTests(unittest.TestCase):
                 SurvivalDimension.FREE_CASH_FLOW_OR_BURN: {"concern_level": ConcernLevel.LOW.value, "rationale": "Positive free cash flow."},
             },
         ))
-        facts = _facts(cash_and_equivalents=500.0, monthly_free_cash_flow=10.0)
+        facts = _facts(bundle, cash_and_equivalents=500.0, monthly_free_cash_flow=10.0)
         result = _assess(bundle, financial_facts=facts)
 
         self.assertEqual(result.assessment.survival_status, SurvivalStatus.PASS)
@@ -85,7 +119,7 @@ class RunwayBurnTests(unittest.TestCase):
         bundle = new_survival_bundle(lambda inputs: _output(
             dims_overrides={SurvivalDimension.CASH_RUNWAY: {"concern_level": ConcernLevel.LOW.value, "rationale": "36 months of runway against burn."}},
         ))
-        facts = _facts(cash_and_equivalents=360.0, monthly_free_cash_flow=-10.0)
+        facts = _facts(bundle, cash_and_equivalents=360.0, monthly_free_cash_flow=-10.0)
         result = _assess(bundle, financial_facts=facts)
 
         self.assertAlmostEqual(result.assessment.cash_runway_months, 36.0)
@@ -95,7 +129,7 @@ class RunwayBurnTests(unittest.TestCase):
             status=SurvivalStatus.WATCH.value, status_rationale="Runway is short relative to burn.",
             dims_overrides={SurvivalDimension.CASH_RUNWAY: {"concern_level": ConcernLevel.HIGH.value, "rationale": "Only 2 months of runway remain."}},
         ))
-        facts = _facts(cash_and_equivalents=20.0, monthly_free_cash_flow=-10.0)
+        facts = _facts(bundle, cash_and_equivalents=20.0, monthly_free_cash_flow=-10.0)
         result = _assess(bundle, financial_facts=facts)
 
         self.assertAlmostEqual(result.assessment.cash_runway_months, 2.0)
@@ -110,7 +144,7 @@ class RunwayBurnTests(unittest.TestCase):
 
     def test_deterministic_runway_arithmetic_cannot_be_changed_by_llm_output(self) -> None:
         bundle = new_survival_bundle(lambda inputs: {**_output(), "cash_runway_months": 999.0})
-        facts = _facts(cash_and_equivalents=100.0, monthly_free_cash_flow=-10.0)
+        facts = _facts(bundle, cash_and_equivalents=100.0, monthly_free_cash_flow=-10.0)
 
         with self.assertRaises(SurvivalAssessmentValidationError):
             _assess(bundle, financial_facts=facts)
@@ -175,7 +209,7 @@ class DebtTests(unittest.TestCase):
             status=SurvivalStatus.WATCH.value, status_rationale="A large maturity is due within the year.",
             dims_overrides={SurvivalDimension.DEBT_MATURITIES: {"concern_level": ConcernLevel.HIGH.value, "rationale": "A $200M note matures in 5 months with no refinancing yet arranged."}},
         ))
-        facts = _facts(debt_maturities=(DebtMaturity(amount=200.0, due_date=dt.date(2025, 8, 1)),))
+        facts = _facts(bundle, debt_maturities=(DebtMaturity(amount=200.0, due_date=dt.date(2025, 8, 1)),))
         result = _assess(bundle, financial_facts=facts, as_of=utc(2025, 3, 3))
 
         self.assertEqual(len(result.assessment.near_term_debt_maturities), 1)
@@ -266,7 +300,7 @@ class CapexCatalystTests(unittest.TestCase):
             status=SurvivalStatus.WATCH.value, status_rationale="Runway does not cover the known catalyst horizon.",
             dims_overrides={SurvivalDimension.ABILITY_TO_REACH_NEXT_MAJOR_CATALYST: {"concern_level": ConcernLevel.HIGH.value, "rationale": "12 months of runway against an 18-month catalyst horizon."}},
         ))
-        facts = _facts(cash_and_equivalents=120.0, monthly_free_cash_flow=-10.0, catalyst_horizon_months=18.0)
+        facts = _facts(bundle, cash_and_equivalents=120.0, monthly_free_cash_flow=-10.0, catalyst_horizon_months=18.0)
         result = _assess(bundle, financial_facts=facts)
 
         self.assertEqual(result.assessment.runway_vs_catalyst_status, RunwayVsCatalystStatus.INSUFFICIENT)
@@ -275,7 +309,7 @@ class CapexCatalystTests(unittest.TestCase):
         bundle = new_survival_bundle(lambda inputs: _output(
             dims_overrides={SurvivalDimension.ABILITY_TO_REACH_NEXT_MAJOR_CATALYST: {"concern_level": ConcernLevel.UNKNOWN.value}},
         ))
-        facts = _facts(cash_and_equivalents=120.0, monthly_free_cash_flow=-10.0)
+        facts = _facts(bundle, cash_and_equivalents=120.0, monthly_free_cash_flow=-10.0)
         result = _assess(bundle, financial_facts=facts)
 
         self.assertEqual(result.assessment.runway_vs_catalyst_status, RunwayVsCatalystStatus.UNKNOWN)
@@ -311,8 +345,12 @@ class ExternalValidationSeparationTests(unittest.TestCase):
 
 class PointInTimeTests(unittest.TestCase):
     def test_later_financing_facts_do_not_leak_backward(self) -> None:
+        # Round-2: the gate is the backing MetricObservation's own
+        # publicly_available_at, not facts_as_of — see
+        # FinancialFactsProvenanceTests for the dedicated regression tests
+        # distinguishing the two.
         bundle = new_survival_bundle(lambda inputs: _output())
-        future_facts = _facts(facts_as_of=dt.date(2025, 3, 10), cash_and_equivalents=1000.0, monthly_free_cash_flow=10.0)
+        future_facts = _facts(bundle, cash_and_equivalents=1000.0, monthly_free_cash_flow=10.0, publicly_available_at=utc(2025, 3, 10))
 
         with self.assertRaises(SurvivalAssessmentValidationError):
             _assess(bundle, financial_facts=future_facts, as_of=utc(2025, 3, 1))
@@ -368,7 +406,7 @@ class LLMBoundaryTests(unittest.TestCase):
 class DeterminismTests(unittest.TestCase):
     def test_deterministic_calculation_and_storage(self) -> None:
         bundle = new_survival_bundle(lambda inputs: _output())
-        facts = _facts(cash_and_equivalents=100.0, monthly_free_cash_flow=-25.0)
+        facts = _facts(bundle, cash_and_equivalents=100.0, monthly_free_cash_flow=-25.0)
         result = _assess(bundle, financial_facts=facts, run_id="run-xyz")
 
         self.assertAlmostEqual(result.assessment.cash_runway_months, 4.0)
@@ -379,7 +417,7 @@ class DeterminismTests(unittest.TestCase):
         bundle = new_survival_bundle(lambda inputs: _output())
         claim_a = add_fact_claim(bundle, "CLAIM-A", "DOC-A", "Fact A.", publicly_available_at=utc(2025, 3, 1))
         claim_b = add_fact_claim(bundle, "CLAIM-B", "DOC-B", "Fact B.", publicly_available_at=utc(2025, 3, 1))
-        facts = _facts(cash_and_equivalents=100.0, monthly_free_cash_flow=-10.0)
+        facts = _facts(bundle, cash_and_equivalents=100.0, monthly_free_cash_flow=-10.0)
 
         first = _assess(bundle, claims=[claim_a, claim_b], financial_facts=facts, run_id="run-order-1")
         second = _assess(bundle, claims=[claim_b, claim_a], financial_facts=facts, run_id="run-order-2")
@@ -387,6 +425,151 @@ class DeterminismTests(unittest.TestCase):
         self.assertEqual(first.assessment.cash_runway_months, second.assessment.cash_runway_months)
         self.assertEqual(first.assessment.is_self_funding, second.assessment.is_self_funding)
         self.assertEqual(first.assessment.runway_vs_catalyst_status, second.assessment.runway_vs_catalyst_status)
+
+
+class FinancialFactsProvenanceTests(unittest.TestCase):
+    """Round-2 correction: `facts_as_of` (the economic measurement date)
+    must never be used as the point-in-time gate — only a backing
+    `MetricObservation`'s own `publicly_available_at` may establish when a
+    financial fact actually became knowable to research."""
+
+    def _dec31_facts_and_observation(self, *, publicly_available_at: dt.datetime):
+        observation = add_financial_observation(
+            self.bundle, "OBS-CASH", "CASH", 500.0, effective_at=utc(2024, 12, 31), publicly_available_at=publicly_available_at,
+        )
+        facts = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2024, 12, 31), cash_and_equivalents=500.0, monthly_free_cash_flow=-10.0,
+            source_observation_ids=(observation.observation_id,),
+        )
+        return facts, observation
+
+    def setUp(self) -> None:
+        self.bundle = new_survival_bundle(lambda inputs: _output())
+
+    def test_dec31_fact_published_feb15_is_rejected_in_jan15_run(self) -> None:
+        facts, observation = self._dec31_facts_and_observation(publicly_available_at=utc(2025, 2, 15))
+
+        with self.assertRaises(SurvivalAssessmentValidationError):
+            _assess(self.bundle, financial_facts=facts, financial_observations=[observation], as_of=utc(2025, 1, 15))
+
+    def test_same_fact_is_accepted_after_publication(self) -> None:
+        facts, observation = self._dec31_facts_and_observation(publicly_available_at=utc(2025, 2, 15))
+
+        result = _assess(self.bundle, financial_facts=facts, financial_observations=[observation], as_of=utc(2025, 2, 20), run_id="run-after")
+
+        self.assertEqual(result.assessment.financial_facts_publicly_available_at, utc(2025, 2, 15))
+        self.assertAlmostEqual(result.assessment.cash_runway_months, 50.0)
+
+    def test_economic_measurement_date_remains_dec31_after_publication(self) -> None:
+        facts, observation = self._dec31_facts_and_observation(publicly_available_at=utc(2025, 2, 15))
+
+        result = _assess(self.bundle, financial_facts=facts, financial_observations=[observation], as_of=utc(2025, 2, 20), run_id="run-after")
+
+        self.assertEqual(result.assessment.financial_facts.facts_as_of, dt.date(2024, 12, 31))
+
+    def test_facts_belonging_to_another_company_are_rejected(self) -> None:
+        observation = add_financial_observation(
+            self.bundle, "OBS-CASH", "CASH", 500.0, company_id="COMPANY-2",
+            effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1),
+        )
+        facts = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2024, 12, 31), cash_and_equivalents=500.0, monthly_free_cash_flow=-10.0,
+            source_observation_ids=(observation.observation_id,),
+        )
+
+        with self.assertRaises(SurvivalAssessmentValidationError):
+            _assess(self.bundle, financial_facts=facts, financial_observations=[observation], as_of=utc(2025, 3, 1))
+
+    def test_future_source_observation_cannot_leak_backward_at_repository_storage(self) -> None:
+        # Defense-in-depth: constructing a SurvivalAssessment directly
+        # (bypassing SurvivalRealityAssessor) with a future-dated financial
+        # MetricObservation must still be rejected at storage time.
+        facts, observation = self._dec31_facts_and_observation(publicly_available_at=utc(2025, 6, 1))
+        assessment = SurvivalAssessment(
+            assessment_id="direct-1", run_id="direct-run", methodology_version="methodology_v2.2",
+            company_id="COMPANY-1", security_id="SEC-1",
+            survival_status=SurvivalStatus.UNKNOWN, status_rationale=None,
+            dimensions=tuple(
+                DimensionAssessment(
+                    dimension=dimension, concern_level=ConcernLevel.UNKNOWN, rationale=None,
+                    supporting_evidence_claim_ids=(), counterevidence_claim_ids=(),
+                )
+                for dimension in SurvivalDimension
+            ),
+            financial_facts=facts, financial_facts_publicly_available_at=utc(2025, 6, 1),
+            cash_runway_months=50.0, is_self_funding=False, near_term_debt_maturities=(),
+            runway_vs_catalyst_status=RunwayVsCatalystStatus.UNKNOWN,
+            referenced_validator_relationship_ids=(), unknowns=(), falsifier=None, confidence=None,
+            as_of_time=utc(2025, 1, 15), detected_at=utc(2025, 1, 15), ingested_at=utc(2025, 1, 15), recorded_at=utc(2025, 1, 15),
+        )
+
+        with self.assertRaises(ValueError):
+            self.bundle["assessments"].add(assessment)
+
+
+class InputHashCompletenessTests(unittest.TestCase):
+    """Round-2 correction: the input hash must represent the complete
+    canonical input to the semantic step — previously it covered only the
+    derived cash_runway_months/is_self_funding/runway_vs_catalyst_status,
+    so two materially different raw inputs could silently share one hash."""
+
+    def test_different_debt_maturity_schedule_changes_input_hash(self) -> None:
+        bundle = new_survival_bundle(lambda inputs: _output())
+        observation = add_financial_observation(bundle, "OBS-CASH", "CASH", 100.0, effective_at=utc(2025, 1, 1), publicly_available_at=utc(2025, 2, 1))
+        facts_a = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2025, 1, 1), cash_and_equivalents=100.0, monthly_free_cash_flow=-10.0,
+            debt_maturities=(DebtMaturity(amount=50.0, due_date=dt.date(2025, 6, 1)),),
+            source_observation_ids=(observation.observation_id,),
+        )
+        facts_b = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2025, 1, 1), cash_and_equivalents=100.0, monthly_free_cash_flow=-10.0,
+            debt_maturities=(DebtMaturity(amount=75.0, due_date=dt.date(2025, 7, 1)),),
+            source_observation_ids=(observation.observation_id,),
+        )
+
+        result_a = _assess(bundle, financial_facts=facts_a, financial_observations=[observation], run_id="run-a")
+        result_b = _assess(bundle, financial_facts=facts_b, financial_observations=[observation], run_id="run-b")
+
+        self.assertNotEqual(result_a.input_hash, result_b.input_hash)
+
+    def test_different_cash_and_burn_with_same_runway_ratio_changes_input_hash(self) -> None:
+        bundle = new_survival_bundle(lambda inputs: _output())
+        observation = add_financial_observation(bundle, "OBS-CASH", "CASH", 100.0, effective_at=utc(2025, 1, 1), publicly_available_at=utc(2025, 2, 1))
+        facts_a = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2025, 1, 1), cash_and_equivalents=100.0, monthly_free_cash_flow=-10.0,
+            source_observation_ids=(observation.observation_id,),
+        )
+        facts_b = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2025, 1, 1), cash_and_equivalents=200.0, monthly_free_cash_flow=-20.0,
+            source_observation_ids=(observation.observation_id,),
+        )
+
+        result_a = _assess(bundle, financial_facts=facts_a, financial_observations=[observation], run_id="run-a")
+        result_b = _assess(bundle, financial_facts=facts_b, financial_observations=[observation], run_id="run-b")
+
+        self.assertEqual(result_a.assessment.cash_runway_months, result_b.assessment.cash_runway_months)
+        self.assertNotEqual(result_a.input_hash, result_b.input_hash)
+
+    def test_irrelevant_ordering_produces_the_same_input_hash(self) -> None:
+        bundle = new_survival_bundle(lambda inputs: _output())
+        observation = add_financial_observation(bundle, "OBS-CASH", "CASH", 100.0, effective_at=utc(2025, 1, 1), publicly_available_at=utc(2025, 2, 1))
+        claim_a = add_fact_claim(bundle, "CLAIM-A", "DOC-A", "Fact A.", publicly_available_at=utc(2025, 2, 1))
+        claim_b = add_fact_claim(bundle, "CLAIM-B", "DOC-B", "Fact B.", publicly_available_at=utc(2025, 2, 1))
+        maturity_1 = DebtMaturity(amount=50.0, due_date=dt.date(2025, 6, 1))
+        maturity_2 = DebtMaturity(amount=75.0, due_date=dt.date(2025, 7, 1))
+        facts = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2025, 1, 1), cash_and_equivalents=100.0, monthly_free_cash_flow=-10.0,
+            debt_maturities=(maturity_1, maturity_2), source_observation_ids=(observation.observation_id,),
+        )
+        facts_reordered = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2025, 1, 1), cash_and_equivalents=100.0, monthly_free_cash_flow=-10.0,
+            debt_maturities=(maturity_2, maturity_1), source_observation_ids=(observation.observation_id,),
+        )
+
+        first = _assess(bundle, claims=[claim_a, claim_b], financial_facts=facts, financial_observations=[observation], run_id="run-order-a")
+        second = _assess(bundle, claims=[claim_b, claim_a], financial_facts=facts_reordered, financial_observations=[observation], run_id="run-order-b")
+
+        self.assertEqual(first.input_hash, second.input_hash)
 
 
 if __name__ == "__main__":
