@@ -71,6 +71,23 @@ class SurvivalAssessmentValidationError(ResearchError, ValueError):
     """
 
 
+class AdversarialAnalysisValidationError(ResearchError, ValueError):
+    """Raised when either (a) a caller-supplied input to the Adversarial
+    Analyst violates a hard contract before any semantic call is made — a
+    `ResearchClaim`/`ExpectationsInterpretation`/`ValidatorRelationship`/
+    `SurvivalAssessment` not yet knowable as of the analysis's own `as_of`
+    cutoff, or belonging to an unrelated company/security than the
+    targeted `CausalAnalysis` — or (b) raw semantic-interpretation output
+    does not have the minimum required top-level shape (not a mapping, a
+    non-list `challenges`/`unknowns` field, or an unrecognized top-level
+    field — including any field shaped like a recommendation, since none
+    is ever allowlisted). An individual invented target edge, invented
+    claim/context reference, invalid challenge type/evidence status, or
+    out-of-range confidence value is NOT raised as this exception — see
+    `RejectedItem` for that itemized, non-fatal path.
+    """
+
+
 class CausalAnalysisValidationError(ResearchError, ValueError):
     """Raised when either (a) a caller-supplied input to the Causal
     Analyst violates a hard contract before any semantic call is even

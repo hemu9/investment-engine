@@ -44,6 +44,7 @@ from investment_engine.research.claims import (
     ResearchClaimRepository,
 )
 from investment_engine.research.errors import (
+    AdversarialAnalysisValidationError,
     CausalAnalysisValidationError,
     ExpectationsInterpretationValidationError,
     ResearchError,
@@ -115,6 +116,22 @@ from investment_engine.research.survival_analyst import (
     SurvivalRejectionReason,
     SurvivalSemanticFn,
 )
+from investment_engine.research.adversarial import (
+    AdversarialChallenge,
+    AdversarialChallengeRepository,
+    ChallengeEvidenceStatus,
+    ChallengeType,
+    InMemoryAdversarialChallengeRepository,
+    context_association_mismatch_reason,
+)
+from investment_engine.research.adversarial_analyst import (
+    AdversarialAnalysisInputs,
+    AdversarialAnalysisResult,
+    AdversarialAnalyst,
+    AdversarialRejectionReason,
+    AdversarialSemanticFn,
+)
+from investment_engine.research.adversarial_analyst import RejectedItem as AdversarialRejectedItem
 
 __all__ = [
     "EvidenceReference",
@@ -193,4 +210,17 @@ __all__ = [
     "SurvivalRejectionReason",
     "SurvivalSemanticFn",
     "SurvivalRejectedReference",
+    "AdversarialAnalysisValidationError",
+    "AdversarialChallenge",
+    "AdversarialChallengeRepository",
+    "InMemoryAdversarialChallengeRepository",
+    "ChallengeType",
+    "ChallengeEvidenceStatus",
+    "context_association_mismatch_reason",
+    "AdversarialAnalyst",
+    "AdversarialAnalysisInputs",
+    "AdversarialAnalysisResult",
+    "AdversarialRejectionReason",
+    "AdversarialSemanticFn",
+    "AdversarialRejectedItem",
 ]
