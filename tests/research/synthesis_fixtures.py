@@ -33,7 +33,7 @@ def new_synthesis_bundle(semantic_fn):
     bundle = new_adversarial_bundle(lambda inputs: {"challenges": [], "unknowns": []})
     syntheses = InMemoryResearchSynthesisRepository(
         bundle["claims"], bundle["analyses"], bundle["interpretations"], bundle["validation_assessments"],
-        bundle["survival_assessments"], bundle["adversarial_assessments"],
+        bundle["survival_assessments"], bundle["adversarial_assessments"], bundle["challenges"],
     )
     synthesizer = ResearchSynthesizer(syntheses=syntheses, semantic_fn=semantic_fn)
     bundle["syntheses"] = syntheses

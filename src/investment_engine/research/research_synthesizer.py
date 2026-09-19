@@ -116,6 +116,7 @@ class SynthesisRejectionReason(Enum):
     INVENTED_CAUSAL_EDGE_ID = "INVENTED_CAUSAL_EDGE_ID"
     INVENTED_VALIDATOR_RELATIONSHIP_ID = "INVENTED_VALIDATOR_RELATIONSHIP_ID"
     INVENTED_CHALLENGE_ID = "INVENTED_CHALLENGE_ID"
+    CHALLENGE_EDGE_MISMATCH = "CHALLENGE_EDGE_MISMATCH"
     UNGROUNDED_FINDING = "UNGROUNDED_FINDING"
     DISALLOWED_FREE_TEXT = "DISALLOWED_FREE_TEXT"
 
@@ -265,7 +266,7 @@ def _validate_finding(
 
 
 def _validate_disagreement(
-    raw: Any, *, index: int, valid_edge_ids: set, valid_challenge_ids: set,
+    raw: Any, *, index: int, valid_edge_ids: set, challenges_by_id: Mapping[str, AdversarialChallenge],
 ) -> tuple[Optional[dict], list[RejectedItem]]:
     rejections: list[RejectedItem] = []
 
@@ -290,8 +291,22 @@ def _validate_disagreement(
         return reject(SynthesisRejectionReason.INVENTED_CAUSAL_EDGE_ID, f"{causal_edge_id!r} does not exist in the supplied CausalAnalysis")
 
     challenge_id = raw.get("challenge_id")
-    if not isinstance(challenge_id, str) or challenge_id not in valid_challenge_ids:
+    if not isinstance(challenge_id, str) or challenge_id not in challenges_by_id:
         return reject(SynthesisRejectionReason.INVENTED_CHALLENGE_ID, f"{challenge_id!r} not among the supplied adversarial challenges")
+
+    # Round-2 correction: membership in the supplied challenge set is not
+    # enough — a disagreement may only connect a challenge to the EXACT
+    # edge that challenge itself targets. Two real, valid ids (a real edge
+    # and a real challenge that targets some OTHER edge) must never be
+    # arbitrarily paired.
+    challenge = challenges_by_id[challenge_id]
+    if challenge.target_edge_id != causal_edge_id:
+        return reject(
+            SynthesisRejectionReason.CHALLENGE_EDGE_MISMATCH,
+            f"challenge {challenge_id!r} targets edge {challenge.target_edge_id!r}, not the disagreement's "
+            f"causal_edge_id {causal_edge_id!r} — a disagreement may only connect a challenge to the exact "
+            "edge it attacks",
+        )
 
     return {"description": description.strip(), "causal_edge_id": causal_edge_id, "challenge_id": challenge_id}, rejections
 
@@ -451,6 +466,11 @@ class ResearchSynthesizer:
                     f"AdversarialChallenge {challenge.challenge_id!r} is not valid until "
                     f"{challenge.as_of_time}, which is after as_of={as_of}"
                 )
+            if challenge.target_causal_analysis_id != causal_analysis.analysis_id:
+                raise ResearchSynthesisValidationError(
+                    f"AdversarialChallenge {challenge.challenge_id!r} targets CausalAnalysis "
+                    f"{challenge.target_causal_analysis_id!r}, not the supplied {causal_analysis.analysis_id!r}"
+                )
 
         # Canonicalize BOTH the actual semantic inputs and the hash from
         # the same sorted-by-stable-id sequence (the exact lesson the
@@ -464,6 +484,7 @@ class ResearchSynthesizer:
         valid_edge_ids = {edge.edge_id for cause in causal_analysis.possible_causes for edge in cause.edges}
         valid_relationship_ids = {r.relationship_id for r in sorted_relationships}
         valid_challenge_ids = {c.challenge_id for c in sorted_challenges}
+        challenges_by_id = {c.challenge_id: c for c in sorted_challenges}
 
         # Component completion state — computed purely from what was
         # supplied, never from the semantic function's own narrative.
@@ -537,7 +558,7 @@ class ResearchSynthesizer:
         disagreements: list[SynthesisDisagreement] = []
         for index, raw_disagreement in enumerate(parsed["disagreements_raw"]):
             outcome, item_rejections = _validate_disagreement(
-                raw_disagreement, index=index, valid_edge_ids=valid_edge_ids, valid_challenge_ids=valid_challenge_ids,
+                raw_disagreement, index=index, valid_edge_ids=valid_edge_ids, challenges_by_id=challenges_by_id,
             )
             rejected.extend(item_rejections)
             if outcome is None:

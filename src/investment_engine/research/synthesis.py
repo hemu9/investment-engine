@@ -58,7 +58,11 @@ from enum import Enum
 from typing import Optional
 
 from investment_engine.point_in_time.temporal import require_dependent_not_before_dependency, require_timezone_aware
-from investment_engine.research.adversarial import AdversarialAssessmentRepository, context_association_mismatch_reason
+from investment_engine.research.adversarial import (
+    AdversarialAssessmentRepository,
+    AdversarialChallengeRepository,
+    context_association_mismatch_reason,
+)
 from investment_engine.research.causal import CausalAnalysisRepository
 from investment_engine.research.claims import ResearchClaimRepository
 from investment_engine.research.expectations import ExpectationsInterpretationRepository
@@ -211,14 +215,40 @@ class ResearchSynthesis:
         ):
             if not isinstance(value, ComponentStatus):
                 raise ValueError(f"{field_name} must be a ComponentStatus member, got {value!r}")
-        if self.expectations_interpretation_id is None and self.expectations_status is not ComponentStatus.NOT_ASSESSED:
-            raise ValueError("expectations_status must be NOT_ASSESSED when expectations_interpretation_id is None")
-        if self.survival_assessment_id is None and self.survival_component_status is not ComponentStatus.NOT_ASSESSED:
-            raise ValueError("survival_component_status must be NOT_ASSESSED when survival_assessment_id is None")
-        if self.external_validation_assessment_id is None and self.external_validation_status is not ComponentStatus.NOT_ASSESSED:
-            raise ValueError("external_validation_status must be NOT_ASSESSED when external_validation_assessment_id is None")
-        if self.adversarial_assessment_id is None and self.adversarial_status is not ComponentStatus.NOT_ASSESSED:
-            raise ValueError("adversarial_status must be NOT_ASSESSED when adversarial_assessment_id is None")
+        # Round-2 correction: tightened from one-directional ("id is None
+        # implies NOT_ASSESSED") to exact biconditionals, and — for the
+        # three singleton components — to a specific, single legal
+        # non-NOT_ASSESSED value. ASSESSED_NO_FINDINGS is only meaningful
+        # for the two zero-to-many roles (External Validation,
+        # Adversarial); this dataclass alone cannot verify THAT value is
+        # actually correct for those two (it has no access to the real
+        # assessment object's relationship_count/challenge_count) — that
+        # part is enforced by InMemoryResearchSynthesisRepository at
+        # storage time, re-deriving the expected status from the real
+        # referenced records.
+        if self.causal_status is not ComponentStatus.ASSESSED:
+            raise ValueError(
+                f"causal_status must always be ASSESSED, got {self.causal_status!r} — a ResearchSynthesis "
+                "always has a CausalAnalysis (it is a required input)"
+            )
+        if (self.expectations_interpretation_id is None) != (self.expectations_status is ComponentStatus.NOT_ASSESSED):
+            raise ValueError("expectations_status must be NOT_ASSESSED if and only if expectations_interpretation_id is None")
+        if self.expectations_interpretation_id is not None and self.expectations_status is not ComponentStatus.ASSESSED:
+            raise ValueError(
+                f"expectations_status must be ASSESSED when expectations_interpretation_id is present, got "
+                f"{self.expectations_status!r} — ASSESSED_NO_FINDINGS is not meaningful for this singleton component"
+            )
+        if (self.survival_assessment_id is None) != (self.survival_component_status is ComponentStatus.NOT_ASSESSED):
+            raise ValueError("survival_component_status must be NOT_ASSESSED if and only if survival_assessment_id is None")
+        if self.survival_assessment_id is not None and self.survival_component_status is not ComponentStatus.ASSESSED:
+            raise ValueError(
+                f"survival_component_status must be ASSESSED when survival_assessment_id is present, got "
+                f"{self.survival_component_status!r} — ASSESSED_NO_FINDINGS is not meaningful for this singleton component"
+            )
+        if (self.external_validation_assessment_id is None) != (self.external_validation_status is ComponentStatus.NOT_ASSESSED):
+            raise ValueError("external_validation_status must be NOT_ASSESSED if and only if external_validation_assessment_id is None")
+        if (self.adversarial_assessment_id is None) != (self.adversarial_status is ComponentStatus.NOT_ASSESSED):
+            raise ValueError("adversarial_status must be NOT_ASSESSED if and only if adversarial_assessment_id is None")
 
         object.__setattr__(self, "findings", tuple(self.findings))
         object.__setattr__(self, "disagreements", tuple(self.disagreements))
@@ -252,7 +282,13 @@ class InMemoryResearchSynthesisRepository(ResearchSynthesisRepository):
     `ExternalValidationAssessment.relationship_ids`/
     `AdversarialAssessment.challenge_ids` instead — those envelopes are
     themselves already the enforcement boundary for "does this id
-    actually belong to this run."""
+    actually belong to this run." Round-2 correction: `AdversarialAssessment
+    .challenge_ids` establishes membership but not each challenge's own
+    `target_edge_id` — a `SynthesisDisagreement` pairing a real challenge
+    with a real-but-wrong edge would otherwise pass membership checks
+    alone. Closing that requires the real `AdversarialChallenge` objects,
+    so this repository now also takes an `AdversarialChallengeRepository`
+    dependency."""
 
     def __init__(
         self,
@@ -262,6 +298,7 @@ class InMemoryResearchSynthesisRepository(ResearchSynthesisRepository):
         external_validation_assessments: ExternalValidationAssessmentRepository,
         survival_assessments: SurvivalAssessmentRepository,
         adversarial_assessments: AdversarialAssessmentRepository,
+        adversarial_challenges: AdversarialChallengeRepository,
     ) -> None:
         self._claims = claims
         self._causal_analyses = causal_analyses
@@ -269,6 +306,7 @@ class InMemoryResearchSynthesisRepository(ResearchSynthesisRepository):
         self._external_validation_assessments = external_validation_assessments
         self._survival_assessments = survival_assessments
         self._adversarial_assessments = adversarial_assessments
+        self._adversarial_challenges = adversarial_challenges
         self._by_id: dict[str, ResearchSynthesis] = {}
 
     def add(self, synthesis: ResearchSynthesis) -> None:
@@ -300,6 +338,14 @@ class InMemoryResearchSynthesisRepository(ResearchSynthesisRepository):
                 dependent_label=f"ResearchSynthesis {synthesis.synthesis_id!r}", dependency_label=f"its cited ExternalValidationAssessment {assessment.assessment_id!r}",
             )
             valid_relationship_ids = set(assessment.relationship_ids)
+            expected_status = ComponentStatus.ASSESSED_NO_FINDINGS if assessment.relationship_count == 0 else ComponentStatus.ASSESSED
+            if synthesis.external_validation_status is not expected_status:
+                raise ValueError(
+                    f"ResearchSynthesis {synthesis.synthesis_id!r} claims external_validation_status="
+                    f"{synthesis.external_validation_status.value}, but the referenced ExternalValidationAssessment "
+                    f"{assessment.assessment_id!r} has {assessment.relationship_count} relationship(s), which "
+                    f"derives to {expected_status.value}"
+                )
 
         if synthesis.expectations_interpretation_id is not None:
             interpretation = self._expectations_interpretations.get(synthesis.expectations_interpretation_id)
@@ -350,6 +396,14 @@ class InMemoryResearchSynthesisRepository(ResearchSynthesisRepository):
                 dependent_label=f"ResearchSynthesis {synthesis.synthesis_id!r}", dependency_label=f"its cited AdversarialAssessment {adversarial_assessment.assessment_id!r}",
             )
             valid_challenge_ids = set(adversarial_assessment.challenge_ids)
+            expected_status = ComponentStatus.ASSESSED_NO_FINDINGS if adversarial_assessment.challenge_count == 0 else ComponentStatus.ASSESSED
+            if synthesis.adversarial_status is not expected_status:
+                raise ValueError(
+                    f"ResearchSynthesis {synthesis.synthesis_id!r} claims adversarial_status="
+                    f"{synthesis.adversarial_status.value}, but the referenced AdversarialAssessment "
+                    f"{adversarial_assessment.assessment_id!r} has {adversarial_assessment.challenge_count} "
+                    f"challenge(s), which derives to {expected_status.value}"
+                )
 
         cited_claim_ids: set = set(synthesis.contradicting_evidence_claim_ids)
         for finding in synthesis.findings:
@@ -369,6 +423,23 @@ class InMemoryResearchSynthesisRepository(ResearchSynthesisRepository):
                 raise ValueError(f"ResearchSynthesis {synthesis.synthesis_id!r} disagreement {disagreement.disagreement_id!r} cites causal edge {disagreement.causal_edge_id!r}, which does not exist in the referenced CausalAnalysis")
             if disagreement.challenge_id not in valid_challenge_ids:
                 raise ValueError(f"ResearchSynthesis {synthesis.synthesis_id!r} disagreement {disagreement.disagreement_id!r} cites challenge {disagreement.challenge_id!r}, which is not part of the referenced AdversarialAssessment")
+            # Round-2 correction: membership in AdversarialAssessment.challenge_ids
+            # does not establish that the challenge actually attacks THIS
+            # edge — resolve the real AdversarialChallenge and verify its
+            # own target_edge_id matches, rather than trusting an
+            # arbitrary real-edge/real-challenge pairing.
+            challenge = self._adversarial_challenges.get(disagreement.challenge_id)
+            if challenge is None:
+                raise ValueError(f"ResearchSynthesis {synthesis.synthesis_id!r} disagreement {disagreement.disagreement_id!r} references challenge_id {disagreement.challenge_id!r}, which does not exist in the challenge repository")
+            if challenge.target_causal_analysis_id != synthesis.causal_analysis_id:
+                raise ValueError(f"ResearchSynthesis {synthesis.synthesis_id!r} disagreement {disagreement.disagreement_id!r}'s challenge {disagreement.challenge_id!r} targets a different CausalAnalysis ({challenge.target_causal_analysis_id!r})")
+            if challenge.target_edge_id != disagreement.causal_edge_id:
+                raise ValueError(
+                    f"ResearchSynthesis {synthesis.synthesis_id!r} disagreement {disagreement.disagreement_id!r} pairs "
+                    f"challenge {disagreement.challenge_id!r} (which actually targets edge {challenge.target_edge_id!r}) "
+                    f"with a different causal_edge_id {disagreement.causal_edge_id!r} — a disagreement may only "
+                    "connect a challenge to the exact edge it attacks"
+                )
 
         for claim_id in cited_claim_ids:
             claim = self._claims.get(claim_id)

@@ -20,6 +20,7 @@ from investment_engine.research import (
     ChallengeEvidenceStatus,
     ChallengeType,
     ComponentStatus,
+    ResearchSynthesis,
     ResearchSynthesisValidationError,
     SurvivalStatus,
     SynthesisRejectionReason,
@@ -538,6 +539,190 @@ class DeterminismTests(unittest.TestCase):
         with_survival = _synthesize(bundle, analysis, claims=[claim], survival_assessment=survival_assessment, run_id="run-2")
 
         self.assertNotEqual(without_survival.input_hash, with_survival.input_hash)
+
+
+def _direct_synthesis(**overrides) -> ResearchSynthesis:
+    """Builds a minimally-valid `ResearchSynthesis` for direct-construction
+    invariant tests — bypasses `ResearchSynthesizer` entirely."""
+    defaults = dict(
+        synthesis_id="direct-1", run_id="direct-run", methodology_version="methodology_v2.2",
+        company_id="COMPANY-1", security_id="SEC-1",
+        causal_analysis_id="ANALYSIS-1", expectations_interpretation_id=None,
+        external_validation_assessment_id=None, survival_assessment_id=None, adversarial_assessment_id=None,
+        causal_status=ComponentStatus.ASSESSED, expectations_status=ComponentStatus.NOT_ASSESSED,
+        external_validation_status=ComponentStatus.NOT_ASSESSED, survival_component_status=ComponentStatus.NOT_ASSESSED,
+        adversarial_status=ComponentStatus.NOT_ASSESSED,
+        findings=(), disagreements=(), contradicting_evidence_claim_ids=(), unknowns=(), resolution_conditions=(),
+        synthesis_narrative=None,
+        as_of_time=utc(2025, 3, 10), detected_at=utc(2025, 3, 10), ingested_at=utc(2025, 3, 10), recorded_at=utc(2025, 3, 10),
+    )
+    defaults.update(overrides)
+    return ResearchSynthesis(**defaults)
+
+
+class DisagreementEdgeIntegrityTests(unittest.TestCase):
+    """Round-2 correction: a SynthesisDisagreement must connect a
+    challenge to the EXACT edge it attacks — membership of both ids in
+    their respective real object sets is not sufficient."""
+
+    def test_challenge_paired_with_its_actual_target_edge_is_accepted(self) -> None:
+        bundle = new_synthesis_bundle(lambda inputs: _output(disagreements=[_disagreement(causal_edge_id="EDGE-1", challenge_id="adv-run-challenge-1")]))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", edge_ids=("EDGE-1", "EDGE-2"), evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        adv_result = run_adversarial(bundle, analysis, challenges_output=[_chal(target_edge_id="EDGE-1")], claims=[claim], as_of=utc(2025, 3, 6), run_id="adv-run")
+
+        result = _synthesize(bundle, analysis, claims=[claim], adversarial_assessment=adv_result.assessment, adversarial_challenges=adv_result.challenges)
+
+        self.assertEqual(len(result.synthesis.disagreements), 1)
+
+    def test_challenge_paired_with_a_different_real_edge_is_rejected(self) -> None:
+        bundle = new_synthesis_bundle(lambda inputs: _output(disagreements=[_disagreement(causal_edge_id="EDGE-A", challenge_id="adv-run-challenge-1")]))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", edge_ids=("EDGE-A", "EDGE-B"), evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        # The challenge genuinely targets EDGE-B, not EDGE-A -- both ids
+        # are real, but this specific pairing is not.
+        adv_result = run_adversarial(bundle, analysis, challenges_output=[_chal(target_edge_id="EDGE-B")], claims=[claim], as_of=utc(2025, 3, 6), run_id="adv-run")
+
+        result = _synthesize(bundle, analysis, claims=[claim], adversarial_assessment=adv_result.assessment, adversarial_challenges=adv_result.challenges)
+
+        self.assertEqual(result.synthesis.disagreements, ())
+        self.assertEqual(result.rejected_items[0].reason, SynthesisRejectionReason.CHALLENGE_EDGE_MISMATCH)
+
+    def test_two_valid_edges_cannot_be_arbitrarily_paired_with_one_challenge(self) -> None:
+        bundle = new_synthesis_bundle(lambda inputs: _output(disagreements=[
+            _disagreement(causal_edge_id="EDGE-A", challenge_id="adv-run-challenge-1"),
+            _disagreement(causal_edge_id="EDGE-B", challenge_id="adv-run-challenge-1"),
+        ]))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", edge_ids=("EDGE-A", "EDGE-B"), evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        adv_result = run_adversarial(bundle, analysis, challenges_output=[_chal(target_edge_id="EDGE-A")], claims=[claim], as_of=utc(2025, 3, 6), run_id="adv-run")
+
+        result = _synthesize(bundle, analysis, claims=[claim], adversarial_assessment=adv_result.assessment, adversarial_challenges=adv_result.challenges)
+
+        # Only the disagreement matching the challenge's real target edge survives.
+        self.assertEqual(len(result.synthesis.disagreements), 1)
+        self.assertEqual(result.synthesis.disagreements[0].causal_edge_id, "EDGE-A")
+        self.assertEqual(len(result.rejected_items), 1)
+        self.assertEqual(result.rejected_items[0].reason, SynthesisRejectionReason.CHALLENGE_EDGE_MISMATCH)
+
+    def test_direct_repository_insertion_of_a_malformed_disagreement_fails(self) -> None:
+        bundle = new_synthesis_bundle(lambda inputs: _output())
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", edge_ids=("EDGE-A", "EDGE-B"), evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        adv_result = run_adversarial(bundle, analysis, challenges_output=[_chal(target_edge_id="EDGE-A")], claims=[claim], as_of=utc(2025, 3, 6), run_id="adv-run")
+
+        from investment_engine.research import SynthesisDisagreement
+
+        malformed = _direct_synthesis(
+            causal_analysis_id="ANALYSIS-1",
+            adversarial_assessment_id=adv_result.assessment.assessment_id, adversarial_status=ComponentStatus.ASSESSED,
+            disagreements=(SynthesisDisagreement(
+                disagreement_id="bad-1", description="Mismatched pairing.",
+                causal_edge_id="EDGE-B", challenge_id=adv_result.challenges[0].challenge_id,
+            ),),
+        )
+
+        with self.assertRaises(ValueError):
+            bundle["syntheses"].add(malformed)
+
+    def test_original_causal_analysis_and_challenge_remain_unchanged(self) -> None:
+        bundle = new_synthesis_bundle(lambda inputs: _output(disagreements=[_disagreement(causal_edge_id="EDGE-A", challenge_id="adv-run-challenge-1")]))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", edge_ids=("EDGE-A", "EDGE-B"), evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        adv_result = run_adversarial(bundle, analysis, challenges_output=[_chal(target_edge_id="EDGE-A")], claims=[claim], as_of=utc(2025, 3, 6), run_id="adv-run")
+        challenge_before = adv_result.challenges[0]
+
+        _synthesize(bundle, analysis, claims=[claim], adversarial_assessment=adv_result.assessment, adversarial_challenges=adv_result.challenges)
+
+        self.assertIs(bundle["analyses"].get("ANALYSIS-1"), analysis)
+        challenge_after = bundle["challenges"].get(challenge_before.challenge_id)
+        self.assertEqual(challenge_before.target_edge_id, challenge_after.target_edge_id)
+        self.assertIs(challenge_before, challenge_after)
+
+
+class ComponentStatusDerivationTests(unittest.TestCase):
+    """Round-2 correction: ComponentStatus must be re-derivable from the
+    real referenced records, both at direct construction (for the three
+    singleton components) and at repository storage time (for the two
+    zero-to-many components, where the correct ASSESSED vs.
+    ASSESSED_NO_FINDINGS value depends on the real child count)."""
+
+    def test_causal_status_cannot_be_not_assessed(self) -> None:
+        with self.assertRaises(ValueError):
+            _direct_synthesis(causal_status=ComponentStatus.NOT_ASSESSED)
+
+    def test_expectations_id_with_not_assessed_status_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            _direct_synthesis(expectations_interpretation_id="INTERP-1", expectations_status=ComponentStatus.NOT_ASSESSED)
+
+    def test_expectations_id_with_assessed_no_findings_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            _direct_synthesis(expectations_interpretation_id="INTERP-1", expectations_status=ComponentStatus.ASSESSED_NO_FINDINGS)
+
+    def test_survival_id_with_not_assessed_status_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            _direct_synthesis(survival_assessment_id="SURV-1", survival_component_status=ComponentStatus.NOT_ASSESSED)
+
+    def test_survival_id_with_assessed_no_findings_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            _direct_synthesis(survival_assessment_id="SURV-1", survival_component_status=ComponentStatus.ASSESSED_NO_FINDINGS)
+
+    def test_validation_envelope_with_zero_relationships_claiming_assessed_is_rejected_at_storage(self) -> None:
+        bundle = new_synthesis_bundle(lambda inputs: _output())
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        validation_assessment = make_external_validation_assessment(bundle, "VAL-1", relationship_ids=(), as_of_time=utc(2025, 3, 2))
+
+        malformed = _direct_synthesis(
+            causal_analysis_id="ANALYSIS-1",
+            external_validation_assessment_id="VAL-1", external_validation_status=ComponentStatus.ASSESSED,
+        )
+
+        with self.assertRaises(ValueError):
+            bundle["syntheses"].add(malformed)
+
+    def test_validation_envelope_with_relationships_claiming_assessed_no_findings_is_rejected_at_storage(self) -> None:
+        bundle = new_synthesis_bundle(lambda inputs: _output())
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        relationship = add_validator_relationship(bundle, "REL-1", "CLAIM-1", publicly_available_at=utc(2025, 3, 1))
+        validation_assessment = make_external_validation_assessment(bundle, "VAL-1", relationship_ids=("REL-1",), as_of_time=utc(2025, 3, 2))
+
+        malformed = _direct_synthesis(
+            causal_analysis_id="ANALYSIS-1",
+            external_validation_assessment_id="VAL-1", external_validation_status=ComponentStatus.ASSESSED_NO_FINDINGS,
+        )
+
+        with self.assertRaises(ValueError):
+            bundle["syntheses"].add(malformed)
+
+    def test_adversarial_zero_challenge_envelope_claiming_assessed_is_rejected_at_storage(self) -> None:
+        bundle = new_synthesis_bundle(lambda inputs: _output())
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        adv_result = run_adversarial(bundle, analysis, challenges_output=[], claims=[claim], as_of=utc(2025, 3, 6), run_id="adv-run")
+
+        malformed = _direct_synthesis(
+            causal_analysis_id="ANALYSIS-1",
+            adversarial_assessment_id=adv_result.assessment.assessment_id, adversarial_status=ComponentStatus.ASSESSED,
+        )
+
+        with self.assertRaises(ValueError):
+            bundle["syntheses"].add(malformed)
+
+    def test_adversarial_non_empty_envelope_claiming_assessed_no_findings_is_rejected_at_storage(self) -> None:
+        bundle = new_synthesis_bundle(lambda inputs: _output())
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Orders grew 20% QoQ.", publicly_available_at=utc(2025, 3, 1))
+        analysis = make_causal_analysis(bundle, "ANALYSIS-1", evidence_claim_id="CLAIM-1", as_of_time=utc(2025, 3, 1))
+        adv_result = run_adversarial(bundle, analysis, challenges_output=[_chal()], claims=[claim], as_of=utc(2025, 3, 6), run_id="adv-run")
+
+        malformed = _direct_synthesis(
+            causal_analysis_id="ANALYSIS-1",
+            adversarial_assessment_id=adv_result.assessment.assessment_id, adversarial_status=ComponentStatus.ASSESSED_NO_FINDINGS,
+        )
+
+        with self.assertRaises(ValueError):
+            bundle["syntheses"].add(malformed)
 
 
 if __name__ == "__main__":
