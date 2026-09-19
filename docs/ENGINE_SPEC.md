@@ -1265,6 +1265,36 @@ Do not average them mechanically.
 
 A disagreement is a research prompt.
 
+`INSIDE_VIEW` is an existing, already-persisted Phase 5 `ResearchSynthesis` (§33.5), referenced by its `synthesis_id`. `OUTSIDE_VIEW` is an existing, already-persisted Phase 6 `ReferenceClassSelectionResult` (§28, §81.8), referenced by its `selection_result_id`. Both source records are immutable and remain separately visible in their own right; the comparison below references them by id and cites their already-computed content — it never copies, recomputes, restates, or re-derives their underlying reasoning, findings, disagreements, statistics, or exclusion reasons.
+
+If the referenced `ReferenceClassSelectionResult.status` is `INSUFFICIENT_REFERENCE_CLASS`, the comparison state is `INSUFFICIENT_REFERENCE_CLASS` — a deterministic pass-through of the outside view's own already-determined status, never independently inferred and never upgraded to `AGREEMENT`/`DISAGREEMENT` by the comparison layer regardless of how clear-cut the inside view's causal thesis appears.
+
+Otherwise, `AGREEMENT`/`DISAGREEMENT` describe only the relationship between the two already-computed views — never a combined confidence score, a probability, a recommendation, a position size, an expected-value estimate, or a Validated-Asymmetry classification (§35). A `DISAGREEMENT` preserves the disagreement as a research prompt rather than adjudicating which view is correct: the comparison records what specifically disagrees, not a resolution.
+
+Typed output contract:
+
+```text
+INSIDE_OUTSIDE_COMPARISON
+comparison_id
+company_id
+security_id
+research_synthesis_id
+reference_class_selection_result_id
+comparison_state              # AGREEMENT | DISAGREEMENT | INSUFFICIENT_REFERENCE_CLASS
+rationale
+disagreements                 # zero or more; each cites a specific inside-view finding/edge id and a specific outside-view candidate-class/statistic, never freestanding prose
+unresolved_questions
+grounded_source_ids           # exact set of ids, drawn only from the two referenced records, actually cited by rationale/disagreements
+as_of_time
+detected_at
+ingested_at
+recorded_at
+```
+
+Comparing a company-specific causal thesis against historical base-rate statistics is a semantic judgment, not an arithmetic one: the two views are not numerically commensurable (a `ResearchSynthesis` produces no probability or score to average or threshold against, by design — §35), so no deterministic numeric rule can decide `AGREEMENT` vs. `DISAGREEMENT` without inventing an arbitrary comparison methodology. Where the outside view's own status already resolves the comparison (`INSUFFICIENT_REFERENCE_CLASS`), it stays fully deterministic and no model call occurs. Otherwise, the narrow semantic-comparison role defined in §33.7 is explicitly permitted to determine `comparison_state`/`rationale`/`disagreements`/`unresolved_questions`; §81.18 binds the grounding and validation requirements that role must satisfy, and §34 governs the `model`/`model_version`/`prompt_version`/`input_hash` metadata such a call must persist (present only when the §33.7 role actually ran; absent for the deterministic `INSUFFICIENT_REFERENCE_CLASS` pass-through).
+
+No BUY/SELL/HOLD, sizing, expected-value estimate, Validated-Asymmetry classification (§35), or scenario probability (§36) is produced by this comparison.
+
 ---
 
 # 30. Expected Value of Information
@@ -1447,6 +1477,38 @@ counterfactual
 ```
 
 Does not judge merely from price outcome.
+
+---
+
+## 33.7 Inside/Outside View Comparator
+
+Purpose:
+
+Classify the relationship (§29) between an existing `ResearchSynthesis` (inside view) and an existing `ReferenceClassSelectionResult` (outside view). Never produces either one; never recomputes their statistics or reasoning.
+
+Produces:
+
+```text
+comparison_state
+rationale
+disagreements
+unresolved_questions
+```
+
+Grounded exclusively in the exact `synthesis_id`/`selection_result_id` records supplied — never invents a source id, restates an altered statistic or status, or fabricates a finding either record does not already contain (§81.18).
+
+Runs only when the outside view has actually reached `SELECTED` (§28, §81.8); when the outside view is `INSUFFICIENT_REFERENCE_CLASS`, the comparison is a deterministic pass-through and this role does not run at all.
+
+Not:
+
+```text
+buy/sell/hold
+position size
+expected value
+Validated-Asymmetry classification
+scenario probability
+resolving a disagreement in favor of either view
+```
 
 ---
 
@@ -3711,3 +3773,15 @@ crash warning with high false-positive opportunity cost
 ```
 
 These are golden, regression, blind or evaluation cases as appropriate; they are not a requirement to fabricate data or implement all future components now.
+
+## 81.18 Inside-view / outside-view comparison integrity
+
+The §29 comparison (`INSIDE_OUTSIDE_COMPARISON`) binds an existing Phase 5 `ResearchSynthesis` and an existing Phase 6 `ReferenceClassSelectionResult` and must not become a parallel source of investment conclusions:
+
+- The comparison references its inside-view (`research_synthesis_id`) and outside-view (`reference_class_selection_result_id`) source records by id only. Both remain immutable and independently retrievable; the comparison must not copy, recompute, or restate their underlying reasoning, findings, disagreements, statistics, or exclusion reasons — only cite them.
+- `comparison_state = INSUFFICIENT_REFERENCE_CLASS` is determined solely by the referenced `ReferenceClassSelectionResult.status`; the comparison layer must not independently infer it or upgrade it to `AGREEMENT`/`DISAGREEMENT`.
+- `AGREEMENT`/`DISAGREEMENT` describe only the relationship between the two views — never a combined confidence score, a probability, a recommendation, a position size, an expected-value estimate, or a Validated-Asymmetry classification.
+- No mechanical averaging or numeric blending of inside-view content with outside-view statistics is permitted (§29).
+- A `DISAGREEMENT` preserves the disagreement as a research prompt (§29) rather than resolving it in favor of either view; `disagreements`/`unresolved_questions` record what specifically disagrees, not a resolution.
+- Any semantic judgment performed by the §33.7 comparator role must be grounded exclusively in the exact supplied `ResearchSynthesis`/`ReferenceClassSelectionResult` records, followed by deterministic, itemized validation (§34) that rejects: any source id not among the ones actually supplied; any restated statistic or status inconsistent with what the referenced records themselves persist; and any BUY/SELL/HOLD, sizing, expected-value, Validated-Asymmetry, or scenario-probability content appearing in the output.
+- This comparison introduces no new investment methodology: Validated-Asymmetry classification (§35.3), scenario probabilities (§36), expected value (§30), position sizing (§81.14), and trading remain governed entirely by their own sections, untouched by this contract.
