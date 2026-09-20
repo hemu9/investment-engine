@@ -1,10 +1,12 @@
 # Phase 6 Checkpoint Report — Reference-Class Preregistration and Selection Integrity
 
-**Status: ready for review.** Phase 5 (all seven structured-research roles) is formally closed as of `docs/PHASE_5_RESEARCH_SYNTHESIZER_CHECKPOINT.md`'s round-2 correction (committed as `446957a`). This checkpoint covers Phase 6's first slice: reference-class preregistration and selection integrity, per `docs/ENGINE_SPEC.md` §28 (outside-view/base-rate engine), §29 (inside vs. outside view — deferred, see §16), §81.8 (reference-class selection integrity), and §81.17's required adversarial test family "reference-class conclusion changed by reasonable alternatives." Full suite: **627/627 passing** (622 pre-existing + 5 new in `test_reference_class_selection.py`). No Phase 0.5-5 file was modified. `docs/ENGINE_SPEC.md` and every governance document are untouched. `methodology_v2.2` unchanged.
+**Status: ready for review.** Phase 5 (all seven structured-research roles) is formally closed as of `docs/PHASE_5_RESEARCH_SYNTHESIZER_CHECKPOINT.md`'s round-2 correction (committed as `446957a`). This checkpoint covers Phase 6's first slice — reference-class preregistration and selection integrity, per `docs/ENGINE_SPEC.md` §28 (outside-view/base-rate engine), §81.8 (reference-class selection integrity), and §81.17's required adversarial test family "reference-class conclusion changed by reasonable alternatives" — and Phase 6's **second slice** (this pass, see §15): the explicit §29/§33.7/§81.18 inside-view/outside-view comparison. Full suite: **658/658 passing** (627 pre-existing + 31 new in `tests/inside_outside_view/`). No Phase 0.5-5 file, and no existing Phase 6 first-slice file (`src/investment_engine/reference_class/*`), was modified — the second slice is additive-only, in a new package. `docs/ENGINE_SPEC.md` and every governance document are untouched by this pass. `methodology_v2.2` unchanged.
 
 **Round 2:** implements the four canonical Phase 6 integrity contracts committed to `docs/ENGINE_SPEC.md` §28/§81.8 (commit `cd03038`) — see §0.1 below.
 
-**Round 3 (this pass):** implements the two further canonical §81.8 contracts committed in `7ab0e61` — see §0.2 below. Both rounds are code-compliance passes only; no methodology beyond what was already committed to `docs/ENGINE_SPEC.md` was introduced, and every item §81.8 explicitly leaves unresolved (§13) remains unresolved.
+**Round 3:** implements the two further canonical §81.8 contracts committed in `7ab0e61` — see §0.2 below. Rounds 2-3 are code-compliance passes only; no methodology beyond what was already committed to `docs/ENGINE_SPEC.md` was introduced, and every item §81.8 explicitly leaves unresolved (§13) remains unresolved.
+
+**Second slice (this pass):** implements the §29/§33.7/§81.18 inside-view/outside-view comparison (`InsideOutsideComparison`) as its own new top-level package, `investment_engine.inside_outside_view` — see §15 below.
 
 ## 0.1 Round 2: closing the four V2.2 reference-class integrity gaps
 
@@ -147,21 +149,118 @@ Per §81.8's own explicit text and the kickoff's instruction to preserve these r
 6. **The exact allowed lag/grace window for "knowable at event time," if any, remains unresolved.** This slice implements the strictest reading of §6's example (`matching_input_publicly_available_at <= event_time`, no tolerance window) as the safe default; a future review may find a caller-configurable grace period is methodologically justified for certain event families.
 7. **`event_family`/matching feature names have no closed vocabulary.** `ReferenceClassSpecification.event_family` and every `MatchingCriterion.feature_name` are free text — §28's example list (backlog acceleration, margin inflection, first hyperscaler win, etc.) is illustrative, not an enum this module enforces.
 
-## 14. Intentionally unbuilt
+## 14. Intentionally unbuilt (first slice)
 
-Confirmed **not built** in this pass: the explicit §29 inside-view/outside-view semantic comparison (`AGREEMENT`/`DISAGREEMENT`/`INSUFFICIENT_REFERENCE_CLASS` against a Phase 5 `ResearchSynthesis`) — deferred per the kickoff's explicit permission to stop this slice at "preregistered reference-class specification + auditable deterministic reference-class result + alternative-class sensitivity"; §35.3 Validated-Asymmetry Classification; §36/Phase 8 scenarios and scenario probabilities; portfolio sizing; and any trading decision. `ReferenceClassSpecification.context_research_synthesis_id` exists purely as an opaque audit-linkage string — `investment_engine.reference_class` does not import `investment_engine.research` at all (verified by AST inspection, §11), so there is no code path by which this package could read, mutate, or automatically derive matching rules from a Phase 5 `ResearchSynthesis`.
+Confirmed **not built** in the first slice: the explicit §29 inside-view/outside-view semantic comparison (`AGREEMENT`/`DISAGREEMENT`/`INSUFFICIENT_REFERENCE_CLASS` against a Phase 5 `ResearchSynthesis`) — deferred per the kickoff's explicit permission to stop this slice at "preregistered reference-class specification + auditable deterministic reference-class result + alternative-class sensitivity." **This is now built — see §15.** `§35.3 Validated-Asymmetry Classification`; `§36`/Phase 8 scenarios and scenario probabilities; portfolio sizing; and any trading decision remain unbuilt, including by the second slice (§15). `ReferenceClassSpecification.context_research_synthesis_id` exists purely as an opaque audit-linkage string — `investment_engine.reference_class` still does not import `investment_engine.research` at all (verified by AST inspection, §11); the new second-slice package (`investment_engine.inside_outside_view`) is the one place that imports both, and it does not modify either.
+
+## 15. Second slice: the §29 Inside/Outside View Comparator (this pass)
+
+### 15.1 Architecture — why a new top-level package
+
+`investment_engine.inside_outside_view` (`comparison.py` for the typed schema, `comparator.py` for the role, `errors.py`) is a **new top-level package**, not an addition to `investment_engine.reference_class` or `investment_engine.research`. It is the one place in the codebase that is *supposed* to depend on both: `investment_engine.reference_class` explicitly does not import `investment_engine.research` at all (§11), and adding the comparison there — or into `investment_engine.research` — would have compromised that decoupling for every other Phase-5-only or Phase-6-only consumer. Verified directly: an AST-based import inspection over `comparison.py`/`comparator.py`/`__init__.py`/`errors.py` confirms `investment_engine.reference_class` and `investment_engine.research` are imported (as intended) while `investment_engine.reference_class` itself and `investment_engine.research` itself remain untouched (0 files modified in either package).
+
+Two structurally distinct paths, matching §29 exactly:
+
+```
+OUTSIDE VIEW STATUS = INSUFFICIENT_REFERENCE_CLASS
+    -> DETERMINISTIC PASS-THROUGH -- no InsideOutsideComparisonInputs is
+       even constructed, no model call occurs at all.
+
+OUTSIDE VIEW STATUS = SELECTED
+    -> resolve the exact ReferenceClassSpecification via the result's own
+       reference_class_query_id (no parameter exists through which a
+       caller or a model could supply a different one)
+    -> LLM SEMANTIC COMPARISON (self._semantic_fn -- opaque, untrusted)
+    -> STRICT DETERMINISTIC VALIDATION (grounding, denylist,
+       comparison_state/disagreement-count coherence)
+    -> TYPED InsideOutsideComparison
+```
+
+### 15.2 Typed output contract (`src/investment_engine/inside_outside_view/comparison.py`)
+
+- **`ComparisonState`** — `AGREEMENT`/`DISAGREEMENT`/`INSUFFICIENT_REFERENCE_CLASS`. The §33.7 comparator role may only ever produce the first two; `INSUFFICIENT_REFERENCE_CLASS` is written exclusively by the deterministic pass-through path in `comparator.py`.
+- **`ComparisonDisagreement`** — `disagreement_id`, `description`, `inside_reference_id`, `outside_reference_id`. Mirrors `SynthesisDisagreement`'s "two-id pairing, no resolution field" shape: `inside_reference_id` must be a real id already on the referenced `ResearchSynthesis` (its own `synthesis_id`, a `SynthesisFinding.finding_id`, or a `SynthesisDisagreement.disagreement_id`); `outside_reference_id` must be a real id already on the referenced `ReferenceClassSelectionResult`/its resolved `ReferenceClassSpecification` (`selection_result_id`, a `CandidateClassResult.class_id`, `reference_class_query_id`, or `success_rule_id`).
+- **`InsideOutsideComparison`** — `comparison_id`, `company_id` (always populated, from the referenced `ResearchSynthesis`), `security_id`, `research_synthesis_id`, `reference_class_selection_result_id`, `comparison_state`, `rationale`, `disagreements`, `unresolved_questions`, `grounded_source_ids`, PIT/audit metadata (`as_of_time`/`detected_at`/`ingested_at`/`recorded_at`), and optional model metadata (`model_name`/`model_version`/`prompt_version`/`input_hash`/`latency_ms`/`token_usage`/`cost`) matching §34's persist list. `__post_init__` enforces two exact biconditionals as defense-in-depth: `comparison_state` and "at least one disagreement recorded" (DISAGREEMENT iff non-empty); and `comparison_state` and "model metadata present" (INSUFFICIENT_REFERENCE_CLASS iff absent) — so which path actually ran is always auditable from the record alone, never inferred.
+- **`InMemoryInsideOutsideComparisonRepository`** — keyed by permanent `comparison_id`; `add()` independently re-verifies (never trusting the constructed object alone): both source records exist; the resolved `ReferenceClassSpecification` (via the result's own `reference_class_query_id`) exists; entity/security correspondence across all three; point-in-time integrity against both source records; `comparison_state` is an exact re-derived biconditional of the referenced result's own `status` (never independently inferred or upgraded); and every disagreement's/`grounded_source_ids`' fine-grained id actually belongs to the real referenced records.
+
+### 15.3 The role (`src/investment_engine/inside_outside_view/comparator.py`)
+
+`InsideOutsideViewComparator.compare(*, research_synthesis_id, reference_class_selection_result_id, as_of, detected_at, run_id, methodology_version, model_name, model_version, prompt_version)` — no `specification`/`reference_class_query_id` parameter exists anywhere in this signature (`test_compare_has_no_parameter_to_supply_a_specification`, direct `inspect.signature` check); the exact specification is always resolved internally via `specifications.get(result.reference_class_query_id)`.
+
+Eager, hard-fail checks before any model call is even considered, on every call:
+1. Both `research_synthesis_id`/`reference_class_selection_result_id` resolve to real, already-stored records.
+2. The resolved `ReferenceClassSpecification` (via the result's own `reference_class_query_id`) exists.
+3. Entity/security correspondence: a cross-company or cross-security pairing is rejected outright — `ReferenceClassSelectionResult.company_id`/`security_id` are `Optional`, so `None` on that side is treated as "not company/security-scoped" (compatible with any inside view), matching the same tolerant-Optional convention `context_association_mismatch_reason` already uses elsewhere in this codebase for genuinely-Optional fields (`test_unconstrained_outside_view_company_id_is_compatible`).
+4. Point-in-time integrity: neither source record may be valid only after the comparison's own `as_of`.
+
+Then the split:
+- **`status == INSUFFICIENT_REFERENCE_CLASS`**: builds the `InsideOutsideComparison` directly with a deterministic, code-generated rationale, empty `disagreements`/`unresolved_questions`/`grounded_source_ids`, and no model metadata — `self._semantic_fn` is never called (`test_insufficient_reference_class_never_calls_the_model` asserts the injected function records zero invocations).
+- **`status == SELECTED`**: canonicalizes actual inputs and the `input_hash` from the same sorted-by-stable-id sequences (finding ids, synthesis-disagreement ids, candidate class ids — the exact lesson the Adversarial Analyst's own round-2 correction established), builds `InsideOutsideComparisonInputs` (the real `ResearchSynthesis`/`ReferenceClassSelectionResult`/resolved `ReferenceClassSpecification` objects — nothing else), invokes `self._semantic_fn`, then deterministically validates the raw output.
+
+### 15.4 Grounding and validation
+
+Raw output allowlist: `comparison_state` (must be exactly `"AGREEMENT"`/`"DISAGREEMENT"` — the model can never claim `"INSUFFICIENT_REFERENCE_CLASS"` itself, `test_model_cannot_claim_insufficient_reference_class_on_the_selected_path`), `rationale`, `disagreements`, `unresolved_questions`, `cited_source_ids`. Any other top-level key is a hard fail (`test_unknown_top_level_field_is_rejected`) — there is no field a model could use to select/substitute a specification (`test_model_cannot_smuggle_a_specification_selecting_field`), recommend, size, or score.
+
+Each `disagreements` entry is validated against two SEPARATE id universes — `inside_reference_id` against `{synthesis_id} ∪ finding_ids ∪ synthesis's own disagreement_ids`; `outside_reference_id` against `{selection_result_id} ∪ candidate class_ids ∪ {reference_class_query_id, success_rule_id}` — an invented id in either position is itemized and dropped (`ComparisonRejectionReason.INVENTED_SOURCE_ID`), never silently kept. Critically, this rejects a **real id belonging to the wrong pairing** exactly like a purely invented one: citing another specification's own `success_rule_id` while comparing against a *different* result fails identically to citing a nonexistent id (`test_grounding_cannot_cite_a_different_specifications_success_rule_id`) — grounding is scoped to the one correctly-resolved specification, not "any real id anywhere in the system."
+
+`cited_source_ids` (free-form grounding for an `AGREEMENT`, which has no disagreement pairing to hang a citation off of) are itemized and non-fatally dropped if invented (`test_invented_cited_source_id_is_itemized_and_dropped_non_fatally`) — matching every prior Phase 5 role's "an individual invented reference is dropped, not a hard fail" convention. A `DISAGREEMENT` claim that ends up with **zero** surviving disagreements after itemized filtering IS a hard fail (`test_invented_inside_reference_id_leaves_no_substantiated_disagreement`, `test_invented_outside_reference_id_leaves_no_substantiated_disagreement`) — an unsubstantiated disagreement claim is exactly the "uncertain inference stored as fact" CLAUDE.md prohibits. `comparison_state`/`disagreements`-count coherence (`AGREEMENT` forbids any; `DISAGREEMENT` requires ≥1) is checked both on the raw output (top-level, before itemization) and again on the final object (`InsideOutsideComparison.__post_init__`, after itemization) — two independent checks of the same invariant at two different points, not redundant given the itemization step between them.
+
+The same word-boundary denylist every Phase 5 role already applies (BUY/SELL/HOLD, sizing, expected-return, conviction/research/validation/thesis score, Validated-Asymmetry, scenario probability) is checked across `rationale`/`unresolved_questions` (top-level, hard fail) and each disagreement's own `description` (itemized, non-fatal) — `test_disallowed_free_text_in_rationale_is_rejected`.
+
+### 15.5 LLM boundary
+
+This is the one narrow semantic-comparison role §29/§33.7 permit: classifying whether a company-specific causal thesis agrees or disagrees with historical base-rate statistics is a semantic judgment, not an arithmetic one (a `ResearchSynthesis` produces no probability or score to average or threshold against, by design), so no deterministic numeric rule could decide `AGREEMENT` vs. `DISAGREEMENT` without inventing an arbitrary comparison methodology. The `INSUFFICIENT_REFERENCE_CLASS` path is, and remains, fully deterministic with zero LLM involvement — there is nothing to compare when the outside view itself found no eligible historical case. `InsideOutsideComparisonInputs` supplies the model with exactly three real objects (`research_synthesis`, `reference_class_selection_result`, `reference_class_specification`) and nothing else — no raw `CausalAnalysis`, no repository access (`test_package_does_not_import_reference_class_or_research_internals_beyond_public_api` confirms the role's own source never even names `CausalAnalysisRepository`).
+
+### 15.6 Files changed
+
+- `src/investment_engine/inside_outside_view/__init__.py`, `comparison.py`, `comparator.py`, `errors.py` — new package (5 files with `errors.py`).
+- `tests/inside_outside_view/__init__.py`, `fixtures.py`, `test_inside_outside_comparator.py` — new, 31 tests.
+- No existing file in `src/investment_engine/reference_class/`, `src/investment_engine/research/`, or anywhere else was modified.
+
+### 15.7 Tests and results
+
+31 tests in `test_inside_outside_comparator.py`, full suite green:
+
+```
+Ran 658 tests in 0.608s — OK
+```
+
+(627 pre-existing tests untouched and passing, + 31 new.)
+
+| Category | Count | Covered by |
+|---|---|---|
+| Deterministic pass-through | 2 | `DeterministicPassThroughTests` |
+| Semantic comparison (AGREEMENT/DISAGREEMENT) | 2 | `SemanticComparisonTests` |
+| Specification resolution | 4 | `SpecificationResolutionTests` |
+| Entity/security association | 3 | `EntityAssociationTests` |
+| Point in time | 2 | `PointInTimeTests` |
+| Grounding and validation | 7 | `GroundingAndValidationTests` |
+| Storage integrity (repository-level re-validation) | 3 | `StorageIntegrityTests` |
+| Dataclass invariants | 4 | `DataclassInvariantTests` |
+| Immutability of source records | 1 | `ImmutabilityTests` |
+| Scope | 2 | `ScopeTests` |
+
+### 15.8 Unresolved / implementation decisions specific to this slice
+
+1. **"Finding/edge id" is scoped to the `ResearchSynthesis`'s own already-assembled ids, not raw `CausalAnalysis` edges.** §29 says a disagreement cites "a specific inside-view finding/edge id." This implementation grounds `inside_reference_id` against `{synthesis_id, finding_id, synthesis's own disagreement_id}` only — it does NOT add a `CausalAnalysisRepository` dependency to reach into raw `CausalEdge` ids, since `ResearchSynthesis.findings` are themselves already-grounded, already-assembled inside-view assertions (each already cites real causal edges internally, per Phase 5's own `SynthesisFinding` contract). This is a scoping decision, not a spec violation — it keeps the comparator's dependency graph to exactly the two Phase-6/Phase-5 top-level records §29 names, and can be revisited if a future review finds raw-edge-level citation genuinely necessary.
+2. **`grounded_source_ids` excludes the two top-level record ids.** `research_synthesis_id`/`reference_class_selection_result_id` already have their own dedicated fields on `InsideOutsideComparison`; `grounded_source_ids` holds only the finer-grained ids (`finding_id`/`disagreement_id`/`class_id`/`reference_class_query_id`/`success_rule_id`) actually cited, avoiding redundant duplication of the top-level ids.
+3. **A `DISAGREEMENT`'s `outside_reference_id` may cite `reference_class_query_id` or `success_rule_id` in addition to a `CandidateClassResult.class_id`.** These are the two specification-level identities §81.18 explicitly permits citing for interpretation; no other specification field (e.g. `reference_question` text itself) is a citable *id*, so none of its free-text fields are ever mechanically checked against the model's `rationale`/`description` prose beyond the denylist.
+
+All open V2.2 methodology items already recorded in §13 (exact matching method, similarity weights, shrinkage, minimum sample-size policy, materiality threshold value, PIT lag window, `event_family` vocabulary) are unaffected by this slice and remain unresolved.
 
 ## Scope confirmation
 
 - `methodology_v2.2` remains active (unedited by this pass).
-- No autonomous trading or sizing — nothing in this package can produce a trade action or a position size; no schema anywhere has a field for one (`test_no_scenario_probability_or_validated_asymmetry_or_trade_fields_exist`).
-- No multi-agent framework — zero LLM/semantic_fn call sites anywhere in this slice (§10); `ReferenceClassSelector.select()` is one plain deterministic method.
+- No autonomous trading or sizing — nothing in either Phase 6 package can produce a trade action or a position size; no schema anywhere has a field for one (`test_no_scenario_probability_or_validated_asymmetry_or_trade_fields_exist`, and the second slice's own `test_no_scenario_probability_or_validated_asymmetry_or_trade_or_recomputed_statistic_fields_exist`).
+- No multi-agent framework — zero LLM/semantic_fn call sites on the deterministic paths of either slice (§10, §15.5); `ReferenceClassSelector.select()` and the `INSUFFICIENT_REFERENCE_CLASS` comparator path are each one plain deterministic method/branch. The second slice's one narrow semantic role (§33.7) is the only LLM call site added, and only ever runs on the `SELECTED` path.
 - No outcome-aware reference-class selection — `MatchingCriterion`/`ReferenceClassCandidateDefinition.matches()` structurally cannot see a `CaseOutcome` (§3, §9).
 - No post-hoc success definition — `success_definition` is required non-empty at specification construction (before any case exists) and the specification is permanently immutable thereafter (§2, §9).
-- No forced reference class when evidence is insufficient — `SelectionStatus.INSUFFICIENT_REFERENCE_CLASS` is a first-class, legitimate result (§5).
+- No forced reference class when evidence is insufficient — `SelectionStatus.INSUFFICIENT_REFERENCE_CLASS` is a first-class, legitimate result (§5), and the second slice's comparator passes it through deterministically rather than upgrading it (§15.3).
+- No specification substitution in the comparison layer — `InsideOutsideViewComparator.compare()` has no parameter through which a caller or a model could select, substitute, invent, or alter which `ReferenceClassSpecification` is consulted (§15.3, §81.18).
+- No Validated-Asymmetry classification, scenario probability, expected value, or position sizing was introduced by the second slice — confirmed by field introspection (§15.7 `ScopeTests`) exactly as the first slice already confirms for its own schema.
 
 ## Recommendation for next slice
 
-The next coherent Phase 6 slice is the explicit §29 inside-view/outside-view comparison: consuming a Phase 5 `ResearchSynthesis` (inside view) alongside a `ReferenceClassSelectionResult` (outside view) and producing an `AGREEMENT`/`DISAGREEMENT`/`INSUFFICIENT_REFERENCE_CLASS` typed state — explicitly never a mechanical average (§29: "a disagreement is a research prompt"). That slice will need to define its own LLM boundary (if any genuinely semantic comparison work is identified) or remain fully deterministic if the comparison can be expressed as a typed rule over the two already-computed views.
+The explicit §29 inside-view/outside-view comparison (this checkpoint's prior recommendation) is now built — see §15. The next coherent piece of unbuilt V2.2 methodology remains §35.3 Validated-Asymmetry Classification (building on both the first slice's reference-class statistics and the second slice's `InsideOutsideComparison` as inputs, without letting either recompute the other), or §36/Phase 8 scenario completeness — neither was started in this pass, per instructions.
 
 **Not continuing automatically** — stopping here for review, per instructions.
