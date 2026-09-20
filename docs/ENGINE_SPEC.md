@@ -3734,6 +3734,10 @@ security_id
 subject_kind
 subject_id
 research_opened_at
+controlling_evidence_ids
+evidence_availability_earliest
+evidence_availability_latest
+evidence_availability_precision = EXACT | BOUNDED | DATE_ONLY | UNKNOWN
 evidence_available_at
 analysis_completed_at
 usable_at
@@ -3743,7 +3747,11 @@ ingested_at
 recorded_at
 ```
 
-`subject_kind`/`subject_id` are an opaque reference to whichever research artifact this timing describes (a `CausalAnalysis`, `ResearchSynthesis`, `ReferenceClassSelectionResult`, `InsideOutsideComparison`, or a later thesis object, §39) — never a duplicated copy of that artifact's own fields. `research_opened_at` (when the question was first raised), `evidence_available_at` (when the evidence needed to answer it first became publicly knowable — an availability envelope where exact timing is uncertain, §81.4), `analysis_completed_at` (when the analytical output was produced) and `usable_at` (when the result became actually usable for a decision, which may be later than `analysis_completed_at` — e.g. pending independent verification or a required disclosure lag) are four independently meaningful timestamps; collapsing them into one loses exactly the correctness-versus-timeliness distinction this section requires. These are distinct from, and orthogonal to, §81.3's execution-timing chain (`analysis_started_at`/`decision_timestamp`/`earliest_executable_timestamp`): §81.3 governs when a decision could be acted on in the market; `RESEARCH_TIMING_RECORD` governs when the research itself moved through its own lifecycle.
+`subject_kind`/`subject_id` are an opaque reference to whichever research artifact this timing describes (a `CausalAnalysis`, `ResearchSynthesis`, `ReferenceClassSelectionResult`, `InsideOutsideComparison`, or a later thesis object, §39) — never a duplicated copy of that artifact's own fields. `research_opened_at` is when the question was first raised.
+
+Evidence availability reuses §81.4's envelope rather than a parallel model: `controlling_evidence_ids` preserves which real evidence records' availability controls this research result (a reference, never a copy — the underlying records carry their own `availability_evidence`/`availability_confidence`, per §81.4, and are not restated here). `evidence_availability_earliest`/`evidence_availability_latest`/`evidence_availability_precision` are the aggregated envelope across those records (e.g., the latest of their own latest-plausible-availability bounds, when the controlling set has more than one member); `evidence_available_at` — a single canonical exact instant — may be populated only when `evidence_availability_precision = EXACT`, exactly as §81.4 permits `publicly_available_at` to be exact only when justified. Bounded or unknown availability must retain its earliest/latest envelope rather than being collapsed to a guessed timestamp. Strict historical timing reconstruction must use `evidence_availability_latest` (the latest plausible bound, never the earliest or the exact field) and must exclude the record from a query whose `as_of` predates it; `UNKNOWN` precision is never treated as precise and is never treated as confirming availability by any given query time, matching §81.4's own "must not treat a guessed time as exact." Evidence may legitimately have become public before the research question was opened — there is no requirement that `research_opened_at <= evidence_availability_earliest`.
+
+`analysis_completed_at` (when the analytical output was produced) must not precede `research_opened_at`, and must not precede `evidence_availability_latest` for any evidence the analysis actually claims to rely on — an analysis cannot be complete before the evidence it depends on was knowable. `usable_at` (when the result became actually usable for a decision — e.g. pending independent verification or a required disclosure lag) must be `>= analysis_completed_at`. These four-plus-envelope facts are independently meaningful; collapsing them loses exactly the correctness-versus-timeliness distinction this section requires. They are distinct from, and orthogonal to, §81.3's execution-timing chain (`analysis_started_at`/`decision_timestamp`/`earliest_executable_timestamp`): §81.3 governs when a decision could be acted on in the market; `RESEARCH_TIMING_RECORD` governs when the research itself moved through its own lifecycle.
 
 **Value-of-delay interpretation:**
 
@@ -3766,7 +3774,16 @@ ingested_at
 recorded_at
 ```
 
-References its `RESEARCH_TIMING_RECORD` by id rather than copying its timestamps. `deadline_at` (a hard decision deadline, if one exists) and `catalyst_window_start`/`catalyst_window_end` (the expected window during which a catalyst is anticipated) are preserved as explicit facts, consistent with §39's `catalysts` field and §38's expectation-calendar windows — this assessment interprets them for the timing question, it does not replace either. `delay_status` is a closed, deterministically derivable state — `NO_HARD_DEADLINE` | `WINDOW_OPEN` | `WINDOW_CLOSED` — computed only by comparing `as_of_time` against `deadline_at`/`catalyst_window_end`. A finer "window closing soon" state requires a preregistered closing-threshold and remains an unresolved methodology decision: absent one, no such judgment is made, exactly as §81.8 refuses to infer a `materiality_threshold` by default. This assessment never computes a numeric expected value of waiting — `EV_INFORMATION_PRIORITY` (§30) remains the only sanctioned research-prioritization output, and only over unresolved unknowns, never over a single already-analyzed thesis's own timing.
+References its `RESEARCH_TIMING_RECORD` by id rather than copying its timestamps. `deadline_at` (a hard decision deadline, if one exists) and `catalyst_window_start`/`catalyst_window_end` (the expected window during which a catalyst is anticipated) are preserved as explicit facts, consistent with §39's `catalysts` field and §38's expectation-calendar windows — this assessment interprets them for the timing question, it does not replace either. When both `catalyst_window_start` and `catalyst_window_end` are present, `catalyst_window_start` must not be after `catalyst_window_end`.
+
+`delay_status` is derived deterministically and unambiguously from exactly `deadline_at`, `catalyst_window_end` and `as_of_time` — no other input:
+
+1. Let the applicable closing times be whichever of `deadline_at`/`catalyst_window_end` are non-null.
+2. If neither is present, `delay_status = NO_HARD_DEADLINE`.
+3. Otherwise let `effective_closing_at` be the earlier of the applicable closing times (if only one is present, that one).
+4. `delay_status = WINDOW_OPEN` if `as_of_time < effective_closing_at`; otherwise `delay_status = WINDOW_CLOSED`.
+
+`catalyst_window_start` is a preserved timing fact only — it never enters this derivation and never creates a fourth, hidden status. This phase defines exactly these three states; no "window closing soon" state or threshold exists, and none is to be added. This assessment never computes a numeric expected value of waiting — `EV_INFORMATION_PRIORITY` (§30) remains the only sanctioned research-prioritization output, and only over unresolved unknowns, never over a single already-analyzed thesis's own timing.
 
 **Frozen rejected-idea audit sampling:**
 
@@ -3789,8 +3806,10 @@ preregistered_at
 REJECTED_IDEA_AUDIT_DRAW
 audit_draw_id
 audit_sample_id
-sampled_rejected_candidate_ids
+eligible_population_candidate_ids
+eligible_population_hash
 population_size_at_draw
+sampled_rejected_candidate_ids
 drawn_at
 as_of_time
 detected_at
@@ -3798,7 +3817,18 @@ ingested_at
 recorded_at
 ```
 
-Mirrors §81.8's own preregister-then-select discipline: `REJECTED_IDEA_AUDIT_SAMPLE` is the frozen, ex-ante rule — `population_definition` (what counts as "rejected/non-promoted," e.g. every `human_decision` of `AVOID`/`NO_ACTION`/an expired `WATCH`, §81.14), `sampling_method` (a closed, deterministic vocabulary, e.g. `SIMPLE_RANDOM`/`STRATIFIED_RANDOM`/`SYSTEMATIC`; the exact default remains an unresolved methodology decision), `stratification_rules` (if any, must have a typed, enforceable representation — descriptive text alone does not satisfy this requirement, generalizing §81.8's own inclusion/exclusion-rule discipline), and a frozen `random_seed`, all fixed before the population is drawn from. `REJECTED_IDEA_AUDIT_DRAW` is the deterministic act of applying that already-frozen rule to the real, then-existing population. It must never consult any later-realized outcome to decide inclusion — the draw is computed purely from what was rejected and when, structurally blind to what later happened to it, mirroring `HistoricalCase`/`CaseOutcome`'s structural separation (§81.8). A `REJECTED_IDEA_AUDIT_DRAW` is permanent once persisted, exactly like every other frozen preregistration/selection record in this specification: no candidate may be added to, or removed from, an already-persisted draw on the basis of what was later learned about it, and a later, better-informed re-draw is always a new `REJECTED_IDEA_AUDIT_DRAW` (a new id), never a mutation of an existing one. Ordinary rejected ideas must be included on the same terms as any other population member — a sample restricted to, or weighted toward, spectacular historical winners does not satisfy this requirement.
+Mirrors §81.8's own preregister-then-select discipline: `REJECTED_IDEA_AUDIT_SAMPLE` is the frozen, ex-ante rule — `population_definition` (what counts as "rejected/non-promoted," e.g. every `human_decision` of `AVOID`/`NO_ACTION`/an expired `WATCH`, §81.14), `sampling_method`, `stratification_rules` (if any, must have a typed, enforceable representation — descriptive text alone does not satisfy this requirement, generalizing §81.8's own inclusion/exclusion-rule discipline), and a frozen `random_seed`, all fixed before the population is drawn from.
+
+`REJECTED_IDEA_AUDIT_DRAW` freezes the exact eligible population, not only its size — this is the core anti-cherry-picking boundary. `eligible_population_candidate_ids` is the canonical, deterministically ordered (ascending by candidate id) tuple of every candidate that satisfied `population_definition`/the population window as of `drawn_at`; `eligible_population_hash` is a stable content hash over that exact tuple, for tamper-evident reproducibility without requiring every consumer to re-diff the full list. `population_size_at_draw` must equal `len(eligible_population_candidate_ids)` exactly — a persisted draw whose stated size does not match its own frozen population is invalid. Every id in `sampled_rejected_candidate_ids` must be a member of `eligible_population_candidate_ids`. Population membership is determined solely by `population_definition` and the point-in-time-eligible candidate facts as of `drawn_at` — never by any candidate's later-realized outcome, which does not exist at draw time in any code path the draw is given access to. A `REJECTED_IDEA_AUDIT_DRAW` is permanent once persisted, exactly like every other frozen preregistration/selection record in this specification: no candidate may be added to, or removed from, an already-persisted draw's eligible population or sample on the basis of what was later learned about it, and a later, better-informed re-draw is always a new `REJECTED_IDEA_AUDIT_DRAW` (a new id), never a mutation of an existing one. Storing the full eligible population (not only its size or hash) is what makes the draw reproducible and auditable: given the same frozen `REJECTED_IDEA_AUDIT_SAMPLE` and the same `eligible_population_candidate_ids`, re-running the sampling method below must deterministically reproduce the exact same `sampled_rejected_candidate_ids`. Ordinary rejected ideas must be included on the same terms as any other population member — a sample restricted to, or weighted toward, spectacular historical winners does not satisfy this requirement.
+
+**Initial sampling method.** `sampling_method` is a closed vocabulary. For the initial V2.2 implementation, `SIMPLE_RANDOM_HASH_V1` is the one fully specified, required method — a versioned, hash-ranked sampling-without-replacement procedure with no dependence on runtime PRNG behavior:
+
+1. Canonicalize `eligible_population_candidate_ids` by sorting ascending as strings.
+2. For each candidate id, compute `digest = SHA-256(UTF8(random_seed) + b"|" + UTF8(candidate_id))`.
+3. Rank the canonicalized ids ascending by `digest` (interpreted as a big-endian unsigned integer), breaking any tie (a practical impossibility at SHA-256 width, but defined for total determinism) by ascending candidate id.
+4. Select the first `min(sample_size_target, population_size_at_draw)` ids from that ranked order as `sampled_rejected_candidate_ids`.
+
+`STRATIFIED_RANDOM` and `SYSTEMATIC` remain named, reserved vocabulary values for a future methodology addition — they are not implemented by this phase and must not be treated as available until their own sampling semantics and any typed stratification-rule representation are canonically specified. A `REJECTED_IDEA_AUDIT_SAMPLE` preregistering `sampling_method = SIMPLE_RANDOM_HASH_V1` need not populate `stratification_rules` at all.
 
 **Later realized-outcome audit:**
 
@@ -3810,6 +3840,7 @@ rejected_candidate_id
 company_id
 security_id
 original_decision_reference_id
+original_reasoning_reference_ids
 opportunity_set_snapshot_reference
 audit_outcome
 audit_rationale
@@ -3825,7 +3856,9 @@ prompt_version
 input_hash
 ```
 
-Produced strictly after `REJECTED_IDEA_AUDIT_DRAW` is already frozen, and only for the ids that draw already fixed — evaluating a candidate is never itself license to add it to, or remove another candidate from, the sample. `original_decision_reference_id` references the original rejection's own recorded reasoning (e.g. a thesis object's `decision_reason`, §39) by id — never copied or restated. `opportunity_set_snapshot_reference` links to the historical opportunity set that was realistically eligible and discoverable at the original decision time (§81.2's historical universe, formalized as a snapshot artifact in Phase 9, §81.16); Phase 7 reserves this linkage without building snapshot construction itself. `audit_outcome` is exactly one of:
+Produced strictly after `REJECTED_IDEA_AUDIT_DRAW` is already frozen, and only for the ids that draw already fixed — evaluating a candidate is never itself license to add it to, or remove another candidate from, the sample. `original_decision_reference_id` references the original rejection's own top-level recorded decision (e.g. a thesis object's `decision_reason`, §39) by id — never copied or restated. `original_reasoning_reference_ids` goes further: the specific, fine-grained pieces of the original reasoning the audit actually relies on (e.g. specific causal edges, findings, or claims that composed the rejection) — a bare top-level decision id is not sufficiently specific to ground an audit finding, exactly as a bare `synthesis_id` is not sufficiently specific to ground a §29 disagreement (§81.18). `outcome_evidence_reference_ids` is the equivalent fine-grained citation into the later evidence actually available. `opportunity_set_snapshot_reference` links to the historical opportunity set that was realistically eligible and discoverable at the original decision time (§81.2's historical universe, formalized as a snapshot artifact in Phase 9, §81.16); Phase 7 reserves this linkage without building snapshot construction itself.
+
+`audit_outcome` is exactly one of:
 
 ```text
 GOOD_REJECTION
@@ -3836,9 +3869,19 @@ INCORRECT_THESIS_REJECTION
 HINDSIGHT_ONLY_VISIBILITY
 ```
 
-`GOOD_REJECTION` — the original rejection was well-founded; nothing of value was actually missed. `MISSED_DISCOVERY` — a genuinely valuable opportunity was overlooked that the process as it then existed could realistically have surfaced. `BAD_RANKING` — the candidate was not wrong to consider but was mis-prioritized relative to what research time was actually spent on (§30-31). `INSUFFICIENT_DATA` — neither judgment can be made confidently from what is knowable now or was knowable then; a legitimate, first-class outcome, never a forced classification into one of the others. `INCORRECT_THESIS_REJECTION` — the reasoning used to reject was itself flawed, independent of how the outcome later turned out. `HINDSIGHT_ONLY_VISIBILITY` — the missed value was visible only in hindsight: it was not realistically discoverable or foreseeable with the information actually available at the original decision time, and it is never used to excuse a `MISSED_DISCOVERY`/`INCORRECT_THESIS_REJECTION` finding merely because the outcome was large. This taxonomy is closed; no numeric research-quality score, hit rate or single audit metric is derived from it here. `audit_rationale` must cite the specific `outcome_evidence_reference_ids` and the specific original reasoning it is grounded in, per the same grounding discipline §81.18 already requires of the §29 comparator — never freestanding prose, never an invented reference.
+The six are mutually distinguished by the candidate's original workflow stage, checked in this order, so overlapping labels are never chosen arbitrarily:
+
+1. Was the candidate realistically discoverable/eligible from information available at the time at all? If not — `HINDSIGHT_ONLY_VISIBILITY`. The missed value was visible only in hindsight; it is never used to excuse a `MISSED_DISCOVERY`/`INCORRECT_THESIS_REJECTION`/`BAD_RANKING` finding merely because the later outcome was large.
+2. Is there enough evidence, now or as of the original decision, to judge the remaining question at all? If not — `INSUFFICIENT_DATA`. A legitimate, first-class outcome, never a forced classification into one of the others.
+3. Was the candidate ever surfaced or meaningfully considered by the research process? If not (though realistically discoverable) — `MISSED_DISCOVERY`.
+4. Was the candidate surfaced/considered but improperly deprioritized relative to the contemporaneous research queue/opportunity set, without ever reaching an explicit rejection decision (§30-31)? — `BAD_RANKING`.
+5. Was the candidate explicitly evaluated and rejected? If the rejection reasoning itself was materially wrong — `INCORRECT_THESIS_REJECTION`. If the rejection process/reasoning was sound — `GOOD_REJECTION`, even if the later realized outcome happened to be favorable; realized price/outcome alone can never determine or override this category.
+
+This taxonomy is closed; no numeric research-quality score, hit rate or single audit metric is derived from it here. `audit_rationale` must cite the specific `original_reasoning_reference_ids` and `outcome_evidence_reference_ids` it is actually grounded in — deterministic validation must verify both citation sets resolve to real records, per the same grounding discipline §81.18 already requires of the §29 comparator — never freestanding prose, never an invented reference.
 
 The §33.6 Postmortem Analyst (never a new, additional LLM role) performs this classification where genuinely semantic judgment is required: distinguishing "the reasoning was flawed" from "the outcome was merely unlucky or unknowable" cannot be reduced to a numeric rule without inventing an arbitrary one, matching §29's own reasoning for why its narrow comparator role exists. It must never judge merely from price/outcome magnitude alone (§33.6's own existing constraint), never resolve `INSUFFICIENT_DATA` into a forced classification, and never introduce a BUY/SELL/HOLD, sizing, expected-value, Validated-Asymmetry or scenario-probability concept — the same denylist discipline every other LLM role in this specification already applies.
+
+**Dependency boundary.** This phase defines `REJECTED_IDEA_AUDIT_RECORD`'s typed contract and integrity rules now; it does not fabricate the decision, opportunity-set or market-outcome infrastructure those rules reference. `original_decision_reference_id`/`original_reasoning_reference_ids` presuppose a real, queryable decision/reasoning store (a Thesis object and decision taxonomy, §39/§81.14) and `opportunity_set_snapshot_reference` presupposes Phase 9's opportunity-set snapshot construction — neither exists yet. A fully grounded producer of `REJECTED_IDEA_AUDIT_RECORD` can only run once its referenced original-decision and outcome-evidence repositories actually exist and are populated; until then, the frozen `REJECTED_IDEA_AUDIT_SAMPLE`/`REJECTED_IDEA_AUDIT_DRAW` pair above is independently implementable and useful on its own, since it depends on nothing beyond the rejected-candidate population itself.
 
 ## 81.13 Thesis horizons and duration-aware value
 
