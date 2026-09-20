@@ -1328,6 +1328,8 @@ EV_INFORMATION_PRIORITY
 
 This controls which research task happens next.
 
+Preserving when information actually became available, when analysis completed and when a result became usable — as opposed to only when a question was opened — is a separate, Phase 7 responsibility (§81.12). `EV_INFORMATION_PRIORITY` prioritizes which unresolved unknown to research next; it is never computed for, or applied to, an already-completed thesis's own timing.
+
 ---
 
 # 31. Research queue
@@ -1481,6 +1483,8 @@ counterfactual
 ```
 
 Does not judge merely from price outcome.
+
+Also performs the §81.12 rejected-idea audit classification, for a candidate a frozen `REJECTED_IDEA_AUDIT_DRAW` has already fixed: assigning exactly one of `GOOD_REJECTION`/`MISSED_DISCOVERY`/`BAD_RANKING`/`INSUFFICIENT_DATA`/`INCORRECT_THESIS_REJECTION`/`HINDSIGHT_ONLY_VISIBILITY`, grounded in the original decision's own recorded reasoning and the evidence actually available since. Never selects which candidates enter the sample; never re-litigates a candidate the draw did not already fix.
 
 ---
 
@@ -3715,6 +3719,126 @@ Where applicable, evaluation should report market, sector, size, growth/value, m
 Research outputs must preserve when they became usable, not only when a question was opened. Research evaluation must distinguish correctness from timeliness and record information latency, deadline, catalyst window and value-of-delay where relevant.
 
 Opportunity-cost comparisons must use the historical opportunity set that was realistically eligible and discoverable at the decision time. Rejected and non-promoted candidates must be audited through a frozen, statistically sensible sampling rule, including ordinary rejected ideas rather than only spectacular historical winners. Audit outcomes must distinguish good rejection, missed discovery, bad ranking, insufficient data, incorrect thesis rejection and hindsight-only visibility.
+
+Four record types implement this and must remain structurally separate — research timing facts, value-of-delay interpretation, the frozen rejected-idea sampling rule (and its resulting draw), and the later realized-outcome audit are never merged into one object, so that observing a later outcome can never retroactively rewrite an earlier timing fact or an already-frozen sample.
+
+**Research timing:**
+
+```text
+RESEARCH_TIMING_RECORD
+research_timing_id
+run_id
+methodology_version
+company_id
+security_id
+subject_kind
+subject_id
+research_opened_at
+evidence_available_at
+analysis_completed_at
+usable_at
+as_of_time
+detected_at
+ingested_at
+recorded_at
+```
+
+`subject_kind`/`subject_id` are an opaque reference to whichever research artifact this timing describes (a `CausalAnalysis`, `ResearchSynthesis`, `ReferenceClassSelectionResult`, `InsideOutsideComparison`, or a later thesis object, §39) — never a duplicated copy of that artifact's own fields. `research_opened_at` (when the question was first raised), `evidence_available_at` (when the evidence needed to answer it first became publicly knowable — an availability envelope where exact timing is uncertain, §81.4), `analysis_completed_at` (when the analytical output was produced) and `usable_at` (when the result became actually usable for a decision, which may be later than `analysis_completed_at` — e.g. pending independent verification or a required disclosure lag) are four independently meaningful timestamps; collapsing them into one loses exactly the correctness-versus-timeliness distinction this section requires. These are distinct from, and orthogonal to, §81.3's execution-timing chain (`analysis_started_at`/`decision_timestamp`/`earliest_executable_timestamp`): §81.3 governs when a decision could be acted on in the market; `RESEARCH_TIMING_RECORD` governs when the research itself moved through its own lifecycle.
+
+**Value-of-delay interpretation:**
+
+```text
+VALUE_OF_DELAY_ASSESSMENT
+value_of_delay_id
+run_id
+methodology_version
+company_id
+security_id
+research_timing_id
+deadline_at
+catalyst_window_start
+catalyst_window_end
+delay_status
+rationale
+as_of_time
+detected_at
+ingested_at
+recorded_at
+```
+
+References its `RESEARCH_TIMING_RECORD` by id rather than copying its timestamps. `deadline_at` (a hard decision deadline, if one exists) and `catalyst_window_start`/`catalyst_window_end` (the expected window during which a catalyst is anticipated) are preserved as explicit facts, consistent with §39's `catalysts` field and §38's expectation-calendar windows — this assessment interprets them for the timing question, it does not replace either. `delay_status` is a closed, deterministically derivable state — `NO_HARD_DEADLINE` | `WINDOW_OPEN` | `WINDOW_CLOSED` — computed only by comparing `as_of_time` against `deadline_at`/`catalyst_window_end`. A finer "window closing soon" state requires a preregistered closing-threshold and remains an unresolved methodology decision: absent one, no such judgment is made, exactly as §81.8 refuses to infer a `materiality_threshold` by default. This assessment never computes a numeric expected value of waiting — `EV_INFORMATION_PRIORITY` (§30) remains the only sanctioned research-prioritization output, and only over unresolved unknowns, never over a single already-analyzed thesis's own timing.
+
+**Frozen rejected-idea audit sampling:**
+
+```text
+REJECTED_IDEA_AUDIT_SAMPLE
+audit_sample_id
+run_id
+methodology_version
+population_definition
+population_window_start
+population_window_end
+sampling_method
+stratification_rules
+sample_size_target
+random_seed
+preregistered_at
+```
+
+```text
+REJECTED_IDEA_AUDIT_DRAW
+audit_draw_id
+audit_sample_id
+sampled_rejected_candidate_ids
+population_size_at_draw
+drawn_at
+as_of_time
+detected_at
+ingested_at
+recorded_at
+```
+
+Mirrors §81.8's own preregister-then-select discipline: `REJECTED_IDEA_AUDIT_SAMPLE` is the frozen, ex-ante rule — `population_definition` (what counts as "rejected/non-promoted," e.g. every `human_decision` of `AVOID`/`NO_ACTION`/an expired `WATCH`, §81.14), `sampling_method` (a closed, deterministic vocabulary, e.g. `SIMPLE_RANDOM`/`STRATIFIED_RANDOM`/`SYSTEMATIC`; the exact default remains an unresolved methodology decision), `stratification_rules` (if any, must have a typed, enforceable representation — descriptive text alone does not satisfy this requirement, generalizing §81.8's own inclusion/exclusion-rule discipline), and a frozen `random_seed`, all fixed before the population is drawn from. `REJECTED_IDEA_AUDIT_DRAW` is the deterministic act of applying that already-frozen rule to the real, then-existing population. It must never consult any later-realized outcome to decide inclusion — the draw is computed purely from what was rejected and when, structurally blind to what later happened to it, mirroring `HistoricalCase`/`CaseOutcome`'s structural separation (§81.8). A `REJECTED_IDEA_AUDIT_DRAW` is permanent once persisted, exactly like every other frozen preregistration/selection record in this specification: no candidate may be added to, or removed from, an already-persisted draw on the basis of what was later learned about it, and a later, better-informed re-draw is always a new `REJECTED_IDEA_AUDIT_DRAW` (a new id), never a mutation of an existing one. Ordinary rejected ideas must be included on the same terms as any other population member — a sample restricted to, or weighted toward, spectacular historical winners does not satisfy this requirement.
+
+**Later realized-outcome audit:**
+
+```text
+REJECTED_IDEA_AUDIT_RECORD
+audit_record_id
+audit_draw_id
+rejected_candidate_id
+company_id
+security_id
+original_decision_reference_id
+opportunity_set_snapshot_reference
+audit_outcome
+audit_rationale
+outcome_evidence_reference_ids
+evaluated_at
+as_of_time
+detected_at
+ingested_at
+recorded_at
+model_name
+model_version
+prompt_version
+input_hash
+```
+
+Produced strictly after `REJECTED_IDEA_AUDIT_DRAW` is already frozen, and only for the ids that draw already fixed — evaluating a candidate is never itself license to add it to, or remove another candidate from, the sample. `original_decision_reference_id` references the original rejection's own recorded reasoning (e.g. a thesis object's `decision_reason`, §39) by id — never copied or restated. `opportunity_set_snapshot_reference` links to the historical opportunity set that was realistically eligible and discoverable at the original decision time (§81.2's historical universe, formalized as a snapshot artifact in Phase 9, §81.16); Phase 7 reserves this linkage without building snapshot construction itself. `audit_outcome` is exactly one of:
+
+```text
+GOOD_REJECTION
+MISSED_DISCOVERY
+BAD_RANKING
+INSUFFICIENT_DATA
+INCORRECT_THESIS_REJECTION
+HINDSIGHT_ONLY_VISIBILITY
+```
+
+`GOOD_REJECTION` — the original rejection was well-founded; nothing of value was actually missed. `MISSED_DISCOVERY` — a genuinely valuable opportunity was overlooked that the process as it then existed could realistically have surfaced. `BAD_RANKING` — the candidate was not wrong to consider but was mis-prioritized relative to what research time was actually spent on (§30-31). `INSUFFICIENT_DATA` — neither judgment can be made confidently from what is knowable now or was knowable then; a legitimate, first-class outcome, never a forced classification into one of the others. `INCORRECT_THESIS_REJECTION` — the reasoning used to reject was itself flawed, independent of how the outcome later turned out. `HINDSIGHT_ONLY_VISIBILITY` — the missed value was visible only in hindsight: it was not realistically discoverable or foreseeable with the information actually available at the original decision time, and it is never used to excuse a `MISSED_DISCOVERY`/`INCORRECT_THESIS_REJECTION` finding merely because the outcome was large. This taxonomy is closed; no numeric research-quality score, hit rate or single audit metric is derived from it here. `audit_rationale` must cite the specific `outcome_evidence_reference_ids` and the specific original reasoning it is grounded in, per the same grounding discipline §81.18 already requires of the §29 comparator — never freestanding prose, never an invented reference.
+
+The §33.6 Postmortem Analyst (never a new, additional LLM role) performs this classification where genuinely semantic judgment is required: distinguishing "the reasoning was flawed" from "the outcome was merely unlucky or unknowable" cannot be reduced to a numeric rule without inventing an arbitrary one, matching §29's own reasoning for why its narrow comparator role exists. It must never judge merely from price/outcome magnitude alone (§33.6's own existing constraint), never resolve `INSUFFICIENT_DATA` into a forced classification, and never introduce a BUY/SELL/HOLD, sizing, expected-value, Validated-Asymmetry or scenario-probability concept — the same denylist discipline every other LLM role in this specification already applies.
 
 ## 81.13 Thesis horizons and duration-aware value
 
