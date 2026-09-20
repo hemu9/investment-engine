@@ -130,31 +130,7 @@ class RejectedIdeaAuditSample:
     preregistered_at: dt.datetime
 
     def __post_init__(self) -> None:
-        require_timezone_aware("population_window_start", self.population_window_start)
-        require_timezone_aware("population_window_end", self.population_window_end)
-        require_timezone_aware("preregistered_at", self.preregistered_at)
-
-        if not self.audit_sample_id or not self.audit_sample_id.strip():
-            raise ValueError("audit_sample_id must be a non-empty string")
-        if not self.population_definition or not self.population_definition.strip():
-            raise ValueError(
-                "population_definition must be a non-empty string — what counts as 'rejected/non-promoted' "
-                "must be preregistered, not left implicit (§81.12)"
-            )
-        if self.population_window_start > self.population_window_end:
-            raise ValueError(
-                f"population_window_start ({self.population_window_start}) must not be after "
-                f"population_window_end ({self.population_window_end})"
-            )
-        if not isinstance(self.sampling_method, SamplingMethod):
-            raise ValueError(
-                f"sampling_method must be a SamplingMethod member, got {self.sampling_method!r} — reserved "
-                "vocabulary values (STRATIFIED_RANDOM/SYSTEMATIC) are not executable in this slice"
-            )
-        if not isinstance(self.sample_size_target, int) or isinstance(self.sample_size_target, bool) or self.sample_size_target <= 0:
-            raise ValueError(f"sample_size_target must be a positive integer, got {self.sample_size_target!r}")
-        if not self.random_seed or not self.random_seed.strip():
-            raise ValueError("random_seed must be a non-empty string")
+        _validate_rejected_idea_audit_sample_invariants(self)
 
 
 class RejectedIdeaAuditSampleRepository(ABC):
@@ -168,7 +144,12 @@ class RejectedIdeaAuditSampleRepository(ABC):
 class InMemoryRejectedIdeaAuditSampleRepository(RejectedIdeaAuditSampleRepository):
     """Keyed by permanent `audit_sample_id` — no revision concept: `add()`
     unconditionally refuses a duplicate id, matching every other frozen
-    preregistration record in this codebase."""
+    preregistration record in this codebase. `add()` independently
+    re-validates every material canonical invariant against the sample's
+    OWN current field values — never merely trusting that
+    `__post_init__` already ran successfully at construction time — so a
+    sample tampered via `object.__setattr__` after construction is still
+    caught at storage."""
 
     def __init__(self) -> None:
         self._by_id: dict[str, RejectedIdeaAuditSample] = {}
@@ -176,10 +157,43 @@ class InMemoryRejectedIdeaAuditSampleRepository(RejectedIdeaAuditSampleRepositor
     def add(self, sample: RejectedIdeaAuditSample) -> None:
         if sample.audit_sample_id in self._by_id:
             raise ValueError(f"audit_sample_id {sample.audit_sample_id!r} already exists; samples are permanent and immutable")
+        _validate_rejected_idea_audit_sample_invariants(sample)
         self._by_id[sample.audit_sample_id] = sample
 
     def get(self, audit_sample_id: str) -> Optional[RejectedIdeaAuditSample]:
         return self._by_id.get(audit_sample_id)
+
+
+def _validate_rejected_idea_audit_sample_invariants(sample: RejectedIdeaAuditSample) -> None:
+    """Every canonical `RejectedIdeaAuditSample` invariant, re-derived
+    fresh from `sample`'s own current field values. Shared by
+    `RejectedIdeaAuditSample.__post_init__` (construction time) and
+    `InMemoryRejectedIdeaAuditSampleRepository.add()` (storage time)."""
+    require_timezone_aware("population_window_start", sample.population_window_start)
+    require_timezone_aware("population_window_end", sample.population_window_end)
+    require_timezone_aware("preregistered_at", sample.preregistered_at)
+
+    if not sample.audit_sample_id or not sample.audit_sample_id.strip():
+        raise ValueError("audit_sample_id must be a non-empty string")
+    if not sample.population_definition or not sample.population_definition.strip():
+        raise ValueError(
+            "population_definition must be a non-empty string — what counts as 'rejected/non-promoted' "
+            "must be preregistered, not left implicit (§81.12)"
+        )
+    if sample.population_window_start > sample.population_window_end:
+        raise ValueError(
+            f"population_window_start ({sample.population_window_start}) must not be after "
+            f"population_window_end ({sample.population_window_end})"
+        )
+    if not isinstance(sample.sampling_method, SamplingMethod):
+        raise ValueError(
+            f"sampling_method must be a SamplingMethod member, got {sample.sampling_method!r} — reserved "
+            "vocabulary values (STRATIFIED_RANDOM/SYSTEMATIC) are not executable in this slice"
+        )
+    if not isinstance(sample.sample_size_target, int) or isinstance(sample.sample_size_target, bool) or sample.sample_size_target <= 0:
+        raise ValueError(f"sample_size_target must be a positive integer, got {sample.sample_size_target!r}")
+    if not sample.random_seed or not sample.random_seed.strip():
+        raise ValueError("random_seed must be a non-empty string")
 
 
 @dataclass(frozen=True)
@@ -192,6 +206,14 @@ class RejectedIdeaAuditDraw:
     tuple. This is the core anti-cherry-picking boundary: every sampled
     id must be a real member of the frozen population, and
     `population_size_at_draw` must equal the population's own length.
+
+    A frozen population may legitimately be empty —
+    `eligible_population_candidate_ids=()`, `population_size_at_draw=0`,
+    `sampled_rejected_candidate_ids=()` — exactly what
+    `min(sample_size_target, population_size_at_draw)` requires when the
+    population size is zero; no placeholder or fake candidate is ever
+    substituted.
+
     Constructing one directly here validates only internal consistency
     (this object's own fields); cross-checking against the referenced
     `RejectedIdeaAuditSample` (sample size, PIT, and re-deriving the
@@ -212,50 +234,9 @@ class RejectedIdeaAuditDraw:
     recorded_at: dt.datetime
 
     def __post_init__(self) -> None:
-        require_timezone_aware("drawn_at", self.drawn_at)
-        require_timezone_aware("as_of_time", self.as_of_time)
-        require_timezone_aware("detected_at", self.detected_at)
-        require_timezone_aware("ingested_at", self.ingested_at)
-        require_timezone_aware("recorded_at", self.recorded_at)
-
-        if not self.audit_draw_id or not self.audit_draw_id.strip():
-            raise ValueError("audit_draw_id must be a non-empty string")
-        if not self.audit_sample_id or not self.audit_sample_id.strip():
-            raise ValueError("audit_sample_id must be a non-empty string")
-
         object.__setattr__(self, "eligible_population_candidate_ids", tuple(self.eligible_population_candidate_ids))
         object.__setattr__(self, "sampled_rejected_candidate_ids", tuple(self.sampled_rejected_candidate_ids))
-
-        if not self.eligible_population_candidate_ids:
-            raise ValueError("eligible_population_candidate_ids must be non-empty")
-        if list(self.eligible_population_candidate_ids) != sorted(self.eligible_population_candidate_ids):
-            raise ValueError("eligible_population_candidate_ids must be in canonical ascending order")
-        if len(set(self.eligible_population_candidate_ids)) != len(self.eligible_population_candidate_ids):
-            raise ValueError("eligible_population_candidate_ids must not contain duplicate ids")
-
-        if self.population_size_at_draw != len(self.eligible_population_candidate_ids):
-            raise ValueError(
-                f"population_size_at_draw ({self.population_size_at_draw}) must equal "
-                f"len(eligible_population_candidate_ids) ({len(self.eligible_population_candidate_ids)})"
-            )
-
-        expected_hash = canonical_population_hash(self.eligible_population_candidate_ids)
-        if self.eligible_population_hash != expected_hash:
-            raise ValueError(
-                f"eligible_population_hash {self.eligible_population_hash!r} does not match the canonical hash "
-                f"of eligible_population_candidate_ids ({expected_hash!r})"
-            )
-
-        if len(set(self.sampled_rejected_candidate_ids)) != len(self.sampled_rejected_candidate_ids):
-            raise ValueError("sampled_rejected_candidate_ids must not contain duplicate ids")
-
-        eligible_set = set(self.eligible_population_candidate_ids)
-        for candidate_id in self.sampled_rejected_candidate_ids:
-            if candidate_id not in eligible_set:
-                raise ValueError(
-                    f"sampled_rejected_candidate_id {candidate_id!r} is not a member of "
-                    "eligible_population_candidate_ids"
-                )
+        _validate_rejected_idea_audit_draw_invariants(self)
 
 
 class RejectedIdeaAuditDrawRepository(ABC):
@@ -269,9 +250,11 @@ class RejectedIdeaAuditDrawRepository(ABC):
 class InMemoryRejectedIdeaAuditDrawRepository(RejectedIdeaAuditDrawRepository):
     """Keyed by permanent `audit_draw_id` — draws are permanent, matching
     every other frozen selection record in this codebase. `add()`
-    independently re-verifies, against the ACTUAL referenced
-    `RejectedIdeaAuditSample` (never trusting the constructed object
-    alone): the sample exists; the draw does not precede the sample's own
+    independently re-validates every internal invariant fresh from the
+    draw's own current field values (never merely trusting that
+    `__post_init__` already ran successfully at construction time), and
+    re-verifies, against the ACTUAL referenced `RejectedIdeaAuditSample`:
+    the sample exists; the draw does not precede the sample's own
     preregistration; the sampled count equals
     `min(sample_size_target, population_size_at_draw)`; and — the
     strongest check — re-running the sample's own `sampling_method`
@@ -286,6 +269,8 @@ class InMemoryRejectedIdeaAuditDrawRepository(RejectedIdeaAuditDrawRepository):
     def add(self, draw: RejectedIdeaAuditDraw) -> None:
         if draw.audit_draw_id in self._by_id:
             raise ValueError(f"audit_draw_id {draw.audit_draw_id!r} already exists; draws are permanent and immutable")
+
+        _validate_rejected_idea_audit_draw_invariants(draw)
 
         sample = self._audit_samples.get(draw.audit_sample_id)
         if sample is None:
@@ -329,3 +314,53 @@ class InMemoryRejectedIdeaAuditDrawRepository(RejectedIdeaAuditDrawRepository):
 
     def get(self, audit_draw_id: str) -> Optional[RejectedIdeaAuditDraw]:
         return self._by_id.get(audit_draw_id)
+
+
+def _validate_rejected_idea_audit_draw_invariants(draw: RejectedIdeaAuditDraw) -> None:
+    """Every canonical `RejectedIdeaAuditDraw` INTERNAL invariant (i.e.
+    checkable from the draw's own fields alone, without reference to its
+    `RejectedIdeaAuditSample`), re-derived fresh from `draw`'s own
+    current field values. Shared by `RejectedIdeaAuditDraw.__post_init__`
+    (construction time) and `InMemoryRejectedIdeaAuditDrawRepository
+    .add()` (storage time). An empty eligible population
+    (`eligible_population_candidate_ids=()`) is legitimate and is not
+    rejected here — see the class docstring."""
+    require_timezone_aware("drawn_at", draw.drawn_at)
+    require_timezone_aware("as_of_time", draw.as_of_time)
+    require_timezone_aware("detected_at", draw.detected_at)
+    require_timezone_aware("ingested_at", draw.ingested_at)
+    require_timezone_aware("recorded_at", draw.recorded_at)
+
+    if not draw.audit_draw_id or not draw.audit_draw_id.strip():
+        raise ValueError("audit_draw_id must be a non-empty string")
+    if not draw.audit_sample_id or not draw.audit_sample_id.strip():
+        raise ValueError("audit_sample_id must be a non-empty string")
+
+    if list(draw.eligible_population_candidate_ids) != sorted(draw.eligible_population_candidate_ids):
+        raise ValueError("eligible_population_candidate_ids must be in canonical ascending order")
+    if len(set(draw.eligible_population_candidate_ids)) != len(draw.eligible_population_candidate_ids):
+        raise ValueError("eligible_population_candidate_ids must not contain duplicate ids")
+
+    if draw.population_size_at_draw != len(draw.eligible_population_candidate_ids):
+        raise ValueError(
+            f"population_size_at_draw ({draw.population_size_at_draw}) must equal "
+            f"len(eligible_population_candidate_ids) ({len(draw.eligible_population_candidate_ids)})"
+        )
+
+    expected_hash = canonical_population_hash(draw.eligible_population_candidate_ids)
+    if draw.eligible_population_hash != expected_hash:
+        raise ValueError(
+            f"eligible_population_hash {draw.eligible_population_hash!r} does not match the canonical hash "
+            f"of eligible_population_candidate_ids ({expected_hash!r})"
+        )
+
+    if len(set(draw.sampled_rejected_candidate_ids)) != len(draw.sampled_rejected_candidate_ids):
+        raise ValueError("sampled_rejected_candidate_ids must not contain duplicate ids")
+
+    eligible_set = set(draw.eligible_population_candidate_ids)
+    for candidate_id in draw.sampled_rejected_candidate_ids:
+        if candidate_id not in eligible_set:
+            raise ValueError(
+                f"sampled_rejected_candidate_id {candidate_id!r} is not a member of "
+                "eligible_population_candidate_ids"
+            )
