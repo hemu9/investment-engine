@@ -27,6 +27,15 @@ model call (there is nothing to compare when the outside view itself
 found no eligible historical case). `AGREEMENT`/`DISAGREEMENT` are the
 only two states the narrow §33.7 semantic comparator role may ever
 produce.
+
+An intentionally unscoped `ReferenceClassSpecification`/
+`ReferenceClassSelectionResult` (one that omits `company_id` and/or
+`security_id`) is never a silent wildcard match against any
+`ResearchSynthesis`: it is comparable only when the resolved
+specification's own `context_research_synthesis_id` is explicitly set to
+the exact `synthesis_id` being compared (§81.18). This binding closes an
+absent scope dimension only — it never overrides an explicit, conflicting
+`company_id`/`security_id` present on both sides.
 """
 
 from __future__ import annotations
@@ -43,6 +52,7 @@ from investment_engine.research import ResearchSynthesisRepository
 
 __all__ = [
     "ComparisonState",
+    "OutsideStatistic",
     "ComparisonDisagreement",
     "InsideOutsideComparison",
     "InsideOutsideComparisonRepository",
@@ -61,35 +71,59 @@ class ComparisonState(Enum):
     INSUFFICIENT_REFERENCE_CLASS = "INSUFFICIENT_REFERENCE_CLASS"
 
 
+class OutsideStatistic(Enum):
+    """The closed vocabulary of named `CandidateClassResult` statistics a
+    disagreement may contrast against — never the statistic's numeric
+    value itself, which remains solely on the immutable
+    `ReferenceClassSelectionResult` (§29, §81.18)."""
+
+    SAMPLE_SIZE = "sample_size"
+    SUCCESS_RATE = "success_rate"
+    MEDIAN_OUTCOME = "median_outcome"
+    DISPERSION = "dispersion"
+
+
 @dataclass(frozen=True)
 class ComparisonDisagreement:
     """One preserved, unresolved tension between the inside view and the
     outside view — never a resolution. §29: "each cites a specific
     inside-view finding/edge id and a specific outside-view candidate-
-    class/statistic, never freestanding prose." `inside_reference_id`
-    must be a real id already on the referenced `ResearchSynthesis`
-    (its own `synthesis_id`, a `SynthesisFinding.finding_id`, or a
-    `SynthesisDisagreement.disagreement_id`); `outside_reference_id` must
-    be a real id already on the referenced `ReferenceClassSelectionResult`
-    /its resolved `ReferenceClassSpecification` (the result's own
-    `selection_result_id`, a `CandidateClassResult.class_id`, the
-    specification's `reference_class_query_id`, or its `success_rule_id`)
-    — both membership checks are enforced by `comparator.py` before this
-    object is ever constructed, and re-verified at repository storage
-    (defense-in-depth)."""
+    class/statistic, never freestanding prose."
+
+    `inside_reference_id` must be a real `SynthesisFinding.finding_id`,
+    or a causal-edge id already carried by the referenced
+    `ResearchSynthesis`'s own findings/disagreements (a finding's
+    `supporting_causal_edge_ids`, or a `SynthesisDisagreement.
+    causal_edge_id`) — resolving these requires no `CausalAnalysisRepository`
+    dependency, since the synthesis already carries them inline. The bare
+    `synthesis_id` alone is NOT sufficiently specific and is never valid
+    here (§29, §81.18).
+
+    `outside_candidate_class_id`/`outside_statistic` together identify a
+    specific `CandidateClassResult.class_id` and the specific named
+    statistic being contrasted (never its numeric value, which stays on
+    the immutable `ReferenceClassSelectionResult` and is never copied
+    into this record). Both membership checks — that the class_id is
+    real and that the named statistic is actually defined (non-`None`)
+    on that specific candidate — are enforced by `comparator.py` before
+    this object is ever constructed, and re-verified at repository
+    storage (defense-in-depth)."""
 
     disagreement_id: str
     description: str
     inside_reference_id: str
-    outside_reference_id: str
+    outside_candidate_class_id: str
+    outside_statistic: OutsideStatistic
 
     def __post_init__(self) -> None:
         if not self.description or not self.description.strip():
             raise ValueError("description must be a non-empty string")
         if not self.inside_reference_id or not self.inside_reference_id.strip():
             raise ValueError("inside_reference_id must be a non-empty string")
-        if not self.outside_reference_id or not self.outside_reference_id.strip():
-            raise ValueError("outside_reference_id must be a non-empty string")
+        if not self.outside_candidate_class_id or not self.outside_candidate_class_id.strip():
+            raise ValueError("outside_candidate_class_id must be a non-empty string")
+        if not isinstance(self.outside_statistic, OutsideStatistic):
+            raise ValueError(f"outside_statistic must be an OutsideStatistic member, got {self.outside_statistic!r}")
 
 
 @dataclass(frozen=True)
@@ -212,11 +246,16 @@ class InMemoryInsideOutsideComparisonRepository(InsideOutsideComparisonRepositor
     timestamp from model output or the caller alone, §81.18): both source
     records exist; the resolved `ReferenceClassSpecification` (via the
     result's own `reference_class_query_id`) exists; entity/security
-    correspondence across all three; point-in-time integrity against both
-    source records; and that `comparison_state` is an exact biconditional
-    of the referenced `ReferenceClassSelectionResult.status` (never an
-    independently-inferred or upgraded `INSUFFICIENT_REFERENCE_CLASS`
-    determination)."""
+    correspondence across all three, including the explicit
+    `context_research_synthesis_id` binding required for an intentionally
+    unscoped result; point-in-time integrity against all three referenced
+    records (`ResearchSynthesis`, `ReferenceClassSelectionResult`, and the
+    resolved `ReferenceClassSpecification`); that `comparison_state` is an
+    exact biconditional of the referenced `ReferenceClassSelectionResult
+    .status` (never an independently-inferred or upgraded
+    `INSUFFICIENT_REFERENCE_CLASS` determination); and that every
+    disagreement's inside/outside reference and every `grounded_source_id`
+    is real."""
 
     def __init__(
         self, *, syntheses: ResearchSynthesisRepository,
@@ -264,18 +303,36 @@ class InMemoryInsideOutsideComparisonRepository(InsideOutsideComparisonRepositor
                 f"which does not match its referenced ResearchSynthesis {synthesis.synthesis_id!r}'s security_id "
                 f"{synthesis.security_id!r}"
             )
-        if result.company_id is not None and result.company_id != comparison.company_id:
+        # §81.18: an explicit company_id/security_id conflict is a hard
+        # fail regardless of any context_research_synthesis_id binding.
+        if result.company_id is not None and result.company_id != synthesis.company_id:
             raise ValueError(
-                f"InsideOutsideComparison {comparison.comparison_id!r} has company_id {comparison.company_id!r}, "
-                f"which does not match its referenced ReferenceClassSelectionResult {result.selection_result_id!r}'s "
-                f"company_id {result.company_id!r} -- a cross-company comparison is invalid (§81.18)"
+                f"InsideOutsideComparison {comparison.comparison_id!r}'s referenced ReferenceClassSelectionResult "
+                f"{result.selection_result_id!r} has company_id {result.company_id!r}, which does not match "
+                f"ResearchSynthesis {synthesis.synthesis_id!r}'s company_id {synthesis.company_id!r} -- a "
+                "cross-company comparison is invalid (§81.18)"
             )
-        if result.security_id is not None and comparison.security_id is not None and result.security_id != comparison.security_id:
+        if result.security_id is not None and synthesis.security_id is not None and result.security_id != synthesis.security_id:
             raise ValueError(
-                f"InsideOutsideComparison {comparison.comparison_id!r} has security_id {comparison.security_id!r}, "
-                f"which does not match its referenced ReferenceClassSelectionResult {result.selection_result_id!r}'s "
-                f"security_id {result.security_id!r} -- a cross-security comparison is invalid (§81.18)"
+                f"InsideOutsideComparison {comparison.comparison_id!r}'s referenced ReferenceClassSelectionResult "
+                f"{result.selection_result_id!r} has security_id {result.security_id!r}, which does not match "
+                f"ResearchSynthesis {synthesis.synthesis_id!r}'s security_id {synthesis.security_id!r} -- a "
+                "cross-security comparison is invalid (§81.18)"
             )
+        # §81.18: a `None` company_id or security_id on the reference-class
+        # side is never a silent wildcard -- an intentionally unscoped
+        # result is comparable only via an explicit context_research_
+        # synthesis_id binding to this exact synthesis_id.
+        if result.company_id is None or result.security_id is None:
+            if specification.context_research_synthesis_id != synthesis.synthesis_id:
+                raise ValueError(
+                    f"InsideOutsideComparison {comparison.comparison_id!r}'s referenced ReferenceClassSelectionResult "
+                    f"{result.selection_result_id!r} omits company_id and/or security_id (an intentionally "
+                    f"unscoped reference class); its specification {specification.reference_class_query_id!r}'s "
+                    f"context_research_synthesis_id ({specification.context_research_synthesis_id!r}) must be "
+                    f"explicitly set to the exact synthesis_id being compared ({synthesis.synthesis_id!r}) for "
+                    "an unscoped result to be comparable at all (§81.18)"
+                )
 
         require_dependent_not_before_dependency(
             dependent_publicly_available_at=comparison.as_of_time, dependent_recorded_at=comparison.recorded_at,
@@ -288,6 +345,16 @@ class InMemoryInsideOutsideComparisonRepository(InsideOutsideComparisonRepositor
             dependency_publicly_available_at=result.as_of_time, dependency_recorded_at=result.recorded_at,
             dependent_label=f"InsideOutsideComparison {comparison.comparison_id!r}",
             dependency_label=f"its referenced ReferenceClassSelectionResult {result.selection_result_id!r}",
+        )
+        # §81.18: point-in-time integrity applies to the resolved
+        # specification too -- reached only through the result's own
+        # already-validated reference_class_query_id link, never
+        # re-derived independently.
+        require_dependent_not_before_dependency(
+            dependent_publicly_available_at=comparison.as_of_time, dependent_recorded_at=comparison.recorded_at,
+            dependency_publicly_available_at=specification.as_of_time, dependency_recorded_at=specification.recorded_at,
+            dependent_label=f"InsideOutsideComparison {comparison.comparison_id!r}",
+            dependency_label=f"its resolved ReferenceClassSpecification {specification.reference_class_query_id!r}",
         )
 
         # §29/§81.18: comparison_state=INSUFFICIENT_REFERENCE_CLASS is
@@ -312,29 +379,61 @@ class InMemoryInsideOutsideComparisonRepository(InsideOutsideComparisonRepositor
                     "may only be recorded when the outside view itself reported it"
                 )
 
-        # Defense-in-depth: every fine-grained id this comparison cites
-        # (each disagreement's inside_reference_id/outside_reference_id,
-        # and every grounded_source_id) must actually belong to the real,
-        # referenced records -- never trusted from the constructed object
-        # alone.
-        valid_inside_ids = {synthesis.synthesis_id} | {f.finding_id for f in synthesis.findings} | {d.disagreement_id for d in synthesis.disagreements}
-        valid_outside_ids = {result.selection_result_id} | {c.class_id for c in result.candidate_results} | {specification.reference_class_query_id, specification.success_rule_id}
+        # Defense-in-depth: every fine-grained id/statistic this comparison
+        # cites (each disagreement's pairing, and every grounded_source_id)
+        # must actually belong to the real, referenced records -- never
+        # trusted from the constructed object alone.
+        #
+        # §29/§81.18: a disagreement's inside-view reference must be a
+        # SynthesisFinding.finding_id or a causal-edge id already carried
+        # by the synthesis's own findings/disagreements -- never the bare
+        # synthesis_id, which is not sufficiently specific to ground one.
+        disagreement_inside_ids = (
+            {f.finding_id for f in synthesis.findings}
+            | {edge_id for f in synthesis.findings for edge_id in f.supporting_causal_edge_ids}
+            | {d.causal_edge_id for d in synthesis.disagreements}
+        )
+        candidate_results_by_id = {c.class_id: c for c in result.candidate_results}
+        statistic_accessors = {
+            OutsideStatistic.SAMPLE_SIZE: lambda c: c.sample_size,
+            OutsideStatistic.SUCCESS_RATE: lambda c: c.success_rate,
+            OutsideStatistic.MEDIAN_OUTCOME: lambda c: c.median_outcome,
+            OutsideStatistic.DISPERSION: lambda c: c.dispersion,
+        }
         for disagreement in comparison.disagreements:
-            if disagreement.inside_reference_id not in valid_inside_ids:
+            if disagreement.inside_reference_id not in disagreement_inside_ids:
                 raise ValueError(
                     f"InsideOutsideComparison {comparison.comparison_id!r} disagreement "
                     f"{disagreement.disagreement_id!r} cites inside_reference_id "
-                    f"{disagreement.inside_reference_id!r}, which is not part of the referenced ResearchSynthesis "
-                    f"{synthesis.synthesis_id!r}"
+                    f"{disagreement.inside_reference_id!r}, which is not a SynthesisFinding.finding_id or a "
+                    f"causal-edge id already carried by ResearchSynthesis {synthesis.synthesis_id!r}'s own "
+                    "findings/disagreements"
                 )
-            if disagreement.outside_reference_id not in valid_outside_ids:
+            candidate_result = candidate_results_by_id.get(disagreement.outside_candidate_class_id)
+            if candidate_result is None:
                 raise ValueError(
                     f"InsideOutsideComparison {comparison.comparison_id!r} disagreement "
-                    f"{disagreement.disagreement_id!r} cites outside_reference_id "
-                    f"{disagreement.outside_reference_id!r}, which is not part of the referenced "
-                    f"ReferenceClassSelectionResult {result.selection_result_id!r} or its specification"
+                    f"{disagreement.disagreement_id!r} cites outside_candidate_class_id "
+                    f"{disagreement.outside_candidate_class_id!r}, which is not part of the referenced "
+                    f"ReferenceClassSelectionResult {result.selection_result_id!r}'s candidate_results"
                 )
-        valid_grounded_ids = valid_inside_ids | valid_outside_ids
+            if statistic_accessors[disagreement.outside_statistic](candidate_result) is None:
+                raise ValueError(
+                    f"InsideOutsideComparison {comparison.comparison_id!r} disagreement "
+                    f"{disagreement.disagreement_id!r} cites outside_statistic "
+                    f"{disagreement.outside_statistic.value!r} for candidate class "
+                    f"{disagreement.outside_candidate_class_id!r}, which is not defined (None) for that candidate"
+                )
+
+        # `grounded_source_ids` (used by cited_source_ids on an AGREEMENT,
+        # which has no structured disagreement pairing) draws from a
+        # broader, general citation universe across both records.
+        valid_grounded_ids = (
+            {synthesis.synthesis_id} | {f.finding_id for f in synthesis.findings}
+            | {d.disagreement_id for d in synthesis.disagreements} | disagreement_inside_ids
+            | {result.selection_result_id} | set(candidate_results_by_id)
+            | {specification.reference_class_query_id, specification.success_rule_id}
+        )
         for source_id in comparison.grounded_source_ids:
             if source_id not in valid_grounded_ids:
                 raise ValueError(

@@ -53,11 +53,13 @@ from investment_engine.inside_outside_view.comparison import (
     InMemoryInsideOutsideComparisonRepository,
     InsideOutsideComparison,
     InsideOutsideComparisonRepository,
+    OutsideStatistic,
 )
 from investment_engine.inside_outside_view.errors import InsideOutsideComparisonError, InsideOutsideComparisonValidationError
 
 __all__ = [
     "ComparisonState",
+    "OutsideStatistic",
     "ComparisonDisagreement",
     "InsideOutsideComparison",
     "InsideOutsideComparisonRepository",
