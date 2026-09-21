@@ -1,6 +1,8 @@
-# Phase 9 Design / Checkpoint — Thesis Object (§39)
+# Phase 9 Design — Thesis Object (§39)
 
-**Status:** DESIGN ONLY. No production code has been written. Branch `phase9/thesis-object`, base commit `7ca8aae` (master, Phase 8 merged). `docs/ENGINE_SPEC.md` has not been modified.
+**Status:** IMPLEMENTED. This document is the original design; it is retained as-written (design reasoning unchanged) with status annotations added at closeout to show how each open question actually resolved. It is not a progress log — for implementation detail, test counts, and per-slice results, see `docs/PHASE_9_THESIS_OBJECT_SLICE_1_CHECKPOINT.md`, `..._SLICE_2_CHECKPOINT.md`, and `..._SLICE_3_CHECKPOINT.md`.
+
+Slices 1-3 (schema + repository, versioning-chain behavior, golden cases) are all implemented on `phase9/thesis-object`, merged to `master`. In summary: `HorizonSpec` was resolved and implemented mirroring `ScenarioBranch.horizon_start`/`horizon_end` exactly; `variant_view` was resolved **for this implementation** as a reference to `ResearchSynthesis.disagreements` — this remains the inference recorded in §4/§9 below, not a stronger canonical definition than was actually established (`ENGINE_SPEC.md` itself never defines the term); `for_thesis(thesis_id)` and full `previous_thesis_version_id` chain-resolution behavior are implemented (Slice 2); fork policy (whether two versions may share a predecessor) remains an unresolved, explicitly-flagged policy question, not decided by this work; `evidence_confidence`, `action_urgency`, and `financial_transmission` remain deferred, unimplemented, because no upstream Phase 5-8 producer exists for any of them. `ENGINE_SPEC.md`'s own canonical "Phase 9 — Decision Journal/Counterfactuals" (§0 below) remains separate and unimplemented — nothing in this work addresses it.
 
 **Documents inspected:** `CLAUDE.md`; `docs/ENGINE_SPEC.md` (§6-8, §33.2-33.5, §35-40, §46, §64-65, §73, §77, §81.9, §81.12-81.14, §81.16); `docs/IMPLEMENTATION_PLAN.md` (component inventory, phase-order table, V2.1/V2.2 amendment sections); `docs/target_architecture.md` (component/module table, decision-support framework section); `docs/data_model.md` (§1 four-category tagging rule, §3 immutability rules including the `thesis_versions` freeze rule, §5 horizon-preservation note); `docs/PHASE_8_UNDERWRITING_FORECASTS_CORE_CHECKPOINT.md`; the current source tree (`research/`, `underwriting/`, `forecasts/` packages) directly, to ground every reference this design proposes in a real, already-shipped schema rather than an assumed one.
 
@@ -13,6 +15,8 @@
 This session's own prior work — including the just-merged `docs/PHASE_8_UNDERWRITING_FORECASTS_CORE_CHECKPOINT.md`, checked into `master` — has, across many turns, used "Phase 9" informally to mean "whatever phase builds the Thesis object," including in that checkpoint's own closing line. That convention is now the project's *de facto* local numbering, but it genuinely diverges from ENGINE_SPEC's own explicit numbering.
 
 **Resolution proposed here (not silently assumed):** continue using "Phase 9" as this project's established local label for Thesis-object work, since renumbering now would require correcting an already-merged checkpoint and would create more confusion than it resolves — but name it explicitly and consistently as **"Phase 9 (project-local numbering: Thesis Object assembly) — distinct from ENGINE_SPEC.md's own canonical §81.16 'Phase 9 — Decision Journal/Counterfactuals,' which remains unbuilt and unscheduled by this work.** Every document this phase produces states this distinction up front (as this one does) so a future reader is never misled into thinking Decision Journal/Counterfactuals has been addressed. This is a labeling decision, not a methodology change, and does not touch `ENGINE_SPEC.md`.
+
+**Closeout confirmation:** at the close of Slices 1-3, `ENGINE_SPEC.md`'s own canonical "Phase 9 — Decision Journal/Counterfactuals" remains exactly as unbuilt as it was when this document was first written — no counterfactual ledger, opportunity-cost comparator, or executable-time convention was implemented under this work. Decision Discipline (§40-41) and Thesis Watch (§46) were likewise not implemented — see §1's "explicitly out of scope" list, unchanged from the original design.
 
 ---
 
@@ -78,7 +82,7 @@ ThesisVersion:
   recorded_at: dt.datetime
 ```
 
-`HorizonSpec` is a small value object (not yet named/shaped — see open question in §9) carrying at minimum a date or date range, mirroring `ScenarioBranch.horizon_start`/`horizon_end`'s own shape rather than inventing a new convention.
+`HorizonSpec` is a small value object (shape resolved and implemented as proposed — see the closeout status on open question #2 in §9) carrying a date range, mirroring `ScenarioBranch.horizon_start`/`horizon_end`'s own shape rather than inventing a new convention.
 
 **Deliberately absent from this schema, and why:**
 
@@ -168,17 +172,24 @@ The three genuinely new thesis-level horizon fields (`primary_thesis_horizon`/`e
 
 ---
 
-## 9. Unresolved methodology questions (flagged, not resolved here)
+## 9. Unresolved methodology questions (flagged, not resolved here) — closeout status added
 
 1. **`variant_view`'s exact source is inferred, not confirmed.** Proposed: `ResearchSynthesis.disagreements`. Plausible alternative readings exist (e.g., `CausalAnalysis.possible_causes` minus the preferred one; `AdversarialAssessment`'s own challenges directly). Needs explicit confirmation before this reference is finalized in code.
+   **Closeout status: implemented as proposed** (`ThesisVersion.research_synthesis_id` → `ResearchSynthesis.disagreements`, Slice 1). This is the choice made *for this implementation*, not a stronger canonical definition than was ever established — `ENGINE_SPEC.md` still never defines `variant_view` anywhere, and the alternative readings above were never formally ruled out, only not adopted.
 2. **`HorizonSpec`'s exact shape.** Should the three thesis-level horizon fields be a single date, a `(start, end)` range (mirroring `ScenarioBranch`), or something with its own precision/uncertainty envelope (mirroring `docs/data_model.md` §81.4's availability-envelope pattern)? Not decided here — proposed as the smallest option (mirroring `ScenarioBranch.horizon_start`/`horizon_end`) pending confirmation.
+   **Closeout status: implemented as proposed** — `HorizonSpec(start, end)`, both independently `Optional[dt.datetime]`, ordering checked only when both are present, identical to `ScenarioBranch.horizon_start`/`horizon_end` (Slice 1).
 3. **`evidence_confidence`/`action_urgency`**: no existing Phase 5-8 producer computes either. Building them now would mean inventing new, un-reviewed rating methodology mid-checkpoint — explicitly the kind of unilateral methodology invention CLAUDE.md forbids. Proposed: leave both out of the MVP schema entirely (not even as unpopulated `Optional` fields) until a dedicated design pass defines what they mean and how they're produced, exactly as Phase 8 deferred `PayoffAssessment`/`ConfirmabilityState` behind their own RFC before building them.
+   **Closeout status: still deferred, unimplemented.** No producer was built or invented across Slices 1-3; both fields remain absent from `ThesisVersion`'s schema entirely.
 4. **`financial_transmission`**: same disposition as #3 — no existing producer, not invented here.
+   **Closeout status: still deferred, unimplemented**, for the same reason.
 5. **The `material_change` vs. `mispricing_state` "OR" semantics.** Is a `change_candidate_id` reference (when present) meant to be *mutually exclusive* with a mispricing-driven entry (i.e., can a thesis ever have both a real `ChangeCandidate` AND have been independently mispricing-motivated), or is this genuinely an inclusive "at least one, possibly both" case? Proposed here (not confirmed): treat `change_candidate_id` as `Optional`, non-exclusive — a thesis with no `ChangeCandidate` reference is implicitly mispricing-motivated (mispricing context is always available transitively via `scenario_set_id`'s own optional `expectations_interpretation_id`), but nothing this phase builds enforces "exactly one of the two."
+   **Closeout status: implemented as proposed, never separately reconfirmed.** `change_candidate_id` shipped as `Optional`, non-exclusive, with no mutual-exclusivity check anywhere in `InMemoryThesisVersionRepository`. This was carried through Slices 1-3 without objection but was never itself the subject of an explicit confirmation question — it stands on the same footing as when it was first proposed here.
 6. **Multiple concurrent `thesis_id`s per company** (§3) — left unconstrained. Should a repository-level uniqueness rule eventually apply ("at most one open, undecided thesis per company/security at a time")? Not decided; deferred to whenever Decision Discipline needs to reason about "the" current thesis for a position.
+   **Closeout status: still unconstrained, unresolved** — no uniqueness rule was added. Closely related to the **fork-policy question** raised during Slice 2 (whether two `ThesisVersion`s may share the same `previous_thesis_version_id`): that, too, was left explicitly unresolved and unenforced (a dedicated passing test, `test_two_versions_may_share_the_same_previous_version`, proves forking is not rejected) — see `docs/PHASE_9_THESIS_OBJECT_SLICE_2_CHECKPOINT.md` §5. Neither "one open thesis per company" nor "no forking a version chain" is implemented; both remain open for whichever future phase (most plausibly Decision Discipline or Thesis Watch) actually needs an answer.
 7. **Whether `ThesisVersionRepository` needs a `for_thesis(thesis_id)` accessor now** (to walk a version chain) in addition to `get(thesis_version_id)`/`for_company(company_id)` — proposed yes, mirroring every other Phase 8 repository's `for_scenario_set`/`for_company`-style accessor, but not yet finalized.
+   **Closeout status: implemented** (Slice 2) — returns every version sharing a `thesis_id`, sorted by `as_of_time`; not a "current version"/"head" resolution.
 
-None of these block a coherent MVP implementation slice (§10) — each has a proposed, minimal, non-presumptuous default that keeps the door open rather than closing it via an invented answer. Items 1 and 2 are the two that most directly affect the exact field shapes in §2's schema and should be confirmed before that code is written.
+None of these blocked a coherent MVP implementation slice (§10) — each had a proposed, minimal, non-presumptuous default that kept the door open rather than closing it via an invented answer. Items 1 and 2 were the two that most directly affected the exact field shapes in §2's schema and were confirmed (via the proposed defaults) before that code was written, per the Slice 1 kickoff instruction.
 
 ---
 
@@ -210,20 +221,15 @@ Mirrors Phase 8's own layered approach:
 5. **Golden-case tests** — a full, real object graph (real `ChangeCandidate` or omitted, real `ScenarioSet`, real `ResearchSynthesis`, real `ValidatedAsymmetryAssessment` reused directly from the Phase 8 fixtures already built in `tests/forecasts/fixtures_validated_asymmetry.py`) proving one coherent `ThesisVersion` assembles end-to-end, plus a two-version chain proving `previous_thesis_version_id` composition.
 6. No new golden-case category is needed for `UNKNOWN`/`UNDERIDENTIFIED` propagation specifically — §8 already established Thesis introduces no new logic here; existing Phase 8 tests already cover every refusal/UNKNOWN path at the `ValidatedAsymmetryAssessment` level, and Thesis's own tests only need to prove the reference survives (a `ThesisVersion` referencing a REFUSED `ValidatedAsymmetryAssessment` constructs and persists normally).
 
-## 14. Proposed implementation slices
+## 14. Implementation slices — all complete
 
-1. **Slice 1 — schema + repository.** `ThesisVersion`, `ThesisVersionRepository`/`InMemoryThesisVersionRepository`, all invariants from §11, construction + referential-integrity + tampering tests.
-2. **Slice 2 — versioning chain.** `previous_thesis_version_id` semantics, `thesis_id` continuity checks, chain tests, a `for_thesis(thesis_id)` accessor (pending confirmation of open question #7).
-3. **Slice 3 — golden cases.** End-to-end assembly reusing real Phase 8 fixtures; a two-version chain; a refused-classification case.
-4. **Checkpoint.** Report before proceeding further — matching the discipline every prior phase in this codebase has followed.
+1. **Slice 1 — schema + repository. IMPLEMENTED.** `ThesisVersion`, `ThesisVersionRepository`/`InMemoryThesisVersionRepository`, all invariants from §11, construction + referential-integrity + tampering tests. See `docs/PHASE_9_THESIS_OBJECT_SLICE_1_CHECKPOINT.md`.
+2. **Slice 2 — versioning chain. IMPLEMENTED.** `previous_thesis_version_id` resolution (existence, `thesis_id` continuity, company/security match, PIT ordering), chain tests, `for_thesis(thesis_id)`. See `docs/PHASE_9_THESIS_OBJECT_SLICE_2_CHECKPOINT.md`, including its own §5 note on the unresolved fork-policy question.
+3. **Slice 3 — golden cases. IMPLEMENTED.** End-to-end assembly reusing real Phase 8 fixtures (a full four-reference object graph, a real two-version chain, and a real REFUSAL `ValidatedAsymmetryAssessment` proven to pass through unreinterpreted). See `docs/PHASE_9_THESIS_OBJECT_SLICE_3_CHECKPOINT.md`.
+4. **Checkpoint.** Reported after each slice, matching the discipline every prior phase in this codebase has followed; this document's own closeout status (§0 and this section) is the final report for the design as a whole.
 
-Each slice is small enough to review independently; none requires resolving every open question in §9 first — only questions #1 and #2 affect slice 1's exact field shapes and should be confirmed first.
+Final full suite at closeout: 1162/1162 passing. `docs/ENGINE_SPEC.md` was not modified at any point across the design or any of the three slices.
 
-## 15. Is Phase 9 sufficiently specified to begin implementation?
+## 15. Was Phase 9 sufficiently specified to begin implementation? — Yes, confirmed by the outcome
 
-**Mostly — with two specific confirmations needed before Slice 1's exact schema is finalized:**
-
-- Open question #1 (`variant_view`'s source — proposed: `ResearchSynthesis.disagreements`).
-- Open question #2 (`HorizonSpec`'s shape — proposed: mirror `ScenarioBranch.horizon_start`/`horizon_end`).
-
-Every other open question (#3-7) has a proposed, non-blocking default that can be adjusted later without disturbing already-built code, matching this codebase's own established discipline of proceeding on the smallest defensible interpretation while flagging what's provisional. No methodology invention is required to proceed — Thesis is confirmed to be orchestration-only. Given confirmation of #1 and #2 (or an explicit decision to proceed provisionally on the proposals above), Slice 1 is implementable now.
+The two confirmations flagged as blocking (open questions #1 and #2 in §9) were resolved using the proposed defaults before Slice 1 began, per explicit instruction: `variant_view` → `ResearchSynthesis.disagreements`; `HorizonSpec` → mirrors `ScenarioBranch.horizon_start`/`horizon_end`. Every other open question (#3-7) used its proposed, non-blocking default and none required revisiting once implementation was under way — no methodology invention was needed at any point, and no golden case in Slice 3 exposed an implementation inconsistency requiring a design change. Thesis remained orchestration-only throughout, exactly as designed here.
