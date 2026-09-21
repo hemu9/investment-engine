@@ -111,6 +111,53 @@ class RelationshipCurrentStatus(Enum):
     UNKNOWN = "UNKNOWN"
 
 
+class RelationshipCategory(Enum):
+    """§35.2's evidence-category taxonomy, per
+    docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md
+    (approved, Revision 3). Describes WHAT KIND of counterparty
+    relationship this is — never how strong, how independent, or how
+    conflicted it is; those remain the existing `AssessmentLevel`
+    components, `validator_independence_group`, and
+    `validator_incentives_or_conflicts`, all orthogonal to this field.
+
+    `FINANCING_OR_INVESTOR`'s exclusion from independent validation
+    claims (`supported_dimensions`, `qualifies`) follows structurally
+    from this category, never from a graded judgment — capital
+    participation is definitionally not independent of the company's
+    own success, regardless of `economic_exposure` or whether
+    `validator_incentives_or_conflicts` happens to be populated."""
+
+    CUSTOMER_OR_COMMERCIAL = "CUSTOMER_OR_COMMERCIAL"
+    STRATEGIC_OR_TECHNICAL_PARTNER = "STRATEGIC_OR_TECHNICAL_PARTNER"
+    FINANCING_OR_INVESTOR = "FINANCING_OR_INVESTOR"
+    REGULATORY_OR_CERTIFICATION = "REGULATORY_OR_CERTIFICATION"
+    UNCATEGORIZED = "UNCATEGORIZED"
+
+
+class CommitmentStrength(Enum):
+    """§35.2's own commitment ladder ("pilot < deployment < signed
+    contract < non-cancellable commitment"), made checkable. Applies
+    only to `CUSTOMER_OR_COMMERCIAL`/`STRATEGIC_OR_TECHNICAL_PARTNER`
+    relationships (see the cross-invariant enforced in
+    `ValidatorRelationship.__post_init__`) — `NOT_APPLICABLE` for every
+    other category, never coerced onto the ladder; `UNKNOWN` when the
+    ladder genuinely applies but has not been established, never
+    defaulted to a rung."""
+
+    EXPRESSED_INTEREST_OR_PASSIVE = "EXPRESSED_INTEREST_OR_PASSIVE"
+    PILOT_OR_TRIAL = "PILOT_OR_TRIAL"
+    DEPLOYMENT = "DEPLOYMENT"
+    SIGNED_CONTRACT = "SIGNED_CONTRACT"
+    NON_CANCELLABLE_COMMITMENT = "NON_CANCELLABLE_COMMITMENT"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+    UNKNOWN = "UNKNOWN"
+
+
+_COMMITMENT_LADDER_CATEGORIES = frozenset({RelationshipCategory.CUSTOMER_OR_COMMERCIAL, RelationshipCategory.STRATEGIC_OR_TECHNICAL_PARTNER})
+_QUALIFYING_COMMITMENT_STRENGTHS = frozenset({CommitmentStrength.DEPLOYMENT, CommitmentStrength.SIGNED_CONTRACT, CommitmentStrength.NON_CANCELLABLE_COMMITMENT})
+_COMMERCIAL_PROMOTION_COMMITMENT_STRENGTHS = frozenset({CommitmentStrength.SIGNED_CONTRACT, CommitmentStrength.NON_CANCELLABLE_COMMITMENT})
+
+
 @dataclass(frozen=True)
 class ValidatorRelationship:
     """One §9.1 validator relationship. Always fully populated whether or
@@ -176,6 +223,21 @@ class ValidatorRelationship:
     publicly_available_at: dt.datetime
     ingested_at: dt.datetime
     recorded_at: dt.datetime
+
+    # docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md
+    # (approved, Revision 3): what KIND of relationship this is.
+    # `relationship_category` is the primary classification;
+    # `additional_relationship_categories` lets ONE relationship record
+    # honestly carry more than one role (e.g. a counterparty who is
+    # simultaneously a customer and an investor) WITHOUT a duplicate
+    # relationship record — the RFC's explicit "do not create duplicate
+    # relationship records merely because one validator plays multiple
+    # roles" decision. Both default to the "not yet categorized" state
+    # so every pre-existing construction site (this codebase's own
+    # fixtures included) remains valid unchanged.
+    relationship_category: RelationshipCategory = RelationshipCategory.UNCATEGORIZED
+    additional_relationship_categories: tuple[RelationshipCategory, ...] = ()
+    commitment_strength: CommitmentStrength = CommitmentStrength.NOT_APPLICABLE
 
     # §81.10: validation verifies reality; these fields keep relationship
     # ECONOMICS separate from reality-validation, so a relationship can be
@@ -247,6 +309,40 @@ class ValidatorRelationship:
             ):
                 raise ValueError(f"confidence must be None or a finite number in [0, 1], got {self.confidence!r}")
 
+        if not isinstance(self.relationship_category, RelationshipCategory):
+            raise ValueError(f"relationship_category must be a RelationshipCategory member, got {self.relationship_category!r}")
+        object.__setattr__(self, "additional_relationship_categories", tuple(self.additional_relationship_categories))
+        for category in self.additional_relationship_categories:
+            if not isinstance(category, RelationshipCategory):
+                raise ValueError(f"additional_relationship_categories entries must be RelationshipCategory members, got {category!r}")
+        if self.relationship_category in self.additional_relationship_categories:
+            raise ValueError(
+                f"additional_relationship_categories must not repeat the primary relationship_category "
+                f"({self.relationship_category!r})"
+            )
+        if RelationshipCategory.UNCATEGORIZED in self.additional_relationship_categories:
+            raise ValueError("additional_relationship_categories must not contain UNCATEGORIZED")
+        if len(set(self.additional_relationship_categories)) != len(self.additional_relationship_categories):
+            raise ValueError(f"additional_relationship_categories must not contain duplicates, got {self.additional_relationship_categories!r}")
+
+        if not isinstance(self.commitment_strength, CommitmentStrength):
+            raise ValueError(f"commitment_strength must be a CommitmentStrength member, got {self.commitment_strength!r}")
+        combined_categories = frozenset((self.relationship_category, *self.additional_relationship_categories))
+        ladder_applies = bool(combined_categories & _COMMITMENT_LADDER_CATEGORIES)
+        if ladder_applies and self.commitment_strength is CommitmentStrength.NOT_APPLICABLE:
+            raise ValueError(
+                "commitment_strength must not be NOT_APPLICABLE when relationship_category/"
+                "additional_relationship_categories includes CUSTOMER_OR_COMMERCIAL or "
+                "STRATEGIC_OR_TECHNICAL_PARTNER — the ladder always applies to those categories, even when its "
+                "position is UNKNOWN"
+            )
+        if not ladder_applies and self.commitment_strength is not CommitmentStrength.NOT_APPLICABLE:
+            raise ValueError(
+                f"commitment_strength must be NOT_APPLICABLE when relationship_category/"
+                f"additional_relationship_categories is {combined_categories!r} — the commitment ladder does not "
+                "apply to FINANCING_OR_INVESTOR, REGULATORY_OR_CERTIFICATION, or UNCATEGORIZED"
+            )
+
     @property
     def identity_known(self) -> bool:
         """Whether identity/prestige credit is even POSSIBLE here. `True`
@@ -254,6 +350,16 @@ class ValidatorRelationship:
         `diligence_depth`/`economic_exposure`/etc. separately assess; a
         named-but-unsubstantiated validator remains weak evidence."""
         return self.validator_identity_status is ValidatorIdentityStatus.NAMED
+
+    @property
+    def combined_relationship_categories(self) -> frozenset[RelationshipCategory]:
+        """The full set of roles this ONE relationship plays — its
+        primary `relationship_category` plus any
+        `additional_relationship_categories` — per
+        docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md's
+        explicit "no duplicate relationship records for a validator
+        playing multiple roles" decision."""
+        return frozenset((self.relationship_category, *self.additional_relationship_categories))
 
 
 def resolve_validator_independence_group(relationship: ValidatorRelationship) -> Optional[str]:
@@ -511,3 +617,211 @@ class InMemoryExternalValidationAssessmentRepository(ExternalValidationAssessmen
         return tuple(
             a for a in self._by_id.values() if a.company_id == company_id and a.as_of_time <= as_of
         )
+
+
+class ValidationDimension(Enum):
+    """What PROPOSITION a piece of validation evidence actually
+    supports, per
+    docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md
+    (approved, Revision 3) — never a new stored field, always a pure,
+    deterministic derivation from `relationship_category`/
+    `additional_relationship_categories`/`commitment_strength`
+    (`supported_dimensions`, below). Exists specifically so that
+    heterogeneous evidence (e.g. a regulatory certification and a
+    technical partnership) is never silently collapsed into one
+    generic "strong validation" reading: a regulator and a technical
+    partner say nothing, on their own or combined, about
+    `COMMERCIAL_DEMAND`.
+
+    `FINANCING_CAPITAL` is tracked for visibility and for cross-
+    reference with `SurvivalAssessment`'s own financing dimensions
+    (§35.1) only — its computed `ValidationState` (see
+    `resolve_validation_profile`) must never be read as satisfying an
+    "independent validation" claim under §35.3, regardless of how
+    strong it computes to be."""
+
+    COMMERCIAL_DEMAND = "COMMERCIAL_DEMAND"
+    TECHNICAL_PRODUCT = "TECHNICAL_PRODUCT"
+    REGULATORY_CERTIFICATION = "REGULATORY_CERTIFICATION"
+    FINANCING_CAPITAL = "FINANCING_CAPITAL"
+
+
+def supported_dimensions(relationship: ValidatorRelationship) -> frozenset[ValidationDimension]:
+    """Pure, total function of a relationship's already-approved
+    category/commitment-strength fields — no new evidence, no new
+    stored field. `FINANCING_OR_INVESTOR` maps ONLY to
+    `FINANCING_CAPITAL`, in every position (primary or additional) and
+    regardless of what else co-occurs with it on the same relationship
+    — this is what makes "financing/investor evidence must not
+    silently become commercial validation" a structural fact rather
+    than something the aggregation step has to remember to enforce.
+    `UNCATEGORIZED` supports nothing."""
+    categories = relationship.combined_relationship_categories
+    dimensions: set[ValidationDimension] = set()
+    if RelationshipCategory.CUSTOMER_OR_COMMERCIAL in categories:
+        dimensions.add(ValidationDimension.COMMERCIAL_DEMAND)
+    if RelationshipCategory.STRATEGIC_OR_TECHNICAL_PARTNER in categories:
+        dimensions.add(ValidationDimension.TECHNICAL_PRODUCT)
+        if relationship.commitment_strength in _COMMERCIAL_PROMOTION_COMMITMENT_STRENGTHS:
+            dimensions.add(ValidationDimension.COMMERCIAL_DEMAND)
+    if RelationshipCategory.REGULATORY_OR_CERTIFICATION in categories:
+        dimensions.add(ValidationDimension.REGULATORY_CERTIFICATION)
+    if RelationshipCategory.FINANCING_OR_INVESTOR in categories:
+        dimensions.add(ValidationDimension.FINANCING_CAPITAL)
+    return frozenset(dimensions)
+
+
+def qualifies(relationship: ValidatorRelationship, dimension: ValidationDimension) -> bool:
+    """The evidentiary bar a relationship must clear before it counts
+    toward a SPECIFIC `ValidationDimension`'s `ValidationState`, per
+    docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md §H
+    (approved). Deliberately parameterized by `dimension`, not evaluated
+    once per relationship: a relationship that plays more than one role
+    (§C) must not have a qualifying COMMERCIAL_DEMAND role "launder"
+    qualification for its FINANCING_CAPITAL role, or vice versa — each
+    dimension's qualification is judged on its own evidentiary merits.
+
+    `dimension = FINANCING_CAPITAL` never qualifies, unconditionally —
+    this is the mechanical, structural form of "financing/investor
+    evidence must not silently become commercial validation": it holds
+    even for a relationship that ALSO carries a genuinely qualifying
+    `CUSTOMER_OR_COMMERCIAL`/etc. role in `additional_relationship_categories`
+    (§C's "one relationship, one record, multiple roles" case) — that
+    other role may still qualify for ITS OWN dimension, but never lets
+    the financing role piggyback on it.
+
+    Every remaining condition is a categorical, threshold-free fact
+    except `domain_relevance`, the RFC's one explicitly flagged graded
+    floor (locked to `{MEDIUM, HIGH}` per the approved decisions). A
+    relationship that fails this check is not thereby negative evidence
+    for `dimension` — it simply does not count as CURRENT, categorical,
+    independent validation strength for it; it remains fully visible
+    and stored (§E/§F of the RFC)."""
+    if dimension not in supported_dimensions(relationship):
+        return False
+    if dimension is ValidationDimension.FINANCING_CAPITAL:
+        return False
+    if relationship.current_status is not RelationshipCurrentStatus.ACTIVE:
+        return False
+    if relationship.evidence_directness is not ClaimDirectness.DIRECT:
+        return False
+    if relationship.domain_relevance not in (AssessmentLevel.MEDIUM, AssessmentLevel.HIGH):
+        return False
+    if dimension in (ValidationDimension.COMMERCIAL_DEMAND, ValidationDimension.TECHNICAL_PRODUCT):
+        if relationship.commitment_strength not in _QUALIFYING_COMMITMENT_STRENGTHS:
+            return False
+    return True
+
+
+class ValidationState(Enum):
+    """The five-value state Phase 8's Validated-Asymmetry classifier
+    needs, per
+    docs/METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY_CLASSIFICATION.md and
+    docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md.
+    Computed once PER `ValidationDimension` by `resolve_validation_profile`
+    — never collapsed into one flat, cross-dimension value. `NOT_ASSESSED`
+    and `ASSESSED_ZERO_RELATIONSHIPS` are both legitimate non-negative
+    outcomes, kept structurally distinct from `WEAK` (assessed, and what
+    was found did not clear `qualifies()`) — never merged, matching the
+    same NOT_ASSESSED-vs-ASSESSED_NO_FINDINGS distinction
+    `ExternalValidationAssessment` already preserves at the component
+    level."""
+
+    NOT_ASSESSED = "NOT_ASSESSED"
+    ASSESSED_ZERO_RELATIONSHIPS = "ASSESSED_ZERO_RELATIONSHIPS"
+    WEAK = "WEAK"
+    MEANINGFUL_SINGLE_SOURCE = "MEANINGFUL_SINGLE_SOURCE"
+    MEANINGFUL_MULTI_SOURCE = "MEANINGFUL_MULTI_SOURCE"
+
+
+@dataclass(frozen=True)
+class ExternalValidationProfile:
+    """The per-dimension validation-evidence profile for one company/
+    security as of one time — deliberately NOT a single collapsed
+    value. `financing_capital` is present for visibility/cross-
+    reference only; consumers (the Phase 8 classifier, in particular)
+    must never read it as satisfying an "independent validation" claim
+    (see `ValidationDimension.FINANCING_CAPITAL`'s own docstring).
+    `contributing_relationship_ids` preserves, per dimension, exactly
+    which relationships were candidates for it (whether or not they
+    individually qualified) — evidence from different dimensions
+    remains visible and traceable, never interchangeable."""
+
+    commercial_demand: ValidationState
+    technical_product: ValidationState
+    regulatory_certification: ValidationState
+    financing_capital: ValidationState
+    contributing_relationship_ids: Mapping[ValidationDimension, tuple[str, ...]]
+
+    def __post_init__(self) -> None:
+        for field_name, value in (
+            ("commercial_demand", self.commercial_demand), ("technical_product", self.technical_product),
+            ("regulatory_certification", self.regulatory_certification), ("financing_capital", self.financing_capital),
+        ):
+            if not isinstance(value, ValidationState):
+                raise ValueError(f"{field_name} must be a ValidationState member, got {value!r}")
+        object.__setattr__(
+            self, "contributing_relationship_ids",
+            deep_freeze({dimension: tuple(ids) for dimension, ids in self.contributing_relationship_ids.items()}),
+        )
+
+    def for_dimension(self, dimension: ValidationDimension) -> ValidationState:
+        return {
+            ValidationDimension.COMMERCIAL_DEMAND: self.commercial_demand,
+            ValidationDimension.TECHNICAL_PRODUCT: self.technical_product,
+            ValidationDimension.REGULATORY_CERTIFICATION: self.regulatory_certification,
+            ValidationDimension.FINANCING_CAPITAL: self.financing_capital,
+        }[dimension]
+
+
+def _resolve_dimension_state(
+    dimension: ValidationDimension, assessment: Optional[ExternalValidationAssessment],
+    relationships: Sequence[ValidatorRelationship],
+) -> tuple[ValidationState, tuple[str, ...]]:
+    if assessment is None:
+        return ValidationState.NOT_ASSESSED, ()
+    candidates = [r for r in relationships if dimension in supported_dimensions(r)]
+    if not candidates:
+        return ValidationState.ASSESSED_ZERO_RELATIONSHIPS, ()
+    qualifying_relationships = [r for r in candidates if qualifies(r, dimension)]
+    contributing_ids = tuple(r.relationship_id for r in candidates)
+    if not qualifying_relationships:
+        return ValidationState.WEAK, contributing_ids
+    independence = assess_validator_independence(qualifying_relationships)
+    if len(independence.known_family_groups) >= 2:
+        return ValidationState.MEANINGFUL_MULTI_SOURCE, contributing_ids
+    return ValidationState.MEANINGFUL_SINGLE_SOURCE, contributing_ids
+
+
+def resolve_validation_profile(
+    assessment: Optional[ExternalValidationAssessment], relationships: Sequence[ValidatorRelationship],
+) -> ExternalValidationProfile:
+    """The deterministic aggregation from `ValidatorRelationship`
+    records into every `ValidationState` Phase 8 needs, per
+    docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md
+    (approved, Revision 3). `relationships` must already be resolved
+    from `assessment.relationship_ids` by the caller (mirroring
+    `assess_validator_independence`/`assess_source_independence`'s own
+    "caller supplies real objects, this function performs no repository
+    lookups" convention) — `assessment=None` means the External
+    Validation component was never run at all, distinct from an
+    assessment whose `relationship_ids` happens to be empty.
+
+    No cross-dimension promotion of any kind: each dimension's
+    `ValidationState` is computed strictly from relationships that
+    themselves support that dimension (`supported_dimensions`) and
+    independently clear `qualifies()` — two single-source dimensions
+    are never combined into a multi-source reading for either one, and
+    `financing_capital`'s state, however strong, is never allowed to
+    stand in for any of the other three."""
+    per_dimension = {
+        dimension: _resolve_dimension_state(dimension, assessment, relationships)
+        for dimension in ValidationDimension
+    }
+    return ExternalValidationProfile(
+        commercial_demand=per_dimension[ValidationDimension.COMMERCIAL_DEMAND][0],
+        technical_product=per_dimension[ValidationDimension.TECHNICAL_PRODUCT][0],
+        regulatory_certification=per_dimension[ValidationDimension.REGULATORY_CERTIFICATION][0],
+        financing_capital=per_dimension[ValidationDimension.FINANCING_CAPITAL][0],
+        contributing_relationship_ids={dimension: ids for dimension, (_, ids) in per_dimension.items()},
+    )
