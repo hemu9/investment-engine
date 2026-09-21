@@ -1,100 +1,118 @@
-# Phase 8 Checkpoint — Underwriting/Forecasts Deterministic Core
+# Phase 8 Checkpoint — Underwriting/Forecasts (Final Closeout)
 
-**Status: implemented.** This checkpoint covers the methodology-unblocked slice of Phase 8 identified in `docs/PHASE_8_UNDERWRITING_FORECASTS_DESIGN.md` (commit `efff14e`) and scoped by the user's approved boundary decisions: `Thesis` assembly (§39) is out of scope (Phase 9 work), and the codebase now follows the target architecture's `underwriting/`/`forecasts/` package split rather than the flat `research/` layout used through Phase 5-7. Full suite: **854/854 passing** (739 pre-existing + 115 new across `tests/underwriting/` and `tests/forecasts/`). No Phase 0.5-7 file was modified — this slice is additive-only, in two new, self-contained packages. `docs/ENGINE_SPEC.md` was not touched.
+**Status: COMPLETE, approved, merged to `master`.** This checkpoint covers the full arc of Phase 8 work on `phase8/underwriting-forecasts-core` (branched from `phase8/design-checkpoint` at commit `efff14e`): the original deterministic core (Scenario Sets, completeness, Forecast Ledger, Expectation Calendar), the external-validation dimension-aggregation extension, the survival/confirmation horizon-alignment mechanism (`CatalystAlignmentState`), `PayoffAssessment`, `ConfirmabilityState`, `MispricingState`, and finally the deterministic Validated-Asymmetry classifier (`classify_validated_asymmetry`/`ValidatedAsymmetryAssessment`) implementing all five §35.3 classes. `Thesis` assembly (§39) remains out of scope throughout, per the original approved boundary decision — see §9 (Phase 9 handoff) below.
 
-## 1. Architecture — two new packages, following the target architecture's boundary
+**Final full suite: 1090/1090 passing** (854 at the first checkpoint + 236 added across the taxonomy extension, catalyst alignment, `PayoffAssessment`/`ConfirmabilityState`, and classifier stages). `docs/ENGINE_SPEC.md` was never touched at any point in Phase 8.
 
-- `investment_engine.underwriting` (`scenarios.py`, `completeness.py`) — Scenario Sets and their completeness/omitted-risk check (§36, §81.9).
-- `investment_engine.forecasts` (`ledger.py`, `calendar.py`) — the Forecast Ledger and Expectation Calendar (§37-38).
+## 1. Architecture — package layout, final
 
-`forecasts` imports `underwriting.scenarios` (for the optional `ScenarioSet` linkage on `Forecast`/`ExpectedEvent`) — the one intentional cross-package dependency, matching the target architecture's own pipeline ordering (Scenarios → Forecast Ledger → Expectation Calendar). `underwriting` imports nothing from `forecasts` (verified directly, `ScopeTests.test_underwriting_package_does_not_import_forecasts_package`). Both packages consume Phase 5 (`research.causal`, `research.expectations`) and Phase 6 (`reference_class.selection`, `inside_outside_view.comparison`) outputs purely by reference — no Phase 5/6 file was modified.
+- `investment_engine.underwriting` — `scenarios.py` (Scenario Sets, §36/§81.13), `completeness.py` (completeness/omitted-risk, §81.9, now including resolution tracking — §5 below), `payoff.py` (`PayoffAssessment`, §6 below).
+- `investment_engine.forecasts` — `ledger.py` (Forecast Ledger, §37), `calendar.py` (Expectation Calendar, §38), `catalyst_alignment.py` (§7 below), `confirmability.py` (§8 below), `mispricing.py` (§9 below), `validated_asymmetry.py` (the classifier itself, §10 below).
+- `investment_engine.research.validation` — extended in place (not a new package) with the dimension-aware external-validation taxonomy (§4 below), since it is Phase 5's own validation domain that Phase 8's classifier depends on.
 
-## 2. `ScenarioSet` / `ScenarioBranch` (`underwriting/scenarios.py`) — §36, §81.13
+`underwriting` still does not import `forecasts`. `forecasts` imports `underwriting` (unchanged since the original slice) and, in `catalyst_alignment.py`/`confirmability.py`/`mispricing.py`/`validated_asymmetry.py`, also imports `research.*` — `validated_asymmetry.py` is the one module that imports across all three (research, underwriting, forecasts), since it is the integration point that assembles the classifier from every other Phase 8 input. No Phase 5-7 file was modified except the narrow, additive extensions named in §4 and §7.
 
-- **`ScenarioLabel`** — `BULL`/`BASE`/`BEAR`, closed (verbatim spec vocabulary).
-- **`ScenarioBranch`** — `key_assumptions`/`conditions_required` required non-empty; every numeric range (`revenue_range`/`margin_range`/`fcf_range`/`valuation_range`) `Optional` — never a fabricated value when data is unavailable (`CLAUDE.md`). `valuation_method`/`valuation_range` required together or absent together ("show your work"). `horizon_start`/`horizon_end` give each branch its own optional realization window (§81.13) — never a forced single thesis-level date. A degenerate range (`low == high`) is deliberately **not** rejected — judging "false precision" is left to analyst/reviewer judgment, not a numeric threshold this module invents.
-- **`ScenarioSet`** — references `causal_analysis_id` (required) and `reference_class_selection_result_id`/`inside_outside_comparison_id`/`expectations_interpretation_id` (each `Optional`) by id only, never copying fields. Enforces exactly one `BULL`/`BASE`/`BEAR` branch and that probabilities sum to 1 within a fixed floating-point tolerance (`1e-9` — a numerics constant, not an economic threshold).
-- **`InMemoryScenarioSetRepository`** — independently re-validates every invariant at storage time, including re-walking every nested `ScenarioBranch` (catching a branch tampered via `object.__setattr__` after construction, even nested inside an already-validated set), and independently re-verifies each referenced upstream record's existence, `company_id` exact / `security_id` Optional-tolerant match, and point-in-time ordering (`require_dependent_not_before_dependency`).
+## 2. `ScenarioSet` / `ScenarioBranch` (`underwriting/scenarios.py`) — §36, §81.13 — unchanged since the original slice
 
-**41 tests** (`tests/underwriting/test_scenarios.py`): branch/set schema invariants, referential integrity against all three optional upstream references, three repository-level tampering regressions (a nested branch's `probability`, a nested branch's `label` duplicated, and the set's own `company_id`, each tampered post-construction), and scope tests (no recommendation/score field, no cross-package import).
+41 tests (`tests/underwriting/test_scenarios.py`). See the original checkpoint text (preserved in git history) for full detail; unaffected by every later Phase 8 addition.
 
-## 3. `ScenarioCompletenessAssessment` (`underwriting/completeness.py`) — §81.9
+## 3. `ScenarioCompletenessAssessment` (`underwriting/completeness.py`) — §81.9 — extended with resolution tracking
 
-§81.9's omitted-risk list ("such as financing failure, ... macro/regime shocks") is explicitly illustrative, not exhaustive. Per the kickoff's explicit instruction, `OmittedRiskReview.risk_category` is **free text, never a closed `Enum`** — this module enforces only structural completeness (every review well-formed, reasoned, no duplicate category), never which categories "should" be reviewed for a given company; that remains analyst/model judgment. Both `applicable=True` and `applicable=False` require a non-empty `rationale`. `probability_anchor_notes`/`company_specific_adjustment_notes`/`probability_uncertainty_note`/`tail_loss_mechanism_note` are all required non-empty free text (§81.9: "must preserve" — an honest "none identified" is required, never a silent omission). Multiple assessments may reference the same `scenario_set_id` over time (`data_model.md`: "append-only per scenario set" — a re-review is not a correction). `InMemoryScenarioCompletenessAssessmentRepository` independently re-validates every invariant (including re-walking every nested `OmittedRiskReview`) and re-verifies the referenced `ScenarioSet`/optional `ReferenceClassSelectionResult`.
+Unchanged in its original design (structural completeness only, free-text `risk_category`, required `rationale` regardless of `applicable`). **Extended, final closeout stage:** `OmittedRiskReview` gained `resolution_status: Optional[OmittedRiskResolutionStatus]` — a closed, **three**-value enum (`NOT_ASSESSED`/`RESOLVED`/`UNRESOLVED`), required exactly when `applicable=True` and required `None` when `applicable=False`. This closes an audited gap: the classifier's own "no unresolved applicable omitted risk" ceiling gate (§35.3, `VALIDATED_ASYMMETRY`) was previously not mechanically evaluable, since nothing distinguished "applicable and since mitigated" from "applicable and still outstanding." A two-value `{RESOLVED, UNRESOLVED}` design was drafted and rejected during review: it would have forced every applicable risk into one of two buckets with no way to express "never re-checked," reproducing the same UNKNOWN-vs-negative-evidence conflation this methodology guards against elsewhere. `has_unresolved_applicable_omitted_risk(assessment) -> bool` is the reusable, exact mechanical test the classifier calls: `True` iff any review is `applicable=True` and not `RESOLVED` — `NOT_ASSESSED` and `UNRESOLVED` cap identically, but remain distinct stored facts; only an affirmative `RESOLVED` lifts the cap.
 
-**26 tests** (`tests/underwriting/test_completeness.py`): review/assessment schema invariants, referential integrity, append-only multi-assessment behavior, and two repository tampering regressions.
+**40 tests** (`tests/underwriting/test_completeness.py`, up from 26 at the original checkpoint): schema/repository invariants as before, plus `OmittedRiskResolutionStatus` construction invariants, `has_unresolved_applicable_omitted_risk` behavior across every combination, and a repository tampering test for `resolution_status`.
 
-## 4. `Forecast` (`forecasts/ledger.py`) — §37, §78 item 16, §81.13
+## 4. External-validation dimension aggregation (`research/validation.py`) — extension, per the approved taxonomy RFC
 
-`status` has no `ENGINE_SPEC.md`-defined closed vocabulary (§37 names the field, never enumerates its values) — stored as free text, never validated against an invented enum. Resolution mechanics (computing `actual_outcome`/`brier_score`/`status` from real future evidence) are explicitly out of scope, the same "cannot build the consumer before its source exists" boundary Phase 7 applied to `REJECTED_IDEA_AUDIT_RECORD`. `subject_kind`/`subject_id` are an opaque reference (mirroring `research_timing.ResearchTimingRecord`), since `Thesis` (§39) is out of scope. `scenario_set_id` is an optional, independently-re-verified linkage. Every `Forecast` is an independent, immutable record at its own `target_date`; `horizon_days` is a **read-only derived property** (never a stored/caller-supplied field), so multiple forecasts at genuinely different horizons for the same subject coexist without ever being collapsed into one record or value. At least one of `probability`/`predicted_range` is required (a falsifiable prediction needs some quantified expectation); `target_date` must not precede `created_at`.
+Implements `docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md` (approved, Revision 3) in the existing Phase 5 validation domain: `RelationshipCategory` (5 members), `CommitmentStrength` (the §35.2 ladder), `additional_relationship_categories` (one relationship, multiple roles, no duplicate records), the derived `ValidationDimension` (`COMMERCIAL_DEMAND`/`TECHNICAL_PRODUCT`/`REGULATORY_CERTIFICATION`/`FINANCING_CAPITAL`), `supported_dimensions()`, dimension-parameterized `qualifies()`, and `resolve_validation_profile()` producing four independent per-dimension `ValidationState` values (`NOT_ASSESSED`/`ASSESSED_ZERO_RELATIONSHIPS`/`WEAK`/`MEANINGFUL_SINGLE_SOURCE`/`MEANINGFUL_MULTI_SOURCE`), reusing the unmodified `assess_validator_independence()`. `FINANCING_CAPITAL` is structurally incapable of exceeding `WEAK` — a financing/investor role can never "launder" into commercial validation, even on a multi-role relationship record (the one bug this slice's own tests caught and fixed: `qualifies()` must be dimension-parameterized, not a bare per-relationship boolean).
 
-**23 tests** (`tests/forecasts/test_ledger.py`): schema invariants (including a multi-horizon preservation test proving three forecasts at 30/90/180 days each retain independent probabilities), referential integrity, and two repository tampering regressions.
+**55 tests**, entirely new (`tests/research/test_validation_taxonomy.py`): every enum invariant, `supported_dimensions()`/`qualifies()` derivation including the dimension-laundering regression, and `resolve_validation_profile()` against all of the taxonomy RFC's own worked examples.
 
-## 5. `ExpectedEvent` / Expectation Calendar (`forecasts/calendar.py`) — §38, Principle 7
+## 5. Survival/confirmation horizon alignment (`forecasts/catalyst_alignment.py`) — `CatalystAlignmentState`
 
-**`EventResolutionStatus` IS a closed enum** — unlike `Forecast.status`, §38 gives an explicit, exhaustive four-value vocabulary verbatim (`OCCURRED`/`DELAYED`/`FAILED_TO_OCCUR`/`UNKNOWN`), so reuse here is not inventing methodology. `ExpectedEvent.importance` has no such vocabulary and is kept free text for the same reason `Forecast.status` is. `InMemoryExpectationCalendarRepository` **is** "the calendar" (§38 names the store, not a separate aggregate schema) — `add()`/`get()`/`for_subject()` independently re-validate every invariant and re-verify an optionally-referenced `ScenarioSet`. The deterministic monitor that would watch real evidence and transition a stored event's `resolution_status` over time is Thesis Watch (§46) territory, a later phase; a stored `ExpectedEvent`'s `resolution_status` is never mutated after creation here — a later, better-informed record is a new, independent `ExpectedEvent`.
+Answers a narrow question: does `SurvivalAssessment.cash_runway_months` reach a specific, real `ExpectedEvent`'s dated milestone. `SurvivalFinancialFacts` gained opaque `catalyst_subject_kind`/`catalyst_subject_id` fields (mirroring `ResearchTimingRecord`'s pattern, preserving the phase-layering rule that `research/survival.py` never imports Phase 8 types — resolution happens in `forecasts/catalyst_alignment.py` instead, the one module permitted to import both). Allowed kind: `"ExpectedEvent"` only. Required survival-through date: `expected_date` if present, else `expected_window_end`. Comparison uses whole-calendar-month floor/ceiling bracketing from `facts_as_of` — never a days-per-month conversion. `CatalystAlignmentState` has five values: `NOT_ESTABLISHED`, `REFERENCE_UNRESOLVED`, `GROUNDED_CONSISTENT`, `GROUNDED_INCONSISTENT`, `GROUNDED_INDETERMINATE` (the last preserving the genuine calendar-rounding band no canonical arithmetic can resolve, rather than forcing it into a positive or negative reading).
 
-**23 tests** (`tests/forecasts/test_calendar.py`): event schema invariants (including the closed-enum-membership test constructing all four `EventResolutionStatus` values), referential integrity, and two repository tampering regressions. Plus **2 golden-case tests** (`tests/forecasts/test_golden_cases.py`) proving the full deterministic core composes end-to-end: one `ScenarioSet` with distinct per-branch horizons, three independent `Forecast`s at 30/90/180-day-style horizons, and one `ExpectedEvent`, all cross-referencing the same subject without any component averaging, collapsing, or overriding another's horizon or probability.
+**22 tests** (`tests/forecasts/test_catalyst_alignment.py`) plus **13 additional tests** in `tests/research/test_survival_analyst.py` (the new fields' invariants, repository tampering, and input-hash completeness).
 
-## 6. Deterministic repository defense-in-depth (cross-cutting)
+## 6. `PayoffAssessment` (`underwriting/payoff.py`) — §35's payoff-asymmetry, per the classifier RFC §5
 
-Every repository added in this slice follows the shared-validator-function pattern finalized in Phase 7 (`9483bf9`): each type's full construction-time validation is extracted into a standalone module-level function, called from both `__post_init__` and the repository's `add()` — including recursively re-validating every nested value object (`ScenarioBranch` inside `ScenarioSet`, `OmittedRiskReview` inside `ScenarioCompletenessAssessment`) so a tampered nested object is caught even though it never goes through its own `__post_init__` again. Nine repository-level tampering regression tests (across all four new record types) prove `add()` — not `__post_init__` — is what catches a record mutated via `object.__setattr__` after valid construction.
+`PayoffState` is three-valued (`FAVORABLE_ASYMMETRY`/`SYMMETRIC_OR_UNFAVORABLE`/`INDETERMINATE_INSUFFICIENT_EVIDENCE`) — never a forced binary hiding a genuine "insufficient evidence" case. No numeric asymmetry formula or threshold anywhere; asymmetry is an explicit, cited, qualitative judgment via `rationale`. The repository, not caller discipline, enforces the evidentiary floor: a determinate `state` is rejected outright unless all three of the referenced `ScenarioSet`'s branches carry a real `valuation_range` and a matching `ScenarioCompletenessAssessment` is cited and cross-verified. Branch citations (`BranchValuationCitation`) are resolved and cross-checked by `ScenarioLabel` — the one identifier `ScenarioSet` structurally guarantees unique — never trusted via a bare `scenario_branch_id` string, which is not guaranteed unique across, or even within, a scenario set.
 
-## 7. Files changed
+**Audit finding, corrected this closeout stage:** an earlier revision's documentation asserted "BASE is the fixed reference point" for judging asymmetry. `docs/ENGINE_SPEC.md` §35/§36 establishes no such convention, and nothing in the enforced code ever special-cased `ScenarioLabel.BASE` — all three branches are validated identically. The claim has been withdrawn from both the module docstring and the classifier RFC, with no replacement reference-point methodology introduced; the enforced grounding requirement (all three branches' real `valuation_range`s) is unaffected.
 
-- `src/investment_engine/underwriting/__init__.py`, `scenarios.py`, `completeness.py` — new package.
-- `src/investment_engine/forecasts/__init__.py`, `ledger.py`, `calendar.py` — new package.
-- `tests/underwriting/__init__.py`, `fixtures.py`, `test_scenarios.py`, `test_completeness.py` — new, 67 tests.
-- `tests/forecasts/__init__.py`, `fixtures.py`, `test_ledger.py`, `test_calendar.py`, `test_golden_cases.py` — new, 48 tests.
-- `docs/METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY_CLASSIFICATION.md` — new, draft RFC (not approved).
-- `docs/PHASE_8_UNDERWRITING_FORECASTS_CORE_CHECKPOINT.md` — this file, new.
-- No existing file anywhere else in the repository was modified.
+**38 tests** (`tests/underwriting/test_payoff.py`): construction invariants, missing-evidence rejection, cross-scenario/ambiguous-citation rejection, historical-leakage/PIT tests, and repository tampering.
 
-## 8. Tests and results
+## 7. `ConfirmabilityState` (`forecasts/confirmability.py`) — per the classifier RFC §6
 
-115 tests across `tests/underwriting/` (67) and `tests/forecasts/` (48), full suite green:
+Existence-only: does *any* `Forecast`/`ExpectedEvent` reference the same `scenario_set_id`. Proves only that a confirmation path was asserted — never semantic relevance, resolution outcome, or survival. No thesis-level horizon, no arbitrary date threshold.
+
+**PIT rule, corrected this closeout stage.** `Forecast`/`ExpectedEvent` both carry the full four-field timing envelope (`as_of_time`, `detected_at`, `ingested_at`, `recorded_at`). The initial implementation filtered candidate records on `as_of_time <= as_of` alone. Audited and found insufficient: a record can legitimately be backfilled (an early `as_of_time` — what it purports to describe — paired with a late `recorded_at` — when the engine actually stored it), and such a record would otherwise retroactively confirm a classification made as of a cutoff the engine could not actually have known about at that time. **Both dimensions are now required**: a candidate qualifies only when `record.as_of_time <= as_of` AND `record.recorded_at <= as_of`. Regression tests cover the exact backfill scenario for both `Forecast` and `ExpectedEvent`, plus the boundary case where both dimensions qualify exactly at the cutoff.
+
+`for_scenario_set()` was added as a new public method to both `ForecastRepository` and `ExpectationCalendarRepository` to support this query (an additive, backward-compatible interface extension to the already-shipped Forecast Ledger/Expectation Calendar).
+
+**18 tests** (`tests/forecasts/test_confirmability.py`), plus 2 tests each in `test_ledger.py`/`test_calendar.py` for `for_scenario_set()`.
+
+## 8. `MispricingState` (`forecasts/mispricing.py`) — per the classifier RFC §10
+
+A trivial, deterministic mapping from `ExpectationsInterpretation` (Phase 5, unmodified) onto four values: `NOT_ASSESSED`, `UNDERIDENTIFIED`, `APPEARS_MISPRICED`, `APPEARS_PRICED_IN`. `UNDERIDENTIFIED` is read directly off `IdentifiabilityStatus.UNDERIDENTIFIED` (checked before the meaningful-expectation test, which is already `False` for this case but would otherwise lose the more specific fact). `materiality_threshold is not None` was verified (not merely assumed) to be an unreliable indicator of whether sensitivity analysis was performed, and plays no role here.
+
+**8 tests** (`tests/forecasts/test_mispricing.py`).
+
+## 9. The Validated-Asymmetry classifier (`forecasts/validated_asymmetry.py`) — §35.3, per the classifier RFC (Revision 7, approved)
+
+Two layers:
+
+- **`classify_validated_asymmetry()`** — a pure, deterministic, total decision function over already-resolved state values (`SurvivalState`, `is_self_funding`, `PayoffState`, `omitted_risk_cap_applies`, `required_validation_dimensions`, the per-dimension `ExternalValidationProfile`, `MispricingState`, `ConfirmabilityState`, `CatalystAlignmentState`). Returns a `ValidatedAsymmetryOutcome` carrying exactly one of a `ValidatedAsymmetryClass` (`VALIDATED_ASYMMETRY`/`EMERGING_VALIDATION`/`UNVALIDATED_OPTIONALITY`/`LOTTERY_NARRATIVE`/`BROKEN_OR_UNDERMINED`) or a named `ClassificationRefusalReason` (`SURVIVAL_UNKNOWN`/`PAYOFF_INDETERMINATE_OR_MISSING`/`PAYOFF_UNFAVORABLE`/`MALFORMED_REQUIRED_VALIDATION_DIMENSIONS`/`REQUIRED_DIMENSION_NOT_ASSESSED`/`MIXED_VALIDATION_BAND`) — never both, never neither, never a bare unexplained `None`.
+- **`ValidatedAsymmetryAssessment`/`InMemoryValidatedAsymmetryAssessmentRepository`** — the persisted, auditable record. References every upstream input by id (`survival_assessment_id`, `payoff_assessment_id`, optional `external_validation_assessment_id`/`expectations_interpretation_id`) and stores the full resolved-state snapshot that produced the outcome. The repository fully re-derives every resolved value from the real referenced objects at `add()` time (re-running `resolve_validation_profile`/`resolve_mispricing_state`/`resolve_confirmability`/`resolve_catalyst_alignment`/`has_unresolved_applicable_omitted_risk`, and re-running `classify_validated_asymmetry` itself) and rejects any mismatch — the same defense-in-depth discipline every other Phase 8 repository applies, extended across the full input graph since this is the one integration point.
+
+**The self-funding subcondition** on `CatalystAlignmentState` (classifier RFC §15): `is_self_funding is True` may satisfy the `VALIDATED_ASYMMETRY` catalyst-alignment conjunct only when `CatalystAlignmentState = NOT_ESTABLISHED` — never substituting for an established `GROUNDED_INCONSISTENT`/`GROUNDED_INDETERMINATE`/`REFERENCE_UNRESOLVED` reading, and never substituting for `SurvivalState`, which remains an independent, mandatory conjunct (`SurvivalState = PASS` exactly, checked wholly separately). `resolve_catalyst_alignment()` itself is unmodified; the subcondition lives entirely inside the classifier.
+
+**`required_validation_dimensions` remains, throughout, an explicit, caller-supplied input** — see §10 below (Phase 9 handoff) for the full contract.
+
+**64 tests**: 45 exhaustive decision-table tests over the pure function (`tests/forecasts/test_validated_asymmetry.py` — every class, every refusal reason, the self-funding boundary in both directions, and a representative sweep proving totality/mutual-exclusivity), plus 19 golden-case/referential-integrity/tampering tests over the full persisted object graph (`tests/forecasts/test_validated_asymmetry_assessment.py`).
+
+## 10. Phase 9 handoff contract — `required_validation_dimensions`
+
+The classifier requires, as an explicit input, which `ValidationDimension`(s) (`COMMERCIAL_DEMAND`/`TECHNICAL_PRODUCT`/`REGULATORY_CERTIFICATION` — never `FINANCING_CAPITAL`) a specific thesis's classification depends on, plus a non-empty rationale. **Phase 8 does not derive this value and never will** — confirmed directly against `docs/ENGINE_SPEC.md` §35–39 and against every existing Phase 8 object (`CausalAnalysis`, `ScenarioSet`/`ScenarioBranch`): none carries a structured, closed-vocabulary field naming a `ValidationDimension`, and inferring it from free text (`conditions_required`, `CausalEdge.relationship`) would be an invented heuristic, not a derivation.
+
+**The canonical producer is deferred to Phase 9's `Thesis` object** (§39), most plausibly alongside its own `causal_chain`/`variant_view` fields. Until `Thesis` exists, `classify_validated_asymmetry()`/`ValidatedAsymmetryAssessment` accept `required_validation_dimensions` directly from whatever caller initiates a classification attempt (a human analyst today; `Thesis` once built). This is an **integration dependency** — who calls the classifier with what input — not an implementation blocker: the classifier is fully built, fully tested, and requires no change when Phase 9 eventually supplies this value through a different calling path. A missing, empty, or `FINANCING_CAPITAL`-containing value is never silently defaulted or inferred; it is the explicit, recorded `MALFORMED_REQUIRED_VALIDATION_DIMENSIONS` refusal.
+
+**No Phase 9 object, Thesis schema, or dimension-selection logic was built in Phase 8.** Confirmed by direct search: no `Thesis` class, no `ThesisRepository`, no `thesis_version_id` field, and no function anywhere named or shaped like a dimension-selection heuristic exists in `src/investment_engine/`. The one reference to `thesis_version_id` in the codebase (`forecasts/ledger.py`'s docstring) is a note explaining why `Forecast` deliberately does **not** carry one, not an implementation of one.
+
+## 11. Cross-cutting: repository defense-in-depth, PIT discipline
+
+Every repository added or extended across all of Phase 8 follows the shared-validator-function pattern finalized in Phase 7: full construction-time validation extracted into a standalone function, called from both `__post_init__` and `add()`, including recursive re-validation of nested value objects, so a value tampered via `object.__setattr__` after construction is still caught at storage time. Every point-in-time dependency edge uses `require_dependent_not_before_dependency` (both the `as_of_time`/`publicly_available_at` and `recorded_at` dimensions) — the confirmability PIT fix (§7) is the one place in Phase 8 where a genuine gap in this discipline was found and closed, rather than merely reused.
+
+## 12. Files changed across all of Phase 8 (cumulative, `phase8/underwriting-forecasts-core` vs. `master`)
+
+- `src/investment_engine/underwriting/` — `__init__.py`, `scenarios.py`, `completeness.py`, `payoff.py`.
+- `src/investment_engine/forecasts/` — `__init__.py`, `ledger.py`, `calendar.py`, `catalyst_alignment.py`, `confirmability.py`, `mispricing.py`, `validated_asymmetry.py`.
+- `src/investment_engine/research/validation.py`, `research/survival.py`, `research/survival_analyst.py`, `research/__init__.py` — additive extensions only.
+- `tests/underwriting/`, `tests/forecasts/`, plus `tests/research/test_validation_taxonomy.py` (new) and additions to `tests/research/test_survival_analyst.py`.
+- `docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md` (approved), `docs/METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY_CLASSIFICATION.md` (approved, Revision 7), `docs/PHASE_8_UNDERWRITING_FORECASTS_DESIGN.md` (original design note), this checkpoint.
+- `docs/ENGINE_SPEC.md` — **never modified**, at any point in Phase 8.
+
+## 13. Test count, final
 
 ```
-Ran 854 tests in 0.573s — OK
+Ran 1090 tests — OK
 ```
 
-(739 pre-existing tests untouched and passing, + 115 new.)
-
-| Category | Count | Covered by |
+| Stage | Suite size | Delta |
 |---|---|---|
-| `ScenarioBranch`/`ScenarioSet` schema, referential integrity, tampering, scope | 41 | `tests/underwriting/test_scenarios.py` |
-| `OmittedRiskReview`/`ScenarioCompletenessAssessment` schema, referential integrity, tampering | 26 | `tests/underwriting/test_completeness.py` |
-| `Forecast` schema, referential integrity, tampering, multi-horizon | 23 | `tests/forecasts/test_ledger.py` |
-| `ExpectedEvent` schema, referential integrity, tampering | 23 | `tests/forecasts/test_calendar.py` |
-| End-to-end multi-horizon golden cases | 2 | `tests/forecasts/test_golden_cases.py` |
+| Original deterministic core (Scenario Sets, completeness, Forecast Ledger, Expectation Calendar) | 854 | baseline for this checkpoint |
+| External-validation dimension aggregation | 909 | +55 |
+| Catalyst alignment (`CatalystAlignmentState`) | 944 | +35 |
+| `PayoffAssessment` / `ConfirmabilityState` (initial) | 1001 | +57 |
+| Classifier, `MispricingState`, omitted-risk resolution, confirmability PIT fix | 1090 | +89 |
 
-## 9. Intentionally deferred
+## 14. Scope confirmation, final
 
-- **`ValidatedAsymmetryAssessment` and all classification behavior (§35.3)** — no constructor exists anywhere in this slice that accepts a caller-supplied `classification`. A draft Method Change RFC (`docs/METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY_CLASSIFICATION.md`) proposes the missing deterministic decision procedure, submitted for review alongside this slice; it is **not approved**, and no schema/repository/classifier code exists for it. This is the sole remaining blocker before the rest of Phase 8's originally-scoped component list (`docs/ENGINE_SPEC.md` §73) is complete.
-- **The `Thesis` aggregate object (§39)** — out of scope per the user's approved boundary decision; `Thesis` construction/orchestration is Phase 9 work. Every object in this slice is independently referenceable by id (`scenario_set_id`, `completeness_assessment_id`, `forecast_id`, `expected_event_id`) precisely so a future `Thesis` assembly can cite them without this slice having guessed at `Thesis`'s own shape.
-- **The Scenario Builder's LLM-facing function** — schema/storage only this slice; no semantic call, no `errors.py`, no raw-output allowlist. A future slice could add it following the exact `survival_analyst.py`/`validation_analyst.py` shape once genuinely needed.
-- **Any canonical valuation methodology** beyond a caller-asserted `valuation_method`/`valuation_range` per branch — ambiguity #4 (`docs/IMPLEMENTATION_PLAN.md` §9), explicitly flagged there as an RFC candidate, unresolved by this slice.
-- **Forecast/calendar resolution mechanics** — populating `actual_outcome`/`brier_score`, or transitioning `resolution_status` from real observed evidence. Requires an outcome-evidence pipeline that does not exist yet (Thesis Watch, §46, and/or Phase 11 Outcome Evaluation).
-- **`Thesis`-level horizon fields** (§81.13's "primary evaluation horizon, expected catalyst window, expected fundamental realization period") — this slice provides horizon information at the granular level (per-branch `horizon_start`/`horizon_end`, per-forecast `target_date`/`horizon_days`) that a future `Thesis` object can aggregate/summarize; no thesis-level aggregate horizon field is invented here.
+- `methodology_v2.2` remains active; Phase 8 touches no `docs/ENGINE_SPEC.md` content, at any stage.
+- No LLM/`semantic_fn` call site anywhere in any Phase 8 module — the classifier and every resolver it composes are pure/deterministic.
+- No `BUY/SELL/HOLD`, sizing, or recommendation field anywhere. `ValidatedAsymmetryClass` is a classification for research prioritization, never a trade instruction (§35.3's own words, preserved verbatim in the classifier's docstrings).
+- No numeric expected-value formula, payoff-asymmetry ratio, or weighted/multiplied composite score anywhere.
+- No `Thesis` object, `ThesisRepository`, or dimension-selection heuristic exists anywhere in `src/investment_engine/` (§10 above).
+- `underwriting` still does not import `forecasts`.
 
-## 10. Unresolved methodology / design questions
-
-Carried forward from `docs/PHASE_8_UNDERWRITING_FORECASTS_DESIGN.md` §10, updated with this slice's resolutions:
-
-1. **RESOLVED (by user decision, this task):** `Thesis` assembly is Phase 9 work, not Phase 8.
-2. **RESOLVED (by user decision, this task):** package placement follows the target architecture's `underwriting/`/`forecasts/` split, not the flat `research/` layout.
-3. **RESOLVED (this slice, as a schema design choice, not methodology):** `OmittedRiskReview.risk_category`, `Forecast.status`, and `ExpectedEvent.importance` are free text, never closed enums, per the explicit instruction not to silently close an open vocabulary absent an `ENGINE_SPEC.md`-defined exhaustive list. `EventResolutionStatus` IS closed, since §38 defines its vocabulary exhaustively.
-4. **STILL OPEN, now formalized as a draft RFC:** the Validated-Asymmetry classification decision procedure (§35.3) — see `docs/METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY_CLASSIFICATION.md` for the full proposal and its own three explicitly-flagged open sub-questions (payoff-asymmetry-state derivation; the external-validation qualifying-relationship threshold; the `WEAK`/`UNKNOWN` vs. `NONE` validation-state split).
-5. **STILL OPEN, deferred to whichever slice eventually builds it:** the Scenario Builder's LLM-facing function's exact input assembly (which upstream fields it reads from `ResearchSynthesis`/`CausalAnalysis` as narrative context) — not needed for this deterministic-schema-only slice.
-
-## 11. Scope confirmation
-
-- `methodology_v2.2` remains active; this slice touches no `docs/ENGINE_SPEC.md` content.
-- No LLM/semantic_fn call site anywhere in either new package.
-- No numeric expected-value, payoff-asymmetry score, or validated-asymmetry classification field anywhere in either schema (`ScopeTests`).
-- No `BUY/SELL/HOLD`, sizing, or recommendation field anywhere.
-- No constructor anywhere accepts an arbitrary caller-supplied classification — `ValidatedAsymmetryAssessment` does not exist in this slice at all.
-- `underwriting` does not import `forecasts`; neither package imports `change_discovery`/`repricing`/`research_timing`.
-- No `Thesis`/decision-discipline/counterfactual/portfolio/outcome-evaluation code was touched or added.
-
-**Not continuing automatically** — stopping here for review, per instructions. The draft RFC (`docs/METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY_CLASSIFICATION.md`) is submitted for review, not approval-assumed; no classifier implementation should proceed until it (or a revised version) is approved.
+This is the final Phase 8 checkpoint. No further Phase 8 work is planned; Phase 9 (`Thesis` assembly, and supplying `required_validation_dimensions` through it) is the next phase, not begun here.
