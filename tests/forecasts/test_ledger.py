@@ -139,6 +139,20 @@ class ForecastRepositoryTests(unittest.TestCase):
         # or forced to agree.
         self.assertEqual([f.probability for f in by_subject], [0.7, 0.5, 0.3])
 
+    def test_for_scenario_set_returns_only_forecasts_referencing_that_scenario_set(self) -> None:
+        bundle = new_forecasts_bundle()
+        make_ready_causal_analysis(bundle, "CA-1", as_of=utc(2025, 1, 1))
+        make_scenario_set(bundle, "SS-1", causal_analysis_id="CA-1", as_of=utc(2025, 1, 2))
+        make_scenario_set(bundle, "SS-2", causal_analysis_id="CA-1", as_of=utc(2025, 1, 2))
+        linked = make_forecast(bundle, "FCST-LINKED", scenario_set_id="SS-1", created_at=utc(2025, 1, 3), target_date=utc(2025, 4, 1))
+        make_forecast(bundle, "FCST-OTHER-SET", scenario_set_id="SS-2", created_at=utc(2025, 1, 3), target_date=utc(2025, 4, 1))
+        make_forecast(bundle, "FCST-UNLINKED", scenario_set_id=None, created_at=utc(2025, 1, 3), target_date=utc(2025, 4, 1))
+        self.assertEqual(bundle["forecasts"].for_scenario_set("SS-1"), (linked,))
+
+    def test_for_scenario_set_with_no_matches_returns_empty(self) -> None:
+        bundle = new_forecasts_bundle()
+        self.assertEqual(bundle["forecasts"].for_scenario_set("DOES-NOT-EXIST"), ())
+
 
 class ForecastRepositoryTamperingTests(unittest.TestCase):
     def test_repository_rejects_a_forecast_tampered_after_construction(self) -> None:

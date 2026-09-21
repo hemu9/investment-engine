@@ -7,6 +7,8 @@ core:
 
     ScenarioSet / ScenarioBranch          (scenarios.py)
     ScenarioCompletenessAssessment        (completeness.py)
+    PayoffAssessment                      (payoff.py)              -- per
+        docs/METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY_CLASSIFICATION.md §5
 
 Explicitly NOT implemented here (see the Phase 8 checkpoint report for
 the full reasoning): `ValidatedAsymmetryAssessment` or any
@@ -27,6 +29,13 @@ from investment_engine.underwriting.completeness import (
     ScenarioCompletenessAssessment,
     ScenarioCompletenessAssessmentRepository,
 )
+from investment_engine.underwriting.payoff import (
+    BranchValuationCitation,
+    InMemoryPayoffAssessmentRepository,
+    PayoffAssessment,
+    PayoffAssessmentRepository,
+    PayoffState,
+)
 from investment_engine.underwriting.scenarios import (
     InMemoryScenarioSetRepository,
     ScenarioBranch,
@@ -45,4 +54,9 @@ __all__ = [
     "ScenarioCompletenessAssessment",
     "ScenarioCompletenessAssessmentRepository",
     "InMemoryScenarioCompletenessAssessmentRepository",
+    "PayoffState",
+    "BranchValuationCitation",
+    "PayoffAssessment",
+    "PayoffAssessmentRepository",
+    "InMemoryPayoffAssessmentRepository",
 ]

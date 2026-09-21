@@ -155,6 +155,9 @@ class ExpectationCalendarRepository(ABC):
     @abstractmethod
     def for_subject(self, subject_kind: str, subject_id: str) -> tuple[ExpectedEvent, ...]: ...
 
+    @abstractmethod
+    def for_scenario_set(self, scenario_set_id: str) -> tuple[ExpectedEvent, ...]: ...
+
 
 class InMemoryExpectationCalendarRepository(ExpectationCalendarRepository):
     """Keyed by permanent `expected_event_id` -- calendar entries are
@@ -207,4 +210,8 @@ class InMemoryExpectationCalendarRepository(ExpectationCalendarRepository):
 
     def for_subject(self, subject_kind: str, subject_id: str) -> tuple[ExpectedEvent, ...]:
         matches = [e for e in self._by_id.values() if e.subject_kind == subject_kind and e.subject_id == subject_id]
+        return tuple(sorted(matches, key=lambda e: e.expected_date or e.expected_window_start))
+
+    def for_scenario_set(self, scenario_set_id: str) -> tuple[ExpectedEvent, ...]:
+        matches = [e for e in self._by_id.values() if e.scenario_set_id == scenario_set_id]
         return tuple(sorted(matches, key=lambda e: e.expected_date or e.expected_window_start))

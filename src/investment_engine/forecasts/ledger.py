@@ -174,6 +174,9 @@ class ForecastRepository(ABC):
     @abstractmethod
     def for_subject(self, subject_kind: str, subject_id: str) -> tuple[Forecast, ...]: ...
 
+    @abstractmethod
+    def for_scenario_set(self, scenario_set_id: str) -> tuple[Forecast, ...]: ...
+
 
 class InMemoryForecastRepository(ForecastRepository):
     """Keyed by permanent `forecast_id` -- §37: "Once used for a
@@ -227,4 +230,8 @@ class InMemoryForecastRepository(ForecastRepository):
 
     def for_subject(self, subject_kind: str, subject_id: str) -> tuple[Forecast, ...]:
         matches = [f for f in self._by_id.values() if f.subject_kind == subject_kind and f.subject_id == subject_id]
+        return tuple(sorted(matches, key=lambda f: f.target_date))
+
+    def for_scenario_set(self, scenario_set_id: str) -> tuple[Forecast, ...]:
+        matches = [f for f in self._by_id.values() if f.scenario_set_id == scenario_set_id]
         return tuple(sorted(matches, key=lambda f: f.target_date))

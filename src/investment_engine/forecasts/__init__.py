@@ -11,6 +11,8 @@ This slice implements:
                                                        horizon-alignment fix,
                                                        per docs/METHOD_CHANGE_RFC_
                                                        VALIDATED_ASYMMETRY_CLASSIFICATION.md §8
+    ConfirmabilityState   (confirmability.py)      -- per docs/METHOD_CHANGE_RFC_
+                                                       VALIDATED_ASYMMETRY_CLASSIFICATION.md §6
 
 Deliberately does not implement forecast/calendar RESOLUTION mechanics
 (populating `actual_outcome`/`brier_score`, or automatically
@@ -32,6 +34,7 @@ from investment_engine.forecasts.calendar import (
     InMemoryExpectationCalendarRepository,
 )
 from investment_engine.forecasts.catalyst_alignment import CatalystAlignmentState, resolve_catalyst_alignment
+from investment_engine.forecasts.confirmability import ConfirmabilityResolution, ConfirmabilityState, resolve_confirmability
 from investment_engine.forecasts.ledger import Forecast, ForecastRepository, InMemoryForecastRepository
 
 __all__ = [
@@ -44,4 +47,7 @@ __all__ = [
     "InMemoryExpectationCalendarRepository",
     "CatalystAlignmentState",
     "resolve_catalyst_alignment",
+    "ConfirmabilityState",
+    "ConfirmabilityResolution",
+    "resolve_confirmability",
 ]

@@ -11,9 +11,13 @@ import datetime as dt
 from typing import Optional
 
 from investment_engine.underwriting import (
+    BranchValuationCitation,
+    InMemoryPayoffAssessmentRepository,
     InMemoryScenarioCompletenessAssessmentRepository,
     InMemoryScenarioSetRepository,
     OmittedRiskReview,
+    PayoffAssessment,
+    PayoffState,
     ScenarioBranch,
     ScenarioCompletenessAssessment,
     ScenarioLabel,
@@ -27,6 +31,7 @@ __all__ = [
     "utc", "new_underwriting_bundle", "add_fact_claim", "make_causal_analysis", "make_insufficient_reference_class_result",
     "make_expectations_interpretation_via_solved_gap", "make_bull_base_bear_branches", "make_scenario_set",
     "make_completeness_assessment", "make_ready_causal_analysis", "make_minimal_synthesis", "make_insufficient_comparison",
+    "make_full_branch_citations", "make_payoff_assessment",
 ]
 
 
@@ -54,8 +59,10 @@ def new_underwriting_bundle():
     completeness = InMemoryScenarioCompletenessAssessmentRepository(
         scenario_sets=scenario_sets, reference_class_selection_results=bundle["results"],
     )
+    payoffs = InMemoryPayoffAssessmentRepository(scenario_sets=scenario_sets, completeness_assessments=completeness)
     bundle["scenario_sets"] = scenario_sets
     bundle["completeness"] = completeness
+    bundle["payoffs"] = payoffs
     return bundle
 
 
@@ -170,4 +177,45 @@ def make_completeness_assessment(
     defaults.update(overrides)
     assessment = ScenarioCompletenessAssessment(**defaults)
     bundle["completeness"].add(assessment)
+    return assessment
+
+
+def make_full_branch_citations(scenario_set: ScenarioSet) -> dict[ScenarioLabel, BranchValuationCitation]:
+    """Derives a citation for every branch DIRECTLY from the real,
+    already-stored `scenario_set` -- never hand-typed -- so tests
+    exercising the happy path never accidentally duplicate a
+    `valuation_range`/`scenario_branch_id` value that could drift from
+    the fixture branches above."""
+    return {
+        label: BranchValuationCitation(
+            scenario_branch_id=scenario_set.branch(label).scenario_branch_id,
+            valuation_range=scenario_set.branch(label).valuation_range,
+        )
+        for label in ScenarioLabel
+    }
+
+
+def make_payoff_assessment(
+    bundle, payoff_assessment_id: str, *, scenario_set_id: str, as_of: dt.datetime,
+    state: PayoffState = PayoffState.FAVORABLE_ASYMMETRY,
+    compared_branch_valuation_ranges: Optional[dict] = None,
+    scenario_completeness_assessment_id: Optional[str] = None,
+    rationale: str = "Bull upside is a multiple of base while bear downside is bounded near liquidation value.",
+    **overrides,
+) -> PayoffAssessment:
+    scenario_set = bundle["scenario_sets"].get(scenario_set_id)
+    defaults = dict(
+        payoff_assessment_id=payoff_assessment_id, scenario_set_id=scenario_set_id, state=state,
+        compared_branch_valuation_ranges=(
+            compared_branch_valuation_ranges
+            if compared_branch_valuation_ranges is not None
+            else (make_full_branch_citations(scenario_set) if scenario_set is not None else {})
+        ),
+        scenario_completeness_assessment_id=scenario_completeness_assessment_id,
+        rationale=rationale,
+        as_of_time=as_of, detected_at=as_of, ingested_at=as_of, recorded_at=as_of,
+    )
+    defaults.update(overrides)
+    assessment = PayoffAssessment(**defaults)
+    bundle["payoffs"].add(assessment)
     return assessment
