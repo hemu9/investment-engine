@@ -161,6 +161,8 @@ def _canonical_financial_facts(facts: Optional[SurvivalFinancialFacts]) -> Optio
         "cash_and_equivalents": facts.cash_and_equivalents,
         "monthly_free_cash_flow": facts.monthly_free_cash_flow,
         "catalyst_horizon_months": facts.catalyst_horizon_months,
+        "catalyst_subject_kind": facts.catalyst_subject_kind,
+        "catalyst_subject_id": facts.catalyst_subject_id,
         "debt_maturities": sorted(
             (_canonical_debt_maturity(m) for m in facts.debt_maturities),
             key=lambda d: (d["due_date"], d["amount"], d["description"] or ""),

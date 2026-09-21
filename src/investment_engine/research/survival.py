@@ -183,6 +183,21 @@ class SurvivalFinancialFacts:
     is deliberately exempt: it is an analytical assumption about catalyst
     timing, not a reported/measured financial fact, so no `MetricObservation`
     could plausibly back it.
+
+    `catalyst_subject_kind`/`catalyst_subject_id` (per
+    docs/METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY_CLASSIFICATION.md §8,
+    approved) let a caller name WHICH specific later-phase artifact
+    `catalyst_horizon_months` was an assumption about — an opaque
+    string pair, mirroring `research_timing.ResearchTimingRecord`'s own
+    `subject_kind`/`subject_id` convention, since this module must never
+    import a later phase's concrete types (Phase 5 cannot depend on
+    Phase 8). This module never resolves the reference or validates
+    which kind strings are meaningful — it only enforces that the pair
+    is present or absent together, and that a reference never exists
+    with nothing (`catalyst_horizon_months`) for it to describe.
+    Resolution, and the one currently-allowed kind (`"ExpectedEvent"`),
+    are entirely a Phase 8-side concern
+    (`investment_engine.forecasts.catalyst_alignment`).
     """
 
     facts_as_of: dt.date
@@ -190,6 +205,8 @@ class SurvivalFinancialFacts:
     monthly_free_cash_flow: Optional[float] = None
     debt_maturities: tuple[DebtMaturity, ...] = ()
     catalyst_horizon_months: Optional[float] = None
+    catalyst_subject_kind: Optional[str] = None
+    catalyst_subject_id: Optional[str] = None
     source_observation_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
@@ -204,6 +221,21 @@ class SurvivalFinancialFacts:
         if self.catalyst_horizon_months is not None:
             if not isinstance(self.catalyst_horizon_months, (int, float)) or isinstance(self.catalyst_horizon_months, bool) or not math.isfinite(self.catalyst_horizon_months) or self.catalyst_horizon_months <= 0:
                 raise ValueError(f"catalyst_horizon_months must be None or a finite positive number, got {self.catalyst_horizon_months!r}")
+        if (self.catalyst_subject_kind is None) != (self.catalyst_subject_id is None):
+            raise ValueError(
+                "catalyst_subject_kind and catalyst_subject_id must both be present or both be None, got "
+                f"catalyst_subject_kind={self.catalyst_subject_kind!r}, catalyst_subject_id={self.catalyst_subject_id!r}"
+            )
+        if self.catalyst_subject_kind is not None:
+            if not self.catalyst_subject_kind.strip():
+                raise ValueError("catalyst_subject_kind must be a non-empty string when present")
+            if not self.catalyst_subject_id.strip():
+                raise ValueError("catalyst_subject_id must be a non-empty string when present")
+            if self.catalyst_horizon_months is None:
+                raise ValueError(
+                    "catalyst_subject_kind/catalyst_subject_id require catalyst_horizon_months to also be "
+                    "present -- a reference with no assumption for it to describe/align is meaningless"
+                )
         object.__setattr__(self, "debt_maturities", tuple(self.debt_maturities))
         object.__setattr__(self, "source_observation_ids", tuple(self.source_observation_ids))
         if (
@@ -518,9 +550,34 @@ class InMemorySurvivalAssessmentRepository(SurvivalAssessmentRepository):
         real observations and requires an exact match, so a caller
         constructing a `SurvivalAssessment` directly (bypassing
         `SurvivalRealityAssessor`) cannot smuggle a stale or
-        earlier-than-true availability timestamp past storage."""
+        earlier-than-true availability timestamp past storage.
+
+        Also independently re-checks the `catalyst_subject_kind`/
+        `catalyst_subject_id`/`catalyst_horizon_months` pairing invariant
+        `__post_init__` already enforces at construction time — never
+        trusting that a `financial_facts` object reached this point
+        unmutated, since a frozen dataclass nested inside another still
+        allows `object.__setattr__` tampering after construction. This
+        module has no awareness of Phase 8's `ExpectedEvent`/
+        `ExpectationCalendarRepository` (by design — see the module
+        docstring) and therefore cannot and does not verify the
+        reference actually resolves; that is
+        `investment_engine.forecasts.catalyst_alignment`'s job, at
+        query time, not this repository's."""
         facts = assessment.financial_facts
         assert facts is not None
+        if (facts.catalyst_subject_kind is None) != (facts.catalyst_subject_id is None):
+            raise ValueError(
+                f"SurvivalAssessment {assessment.assessment_id!r}'s financial_facts has "
+                f"catalyst_subject_kind={facts.catalyst_subject_kind!r} and "
+                f"catalyst_subject_id={facts.catalyst_subject_id!r} -- both must be present or both None"
+            )
+        if facts.catalyst_subject_kind is not None and facts.catalyst_horizon_months is None:
+            raise ValueError(
+                f"SurvivalAssessment {assessment.assessment_id!r}'s financial_facts has a "
+                "catalyst_subject_kind/catalyst_subject_id reference but no catalyst_horizon_months for it "
+                "to describe"
+            )
         observations_by_id: dict[str, MetricObservation] = {}
         for observation_id in facts.source_observation_ids:
             observation = self._metric_observations.get(observation_id)

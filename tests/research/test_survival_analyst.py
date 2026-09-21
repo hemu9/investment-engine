@@ -571,6 +571,146 @@ class InputHashCompletenessTests(unittest.TestCase):
 
         self.assertEqual(first.input_hash, second.input_hash)
 
+    def test_catalyst_subject_reference_changes_input_hash(self) -> None:
+        bundle = new_survival_bundle(lambda inputs: _output())
+        observation = add_financial_observation(bundle, "OBS-CASH", "CASH", 100.0, effective_at=utc(2025, 1, 1), publicly_available_at=utc(2025, 2, 1))
+        facts_a = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2025, 1, 1), cash_and_equivalents=100.0, monthly_free_cash_flow=-10.0,
+            catalyst_horizon_months=6.0, catalyst_subject_kind="ExpectedEvent", catalyst_subject_id="EVT-1",
+            source_observation_ids=(observation.observation_id,),
+        )
+        facts_b = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2025, 1, 1), cash_and_equivalents=100.0, monthly_free_cash_flow=-10.0,
+            catalyst_horizon_months=6.0, catalyst_subject_kind="ExpectedEvent", catalyst_subject_id="EVT-2",
+            source_observation_ids=(observation.observation_id,),
+        )
+
+        result_a = _assess(bundle, financial_facts=facts_a, financial_observations=[observation], run_id="run-a")
+        result_b = _assess(bundle, financial_facts=facts_b, financial_observations=[observation], run_id="run-b")
+
+        self.assertNotEqual(result_a.input_hash, result_b.input_hash)
+
+
+class CatalystSubjectReferenceTests(unittest.TestCase):
+    """docs/METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY_CLASSIFICATION.md §8
+    (approved, Revision 4): `catalyst_subject_kind`/`catalyst_subject_id`
+    on `SurvivalFinancialFacts` -- Phase 5 remains kind-blind (never
+    validates which kind strings are allowed; that is
+    `investment_engine.forecasts.catalyst_alignment`'s job) and only
+    enforces the pairing/horizon-presence invariants."""
+
+    def _facts(self, **overrides) -> SurvivalFinancialFacts:
+        defaults = dict(facts_as_of=dt.date(2025, 1, 1))
+        defaults.update(overrides)
+        return SurvivalFinancialFacts(**defaults)
+
+    def test_kind_without_id_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            self._facts(catalyst_horizon_months=6.0, catalyst_subject_kind="ExpectedEvent", catalyst_subject_id=None)
+
+    def test_id_without_kind_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            self._facts(catalyst_horizon_months=6.0, catalyst_subject_kind=None, catalyst_subject_id="EVT-1")
+
+    def test_reference_without_catalyst_horizon_months_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            self._facts(catalyst_horizon_months=None, catalyst_subject_kind="ExpectedEvent", catalyst_subject_id="EVT-1")
+
+    def test_blank_catalyst_subject_kind_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            self._facts(catalyst_horizon_months=6.0, catalyst_subject_kind="   ", catalyst_subject_id="EVT-1")
+
+    def test_blank_catalyst_subject_id_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            self._facts(catalyst_horizon_months=6.0, catalyst_subject_kind="ExpectedEvent", catalyst_subject_id="   ")
+
+    def test_valid_reference_is_accepted(self) -> None:
+        facts = self._facts(catalyst_horizon_months=6.0, catalyst_subject_kind="ExpectedEvent", catalyst_subject_id="EVT-1")
+        self.assertEqual(facts.catalyst_subject_kind, "ExpectedEvent")
+        self.assertEqual(facts.catalyst_subject_id, "EVT-1")
+
+    def test_phase_5_does_not_validate_which_kind_strings_are_allowed(self) -> None:
+        # Deliberately kind-blind -- an arbitrary string is accepted here;
+        # only investment_engine.forecasts.catalyst_alignment enforces the
+        # "ExpectedEvent"-only allowlist.
+        facts = self._facts(catalyst_horizon_months=6.0, catalyst_subject_kind="SomeFutureKind", catalyst_subject_id="X-1")
+        self.assertEqual(facts.catalyst_subject_kind, "SomeFutureKind")
+
+    def test_absent_reference_remains_backward_compatible(self) -> None:
+        facts = self._facts()
+        self.assertIsNone(facts.catalyst_subject_kind)
+        self.assertIsNone(facts.catalyst_subject_id)
+
+    def test_catalyst_horizon_months_without_a_reference_remains_valid(self) -> None:
+        # The original, ungrounded assumption alone (no reference at all)
+        # is still a fully legitimate, unrelated use of catalyst_horizon_months.
+        facts = self._facts(catalyst_horizon_months=6.0)
+        self.assertIsNone(facts.catalyst_subject_kind)
+
+
+class CatalystSubjectReferenceRepositoryTamperingTests(unittest.TestCase):
+    """Proves `InMemorySurvivalAssessmentRepository.add()` independently
+    re-validates the catalyst-reference pairing invariant -- not merely
+    trusting that `SurvivalFinancialFacts.__post_init__` already ran
+    successfully at construction, matching the shared defense-in-depth
+    pattern used everywhere else in this codebase."""
+
+    def _valid_assessment(self, facts: SurvivalFinancialFacts) -> SurvivalAssessment:
+        return SurvivalAssessment(
+            assessment_id="direct-1", run_id="direct-run", methodology_version="methodology_v2.2",
+            company_id="COMPANY-1", security_id="SEC-1",
+            survival_status=SurvivalStatus.UNKNOWN, status_rationale=None,
+            dimensions=tuple(
+                DimensionAssessment(
+                    dimension=dimension, concern_level=ConcernLevel.UNKNOWN, rationale=None,
+                    supporting_evidence_claim_ids=(), counterevidence_claim_ids=(),
+                )
+                for dimension in SurvivalDimension
+            ),
+            financial_facts=facts, financial_facts_publicly_available_at=None,
+            cash_runway_months=None, is_self_funding=None, near_term_debt_maturities=(),
+            runway_vs_catalyst_status=RunwayVsCatalystStatus.UNKNOWN,
+            referenced_validator_relationship_ids=(), unknowns=(), falsifier=None, confidence=None,
+            as_of_time=utc(2025, 1, 15), detected_at=utc(2025, 1, 15), ingested_at=utc(2025, 1, 15), recorded_at=utc(2025, 1, 15),
+        )
+
+    def test_repository_rejects_a_catalyst_subject_id_tampered_to_none(self) -> None:
+        bundle = new_survival_bundle(lambda inputs: _output())
+        facts = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2025, 1, 1), catalyst_horizon_months=6.0,
+            catalyst_subject_kind="ExpectedEvent", catalyst_subject_id="EVT-1",
+        )
+        # Valid at construction; tamper AFTER, bypassing __post_init__
+        # entirely (a frozen dataclass still allows object.__setattr__).
+        object.__setattr__(facts, "catalyst_subject_id", None)
+        assessment = self._valid_assessment(facts)
+
+        with self.assertRaises(ValueError):
+            bundle["assessments"].add(assessment)
+
+    def test_repository_rejects_a_catalyst_horizon_months_tampered_to_none(self) -> None:
+        bundle = new_survival_bundle(lambda inputs: _output())
+        facts = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2025, 1, 1), catalyst_horizon_months=6.0,
+            catalyst_subject_kind="ExpectedEvent", catalyst_subject_id="EVT-1",
+        )
+        object.__setattr__(facts, "catalyst_horizon_months", None)
+        assessment = self._valid_assessment(facts)
+
+        with self.assertRaises(ValueError):
+            bundle["assessments"].add(assessment)
+
+    def test_repository_accepts_a_valid_untampered_reference(self) -> None:
+        bundle = new_survival_bundle(lambda inputs: _output())
+        facts = SurvivalFinancialFacts(
+            facts_as_of=dt.date(2025, 1, 1), catalyst_horizon_months=6.0,
+            catalyst_subject_kind="ExpectedEvent", catalyst_subject_id="EVT-1",
+        )
+        assessment = self._valid_assessment(facts)
+
+        bundle["assessments"].add(assessment)
+        self.assertIs(bundle["assessments"].get("direct-1"), assessment)
+
 
 if __name__ == "__main__":
     unittest.main()
