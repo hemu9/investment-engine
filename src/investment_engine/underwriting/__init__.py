@@ -1,0 +1,37 @@
+"""Phase 8 (Underwriting/Forecasts), underwriting half, per
+docs/ENGINE_SPEC.md §36, §81.9, §81.13, and the approved Phase 8 design
+note (`docs/PHASE_8_UNDERWRITING_FORECASTS_DESIGN.md`).
+
+This slice implements only the methodology-unblocked deterministic
+core:
+
+    ScenarioSet / ScenarioBranch          (scenarios.py)
+
+Explicitly NOT implemented here (see the Phase 8 checkpoint report for
+the full reasoning): `ValidatedAsymmetryAssessment` or any
+classification behavior (§35.3) -- the decision procedure mapping
+survival/validation/mispricing/payoff/confirmability states onto one
+of the five output classes does not exist anywhere in the canonical
+spec and requires a Method Change RFC (§77) before it can be
+implemented. Also not built: the `Thesis` aggregate object (§39, out
+of scope per the approved boundary decision -- Phase 9 work), the
+Scenario Builder's LLM-facing function (schema/storage only this
+slice), and any canonical valuation methodology beyond a caller-
+asserted `valuation_method`/`valuation_range` per branch.
+"""
+
+from investment_engine.underwriting.scenarios import (
+    InMemoryScenarioSetRepository,
+    ScenarioBranch,
+    ScenarioLabel,
+    ScenarioSet,
+    ScenarioSetRepository,
+)
+
+__all__ = [
+    "ScenarioLabel",
+    "ScenarioBranch",
+    "ScenarioSet",
+    "ScenarioSetRepository",
+    "InMemoryScenarioSetRepository",
+]
