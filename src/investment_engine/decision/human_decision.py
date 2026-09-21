@@ -41,11 +41,33 @@ either now would be exactly the unilateral methodology invention
 CLAUDE.md and ENGINE_SPEC.md §35 both forbid. Relaxing this invariant
 is itself a future methodology decision, not something this module
 should silently allow by merely typing the fields `Optional`.
+
+`execution_context` (`DecisionExecutionContext`, added in this
+pre-merge correction) is `docs/data_model.md` §9.3 / ENGINE_SPEC.md
+§81.3's decision-and-execution-context field group. Only
+`decision_timestamp` is required -- "trivially available, the moment
+the human decision was recorded"
+(`docs/NEXT_COMPONENT_AFTER_THESIS_DESIGN.md` §7 item 5's own proposed
+minimal disposition). `decision_timestamp` is a distinct field from
+`as_of_time`/`recorded_at` (per the same §81.3 text, which lists
+`analysis_started_at`/`decision_timestamp`/`earliest_executable_timestamp`
+as three independently meaningful instants) and is never silently
+assumed from either. Every other field on `DecisionExecutionContext`
+remains `Optional`/`None` because no real producer exists yet for
+market-session detection, execution-price methodology, or liquidity
+assessment anywhere in this codebase -- populating them with
+placeholder values would be exactly the fabrication CLAUDE.md and
+ENGINE_SPEC.md §35 forbid, and no execution-price methodology is
+invented here. Deliberately structured as its own frozen dataclass,
+not inlined onto `HumanDecision`, because §9.3 requires the identical
+field group on both `decisions` and a future `decision_counterfactuals`
+record.
 """
 
 from __future__ import annotations
 
 import datetime as dt
+import math
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
@@ -56,6 +78,7 @@ from investment_engine.thesis.thesis_version import ThesisVersionRepository
 
 __all__ = [
     "DecisionAction",
+    "DecisionExecutionContext",
     "HumanDecision",
     "HumanDecisionRepository",
     "InMemoryHumanDecisionRepository",
@@ -82,6 +105,49 @@ class DecisionAction(Enum):
 def _require_non_blank_optional(name: str, value: Optional[str]) -> None:
     if value is not None and not value.strip():
         raise ValueError(f"{name} must be a non-empty string when present")
+
+
+def _require_finite_optional_price(name: str, value: Optional[float]) -> None:
+    if value is None:
+        return
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} must be None or a finite positive number, got {value!r}")
+
+
+@dataclass(frozen=True)
+class DecisionExecutionContext:
+    """§9.3/§81.3's decision-and-execution-context fields, frozen with
+    the decision at construction time -- see module docstring for which
+    fields are required vs. honestly absent in this slice."""
+
+    decision_timestamp: dt.datetime
+    market_session_state: Optional[str]
+    earliest_executable_timestamp: Optional[dt.datetime]
+    evaluation_entry_price: Optional[float]
+    execution_price_method: Optional[str]
+    reference_execution_price: Optional[float]
+    spread_slippage_assumption: Optional[str]
+    liquidity_state: Optional[str]
+
+    def __post_init__(self) -> None:
+        _validate_execution_context_invariants(self)
+
+
+def _validate_execution_context_invariants(context: DecisionExecutionContext) -> None:
+    """Every LOCAL invariant, re-derived fresh from `context`'s own
+    current field values -- shared by `__post_init__` and (via
+    `_validate_human_decision_invariants`) the repository's `add()`, so
+    a nested `DecisionExecutionContext` tampered via `object.__setattr__`
+    after construction is still caught at storage time (mirroring
+    `HorizonSpec`'s own nested-tampering precedent, Phase 9 Slice 1)."""
+    require_timezone_aware("decision_timestamp", context.decision_timestamp)
+    require_timezone_aware("earliest_executable_timestamp", context.earliest_executable_timestamp)
+    _require_non_blank_optional("market_session_state", context.market_session_state)
+    _require_non_blank_optional("execution_price_method", context.execution_price_method)
+    _require_non_blank_optional("spread_slippage_assumption", context.spread_slippage_assumption)
+    _require_non_blank_optional("liquidity_state", context.liquidity_state)
+    _require_finite_optional_price("evaluation_entry_price", context.evaluation_entry_price)
+    _require_finite_optional_price("reference_execution_price", context.reference_execution_price)
 
 
 @dataclass(frozen=True)
@@ -125,6 +191,8 @@ class HumanDecision:
     expected_value_old: Optional[float]
     expected_value_new: Optional[float]
     portfolio_impact: Optional[str]
+
+    execution_context: DecisionExecutionContext
 
     as_of_time: dt.datetime
     detected_at: dt.datetime
@@ -180,6 +248,10 @@ def _validate_human_decision_invariants(decision: HumanDecision) -> None:
             "portfolio_impact must be None in this slice -- Portfolio Risk (§44-45) does not exist yet, and "
             "no placeholder value is fabricated here"
         )
+
+    if not isinstance(decision.execution_context, DecisionExecutionContext):
+        raise ValueError(f"execution_context must be a DecisionExecutionContext, got {type(decision.execution_context).__name__}")
+    _validate_execution_context_invariants(decision.execution_context)
 
 
 class HumanDecisionRepository(ABC):

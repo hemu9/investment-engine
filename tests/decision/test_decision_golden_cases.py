@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import unittest
 
-from investment_engine.decision import DecisionAction, HumanDecision, assemble_thesis_version_comparison
+from investment_engine.decision import DecisionAction, DecisionExecutionContext, HumanDecision, assemble_thesis_version_comparison
 from investment_engine.forecasts import MispricingState
 from investment_engine.forecasts.validated_asymmetry import ValidatedAsymmetryClass
 from investment_engine.research import SurvivalStatus
@@ -33,6 +33,13 @@ from tests.decision.fixtures import make_human_decision, new_decision_bundle, ut
 from tests.forecasts.test_validated_asymmetry_assessment import _build_full_validated_asymmetry_case, _make_assessment
 from tests.thesis.fixtures import make_thesis_version
 from tests.thesis.test_thesis_version import _build_minimal_thesis_ingredients
+
+
+def _assemble(bundle, decision):
+    return assemble_thesis_version_comparison(
+        decision, thesis_versions=bundle["thesis_versions"], validated_asymmetry_assessments=bundle["validated_asymmetry_assessments"],
+        scenario_sets=bundle["scenario_sets"], expectations_interpretations=bundle["interpretations"],
+    )
 
 
 def _build_real_validated_asymmetry_thesis(bundle, thesis_version_id, *, thesis_id=None, as_of=utc(2025, 6, 2), **overrides):
@@ -72,9 +79,7 @@ class InitialDecisionGoldenCaseTests(unittest.TestCase):
         self.assertIsNone(decision.expected_value_new)
         self.assertIsNone(decision.portfolio_impact)
 
-        comparison = assemble_thesis_version_comparison(
-            decision, thesis_versions=bundle["thesis_versions"], validated_asymmetry_assessments=bundle["validated_asymmetry_assessments"],
-        )
+        comparison = _assemble(bundle, decision)
         self.assertFalse(comparison.has_predecessor)
         self.assertEqual(comparison.current_validated_asymmetry_outcome.classification, ValidatedAsymmetryClass.VALIDATED_ASYMMETRY)
 
@@ -109,9 +114,7 @@ class ThesisChangeGoldenCaseTests(unittest.TestCase):
         self.assertEqual(second_decision.previous_decision_id, first_decision.decision_id)
         self.assertEqual(second_decision.previous_thesis_version_id, old_thesis.thesis_version_id)
 
-        comparison = assemble_thesis_version_comparison(
-            second_decision, thesis_versions=bundle["thesis_versions"], validated_asymmetry_assessments=bundle["validated_asymmetry_assessments"],
-        )
+        comparison = _assemble(bundle, second_decision)
         self.assertTrue(comparison.has_predecessor)
         self.assertEqual(comparison.previous_survival_state, SurvivalStatus.UNKNOWN)
         self.assertEqual(comparison.current_survival_state, SurvivalStatus.PASS)
@@ -151,9 +154,7 @@ class ReaffirmedThesisGoldenCaseTests(unittest.TestCase):
             as_of=utc(2025, 7, 2),
         )
 
-        comparison = assemble_thesis_version_comparison(
-            decision, thesis_versions=bundle["thesis_versions"], validated_asymmetry_assessments=bundle["validated_asymmetry_assessments"],
-        )
+        comparison = _assemble(bundle, decision)
         self.assertTrue(comparison.has_predecessor)
         self.assertFalse(comparison.validated_asymmetry_outcome_changed)
         self.assertFalse(comparison.mispricing_state_changed)
@@ -212,6 +213,11 @@ class TamperingGoldenCaseTests(unittest.TestCase):
             current_thesis_version_id=thesis.thesis_version_id, previous_thesis_version_id=None,
             decision_action=DecisionAction.BUY, decision_reason="Validated asymmetry confirmed.", decision_rule_invoked=None,
             expected_value_old=None, expected_value_new=None, portfolio_impact=None,
+            execution_context=DecisionExecutionContext(
+                decision_timestamp=utc(2025, 6, 3), market_session_state=None, earliest_executable_timestamp=None,
+                evaluation_entry_price=None, execution_price_method=None, reference_execution_price=None,
+                spread_slippage_assumption=None, liquidity_state=None,
+            ),
             as_of_time=utc(2025, 6, 3), detected_at=utc(2025, 6, 3), ingested_at=utc(2025, 6, 3), recorded_at=utc(2025, 6, 3),
         )
         object.__setattr__(decision, "portfolio_impact", "5% of book")
@@ -238,6 +244,11 @@ class UnavailableExpectedValueAndPortfolioImpactGoldenCaseTests(unittest.TestCas
                 current_thesis_version_id=thesis.thesis_version_id, previous_thesis_version_id=None,
                 decision_action=DecisionAction.BUY, decision_reason="Validated asymmetry confirmed.", decision_rule_invoked=None,
                 expected_value_old=1.5, expected_value_new=None, portfolio_impact=None,
+                execution_context=DecisionExecutionContext(
+                    decision_timestamp=utc(2025, 6, 3), market_session_state=None, earliest_executable_timestamp=None,
+                    evaluation_entry_price=None, execution_price_method=None, reference_execution_price=None,
+                    spread_slippage_assumption=None, liquidity_state=None,
+                ),
                 as_of_time=utc(2025, 6, 3), detected_at=utc(2025, 6, 3), ingested_at=utc(2025, 6, 3), recorded_at=utc(2025, 6, 3),
             )
 
