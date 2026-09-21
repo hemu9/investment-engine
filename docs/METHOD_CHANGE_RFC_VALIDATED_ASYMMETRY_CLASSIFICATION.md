@@ -1,8 +1,8 @@
-# METHOD CHANGE RFC — Validated-Asymmetry Classification Decision Procedure (Revision 2)
+# METHOD CHANGE RFC — Validated-Asymmetry Classification Decision Procedure (Revision 3)
 
 **Status:** DRAFT — NOT APPROVED. Does not modify `docs/ENGINE_SPEC.md`.
 **Methodology version:** proposes an addition under `methodology_v2.2` (§35.3), pending approval.
-**Revision history:** Revision 1 (initial draft) was reviewed adversarially; that review found real defects (UNKNOWN silently treated as negative evidence in two places; an ungrounded, binary `PayoffState`; a `ConfirmabilityState` boolean with no temporal semantics; an ad-hoc external-validation threshold; an unverified `materiality_threshold` shortcut; `ScenarioCompletenessAssessment` ignored entirely; no check that the survival horizon and the confirmation horizon refer to the same catalyst; and a rule-ordering dependency the totality proof didn't disclose). **This revision replaces Revision 1's decision procedure.** It does not merely patch the defects — it restructures the procedure around per-class evidentiary sufficiency ("epistemic gates outward," §Proposed change), which is what makes several of the fixes possible without inventing new methodology.
+**Revision history:** Revision 1 (initial draft) was reviewed adversarially; that review found real defects (UNKNOWN silently treated as negative evidence in two places; an ungrounded, binary `PayoffState`; a `ConfirmabilityState` boolean with no temporal semantics; an ad-hoc external-validation threshold; an unverified `materiality_threshold` shortcut; `ScenarioCompletenessAssessment` ignored entirely; no check that the survival horizon and the confirmation horizon refer to the same catalyst; and a rule-ordering dependency the totality proof didn't disclose). Revision 2 replaced Revision 1's decision procedure, restructuring it around per-class evidentiary sufficiency ("epistemic gates outward," §Proposed change), and left the survival/confirmation horizon-alignment question (§8) explicitly marked blocked with no proposed mechanism. **Revision 3 (this revision) resolves that design gap**: §8 now specifies a concrete, minimal, deterministic `CatalystAlignmentState` mechanism (two new opaque reference fields on `SurvivalFinancialFacts`, reusing Phase 7's `subject_kind`/`subject_id` pattern, plus a Phase 8-side alignment function) — design-complete and ready for implementation, though not yet implemented. It does not change §5-7/§9-14's content, and does not touch the external-validation taxonomy RFC, per the explicit instruction that those semantics are separately resolved and not to be revisited here.
 
 **Scope:** the deterministic decision procedure that maps survival, external-validation, mispricing, payoff-asymmetry and confirmability evidence onto exactly one of §35.3's five `ValidatedAsymmetryClass` outcomes, or onto an explicit refusal to classify at all. Does not propose any new evidence-collection mechanism beyond a targeted, separately-filed Phase 5 gap (`docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md`, itself pending, not embedded here), does not compute expected value, and does not change §35.1/§35.2's own qualitative requirements.
 
@@ -34,7 +34,7 @@ This directly operationalizes: *"A weaker classification must not be emitted mer
 | `EMERGING_VALIDATION` | "Credible validation is appearing but remains incomplete... concentrated in one validator, or too early." | `SurvivalState` known and `≠ FAIL`; `PayoffState = FAVORABLE_ASYMMETRY` (grounded, §5); `ValidationState` established as genuinely-assessed-and-non-trivial (single- or multi-source — **currently BLOCKED**, §9). Makes **no claim** about mispricing or confirmability — neither is required. |
 | `UNVALIDATED_OPTIONALITY` | "Large theoretical upside exists, but independent real-world validation is insufficient." | `SurvivalState` known and `≠ FAIL`; `PayoffState = FAVORABLE_ASYMMETRY` (grounded); `ValidationState` established as genuinely-assessed-and-weak (**currently BLOCKED**, §9 — "insufficient" requires having checked and found short of a bar, which requires the same Phase 5 gap as above). Makes no mispricing/confirmability claim. |
 | `LOTTERY_NARRATIVE` | "Driven mainly by TAM, story... without adequate evidence that the probability distribution has improved." | `SurvivalState` known and `≠ FAIL`; `PayoffState = FAVORABLE_ASYMMETRY` (grounded); `ValidationState` established as assessed-with-zero-relationships-found (`ExternalValidationAssessment.relationship_ids == ()`) — **the one validation-strength fact that is threshold-free and computable today.** Makes no mispricing/confirmability claim. |
-| `VALIDATED_ASYMMETRY` | "Survival acceptable; independent evidence materially supports the thesis; upside remains meaningfully asymmetric; price/expectations still appear to understate the evidence." | `SurvivalState = PASS` exactly; `ValidationState = MEANINGFUL_MULTI_SOURCE` (**currently BLOCKED**, §9); `PayoffState = FAVORABLE_ASYMMETRY` (grounded); `MispricingState = APPEARS_MISPRICED`; `ConfirmabilityState` = a confirmation path is recorded; **and** the survival horizon and the confirmation horizon must refer to a compatible timeframe (**currently BLOCKED**, §8). |
+| `VALIDATED_ASYMMETRY` | "Survival acceptable; independent evidence materially supports the thesis; upside remains meaningfully asymmetric; price/expectations still appear to understate the evidence." | `SurvivalState = PASS` exactly; `ValidationState = MEANINGFUL_MULTI_SOURCE` (**currently BLOCKED pending implementation**, §9); `PayoffState = FAVORABLE_ASYMMETRY` (grounded); `MispricingState = APPEARS_MISPRICED`; `ConfirmabilityState` = a confirmation path is recorded; **and** `CatalystAlignmentState = GROUNDED_CONSISTENT` (design resolved, §8 — **BLOCKED pending implementation** of the two new `SurvivalFinancialFacts` reference fields and the alignment function). |
 
 The table itself is the "prove every decision path establishes every asserted fact" requirement the kickoff asked for — every rule in §"Revised decision procedure" below is a direct transcription of one row.
 
@@ -87,7 +87,8 @@ There is no longer a single, uniform pair of entry gates. Instead, each class ha
      VALIDATED_ASYMMETRY without the blocked Phase 5 taxonomy -- see §9)
 
 4. [Forward-compatible, not currently reachable -- documented now so this RFC does not
-   need a rewrite once the Phase 5 RFC and the survival-horizon invariant (§8) both land]
+   need a rewrite once the Phase 5 taxonomy classifier-side wiring (§9) and the
+   CatalystAlignmentState mechanism (§8, design resolved, implementation pending) both land]
    Once ValidationState can resolve to WEAK / MEANINGFUL_SINGLE_SOURCE / MEANINGFUL_MULTI_SOURCE:
    - ValidationState = WEAK                                    -> UNVALIDATED_OPTIONALITY
    - ValidationState ∈ {MEANINGFUL_SINGLE_SOURCE, MEANINGFUL_MULTI_SOURCE}:
@@ -95,7 +96,7 @@ There is no longer a single, uniform pair of entry gates. Instead, each class ha
           AND ValidationState = MEANINGFUL_MULTI_SOURCE
           AND MispricingState = APPEARS_MISPRICED
           AND ConfirmabilityState = CONFIRMATION_PATH_RECORDED
-          AND the survival-horizon / confirmation-horizon compatibility invariant holds (§8)
+          AND CatalystAlignmentState = GROUNDED_CONSISTENT (§8)
        THEN VALIDATED_ASYMMETRY
        ELSE EMERGING_VALIDATION
 ```
@@ -153,16 +154,69 @@ Not ignored, and not treated as a positive score — treated as an **epistemic g
 - **A `ScenarioCompletenessAssessment` exists, with every `OmittedRiskReview` either `applicable=False` or `applicable=True` with an evident, addressed mitigation:** `PayoffAssessment` may proceed normally; no cap.
 - **A `ScenarioCompletenessAssessment` exists, but records at least one `OmittedRiskReview` with `applicable=True`** (a material, applicable omitted risk that the completeness layer itself flagged): `PayoffAssessment.state` may still be `FAVORABLE_ASYMMETRY` if the magnitude preconditions hold, **but `VALIDATED_ASYMMETRY` becomes unreachable** for this candidate — the same treatment `SurvivalState = WATCH` already gets (§4 step 4). This is a gate on the ceiling, not a penalty on the floor: `EMERGING_VALIDATION`/`UNVALIDATED_OPTIONALITY`/`LOTTERY_NARRATIVE` remain reachable if their own conditions otherwise hold. Rationale: classifying something as the highest-confidence bucket while the system's own completeness layer says the scenario distribution may be missing a material risk would contradict the very evidence the classifier is supposed to be reading.
 
-### 8. Survival / confirmation horizon-alignment invariant
+### 8. Survival / confirmation horizon-alignment invariant — RESOLVED DESIGN (pending approval and implementation)
 
-**A real, currently unenforceable semantic gap, confirmed by inspection.** `SurvivalAssessment`'s `runway_vs_catalyst_status` (via `compute_runway_vs_catalyst`, `research/survival.py`) is computed from a **caller-supplied, free-standing `catalyst_horizon_months`** on `SurvivalFinancialFacts` — a plain float with no reference to any `ScenarioSet`, `Forecast`, or `ExpectedEvent` id. Phase 8's `ConfirmabilityState` (§6) is derived independently from `Forecast`/`ExpectedEvent` records referencing a `scenario_set_id`. **Nothing in the current schema can verify these two describe the same catalyst.** A company could be assessed as surviving comfortably past "catalyst A" (an assumption asserted at survival-assessment time) while the actual confirmation path recorded in Phase 8 concerns an unrelated "event B" months or years later — and the classifier, as originally designed, would have no way to notice.
+**The semantic gap, confirmed by inspection, restated precisely.** `SurvivalAssessment`'s `runway_vs_catalyst_status` (via `compute_runway_vs_catalyst`, `research/survival.py`) is computed by comparing `cash_runway_months` against a **caller-supplied, free-standing `catalyst_horizon_months`** on `SurvivalFinancialFacts` — a plain, unsourced float (deliberately exempt from the `source_observation_ids` provenance rule, since it is "an analytical assumption about catalyst timing, not a reported/measured financial fact") with **no reference to any `ScenarioSet`, `Forecast`, or `ExpectedEvent` id at all**. Phase 8's `ConfirmabilityState` (§6) is derived independently from `Forecast`/`ExpectedEvent` records referencing a `scenario_set_id`. Nothing today lets a caller verify these describe the same catalyst — a company could be assessed as surviving comfortably past "catalyst A" (an assumption asserted at survival-assessment time) while the actual confirmation path recorded in Phase 8 concerns an unrelated "event B" months or years later.
 
-Per the kickoff's explicit instruction, this is **not** something Phase 8 can safely paper over by picking an arbitrary cross-check (there is no id-level link to check). **The strong classification path is therefore marked blocked**: `VALIDATED_ASYMMETRY` — the only class whose definition simultaneously depends on survival *and* confirmability — **cannot be soundly emitted until one of the following exists**:
+**What each existing horizon-like field actually represents (they are not interchangeable):**
 
-1. `SurvivalFinancialFacts`/`SurvivalAssessment` gains an explicit reference (by id) to the specific `ScenarioSet`/`Forecast`/`ExpectedEvent` whose horizon its `catalyst_horizon_months` assumption describes, enabling a real cross-check; or
-2. An equivalent architectural mechanism is introduced (e.g., a shared, canonical catalyst/horizon reference both Phase 5's survival assessment and Phase 8's confirmability derivation are required to cite).
+| Field | What it represents | Owner |
+|---|---|---|
+| `SurvivalFinancialFacts.catalyst_horizon_months` | An unsourced analytical *assumption* about how far away "the next major catalyst" is, used only to compare against cash runway. | Phase 5 |
+| `SurvivalDimension.ABILITY_TO_REACH_NEXT_MAJOR_CATALYST` | A separate, qualitative (LLM-interpreted) concern-level judgment about the same general question — not itself dated, not cross-checked against `catalyst_horizon_months`. | Phase 5 |
+| `ScenarioBranch.horizon_start`/`horizon_end` | When a given bull/base/bear *outcome* is expected to play out — typically the outer bound over which a scenario resolves, not the date of the next confirming data point. | Phase 8 |
+| `Forecast.target_date` / `ExpectedEvent.expected_date`/window | The specific date a specific falsifiable question resolves or a specific milestone is expected — the actual dated confirming/disconfirming event. | Phase 8 |
+| `ValueOfDelayAssessment.catalyst_window_start`/`_end` | §81.12's *research-timing* catalyst window — whether the window to act on **research itself** is still open, anchored to a `ResearchTimingRecord`. Answers "should we research this now or can it wait," never "when does the business/thesis resolve." | Phase 7 |
+| §39 `Thesis.catalysts` | Named in `ENGINE_SPEC.md` §39's own field list as its own, distinct Thesis-level concept — **not yet defined beyond the name**, and explicitly out of scope for Phase 8 per the approved Phase 8/Phase 9 boundary. | Phase 9 (not yet built) |
 
-This is a **second, independent blocker** on `VALIDATED_ASYMMETRY`, on top of the `ValidationState` gap (§9) — either alone would be sufficient to keep it unreachable today.
+**No canonical thesis-level horizon exists today**, and none should be invented by Phase 8: §39 already reserves `catalysts` as a future Thesis-level field, and §81.13 explicitly defers the "primary evaluation horizon, expected catalyst window, expected fundamental realization period" to whichever phase assembles the Thesis. Building a parallel canonical horizon inside Phase 8 now would pre-empt that Phase 9 design. The right question for Phase 8 to answer instead is narrower and fully answerable today: **can this specific `SurvivalAssessment`'s catalyst assumption be tied, by reference, to this specific `Forecast`/`ExpectedEvent`, so the two can be deterministically cross-checked?**
+
+**Phase 7's `ValueOfDelayAssessment` is confirmed irrelevant here and must not be repurposed.** Its `catalyst_window_start`/`_end` answers a research-prioritization question (is it worth researching/acting on this now), entirely orthogonal to "will the company still be solvent when the thesis-resolving evidence arrives." The two share a name by coincidence of English, not by shared semantics; reusing it would silently conflate research latency with thesis-resolution timing.
+
+**Whether `ScenarioBranch` horizons belong in this comparison:** only as an optional, non-blocking sanity check, not as the primary comparison. A scenario's `horizon_end` describes when the ultimate *outcome* plays out (often years), while "the next major catalyst" survival needs to reach is typically a much nearer-term specific event *within* that horizon. The primary comparison should be against the specific referenced `Forecast`/`ExpectedEvent`'s own date; a scenario horizon can, optionally, additionally confirm that date isn't absurdly outside the relevant branch's own stated window.
+
+**Proposed minimal contract — solvable with two new opaque reference fields on an existing object, no new domain object required.** Per the codebase's own established layering (later phases import earlier ones' types, never the reverse — Phase 5's `survival.py` must never import anything from `investment_engine.forecasts`/`investment_engine.underwriting`), the reference cannot be a typed `Forecast`/`ExpectedEvent` id field on the Phase 5 side. The existing, already-approved precedent for exactly this situation is Phase 7's `ResearchTimingRecord.subject_kind`/`subject_id` — an opaque string pair naming *what kind* of artifact is referenced and *which one*, resolved by whichever later phase can actually see both sides. This RFC proposes the identical pattern:
+
+```
+SurvivalFinancialFacts (Phase 5, research/survival.py) gains:
+  catalyst_subject_kind: Optional[str] = None   # e.g. "Forecast", "ExpectedEvent" -- opaque to Phase 5
+  catalyst_subject_id: Optional[str] = None     # the specific id, opaque to Phase 5
+
+Invariant: both present or both absent (paired, mirroring source_observation_ids'
+pairing discipline); if present, catalyst_horizon_months must also be present
+(a reference with nothing to align describes nothing).
+```
+
+Phase 5 never resolves this reference itself — it remains as opaque to `survival.py` as `subject_kind`/`subject_id` already are to Phase 7. The actual cross-check is a new, small, deterministic function living on the **Phase 8 side** (wherever the eventual classifier lives, since only Phase 8 code may legitimately import both `research.survival` and `forecasts`/`underwriting` types):
+
+```
+CatalystAlignmentState:
+  NOT_ESTABLISHED       -- no catalyst_horizon_months, or no catalyst_subject_kind/_id reference
+                            -- nothing to check; blocks VALIDATED_ASYMMETRY, is NOT negative evidence
+  REFERENCE_UNRESOLVED  -- a reference is present but does not resolve to a real Forecast/ExpectedEvent
+                            for the same company_id/security_id -- blocks; also not negative (could be
+                            a stale/mistaken reference, not proof of misalignment)
+  GROUNDED_CONSISTENT   -- the reference resolves; re-running compute_runway_vs_catalyst using the
+                            REAL distance from facts_as_of to the referenced object's own date (in
+                            place of the raw catalyst_horizon_months assumption) still yields SUFFICIENT
+  GROUNDED_INCONSISTENT -- the reference resolves, but the grounded recomputation yields INSUFFICIENT --
+                            a genuine, informative finding that survival and the actual confirming
+                            event are misaligned
+```
+
+`VALIDATED_ASYMMETRY`'s conjunction (§4/§11) gains a fifth, final conjunct: `CatalystAlignmentState = GROUNDED_CONSISTENT`. No numeric tolerance/threshold is introduced for "how close is close enough" — the check reuses the exact existing `compute_runway_vs_catalyst` comparison (`cash_runway_months >= catalyst_horizon_months`), substituting a grounded, dated distance for the ungrounded assumption, rather than inventing a new comparison rule.
+
+**What this mechanism can and cannot prove.** It can deterministically prove *referential* alignment — that survival's catalyst assumption and a specific Forecast/ExpectedEvent name the same thing and that the runway comparison holds against that object's real date. It **cannot** prove *semantic* relevance — that the referenced `Forecast`/`ExpectedEvent` actually, correctly captures "the next major catalyst" the causal thesis depends on. That remains, as it does everywhere else in this codebase (e.g. `SynthesisFinding`'s citations), an assertion made by whoever constructs the reference, not something an id match can verify. This is an accepted, inherent limit, not a defect unique to this mechanism.
+
+**Deterministic vs. judgment-based, summarized:**
+
+| Deterministic (this mechanism computes it) | Requires analyst/model judgment (not verifiable by this mechanism) |
+|---|---|
+| Whether `catalyst_subject_kind`/`_id` resolves to a real, existing object | Whether that object is genuinely "the next major catalyst" the causal thesis depends on |
+| The calendar distance from `facts_as_of` to the referenced object's own date | Whether `catalyst_horizon_months` itself was a reasonable estimate before grounding |
+| Whether the grounded distance still yields `SUFFICIENT` via the existing, unmodified `compute_runway_vs_catalyst` formula | Which of possibly several upcoming events is "the" relevant one to reference, when more than one exists |
+
+This closes the design gap: `VALIDATED_ASYMMETRY` is no longer blocked by an *undefined* mechanism, only by the ordinary fact that the mechanism above is not yet implemented (§H of the sibling taxonomy RFC's own "no production code in a design task" discipline applies equally here) and by the §9 `ValidationState` dependency. Once `catalyst_subject_kind`/`_id` exist on `SurvivalFinancialFacts` and the `CatalystAlignmentState` function is implemented, this conjunct becomes checkable with no further design work.
 
 ### 9. External-validation gap and current-state restriction
 
@@ -207,7 +261,7 @@ See §4 for the full tree. Restated as a flat table for the auditable "every com
 | 3 | ...and `ValidationState = ASSESSED_ZERO_RELATIONSHIPS` | `LOTTERY_NARRATIVE` |
 | 3 | ...and `ValidationState = ASSESSED_NONEMPTY_UNDETERMINED_STRENGTH` | REFUSE (blocked, §9) |
 | 4 (not yet reachable) | [`ValidationState = WEAK`] | [`UNVALIDATED_OPTIONALITY`] |
-| 4 (not yet reachable) | [`ValidationState ∈ {SINGLE,MULTI}`, full `VALIDATED_ASYMMETRY` conjunction incl. §8's horizon invariant] | [`VALIDATED_ASYMMETRY`] |
+| 4 (not yet reachable) | [`ValidationState ∈ {SINGLE,MULTI}`, full `VALIDATED_ASYMMETRY` conjunction incl. `CatalystAlignmentState = GROUNDED_CONSISTENT`, §8] | [`VALIDATED_ASYMMETRY`] |
 | 4 (not yet reachable) | [`ValidationState ∈ {SINGLE,MULTI}`, conjunction not fully met] | [`EMERGING_VALIDATION`] |
 
 Every row is reached by exactly one path through the tree in §4 (each step either terminates or narrows the remaining state space disjointly), so totality and mutual exclusivity hold by construction, not by an unstated ordering convention — this directly closes the ordering-dependency finding from the adversarial review.
@@ -228,7 +282,7 @@ Every row is reached by exactly one path through the tree in §4 (each step eith
 | 10 | `PASS` | same as #4 | `ASSESSED_ZERO_RELATIONSHIPS` | `NOT_ASSESSED` | none recorded | `LOTTERY_NARRATIVE` | Mispricing and confirmability are irrelevant to `LOTTERY_NARRATIVE`'s own asserted facts (§2) — never required, never checked |
 | 11 | `PASS` | `PayoffAssessment = SYMMETRIC_OR_UNFAVORABLE` (fully evidenced, just not asymmetric) | `MEANINGFUL_MULTI_SOURCE` (hypothetical, post-Phase-5-RFC) | `APPEARS_MISPRICED` | recorded | REFUSE | Taxonomy inapplicable — a well-validated, fairly-priced, non-asymmetric business is out of scope for all five classes |
 | 12 (hypothetical, post-Phase-5-RFC) | `PASS` | favorable, completeness clean | `MEANINGFUL_MULTI_SOURCE` | `UNDERIDENTIFIED` | recorded | `EMERGING_VALIDATION` | `VALIDATED_ASYMMETRY` blocked by mispricing not being affirmatively established — real validation preserved as a fact, top bucket withheld |
-| 13 (hypothetical, post-Phase-5-RFC and post-§8 horizon fix) | `PASS` | favorable, completeness clean | `MEANINGFUL_MULTI_SOURCE` | `APPEARS_MISPRICED` | recorded, horizon-compatible with survival's catalyst assumption | `VALIDATED_ASYMMETRY` | Every one of the five asserted facts is established |
+| 13 (hypothetical, post-§9-implementation and post-§8-implementation) | `PASS` | favorable, completeness clean | `MEANINGFUL_MULTI_SOURCE` | `APPEARS_MISPRICED` | recorded, `CatalystAlignmentState = GROUNDED_CONSISTENT` | `VALIDATED_ASYMMETRY` | Every one of the five asserted facts is established |
 
 Rows 3, 4, 6, and 8 are the four canonical "epistemically incomplete" patterns the kickoff specifically asked to be distinguished (see §14 for the crisp classification of each).
 
@@ -246,8 +300,9 @@ Rows 3, 4, 6, and 8 are the four canonical "epistemically incomplete" patterns t
 
 1. Whether `ASSESSED_NONEMPTY_UNDETERMINED_STRENGTH` combined with `current_status` being `TERMINATED`/`LAPSED` for *every* referenced relationship (a threshold-free, purely categorical fact) should be allowed to support `UNVALIDATED_OPTIONALITY` even before the Phase 5 RFC lands. Not adopted here to keep this revision's scope tight, but flagged as a plausible, low-risk future refinement that doesn't require the blocked taxonomy.
 2. Whether `ScenarioCompletenessAssessment`'s gating role (§7) should also apply, with equal force, to `EMERGING_VALIDATION`/`UNVALIDATED_OPTIONALITY`/`LOTTERY_NARRATIVE`, or only to `VALIDATED_ASYMMETRY` as proposed. This revision applies it only to the top bucket, on the theory that a merely-favorable-but-possibly-incomplete payoff read is still informative enough for the lower-confidence classes; a reviewer may disagree.
-3. The exact mechanism for §8's horizon-alignment fix (a new id reference on `SurvivalFinancialFacts`, vs. a shared external "catalyst" reference both phases cite) is not decided — both are sketched as options, neither is adopted.
-4. Whether a canonical, Phase-9-owned thesis-level horizon (once it exists) should retroactively enable the within/beyond-horizon `ConfirmabilityState` split this revision declines to build now.
+3. **RESOLVED, this revision:** the horizon-alignment mechanism is now specified (§8) — `catalyst_subject_kind`/`catalyst_subject_id` on `SurvivalFinancialFacts`, plus a Phase 8-side `CatalystAlignmentState` function. What remains open is only implementation (not yet built — no production code was written specifying this design) and the specific placement of the alignment function (this note recommends it live alongside the eventual classifier, not inside `research/survival.py`, to respect the existing phase-layering direction — not otherwise decided here).
+4. Whether a canonical, Phase-9-owned thesis-level horizon (once it exists) should retroactively enable the within/beyond-horizon `ConfirmabilityState` split this revision declines to build now, and whether it should also let `CatalystAlignmentState` (§8) compare against a canonical thesis horizon instead of a single referenced `Forecast`/`ExpectedEvent`.
+5. Whether `CatalystAlignmentState = GROUNDED_INCONSISTENT` (§8) should have a consequence beyond blocking `VALIDATED_ASYMMETRY` — e.g., whether a confirmed survival/catalyst mismatch is itself informative enough to feed into a future `BROKEN_OR_UNDERMINED`-adjacent reading. Not adopted here; §8 only specifies that it blocks the top bucket.
 
 ## Historical cases affected
 
@@ -259,7 +314,7 @@ A decision procedure that can only assert what the evidence, as currently repres
 
 ## Potential failure mode
 
-- Operational: very few candidates will receive any classification at all until the Phase 5 RFC (§9) and the horizon-alignment mechanism (§8) exist. This should be treated as evidence the architecture is being honest about its current limits, not as evidence the classifier is broken.
+- Operational: very few candidates will receive any classification at all until the §9 classifier-side wiring and the §8 `CatalystAlignmentState` mechanism are actually implemented. This should be treated as evidence the architecture is being honest about its current limits, not as evidence the classifier is broken.
 - The per-class evidentiary table (§2) is itself a proposed reading of §35.3's prose, not a mechanically-derived one — a reviewer could reasonably require additional facts for `EMERGING_VALIDATION`/`UNVALIDATED_OPTIONALITY`/`LOTTERY_NARRATIVE` beyond what's listed (e.g., requiring `MispricingState` to be at least `NOT_ASSESSED`-and-not-actively-contradicted for `LOTTERY_NARRATIVE`). This revision deliberately keeps each class's bar to only the facts its own definition text asserts, to avoid smuggling in additional, unstated requirements.
 
 ## Simple baseline comparison
@@ -276,4 +331,4 @@ Not yet run.
 
 ## Decision
 
-**PENDING — not yet approved.** This revision replaces Revision 1's decision procedure. It is explicitly narrower in what it can classify today: only `BROKEN_OR_UNDERMINED` and `LOTTERY_NARRATIVE` are soundly implementable without further methodology work; `EMERGING_VALIDATION` and `UNVALIDATED_OPTIONALITY` are blocked on `docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md`; `VALIDATED_ASYMMETRY` is blocked on that same RFC *and* on the survival/confirmation horizon-alignment mechanism described in §8. No `ValidatedAsymmetryAssessment` schema, repository, or classifier function has been implemented; `docs/ENGINE_SPEC.md` §35.3 remains unchanged. Implementation should not proceed until this RFC, the sibling Phase 5 RFC, and a resolution to §8's horizon-alignment gap are all approved — implementation may then proceed incrementally, since `BROKEN_OR_UNDERMINED`/`LOTTERY_NARRATIVE` do not depend on either blocker and could, in principle, be implemented and reviewed as their own first slice once this RFC itself is approved.
+**PENDING — not yet approved.** This revision replaces Revision 1's decision procedure. It is explicitly narrower in what it can classify today: only `BROKEN_OR_UNDERMINED` and `LOTTERY_NARRATIVE` are soundly implementable without further work; `EMERGING_VALIDATION` and `UNVALIDATED_OPTIONALITY` are blocked on the (now-approved, now-implemented at the schema level) external-validation taxonomy's classifier-side wiring (§9); `VALIDATED_ASYMMETRY` is additionally blocked on the `CatalystAlignmentState` mechanism (§8), whose **design is now resolved by this revision** but which is not yet implemented (`catalyst_subject_kind`/`catalyst_subject_id` do not yet exist on `SurvivalFinancialFacts`, and no alignment function has been written). No `ValidatedAsymmetryAssessment` schema, repository, or classifier function has been implemented; `docs/ENGINE_SPEC.md` §35.3 remains unchanged. Implementation should not proceed until this RFC and its §8 design are approved and the necessary schema/function additions exist — implementation may then proceed incrementally, since `BROKEN_OR_UNDERMINED`/`LOTTERY_NARRATIVE` do not depend on either blocker and could, in principle, be implemented and reviewed as their own first slice once this RFC itself is approved.
