@@ -281,17 +281,27 @@ class InMemoryThesisVersionRepository(ThesisVersionRepository):
     for that half of the point-in-time check; `publicly_available_at`
     is used directly for the other half, unchanged.
 
-    Cycles in the `previous_thesis_version_id` chain are structurally
-    impossible here, not merely discouraged: a `previous_thesis_version_id`
-    must already exist in `_by_id` at the moment `add()` resolves it
-    (this same method, above, rejects a not-yet-existing predecessor),
-    and no already-stored `ThesisVersion` is ever mutated afterward (this
-    repository, like every other in this codebase, never edits a stored
-    record). For a cycle A -> B -> A to exist, B would have to exist
-    before A does (so A can reference B) AND A would have to exist
-    before B does (so B can reference A) -- impossible under a single,
-    strictly-ordered append-only insertion sequence. No separate
-    graph-cycle check is added; none is needed.
+    Cycles in the `previous_thesis_version_id` chain cannot be created
+    through normal repository operations under append-only usage: a
+    `previous_thesis_version_id` must already exist in `_by_id` at the
+    moment `add()` resolves it (this same method, above, rejects a
+    not-yet-existing predecessor), and `add()` offers no update/replace
+    operation to later change a stored record's own references. For a
+    cycle A -> B -> A to arise through `add()` calls alone, B would have
+    to exist before A does (so A can reference B) AND A would have to
+    exist before B does (so B can reference A) -- impossible given a
+    single, strictly-ordered sequence of `add()` calls. This is a
+    guarantee about the repository's own API, not about the Python
+    object graph: nothing here prevents a caller who has kept a direct
+    reference to an already-stored `ThesisVersion` from mutating it in
+    place afterward (e.g. via `object.__setattr__`, the same mechanism
+    every tampering test in this codebase already uses to bypass a
+    frozen dataclass) -- a `dict` holds that object by reference, not by
+    copy, so such a mutation would be visible through the repository too.
+    No graph-cycle check or defensive copy is added for this: every
+    other Phase 1-8 repository in this codebase carries the identical
+    exposure and relies on the same discipline (repositories are not
+    handed to adversarial callers who mutate stored objects directly).
     """
 
     def __init__(
