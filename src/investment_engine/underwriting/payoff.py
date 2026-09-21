@@ -7,10 +7,21 @@ Payoff asymmetry (ENGINE_SPEC.md §35: "How attractive is the outcome
 distribution if the thesis is correct?") is treated here as an
 explicit, auditable QUALITATIVE judgment, never a numeric formula: this
 module introduces no expected-value calculation, no asymmetry ratio,
-and no threshold on `valuation_range` width. BASE is fixed as the
-reference point (the outcome distribution's asymmetry is judged
-relative to the base case, never to an arbitrary branch) -- this is a
-methodology constant, not a caller-configurable field.
+and no threshold on `valuation_range` width.
+
+Audit finding (see the RFC's own audit record): earlier revisions of
+this module's documentation asserted "BASE is the fixed reference
+point" for judging asymmetry. ENGINE_SPEC.md §35/§36 establishes no
+such convention -- it names Bull/Base/Bear as scenario labels and
+requires a `valuation_range` on each, but nowhere designates a
+reference point for comparison. That claim has been withdrawn and is
+not replaced by any other reference-point methodology here; this
+module does not require, and never enforces, that asymmetry be judged
+relative to any one particular branch. What IS enforced -- unaffected
+by the withdrawal -- is that a determinate judgment must be grounded in
+ALL THREE branches' real `valuation_range`s (see below); whichever
+comparison an analyst actually draws among them is exercised through
+`rationale` and is not fixed by this module.
 
 What IS deterministic, and enforced by `InMemoryPayoffAssessmentRepository
 .add()` rather than left to caller discipline, is the EVIDENTIARY FLOOR:

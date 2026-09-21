@@ -119,6 +119,50 @@ class HistoricalCutoffTests(unittest.TestCase):
         )
         self.assertEqual(resolution.state, ConfirmabilityState.CONFIRMATION_PATH_RECORDED)
 
+    def test_a_backfilled_forecast_with_earlier_as_of_time_but_later_recorded_at_does_not_confirm(self) -> None:
+        # PIT audit fix: as_of_time alone is insufficient. A Forecast
+        # entered into the system well AFTER the cutoff, but claiming
+        # (via as_of_time) to describe a time before it, must not
+        # retroactively confirm a classification made as of that cutoff
+        # -- the engine did not actually possess this record at that time.
+        bundle = new_forecasts_bundle()
+        make_ready_causal_analysis(bundle, "CA-1", as_of=utc(2025, 1, 1))
+        make_scenario_set(bundle, "SS-1", causal_analysis_id="CA-1", as_of=utc(2025, 1, 2))
+        make_forecast(
+            bundle, "FC-1", scenario_set_id="SS-1", created_at=utc(2025, 1, 3), target_date=utc(2025, 12, 1),
+            as_of_time=utc(2025, 1, 3), recorded_at=utc(2025, 9, 1),
+        )
+        resolution = resolve_confirmability(
+            "SS-1", as_of=utc(2025, 3, 1), forecasts=bundle["forecasts"], calendar=bundle["calendar"],
+        )
+        self.assertEqual(resolution.state, ConfirmabilityState.NO_CONFIRMATION_PATH_RECORDED)
+
+    def test_a_backfilled_expected_event_with_earlier_as_of_time_but_later_recorded_at_does_not_confirm(self) -> None:
+        bundle = new_forecasts_bundle()
+        make_ready_causal_analysis(bundle, "CA-1", as_of=utc(2025, 1, 1))
+        make_scenario_set(bundle, "SS-1", causal_analysis_id="CA-1", as_of=utc(2025, 1, 2))
+        make_expected_event(
+            bundle, "EVT-1", scenario_set_id="SS-1", as_of=utc(2025, 1, 3), expected_date=utc(2025, 12, 1),
+            recorded_at=utc(2025, 9, 1),
+        )
+        resolution = resolve_confirmability(
+            "SS-1", as_of=utc(2025, 3, 1), forecasts=bundle["forecasts"], calendar=bundle["calendar"],
+        )
+        self.assertEqual(resolution.state, ConfirmabilityState.NO_CONFIRMATION_PATH_RECORDED)
+
+    def test_a_record_qualifying_on_both_dimensions_exactly_at_the_cutoff_confirms(self) -> None:
+        bundle = new_forecasts_bundle()
+        make_ready_causal_analysis(bundle, "CA-1", as_of=utc(2025, 1, 1))
+        make_scenario_set(bundle, "SS-1", causal_analysis_id="CA-1", as_of=utc(2025, 1, 2))
+        make_forecast(
+            bundle, "FC-1", scenario_set_id="SS-1", created_at=utc(2025, 1, 3), target_date=utc(2025, 12, 1),
+            as_of_time=utc(2025, 1, 3), recorded_at=utc(2025, 3, 1),
+        )
+        resolution = resolve_confirmability(
+            "SS-1", as_of=utc(2025, 3, 1), forecasts=bundle["forecasts"], calendar=bundle["calendar"],
+        )
+        self.assertEqual(resolution.state, ConfirmabilityState.CONFIRMATION_PATH_RECORDED)
+
     def test_one_confirming_and_one_future_record_still_confirms_via_the_earlier_one(self) -> None:
         bundle = new_forecasts_bundle()
         make_ready_causal_analysis(bundle, "CA-1", as_of=utc(2025, 1, 1))

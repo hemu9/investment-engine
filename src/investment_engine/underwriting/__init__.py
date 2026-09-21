@@ -25,9 +25,11 @@ asserted `valuation_method`/`valuation_range` per branch.
 
 from investment_engine.underwriting.completeness import (
     InMemoryScenarioCompletenessAssessmentRepository,
+    OmittedRiskResolutionStatus,
     OmittedRiskReview,
     ScenarioCompletenessAssessment,
     ScenarioCompletenessAssessmentRepository,
+    has_unresolved_applicable_omitted_risk,
 )
 from investment_engine.underwriting.payoff import (
     BranchValuationCitation,
@@ -50,10 +52,12 @@ __all__ = [
     "ScenarioSet",
     "ScenarioSetRepository",
     "InMemoryScenarioSetRepository",
+    "OmittedRiskResolutionStatus",
     "OmittedRiskReview",
     "ScenarioCompletenessAssessment",
     "ScenarioCompletenessAssessmentRepository",
     "InMemoryScenarioCompletenessAssessmentRepository",
+    "has_unresolved_applicable_omitted_risk",
     "PayoffState",
     "BranchValuationCitation",
     "PayoffAssessment",

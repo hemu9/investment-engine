@@ -15,6 +15,7 @@ from investment_engine.underwriting import (
     InMemoryPayoffAssessmentRepository,
     InMemoryScenarioCompletenessAssessmentRepository,
     InMemoryScenarioSetRepository,
+    OmittedRiskResolutionStatus,
     OmittedRiskReview,
     PayoffAssessment,
     PayoffState,
@@ -165,7 +166,10 @@ def make_completeness_assessment(
         completeness_assessment_id=completeness_assessment_id, scenario_set_id=scenario_set_id,
         reviews=reviews or (
             OmittedRiskReview(risk_category="financing failure", applicable=False, rationale="Ample cash and no near-term maturities."),
-            OmittedRiskReview(risk_category="customer concentration", applicable=True, rationale="Top customer is 35% of revenue."),
+            OmittedRiskReview(
+                risk_category="customer concentration", applicable=True, rationale="Top customer is 35% of revenue.",
+                resolution_status=OmittedRiskResolutionStatus.RESOLVED,
+            ),
         ),
         probability_anchor_notes="Base-case probability anchored to the reference class's historical conversion rate.",
         reference_class_selection_result_id=None,

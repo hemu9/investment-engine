@@ -18,6 +18,13 @@ decide without inventing economic methodology, WHICH risk categories
 many categories, which ones are material, what "OTHER/TAIL" should
 contain -- is analyst/model judgment, exercised by whatever caller
 assembles the `reviews` tuple, not by this deterministic layer.
+
+`OmittedRiskReview.resolution_status` (added per the classifier RFC's
+audited gap) closes a separate hole: `applicable=True` alone could not
+say whether a risk remained a live concern or was since mitigated,
+making the classifier's own "no unresolved applicable omitted risk"
+gate impossible to evaluate mechanically. `has_unresolved_applicable_omitted_risk()`
+is the exact, reusable test for that gate.
 """
 
 from __future__ import annotations
@@ -25,6 +32,7 @@ from __future__ import annotations
 import datetime as dt
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from enum import Enum
 from typing import Optional
 
 from investment_engine.point_in_time.temporal import require_dependent_not_before_dependency, require_timezone_aware
@@ -32,11 +40,29 @@ from investment_engine.reference_class.selection import ReferenceClassSelectionR
 from investment_engine.underwriting.scenarios import ScenarioSetRepository
 
 __all__ = [
+    "OmittedRiskResolutionStatus",
     "OmittedRiskReview",
     "ScenarioCompletenessAssessment",
     "ScenarioCompletenessAssessmentRepository",
     "InMemoryScenarioCompletenessAssessmentRepository",
+    "has_unresolved_applicable_omitted_risk",
 ]
+
+
+class OmittedRiskResolutionStatus(Enum):
+    """Resolves an audited gap: `applicable=True` alone cannot say
+    whether a risk remains a live concern or was since mitigated.
+    THREE values, not two -- `NOT_ASSESSED` is a distinct, honest state
+    from `UNRESOLVED`, never collapsed into it structurally, even
+    though both currently cap `VALIDATED_ASYMMETRY` identically (see
+    `has_unresolved_applicable_omitted_risk`): "still a live concern"
+    and "never re-checked whether it was addressed" are different
+    facts, and only an affirmative `RESOLVED` may ever lift the cap --
+    absence of confirmation is never treated as if it were resolved."""
+
+    NOT_ASSESSED = "NOT_ASSESSED"
+    RESOLVED = "RESOLVED"
+    UNRESOLVED = "UNRESOLVED"
 
 
 @dataclass(frozen=True)
@@ -47,11 +73,18 @@ class OmittedRiskReview:
     the answer -- "not applicable because..." is exactly as much a
     reasoned conclusion as "applicable because...", and neither may be
     silently blank (§81.9: "document why a material omitted state is
-    not applicable")."""
+    not applicable").
+
+    `resolution_status` is required (non-`None`) exactly when
+    `applicable` is `True`, and must be `None` when `applicable` is
+    `False` -- there is nothing to resolve for a risk judged not
+    applicable in the first place; that is its own epistemic state, not
+    a degenerate case of `RESOLVED`/`UNRESOLVED`/`NOT_ASSESSED`."""
 
     risk_category: str
     applicable: bool
     rationale: str
+    resolution_status: Optional[OmittedRiskResolutionStatus] = None
 
     def __post_init__(self) -> None:
         _validate_omitted_risk_review_invariants(self)
@@ -71,6 +104,30 @@ def _validate_omitted_risk_review_invariants(review: OmittedRiskReview) -> None:
         raise ValueError(f"applicable must be a bool, got {review.applicable!r}")
     if not review.rationale or not review.rationale.strip():
         raise ValueError("rationale must be a non-empty string")
+    if review.applicable:
+        if not isinstance(review.resolution_status, OmittedRiskResolutionStatus):
+            raise ValueError(
+                f"resolution_status must be an OmittedRiskResolutionStatus member when applicable is True, "
+                f"got {review.resolution_status!r}"
+            )
+    elif review.resolution_status is not None:
+        raise ValueError(
+            f"resolution_status must be None when applicable is False, got {review.resolution_status!r} -- there "
+            "is nothing to resolve for a risk judged not applicable"
+        )
+
+
+def has_unresolved_applicable_omitted_risk(assessment: ScenarioCompletenessAssessment) -> bool:
+    """The §7 ceiling gate's exact mechanical test: `True` iff any
+    review is `applicable=True` and its `resolution_status` is anything
+    other than an affirmative `RESOLVED` -- `UNRESOLVED` and
+    `NOT_ASSESSED` both cap identically; only `RESOLVED` lifts the cap.
+    Never the reverse: absence of a confirmed resolution is not treated
+    as confirmation that none was needed."""
+    return any(
+        review.applicable and review.resolution_status is not OmittedRiskResolutionStatus.RESOLVED
+        for review in assessment.reviews
+    )
 
 
 @dataclass(frozen=True)

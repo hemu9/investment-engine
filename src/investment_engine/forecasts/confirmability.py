@@ -22,11 +22,28 @@ horizon exists yet to compare against -- §81.13 leaves that a Phase 9
 question) -- it asks only whether a reference exists at all, exactly
 as scoped by the RFC.
 
-`as_of` respects the calling assessment's own historical cutoff,
-preventing a Forecast/ExpectedEvent recorded (semantically) after that
-cutoff from silently supplying confirmability to an earlier point-in-
-time judgment -- the same anti-look-ahead discipline every other
-Phase 8 point-in-time check in this codebase already applies.
+PIT correctness requires BOTH of a candidate record's two independent
+temporal dimensions to be at or before `as_of`, not merely one:
+
+  - `as_of_time` -- what point in time the record PURPORTS to describe
+    (mirrors `publicly_available_at`'s role elsewhere in this codebase).
+  - `recorded_at` -- when this engine actually stored the record.
+
+Filtering on `as_of_time` alone is insufficient and was an audited
+defect in an earlier version of this module: a `Forecast`/`ExpectedEvent`
+can legitimately be BACKFILLED -- entered into the system long after the
+point in time it claims to describe (`recorded_at` far later than
+`as_of_time`). Filtering on `as_of_time` alone would let such a record
+silently "confirm" a historical classification as of a cutoff the
+engine could not actually have known about at that cutoff, since the
+record did not yet exist in the system at that time -- a real
+look-ahead/hindsight leak, not merely a theoretical one. Both
+`record.as_of_time <= as_of` AND `record.recorded_at <= as_of` are
+therefore required for a candidate to qualify; a record that purports
+to describe an earlier time but was only actually entered into the
+system after `as_of` never confirms a classification made as of that
+earlier cutoff.
+
 Candidate records are read exclusively through each repository's own
 public `for_scenario_set()` query method -- this module never reaches
 into repository internals.
@@ -93,22 +110,24 @@ def resolve_confirmability(
 ) -> ConfirmabilityResolution:
     """Pure, deterministic, read-only. Queries only through
     `forecasts.for_scenario_set()`/`calendar.for_scenario_set()` (both
-    public repository interfaces), then filters to records whose own
-    `as_of_time` is at or before `as_of` -- `as_of_time` plays the same
-    "was this itself knowable by T" role here that it plays throughout
-    Phase 8 (see `require_dependent_not_before_dependency`'s existing
-    uses), so a Forecast/ExpectedEvent from after `as_of` cannot supply
-    confirmability to a judgment being made as of an earlier point in
-    time."""
+    public repository interfaces), then filters to records qualifying
+    under BOTH temporal dimensions -- `as_of_time <= as_of` AND
+    `recorded_at <= as_of` (see module docstring for why both are
+    required: `as_of_time` alone would let a backfilled record --
+    describing an earlier time but only actually entered into the
+    system later -- retroactively confirm a classification made as of
+    that earlier time)."""
     require_timezone_aware("as_of", as_of)
     if not scenario_set_id or not scenario_set_id.strip():
         raise ValueError("scenario_set_id must be a non-empty string")
 
     forecast_ids = tuple(
-        f.forecast_id for f in forecasts.for_scenario_set(scenario_set_id) if f.as_of_time <= as_of
+        f.forecast_id for f in forecasts.for_scenario_set(scenario_set_id)
+        if f.as_of_time <= as_of and f.recorded_at <= as_of
     )
     expected_event_ids = tuple(
-        e.expected_event_id for e in calendar.for_scenario_set(scenario_set_id) if e.as_of_time <= as_of
+        e.expected_event_id for e in calendar.for_scenario_set(scenario_set_id)
+        if e.as_of_time <= as_of and e.recorded_at <= as_of
     )
 
     state = (

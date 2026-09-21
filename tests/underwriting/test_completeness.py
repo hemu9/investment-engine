@@ -6,7 +6,12 @@ from __future__ import annotations
 
 import unittest
 
-from investment_engine.underwriting import OmittedRiskReview, ScenarioCompletenessAssessment
+from investment_engine.underwriting import (
+    OmittedRiskResolutionStatus,
+    OmittedRiskReview,
+    ScenarioCompletenessAssessment,
+    has_unresolved_applicable_omitted_risk,
+)
 from tests.underwriting.fixtures import (
     make_completeness_assessment,
     make_insufficient_reference_class_result,
@@ -62,6 +67,77 @@ class OmittedRiskReviewTests(unittest.TestCase):
             _review(applicable=True, rationale="")
 
 
+class OmittedRiskResolutionStatusTests(unittest.TestCase):
+    def test_applicable_true_requires_a_resolution_status(self) -> None:
+        with self.assertRaises(ValueError):
+            _review(applicable=True, resolution_status=None)
+
+    def test_applicable_true_rejects_a_non_member_resolution_status(self) -> None:
+        with self.assertRaises(ValueError):
+            _review(applicable=True, resolution_status="RESOLVED")
+
+    def test_applicable_false_requires_resolution_status_none(self) -> None:
+        with self.assertRaises(ValueError):
+            _review(applicable=False, resolution_status=OmittedRiskResolutionStatus.RESOLVED)
+
+    def test_applicable_true_with_resolved_is_accepted(self) -> None:
+        review = _review(applicable=True, resolution_status=OmittedRiskResolutionStatus.RESOLVED)
+        self.assertEqual(review.resolution_status, OmittedRiskResolutionStatus.RESOLVED)
+
+    def test_applicable_true_with_unresolved_is_accepted(self) -> None:
+        review = _review(applicable=True, resolution_status=OmittedRiskResolutionStatus.UNRESOLVED)
+        self.assertEqual(review.resolution_status, OmittedRiskResolutionStatus.UNRESOLVED)
+
+    def test_applicable_true_with_not_assessed_is_accepted(self) -> None:
+        review = _review(applicable=True, resolution_status=OmittedRiskResolutionStatus.NOT_ASSESSED)
+        self.assertEqual(review.resolution_status, OmittedRiskResolutionStatus.NOT_ASSESSED)
+
+    def test_applicable_false_with_no_resolution_status_is_accepted(self) -> None:
+        review = _review(applicable=False)
+        self.assertIsNone(review.resolution_status)
+
+
+class HasUnresolvedApplicableOmittedRiskTests(unittest.TestCase):
+    def test_no_applicable_reviews_at_all_does_not_cap(self) -> None:
+        assessment = _assessment(reviews=(_review(applicable=False),))
+        self.assertFalse(has_unresolved_applicable_omitted_risk(assessment))
+
+    def test_applicable_and_resolved_does_not_cap(self) -> None:
+        assessment = _assessment(reviews=(
+            _review(applicable=True, resolution_status=OmittedRiskResolutionStatus.RESOLVED),
+        ))
+        self.assertFalse(has_unresolved_applicable_omitted_risk(assessment))
+
+    def test_applicable_and_unresolved_caps(self) -> None:
+        assessment = _assessment(reviews=(
+            _review(applicable=True, resolution_status=OmittedRiskResolutionStatus.UNRESOLVED),
+        ))
+        self.assertTrue(has_unresolved_applicable_omitted_risk(assessment))
+
+    def test_applicable_and_not_assessed_caps_the_same_as_unresolved(self) -> None:
+        # NOT_ASSESSED is a distinct stored fact from UNRESOLVED, but must
+        # cap identically -- absence of a confirmed resolution is never
+        # treated as if it were resolved.
+        assessment = _assessment(reviews=(
+            _review(applicable=True, resolution_status=OmittedRiskResolutionStatus.NOT_ASSESSED),
+        ))
+        self.assertTrue(has_unresolved_applicable_omitted_risk(assessment))
+
+    def test_one_resolved_and_one_unresolved_still_caps(self) -> None:
+        assessment = _assessment(reviews=(
+            _review(risk_category="financing failure", applicable=True, resolution_status=OmittedRiskResolutionStatus.RESOLVED),
+            _review(risk_category="customer concentration", applicable=True, resolution_status=OmittedRiskResolutionStatus.UNRESOLVED),
+        ))
+        self.assertTrue(has_unresolved_applicable_omitted_risk(assessment))
+
+    def test_multiple_resolved_reviews_do_not_cap(self) -> None:
+        assessment = _assessment(reviews=(
+            _review(risk_category="financing failure", applicable=True, resolution_status=OmittedRiskResolutionStatus.RESOLVED),
+            _review(risk_category="customer concentration", applicable=True, resolution_status=OmittedRiskResolutionStatus.RESOLVED),
+        ))
+        self.assertFalse(has_unresolved_applicable_omitted_risk(assessment))
+
+
 class ScenarioCompletenessAssessmentTests(unittest.TestCase):
     def test_valid_assessment_is_accepted(self) -> None:
         assessment = _assessment()
@@ -78,7 +154,10 @@ class ScenarioCompletenessAssessmentTests(unittest.TestCase):
     def test_different_risk_categories_are_accepted(self) -> None:
         assessment = _assessment(reviews=(
             _review(risk_category="financing failure"),
-            _review(risk_category="customer concentration", applicable=True, rationale="Top 1 customer is 40% of revenue."),
+            _review(
+                risk_category="customer concentration", applicable=True, rationale="Top 1 customer is 40% of revenue.",
+                resolution_status=OmittedRiskResolutionStatus.UNRESOLVED,
+            ),
         ))
         self.assertEqual(len(assessment.reviews), 2)
 
@@ -212,6 +291,22 @@ class ScenarioCompletenessAssessmentTamperingTests(unittest.TestCase):
             as_of_time=utc(2025, 1, 3), detected_at=utc(2025, 1, 3), ingested_at=utc(2025, 1, 3), recorded_at=utc(2025, 1, 3),
         )
         object.__setattr__(assessment, "scenario_set_id", "DOES-NOT-EXIST")
+        with self.assertRaises(ValueError):
+            bundle["completeness"].add(assessment)
+
+    def test_repository_rejects_a_resolution_status_tampered_to_none_after_construction(self) -> None:
+        bundle = new_underwriting_bundle()
+        make_ready_causal_analysis(bundle, "CA-1", as_of=utc(2025, 1, 1))
+        make_scenario_set(bundle, "SS-1", causal_analysis_id="CA-1", as_of=utc(2025, 1, 2))
+        review = _review(applicable=True, resolution_status=OmittedRiskResolutionStatus.RESOLVED)
+        assessment = ScenarioCompletenessAssessment(
+            completeness_assessment_id="SCA-1", scenario_set_id="SS-1", reviews=(review,),
+            probability_anchor_notes="Anchor.", reference_class_selection_result_id=None,
+            company_specific_adjustment_notes="Adjustment.", probability_uncertainty_note="Uncertainty.",
+            tail_loss_mechanism_note="Tail-loss mechanism.",
+            as_of_time=utc(2025, 1, 3), detected_at=utc(2025, 1, 3), ingested_at=utc(2025, 1, 3), recorded_at=utc(2025, 1, 3),
+        )
+        object.__setattr__(assessment.reviews[0], "resolution_status", None)
         with self.assertRaises(ValueError):
             bundle["completeness"].add(assessment)
 
