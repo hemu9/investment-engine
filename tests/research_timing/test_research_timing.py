@@ -251,6 +251,46 @@ class ValueOfDelayAssessmentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             make_delay_assessment(bundle, "DELAY-1", research_timing_id="TIMING-1")
 
+    def test_mismatched_security_id_is_rejected(self) -> None:
+        bundle = new_research_timing_bundle()
+        make_timing_record(bundle, "TIMING-1", company_id="COMPANY-1", security_id="SEC-1")
+        with self.assertRaises(ValueError):
+            make_delay_assessment(bundle, "DELAY-1", research_timing_id="TIMING-1", company_id="COMPANY-1", security_id="SEC-2")
+
+    def test_catalyst_window_tampered_after_construction_is_rejected_at_storage(self) -> None:
+        # Valid at construction (catalyst_window_start <= catalyst_window_end,
+        # which never enters delay_status derivation, so delay_status
+        # remains consistent even after this tampering) -- tamper the
+        # frozen catalyst_window_start AFTER construction so it now
+        # follows catalyst_window_end, and prove repository storage,
+        # not __post_init__, is what catches it.
+        bundle = new_research_timing_bundle()
+        make_timing_record(bundle, "TIMING-1")
+        assessment = ValueOfDelayAssessment(
+            value_of_delay_id="DELAY-1", run_id="run-1", methodology_version="methodology_v2.2",
+            company_id="COMPANY-1", security_id="SEC-1", research_timing_id="TIMING-1",
+            deadline_at=None, catalyst_window_start=utc(2025, 1, 1), catalyst_window_end=utc(2025, 1, 10),
+            delay_status=DelayStatus.WINDOW_OPEN, rationale="Catalyst window is preserved as a fact only.",
+            as_of_time=utc(2025, 1, 5), detected_at=utc(2025, 1, 5), ingested_at=utc(2025, 1, 5), recorded_at=utc(2025, 1, 5),
+        )
+        object.__setattr__(assessment, "catalyst_window_start", utc(2025, 2, 1))
+        with self.assertRaises(ValueError):
+            bundle["delay_assessments"].add(assessment)
+
+    def test_rationale_tampered_after_construction_is_rejected_at_storage(self) -> None:
+        bundle = new_research_timing_bundle()
+        make_timing_record(bundle, "TIMING-1")
+        assessment = ValueOfDelayAssessment(
+            value_of_delay_id="DELAY-1", run_id="run-1", methodology_version="methodology_v2.2",
+            company_id="COMPANY-1", security_id="SEC-1", research_timing_id="TIMING-1",
+            deadline_at=None, catalyst_window_start=None, catalyst_window_end=None,
+            delay_status=DelayStatus.NO_HARD_DEADLINE, rationale="No hard deadline exists for this idea.",
+            as_of_time=utc(2025, 1, 5), detected_at=utc(2025, 1, 5), ingested_at=utc(2025, 1, 5), recorded_at=utc(2025, 1, 5),
+        )
+        object.__setattr__(assessment, "rationale", "   ")
+        with self.assertRaises(ValueError):
+            bundle["delay_assessments"].add(assessment)
+
 
 class SimpleRandomHashV1Tests(unittest.TestCase):
     def test_known_vector_matches_independent_manual_computation(self) -> None:

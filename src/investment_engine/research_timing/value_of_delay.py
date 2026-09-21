@@ -91,43 +91,56 @@ class ValueOfDelayAssessment:
     recorded_at: dt.datetime
 
     def __post_init__(self) -> None:
-        require_timezone_aware("deadline_at", self.deadline_at)
-        require_timezone_aware("catalyst_window_start", self.catalyst_window_start)
-        require_timezone_aware("catalyst_window_end", self.catalyst_window_end)
-        require_timezone_aware("as_of_time", self.as_of_time)
-        require_timezone_aware("detected_at", self.detected_at)
-        require_timezone_aware("ingested_at", self.ingested_at)
-        require_timezone_aware("recorded_at", self.recorded_at)
+        _validate_value_of_delay_assessment_invariants(self)
 
-        if not self.value_of_delay_id or not self.value_of_delay_id.strip():
-            raise ValueError("value_of_delay_id must be a non-empty string")
-        if not self.company_id or not self.company_id.strip():
-            raise ValueError("company_id must be a non-empty string")
-        if not self.research_timing_id or not self.research_timing_id.strip():
-            raise ValueError("research_timing_id must be a non-empty string")
-        if not self.rationale or not self.rationale.strip():
-            raise ValueError("rationale must be a non-empty string")
 
-        if not isinstance(self.delay_status, DelayStatus):
-            raise ValueError(f"delay_status must be a DelayStatus member, got {self.delay_status!r}")
+def _validate_value_of_delay_assessment_invariants(assessment: "ValueOfDelayAssessment") -> None:
+    """Every canonical `ValueOfDelayAssessment` object-level invariant,
+    re-derived fresh from `assessment`'s own current field values.
+    Shared by `ValueOfDelayAssessment.__post_init__` (construction time)
+    and `InMemoryValueOfDelayAssessmentRepository.add()` (storage time,
+    before its own cross-record checks) so both call sites enforce
+    exactly the same rule, from scratch, rather than the repository
+    trusting that construction-time validation still holds for whatever
+    object it was actually handed."""
+    require_timezone_aware("deadline_at", assessment.deadline_at)
+    require_timezone_aware("catalyst_window_start", assessment.catalyst_window_start)
+    require_timezone_aware("catalyst_window_end", assessment.catalyst_window_end)
+    require_timezone_aware("as_of_time", assessment.as_of_time)
+    require_timezone_aware("detected_at", assessment.detected_at)
+    require_timezone_aware("ingested_at", assessment.ingested_at)
+    require_timezone_aware("recorded_at", assessment.recorded_at)
 
-        if (
-            self.catalyst_window_start is not None and self.catalyst_window_end is not None
-            and self.catalyst_window_start > self.catalyst_window_end
-        ):
-            raise ValueError(
-                f"catalyst_window_start ({self.catalyst_window_start}) must not be after catalyst_window_end "
-                f"({self.catalyst_window_end})"
-            )
+    if not assessment.value_of_delay_id or not assessment.value_of_delay_id.strip():
+        raise ValueError("value_of_delay_id must be a non-empty string")
+    if not assessment.company_id or not assessment.company_id.strip():
+        raise ValueError("company_id must be a non-empty string")
+    if not assessment.research_timing_id or not assessment.research_timing_id.strip():
+        raise ValueError("research_timing_id must be a non-empty string")
+    if not assessment.rationale or not assessment.rationale.strip():
+        raise ValueError("rationale must be a non-empty string")
 
-        expected_status = derive_delay_status(
-            deadline_at=self.deadline_at, catalyst_window_end=self.catalyst_window_end, as_of_time=self.as_of_time,
+    if not isinstance(assessment.delay_status, DelayStatus):
+        raise ValueError(f"delay_status must be a DelayStatus member, got {assessment.delay_status!r}")
+
+    if (
+        assessment.catalyst_window_start is not None and assessment.catalyst_window_end is not None
+        and assessment.catalyst_window_start > assessment.catalyst_window_end
+    ):
+        raise ValueError(
+            f"catalyst_window_start ({assessment.catalyst_window_start}) must not be after catalyst_window_end "
+            f"({assessment.catalyst_window_end})"
         )
-        if self.delay_status is not expected_status:
-            raise ValueError(
-                f"delay_status={self.delay_status.value} does not match the deterministic derivation "
-                f"({expected_status.value}) from deadline_at/catalyst_window_end/as_of_time"
-            )
+
+    expected_status = derive_delay_status(
+        deadline_at=assessment.deadline_at, catalyst_window_end=assessment.catalyst_window_end,
+        as_of_time=assessment.as_of_time,
+    )
+    if assessment.delay_status is not expected_status:
+        raise ValueError(
+            f"delay_status={assessment.delay_status.value} does not match the deterministic derivation "
+            f"({expected_status.value}) from deadline_at/catalyst_window_end/as_of_time"
+        )
 
 
 class ValueOfDelayAssessmentRepository(ABC):
@@ -139,12 +152,15 @@ class ValueOfDelayAssessmentRepository(ABC):
 
 
 class InMemoryValueOfDelayAssessmentRepository(ValueOfDelayAssessmentRepository):
-    """Keyed by permanent `value_of_delay_id`. `add()` independently
-    re-verifies, against the actual referenced `ResearchTimingRecord`
-    (never trusting the constructed object alone): the record exists;
-    entity/security correspondence; point-in-time integrity; and that
-    `delay_status` is an exact re-derived match of the deterministic
-    rule — defense-in-depth on top of `__post_init__`'s own check."""
+    """Keyed by permanent `value_of_delay_id`. `add()` first independently
+    re-validates the assessment's own object-level invariants (via the
+    same shared validator called by `__post_init__`), never trusting
+    that construction-time validation still holds for a frozen object
+    that could have been tampered via `object.__setattr__` after
+    construction; it then independently re-verifies, against the actual
+    referenced `ResearchTimingRecord`: the record exists; entity/security
+    correspondence; point-in-time integrity; and that `delay_status` is
+    an exact re-derived match of the deterministic rule."""
 
     def __init__(self, *, research_timing_records: ResearchTimingRecordRepository) -> None:
         self._research_timing_records = research_timing_records
@@ -153,6 +169,8 @@ class InMemoryValueOfDelayAssessmentRepository(ValueOfDelayAssessmentRepository)
     def add(self, assessment: ValueOfDelayAssessment) -> None:
         if assessment.value_of_delay_id in self._by_id:
             raise ValueError(f"value_of_delay_id {assessment.value_of_delay_id!r} already exists; assessments are permanent")
+
+        _validate_value_of_delay_assessment_invariants(assessment)
 
         timing_record = self._research_timing_records.get(assessment.research_timing_id)
         if timing_record is None:

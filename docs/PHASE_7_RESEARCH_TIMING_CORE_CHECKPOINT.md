@@ -1,6 +1,6 @@
 # Phase 7 Checkpoint — Research Timing Core (First Implementation Slice)
 
-**Status: implemented.** This checkpoint covers Phase 7's first implementation slice: the pieces `docs/ENGINE_SPEC.md` §81.12's "Implementation staging" note marks safe to build now, per §30, §33.6, §81.4, §81.12, §81.16 and `docs/PHASE_7_RESEARCH_TIMING_AND_REJECTED_IDEA_AUDIT_DESIGN.md`. Full suite: **736/736 passing** (670 pre-existing + 66 in `tests/research_timing/`: the original 57 plus 9 added by the integrity correction in §10 below). No existing package (`reference_class`, `research`, `inside_outside_view`, or any Phase 1-4 module) was modified — this slice is additive-only, in a new, self-contained package. `docs/ENGINE_SPEC.md` was not touched by either the original slice or the correction in §10.
+**Status: implemented.** This checkpoint covers Phase 7's first implementation slice: the pieces `docs/ENGINE_SPEC.md` §81.12's "Implementation staging" note marks safe to build now, per §30, §33.6, §81.4, §81.12, §81.16 and `docs/PHASE_7_RESEARCH_TIMING_AND_REJECTED_IDEA_AUDIT_DESIGN.md`. Full suite: **739/739 passing** (670 pre-existing + 69 in `tests/research_timing/`: the original 57, plus 9 added by the §10 integrity correction, plus 3 added by the §11 integrity correction below). No existing package (`reference_class`, `research`, `inside_outside_view`, or any Phase 1-4 module) was modified — this slice is additive-only, in a new, self-contained package. `docs/ENGINE_SPEC.md` was not touched by the original slice or either correction (§10, §11).
 
 ## 1. Architecture — a new, self-contained package
 
@@ -26,7 +26,7 @@
 - **`DelayStatus`** — exactly `NO_HARD_DEADLINE`/`WINDOW_OPEN`/`WINDOW_CLOSED`. No "closing soon" state exists.
 - **`derive_delay_status(*, deadline_at, catalyst_window_end, as_of_time)`** — the exact four-step §81.12 rule: no applicable closing time → `NO_HARD_DEADLINE`; otherwise `effective_closing_at` = the earlier of whichever of `deadline_at`/`catalyst_window_end` are non-null; `as_of_time < effective_closing_at` → `WINDOW_OPEN`; otherwise (including exact equality) → `WINDOW_CLOSED`. Covered directly: deadline-only open/closed, catalyst-end-only open/closed, the earlier of the two controlling when both are present, and equality closing the window (`test_earlier_of_deadline_and_catalyst_end_controls`, `test_equality_at_closing_time_is_window_closed`).
 - **`ValueOfDelayAssessment`** — references its `ResearchTimingRecord` by id, never copying timestamps. `catalyst_window_start` is preserved as a fact only and is asserted (by a dedicated test) to never affect `delay_status` (`test_catalyst_window_start_never_affects_delay_status`). `__post_init__` requires `catalyst_window_start <= catalyst_window_end` when both are present, and — as a first line of defense — re-derives `delay_status` itself and rejects any mismatch at construction time (`test_stored_delay_status_inconsistent_with_derivation_is_rejected_at_construction`).
-- **`InMemoryValueOfDelayAssessmentRepository`** — requires a `ResearchTimingRecordRepository` dependency; `add()` independently re-verifies, against the actual referenced record: existence (`test_missing_referenced_timing_record_is_rejected`), `company_id` exact match / `security_id` Optional-tolerant match (`test_mismatched_company_id_is_rejected`), point-in-time integrity via `require_dependent_not_before_dependency` (`test_pit_violation_before_timing_record_is_rejected`), and — the specifically-requested defense-in-depth — re-deriving `delay_status` a second time and rejecting a tampered stored value that bypassed `__post_init__` via direct `object.__setattr__` (`test_tampered_stored_delay_status_is_rejected_at_repository_storage`).
+- **`InMemoryValueOfDelayAssessmentRepository`** — requires a `ResearchTimingRecordRepository` dependency. Per the §11 integrity correction, `add()` now first independently re-validates every `ValueOfDelayAssessment` object-level invariant via the shared `_validate_value_of_delay_assessment_invariants()` function (also called from `__post_init__`) — timezone awareness, non-empty ids/rationale, `delay_status` is a real `DelayStatus`, `catalyst_window_start <= catalyst_window_end`, and `delay_status` exactly matches the deterministic derivation — before any cross-record check, catching a tampered field regardless of which invariant it breaks (`test_catalyst_window_tampered_after_construction_is_rejected_at_storage`, `test_rationale_tampered_after_construction_is_rejected_at_storage`). It then independently re-verifies, against the actual referenced record: existence (`test_missing_referenced_timing_record_is_rejected`), `company_id` exact match (`test_mismatched_company_id_is_rejected`), `security_id` Optional-tolerant match (`test_mismatched_security_id_is_rejected`), point-in-time integrity via `require_dependent_not_before_dependency` (`test_pit_violation_before_timing_record_is_rejected`), and re-deriving `delay_status` a second time against the referenced record's context, rejecting a tampered stored value that bypassed `__post_init__` via direct `object.__setattr__` (`test_tampered_stored_delay_status_is_rejected_at_repository_storage`).
 
 No LLM anywhere in this module. No numeric "value of waiting" score anywhere in either schema (confirmed by field-name introspection, `ScopeTests`).
 
@@ -50,25 +50,25 @@ Per §81.12's "Population source integrity" and "Implementation staging": this m
 
 ## 6. Files changed
 
-- `src/investment_engine/research_timing/__init__.py`, `timing.py`, `value_of_delay.py`, `rejected_idea_audit.py` — new package (4 files); `timing.py` and `rejected_idea_audit.py` were subsequently revised in place by the §10 integrity correction (no new files).
-- `tests/research_timing/__init__.py`, `fixtures.py`, `test_research_timing.py` — new, originally 57 tests; `test_research_timing.py` was subsequently extended by the §10 correction to 66.
-- `docs/PHASE_7_RESEARCH_TIMING_CORE_CHECKPOINT.md` — this file, new, subsequently updated by §10.
-- No existing file anywhere else in the repository was modified, in either the original slice or the §10 correction.
+- `src/investment_engine/research_timing/__init__.py`, `timing.py`, `value_of_delay.py`, `rejected_idea_audit.py` — new package (4 files); `timing.py` and `rejected_idea_audit.py` were subsequently revised in place by the §10 integrity correction, and `value_of_delay.py` by the §11 integrity correction (no new files added by either).
+- `tests/research_timing/__init__.py`, `fixtures.py`, `test_research_timing.py` — new, originally 57 tests; `test_research_timing.py` was subsequently extended to 66 by the §10 correction and to 69 by the §11 correction.
+- `docs/PHASE_7_RESEARCH_TIMING_CORE_CHECKPOINT.md` — this file, new, subsequently updated by §10 and §11.
+- No existing file anywhere else in the repository was modified, in the original slice or either correction.
 
 ## 7. Tests and results
 
-66 tests in `test_research_timing.py` (57 original + 9 added by the §10 correction), full suite green:
+69 tests in `test_research_timing.py` (57 original + 9 from the §10 correction + 3 from the §11 correction), full suite green:
 
 ```
-Ran 736 tests in 0.356s — OK
+Ran 739 tests in 0.595s — OK
 ```
 
-(670 pre-existing tests untouched and passing, + 66 in this package.)
+(670 pre-existing tests untouched and passing, + 69 in this package.)
 
 | Category | Count | Covered by |
 |---|---|---|
 | Research timing / evidence envelope | 13 | `ResearchTimingRecordTests` |
-| Value-of-delay derivation and storage | 14 | `ValueOfDelayAssessmentTests` |
+| Value-of-delay derivation and storage (incl. §11 tampering/security tests) | 17 | `ValueOfDelayAssessmentTests` |
 | `SIMPLE_RANDOM_HASH_V1` primitive | 7 | `SimpleRandomHashV1Tests` |
 | `RejectedIdeaAuditSample` | 5 | `RejectedIdeaAuditSampleTests` |
 | `RejectedIdeaAuditDraw` schema/repository (incl. zero-population, §10) | 18 | `RejectedIdeaAuditDrawTests` |
@@ -102,13 +102,30 @@ A follow-up, implementation-only correction to this same slice, made entirely wi
 
 Full suite after this correction: **736/736 passing** (see §7). No genuinely unresolved blocking issue was found while making this correction — `InMemoryValueOfDelayAssessmentRepository` was assessed and consciously left out of scope for the reason given above, not because of any open question.
 
+## 11. Integrity correction — `ValueOfDelayAssessment` repository defense-in-depth (implementation-only, post-`21ac573`)
+
+A second, narrow implementation-only correction, closing the one Phase 7 repository the §10 correction deliberately left out of scope. Changes no methodology and touches no line of `docs/ENGINE_SPEC.md`.
+
+**Problem.** `InMemoryValueOfDelayAssessmentRepository.add()` already independently re-derived `delay_status` and re-verified the referenced `ResearchTimingRecord`, but — unlike the three repositories corrected in §10 — did not re-run the assessment's own complete object-level invariant set at storage time. A validly constructed `ValueOfDelayAssessment` could be tampered after construction via `object.__setattr__` (for example, setting `catalyst_window_start` after `catalyst_window_end`, or blanking `rationale`) and storage would still accept it as long as `delay_status` itself remained consistent, since that was the only invariant `add()` re-checked independently.
+
+**Fix.** Applied the same shared-validator pattern used in §10: `ValueOfDelayAssessment`'s full `__post_init__` validation body was extracted verbatim into a new module-level function, `_validate_value_of_delay_assessment_invariants()` — timezone awareness for all seven datetime fields, non-empty `value_of_delay_id`/`company_id`/`research_timing_id`/`rationale`, `delay_status` isinstance check, `catalyst_window_start <= catalyst_window_end` when both are present, and the deterministic `delay_status` re-derivation check. `__post_init__` now simply calls this function, and `InMemoryValueOfDelayAssessmentRepository.add()` calls the identical function as its first check, immediately after the duplicate-id check and before any cross-record validation against the referenced `ResearchTimingRecord`. No new field or methodology was introduced; every check re-derives exactly the existing contract. The repository's pre-existing independent cross-record checks (referenced-record existence, `company_id` exact match, `security_id` Optional-tolerant match, PIT integrity, deterministic `delay_status` re-derivation against the assessment's own fields) are unchanged and still run after the shared validator, in their original order — this correction changes no optional-security semantics.
+
+Three new regression tests:
+- `test_catalyst_window_tampered_after_construction_is_rejected_at_storage` — a valid assessment (catalyst_window_start <= catalyst_window_end, `delay_status` still consistent since `catalyst_window_start` never enters its derivation) is tampered post-construction so `catalyst_window_start > catalyst_window_end`; only the repository's independent re-validation catches it.
+- `test_rationale_tampered_after_construction_is_rejected_at_storage` — a valid assessment's `rationale` is tampered to whitespace-only post-construction; only the repository's independent re-validation catches it.
+- `test_mismatched_security_id_is_rejected` — a direct regression test of the repository's existing (unchanged) `security_id` Optional-tolerant mismatch check, which had no dedicated test before this correction.
+
+The pre-existing `test_tampered_stored_delay_status_is_rejected_at_repository_storage` is retained unchanged and still passes.
+
+Full suite after this correction: **739/739 passing** (see §7). No genuinely unresolved blocking issue was found while making this correction.
+
 ## Scope confirmation
 
-- `methodology_v2.2` remains active (neither the original slice nor the §10 correction touches any `docs/ENGINE_SPEC.md` content).
+- `methodology_v2.2` remains active (neither the original slice nor either correction, §10 or §11, touches any `docs/ENGINE_SPEC.md` content).
 - No LLM/semantic_fn call site anywhere in this package.
 - No numeric "value of waiting" score, research-quality score, or hit rate anywhere in either schema.
 - No BUY/SELL/HOLD, sizing, expected-value, Validated-Asymmetry, or scenario-probability field anywhere (`ScopeTests`).
 - No cross-phase import in either direction between `research_timing` and `reference_class`/`research`/`inside_outside_view` (`ScopeTests`).
-- The §10 correction touched no file outside `src/investment_engine/research_timing/`, `tests/research_timing/test_research_timing.py`, and this checkpoint doc; no deferred Phase 7 capability (§8) was built, and no reference-class/research/inside-outside-view/Phase 8/§35.3/Phase 9/EV/sizing/trading code was modified.
+- Neither the §10 nor the §11 correction touched any file outside `src/investment_engine/research_timing/`, `tests/research_timing/test_research_timing.py`, and this checkpoint doc; no deferred Phase 7 capability (§8) was built, and no reference-class/research/inside-outside-view/Phase 8/§35.3/Phase 9/EV/sizing/trading code was modified. §11 introduces no new optional-security semantics.
 
 **Not continuing automatically** — stopping here for review, per instructions.
