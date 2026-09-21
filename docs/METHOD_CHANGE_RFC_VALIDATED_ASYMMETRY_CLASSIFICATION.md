@@ -1,8 +1,8 @@
-# METHOD CHANGE RFC — Validated-Asymmetry Classification Decision Procedure (Revision 3)
+# METHOD CHANGE RFC — Validated-Asymmetry Classification Decision Procedure (Revision 4)
 
 **Status:** DRAFT — NOT APPROVED. Does not modify `docs/ENGINE_SPEC.md`.
 **Methodology version:** proposes an addition under `methodology_v2.2` (§35.3), pending approval.
-**Revision history:** Revision 1 (initial draft) was reviewed adversarially; that review found real defects (UNKNOWN silently treated as negative evidence in two places; an ungrounded, binary `PayoffState`; a `ConfirmabilityState` boolean with no temporal semantics; an ad-hoc external-validation threshold; an unverified `materiality_threshold` shortcut; `ScenarioCompletenessAssessment` ignored entirely; no check that the survival horizon and the confirmation horizon refer to the same catalyst; and a rule-ordering dependency the totality proof didn't disclose). Revision 2 replaced Revision 1's decision procedure, restructuring it around per-class evidentiary sufficiency ("epistemic gates outward," §Proposed change), and left the survival/confirmation horizon-alignment question (§8) explicitly marked blocked with no proposed mechanism. **Revision 3 (this revision) resolves that design gap**: §8 now specifies a concrete, minimal, deterministic `CatalystAlignmentState` mechanism (two new opaque reference fields on `SurvivalFinancialFacts`, reusing Phase 7's `subject_kind`/`subject_id` pattern, plus a Phase 8-side alignment function) — design-complete and ready for implementation, though not yet implemented. It does not change §5-7/§9-14's content, and does not touch the external-validation taxonomy RFC, per the explicit instruction that those semantics are separately resolved and not to be revisited here.
+**Revision history:** Revision 1 (initial draft) was reviewed adversarially; that review found real defects (UNKNOWN silently treated as negative evidence in two places; an ungrounded, binary `PayoffState`; a `ConfirmabilityState` boolean with no temporal semantics; an ad-hoc external-validation threshold; an unverified `materiality_threshold` shortcut; `ScenarioCompletenessAssessment` ignored entirely; no check that the survival horizon and the confirmation horizon refer to the same catalyst; and a rule-ordering dependency the totality proof didn't disclose). Revision 2 replaced Revision 1's decision procedure, restructuring it around per-class evidentiary sufficiency ("epistemic gates outward," §Proposed change), and left the survival/confirmation horizon-alignment question (§8) explicitly marked blocked with no proposed mechanism. Revision 3 resolved that design gap at a high level: §8 specified a `CatalystAlignmentState` mechanism (two new opaque reference fields on `SurvivalFinancialFacts`, reusing Phase 7's `subject_kind`/`subject_id` pattern, plus a Phase 8-side alignment function). **Revision 4 (this revision) resolves two implementation-semantics gaps Revision 3 left open before coding could proceed:** (a) how to compare Phase 5's fractional `cash_runway_months` against a real Phase 8 calendar date without inventing a days-per-month conversion — resolved by comparing a *bracket* (whole-calendar-month floor and ceiling) against the required date, adding a new, honestly-named `GROUNDED_INDETERMINATE` outcome for the cases that bracket cannot resolve; and (b) which object kinds `catalyst_subject_kind` may legitimately reference — resolved by restricting it to `"ExpectedEvent"` only, excluding `Forecast` (a graded prediction's `target_date` does not necessarily correspond to a real catalyst event; `ExpectedEvent` is the schema's only object whose entire purpose is representing one). Does not change §5-7/§9-14's substance, and does not touch the external-validation taxonomy RFC, per the explicit instruction that those semantics are separately resolved.
 
 **Scope:** the deterministic decision procedure that maps survival, external-validation, mispricing, payoff-asymmetry and confirmability evidence onto exactly one of §35.3's five `ValidatedAsymmetryClass` outcomes, or onto an explicit refusal to classify at all. Does not propose any new evidence-collection mechanism beyond a targeted, separately-filed Phase 5 gap (`docs/METHOD_CHANGE_RFC_EXTERNAL_VALIDATION_EVIDENCE_TAXONOMY.md`, itself pending, not embedded here), does not compute expected value, and does not change §35.1/§35.2's own qualitative requirements.
 
@@ -165,58 +165,92 @@ Not ignored, and not treated as a positive score — treated as an **epistemic g
 | `SurvivalFinancialFacts.catalyst_horizon_months` | An unsourced analytical *assumption* about how far away "the next major catalyst" is, used only to compare against cash runway. | Phase 5 |
 | `SurvivalDimension.ABILITY_TO_REACH_NEXT_MAJOR_CATALYST` | A separate, qualitative (LLM-interpreted) concern-level judgment about the same general question — not itself dated, not cross-checked against `catalyst_horizon_months`. | Phase 5 |
 | `ScenarioBranch.horizon_start`/`horizon_end` | When a given bull/base/bear *outcome* is expected to play out — typically the outer bound over which a scenario resolves, not the date of the next confirming data point. | Phase 8 |
-| `Forecast.target_date` / `ExpectedEvent.expected_date`/window | The specific date a specific falsifiable question resolves or a specific milestone is expected — the actual dated confirming/disconfirming event. | Phase 8 |
+| `ExpectedEvent.expected_date`/window | A specific real-world milestone's own expected date — the actual dated confirming/disconfirming event; the only Phase 8 object type this RFC allows as a `CatalystAlignmentState` reference (see below). | Phase 8 |
+| `Forecast.target_date` | The date a graded *prediction* resolves — not necessarily the date any real-world catalyst event occurs (a forecast's `target_date` can describe evaluation timing unrelated to a singular event). **Excluded** from `catalyst_subject_kind`'s allowed values for this reason. | Phase 8 |
 | `ValueOfDelayAssessment.catalyst_window_start`/`_end` | §81.12's *research-timing* catalyst window — whether the window to act on **research itself** is still open, anchored to a `ResearchTimingRecord`. Answers "should we research this now or can it wait," never "when does the business/thesis resolve." | Phase 7 |
 | §39 `Thesis.catalysts` | Named in `ENGINE_SPEC.md` §39's own field list as its own, distinct Thesis-level concept — **not yet defined beyond the name**, and explicitly out of scope for Phase 8 per the approved Phase 8/Phase 9 boundary. | Phase 9 (not yet built) |
 
-**No canonical thesis-level horizon exists today**, and none should be invented by Phase 8: §39 already reserves `catalysts` as a future Thesis-level field, and §81.13 explicitly defers the "primary evaluation horizon, expected catalyst window, expected fundamental realization period" to whichever phase assembles the Thesis. Building a parallel canonical horizon inside Phase 8 now would pre-empt that Phase 9 design. The right question for Phase 8 to answer instead is narrower and fully answerable today: **can this specific `SurvivalAssessment`'s catalyst assumption be tied, by reference, to this specific `Forecast`/`ExpectedEvent`, so the two can be deterministically cross-checked?**
+**No canonical thesis-level horizon exists today**, and none should be invented by Phase 8: §39 already reserves `catalysts` as a future Thesis-level field, and §81.13 explicitly defers the "primary evaluation horizon, expected catalyst window, expected fundamental realization period" to whichever phase assembles the Thesis. Building a parallel canonical horizon inside Phase 8 now would pre-empt that Phase 9 design. The right question for Phase 8 to answer instead is narrower and fully answerable today: **can this specific `SurvivalAssessment`'s catalyst assumption be tied, by reference, to a specific real-world milestone, so the two can be deterministically cross-checked?**
 
 **Phase 7's `ValueOfDelayAssessment` is confirmed irrelevant here and must not be repurposed.** Its `catalyst_window_start`/`_end` answers a research-prioritization question (is it worth researching/acting on this now), entirely orthogonal to "will the company still be solvent when the thesis-resolving evidence arrives." The two share a name by coincidence of English, not by shared semantics; reusing it would silently conflate research latency with thesis-resolution timing.
 
-**Whether `ScenarioBranch` horizons belong in this comparison:** only as an optional, non-blocking sanity check, not as the primary comparison. A scenario's `horizon_end` describes when the ultimate *outcome* plays out (often years), while "the next major catalyst" survival needs to reach is typically a much nearer-term specific event *within* that horizon. The primary comparison should be against the specific referenced `Forecast`/`ExpectedEvent`'s own date; a scenario horizon can, optionally, additionally confirm that date isn't absurdly outside the relevant branch's own stated window.
+**Whether `ScenarioBranch` horizons belong in this comparison:** only as an optional, non-blocking sanity check, not as the primary comparison. A scenario's `horizon_end` describes when the ultimate *outcome* plays out (often years), while "the next major catalyst" survival needs to reach is typically a much nearer-term specific event *within* that horizon. The primary comparison should be against the specific referenced `ExpectedEvent`'s own date; a scenario horizon can, optionally, additionally confirm that date isn't absurdly outside the relevant branch's own stated window.
 
 **Proposed minimal contract — solvable with two new opaque reference fields on an existing object, no new domain object required.** Per the codebase's own established layering (later phases import earlier ones' types, never the reverse — Phase 5's `survival.py` must never import anything from `investment_engine.forecasts`/`investment_engine.underwriting`), the reference cannot be a typed `Forecast`/`ExpectedEvent` id field on the Phase 5 side. The existing, already-approved precedent for exactly this situation is Phase 7's `ResearchTimingRecord.subject_kind`/`subject_id` — an opaque string pair naming *what kind* of artifact is referenced and *which one*, resolved by whichever later phase can actually see both sides. This RFC proposes the identical pattern:
 
 ```
 SurvivalFinancialFacts (Phase 5, research/survival.py) gains:
-  catalyst_subject_kind: Optional[str] = None   # e.g. "Forecast", "ExpectedEvent" -- opaque to Phase 5
+  catalyst_subject_kind: Optional[str] = None   # opaque to Phase 5; see allowed-kinds below
   catalyst_subject_id: Optional[str] = None     # the specific id, opaque to Phase 5
 
-Invariant: both present or both absent (paired, mirroring source_observation_ids'
-pairing discipline); if present, catalyst_horizon_months must also be present
-(a reference with nothing to align describes nothing).
+Invariant (Phase 5-side, kind-blind): both present or both absent (paired, mirroring
+source_observation_ids' pairing discipline); if present, catalyst_horizon_months must
+also be present (a reference with nothing to align describes nothing). Phase 5 does
+NOT validate which kind strings are allowed -- it has no awareness of Forecast/
+ExpectedEvent at all, by design (layering).
 ```
 
-Phase 5 never resolves this reference itself — it remains as opaque to `survival.py` as `subject_kind`/`subject_id` already are to Phase 7. The actual cross-check is a new, small, deterministic function living on the **Phase 8 side** (wherever the eventual classifier lives, since only Phase 8 code may legitimately import both `research.survival` and `forecasts`/`underwriting` types):
+**Allowed reference kinds (Phase 8-side allowlist, resolved by kind-awareness that only Phase 8 legitimately has): exactly one today — `catalyst_subject_kind = "ExpectedEvent"`.** `Forecast` is deliberately **excluded**. A `Forecast` is a graded prediction about *whether/how a question resolves by `target_date`* — nothing in its schema (`question`, `probability`, `predicted_range`, `resolution_rule`, `resolution_source`, `target_date`) distinguishes "`target_date` is the date a real catalyst event occurs" from "`target_date` is merely when we will grade an unrelated question" (e.g. "will the market reflect this news within 30 days" has a `target_date` describing evaluation timing, not an event). `ExpectedEvent`'s entire purpose, by contrast, is to represent a real-world milestone (`expected_event: str` names the thing that is expected to *happen*, dated by `expected_date`/window) — the correct semantic match for "the next major catalyst." If a future object genuinely earns inclusion (e.g. a Phase 9 `Thesis`-level catalyst concept), it can be added to this allowlist later without a schema migration, since the field remains a plain string on the Phase 5 side; today's allowlist is `{"ExpectedEvent"}` only. Any other value, or a value that fails to resolve, is `REFERENCE_UNRESOLVED` (below) — never silently accepted.
+
+**Exact date-resolution rule.** For the referenced `ExpectedEvent`, the *required survival-through date* is: `expected_date` if present; otherwise `expected_window_end` (never `expected_window_start`) if a window is given instead. Rationale: the event may legitimately occur any time up to the end of its stated window, so requiring survival only through the window's *start* would understate what "reaching the catalyst" actually requires — this is a deliberate, conservative choice (flagged explicitly below as a normative decision, not a hidden default) consistent with this RFC's overall bias against overclaiming.
+
+**Exact comparison rule — no arbitrary days-per-month conversion.** `cash_runway_months` (`compute_cash_runway_months`, unmodified) is a real, unrounded fractional number of months (e.g. `7.43`) with no canonical way to convert its fractional remainder into an exact number of days — any such conversion (e.g. "1 month = 30.44 days") would be an invented constant with no methodological grounding, exactly what this task instructs against. Adding a **whole** number of calendar months to a date, however, is a standard, parameter-free operation with no invented constant involved (e.g. "7 months after 2024-12-31" is unambiguously 2025-07-31, using ordinary calendar-month arithmetic with end-of-month clamping when the target month is shorter — the same operation every calendar library performs, not a days-per-month assumption). This RFC uses only that operation, applied to the floor and ceiling of `cash_runway_months`, to get a canonical *bracket* rather than a single invented exact date:
 
 ```
-CatalystAlignmentState:
-  NOT_ESTABLISHED       -- no catalyst_horizon_months, or no catalyst_subject_kind/_id reference
+runway_floor_date := facts_as_of + floor(cash_runway_months) calendar months   -- conservative lower bound
+runway_ceil_date  := facts_as_of + ceil(cash_runway_months)  calendar months   -- conservative upper bound
+(runway_floor_date == runway_ceil_date whenever cash_runway_months is a whole number)
+
+required_date := the ExpectedEvent's required survival-through date, above
+
+IF runway_floor_date >= required_date:  GROUNDED_CONSISTENT    -- provably sufficient using
+                                                                   only the conservative floor
+ELIF runway_ceil_date < required_date:  GROUNDED_INCONSISTENT  -- provably insufficient even
+                                                                   giving the generous ceiling
+ELSE:                                   GROUNDED_INDETERMINATE -- required_date falls strictly
+                                                                   inside the single-month
+                                                                   rounding band; resolving it
+                                                                   exactly would require the
+                                                                   invented day-count convention
+                                                                   this RFC declines to introduce
+```
+
+`GROUNDED_INDETERMINATE` is a new, third grounded outcome (not present in Revision 3), added specifically because narrowing the comparison to what is *actually provable* — per this task's explicit instruction — leaves a genuine, honestly-unresolvable middle band whenever `required_date` falls between the floor and ceiling dates. Collapsing it into either `GROUNDED_CONSISTENT` or `GROUNDED_INCONSISTENT` would misrepresent what the arithmetic actually establishes; per the same principle this whole RFC already applies everywhere else, "cannot be determined without inventing a convention" is preserved as its own honest state, not folded into a negative or positive one.
+
+**Final `CatalystAlignmentState` (five values):**
+
+```
+NOT_ESTABLISHED         -- no catalyst_horizon_months, or no catalyst_subject_kind/_id reference at all
                             -- nothing to check; blocks VALIDATED_ASYMMETRY, is NOT negative evidence
-  REFERENCE_UNRESOLVED  -- a reference is present but does not resolve to a real Forecast/ExpectedEvent
-                            for the same company_id/security_id -- blocks; also not negative (could be
-                            a stale/mistaken reference, not proof of misalignment)
-  GROUNDED_CONSISTENT   -- the reference resolves; re-running compute_runway_vs_catalyst using the
-                            REAL distance from facts_as_of to the referenced object's own date (in
-                            place of the raw catalyst_horizon_months assumption) still yields SUFFICIENT
-  GROUNDED_INCONSISTENT -- the reference resolves, but the grounded recomputation yields INSUFFICIENT --
-                            a genuine, informative finding that survival and the actual confirming
-                            event are misaligned
+REFERENCE_UNRESOLVED    -- a reference is present, but catalyst_subject_kind is not "ExpectedEvent",
+                            or it does not resolve to a real ExpectedEvent for the same
+                            company_id/security_id -- blocks; not negative (could be a stale or
+                            mistaken reference, not proof of misalignment)
+GROUNDED_CONSISTENT     -- resolves; runway_floor_date >= the event's required survival-through date
+GROUNDED_INCONSISTENT   -- resolves; runway_ceil_date < the event's required survival-through date --
+                            a genuine, informative finding that survival and the confirming event
+                            are misaligned
+GROUNDED_INDETERMINATE  -- resolves; the required date falls strictly within the floor/ceiling
+                            rounding band -- genuinely unresolvable without an invented day-count
+                            convention; NOT negative evidence, distinct from GROUNDED_INCONSISTENT
 ```
 
-`VALIDATED_ASYMMETRY`'s conjunction (§4/§11) gains a fifth, final conjunct: `CatalystAlignmentState = GROUNDED_CONSISTENT`. No numeric tolerance/threshold is introduced for "how close is close enough" — the check reuses the exact existing `compute_runway_vs_catalyst` comparison (`cash_runway_months >= catalyst_horizon_months`), substituting a grounded, dated distance for the ungrounded assumption, rather than inventing a new comparison rule.
+`VALIDATED_ASYMMETRY`'s conjunction (§4/§11) gains a fifth, final conjunct: `CatalystAlignmentState = GROUNDED_CONSISTENT` exactly — `GROUNDED_INDETERMINATE` blocks the top bucket exactly like `REFERENCE_UNRESOLVED`/`NOT_ESTABLISHED` do (insufficient evidence, never treated as proof either way), while remaining a distinctly-named, honestly-preserved state for auditability.
 
-**What this mechanism can and cannot prove.** It can deterministically prove *referential* alignment — that survival's catalyst assumption and a specific Forecast/ExpectedEvent name the same thing and that the runway comparison holds against that object's real date. It **cannot** prove *semantic* relevance — that the referenced `Forecast`/`ExpectedEvent` actually, correctly captures "the next major catalyst" the causal thesis depends on. That remains, as it does everywhere else in this codebase (e.g. `SynthesisFinding`'s citations), an assertion made by whoever constructs the reference, not something an id match can verify. This is an accepted, inherent limit, not a defect unique to this mechanism.
+**Whether the two opaque reference fields remain sufficient: yes, unchanged.** Restricting `catalyst_subject_kind` to a single currently-valid value does not require restructuring the fields themselves — the kind/id pair was always meant to be forward-compatible and kind-agnostic on the Phase 5 side; only the Phase 8-side resolver's allowlist changes (`{"ExpectedEvent"}` today), which requires no Phase 5 schema change at all if a future kind is ever added.
+
+**What this mechanism can and cannot prove.** It can deterministically prove *referential* alignment — that survival's catalyst assumption and a specific `ExpectedEvent` name the same thing — and, within the limits of whole-month calendar arithmetic, whether the runway comparison holds, fails, or is genuinely indeterminate against that event's real date. It **cannot** prove *semantic* relevance — that the referenced `ExpectedEvent` actually, correctly captures "the next major catalyst" the causal thesis depends on, nor can it resolve sub-month timing precision without inventing a day-count convention. Both remain accepted, inherent limits, not defects unique to this mechanism.
 
 **Deterministic vs. judgment-based, summarized:**
 
 | Deterministic (this mechanism computes it) | Requires analyst/model judgment (not verifiable by this mechanism) |
 |---|---|
-| Whether `catalyst_subject_kind`/`_id` resolves to a real, existing object | Whether that object is genuinely "the next major catalyst" the causal thesis depends on |
-| The calendar distance from `facts_as_of` to the referenced object's own date | Whether `catalyst_horizon_months` itself was a reasonable estimate before grounding |
-| Whether the grounded distance still yields `SUFFICIENT` via the existing, unmodified `compute_runway_vs_catalyst` formula | Which of possibly several upcoming events is "the" relevant one to reference, when more than one exists |
+| Whether `catalyst_subject_kind` is the one allowed value and `catalyst_subject_id` resolves to a real, existing `ExpectedEvent` for the same company/security | Whether that `ExpectedEvent` is genuinely "the next major catalyst" the causal thesis depends on |
+| The event's required survival-through date (`expected_date`, else `expected_window_end`) | Whether `catalyst_horizon_months` itself was a reasonable estimate before grounding |
+| `runway_floor_date`/`runway_ceil_date` via unmodified `compute_cash_runway_months` plus whole-calendar-month addition | Which of possibly several upcoming `ExpectedEvent`s is "the" relevant one to reference, when more than one exists |
+| Whether `required_date` falls at/before the floor, at/after past the ceiling, or strictly between them | Sub-month timing precision within the `GROUNDED_INDETERMINATE` band — never resolved by this mechanism at all |
 
-This closes the design gap: `VALIDATED_ASYMMETRY` is no longer blocked by an *undefined* mechanism, only by the ordinary fact that the mechanism above is not yet implemented (§H of the sibling taxonomy RFC's own "no production code in a design task" discipline applies equally here) and by the §9 `ValidationState` dependency. Once `catalyst_subject_kind`/`_id` exist on `SurvivalFinancialFacts` and the `CatalystAlignmentState` function is implemented, this conjunct becomes checkable with no further design work.
+This closes the design gap: `VALIDATED_ASYMMETRY` is no longer blocked by an *undefined* mechanism, only by the ordinary fact that the mechanism above is not yet implemented and by the §9 `ValidationState` dependency. Once `catalyst_subject_kind`/`_id` exist on `SurvivalFinancialFacts` and the `CatalystAlignmentState` function (including its `"ExpectedEvent"`-only allowlist and floor/ceiling arithmetic) is implemented, this conjunct becomes checkable with no further design work.
 
 ### 9. External-validation gap and current-state restriction
 
@@ -301,8 +335,11 @@ Rows 3, 4, 6, and 8 are the four canonical "epistemically incomplete" patterns t
 1. Whether `ASSESSED_NONEMPTY_UNDETERMINED_STRENGTH` combined with `current_status` being `TERMINATED`/`LAPSED` for *every* referenced relationship (a threshold-free, purely categorical fact) should be allowed to support `UNVALIDATED_OPTIONALITY` even before the Phase 5 RFC lands. Not adopted here to keep this revision's scope tight, but flagged as a plausible, low-risk future refinement that doesn't require the blocked taxonomy.
 2. Whether `ScenarioCompletenessAssessment`'s gating role (§7) should also apply, with equal force, to `EMERGING_VALIDATION`/`UNVALIDATED_OPTIONALITY`/`LOTTERY_NARRATIVE`, or only to `VALIDATED_ASYMMETRY` as proposed. This revision applies it only to the top bucket, on the theory that a merely-favorable-but-possibly-incomplete payoff read is still informative enough for the lower-confidence classes; a reviewer may disagree.
 3. **RESOLVED, this revision:** the horizon-alignment mechanism is now specified (§8) — `catalyst_subject_kind`/`catalyst_subject_id` on `SurvivalFinancialFacts`, plus a Phase 8-side `CatalystAlignmentState` function. What remains open is only implementation (not yet built — no production code was written specifying this design) and the specific placement of the alignment function (this note recommends it live alongside the eventual classifier, not inside `research/survival.py`, to respect the existing phase-layering direction — not otherwise decided here).
-4. Whether a canonical, Phase-9-owned thesis-level horizon (once it exists) should retroactively enable the within/beyond-horizon `ConfirmabilityState` split this revision declines to build now, and whether it should also let `CatalystAlignmentState` (§8) compare against a canonical thesis horizon instead of a single referenced `Forecast`/`ExpectedEvent`.
+4. Whether a canonical, Phase-9-owned thesis-level horizon (once it exists) should retroactively enable the within/beyond-horizon `ConfirmabilityState` split this revision declines to build now, and whether it should also let `CatalystAlignmentState` (§8) compare against a canonical thesis horizon instead of a single referenced `ExpectedEvent`.
 5. Whether `CatalystAlignmentState = GROUNDED_INCONSISTENT` (§8) should have a consequence beyond blocking `VALIDATED_ASYMMETRY` — e.g., whether a confirmed survival/catalyst mismatch is itself informative enough to feed into a future `BROKEN_OR_UNDERMINED`-adjacent reading. Not adopted here; §8 only specifies that it blocks the top bucket.
+6. **(Revision 4)** Using `expected_window_end` (rather than `expected_window_start`, or something else) as the required survival-through date for a windowed `ExpectedEvent` is a deliberate, conservative choice, not a threshold-free fact — flagged for explicit reviewer sign-off, though this RFC believes it is the only defensible reading (the event may occur any time up to the window's end).
+7. **(Revision 4)** Excluding `Forecast` entirely from `catalyst_subject_kind` (rather than admitting it under some narrower condition) is this RFC's judgment that no combination of existing `Forecast` fields reliably distinguishes "target_date is a real catalyst event" from "target_date is merely a grading date." A reviewer who disagrees would need to propose what that distinguishing condition should be — none is adopted here.
+8. **(Revision 4)** `GROUNDED_INDETERMINATE`'s practical frequency depends on how large `cash_runway_months`' fractional part typically is relative to how close `catalyst_horizon_months` estimates tend to be to real event dates — this RFC does not estimate how often the indeterminate band will actually bind in practice, only that it must be represented honestly when it does.
 
 ## Historical cases affected
 
