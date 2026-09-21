@@ -1,0 +1,304 @@
+"""`HumanDecision` (Slice 1: schema + repository), per docs/ENGINE_SPEC.md
+§40-41 and docs/NEXT_COMPONENT_AFTER_THESIS_DESIGN.md.
+
+Per that design doc's own recommendation and the approval that followed
+it: this is the "Decision Discipline / Human Decision" component,
+project-local naming, distinct from ENGINE_SPEC.md's own canonical
+phase numbering (which folds "decision reason" into its own Phase 9
+text alongside Counterfactual Ledger/Opportunity Cost, and does not
+number Decision Discipline as its own phase at all -- see the design
+doc §0). No canonical roadmap phase number is assigned or renamed by
+this work.
+
+Naming note (docs/data_model.md's own inconsistency, documented rather
+than silently reconciled): the persistent-state table is named
+`decisions` in one place (line 206, matching ENGINE_SPEC.md §67's own
+table list verbatim) and `human_decisions` in another (line 253). This
+module names the class `HumanDecision` -- matching
+`docs/IMPLEMENTATION_PLAN.md`'s own component-table entry ("Human
+Decision | §40-41") and emphasizing the JUDGMENT-category, human-owned
+nature of the record -- while the underlying table/module concept is
+the same one ENGINE_SPEC.md §67 calls `decisions`. `docs/ENGINE_SPEC.md`
+itself was not modified to reconcile this.
+
+Slice 1 scope only: schema, repository, and referential/PIT invariants
+for the decision itself and its two independent optional chains
+(`previous_decision_id`, a decision-to-decision history chain; and the
+current/previous `ThesisVersion` references this decision reviews).
+Deliberately does NOT include: the deterministic thesis-comparison
+assembly (`ThesisVersionComparison`, Slice 2), golden-case tests
+(Slice 3), Decision Journal, Counterfactual Ledger, Portfolio, Thesis
+Watch, expected-value methodology, or position sizing -- none of that
+is built here.
+
+`expected_value_old`/`expected_value_new`/`portfolio_impact` are
+present in the schema (per §40's own field list: `OLD/NEW EXPECTED
+VALUE`, `PORTFOLIO IMPACT`) but are enforced to be exactly `None` in
+this slice -- not merely documented as unpopulated, but a real
+construction-time invariant, because no expected-value formula or
+Portfolio component exists anywhere in this codebase, and inventing
+either now would be exactly the unilateral methodology invention
+CLAUDE.md and ENGINE_SPEC.md §35 both forbid. Relaxing this invariant
+is itself a future methodology decision, not something this module
+should silently allow by merely typing the fields `Optional`.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from enum import Enum
+from typing import Optional
+
+from investment_engine.point_in_time.temporal import require_dependent_not_before_dependency, require_timezone_aware
+from investment_engine.thesis.thesis_version import ThesisVersionRepository
+
+__all__ = [
+    "DecisionAction",
+    "HumanDecision",
+    "HumanDecisionRepository",
+    "InMemoryHumanDecisionRepository",
+]
+
+
+class DecisionAction(Enum):
+    """§41's own exhaustive, verbatim decision taxonomy -- a closed
+    enum is not inventing methodology here, since ENGINE_SPEC.md gives
+    this exact eight-value list with no caveat about it being
+    illustrative (the same closure test already applied to
+    `EventResolutionStatus`, §38, in Phase 8)."""
+
+    BUY = "BUY"
+    ADD = "ADD"
+    HOLD = "HOLD"
+    TRIM = "TRIM"
+    EXIT = "EXIT"
+    WATCH = "WATCH"
+    AVOID = "AVOID"
+    NO_ACTION = "NO_ACTION"
+
+
+def _require_non_blank_optional(name: str, value: Optional[str]) -> None:
+    if value is not None and not value.strip():
+        raise ValueError(f"{name} must be a non-empty string when present")
+
+
+@dataclass(frozen=True)
+class HumanDecision:
+    """One structured, human-owned capital decision, per §40-41.
+    `decision_action`/`decision_reason` are always human-supplied
+    JUDGMENT (docs/data_model.md §1) -- this module never infers,
+    defaults, or auto-generates either. `decision_reason` is required
+    even when no underlying thesis-variable changed at all: §40's own
+    worked example ("No material thesis variable changed. User wants
+    to trim because of recent volatility... That does not forbid the
+    decision. It makes the reason explicit.") is a legitimate,
+    expected case, never treated as invalid.
+
+    `previous_thesis_version_id` need not be the *immediate*
+    predecessor of `current_thesis_version_id` in the Thesis version
+    chain -- only that it shares the same `thesis_id` and point-in-time
+    precedes the current version (mirroring exactly the chain
+    invariant `ThesisVersion.previous_thesis_version_id` itself already
+    enforces, one layer up). A human may legitimately compare against
+    an earlier point in the thesis's history, not only the most recent
+    prior version.
+    """
+
+    decision_id: str
+    previous_decision_id: Optional[str]
+
+    run_id: str
+    methodology_version: str
+
+    company_id: str
+    security_id: Optional[str]
+
+    current_thesis_version_id: str
+    previous_thesis_version_id: Optional[str]
+
+    decision_action: DecisionAction
+    decision_reason: str
+    decision_rule_invoked: Optional[str]
+
+    expected_value_old: Optional[float]
+    expected_value_new: Optional[float]
+    portfolio_impact: Optional[str]
+
+    as_of_time: dt.datetime
+    detected_at: dt.datetime
+    ingested_at: dt.datetime
+    recorded_at: dt.datetime
+
+    def __post_init__(self) -> None:
+        _validate_human_decision_invariants(self)
+
+
+def _validate_human_decision_invariants(decision: HumanDecision) -> None:
+    """Every LOCAL (construction-time-checkable) invariant, re-derived
+    fresh from `decision`'s own current field values. Shared by
+    `__post_init__` and the repository's `add()` so a tampered instance
+    is still caught at storage time. Does NOT check anything requiring
+    the real referenced objects (existence, cross-consistency,
+    point-in-time ordering) -- that is
+    `InMemoryHumanDecisionRepository.add()`'s job alone."""
+    require_timezone_aware("as_of_time", decision.as_of_time)
+    require_timezone_aware("detected_at", decision.detected_at)
+    require_timezone_aware("ingested_at", decision.ingested_at)
+    require_timezone_aware("recorded_at", decision.recorded_at)
+
+    if not decision.decision_id or not decision.decision_id.strip():
+        raise ValueError("decision_id must be a non-empty string")
+    _require_non_blank_optional("previous_decision_id", decision.previous_decision_id)
+
+    if not decision.company_id or not decision.company_id.strip():
+        raise ValueError("company_id must be a non-empty string")
+
+    if not decision.current_thesis_version_id or not decision.current_thesis_version_id.strip():
+        raise ValueError("current_thesis_version_id must be a non-empty string")
+    _require_non_blank_optional("previous_thesis_version_id", decision.previous_thesis_version_id)
+
+    if not isinstance(decision.decision_action, DecisionAction):
+        raise ValueError(f"decision_action must be a DecisionAction member, got {decision.decision_action!r}")
+    if not decision.decision_reason or not decision.decision_reason.strip():
+        raise ValueError("decision_reason must be a non-empty string")
+    _require_non_blank_optional("decision_rule_invoked", decision.decision_rule_invoked)
+
+    if decision.expected_value_old is not None:
+        raise ValueError(
+            "expected_value_old must be None in this slice -- no expected-value formula exists anywhere in "
+            "this codebase, and one is not fabricated here"
+        )
+    if decision.expected_value_new is not None:
+        raise ValueError(
+            "expected_value_new must be None in this slice -- no expected-value formula exists anywhere in "
+            "this codebase, and one is not fabricated here"
+        )
+    if decision.portfolio_impact is not None:
+        raise ValueError(
+            "portfolio_impact must be None in this slice -- Portfolio Risk (§44-45) does not exist yet, and "
+            "no placeholder value is fabricated here"
+        )
+
+
+class HumanDecisionRepository(ABC):
+    @abstractmethod
+    def add(self, decision: HumanDecision) -> None: ...
+
+    @abstractmethod
+    def get(self, decision_id: str) -> Optional[HumanDecision]: ...
+
+    @abstractmethod
+    def for_company(self, company_id: str) -> tuple[HumanDecision, ...]: ...
+
+
+class InMemoryHumanDecisionRepository(HumanDecisionRepository):
+    """Keyed by permanent `decision_id` -- append-only, per
+    docs/data_model.md §3 ("a later decision is a new row, not an edit
+    to the prior one"), exactly like every other Phase 1-9 record.
+    `add()` independently re-validates every local invariant, then
+    independently re-verifies:
+
+      - the referenced `current_thesis_version_id` exists, matches
+        company/security, and point-in-time precedes this decision;
+      - the optional `previous_thesis_version_id`, when cited, exists,
+        shares the SAME `thesis_id` as `current_thesis_version_id`'s
+        own `ThesisVersion`, matches company/security, and
+        point-in-time precedes this decision (not merely the current
+        thesis version -- see below);
+      - the optional `previous_decision_id`, when cited, resolves to a
+        real, already-stored `HumanDecision` that matches company/
+        security and point-in-time precedes this decision.
+
+    Cycles in the `previous_decision_id` chain cannot be created
+    through normal repository operations under append-only usage, for
+    exactly the same reason established for `ThesisVersion`'s own
+    chain (docs/PHASE_9_THESIS_OBJECT_SLICE_2_CHECKPOINT.md §3): `add()`
+    requires a predecessor to already exist and offers no update/
+    replace operation.
+    """
+
+    def __init__(self, *, thesis_versions: ThesisVersionRepository) -> None:
+        self._thesis_versions = thesis_versions
+        self._by_id: dict[str, HumanDecision] = {}
+
+    def add(self, decision: HumanDecision) -> None:
+        if decision.decision_id in self._by_id:
+            raise ValueError(f"decision_id {decision.decision_id!r} already exists; decisions are permanent")
+
+        _validate_human_decision_invariants(decision)
+
+        current_thesis = self._thesis_versions.get(decision.current_thesis_version_id)
+        if current_thesis is None:
+            raise ValueError(
+                f"HumanDecision {decision.decision_id!r} references current_thesis_version_id "
+                f"{decision.current_thesis_version_id!r}, which does not exist"
+            )
+        self._require_matching_entity(decision, current_thesis, label="current ThesisVersion")
+        require_dependent_not_before_dependency(
+            dependent_publicly_available_at=decision.as_of_time, dependent_recorded_at=decision.recorded_at,
+            dependency_publicly_available_at=current_thesis.as_of_time, dependency_recorded_at=current_thesis.recorded_at,
+            dependent_label=f"HumanDecision {decision.decision_id!r}",
+            dependency_label=f"its referenced current ThesisVersion {current_thesis.thesis_version_id!r}",
+        )
+
+        if decision.previous_thesis_version_id is not None:
+            previous_thesis = self._thesis_versions.get(decision.previous_thesis_version_id)
+            if previous_thesis is None:
+                raise ValueError(
+                    f"HumanDecision {decision.decision_id!r} references previous_thesis_version_id "
+                    f"{decision.previous_thesis_version_id!r}, which does not exist"
+                )
+            if previous_thesis.thesis_id != current_thesis.thesis_id:
+                raise ValueError(
+                    f"HumanDecision {decision.decision_id!r}'s previous_thesis_version_id "
+                    f"{previous_thesis.thesis_version_id!r} has thesis_id {previous_thesis.thesis_id!r}, which "
+                    f"does not match its current_thesis_version_id {current_thesis.thesis_version_id!r}'s own "
+                    f"thesis_id {current_thesis.thesis_id!r}"
+                )
+            self._require_matching_entity(decision, previous_thesis, label="previous ThesisVersion")
+            require_dependent_not_before_dependency(
+                dependent_publicly_available_at=decision.as_of_time, dependent_recorded_at=decision.recorded_at,
+                dependency_publicly_available_at=previous_thesis.as_of_time, dependency_recorded_at=previous_thesis.recorded_at,
+                dependent_label=f"HumanDecision {decision.decision_id!r}",
+                dependency_label=f"its referenced previous ThesisVersion {previous_thesis.thesis_version_id!r}",
+            )
+
+        if decision.previous_decision_id is not None:
+            previous_decision = self._by_id.get(decision.previous_decision_id)
+            if previous_decision is None:
+                raise ValueError(
+                    f"HumanDecision {decision.decision_id!r} references previous_decision_id "
+                    f"{decision.previous_decision_id!r}, which does not exist"
+                )
+            self._require_matching_entity(decision, previous_decision, label="previous HumanDecision")
+            require_dependent_not_before_dependency(
+                dependent_publicly_available_at=decision.as_of_time, dependent_recorded_at=decision.recorded_at,
+                dependency_publicly_available_at=previous_decision.as_of_time, dependency_recorded_at=previous_decision.recorded_at,
+                dependent_label=f"HumanDecision {decision.decision_id!r}",
+                dependency_label=f"its referenced previous HumanDecision {previous_decision.decision_id!r}",
+            )
+
+        self._by_id[decision.decision_id] = decision
+
+    @staticmethod
+    def _require_matching_entity(decision: HumanDecision, referenced, *, label: str) -> None:
+        referenced_company_id = getattr(referenced, "company_id", None)
+        if referenced_company_id is not None and referenced_company_id != decision.company_id:
+            raise ValueError(
+                f"HumanDecision {decision.decision_id!r} has company_id {decision.company_id!r}, which does not "
+                f"match its referenced {label}'s company_id {referenced_company_id!r}"
+            )
+        referenced_security_id = getattr(referenced, "security_id", None)
+        if referenced_security_id is not None and decision.security_id is not None and referenced_security_id != decision.security_id:
+            raise ValueError(
+                f"HumanDecision {decision.decision_id!r} has security_id {decision.security_id!r}, which does "
+                f"not match its referenced {label}'s security_id {referenced_security_id!r}"
+            )
+
+    def get(self, decision_id: str) -> Optional[HumanDecision]:
+        return self._by_id.get(decision_id)
+
+    def for_company(self, company_id: str) -> tuple[HumanDecision, ...]:
+        return tuple(d for d in self._by_id.values() if d.company_id == company_id)
