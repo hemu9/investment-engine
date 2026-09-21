@@ -6,6 +6,7 @@ This slice implements only the methodology-unblocked deterministic
 core:
 
     ScenarioSet / ScenarioBranch          (scenarios.py)
+    ScenarioCompletenessAssessment        (completeness.py)
 
 Explicitly NOT implemented here (see the Phase 8 checkpoint report for
 the full reasoning): `ValidatedAsymmetryAssessment` or any
@@ -20,6 +21,12 @@ slice), and any canonical valuation methodology beyond a caller-
 asserted `valuation_method`/`valuation_range` per branch.
 """
 
+from investment_engine.underwriting.completeness import (
+    InMemoryScenarioCompletenessAssessmentRepository,
+    OmittedRiskReview,
+    ScenarioCompletenessAssessment,
+    ScenarioCompletenessAssessmentRepository,
+)
 from investment_engine.underwriting.scenarios import (
     InMemoryScenarioSetRepository,
     ScenarioBranch,
@@ -34,4 +41,8 @@ __all__ = [
     "ScenarioSet",
     "ScenarioSetRepository",
     "InMemoryScenarioSetRepository",
+    "OmittedRiskReview",
+    "ScenarioCompletenessAssessment",
+    "ScenarioCompletenessAssessmentRepository",
+    "InMemoryScenarioCompletenessAssessmentRepository",
 ]

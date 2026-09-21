@@ -10,7 +10,15 @@ from __future__ import annotations
 import datetime as dt
 from typing import Optional
 
-from investment_engine.underwriting import InMemoryScenarioSetRepository, ScenarioBranch, ScenarioLabel, ScenarioSet
+from investment_engine.underwriting import (
+    InMemoryScenarioCompletenessAssessmentRepository,
+    InMemoryScenarioSetRepository,
+    OmittedRiskReview,
+    ScenarioBranch,
+    ScenarioCompletenessAssessment,
+    ScenarioLabel,
+    ScenarioSet,
+)
 from tests.inside_outside_view.fixtures import add_fact_claim, make_minimal_synthesis, new_inside_outside_bundle, utc
 from tests.reference_class.fixtures import make_candidate, make_specification
 from tests.research.adversarial_fixtures import make_causal_analysis, make_expectations_interpretation, solve_gap
@@ -18,7 +26,7 @@ from tests.research.adversarial_fixtures import make_causal_analysis, make_expec
 __all__ = [
     "utc", "new_underwriting_bundle", "add_fact_claim", "make_causal_analysis", "make_insufficient_reference_class_result",
     "make_expectations_interpretation_via_solved_gap", "make_bull_base_bear_branches", "make_scenario_set",
-    "make_ready_causal_analysis", "make_minimal_synthesis", "make_insufficient_comparison",
+    "make_completeness_assessment", "make_ready_causal_analysis", "make_minimal_synthesis", "make_insufficient_comparison",
 ]
 
 
@@ -43,7 +51,11 @@ def new_underwriting_bundle():
         inside_outside_comparisons=bundle["comparisons"],
         expectations_interpretations=bundle["interpretations"],
     )
+    completeness = InMemoryScenarioCompletenessAssessmentRepository(
+        scenario_sets=scenario_sets, reference_class_selection_results=bundle["results"],
+    )
     bundle["scenario_sets"] = scenario_sets
+    bundle["completeness"] = completeness
     return bundle
 
 
@@ -136,3 +148,26 @@ def make_scenario_set(
     scenario_set = ScenarioSet(**defaults)
     bundle["scenario_sets"].add(scenario_set)
     return scenario_set
+
+
+def make_completeness_assessment(
+    bundle, completeness_assessment_id: str, *, scenario_set_id: str, as_of: dt.datetime,
+    reviews: Optional[tuple[OmittedRiskReview, ...]] = None, **overrides,
+) -> ScenarioCompletenessAssessment:
+    defaults = dict(
+        completeness_assessment_id=completeness_assessment_id, scenario_set_id=scenario_set_id,
+        reviews=reviews or (
+            OmittedRiskReview(risk_category="financing failure", applicable=False, rationale="Ample cash and no near-term maturities."),
+            OmittedRiskReview(risk_category="customer concentration", applicable=True, rationale="Top customer is 35% of revenue."),
+        ),
+        probability_anchor_notes="Base-case probability anchored to the reference class's historical conversion rate.",
+        reference_class_selection_result_id=None,
+        company_specific_adjustment_notes="Adjusted down for a smaller sales team than the reference-class median.",
+        probability_uncertainty_note="Sample size is small; treat probabilities as directional, not precise.",
+        tail_loss_mechanism_note="A failed renewal of the largest customer is the primary tail-loss path.",
+        as_of_time=as_of, detected_at=as_of, ingested_at=as_of, recorded_at=as_of,
+    )
+    defaults.update(overrides)
+    assessment = ScenarioCompletenessAssessment(**defaults)
+    bundle["completeness"].add(assessment)
+    return assessment
