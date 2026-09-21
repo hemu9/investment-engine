@@ -510,5 +510,215 @@ class ThesisVersionRepositoryTamperingTests(unittest.TestCase):
             bundle["thesis_versions"].add(thesis)
 
 
+class ThesisVersionChainTests(unittest.TestCase):
+    """Slice 2: previous_thesis_version_id resolution and for_thesis()."""
+
+    def test_root_version_with_no_previous_is_accepted(self) -> None:
+        bundle = new_thesis_bundle()
+        ingredients = _build_minimal_thesis_ingredients(bundle)
+        thesis = make_thesis_version(
+            bundle, "TV-1", thesis_id="THESIS-A", previous_thesis_version_id=None,
+            scenario_set_id="SS-1", validated_asymmetry_assessment_id="VAA-1", as_of=ingredients["as_of"],
+        )
+        self.assertIsNone(thesis.previous_thesis_version_id)
+
+    def test_second_version_referencing_a_real_root_is_accepted(self) -> None:
+        bundle = new_thesis_bundle()
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-1", ss_id="SS-1", survival_id="SURV-1", vaa_id="VAA-1", as_of=utc(2025, 6, 1))
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-2", ss_id="SS-2", survival_id="SURV-2", vaa_id="VAA-2", as_of=utc(2025, 9, 1))
+        root = make_thesis_version(
+            bundle, "TV-1", thesis_id="THESIS-A", scenario_set_id="SS-1",
+            validated_asymmetry_assessment_id="VAA-1", as_of=utc(2025, 6, 1),
+        )
+        second = make_thesis_version(
+            bundle, "TV-2", thesis_id="THESIS-A", previous_thesis_version_id="TV-1",
+            scenario_set_id="SS-2", validated_asymmetry_assessment_id="VAA-2", as_of=utc(2025, 9, 1),
+        )
+        self.assertEqual(second.previous_thesis_version_id, root.thesis_version_id)
+
+    def test_equal_timestamps_between_versions_is_accepted(self) -> None:
+        # require_dependent_not_before_dependency rejects STRICTLY
+        # earlier, not equal -- a same-instant second version is legal.
+        bundle = new_thesis_bundle()
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-1", ss_id="SS-1", survival_id="SURV-1", vaa_id="VAA-1", as_of=utc(2025, 6, 1))
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-2", ss_id="SS-2", survival_id="SURV-2", vaa_id="VAA-2", as_of=utc(2025, 6, 1))
+        make_thesis_version(bundle, "TV-1", thesis_id="THESIS-A", scenario_set_id="SS-1", validated_asymmetry_assessment_id="VAA-1", as_of=utc(2025, 6, 1))
+        second = make_thesis_version(
+            bundle, "TV-2", thesis_id="THESIS-A", previous_thesis_version_id="TV-1",
+            scenario_set_id="SS-2", validated_asymmetry_assessment_id="VAA-2", as_of=utc(2025, 6, 1),
+        )
+        self.assertEqual(second.as_of_time, utc(2025, 6, 1))
+
+    def test_missing_previous_version_is_rejected(self) -> None:
+        bundle = new_thesis_bundle()
+        ingredients = _build_minimal_thesis_ingredients(bundle)
+        with self.assertRaises(ValueError):
+            make_thesis_version(
+                bundle, "TV-1", thesis_id="THESIS-A", previous_thesis_version_id="DOES-NOT-EXIST",
+                scenario_set_id="SS-1", validated_asymmetry_assessment_id="VAA-1", as_of=ingredients["as_of"],
+            )
+
+    def test_self_reference_is_rejected(self) -> None:
+        # TV-1 cannot reference itself as its own predecessor -- it does
+        # not exist yet at the moment add() resolves the reference, so
+        # this is caught by the ordinary "predecessor does not exist"
+        # path, with no special-case code required.
+        bundle = new_thesis_bundle()
+        ingredients = _build_minimal_thesis_ingredients(bundle)
+        with self.assertRaises(ValueError):
+            make_thesis_version(
+                bundle, "TV-1", thesis_id="THESIS-A", previous_thesis_version_id="TV-1",
+                scenario_set_id="SS-1", validated_asymmetry_assessment_id="VAA-1", as_of=ingredients["as_of"],
+            )
+
+    def test_previous_version_with_mismatched_thesis_id_is_rejected(self) -> None:
+        bundle = new_thesis_bundle()
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-1", ss_id="SS-1", survival_id="SURV-1", vaa_id="VAA-1", as_of=utc(2025, 6, 1))
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-2", ss_id="SS-2", survival_id="SURV-2", vaa_id="VAA-2", as_of=utc(2025, 9, 1))
+        make_thesis_version(bundle, "TV-1", thesis_id="THESIS-A", scenario_set_id="SS-1", validated_asymmetry_assessment_id="VAA-1", as_of=utc(2025, 6, 1))
+        with self.assertRaises(ValueError):
+            make_thesis_version(
+                bundle, "TV-2", thesis_id="THESIS-B", previous_thesis_version_id="TV-1",
+                scenario_set_id="SS-2", validated_asymmetry_assessment_id="VAA-2", as_of=utc(2025, 9, 1),
+            )
+
+    def test_previous_version_company_mismatch_is_rejected(self) -> None:
+        bundle = new_thesis_bundle()
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-1", ss_id="SS-1", survival_id="SURV-1", vaa_id="VAA-1", as_of=utc(2025, 6, 1))
+        _build_minimal_thesis_ingredients(
+            bundle, ca_id="CA-2", ss_id="SS-2", survival_id="SURV-2", vaa_id="VAA-2", as_of=utc(2025, 9, 1),
+            company_id="COMPANY-OTHER", security_id="SEC-OTHER",
+        )
+        make_thesis_version(bundle, "TV-1", thesis_id="THESIS-A", scenario_set_id="SS-1", validated_asymmetry_assessment_id="VAA-1", as_of=utc(2025, 6, 1))
+        with self.assertRaises(ValueError):
+            make_thesis_version(
+                bundle, "TV-2", thesis_id="THESIS-A", previous_thesis_version_id="TV-1",
+                company_id="COMPANY-OTHER", security_id="SEC-OTHER",
+                scenario_set_id="SS-2", validated_asymmetry_assessment_id="VAA-2", as_of=utc(2025, 9, 1),
+            )
+
+    def test_previous_version_security_mismatch_is_rejected(self) -> None:
+        bundle = new_thesis_bundle()
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-1", ss_id="SS-1", survival_id="SURV-1", vaa_id="VAA-1", as_of=utc(2025, 6, 1))
+        _build_minimal_thesis_ingredients(
+            bundle, ca_id="CA-2", ss_id="SS-2", survival_id="SURV-2", vaa_id="VAA-2", as_of=utc(2025, 9, 1),
+            security_id="SEC-OTHER",
+        )
+        make_thesis_version(bundle, "TV-1", thesis_id="THESIS-A", scenario_set_id="SS-1", validated_asymmetry_assessment_id="VAA-1", as_of=utc(2025, 6, 1))
+        with self.assertRaises(ValueError):
+            make_thesis_version(
+                bundle, "TV-2", thesis_id="THESIS-A", previous_thesis_version_id="TV-1",
+                security_id="SEC-OTHER",
+                scenario_set_id="SS-2", validated_asymmetry_assessment_id="VAA-2", as_of=utc(2025, 9, 1),
+            )
+
+    def test_pit_violation_before_previous_version_is_rejected(self) -> None:
+        bundle = new_thesis_bundle()
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-1", ss_id="SS-1", survival_id="SURV-1", vaa_id="VAA-1", as_of=utc(2025, 9, 1))
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-2", ss_id="SS-2", survival_id="SURV-2", vaa_id="VAA-2", as_of=utc(2025, 1, 6))
+        make_thesis_version(bundle, "TV-1", thesis_id="THESIS-A", scenario_set_id="SS-1", validated_asymmetry_assessment_id="VAA-1", as_of=utc(2025, 9, 1))
+        with self.assertRaises(ValueError):
+            make_thesis_version(
+                bundle, "TV-2", thesis_id="THESIS-A", previous_thesis_version_id="TV-1",
+                scenario_set_id="SS-2", validated_asymmetry_assessment_id="VAA-2", as_of=utc(2025, 1, 6),
+            )
+
+    def test_two_versions_may_share_the_same_previous_version(self) -> None:
+        # No no-fork/single-head constraint is implemented -- see the
+        # Slice 2 checkpoint's unresolved policy question. Two
+        # independent "child" versions off the same root must both be
+        # accepted.
+        bundle = new_thesis_bundle()
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-1", ss_id="SS-1", survival_id="SURV-1", vaa_id="VAA-1", as_of=utc(2025, 6, 1))
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-2", ss_id="SS-2", survival_id="SURV-2", vaa_id="VAA-2", as_of=utc(2025, 9, 1))
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-3", ss_id="SS-3", survival_id="SURV-3", vaa_id="VAA-3", as_of=utc(2025, 9, 2))
+        make_thesis_version(bundle, "TV-1", thesis_id="THESIS-A", scenario_set_id="SS-1", validated_asymmetry_assessment_id="VAA-1", as_of=utc(2025, 6, 1))
+        child_a = make_thesis_version(
+            bundle, "TV-2A", thesis_id="THESIS-A", previous_thesis_version_id="TV-1",
+            scenario_set_id="SS-2", validated_asymmetry_assessment_id="VAA-2", as_of=utc(2025, 9, 1),
+        )
+        child_b = make_thesis_version(
+            bundle, "TV-2B", thesis_id="THESIS-A", previous_thesis_version_id="TV-1",
+            scenario_set_id="SS-3", validated_asymmetry_assessment_id="VAA-3", as_of=utc(2025, 9, 2),
+        )
+        self.assertEqual(child_a.previous_thesis_version_id, child_b.previous_thesis_version_id)
+
+    def test_for_thesis_returns_all_versions_sharing_thesis_id_ordered_by_as_of_time(self) -> None:
+        bundle = new_thesis_bundle()
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-1", ss_id="SS-1", survival_id="SURV-1", vaa_id="VAA-1", as_of=utc(2025, 9, 1))
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-2", ss_id="SS-2", survival_id="SURV-2", vaa_id="VAA-2", as_of=utc(2025, 6, 1))
+        # Constructed out of chronological order to prove for_thesis()
+        # sorts by as_of_time rather than insertion order; the earlier
+        # ingredient (SS-2/VAA-2, as_of 2025-06-01) is stored as the
+        # LATER-inserted thesis version, referencing the root by id.
+        root = make_thesis_version(bundle, "TV-EARLY", thesis_id="THESIS-A", scenario_set_id="SS-2", validated_asymmetry_assessment_id="VAA-2", as_of=utc(2025, 6, 1))
+        later = make_thesis_version(
+            bundle, "TV-LATE", thesis_id="THESIS-A", previous_thesis_version_id="TV-EARLY",
+            scenario_set_id="SS-1", validated_asymmetry_assessment_id="VAA-1", as_of=utc(2025, 9, 1),
+        )
+        ordered = bundle["thesis_versions"].for_thesis("THESIS-A")
+        self.assertEqual([t.thesis_version_id for t in ordered], ["TV-EARLY", "TV-LATE"])
+
+    def test_for_thesis_excludes_versions_of_a_different_thesis_id(self) -> None:
+        bundle = new_thesis_bundle()
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-1", ss_id="SS-1", survival_id="SURV-1", vaa_id="VAA-1")
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-2", ss_id="SS-2", survival_id="SURV-2", vaa_id="VAA-2")
+        make_thesis_version(bundle, "TV-1", thesis_id="THESIS-A", scenario_set_id="SS-1", validated_asymmetry_assessment_id="VAA-1", as_of=utc(2025, 6, 1))
+        make_thesis_version(bundle, "TV-2", thesis_id="THESIS-B", scenario_set_id="SS-2", validated_asymmetry_assessment_id="VAA-2", as_of=utc(2025, 6, 1))
+        self.assertEqual([t.thesis_version_id for t in bundle["thesis_versions"].for_thesis("THESIS-A")], ["TV-1"])
+
+    def test_for_thesis_with_no_matches_returns_empty(self) -> None:
+        bundle = new_thesis_bundle()
+        self.assertEqual(bundle["thesis_versions"].for_thesis("DOES-NOT-EXIST"), ())
+
+
+class ThesisVersionChainTamperingTests(unittest.TestCase):
+    def _real_root(self, bundle, ingredients) -> None:
+        make_thesis_version(
+            bundle, "TV-1", thesis_id="THESIS-A", scenario_set_id="SS-1",
+            validated_asymmetry_assessment_id="VAA-1", as_of=ingredients["as_of"],
+        )
+
+    def test_repository_rejects_previous_thesis_version_id_tampered_to_a_nonexistent_id(self) -> None:
+        bundle = new_thesis_bundle()
+        ingredients = _build_minimal_thesis_ingredients(bundle, ca_id="CA-1", ss_id="SS-1", survival_id="SURV-1", vaa_id="VAA-1", as_of=utc(2025, 6, 1))
+        self._real_root(bundle, ingredients)
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-2", ss_id="SS-2", survival_id="SURV-2", vaa_id="VAA-2", as_of=utc(2025, 9, 1))
+        thesis = ThesisVersion(
+            thesis_version_id="TV-2", thesis_id="THESIS-A", previous_thesis_version_id="TV-1",
+            run_id="r", methodology_version="methodology_v2.2",
+            company_id="COMPANY-1", security_id="SEC-1",
+            change_candidate_id=None, scenario_set_id="SS-2", research_synthesis_id=None,
+            validated_asymmetry_assessment_id="VAA-2",
+            primary_thesis_horizon=None, expected_catalyst_window=None,
+            expected_fundamental_realization_period=None, thesis_horizon_rationale=None,
+            invalidation_conditions=("Real condition.",),
+            as_of_time=utc(2025, 9, 1), detected_at=utc(2025, 9, 1), ingested_at=utc(2025, 9, 1), recorded_at=utc(2025, 9, 1),
+        )
+        object.__setattr__(thesis, "previous_thesis_version_id", "DOES-NOT-EXIST")
+        with self.assertRaises(ValueError):
+            bundle["thesis_versions"].add(thesis)
+
+    def test_repository_rejects_thesis_id_tampered_to_mismatch_its_previous_version(self) -> None:
+        bundle = new_thesis_bundle()
+        ingredients = _build_minimal_thesis_ingredients(bundle, ca_id="CA-1", ss_id="SS-1", survival_id="SURV-1", vaa_id="VAA-1", as_of=utc(2025, 6, 1))
+        self._real_root(bundle, ingredients)
+        _build_minimal_thesis_ingredients(bundle, ca_id="CA-2", ss_id="SS-2", survival_id="SURV-2", vaa_id="VAA-2", as_of=utc(2025, 9, 1))
+        thesis = ThesisVersion(
+            thesis_version_id="TV-2", thesis_id="THESIS-A", previous_thesis_version_id="TV-1",
+            run_id="r", methodology_version="methodology_v2.2",
+            company_id="COMPANY-1", security_id="SEC-1",
+            change_candidate_id=None, scenario_set_id="SS-2", research_synthesis_id=None,
+            validated_asymmetry_assessment_id="VAA-2",
+            primary_thesis_horizon=None, expected_catalyst_window=None,
+            expected_fundamental_realization_period=None, thesis_horizon_rationale=None,
+            invalidation_conditions=("Real condition.",),
+            as_of_time=utc(2025, 9, 1), detected_at=utc(2025, 9, 1), ingested_at=utc(2025, 9, 1), recorded_at=utc(2025, 9, 1),
+        )
+        object.__setattr__(thesis, "thesis_id", "THESIS-B")
+        with self.assertRaises(ValueError):
+            bundle["thesis_versions"].add(thesis)
+
+
 if __name__ == "__main__":
     unittest.main()

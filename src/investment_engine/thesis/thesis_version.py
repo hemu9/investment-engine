@@ -52,12 +52,17 @@ names' semantics, same `Optional[dt.datetime]` typing, same
 "ordering checked only when both are present" invariant) -- deliberately
 not a new horizon ontology.
 
-Slice 1 scope only: schema, repository, and referential/PIT invariants.
-`thesis_id`/`previous_thesis_version_id` exist structurally (the design
-doc lists them as part of the MVP identity/version-reference field
-group), but neither is resolved or cross-validated by this repository
--- no chain-walking, no thesis_id-continuity check, no "previous
-version must exist" check. That behavior is Slice 2's job.
+Slice 2 adds versioning-chain behavior: `previous_thesis_version_id`
+resolution (existence, `thesis_id` continuity, company/security
+match, point-in-time ordering) and a `for_thesis(thesis_id)` accessor.
+`previous_thesis_version_id=None` remains valid -- a thesis's first
+("root") version never references a predecessor, and nothing here
+infers one. Deliberately NOT introduced: a no-fork/single-head
+constraint (two versions may share the same predecessor -- no
+canonical document requires otherwise; see the Slice 2 checkpoint's
+"unresolved policy question"), a current/head-version concept,
+active/closed thesis state, optimistic locking, or any Decision
+Discipline behavior. Golden-case tests remain Slice 3's job.
 """
 
 from __future__ import annotations
@@ -118,12 +123,14 @@ class ThesisVersion:
     -- see module docstring for exactly which fields are new here vs.
     reference-only.
 
-    `thesis_horizon_rationale` is required (non-empty) exactly when at
+    `thesis_horizon_rationale` is required (non-empty) whenever at
     least one of the three horizon fields is populated -- "show your
     work," the same discipline `PayoffAssessment.rationale` and
     `OmittedRiskReview.rationale` already established: an asserted
-    horizon must always be explained, and there is nothing to explain
-    when none is asserted.
+    horizon must always be explained. It may also be present with no
+    horizon field set at all (e.g. "no horizon asserted yet; too early
+    to say") -- only the reverse (a horizon with no explanation) is
+    rejected.
 
     `invalidation_conditions` is required non-empty -- "what would
     prove this thesis wrong" is not optional at the thesis level, the
@@ -232,6 +239,9 @@ class ThesisVersionRepository(ABC):
     @abstractmethod
     def for_company(self, company_id: str) -> tuple[ThesisVersion, ...]: ...
 
+    @abstractmethod
+    def for_thesis(self, thesis_id: str) -> tuple[ThesisVersion, ...]: ...
+
 
 class InMemoryThesisVersionRepository(ThesisVersionRepository):
     """Keyed by permanent `thesis_version_id`. `add()` independently
@@ -255,7 +265,11 @@ class InMemoryThesisVersionRepository(ThesisVersionRepository):
       - the optional `ChangeCandidate`, when cited, exists, belongs to
         the same company/security (`ChangeCandidate.security_id` is a
         required, non-Optional field -- see the exact-match note below),
-        and point-in-time precedes this thesis version.
+        and point-in-time precedes this thesis version;
+      - the optional `previous_thesis_version_id` (Slice 2), when
+        cited, resolves to a real, already-stored `ThesisVersion` that
+        shares this version's own `thesis_id`, matches company/
+        security, and point-in-time precedes this version.
 
     `ChangeCandidate` carries no `recorded_at` field (a genuine,
     pre-existing schema difference from every other Phase 1-8 record --
@@ -266,6 +280,18 @@ class InMemoryThesisVersionRepository(ThesisVersionRepository):
     record" role `recorded_at` plays everywhere else, and is used here
     for that half of the point-in-time check; `publicly_available_at`
     is used directly for the other half, unchanged.
+
+    Cycles in the `previous_thesis_version_id` chain are structurally
+    impossible here, not merely discouraged: a `previous_thesis_version_id`
+    must already exist in `_by_id` at the moment `add()` resolves it
+    (this same method, above, rejects a not-yet-existing predecessor),
+    and no already-stored `ThesisVersion` is ever mutated afterward (this
+    repository, like every other in this codebase, never edits a stored
+    record). For a cycle A -> B -> A to exist, B would have to exist
+    before A does (so A can reference B) AND A would have to exist
+    before B does (so B can reference A) -- impossible under a single,
+    strictly-ordered append-only insertion sequence. No separate
+    graph-cycle check is added; none is needed.
     """
 
     def __init__(
@@ -385,6 +411,27 @@ class InMemoryThesisVersionRepository(ThesisVersionRepository):
                 dependency_label=f"its referenced ChangeCandidate {change_candidate.candidate_id!r}",
             )
 
+        if thesis.previous_thesis_version_id is not None:
+            previous = self._by_id.get(thesis.previous_thesis_version_id)
+            if previous is None:
+                raise ValueError(
+                    f"ThesisVersion {thesis.thesis_version_id!r} references previous_thesis_version_id "
+                    f"{thesis.previous_thesis_version_id!r}, which does not exist"
+                )
+            if previous.thesis_id != thesis.thesis_id:
+                raise ValueError(
+                    f"ThesisVersion {thesis.thesis_version_id!r} has thesis_id {thesis.thesis_id!r}, which does not "
+                    f"match its referenced previous ThesisVersion {previous.thesis_version_id!r}'s thesis_id "
+                    f"{previous.thesis_id!r}"
+                )
+            self._require_matching_entity(thesis, previous, label="previous ThesisVersion")
+            require_dependent_not_before_dependency(
+                dependent_publicly_available_at=thesis.as_of_time, dependent_recorded_at=thesis.recorded_at,
+                dependency_publicly_available_at=previous.as_of_time, dependency_recorded_at=previous.recorded_at,
+                dependent_label=f"ThesisVersion {thesis.thesis_version_id!r}",
+                dependency_label=f"its referenced previous ThesisVersion {previous.thesis_version_id!r}",
+            )
+
         self._by_id[thesis.thesis_version_id] = thesis
 
     @staticmethod
@@ -407,3 +454,11 @@ class InMemoryThesisVersionRepository(ThesisVersionRepository):
 
     def for_company(self, company_id: str) -> tuple[ThesisVersion, ...]:
         return tuple(t for t in self._by_id.values() if t.company_id == company_id)
+
+    def for_thesis(self, thesis_id: str) -> tuple[ThesisVersion, ...]:
+        """All versions sharing `thesis_id`, ordered by `as_of_time` for
+        caller convenience -- this is a sort, not a "current version"
+        or "head" concept: every matching version is returned, and
+        nothing here decides which one is authoritative."""
+        matches = [t for t in self._by_id.values() if t.thesis_id == thesis_id]
+        return tuple(sorted(matches, key=lambda t: t.as_of_time))
