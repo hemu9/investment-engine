@@ -97,6 +97,7 @@ from investment_engine.decision.human_decision import (
     HumanDecision,
     HumanDecisionRepository,
     InMemoryHumanDecisionRepository,
+    validate_decision_execution_context,
 )
 from investment_engine.decision.thesis_comparison import (
     ImpliedExpectationsSnapshot,
@@ -125,4 +126,5 @@ __all__ = [
     "SynthesisFindingSnapshot",
     "ThesisVersionComparison",
     "assemble_thesis_version_comparison",
+    "validate_decision_execution_context",
 ]

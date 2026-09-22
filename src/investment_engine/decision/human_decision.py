@@ -82,6 +82,7 @@ __all__ = [
     "HumanDecision",
     "HumanDecisionRepository",
     "InMemoryHumanDecisionRepository",
+    "validate_decision_execution_context",
 ]
 
 
@@ -130,16 +131,21 @@ class DecisionExecutionContext:
     liquidity_state: Optional[str]
 
     def __post_init__(self) -> None:
-        _validate_execution_context_invariants(self)
+        validate_decision_execution_context(self)
 
 
-def _validate_execution_context_invariants(context: DecisionExecutionContext) -> None:
+def validate_decision_execution_context(context: DecisionExecutionContext) -> None:
     """Every LOCAL invariant, re-derived fresh from `context`'s own
     current field values -- shared by `__post_init__` and (via
-    `_validate_human_decision_invariants`) the repository's `add()`, so
-    a nested `DecisionExecutionContext` tampered via `object.__setattr__`
-    after construction is still caught at storage time (mirroring
-    `HorizonSpec`'s own nested-tampering precedent, Phase 9 Slice 1)."""
+    `_validate_human_decision_invariants`) `HumanDecisionRepository`'s
+    `add()`, so a nested `DecisionExecutionContext` tampered via
+    `object.__setattr__` after construction is still caught at storage
+    time (mirroring `HorizonSpec`'s own nested-tampering precedent,
+    Phase 9 Slice 1). Public (not module-private) because §9.3 requires
+    the identical `DecisionExecutionContext` field group on both
+    `decisions` and `decision_counterfactuals` records --
+    `investment_engine.counterfactuals.ledger` reuses this exact
+    function rather than re-deriving the same invariant a second time."""
     require_timezone_aware("decision_timestamp", context.decision_timestamp)
     require_timezone_aware("earliest_executable_timestamp", context.earliest_executable_timestamp)
     _require_non_blank_optional("market_session_state", context.market_session_state)
@@ -251,7 +257,7 @@ def _validate_human_decision_invariants(decision: HumanDecision) -> None:
 
     if not isinstance(decision.execution_context, DecisionExecutionContext):
         raise ValueError(f"execution_context must be a DecisionExecutionContext, got {type(decision.execution_context).__name__}")
-    _validate_execution_context_invariants(decision.execution_context)
+    validate_decision_execution_context(decision.execution_context)
 
 
 class HumanDecisionRepository(ABC):
