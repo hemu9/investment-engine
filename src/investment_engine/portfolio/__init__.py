@@ -8,21 +8,45 @@ directly per §68's own suggested repository structure, which lists
 
 Slice 1 (this slice) implements ONLY §44's FACT half:
 
-    Position                              -- one real holding (company_id,
-                                              security_id, quantity, and an
-                                              Optional, never-computed
-                                              portfolio_weight), nested
-                                              inside one PortfolioSnapshot
-    PortfolioSnapshot                     -- one point-in-time snapshot of
-                                              real holdings; append-only,
-                                              immutable; an empty portfolio
-                                              is a legitimate state
+    PortfolioSnapshot                     -- one point-in-time snapshot
+                                              event; owns the snapshot-
+                                              level PIT envelope and
+                                              identity; append-only,
+                                              immutable
     PortfolioSnapshotRepository /
     InMemoryPortfolioSnapshotRepository   -- schema + local invariants
                                               only; no collaborator
                                               repository, since a
-                                              PortfolioSnapshot references
-                                              no upstream record at all
+                                              PortfolioSnapshot
+                                              references no upstream
+                                              record at all
+    Position                              -- one atomic, permanently
+                                              identified, snapshot-scoped
+                                              holding fact (company_id,
+                                              security_id, quantity, and
+                                              an Optional, never-computed
+                                              portfolio_weight),
+                                              referencing its owning
+                                              PortfolioSnapshot by id.
+                                              An earlier revision of this
+                                              slice made Position an
+                                              anonymous value object
+                                              nested inside PortfolioSnapshot;
+                                              this was corrected (see
+                                              snapshot.py's own module
+                                              docstring) because later
+                                              components (causal_driver_exposures,
+                                              per-position risk_state,
+                                              Opportunity Cost, audit
+                                              records) need a stable id
+                                              to reference the exact
+                                              position record. position_id
+                                              does NOT imply continuity
+                                              across snapshots.
+    PositionRepository /
+    InMemoryPositionRepository            -- schema + referential
+                                              invariants; independently
+                                              addressable by position_id
 
 Deliberately NOT implemented, and why (see snapshot.py's own module
 docstring for full detail): `driver_clusters`, `shared_assumptions`,
@@ -37,19 +61,23 @@ on the same undelivered methodology); Cross-Company Causal Graph
 own risk-methodology half plus a contemporaneous opportunity-set
 ranking mechanism); Thesis Watch (§46, blocked on its own undefined
 trigger/materiality methodology); any expected-value, execution-price,
-or position-sizing methodology.
+or position-sizing methodology; cross-snapshot position continuity.
 """
 
 from investment_engine.portfolio.snapshot import (
     InMemoryPortfolioSnapshotRepository,
+    InMemoryPositionRepository,
     PortfolioSnapshot,
     PortfolioSnapshotRepository,
     Position,
+    PositionRepository,
 )
 
 __all__ = [
     "InMemoryPortfolioSnapshotRepository",
+    "InMemoryPositionRepository",
     "PortfolioSnapshot",
     "PortfolioSnapshotRepository",
     "Position",
+    "PositionRepository",
 ]

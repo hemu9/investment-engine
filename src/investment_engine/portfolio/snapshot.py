@@ -1,5 +1,5 @@
 """Portfolio Snapshot (`PortfolioSnapshot`/`Position`, Slice 1: schema +
-repository), per docs/ENGINE_SPEC.md §44 and
+repositories), per docs/ENGINE_SPEC.md §44 and
 docs/PORTFOLIO_SNAPSHOT_CHECKPOINT.md.
 
 §44's own field list bundles two genuinely different tiers together:
@@ -50,35 +50,59 @@ only as a finite, non-negative number (no upper bound at 1.0 asserted
 either, since a leverage/normalization convention is equally
 unspecified); never interpreted.
 
-`Position` is a nested, frozen value object -- like `ScenarioBranch`
-within `ScenarioSet` -- not an independently-stored/queried repository
-row, even though `data_model.md` lists `positions` as its own table
-name: `data_model.md`'s own PIT-anchor description covers
-`portfolio_snapshots`/`positions` together as ONE shared envelope
-("effective_at (snapshot date), publicly_available_at"), and every
-position within one snapshot genuinely shares that same point-in-time
-moment. Cross-snapshot position CONTINUITY (is "AAPL, 100 shares" in
-snapshot 2 the "same" logical position as in snapshot 1, e.g. for
-computing a weight change over time) is deliberately not represented
-here -- a disclosed design choice, deferred for exactly the same
-reason Counterfactual Ledger deferred cross-time outcome tracking: no
-canonical document specifies what continuity or comparison convention
-would apply, and inventing one now would be premature.
+**Identity correction (pre-acceptance):** `Position` was originally an
+anonymous nested value object inside `PortfolioSnapshot`
+(`PortfolioSnapshot.positions: tuple[Position, ...]`), keyed only by
+`(company_id, security_id)` within its parent. This was corrected: §44
+says the portfolio causal model operates PER POSITION, and
+`docs/data_model.md` names `portfolio_snapshots`, `positions`, and
+`causal_driver_exposures` as three SEPARATE persistent-state records --
+without a stable, permanent `position_id`, a later
+`causal_driver_exposures` row, a per-position `risk_state`, an
+Opportunity Cost comparison, or an audit trail has no single immutable
+record to reference. `(company_id, security_id)` is deliberately never
+used as identity: the same security can legitimately recur across many
+snapshots, and a tuple of mutable-looking business keys is not a
+permanent id.
 
-An empty portfolio (`positions=()`, fully in cash) is a legitimate,
-representable state -- this module never requires at least one
-position, per CLAUDE.md's "do not hide missing data" discipline.
+`Position` now carries its own permanent `position_id` and an explicit
+`portfolio_snapshot_id` reference to its owning `PortfolioSnapshot`,
+and is independently addressable via `PositionRepository`. It carries
+NO point-in-time envelope of its own: `docs/data_model.md`'s own
+PIT-anchor description covers `portfolio_snapshots`/`positions`
+together as ONE shared envelope ("effective_at (snapshot date),
+publicly_available_at"), so a `Position`'s timing is read via its
+`portfolio_snapshot_id` reference to the real, already-stored
+`PortfolioSnapshot` rather than duplicated onto the child record --
+"prefer references over duplicated parent state," per explicit
+instruction, and no canonical requirement names a `Position`-level PIT
+field distinct from its snapshot's own.
 
-No cross-repository reference exists on this record at all: unlike
-every other Phase 1-9 record, a `PortfolioSnapshot` does not reference
-a `ThesisVersion`, `HumanDecision`, or any other upstream object --
+`position_id` is explicitly NOT continuity: a `Position` in a later
+snapshot representing what might be "the same" economic holding is a
+new, independent, snapshot-scoped fact and may receive an entirely new
+`position_id`. Cross-snapshot continuity (is "100 shares of AAPL" in
+this month's snapshot the same logical position as last month's, e.g.
+for computing a weight change over time) remains explicitly
+undecided and unrepresented -- deferred for exactly the same reason
+Counterfactual Ledger deferred cross-time outcome tracking: no
+canonical document specifies a continuity or comparison convention,
+and inventing one now would be premature.
+
+An empty portfolio (no `Position`s recorded for a given
+`portfolio_snapshot_id`) is a legitimate, representable state -- this
+module never requires at least one position, per CLAUDE.md's "do not
+hide missing data" discipline.
+
+`PortfolioSnapshot` itself references no upstream record at all (the
+first record in this codebase with none). `Position` references
+exactly one upstream record -- its own `PortfolioSnapshot`, via
+`portfolio_snapshot_id` -- re-verified at `PositionRepository.add()`
+time exactly like every other cross-reference in this codebase.
 `company_id`/`security_id` remain plain, unvalidated-against-a-master-
 registry string identifiers, matching the identical convention already
 used throughout this codebase (no `Company`/`Security` repository
-exists anywhere to validate against). `InMemoryPortfolioSnapshotRepository.add()`
-therefore re-validates only LOCAL invariants (including nested
-`Position` invariants) at storage time -- there is no upstream
-reference to independently re-verify.
+exists anywhere to validate against).
 """
 
 from __future__ import annotations
@@ -96,6 +120,8 @@ __all__ = [
     "PortfolioSnapshot",
     "PortfolioSnapshotRepository",
     "InMemoryPortfolioSnapshotRepository",
+    "PositionRepository",
+    "InMemoryPositionRepository",
 ]
 
 
@@ -107,53 +133,18 @@ def _require_finite_non_negative(name: str, value: Optional[float]) -> None:
 
 
 @dataclass(frozen=True)
-class Position:
-    """One real holding within a `PortfolioSnapshot`, per §44's own
-    `position`/`portfolio_weight` field list -- a FACT, never a
-    computed or inferred value. No `driver_clusters`/`risk_state`/etc.
-    field exists here -- see the module docstring for why.
-
-    `quantity` must be strictly positive: a security not currently held
-    is simply absent from a snapshot's own `positions` tuple, not
-    represented as a zero/negative-quantity row (and `Short-enabled
-    analysis is not implied by these fields`, `docs/data_model.md` §9.8
-    verbatim, rules out a negative quantity representing a short)."""
-
-    company_id: str
-    security_id: str
-    quantity: float
-    portfolio_weight: Optional[float]
-
-    def __post_init__(self) -> None:
-        _validate_position_invariants(self)
-
-
-def _validate_position_invariants(position: Position) -> None:
-    if not position.company_id or not position.company_id.strip():
-        raise ValueError("company_id must be a non-empty string")
-    if not position.security_id or not position.security_id.strip():
-        raise ValueError("security_id must be a non-empty string")
-    if not isinstance(position.quantity, (int, float)) or isinstance(position.quantity, bool) or not math.isfinite(position.quantity) or position.quantity <= 0:
-        raise ValueError(f"quantity must be a finite positive number, got {position.quantity!r}")
-    _require_finite_non_negative("portfolio_weight", position.portfolio_weight)
-
-
-@dataclass(frozen=True)
 class PortfolioSnapshot:
-    """One point-in-time snapshot of real holdings, per §44. Append-only
-    and immutable, matching every other Phase 1-9 record: a later
-    snapshot is a new row, never an edit to a prior one.
-
-    `positions` may legitimately be empty (`()`) -- an all-cash
-    portfolio is a real, representable state, not an error or an
-    omission.
+    """One point-in-time snapshot event, per §44. Append-only and
+    immutable, matching every other Phase 1-9 record: a later snapshot
+    is a new row, never an edit to a prior one. Owns the snapshot-level
+    PIT envelope and identity; the `Position`s recorded against it
+    (via `Position.portfolio_snapshot_id`) are a separate, independently
+    addressable set of records -- see the module docstring.
     """
 
     portfolio_snapshot_id: str
     run_id: str
     methodology_version: str
-
-    positions: tuple[Position, ...]
 
     snapshot_date: dt.date
     publicly_available_at: dt.datetime
@@ -161,7 +152,6 @@ class PortfolioSnapshot:
     recorded_at: dt.datetime
 
     def __post_init__(self) -> None:
-        object.__setattr__(self, "positions", tuple(self.positions))
         _validate_portfolio_snapshot_invariants(self)
 
 
@@ -169,26 +159,11 @@ def _validate_portfolio_snapshot_invariants(snapshot: PortfolioSnapshot) -> None
     """Every LOCAL (construction-time-checkable) invariant, re-derived
     fresh from `snapshot`'s own current field values. Shared by
     `__post_init__` and the repository's `add()` so a tampered instance
-    -- including a nested `Position` tampered via `object.__setattr__`
-    -- is still caught at storage time."""
+    is still caught at storage time."""
     validate_temporal_fields(ingested_at=snapshot.ingested_at, recorded_at=snapshot.recorded_at, publicly_available_at=snapshot.publicly_available_at)
 
     if not snapshot.portfolio_snapshot_id or not snapshot.portfolio_snapshot_id.strip():
         raise ValueError("portfolio_snapshot_id must be a non-empty string")
-
-    seen_holdings: set[tuple[str, str]] = set()
-    for position in snapshot.positions:
-        if not isinstance(position, Position):
-            raise ValueError(f"every entry in positions must be a Position, got {type(position).__name__}")
-        _validate_position_invariants(position)
-        holding_key = (position.company_id, position.security_id)
-        if holding_key in seen_holdings:
-            raise ValueError(
-                f"PortfolioSnapshot {snapshot.portfolio_snapshot_id!r} lists security_id "
-                f"{position.security_id!r} (company_id {position.company_id!r}) more than once -- each "
-                "security may appear at most once per snapshot"
-            )
-        seen_holdings.add(holding_key)
 
 
 class PortfolioSnapshotRepository(ABC):
@@ -207,11 +182,10 @@ class InMemoryPortfolioSnapshotRepository(PortfolioSnapshotRepository):
     matching every other Phase 1-9 record. No collaborator repository
     is required: unlike every other domain object in this codebase, a
     `PortfolioSnapshot` references no upstream record at all (see the
-    module docstring). `add()` re-validates every local invariant
-    (including every nested `Position`'s own invariants), so a
-    `PortfolioSnapshot` -- or any `Position` nested inside it --
-    tampered via `object.__setattr__` after construction is still
-    caught at storage time, not only at construction time.
+    module docstring). `add()` re-validates every local invariant, so a
+    `PortfolioSnapshot` tampered via `object.__setattr__` after
+    construction is still caught at storage time, not only at
+    construction time.
     """
 
     def __init__(self) -> None:
@@ -237,3 +211,122 @@ class InMemoryPortfolioSnapshotRepository(PortfolioSnapshotRepository):
         whatever future component actually consumes this data (matching
         `for_thesis()`'s own documented reasoning)."""
         return tuple(sorted(self._by_id.values(), key=lambda s: s.snapshot_date))
+
+
+@dataclass(frozen=True)
+class Position:
+    """One atomic, persisted, snapshot-scoped holding fact, per §44's
+    own `position`/`portfolio_weight` field list -- never a computed or
+    inferred value, and never itself implying continuity across
+    snapshots (see the module docstring). No `driver_clusters`/
+    `risk_state`/etc. field exists here.
+
+    `quantity` must be strictly positive: a security not currently held
+    is simply absent (no `Position` recorded for it in this snapshot),
+    not represented as a zero/negative-quantity row (and `Short-enabled
+    analysis is not implied by these fields`, `docs/data_model.md` §9.8
+    verbatim, rules out a negative quantity representing a short)."""
+
+    position_id: str
+    portfolio_snapshot_id: str
+
+    company_id: str
+    security_id: str
+    quantity: float
+    portfolio_weight: Optional[float]
+
+    def __post_init__(self) -> None:
+        _validate_position_invariants(self)
+
+
+def _validate_position_invariants(position: Position) -> None:
+    """Every LOCAL (construction-time-checkable) invariant, re-derived
+    fresh from `position`'s own current field values. Shared by
+    `__post_init__` and the repository's `add()` so a tampered instance
+    is still caught at storage time. Does NOT check anything requiring
+    the real referenced `PortfolioSnapshot` (existence) -- that is
+    `InMemoryPositionRepository.add()`'s job alone."""
+    if not position.position_id or not position.position_id.strip():
+        raise ValueError("position_id must be a non-empty string")
+    if not position.portfolio_snapshot_id or not position.portfolio_snapshot_id.strip():
+        raise ValueError("portfolio_snapshot_id must be a non-empty string")
+    if not position.company_id or not position.company_id.strip():
+        raise ValueError("company_id must be a non-empty string")
+    if not position.security_id or not position.security_id.strip():
+        raise ValueError("security_id must be a non-empty string")
+    if not isinstance(position.quantity, (int, float)) or isinstance(position.quantity, bool) or not math.isfinite(position.quantity) or position.quantity <= 0:
+        raise ValueError(f"quantity must be a finite positive number, got {position.quantity!r}")
+    _require_finite_non_negative("portfolio_weight", position.portfolio_weight)
+
+
+class PositionRepository(ABC):
+    @abstractmethod
+    def add(self, position: Position) -> None: ...
+
+    @abstractmethod
+    def get(self, position_id: str) -> Optional[Position]: ...
+
+    @abstractmethod
+    def for_snapshot(self, portfolio_snapshot_id: str) -> tuple[Position, ...]: ...
+
+
+class InMemoryPositionRepository(PositionRepository):
+    """Keyed by permanent `position_id` -- append-only, matching every
+    other Phase 1-9 record. Takes one collaborator
+    (`portfolio_snapshots: PortfolioSnapshotRepository`) to
+    independently re-verify the referenced `portfolio_snapshot_id`
+    exists. `add()` re-validates every local invariant, then
+    independently re-verifies:
+
+      - the referenced `portfolio_snapshot_id` exists in the real
+        `PortfolioSnapshotRepository`;
+      - within that SAME snapshot, no other already-stored `Position`
+        shares this one's `(company_id, security_id)` pair -- the same
+        security may recur across DIFFERENT snapshots freely, since
+        `position_id` carries no cross-snapshot continuity meaning at
+        all (see the module docstring).
+
+    No "current position" or latest-snapshot resolver is provided --
+    `for_snapshot()` returns every `Position` recorded against one
+    `portfolio_snapshot_id`, nothing more, mirroring
+    `PortfolioSnapshotRepository.all_snapshots()`'s own "return
+    everything, let the caller decide" discipline.
+    """
+
+    def __init__(self, *, portfolio_snapshots: PortfolioSnapshotRepository) -> None:
+        self._portfolio_snapshots = portfolio_snapshots
+        self._by_id: dict[str, Position] = {}
+
+    def add(self, position: Position) -> None:
+        if position.position_id in self._by_id:
+            raise ValueError(f"position_id {position.position_id!r} already exists; positions are permanent")
+
+        _validate_position_invariants(position)
+
+        snapshot = self._portfolio_snapshots.get(position.portfolio_snapshot_id)
+        if snapshot is None:
+            raise ValueError(
+                f"Position {position.position_id!r} references portfolio_snapshot_id "
+                f"{position.portfolio_snapshot_id!r}, which does not exist"
+            )
+
+        for existing in self._by_id.values():
+            if (
+                existing.portfolio_snapshot_id == position.portfolio_snapshot_id
+                and existing.company_id == position.company_id
+                and existing.security_id == position.security_id
+            ):
+                raise ValueError(
+                    f"Position {position.position_id!r} duplicates security_id {position.security_id!r} "
+                    f"(company_id {position.company_id!r}) already recorded in PortfolioSnapshot "
+                    f"{position.portfolio_snapshot_id!r} as Position {existing.position_id!r} -- each security "
+                    "may appear at most once per snapshot"
+                )
+
+        self._by_id[position.position_id] = position
+
+    def get(self, position_id: str) -> Optional[Position]:
+        return self._by_id.get(position_id)
+
+    def for_snapshot(self, portfolio_snapshot_id: str) -> tuple[Position, ...]:
+        return tuple(p for p in self._by_id.values() if p.portfolio_snapshot_id == portfolio_snapshot_id)
