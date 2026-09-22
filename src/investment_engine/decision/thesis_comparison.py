@@ -280,6 +280,31 @@ def _implied_expectations_substance(snapshot: Optional[ImpliedExpectationsSnapsh
     )
 
 
+def _require_entity_match(
+    *, company_id: str, security_id: Optional[str], other_company_id: str, other_security_id: Optional[str],
+    subject_label: str, other_label: str,
+) -> None:
+    """The same Optional-tolerant entity-matching rule used throughout
+    this codebase's repositories (e.g. `ScenarioSetRepository`'s own
+    `_require_matching_entity`), inlined here because this module is a
+    read-only assembly function, not a repository -- but the same
+    defense-in-depth discipline applies: a resolved reference is
+    re-verified against the real object it points to every time it is
+    read, not merely trusted because an upstream repository already
+    checked it once at storage time (which would not catch tampering
+    applied to an already-stored object afterward)."""
+    if company_id != other_company_id:
+        raise ValueError(
+            f"{subject_label} has company_id {company_id!r}, which does not match its referenced {other_label}'s "
+            f"company_id {other_company_id!r}"
+        )
+    if security_id is not None and other_security_id is not None and security_id != other_security_id:
+        raise ValueError(
+            f"{subject_label} has security_id {security_id!r}, which does not match its referenced {other_label}'s "
+            f"security_id {other_security_id!r}"
+        )
+
+
 def _implied_expectations(
     scenario_set: ScenarioSet, *, expectations_interpretations: ExpectationsInterpretationRepository,
     expectations_gaps: ExpectationsGapRepository,
@@ -298,6 +323,26 @@ def _implied_expectations(
             f"ExpectationsInterpretation {interpretation.interpretation_id!r} references expectations_gap_id "
             f"{interpretation.expectations_gap_id!r}, which does not exist"
         )
+    # Defense-in-depth: InMemoryExpectationsInterpretationRepository.add()
+    # already enforces interpretation-vs-gap entity matching at storage
+    # time (a pre-merge integrity fix), and InMemoryScenarioSetRepository.add()
+    # already enforces scenario_set-vs-interpretation entity matching --
+    # but this function reads both objects fresh from their repositories
+    # on every call, so it re-verifies the full chain itself rather than
+    # trusting that neither was tampered (e.g. via object.__setattr__)
+    # after being stored.
+    _require_entity_match(
+        company_id=interpretation.company_id, security_id=interpretation.security_id,
+        other_company_id=gap.company_id, other_security_id=gap.security_id,
+        subject_label=f"ExpectationsInterpretation {interpretation.interpretation_id!r}",
+        other_label=f"its referenced ExpectationsGap {gap.expectations_gap_id!r}",
+    )
+    _require_entity_match(
+        company_id=scenario_set.company_id, security_id=scenario_set.security_id,
+        other_company_id=gap.company_id, other_security_id=gap.security_id,
+        subject_label=f"ScenarioSet {scenario_set.scenario_set_id!r}",
+        other_label=f"its transitively referenced ExpectationsGap {gap.expectations_gap_id!r}",
+    )
     return ImpliedExpectationsSnapshot(
         interpretation_id=interpretation.interpretation_id,
         identifiability_status=interpretation.identifiability_status,

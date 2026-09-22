@@ -357,6 +357,73 @@ class CausalContextCompanySecurityMismatchTests(unittest.TestCase):
             bundle["interpretations"].add(bad_interpretation)
 
 
+class InterpretationGapEntityMismatchTests(unittest.TestCase):
+    """Integrity fix (pre-merge correction): an ExpectationsGap from an
+    unrelated company/security must never be treated as this
+    interpretation's own source merely because the expectations_gap_id
+    exists -- the interpretation must actually BE ABOUT the same
+    company/security as the gap it interprets. Mirrors
+    CausalContextCompanySecurityMismatchTests above, one hop closer to
+    the actual reference (interpretation-vs-gap, not
+    causal_analysis-vs-gap)."""
+
+    @staticmethod
+    def _direct_interpretation(gap, *, interpretation_id, company_id=None, security_id=None) -> "ExpectationsInterpretation":
+        from investment_engine.research import ExpectationsInterpretation
+
+        return ExpectationsInterpretation(
+            interpretation_id=interpretation_id, run_id="direct-run", methodology_version="methodology_v2.2",
+            expectations_gap_id=gap.expectations_gap_id,
+            company_id=company_id if company_id is not None else gap.company_id,
+            security_id=security_id if security_id is not None else gap.security_id,
+            interpretation_text="text", identifiability_status=gap.identifiability.status if gap.identifiability else None,
+            model_applicability=gap.identifiability.model_applicability if gap.identifiability else None,
+            consensus_status=gap.consensus_and_internal_status,
+            business_evidence_claim_ids=(), evidence_against_interpretation=(), supporting_causal_edge_ids=(),
+            causal_analysis_id=None,
+            unknowns=(), falsifier=None, confidence=None, potential_mismatch_note=None,
+            as_of_time=utc(2025, 3, 3), detected_at=utc(2025, 3, 3), ingested_at=utc(2025, 3, 3), recorded_at=utc(2025, 3, 3),
+        )
+
+    def test_company_mismatch_is_rejected(self) -> None:
+        bundle = new_expectations_bundle(lambda inputs: _BASE_OUTPUT)
+        gap = _solve(bundle)
+
+        bad_interpretation = self._direct_interpretation(gap, interpretation_id="direct-company-mismatch", company_id="OTHER-COMPANY")
+        with self.assertRaises(ValueError):
+            bundle["interpretations"].add(bad_interpretation)
+
+    def test_incompatible_security_mismatch_is_rejected(self) -> None:
+        bundle = new_expectations_bundle(lambda inputs: _BASE_OUTPUT)
+        gap = _solve(bundle)
+
+        bad_interpretation = self._direct_interpretation(gap, interpretation_id="direct-security-mismatch", security_id="OTHER-SEC")
+        with self.assertRaises(ValueError):
+            bundle["interpretations"].add(bad_interpretation)
+
+    def test_matching_company_and_security_is_accepted(self) -> None:
+        bundle = new_expectations_bundle(lambda inputs: _BASE_OUTPUT)
+        gap = _solve(bundle)
+
+        interpretation = self._direct_interpretation(gap, interpretation_id="direct-matching")
+        bundle["interpretations"].add(interpretation)
+        self.assertIs(bundle["interpretations"].get("direct-matching"), interpretation)
+
+    def test_repository_rejects_company_id_tampered_after_construction(self) -> None:
+        # Constructed legitimately (matches its own gap), then mutated
+        # before storage -- the repository must independently re-verify
+        # from the object's current field values at add() time, not
+        # merely trust that it was valid when built, mirroring the same
+        # tampering discipline used throughout this codebase.
+        bundle = new_expectations_bundle(lambda inputs: _BASE_OUTPUT)
+        gap = _solve(bundle)
+
+        interpretation = self._direct_interpretation(gap, interpretation_id="direct-tampered")
+        object.__setattr__(interpretation, "company_id", "OTHER-COMPANY")
+        with self.assertRaises(ValueError):
+            bundle["interpretations"].add(interpretation)
+
+
 class MismatchNoteRequiresBusinessSupportTests(unittest.TestCase):
     """Round-2 correction: a meaningful Phase 4 scalar alone is only half
     of a "mismatch" -- there must also be validated business-side support."""

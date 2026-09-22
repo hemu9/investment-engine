@@ -204,6 +204,26 @@ class InMemoryExpectationsInterpretationRepository(ExpectationsInterpretationRep
                 f"ExpectationsInterpretation {interpretation.interpretation_id!r} references "
                 f"expectations_gap_id {interpretation.expectations_gap_id!r}, which does not exist"
             )
+        # An ExpectationsGap from an unrelated company/security must never
+        # be treated as this interpretation's own source merely because
+        # the id exists — mirrors the identical CausalAnalysis-vs-gap
+        # check below, one hop closer to the actual reference.
+        if interpretation.company_id != gap.company_id:
+            raise ValueError(
+                f"ExpectationsInterpretation {interpretation.interpretation_id!r} has company_id "
+                f"{interpretation.company_id!r}, which does not match its cited ExpectationsGap "
+                f"{gap.expectations_gap_id!r}'s company_id {gap.company_id!r}"
+            )
+        if (
+            interpretation.security_id is not None
+            and gap.security_id is not None
+            and interpretation.security_id != gap.security_id
+        ):
+            raise ValueError(
+                f"ExpectationsInterpretation {interpretation.interpretation_id!r} has security_id "
+                f"{interpretation.security_id!r}, which does not match its cited ExpectationsGap "
+                f"{gap.expectations_gap_id!r}'s security_id {gap.security_id!r}"
+            )
         real_identifiability_status = gap.identifiability.status if gap.identifiability is not None else None
         if interpretation.identifiability_status != real_identifiability_status:
             raise ValueError(

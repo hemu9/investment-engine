@@ -28,7 +28,6 @@ from investment_engine.research import ResearchSynthesizer, SurvivalStatus
 from investment_engine.research.validation import ValidationDimension, resolve_validation_profile
 from investment_engine.underwriting import PayoffState
 from tests.decision.fixtures import make_human_decision, new_decision_bundle, utc
-from tests.expectations.fixtures import add_metric, add_price
 from tests.forecasts.fixtures_validated_asymmetry import make_survival_assessment
 from tests.forecasts.test_validated_asymmetry_assessment import _build_full_validated_asymmetry_case, _make_assessment
 from tests.research.adversarial_fixtures import _assumptions, make_expectations_interpretation, solve_gap
@@ -467,29 +466,31 @@ class ImpliedExpectationsComparisonTests(unittest.TestCase):
         # The regression case the first implementation of this
         # correction would have missed if implied_expectations_changed
         # compared only identifiability/applicability/consensus: two
-        # real ExpectationsGaps that reach the IDENTICAL classification
-        # but solve to a genuinely DIFFERENT implied_revenue_growth must
-        # still be reported as changed.
+        # real ExpectationsGaps -- same company/security -- that reach
+        # the IDENTICAL classification but solve to a genuinely
+        # DIFFERENT implied_revenue_growth must still be reported as
+        # changed.
+        #
+        # Both gaps are solved by the real, unmodified ReverseDCFEngine
+        # for the same COMPANY-1/SEC-1. gap2 uses
+        # ReverseDCFAssumptions.revenue_override -- an existing, real,
+        # explicit-assumption input the engine already supports (never
+        # an invented one) -- to force a different current-revenue input
+        # without re-ingesting a second REVENUE metric observation for
+        # COMPANY-1 (which would trigger the engine's own genuine
+        # CONFLICTING_EVIDENCE detection, since two observations for the
+        # same company/metric/effective date is exactly what that
+        # detects, not a limitation of this test).
         bundle = new_decision_bundle()
         gap1 = solve_gap(bundle, as_of=utc(2025, 3, 3))
         old_interpretation = make_expectations_interpretation(bundle, "EI-OLD", gap1, as_of_time=utc(2025, 3, 3))
 
-        engine_bundle = bundle["engine_bundle"]
-        add_metric(engine_bundle, "OBS-REVENUE-2", "REVENUE", "COMPANY-2", 1050.0, effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1))
-        add_metric(engine_bundle, "OBS-NET-DEBT-2", "NET_DEBT", "COMPANY-2", 500.0, effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1))
-        add_metric(engine_bundle, "OBS-SHARES-2", "DILUTED_SHARES_OUTSTANDING", "COMPANY-2", 100.0, effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1))
-        add_price(engine_bundle, "OBS-PRICE-2", "SEC-2", dt.date(2025, 3, 1), 34.42857142857142, publicly_available_at=utc(2025, 3, 1, 21))
-        gap2 = bundle["reverse_dcf_engine"].evaluate(company_id="COMPANY-2", security_id="SEC-2", as_of=utc(2025, 3, 3), assumptions=_assumptions())
-        # A second, real, independently-solved gap -- deliberately
-        # wrapped in an interpretation for COMPANY-1/SEC-1 (the
-        # ExpectationsInterpretationRepository does not require an
-        # interpretation's company/security to match its own cited
-        # gap's) purely so it can be referenced by a COMPANY-1
-        # ScenarioSet in this test; the reverse-DCF solve itself is
-        # entirely real.
-        new_interpretation = make_expectations_interpretation(
-            bundle, "EI-NEW", gap2, as_of_time=utc(2025, 3, 4), company_id="COMPANY-1", security_id="SEC-1",
+        gap2 = bundle["reverse_dcf_engine"].evaluate(
+            company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 3, 3), assumptions=_assumptions(revenue_override=1050.0),
         )
+        self.assertEqual(gap1.company_id, gap2.company_id)
+        self.assertEqual(gap1.security_id, gap2.security_id)
+        new_interpretation = make_expectations_interpretation(bundle, "EI-NEW", gap2, as_of_time=utc(2025, 3, 4))
         self.assertEqual(old_interpretation.identifiability_status, new_interpretation.identifiability_status)
         self.assertEqual(old_interpretation.model_applicability, new_interpretation.model_applicability)
         self.assertEqual(old_interpretation.consensus_status, new_interpretation.consensus_status)
