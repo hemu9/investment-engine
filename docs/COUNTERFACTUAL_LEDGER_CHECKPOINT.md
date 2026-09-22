@@ -1,6 +1,8 @@
 # Counterfactual Ledger Checkpoint (§42)
 
-**Status: Slice 1 implemented (schema + repository only).** Branch `master`, base commit `8b4e962` (Decision Discipline / Human Decision merged, 1253/1253 passing). Full suite after this slice: **1276/1276 passing** (1253 pre-existing + 23 new, all under `tests/counterfactuals/`). `docs/ENGINE_SPEC.md` was not touched.
+**Status: Slice 1 implemented (schema + repository only), corrected once pre-acceptance.** Branch `counterfactual-ledger/slice-1`, base commit `8b4e962` (Decision Discipline / Human Decision merged, 1253/1253 passing). Full suite after the correction: **1279/1279 passing** (1253 pre-existing + 26 in `tests/counterfactuals/`). `docs/ENGINE_SPEC.md` was not touched at any point.
+
+**Cardinality correction (before acceptance):** the first cut of this slice bundled every counterfactual path for one decision into a single `DecisionCounterfactual` row (`counterfactual_paths: tuple[str, ...]`, at most one record per `decision_id`). A review found this unsupported: `ENGINE_SPEC.md` §42 says a decision produces multiple counterfactual paths but never says they must be bundled into one row, and §81.3 requires every evaluated counterfactual to have its own frozen, realistically executable entry convention — different alternatives (hold vs. buy benchmark vs. buy next-best opportunity) may need different `DecisionExecutionContext`s, which one shared context per decision could not represent, and a future 30/90/180 evaluation needs a stable identity per path, not per set. `DecisionCounterfactual` now represents ONE atomic path (`counterfactual_path: str`); many records may reference the same `decision_id`; `for_decision()` returns all of them. §4-5 below describe the corrected, final schema, not the original one.
 
 ## 0. Numbering (unresolved, documented, not silently reconciled)
 
@@ -40,27 +42,36 @@ Package `investment_engine.counterfactuals`, not nested inside `investment_engin
 
 ```
 DecisionCounterfactual (frozen dataclass):
-    counterfactual_id: str                        # permanent identity
+    counterfactual_id: str                        # permanent identity --
+                                                     # one per ATOMIC alternative
+                                                     # path, not one per decision
     decision_id: str                               # references the real,
                                                      # already-stored HumanDecision
-                                                     # (the ACTUAL path)
+                                                     # (the ACTUAL path); MANY
+                                                     # DecisionCounterfactuals may
+                                                     # share the same decision_id
 
     run_id, methodology_version
 
     company_id: str
     security_id: Optional[str]
 
-    counterfactual_paths: tuple[str, ...]           # free text, non-empty;
+    counterfactual_path: str                       # free text, non-blank;
                                                      # §42's own two worked
                                                      # examples give DIFFERENT
                                                      # context-specific lists,
                                                      # not one shared closed
-                                                     # taxonomy
+                                                     # taxonomy -- no closed
+                                                     # counterfactual-action
+                                                     # enum invented
 
     execution_context: DecisionExecutionContext     # reused verbatim from
                                                      # investment_engine.decision
                                                      # .human_decision, per
-                                                     # §9.3's own requirement
+                                                     # §9.3's own requirement;
+                                                     # each atomic path owns
+                                                     # its OWN context, never a
+                                                     # context shared across paths
 
     as_of_time, detected_at, ingested_at, recorded_at
 ```
@@ -71,13 +82,14 @@ No expected-value, opportunity-cost, position/quantity, or outcome-tracking fiel
 
 ## 5. Repository (`InMemoryDecisionCounterfactualRepository`)
 
-Takes one collaborator (`human_decisions: HumanDecisionRepository`), mirroring `InMemoryHumanDecisionRepository`'s own collaborator-repository pattern. `add()` independently re-validates every local invariant (including the nested `execution_context`'s own invariants via the now-public `validate_decision_execution_context`, reused rather than re-derived — catching a tampered nested `DecisionExecutionContext` exactly as `InMemoryHumanDecisionRepository` already does), then independently re-verifies:
+Takes one collaborator (`human_decisions: HumanDecisionRepository`), mirroring `InMemoryHumanDecisionRepository`'s own collaborator-repository pattern. Keyed by permanent `counterfactual_id` **alone** — `decision_id` is never a uniqueness key; any number of `DecisionCounterfactual` records may reference the same decision. `add()` independently re-validates every local invariant (including the nested `execution_context`'s own invariants via the now-public `validate_decision_execution_context`, reused rather than re-derived — catching a tampered nested `DecisionExecutionContext` exactly as `InMemoryHumanDecisionRepository` already does), then independently re-verifies:
 
 - the referenced `decision_id` exists in the real `HumanDecisionRepository`;
 - `company_id` matches exactly, `security_id` matches when both sides are present (Optional-tolerant, mirroring every `_require_matching_entity`-style check elsewhere in this codebase);
-- the counterfactual does not point-in-time-precede the real decision it is about.
+- the counterfactual does not point-in-time-precede the real decision it is about (`as_of_time`/`recorded_at` vs. the decision's own);
+- **`execution_context.decision_timestamp` equals the referenced `HumanDecision.execution_context.decision_timestamp` exactly.** A counterfactual represents an alternative to what could have been done AT the moment the real decision was made, so that one instant is anchored to the real decision's own. No other `execution_context` field is compared — `market_session_state`/`earliest_executable_timestamp`/prices/`liquidity_state` are free to differ per path (e.g. "buy benchmark" may eventually need a different executable time or price than "hold"), and none is fabricated when unavailable; every counterfactual's own `execution_context` remains honestly `None` on those fields exactly as `HumanDecision.execution_context` already is.
 
-**Design choice, disclosed rather than hidden:** at most one `DecisionCounterfactual` is stored per `decision_id`. §42 frames "COUNTERFACTUALS:" as one set produced alongside one ACTUAL decision, so a second ledger entry for the same decision would be an ambiguous "which one is current" state; `add()` rejects it explicitly rather than silently allowing duplicates. Every counterfactual path considered for one decision lives in that one record's own `counterfactual_paths` tuple — mirroring how `ThesisVersion.invalidation_conditions`/`ResearchSynthesis.unknowns` are already represented as a tuple within one parent record rather than as independently-evolving rows.
+`for_decision(decision_id)` returns a `tuple[DecisionCounterfactual, ...]` of every atomic path recorded for that decision (empty tuple if none), not a single record.
 
 Append-only: no update/replace operation exists, matching every other Phase 1-9 record and `HumanDecision`'s own precedent.
 
@@ -87,20 +99,22 @@ Append-only: no update/replace operation exists, matching every other Phase 1-9 
 
 ## 7. Tests added
 
-23 tests, `tests/counterfactuals/test_ledger.py` (plus `tests/counterfactuals/fixtures.py`, `tests/counterfactuals/__init__.py`):
+26 tests, `tests/counterfactuals/test_ledger.py` (plus `tests/counterfactuals/fixtures.py`, `tests/counterfactuals/__init__.py`):
 
 | Category | Count |
 |---|---|
-| Construction invariants (blank ids, empty/blank `counterfactual_paths`, a single-path case explicitly accepted, `execution_context` type check, naive datetimes) | 10 |
-| Repository happy-path (persist/retrieve, `for_decision`, `for_company`, duplicate `counterfactual_id`, duplicate `decision_id`) | 5 |
-| Repository referential integrity (missing decision, company/security mismatch, PIT violation) | 4 |
-| Repository tampering (`decision_id`, `company_id`, `counterfactual_paths` emptied, nested `execution_context`) | 4 |
+| Construction invariants (blank ids, blank `counterfactual_path`, free-text path accepted, `execution_context` type check, naive datetimes) | 9 |
+| Repository happy-path (persist/retrieve, **multiple counterfactual paths for one decision accepted**, `for_decision` returns all of them, **different paths carrying different `execution_context`s**, `for_decision` on an unknown decision returns an empty tuple, `for_company`, duplicate `counterfactual_id` rejected) | 6 |
+| Repository referential integrity (missing decision, company/security mismatch, PIT violation, **`decision_timestamp` mismatch rejected**, **`decision_timestamp` match accepted**) | 6 |
+| Repository tampering (`decision_id`, `company_id`, `counterfactual_path` blanked, nested `execution_context` naive-datetime, **nested `execution_context.decision_timestamp` tampered to a different valid instant**) | 5 |
+
+The test that asserted a second counterfactual for the same decision must fail was **removed** — that behavior was the bug being corrected, not a property to preserve.
 
 ## 8. Results
 
 ```
-tests.counterfactuals.test_ledger: Ran 23 tests — OK
-full suite:                        Ran 1276 tests — OK
+tests.counterfactuals.test_ledger: Ran 26 tests — OK
+full suite:                        Ran 1279 tests — OK
 ```
 
 ## 9. Explicitly not in this component

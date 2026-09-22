@@ -11,17 +11,40 @@ inherits that same conflict without resolving it.
 Slice 1 (this slice) implements:
 
     DecisionCounterfactual                -- the frozen, append-only
-                                              record: one real
-                                              HumanDecision's own
-                                              considered alternative
-                                              paths (free text, per
-                                              §42's own two different
-                                              context-specific worked
-                                              examples), plus a reused
-                                              DecisionExecutionContext
+                                              record: ONE atomic
+                                              alternative path to a
+                                              real HumanDecision (free
+                                              text, per §42's own two
+                                              different context-specific
+                                              worked examples), each
+                                              with its own permanent id
+                                              and its own
+                                              DecisionExecutionContext.
+                                              Many records may
+                                              reference the same
+                                              decision_id -- corrected
+                                              from an earlier revision
+                                              of this slice, which
+                                              incorrectly bundled every
+                                              path for one decision
+                                              into a single row; see
+                                              docs/COUNTERFACTUAL_LEDGER_CHECKPOINT.md
+                                              for why that was wrong
+                                              (§81.3 requires each
+                                              alternative to be able to
+                                              carry its own frozen
+                                              execution convention, and
+                                              future 30/90/180 tracking
+                                              needs a stable identity
+                                              per path, not per set)
     DecisionCounterfactualRepository /
     InMemoryDecisionCounterfactualRepository -- schema + referential/
-                                              PIT invariants only
+                                              PIT invariants, plus a
+                                              decision_timestamp
+                                              anchoring check against
+                                              the referenced
+                                              HumanDecision's own
+                                              execution_context
 
 Deliberately NOT implemented: any 30/90/180-day outcome-tracking field
 or computation (§42's own "Track: 30d / 90d / 180d" -- genuinely
@@ -34,7 +57,7 @@ execution-price, or position-sizing methodology.
 
 Reaches into `investment_engine.decision.human_decision` for
 `HumanDecisionRepository` (referential validation against the real,
-already-recorded decision each counterfactual set responds to) and for
+already-recorded decision each counterfactual path responds to) and for
 `DecisionExecutionContext`/`validate_decision_execution_context`,
 reused verbatim rather than redefined, per §9.3's own requirement that
 `decisions` and `decision_counterfactuals` carry the identical

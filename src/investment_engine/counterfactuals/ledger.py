@@ -20,8 +20,8 @@ project-local naming decision the way `HumanDecision`/`decisions` did.
 Two worked examples are given -- for a trim: `hold, exit fully, trim
 25%, benchmark alternative`; for a purchase: `hold cash, buy benchmark,
 buy next-best opportunity` -- two DIFFERENT, context-specific lists,
-not one shared exhaustive taxonomy. `DecisionCounterfactual.counterfactual_paths`
-is therefore free text (a tuple of non-blank strings), never a closed
+not one shared exhaustive taxonomy. `DecisionCounterfactual.counterfactual_path`
+is therefore free text (a single non-blank string), never a closed
 enum -- the same "open concept, free text, never closed prematurely"
 precedent already established for `HumanDecision.decision_rule_invoked`
 and, one layer further back, `Forecast.status`/`OmittedRiskReview.risk_category`
@@ -32,6 +32,21 @@ module computes -- Portfolio/Position (§44) does not exist, and
 inventing one here to make "25%" a real quantity would be exactly the
 position-sizing/portfolio-risk methodology invention this slice must
 not perform.
+
+**Cardinality (corrected):** `DecisionCounterfactual` represents ONE
+atomic counterfactual path, not the entire set §42's worked examples
+list. `ENGINE_SPEC.md` §42 says a decision produces multiple
+counterfactual paths but never says they must be bundled into one row.
+§81.3 requires every evaluated counterfactual to have its own frozen,
+realistically executable entry convention -- "hold" and "buy benchmark"
+may legitimately need different `DecisionExecutionContext`s (different
+executable times, prices, liquidity assumptions), which a single
+shared context per decision could not represent. A future 30/90/180
+evaluation also needs a stable identity for each individual path to
+attach outcomes to, not to a set. Multiple `DecisionCounterfactual`
+records may therefore reference the same `decision_id`; uniqueness is
+by `counterfactual_id` alone. `for_decision(decision_id)` returns all
+of them.
 
 §42 also says: "Track: 30d / 90d / 180d" -- `docs/data_model.md`'s own
 persistent-state table confirms `decision_counterfactuals` is
@@ -46,8 +61,8 @@ decisions" list names "exact execution/trading-cost assumptions" as
 explicitly open and "must not be filled in by convention." Inventing a
 specific field shape now, even one typed `Optional`, would still be
 fabricating a methodology decision no canonical document has made.
-Recording the counterfactual paths themselves at decision time requires
-no such invention and is fully specified; evaluating them at 30/90/180d
+Recording each counterfactual path itself at decision time requires no
+such invention and is fully specified; evaluating it at 30/90/180d
 later is a separate, genuinely blocked concern -- see the checkpoint's
 own "explicit blocker" section for exactly what would need to be
 decided first (see also `docs/DECISION_DISCIPLINE_CHECKPOINT.md` §11.1
@@ -63,7 +78,16 @@ decision-and-execution-context field group on BOTH `decisions` and
 already anticipated this exact reuse when it was first added.
 `validate_decision_execution_context` (made public in that same
 correction for exactly this reason) is reused here rather than
-re-derived.
+re-derived. Each `DecisionCounterfactual` carries its OWN
+`execution_context` (never a context shared across paths), but
+`decision_timestamp` specifically must equal the referenced
+`HumanDecision.execution_context.decision_timestamp` -- a counterfactual
+is an alternative to what could have been done AT the moment the real
+decision was made, so that one instant is anchored, while every other
+execution-context field (market session, executable time, prices,
+liquidity) is free to differ per path and remains honestly `None`
+until a real producer exists, exactly as it does on `HumanDecision`
+itself.
 """
 
 from __future__ import annotations
@@ -90,15 +114,13 @@ def _require_non_blank_optional(name: str, value: Optional[str]) -> None:
 
 @dataclass(frozen=True)
 class DecisionCounterfactual:
-    """The set of alternative paths considered alongside one real,
-    already-recorded `HumanDecision` (the ACTUAL path), per §42.
-
-    One record per decision, holding every counterfactual path
-    considered for it as a tuple -- mirroring how `ThesisVersion.invalidation_conditions`/
-    `ResearchSynthesis.unknowns` are already represented as a tuple
-    within one parent record, rather than as independently-evolving
-    rows, since §42 frames "COUNTERFACTUALS:" as one set produced
-    alongside one ACTUAL decision.
+    """One atomic alternative path considered alongside a real,
+    already-recorded `HumanDecision` (the ACTUAL path), per §42. Many
+    `DecisionCounterfactual`s may reference the same `decision_id` --
+    one per alternative (e.g. "hold", "exit fully", "trim 25%",
+    "benchmark alternative" would be four separate records for one
+    trim decision), each with its own permanent `counterfactual_id`
+    and its own `execution_context`.
 
     No expected-value, opportunity-cost, or outcome-tracking field
     exists on this record -- see the module docstring for exactly why
@@ -114,7 +136,7 @@ class DecisionCounterfactual:
     company_id: str
     security_id: Optional[str]
 
-    counterfactual_paths: tuple[str, ...]
+    counterfactual_path: str
 
     execution_context: DecisionExecutionContext
 
@@ -133,7 +155,7 @@ def _validate_decision_counterfactual_invariants(counterfactual: DecisionCounter
     `__post_init__` and the repository's `add()` so a tampered instance
     is still caught at storage time. Does NOT check anything requiring
     the real referenced `HumanDecision` (existence, cross-consistency,
-    point-in-time ordering) -- that is
+    point-in-time ordering, decision_timestamp anchoring) -- that is
     `InMemoryDecisionCounterfactualRepository.add()`'s job alone."""
     require_timezone_aware("as_of_time", counterfactual.as_of_time)
     require_timezone_aware("detected_at", counterfactual.detected_at)
@@ -147,11 +169,8 @@ def _validate_decision_counterfactual_invariants(counterfactual: DecisionCounter
     if not counterfactual.company_id or not counterfactual.company_id.strip():
         raise ValueError("company_id must be a non-empty string")
 
-    paths = tuple(counterfactual.counterfactual_paths)
-    if not paths or any(not path or not path.strip() for path in paths):
-        raise ValueError(
-            f"counterfactual_paths must be a non-empty tuple of non-empty strings, got {counterfactual.counterfactual_paths!r}"
-        )
+    if not counterfactual.counterfactual_path or not counterfactual.counterfactual_path.strip():
+        raise ValueError("counterfactual_path must be a non-empty string")
 
     if not isinstance(counterfactual.execution_context, DecisionExecutionContext):
         raise ValueError(
@@ -168,7 +187,7 @@ class DecisionCounterfactualRepository(ABC):
     def get(self, counterfactual_id: str) -> Optional[DecisionCounterfactual]: ...
 
     @abstractmethod
-    def for_decision(self, decision_id: str) -> Optional[DecisionCounterfactual]: ...
+    def for_decision(self, decision_id: str) -> tuple[DecisionCounterfactual, ...]: ...
 
     @abstractmethod
     def for_company(self, company_id: str) -> tuple[DecisionCounterfactual, ...]: ...
@@ -177,11 +196,12 @@ class DecisionCounterfactualRepository(ABC):
 class InMemoryDecisionCounterfactualRepository(DecisionCounterfactualRepository):
     """Keyed by permanent `counterfactual_id` -- append-only, matching
     every other Phase 1-9 record and `HumanDecision`'s own precedent.
-    `add()` independently re-validates every local invariant (including
-    the nested `execution_context`'s own invariants, catching a
-    tampered nested `DecisionExecutionContext` exactly as
-    `HumanDecisionRepository` already does for `HumanDecision`), then
-    independently re-verifies:
+    Many records may share the same `decision_id`: uniqueness is by
+    `counterfactual_id` alone, never by `decision_id`. `add()`
+    independently re-validates every local invariant (including the
+    nested `execution_context`'s own invariants, catching a tampered
+    nested `DecisionExecutionContext` exactly as `HumanDecisionRepository`
+    already does for `HumanDecision`), then independently re-verifies:
 
       - the referenced `decision_id` exists in the real
         `HumanDecisionRepository`;
@@ -191,31 +211,24 @@ class InMemoryDecisionCounterfactualRepository(DecisionCounterfactualRepository)
         `_require_matching_entity`-style check elsewhere in this
         codebase);
       - the counterfactual does not predate the real decision it is
-        about (`require_dependent_not_before_dependency`).
-
-    At most one `DecisionCounterfactual` is stored per `decision_id` in
-    this slice (one ledger entry per decision, per the module
-    docstring's own "one record per decision" design) -- `add()`
-    rejects a second entry for the same `decision_id` explicitly,
-    rather than silently allowing an ambiguous "which one is current"
-    state.
+        about (`require_dependent_not_before_dependency`);
+      - `execution_context.decision_timestamp` EQUALS the referenced
+        `HumanDecision.execution_context.decision_timestamp` exactly --
+        a counterfactual is an alternative to what could have been done
+        at the moment the real decision was made, so that one instant
+        is anchored to the real decision's own; every other
+        `execution_context` field is free to differ per path and is
+        not compared here.
     """
 
     def __init__(self, *, human_decisions: HumanDecisionRepository) -> None:
         self._human_decisions = human_decisions
         self._by_id: dict[str, DecisionCounterfactual] = {}
-        self._by_decision_id: dict[str, str] = {}
 
     def add(self, counterfactual: DecisionCounterfactual) -> None:
         if counterfactual.counterfactual_id in self._by_id:
             raise ValueError(
                 f"counterfactual_id {counterfactual.counterfactual_id!r} already exists; counterfactuals are permanent"
-            )
-        if counterfactual.decision_id in self._by_decision_id:
-            raise ValueError(
-                f"decision_id {counterfactual.decision_id!r} already has a DecisionCounterfactual "
-                f"({self._by_decision_id[counterfactual.decision_id]!r}); at most one counterfactual ledger entry is "
-                "recorded per decision"
             )
 
         _validate_decision_counterfactual_invariants(counterfactual)
@@ -233,9 +246,16 @@ class InMemoryDecisionCounterfactualRepository(DecisionCounterfactualRepository)
             dependent_label=f"DecisionCounterfactual {counterfactual.counterfactual_id!r}",
             dependency_label=f"its referenced HumanDecision {decision.decision_id!r}",
         )
+        if counterfactual.execution_context.decision_timestamp != decision.execution_context.decision_timestamp:
+            raise ValueError(
+                f"DecisionCounterfactual {counterfactual.counterfactual_id!r} has execution_context.decision_timestamp "
+                f"{counterfactual.execution_context.decision_timestamp!r}, which does not match its referenced "
+                f"HumanDecision {decision.decision_id!r}'s own execution_context.decision_timestamp "
+                f"{decision.execution_context.decision_timestamp!r} -- a counterfactual is an alternative to what "
+                "could have been done at the moment the real decision was made, so that instant must match exactly"
+            )
 
         self._by_id[counterfactual.counterfactual_id] = counterfactual
-        self._by_decision_id[counterfactual.decision_id] = counterfactual.counterfactual_id
 
     @staticmethod
     def _require_matching_entity(counterfactual: DecisionCounterfactual, decision) -> None:
@@ -259,9 +279,8 @@ class InMemoryDecisionCounterfactualRepository(DecisionCounterfactualRepository)
     def get(self, counterfactual_id: str) -> Optional[DecisionCounterfactual]:
         return self._by_id.get(counterfactual_id)
 
-    def for_decision(self, decision_id: str) -> Optional[DecisionCounterfactual]:
-        counterfactual_id = self._by_decision_id.get(decision_id)
-        return self._by_id.get(counterfactual_id) if counterfactual_id is not None else None
+    def for_decision(self, decision_id: str) -> tuple[DecisionCounterfactual, ...]:
+        return tuple(c for c in self._by_id.values() if c.decision_id == decision_id)
 
     def for_company(self, company_id: str) -> tuple[DecisionCounterfactual, ...]:
         return tuple(c for c in self._by_id.values() if c.company_id == company_id)
