@@ -67,16 +67,39 @@ permanent id.
 
 `Position` now carries its own permanent `position_id` and an explicit
 `portfolio_snapshot_id` reference to its owning `PortfolioSnapshot`,
-and is independently addressable via `PositionRepository`. It carries
-NO point-in-time envelope of its own: `docs/data_model.md`'s own
-PIT-anchor description covers `portfolio_snapshots`/`positions`
-together as ONE shared envelope ("effective_at (snapshot date),
-publicly_available_at"), so a `Position`'s timing is read via its
-`portfolio_snapshot_id` reference to the real, already-stored
-`PortfolioSnapshot` rather than duplicated onto the child record --
-"prefer references over duplicated parent state," per explicit
-instruction, and no canonical requirement names a `Position`-level PIT
-field distinct from its snapshot's own.
+and is independently addressable via `PositionRepository`.
+
+**System-time correction (pre-acceptance):** `Position` was first
+given NO timing fields of its own at all, on the theory that
+`docs/data_model.md`'s shared PIT-anchor description
+("`portfolio_snapshots`/`positions`... effective_at (snapshot date),
+publicly_available_at") meant the whole envelope could be read via
+`portfolio_snapshot_id`. That went too far. `docs/data_model.md` §2.1's
+own `OPERATIONAL_REPLAY_AS_OF(T)` is defined using each record's OWN
+`recorded_at` -- without one on `Position` itself, a `Position`
+backfilled later into an old `PortfolioSnapshot` would be
+indistinguishable from a `Position` this engine actually possessed
+when that snapshot was originally recorded, contaminating historical
+operational replay. `Position` now carries its own `ingested_at`/
+`recorded_at` -- WHEN THIS ENGINE ACTUALLY RECEIVED/PERSISTED this
+specific position record -- while `snapshot_date`/`publicly_available_at`
+(WHAT WAS TRUE, AND PUBLICLY KNOWN, AS OF WHEN) remain on
+`PortfolioSnapshot` alone, reached via `portfolio_snapshot_id`, never
+duplicated onto `Position`. This is the same FACT/system-time split
+`PriceObservation` already draws between its own `trading_date` and
+`ingested_at`/`recorded_at` -- "prefer references over duplicated
+parent state" applies to the WORLD-time half of the envelope, not to
+each record's own, genuinely independent system-time half.
+
+`PositionRepository.add()` additionally enforces
+`position.recorded_at >= snapshot.recorded_at` (system-time-only,
+never a `publicly_available_at` comparison, since `Position` has none
+of its own) -- a `Position` cannot claim to have been recorded by this
+engine before the `PortfolioSnapshot` record it references even
+existed. No stronger equality rule is enforced: a later, legitimately
+backfilled `Position` retains a later `recorded_at` than its snapshot,
+and that visible gap is exactly what makes operational replay
+auditable, not a defect to be hidden.
 
 `position_id` is explicitly NOT continuity: a `Position` in a later
 snapshot representing what might be "the same" economic holding is a
@@ -225,7 +248,16 @@ class Position:
     is simply absent (no `Position` recorded for it in this snapshot),
     not represented as a zero/negative-quantity row (and `Short-enabled
     analysis is not implied by these fields`, `docs/data_model.md` §9.8
-    verbatim, rules out a negative quantity representing a short)."""
+    verbatim, rules out a negative quantity representing a short).
+
+    `ingested_at`/`recorded_at` are this record's OWN system-time
+    envelope -- when this engine actually received/persisted THIS
+    position, independent of `PortfolioSnapshot.publicly_available_at`/
+    `snapshot_date` (what was true, and publicly known, as of when),
+    which remain reachable only via `portfolio_snapshot_id`. No
+    `publicly_available_at` field exists on `Position` at all -- see
+    the module docstring for why duplicating it here was rejected.
+    """
 
     position_id: str
     portfolio_snapshot_id: str
@@ -234,6 +266,9 @@ class Position:
     security_id: str
     quantity: float
     portfolio_weight: Optional[float]
+
+    ingested_at: dt.datetime
+    recorded_at: dt.datetime
 
     def __post_init__(self) -> None:
         _validate_position_invariants(self)
@@ -244,8 +279,11 @@ def _validate_position_invariants(position: Position) -> None:
     fresh from `position`'s own current field values. Shared by
     `__post_init__` and the repository's `add()` so a tampered instance
     is still caught at storage time. Does NOT check anything requiring
-    the real referenced `PortfolioSnapshot` (existence) -- that is
+    the real referenced `PortfolioSnapshot` (existence, or the
+    `recorded_at` dependency ordering against it) -- that is
     `InMemoryPositionRepository.add()`'s job alone."""
+    validate_temporal_fields(ingested_at=position.ingested_at, recorded_at=position.recorded_at)
+
     if not position.position_id or not position.position_id.strip():
         raise ValueError("position_id must be a non-empty string")
     if not position.portfolio_snapshot_id or not position.portfolio_snapshot_id.strip():
@@ -280,6 +318,16 @@ class InMemoryPositionRepository(PositionRepository):
 
       - the referenced `portfolio_snapshot_id` exists in the real
         `PortfolioSnapshotRepository`;
+      - `position.recorded_at >= snapshot.recorded_at` -- a
+        system-time-only dependency check (never a
+        `publicly_available_at` comparison, since `Position` has none
+        of its own): this engine cannot have recorded a `Position`
+        before it recorded the `PortfolioSnapshot` that `Position`
+        references. A later, legitimately backfilled `Position` keeps
+        its own later `recorded_at` -- that gap is never narrowed or
+        hidden, since it is exactly what makes
+        `OPERATIONAL_REPLAY_AS_OF(T)` (`docs/data_model.md` §2.1)
+        auditable;
       - within that SAME snapshot, no other already-stored `Position`
         shares this one's `(company_id, security_id)` pair -- the same
         security may recur across DIFFERENT snapshots freely, since
@@ -308,6 +356,13 @@ class InMemoryPositionRepository(PositionRepository):
             raise ValueError(
                 f"Position {position.position_id!r} references portfolio_snapshot_id "
                 f"{position.portfolio_snapshot_id!r}, which does not exist"
+            )
+        if position.recorded_at < snapshot.recorded_at:
+            raise ValueError(
+                f"Position {position.position_id!r} has recorded_at ({position.recorded_at}) which precedes "
+                f"its referenced PortfolioSnapshot {snapshot.portfolio_snapshot_id!r}'s own recorded_at "
+                f"({snapshot.recorded_at}); this engine cannot have recorded a position before it recorded "
+                "the snapshot that position references"
             )
 
         for existing in self._by_id.values():

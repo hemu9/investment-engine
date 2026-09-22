@@ -27,22 +27,35 @@ Slice 1 (this slice) implements ONLY §44's FACT half:
                                               an Optional, never-computed
                                               portfolio_weight),
                                               referencing its owning
-                                              PortfolioSnapshot by id.
+                                              PortfolioSnapshot by id,
+                                              plus its OWN ingested_at/
+                                              recorded_at system-time
+                                              envelope (no publicly_available_at
+                                              of its own -- that remains
+                                              on PortfolioSnapshot only).
                                               An earlier revision of this
                                               slice made Position an
                                               anonymous value object
-                                              nested inside PortfolioSnapshot;
-                                              this was corrected (see
-                                              snapshot.py's own module
-                                              docstring) because later
-                                              components (causal_driver_exposures,
+                                              nested inside PortfolioSnapshot
+                                              with no timing fields at
+                                              all; both were corrected
+                                              (see snapshot.py's own
+                                              module docstring) because
+                                              later components
+                                              (causal_driver_exposures,
                                               per-position risk_state,
                                               Opportunity Cost, audit
                                               records) need a stable id
                                               to reference the exact
-                                              position record. position_id
-                                              does NOT imply continuity
-                                              across snapshots.
+                                              position record, and
+                                              operational replay
+                                              (docs/data_model.md §2.1)
+                                              needs each Position's own
+                                              recorded_at to distinguish
+                                              a contemporaneous record
+                                              from a later backfill.
+                                              position_id does NOT imply
+                                              continuity across snapshots.
     PositionRepository /
     InMemoryPositionRepository            -- schema + referential
                                               invariants; independently

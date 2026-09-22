@@ -49,11 +49,14 @@ def _make_snapshot(bundle, portfolio_snapshot_id="PS-1", *, snapshot_date=dt.dat
 
 def _make_position(
     bundle, position_id, *, portfolio_snapshot_id="PS-1", company_id="COMPANY-1", security_id="SEC-1",
-    quantity=100.0, portfolio_weight=None,
+    quantity=100.0, portfolio_weight=None, ingested_at=None, recorded_at=None,
 ) -> Position:
+    ingested_at = ingested_at or utc(2025, 6, 1)
+    recorded_at = recorded_at or ingested_at
     position = Position(
         position_id=position_id, portfolio_snapshot_id=portfolio_snapshot_id,
         company_id=company_id, security_id=security_id, quantity=quantity, portfolio_weight=portfolio_weight,
+        ingested_at=ingested_at, recorded_at=recorded_at,
     )
     bundle["positions"].add(position)
     return position
@@ -64,6 +67,7 @@ class PositionConstructionTests(unittest.TestCase):
         defaults = dict(
             position_id="POS-1", portfolio_snapshot_id="PS-1",
             company_id="COMPANY-1", security_id="SEC-1", quantity=100.0, portfolio_weight=None,
+            ingested_at=utc(2025, 6, 1), recorded_at=utc(2025, 6, 1),
         )
         defaults.update(overrides)
         return defaults
@@ -72,6 +76,26 @@ class PositionConstructionTests(unittest.TestCase):
         position = Position(**self._kwargs())
         self.assertEqual(position.quantity, 100.0)
         self.assertIsNone(position.portfolio_weight)
+
+    def test_naive_ingested_at_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            Position(**self._kwargs(ingested_at=dt.datetime(2025, 6, 1)))
+
+    def test_naive_recorded_at_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            Position(**self._kwargs(recorded_at=dt.datetime(2025, 6, 1)))
+
+    def test_recorded_at_before_ingested_at_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            Position(**self._kwargs(ingested_at=utc(2025, 6, 2), recorded_at=utc(2025, 6, 1)))
+
+    def test_recorded_at_equal_to_ingested_at_is_accepted(self) -> None:
+        position = Position(**self._kwargs(ingested_at=utc(2025, 6, 1), recorded_at=utc(2025, 6, 1)))
+        self.assertEqual(position.recorded_at, position.ingested_at)
+
+    def test_recorded_at_after_ingested_at_is_accepted(self) -> None:
+        position = Position(**self._kwargs(ingested_at=utc(2025, 6, 1), recorded_at=utc(2025, 6, 5)))
+        self.assertEqual(position.recorded_at, utc(2025, 6, 5))
 
     def test_blank_position_id_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
@@ -232,7 +256,10 @@ class PositionRepositoryHappyPathTests(unittest.TestCase):
         _make_snapshot(bundle, "PS-1", snapshot_date=dt.date(2025, 6, 1))
         _make_snapshot(bundle, "PS-2", snapshot_date=dt.date(2025, 7, 1))
         p1 = _make_position(bundle, "POS-1", portfolio_snapshot_id="PS-1", company_id="COMPANY-1", security_id="SEC-1")
-        p2 = _make_position(bundle, "POS-2", portfolio_snapshot_id="PS-2", company_id="COMPANY-1", security_id="SEC-1")
+        p2 = _make_position(
+            bundle, "POS-2", portfolio_snapshot_id="PS-2", company_id="COMPANY-1", security_id="SEC-1",
+            ingested_at=utc(2025, 7, 1), recorded_at=utc(2025, 7, 1),
+        )
 
         self.assertNotEqual(p1.position_id, p2.position_id)
         self.assertEqual(bundle["positions"].for_snapshot("PS-1"), (p1,))
@@ -260,12 +287,53 @@ class PositionReferentialIntegrityTests(unittest.TestCase):
             _make_position(bundle, "POS-1", portfolio_snapshot_id="DOES-NOT-EXIST")
 
 
+class PositionSystemTimeIntegrityTests(unittest.TestCase):
+    """`Position.recorded_at`/`ingested_at` vs. its owning
+    `PortfolioSnapshot`'s own `recorded_at` -- the operational-replay
+    PIT correction. See snapshot.py's own module docstring."""
+
+    def test_position_recorded_at_equal_to_snapshot_recorded_at_is_accepted(self) -> None:
+        bundle = _new_bundle()
+        _make_snapshot(bundle, "PS-1", as_of=utc(2025, 6, 1))
+        position = _make_position(
+            bundle, "POS-1", portfolio_snapshot_id="PS-1",
+            ingested_at=utc(2025, 6, 1), recorded_at=utc(2025, 6, 1),
+        )
+        self.assertEqual(position.recorded_at, utc(2025, 6, 1))
+
+    def test_later_backfilled_position_referencing_an_older_snapshot_is_accepted_and_retains_its_own_later_timestamps(self) -> None:
+        # A Position legitimately recorded well after its snapshot (a
+        # backfill) is accepted -- and must retain its own, later
+        # recorded_at rather than being narrowed to the snapshot's, since
+        # that visible gap is exactly what OPERATIONAL_REPLAY_AS_OF(T)
+        # (docs/data_model.md §2.1) needs to distinguish it from a
+        # position this engine actually possessed contemporaneously.
+        bundle = _new_bundle()
+        _make_snapshot(bundle, "PS-1", as_of=utc(2025, 6, 1))
+        position = _make_position(
+            bundle, "POS-1", portfolio_snapshot_id="PS-1",
+            ingested_at=utc(2025, 9, 1), recorded_at=utc(2025, 9, 1),
+        )
+        self.assertEqual(position.recorded_at, utc(2025, 9, 1))
+        self.assertEqual(position.ingested_at, utc(2025, 9, 1))
+
+    def test_position_recorded_at_before_snapshot_recorded_at_is_rejected(self) -> None:
+        bundle = _new_bundle()
+        _make_snapshot(bundle, "PS-1", as_of=utc(2025, 6, 10))
+        with self.assertRaises(ValueError):
+            _make_position(
+                bundle, "POS-1", portfolio_snapshot_id="PS-1",
+                ingested_at=utc(2025, 6, 1), recorded_at=utc(2025, 6, 1),
+            )
+
+
 class PositionRepositoryTamperingTests(unittest.TestCase):
     def _real_position(self, bundle) -> Position:
-        _make_snapshot(bundle, "PS-1")
+        _make_snapshot(bundle, "PS-1", as_of=utc(2025, 6, 1))
         return Position(
             position_id="POS-1", portfolio_snapshot_id="PS-1",
             company_id="COMPANY-1", security_id="SEC-1", quantity=100.0, portfolio_weight=0.08,
+            ingested_at=utc(2025, 6, 1), recorded_at=utc(2025, 6, 1),
         )
 
     def test_repository_rejects_portfolio_snapshot_id_tampered_to_a_missing_snapshot(self) -> None:
@@ -286,6 +354,24 @@ class PositionRepositoryTamperingTests(unittest.TestCase):
         bundle = _new_bundle()
         position = self._real_position(bundle)
         object.__setattr__(position, "company_id", "   ")
+        with self.assertRaises(ValueError):
+            bundle["positions"].add(position)
+
+    def test_repository_rejects_recorded_at_tampered_to_before_ingested_at(self) -> None:
+        bundle = _new_bundle()
+        position = self._real_position(bundle)
+        object.__setattr__(position, "recorded_at", utc(2025, 5, 1))
+        with self.assertRaises(ValueError):
+            bundle["positions"].add(position)
+
+    def test_repository_rejects_recorded_at_tampered_to_before_snapshot_recorded_at(self) -> None:
+        bundle = _new_bundle()
+        position = self._real_position(bundle)
+        # Tamper both fields together so the local (ingested_at <=
+        # recorded_at) invariant still holds -- this isolates the
+        # cross-record dependency-ordering check against the snapshot.
+        object.__setattr__(position, "ingested_at", utc(2025, 5, 1))
+        object.__setattr__(position, "recorded_at", utc(2025, 5, 1))
         with self.assertRaises(ValueError):
             bundle["positions"].add(position)
 
