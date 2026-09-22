@@ -39,6 +39,7 @@ def _assemble(bundle, decision):
     return assemble_thesis_version_comparison(
         decision, thesis_versions=bundle["thesis_versions"], validated_asymmetry_assessments=bundle["validated_asymmetry_assessments"],
         scenario_sets=bundle["scenario_sets"], expectations_interpretations=bundle["interpretations"],
+        expectations_gaps=bundle["expectations_gaps"], research_syntheses=bundle["syntheses"],
     )
 
 

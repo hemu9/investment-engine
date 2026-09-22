@@ -5,39 +5,76 @@ docs/NEXT_COMPONENT_AFTER_THESIS_DESIGN.md.
 Assembles the decision-relevant change context between the two real,
 already-stored `ThesisVersion`s a `HumanDecision` references -- by
 following each version's own `validated_asymmetry_assessment_id` to its
-real `ValidatedAsymmetryAssessment` and `scenario_set_id` to its real
+real `ValidatedAsymmetryAssessment`, `scenario_set_id` to its real
 `ScenarioSet` (and, transitively, that `ScenarioSet`'s own
 `expectations_interpretation_id`, when cited, to its real
-`ExpectationsInterpretation`) -- then diffs the resulting stored state.
-No LLM involvement: every value compared here (`ValidatedAsymmetryOutcome`,
-`MispricingState`, `SurvivalStatus`, `PayoffState`, `invalidation_conditions`,
-per-branch scenario probabilities, and the `ExpectationsInterpretation`'s
-own already-verified `identifiability_status`/`model_applicability`/
-`consensus_status` fields) already exists as a stored, deterministic
-fact one or two reference-hops away; this module only reads and diffs
+`ExpectationsInterpretation` and that interpretation's own
+`expectations_gap_id` to its real `ExpectationsGap`), and
+`research_synthesis_id` to its real `ResearchSynthesis` -- then diffs
+the resulting stored state. No LLM involvement anywhere in this module:
+every value compared here already exists as a stored, deterministic
+fact one or more reference-hops away; this module only reads and diffs
 it, per the user's explicit Slice 2 instruction ("do not use an LLM to
-infer deltas that can be obtained from the version chain").
+infer deltas that can be obtained from the version chain") and the
+second pre-merge correction's explicit instruction not to infer which
+evidence is "important."
 
-`OLD PROBABILITIES`/`NEW PROBABILITIES` and `OLD IMPLIED EXPECTATIONS`/
-`NEW IMPLIED EXPECTATIONS` (ENGINE_SPEC.md §40's own field list; scoped
-into this slice by docs/NEXT_COMPONENT_AFTER_THESIS_DESIGN.md) are
-surfaced as `ScenarioProbabilities`/`ImpliedExpectationsSnapshot`
-below, built strictly from each referenced `ScenarioSet`'s own
-`branches`/`expectations_interpretation_id` -- never inferred,
-estimated, or LLM-summarized. `ImpliedExpectationsSnapshot` deliberately
-omits `ExpectationsInterpretation.interpretation_text`/
+`OLD PROBABILITIES`/`NEW PROBABILITIES` are surfaced as
+`ScenarioProbabilities`, built strictly from each referenced
+`ScenarioSet`'s own `branches`.
+
+`OLD IMPLIED EXPECTATIONS`/`NEW IMPLIED EXPECTATIONS` are surfaced as
+`ImpliedExpectationsSnapshot`, which carries both the
+`ExpectationsInterpretation`'s own copied-and-verified classification
+fields (`identifiability_status`/`model_applicability`/
+`consensus_status`/`treated_as_meaningful_market_expectation`) AND the
+actual reverse-implied-expectation scalars from the real, referenced
+`ExpectationsGap` (`target_variable`/`gap_status`/`solved_variable`/
+`implied_revenue_growth`/`implied_margin`/`implied_terminal_growth`/
+`other_implied_variables`/`consensus_forecast`/`internal_base_case`/
+`implied_vs_consensus`/`implied_vs_internal`) -- the second pre-merge
+correction's fix for a gap in which the first implementation carried
+only classification metadata, never the actual implied expectation
+itself. It deliberately omits `ExpectationsInterpretation.interpretation_text`/
 `potential_mismatch_note` (LLM-authored narrative fields on that
-record) and surfaces only the structured fields that record's own
-module docstring confirms are copied-and-verified facts, never
-LLM-authored, on `ExpectationsInterpretation` itself. A `ScenarioSet`
-with no `expectations_interpretation_id` on file yields an honest
-`None`, not a fabricated placeholder.
+record) and surfaces only fields that are copied-and-verified facts,
+never LLM-authored. A `ScenarioSet` with no `expectations_interpretation_id`
+on file yields an honest `None`, not a fabricated placeholder.
+`interpretation_id`/`expectations_gap_id` are kept for audit
+traceability only and excluded from `implied_expectations_changed`'s
+own comparison (see `_implied_expectations_substance`): two different
+records that reach the identical substantive state are unchanged, not
+changed, merely because a new record id exists.
+
+`NEW INFORMATION` (§40) / Definition of Done item 19 ("decisions
+explicitly identify what new evidence caused the change") is surfaced
+as `NewInformationSnapshot`/`NewInformationDelta`, built strictly from
+each `ThesisVersion`'s own `change_candidate_id`/`research_synthesis_id`
+references and, when a `ResearchSynthesis` exists, its own already-
+stored `findings`/`contradicting_evidence_claim_ids`/`disagreements`/
+`unknowns`/`resolution_conditions` -- reduced to `SynthesisFindingSnapshot`/
+`SynthesisDisagreementSnapshot` (each finding/disagreement's own
+supporting reference ids, never `SynthesisFinding.finding_text`/
+`SynthesisDisagreement.description`/`ResearchSynthesis.synthesis_narrative`,
+which are LLM-authored narrative) plus the two already-atomic string
+tuples. No new evidence ontology is invented: every field here already
+exists on `ResearchSynthesis`/`ThesisVersion` today. `NewInformationDelta`
+is a pure difference over that evidence -- which findings/
+contradicting-claims/disagreements/unknowns/resolution-conditions are
+new versus removed between the two thesis versions -- never a judgment
+about which evidence matters. Findings/disagreements are compared by
+their own supporting-reference content
+(`_finding_content_key`/`_disagreement_content_key`), not by
+`finding_id`/`disagreement_id`/`research_synthesis_id`, since
+`ResearchSynthesizer` mints fresh ids on every synthesis run even when
+the same grounded evidence is cited again.
 
 For a root decision (`HumanDecision.previous_thesis_version_id is
 None`), `assemble_thesis_version_comparison` returns the explicit
 no-predecessor state (`has_predecessor=False`, every `previous_*`/
-`*_changed` field `None`) rather than synthesizing or guessing a prior
-thesis -- per the user's explicit decision #3 on root decisions.
+`*_changed`/`*_delta` field `None`) rather than synthesizing or
+guessing a prior thesis -- per the user's explicit decision #3 on root
+decisions.
 
 Deliberately excludes anything that is not already a stored fact: no
 expected-value delta (Slice 1 already enforces
@@ -51,25 +88,48 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Optional
+from typing import Mapping, Optional
 
 from investment_engine.decision.human_decision import HumanDecision
+from investment_engine.expectations.enums import GapStatus, TargetVariable
+from investment_engine.expectations.expectations_gap import ExpectationsGapRepository
 from investment_engine.expectations.identifiability import IdentifiabilityStatus, ModelApplicabilityStatus
 from investment_engine.forecasts.mispricing import MispricingState
 from investment_engine.forecasts.validated_asymmetry import ValidatedAsymmetryAssessmentRepository, ValidatedAsymmetryOutcome
 from investment_engine.repricing.enums import ValuationConsensusStatus
 from investment_engine.research.expectations import ExpectationsInterpretationRepository
 from investment_engine.research.survival import SurvivalStatus
-from investment_engine.thesis.thesis_version import ThesisVersionRepository
+from investment_engine.research.synthesis import ResearchSynthesisRepository
+from investment_engine.thesis.thesis_version import ThesisVersion, ThesisVersionRepository
 from investment_engine.underwriting.payoff import PayoffState
 from investment_engine.underwriting.scenarios import ScenarioLabel, ScenarioSet, ScenarioSetRepository
 
 __all__ = [
     "ScenarioProbabilities",
     "ImpliedExpectationsSnapshot",
+    "SynthesisFindingSnapshot",
+    "SynthesisDisagreementSnapshot",
+    "SynthesisEvidenceSnapshot",
+    "NewInformationSnapshot",
+    "NewInformationDelta",
     "ThesisVersionComparison",
     "assemble_thesis_version_comparison",
 ]
+
+
+def _require_non_blank_optional(name: str, value: Optional[str]) -> None:
+    if value is not None and not value.strip():
+        raise ValueError(f"{name} must be a non-empty string when present")
+
+
+def _require_non_blank_tuple(name: str, values) -> None:
+    if any(not v or not v.strip() for v in values):
+        raise ValueError(f"{name} must contain only non-empty strings, got {values!r}")
+
+
+def _require_finite_optional(name: str, value) -> None:
+    if value is not None and (not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value)):
+        raise ValueError(f"{name} must be None or a finite number, got {value!r}")
 
 
 @dataclass(frozen=True)
@@ -109,14 +169,19 @@ def _scenario_probabilities(scenario_set: ScenarioSet) -> ScenarioProbabilities:
 
 @dataclass(frozen=True)
 class ImpliedExpectationsSnapshot:
-    """A `ScenarioSet`'s referenced `ExpectationsInterpretation`,
-    reduced to only the fields that record's own module docstring
-    confirms are copied-and-verified facts (never LLM-authored):
-    `identifiability_status`, `model_applicability`, `consensus_status`,
-    and the derived `treated_as_meaningful_market_expectation` property.
-    `interpretation_text`/`potential_mismatch_note` -- genuinely
-    LLM-authored narrative fields on `ExpectationsInterpretation` --
-    are deliberately not surfaced here; this module diffs structured
+    """A `ScenarioSet`'s referenced `ExpectationsInterpretation` AND the
+    real `ExpectationsGap` it in turn references -- §40's `OLD/NEW
+    IMPLIED EXPECTATIONS`. Carries both halves of the real Phase 4
+    result: the interpretation's own copied-and-verified classification
+    (`identifiability_status`/`model_applicability`/`consensus_status`/
+    `treated_as_meaningful_market_expectation`) and the gap's own actual
+    implied-expectation scalars (`target_variable`/`gap_status`/
+    `solved_variable`/`implied_revenue_growth`/`implied_margin`/
+    `implied_terminal_growth`/`other_implied_variables`/
+    `consensus_forecast`/`internal_base_case`/`implied_vs_consensus`/
+    `implied_vs_internal`). `interpretation_text`/`potential_mismatch_note`
+    -- genuinely LLM-authored narrative fields on `ExpectationsInterpretation`
+    -- are deliberately not surfaced here; this module diffs structured
     state, never narrative."""
 
     interpretation_id: str
@@ -125,7 +190,21 @@ class ImpliedExpectationsSnapshot:
     consensus_status: ValuationConsensusStatus
     treated_as_meaningful_market_expectation: bool
 
+    expectations_gap_id: str
+    target_variable: TargetVariable
+    gap_status: GapStatus
+    solved_variable: Optional[TargetVariable]
+    implied_revenue_growth: Optional[float]
+    implied_margin: Optional[float]
+    implied_terminal_growth: Optional[float]
+    other_implied_variables: Mapping[str, float]
+    consensus_forecast: Optional[float]
+    internal_base_case: Optional[float]
+    implied_vs_consensus: Optional[float]
+    implied_vs_internal: Optional[float]
+
     def __post_init__(self) -> None:
+        object.__setattr__(self, "other_implied_variables", dict(self.other_implied_variables))
         _validate_implied_expectations_snapshot_invariants(self)
 
 
@@ -143,15 +222,43 @@ def _validate_implied_expectations_snapshot_invariants(snapshot: ImpliedExpectat
             f"treated_as_meaningful_market_expectation must be a bool, got {snapshot.treated_as_meaningful_market_expectation!r}"
         )
 
+    if not snapshot.expectations_gap_id or not snapshot.expectations_gap_id.strip():
+        raise ValueError("expectations_gap_id must be a non-empty string")
+    if not isinstance(snapshot.target_variable, TargetVariable):
+        raise ValueError(f"target_variable must be a TargetVariable member, got {snapshot.target_variable!r}")
+    if not isinstance(snapshot.gap_status, GapStatus):
+        raise ValueError(f"gap_status must be a GapStatus member, got {snapshot.gap_status!r}")
+    if snapshot.solved_variable is not None and not isinstance(snapshot.solved_variable, TargetVariable):
+        raise ValueError(f"solved_variable must be None or a TargetVariable member, got {snapshot.solved_variable!r}")
+    for name, value in (
+        ("implied_revenue_growth", snapshot.implied_revenue_growth),
+        ("implied_margin", snapshot.implied_margin),
+        ("implied_terminal_growth", snapshot.implied_terminal_growth),
+        ("consensus_forecast", snapshot.consensus_forecast),
+        ("internal_base_case", snapshot.internal_base_case),
+        ("implied_vs_consensus", snapshot.implied_vs_consensus),
+        ("implied_vs_internal", snapshot.implied_vs_internal),
+    ):
+        _require_finite_optional(name, value)
+    if not isinstance(snapshot.other_implied_variables, Mapping):
+        raise ValueError(f"other_implied_variables must be a Mapping, got {type(snapshot.other_implied_variables).__name__}")
+    for key, value in snapshot.other_implied_variables.items():
+        if not isinstance(key, str) or not key.strip():
+            raise ValueError(f"other_implied_variables keys must be non-empty strings, got {key!r}")
+        _require_finite_optional(f"other_implied_variables[{key!r}]", value)
+
 
 def _implied_expectations_substance(snapshot: Optional[ImpliedExpectationsSnapshot]):
     """The comparison-relevant content of a snapshot, excluding its own
-    `interpretation_id` -- two different `ExpectationsInterpretation`
-    records (e.g. Phase 4 re-run between thesis versions) that reach the
-    identical identifiability/applicability/consensus/meaningfulness
-    verdict represent an UNCHANGED implied-expectations state, not a
-    changed one; `interpretation_id` is kept on the snapshot itself only
-    for audit traceability, never as part of what counts as "changed.\""""
+    `interpretation_id`/`expectations_gap_id` -- two different records
+    (e.g. Phase 4 re-run between thesis versions) that reach the
+    identical classification AND the identical implied-expectation
+    scalars represent an UNCHANGED implied-expectations state, not a
+    changed one; the ids are kept on the snapshot itself only for audit
+    traceability, never as part of what counts as "changed." Two
+    records with the same classification but DIFFERENT implied scalars
+    (e.g. `implied_revenue_growth`) DO count as changed -- the scalars
+    are included here precisely so that case is caught."""
     if snapshot is None:
         return None
     return (
@@ -159,11 +266,23 @@ def _implied_expectations_substance(snapshot: Optional[ImpliedExpectationsSnapsh
         snapshot.model_applicability,
         snapshot.consensus_status,
         snapshot.treated_as_meaningful_market_expectation,
+        snapshot.target_variable,
+        snapshot.gap_status,
+        snapshot.solved_variable,
+        snapshot.implied_revenue_growth,
+        snapshot.implied_margin,
+        snapshot.implied_terminal_growth,
+        tuple(sorted(snapshot.other_implied_variables.items())),
+        snapshot.consensus_forecast,
+        snapshot.internal_base_case,
+        snapshot.implied_vs_consensus,
+        snapshot.implied_vs_internal,
     )
 
 
 def _implied_expectations(
-    scenario_set: ScenarioSet, *, expectations_interpretations: ExpectationsInterpretationRepository
+    scenario_set: ScenarioSet, *, expectations_interpretations: ExpectationsInterpretationRepository,
+    expectations_gaps: ExpectationsGapRepository,
 ) -> Optional[ImpliedExpectationsSnapshot]:
     if scenario_set.expectations_interpretation_id is None:
         return None
@@ -173,12 +292,276 @@ def _implied_expectations(
             f"ScenarioSet {scenario_set.scenario_set_id!r} references expectations_interpretation_id "
             f"{scenario_set.expectations_interpretation_id!r}, which does not exist"
         )
+    gap = expectations_gaps.get(interpretation.expectations_gap_id)
+    if gap is None:
+        raise ValueError(
+            f"ExpectationsInterpretation {interpretation.interpretation_id!r} references expectations_gap_id "
+            f"{interpretation.expectations_gap_id!r}, which does not exist"
+        )
     return ImpliedExpectationsSnapshot(
         interpretation_id=interpretation.interpretation_id,
         identifiability_status=interpretation.identifiability_status,
         model_applicability=interpretation.model_applicability,
         consensus_status=interpretation.consensus_status,
         treated_as_meaningful_market_expectation=interpretation.treated_as_meaningful_market_expectation,
+        expectations_gap_id=gap.expectations_gap_id,
+        target_variable=gap.target_variable,
+        gap_status=gap.gap_status,
+        solved_variable=gap.solved_variable,
+        implied_revenue_growth=gap.implied_revenue_growth,
+        implied_margin=gap.implied_margin,
+        implied_terminal_growth=gap.implied_terminal_growth,
+        other_implied_variables=dict(gap.other_implied_variables),
+        consensus_forecast=gap.consensus_forecast,
+        internal_base_case=gap.internal_base_case,
+        implied_vs_consensus=gap.implied_vs_consensus,
+        implied_vs_internal=gap.implied_vs_internal,
+    )
+
+
+@dataclass(frozen=True)
+class SynthesisFindingSnapshot:
+    """One `SynthesisFinding`, reduced to its own supporting reference
+    id tuples -- never `finding_text` (LLM-authored narrative).
+    `finding_id` is kept for audit traceability only and deliberately
+    excluded from the content-based equality `_finding_content_key`
+    uses for comparison: `ResearchSynthesizer` mints a fresh
+    `finding_id` (`f"{run_id}-finding-{n}"`) every time synthesis runs,
+    even when the same grounded evidence is cited again, so comparing
+    by `finding_id` would falsely report unchanged evidence as new."""
+
+    finding_id: str
+    supporting_claim_ids: tuple[str, ...]
+    supporting_causal_edge_ids: tuple[str, ...]
+    supporting_validator_relationship_ids: tuple[str, ...]
+    supporting_challenge_ids: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        for name in ("supporting_claim_ids", "supporting_causal_edge_ids", "supporting_validator_relationship_ids", "supporting_challenge_ids"):
+            object.__setattr__(self, name, tuple(getattr(self, name)))
+        if not self.finding_id or not self.finding_id.strip():
+            raise ValueError("finding_id must be a non-empty string")
+        for name in ("supporting_claim_ids", "supporting_causal_edge_ids", "supporting_validator_relationship_ids", "supporting_challenge_ids"):
+            _require_non_blank_tuple(name, getattr(self, name))
+
+
+def _finding_content_key(finding: SynthesisFindingSnapshot):
+    return (
+        tuple(sorted(finding.supporting_claim_ids)),
+        tuple(sorted(finding.supporting_causal_edge_ids)),
+        tuple(sorted(finding.supporting_validator_relationship_ids)),
+        tuple(sorted(finding.supporting_challenge_ids)),
+    )
+
+
+@dataclass(frozen=True)
+class SynthesisDisagreementSnapshot:
+    """One `SynthesisDisagreement`, reduced to the two edges it
+    connects -- never `description` (LLM-authored narrative).
+    `disagreement_id` is kept for audit traceability only and excluded
+    from `_disagreement_content_key`'s comparison, for the same
+    fresh-id-per-run reason as `SynthesisFindingSnapshot.finding_id`."""
+
+    disagreement_id: str
+    causal_edge_id: str
+    challenge_id: str
+
+    def __post_init__(self) -> None:
+        if not self.disagreement_id or not self.disagreement_id.strip():
+            raise ValueError("disagreement_id must be a non-empty string")
+        if not self.causal_edge_id or not self.causal_edge_id.strip():
+            raise ValueError("causal_edge_id must be a non-empty string")
+        if not self.challenge_id or not self.challenge_id.strip():
+            raise ValueError("challenge_id must be a non-empty string")
+
+
+def _disagreement_content_key(disagreement: SynthesisDisagreementSnapshot):
+    return (disagreement.causal_edge_id, disagreement.challenge_id)
+
+
+@dataclass(frozen=True)
+class SynthesisEvidenceSnapshot:
+    """A `ResearchSynthesis`'s own structured evidence -- never
+    `SynthesisFinding.finding_text`, `SynthesisDisagreement.description`,
+    or `ResearchSynthesis.synthesis_narrative`, all of which are
+    LLM-authored narrative this module does not duplicate or
+    reinterpret. `research_synthesis_id` is kept for audit traceability
+    only and excluded from any "changed" comparison (mirrors
+    `ImpliedExpectationsSnapshot.interpretation_id`)."""
+
+    research_synthesis_id: str
+    findings: tuple[SynthesisFindingSnapshot, ...]
+    contradicting_evidence_claim_ids: tuple[str, ...]
+    disagreements: tuple[SynthesisDisagreementSnapshot, ...]
+    unknowns: tuple[str, ...]
+    resolution_conditions: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "findings", tuple(self.findings))
+        object.__setattr__(self, "contradicting_evidence_claim_ids", tuple(self.contradicting_evidence_claim_ids))
+        object.__setattr__(self, "disagreements", tuple(self.disagreements))
+        object.__setattr__(self, "unknowns", tuple(self.unknowns))
+        object.__setattr__(self, "resolution_conditions", tuple(self.resolution_conditions))
+        _validate_synthesis_evidence_snapshot_invariants(self)
+
+
+def _validate_synthesis_evidence_snapshot_invariants(snapshot: SynthesisEvidenceSnapshot) -> None:
+    if not snapshot.research_synthesis_id or not snapshot.research_synthesis_id.strip():
+        raise ValueError("research_synthesis_id must be a non-empty string")
+    for finding in snapshot.findings:
+        if not isinstance(finding, SynthesisFindingSnapshot):
+            raise ValueError(f"every entry in findings must be a SynthesisFindingSnapshot, got {type(finding).__name__}")
+    for disagreement in snapshot.disagreements:
+        if not isinstance(disagreement, SynthesisDisagreementSnapshot):
+            raise ValueError(f"every entry in disagreements must be a SynthesisDisagreementSnapshot, got {type(disagreement).__name__}")
+    _require_non_blank_tuple("contradicting_evidence_claim_ids", snapshot.contradicting_evidence_claim_ids)
+    _require_non_blank_tuple("unknowns", snapshot.unknowns)
+    _require_non_blank_tuple("resolution_conditions", snapshot.resolution_conditions)
+
+
+def _synthesis_evidence(research_synthesis_id: str, *, research_syntheses: ResearchSynthesisRepository) -> SynthesisEvidenceSnapshot:
+    synthesis = research_syntheses.get(research_synthesis_id)
+    if synthesis is None:
+        raise ValueError(f"research_synthesis_id {research_synthesis_id!r} does not exist")
+    return SynthesisEvidenceSnapshot(
+        research_synthesis_id=synthesis.synthesis_id,
+        findings=tuple(
+            SynthesisFindingSnapshot(
+                finding_id=finding.finding_id,
+                supporting_claim_ids=finding.supporting_claim_ids,
+                supporting_causal_edge_ids=finding.supporting_causal_edge_ids,
+                supporting_validator_relationship_ids=finding.supporting_validator_relationship_ids,
+                supporting_challenge_ids=finding.supporting_challenge_ids,
+            )
+            for finding in synthesis.findings
+        ),
+        contradicting_evidence_claim_ids=tuple(synthesis.contradicting_evidence_claim_ids),
+        disagreements=tuple(
+            SynthesisDisagreementSnapshot(
+                disagreement_id=disagreement.disagreement_id,
+                causal_edge_id=disagreement.causal_edge_id,
+                challenge_id=disagreement.challenge_id,
+            )
+            for disagreement in synthesis.disagreements
+        ),
+        unknowns=tuple(synthesis.unknowns),
+        resolution_conditions=tuple(synthesis.resolution_conditions),
+    )
+
+
+@dataclass(frozen=True)
+class NewInformationSnapshot:
+    """§40's `NEW INFORMATION`, per Definition of Done item 19
+    ("decisions explicitly identify what new evidence caused the
+    change") -- built strictly from a `ThesisVersion`'s own
+    `change_candidate_id`/`research_synthesis_id` references. No new
+    evidence ontology is invented: both fields already exist on
+    `ThesisVersion` today."""
+
+    change_candidate_id: Optional[str]
+    synthesis_evidence: Optional[SynthesisEvidenceSnapshot]
+
+    def __post_init__(self) -> None:
+        _require_non_blank_optional("change_candidate_id", self.change_candidate_id)
+        if self.synthesis_evidence is not None and not isinstance(self.synthesis_evidence, SynthesisEvidenceSnapshot):
+            raise ValueError(f"synthesis_evidence must be None or a SynthesisEvidenceSnapshot, got {type(self.synthesis_evidence).__name__}")
+
+
+def _new_information(thesis: ThesisVersion, *, research_syntheses: ResearchSynthesisRepository) -> NewInformationSnapshot:
+    synthesis_evidence = None
+    if thesis.research_synthesis_id is not None:
+        synthesis_evidence = _synthesis_evidence(thesis.research_synthesis_id, research_syntheses=research_syntheses)
+    return NewInformationSnapshot(change_candidate_id=thesis.change_candidate_id, synthesis_evidence=synthesis_evidence)
+
+
+@dataclass(frozen=True)
+class NewInformationDelta:
+    """The deterministic view of what changed between two
+    `NewInformationSnapshot`s. Never a judgment about which evidence is
+    "important" -- purely which items are present on one side and not
+    the other. A missing `ResearchSynthesis` on either side is treated
+    as an empty evidence set for this diff (an honest reflection of "no
+    evidence recorded there," not an inferred value).
+    `new_findings`/`removed_findings` and
+    `new_disagreements`/`removed_disagreements` are compared by their
+    own underlying supporting-reference content
+    (`_finding_content_key`/`_disagreement_content_key`), never by
+    `finding_id`/`disagreement_id` or by `research_synthesis_id` --
+    `ResearchSynthesizer` mints fresh ids every synthesis run, so
+    id-based comparison would falsely report unchanged evidence as new
+    whenever a new (but content-identical) synthesis is stored."""
+
+    change_candidate_id_changed: bool
+    new_findings: tuple[SynthesisFindingSnapshot, ...]
+    removed_findings: tuple[SynthesisFindingSnapshot, ...]
+    new_contradicting_evidence_claim_ids: tuple[str, ...]
+    removed_contradicting_evidence_claim_ids: tuple[str, ...]
+    new_disagreements: tuple[SynthesisDisagreementSnapshot, ...]
+    removed_disagreements: tuple[SynthesisDisagreementSnapshot, ...]
+    new_unknowns: tuple[str, ...]
+    resolved_unknowns: tuple[str, ...]
+    new_resolution_conditions: tuple[str, ...]
+    removed_resolution_conditions: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        for name in (
+            "new_findings", "removed_findings",
+            "new_contradicting_evidence_claim_ids", "removed_contradicting_evidence_claim_ids",
+            "new_disagreements", "removed_disagreements",
+            "new_unknowns", "resolved_unknowns",
+            "new_resolution_conditions", "removed_resolution_conditions",
+        ):
+            object.__setattr__(self, name, tuple(getattr(self, name)))
+        if not isinstance(self.change_candidate_id_changed, bool):
+            raise ValueError(f"change_candidate_id_changed must be a bool, got {self.change_candidate_id_changed!r}")
+        for finding in self.new_findings + self.removed_findings:
+            if not isinstance(finding, SynthesisFindingSnapshot):
+                raise ValueError(f"new_findings/removed_findings must contain only SynthesisFindingSnapshot, got {type(finding).__name__}")
+        for disagreement in self.new_disagreements + self.removed_disagreements:
+            if not isinstance(disagreement, SynthesisDisagreementSnapshot):
+                raise ValueError(
+                    f"new_disagreements/removed_disagreements must contain only SynthesisDisagreementSnapshot, got "
+                    f"{type(disagreement).__name__}"
+                )
+
+
+def _new_and_removed(current_items, previous_items, content_key):
+    previous_keys = {content_key(item) for item in previous_items}
+    current_keys = {content_key(item) for item in current_items}
+    new_items = tuple(item for item in current_items if content_key(item) not in previous_keys)
+    removed_items = tuple(item for item in previous_items if content_key(item) not in current_keys)
+    return new_items, removed_items
+
+
+def _new_information_delta(current: NewInformationSnapshot, previous: NewInformationSnapshot) -> NewInformationDelta:
+    current_evidence = current.synthesis_evidence
+    previous_evidence = previous.synthesis_evidence
+
+    current_findings = current_evidence.findings if current_evidence is not None else ()
+    previous_findings = previous_evidence.findings if previous_evidence is not None else ()
+    new_findings, removed_findings = _new_and_removed(current_findings, previous_findings, _finding_content_key)
+
+    current_disagreements = current_evidence.disagreements if current_evidence is not None else ()
+    previous_disagreements = previous_evidence.disagreements if previous_evidence is not None else ()
+    new_disagreements, removed_disagreements = _new_and_removed(current_disagreements, previous_disagreements, _disagreement_content_key)
+
+    current_contradicting = set(current_evidence.contradicting_evidence_claim_ids) if current_evidence is not None else set()
+    previous_contradicting = set(previous_evidence.contradicting_evidence_claim_ids) if previous_evidence is not None else set()
+    current_unknowns = set(current_evidence.unknowns) if current_evidence is not None else set()
+    previous_unknowns = set(previous_evidence.unknowns) if previous_evidence is not None else set()
+    current_resolution_conditions = set(current_evidence.resolution_conditions) if current_evidence is not None else set()
+    previous_resolution_conditions = set(previous_evidence.resolution_conditions) if previous_evidence is not None else set()
+
+    return NewInformationDelta(
+        change_candidate_id_changed=current.change_candidate_id != previous.change_candidate_id,
+        new_findings=new_findings, removed_findings=removed_findings,
+        new_contradicting_evidence_claim_ids=tuple(sorted(current_contradicting - previous_contradicting)),
+        removed_contradicting_evidence_claim_ids=tuple(sorted(previous_contradicting - current_contradicting)),
+        new_disagreements=new_disagreements, removed_disagreements=removed_disagreements,
+        new_unknowns=tuple(sorted(current_unknowns - previous_unknowns)),
+        resolved_unknowns=tuple(sorted(previous_unknowns - current_unknowns)),
+        new_resolution_conditions=tuple(sorted(current_resolution_conditions - previous_resolution_conditions)),
+        removed_resolution_conditions=tuple(sorted(previous_resolution_conditions - current_resolution_conditions)),
     )
 
 
@@ -187,19 +570,22 @@ class ThesisVersionComparison:
     """The deterministic diff between a `HumanDecision`'s
     `current_thesis_version_id` and its optional
     `previous_thesis_version_id`, both resolved to their real, stored
-    `ThesisVersion`/`ValidatedAsymmetryAssessment`/`ScenarioSet`
+    `ThesisVersion`/`ValidatedAsymmetryAssessment`/`ScenarioSet`/
+    `ExpectationsInterpretation`/`ExpectationsGap`/`ResearchSynthesis`
     objects.
 
-    Two fields may legitimately be `None` even when `has_predecessor`
+    Three fields may legitimately be `None` even when `has_predecessor`
     is `True`: `previous_payoff_state` (a stored
     `ValidatedAsymmetryAssessment` may itself have `payoff_state=None`
     -- a `PAYOFF_INDETERMINATE_OR_MISSING` refusal is a valid, stored
-    outcome) and `previous_implied_expectations`/
-    `current_implied_expectations` (a `ScenarioSet` may legitimately
-    have no `expectations_interpretation_id` on file at all -- this is
-    independent of whether a predecessor exists). Every other
-    `previous_*`/`*_changed` field is `None` if and only if
-    `has_predecessor` is `False`.
+    outcome), `previous_implied_expectations`/`current_implied_expectations`
+    (a `ScenarioSet` may legitimately have no `expectations_interpretation_id`
+    on file at all -- this is independent of whether a predecessor
+    exists), and `NewInformationSnapshot.synthesis_evidence` nested
+    inside `current_new_information`/`previous_new_information` (a
+    `ThesisVersion` may legitimately have no `research_synthesis_id`).
+    Every other `previous_*`/`*_changed`/`*_delta` field is `None` if
+    and only if `has_predecessor` is `False`.
     """
 
     current_thesis_version_id: str
@@ -229,6 +615,10 @@ class ThesisVersionComparison:
     current_implied_expectations: Optional[ImpliedExpectationsSnapshot]
     previous_implied_expectations: Optional[ImpliedExpectationsSnapshot]
     implied_expectations_changed: Optional[bool]
+
+    current_new_information: NewInformationSnapshot
+    previous_new_information: Optional[NewInformationSnapshot]
+    new_information_delta: Optional[NewInformationDelta]
 
     current_invalidation_conditions: tuple[str, ...]
     previous_invalidation_conditions: Optional[tuple[str, ...]]
@@ -265,6 +655,10 @@ def _validate_comparison_invariants(comparison: ThesisVersionComparison) -> None
             f"current_scenario_probabilities must be a ScenarioProbabilities, got "
             f"{type(comparison.current_scenario_probabilities).__name__}"
         )
+    if not isinstance(comparison.current_new_information, NewInformationSnapshot):
+        raise ValueError(
+            f"current_new_information must be a NewInformationSnapshot, got {type(comparison.current_new_information).__name__}"
+        )
     if not comparison.current_invalidation_conditions or any(
         not c or not c.strip() for c in comparison.current_invalidation_conditions
     ):
@@ -291,12 +685,24 @@ def _validate_comparison_invariants(comparison: ThesisVersionComparison) -> None
             f"{type(comparison.previous_scenario_probabilities).__name__}"
         )
 
+    if comparison.previous_new_information is not None and not isinstance(comparison.previous_new_information, NewInformationSnapshot):
+        raise ValueError(
+            f"previous_new_information must be None or a NewInformationSnapshot, got "
+            f"{type(comparison.previous_new_information).__name__}"
+        )
+    if comparison.new_information_delta is not None and not isinstance(comparison.new_information_delta, NewInformationDelta):
+        raise ValueError(
+            f"new_information_delta must be None or a NewInformationDelta, got {type(comparison.new_information_delta).__name__}"
+        )
+
     required_when_has_predecessor = (
         ("previous_thesis_version_id", comparison.previous_thesis_version_id),
         ("previous_validated_asymmetry_outcome", comparison.previous_validated_asymmetry_outcome),
         ("previous_mispricing_state", comparison.previous_mispricing_state),
         ("previous_survival_state", comparison.previous_survival_state),
         ("previous_scenario_probabilities", comparison.previous_scenario_probabilities),
+        ("previous_new_information", comparison.previous_new_information),
+        ("new_information_delta", comparison.new_information_delta),
         ("previous_invalidation_conditions", comparison.previous_invalidation_conditions),
         ("validated_asymmetry_outcome_changed", comparison.validated_asymmetry_outcome_changed),
         ("mispricing_state_changed", comparison.mispricing_state_changed),
@@ -330,12 +736,15 @@ def assemble_thesis_version_comparison(
     validated_asymmetry_assessments: ValidatedAsymmetryAssessmentRepository,
     scenario_sets: ScenarioSetRepository,
     expectations_interpretations: ExpectationsInterpretationRepository,
+    expectations_gaps: ExpectationsGapRepository,
+    research_syntheses: ResearchSynthesisRepository,
 ) -> ThesisVersionComparison:
     """Pure and deterministic: resolves `decision`'s two `ThesisVersion`
-    references and each one's own referenced `ValidatedAsymmetryAssessment`
-    and `ScenarioSet` (and, transitively, that `ScenarioSet`'s own
-    `ExpectationsInterpretation`, when cited), then diffs the resulting
-    real, stored state. Independently re-verifies existence of every
+    references and each one's own referenced `ValidatedAsymmetryAssessment`,
+    `ScenarioSet` (and, transitively, that `ScenarioSet`'s own
+    `ExpectationsInterpretation`/`ExpectationsGap`, when cited), and
+    `ResearchSynthesis` (when cited), then diffs the resulting real,
+    stored state. Independently re-verifies existence of every
     reference it resolves rather than assuming `decision` was
     constructed through a repository that already checked this --
     mirroring every other cross-reference resolution in this codebase.
@@ -359,7 +768,10 @@ def assemble_thesis_version_comparison(
             f"{current_thesis.scenario_set_id!r}, which does not exist"
         )
     current_probabilities = _scenario_probabilities(current_scenario_set)
-    current_implied = _implied_expectations(current_scenario_set, expectations_interpretations=expectations_interpretations)
+    current_implied = _implied_expectations(
+        current_scenario_set, expectations_interpretations=expectations_interpretations, expectations_gaps=expectations_gaps,
+    )
+    current_new_information = _new_information(current_thesis, research_syntheses=research_syntheses)
 
     if decision.previous_thesis_version_id is None:
         return ThesisVersionComparison(
@@ -384,6 +796,9 @@ def assemble_thesis_version_comparison(
             current_implied_expectations=current_implied,
             previous_implied_expectations=None,
             implied_expectations_changed=None,
+            current_new_information=current_new_information,
+            previous_new_information=None,
+            new_information_delta=None,
             current_invalidation_conditions=current_thesis.invalidation_conditions,
             previous_invalidation_conditions=None,
             invalidation_conditions_added=None,
@@ -409,7 +824,10 @@ def assemble_thesis_version_comparison(
             f"{previous_thesis.scenario_set_id!r}, which does not exist"
         )
     previous_probabilities = _scenario_probabilities(previous_scenario_set)
-    previous_implied = _implied_expectations(previous_scenario_set, expectations_interpretations=expectations_interpretations)
+    previous_implied = _implied_expectations(
+        previous_scenario_set, expectations_interpretations=expectations_interpretations, expectations_gaps=expectations_gaps,
+    )
+    previous_new_information = _new_information(previous_thesis, research_syntheses=research_syntheses)
 
     current_conditions = tuple(current_thesis.invalidation_conditions)
     previous_conditions = tuple(previous_thesis.invalidation_conditions)
@@ -436,6 +854,9 @@ def assemble_thesis_version_comparison(
         current_implied_expectations=current_implied,
         previous_implied_expectations=previous_implied,
         implied_expectations_changed=_implied_expectations_substance(current_implied) != _implied_expectations_substance(previous_implied),
+        current_new_information=current_new_information,
+        previous_new_information=previous_new_information,
+        new_information_delta=_new_information_delta(current_new_information, previous_new_information),
         current_invalidation_conditions=current_conditions,
         previous_invalidation_conditions=previous_conditions,
         invalidation_conditions_added=tuple(sorted(set(current_conditions) - set(previous_conditions))),

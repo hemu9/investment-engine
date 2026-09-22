@@ -13,29 +13,75 @@ import unittest
 from investment_engine.decision import (
     DecisionAction,
     ImpliedExpectationsSnapshot,
+    NewInformationDelta,
+    NewInformationSnapshot,
     ScenarioProbabilities,
+    SynthesisEvidenceSnapshot,
     ThesisVersionComparison,
     assemble_thesis_version_comparison,
 )
+from investment_engine.expectations.enums import GapStatus, TargetVariable
 from investment_engine.forecasts import CatalystAlignmentState, ConfirmabilityState, MispricingState, ValidatedAsymmetryAssessment
 from investment_engine.forecasts.validated_asymmetry import ClassificationRefusalReason, ValidatedAsymmetryClass, ValidatedAsymmetryOutcome, classify_validated_asymmetry
 from investment_engine.repricing.enums import ValuationConsensusStatus
-from investment_engine.research import SurvivalStatus
+from investment_engine.research import ResearchSynthesizer, SurvivalStatus
 from investment_engine.research.validation import ValidationDimension, resolve_validation_profile
 from investment_engine.underwriting import PayoffState
 from tests.decision.fixtures import make_human_decision, new_decision_bundle, utc
+from tests.expectations.fixtures import add_metric, add_price
 from tests.forecasts.fixtures_validated_asymmetry import make_survival_assessment
 from tests.forecasts.test_validated_asymmetry_assessment import _build_full_validated_asymmetry_case, _make_assessment
-from tests.research.adversarial_fixtures import make_expectations_interpretation, solve_gap
+from tests.research.adversarial_fixtures import _assumptions, make_expectations_interpretation, solve_gap
+from tests.research.causal_fixtures import add_fact_claim
 from tests.thesis.fixtures import make_thesis_version
 from tests.thesis.test_thesis_version import _build_minimal_thesis_ingredients
 from tests.underwriting.fixtures import make_bull_base_bear_branches, make_payoff_assessment, make_ready_causal_analysis, make_scenario_set
+
+
+def _synthesize(bundle, run_id, *, causal_analysis_id, claims, as_of, findings=(), contradicting_evidence_claim_ids=(), unknowns=(), resolution_conditions=()):
+    """Builds a real `ResearchSynthesis` via the real `ResearchSynthesizer`
+    -- never a hand-built stand-in -- with a semantic_fn that returns
+    exactly the caller-supplied raw findings/contradicting-evidence/
+    unknowns/resolution-conditions, matching
+    tests/thesis/test_thesis_golden_cases.py's own `_synthesize`
+    precedent, parameterized here so tests can inject real, grounded
+    evidence."""
+    analysis = bundle["analyses"].get(causal_analysis_id)
+    synthesizer = ResearchSynthesizer(
+        syntheses=bundle["syntheses"],
+        semantic_fn=lambda inputs: {
+            "findings": list(findings), "disagreements": [], "unknowns": list(unknowns),
+            "resolution_conditions": list(resolution_conditions),
+            "contradicting_evidence_claim_ids": list(contradicting_evidence_claim_ids),
+            "synthesis_narrative": None,
+        },
+    )
+    result = synthesizer.synthesize(
+        analysis, claims=claims, as_of=as_of, detected_at=as_of, run_id=run_id,
+        methodology_version="methodology_v2.2", model_name="test-llm", model_version="v1", prompt_version="p1",
+    )
+    assert not result.rejected_items, f"unexpected rejections in test fixture: {result.rejected_items!r}"
+    return result.synthesis
+
+
+def _minimal_implied_expectations_snapshot(**overrides) -> ImpliedExpectationsSnapshot:
+    defaults = dict(
+        interpretation_id="EI-1", identifiability_status=None, model_applicability=None,
+        consensus_status=ValuationConsensusStatus.NOT_YET_ASSESSED, treated_as_meaningful_market_expectation=False,
+        expectations_gap_id="GAP-1", target_variable=TargetVariable.REVENUE_GROWTH, gap_status=GapStatus.INSUFFICIENT_EVIDENCE,
+        solved_variable=None, implied_revenue_growth=None, implied_margin=None, implied_terminal_growth=None,
+        other_implied_variables={}, consensus_forecast=None, internal_base_case=None,
+        implied_vs_consensus=None, implied_vs_internal=None,
+    )
+    defaults.update(overrides)
+    return ImpliedExpectationsSnapshot(**defaults)
 
 
 def _assemble(bundle, decision):
     return assemble_thesis_version_comparison(
         decision, thesis_versions=bundle["thesis_versions"], validated_asymmetry_assessments=bundle["validated_asymmetry_assessments"],
         scenario_sets=bundle["scenario_sets"], expectations_interpretations=bundle["interpretations"],
+        expectations_gaps=bundle["expectations_gaps"], research_syntheses=bundle["syntheses"],
     )
 
 
@@ -173,6 +219,11 @@ class RootDecisionComparisonTests(unittest.TestCase):
         self.assertEqual(comparison.current_scenario_probabilities, ScenarioProbabilities(0.25, 0.5, 0.25))
         self.assertIsNone(comparison.current_implied_expectations)
         self.assertEqual(comparison.current_invalidation_conditions, ("Demand does not materialize.",))
+
+        self.assertIsNone(comparison.previous_new_information)
+        self.assertIsNone(comparison.new_information_delta)
+        self.assertIsNone(comparison.current_new_information.change_candidate_id)
+        self.assertIsNone(comparison.current_new_information.synthesis_evidence)
 
 
 class ChangedThesisComparisonTests(unittest.TestCase):
@@ -412,6 +463,227 @@ class ImpliedExpectationsComparisonTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _assemble(bundle, decision)
 
+    def test_same_classification_different_implied_scalar_is_reported_as_changed(self):
+        # The regression case the first implementation of this
+        # correction would have missed if implied_expectations_changed
+        # compared only identifiability/applicability/consensus: two
+        # real ExpectationsGaps that reach the IDENTICAL classification
+        # but solve to a genuinely DIFFERENT implied_revenue_growth must
+        # still be reported as changed.
+        bundle = new_decision_bundle()
+        gap1 = solve_gap(bundle, as_of=utc(2025, 3, 3))
+        old_interpretation = make_expectations_interpretation(bundle, "EI-OLD", gap1, as_of_time=utc(2025, 3, 3))
+
+        engine_bundle = bundle["engine_bundle"]
+        add_metric(engine_bundle, "OBS-REVENUE-2", "REVENUE", "COMPANY-2", 1050.0, effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1))
+        add_metric(engine_bundle, "OBS-NET-DEBT-2", "NET_DEBT", "COMPANY-2", 500.0, effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1))
+        add_metric(engine_bundle, "OBS-SHARES-2", "DILUTED_SHARES_OUTSTANDING", "COMPANY-2", 100.0, effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1))
+        add_price(engine_bundle, "OBS-PRICE-2", "SEC-2", dt.date(2025, 3, 1), 34.42857142857142, publicly_available_at=utc(2025, 3, 1, 21))
+        gap2 = bundle["reverse_dcf_engine"].evaluate(company_id="COMPANY-2", security_id="SEC-2", as_of=utc(2025, 3, 3), assumptions=_assumptions())
+        # A second, real, independently-solved gap -- deliberately
+        # wrapped in an interpretation for COMPANY-1/SEC-1 (the
+        # ExpectationsInterpretationRepository does not require an
+        # interpretation's company/security to match its own cited
+        # gap's) purely so it can be referenced by a COMPANY-1
+        # ScenarioSet in this test; the reverse-DCF solve itself is
+        # entirely real.
+        new_interpretation = make_expectations_interpretation(
+            bundle, "EI-NEW", gap2, as_of_time=utc(2025, 3, 4), company_id="COMPANY-1", security_id="SEC-1",
+        )
+        self.assertEqual(old_interpretation.identifiability_status, new_interpretation.identifiability_status)
+        self.assertEqual(old_interpretation.model_applicability, new_interpretation.model_applicability)
+        self.assertEqual(old_interpretation.consensus_status, new_interpretation.consensus_status)
+        self.assertNotEqual(gap1.implied_revenue_growth, gap2.implied_revenue_growth)
+
+        old_thesis = _build_root_ingredients(
+            bundle, as_of=utc(2025, 3, 10), expectations_interpretation_id="EI-OLD", base_as_of=utc(2025, 3, 5),
+        )
+        _build_refused_thesis_ingredients(
+            bundle, ca_id="CA-NEW", ss_id="SS-NEW", survival_id="SURV-NEW", vaa_id="VAA-NEW", as_of=utc(2025, 3, 16),
+            expectations_interpretation_id="EI-NEW", base_as_of=utc(2025, 3, 11),
+        )
+        new_thesis = make_thesis_version(
+            bundle, "TV-NEW", thesis_id="THESIS-1",
+            scenario_set_id="SS-NEW", validated_asymmetry_assessment_id="VAA-NEW",
+            invalidation_conditions=("Demand does not materialize.",), as_of=utc(2025, 3, 16),
+        )
+        decision = make_human_decision(
+            bundle, "DEC-1", current_thesis_version_id=new_thesis.thesis_version_id,
+            previous_thesis_version_id=old_thesis.thesis_version_id, as_of=utc(2025, 3, 17),
+        )
+
+        comparison = _assemble(bundle, decision)
+
+        self.assertEqual(comparison.previous_implied_expectations.implied_revenue_growth, gap1.implied_revenue_growth)
+        self.assertEqual(comparison.current_implied_expectations.implied_revenue_growth, gap2.implied_revenue_growth)
+        self.assertEqual(
+            comparison.previous_implied_expectations.identifiability_status,
+            comparison.current_implied_expectations.identifiability_status,
+        )
+        self.assertTrue(comparison.implied_expectations_changed)
+
+
+class NewInformationComparisonTests(unittest.TestCase):
+    """§40's `NEW INFORMATION` / Definition of Done item 19."""
+
+    def _finding(self, text: str, claim_id: str) -> dict:
+        return {
+            "finding_text": text, "supporting_claim_ids": [claim_id],
+            "supporting_causal_edge_ids": [], "supporting_validator_relationship_ids": [], "supporting_challenge_ids": [],
+        }
+
+    def test_new_grounded_finding_and_contradicting_evidence_are_surfaced(self):
+        bundle = new_decision_bundle()
+        _build_refused_thesis_ingredients(
+            bundle, ca_id="CA-EVID", ss_id="SS-EVID", survival_id="SURV-EVID", vaa_id="VAA-EVID",
+            as_of=utc(2025, 4, 8), base_as_of=utc(2025, 4, 1),
+        )
+        claim1 = bundle["claims"].get("CA-EVID-CLAIM-1")
+        claim2 = add_fact_claim(bundle, "CA-EVID-CLAIM-2", "CA-EVID-DOC-2", "Contradicting evidence text.", publicly_available_at=utc(2025, 4, 6))
+        claim3 = add_fact_claim(bundle, "CA-EVID-CLAIM-3", "CA-EVID-DOC-3", "New grounded finding text.", publicly_available_at=utc(2025, 4, 6))
+
+        rs_old = _synthesize(
+            bundle, "RS-OLD", causal_analysis_id="CA-EVID", claims=[claim1], as_of=utc(2025, 4, 7),
+            findings=[self._finding("Initial finding.", claim1.claim_id)],
+            unknowns=["Whether demand persists."], resolution_conditions=["Confirm next quarter's bookings."],
+        )
+        rs_new = _synthesize(
+            bundle, "RS-NEW", causal_analysis_id="CA-EVID", claims=[claim1, claim2, claim3], as_of=utc(2025, 4, 9),
+            findings=[self._finding("Initial finding.", claim1.claim_id), self._finding("New grounded finding.", claim3.claim_id)],
+            contradicting_evidence_claim_ids=[claim2.claim_id],
+            unknowns=["Whether demand persists.", "New unknown."], resolution_conditions=["Confirm next quarter's bookings."],
+        )
+        # Same ScenarioSet/ValidatedAsymmetryAssessment on both sides --
+        # isolates the NEW INFORMATION delta from any classification/
+        # probability change.
+        tv_old = make_thesis_version(
+            bundle, "TV-OLD", thesis_id="THESIS-EVID", scenario_set_id="SS-EVID", validated_asymmetry_assessment_id="VAA-EVID",
+            research_synthesis_id=rs_old.synthesis_id, as_of=utc(2025, 4, 8),
+        )
+        tv_new = make_thesis_version(
+            bundle, "TV-NEW", thesis_id="THESIS-EVID", scenario_set_id="SS-EVID", validated_asymmetry_assessment_id="VAA-EVID",
+            research_synthesis_id=rs_new.synthesis_id, as_of=utc(2025, 4, 10),
+        )
+        decision = make_human_decision(
+            bundle, "DEC-1", current_thesis_version_id=tv_new.thesis_version_id, previous_thesis_version_id=tv_old.thesis_version_id,
+            as_of=utc(2025, 4, 11),
+        )
+
+        comparison = _assemble(bundle, decision)
+        delta = comparison.new_information_delta
+
+        self.assertFalse(comparison.validated_asymmetry_outcome_changed)
+        self.assertFalse(comparison.scenario_probabilities_changed)
+
+        self.assertEqual(len(delta.new_findings), 1)
+        self.assertEqual(delta.new_findings[0].supporting_claim_ids, (claim3.claim_id,))
+        self.assertEqual(delta.removed_findings, ())
+        self.assertEqual(delta.new_contradicting_evidence_claim_ids, (claim2.claim_id,))
+        self.assertEqual(delta.removed_contradicting_evidence_claim_ids, ())
+        self.assertEqual(delta.new_unknowns, ("New unknown.",))
+        self.assertEqual(delta.new_resolution_conditions, ())
+
+    def test_unchanged_evidence_is_not_falsely_reported_changed_despite_a_new_synthesis_id(self):
+        bundle = new_decision_bundle()
+        _build_refused_thesis_ingredients(
+            bundle, ca_id="CA-SAME", ss_id="SS-SAME", survival_id="SURV-SAME", vaa_id="VAA-SAME",
+            as_of=utc(2025, 5, 8), base_as_of=utc(2025, 5, 1),
+        )
+        claim1 = bundle["claims"].get("CA-SAME-CLAIM-1")
+
+        rs_a = _synthesize(
+            bundle, "RS-A", causal_analysis_id="CA-SAME", claims=[claim1], as_of=utc(2025, 5, 7),
+            findings=[self._finding("F.", claim1.claim_id)],
+        )
+        rs_b = _synthesize(
+            bundle, "RS-B", causal_analysis_id="CA-SAME", claims=[claim1], as_of=utc(2025, 5, 9),
+            findings=[self._finding("F, rephrased -- same underlying claim.", claim1.claim_id)],
+        )
+        self.assertNotEqual(rs_a.synthesis_id, rs_b.synthesis_id)
+        self.assertNotEqual(rs_a.findings[0].finding_id, rs_b.findings[0].finding_id)
+
+        tv_old = make_thesis_version(
+            bundle, "TV-OLD", thesis_id="THESIS-SAME", scenario_set_id="SS-SAME", validated_asymmetry_assessment_id="VAA-SAME",
+            research_synthesis_id=rs_a.synthesis_id, as_of=utc(2025, 5, 8),
+        )
+        tv_new = make_thesis_version(
+            bundle, "TV-NEW", thesis_id="THESIS-SAME", scenario_set_id="SS-SAME", validated_asymmetry_assessment_id="VAA-SAME",
+            research_synthesis_id=rs_b.synthesis_id, as_of=utc(2025, 5, 10),
+        )
+        decision = make_human_decision(
+            bundle, "DEC-1", current_thesis_version_id=tv_new.thesis_version_id, previous_thesis_version_id=tv_old.thesis_version_id,
+            as_of=utc(2025, 5, 11),
+        )
+
+        comparison = _assemble(bundle, decision)
+
+        self.assertNotEqual(
+            comparison.current_new_information.synthesis_evidence.research_synthesis_id,
+            comparison.previous_new_information.synthesis_evidence.research_synthesis_id,
+        )
+        self.assertEqual(comparison.new_information_delta.new_findings, ())
+        self.assertEqual(comparison.new_information_delta.removed_findings, ())
+
+    def test_synthesis_absent_on_current_side_only_is_handled_honestly(self):
+        bundle = new_decision_bundle()
+        _build_refused_thesis_ingredients(
+            bundle, ca_id="CA-ABS", ss_id="SS-ABS", survival_id="SURV-ABS", vaa_id="VAA-ABS",
+            as_of=utc(2025, 6, 8), base_as_of=utc(2025, 6, 1),
+        )
+        claim1 = bundle["claims"].get("CA-ABS-CLAIM-1")
+        rs = _synthesize(
+            bundle, "RS-ABS", causal_analysis_id="CA-ABS", claims=[claim1], as_of=utc(2025, 6, 7),
+            findings=[self._finding("F.", claim1.claim_id)],
+        )
+        tv_old = make_thesis_version(
+            bundle, "TV-OLD", thesis_id="THESIS-ABS", scenario_set_id="SS-ABS", validated_asymmetry_assessment_id="VAA-ABS",
+            research_synthesis_id=rs.synthesis_id, as_of=utc(2025, 6, 8),
+        )
+        tv_new = make_thesis_version(
+            bundle, "TV-NEW", thesis_id="THESIS-ABS", scenario_set_id="SS-ABS", validated_asymmetry_assessment_id="VAA-ABS",
+            research_synthesis_id=None, as_of=utc(2025, 6, 10),
+        )
+        decision = make_human_decision(
+            bundle, "DEC-1", current_thesis_version_id=tv_new.thesis_version_id, previous_thesis_version_id=tv_old.thesis_version_id,
+            as_of=utc(2025, 6, 11),
+        )
+
+        comparison = _assemble(bundle, decision)
+
+        self.assertIsNone(comparison.current_new_information.synthesis_evidence)
+        self.assertIsNotNone(comparison.previous_new_information.synthesis_evidence)
+        self.assertEqual(comparison.new_information_delta.new_findings, ())
+        self.assertEqual(len(comparison.new_information_delta.removed_findings), 1)
+        self.assertEqual(comparison.new_information_delta.removed_findings[0].supporting_claim_ids, (claim1.claim_id,))
+
+    def test_synthesis_absent_on_both_sides_is_handled_honestly(self):
+        bundle = new_decision_bundle()
+        old_thesis = _build_root_ingredients(bundle, as_of=utc(2025, 6, 20), base_as_of=utc(2025, 6, 15))
+        _build_refused_thesis_ingredients(
+            bundle, ca_id="CA-ABS3", ss_id="SS-ABS3", survival_id="SURV-ABS3", vaa_id="VAA-ABS3",
+            as_of=utc(2025, 6, 25), base_as_of=utc(2025, 6, 21),
+        )
+        new_thesis = make_thesis_version(
+            bundle, "TV-NEW3", thesis_id="THESIS-1", scenario_set_id="SS-ABS3", validated_asymmetry_assessment_id="VAA-ABS3",
+            as_of=utc(2025, 6, 25),
+        )
+        decision = make_human_decision(
+            bundle, "DEC-1", current_thesis_version_id=new_thesis.thesis_version_id, previous_thesis_version_id=old_thesis.thesis_version_id,
+            as_of=utc(2025, 6, 26),
+        )
+
+        comparison = _assemble(bundle, decision)
+
+        self.assertIsNone(comparison.current_new_information.synthesis_evidence)
+        self.assertIsNone(comparison.previous_new_information.synthesis_evidence)
+        delta = comparison.new_information_delta
+        self.assertEqual(delta.new_findings, ())
+        self.assertEqual(delta.removed_findings, ())
+        self.assertEqual(delta.new_contradicting_evidence_claim_ids, ())
+        self.assertEqual(delta.new_unknowns, ())
+        self.assertEqual(delta.new_resolution_conditions, ())
+        self.assertFalse(delta.change_candidate_id_changed)
+
 
 class ThesisVersionComparisonConstructionTests(unittest.TestCase):
     def _minimal_no_predecessor_kwargs(self):
@@ -427,6 +699,8 @@ class ThesisVersionComparisonConstructionTests(unittest.TestCase):
             current_scenario_probabilities=ScenarioProbabilities(0.25, 0.5, 0.25),
             previous_scenario_probabilities=None, scenario_probabilities_changed=None,
             current_implied_expectations=None, previous_implied_expectations=None, implied_expectations_changed=None,
+            current_new_information=NewInformationSnapshot(change_candidate_id=None, synthesis_evidence=None),
+            previous_new_information=None, new_information_delta=None,
             current_invalidation_conditions=("A condition.",), previous_invalidation_conditions=None,
             invalidation_conditions_added=None, invalidation_conditions_removed=None,
         )
@@ -462,16 +736,30 @@ class ThesisVersionComparisonConstructionTests(unittest.TestCase):
 
     def test_previous_implied_expectations_populated_while_has_predecessor_is_false_is_rejected(self):
         kwargs = self._minimal_no_predecessor_kwargs()
-        kwargs["previous_implied_expectations"] = ImpliedExpectationsSnapshot(
-            interpretation_id="EI-1", identifiability_status=None, model_applicability=None,
-            consensus_status=ValuationConsensusStatus.NOT_YET_ASSESSED, treated_as_meaningful_market_expectation=False,
-        )
+        kwargs["previous_implied_expectations"] = _minimal_implied_expectations_snapshot()
         with self.assertRaises(ValueError):
             ThesisVersionComparison(**kwargs)
 
     def test_previous_scenario_probabilities_populated_while_has_predecessor_is_false_is_rejected(self):
         kwargs = self._minimal_no_predecessor_kwargs()
         kwargs["previous_scenario_probabilities"] = ScenarioProbabilities(0.3, 0.4, 0.3)
+        with self.assertRaises(ValueError):
+            ThesisVersionComparison(**kwargs)
+
+    def test_previous_new_information_populated_while_has_predecessor_is_false_is_rejected(self):
+        kwargs = self._minimal_no_predecessor_kwargs()
+        kwargs["previous_new_information"] = NewInformationSnapshot(change_candidate_id=None, synthesis_evidence=None)
+        with self.assertRaises(ValueError):
+            ThesisVersionComparison(**kwargs)
+
+    def test_new_information_delta_populated_while_has_predecessor_is_false_is_rejected(self):
+        kwargs = self._minimal_no_predecessor_kwargs()
+        kwargs["new_information_delta"] = NewInformationDelta(
+            change_candidate_id_changed=False, new_findings=(), removed_findings=(),
+            new_contradicting_evidence_claim_ids=(), removed_contradicting_evidence_claim_ids=(),
+            new_disagreements=(), removed_disagreements=(), new_unknowns=(), resolved_unknowns=(),
+            new_resolution_conditions=(), removed_resolution_conditions=(),
+        )
         with self.assertRaises(ValueError):
             ThesisVersionComparison(**kwargs)
 
