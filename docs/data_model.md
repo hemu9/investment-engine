@@ -1,6 +1,8 @@
 # Data Model
 
-**Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`, especially §3.1–3.3 (point-in-time correctness, fact/calculation/interpretation separation, `UNKNOWN` as legitimate output), §9 (evidence provenance), §17–21 (company state and change schema), §67 (core tables), and §81 (V2.2 adversarial design addendum). Consistent with `docs/target_architecture.md`, `docs/security.md`, and `docs/IMPLEMENTATION_PLAN.md`.
+**Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`, especially §3.1–3.3 (point-in-time correctness, fact/calculation/interpretation separation, `UNKNOWN` as legitimate output), §9 (evidence provenance), §17–21 (company state and change schema), §67 (core tables), §81 (V2.2 adversarial design addendum), and §82 (V2.4 compressed-core architecture addendum). Consistent with `docs/target_architecture.md`, `docs/security.md`, and `docs/IMPLEMENTATION_PLAN.md`.
+
+**Active methodology:** `methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23), superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). §10 below states this document's `methodology_v2.4` implications; it authorizes no new production schema beyond documenting the already-shipped `portfolio_snapshots`/`positions` model's own PIT semantics (§10.4).
 
 This document defines the logical data model: entities, their category (fact vs. derived vs. inference vs. judgment), the point-in-time/bitemporal fields each requires, and immutability rules. It does not choose a physical schema (column types, indexes) beyond what's needed to state these rules — that is implementation-phase work, done against the recommended DuckDB + Parquet backend behind repository interfaces (§66), and does not change based on which storage engine is chosen.
 
@@ -205,7 +207,8 @@ Grouped as in `docs/IMPLEMENTATION_PLAN.md` §6. **All entities below carry `ing
 | `disagreements` | DERIVED (detected divergence) | *(recorded_at only)* | append-only | §3.4, §58 |
 | `decisions` | Composite: DERIVED (structured comparison) + JUDGMENT (action + reason) | *(recorded_at only)* | append-only; a later decision is a new row, not an edit to the prior one | §40-41 |
 | `decision_counterfactuals` | DERIVED | *(recorded_at, tracked at 30/90/180d)* | append-only | §42 |
-| `portfolio_snapshots`, `positions` | FACT | effective_at (snapshot date), publicly_available_at | append-only | §44 |
+| `portfolio_snapshots` | FACT | effective_at (snapshot date), publicly_available_at | append-only | §44 |
+| `positions` | FACT | *(none of its own — reached only via reference to its owning `portfolio_snapshots.portfolio_snapshot_id`; independently identified by permanent `position_id`, one row per atomic snapshot-scoped holding — see §10.4)* | append-only | §44 |
 | `causal_driver_exposures` | DERIVED | effective_at, publicly_available_at | append-only | §44-45 |
 | `regime_warnings` | **DERIVED — schema TBD, see §7 below** | effective_at, publicly_available_at | append-only (proposed; not finalized) | §81.15; detailed methodology remains open |
 | `outcome_snapshots` | DERIVED | effective_at (30/90/180d horizon), publicly_available_at | append-only | §56 |
@@ -313,3 +316,63 @@ Theses and forecasts must preserve the primary thesis horizon, expected catalyst
 ### 9.8 Portfolio dependence and sizing scope
 
 Future portfolio records should support shared fundamental drivers, funding/liquidity dependencies, customer/counterparty exposure, common factors and joint stress scenarios. If sizing is evaluated, preserve current and proposed/actual weight, downside, liquidity, concentration, rationale and human override. The system may support and evaluate human sizing decisions; it does not allocate capital autonomously. Short-enabled analysis is not implied by these fields.
+
+---
+
+## 10. `methodology_v2.4` data-model implications (approved; classification and extension policy — no new production schema)
+
+`methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23 — `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`) is the active methodology version, superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version — see `ENGINE_SPEC.md` §64). Nothing in this section authorizes a new persisted table, repository, or field beyond documenting the already-shipped `portfolio_snapshots`/`positions` model's own PIT semantics (§10.4). Every entity in §6's inventory remains exactly as shipped; this section states policy for how *future* `methodology_v2.4`-derived concepts should extend the data model, and explicitly defers the concepts `ENGINE_SPEC.md` §82.10 does not authorize.
+
+### 10.1 Extension philosophy: prefer existing structure over new cross-domain tables
+
+Any future capability introduced under `methodology_v2.4` should prefer, in this order:
+
+1. an existing domain-specific entity, extended additively (e.g. the way `Position` gained `ingested_at`/`recorded_at` without altering `PortfolioSnapshot`, §10.4);
+2. an additive sidecar record referencing an existing entity by id, rather than widening that entity's own schema;
+3. an immutable reference — an id-only pointer to an already-stored record, per §1.2/§3's evidence-anchor convention — never a copy of the referenced record's own fields;
+4. a derived view/projection computed on demand from existing tables, when no independent lifecycle or write path is actually needed;
+5. a policy/configuration object — a caller-supplied rule, matching the `MaterialityRuleFn`/`change_family` convention already used throughout `change_discovery`/`repricing`/`expectations` — when the concept is a rule rather than a fact.
+
+**A new cross-domain table is the last resort, not the default**, and requires the same justification any added complexity requires (§3.5; `ENGINE_SPEC.md` §82.8). **No generic artifact/blob schema is introduced or authorized** — every entity in §6 is, and every future entity should be, strongly and independently typed, exactly as `ENGINE_SPEC.md` §82's own "core extension envelope" question was resolved: a generic shared metadata schema was explicitly considered and rejected (`docs/ARCHITECTURE_V2_4_RECONCILIATION.md` §H.5, §M) in favor of this document's existing convention of adding fields to bespoke types.
+
+### 10.2 Deferred primitives — extension points only, no schema authorized
+
+`ENGINE_SPEC.md` §82.10 did not authorize production schemas for any of the seven compressed-core primitives. This subsection states only what kind of data each would eventually need to reference, per `docs/ARCHITECTURE_V2_4_RECONCILIATION.md`'s own classification. **It is not a schema: it assigns no table name, no column list, and no repository API, and it does not overturn the reconciliation's findings.** Detailed schema design for any of these requires its own later, separately approved design slice.
+
+| Concept | Reconciliation classification | What it would eventually reference (not designed here) |
+|---|---|---|
+| `EvidenceSnapshot` | `DEFER` (as a persisted entity) + `POLICY_ONLY` (now) | A frozen, reference-only manifest of evidence/context ids available to some future task/perspective/decision — following the reference-not-duplicate pattern `evidence_lineage` and `decision.thesis_comparison`'s snapshot bundle already use. No consumer exists yet; no table exists. |
+| `AnalysisTask` | `GENUINELY_NEW`, schema not yet authorized | A pre-assignment record of a decision-relevant analytical question, referencing whatever subject (company/security/thesis) it concerns. No table, field, or repository exists. |
+| `CognitionAssignment` | `GENUINELY_NEW` schema / `REUSE_EXISTING` mechanics | Would reference an `AnalysisTask` (once it exists) plus an executor identity. The comparative-evaluation mechanism it needs already exists (`external_components.shadow.ShadowComparator`); the exploit/explore sampling mechanism it needs already exists (`research_timing.rejected_idea_audit`'s preregistered hash-based sampling) — reuse both rather than reinventing either. |
+| `PerspectiveRecord` extensions | `REUSE_EXISTING` (AI side) / possible future human extension | Every Phase 5 analyst role's typed output (`ResearchClaim`, `CausalAnalysis`, etc.) already is a frozen, non-authoritative perspective in substance. No new field, including `influence_state` (§10.3), is added to any of them here. |
+| `CapabilityBaselineSnapshot` | `DEFER` | Would eventually reference a model/process version epoch. No consumer exists (`CognitionAssignment` doesn't exist); no table exists. |
+| `BenchmarkProtocol` | `REUSE_EXISTING` mechanism / `DEFER` standalone schema | `external_components.acceptance`'s `CriteriaSet`/`AcceptanceSuite` (freeze→run, versioned evaluator pinning) is the pattern to extend, generalized beyond software components, when a real comparative-cognition baseline need exists. No new schema is introduced now. |
+| `EdgeTrial` | `REUSE_EXISTING` governance mechanism | The preregistration pattern it needs (a frozen rule fixed before outcomes are seen, reproducible/drift-rejecting re-derivation) already exists twice — `research_timing.rejected_idea_audit` and `reference_class.specification`'s `success_rule_signature()`. No new schema is introduced now. |
+
+No conflict was found between these classifications and this document's own category system (§1) or entity inventory (§6) — each is consistent with the FACT/DERIVED/INFERENCE/JUDGMENT scheme and the existing "prefer references over duplicated state" convention already governing every shipped entity. If a future revision of this document finds a concrete contradiction, it must be documented as a conflict here, not silently resolved by overturning the reconciliation.
+
+### 10.3 Influence-state semantics — not a field forced onto every table
+
+`methodology_v2.4` (`ENGINE_SPEC.md` §82.5) formally defines three influence states — `SHADOW_ONLY`, `INFORMATIONAL_ONLY`, `DECISION_SUPPORT_ELIGIBLE` — with no fourth, autonomous-action state. **This vocabulary is not retrofitted onto any entity in §6 by this document.** The rule for when a future entity should carry or reference influence-state metadata:
+
+> Only an artifact whose lifecycle genuinely requires production-influence gating — something that could otherwise be silently consumed by a downstream decision-support calculation before it has earned the right to be — should eventually carry or reference an influence-state field. A FACT row, a DERIVED calculation, or an already-gated INFERENCE role (every existing Phase 5 analyst output, already constrained by its own denylist/citation rules) does not automatically need one merely because the vocabulary now exists.
+
+Where a future component does need this gating, it should reuse the existing shadow/acceptance mechanics (`external_components.shadow`, `external_components.acceptance`) generalized to the new vocabulary, rather than inventing a second promotion mechanism. No entity in §6 is changed by this section.
+
+### 10.4 Portfolio point-in-time semantics (unchanged; documented for continuity with `methodology_v2.4`)
+
+The `portfolio_snapshots`/`positions` schema (§44; `src/investment_engine/portfolio/snapshot.py`; `docs/PORTFOLIO_SNAPSHOT_CHECKPOINT.md`) is **unchanged** by `methodology_v2.4` and remains authoritative exactly as shipped. Documented here for consistency with the rest of this section, not as a revision:
+
+- `PortfolioSnapshot` owns `snapshot_date` and `publicly_available_at` — the shared, research-side world-time envelope for every `Position` recorded against it.
+- `Position` owns its own `ingested_at`/`recorded_at` — an independent system-time envelope, distinct from its snapshot's. It carries no `publicly_available_at` of its own (§6's corrected entity-table row, above).
+- A later/backfilled `Position` (recorded well after its snapshot) is legitimate and must retain its own, later `recorded_at` — this visible gap is what makes operational replay auditable, not a defect to hide.
+- `position.recorded_at >= snapshot.recorded_at` is a write/storage-time ordering invariant, enforced by `InMemoryPositionRepository.add()` — it is not, by itself, a read-time filter.
+- A future "as known at system time T" portfolio reconstruction must independently filter **both** `snapshot.recorded_at <= T` **and** `position.recorded_at <= T` — one is never inferred from the other. This invariant is documented, not implemented, here (`docs/PORTFOLIO_SNAPSHOT_CHECKPOINT.md` §11); no replay API is added by this document.
+- Any future portfolio replay implementation must reuse the existing `AsOfMode.OPERATIONAL_REPLAY`/`resolve_current_per_key` machinery (`point_in_time.temporal`) — exactly as `InMemoryPriceObservationRepository.operational_replay_as_of()` already does — rather than inventing a second temporal model. **No second PIT/replay mechanism is introduced anywhere in this document.**
+
+### 10.5 Methodology version vs. schema version (independent axes)
+
+- `methodology_v2.4` is the active methodology version (§64-65). Every record's own `methodology_version` field states which investment-methodology rules governed its creation and is **never rewritten retroactively** — a record created under `v2.1`/`v2.2` remains tagged `v2.1`/`v2.2` permanently (§3's immutability rules apply to this field exactly as to any other).
+- Adopting `methodology_v2.4` does not imply rewriting, migrating, or reinterpreting any already-stored record. Nothing in §6's entity inventory changes shape as a result of this section.
+- Schema/artifact version is independent of methodology version: a class's own shape may change additively for engineering reasons (e.g. `Position` gained its `ingested_at`/`recorded_at` fields within a single methodology version, `v2.2`, with no RFC required, since neither change altered investment logic) without any methodology-version change, and a methodology-version change does not by itself require any schema change.
+- A future additive schema (when one of §10.2's deferred concepts is eventually designed and built) should record `methodology_v2.4` — or whichever version is then active — per whatever existing repository convention already governs how a record's `methodology_version` field is populated; this document does not introduce a new convention for that.
