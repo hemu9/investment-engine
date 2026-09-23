@@ -223,7 +223,7 @@ Grouped as in `docs/IMPLEMENTATION_PLAN.md` §6. **All entities below carry `ing
 | `postmortems` | INFERENCE | *(recorded_at only)* | append-only | §33.6 |
 | `model_runs`, `agent_traces` | Infra/observability (not FACT/DERIVED/INFERENCE/JUDGMENT in the investment sense — operational metadata) | *(recorded_at only)* | append-only log | §34 |
 | `component_evaluations`, `oss_component_reviews` | DERIVED (test results) + JUDGMENT (promotion decision) | *(recorded_at only; criteria frozen before results, per `docs/open_source_policy.md` §2.1)* | append-only | §14 |
-| `methodology_versions` | JUDGMENT (RFC-approved) | publicly_available_at, superseded_publicly_at | append-only; new version supersedes old, old preserved | §64-65 |
+| `methodology_versions` | JUDGMENT (RFC-approved) | *(recorded_at only; no `publicly_available_at` — this is an internal governance fact, not a market-availability one; see §10.6)* | append-only; each version's own record is immutable; which version is currently adopted is derived from the record lineage, never a stored/superseded flag (§10.6) | §64-65 |
 
 ---
 
@@ -376,3 +376,12 @@ The `portfolio_snapshots`/`positions` schema (§44; `src/investment_engine/portf
 - Adopting `methodology_v2.4` does not imply rewriting, migrating, or reinterpreting any already-stored record. Nothing in §6's entity inventory changes shape as a result of this section.
 - Schema/artifact version is independent of methodology version: a class's own shape may change additively for engineering reasons (e.g. `Position` gained its `ingested_at`/`recorded_at` fields within a single methodology version, `v2.2`, with no RFC required, since neither change altered investment logic) without any methodology-version change, and a methodology-version change does not by itself require any schema change.
 - A future additive schema (when one of §10.2's deferred concepts is eventually designed and built) should record `methodology_v2.4` — or whichever version is then active — per whatever existing repository convention already governs how a record's `methodology_version` field is populated; this document does not introduce a new convention for that.
+
+### 10.6 `methodology_versions` lineage (design finalized; no schema authorized by this document)
+
+`docs/METHODOLOGY_VERSIONS_DESIGN.md` is the finalized design for this table's own persisted record (`MethodologyVersion`) — not reproduced here, since this document does not authorize a new schema merely by describing one (§10.1). The minimum canonical wording this row's own correction (§6, above) depends on:
+
+- **Methodology lineage is immutable.** Once a `MethodologyVersion` record is stored, it is never rewritten. Succession from one version to the next is represented by an append-only chain of records, never by mutating a prior record's own fields.
+- **Methodology version is independent of schema version** (§10.5, restated here for this specific table): this table's own field design may itself be revised additively without implying a methodology-version change, and a methodology-version change never requires a schema change here or anywhere else.
+- **Historical artifacts retain their recorded `methodology_version` string.** Every existing `methodology_version: str` field across the codebase keeps its current value unconditionally; none is migrated, validated against, or converted into a reference into this table merely because it now exists.
+- **A skipped or never-adopted methodology label requires no persistence row.** `methodology_v2.3` was proposed but never became the active methodology (§64) and therefore has, and will have, no `MethodologyVersion` record — its absence is not a gap in the lineage, since the lineage only ever describes versions that were actually adopted.
