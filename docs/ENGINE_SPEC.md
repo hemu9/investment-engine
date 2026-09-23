@@ -1,5 +1,5 @@
 # Automated Investment Research & Decision Engine
-## Consolidated V2.2 Implementation Specification (Adversarial Design Addendum Approved)
+## Consolidated V2.4 Implementation Specification (Adversarial Design Addendum + Compressed-Core Architecture Addendum Approved)
 
 **Status:** Target architecture  
 **Purpose:** Claude Code implementation specification  
@@ -7,7 +7,9 @@
 
 **V2.1 methodology amendment:** Adds the Survival / Reality Gate, External Validation Assessment, and Validated-Asymmetry Classification. This amendment is explicitly user-authorized and must be treated as binding methodology, not an optional implementation heuristic. It remains fully in force under V2.2 (unchanged, unweakened — see below).
 
-**V2.2 methodology status:** `methodology_v2.2` is the active methodology version, approved by the user on 2026-09-17 (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`), superseding `methodology_v2.1`. The adversarial design review's controls (§81) are now binding methodology, not a discussion draft. Approval is a methodology-status change, not an implementation-completeness claim: which §81 controls are actually built, versus still pending, is tracked per phase (see each phase's checkpoint report, e.g. `docs/PHASE_4_CHECKPOINT.md`, and the Phase 1/3/4 adoption-gap audit performed alongside this approval) — a control being "active" methodology does not mean it is yet implemented. Phase-local methodology choices §81 explicitly defers (exact factor models, statistical corrections, cost schedules, valuation models, crash-warning formulas) remain undecided and are not resolved by this approval.
+**V2.2 methodology status:** `methodology_v2.2` was approved by the user on 2026-09-17 (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`), superseding `methodology_v2.1`. The adversarial design review's controls (§81) became binding methodology at that time, not a discussion draft, and remain binding, unchanged and unweakened, under `methodology_v2.4` (below). Approval was a methodology-status change, not an implementation-completeness claim: which §81 controls are actually built, versus still pending, is tracked per phase (see each phase's checkpoint report, e.g. `docs/PHASE_4_CHECKPOINT.md`, and the Phase 1/3/4 adoption-gap audit performed alongside this approval) — a control being "active" methodology does not mean it is yet implemented. Phase-local methodology choices §81 explicitly defers (exact factor models, statistical corrections, cost schedules, valuation models, crash-warning formulas) remain undecided and are not resolved by that approval.
+
+**V2.4 methodology status:** `methodology_v2.4` is the active methodology version, approved by the user on 2026-09-23 (`docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`), superseding `methodology_v2.2` directly — `methodology_v2.3` was never adopted as an active version (see §64). This addendum (§82) canonicalizes a six-domain architectural classification axis, a formally defined influence vocabulary, and a small number of genuinely new or extended cross-cutting invariants; every `v2.1`/`v2.2` requirement remains fully in force, unchanged. As with `v2.2`, approval is a methodology-status change, not an implementation-completeness claim: §82 authorizes none of the compressed-core design's seven deferred primitives (`EvidenceSnapshot`, `AnalysisTask`, `CognitionAssignment`, `PerspectiveRecord` extensions, `CapabilityBaselineSnapshot`, `BenchmarkProtocol` schema, `EdgeTrial` schema) or any other item listed in §82.10, and does not renumber or reorder any existing phase, checkpoint, or component.
 
 **Temporal naming note:** Older schemas in this specification use `available_at` as a shorthand. The canonical Phase 1 field vocabulary is defined in `docs/data_model.md` §2: `source_published_at`, `publicly_available_at` (or its uncertainty envelope), `ingested_at`, `recorded_at`, and the two supersession fields. The detailed data model governs where the shorthand is ambiguous.
 
@@ -180,7 +182,11 @@ CONFLICTING_EVIDENCE
 DATA_UNHEALTHY
 NEEDS_RESEARCH
 NEEDS_REPRICING
+UNDERIDENTIFIED
+NOT_EVALUABLE
 ```
+
+`UNDERIDENTIFIED` (already implemented, e.g. `IdentifiabilityStatus.UNDERIDENTIFIED`) and `NOT_EVALUABLE` (§82.9) are added to this list under `methodology_v2.4` as a vocabulary completion — both were already required in substance by this rule; neither is a new kind of allowed non-answer.
 
 The system must never invent missing values merely to complete a workflow.
 
@@ -348,7 +354,7 @@ DATA HEALTH
 SECURITY
 ```
 
-`EVIDENCE LINEAGE / DEPENDENCE GRAPH`, `MARKET-TRUTH / SECURITY OUTCOME LAYER`, and `EXPERIMENT / METHODOLOGY-TRIAL LEDGER` are part of the approved V2.2 addendum (§81, `methodology_v2.2`) — they are active methodology requirements, but as of this approval none of them is yet implemented (see the Phase 1/3/4 adoption-gap audit); they are listed here for architectural completeness, not as a claim of current implementation coverage. `SURVIVAL / REALITY GATE`, `EXTERNAL VALIDATION EVIDENCE`, and `VALIDATED-ASYMMETRY CLASSIFICATION` were already active under `methodology_v2.1` and remain active, unchanged, under `methodology_v2.2`.
+`EVIDENCE LINEAGE / DEPENDENCE GRAPH`, `MARKET-TRUTH / SECURITY OUTCOME LAYER`, and `EXPERIMENT / METHODOLOGY-TRIAL LEDGER` are part of the approved V2.2 addendum (§81, `methodology_v2.2`) — they are active methodology requirements, but as of this approval none of them is yet implemented (see the Phase 1/3/4 adoption-gap audit); they are listed here for architectural completeness, not as a claim of current implementation coverage. `SURVIVAL / REALITY GATE`, `EXTERNAL VALIDATION EVIDENCE`, and `VALIDATED-ASYMMETRY CLASSIFICATION` were already active under `methodology_v2.1` and remain active, unchanged, under `methodology_v2.2` and `methodology_v2.4` (§82).
 
 ---
 
@@ -2577,10 +2583,19 @@ Prevents repeated wasted research.
 Investment methodology version:
 
 ```text
-methodology_v2.2
+methodology_v2.4
 ```
 
-Prior version: `methodology_v2.1` (superseded 2026-09-17 per `docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`; preserved, not deleted, in the append-only `methodology_versions` table, §67).
+Prior versions (preserved, not deleted, in the append-only `methodology_versions` table, §67 — nothing historical is rewritten merely because a later version is active):
+
+```text
+methodology_v2.2  superseded 2026-09-23 per docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md
+methodology_v2.1  superseded 2026-09-17 per docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md
+```
+
+`methodology_v2.3` was never adopted as an active version. The Method Change RFC that ultimately became `methodology_v2.4`'s approval initially proposed versioning its adoption as `v2.3` (on the reasoning that it adopted only a partial, skeleton-only subset of the compressed-core design); the user reviewed this and decided the specific rules adopted were cross-cutting enough to warrant advancing directly to `v2.4` instead, matching the compressed-core source document's own naming. See `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`'s Decision section for the full record. This is preserved here as historical design context, not as a version that was ever active.
+
+Every record's own `methodology_version` field states which investment-methodology rules governed its creation and is never rewritten after the fact; a record created under `v2.1`/`v2.2` remains tagged `v2.1`/`v2.2` permanently. Schema/artifact versions remain independent of methodology versions: a class's own shape may change additively for engineering reasons (e.g. `Position` gained `ingested_at`/`recorded_at` twice within a single methodology version) without requiring a methodology version change, and a methodology version change does not by itself require any schema change (§82).
 
 independent from:
 
@@ -3521,7 +3536,7 @@ Use this exact sequence:
 
 ### Principle 6
 
-**Price performance is not sufficient evidence that reasoning was correct.**
+**Price performance is not sufficient evidence that reasoning was correct.** Nor is the reverse: a loss is not sufficient evidence that reasoning was incorrect (made explicit under `methodology_v2.4`, §82.9 — profit does not prove good reasoning, and loss does not prove bad reasoning).
 
 ### Principle 7
 
@@ -3547,7 +3562,7 @@ Use this exact sequence:
 
 # 81. V2.2 adversarial design addendum (approved)
 
-**Status:** Approved by the user on 2026-09-17 (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`). `methodology_v2.2` is the active methodology version, superseding `methodology_v2.1` — whose validated-asymmetry requirements (§9.1, §35.1-35.3) remain fully in force, unchanged. Approval activates these controls as binding methodology; it does not certify that they are implemented. §81.16 fixes phase placement; implementation status per phase is tracked in that phase's own checkpoint report, and a Phase 1/3/4 adoption-gap audit was performed alongside this approval.
+**Status:** Approved by the user on 2026-09-17 (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`). `methodology_v2.2` became the active methodology version at that time, superseding `methodology_v2.1` — whose validated-asymmetry requirements (§9.1, §35.1-35.3) remain fully in force, unchanged. `methodology_v2.2` was itself superseded by `methodology_v2.4` on 2026-09-23 (§82); every control in this section remains binding, unchanged and unweakened, under `v2.4`. Approval activates these controls as binding methodology; it does not certify that they are implemented. §81.16 fixes phase placement; implementation status per phase is tracked in that phase's own checkpoint report, and a Phase 1/3/4 adoption-gap audit was performed alongside this approval.
 
 **Source:** `investment_engine_adversarial_design_review_v2.2.md`, semantically integrated into this specification. The current pipeline remains:
 
@@ -3971,3 +3986,198 @@ The §29 comparison (`INSIDE_OUTSIDE_COMPARISON`) binds an existing Phase 5 `Res
 - A `DISAGREEMENT` preserves the disagreement as a research prompt (§29) rather than resolving it in favor of either view; `disagreements`/`unresolved_questions` record what specifically disagrees, not a resolution.
 - Any semantic judgment performed by the §33.7 comparator role must be grounded exclusively in the exact supplied `ResearchSynthesis`, the exact supplied `ReferenceClassSelectionResult`, and the exact `ReferenceClassSpecification` deterministically resolved through that result's `reference_class_query_id` — no other source or specification may be introduced, and the resolved specification's fields may only interpret the outside-view's meaning, never recompute, alter, or substitute the persisted reference-class result. Deterministic, itemized validation (§34) rejects: any source id not among those three records; any restated statistic or status inconsistent with what the referenced records themselves persist; and any BUY/SELL/HOLD, sizing, expected-value, Validated-Asymmetry, or scenario-probability content appearing in the output.
 - This comparison introduces no new investment methodology: Validated-Asymmetry classification (§35.3), scenario probabilities (§36), expected value (§30), position sizing (§81.14), and trading remain governed entirely by their own sections, untouched by this contract.
+
+---
+
+# 82. V2.4 compressed-core architecture addendum (approved)
+
+**Status:** Approved by the user on 2026-09-23 (`docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`). `methodology_v2.4` is the active methodology version, superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version — §64). All `v2.1`/`v2.2` requirements (§9.1, §35.1-35.3, §81) remain fully in force, unchanged. This addendum canonicalizes a domain-classification axis, an influence vocabulary, and a small number of genuinely new or extended invariants; it does not authorize implementation of any compressed-core primitive — see §82.10. Approval is a methodology-status change, not an implementation-completeness claim.
+
+**Source:** `docs/rfcs/ARCHITECTURE_REVISION_RFC_V2_4_COMPRESSED_CORE.md` (compressed design source — not itself canonical in full; adopted only to the extent this addendum states) and `docs/ARCHITECTURE_V2_4_RECONCILIATION.md` (reconciliation against current implementation), both referenced, not duplicated, by this addendum. The current pipeline (§81's own source statement) is unchanged by this addendum.
+
+## 82.1 Six-domain architectural classification (not a phase system)
+
+A classification axis answering "where does this capability conceptually belong," orthogonal to the existing Phase 0-15 build sequence (§73), which answers "when is it built":
+
+```text
+DISCOVERY & ATTENTION
+→ EVIDENCE & RESEARCH
+→ MODELS & UNDERWRITING
+    [ WORLD / CAUSAL MODEL → MARKET EXPECTATIONS → UNDERWRITING / FORECASTS → TEMPORAL OPPORTUNITY ]
+→ DECISION & PORTFOLIO
+→ OUTCOME & LEARNING
+→ GOVERNANCE
+```
+
+Four independent questions, never conflated:
+
+```text
+domain                    -> where a capability belongs
+build phase                -> when it is implemented (§73)
+methodology version        -> which governing rules apply (§64)
+schema/artifact version    -> which representation existed
+```
+
+No completed phase is renumbered or reordered by this classification. `docs/ARCHITECTURE_V2_4_RECONCILIATION.md` §F maps every currently shipped package onto this axis without moving, renaming, or reordering any existing file, class, or test:
+
+| Domain | Current packages (illustrative, not exhaustive) |
+|---|---|
+| Discovery & Attention | `change_discovery` (discovery half, complete); `research_timing` (timing/audit half, partial) |
+| Evidence & Research | `point_in_time`; `research` (Phase 5's seven analyst roles) |
+| World / Causal Model | `research.causal`/`causal_analyst`; `reference_class`; `inside_outside_view` |
+| Market Expectations | `expectations` (reverse-DCF); `research.expectations`; `forecasts.mispricing` |
+| Underwriting / Forecasts | `underwriting`; `forecasts` |
+| Temporal Opportunity | `research_timing.timing`/`value_of_delay`; `forecasts.catalyst_alignment` (partial coverage of the temporal clocks named in §82.9 — most are not yet distinctly represented) |
+| Decision & Portfolio | `decision`; `counterfactuals`; `portfolio` |
+| Outcome & Learning | `research_timing.rejected_idea_audit` (the one partial exception; otherwise unbuilt) |
+| Governance | `external_components` (component-level); §64-65, §77 (methodology-level, procedural) |
+
+The pre-existing, self-documented ordering conflict between §73's Phase 0-15 roadmap and `docs/IMPLEMENTATION_PLAN.md`'s architecture-diagram ordering (`docs/NEXT_COMPONENT_AFTER_THESIS_DESIGN.md` §0) is not resolved by this classification and must not be treated as resolved by it.
+
+## 82.2 Invariant reconciliation (I1-I12)
+
+The compressed-core RFC's twelve invariants are adopted by reference where an equivalent rule is already canonical, and by new or extended text only where genuinely new. Full field-by-field reconciliation: `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`. Summary:
+
+| Invariant | Disposition | Canonical anchor |
+|---|---|---|
+| I1 point-in-time truth | already canonical | §3.1; `data_model.md` §2.1 |
+| I2 category separation | already canonical | §2; §3.2; `data_model.md` §1 |
+| I3 cognition is not evidence | already canonical, reaffirmed | §2 ("HUMAN BELIEF ≠ GROUND TRUTH", "LLM CONFIDENCE ≠ EVIDENCE QUALITY"); §82.3 |
+| I4 UNKNOWN is first-class | already canonical, vocabulary extended | §3.3 |
+| I5 immutability | already canonical | append-only convention, `data_model.md` |
+| I6 evidence independence demonstrated, not counted | already canonical | §9.1; §80 Principle 2 |
+| I7 downstream cannot contaminate upstream truth | new (already empirically true; now binding) | §82.4 |
+| I8 influence is explicit | new | §82.5 |
+| I9 methodology is governed | already canonical | §64-65 |
+| I10 complexity must earn incremental value | already canonical | §3.5; §80 Principle 9 |
+| I11 outcome does not rewrite reasoning quality | already canonical, generalized | §80 Principle 6 |
+| I12 no autonomous trading | already canonical | §1; §41; §78 item 35 |
+
+## 82.3 Reaffirmation: cognition is not evidence
+
+Restated explicitly for direct citation by any future influence-vocabulary or perspective-record work, per §2's existing rule: human or AI perspectives remain judgment/inference artifacts even if later proven correct. Correctness, confidence, agreement between models, or repeated model outputs never convert cognition into independent company evidence.
+
+## 82.4 Reaffirmation: research describes reality; portfolio logic consumes research
+
+Downstream portfolio objectives may consume upstream research but may not rewrite evidence, causal conclusions, market expectations, underwriting, forecasts, or thesis conclusions to justify a desired allocation. This is not aspirational: direct inspection of every shipped package's imports confirms no package in `research`/`underwriting`/`forecasts`/`thesis`/`reference_class`/`change_discovery`/`repricing`/`expectations` imports `decision`, `counterfactuals`, or `portfolio`, in either direction (`docs/ARCHITECTURE_V2_4_RECONCILIATION.md` §G). This addendum makes that property a binding rule, not merely an accidental one.
+
+## 82.5 Influence vocabulary
+
+Three influence states for any analytical judgment or perspective output. There is no fourth, autonomous-action state:
+
+```text
+SHADOW_ONLY               may be recorded and evaluated; cannot alter production
+                          evidence, inference, underwriting, ranking, sizing, or
+                          decision-support outputs
+INFORMATIONAL_ONLY        may be surfaced to the human as context; does not
+                          automatically modify any canonical analytical value or
+                          production decision-support calculation
+DECISION_SUPPORT_ELIGIBLE may be consumed by approved downstream decision-support
+                          components per methodology; does not become source
+                          evidence (§82.3 still applies unconditionally) and does
+                          not authorize autonomous action (§1, §41, §78 item 35
+                          still apply unconditionally)
+```
+
+Promotion between influence states requires methodology/governance approval (§64-65) whenever the change affects production behavior; a component may never promote its own output. No influence state, including `DECISION_SUPPORT_ELIGIBLE`, permits a component to execute a trade.
+
+This vocabulary is adopted as methodology only. No field, class, or schema is added to any existing or new object by this addendum — see §82.10.
+
+## 82.6 VALIDATED_ASYMMETRY anti-Goodhart extension
+
+§35.3 already states `VALIDATED_ASYMMETRY` is not a trade instruction. This addendum extends that prohibition explicitly to concepts that did not exist in canon before this addendum: it must never become a discovery objective, an attention objective, a target count, a portfolio ranking by itself, or an edge metric. The engine must be able to improve while producing fewer `VALIDATED_ASYMMETRY` labels. §35.1-35.3 remain otherwise unchanged.
+
+## 82.7 Architecture-evolution classification
+
+Four tiers for classifying a proposed change, in addition to (not replacing) §64's existing software/model/data-provider-version vs. investment-methodology-version distinction:
+
+```text
+MODEL EVOLUTION         a change to which model/provider a role uses; no change
+                        to typed contracts, categories, or invariants --
+                        governed by existing shadow-mode/acceptance promotion
+                        (§13, §59), not a Method Change RFC
+FEATURE EVOLUTION       a new discovery producer, evidence extractor, executor
+                        type, or domain-specific artifact that fits entirely
+                        within an existing domain's boundaries -- ordinary
+                        engineering review, no RFC required
+METHODOLOGY EVOLUTION   any change to materiality rules, change definitions,
+                        repricing/expectations/scenario methodology, validated-
+                        asymmetry methodology, decision taxonomy, portfolio-risk
+                        methodology, or any invariant in this addendum --
+                        requires a Method Change RFC (§64-65), unchanged from
+                        existing practice
+ARCHITECTURE EVOLUTION  a change that cannot fit within the six domains, the
+                        four internal Models & Underwriting boundaries, or
+                        their dependency contracts (§82.1) without violating an
+                        invariant -- exceptional; the proposal bears the burden
+                        of showing the requirement genuinely cannot be
+                        represented as feature or methodology evolution first
+```
+
+## 82.8 Complexity requirement (guidance only)
+
+Restated for completeness (already canonical, §3.5, §80 Principle 9): every sophisticated component must be compared against a simpler credible baseline and removed or simplified if it fails to improve decision quality, calibration, information quality, or risk control. This addendum does not authorize or specify a `BenchmarkProtocol` schema or any new evaluation framework — see §82.10.
+
+## 82.9 Attention, Comparative Cognition, and Edge: architectural boundaries only
+
+These three areas are made first-class at the architectural (domain-boundary and vocabulary) level only. No new persisted schema, learned model, or scoring formula is authorized for any of them.
+
+**Attention**, distinct from Discovery:
+
+```text
+DISCOVERY  "What may deserve investigation?"
+ATTENTION  "Where should scarce cognition/research effort go next?"
+```
+
+Existing components already partially occupy this boundary and are reframed, not rebuilt: `research_timing.timing`/`value_of_delay` (deadline/window awareness, information-latency envelope — not a numeric expected-value-of-information score, despite §30's title); `research_timing.rejected_idea_audit` (preregistered, hash-based sampling — the existing technical foundation for exploitation-vs-exploration sampling, below); `change_discovery`'s `RejectionMemoryRepository` (informational only, already explicitly deferred to a future prioritization phase, §30-31). Preserve:
+
+- exploitation (investigate currently high-priority cases) versus exploration (prospectively sample lower-ranked/rejected/weakly-covered cases to estimate what normal prioritization misses);
+- research exploration is never capital experimentation — an idea may deserve research for learning while still failing the investment hurdle;
+- research may stop when additional information is unlikely to have sufficient expected decision value, arrives too late, or is displaced by higher-priority research.
+
+No numeric attention-allocation formula, expected-value-of-information formula, or exploration-percentage target is specified or authorized here (§80 Principle 8 already establishes that research attention is capital to be allocated by expected informational value, as a principle, not a formula).
+
+**Comparative Cognition** — human/AI cognition remains distinguishable from evidence (§82.3) at all times. Architectural boundaries adopted now:
+
+- task ownership (which of human, AI, or both should perform a given analysis) is empirical and nonstationary — no permanent rule ("humans are better at X," "AI should always do Y") may be hard-coded;
+- exposure/blindness provenance matters: if one participant sees another's conclusion before freezing its own, the later output is not blind and must not be mislabeled independent;
+- an uncontrolled or partially-controlled comparison may be legitimately `NOT_COMPARABLE` rather than forced into a ranking;
+- a comparative finding may require revalidation after a material change in model capability, tool access, data access, or human process — a finding is not permanent by default;
+- human blind reasoning remains quarantined from production evidence exactly as I3/§82.3 already requires.
+
+**Edge** — working definition adopted: a repeatable reason decisions outperform explicit, credible, named baselines under comparable information and capability. Preserve:
+
+- edge is never established by originality, contrarianism, profit, confidence, agreement, a validator's prestige, or a `VALIDATED_ASYMMETRY` label alone;
+- a profitable outcome does not automatically validate the reasoning that produced it (§80 Principle 6, extended);
+- edge attribution may be `IDENTIFIED`/`PARTIALLY_IDENTIFIED`/`UNDERIDENTIFIED`/`NOT_EVALUABLE` — "profitable, but source of edge unknown" is a legitimate, permanent conclusion, not a defect to resolve;
+- learning may propose a methodology change; only §64-65's human-approved RFC process may enact one;
+- the full engine's complexity should eventually be compared against a simpler, credible process (§82.8).
+
+No universal edge score, learned attention allocator, learned human-vs-AI router, or Personal Error model is authorized.
+
+## 82.10 Explicitly not authorized by this addendum
+
+This addendum authorizes none of the following. Each remains a separate future design/implementation decision requiring its own scoping and, where it touches investment methodology, its own Method Change RFC:
+
+```text
+EvidenceSnapshot
+AnalysisTask
+CognitionAssignment
+PerspectiveRecord extensions (the influence-state VOCABULARY is adopted, §82.5;
+                              no field, class, or schema is added anywhere)
+CapabilityBaselineSnapshot
+BenchmarkProtocol schema
+EdgeTrial schema
+learned attention allocation
+learned human-vs-AI routing
+Personal Error modeling
+portfolio optimization
+Opportunity Cost (§43)
+Thesis Watch (§46)
+Cross-Company Causal Graph (§45)
+remaining Portfolio Risk methodology (§44's DERIVED half)
+counterfactual outcome-evaluation methodology (§42, the 30/90/180-day question)
+regime/crash-warning formula, families, or thresholds (§81.15)
+```
+
+Architectural description in §82.1-82.9 must not be read as authorization for any item above. Building any of them requires its own implementation slice and, where applicable, its own Method Change RFC — exactly the discipline already used for every prior phase.

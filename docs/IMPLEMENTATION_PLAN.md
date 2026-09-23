@@ -1,6 +1,8 @@
 # Investment Engine — Implementation Plan and Design Checkpoint
 
-**Status:** Planning artifact, updated for the V2.2 design amendment (approved by the user on 2026-09-17 as `methodology_v2.2` — `docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`). The original pre-code sections remain historical planning context; the current repository contains completed Phase 0.5/1/2/3 implementation and Phase 4 work (see `docs/PHASE_4_CHECKPOINT.md`). Approval activates V2.2 as methodology; it does not itself mark any V2.2-specific requirement implemented — see the Phase 1/3/4 adoption-gap audit.
+**Status:** Planning artifact. The original pre-code sections (§1-9) remain historical planning context, written when the repository was empty, and are preserved as such — they are not rewritten to match current terminology. **Current repository state (updated for `methodology_v2.4`):** Phases 0.5 through 9 are implemented and merged, plus three out-of-band (unnumbered) components — Decision Discipline (§40-41), Counterfactual Ledger (§42), and Portfolio Snapshot (§44 FACT half). §10 below is the current, authoritative statement of what is shipped, partial, and deferred, and supersedes this section's own historical "empty repo" framing for forward-planning purposes; it does not supersede §1-9's historical content, which remains valid design history.
+
+**Active methodology:** `methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23 — `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`), superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). `methodology_v2.1` (2026-09-17, Validated Asymmetry) and `methodology_v2.2` (2026-09-17, Adversarial Design) remain in force, unchanged, under `v2.4` — see §11-13 below for each amendment's own planning implications.
 **Source of truth:** `docs/ENGINE_SPEC.md` (all section numbers below refer to it).
 **Original repo state at time of writing:** empty except for `CLAUDE.md` and `docs/ENGINE_SPEC.md`; that statement is historical and does not describe the current repository.
 
@@ -272,15 +274,98 @@ Recommendation: treat #2, #3, #4, #8, #10, and #17 as first Method Change RFC ca
 
 ---
 
-## 10. Proposed implementation sequence
+## 10. Current state and forward build sequence (updated for `methodology_v2.4`)
 
-Following §73/§74/§79 as written, mapped onto the current (empty) repo:
+This section supersedes this document's own historical "empty repo" framing for forward-planning purposes. §10.1 preserves the original Phase 0/0.5/1 sequence exactly as it happened; §10.2 is a current, verified state snapshot; §10.3-10.5 give the one forward build sequence this document now recommends, replacing the previously stale "Phases 2-15 still to come" framing with what has actually shipped and what genuinely comes next.
+
+### 10.1 Historical sequence (Phases 0-1) — unchanged, preserved as history
+
+Following §73/§74/§79 as originally written, mapped onto the then-empty repo:
 
 1. **Phase 0 — Existing-system audit.** The original audit found a greenfield repository. The current repository has since completed the Phase 0.5/1/2/3 implementation sequence; current-state details are maintained in the audit addendum rather than inferred from the original baseline.
 2. **Phase 0.5 — External component framework.** `ExternalComponentAdapter`, `AcceptanceSuite`, `ShadowComparator`, `ComponentEvaluationReport` — mechanism only; no library integrated yet (§10-14).
 3. **Phase 1 — Point-in-time data foundation.** Entity IDs, universe snapshots, raw source store, provenance, bitemporal fields, metric observations, data-health framework, plus leakage tests proving: (a) future info can't enter historical queries, (b) restatements don't overwrite history, (c) missing data yields explicit degraded/invalid states, (d) raw external text can't alter trusted instructions, (e) provider output is swappable without changing methodology (§74, §79).
 4. **Stop.** Do not proceed to Phase 2 automatically — produce a checkpoint report (what was implemented, test results, unresolved architectural risks, data-provider limitations, deviations from spec, Phase 2 recommendations) per §79's explicit instruction.
-5. **Phases 2–15**, in the order fixed by §73 and extended by §81.16: Change Discovery (2) → Repricing (3) → Reverse Expectations (4) → Structured Research (5) → Reference Classes (6) → EV-of-Information (7) → Underwriting/Forecasts (8) → Decision Journal/Counterfactuals (9) → Portfolio Risk (10) → Outcome Evaluation (11) → Mispricing Engine (12, deliberately last of the two discovery engines) → Cross-Company Graph (13) → Judgment Dataset (14) → Learned Models (15, evidence-gated, never for autonomous stock selection).
+
+Both of these historical steps happened and are not re-litigated: the repository proceeded well beyond this point, per §10.2 below.
+
+### 10.2 Current state (verified against the repository; full domain mapping in `docs/target_architecture.md` §10.2)
+
+**SHIPPED** — implemented and merged to `master`:
+
+- Phase 0.5 — External component framework (`external_components/`)
+- Phase 1 — Point-in-time data foundation (`point_in_time/`)
+- Phase 2 — Change Discovery (`change_discovery/`)
+- Phase 3 — Repricing (`repricing/`)
+- Phase 4 — Reverse Expectations (`expectations/`)
+- Phase 5 — Structured Research: seven analyst roles (`research/`)
+- Phase 6 — Reference Classes + Inside/Outside View (`reference_class/`, `inside_outside_view/`)
+- Phase 7 — Research Timing core (`research_timing/`) — partial, see below
+- Phase 8 — Underwriting/Forecasts, including the Validated Asymmetry Classifier (`underwriting/`, `forecasts/`)
+- Phase 9 — Thesis Object (`thesis/`)
+- Decision Discipline, §40-41, unnumbered (`decision/`)
+- Counterfactual Ledger, §42, unnumbered (`counterfactuals/`)
+- Portfolio Snapshot, §44 FACT half only, unnumbered (`portfolio/`)
+
+**PARTIAL** — real, working coverage, materially incomplete relative to the full spec section:
+
+- Phase 7 / Temporal Opportunity — `research_timing` provides a 3-state deadline/window check (`DelayStatus`) and preregistered rejected-idea audit sampling; no numeric expected-value-of-information score exists (§30's own title overstates what is actually built). Only about three of `ENGINE_SPEC.md` §82.9's six named temporal-opportunity clocks (catalyst, entry-window, information-latency) have any representation at all.
+- Outcome & Learning — `research_timing.rejected_idea_audit`'s sampling mechanism is the one real piece of this domain; everything else in §47-63 (human labels, blind evaluation, outcome evaluation, error taxonomy, model disagreement protocol, research-system metrics) is unbuilt.
+
+**PLANNED / DEFERRED** — not yet built, and none of it authorized by `methodology_v2.4`'s adoption:
+
+- Specialist Routing (§32) — mechanism undecided (ambiguity #9); unrelated to `methodology_v2.4`.
+- Attention / Research Queue proper (§30-31) — `AnalysisTask` and the attention-decision object; blocked on a real Attention policy, which `ENGINE_SPEC.md` §82.10 does not authorize.
+- Portfolio Risk's DERIVED half (§44) — `driver_clusters`/`risk_state`/loss-estimate methodology; blocked on its own methodology RFC, unrelated to `methodology_v2.4`.
+- Cross-Company Causal Graph (§45) — blocked on the `company_relationships` category decision (ambiguity #18) plus its own methodology RFC.
+- Thesis Watch (§46) — blocked on trigger/materiality methodology, unrelated to `methodology_v2.4`.
+- Opportunity Cost (§43) — blocked on Portfolio Risk's DERIVED half plus a contemporaneous `OpportunitySetSnapshot`/opportunity-set-ranking mechanism.
+- `methodology_versions`/`methodology_trials` persistence (§64-65, §81.7) — no implementation exists despite being referenced by name in every approved Method Change RFC to date; see §10.5.
+- Regime/Crash Warning Monitor — warning-family/combination/threshold formula undecided (ambiguity #17); unrelated to `methodology_v2.4`.
+- All seven compressed-core primitives (`EvidenceSnapshot`, `AnalysisTask`, `CognitionAssignment`, `PerspectiveRecord` extensions, `CapabilityBaselineSnapshot`, `BenchmarkProtocol` schema, `EdgeTrial` schema) — none authorized by `ENGINE_SPEC.md` §82.10.
+- Learned attention allocation, learned human-vs-AI routing, Personal Error modeling, portfolio optimization — not authorized by any approved methodology.
+
+### 10.3 Four independent axes (domains are not a phase-numbering system)
+
+Per `ENGINE_SPEC.md` §82.1, adopted under `methodology_v2.4`:
+
+```text
+domain                     -> where a capability belongs (docs/target_architecture.md §10)
+build phase / sequence     -> when it is implemented (this section)
+methodology version        -> which governing rules apply (§64; ENGINE_SPEC.md §82)
+schema/artifact version    -> which representation existed
+```
+
+The six-domain classification (Discovery & Attention → Evidence & Research → Models & Underwriting → Decision & Portfolio → Outcome & Learning → Governance) does not replace, renumber, or reorder §73's Phase 0-15 roadmap, and no phase or component listed in §10.2 above is renumbered by it. The pre-existing, self-documented conflict between §73's own roadmap and this document's historical §1 architecture-diagram ordering (`docs/NEXT_COMPONENT_AFTER_THESIS_DESIGN.md` §0) is **not resolved** by adopting this axis and must not be treated as resolved.
+
+### 10.4 Forward build sequence
+
+Given the current state (§10.2), staged by how close each item is to being buildable — not a commitment to build everything listed, and not a claim that this ordering is optimal for distant future work:
+
+**CURRENT** (already shipped; the foundation everything below builds on): Phases 0.5-9, Decision Discipline, Counterfactual Ledger, Portfolio Snapshot — see §10.2.
+
+**NEXT DESIGN** (buildable now; blocked on nothing but its own design work): `methodology_versions` persistence — see §10.5.
+
+**LATER / DEPENDENCY-GATED** (a real prerequisite names each of these as next in line, but none is buildable yet):
+
+- `methodology_trials`/evaluation-lockbox persistence (§81.7) — a natural follow-on to `methodology_versions` once a real trial exists to record.
+- `AnalysisTask` (schema-only: FACT/reference fields, no scoring) — once a real Attention policy decision exists to create or consume one; that policy decision is itself gated on `ENGINE_SPEC.md` §82.10 (no learned attention allocator is authorized), so this is genuinely later, not next.
+- Portfolio Risk's DERIVED half, Thesis Watch, Opportunity Cost, Cross-Company Causal Graph — each blocked on its own methodology RFC (a loss-estimate/driver-cluster formula, a trigger/materiality gate, a contemporaneous opportunity-set ranking mechanism, and the `company_relationships` category decision, respectively), none of which this document resolves.
+
+**DEFERRED UNTIL DATA EXISTS** (no amount of design work unblocks these — they require real, accumulated decisions and outcomes first, per `ENGINE_SPEC.md` §82.10 and §24's own "do not finalize yet" list): `CognitionAssignment`, `PerspectiveRecord` extensions, `CapabilityBaselineSnapshot`, `BenchmarkProtocol` schema, `EdgeTrial` schema, learned attention allocation, learned human-vs-AI routing, Personal Error modeling, portfolio optimization, the Learning Architecture beyond audit sampling (§47-63), and the Regime/Crash Warning Monitor's own formula.
+
+Nothing above authorizes implementation by itself. Each item still requires its own CLAUDE.md pre-implementation workflow (state understanding, identify ambiguities, produce a plan, define acceptance tests, checkpoint) when its turn actually comes, and new complexity should enter only with a concrete decision problem, a clear dependency, measurable incremental value, and an ablation/simple-baseline comparison where applicable (§3.5; `ENGINE_SPEC.md` §82.8) — never merely because this architecture can imagine using it later.
+
+### 10.5 Recommended immediate next design slice: `methodology_versions` persistence
+
+Re-evaluated directly against the current dependency graph — not inherited from `docs/ARCHITECTURE_V2_4_RECONCILIATION.md`'s own provisional guess, which named `AnalysisTask`. `AnalysisTask` is **not** recommended as the next slice: nothing currently produces or would consume one, since Research Queue/Specialist Routing (§30-32) doesn't exist, and building a task object with no real caller would be exactly the "build infrastructure because the architecture can imagine using it later" pattern §3.5/`ENGINE_SPEC.md` §82.8 warns against.
+
+**Recommended instead: `methodology_versions` persistence (Governance domain, §64-65).**
+
+1. **Why it comes before alternatives.** It is the one piece of Governance-domain infrastructure missing despite being referenced by name in all four existing Method Change RFCs and in this repository's own methodology-versioning text (`ENGINE_SPEC.md` §64, `data_model.md` §6) as though it already exists as data — today it exists only as prose. Unlike every other item in §10.2's PLANNED/DEFERRED list, it requires **no new investment methodology to be invented**: `v2.1`, `v2.2`, and `v2.4` have already been decided by approved RFC; this slice only records that already-decided history as queryable data, directly serving CLAUDE.md's "store enough information to reproduce historical decisions" principle. Its schema is already substantially specified by `data_model.md` §6's own row (`methodology_versions | JUDGMENT (RFC-approved) | publicly_available_at, superseded_publicly_at | append-only; new version supersedes old, old preserved | §64-65`).
+2. **What it depends on.** Nothing beyond the point-in-time/append-only conventions (`point_in_time.temporal`) every prior phase already reuses. No upstream component needs to exist first.
+3. **What it intentionally does not include.** `methodology_trials`/evaluation-lockbox persistence (§81.7) — a related but larger concept needing its own design once a real trial exists to record, not bundled into this slice; any of the seven compressed-core primitives; any new investment methodology; any Attention/Comparative-Cognition machinery.
+4. **Approval/design checkpoint required.** This is **FEATURE EVOLUTION** under `ENGINE_SPEC.md` §82.7 — a new persistence layer that fits entirely within the Governance domain's existing boundaries, changes no investment methodology, and touches no invariant. Ordinary CLAUDE.md pre-implementation workflow applies (state understanding, identify assumptions, produce a plan, define acceptance tests, checkpoint report) — **not** a new Method Change RFC, since no investment or decision logic changes.
 
 ### Historical Phase 0 prerequisite note
 
@@ -320,7 +405,7 @@ Hard acceptance cases are those added to `ENGINE_SPEC.md` §71.
 
 ## 12. V2.2 adversarial design amendment (approved 2026-09-17)
 
-The detailed requirements are in `docs/ENGINE_SPEC.md` §81. `methodology_v2.2` was approved by the user on 2026-09-17 (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`) and is now the active methodology version. This section maps the approved requirements onto the existing plan; it does not itself mark any requirement implemented — implementation proceeds phase-by-phase per §81.16 and is tracked in each phase's own checkpoint report (see the Phase 1/3/4 adoption-gap audit for current status).
+The detailed requirements are in `docs/ENGINE_SPEC.md` §81. `methodology_v2.2` was approved by the user on 2026-09-17 (`docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md`); it was superseded as the active methodology version by `methodology_v2.4` on 2026-09-23 (§13 below), but every requirement in this section remains fully in force, unchanged, under `v2.4`. This section maps the approved requirements onto the existing plan; it does not itself mark any requirement implemented — implementation proceeds phase-by-phase per §81.16 and is tracked in each phase's own checkpoint report (see the Phase 1/3/4 adoption-gap audit for current status).
 
 ### Cross-cutting requirements
 
@@ -357,3 +442,35 @@ The following remain open and must not be filled in by convention: exact materia
 ### Required future evaluation cases
 
 The phase test plans must cover: delisted and corporate-action-adjusted outcomes; after-hours events and next executable prices; uncertain availability; derivative articles versus independent corroboration; underidentified valuations; strong validation with poor economics; unnamed contractual counterparties; reference-class selection sensitivity; contemporaneous winners and losers; sampled rejected ideas; factor-explained returns; slow theses; late research; and crash warnings with false-positive opportunity cost.
+
+---
+
+## 13. `methodology_v2.4` compressed-core architecture (approved 2026-09-23)
+
+The detailed requirements are in `docs/ENGINE_SPEC.md` §82. `methodology_v2.4` was approved by the user on 2026-09-23 (`docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`) and is the active methodology version, superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). Unlike §11/§12 above, this amendment adds **no new phase and no new implementation obligation of its own** — it is a domain-classification axis, an invariant reconciliation, and a governance vocabulary, not a set of build-order requirements. Its only concrete planning implication for this document is §10.5's recommendation.
+
+### What this amendment changes for planning purposes
+
+- The six-domain classification (`ENGINE_SPEC.md` §82.1) is now the canonical way to describe "where a capability belongs," used in §10.2-10.4 above and in `docs/target_architecture.md` §10. It does not change which phase anything was or will be built in.
+- The `SHADOW_ONLY`/`INFORMATIONAL_ONLY`/`DECISION_SUPPORT_ELIGIBLE` influence vocabulary (§82.5) and the MODEL/FEATURE/METHODOLOGY/ARCHITECTURE evolution classification (§82.7) are now available to classify future work — §10.5 uses the latter directly to determine that `methodology_versions` persistence needs ordinary engineering review, not a new Method Change RFC.
+- The anti-Goodhart extension on `VALIDATED_ASYMMETRY` (§82.6) adds no new implementation work; the existing classifier (`forecasts/validated_asymmetry.py`) already satisfies it (`docs/ARCHITECTURE_V2_4_RECONCILIATION.md` §B).
+
+### What this amendment explicitly does not authorize
+
+None of the following is scheduled as a coding task by this amendment — see §10.2/§10.4 above for where each currently sits:
+
+```text
+EvidenceSnapshot
+AnalysisTask
+CognitionAssignment
+PerspectiveRecord extensions
+CapabilityBaselineSnapshot
+BenchmarkProtocol schema
+EdgeTrial schema
+learned attention allocation
+learned human-vs-AI routing
+Personal Error modeling
+portfolio optimization
+```
+
+Opportunity Cost, Thesis Watch, remaining Portfolio Risk methodology, Cross-Company Causal Graph, counterfactual outcome-evaluation methodology, and the regime/crash-warning formula remain exactly as blocked as they were before this amendment — each on its own methodology RFC, unrelated to `methodology_v2.4`'s adoption.
