@@ -175,3 +175,38 @@ full suite:                    Ran 1323 tests — OK
 - **Opportunity Cost (§43)** remains blocked on this very component's own risk-methodology half (for "current position" risk context) plus a contemporaneous opportunity-set-ranking mechanism (§61, §30-31) — neither exists.
 - **Counterfactual 30/90/180 outcome tracking** remains blocked exactly as recorded in `docs/COUNTERFACTUAL_LEDGER_CHECKPOINT.md` §3, unaffected by this slice.
 - Cross-snapshot position continuity (§5) is available as future raw material once a real consumer needs it; not built here.
+- **A future "portfolio as known by the engine at system time T" reconstruction is not yet built** — see §11 below for the investigation that confirmed no leakage risk exists today, and the exact invariant any such future query must satisfy.
+
+## 11. System-time leakage investigation (no read path exists yet — no bug found)
+
+**Question investigated:** now that `Position` carries its own `ingested_at`/`recorded_at` and a later-backfilled `Position` is deliberately permitted to keep a later `recorded_at` than its owning `PortfolioSnapshot` (§5 above), can any existing or future read path accidentally include a backfilled `Position` when reconstructing "what did this engine know at system time T"?
+
+**Finding: no leakage bug exists, because no such reconstruction read path exists yet in this codebase.** `PortfolioSnapshotRepository` exposes only `add()`, `get(portfolio_snapshot_id)`, and `all_snapshots()` (a full, unfiltered, date-sorted list — see §6). `PositionRepository` exposes only `add()`, `get(position_id)`, and `for_snapshot(portfolio_snapshot_id)` (every stored `Position` for that snapshot, unfiltered by `recorded_at` — see §6). None of these methods accepts an `as_of`/`T` parameter, and nothing anywhere else in `src/` imports `investment_engine.portfolio` at all (confirmed by inspection) — there is currently no caller of any kind, let alone one that claims to reconstruct system-time-as-known-at-T. A method that does not exist cannot leak.
+
+**The established convention this future work must follow, confirmed by inspection of a real, already-shipped precedent:** `investment_engine.point_in_time.temporal` already provides the general point-in-time query engine referenced throughout `docs/data_model.md` §2.1 — `AsOfMode.OPERATIONAL_REPLAY`, `timestamp_for_mode()`, and `resolve_current_per_key()`, which selects, from a full candidate set, the version with the latest qualifying `recorded_at <= as_of` per key. `investment_engine.repricing.prices.InMemoryPriceObservationRepository` already uses exactly this engine to implement its own `research_as_of(security_id, as_of)` / `operational_replay_as_of(security_id, as_of)` methods. This is the established, already-proven pattern for exactly this kind of query in this codebase — not something to invent from scratch.
+
+**The required invariant for that future work, stated explicitly so it is not rediscovered or re-derived incorrectly later:**
+
+```text
+PORTFOLIO_OPERATIONAL_REPLAY_AS_OF(T):
+
+    snapshot ∈ result.snapshots  iff  snapshot.recorded_at <= T
+    position ∈ result.positions  iff  position.recorded_at <= T
+                                       AND position.portfolio_snapshot_id
+                                           references a snapshot satisfying
+                                           the line above
+
+Each side is evaluated independently on its OWN recorded_at. A Position's
+qualification is never inferred from its owning PortfolioSnapshot's
+recorded_at (or vice versa) -- only the existing
+`position.recorded_at >= snapshot.recorded_at` storage-time invariant
+(§5/§6) relates them, and that is a write-time ordering constraint, not a
+substitute for filtering each side independently at read time. A
+Position backfilled at T1 into a snapshot recorded at T0 < T1 must be
+excluded from any reconstruction for T0 <= T < T1 and included for T >= T1
+-- exactly the example given in this task's own instructions.
+```
+
+**Why no code or test was added for this:** per the task's own explicit decision rule, a narrowly-scoped regression/contract test is added only where an existing interface naturally hosts it. No such interface exists — `PriceObservation`'s own `test_point_in_time_leakage.py`-style tests (see `tests/repricing/test_point_in_time_leakage.py`, `tests/expectations/test_point_in_time_leakage.py`) are written against that domain's own real `research_as_of()`/`operational_replay_as_of()` methods; writing an equivalent test against a method that does not exist for `PortfolioSnapshot`/`Position` would mean inventing the query method itself, which is exactly the "do not expand Slice 1 unnecessarily" / "do not invent a large query framework" boundary this investigation was scoped not to cross. This section, plus the invariant above, is the deliverable in place of that test: the next slice that adds a portfolio-side `operational_replay_as_of()` must implement it against this invariant and add the corresponding leakage regression test at that time, following the `PriceObservation` precedent directly.
+
+No contradiction between `ENGINE_SPEC.md`/`docs/data_model.md` and the current implementation was found; neither was modified by this investigation.
