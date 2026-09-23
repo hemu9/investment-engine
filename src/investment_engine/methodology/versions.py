@@ -215,7 +215,19 @@ class InMemoryMethodologyVersionRepository(MethodologyVersionRepository):
         form; this is a structural consequence of the existing-
         predecessor check above, not a separately implemented
         cycle-detection algorithm (see the regression test asserting
-        this).
+        this);
+      - **`recorded_at` is monotonic along the chain** -- a non-root
+        record's own `recorded_at` must be `>=` its predecessor's
+        `recorded_at` (equality allowed, matching the `position.recorded_at
+        >= snapshot.recorded_at` convention already used for
+        `portfolio.snapshot`'s own cross-record dependency check): this
+        engine cannot have recorded a later methodology version in the
+        lineage before it recorded the version that version succeeds.
+        This is checked independently of, and in addition to, the
+        `effective_at`/`recorded_at` ordering freedom on a SINGLE record
+        (`MethodologyVersion`'s own docstring) -- that freedom is about
+        one record's own two timestamps; this is about `recorded_at`
+        specifically, compared ACROSS two chained records.
 
     "Which version is currently adopted" is never stored: it is the
     unique record that is not any other stored record's
@@ -251,7 +263,8 @@ class InMemoryMethodologyVersionRepository(MethodologyVersionRepository):
                     f"a root already exists: {existing_root!r}"
                 )
         else:
-            if version.previous_version not in self._by_id:
+            predecessor = self._by_id.get(version.previous_version)
+            if predecessor is None:
                 raise ValueError(
                     f"{version.methodology_version!r} references previous_version "
                     f"{version.previous_version!r}, which does not exist"
@@ -263,6 +276,13 @@ class InMemoryMethodologyVersionRepository(MethodologyVersionRepository):
                     f"{version.previous_version!r}, but the current lineage tail is {tail!r}; "
                     "a new methodology version must extend the existing lineage's tail, "
                     "never branch from an earlier record"
+                )
+            if version.recorded_at < predecessor.recorded_at:
+                raise ValueError(
+                    f"{version.methodology_version!r} has recorded_at ({version.recorded_at}) which "
+                    f"precedes its predecessor {predecessor.methodology_version!r}'s own recorded_at "
+                    f"({predecessor.recorded_at}); this engine cannot have recorded a later methodology "
+                    "version before it recorded the version that version succeeds"
                 )
 
         self._by_id[version.methodology_version] = version

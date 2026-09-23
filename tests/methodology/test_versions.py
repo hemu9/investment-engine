@@ -239,6 +239,45 @@ class MethodologyVersionRepositoryReferentialIntegrityTests(unittest.TestCase):
             _make_version(repo, methodology_version="M-A", previous_version="M-A")
 
 
+class MethodologyVersionRepositoryRecordedAtOrderingTests(unittest.TestCase):
+    """A non-root record's own recorded_at must not precede its
+    predecessor's recorded_at: this engine cannot have recorded a later
+    methodology version in the lineage before it recorded the version
+    that version succeeds. Independent of, and in addition to, the
+    effective_at/recorded_at freedom already covered by
+    MethodologyVersionTemporalSemanticsTests, which is about a single
+    record's own two timestamps, not two chained records' recorded_at
+    values compared against each other."""
+
+    def test_earlier_recorded_at_than_predecessor_is_rejected_with_zero_writes(self) -> None:
+        repo = _new_repo()
+        _make_version(repo, methodology_version="M-A", previous_version=None, recorded_at=utc(2026, 6, 1))
+        with self.assertRaises(ValueError):
+            _make_version(
+                repo, methodology_version="M-B", previous_version="M-A", recorded_at=utc(2026, 1, 1),
+            )
+        self.assertIsNone(repo.get("M-B"))
+        self.assertEqual([v.methodology_version for v in repo.all_versions()], ["M-A"])
+
+    def test_equal_recorded_at_to_predecessor_is_accepted(self) -> None:
+        # Equality is valid: a single bootstrap call inserting multiple
+        # missing rows in one pass legitimately gives them all the same
+        # recorded_at (docs/METHODOLOGY_VERSIONS_SLICE_B_CHECKPOINT.md).
+        repo = _new_repo()
+        same_time = utc(2026, 6, 1)
+        _make_version(repo, methodology_version="M-A", previous_version=None, recorded_at=same_time)
+        child = _make_version(repo, methodology_version="M-B", previous_version="M-A", recorded_at=same_time)
+        self.assertEqual(child.recorded_at, same_time)
+
+    def test_later_recorded_at_than_predecessor_is_accepted(self) -> None:
+        repo = _new_repo()
+        _make_version(repo, methodology_version="M-A", previous_version=None, recorded_at=utc(2026, 1, 1))
+        child = _make_version(
+            repo, methodology_version="M-B", previous_version="M-A", recorded_at=utc(2026, 6, 1),
+        )
+        self.assertEqual(child.recorded_at, utc(2026, 6, 1))
+
+
 class MethodologyVersionTemporalSemanticsTests(unittest.TestCase):
     """effective_at is never consulted for succession -- only the
     previous_version chain is. These tests deliberately construct

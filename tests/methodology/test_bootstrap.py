@@ -197,6 +197,35 @@ class BootstrapIdempotencyTests(unittest.TestCase):
         self.assertEqual(repo.get("methodology_v2.4").recorded_at, BOOTSTRAP_TIME)
         self.assertIsNone(repo.get("methodology_v2.3"))
 
+    def test_bootstrap_recorded_at_earlier_than_existing_tail_is_rejected_with_zero_writes(self) -> None:
+        # The exact scenario: existing v2.1.recorded_at = T1; bootstrap
+        # called with recorded_at = T0 < T1. The newly appended v2.2
+        # would otherwise have an earlier recorded_at than the record it
+        # succeeds -- rejected by InMemoryMethodologyVersionRepository's
+        # own recorded_at-monotonicity invariant, propagated unmodified
+        # through bootstrap_methodology_versions.
+        repo = InMemoryMethodologyVersionRepository()
+        t1 = utc(2026, 9, 20)
+        t0 = utc(2026, 9, 19)  # earlier than t1
+        original_v2_1 = MethodologyVersion(
+            methodology_version="methodology_v2.1",
+            previous_version=None,
+            effective_at=utc(2026, 9, 17),
+            effective_at_precision=EffectiveAtPrecision.DATE_ONLY,
+            adoption_rfc_ref="docs/METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY.md",
+            recorded_at=t1,
+        )
+        repo.add(original_v2_1)
+
+        with self.assertRaises(ValueError):
+            bootstrap_methodology_versions(repo, recorded_at=t0)
+
+        # Zero writes: v2.1 is untouched, and no partial v2.2/v2.4 leaked in.
+        self.assertEqual(len(repo.all_versions()), 1)
+        self.assertIs(repo.get("methodology_v2.1"), original_v2_1)
+        self.assertEqual(repo.get("methodology_v2.1").recorded_at, t1)
+        self.assertIsNone(repo.get("methodology_v2.2"))
+
     def test_valid_v2_1_v2_2_prefix_is_completed_correctly(self) -> None:
         repo = InMemoryMethodologyVersionRepository()
         repo.add(
