@@ -2,6 +2,8 @@
 
 **Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`. Consistent with `docs/IMPLEMENTATION_PLAN.md` (all corrections from `docs/PLAN_REVIEW_PROMPT.md` are carried forward here).
 
+**Active methodology:** `methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23 — `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`), superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). §10 below makes the resulting six-domain classification and cross-cutting vocabulary visible in this document; it does not redraw §1's pipeline or replace §3's component table, and it does not authorize implementation of any deferred V2.4 primitive.
+
 This document describes the target shape of the system: its layers, components, module/process boundaries, and the deterministic/LLM/human split. It does not specify database schemas (see `data_model.md`), OSS admission mechanics (see `open_source_policy.md`), or security controls (see `security.md`).
 
 ---
@@ -11,7 +13,8 @@ This document describes the target shape of the system: its layers, components, 
 ```
                          GOVERNANCE / CONTROL PLANE
         (methodology_version, RFC process §65, OSS admission §10-14,
-         shadow mode §13, model lifecycle §59, security §16)
+         shadow mode §13, model lifecycle §59, security §16,
+         influence vocabulary + architecture-evolution class. §82)
                                     │
 ┌───────────────────────────────────────────────────────────────────────┐
 │                    POINT-IN-TIME DATA PLATFORM (§3.1, Phase 1)        │
@@ -215,3 +218,69 @@ The V2.2 additions extend the existing layers; they do not create a second inves
 - **Factor attribution, contemporaneous opportunity sets, research latency, thesis-specific horizons and attainable-return assumptions** are evaluation context. They do not become new investment scores automatically.
 
 All V2.2 components default to deterministic modules with explicit typed inputs and outputs. Semantic work may use the existing schema-constrained logical LLM responsibilities. No component becomes an autonomous agent, trader or capital allocator. The V2.2 RFC is approved; methodology-affecting thresholds, model choices and combination rules nonetheless remain open, phase-local decisions (§81.16) that this approval does not resolve.
+
+## 10. V2.4 compressed-core architecture extensions (approved 2026-09-23; classification and vocabulary only — see `docs/ENGINE_SPEC.md` §82)
+
+`docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md` established `methodology_v2.4`, superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version — see ENGINE_SPEC §64). This section makes the resulting six-domain classification and cross-cutting vocabulary visible in this document without redrawing §1's pipeline or replacing §3's component table — every component named below already appears there under its existing name and section reference.
+
+### 10.1 Six-domain classification (orthogonal to §1's pipeline)
+
+§1's pipeline answers "in what order does work flow"; the domains below answer "which conceptual area owns this capability" — a different, independent axis (ENGINE_SPEC §82.1):
+
+```
+domain                     -> where a capability belongs
+build phase (§73)          -> when it is implemented
+methodology version (§64)  -> which governing rules apply
+schema/artifact version    -> which representation existed
+```
+
+No component in §3 is renumbered, renamed, or reordered by the mapping below.
+
+```
+DISCOVERY & ATTENTION
+  → EVIDENCE & RESEARCH
+    → MODELS & UNDERWRITING
+        [ WORLD / CAUSAL MODEL → MARKET EXPECTATIONS → UNDERWRITING / FORECASTS → TEMPORAL OPPORTUNITY ]
+      → DECISION & PORTFOLIO
+        → OUTCOME & LEARNING
+          → GOVERNANCE
+```
+
+### 10.2 Domain mapping and implementation status
+
+Status reflects current repository state (`docs/ARCHITECTURE_V2_4_RECONCILIATION.md`), not the compressed-core design source. **SHIPPED** = implemented and merged. **PARTIAL** = real, working coverage that is materially incomplete relative to the domain's full scope. **PLANNED/DEFERRED** = no implementation exists, and none is authorized by this revision.
+
+| Domain | Components (existing name / §3 row, where applicable) | Status |
+|---|---|---|
+| **Discovery & Attention** | Change Candidate generator / Materiality Gate (§18-21) | SHIPPED |
+| | EV-of-Information scorer / Research Queue (§30-31, §61) — today, only the timing/delay-window envelope and preregistered rejected-idea audit sampling (`research_timing`); no numeric EV-of-information score exists | PARTIAL |
+| | Specialist Routing (§32) | PLANNED (mechanism TBD, ambiguity #9) |
+| | `AnalysisTask` / attention-decision object (§82.9) | DEFERRED — not authorized |
+| **Evidence & Research** | Point-in-time Ingestion / Evidence Lineage / Data Health (§3.1, §9, §15, §81.5); Evidence Extractor, Causal Analyst, Expectations Analyst, Adversarial Analyst, Research Synthesizer, External Validation Analyst, Survival/Reality Assessor (§33.1-33.5, §35.1-35.2) | SHIPPED |
+| | `EvidenceSnapshot` (generic manifest object) | DEFERRED — not authorized; existing evidence-lineage composition already covers today's needs |
+| **World / Causal Model** | Causal Analyst (§26-27, §33.2); Reference Class / Base-Rate engine (§28-29); Inside/Outside View Comparator (§33.7) | SHIPPED |
+| | Reusable cross-company `MechanismModel`; Cross-company Causal Graph (§45) | PLANNED/DEFERRED — not authorized |
+| **Market Expectations** | Reverse-Implied Expectations engine (§24); Expectations Analyst (§33.3) | SHIPPED |
+| **Underwriting / Forecasts** | Scenario Builder (§36); Forecast Ledger (§37); Expectation Calendar (§38); Validated Asymmetry Classifier (§35.3); Thesis Object manager (§39) | SHIPPED |
+| **Temporal Opportunity** | Research-timing/value-of-delay envelope; catalyst-alignment clock | PARTIAL — only ~3 of the six named clocks (catalyst, entry-window, information-latency) have any representation; repricing/fundamental-realization/invalidation clocks are not distinctly modeled anywhere |
+| **Decision & Portfolio** | Decision-Support Framework / Human Decision (§40-41); Counterfactual Ledger (§42); Portfolio Causal Model's FACT half — Portfolio Snapshot / Position (§44) | SHIPPED |
+| | Opportunity Cost comparator (§43); Portfolio Causal Model's DERIVED half (§44); Thesis Watch (§46); `OpportunitySetSnapshot`; switching-hurdle formalization | PLANNED/DEFERRED — blocked on methodology; not authorized here |
+| | `CognitionAssignment`, `PerspectiveRecord` extensions, `CapabilityBaselineSnapshot` | DEFERRED — not authorized |
+| **Outcome & Learning** | Missed-Opportunity Auditor's preregistered sampling mechanism (rejected-idea audit) | PARTIAL — the one real exception in this domain |
+| | Judgment Dataset/Human Labels (§47-49); Outcome Evaluation (§56); Postmortem Analyst (§33.6); Benchmarks & Complexity Attribution (§51-52); Blind Evaluation (§53-54); `methodology_trials`/`methodology_versions` persistence (§64-65, §81.7) | PLANNED/DEFERRED — no implementation exists yet |
+| | `BenchmarkProtocol` schema, `EdgeTrial` schema, edge attribution, full-engine-vs-simple-baseline harness | DEFERRED — not authorized; `external_components`'s Acceptance/Shadow machinery (§10-14) is the pattern to extend when this is eventually built |
+| **Governance** | Methodology Versioning / RFC (§64-65); External Component Adapter/AcceptanceSuite/ShadowComparator (§10-14) | SHIPPED |
+| | Influence vocabulary (`SHADOW_ONLY`/`INFORMATIONAL_ONLY`/`DECISION_SUPPORT_ELIGIBLE`, §82.5); architecture-evolution classification (§82.7) | SHIPPED **as methodology/vocabulary only** — no code path constructs or checks either yet |
+
+### 10.3 Cross-cutting concepts (not implementation layers)
+
+Extending §1's existing cross-cutting list (causal graph, reference-class library, forecast ledger, expectation calendar, decision journal, outcome evaluation, historical market-truth, evidence lineage, experiment/lockbox governance, judgment dataset, benchmarks, model evaluation, data health, security) with three concepts made canonical by `methodology_v2.4`. None of these is a new module, service, or persisted table by itself:
+
+- **Point-in-Time integrity** — already cross-cutting (§1); unchanged. `AsOfMode`/`resolve_current_per_key` (`point_in_time.temporal`) remain the one PIT query engine; `methodology_v2.4` does not introduce a second one.
+- **Comparative Cognition** — architectural boundaries only (§82.9): human/AI cognition remains distinguishable from evidence; task ownership is empirical and nonstationary; blindness/exposure provenance matters; an uncontrolled comparison may be `NOT_COMPARABLE`; findings may require revalidation after a capability/process change. No comparator component exists yet — this is a constraint on any future one, not a component itself.
+- **Influence state / governance** — the `SHADOW_ONLY`/`INFORMATIONAL_ONLY`/`DECISION_SUPPORT_ELIGIBLE` vocabulary (§82.5) and the MODEL/FEATURE/METHODOLOGY/ARCHITECTURE evolution classification (§82.7) sit in the Governance / Control Plane band at the top of §1's diagram, alongside `methodology_version` and the RFC process — extending that band's existing responsibilities, not adding a new plane.
+- **Methodology/versioning** — unchanged in shape (§64-65); now also governs the influence-tier promotion rule (§82.5) and the architecture-evolution threshold (§82.7).
+
+### 10.4 Explicitly not authorized
+
+Consistent with `docs/ENGINE_SPEC.md` §82.10, this document does not claim any of the following exist as components, and none is authorized by this revision: `EvidenceSnapshot`, `AnalysisTask`, `CognitionAssignment`, `PerspectiveRecord` extensions, `CapabilityBaselineSnapshot`, `BenchmarkProtocol` schema, `EdgeTrial` schema, learned attention allocation, learned human-vs-AI routing, Personal Error modeling, portfolio optimization, Opportunity Cost, Thesis Watch, Cross-Company Causal Graph, remaining Portfolio Risk methodology, counterfactual outcome-evaluation methodology, or a regime/crash-warning formula. Their appearance in §10.2's table as PLANNED/DEFERRED is a status marker, not a commitment or a schema.
