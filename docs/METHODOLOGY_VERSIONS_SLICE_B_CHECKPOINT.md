@@ -1,6 +1,8 @@
 # Methodology Versions — Slice B Checkpoint (historical bootstrap)
 
-**Status: Slice B implemented and tested.** Branch `methodology-versions/design`, Slice A commit `9baa219`. Builds on `docs/METHODOLOGY_VERSIONS_DESIGN.md` (finalized) and `docs/METHODOLOGY_VERSIONS_SLICE_A_CHECKPOINT.md` without redesigning either — this checkpoint documents only the bootstrap operation added in this slice.
+**Status: Slice B implemented and tested (idempotency semantics corrected post-review — see §5).** Branch `methodology-versions/design`, Slice A commit `9baa219`. Builds on `docs/METHODOLOGY_VERSIONS_DESIGN.md` (finalized) and `docs/METHODOLOGY_VERSIONS_SLICE_A_CHECKPOINT.md` without redesigning either — this checkpoint documents only the bootstrap operation added in this slice.
+
+**Revision note:** the initial Slice B cut treated any repository state other than "empty" or "exactly the full expected lineage" as a conflict — including a genuinely valid partial prefix (e.g. only `v2.1` present). Human review corrected this: a valid prefix must be *completed*, not rejected, while existing rows and their original `recorded_at` are left untouched. §5 below reflects the corrected behavior; §7's test list reflects the corrected/added tests.
 
 **Scope:** one explicit `bootstrap_methodology_versions()` function inserting the three real, already-adopted methodology versions through the ordinary Slice A `add()` API. No new schema, no new repository method, no `active()`/`active_as_of()`, no `methodology_trials`, no correction mechanism.
 
@@ -56,15 +58,18 @@ No import-time side effects: nothing runs merely because `investment_engine.meth
 
 Insertion goes through the ordinary `repository.add()` call for each of the three records, in lineage order — `add()` is never bypassed, so every Slice A invariant (unique identity, single root, existing predecessor, tail-only extension) is exercised naturally by this bootstrap, not re-implemented or special-cased for it.
 
-## 5. Idempotency / conflict behavior, and the tradeoff considered
+## 5. Idempotency / conflict behavior (corrected: a valid prefix is completed, never rewritten)
 
-Three outcomes, by design:
+The expected lineage (`v2.1` → `v2.2` → `v2.4`) is treated as an ordered sequence. Whatever already exists is compared against it **as a prefix**, entry by entry, on the historically authoritative fields only (`methodology_version`, `previous_version`, `effective_at`, `effective_at_precision`, `adoption_rfc_ref`) — `recorded_at` is deliberately excluded from this comparison, since it correctly differs between separate bootstrap calls and must never be required to match, let alone be rewritten, on an already-stored row. Four outcomes:
 
-1. **Empty repository** → all three records are inserted (in lineage order) and returned.
-2. **Repository already contains exactly these three records, with matching `previous_version`/`effective_at`/`effective_at_precision`/`adoption_rfc_ref`** (i.e., a prior bootstrap already ran) → no-op. Nothing is re-added, nothing is duplicated, and the *original* stored records — including their original `recorded_at` — are returned unchanged. `recorded_at` is deliberately excluded from this match check, since it correctly differs between two real bootstrap calls made at different times; treating it as a required match would make the "already bootstrapped, do nothing" case impossible to ever satisfy.
-3. **Anything else non-empty** — a genuinely different history, or an incomplete/partial subset of this lineage (e.g., only `methodology_v2.1` present) — raises `ValueError` immediately. Nothing is added, rewritten, or reconciled.
+1. **Empty repository** → all three records are inserted (in lineage order) using the supplied `recorded_at`, and returned.
+2. **Exact complete lineage already present** → a no-op. No `add()` call is made at all; the already-stored records, with their own original `recorded_at` untouched, are returned exactly as they are.
+3. **Exact valid prefix already present** (only `v2.1`, or `v2.1` → `v2.2`) → the existing rows are left completely alone — never re-added, never touched, their original `recorded_at` preserved — and only the missing rows are appended, through the ordinary `add()` API, using *this* call's supplied `recorded_at`.
+4. **Anything else** — an existing record's fields disagree with what is expected at that chain position, an unexpected record occupies a position in the lineage, or the existing lineage is longer than the three expected records — raises `ValueError`, with **no writes performed at all**. The entire existing lineage (up to the length actually present) is validated against the expected sequence before any `add()` call is attempted, specifically so a detected conflict never leaves the repository partially modified.
 
-**Tradeoff considered and rejected:** auto-completing a partial-but-consistent prefix (e.g., adding the missing `v2.2`/`v2.4` if only a correct `v2.1` is already present) was considered and deliberately rejected. In real usage this bootstrap is called once, near the start of the application's life, as a single operation; a partial state can only arise from an earlier, incomplete run (e.g., a prior call that failed partway through `add()`), which is itself a signal something already went wrong and deserves a human look rather than an automatic "finish the job" continuation. Building that continuation logic would also be the first piece of exactly the general migration/reconciliation framework this slice is explicitly not meant to build. The simpler three-way split above was chosen instead, and is fully covered by `BootstrapIdempotencyTests` (`tests/methodology/test_bootstrap.py`), including the partial-prefix case specifically.
+**One structural note, found while implementing the corrected behavior:** a "wrong `previous_version` already stored" conflict is only actually constructible at the root position (a second record with `previous_version = None` is rejected by Slice A's own single-root invariant before this function is ever involved). Beyond the root, Slice A's tail-only-extension invariant means the *only* record that could ever have been legally added at a given chain position already has the correct `previous_version` for that position — a wrong-predecessor conflict there is structurally impossible to construct through the ordinary `add()` API, not merely untested. The constructible "wrong content at a chain position" conflict beyond the root is instead: the right position, right predecessor, but an unexpected identity or mismatched field value — both are covered by tests (§7).
+
+**Boundary case:** if the stored lineage is *longer* than the three expected records (e.g. a real future `methodology_v2.5` already chained after `v2.4`), this is treated as out of this bootstrap's scope and rejected as a conflict, rather than silently accepted as "our three are already a satisfied sub-prefix." Nothing in the current codebase can produce such a state, and handling it would add speculative generality with no present need — this boundary is documented, not silently assumed away.
 
 ## 6. RFC references
 
@@ -72,7 +77,7 @@ Each `adoption_rfc_ref` is the file path of the one RFC whose approval establish
 
 ## 7. Tests
 
-20 new tests, `tests/methodology/test_bootstrap.py`:
+25 tests, `tests/methodology/test_bootstrap.py`:
 
 | Category | Count |
 |---|---|
@@ -80,15 +85,15 @@ Each `adoption_rfc_ref` is the file path of the one RFC whose approval establish
 | Dates/precision (each of the three effective dates matches its RFC, `DATE_ONLY` precision, midnight-UTC normalization) | 4 |
 | `recorded_at` semantics (uses supplied timestamp, never equals the historical `effective_at`, naive `recorded_at` rejected, differs correctly across separate calls) | 4 |
 | RFC provenance (each `adoption_rfc_ref` matches its correct RFC) | 3 |
-| Idempotency/conflict (repeated call is a no-op and preserves original `recorded_at`, no duplication across 3 repeated calls, partial-prefix conflict rejected, unrelated-history conflict rejected, matching-shape-but-wrong-field conflict rejected) | 5 |
+| Idempotency/prefix-completion/conflict — empty bootstrap; repeated bootstrap is a no-op; repeated bootstrap preserves original `recorded_at`; no duplication across repeated calls; a valid `v2.1`-only prefix is completed correctly (existing row untouched, only missing rows get the new `recorded_at`); a valid `v2.1`→`v2.2` prefix is completed correctly; conflicting unrelated history fails without mutation; a conflicting field value on an otherwise-matching row fails without mutation; an unexpected record at a non-root chain position fails without mutation; a lineage longer than expected fails without mutation | 10 |
 
 Plus all 39 pre-existing Slice A tests (`tests/methodology/test_versions.py`), run unchanged — none was modified, since nothing about Slice A's own schema or repository behavior needed to change for this slice.
 
 ## 8. Results
 
 ```
-tests.methodology (versions + bootstrap): Ran 59 tests — OK
-full suite:                               Ran 1382 tests — OK   (1362 pre-existing + 20 new)
+tests.methodology (versions + bootstrap): Ran 64 tests — OK
+full suite:                               Ran 1387 tests — OK   (1362 pre-existing + 25 new)
 ```
 
 ## 9. Canonical contradiction check

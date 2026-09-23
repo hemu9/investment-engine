@@ -65,25 +65,38 @@ or time-injection abstraction exists elsewhere in this codebase to
 reuse, so a single explicit `recorded_at` keyword argument is used
 instead of inventing one.
 
-**Idempotency:** calling this function against a repository that
-already contains exactly these three records, with exactly these
-historical field values (identity, `previous_version`, `effective_at`,
-`effective_at_precision`, `adoption_rfc_ref` -- `recorded_at` is
-deliberately excluded from this comparison, since it correctly differs
-between bootstrap calls made at different times), is a no-op that
-returns the already-stored records unchanged -- it never re-adds them,
-never duplicates them, and never touches their original `recorded_at`.
-Calling it against a repository containing ANY other non-empty state
-(a genuinely different history, or an incomplete/partial subset of
-this lineage) raises `ValueError` rather than attempting to reconcile,
-complete, or rewrite it. A partial-but-consistent prefix (e.g., only
-`v2.1` present, matching exactly) is deliberately NOT auto-completed:
-building "resume a partial bootstrap" logic would be exactly the
-general migration/reconciliation framework this slice is not meant to
-build, and a partial state occurring in practice would itself be a
-signal something already went wrong that deserves a human look, not a
-silent continuation. See the Slice B checkpoint for the full tradeoff
-discussion.
+**Idempotency (a valid prefix is completed, never rewritten):** this
+function treats the expected lineage as an ordered sequence
+(`methodology_v2.1` -> `methodology_v2.2` -> `methodology_v2.4`) and
+compares whatever is already stored against it as a PREFIX match on the
+historically authoritative fields (`methodology_version`,
+`previous_version`, `effective_at`, `effective_at_precision`,
+`adoption_rfc_ref`) -- deliberately excluding `recorded_at`, which
+correctly differs between separate bootstrap calls and must never be
+required to match, let alone be rewritten, on an already-stored row.
+
+- **Empty repository** -- all three records are inserted (through the
+  ordinary `add()` API) using the supplied `recorded_at`, and returned.
+- **Exact complete lineage already present** -- a no-op. No writes
+  occur; the already-stored records, with their own original
+  `recorded_at` values untouched, are returned exactly as they are.
+- **Exact valid prefix already present** (e.g. only `v2.1`, or
+  `v2.1` -> `v2.2`) -- the existing rows are left completely alone
+  (never re-added, never touched, their original `recorded_at`
+  preserved); only the missing rows are appended, through the ordinary
+  `add()` API, using THIS call's supplied `recorded_at`.
+- **Anything else** -- an existing record's historical fields disagree
+  with what this bootstrap expects at that position, an unexpected
+  record appears in the lineage, or the existing lineage is longer than
+  the three expected records -- `ValueError` is raised, with **no
+  writes performed at all**. The full existing lineage is validated
+  against the expected sequence, entry by entry, before any `add()`
+  call is made, specifically so a detected conflict never leaves the
+  repository partially modified. This function never rewrites,
+  completes-past-a-conflict, or reconciles existing history -- it only
+  ever appends to a lineage it has already fully verified is a valid
+  prefix of the real, adopted history. See the Slice B checkpoint for
+  the full reasoning.
 """
 
 from __future__ import annotations
@@ -142,52 +155,50 @@ def _matches_expected_history(stored: MethodologyVersion, spec: dict) -> bool:
 def bootstrap_methodology_versions(
     repository: MethodologyVersionRepository, *, recorded_at: dt.datetime,
 ) -> tuple[MethodologyVersion, ...]:
-    """Insert the three real, adopted methodology-version records
+    """Ensure the three real, adopted methodology-version records
     (`methodology_v2.1` -> `methodology_v2.2` -> `methodology_v2.4`,
-    `methodology_v2.3` never included) into `repository`, through the
-    ordinary `add()` API -- every Slice A repository invariant (unique
-    identity, single root, existing predecessor, tail-only extension)
-    is enforced exactly as it would be for any other caller.
+    `methodology_v2.3` never included) exist in `repository`, inserting
+    only whatever is genuinely missing, through the ordinary `add()`
+    API -- every Slice A repository invariant (unique identity, single
+    root, existing predecessor, tail-only extension) is enforced exactly
+    as it would be for any other caller.
 
     `recorded_at` must be timezone-aware and must represent the actual
-    time this bootstrap operation runs -- never the historical adoption
-    date, and never derived from `effective_at`.
+    time THIS call runs -- never the historical adoption date, and
+    never derived from `effective_at`. It is used only for records this
+    call actually inserts; an already-stored record's own `recorded_at`
+    is never read, compared, or overwritten.
 
-    If `repository` is empty, all three records are added and returned,
-    in lineage order.
+    Returns the full three-record lineage, in order, whether some, all,
+    or none of it already existed before this call.
 
-    If `repository` already contains exactly these three records with
-    matching historical field values (ignoring `recorded_at`, which
-    legitimately differs between calls), nothing is added or changed;
-    the already-stored records are returned, in lineage order.
-
-    If `repository` contains anything else -- a different history, or
-    an incomplete/partial subset of this lineage -- `ValueError` is
-    raised. This function never rewrites, completes, or reconciles
-    existing history; see this module's own docstring for why.
+    Raises `ValueError`, with no writes performed at all, if the
+    existing lineage is not an exact prefix of the expected three
+    records (see this module's own docstring for the full case
+    breakdown). Validation is completed in full, against every existing
+    record, before any `add()` call is attempted, so a detected
+    conflict never leaves `repository` partially modified.
     """
     existing = repository.all_versions()
 
-    if existing:
-        expected_ids = tuple(spec["methodology_version"] for spec in _ADOPTED_LINEAGE)
-        existing_ids = tuple(v.methodology_version for v in existing)
-        if existing_ids != expected_ids:
+    if len(existing) > len(_ADOPTED_LINEAGE):
+        raise ValueError(
+            "methodology_versions repository contains more records than the expected adopted "
+            f"lineage of {len(_ADOPTED_LINEAGE)}; found {[v.methodology_version for v in existing]!r}. "
+            "Refusing to add, rewrite, or reconcile history outside this bootstrap's scope."
+        )
+
+    for stored, spec in zip(existing, _ADOPTED_LINEAGE):
+        if stored.methodology_version != spec["methodology_version"] or not _matches_expected_history(stored, spec):
             raise ValueError(
-                "methodology_versions repository does not contain exactly the expected adopted "
-                f"lineage {expected_ids!r}; found {existing_ids!r}. Refusing to add, rewrite, or "
-                "reconcile conflicting or incomplete methodology history."
+                f"methodology_versions repository already contains {stored.methodology_version!r} at "
+                f"the position expected for {spec['methodology_version']!r}, with historical field "
+                "values that do not match the expected bootstrap data; refusing to silently reconcile "
+                "conflicting or out-of-order methodology history."
             )
-        for stored, spec in zip(existing, _ADOPTED_LINEAGE):
-            if not _matches_expected_history(stored, spec):
-                raise ValueError(
-                    f"methodology_versions repository already contains {stored.methodology_version!r} "
-                    "with historical field values that do not match the expected bootstrap data; "
-                    "refusing to silently reconcile conflicting history."
-                )
-        return existing
 
     inserted = []
-    for spec in _ADOPTED_LINEAGE:
+    for spec in _ADOPTED_LINEAGE[len(existing):]:
         version = MethodologyVersion(
             methodology_version=spec["methodology_version"],
             previous_version=spec["previous_version"],
@@ -198,4 +209,5 @@ def bootstrap_methodology_versions(
         )
         repository.add(version)
         inserted.append(version)
-    return tuple(inserted)
+
+    return existing + tuple(inserted)
