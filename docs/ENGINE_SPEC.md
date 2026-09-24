@@ -2112,6 +2112,72 @@ NEW THESIS VERSION
 HUMAN DECISION
 ```
 
+## 46.1 V1 trigger/materiality gate (approved 2026-09-23)
+
+**Status:** Approved by the user on 2026-09-23 (`docs/METHOD_CHANGE_RFC_THESIS_WATCH_TRIGGER_MATERIALITY.md`), under the active `methodology_v2.4` (§82) — a methodology addition, not a new top-level version. Establishes the deterministic gate that decides whether an already-qualified signal is relevant enough to a specific, already-open `ThesisVersion` to warrant re-evaluation — the one genuinely unresolved step the trigger flow above left open. Approval is a methodology-status change, not an implementation-completeness claim (the same distinction §64-65 already draws for every prior RFC): Thesis Watch itself is not implemented by this approval — see `docs/IMPLEMENTATION_PLAN.md` §10.5 for the actual next design slice.
+
+**V1 signal universe — exhaustive; no other trigger family is authorized in V1:**
+
+```text
+1. a PROMOTED ChangeCandidate (§20-21)
+2. a resolved ExpectedEvent (§38)
+```
+
+**`ChangeCandidate` relevance rule.** Resolve the thesis's own causal-grounding reference — the `ChangeCandidate`/`metric_id` that grounded the thesis's own `CausalAnalysis` (§26-27):
+
+```text
+new_candidate.metric_id == grounding.metric_id
+    -> TRIGGER_REEVALUATION        (strongest link, checked first)
+
+new_candidate.change_family == grounding.change_family
+    -> TRIGGER_REEVALUATION        (sufficient ONLY as the specific grounding
+                                     candidate's own family, already established
+                                     through the thesis's own causal-grounding
+                                     chain -- never a generic "same broad
+                                     category anywhere" shortcut)
+
+grounding unresolvable, or the incoming candidate lacks metric_id
+    -> UNKNOWN_RELEVANCE
+
+grounding resolvable, and neither the metric nor the permitted
+grounding-family relationship overlaps
+    -> NO_TRIGGER
+```
+
+**`ExpectedEvent` relevance rule.** Only an event whose `scenario_set_id` exactly matches the thesis's own `scenario_set_id` belongs to this gate. An unresolved (`UNKNOWN`) event is not yet a trigger signal — it is simply not a signal at all until it resolves:
+
+```text
+FAILED_TO_OCCUR -> TRIGGER_REEVALUATION
+DELAYED         -> TRIGGER_REEVALUATION
+OCCURRED        -> TRIGGER_REEVALUATION
+```
+
+Membership in the thesis's own `ScenarioSet` already prospectively established relevance; resolution creates new thesis-relevant information even when confirmatory (`OCCURRED`).
+
+**Output states — exactly three; no V1 expansion:**
+
+```text
+TRIGGER_REEVALUATION
+NO_TRIGGER
+UNKNOWN_RELEVANCE
+```
+
+`TRIGGER_REEVALUATION` does **not** mean the thesis changed, weakened, or was invalidated; that a new `ThesisVersion` must be created; or any `BUY`/`SELL`/`HOLD`, portfolio action, or position-size change. It means only that the frozen thesis should be reconsidered using the newly resolved signal. The downstream re-evaluation process owns any actual thesis revision (§39-41); Thesis Watch itself owns none of it — a `TRIGGER_REEVALUATION` followed by a downstream "thesis unchanged" conclusion is a valid, expected outcome, not a contradiction.
+
+**Immutability.** Thesis Watch never mutates the existing `ThesisVersion`. If downstream re-evaluation determines a material change, the existing version remains frozen and ordinary thesis-versioning semantics apply (§39, §75) — a revision is always a new version, never an edit.
+
+**UNKNOWN.** `UNKNOWN_RELEVANCE` is a genuine, permanent state, never auto-coerced to `NO_TRIGGER` or `TRIGGER_REEVALUATION`. It remains queryable for later human review; no generic task-routing subsystem is authorized or required to act on it.
+
+**Idempotency.** The natural evaluation identity is `(thesis_version_id, signal_type, signal_id)` — the same signal must not repeatedly trigger re-evaluation of the same frozen `ThesisVersion`. A later `ThesisVersion` is a different version and may independently evaluate the same underlying signal when point-in-time semantics permit. The concrete persistence schema for this key is not specified here — that is a later, separate design slice's job (`docs/IMPLEMENTATION_PLAN.md` §10.5).
+
+**Point-in-time integrity.** A trigger evaluation uses only information available at evaluation time; later information cannot retroactively change a historically recorded trigger result.
+
+**Thesis Watch does not:** re-decide Change Discovery's own company-level materiality determination (§21); re-derive the Expectation Calendar's own resolution model (§38); perform thesis synthesis; create evidence; perform portfolio decisions or determine `BUY`/`SELL`/size; or create an Attention queue of any kind. It decides only thesis-specific relevance for an already-qualified signal.
+
+**Explicitly not authorized by this addendum:** expectations-movement, price, valuation-multiple, analyst-estimate, or narrative trigger families; portfolio-weight changes; Opportunity Cost; generic news; `AnalysisTask`; `CognitionAssignment`; learned relevance routing; a generic Attention queue; an event bus; causal-graph infrastructure; an LLM-generated trigger confidence score; a trigger scoring system; automatic trade actions; or implementation of Thesis Watch itself (schema, repository, or evaluator) — each remains a separate future design/methodology decision.
+
+**Empirical concern noted, not resolved as a blocking ambiguity:** triggering on every matching `OCCURRED` resolution may eventually prove too frequent/noisy in practice. This is not a methodology gap requiring resolution before implementation — it is to be measured from real evaluations once Thesis Watch exists and revisited through the ordinary Method Change RFC process only if evidence shows excessive trigger burden. The approved rule is not changed preemptively.
+
 ---
 
 # 47. Learning architecture
@@ -4181,3 +4247,5 @@ regime/crash-warning formula, families, or thresholds (§81.15)
 ```
 
 Architectural description in §82.1-82.9 must not be read as authorization for any item above. Building any of them requires its own implementation slice and, where applicable, its own Method Change RFC — exactly the discipline already used for every prior phase.
+
+**Update, for continuity, not a rewrite of this addendum's own historical scope:** Thesis Watch's V1 trigger/materiality methodology was separately approved on 2026-09-23 (§46.1, `docs/METHOD_CHANGE_RFC_THESIS_WATCH_TRIGGER_MATERIALITY.md`) — this §82 addendum itself still authorized none of it, and that remains an accurate record of what §82's own approval covered. Full Thesis Watch *implementation* remains unauthorized by either RFC; only the trigger/materiality decision logic is now approved methodology (§46.1).

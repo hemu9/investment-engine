@@ -2,7 +2,7 @@
 
 **Phase:** 0 (§73, §79). **Source of truth:** `docs/ENGINE_SPEC.md`, especially §3.1–3.3 (point-in-time correctness, fact/calculation/interpretation separation, `UNKNOWN` as legitimate output), §9 (evidence provenance), §17–21 (company state and change schema), §67 (core tables), §81 (V2.2 adversarial design addendum), and §82 (V2.4 compressed-core architecture addendum). Consistent with `docs/target_architecture.md`, `docs/security.md`, and `docs/IMPLEMENTATION_PLAN.md`.
 
-**Active methodology:** `methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23), superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). §10 below states this document's `methodology_v2.4` implications; it authorizes no new production schema beyond documenting the already-shipped `portfolio_snapshots`/`positions` model's own PIT semantics (§10.4).
+**Active methodology:** `methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23), superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). §10 below states this document's `methodology_v2.4` implications; it authorizes no new production schema beyond documenting two already-shipped schemas' own semantics — `portfolio_snapshots`/`positions` (§10.4) and, now implemented, `methodology_versions` (§10.6).
 
 This document defines the logical data model: entities, their category (fact vs. derived vs. inference vs. judgment), the point-in-time/bitemporal fields each requires, and immutability rules. It does not choose a physical schema (column types, indexes) beyond what's needed to state these rules — that is implementation-phase work, done against the recommended DuckDB + Parquet backend behind repository interfaces (§66), and does not change based on which storage engine is chosen.
 
@@ -223,7 +223,7 @@ Grouped as in `docs/IMPLEMENTATION_PLAN.md` §6. **All entities below carry `ing
 | `postmortems` | INFERENCE | *(recorded_at only)* | append-only | §33.6 |
 | `model_runs`, `agent_traces` | Infra/observability (not FACT/DERIVED/INFERENCE/JUDGMENT in the investment sense — operational metadata) | *(recorded_at only)* | append-only log | §34 |
 | `component_evaluations`, `oss_component_reviews` | DERIVED (test results) + JUDGMENT (promotion decision) | *(recorded_at only; criteria frozen before results, per `docs/open_source_policy.md` §2.1)* | append-only | §14 |
-| `methodology_versions` | JUDGMENT (RFC-approved) | *(recorded_at only; no `publicly_available_at` — this is an internal governance fact, not a market-availability one; see §10.6)* | append-only; each version's own record is immutable; which version is currently adopted is derived from the record lineage, never a stored/superseded flag (§10.6) | §64-65 |
+| `methodology_versions` | JUDGMENT (RFC-approved); **shipped** (`src/investment_engine/methodology/`) | `effective_at` (with `effective_at_precision`: `EXACT`/`DATE_ONLY`/`UNKNOWN` — a governance-effective-time fact, not a market-availability one), `recorded_at`; no `publicly_available_at` — see §10.6 | append-only; each version's own record is immutable; which version is currently adopted is derived from the `previous_version` lineage, never a stored/superseded flag; a non-root record's `recorded_at` must be `>=` its predecessor's (§10.6) | §64-65 |
 
 ---
 
@@ -319,9 +319,9 @@ Future portfolio records should support shared fundamental drivers, funding/liqu
 
 ---
 
-## 10. `methodology_v2.4` data-model implications (approved; classification and extension policy — no new production schema)
+## 10. `methodology_v2.4` data-model implications (approved; classification/extension policy plus two shipped schemas)
 
-`methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23 — `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`) is the active methodology version, superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version — see `ENGINE_SPEC.md` §64). Nothing in this section authorizes a new persisted table, repository, or field beyond documenting the already-shipped `portfolio_snapshots`/`positions` model's own PIT semantics (§10.4). Every entity in §6's inventory remains exactly as shipped; this section states policy for how *future* `methodology_v2.4`-derived concepts should extend the data model, and explicitly defers the concepts `ENGINE_SPEC.md` §82.10 does not authorize.
+`methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23 — `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`) is the active methodology version, superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version — see `ENGINE_SPEC.md` §64). Nothing in this section authorizes a new persisted table, repository, or field beyond documenting two schemas that were already shipped separately from this document — `portfolio_snapshots`/`positions` (§10.4) and `methodology_versions` (§10.6, implemented since this section was first written). Every other entity in §6's inventory remains exactly as shipped; this section states policy for how *future* `methodology_v2.4`-derived concepts should extend the data model, and explicitly defers the concepts `ENGINE_SPEC.md` §82.10 does not authorize.
 
 ### 10.1 Extension philosophy: prefer existing structure over new cross-domain tables
 
@@ -377,11 +377,34 @@ The `portfolio_snapshots`/`positions` schema (§44; `src/investment_engine/portf
 - Schema/artifact version is independent of methodology version: a class's own shape may change additively for engineering reasons (e.g. `Position` gained its `ingested_at`/`recorded_at` fields within a single methodology version, `v2.2`, with no RFC required, since neither change altered investment logic) without any methodology-version change, and a methodology-version change does not by itself require any schema change.
 - A future additive schema (when one of §10.2's deferred concepts is eventually designed and built) should record `methodology_v2.4` — or whichever version is then active — per whatever existing repository convention already governs how a record's `methodology_version` field is populated; this document does not introduce a new convention for that.
 
-### 10.6 `methodology_versions` lineage (design finalized; no schema authorized by this document)
+### 10.6 `methodology_versions` lineage — shipped (`src/investment_engine/methodology/`)
 
-`docs/METHODOLOGY_VERSIONS_DESIGN.md` is the finalized design for this table's own persisted record (`MethodologyVersion`) — not reproduced here, since this document does not authorize a new schema merely by describing one (§10.1). The minimum canonical wording this row's own correction (§6, above) depends on:
+Unlike every other concept in this section, `methodology_versions` is no longer a future extension point: it is implemented and merged (`docs/METHODOLOGY_VERSIONS_SLICE_A_CHECKPOINT.md`, `docs/METHODOLOGY_VERSIONS_SLICE_B_CHECKPOINT.md`). This subsection states the shipped model's actual shape and semantics for canonical reference; it does not redesign it, and this document remains the *logical* data model, not the implementation — see `versions.py`/`bootstrap.py` for the authoritative code.
 
-- **Methodology lineage is immutable.** Once a `MethodologyVersion` record is stored, it is never rewritten. Succession from one version to the next is represented by an append-only chain of records, never by mutating a prior record's own fields.
-- **Methodology version is independent of schema version** (§10.5, restated here for this specific table): this table's own field design may itself be revised additively without implying a methodology-version change, and a methodology-version change never requires a schema change here or anywhere else.
-- **Historical artifacts retain their recorded `methodology_version` string.** Every existing `methodology_version: str` field across the codebase keeps its current value unconditionally; none is migrated, validated against, or converted into a reference into this table merely because it now exists.
-- **A skipped or never-adopted methodology label requires no persistence row.** `methodology_v2.3` was proposed but never became the active methodology (§64) and therefore has, and will have, no `MethodologyVersion` record — its absence is not a gap in the lineage, since the lineage only ever describes versions that were actually adopted.
+**Shipped schema (`MethodologyVersion`):**
+
+```text
+methodology_version      opaque identity string (e.g. "methodology_v2.4"); never parsed
+                          for numeric/semantic ordering
+previous_version          the immediately preceding ADOPTED version's own identity;
+                          None only for the lineage's root
+effective_at              Optional[datetime]; None iff effective_at_precision is UNKNOWN --
+                          never a fabricated sentinel timestamp
+effective_at_precision    EXACT | DATE_ONLY | UNKNOWN
+adoption_rfc_ref          file path of the RFC whose approval established THIS version --
+                          documentary provenance only, never parsed
+recorded_at               this record's own system-time: when this repository actually
+                          persisted it
+```
+
+**Lineage identity and the `previous_version` relationship.** Succession between versions is decided ENTIRELY by the `previous_version` chain — never by parsing or comparing `methodology_version` labels, and never by comparing `effective_at` values (two real adopted versions, `methodology_v2.1`/`methodology_v2.2`, share an identical `effective_at` date; the chain, not the timestamp, is what orders them). The repository enforces exactly one linear, single-rooted, single-tailed lineage: unique identity, at most one root, an existing predecessor for every non-root record, and tail-only extension (a non-root record's `previous_version` must be the lineage's current tail at insertion time, which also structurally rules out both branches and cycles).
+
+**Recorded system time, and its monotonicity across the chain.** `recorded_at` is when this repository actually persisted a given record — independent of, and with no required ordering against, that record's own `effective_at` (a version may be recorded well after it became effective, or before, per §9's general seven-time-dimension treatment). Across the chain, though, a distinct invariant holds: a non-root record's `recorded_at` must be `>=` its predecessor's own `recorded_at` (equality allowed) — this engine cannot have recorded a later methodology version before it recorded the version that version succeeds. This is checked independently of the single-record `effective_at`/`recorded_at` freedom above; it compares `recorded_at` specifically, across two chained records.
+
+**Bootstrap behavior (exact-lineage and valid-prefix completion).** The shipped `bootstrap_methodology_versions()` operation ensures the real, adopted lineage exists without ever rewriting history: an empty repository is populated in full; a repository already holding the exact complete lineage is left untouched (a no-op, original `recorded_at` values preserved); a repository holding an exact prefix of the expected lineage has only its missing rows appended (existing rows are never re-added or altered); anything else (a field mismatch, an unexpected record, or a longer-than-expected lineage) is rejected with zero writes, validated in full before any write is attempted. `recorded_at` supplied to a bootstrap call is applied only to newly inserted rows, never to rows that already exist.
+
+**The currently known adopted lineage** is `methodology_v2.1` → `methodology_v2.2` → `methodology_v2.4`; `methodology_v2.3` was proposed but never adopted (§64) and has, and will have, no `MethodologyVersion` record — its absence is not a gap, since the lineage only ever describes versions that actually governed the engine. **The repository itself places no ceiling on lineage length or on which version is "latest."** Nothing in this table's design assumes `methodology_v2.4` is final: a future adopted version would extend the same chain through its own later code revision (the bootstrap function's own hardcoded expectations are scoped to versions known today; the schema and repository invariants are not).
+
+**Methodology version is independent of schema version** (§10.5, restated here for this specific table): this table's own field design may itself be revised additively without implying a methodology-version change, and a methodology-version change never requires a schema change here or anywhere else.
+
+**Historical artifacts retain their recorded `methodology_version` string.** Every existing `methodology_version: str` field across the codebase (36+ constructor sites surveyed in the design doc) keeps its current value unconditionally; none is migrated, validated against, or converted into a reference into this table merely because it now exists — no foreign key or object reference was introduced anywhere by shipping this table.
