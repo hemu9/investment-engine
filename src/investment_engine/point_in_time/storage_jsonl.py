@@ -19,6 +19,16 @@ calls the exact same resolve_current_per_key function InMemory*Repository
 uses internally, and `add()` is a pure, order-independent append — there is
 now exactly one implementation of "what is current at T," shared by both
 storage backends.
+
+`JsonlSourceChunkRepository` (added for
+docs/OPEN_WORLD_DISCOVERY_REAL_CORPUS_DESIGN.md's own corpus-persistence
+need) is the identical idea applied to `SourceChunk`: no chunk-persisting
+storage backend existed anywhere in this codebase before this addition --
+every `SourceChunk` previously lived only in `InMemorySourceChunkRepository`
+or a test fixture's own transient bundle. Same simple
+read-all/write-all-per-call shape, same real referential/PIT validation
+against a real `SourceDocumentRepository` that
+`InMemorySourceChunkRepository` already performs.
 """
 
 from __future__ import annotations
@@ -31,10 +41,17 @@ from typing import Any, Optional
 from investment_engine._immutable import to_plain
 from investment_engine.point_in_time.documents import (
     RawDocumentContent,
+    SourceChunk,
+    SourceChunkRepository,
     SourceDocument,
     SourceDocumentRepository,
 )
-from investment_engine.point_in_time.temporal import AsOfMode, resolve_current_per_key
+from investment_engine.point_in_time.errors import ProvenanceError
+from investment_engine.point_in_time.temporal import (
+    AsOfMode,
+    require_dependent_not_before_dependency,
+    resolve_current_per_key,
+)
 
 
 def _serialize(doc: SourceDocument) -> dict[str, Any]:
@@ -137,3 +154,99 @@ class JsonlSourceDocumentRepository(SourceDocumentRepository):
                 self._read_all(), lambda d: d.source_id, as_of, AsOfMode.OPERATIONAL_REPLAY
             )
         )
+
+
+def _serialize_chunk(chunk: SourceChunk) -> dict[str, Any]:
+    return {
+        "chunk_id": chunk.chunk_id,
+        "document_version_id": chunk.document_version_id,
+        "locator": chunk.locator,
+        "raw_text": chunk.raw_text.text,
+        "content_hash": chunk.content_hash,
+        "publicly_available_at": chunk.publicly_available_at.isoformat(),
+        "ingested_at": chunk.ingested_at.isoformat(),
+        "recorded_at": chunk.recorded_at.isoformat(),
+        "superseded_publicly_at": chunk.superseded_publicly_at.isoformat() if chunk.superseded_publicly_at else None,
+        "superseded_in_system_at": (
+            chunk.superseded_in_system_at.isoformat() if chunk.superseded_in_system_at else None
+        ),
+    }
+
+
+def _deserialize_chunk(data: dict[str, Any]) -> SourceChunk:
+    return SourceChunk(
+        chunk_id=data["chunk_id"],
+        document_version_id=data["document_version_id"],
+        locator=data["locator"],
+        raw_text=RawDocumentContent(data["raw_text"]),
+        content_hash=data["content_hash"],
+        publicly_available_at=dt.datetime.fromisoformat(data["publicly_available_at"]),
+        ingested_at=dt.datetime.fromisoformat(data["ingested_at"]),
+        recorded_at=dt.datetime.fromisoformat(data["recorded_at"]),
+        superseded_publicly_at=(
+            dt.datetime.fromisoformat(data["superseded_publicly_at"]) if data["superseded_publicly_at"] else None
+        ),
+        superseded_in_system_at=(
+            dt.datetime.fromisoformat(data["superseded_in_system_at"]) if data["superseded_in_system_at"] else None
+        ),
+    )
+
+
+class JsonlSourceChunkRepository(SourceChunkRepository):
+    """The missing counterpart to `JsonlSourceDocumentRepository` (this
+    module's own docstring) -- no chunk-persisting storage backend
+    existed anywhere in this codebase before this addition. Same
+    interface as `InMemorySourceChunkRepository`, same simple
+    read-all/write-all-per-call storage shape as
+    `JsonlSourceDocumentRepository`, and the identical requirement: a
+    real `SourceDocumentRepository` to validate that a chunk's own
+    `document_version_id` actually exists and to enforce PIT ordering
+    against it (`require_dependent_not_before_dependency`, unchanged --
+    the exact same check `InMemorySourceChunkRepository` already makes).
+    """
+
+    def __init__(self, path: Path, *, documents: SourceDocumentRepository) -> None:
+        self._path = path
+        self._documents = documents
+        if not self._path.exists():
+            self._path.write_text("")
+
+    def _read_all(self) -> list[SourceChunk]:
+        text = self._path.read_text()
+        return [_deserialize_chunk(json.loads(line)) for line in text.splitlines() if line.strip()]
+
+    def _write_all(self, chunks: list[SourceChunk]) -> None:
+        with self._path.open("w") as f:
+            for chunk in chunks:
+                f.write(json.dumps(_serialize_chunk(chunk)))
+                f.write("\n")
+
+    def add(self, chunk: SourceChunk) -> None:
+        existing = self._read_all()
+        if any(c.chunk_id == chunk.chunk_id for c in existing):
+            raise ValueError(f"chunk_id {chunk.chunk_id!r} already exists")
+        document = self._documents.get_version(chunk.document_version_id)
+        if document is None:
+            raise ProvenanceError(
+                f"SourceChunk {chunk.chunk_id!r} references document_version_id "
+                f"{chunk.document_version_id!r}, which does not exist"
+            )
+        require_dependent_not_before_dependency(
+            dependent_publicly_available_at=chunk.publicly_available_at,
+            dependent_recorded_at=chunk.recorded_at,
+            dependency_publicly_available_at=document.publicly_available_at,
+            dependency_recorded_at=document.recorded_at,
+            dependent_label=f"SourceChunk {chunk.chunk_id!r}",
+            dependency_label=f"its document version {document.document_version_id!r}",
+        )
+        existing.append(chunk)
+        self._write_all(existing)
+
+    def for_document_version(self, document_version_id: str) -> tuple[SourceChunk, ...]:
+        return tuple(c for c in self._read_all() if c.document_version_id == document_version_id)
+
+    def get(self, chunk_id: str) -> Optional[SourceChunk]:
+        for chunk in self._read_all():
+            if chunk.chunk_id == chunk_id:
+                return chunk
+        return None
