@@ -195,6 +195,20 @@ class ThesisWatchEvaluationRepository(ABC):
     @abstractmethod
     def get(self, thesis_watch_evaluation_id: str) -> Optional[ThesisWatchEvaluation]: ...
 
+    @abstractmethod
+    def get_by_signal(
+        self, thesis_version_id: str, signal_type: ThesisWatchSignalType, signal_id: str,
+    ) -> Optional[ThesisWatchEvaluation]:
+        """Look up by the natural `(thesis_version_id, signal_type,
+        signal_id)` key rather than the permanent id -- added
+        specifically so a caller (e.g. Slice C's caller integration)
+        can check "has this exact signal already been evaluated against
+        this exact thesis version" BEFORE calling `add()`, and thereby
+        behave idempotently on replay without relying on catching
+        `add()`'s own duplicate-natural-key rejection as control flow
+        (docs/THESIS_WATCH_EVALUATION_DESIGN.md §4's own anticipated
+        caller pattern)."""
+
 
 class InMemoryThesisWatchEvaluationRepository(ThesisWatchEvaluationRepository):
     """Keyed by permanent `thesis_watch_evaluation_id` -- append-only,
@@ -219,7 +233,7 @@ class InMemoryThesisWatchEvaluationRepository(ThesisWatchEvaluationRepository):
         weaker, inherited guarantee -- see this module's own docstring).
 
     A rejected `add()` writes nothing: every check above runs before
-    `self._by_id`/`self._natural_keys` is touched.
+    `self._by_id`/`self._by_natural_key` is touched.
     """
 
     def __init__(
@@ -233,7 +247,7 @@ class InMemoryThesisWatchEvaluationRepository(ThesisWatchEvaluationRepository):
         self._change_candidates = change_candidates
         self._expected_events = expected_events
         self._by_id: dict[str, ThesisWatchEvaluation] = {}
-        self._natural_keys: set[tuple[str, ThesisWatchSignalType, str]] = set()
+        self._by_natural_key: dict[tuple[str, ThesisWatchSignalType, str], ThesisWatchEvaluation] = {}
 
     def add(self, evaluation: ThesisWatchEvaluation) -> None:
         if evaluation.thesis_watch_evaluation_id in self._by_id:
@@ -245,7 +259,7 @@ class InMemoryThesisWatchEvaluationRepository(ThesisWatchEvaluationRepository):
         _validate_thesis_watch_evaluation_invariants(evaluation)
 
         natural_key = (evaluation.thesis_version_id, evaluation.signal_type, evaluation.signal_id)
-        if natural_key in self._natural_keys:
+        if natural_key in self._by_natural_key:
             raise ValueError(
                 f"an evaluation for (thesis_version_id={evaluation.thesis_version_id!r}, "
                 f"signal_type={evaluation.signal_type.value}, signal_id={evaluation.signal_id!r}) already exists; "
@@ -298,10 +312,15 @@ class InMemoryThesisWatchEvaluationRepository(ThesisWatchEvaluationRepository):
                 )
 
         self._by_id[evaluation.thesis_watch_evaluation_id] = evaluation
-        self._natural_keys.add(natural_key)
+        self._by_natural_key[natural_key] = evaluation
 
     def get(self, thesis_watch_evaluation_id: str) -> Optional[ThesisWatchEvaluation]:
         return self._by_id.get(thesis_watch_evaluation_id)
+
+    def get_by_signal(
+        self, thesis_version_id: str, signal_type: ThesisWatchSignalType, signal_id: str,
+    ) -> Optional[ThesisWatchEvaluation]:
+        return self._by_natural_key.get((thesis_version_id, signal_type, signal_id))
 
 
 def evaluate_change_candidate(

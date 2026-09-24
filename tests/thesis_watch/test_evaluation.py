@@ -179,6 +179,21 @@ class ThesisWatchEvaluationRepositoryHappyPathTests(unittest.TestCase):
         repo = _new_repo(bundle)
         self.assertIsNone(repo.get("DOES-NOT-EXIST"))
 
+    def test_get_by_signal_returns_the_matching_evaluation(self) -> None:
+        bundle = new_thesis_watch_bundle()
+        as_of = utc(2026, 6, 1)
+        thesis, grounding = build_grounded_thesis_version(bundle, "TV-1", as_of=as_of)
+        repo = _new_repo(bundle)
+        evaluation = _evaluation(thesis_version_id=thesis.thesis_version_id, signal_id=grounding.candidate_id, recorded_at=as_of)
+        repo.add(evaluation)
+        found = repo.get_by_signal(thesis.thesis_version_id, ThesisWatchSignalType.CHANGE_CANDIDATE, grounding.candidate_id)
+        self.assertIs(found, evaluation)
+
+    def test_get_by_signal_returns_none_when_no_match(self) -> None:
+        bundle = new_thesis_watch_bundle()
+        repo = _new_repo(bundle)
+        self.assertIsNone(repo.get_by_signal("DOES-NOT-EXIST", ThesisWatchSignalType.CHANGE_CANDIDATE, "CC-X"))
+
     def test_unknown_relevance_round_trips_unchanged(self) -> None:
         bundle = new_thesis_watch_bundle()
         as_of = utc(2026, 6, 1)

@@ -55,6 +55,7 @@ __all__ = [
     "make_ungrounded_causal_analysis",
     "build_grounded_thesis_version",
     "build_ungrounded_thesis_version",
+    "build_next_thesis_version",
 ]
 
 
@@ -271,4 +272,29 @@ def build_ungrounded_thesis_version(
     return _finish_thesis_from_causal_analysis(
         bundle, thesis_version_id=thesis_version_id, causal_analysis_id=causal_analysis_id,
         company_id=company_id, security_id=security_id, scenario_set_id=scenario_set_id, as_of=as_of,
+    )
+
+
+def build_next_thesis_version(
+    bundle, thesis_version_id: str, *, previous_thesis, as_of: dt.datetime,
+    causal_analysis_id: Optional[str] = None, scenario_set_id: Optional[str] = None,
+):
+    """A further (ungrounded -- selector tests do not exercise the
+    evaluator, so grounding is irrelevant) `ThesisVersion` chained onto
+    `previous_thesis` via `previous_thesis_version_id`, sharing its
+    `thesis_id`/`company_id`/`security_id`. Calling this twice with the
+    SAME `previous_thesis` and two different `thesis_version_id`s
+    constructs a fork (docs/THESIS_VERSION_SELECTION_DESIGN.md §6)."""
+    causal_analysis_id = causal_analysis_id or f"{thesis_version_id}-CA"
+    scenario_set_id = scenario_set_id or f"{thesis_version_id}-SS"
+
+    make_ungrounded_causal_analysis(
+        bundle, causal_analysis_id, company_id=previous_thesis.company_id, security_id=previous_thesis.security_id,
+        as_of_time=as_of - dt.timedelta(days=2),
+    )
+    return _finish_thesis_from_causal_analysis(
+        bundle, thesis_version_id=thesis_version_id, causal_analysis_id=causal_analysis_id,
+        company_id=previous_thesis.company_id, security_id=previous_thesis.security_id,
+        scenario_set_id=scenario_set_id, as_of=as_of, thesis_id=previous_thesis.thesis_id,
+        previous_thesis_version_id=previous_thesis.thesis_version_id,
     )
