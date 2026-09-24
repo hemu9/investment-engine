@@ -43,8 +43,39 @@ definitionally STATE_INCEPTION; not stored, §6); any cross-source
 same-state deduplication (§8, genuinely unresolved); any document
 ingestion/crawling infrastructure (the producer consumes
 already-ingested `SourceDocument`s only).
+
+---
+
+**Evaluation-only additions** (`evaluation.py`, per
+docs/OPEN_WORLD_DISCOVERY_EVALUATION_DESIGN.md) -- exported from this
+same package for convenience, but NEVER production records: `BaselineObservation`
+is not, and must never be mistaken for, an `OpenWorldDiscoveryLead`;
+every `*Judgment`/`MissAttributionRecord` type is a JUDGMENT-category
+evaluation artifact (docs/data_model.md §1), never evidence, never
+written back onto a lead or a baseline observation, and never a
+promotion/rejection decision.
 """
 
+from investment_engine.open_world_discovery.evaluation import (
+    BaselineExtractionInputs,
+    BaselineObservation,
+    BaselineSemanticFn,
+    ComparisonRun,
+    CrossProcessMatchJudgment,
+    DelayedOutcomeJudgment,
+    EvaluationCase,
+    EvaluationProcess,
+    FunnelMetrics,
+    ImmediateQualityDimension,
+    ImmediateQualityJudgment,
+    JudgmentValue,
+    MatchJudgmentValue,
+    MissAttribution,
+    MissAttributionRecord,
+    compute_funnel_metrics,
+    extract_baseline_observations,
+    run_comparison_case,
+)
 from investment_engine.open_world_discovery.lead import (
     InMemoryOpenWorldDiscoveryLeadRepository,
     OpenWorldDiscoveryLead,
@@ -63,4 +94,23 @@ __all__ = [
     "StateInceptionExtractionInputs",
     "StateInceptionSemanticFn",
     "extract_state_inception_leads",
+    # Evaluation-only, see this module's own docstring above.
+    "BaselineExtractionInputs",
+    "BaselineObservation",
+    "BaselineSemanticFn",
+    "ComparisonRun",
+    "CrossProcessMatchJudgment",
+    "DelayedOutcomeJudgment",
+    "EvaluationCase",
+    "EvaluationProcess",
+    "FunnelMetrics",
+    "ImmediateQualityDimension",
+    "ImmediateQualityJudgment",
+    "JudgmentValue",
+    "MatchJudgmentValue",
+    "MissAttribution",
+    "MissAttributionRecord",
+    "compute_funnel_metrics",
+    "extract_baseline_observations",
+    "run_comparison_case",
 ]
