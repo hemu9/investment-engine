@@ -1,10 +1,10 @@
 # METHOD CHANGE RFC — Thesis Watch Trigger/Materiality Gate (V1)
 
-**Status:** DRAFT — NOT APPROVED. Does not modify `docs/ENGINE_SPEC.md`, `docs/target_architecture.md`, `docs/data_model.md`, or `docs/IMPLEMENTATION_PLAN.md`. No production code or schema is written by this RFC.
+**Status:** APPROVED BY USER (2026-09-23). Does not modify `docs/ENGINE_SPEC.md`, `docs/target_architecture.md`, `docs/data_model.md`, or `docs/IMPLEMENTATION_PLAN.md`. No production code or schema is written by this RFC.
 **Proposed methodology version:** an addition under the currently-active `methodology_v2.4` (§46, §82) — this RFC does not itself propose a new top-level `methodology_vX.Y`; it proposes new investment-relevant decision logic within the active version, exactly the kind of change §64-65 already requires an RFC for.
 **Scope:** the smallest deterministic rule that decides whether an already-qualified, company-level signal (a promoted `ChangeCandidate`, or a newly-resolved `ExpectedEvent`) is relevant enough to one specific, already-open `ThesisVersion` to warrant re-evaluation. Does not implement Thesis Watch. Does not decide what a triggered re-evaluation concludes. Does not touch Discovery, Change Discovery's own materiality gate, the Expectation Calendar's own resolution model, Decision Discipline, Attention, or Opportunity Cost.
 
-**What approval of this RFC would mean, and would not mean.** If approved, this RFC establishes the trigger/materiality methodology described below as binding investment logic — the rule a future Thesis Watch implementation must follow, not a discussion draft. It would **not** mean: Thesis Watch is implemented (a separate, later slice); any schema described here (`ThesisWatchEvaluation`, illustrative only) is created; `AnalysisTask`/`CognitionAssignment`/any deferred `methodology_v2.4` primitive is authorized; Opportunity Cost, Portfolio Risk's DERIVED half, or Cross-Company Causal Graph are unblocked; or that expectations-movement, price, valuation-multiple, or any other trigger family beyond the two named in scope is authorized — see §12.
+**What approval of this RFC means, and does not mean.** Approval establishes the trigger/materiality methodology described below as binding investment logic — the rule a future Thesis Watch implementation must follow, not a discussion draft. It does **not** mean: Thesis Watch is implemented (a separate, later slice); any schema described here (`ThesisWatchEvaluation`, illustrative only) is created; `AnalysisTask`/`CognitionAssignment`/any deferred `methodology_v2.4` primitive is authorized; Opportunity Cost, Portfolio Risk's DERIVED half, or Cross-Company Causal Graph are unblocked; or that expectations-movement, price, valuation-multiple, or any other trigger family beyond the two named in scope is authorized — see §12.
 
 ---
 
@@ -49,45 +49,50 @@ Exactly two signal types, per the checkpoint's own scoping — no others:
 
 Resolve the thesis's own **grounding reference**: `thesis.scenario_set_id → ScenarioSet.causal_analysis_id → CausalAnalysis.change_candidate_id` and, when present, that referenced `ChangeCandidate`'s own `metric_id`/`change_family` (equivalently reachable via `CausalAnalysis.observed_change.metric_id`, when `observed_change.provenance = PHASE_2_CHANGE_CANDIDATE`).
 
+**Precedence is explicit — `change_family` is never a generic, free-floating broad-category shortcut. It is checked only as the specific grounding candidate's own `change_family`, i.e. a relationship already established through the thesis's own causal-grounding chain, never as a lookup against any other promoted candidate of that category anywhere.**
+
 ```text
 IF the grounding reference cannot be resolved
    (CausalAnalysis.change_candidate_id is None, i.e. observed_change.provenance
     is LLM_DESCRIBED, not PHASE_2_CHANGE_CANDIDATE)
    OR the new candidate's own metric_id is unset:
-       -> UNKNOWN_RELEVANCE   (the rule has no well-defined answer; not enough
-                                typed linkage exists to decide either way)
+       -> UNKNOWN_RELEVANCE   (the engine cannot establish whether the promoted
+                                ChangeCandidate maps to the thesis's causal
+                                grounding at all; never guessed)
 
-ELSE IF new_candidate.metric_id == grounding.metric_id
-      OR new_candidate.change_family == grounding.change_family:
-       -> TRIGGER_REEVALUATION
+ELSE (typed grounding exists):
 
-ELSE:
-       -> NO_TRIGGER           (no established relevance under this rule --
-                                see the "meaning of NO_TRIGGER" note below)
+    PRIMARY -- strongest link, checked first:
+        new_candidate.metric_id == grounding.metric_id
+            -> TRIGGER_REEVALUATION
+
+    SECONDARY -- sufficient ONLY because this exact family relationship is
+    already established through the thesis's own grounding chain (never an
+    independent, generic category match):
+        new_candidate.change_family == grounding.change_family
+            -> TRIGGER_REEVALUATION
+
+    OTHERWISE -- typed grounding exists and clearly does not overlap,
+    neither by metric_id nor by the grounding's own change_family:
+            -> NO_TRIGGER
 ```
 
-**What `NO_TRIGGER` means here, precisely, and does not mean:** it means "no relevance was established under this rule's one typed link" — it does **not** mean "this candidate is provably irrelevant to the thesis." A thesis's `invalidation_conditions`/per-edge `falsification_condition` free text might still, in principle, reference this area of change — but no typed structure exists today to confirm that deterministically, and building a keyword/semantic bridge to check would be inventing exactly the methodology this RFC is scoped to avoid. This is an accepted, explicit limitation of V1, not a silent one (§12/§13).
+**What `NO_TRIGGER` means here, precisely, and does not mean:** it means "typed grounding exists and clearly does not overlap" — it does **not** mean "this candidate is provably irrelevant to the thesis." A thesis's `invalidation_conditions`/per-edge `falsification_condition` free text might still, in principle, reference this area of change — but no typed structure exists today to confirm that deterministically, and building a keyword/semantic bridge, embeddings, or an LLM confidence score to check would be inventing exactly the methodology this RFC is scoped to avoid. This is an accepted, explicit limitation of V1, not a silent one (§12/§13).
 
 ### 6.2 `ExpectedEvent`-driven evaluation
 
-Only evaluated when `event.scenario_set_id == thesis.scenario_set_id` (an event not derived from this thesis's own scenario conditions is simply not dispatched to it at all — not a `NO_TRIGGER` verdict, just out of scope for this pair).
+Only evaluated when `event.scenario_set_id == thesis.scenario_set_id` (an event not derived from this thesis's own scenario conditions is simply not dispatched to it at all — not a `NO_TRIGGER` verdict, just out of scope for this pair). An `ExpectedEvent` still at `resolution_status = UNKNOWN` (not yet resolved) is not a signal at all and is never evaluated merely because it exists (§5) — only a newly-recorded, terminal resolution reaches this rule.
 
 ```text
-resolution_status = OCCURRED         -> NO_TRIGGER
-    (the milestone the thesis was waiting for resolved as expected;
-     confirmatory, not new information -- ExpectedEvent's schema does not
-     currently distinguish "occurred as expected" from "occurred but
-     materially better/worse than expected," so this rule cannot claim
-     more precision than the data supports)
-
-resolution_status = DELAYED          -> TRIGGER_REEVALUATION
-    (timing is one of ThesisVersion's own explicitly tracked dimensions --
-     expected_catalyst_window / expected_fundamental_realization_period --
-     so a delay in a milestone the thesis itself derived is directly
-     informative)
+For an ExpectedEvent whose scenario_set_id exactly matches the open
+ThesisVersion's scenario_set_id:
 
 resolution_status = FAILED_TO_OCCUR  -> TRIGGER_REEVALUATION
+resolution_status = DELAYED          -> TRIGGER_REEVALUATION
+resolution_status = OCCURRED         -> TRIGGER_REEVALUATION
 ```
+
+**Rationale for `OCCURRED` also triggering (revised from an earlier draft, which proposed `NO_TRIGGER` here):** an `ExpectedEvent` carrying this thesis's own `scenario_set_id` was, by construction, already prospectively identified as relevant to this thesis when it was created — it is a milestone this thesis's own `conditions_required` named in advance. Its resolution therefore introduces new thesis-relevant information *even when the realization is confirmatory* (the market/engine did not know the outcome before; now it does). `TRIGGER_REEVALUATION` does **not** mean the thesis has changed, weakened, or that a new `ThesisVersion` must necessarily be created, or that any trade action should occur — it means only that the frozen thesis should be reconsidered in light of the newly resolved event. The downstream re-evaluation process (out of scope here, §12) may legitimately conclude the thesis is unchanged; Thesis Watch does not own that conclusion (§11).
 
 No `UNKNOWN_RELEVANCE` case arises on this path once the dispatch filter (`scenario_set_id` match, resolved, non-`UNKNOWN` status) is satisfied — the typed link (`scenario_set_id` identity) is exact, not approximate, unlike the `ChangeCandidate` path's metric/family overlap test.
 
@@ -96,14 +101,22 @@ No `UNKNOWN_RELEVANCE` case arises on this path once the dispatch filter (`scena
 Exactly three — no larger taxonomy:
 
 ```text
-TRIGGER_REEVALUATION   relevance established; the thesis should be re-evaluated
+TRIGGER_REEVALUATION   relevance established; the frozen thesis should be
+                        reconsidered using the newly qualified signal. Does
+                        NOT mean: the thesis has changed, weakened, or
+                        strengthened; that a new ThesisVersion must
+                        necessarily be produced; or that any trade action
+                        should occur. The downstream re-evaluation process
+                        may conclude the thesis is unchanged (§11) --
+                        Thesis Watch never owns that conclusion.
 NO_TRIGGER              no relevance established under this rule (§6's precise
                         meaning applies -- not a claim of proven irrelevance)
 UNKNOWN_RELEVANCE       the rule cannot be evaluated at all given the typed
                         linkage actually available (missing grounding
                         reference, missing metric_id) -- reserved for genuine
                         rule-inapplicability, never used merely because the
-                        answer would otherwise be NO_TRIGGER
+                        answer would otherwise be NO_TRIGGER, and never
+                        silently converted to NO_TRIGGER
 ```
 
 ## 8. UNKNOWN handling
@@ -119,13 +132,16 @@ UNKNOWN_RELEVANCE       the rule cannot be evaluated at all given the typed
 
 ## 10. Idempotency / duplicate-trigger semantics
 
-The natural, permanent composite identity `(thesis_version_id, signal_type, signal_id)` — where `signal_id` is a `candidate_id` or `expected_event_id`, both already permanent and immutable — is sufficient to prevent duplicate triggering: **the same signal is evaluated against the same frozen `ThesisVersion` at most once.** This requires no new identity concept and no workflow engine; it is the identical "permanent composite key, duplicate rejected" pattern already used everywhere in this codebase (e.g., `Position`'s `(company_id, security_id)`-within-snapshot uniqueness, `MethodologyVersion`'s own identity uniqueness). Because a `ThesisVersion` is immutable and a signal is immutable, this key can never legitimately need a second evaluation for the same pair — a genuinely new question only ever arises for a *new* `ThesisVersion` (produced after a real `TRIGGER_REEVALUATION`) or a *new* signal, both of which naturally carry new ids.
+The natural, permanent composite identity `(thesis_version_id, signal_type, signal_id)` — where `signal_id` is a `candidate_id` or `expected_event_id`, both already permanent and immutable — is sufficient to prevent duplicate triggering: **the same signal must not repeatedly trigger re-evaluation of the same frozen `ThesisVersion`.** This requires no new identity concept and no workflow engine; it is the identical "permanent composite key, duplicate rejected" pattern already used everywhere in this codebase (e.g., `Position`'s `(company_id, security_id)`-within-snapshot uniqueness, `MethodologyVersion`'s own identity uniqueness). No inspection of the shipped code found a concrete correctness problem with this key, so it is retained as proposed.
+
+**A later `ThesisVersion` is a different thesis version and may independently evaluate the same underlying signal**, where point-in-time semantics make that valid (§9) — the idempotency key is scoped per `thesis_version_id`, not per `thesis_id`, precisely so a genuinely new, later version of the same thesis is never blocked from being evaluated against a signal an earlier, already-superseded version already considered.
 
 ## 11. Downstream consequences
 
-- **`TRIGGER_REEVALUATION`:** the existing `ThesisVersion` remains untouched. Thesis Watch does not edit it and does not itself decide what a re-evaluation concludes (unchanged / strengthened / weakened / forecast changed / timing changed / invalidation condition satisfied / superseded — all remain entirely the separate re-evaluation process's and, ultimately, the human's own determination via Decision Discipline). A new `ThesisVersion`, if one is produced, references the prior one via the existing `previous_thesis_version_id` chain exactly as `ThesisVersion` already supports today, with no change to that mechanism.
+- **`TRIGGER_REEVALUATION`:** the existing `ThesisVersion` remains untouched. Thesis Watch does not edit it and does not itself decide what a re-evaluation concludes — **unchanged, strengthened, weakened, forecast changed, timing changed, invalidation condition satisfied, or superseded are all legitimate, downstream conclusions the separate re-evaluation process and, ultimately, the human via Decision Discipline may reach; Thesis Watch owns none of them.** A `TRIGGER_REEVALUATION` result is not itself a claim that the thesis changed, and a "thesis unchanged" conclusion downstream does not retroactively make the trigger wrong. A new `ThesisVersion`, if one is produced, references the prior one via the existing `previous_thesis_version_id` chain exactly as `ThesisVersion` already supports today, with no change to that mechanism.
 - **`NO_TRIGGER`:** no new `ThesisVersion` is fabricated merely to record "nothing changed." The evaluation record itself (§8, illustrative schema below) is the durable, auditable trace that this signal was considered and did not, under this rule, establish relevance.
 - **`UNKNOWN_RELEVANCE`:** retained exactly as `NO_TRIGGER` is (an evaluation record), distinguished only by its `result` value, for later human review with no additional infrastructure.
+- **What Thesis Watch structurally cannot do, restated as explicit boundaries:** alter the existing `ThesisVersion`; perform thesis synthesis (produce, revise, or assemble any thesis content itself); perform portfolio decisions; determine buy/sell/size; replace or re-derive Change Discovery's own company-level materiality determination; replace or re-derive the Expectation Calendar's own resolution model; create evidence (it consumes already-recorded `ChangeCandidate`/`ExpectedEvent` facts, never asserts a new one); or create an Attention queue of any kind.
 - **Illustrative future schema (not created by this RFC — a later, separate design slice's job, per the checkpoint's own instruction not to modify schemas here):**
 
 ```text
@@ -179,15 +195,18 @@ Each excluded trigger family (expectations movement, etc.) may become a future, 
 This RFC does not implement tests, but the methodology above is written so the following are directly testable once implemented, without further methodology invention:
 
 - A material (`PROMOTED`) `ChangeCandidate` whose `metric_id`/`change_family` does not match the thesis's grounding reference → `NO_TRIGGER`.
-- A material `ChangeCandidate` whose `metric_id` or `change_family` matches the thesis's grounding reference → `TRIGGER_REEVALUATION`.
-- A resolved `ExpectedEvent` (`FAILED_TO_OCCUR` or `DELAYED`) linked via `scenario_set_id` to the thesis → `TRIGGER_REEVALUATION`.
-- A resolved `ExpectedEvent` (`OCCURRED`) linked via `scenario_set_id`, with the schema's current inability to distinguish "as expected" from "materially different" → explicitly `NO_TRIGGER` (§6.2), not left ambiguous.
+- A material `ChangeCandidate` whose `metric_id` exactly matches the thesis's grounding reference (the primary path, §6.1) → `TRIGGER_REEVALUATION`.
+- A material `ChangeCandidate` whose `metric_id` differs but whose `change_family` matches the grounding candidate's own `change_family` (the secondary path, sufficient only via the already-established grounding chain, §6.1) → `TRIGGER_REEVALUATION`.
+- A resolved `ExpectedEvent` (`FAILED_TO_OCCUR`, `DELAYED`, or `OCCURRED`) linked via an exact `scenario_set_id` match to the thesis → `TRIGGER_REEVALUATION` in all three cases (§6.2, revised) — including the confirmatory `OCCURRED` case, which is not `NO_TRIGGER`.
+- An `ExpectedEvent` still at `resolution_status = UNKNOWN` (unresolved/non-terminal) → never evaluated at all; it is not a qualifying signal merely because it exists (§5, §6.2).
 - A failed-to-occur expected milestone → `TRIGGER_REEVALUATION` (handled explicitly, §6.2).
-- A `ChangeCandidate`/`CausalAnalysis` pair with no resolvable grounding reference, or a candidate with no `metric_id` → `UNKNOWN_RELEVANCE`.
+- A `ChangeCandidate`/`CausalAnalysis` pair with no resolvable grounding reference, or a candidate with no `metric_id` → `UNKNOWN_RELEVANCE` — never silently treated as `NO_TRIGGER`.
 - The same signal evaluated against two different theses (different `scenario_set_id`/grounding `metric_id`) may `TRIGGER_REEVALUATION` for one and `NO_TRIGGER` for the other — a direct consequence of per-`(thesis_version_id, signal)` evaluation.
-- The same signal cannot repeatedly trigger the same frozen `ThesisVersion` — enforced by the `(thesis_version_id, signal_type, signal_id)` idempotency key (§10).
+- The same signal cannot repeatedly trigger re-evaluation of the same frozen `ThesisVersion` — enforced by the `(thesis_version_id, signal_type, signal_id)` idempotency key (§10).
+- A later `ThesisVersion` of the same thesis may independently evaluate the same underlying signal — the idempotency key is scoped per `thesis_version_id`, not per `thesis_id` (§10).
 - Later information cannot retroactively alter a historical evaluation's own result — enforced by append-only evaluation records and the PIT ordering check (§9).
-- A trigger never directly changes a `ThesisVersion` or produces any portfolio/trade action — structurally true, since the gate has no write access to `ThesisVersion` and no path to any decision or execution logic at all (§11).
+- A trigger never directly changes a `ThesisVersion`, performs thesis synthesis, creates evidence, or produces any portfolio/trade action — structurally true, since the gate has no write access to `ThesisVersion` and no path to any decision, evidence-creation, or execution logic at all (§11).
+- A `TRIGGER_REEVALUATION` result followed by a downstream "thesis unchanged" conclusion is a valid, expected outcome, not a contradiction — Thesis Watch's own result and the re-evaluation's own conclusion are independent (§7, §11).
 
 ## 15. Migration / backward compatibility
 
@@ -195,14 +214,16 @@ None required. No existing record type is touched, migrated, or required to chan
 
 ## 16. Decision requiring user approval
 
-**Not yet decided.** This RFC is drafted for review and is not self-approving (`CLAUDE.md`: approval is human-only). The specific questions requiring an explicit decision:
+**APPROVED BY USER on 2026-09-23.** All four questions the draft version of this RFC left open are resolved by explicit human decision, not invented:
 
-1. Is the §6 relevance predicate (metric_id/change_family overlap for `ChangeCandidate`; `scenario_set_id` identity + resolution-status mapping for `ExpectedEvent`) accepted as V1's trigger rule, including its explicit limitation (§6.1's `NO_TRIGGER` meaning "no established relevance," not "proven irrelevance")?
-2. Is `OCCURRED` → `NO_TRIGGER` (§6.2) the correct disposition given `ExpectedEvent`'s current schema cannot distinguish "as expected" from "materially different," or should this instead resolve to `UNKNOWN_RELEVANCE` pending a future schema enrichment?
-3. Is the three-state output vocabulary (`TRIGGER_REEVALUATION`/`NO_TRIGGER`/`UNKNOWN_RELEVANCE`) accepted as sufficient, or is a fourth state needed?
-4. Is the explicit V1 scope boundary (§5/§12 — only `ChangeCandidate` and `ExpectedEvent` signals; expectations-movement and all other trigger families excluded) accepted?
+1. **The §6 relevance predicate is accepted**, with the precedence clarification applied: `metric_id` overlap is the primary, strongest link; `change_family` overlap is accepted as sufficient only because it is checked against the specific grounding candidate's own `change_family` — a relationship already established through the thesis's own causal-grounding chain — never as an independent, generic broad-category shortcut against unrelated candidates. `NO_TRIGGER`'s precise meaning ("no established relevance," not "proven irrelevance") is retained as stated.
+2. **`ExpectedEvent` semantics are revised, not accepted as originally drafted.** All three terminal resolution states (`FAILED_TO_OCCUR`, `DELAYED`, and — reversing the draft's proposal — `OCCURRED`) now produce `TRIGGER_REEVALUATION` for an event linked via an exact `scenario_set_id` match, on the rationale that an event already prospectively identified as thesis-relevant (by virtue of carrying the thesis's own `scenario_set_id`) introduces new thesis-relevant information upon resolution even when that resolution is confirmatory. Unresolved (`UNKNOWN`) events remain non-signals, unchanged from the draft.
+3. **The three-state output vocabulary is accepted as sufficient** — `TRIGGER_REEVALUATION`/`NO_TRIGGER`/`UNKNOWN_RELEVANCE`, no fourth state, no expanded taxonomy. `UNKNOWN_RELEVANCE` is confirmed as a genuine, permanent, never-auto-coerced state.
+4. **The explicit V1 scope boundary is accepted** — `ChangeCandidate` and `ExpectedEvent` signals only; market-expectations movement, price, valuation multiples, analyst estimates, narrative, portfolio weight, Opportunity Cost, and generic news remain excluded, each eligible for its own separate future methodology decision.
 
-**Validation results (per the three-stage discipline this repository's governance history already applies):** (1) design approval — this RFC proposes the trigger methodology; not yet approved. (2) implementation verification — belongs to the future Thesis Watch implementation slice, which must supply its own golden/regression tests proving the gate's construction matches this RFC's rules exactly; none exists yet. (3) empirical validation — whether this rule actually identifies the theses that deserved re-evaluation, versus over- or under-triggering, can only be assessed once real, accumulated cases exist; not assessable today.
+No genuine unresolved methodology issue remains after applying these four decisions: each of the open questions the draft raised is directly answered above, and no new gap was introduced by the revisions (the `TRIGGER_REEVALUATION`-does-not-mean-thesis-changed boundary, the metric_id/change_family precedence, and the per-`thesis_version_id` idempotency scoping are all now stated explicitly, not left implicit).
+
+**Validation results (per the three-stage discipline this repository's governance history already applies):** (1) design approval — this RFC's methodology is now approved as above. (2) implementation verification — belongs to the future Thesis Watch implementation slice, which must supply its own golden/regression tests proving the gate's construction matches this RFC's rules exactly; none exists yet. (3) empirical validation — whether this rule actually identifies the theses that deserved re-evaluation, versus over- or under-triggering (in particular, whether triggering on every confirmatory `OCCURRED` resolution proves too frequent in practice), can only be assessed once real, accumulated cases exist; not assessable today. Approval of the methodology does not certify it is implemented or empirically validated.
 
 **Hidden-test result:** not applicable — no hidden evaluation set exists for a methodology-only RFC with no implementation yet.
 
