@@ -59,9 +59,12 @@ from enum import Enum
 from typing import Optional
 
 from investment_engine.change_discovery.change_candidate import ChangeCandidate, ChangeCandidateRepository
-from investment_engine.forecasts.calendar import ExpectedEvent, ExpectationCalendarRepository
+from investment_engine.change_discovery.enums import CandidateStatus
+from investment_engine.forecasts.calendar import EventResolutionStatus, ExpectedEvent, ExpectationCalendarRepository
 from investment_engine.point_in_time.temporal import require_timezone_aware
+from investment_engine.research.causal import CausalAnalysisRepository
 from investment_engine.thesis.thesis_version import ThesisVersion, ThesisVersionRepository
+from investment_engine.underwriting.scenarios import ScenarioSetRepository
 
 __all__ = [
     "ThesisWatchSignalType",
@@ -70,6 +73,10 @@ __all__ = [
     "ThesisWatchEvaluation",
     "ThesisWatchEvaluationRepository",
     "InMemoryThesisWatchEvaluationRepository",
+    "evaluate_change_candidate",
+    "evaluate_expected_event",
+    "record_change_candidate_evaluation",
+    "record_expected_event_evaluation",
 ]
 
 
@@ -295,3 +302,164 @@ class InMemoryThesisWatchEvaluationRepository(ThesisWatchEvaluationRepository):
 
     def get(self, thesis_watch_evaluation_id: str) -> Optional[ThesisWatchEvaluation]:
         return self._by_id.get(thesis_watch_evaluation_id)
+
+
+def evaluate_change_candidate(
+    thesis: ThesisVersion,
+    candidate: ChangeCandidate,
+    *,
+    scenario_sets: ScenarioSetRepository,
+    causal_analyses: CausalAnalysisRepository,
+    change_candidates: ChangeCandidateRepository,
+) -> tuple[ThesisWatchOutcome, ThesisWatchReasonCode]:
+    """Pure decision function (docs/ENGINE_SPEC.md §46.1) -- no I/O
+    beyond the read-only repository lookups needed to resolve the
+    thesis's own causal-grounding chain, no timestamps, no identity, no
+    persistence, no mutation of anything it reads.
+
+    Resolves `thesis.scenario_set_id -> ScenarioSet.causal_analysis_id
+    -> CausalAnalysis.change_candidate_id` and reads the resolved
+    grounding `ChangeCandidate`'s own required, non-Optional `metric_id`/
+    `change_family` directly -- the structurally guaranteed source,
+    never `CausalAnalysis.observed_change`'s copied, Optional fields
+    (docs/THESIS_WATCH_EVALUATION_DESIGN.md §1 fact 3).
+
+    Deliberately does NOT use `ThesisVersion.change_candidate_id` (a
+    separate, direct field this object also carries) -- the RFC's own
+    grounding reference is the `scenario_set_id -> causal_analysis_id`
+    chain exclusively (design doc §1 fact 2).
+    """
+    if candidate.status is not CandidateStatus.PROMOTED:
+        raise ValueError(
+            f"evaluate_change_candidate requires a PROMOTED ChangeCandidate; {candidate.candidate_id!r} has "
+            f"status {candidate.status.value} -- an unpromoted candidate is not a V1 signal at all "
+            "(docs/ENGINE_SPEC.md §46.1's V1 signal universe)"
+        )
+
+    scenario_set = scenario_sets.get(thesis.scenario_set_id)
+    if scenario_set is None:
+        raise ValueError(
+            f"ThesisVersion {thesis.thesis_version_id!r} references scenario_set_id {thesis.scenario_set_id!r}, "
+            "which does not exist -- cannot resolve its causal-grounding chain (this should be impossible for a "
+            "validly-stored ThesisVersion, whose own repository guarantees this reference resolves)"
+        )
+    causal_analysis = causal_analyses.get(scenario_set.causal_analysis_id)
+    if causal_analysis is None:
+        raise ValueError(
+            f"ScenarioSet {scenario_set.scenario_set_id!r} references causal_analysis_id "
+            f"{scenario_set.causal_analysis_id!r}, which does not exist -- cannot resolve its causal-grounding "
+            "chain (this should be impossible for a validly-stored ScenarioSet)"
+        )
+
+    if causal_analysis.change_candidate_id is None:
+        return ThesisWatchOutcome.UNKNOWN_RELEVANCE, ThesisWatchReasonCode.GROUNDING_UNRESOLVABLE
+
+    grounding = change_candidates.get(causal_analysis.change_candidate_id)
+    if grounding is None:
+        raise ValueError(
+            f"CausalAnalysis {causal_analysis.analysis_id!r} references change_candidate_id "
+            f"{causal_analysis.change_candidate_id!r}, which does not exist -- this should be impossible for a "
+            "validly-stored CausalAnalysis (its own repository guarantees this reference resolves)"
+        )
+
+    if candidate.metric_id == grounding.metric_id:
+        return ThesisWatchOutcome.TRIGGER_REEVALUATION, ThesisWatchReasonCode.METRIC_MATCH
+    if candidate.change_family == grounding.change_family:
+        return ThesisWatchOutcome.TRIGGER_REEVALUATION, ThesisWatchReasonCode.GROUNDING_FAMILY_MATCH
+    return ThesisWatchOutcome.NO_TRIGGER, ThesisWatchReasonCode.NO_GROUNDING_OVERLAP
+
+
+def evaluate_expected_event(
+    thesis: ThesisVersion,
+    event: ExpectedEvent,
+) -> tuple[ThesisWatchOutcome, ThesisWatchReasonCode]:
+    """Pure decision function (docs/ENGINE_SPEC.md §46.1). Requires
+    `event.scenario_set_id == thesis.scenario_set_id` and
+    `event.resolution_status is not UNKNOWN` -- both are caller-contract
+    preconditions, enforced by raising, never by branching: an event
+    that fails either is simply not dispatched to this evaluator at
+    all, never a `NO_TRIGGER`/`UNKNOWN_RELEVANCE` verdict
+    (docs/THESIS_WATCH_EVALUATION_DESIGN.md §1 fact 7). Given the
+    precondition holds, this function is total and always returns
+    `TRIGGER_REEVALUATION` -- no `UNKNOWN_RELEVANCE` case exists on
+    this path."""
+    if event.scenario_set_id != thesis.scenario_set_id:
+        raise ValueError(
+            f"evaluate_expected_event requires event.scenario_set_id == thesis.scenario_set_id; ExpectedEvent "
+            f"{event.expected_event_id!r} has scenario_set_id {event.scenario_set_id!r}, thesis "
+            f"{thesis.thesis_version_id!r} has scenario_set_id {thesis.scenario_set_id!r} -- an event not derived "
+            "from this thesis's own scenario conditions is out of scope for this pair, not a NO_TRIGGER verdict "
+            "(docs/ENGINE_SPEC.md §46.1)"
+        )
+    if event.resolution_status is EventResolutionStatus.UNKNOWN:
+        raise ValueError(
+            f"evaluate_expected_event requires a resolved event; ExpectedEvent {event.expected_event_id!r} is "
+            "still UNKNOWN -- an unresolved event is not a trigger signal at all (docs/ENGINE_SPEC.md §46.1)"
+        )
+
+    if event.resolution_status is EventResolutionStatus.OCCURRED:
+        return ThesisWatchOutcome.TRIGGER_REEVALUATION, ThesisWatchReasonCode.EXPECTED_EVENT_OCCURRED
+    if event.resolution_status is EventResolutionStatus.DELAYED:
+        return ThesisWatchOutcome.TRIGGER_REEVALUATION, ThesisWatchReasonCode.EXPECTED_EVENT_DELAYED
+    if event.resolution_status is EventResolutionStatus.FAILED_TO_OCCUR:
+        return ThesisWatchOutcome.TRIGGER_REEVALUATION, ThesisWatchReasonCode.EXPECTED_EVENT_FAILED_TO_OCCUR
+    raise ValueError(f"unknown EventResolutionStatus: {event.resolution_status!r}")  # pragma: no cover - exhaustive enum
+
+
+def record_change_candidate_evaluation(
+    thesis: ThesisVersion,
+    candidate: ChangeCandidate,
+    *,
+    thesis_watch_evaluations: ThesisWatchEvaluationRepository,
+    scenario_sets: ScenarioSetRepository,
+    causal_analyses: CausalAnalysisRepository,
+    change_candidates: ChangeCandidateRepository,
+    thesis_watch_evaluation_id: str,
+    recorded_at: dt.datetime,
+    methodology_version: str,
+) -> ThesisWatchEvaluation:
+    """Thin persistence wrapper: calls `evaluate_change_candidate`,
+    builds the `ThesisWatchEvaluation` record from caller-supplied
+    identity/timing inputs (never a hidden `datetime.now()` -- PIT
+    determinism requires the caller to supply `recorded_at`
+    explicitly), and persists it via `thesis_watch_evaluations.add()`
+    (which independently re-validates everything, per this codebase's
+    universal defense-in-depth convention). Mirrors the existing
+    pure-decision-function/persisting-repository split already used in
+    `methodology.versions` (`_validate_methodology_version_invariants`
+    vs. `InMemoryMethodologyVersionRepository.add()`)."""
+    result, reason_code = evaluate_change_candidate(
+        thesis, candidate, scenario_sets=scenario_sets, causal_analyses=causal_analyses,
+        change_candidates=change_candidates,
+    )
+    evaluation = ThesisWatchEvaluation(
+        thesis_watch_evaluation_id=thesis_watch_evaluation_id,
+        thesis_version_id=thesis.thesis_version_id, signal_type=ThesisWatchSignalType.CHANGE_CANDIDATE,
+        signal_id=candidate.candidate_id, result=result, reason_code=reason_code,
+        methodology_version=methodology_version, recorded_at=recorded_at,
+    )
+    thesis_watch_evaluations.add(evaluation)
+    return evaluation
+
+
+def record_expected_event_evaluation(
+    thesis: ThesisVersion,
+    event: ExpectedEvent,
+    *,
+    thesis_watch_evaluations: ThesisWatchEvaluationRepository,
+    thesis_watch_evaluation_id: str,
+    recorded_at: dt.datetime,
+    methodology_version: str,
+) -> ThesisWatchEvaluation:
+    """Thin persistence wrapper for the `ExpectedEvent` path -- see
+    `record_change_candidate_evaluation`'s own docstring for the shared
+    rationale."""
+    result, reason_code = evaluate_expected_event(thesis, event)
+    evaluation = ThesisWatchEvaluation(
+        thesis_watch_evaluation_id=thesis_watch_evaluation_id,
+        thesis_version_id=thesis.thesis_version_id, signal_type=ThesisWatchSignalType.EXPECTED_EVENT,
+        signal_id=event.expected_event_id, result=result, reason_code=reason_code,
+        methodology_version=methodology_version, recorded_at=recorded_at,
+    )
+    thesis_watch_evaluations.add(evaluation)
+    return evaluation
