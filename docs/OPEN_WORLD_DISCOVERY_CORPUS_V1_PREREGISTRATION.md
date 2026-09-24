@@ -65,18 +65,27 @@ Rationale for this specific choice:
   Walgreens Boots Alliance), which is why this specific date was chosen
   over, say, "the current DJIA."
 
-**Explicit sourcing caveat (per CLAUDE.md — do not silently substitute
-unverified values as fact):** the 30-ticker list below is this document's
-author's best-effort recollection of the DJIA's published membership as of
-the stated date, reconstructed from general knowledge rather than fetched
-from S&P Dow Jones Indices' own historical constituent records (this task
-has no network/browsing access and none was used). **Before any real
-document is acquired against this corpus (a later, separate task), the
-list below MUST be independently verified against S&P Dow Jones Indices'
-own authoritative historical membership publication.** If verification
-finds any discrepancy, the correction must be applied to the universe
-*before* re-running the selection algorithm in §3 (a corrected universe
-is a new corpus version per §9, not a silent edit of this one).
+**Verification (2026-09-24, post-freeze — updates only the status of this
+assumption, not the list or the selection):** the historical-boundary claim
+above has now been independently checked against contemporaneous reporting
+of S&P Dow Jones Indices' own announcements, not recalled from memory alone:
+
+- Effective before market open Aug 31, 2020: Salesforce (CRM) replaced
+  Exxon Mobil (XOM), Amgen (AMGN) replaced Pfizer (PFE), Honeywell (HON)
+  replaced Raytheon Technologies (RTX) — confirmed via S&P Global's own
+  press release and contemporaneous CNBC/Fortune/Washington Post/Axios
+  coverage of the announcement.
+- Effective Feb 26, 2024: Amazon (AMZN) replaced Walgreens Boots Alliance
+  (WBA) — confirmed via contemporaneous CNBC/Bloomberg/CNN/Forbes coverage
+  of the announcement.
+
+Both boundaries bracket 2023-12-31, so the pre-Feb-26-2024 roster (i.e.
+the roster fixed by the Aug 31, 2020 change, unchanged until Feb 26, 2024)
+is confirmed as the correct universe for that date. **The selected-company
+list in §4, the replacement order, and every other frozen element of this
+document are unchanged by this verification** — this note only resolves
+the sourcing caveat that previously flagged the 30-ticker universe as an
+unverified recollection.
 
 The universe, alphabetically by ticker (30 names):
 
@@ -359,3 +368,91 @@ frontier-LLM baseline; examine whether any selected company contains an
 universe list against S&P Dow Jones Indices' authoritative records (§2's
 caveat records this as a required precondition for the *next*, separate
 task, not something performed here).
+
+---
+
+## 11. Frozen document slots (2026-09-24 acquisition freeze)
+
+The following 20 slots were identified via real web search against each
+company's investor-relations press-release listing (SEC EDGAR used only
+to cross-confirm date/locator where the IR listing was ambiguous), using
+**metadata only** — no release body text was opened or read to produce
+this table. This table is frozen before any release content is read;
+Stage 2 acquisition may only fill in `publicly_available_at` precision
+(§11.2) and the actual document text, never change which 20 documents
+these are.
+
+### 11.1 Slot table
+
+| # | Company | Ticker | Fiscal period | Release date | Source type | Source locator |
+|---|---|---|---|---|---|---|
+| 1 | UnitedHealth Group | UNH | FY2025 / Q4 2025 | 2026-01-27 | IR_RELEASE | https://www.unitedhealthgroup.com/newsroom/2026/2026-01-27-uhg-reports-2025-results-and-issues-2026-outlook.html |
+| 2 | UnitedHealth Group | UNH | Q1 2026 | 2026-04-21 | IR_RELEASE | https://www.unitedhealthgroup.com/newsroom/2026/2026-04-21-uhg-reports-first-quarter-2026-results.html |
+| 3 | The Home Depot | HD | Q4 FY2025 / full fiscal 2025 | 2026-02-24 | IR_RELEASE | https://ir.homedepot.com/news-releases/2026/02-24-2026-110040985 |
+| 4 | The Home Depot | HD | Q1 FY2026 | 2026-05-19 | IR_RELEASE | https://ir.homedepot.com/news-releases/2026/05-19-2026-110111934 |
+| 5 | Walmart | WMT | Q4 FY2026 / full-year | 2026-02-19 | IR_RELEASE | https://stock.walmart.com/_assets/_76884783b153f93ca6602fd2b2b675fa/walmart/db/938/9972/earnings_release/Earnings+Release+(FY26+Q4).pdf |
+| 6 | Walmart | WMT | Q1 FY2027 | 2026-05-21 | IR_RELEASE | https://stock.walmart.com/_assets/_073745ae8c54e2cd48e8e649fea81965/walmart/db/938/9995/earnings_release/Earnings+Release+(FY27+Q1).pdf |
+| 7 | Amgen | AMGN | Q4 2025 / full-year 2025 | 2026-02-03 | IR_RELEASE | https://investors.amgen.com/news-releases/news-release-details/amgen-reports-fourth-quarter-and-full-year-2025-financial |
+| 8 | Amgen | AMGN | Q1 2026 | 2026-04-30 | IR_RELEASE | https://www.amgen.com/newsroom/press-releases/2026/04/amgen-reports-first-quarter-2026-financial-results |
+| 9 | JPMorgan Chase | JPM | Q4 2025 / full-year 2025 | 2026-01-13 | IR_RELEASE | https://jpmorganchaseco.gcs-web.com/news-releases/news-release-details/jpmorganchase-reports-fourth-quarter-and-full-year-2025 |
+| 10 | JPMorgan Chase | JPM | Q1 2026 | 2026-04-14 | IR_RELEASE | https://jpmorganchaseco.gcs-web.com/news-releases/news-release-details/jpmorganchase-reports-first-quarter-2026-financial-results |
+| 11 | Honeywell International | HON | Q4 2025 / full-year | 2026-01-29 | IR_RELEASE | https://investor.honeywell.com/news-releases/news-release-details/honeywell-reports-fourth-quarter-2025-results-adjusted-sales-and |
+| 12 | Honeywell International | HON | Q1 2026 | 2026-04-23 | IR_RELEASE | https://investor.honeywell.com/news-releases/news-release-details/honeywell-reports-first-quarter-results-and-reaffirms-2026 |
+| 13 | Dow Inc. | DOW | Q4 2025 / full-year | 2026-01-29 | IR_RELEASE | https://investors.dow.com/en/news/news-details/2026/Dow-reports-fourth-quarter-2025-results/default.aspx |
+| 14 | Dow Inc. | DOW | Q1 2026 | 2026-04-23 | IR_RELEASE | https://investors.dow.com/en/news/news-details/2026/Dow-reports-first-quarter-2026-results/default.aspx |
+| 15 | Johnson & Johnson | JNJ | Q4 2025 / full-year | 2026-01-21 | IR_RELEASE | https://www.investor.jnj.com/investor-news/news-details/2026/Johnson--Johnson-reports-Q4-and-Full-Year-2025-results/default.aspx |
+| 16 | Johnson & Johnson | JNJ | Q1 2026 | 2026-04-14 | IR_RELEASE | https://www.jnj.com/media-center/press-releases/johnson-johnson-reports-q1-2026-results-raises-2026-outlook |
+| 17 | McDonald's | MCD | Q4 2025 / full-year 2025 | 2026-02-11 | IR_RELEASE | https://mcdonalds.mediaroom.com/2026-02-11-McDONALDS-REPORTS-FOURTH-QUARTER-AND-FULL-YEAR-2025-RESULTS |
+| 18 | McDonald's | MCD | Q1 2026 | 2026-05-07 | IR_RELEASE | https://corporate.mcdonalds.com/content/mcdonalds/corpmcd/our-stories/article/Q1-2026-results.html |
+| 19 | The Travelers Companies | TRV | Q4 2025 / full-year | 2026-01-21 | IR_RELEASE | https://investor.travelers.com/newsroom/press-releases/news-details/2026/Travelers-Reports-Excellent-Fourth-Quarter-and-Full-Year-Results/default.aspx |
+| 20 | The Travelers Companies | TRV | Q1 2026 | 2026-04-16 | IR_RELEASE | https://investor.travelers.com/newsroom/press-releases/news-details/2026/Travelers-Reports-Excellent-First-Quarter-Results/default.aspx |
+
+All 20 companies had exactly two qualifying releases in the frozen window
+with no gaps — **the §6 replacement procedure was not invoked for any
+company.**
+
+### 11.2 `publicly_available_at` precision — not yet finalized
+
+Per the corpus-import design's rule (never infer from file/retrieval
+time) and this task's own instruction not to fabricate clock-time
+precision: the dates above come from IR press-release listing pages and
+search snippets, not from each release's own dateline. Some carry a
+partial time signal from secondary listing text (e.g. JPM "~7:00 a.m.
+ET", WMT "7:00 a.m. Central" / "6:00 a.m. CDT", HON/DOW "before market
+open", AMGN/UNH-Q1 "after close of U.S. markets"); most carry no time
+signal at all yet. Investigation confirmed the codebase's only precedent
+for a "date-only" temporal convention (`MethodologyVersion.effective_at_
+precision = DATE_ONLY`, normalized to `00:00:00 UTC`) governs *governance
+effective-time*, not *market-information availability* — the design docs
+(`docs/METHODOLOGY_VERSIONS_DESIGN.md` §7, `docs/PHASE_7_RESEARCH_TIMING_
+AND_REJECTED_IDEA_AUDIT_DESIGN.md`) explicitly warn against conflating
+the two, and the shipped `SourceDocument`/`CorpusDocumentEntry` schema has
+no precision field at all — only a single required exact timestamp. That
+convention is therefore **not reused here.**
+
+`publicly_available_at` for each of the 20 slots will be finalized during
+Stage 2 acquisition from each release's own stated dateline (the primary
+source itself, per the document rule in §6) — not from this table's
+listing-derived dates/times. Any slot whose own primary source states no
+time at all will be flagged as a data-quality question at that point
+rather than defaulted to midnight or any other invented value.
+
+### 11.3 Flagged discrepancies (carried forward, not silently resolved)
+
+- **TRV (slots 19–20):** secondary source URLs (BusinessWire mirrors)
+  embedded dates of 2026-01-19 and 2026-04-14 respectively, one and two
+  days earlier than the SEC EDGAR 8-K filing-index dates used above
+  (2026-01-21 and 2026-04-16). The EDGAR filing date was preferred as the
+  more authoritative source for this table, but neither date has yet been
+  cross-checked against the release's own dateline — Stage 2 acquisition
+  must resolve this from the primary source directly and record whichever
+  date the release itself states, updating this table with a recorded
+  reason if it differs from either date shown above.
+- **Incidental content exposure during Stage 1 search:** for UNH, WMT,
+  and JNJ, at least one WebSearch call returned an engine-generated result
+  summary containing a small number of substantive figures (e.g. revenue/
+  EPS/comp-sales figures, one CEO-quote fragment) incidental to a
+  date-confirmation query, not requested or analyzed. This did not
+  influence slot selection (all 20 slots were already determined by the
+  frozen §2–§6 rules before any search ran) and is disclosed here for
+  transparency rather than treated as a selection-integrity problem.
