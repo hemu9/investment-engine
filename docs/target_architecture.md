@@ -268,9 +268,9 @@ Status reflects current repository state (`docs/ARCHITECTURE_V2_4_RECONCILIATION
 | | Thesis Watch (§46) | PLANNED — its V1 trigger/materiality methodology is approved (`docs/ENGINE_SPEC.md` §46.1, `docs/METHOD_CHANGE_RFC_THESIS_WATCH_TRIGGER_MATERIALITY.md`); no implementation exists yet; not authorized by this revision |
 | | `CognitionAssignment`, `PerspectiveRecord` extensions, `CapabilityBaselineSnapshot` | DEFERRED — not authorized |
 | **Outcome & Learning** | Missed-Opportunity Auditor's preregistered sampling mechanism (rejected-idea audit) | PARTIAL — the one real exception in this domain |
-| | Judgment Dataset/Human Labels (§47-49); Outcome Evaluation (§56); Postmortem Analyst (§33.6); Benchmarks & Complexity Attribution (§51-52); Blind Evaluation (§53-54); `methodology_trials`/`methodology_versions` persistence (§64-65, §81.7) | PLANNED/DEFERRED — no implementation exists yet |
+| | Judgment Dataset/Human Labels (§47-49); Outcome Evaluation (§56); Postmortem Analyst (§33.6); Benchmarks & Complexity Attribution (§51-52); Blind Evaluation (§53-54); `methodology_trials` persistence (§81.7) | PLANNED/DEFERRED — no implementation exists yet |
 | | `BenchmarkProtocol` schema, `EdgeTrial` schema, edge attribution, full-engine-vs-simple-baseline harness | DEFERRED — not authorized; `external_components`'s Acceptance/Shadow machinery (§10-14) is the pattern to extend when this is eventually built |
-| **Governance** | Methodology Versioning / RFC (§64-65); External Component Adapter/AcceptanceSuite/ShadowComparator (§10-14) | SHIPPED |
+| **Governance** | Methodology Versioning / RFC (§64-65); `methodology_versions` persistence (§64-65, §81.7); External Component Adapter/AcceptanceSuite/ShadowComparator (§10-14) | SHIPPED |
 | | Influence vocabulary (`SHADOW_ONLY`/`INFORMATIONAL_ONLY`/`DECISION_SUPPORT_ELIGIBLE`, §82.5); architecture-evolution classification (§82.7) | SHIPPED **as methodology/vocabulary only** — no code path constructs or checks either yet |
 
 ### 10.3 Cross-cutting concepts (not implementation layers)
