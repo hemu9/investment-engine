@@ -1,0 +1,297 @@
+"""`ThesisWatchEvaluation` (Slice A: schema + repository), per
+docs/ENGINE_SPEC.md §46.1 and docs/THESIS_WATCH_EVALUATION_DESIGN.md.
+
+One permanent, immutable record of evaluating exactly one qualifying V1
+signal (a `PROMOTED` `ChangeCandidate`, or a resolved `ExpectedEvent`)
+against exactly one frozen `ThesisVersion`, per the approved trigger/
+materiality methodology
+(docs/METHOD_CHANGE_RFC_THESIS_WATCH_TRIGGER_MATERIALITY.md). This
+module is schema + repository ONLY -- no evaluator logic (Slice B, a
+separate addition to this same module).
+
+Deliberately has no `as_of_time`/`detected_at`/`ingested_at`/
+`publicly_available_at`: this record describes an internal
+deterministic computation over already-recorded internal objects, not
+a new fact about the world with its own public-availability timestamp
+-- the same reasoning that gives `MethodologyVersion`
+(`investment_engine.methodology.versions`) only a `recorded_at`, not
+the full FACT/DERIVED four-field timing bundle (design doc §3, fact 9).
+
+PIT invariant (design doc §5): `evaluation.recorded_at` must be `>=`
+both the referenced `ThesisVersion.recorded_at` and the referenced
+signal's own system-time-equivalent field. This is NOT implemented via
+`point_in_time.temporal.require_dependent_not_before_dependency` --
+that helper requires a `publicly_available_at` value on each side,
+which `ThesisWatchEvaluation` has no equivalent of. The direct
+precedent is `InMemoryMethodologyVersionRepository.add()`'s own
+hand-written `recorded_at`-only monotonicity check.
+
+For a `CHANGE_CANDIDATE` signal, the system-time-equivalent field is
+`ChangeCandidate.detected_at` -- NOT a genuine, independent system-time
+timestamp (verified against `discovery_engine.py`: it defaults to, and
+in every exercised code path today equals, the RESEARCH_AS_OF cutoff
+`as_of`/`evaluation_as_of`, not a wall-clock ingestion time;
+`ChangeCandidate` carries no `ingested_at`/`recorded_at` at all -- a
+genuine, pre-existing schema gap, already documented in
+`thesis.thesis_version`'s own repository docstring). `detected_at` is
+used here anyway because it is the exact same substitution two other
+shipped repositories (`ThesisVersion.add()`, `CausalAnalysis.add()`)
+already make for this identical object -- using anything else would
+make this repository LESS consistent with the rest of the codebase,
+not more correct. This is a documented, inherited limitation on the
+strength of the `CHANGE_CANDIDATE`-path PIT guarantee, not fixed here
+(fixing it would mean adding real `ingested_at`/`recorded_at` fields to
+`ChangeCandidate` itself, a Phase 2 schema change out of this slice's
+scope, with review implications for those two other repositories too).
+
+For an `EXPECTED_EVENT` signal, `ExpectedEvent.recorded_at` IS a
+genuine, independently-settable system-time field (verified against
+`tests/forecasts/test_calendar.py`'s own fixture) and needs no such
+caveat.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from enum import Enum
+from typing import Optional
+
+from investment_engine.change_discovery.change_candidate import ChangeCandidate, ChangeCandidateRepository
+from investment_engine.forecasts.calendar import ExpectedEvent, ExpectationCalendarRepository
+from investment_engine.point_in_time.temporal import require_timezone_aware
+from investment_engine.thesis.thesis_version import ThesisVersion, ThesisVersionRepository
+
+__all__ = [
+    "ThesisWatchSignalType",
+    "ThesisWatchOutcome",
+    "ThesisWatchReasonCode",
+    "ThesisWatchEvaluation",
+    "ThesisWatchEvaluationRepository",
+    "InMemoryThesisWatchEvaluationRepository",
+]
+
+
+class ThesisWatchSignalType(Enum):
+    """Closed, V1-only vocabulary (docs/ENGINE_SPEC.md §46.1). Not a
+    generic signal/event registry -- adding a third value is itself a
+    methodology question, not a schema extension to make casually."""
+
+    CHANGE_CANDIDATE = "CHANGE_CANDIDATE"
+    EXPECTED_EVENT = "EXPECTED_EVENT"
+
+
+class ThesisWatchOutcome(Enum):
+    """§46.1's exactly-three output states. No more may be added without
+    a Method Change RFC."""
+
+    TRIGGER_REEVALUATION = "TRIGGER_REEVALUATION"
+    NO_TRIGGER = "NO_TRIGGER"
+    UNKNOWN_RELEVANCE = "UNKNOWN_RELEVANCE"
+
+
+class ThesisWatchReasonCode(Enum):
+    """The smallest set of reasons that makes each §46.1 deterministic
+    branch independently inspectable and testable -- one code per real,
+    reachable branch, no more. `MISSING_REQUIRED_SIGNAL_FIELD` is
+    deliberately NOT included: `ChangeCandidate.metric_id`/
+    `change_family` are both required, non-Optional fields, so that
+    branch has no constructible firing condition against the real
+    schema (docs/THESIS_WATCH_EVALUATION_DESIGN.md §1 facts 4/5, §3)."""
+
+    METRIC_MATCH = "METRIC_MATCH"
+    GROUNDING_FAMILY_MATCH = "GROUNDING_FAMILY_MATCH"
+    NO_GROUNDING_OVERLAP = "NO_GROUNDING_OVERLAP"
+    GROUNDING_UNRESOLVABLE = "GROUNDING_UNRESOLVABLE"
+    EXPECTED_EVENT_OCCURRED = "EXPECTED_EVENT_OCCURRED"
+    EXPECTED_EVENT_DELAYED = "EXPECTED_EVENT_DELAYED"
+    EXPECTED_EVENT_FAILED_TO_OCCUR = "EXPECTED_EVENT_FAILED_TO_OCCUR"
+
+
+_REASON_TO_RESULT = {
+    ThesisWatchReasonCode.METRIC_MATCH: ThesisWatchOutcome.TRIGGER_REEVALUATION,
+    ThesisWatchReasonCode.GROUNDING_FAMILY_MATCH: ThesisWatchOutcome.TRIGGER_REEVALUATION,
+    ThesisWatchReasonCode.NO_GROUNDING_OVERLAP: ThesisWatchOutcome.NO_TRIGGER,
+    ThesisWatchReasonCode.GROUNDING_UNRESOLVABLE: ThesisWatchOutcome.UNKNOWN_RELEVANCE,
+    ThesisWatchReasonCode.EXPECTED_EVENT_OCCURRED: ThesisWatchOutcome.TRIGGER_REEVALUATION,
+    ThesisWatchReasonCode.EXPECTED_EVENT_DELAYED: ThesisWatchOutcome.TRIGGER_REEVALUATION,
+    ThesisWatchReasonCode.EXPECTED_EVENT_FAILED_TO_OCCUR: ThesisWatchOutcome.TRIGGER_REEVALUATION,
+}
+
+
+def _require_consistent_result_and_reason(result: ThesisWatchOutcome, reason_code: ThesisWatchReasonCode) -> None:
+    expected = _REASON_TO_RESULT[reason_code]
+    if result is not expected:
+        raise ValueError(
+            f"result {result.value} is inconsistent with reason_code {reason_code.value}, which always implies "
+            f"{expected.value} -- this pairing can never legitimately occur"
+        )
+
+
+@dataclass(frozen=True)
+class ThesisWatchEvaluation:
+    """One permanent, immutable evaluation record. Never mutated; a
+    later re-evaluation of the same signal against a LATER ThesisVersion
+    is a new, independent record (a different thesis_version_id), never
+    a revision of this one -- see this module's own docstring and the
+    repository's own composite-uniqueness enforcement below."""
+
+    thesis_watch_evaluation_id: str
+
+    thesis_version_id: str
+    signal_type: ThesisWatchSignalType
+    signal_id: str
+
+    result: ThesisWatchOutcome
+    reason_code: ThesisWatchReasonCode
+
+    methodology_version: str
+    recorded_at: dt.datetime
+
+    def __post_init__(self) -> None:
+        _validate_thesis_watch_evaluation_invariants(self)
+
+
+def _validate_thesis_watch_evaluation_invariants(evaluation: ThesisWatchEvaluation) -> None:
+    """Every LOCAL (construction-time-checkable) invariant, re-derived
+    fresh from `evaluation`'s own current field values. Shared by
+    `__post_init__` and the repository's `add()` so a tampered instance
+    is still caught at storage time. Does NOT check anything requiring
+    the real referenced ThesisVersion/signal (existence, PIT ordering,
+    composite-key uniqueness) -- that is
+    `InMemoryThesisWatchEvaluationRepository.add()`'s job alone."""
+    if not evaluation.thesis_watch_evaluation_id or not evaluation.thesis_watch_evaluation_id.strip():
+        raise ValueError("thesis_watch_evaluation_id must be a non-empty string")
+    if not evaluation.thesis_version_id or not evaluation.thesis_version_id.strip():
+        raise ValueError("thesis_version_id must be a non-empty string")
+    if not evaluation.signal_id or not evaluation.signal_id.strip():
+        raise ValueError("signal_id must be a non-empty string")
+    if not evaluation.methodology_version or not evaluation.methodology_version.strip():
+        raise ValueError("methodology_version must be a non-empty string")
+
+    if not isinstance(evaluation.signal_type, ThesisWatchSignalType):
+        raise ValueError(f"signal_type must be a ThesisWatchSignalType member, got {evaluation.signal_type!r}")
+    if not isinstance(evaluation.result, ThesisWatchOutcome):
+        raise ValueError(f"result must be a ThesisWatchOutcome member, got {evaluation.result!r}")
+    if not isinstance(evaluation.reason_code, ThesisWatchReasonCode):
+        raise ValueError(f"reason_code must be a ThesisWatchReasonCode member, got {evaluation.reason_code!r}")
+    _require_consistent_result_and_reason(evaluation.result, evaluation.reason_code)
+
+    require_timezone_aware("recorded_at", evaluation.recorded_at)
+
+
+class ThesisWatchEvaluationRepository(ABC):
+    @abstractmethod
+    def add(self, evaluation: ThesisWatchEvaluation) -> None: ...
+
+    @abstractmethod
+    def get(self, thesis_watch_evaluation_id: str) -> Optional[ThesisWatchEvaluation]: ...
+
+
+class InMemoryThesisWatchEvaluationRepository(ThesisWatchEvaluationRepository):
+    """Keyed by permanent `thesis_watch_evaluation_id` -- append-only,
+    matching every other Phase 1-9/Governance record. `add()`
+    independently re-validates every local invariant `__post_init__`
+    already checked, then independently re-verifies:
+
+      - the referenced `ThesisVersion` exists;
+      - the referenced signal (`ChangeCandidate` or `ExpectedEvent`,
+        per `signal_type`) exists;
+      - no other stored evaluation already shares this evaluation's own
+        `(thesis_version_id, signal_type, signal_id)` -- a genuinely new
+        pattern in this codebase (no existing repository enforces a
+        *composite* natural-key uniqueness today; every single-field
+        identity repository's "reject a duplicate outright, zero
+        partial mutation" discipline is applied here to a composite key
+        instead, per docs/THESIS_WATCH_EVALUATION_DESIGN.md §4);
+      - `evaluation.recorded_at >= thesis_version.recorded_at`;
+      - `evaluation.recorded_at >= <the signal's own system-time-
+        equivalent field>` -- `ExpectedEvent.recorded_at` (a true system-
+        time guarantee) or `ChangeCandidate.detected_at` (a documented,
+        weaker, inherited guarantee -- see this module's own docstring).
+
+    A rejected `add()` writes nothing: every check above runs before
+    `self._by_id`/`self._natural_keys` is touched.
+    """
+
+    def __init__(
+        self,
+        *,
+        thesis_versions: ThesisVersionRepository,
+        change_candidates: ChangeCandidateRepository,
+        expected_events: ExpectationCalendarRepository,
+    ) -> None:
+        self._thesis_versions = thesis_versions
+        self._change_candidates = change_candidates
+        self._expected_events = expected_events
+        self._by_id: dict[str, ThesisWatchEvaluation] = {}
+        self._natural_keys: set[tuple[str, ThesisWatchSignalType, str]] = set()
+
+    def add(self, evaluation: ThesisWatchEvaluation) -> None:
+        if evaluation.thesis_watch_evaluation_id in self._by_id:
+            raise ValueError(
+                f"thesis_watch_evaluation_id {evaluation.thesis_watch_evaluation_id!r} already exists; "
+                "thesis watch evaluations are permanent"
+            )
+
+        _validate_thesis_watch_evaluation_invariants(evaluation)
+
+        natural_key = (evaluation.thesis_version_id, evaluation.signal_type, evaluation.signal_id)
+        if natural_key in self._natural_keys:
+            raise ValueError(
+                f"an evaluation for (thesis_version_id={evaluation.thesis_version_id!r}, "
+                f"signal_type={evaluation.signal_type.value}, signal_id={evaluation.signal_id!r}) already exists; "
+                "the same signal cannot repeatedly generate distinct evaluations for the same frozen ThesisVersion "
+                "(docs/ENGINE_SPEC.md §46.1 idempotency requirement)"
+            )
+
+        thesis_version = self._thesis_versions.get(evaluation.thesis_version_id)
+        if thesis_version is None:
+            raise ValueError(
+                f"ThesisWatchEvaluation {evaluation.thesis_watch_evaluation_id!r} references thesis_version_id "
+                f"{evaluation.thesis_version_id!r}, which does not exist"
+            )
+        if evaluation.recorded_at < thesis_version.recorded_at:
+            raise ValueError(
+                f"ThesisWatchEvaluation {evaluation.thesis_watch_evaluation_id!r}'s recorded_at "
+                f"({evaluation.recorded_at}) precedes its referenced ThesisVersion "
+                f"{thesis_version.thesis_version_id!r}'s own recorded_at ({thesis_version.recorded_at}); this "
+                "engine cannot have recorded an evaluation before it recorded the thesis version it depends on"
+            )
+
+        if evaluation.signal_type is ThesisWatchSignalType.CHANGE_CANDIDATE:
+            candidate = self._change_candidates.get(evaluation.signal_id)
+            if candidate is None:
+                raise ValueError(
+                    f"ThesisWatchEvaluation {evaluation.thesis_watch_evaluation_id!r} references signal_id "
+                    f"{evaluation.signal_id!r} as a CHANGE_CANDIDATE, which does not exist"
+                )
+            if evaluation.recorded_at < candidate.detected_at:
+                raise ValueError(
+                    f"ThesisWatchEvaluation {evaluation.thesis_watch_evaluation_id!r}'s recorded_at "
+                    f"({evaluation.recorded_at}) precedes its referenced ChangeCandidate "
+                    f"{candidate.candidate_id!r}'s detected_at ({candidate.detected_at}) -- the closest available "
+                    "system-time substitute for this object (see this module's own docstring); this engine cannot "
+                    "have recorded an evaluation before it possessed the signal it depends on"
+                )
+        else:
+            event = self._expected_events.get(evaluation.signal_id)
+            if event is None:
+                raise ValueError(
+                    f"ThesisWatchEvaluation {evaluation.thesis_watch_evaluation_id!r} references signal_id "
+                    f"{evaluation.signal_id!r} as an EXPECTED_EVENT, which does not exist"
+                )
+            if evaluation.recorded_at < event.recorded_at:
+                raise ValueError(
+                    f"ThesisWatchEvaluation {evaluation.thesis_watch_evaluation_id!r}'s recorded_at "
+                    f"({evaluation.recorded_at}) precedes its referenced ExpectedEvent "
+                    f"{event.expected_event_id!r}'s own recorded_at ({event.recorded_at}); this engine cannot "
+                    "have recorded an evaluation before it recorded the signal it depends on"
+                )
+
+        self._by_id[evaluation.thesis_watch_evaluation_id] = evaluation
+        self._natural_keys.add(natural_key)
+
+    def get(self, thesis_watch_evaluation_id: str) -> Optional[ThesisWatchEvaluation]:
+        return self._by_id.get(thesis_watch_evaluation_id)
