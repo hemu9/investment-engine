@@ -11,6 +11,34 @@ integration with `discovery_engine.py`'s `PROMOTED`-candidate moment,
 existed for "which `ThesisVersion`(s) should receive a newly promoted `ChangeCandidate`." This
 document resolves that question by direct inspection of the real code, not by assumption.
 
+**V1 terminology clarification (added alongside Slice C implementation — see the implementation's
+own commit for the exact trigger): every mention of "current head"/"eligible version" below means
+exactly one thing, and this document is renamed throughout to say so precisely.**
+
+```text
+CURRENT STRUCTURAL HEAD  -- derivable today (§4): a ThesisVersion not referenced as any
+                            other PIT-eligible ThesisVersion's own previous_thesis_version_id.
+                            A purely graph-structural fact.
+
+OPEN / LIVE THESIS       -- NOT derivable today (§5): whether a lineage is still being
+                            actively researched, as opposed to abandoned, invalidated, or
+                            quietly superseded by an unrelated replacement lineage. No field
+                            anywhere records this.
+```
+
+**Thesis Watch V1's caller-selection rule is explicitly and only the first of these:** *all
+PIT-valid structural heads of all matching thesis lineages for the relevant company/security.*
+It does **not** claim, imply, or attempt to determine that a returned head is semantically
+"open" or "live" — it is a deliberately limited V1 rule, adopted precisely because the schema
+can support the first claim honestly and cannot support the second at all. The proposed API is
+renamed `select_current_thesis_heads` (from an earlier draft's `select_eligible_thesis_versions`)
+specifically so its name cannot be misread as having resolved openness/liveness — "eligible"
+invited exactly that misreading; "current...head" states only the structural fact that is
+actually computed. No `is_active`/`is_open`/`closed_at`/abandonment/authoritative-head/
+single-head field or constraint is introduced by this document or its implementation — if real
+operation later shows obsolete structural heads create material re-evaluation noise, that is
+evidence for a separate lifecycle methodology/design change, not something to pre-empt here.
+
 ## 1. Existing repository facts inspected
 
 Read directly (current code, not assumed from docs):
@@ -222,7 +250,7 @@ generic Protocol's `publicly_available_at`/`recorded_at` names.
 ## 10. Proposed selection contract (design only — not implemented in this task)
 
 ```python
-def select_eligible_thesis_versions(
+def select_current_thesis_heads(
     thesis_versions: ThesisVersionRepository,
     *,
     company_id: str,
@@ -249,7 +277,7 @@ def select_eligible_thesis_versions(
 
 ```text
 PROMOTED ChangeCandidate
-  -> select_eligible_thesis_versions(company_id=candidate.company_id,
+  -> select_current_thesis_heads(company_id=candidate.company_id,
                                       security_id=candidate.security_id,
                                       as_of=<candidate's own detected_at/evaluation_as_of>,
                                       mode=OPERATIONAL_REPLAY_AS_OF)
@@ -314,7 +342,7 @@ well-defined outcome under the adopted policy, never an error to raise or a stat
 READY WITH EXISTING SCHEMA
 ```
 
-`select_eligible_thesis_versions` (§10) is fully definable today, deterministically, from fields
+`select_current_thesis_heads` (§10) is fully definable today, deterministically, from fields
 that already exist: `ThesisVersionRepository.for_company()`, `ThesisVersion.security_id`,
 `ThesisVersion.previous_thesis_version_id`, `ThesisVersion.as_of_time`/`recorded_at`. No new
 field, no new repository method beyond the already-existing `for_company()`, no migration.
@@ -341,7 +369,7 @@ was the absence of a justified `ThesisVersion` selection rule. §10-§13 above s
 only existing schema and existing matching/PIT conventions, requiring no new field, no methodology
 change, and no violation of any of this task's explicit constraints (no `is_active` field; no
 single-head invariant; no evaluation of every historical version; no fuzzy matching). Slice C's
-own implementation (wiring `select_eligible_thesis_versions` into `discovery_engine.py`'s
+own implementation (wiring `select_current_thesis_heads` into `discovery_engine.py`'s
 `PROMOTED`-candidate moment, per §10's intended flow) is **not done in this task** — this
 document only removes the design blocker that was preventing it from starting.
 
@@ -355,7 +383,7 @@ governance/RFC process, not invented preemptively here.
 ## Explicitly not implemented in this document
 
 Caller integration; any new `ThesisVersion` field; any repository change (Slice A's/§10's
-`select_eligible_thesis_versions` is proposed, not implemented, and needs no repository method
+`select_current_thesis_heads` is proposed, not implemented, and needs no repository method
 beyond the already-existing `for_company()`); migrations; event-bus infrastructure; Attention;
 `AnalysisTask`; portfolio logic; automatic thesis creation; automatic trading;
 `discovery_engine.py` changes.
