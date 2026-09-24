@@ -46,12 +46,23 @@ is relevant to a specific, already-open, immutable `ThesisVersion`.
                                                   own module docstring
                                                   and
                                                   docs/THESIS_VERSION_SELECTION_DESIGN.md)
+    ThesisWatchPromotionIntegration            -- Slice C
+                                                  (ChangeCandidate path
+                                                  only): wires a
+                                                  PROMOTED
+                                                  ChangeCandidate to
+                                                  every current
+                                                  structural head via
+                                                  the two functions
+                                                  above, idempotently
 
 Deliberately NOT implemented, and why (see each module's own docstring
-for full detail): any caller integration with `discovery_engine.py`
-(a separate addition to this package); any ExpectedEvent-path caller
-integration (no production code resolves an `ExpectedEvent` yet); any
-thesis lifecycle/open-closed state (a confirmed, separate design gap --
+for full detail): `discovery_engine.py` is not modified by this
+package -- `ThesisWatchPromotionIntegration` is an optional
+collaborator a caller may wire in, not something this package injects
+itself; any ExpectedEvent-path caller integration (no production code
+resolves an `ExpectedEvent` yet); any thesis lifecycle/open-closed
+state (a confirmed, separate design gap --
 docs/THESIS_VERSION_SELECTION_DESIGN.md §5/§14 -- deliberately not
 filled in with `is_active`/`is_open`/`closed_at` or similar); any
 Attention/`AnalysisTask`/CognitionAssignment/portfolio/LLM component;
@@ -59,6 +70,7 @@ Attention/`AnalysisTask`/CognitionAssignment/portfolio/LLM component;
 needs one yet).
 """
 
+from investment_engine.thesis_watch.caller_integration import ThesisWatchPromotionIntegration
 from investment_engine.thesis_watch.evaluation import (
     InMemoryThesisWatchEvaluationRepository,
     ThesisWatchEvaluation,
@@ -80,6 +92,7 @@ __all__ = [
     "ThesisWatchOutcome",
     "ThesisWatchReasonCode",
     "ThesisWatchSignalType",
+    "ThesisWatchPromotionIntegration",
     "evaluate_change_candidate",
     "evaluate_expected_event",
     "record_change_candidate_evaluation",

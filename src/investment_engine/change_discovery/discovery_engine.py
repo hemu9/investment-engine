@@ -107,7 +107,8 @@ from investment_engine.point_in_time.metrics import (
     MetricObservationRepository,
     MetricValueCategory,
 )
-from investment_engine.point_in_time.temporal import require_timezone_aware
+from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
+from investment_engine.thesis_watch import ThesisWatchPromotionIntegration
 
 
 def _is_numeric(value: object) -> bool:
@@ -220,6 +221,17 @@ class ChangeDiscoveryEngine:
     what is currently stored in the repositories as of the query's `as_of`
     and on other evaluations' own `evaluation_as_of` (never on the
     wall-clock order `evaluate()` was actually called in).
+
+    `thesis_watch` (optional, `None` by default) is the narrowest correct
+    Thesis Watch integration boundary (docs/THESIS_VERSION_SELECTION_DESIGN.md,
+    ChangeCandidate path only): when supplied, every candidate this engine
+    itself determines to be `PROMOTED` -- and only that determination, never
+    re-derived or second-guessed here -- is evaluated against every current
+    structural `ThesisVersion` head for its own company/security, via
+    `ThesisWatchPromotionIntegration.evaluate_promoted_candidate`. `None`
+    (the default) means Thesis Watch is not wired in at all -- every
+    existing caller/test that constructs this class without the parameter
+    is unaffected.
     """
 
     def __init__(
@@ -235,6 +247,7 @@ class ChangeDiscoveryEngine:
         run_id: str,
         materiality_rule: Optional[MaterialityRuleFn] = None,
         max_baseline_periods: int = 8,
+        thesis_watch: Optional[ThesisWatchPromotionIntegration] = None,
     ) -> None:
         self._observations = observations
         self._definitions = definitions
@@ -246,6 +259,7 @@ class ChangeDiscoveryEngine:
         self._run_id = run_id
         self._materiality_rule = materiality_rule
         self._max_baseline_periods = max_baseline_periods
+        self._thesis_watch = thesis_watch
         self._candidate_seq = 0
 
     def evaluate(
@@ -782,6 +796,18 @@ class ChangeDiscoveryEngine:
             excluded_prior_periods=excluded_prior_periods,
         )
         self._candidates.add(candidate)
+        if status is CandidateStatus.PROMOTED and self._thesis_watch is not None:
+            # Narrowest correct boundary: this engine's own materiality
+            # determination (status is PROMOTED) is already final -- Thesis
+            # Watch's own evaluator never repeats or second-guesses it
+            # (docs/THESIS_VERSION_SELECTION_DESIGN.md). `as_of`/`detected_at`
+            # are this evaluation's own deterministic, caller-supplied
+            # inputs -- no `datetime.now()` is read here or anywhere this
+            # call leads.
+            self._thesis_watch.evaluate_promoted_candidate(
+                candidate, change_candidates=self._candidates, as_of=as_of,
+                mode=AsOfMode.OPERATIONAL_REPLAY, recorded_at=detected_at,
+            )
         if status is CandidateStatus.REJECTED:
             self._rejections.add(
                 RejectionRecord(
