@@ -70,7 +70,7 @@ re-evaluation of PENDING candidates (see above).
 from __future__ import annotations
 
 import datetime as dt
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
 from investment_engine.change_discovery.change_candidate import (
     ChangeCandidate,
@@ -108,7 +108,16 @@ from investment_engine.point_in_time.metrics import (
     MetricValueCategory,
 )
 from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
-from investment_engine.thesis_watch import ThesisWatchPromotionIntegration
+
+# Deferred to TYPE_CHECKING only: investment_engine.thesis_watch ->
+# thesis_watch.caller_integration -> investment_engine.research.causal ->
+# investment_engine.change_discovery.change_candidate closes a real import
+# cycle back to this package. `from __future__ import annotations` (above)
+# already makes every annotation in this module a lazy string, so the type
+# is never needed at runtime -- only a real ThesisWatchPromotionIntegration
+# instance is ever used (via duck typing), never the class object itself.
+if TYPE_CHECKING:
+    from investment_engine.thesis_watch import ThesisWatchPromotionIntegration
 
 
 def _is_numeric(value: object) -> bool:
