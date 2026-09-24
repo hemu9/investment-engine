@@ -36,6 +36,51 @@ The model is never asked to decide (and this module never reads, even if
 supplied): expected return, who benefits, whether it is priced in,
 portfolio action, causal certainty, promotion to research, a confidence
 score, or a novelty score (docs/OPEN_WORLD_DISCOVERY_V1_DESIGN.md §7/§9/§10).
+
+**Round 3 correction -- exact-extraction-replay identity, separated from
+evidence identity (see lead.py's own "Round 3 correction" docstring for
+the full four-concept distinction this fixes).** `input_hash` is now
+computed ONCE per call to `extract_state_inception_leads`, over exactly
+the dimensions that make two calls "the same extraction": the document
+version, the exact set of chunks offered, and the extraction
+configuration (`model_name`/`model_version`/`prompt_version`/
+`methodology_version`) -- via `canonical_hash`, the same stable,
+order-independent fingerprint `causal_analyst.py` already uses for its
+own `input_hash`. Deliberately excludes `run_id` and `recorded_at`:
+re-invoking the identical extraction under a different run or at a
+different wall-clock time is still "the same extraction" for replay
+purposes. Every lead this call produces shares that one `input_hash`
+value; `open_world_discovery_lead_id` is derived as `f"{input_hash}-{index}"`
+(`index` is the candidate's own position in the model's raw response --
+positional, never derived from `claimed_state` wording), so replaying the
+identical extraction naturally regenerates the identical lead ids and
+collides on the repository's existing, unmodified duplicate-permanent-id
+rejection -- no new repository query, no evidence-keyed uniqueness of any
+kind. Changing model/prompt/methodology configuration changes
+`input_hash`, so a reconfigured extraction over the same document never
+collides with -- and never silently replaces -- the prior configuration's
+own leads; both simply coexist, matching this codebase's universal
+append-only, never-overwrite convention.
+
+**What this does NOT solve, by design:** if the exact same extraction
+(same `input_hash`) is replayed and produced zero leads the first time,
+nothing records that the extraction already ran with that (empty)
+result -- there is no lead to collide on. Re-running it again is harmless
+(again produces zero leads, no duplicate, no error), just not detected as
+"already attempted." Building a dedicated extraction-run record to close
+this gap is deliberately deferred (docs/OPEN_WORLD_DISCOVERY_V1_DESIGN.md):
+no real caller needs to answer "did we already scan this with zero
+results" today, and adding that schema now would be exactly the
+speculative infrastructure this project has repeatedly avoided elsewhere.
+Also unsolved, deliberately: if the underlying LLM call is not perfectly
+repeatable, a "replay" could return a different number or ordering of
+candidates than the original call -- `input_hash` only guarantees replay
+safety for a genuinely repeatable extraction (true for every deterministic
+test double in this codebase's own tests, and the assumption V1 makes for
+a real model call); a non-repeatable replay would at worst raise a
+duplicate-id error on a position whose content actually changed (failing
+closed, per this module's own immutability discipline), never silently
+overwrite one.
 """
 
 from __future__ import annotations
@@ -44,6 +89,7 @@ import datetime as dt
 from dataclasses import dataclass
 from typing import Any, Optional, Protocol, Sequence
 
+from investment_engine._immutable import canonical_hash
 from investment_engine.open_world_discovery.lead import OpenWorldDiscoveryLead
 from investment_engine.point_in_time.documents import SourceChunk, SourceDocument
 from investment_engine.point_in_time.temporal import require_timezone_aware
@@ -138,6 +184,20 @@ def extract_state_inception_leads(
     chunks_tuple = tuple(chunks)
     chunks_by_id = {chunk.chunk_id: chunk for chunk in chunks_tuple}
 
+    # Extraction-replay identity (this module's own docstring): exactly the
+    # input + configuration, never run_id/recorded_at -- computed once, shared
+    # by every lead this call produces.
+    input_hash = canonical_hash(
+        {
+            "document_version_id": document.document_version_id,
+            "chunk_ids": sorted(chunks_by_id),
+            "model_name": model_name,
+            "model_version": model_version,
+            "prompt_version": prompt_version,
+            "methodology_version": methodology_version,
+        }
+    )
+
     raw_output = semantic_fn(StateInceptionExtractionInputs(document=document, chunks=chunks_tuple))
 
     if not isinstance(raw_output, dict) or not isinstance(raw_output.get("leads"), list):
@@ -163,7 +223,7 @@ def extract_state_inception_leads(
 
         leads.append(
             OpenWorldDiscoveryLead(
-                open_world_discovery_lead_id=f"{run_id}-{document.document_version_id}-{index}",
+                open_world_discovery_lead_id=f"{input_hash}-{index}",
                 run_id=run_id,
                 methodology_version=methodology_version,
                 company_id=_clean_optional_str(raw_item.get("company_id")),
@@ -176,7 +236,7 @@ def extract_state_inception_leads(
                 model_name=model_name,
                 model_version=model_version,
                 prompt_version=prompt_version,
-                input_hash=document.content_hash,
+                input_hash=input_hash,
             )
         )
 

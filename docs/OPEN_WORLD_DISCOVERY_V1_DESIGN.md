@@ -274,36 +274,73 @@ later, not-yet-designed promotion slice (§16's revised conclusion).
 
 ## 8. Deduplication strategy
 
-**Revised (Round 2 correction): the original draft conflated evidence independence with
-semantic deduplication — corrected below, and `previous_lead_id` is removed from the schema
-(§5) since it had no justified V1 use once that conflation is corrected.**
+**Revised again (Round 3 correction — the Round 2 text above was itself still wrong in one
+concrete way, found by direct audit of the implementation, not merely restated here for
+tidiness).** Round 2 correctly separated evidence independence from semantic dedup, but then
+conflated a THIRD, different concept — evidence identity — with lead identity, by proposing
+"a lead's primary evidence anchor `(source_id, source_chunk_id)`... a genuine, deterministic,
+non-guessed identity the repository can enforce uniqueness against." **That was a real
+implementation bug, not a documentation imprecision:** the shipped Slice A briefly enforced
+exactly this, which made the producer's own "propose zero or more distinct observations" contract
+structurally unsatisfiable whenever two genuinely different observations were grounded in the
+same chunk — precisely the case this design's own §9 worked example (one transcript passage
+implying both "a new workload exists" and "new capacity is being provisioned for it") requires to
+work. Fixed. Four concepts, not two, must be kept distinct:
 
-`point_in_time.evidence_lineage`'s independence-group machinery answers *"are these evidence
-sources genuinely independent corroboration, or is one a derivative copy of another"* — a
-question about the relationship between **sources**. It does not, and was never claimed to,
-answer *"do these two leads describe the same underlying real-world state"* — a question about
-the relationship between **leads**. Restated correctly, V1 distinguishes two genuinely different
-problems:
+```text
+EVIDENCE IDENTITY             which real SourceDocument/SourceChunk a reference points at.
+                               Many-to-many with leads -- the SAME evidence may legitimately
+                               ground several distinct leads. NEVER a uniqueness key on a lead.
 
-- **Exact/replay idempotency (solved in V1, §E below):** reprocessing the identical evidence
-  anchor must not silently create unlimited duplicate leads. Verified directly against
-  `SourceDocument`/`SourceChunk` (`point_in_time/documents.py`): `SourceChunk.chunk_id` is a
-  real, pre-existing, stable identity assigned at ingestion/chunking time — never derived from
-  LLM wording — and `content_hash` on both `SourceDocument` and `SourceChunk` is cryptographically
-  verified against the actual raw content at construction (`__post_init__` raises if it does not
-  match). A lead's primary evidence anchor `(source_id, source_chunk_id)` is therefore a genuine,
-  deterministic, non-guessed identity the repository can enforce uniqueness against — see §E for
-  the exact rule and its one honest limitation (unchunked whole-document evidence cannot
-  distinguish two DIFFERENT observations from the same document this way).
-- **Cross-source same-state equivalence (genuinely unresolved in V1, not solved by
-  `previous_lead_id` or anything else):** two independently-sourced leads (a blog post and,
-  three weeks later, an earnings call) may describe the *same* underlying development. V1 does
-  **not** merge, link, or automatically detect this — doing so would require exactly the
-  semantic-fingerprint/embedding-based matching the instruction forbids. Two such leads simply
-  both exist, independently, as separate records. This is recorded as accepted V1 behavior, not
-  a bug: "acceptable initially," per instruction. A future cross-source linking mechanism, if one
-  is ever justified, needs its own real semantics (what makes two claimed states "the same
-  state," decided by what process) — not a placeholder field speculatively added now.
+LEAD IDENTITY                  open_world_discovery_lead_id -- the permanent primary key, one
+                               per persisted observation. Enforced by ordinary duplicate-id
+                               rejection, exactly like every other permanent id in this codebase.
+
+EXTRACTION REPLAY IDENTITY     input_hash -- a deterministic fingerprint of the exact extraction
+                               INPUT + CONFIGURATION (document version, the offered chunk set,
+                               model_name/model_version/prompt_version/methodology_version),
+                               computed ONCE per producer call and shared by every lead that call
+                               produces. Deliberately excludes run_id/recorded_at -- re-invoking
+                               the same extraction under a different run or at a different time
+                               is still "the same extraction." open_world_discovery_lead_id is
+                               derived from it as `{input_hash}-{index}` (index = the candidate's
+                               own position in the model's response, never derived from
+                               claimed_state wording), so exact replay collides on ordinary LEAD
+                               identity -- no separate repository mechanism, no new query method,
+                               needed for this at all.
+
+SEMANTIC STATE EQUIVALENCE     whether two INDEPENDENTLY-sourced leads describe the same
+                               real-world development. Genuinely unresolved, on purpose.
+```
+
+`point_in_time.evidence_lineage`'s independence-group machinery answers a fifth, related but
+distinct question — *"are these evidence SOURCES genuinely independent corroboration, or is one
+a derivative copy of another"* — and was never claimed to answer the semantic-state-equivalence
+question either; that distinction from Round 2 stands unchanged.
+
+**Exact/replay idempotency is solved via extraction replay identity, not evidence identity**
+(corrected from Round 2's wrong mechanism): reprocessing the identical extraction input under
+the identical configuration regenerates the identical `open_world_discovery_lead_id`s and
+collides on the repository's ordinary permanent-id rejection. Two DIFFERENT leads sharing the
+exact same evidence anchor are unconditionally accepted — evidence reuse is not an edge case to
+tolerate, it is the expected, normal shape of a chunk grounding multiple distinct observations.
+
+**Semantic state equivalence remains genuinely unresolved in V1, unchanged from Round 2's
+conclusion, and `previous_lead_id` remains removed from the schema** (§5) — two independently-
+sourced leads (a blog post and, three weeks later, an earnings call) may describe the *same*
+underlying development, and V1 does **not** merge, link, or automatically detect this: doing so
+would require exactly the semantic-fingerprint/embedding-based matching the instruction forbids.
+Two such leads simply both exist, independently, as separate records — "acceptable initially,"
+per instruction. A future cross-source linking mechanism, if one is ever justified, needs its own
+real semantics (what makes two claimed states "the same state," decided by what process) — not a
+placeholder field speculatively added now.
+
+**The zero-lead-replay gap is accepted, not solved, and no extraction-run schema is added to
+close it:** if an extraction produces zero leads, there is nothing to collide on, so replaying it
+is undetectable as "already attempted" (it simply produces zero leads again, harmlessly). No real
+caller needs to answer "did we already scan this with zero results" today; adding a persisted
+extraction-run record to support that would be exactly the speculative, no-real-consumer
+infrastructure this project has repeatedly declined to build ahead of need elsewhere.
 
 ## 9. Causal-propagation handoff
 

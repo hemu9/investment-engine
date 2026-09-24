@@ -95,11 +95,19 @@ class OpenWorldDiscoveryLeadConstructionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             _lead(recorded_at=dt.datetime(2026, 1, 2))
 
-    def test_primary_evidence_is_the_first_supporting_evidence_entry(self) -> None:
+    def test_supporting_evidence_order_is_preserved(self) -> None:
+        # No "primary evidence" concept exists (Round 3 correction) -- an
+        # evidence reference never uniquely identifies a lead, so there is
+        # no reason to privilege one entry; multiple entries just preserve
+        # their given order.
         first = EvidenceReference(source_id="DOC-1")
         second = EvidenceReference(source_id="DOC-2")
         lead = _lead(supporting_evidence=(first, second))
-        self.assertIs(lead.primary_evidence, first)
+        self.assertEqual(lead.supporting_evidence, (first, second))
+
+    def test_no_primary_evidence_concept_exists(self) -> None:
+        lead = _lead()
+        self.assertFalse(hasattr(lead, "primary_evidence"))
 
     def test_no_discovery_type_field_exists(self) -> None:
         # V1 supports exactly one discovery concept (STATE_INCEPTION); every
@@ -216,28 +224,54 @@ class OpenWorldDiscoveryLeadRepositoryIdentityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             repo.add(_lead(open_world_discovery_lead_id="LEAD-1"))
 
-    def test_exact_source_replay_of_the_same_whole_document_anchor_is_rejected(self) -> None:
-        # Exact-source replay idempotency: the SAME (source_id, source_chunk_id)
-        # primary evidence anchor cannot be cited by two different leads, even
-        # with a different lead_id and different claimed_state text (design
-        # doc §8 -- this is NOT semantic dedup, it's identical-anchor rejection).
+    def test_duplicate_lead_id_is_rejected_even_with_different_evidence(self) -> None:
+        bundle = new_open_world_bundle()
+        _add_document(bundle, "DOC-1")
+        _add_document(bundle, "DOC-2")
+        repo = _new_repo(bundle)
+        repo.add(_lead(open_world_discovery_lead_id="LEAD-1", supporting_evidence=(EvidenceReference(source_id="DOC-1"),)))
+        with self.assertRaises(ValueError):
+            repo.add(_lead(open_world_discovery_lead_id="LEAD-1", supporting_evidence=(EvidenceReference(source_id="DOC-2"),)))
+
+    def test_two_distinct_leads_citing_the_exact_same_whole_document_anchor_are_both_accepted(self) -> None:
+        # Round 3 correction: evidence identity does not uniquely identify a
+        # lead. One transcript passage may legitimately ground two genuinely
+        # distinct state-inception observations (design doc's own worked
+        # example) -- this must succeed, not raise.
         bundle = new_open_world_bundle()
         document = _add_document(bundle)
         repo = _new_repo(bundle)
         repo.add(_lead(
             open_world_discovery_lead_id="LEAD-1",
+            claimed_state="Persistent autonomous-agent usage is now commercially deployed.",
             supporting_evidence=(EvidenceReference(source_id=document.document_version_id),),
         ))
-        with self.assertRaises(ValueError):
-            repo.add(_lead(
-                open_world_discovery_lead_id="LEAD-2",
-                claimed_state="A different-sounding observation.",
-                supporting_evidence=(EvidenceReference(source_id=document.document_version_id),),
-            ))
+        repo.add(_lead(
+            open_world_discovery_lead_id="LEAD-2",
+            claimed_state="Dedicated inference capacity is now being provisioned for that workload.",
+            supporting_evidence=(EvidenceReference(source_id=document.document_version_id),),
+        ))
+        self.assertIsNotNone(repo.get("LEAD-1"))
+        self.assertIsNotNone(repo.get("LEAD-2"))
+
+    def test_two_distinct_leads_citing_the_exact_same_chunk_are_both_accepted(self) -> None:
+        bundle = new_open_world_bundle()
+        document = _add_document(bundle)
+        chunk = make_chunk(bundle, "CHUNK-1", document_version_id=document.document_version_id, publicly_available_at=utc(2026, 1, 1))
+        repo = _new_repo(bundle)
+        repo.add(_lead(
+            open_world_discovery_lead_id="LEAD-A",
+            supporting_evidence=(EvidenceReference(source_id=document.document_version_id, source_chunk_id=chunk.chunk_id),),
+        ))
+        repo.add(_lead(
+            open_world_discovery_lead_id="LEAD-B",
+            claimed_state="A second, distinct observation grounded in the same chunk.",
+            supporting_evidence=(EvidenceReference(source_id=document.document_version_id, source_chunk_id=chunk.chunk_id),),
+        ))
+        self.assertIsNotNone(repo.get("LEAD-A"))
+        self.assertIsNotNone(repo.get("LEAD-B"))
 
     def test_two_leads_grounded_in_different_chunks_of_the_same_document_are_both_accepted(self) -> None:
-        # The documented resolution to the whole-document limitation:
-        # distinct chunk_ids give a genuine, non-colliding identity.
         bundle = new_open_world_bundle()
         document = _add_document(bundle)
         chunk_a = make_chunk(bundle, "CHUNK-A", document_version_id=document.document_version_id, text="Chunk A.", publicly_available_at=utc(2026, 1, 1))
@@ -264,14 +298,15 @@ class OpenWorldDiscoveryLeadRepositoryIdentityTests(unittest.TestCase):
         self.assertIsNotNone(repo.get("LEAD-1"))
         self.assertIsNotNone(repo.get("LEAD-2"))
 
-    def test_rejected_duplicate_anchor_does_not_mutate_repository_state(self) -> None:
+    def test_rejected_duplicate_lead_id_does_not_mutate_repository_state(self) -> None:
         bundle = new_open_world_bundle()
         document = _add_document(bundle)
         repo = _new_repo(bundle)
         repo.add(_lead(open_world_discovery_lead_id="LEAD-1", supporting_evidence=(EvidenceReference(source_id=document.document_version_id),)))
         with self.assertRaises(ValueError):
-            repo.add(_lead(open_world_discovery_lead_id="LEAD-2", supporting_evidence=(EvidenceReference(source_id=document.document_version_id),)))
-        self.assertIsNone(repo.get("LEAD-2"))
+            repo.add(_lead(open_world_discovery_lead_id="LEAD-1", claimed_state="A different observation."))
+        # The original LEAD-1 is unaffected by the rejected re-add attempt.
+        self.assertEqual(repo.get("LEAD-1").claimed_state, "A persistent new usage pattern was observed.")
 
 
 if __name__ == "__main__":

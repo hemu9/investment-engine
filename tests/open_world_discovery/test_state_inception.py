@@ -100,6 +100,19 @@ class InventedChunkIdSemanticFn:
         return {"leads": [{"claimed_state": "An observation citing a made-up chunk id.", "chunk_id": "INVENTED-NOT-REAL"}]}
 
 
+class TwoLeadsSameChunkSemanticFn:
+    def __init__(self, chunk_id: str) -> None:
+        self._chunk_id = chunk_id
+
+    def __call__(self, inputs: StateInceptionExtractionInputs):
+        return {
+            "leads": [
+                {"claimed_state": "Persistent autonomous-agent usage is now commercially deployed.", "chunk_id": self._chunk_id},
+                {"claimed_state": "Dedicated inference capacity is now being provisioned for that workload.", "chunk_id": self._chunk_id},
+            ]
+        }
+
+
 class ProducerHappyPathTests(unittest.TestCase):
     def test_one_clear_observation_produces_one_lead(self) -> None:
         bundle = new_open_world_bundle()
@@ -144,7 +157,7 @@ class ProducerHappyPathTests(unittest.TestCase):
             document, semantic_fn=OneObservationSemanticFn(), recorded_at=utc(2026, 1, 2), **_RUN_KWARGS,
         )
         self.assertEqual(len(leads[0].supporting_evidence), 1)
-        self.assertEqual(leads[0].primary_evidence.source_id, document.document_version_id)
+        self.assertEqual(leads[0].supporting_evidence[0].source_id, document.document_version_id)
 
     def test_known_company_and_security_are_captured(self) -> None:
         bundle = new_open_world_bundle()
@@ -173,6 +186,28 @@ class ProducerHappyPathTests(unittest.TestCase):
         self.assertIsNone(leads[0].company_id)
         self.assertIsNone(leads[0].security_id)
 
+    def test_one_response_with_two_distinct_leads_for_the_same_chunk_produces_both(self) -> None:
+        # The exact worked example from the audit: one chunk legitimately
+        # grounding two genuinely distinct state-inception observations.
+        bundle = new_open_world_bundle()
+        document = _add_document(bundle)
+        chunk = make_chunk(bundle, "CHUNK-1", document_version_id=document.document_version_id, publicly_available_at=utc(2026, 1, 1))
+        leads = extract_state_inception_leads(
+            document, chunks=(chunk,), semantic_fn=TwoLeadsSameChunkSemanticFn(chunk.chunk_id),
+            recorded_at=utc(2026, 1, 2), **_RUN_KWARGS,
+        )
+        self.assertEqual(len(leads), 2)
+        self.assertEqual({lead.claimed_state for lead in leads}, {
+            "Persistent autonomous-agent usage is now commercially deployed.",
+            "Dedicated inference capacity is now being provisioned for that workload.",
+        })
+        self.assertTrue(all(lead.supporting_evidence[0].source_chunk_id == chunk.chunk_id for lead in leads))
+        # Both leads persist without collision -- distinct lead ids despite
+        # sharing the exact same evidence anchor.
+        for lead in leads:
+            bundle["leads"].add(lead)
+        self.assertEqual(len({lead.open_world_discovery_lead_id for lead in leads}), 2)
+
     def test_named_real_chunk_is_used_as_the_evidence_anchor(self) -> None:
         bundle = new_open_world_bundle()
         document = _add_document(bundle)
@@ -181,7 +216,7 @@ class ProducerHappyPathTests(unittest.TestCase):
             document, chunks=(chunk,), semantic_fn=ChunkNamingSemanticFn(chunk.chunk_id),
             recorded_at=utc(2026, 1, 2), **_RUN_KWARGS,
         )
-        self.assertEqual(leads[0].primary_evidence.source_chunk_id, chunk.chunk_id)
+        self.assertEqual(leads[0].supporting_evidence[0].source_chunk_id, chunk.chunk_id)
 
     def test_invented_chunk_id_is_never_trusted_falls_back_to_whole_document(self) -> None:
         bundle = new_open_world_bundle()
@@ -189,8 +224,8 @@ class ProducerHappyPathTests(unittest.TestCase):
         leads = extract_state_inception_leads(
             document, chunks=(), semantic_fn=InventedChunkIdSemanticFn(), recorded_at=utc(2026, 1, 2), **_RUN_KWARGS,
         )
-        self.assertIsNone(leads[0].primary_evidence.source_chunk_id)
-        self.assertEqual(leads[0].primary_evidence.source_id, document.document_version_id)
+        self.assertIsNone(leads[0].supporting_evidence[0].source_chunk_id)
+        self.assertEqual(leads[0].supporting_evidence[0].source_id, document.document_version_id)
 
     def test_malformed_top_level_response_raises(self) -> None:
         bundle = new_open_world_bundle()
@@ -266,6 +301,99 @@ class ProducerReplayTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             for lead in second_batch:
                 bundle["leads"].add(lead)
+
+    def test_replaying_under_a_different_run_id_or_recorded_at_still_collides(self) -> None:
+        # run_id/recorded_at are explicitly excluded from extraction-replay
+        # identity -- re-invoking under a different run_id or wall-clock
+        # time is still "the same extraction."
+        bundle = new_open_world_bundle()
+        document = _add_document(bundle)
+        first = extract_state_inception_leads(
+            document, semantic_fn=OneObservationSemanticFn(), recorded_at=utc(2026, 1, 2),
+            run_id="run-A", methodology_version="methodology_v2.4",
+            model_name="test-llm", model_version="v1", prompt_version="p1",
+        )
+        second = extract_state_inception_leads(
+            document, semantic_fn=OneObservationSemanticFn(), recorded_at=utc(2026, 1, 3),
+            run_id="run-B", methodology_version="methodology_v2.4",
+            model_name="test-llm", model_version="v1", prompt_version="p1",
+        )
+        self.assertEqual(first[0].open_world_discovery_lead_id, second[0].open_world_discovery_lead_id)
+
+    def test_changing_prompt_version_produces_a_different_extraction_identity(self) -> None:
+        bundle = new_open_world_bundle()
+        document = _add_document(bundle)
+        original = extract_state_inception_leads(
+            document, semantic_fn=OneObservationSemanticFn(), recorded_at=utc(2026, 1, 2),
+            run_id="fixture-run", methodology_version="methodology_v2.4",
+            model_name="test-llm", model_version="v1", prompt_version="p1",
+        )
+        reconfigured = extract_state_inception_leads(
+            document, semantic_fn=OneObservationSemanticFn(), recorded_at=utc(2026, 1, 2),
+            run_id="fixture-run", methodology_version="methodology_v2.4",
+            model_name="test-llm", model_version="v1", prompt_version="p2",
+        )
+        self.assertNotEqual(original[0].open_world_discovery_lead_id, reconfigured[0].open_world_discovery_lead_id)
+        self.assertNotEqual(original[0].input_hash, reconfigured[0].input_hash)
+        # Both coexist -- neither is silently replaced.
+        bundle["leads"].add(original[0])
+        bundle["leads"].add(reconfigured[0])
+        self.assertIsNotNone(bundle["leads"].get(original[0].open_world_discovery_lead_id))
+        self.assertIsNotNone(bundle["leads"].get(reconfigured[0].open_world_discovery_lead_id))
+
+    def test_changing_model_version_produces_a_different_extraction_identity(self) -> None:
+        bundle = new_open_world_bundle()
+        document = _add_document(bundle)
+        original = extract_state_inception_leads(
+            document, semantic_fn=OneObservationSemanticFn(), recorded_at=utc(2026, 1, 2),
+            run_id="fixture-run", methodology_version="methodology_v2.4",
+            model_name="test-llm", model_version="v1", prompt_version="p1",
+        )
+        reconfigured = extract_state_inception_leads(
+            document, semantic_fn=OneObservationSemanticFn(), recorded_at=utc(2026, 1, 2),
+            run_id="fixture-run", methodology_version="methodology_v2.4",
+            model_name="test-llm", model_version="v2", prompt_version="p1",
+        )
+        self.assertNotEqual(original[0].open_world_discovery_lead_id, reconfigured[0].open_world_discovery_lead_id)
+
+    def test_changing_methodology_version_produces_a_different_extraction_identity(self) -> None:
+        bundle = new_open_world_bundle()
+        document = _add_document(bundle)
+        original = extract_state_inception_leads(
+            document, semantic_fn=OneObservationSemanticFn(), recorded_at=utc(2026, 1, 2),
+            run_id="fixture-run", methodology_version="methodology_v2.4",
+            model_name="test-llm", model_version="v1", prompt_version="p1",
+        )
+        reconfigured = extract_state_inception_leads(
+            document, semantic_fn=OneObservationSemanticFn(), recorded_at=utc(2026, 1, 2),
+            run_id="fixture-run", methodology_version="methodology_v2.5",
+            model_name="test-llm", model_version="v1", prompt_version="p1",
+        )
+        self.assertNotEqual(original[0].open_world_discovery_lead_id, reconfigured[0].open_world_discovery_lead_id)
+
+    def test_cross_source_leads_describing_the_same_state_remain_separate(self) -> None:
+        # No semantic/fuzzy deduplication exists -- two different documents
+        # both independently surfacing an observation with IDENTICAL
+        # claimed_state text remain two separate, uncollided leads.
+        bundle = new_open_world_bundle()
+        document_a = _add_document(bundle, "DOC-A")
+        document_b = _add_document(bundle, "DOC-B")
+
+        class _SameWordingSemanticFn:
+            def __call__(self, inputs: StateInceptionExtractionInputs):
+                return {"leads": [{"claimed_state": "A persistent new usage pattern was observed."}]}
+
+        leads_a = extract_state_inception_leads(
+            document_a, semantic_fn=_SameWordingSemanticFn(), recorded_at=utc(2026, 1, 2), **_RUN_KWARGS,
+        )
+        leads_b = extract_state_inception_leads(
+            document_b, semantic_fn=_SameWordingSemanticFn(), recorded_at=utc(2026, 1, 2), **_RUN_KWARGS,
+        )
+        self.assertNotEqual(leads_a[0].open_world_discovery_lead_id, leads_b[0].open_world_discovery_lead_id)
+        bundle["leads"].add(leads_a[0])
+        bundle["leads"].add(leads_b[0])
+        self.assertIsNotNone(bundle["leads"].get(leads_a[0].open_world_discovery_lead_id))
+        self.assertIsNotNone(bundle["leads"].get(leads_b[0].open_world_discovery_lead_id))
 
 
 class ProducerBoundaryTests(unittest.TestCase):

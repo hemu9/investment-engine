@@ -26,18 +26,69 @@ may exist before any specific company/security is identified as the
 exposed entity at all. Absence must remain valid; this module never
 infers either from evidence content.
 
-Deduplication (design doc §8): evidence independence (whether multiple
-SOURCES are genuinely independent corroboration) is a different question
-from whether two LEADS describe the same underlying state -- the latter
-is NOT solved here. What IS solved is EXACT-source replay idempotency:
-`SourceChunk.chunk_id` and `SourceDocument`/`SourceChunk.content_hash` are
-real, pre-existing, cryptographically-verified identities (never derived
-from LLM wording), so the repository can reject a second lead whose
-PRIMARY evidence reference (`supporting_evidence[0]`) cites the exact same
-`(source_id, source_chunk_id)` anchor another stored lead already cites.
-This does NOT distinguish two DIFFERENT observations grounded in the same
-whole, unchunked document (`source_chunk_id=None` on both) -- an accepted,
-documented V1 limitation (design doc §8), not silently glossed over.
+**Round 3 correction -- four distinct concepts, not one, and this module
+enforces only two of them:**
+
+```text
+EVIDENCE IDENTITY            which real SourceDocument/SourceChunk a
+                              reference points at. Many-to-many with
+                              leads: the SAME chunk may legitimately
+                              ground several genuinely distinct
+                              observations (e.g. one transcript passage
+                              simultaneously establishing "a new workload
+                              is deployed" AND "new capacity is being
+                              provisioned for it"). This module does NOT
+                              treat an evidence reference as uniquely
+                              identifying a lead -- an earlier revision
+                              of this module did exactly that (rejecting
+                              a second lead whenever it cited the same
+                              (source_id, source_chunk_id) as an existing
+                              one), which was a real bug: it made the
+                              producer's own "propose zero or more
+                              distinct observations from one document"
+                              contract structurally unsatisfiable
+                              whenever two genuine observations shared a
+                              chunk. Fixed: evidence-reference validation
+                              here checks only that each reference
+                              resolves to something real and PIT-valid --
+                              never that it is unclaimed by another lead.
+
+LEAD IDENTITY                 `open_world_discovery_lead_id` -- the
+                              permanent primary key, one per persisted
+                              observation. Enforced the same way every
+                              other permanent id in this codebase is:
+                              `add()` rejects a duplicate outright.
+
+EXTRACTION REPLAY IDENTITY    `input_hash` (state_inception.py) -- a
+                              deterministic fingerprint of the exact
+                              extraction INPUT + CONFIGURATION (document
+                              version, the exact chunk set offered, and
+                              model_name/model_version/prompt_version/
+                              methodology_version), computed ONCE per
+                              producer call and shared by every lead that
+                              call produces. Deliberately excludes
+                              `run_id`/`recorded_at` (re-invoking the
+                              same extraction under a different run_id or
+                              at a different time is still "the same
+                              extraction," per docs/OPEN_WORLD_DISCOVERY_V1_DESIGN.md).
+                              An extraction may legitimately yield 0, 1,
+                              or N leads, so this value is NOT a per-lead
+                              uniqueness key on its own -- see
+                              state_inception.py's own docstring for how
+                              `open_world_discovery_lead_id` is derived
+                              from it (`{input_hash}-{index}`) so that
+                              replaying the identical extraction collides
+                              on LEAD identity, for free, with no new
+                              repository query needed.
+
+CROSS-SOURCE SEMANTIC
+EQUIVALENCE                   whether two INDEPENDENTLY-sourced leads
+                              describe the same real-world development.
+                              Genuinely unsolved, on purpose (design doc
+                              §8) -- no embeddings, no fuzzy matching, no
+                              claim-normalization hash, no automatic
+                              merging exists anywhere in this module.
+```
 """
 
 from __future__ import annotations
@@ -97,14 +148,6 @@ class OpenWorldDiscoveryLead:
         object.__setattr__(self, "supporting_evidence", tuple(self.supporting_evidence))
         _validate_open_world_discovery_lead_invariants(self)
 
-    @property
-    def primary_evidence(self) -> EvidenceReference:
-        """The lead's own evidence anchor for exact-replay identity
-        purposes (this module's own docstring) -- always the first
-        supporting_evidence entry, since supporting_evidence is required
-        non-empty."""
-        return self.supporting_evidence[0]
-
 
 def _validate_open_world_discovery_lead_invariants(lead: OpenWorldDiscoveryLead) -> None:
     """Every LOCAL (construction-time-checkable) invariant, re-derived
@@ -158,23 +201,26 @@ class InMemoryOpenWorldDiscoveryLeadRepository(OpenWorldDiscoveryLeadRepository)
         logic reinvented;
       - the lead's own `publicly_available_at`/`recorded_at` do not
         precede any cited evidence's own timestamps
-        (`require_dependent_not_before_dependency`, unchanged);
-      - no other stored lead's own primary evidence reference
-        (`supporting_evidence[0]`) already cites the exact same
-        `(source_id, source_chunk_id)` anchor -- exact-source replay
-        idempotency (this module's own docstring); this is a real
-        identity, never derived from LLM wording, and never attempts
-        cross-source semantic equivalence (design doc §8).
+        (`require_dependent_not_before_dependency`, unchanged).
+
+    Deliberately does NOT enforce any uniqueness on evidence references
+    themselves (this module's own docstring, "Round 3 correction"): two,
+    or more, distinct leads may freely cite the exact same
+    `SourceDocument`/`SourceChunk`. Exact-extraction replay idempotency is
+    handled entirely upstream, by `state_inception.py` deriving
+    `open_world_discovery_lead_id` deterministically from its own
+    `input_hash` -- this repository only ever needs its ordinary
+    duplicate-permanent-id rejection (below) for that to work; no
+    evidence-keyed uniqueness of any kind is needed or correct here.
 
     A rejected `add()` writes nothing: every check above runs before
-    `self._by_id`/`self._by_primary_evidence_anchor` is touched.
+    `self._by_id` is touched.
     """
 
     def __init__(self, *, documents: SourceDocumentRepository, chunks: SourceChunkRepository) -> None:
         self._documents = documents
         self._chunks = chunks
         self._by_id: dict[str, OpenWorldDiscoveryLead] = {}
-        self._by_primary_evidence_anchor: dict[tuple[str, Optional[str]], OpenWorldDiscoveryLead] = {}
 
     def add(self, lead: OpenWorldDiscoveryLead) -> None:
         if lead.open_world_discovery_lead_id in self._by_id:
@@ -188,18 +234,7 @@ class InMemoryOpenWorldDiscoveryLeadRepository(OpenWorldDiscoveryLeadRepository)
         for reference in lead.supporting_evidence:
             self._validate_evidence_reference(lead, reference)
 
-        anchor = (lead.primary_evidence.source_id, lead.primary_evidence.source_chunk_id)
-        if anchor in self._by_primary_evidence_anchor:
-            raise ProvenanceError(
-                f"OpenWorldDiscoveryLead {lead.open_world_discovery_lead_id!r}'s primary evidence anchor "
-                f"(source_id={anchor[0]!r}, source_chunk_id={anchor[1]!r}) is already cited by lead "
-                f"{self._by_primary_evidence_anchor[anchor].open_world_discovery_lead_id!r} -- reprocessing "
-                "the exact same evidence anchor does not create a second lead (exact-source replay "
-                "idempotency; see this module's own docstring for the documented whole-document limitation)"
-            )
-
         self._by_id[lead.open_world_discovery_lead_id] = lead
-        self._by_primary_evidence_anchor[anchor] = lead
 
     def _validate_evidence_reference(self, lead: OpenWorldDiscoveryLead, reference: EvidenceReference) -> None:
         document = self._documents.get_version(reference.source_id)
