@@ -134,33 +134,45 @@ replication closes that gap as follows:
   output referencing any id outside its manifest is rejected outright
   and treated as a technical execution failure (§3), not silently
   trimmed to the valid subset.
-- **No commit/push/adjudicate authority for extractors.** Both extractor
-  roles are invoked as a `subagent_type` that has no `Write`/`Edit`
-  tools (this environment's `Explore` type), and their prompts state
-  explicitly that they must not use `git`, must not write or modify any
-  file, must not run the other role, and must not inspect the other
-  role's output — their sole product is the JSON answer returned in
-  their final message. This is a real reduction in capability (no
-  `Write`/`Edit` tool at all) layered on top of instruction, not
-  instruction alone — the Pilot 0 incident happened under a `fork`,
-  which had full tool inheritance; neither extractor role in this
-  replication is a `fork`.
+- **No commit/push/adjudicate authority for extractors, by instruction
+  plus verification, not by tool removal.** This environment's one
+  read-only-tooled agent type (`Explore`) is documented as reading
+  "excerpts rather than whole files" and unsuitable for "open-ended
+  analysis" — exactly the failure mode that would silently undermine a
+  full-document extraction task without ever showing up as an error. A
+  full, complete read of each real earnings release matters more here
+  than removing `Write`/`Edit` outright, so both extractor roles instead
+  use `general-purpose` (full tool access, but reliable whole-document
+  reading), with their prompts stating explicitly and repeatedly that
+  they must not use `git`, must not write or modify any file, must not
+  run the other role, and must not inspect the other role's output —
+  their sole product is the JSON answer returned in their final message.
+  This is a corrected choice from this document's first draft, which
+  named `Explore` before checking its fitness for a full-document
+  reading task; recorded here rather than silently fixed, per this
+  project's own audit-trail discipline.
 - **Committing and adjudicating remain this orchestrating session's own
   job**, not delegated to any extractor.
+- **Post-execution verification, every time, regardless of instructions
+  followed:** after each extractor role returns, the orchestrating
+  session checks `git log`/`git status` for any unauthorized commit
+  (exactly the check that caught the Pilot 0 incident) before treating
+  either output as trustworthy, in addition to the ID-based scope check
+  above.
 
-**Disclosed limitation:** lacking `Write`/`Edit` does not, by itself,
-guarantee an agent cannot invoke `git` via its remaining `Bash` tool if
-it disregards its instructions — this protocol reduces the risk
-structurally (removing the tools the Pilot 0 incident actually used to
-write a file) and by explicit instruction, but does not claim a
-sandboxed guarantee stronger than that. Per this document's own
-instruction from the task that requested it: if a future review finds
-this insufficient, the correct response is to stop and hand-produce
-sealed execution packets rather than claim an isolation guarantee this
-environment cannot actually enforce. For Replication 1, the mitigation
-above (fresh non-fork agent + no Write/Edit + ID-based output
-verification) is judged sufficient to proceed, contingent on that
-verification actually passing before either output is used (§4, above).
+**Disclosed limitation:** neither instructing an agent not to use `git`
+nor removing `Write`/`Edit` guarantees it cannot act outside its
+assignment if it disregards instructions — `general-purpose` here keeps
+full tool access specifically because whole-document reading reliability
+was judged more important than removing capability. This protocol's real
+safeguard is verification after the fact (git-state check + ID-based
+scope check), not prevention. Per this document's own instruction from
+the task that requested it: if a future review finds this insufficient,
+the correct response is to stop and hand-produce sealed execution
+packets rather than claim an isolation guarantee this environment cannot
+actually enforce. For Replication 1, fresh non-fork agents plus mandatory
+post-execution verification (both checks passing before either output is
+used) is judged sufficient to proceed.
 
 ---
 
