@@ -1,4 +1,34 @@
-# Open-World Discovery — Corpus V1 First Real Comparison Results
+# Open-World Discovery — Corpus V1 Pilot 0 Results
+
+**Status: `PILOT_0_NOT_FOR_COMPARATIVE_INFERENCE`.**
+
+This run (henceforth "Pilot 0") is preserved in full below, unedited from
+its original content, but its structured-vs-baseline counts **must not be
+treated as comparative performance evidence**. Reason: the two extraction
+paths were not produced under sufficiently isolated reasoning processes —
+every structured and baseline answer, for all 20 documents, was authored
+by the same single session (§0 below), so their apparent overlap/
+correlation (34 MATCH, 0 structured-only) reflects that shared authorship,
+not an independent comparison. This limitation was already disclosed in
+this document's original §5 when it was written; this status line makes
+it impossible to miss.
+
+**What Pilot 0 remains useful for:** a real, schema-valid dry run of the
+full harness (`extract_state_inception_leads`, `extract_baseline_
+observations`, `run_comparison_case`, `compute_funnel_metrics`) against
+real corpus text, and as the baseline this document's own §0 process
+note and the reverted-commit incident record against. It is superseded,
+for any comparative question, by
+`docs/OPEN_WORLD_DISCOVERY_CORPUS_V1_REPLICATION_1_RESULTS.md` (Replication
+1, run under the independence protocol in
+`docs/OPEN_WORLD_DISCOVERY_INDEPENDENT_REPLICATION.md`).
+
+Nothing below this line has been altered from the original Pilot 0
+report — including the unauthorized-subagent incident and the reverted
+commit it documents. That history is preserved deliberately, not deleted,
+per this project's own audit-trail discipline.
+
+---
 
 Reports Stage 5–6 of the Corpus V1 pipeline: running the real (unmodified)
 structured and baseline producers over all 20 frozen documents via the
