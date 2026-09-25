@@ -385,3 +385,13 @@ No new blocker is casually introduced by this design: `Forecast`'s lack of an in
 ## 20. Confirmation
 
 No production code was written or modified. No file under `docs/` other than this new one was edited. `methodology_v2.4` is unchanged; no Method Change RFC is proposed or implied. This document is the entire output of this task.
+
+---
+
+## 21. Implementation addendum (post-implementation, `investment_engine.outcomes`)
+
+One concrete schema refinement surfaced during implementation, disclosed here rather than silently changed: §5's schema sketch listed only `benchmark_security_id`/`market_relative_return` alongside the security's own price references. Implementation confirmed a market-relative return cannot actually be computed, or independently re-verified, from a security id alone — it requires its own pair of `PriceObservation` references (`benchmark_entry_price_observation_id`/`benchmark_horizon_price_observation_id`), matching the shape already needed for the security's own `entry_price_observation_id`/`horizon_price_observation_id`. The shipped `DecisionOutcome` therefore carries four benchmark fields (`benchmark_security_id`, `benchmark_entry_price_observation_id`, `benchmark_horizon_price_observation_id`, `market_relative_return`), required all-together-or-all-`None` exactly as §4/§5 already specified for "the benchmark group." This is an additive refinement of an underspecified sketch, not a contradiction of anything §3-5 concluded.
+
+The deterministic return formula (§"Critical DERIVED-data invariant" in the implementation task) reuses this codebase's own established simple-return convention verbatim from `repricing/repricing_engine.py` (`later.close_price / earlier.close_price - 1.0`, and `security_return - benchmark_return` for the excess/market-relative figure) — no new return methodology was invented. `InMemoryDecisionOutcomeRepository.add()` independently recomputes both values from the referenced `PriceObservation`s and rejects any caller-supplied value that does not match within float tolerance (`1e-9`, matching `ScenarioSet`'s own established probability-sum tolerance).
+
+See `src/investment_engine/outcomes/` for the shipped implementation and `tests/outcomes/` for the focused test suite (68 tests) built on top of it.
