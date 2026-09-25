@@ -5,3 +5,7 @@ __pycache__/
 .mypy_cache/
 .venv/
 venv/
+
+# Real third-party corpus source text (copyright) -- never committed.
+# Only docs/*MANIFEST*.md / metrics summaries derived from it are committed.
+data/
