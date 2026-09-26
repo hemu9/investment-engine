@@ -196,23 +196,17 @@ class XbrlMetricIngestionTests(unittest.TestCase):
         net_debt_obs = [o for o in result.observations if o.metric_id == "NET_DEBT"]
         self.assertEqual(len(net_debt_obs), 1)
         obs = net_debt_obs[0]
-        # FACT, not DERIVED: ReverseDCFEngine only ever resolves
-        # FACT-category observations for its four inputs, so NET_DEBT must
-        # be FACT to be consumable by that unmodified engine -- sourced
-        # from the same real filing document as its three components.
-        self.assertEqual(obs.category, MetricValueCategory.FACT)
+        # DERIVED, not FACT: per docs/ENGINE_SPEC.md §3.2, net_debt is a
+        # deterministic "Calculation" over three separately reported Fact
+        # inputs, never itself one reported figure -- it is never
+        # relabeled FACT merely to satisfy a downstream consumer.
+        self.assertEqual(obs.category, MetricValueCategory.DERIVED)
         # 5,000,000,000 + 1,000,000,000 - 9,352,000,000 = -3,352,000,000
         self.assertEqual(obs.reported_value, -3352000000.0)
-        self.assertIsNone(obs.derivation)
-        document = bundle["documents"].get_version(obs.source_id)
-        self.assertIsNotNone(document)
-        self.assertEqual(document.source_type, "SEC_XBRL_FILING")
-        # The three real components remain independently stored and
-        # inspectable, even though NET_DEBT itself is not a DERIVED
-        # observation referencing them.
-        component_ids = [o.observation_id for o in result.observations if o.metric_id != "NET_DEBT"]
-        for component_id in component_ids:
-            self.assertIsNotNone(bundle["metric_observations"].get(component_id))
+        self.assertIsNotNone(obs.derivation)
+        self.assertEqual(len(obs.derivation.input_observation_ids), 3)
+        for input_id in obs.derivation.input_observation_ids:
+            self.assertIsNotNone(bundle["metric_observations"].get(input_id))
 
     def test_net_debt_not_produced_when_a_component_is_missing(self) -> None:
         bundle = _new_bundle()

@@ -37,11 +37,22 @@ assumptions themselves, never on resolved data, so it is a configuration
 error (ReverseDCFConfigurationError), not a stored GapStatus.
 
 Missing/conflicting inputs (revenue, net_debt, diluted shares, market
-price) are resolved through Phase 1's MetricObservationRepository (FACT
-observations only, same category-trust boundary as Phase 2/3) and Phase
-3's PriceObservationRepository — reused directly, unmodified, exactly the
-established pattern of building each phase on the frozen ones before it.
-A missing or genuinely conflicting (disagreeing independent claims) input
+price) are resolved through Phase 1's MetricObservationRepository and
+Phase 3's PriceObservationRepository — reused directly, unmodified,
+exactly the established pattern of building each phase on the frozen
+ones before it. revenue and diluted_shares resolve FACT observations
+only (same category-trust boundary as Phase 2/3 — each is always a
+directly reported line item). net_debt additionally accepts DERIVED
+observations (round-4 review, live-data implementation): per
+docs/ENGINE_SPEC.md §3.2, a deterministic, reproducible "Calculation"
+over Fact inputs is its own legitimate category, not itself a Fact, and
+net_debt is typically exactly this — a disclosed combination of
+separately reported debt/cash line items, not one single reported
+figure — so a DERIVED net_debt (whose own `derivation` already resolves
+to real, stored input observations) is an equally auditable source; a
+FACT net_debt (e.g. a filer that discloses it as one reported line item)
+remains equally acceptable. A missing or genuinely conflicting
+(disagreeing independent claims) input
 blocks the whole evaluation (INSUFFICIENT_EVIDENCE / CONFLICTING_EVIDENCE)
 before any numeric solve is attempted — never a fabricated substitute.
 
@@ -506,6 +517,9 @@ def _values_conflict(values: list[Any]) -> bool:
     return any(v != first for v in values[1:])
 
 
+_DEFAULT_RESOLVABLE_CATEGORIES = frozenset({MetricValueCategory.FACT})
+
+
 def _resolve_latest_metric_fact(
     metric_observations: MetricObservationRepository,
     metric_id: str,
@@ -513,6 +527,7 @@ def _resolve_latest_metric_fact(
     as_of: dt.datetime,
     *,
     require_positive: bool = False,
+    allowed_categories: frozenset = _DEFAULT_RESOLVABLE_CATEGORIES,
 ) -> tuple[Optional[MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
     """Returns (observation, reason, note, candidate_ids). `observation` is
     None if the metric could not be resolved to a single usable value;
@@ -520,24 +535,41 @@ def _resolve_latest_metric_fact(
     is None. `candidate_ids` names every observation_id that was actually
     considered for the latest period, populated on BOTH success and
     failure, so a caller can preserve evidence even for a blocked
-    evaluation (round-2 review)."""
+    evaluation (round-2 review).
+
+    `allowed_categories` defaults to FACT only, unchanged from round-1
+    through this module's original construction. A caller may widen this
+    to also accept `MetricValueCategory.DERIVED` for a specific input --
+    per `docs/ENGINE_SPEC.md` §3.2, a deterministic, reproducible
+    "Calculation" over Fact inputs (e.g. net_debt = long_term_debt +
+    current_debt - cash) is its own legitimate, separately-named category,
+    not a Fact, and not untrustworthy merely for being computed: `DERIVED`
+    observations already carry their own `derivation.input_observation_ids`
+    (each independently validated to resolve to real, already-stored
+    observations at `add()` time, `metrics.py`'s own `_validate_provenance`)
+    and `formula`/`methodology_version`, giving the identical audit trail a
+    FACT's `source_id` gives. Widening this set is the caller's explicit,
+    per-input decision -- this function itself never assumes DERIVED is
+    interchangeable with FACT for every metric."""
     facts = [
         o
         for o in metric_observations.research_as_of(metric_id, company_id, as_of)
-        if o.category is MetricValueCategory.FACT
+        if o.category in allowed_categories
     ]
     if not facts:
+        category_names = "/".join(sorted(c.value for c in allowed_categories))
         return (
             None, _ResolutionReason.MISSING,
-            f"no FACT observation for metric_id={metric_id!r} is visible as of the query time", (),
+            f"no {category_names} observation for metric_id={metric_id!r} is visible as of the query time", (),
         )
     latest_effective_at = max(o.effective_at for o in facts)
     latest_group = [o for o in facts if o.effective_at == latest_effective_at]
     candidate_ids = tuple(sorted(o.observation_id for o in latest_group))
     if _values_conflict([o.reported_value for o in latest_group]):
+        category_names = "/".join(sorted(c.value for c in allowed_categories))
         return (
             None, _ResolutionReason.VALUE_CONFLICT,
-            f"independent FACT observations for metric_id={metric_id!r} disagree for the latest period",
+            f"independent {category_names} observations for metric_id={metric_id!r} disagree for the latest period",
             candidate_ids,
         )
     representative = sorted(latest_group, key=lambda o: o.observation_id)[0]
@@ -661,6 +693,13 @@ class ReverseDCFEngine:
         net_debt_obs, net_debt_reason, net_debt_note, net_debt_ids = self._resolve_or_override(
             assumptions.net_debt_override, self._metric_observations, assumptions.net_debt_metric_id,
             company_id, as_of,
+            # net_debt is, per docs/ENGINE_SPEC.md §3.2, typically a
+            # "Calculation" over reported facts (e.g. long_term_debt +
+            # current_debt - cash) rather than itself a single reported
+            # line item -- unlike revenue/diluted_shares, which are always
+            # directly reported FACTs. DERIVED is therefore an equally
+            # legitimate, equally auditable source for this one input.
+            allowed_categories=frozenset({MetricValueCategory.FACT, MetricValueCategory.DERIVED}),
         )
         shares_obs, shares_reason, shares_note, shares_ids = self._resolve_or_override(
             assumptions.diluted_shares_override, self._metric_observations, assumptions.diluted_shares_metric_id,
@@ -757,11 +796,13 @@ class ReverseDCFEngine:
     def _resolve_or_override(
         self, override: Optional[float], metric_observations: MetricObservationRepository, metric_id: str,
         company_id: str, as_of: dt.datetime, *, require_positive: bool = False,
+        allowed_categories: frozenset = _DEFAULT_RESOLVABLE_CATEGORIES,
     ) -> tuple[Optional[MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
         if override is not None:
             return None, None, "", ()
         return _resolve_latest_metric_fact(
-            metric_observations, metric_id, company_id, as_of, require_positive=require_positive
+            metric_observations, metric_id, company_id, as_of, require_positive=require_positive,
+            allowed_categories=allowed_categories,
         )
 
     def _compute_sensitivity(

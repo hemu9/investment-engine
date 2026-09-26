@@ -19,15 +19,16 @@ fetch/parse split):
     SEC XBRL company-facts  -> metric_observations_from_xbrl_facts()
         REVENUE, DILUTED_SHARES_OUTSTANDING (FACT, single real XBRL
         concept each, from a fixed, disclosed concept-priority list --
-        never a cross-concept "best guess"); NET_DEBT (also FACT, sourced
-        from the same real filing document, computed from real
+        never a cross-concept "best guess"); NET_DEBT (DERIVED -- per
+        docs/ENGINE_SPEC.md §3.2 a deterministic "Calculation" over Fact
+        inputs is its own legitimate category, never itself relabeled
+        FACT merely to satisfy a consumer -- from real
         LONG_TERM_DEBT_NONCURRENT + DEBT_CURRENT - CASH_AND_EQUIVALENTS
-        facts for the SAME filing and SAME balance-sheet date -- FACT
-        rather than DERIVED because `ReverseDCFEngine` only ever resolves
-        FACT-category observations, a real constraint discovered while
-        wiring this producer to that unmodified engine; never produced if
-        any one component is missing, and a missing tag is never assumed
-        to mean zero).
+        facts for the SAME filing and SAME balance-sheet date -- never
+        produced if any one component is missing; a missing tag is
+        never assumed to mean zero. `ReverseDCFEngine` (round-4 review)
+        was minimally adapted to resolve DERIVED net_debt rather than
+        this producer mislabeling its category.).
 
     A recent market quote                -> price_observation_from_recent_quote()
         Exactly one real PriceObservation per call: the MOST RECENT
@@ -70,6 +71,7 @@ from typing import Any, Mapping, Optional, Sequence
 
 from investment_engine.point_in_time.documents import RawDocumentContent, SourceDocument, SourceDocumentRepository
 from investment_engine.point_in_time.metrics import (
+    DerivationInfo,
     MetricObservation,
     MetricObservationRepository,
     MetricValueCategory,
@@ -235,15 +237,15 @@ def metric_observations_from_xbrl_facts(
     REVENUE and DILUTED_SHARES_OUTSTANDING are produced as FACT
     observations directly from the first concept in their own priority
     list that both appears in `concept_responses` and has at least one
-    usable unit array. NET_DEBT is also produced as a FACT observation
-    (sourced from the same real filing document as its three components,
-    since `ReverseDCFEngine` only ever resolves FACT-category
-    observations) only for periods where a real LONG_TERM_DEBT_NONCURRENT,
-    DEBT_CURRENT, and CASH_AND_EQUIVALENTS fact all exist for the
-    identical accession number and identical instant date -- if any one
-    component is missing for a given period, NET_DEBT is simply not
-    produced for that period; a missing debt/cash tag is never assumed to
-    mean zero.
+    usable unit array. NET_DEBT is produced as a DERIVED observation
+    (per docs/ENGINE_SPEC.md §3.2's Fact/Calculation distinction -- this
+    is a deterministic combination of three separately reported facts,
+    never itself one reported figure, so it is never stored as FACT) only
+    for periods where a real LONG_TERM_DEBT_NONCURRENT, DEBT_CURRENT, and
+    CASH_AND_EQUIVALENTS fact all exist for the identical accession number
+    and identical instant date -- if any one component is missing for a
+    given period, NET_DEBT is simply not produced for that period; a
+    missing debt/cash tag is never assumed to mean zero.
     """
     observations: list[MetricObservation] = []
     skipped: list[str] = []
@@ -397,31 +399,37 @@ def metric_observations_from_xbrl_facts(
             if metric_observations.get(net_debt_id) is not None:
                 continue  # idempotent replay
             net_debt_value = debt_obs.reported_value + current_debt_obs.reported_value - cash_obs.reported_value
-            # FACT, not DERIVED: `ReverseDCFEngine._resolve_latest_metric_fact`
-            # (reverse_dcf.py) only ever resolves FACT-category observations
-            # for its four inputs -- reusing that engine unmodified (a hard
-            # boundary of this task) means net_debt must be produced as FACT,
-            # sourced directly from the SAME real filing document that
-            # discloses all three components, even though its value is a
-            # small, disclosed, deterministic combination of them (never an
-            # uncertain inference -- an accounting identity, not a model
-            # output). Full traceability is preserved regardless: the three
-            # real component observations (LONG_TERM_DEBT_NONCURRENT,
-            # DEBT_CURRENT, CASH_AND_EQUIVALENTS) are independently stored
-            # above and remain inspectable in the repository.
-            net_debt_doc_id = _ensure_filing_document(accn)
-            assert net_debt_doc_id is not None  # already resolved above for the same accn
+            # DERIVED, not FACT: per docs/ENGINE_SPEC.md §3.2, a
+            # deterministic, reproducible "Calculation" over Fact inputs
+            # (this module's own docstring example: "Funded backlog
+            # increased 46.3% YoY") is its own legitimate category,
+            # distinct from a directly reported Fact -- net_debt here is
+            # exactly that: a small, disclosed, deterministic combination
+            # of three separately reported line items, never itself one
+            # reported figure. Mislabeling it FACT merely to satisfy a
+            # consumer would violate CLAUDE.md's "Separate: raw facts /
+            # derived metrics" and ENGINE_SPEC.md's "these categories must
+            # never silently collapse into one another." `ReverseDCFEngine`
+            # (reverse_dcf.py, round-4 review) now explicitly widens its
+            # net_debt resolution to accept DERIVED for exactly this
+            # reason, rather than this producer relabeling its output.
             net_debt_obs = MetricObservation(
                 observation_id=net_debt_id,
                 metric_id="NET_DEBT",
                 company_id=company_id,
-                category=MetricValueCategory.FACT,
+                category=MetricValueCategory.DERIVED,
                 reported_value=net_debt_value,
                 effective_at=_period_effective_at(end),
                 publicly_available_at=debt_obs.publicly_available_at,
                 ingested_at=ingested_at,
                 recorded_at=recorded_at,
-                source_id=net_debt_doc_id,
+                derivation=DerivationInfo(
+                    input_observation_ids=(
+                        debt_obs.observation_id, current_debt_obs.observation_id, cash_obs.observation_id,
+                    ),
+                    methodology_version=methodology_version,
+                    formula=_NET_DEBT_FORMULA,
+                ),
             )
             metric_observations.add(net_debt_obs)
             observations.append(net_debt_obs)
