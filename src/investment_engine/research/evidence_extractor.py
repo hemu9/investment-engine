@@ -302,6 +302,7 @@ class EvidenceExtractor:
         model_name: str,
         model_version: str,
         prompt_version: str,
+        open_world_discovery_lead_id: Optional[str] = None,
     ) -> ExtractionResult:
         require_timezone_aware("as_of", as_of)
         require_timezone_aware("extracted_at", extracted_at)
@@ -351,6 +352,7 @@ class EvidenceExtractor:
                     company_id=company_id,
                     security_id=security_id,
                     change_candidate_id=change_candidate_id,
+                    open_world_discovery_lead_id=open_world_discovery_lead_id,
                     claim_type=outcome["claim_type"],
                     claim_text=outcome["claim_text"],
                     supporting_evidence=supporting,

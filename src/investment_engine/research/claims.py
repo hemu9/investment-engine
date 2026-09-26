@@ -113,6 +113,18 @@ class ResearchClaim:
     contradicting_claim_ids: tuple[str, ...] = ()
     missing_information: tuple[str, ...] = ()
 
+    # Open-world discovery's own trigger-provenance field, symmetric with
+    # change_candidate_id above -- per docs/DISCOVERY_RESEARCH_BRIDGE_V1_DESIGN.md
+    # §5: exactly one of the two is ever set by the discovery bridge
+    # (research.discovery_bridge), never both, but neither is enforced
+    # mutually exclusive here (matching change_candidate_id's own
+    # unvalidated-reference precedent -- see this module's own
+    # InMemoryResearchClaimRepository.add(), which likewise performs no
+    # referential check against a real OpenWorldDiscoveryLead, for the
+    # identical reason that field performs none against a real
+    # ChangeCandidate).
+    open_world_discovery_lead_id: Optional[str] = None
+
     # §34's structured reasoning contract / "run/model metadata where
     # applicable" — persisted directly on each claim (not only on a
     # batch-level extraction record) so a single claim remains

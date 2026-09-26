@@ -125,3 +125,20 @@ class CausalAnalysisValidationError(ResearchError, ValueError):
     safe to iterate over" scope — a per-cause or per-edge defect within an
     otherwise well-shaped batch is reported as a `RejectedItem` instead.
     """
+
+
+class DiscoveryBridgeValidationError(ResearchError, ValueError):
+    """Raised by `research.discovery_bridge` when a caller-supplied input
+    violates a hard contract before any evidence resolution or extraction
+    is attempted — a `ChangeCandidate` that is not `PROMOTED` (an
+    unpromoted candidate is not a V1 discovery signal at all, mirroring
+    `thesis_watch.evaluation.evaluate_change_candidate`'s identical,
+    already-established precedent for the same object), an `as_of` cutoff
+    earlier than the discovery object's own `evaluation_as_of`/
+    `publicly_available_at`, a named `source_id` that does not resolve to
+    a real `SourceDocument` version, or a blank/missing human-supplied
+    `company_id` on the open-world path. This is always a caller-contract
+    violation (the caller explicitly chose these inputs), never a
+    per-item defect within otherwise-valid extraction output — that
+    remains `RejectedExtractionItem`'s job, untouched by this module.
+    """
