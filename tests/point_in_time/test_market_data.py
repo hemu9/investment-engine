@@ -1,16 +1,36 @@
 """Tests for `point_in_time.market_data`, per
-docs/EXPECTATIONS_GAP_LIVE_DATA_REVIEW.md.
+docs/EXPECTATIONS_GAP_LIVE_DATA_REVIEW.md and
+docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md.
 
-Fixture data: REVENUE, DILUTED_SHARES_OUTSTANDING, and
-CASH_AND_EQUIVALENTS fixtures are trimmed, real SEC XBRL companyconcept
-responses for Apple Inc. (CIK 0000320193), fetched directly from
-data.sec.gov and reproduced verbatim (values/accn/dates unmodified,
-only truncated to the handful of entries these tests need).
-LONG_TERM_DEBT_NONCURRENT/DEBT_CURRENT are realistic, SEC-response-
-shaped SYNTHETIC fixtures (Apple does not tag a separate `DebtCurrent`
-concept), invented only to exercise the NET_DEBT derivation path end to
-end -- matching this codebase's own existing convention of synthetic
-fixtures for `tests/expectations/`'s real production code.
+Fixture data: DILUTED_SHARES_OUTSTANDING and CASH_AND_EQUIVALENTS
+fixtures are trimmed, real SEC XBRL companyconcept responses for Apple
+Inc. (CIK 0000320193), fetched directly from data.sec.gov and reproduced
+verbatim (values/accn/dates unmodified, only truncated to the handful of
+entries these tests need). LONG_TERM_DEBT_NONCURRENT/DEBT_CURRENT are
+realistic, SEC-response-shaped SYNTHETIC fixtures (Apple does not tag a
+separate `DebtCurrent` concept), invented only to exercise the NET_DEBT
+derivation path end to end -- matching this codebase's own existing
+convention of synthetic fixtures for `tests/expectations/`'s real
+production code.
+
+REVENUE fixtures are real, trimmed SEC XBRL companyconcept responses for
+two different real companies, chosen deliberately for what their real
+period lengths demonstrate:
+
+  - Merck & Co. (CIK 0000310158): a real FY2025 annual duration fact
+    (364 days) and a real Q1 FY2026 quarter-only duration fact (89 days)
+    from two DIFFERENT filings/end dates -- both cleanly classify and
+    route to different metric_ids. Its real Q2 FY2026 10-Q additionally
+    reports a quarter-only AND a year-to-date duration fact sharing the
+    SAME period end date (2026-06-30) -- the exact real collision
+    docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md investigated.
+  - Apple Inc. (CIK 0000320193): a real FY2016 annual duration fact that
+    is genuinely 363 days (one day outside the approved 364-366 window)
+    and a real fiscal-Q1-2017 quarter that is genuinely 97 days (outside
+    the approved 89-92 window), both real artifacts of Apple's own
+    52/53-week retail fiscal calendar -- used here as a real (not
+    synthetic) demonstration of "unclassifiable is skipped, never
+    guessed."
 """
 
 from __future__ import annotations
@@ -32,9 +52,37 @@ def utc(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second:
     return dt.datetime(year, month, day, hour, minute, second, tzinfo=dt.timezone.utc)
 
 
-# --- Real, trimmed SEC XBRL companyconcept responses (Apple Inc., CIK 320193) ---
+# --- Real, trimmed SEC XBRL companyconcept responses ---
 
-REAL_REVENUES_RESPONSE = {
+# Merck & Co. (CIK 310158): a real annual fact (FY2025, 364 days) and a
+# real quarter-only fact (Q1 FY2026, 89 days) from two different
+# accessions/end dates -- clean, no collision, both within the approved
+# classification windows.
+REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE = {
+    "cik": 310158, "taxonomy": "us-gaap", "tag": "Revenues", "entityName": "Merck & Co., Inc.",
+    "units": {"USD": [
+        {"start": "2025-01-01", "end": "2025-12-31", "val": 65011000000, "accn": "0000310158-26-000063", "fy": 2025, "fp": "FY", "form": "10-K", "filed": "2026-02-24"},
+        {"start": "2026-01-01", "end": "2026-03-31", "val": 16286000000, "accn": "0001628280-26-029802", "fy": 2026, "fp": "Q1", "form": "10-Q", "filed": "2026-05-04"},
+    ]},
+}
+
+# Merck & Co.'s real Q2 FY2026 10-Q: a quarter-only fact (90 days) AND a
+# year-to-date fact (181 days) sharing the exact same accession and the
+# exact same period end date (2026-06-30) -- the real collision
+# docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md investigated.
+REAL_REVENUE_QUARTER_AND_YTD_COLLISION_RESPONSE = {
+    "cik": 310158, "taxonomy": "us-gaap", "tag": "Revenues", "entityName": "Merck & Co., Inc.",
+    "units": {"USD": [
+        {"start": "2026-01-01", "end": "2026-06-30", "val": 32893000000, "accn": "0000310158-26-000212", "fy": 2026, "fp": "Q2", "form": "10-Q", "filed": "2026-08-07"},
+        {"start": "2026-04-01", "end": "2026-06-30", "val": 16607000000, "accn": "0000310158-26-000212", "fy": 2026, "fp": "Q2", "form": "10-Q", "filed": "2026-08-07", "frame": "CY2026Q2"},
+    ]},
+}
+
+# Apple Inc. (CIK 320193): real facts whose real period lengths (363 and
+# 97 days -- Apple's own 52/53-week retail fiscal calendar) fall OUTSIDE
+# every approved classification window. A real, not synthetic,
+# demonstration of "unclassifiable is skipped, never guessed."
+REAL_REVENUE_UNCLASSIFIABLE_RESPONSE = {
     "cik": 320193, "taxonomy": "us-gaap", "tag": "Revenues", "entityName": "Apple Inc.",
     "units": {"USD": [
         {"start": "2015-09-27", "end": "2016-09-24", "val": 215639000000, "accn": "0000320193-18-000145", "fy": 2018, "fp": "FY", "form": "10-K", "filed": "2018-11-05"},
@@ -78,6 +126,12 @@ REAL_ACCEPTED_AT = {
     "0000320193-18-000145": utc(2018, 11, 5, 21, 30, 0),
     "0001193125-09-214859": utc(2009, 10, 27, 21, 0, 0),
     "0001193125-09-153165": utc(2009, 7, 22, 21, 0, 0),
+    # Real <ACCEPTANCE-DATETIME> values, fetched directly via
+    # fetch_filing_accepted_at() during this task, for Merck & Co.'s real
+    # FY2025 10-K, Q1 FY2026 10-Q, and Q2 FY2026 10-Q respectively.
+    "0000310158-26-000063": utc(2026, 2, 24, 21, 15, 30),
+    "0001628280-26-029802": utc(2026, 5, 4, 21, 10, 32),
+    "0000310158-26-000212": utc(2026, 8, 7, 21, 11, 12),
 }
 
 
@@ -90,52 +144,106 @@ def _new_bundle():
 
 
 class XbrlMetricIngestionTests(unittest.TestCase):
-    def test_real_revenue_response_produces_valid_metric_observations(self) -> None:
+    def test_annual_and_quarterly_facts_ending_on_different_dates_route_to_different_metric_ids(self) -> None:
         bundle = _new_bundle()
         result = metric_observations_from_xbrl_facts(
-            company_id="AAPL", cik=320193,
-            concept_responses={("us-gaap", "Revenues"): REAL_REVENUES_RESPONSE},
+            company_id="MRK", cik=310158,
+            concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
             filing_accepted_at=REAL_ACCEPTED_AT,
             documents=bundle["documents"], metric_observations=bundle["metric_observations"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
-        revenue_obs = [o for o in result.observations if o.metric_id == "REVENUE"]
-        self.assertEqual(len(revenue_obs), 2)
+        self.assertEqual([s for s in result.skipped if s.startswith("REVENUE")], [])
+        annual = [o for o in result.observations if o.metric_id == "REVENUE"]
+        quarterly = [o for o in result.observations if o.metric_id == "REVENUE_QUARTERLY"]
+        self.assertEqual(len(annual), 1)
+        self.assertEqual(len(quarterly), 1)
+        self.assertEqual(annual[0].reported_value, 65011000000.0)
+        self.assertEqual(annual[0].effective_at, utc(2025, 12, 31))
+        self.assertEqual(annual[0].category, MetricValueCategory.FACT)
+        self.assertEqual(quarterly[0].reported_value, 16286000000.0)
+        self.assertEqual(quarterly[0].effective_at, utc(2026, 3, 31))
         self.assertEqual(result.concepts_used["REVENUE"], "us-gaap:Revenues")
-        first = revenue_obs[0]
-        self.assertEqual(first.company_id, "AAPL")
-        self.assertEqual(first.category, MetricValueCategory.FACT)
-        self.assertEqual(first.reported_value, 215639000000.0)
-        self.assertEqual(first.effective_at, utc(2016, 9, 24))
+
+    def test_quarter_and_ytd_sharing_the_same_end_date_no_longer_conflict_because_ytd_is_skipped(self) -> None:
+        bundle = _new_bundle()
+        result = metric_observations_from_xbrl_facts(
+            company_id="MRK", cik=310158,
+            concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_QUARTER_AND_YTD_COLLISION_RESPONSE},
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        # Only the quarter-only fact (90 days) is ingested; the YTD fact
+        # (181 days) sharing the identical 2026-06-30 end date is skipped,
+        # never forced into "REVENUE" or "REVENUE_QUARTERLY" alongside it
+        # -- no VALUE_CONFLICT is possible because only one observation
+        # for this period/metric_id pair is ever produced.
+        self.assertEqual(len(result.observations), 1)
+        obs = result.observations[0]
+        self.assertEqual(obs.metric_id, "REVENUE_QUARTERLY")
+        self.assertEqual(obs.reported_value, 16607000000.0)
+        self.assertEqual(obs.effective_at, utc(2026, 6, 30))
+        self.assertTrue(
+            any("classified as YTD_HALF" in s and "2026-06-30" in s for s in result.skipped),
+            result.skipped,
+        )
+        # And no observation at all was stored under the same effective_at
+        # for the OTHER metric_id -- the two facts do not collide because
+        # they never shared a metric_id/effective_at pair in the first place.
+        same_period = bundle["metric_observations"].research_as_of("REVENUE", "MRK", utc(2030, 1, 1))
+        self.assertEqual(same_period, ())
+
+    def test_unclassifiable_real_duration_is_skipped_never_guessed(self) -> None:
+        # Real Apple Inc. data whose real period lengths (363 and 97 days
+        # -- Apple's own 52/53-week fiscal calendar) fall outside every
+        # approved classification window -- a real, not synthetic, case.
+        bundle = _new_bundle()
+        result = metric_observations_from_xbrl_facts(
+            company_id="AAPL", cik=320193,
+            concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_UNCLASSIFIABLE_RESPONSE},
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        self.assertEqual(result.observations, ())
+        revenue_skips = [s for s in result.skipped if s.startswith("REVENUE:")]
+        self.assertEqual(len(revenue_skips), 2)
+        for s in revenue_skips:
+            self.assertIn("classified as OTHER", s)
+        self.assertEqual(bundle["metric_observations"].research_as_of("REVENUE", "AAPL", utc(2030, 1, 1)), ())
+        self.assertEqual(bundle["metric_observations"].research_as_of("REVENUE_QUARTERLY", "AAPL", utc(2030, 1, 1)), ())
 
     def test_pit_timestamps_and_provenance_are_real_and_correct(self) -> None:
         bundle = _new_bundle()
         result = metric_observations_from_xbrl_facts(
-            company_id="AAPL", cik=320193,
-            concept_responses={("us-gaap", "Revenues"): REAL_REVENUES_RESPONSE},
+            company_id="MRK", cik=310158,
+            concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
             filing_accepted_at=REAL_ACCEPTED_AT,
             documents=bundle["documents"], metric_observations=bundle["metric_observations"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
-        obs = result.observations[0]
+        obs = next(o for o in result.observations if o.metric_id == "REVENUE")
         # publicly_available_at must be the REAL filing acceptance instant,
         # never the XBRL period-end date.
-        self.assertEqual(obs.publicly_available_at, REAL_ACCEPTED_AT["0000320193-18-000145"])
+        self.assertEqual(obs.publicly_available_at, REAL_ACCEPTED_AT["0000310158-26-000063"])
         self.assertNotEqual(obs.publicly_available_at.date(), obs.effective_at.date())
         # Provenance: source_id resolves to a real, stored SourceDocument.
         document = bundle["documents"].get_version(obs.source_id)
         self.assertIsNotNone(document)
         self.assertEqual(document.source_type, "SEC_XBRL_FILING")
-        self.assertIn("0000320193-18-000145", document.document_location)
+        self.assertIn("0000310158-26-000063", document.document_location)
         self.assertIs(bundle["metric_observations"].get(obs.observation_id), obs)
 
     def test_missing_accepted_at_timestamp_skips_rather_than_fabricates(self) -> None:
         bundle = _new_bundle()
         result = metric_observations_from_xbrl_facts(
-            company_id="AAPL", cik=320193,
-            concept_responses={("us-gaap", "Revenues"): REAL_REVENUES_RESPONSE},
+            company_id="MRK", cik=310158,
+            concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
             filing_accepted_at={},  # no real accepted-at timestamps supplied at all
             documents=bundle["documents"], metric_observations=bundle["metric_observations"],
             run_id="r", methodology_version="methodology_v2.4",
@@ -162,22 +270,24 @@ class XbrlMetricIngestionTests(unittest.TestCase):
     def test_replay_over_an_already_populated_repository_is_idempotent(self) -> None:
         bundle = _new_bundle()
         kwargs = dict(
-            company_id="AAPL", cik=320193,
-            concept_responses={("us-gaap", "Revenues"): REAL_REVENUES_RESPONSE},
+            company_id="MRK", cik=310158,
+            concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
             filing_accepted_at=REAL_ACCEPTED_AT,
             documents=bundle["documents"], metric_observations=bundle["metric_observations"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
         first = metric_observations_from_xbrl_facts(**kwargs)
-        self.assertEqual(len(first.observations), 2)
+        self.assertEqual(len(first.observations), 2)  # 1 annual + 1 quarterly
         # Re-running the identical call against the same, now-populated
         # repository must not raise a duplicate-id error and must not
         # double-write -- a safe, silent no-op.
         second = metric_observations_from_xbrl_facts(**kwargs)
         self.assertEqual(second.observations, ())
-        all_revenue = bundle["metric_observations"].research_as_of("REVENUE", "AAPL", utc(2030, 1, 1))
-        self.assertEqual(len(all_revenue), 2)
+        all_revenue = bundle["metric_observations"].research_as_of("REVENUE", "MRK", utc(2030, 1, 1))
+        self.assertEqual(len(all_revenue), 1)
+        all_quarterly = bundle["metric_observations"].research_as_of("REVENUE_QUARTERLY", "MRK", utc(2030, 1, 1))
+        self.assertEqual(len(all_quarterly), 1)
 
     def test_net_debt_is_derived_only_when_all_three_components_co_occur(self) -> None:
         bundle = _new_bundle()

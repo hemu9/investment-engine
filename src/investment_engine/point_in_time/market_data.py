@@ -19,7 +19,18 @@ fetch/parse split):
     SEC XBRL company-facts  -> metric_observations_from_xbrl_facts()
         REVENUE, DILUTED_SHARES_OUTSTANDING (FACT, single real XBRL
         concept each, from a fixed, disclosed concept-priority list --
-        never a cross-concept "best guess"); NET_DEBT (DERIVED -- per
+        never a cross-concept "best guess"). REVENUE is additionally
+        classified by its own real (start, end) span
+        (docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md): an annual-duration
+        fact (~364-366 days) is stored under metric_id "REVENUE"
+        (ReverseDCFAssumptions's own existing default, unchanged); a
+        quarter-only fact (~89-92 days) is stored under
+        "REVENUE_QUARTERLY"; a YTD-cumulative or otherwise unclassifiable
+        span is skipped, never guessed -- this is what closes the real,
+        observed bug where a quarter-only and a YTD-cumulative REVENUE
+        fact sharing one filing's period `end` date collapsed into a
+        false VALUE_CONFLICT in both ReverseDCFEngine and
+        ChangeDiscoveryEngine. NET_DEBT (DERIVED -- per
         docs/ENGINE_SPEC.md §3.2 a deterministic "Calculation" over Fact
         inputs is its own legitimate category, never itself relabeled
         FACT merely to satisfy a consumer -- from real
@@ -87,6 +98,7 @@ __all__ = [
     "LONG_TERM_DEBT_CONCEPTS",
     "CURRENT_DEBT_CONCEPTS",
     "CASH_CONCEPTS",
+    "REVENUE_QUARTERLY_METRIC_ID",
     "MetricIngestionResult",
     "fetch_xbrl_concept",
     "fetch_filing_accepted_at",
@@ -203,6 +215,52 @@ def _period_effective_at(end_date_str: str) -> dt.datetime:
     return dt.datetime(year, month, day, tzinfo=dt.timezone.utc)
 
 
+def _parse_date(date_str: str) -> dt.date:
+    year, month, day = (int(p) for p in date_str.split("-"))
+    return dt.date(year, month, day)
+
+
+# Approved in docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md §4/§10 -- a real,
+# non-fabricated collision was found in MRK's own real 10-Q XBRL data: a
+# quarter-only REVENUE duration fact and a year-to-date REVENUE duration
+# fact routinely share the exact same period `end` date, so keying only on
+# `effective_at` (as this module did before this fix) silently collapses
+# them into one false VALUE_CONFLICT downstream (both in ReverseDCFEngine
+# and ChangeDiscoveryEngine). These bounds classify a duration fact's
+# period kind directly from its own already-present `(start, end)` --
+# never a new fetch, never a guess: any span outside all four windows
+# (a YTD half-year/three-quarter cumulative fact, or a genuine stub period
+# from a mid-year IPO/spin-off/fiscal-year change) is UNCLASSIFIABLE and
+# is skipped, never forced into the nearest bucket.
+_QUARTER_DAYS = range(89, 93)  # 89-92 days inclusive
+_YTD_HALF_DAYS = range(180, 184)  # 180-183 days inclusive
+_YTD_THREE_QUARTER_DAYS = range(271, 276)  # 271-275 days inclusive
+_ANNUAL_DAYS = range(364, 367)  # 364-366 days inclusive
+
+REVENUE_QUARTERLY_METRIC_ID = "REVENUE_QUARTERLY"
+
+
+def _classify_revenue_duration(start_str: str, end_str: str) -> str:
+    """Returns one of "ANNUAL", "QUARTER", "YTD_HALF",
+    "YTD_THREE_QUARTER", "OTHER" -- purely a function of the fact's own
+    real `start`/`end` strings, per the exact day-count windows approved
+    in docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md §4. "OTHER" covers
+    every span this module does not have an approved, disclosed rule for
+    (YTD cumulative periods and genuine stub periods alike) -- callers
+    must treat "OTHER" as "do not ingest this fact", never as a fourth
+    bucket to guess a meaning for."""
+    days = (_parse_date(end_str) - _parse_date(start_str)).days
+    if days in _QUARTER_DAYS:
+        return "QUARTER"
+    if days in _YTD_HALF_DAYS:
+        return "YTD_HALF"
+    if days in _YTD_THREE_QUARTER_DAYS:
+        return "YTD_THREE_QUARTER"
+    if days in _ANNUAL_DAYS:
+        return "ANNUAL"
+    return "OTHER"
+
+
 def metric_observations_from_xbrl_facts(
     *,
     company_id: str,
@@ -234,10 +292,19 @@ def metric_observations_from_xbrl_facts(
     approximated timestamp -- `publicly_available_at` must be a real,
     verified filing-acceptance instant or the fact is not used at all.
 
-    REVENUE and DILUTED_SHARES_OUTSTANDING are produced as FACT
-    observations directly from the first concept in their own priority
-    list that both appears in `concept_responses` and has at least one
-    usable unit array. NET_DEBT is produced as a DERIVED observation
+    REVENUE and DILUTED_SHARES_OUTSTANDING are both resolved from the
+    first concept in their own priority list that both appears in
+    `concept_responses` and has at least one usable unit array, and
+    produced as FACT observations. REVENUE is additionally routed by its
+    own real (start, end) span into "REVENUE" (annual-duration only) or
+    "REVENUE_QUARTERLY" (quarter-only duration); a YTD-cumulative or
+    unclassifiable span is skipped (see `_classify_revenue_duration`) --
+    per docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md, this prevents a
+    quarter-only and a YTD-cumulative fact sharing one period `end` date
+    from colliding into a false VALUE_CONFLICT downstream.
+    DILUTED_SHARES_OUTSTANDING is unaffected by this classification (out
+    of this review's approved scope) and is stored exactly as before.
+    NET_DEBT is produced as a DERIVED observation
     (per docs/ENGINE_SPEC.md §3.2's Fact/Calculation distinction -- this
     is a deterministic combination of three separately reported facts,
     never itself one reported figure, so it is never stored as FACT) only
@@ -331,18 +398,47 @@ def metric_observations_from_xbrl_facts(
         concepts_used[metric_id] = f"{concept_pair[0]}:{concept_pair[1]}"
         return observation
 
-    # --- REVENUE, DILUTED_SHARES_OUTSTANDING: direct FACT concepts -----
-    for metric_id, priority in (
-        ("REVENUE", REVENUE_CONCEPTS),
-        ("DILUTED_SHARES_OUTSTANDING", DILUTED_SHARES_CONCEPTS),
-    ):
-        picked = _pick_concept(priority)
-        if picked is None:
-            skipped.append(f"{metric_id}: no concept in {priority!r} was present/populated for CIK {cik}")
-            continue
-        concept_pair, _response = picked
+    # --- REVENUE: period-kind classified from the fact's own real
+    # (start, end) -- ANNUAL routes to "REVENUE" (ReverseDCFAssumptions's
+    # own existing default `revenue_metric_id`, unchanged), QUARTER routes
+    # to "REVENUE_QUARTERLY" (for ChangeDiscoveryEngine-style like-for-like
+    # quarter-over-quarter comparisons), and everything else (YTD
+    # cumulative periods, unclassifiable stub periods) is skipped rather
+    # than guessed -- per docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md.
+    revenue_picked = _pick_concept(REVENUE_CONCEPTS)
+    if revenue_picked is None:
+        skipped.append(f"REVENUE: no concept in {REVENUE_CONCEPTS!r} was present/populated for CIK {cik}")
+    else:
+        concept_pair, _response = revenue_picked
         for fact in _facts_for(concept_pair):
-            obs = _make_fact_observation(metric_id, concept_pair, fact)
+            start, end = fact.get("start"), fact.get("end")
+            if start is None or end is None:
+                skipped.append(f"REVENUE: malformed or non-duration fact (missing start/end): {fact!r}")
+                continue
+            period_kind = _classify_revenue_duration(start, end)
+            if period_kind == "ANNUAL":
+                target_metric_id = "REVENUE"
+            elif period_kind == "QUARTER":
+                target_metric_id = REVENUE_QUARTERLY_METRIC_ID
+            else:
+                skipped.append(
+                    f"REVENUE: skipped fact for period {start!r}..{end!r} (accn {fact.get('accn')!r}) -- "
+                    f"classified as {period_kind}, not a supported annual or quarter-only duration; "
+                    "YTD-cumulative and unclassifiable stub periods are never ingested as REVENUE"
+                )
+                continue
+            obs = _make_fact_observation(target_metric_id, concept_pair, fact)
+            if obs is not None:
+                observations.append(obs)
+
+    # --- DILUTED_SHARES_OUTSTANDING: unchanged -- direct FACT concept ---
+    shares_picked = _pick_concept(DILUTED_SHARES_CONCEPTS)
+    if shares_picked is None:
+        skipped.append(f"DILUTED_SHARES_OUTSTANDING: no concept in {DILUTED_SHARES_CONCEPTS!r} was present/populated for CIK {cik}")
+    else:
+        concept_pair, _response = shares_picked
+        for fact in _facts_for(concept_pair):
+            obs = _make_fact_observation("DILUTED_SHARES_OUTSTANDING", concept_pair, fact)
             if obs is not None:
                 observations.append(obs)
 
