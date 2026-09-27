@@ -357,18 +357,41 @@ class ReverseDCFAccountingPeriodCoherenceTests(unittest.TestCase):
         )
         self.assertEqual(gap.gap_status, GapStatus.SOLVED)
 
-    def test_mismatched_accounting_periods_block_with_insufficient_evidence(self) -> None:
-        # A second, real-shaped NET_DEBT snapshot for a LATER period
-        # (2025-06-30) is ingested for the same company -- as of a query
-        # time after that later filing, NET_DEBT resolves to 2025-06-30
-        # while REVENUE/DILUTED_SHARES_OUTSTANDING still resolve to
-        # 2024-12-31 (no newer annual revenue was ever ingested). The gate
-        # must block this exactly as it blocked the real OPTT/CNVS
-        # mismatch, reusing GapStatus.INSUFFICIENT_EVIDENCE.
+    def _ingest_full_snapshot(
+        self, bundle, *, accn: str, period_end: str, revenue: float, shares: float,
+        ltd: float, debt_current: float, cash: float, accepted_at: dt.datetime, ingested_at: dt.datetime,
+    ) -> None:
+        period_start = f"{int(period_end[:4])}-01-01"  # assumes a calendar-year annual period, matching LIVECO's own fixture
+        concept_responses = {
+            ("us-gaap", "Revenues"): {"units": {"USD": [{"start": period_start, "end": period_end, "val": revenue, "accn": accn}]}},
+            ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): {
+                "units": {"shares": [{"start": period_start, "end": period_end, "val": shares, "accn": accn}]},
+            },
+            ("us-gaap", "LongTermDebtNoncurrent"): {"units": {"USD": [{"end": period_end, "val": ltd, "accn": accn}]}},
+            ("us-gaap", "DebtCurrent"): {"units": {"USD": [{"end": period_end, "val": debt_current, "accn": accn}]}},
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {"units": {"USD": [{"end": period_end, "val": cash, "accn": accn}]}},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="LIVECO", cik=1111111,
+            concept_responses=concept_responses,
+            filing_accepted_at={accn: accepted_at},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=ingested_at, recorded_at=ingested_at,
+        )
+        assert result.skipped == (), f"unexpected skips: {result.skipped}"
+
+    def test_newer_incomplete_snapshot_falls_back_to_older_complete_snapshot(self) -> None:
+        # A NET_DEBT-only snapshot for a LATER period (2025-06-30, no
+        # matching revenue/shares at that date) is ingested alongside
+        # LIVECO's own existing, fully coherent 2024-12-31 snapshot. The
+        # newer period is INCOMPLETE (missing revenue/shares entirely at
+        # that date), so the freshest COMPLETE coherent snapshot -- the
+        # older 2024-12-31 one -- is correctly used instead of blocking.
         bundle = new_reverse_dcf_bundle()
         _ingest_liveco_metrics(bundle)
 
-        later_net_debt_responses = {
+        later_net_debt_only = {
             ("us-gaap", "LongTermDebtNoncurrent"): {
                 "units": {"USD": [{"end": "2025-06-30", "val": 250000000, "accn": "0001111111-25-000099"}]},
             },
@@ -381,7 +404,7 @@ class ReverseDCFAccountingPeriodCoherenceTests(unittest.TestCase):
         }
         metric_observations_from_xbrl_facts(
             company_id="LIVECO", cik=1111111,
-            concept_responses=later_net_debt_responses,
+            concept_responses=later_net_debt_only,
             filing_accepted_at={"0001111111-25-000099": utc(2025, 7, 15, 21, 0, 0)},
             documents=bundle["documents"], metric_observations=bundle["metric_observations"],
             run_id="integration-test", methodology_version="methodology_v2.4",
@@ -400,10 +423,198 @@ class ReverseDCFAccountingPeriodCoherenceTests(unittest.TestCase):
             company_id="LIVECO", security_id="LIVECO", as_of=utc(2025, 7, 22), assumptions=assumptions,
         )
 
+        self.assertEqual(gap.gap_status, GapStatus.SOLVED)
+        # Used the older, complete 2024-12-31 snapshot's real net_debt
+        # ($150,000,000 = 200M + 50M - 100M), never the newer, incomplete
+        # period's $190,000,000 (250M + 60M - 120M).
+        self.assertEqual(gap.assumptions["net_debt"], 150000000.0)
+        self.assertIn("XBRL-1111111-NET_DEBT-0001111111-25-000001-2024-12-31", gap.evidence)
+
+    def test_newest_coherent_snapshot_wins(self) -> None:
+        # TWO complete, internally coherent snapshots exist (2024-12-31
+        # and a fresher 2025-12-31) -- the newest one must be chosen, not
+        # merely "a" coherent one.
+        bundle = new_reverse_dcf_bundle()
+        _ingest_liveco_metrics(bundle)  # complete snapshot at 2024-12-31
+        self._ingest_full_snapshot(
+            bundle, accn="0001111111-26-000002", period_end="2025-12-31",
+            revenue=1200000000, shares=101000000, ltd=210000000, debt_current=55000000, cash=90000000,
+            accepted_at=utc(2026, 2, 10, 21, 30, 0), ingested_at=utc(2026, 2, 11),
+        )
+        self._ingest_price(bundle, 25.0, utc(2026, 2, 12, 20, 0), utc(2026, 2, 13, 4, 0))
+
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.FCF_MARGIN,
+            lower_bound=0.0, upper_bound=0.9,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.05, fixed_fcf_margin=0.0, fixed_terminal_growth=0.02,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="LIVECO", security_id="LIVECO", as_of=utc(2026, 2, 14), assumptions=assumptions,
+        )
+
+        self.assertEqual(gap.gap_status, GapStatus.SOLVED)
+        self.assertEqual(gap.assumptions["base_revenue"], 1200000000.0)  # the NEWER snapshot, not 1,000,000,000
+        self.assertEqual(gap.assumptions["net_debt"], 175000000.0)  # 210M + 55M - 90M
+        self.assertEqual(gap.assumptions["diluted_shares"], 101000000.0)
+
+    def test_concept_ordering_and_insertion_order_cannot_force_an_older_snapshot(self) -> None:
+        # The resolver operates purely on each observation's own real
+        # `effective_at`, never on which XBRL concept produced it or the
+        # order ingestion happened to run in -- ingest the FRESHER
+        # complete snapshot FIRST (reversed from a realistic chronological
+        # ingestion order) and confirm the freshest snapshot still wins.
+        bundle = new_reverse_dcf_bundle()
+        self._ingest_full_snapshot(
+            bundle, accn="0001111111-26-000002", period_end="2025-12-31",
+            revenue=1200000000, shares=101000000, ltd=210000000, debt_current=55000000, cash=90000000,
+            accepted_at=utc(2026, 2, 10, 21, 30, 0), ingested_at=utc(2026, 2, 11),
+        )
+        _ingest_liveco_metrics(bundle)  # the OLDER 2024-12-31 snapshot, ingested SECOND
+        self._ingest_price(bundle, 25.0, utc(2026, 2, 12, 20, 0), utc(2026, 2, 13, 4, 0))
+
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.FCF_MARGIN,
+            lower_bound=0.0, upper_bound=0.9,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.05, fixed_fcf_margin=0.0, fixed_terminal_growth=0.02,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="LIVECO", security_id="LIVECO", as_of=utc(2026, 2, 14), assumptions=assumptions,
+        )
+
+        self.assertEqual(gap.gap_status, GapStatus.SOLVED)
+        self.assertEqual(gap.assumptions["base_revenue"], 1200000000.0)
+
+    def test_pit_cutoff_prevents_look_ahead_to_a_fresher_snapshot(self) -> None:
+        # A fresher, complete snapshot exists but was only publicly
+        # available AFTER `as_of` -- it must never be selectable, even
+        # though it would otherwise be the "freshest" one.
+        bundle = new_reverse_dcf_bundle()
+        _ingest_liveco_metrics(bundle)  # complete snapshot at 2024-12-31, available 2025-02-10
+        self._ingest_full_snapshot(
+            bundle, accn="0001111111-26-000002", period_end="2025-12-31",
+            revenue=1200000000, shares=101000000, ltd=210000000, debt_current=55000000, cash=90000000,
+            accepted_at=utc(2026, 2, 10, 21, 30, 0), ingested_at=utc(2026, 2, 11),
+        )
+        self._ingest_price(bundle, 20.0, utc(2025, 2, 12, 20, 0), utc(2025, 2, 13, 4, 0))
+
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.FCF_MARGIN,
+            lower_bound=0.0, upper_bound=0.9,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.05, fixed_fcf_margin=0.0, fixed_terminal_growth=0.02,
+            model_applicability_assessment=True,
+        )
+        # as_of is BEFORE the 2025-12-31 snapshot's own real acceptance
+        # instant (2026-02-10) -- only the older, already-public
+        # 2024-12-31 snapshot could ever have been known at this point.
+        gap = bundle["engine"].evaluate(
+            company_id="LIVECO", security_id="LIVECO", as_of=utc(2025, 2, 14), assumptions=assumptions,
+        )
+
+        self.assertEqual(gap.gap_status, GapStatus.SOLVED)
+        self.assertEqual(gap.assumptions["base_revenue"], 1000000000.0)  # the older, PIT-visible snapshot only
+
+    def test_no_overlapping_period_is_insufficient_evidence(self) -> None:
+        # REVENUE/DILUTED_SHARES_OUTSTANDING exist only at 2024-12-31;
+        # NET_DEBT exists only at a completely different date (2023-06-30)
+        # -- a fresh company with NO complete snapshot at any date at all
+        # (unlike LIVECO's own fixture, which always has one). No
+        # candidate accounting period is ever complete, so this remains
+        # INSUFFICIENT_EVIDENCE, exactly as an entirely missing input
+        # always has.
+        bundle = new_reverse_dcf_bundle()
+        revenue_and_shares_only = {
+            ("us-gaap", "Revenues"): {
+                "units": {"USD": [{"start": "2024-01-01", "end": "2024-12-31", "val": 500000000, "accn": "0002222222-25-000001"}]},
+            },
+            ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): {
+                "units": {"shares": [{"start": "2024-01-01", "end": "2024-12-31", "val": 50000000, "accn": "0002222222-25-000001"}]},
+            },
+        }
+        net_debt_only_different_period = {
+            ("us-gaap", "LongTermDebtNoncurrent"): {
+                "units": {"USD": [{"end": "2023-06-30", "val": 180000000, "accn": "0002222222-23-000005"}]},
+            },
+            ("us-gaap", "DebtCurrent"): {
+                "units": {"USD": [{"end": "2023-06-30", "val": 40000000, "accn": "0002222222-23-000005"}]},
+            },
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {
+                "units": {"USD": [{"end": "2023-06-30", "val": 70000000, "accn": "0002222222-23-000005"}]},
+            },
+        }
+        metric_observations_from_xbrl_facts(
+            company_id="NOOVERLAP", cik=2222222,
+            concept_responses=revenue_and_shares_only,
+            filing_accepted_at={"0002222222-25-000001": utc(2025, 2, 10, 21, 30, 0)},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=utc(2025, 2, 11), recorded_at=utc(2025, 2, 11),
+        )
+        metric_observations_from_xbrl_facts(
+            company_id="NOOVERLAP", cik=2222222,
+            concept_responses=net_debt_only_different_period,
+            filing_accepted_at={"0002222222-23-000005": utc(2023, 7, 15, 21, 0, 0)},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=utc(2023, 7, 16), recorded_at=utc(2023, 7, 16),
+        )
+        quote_response = {
+            "chart": {"result": [{
+                "timestamp": [int(utc(2025, 2, 12, 20, 0).timestamp())],
+                "indicators": {"quote": [{"close": [20.0]}]},
+            }]},
+        }
+        price_obs = price_observation_from_recent_quote(
+            quote_response, security_id="NOOVERLAP",
+            documents=bundle["documents"], prices=bundle["prices"],
+            fetched_at=utc(2025, 2, 13, 4, 0), source_locator="https://query1.finance.yahoo.com/v8/finance/chart/NOOVERLAP",
+        )
+        self.assertIsNotNone(price_obs)
+
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.FCF_MARGIN,
+            lower_bound=0.0, upper_bound=0.9,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.05, fixed_fcf_margin=0.0, fixed_terminal_growth=0.02,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="NOOVERLAP", security_id="NOOVERLAP", as_of=utc(2025, 2, 14), assumptions=assumptions,
+        )
+
         self.assertEqual(gap.gap_status, GapStatus.INSUFFICIENT_EVIDENCE)
-        self.assertIn("different accounting periods", gap.uncertainty.notes)
-        self.assertIn("2024-12-31", gap.uncertainty.notes)
-        self.assertIn("2025-06-30", gap.uncertainty.notes)
+        self.assertIn("no accounting period has a complete, coherent", gap.uncertainty.notes)
+        # Partial evidence (what WAS resolved) is still preserved.
+        self.assertTrue(any("REVENUE" in e for e in gap.evidence))
+        self.assertTrue(any("NET_DEBT" in e for e in gap.evidence))
+
+    def test_every_solved_result_has_identical_fundamentals_effective_at(self) -> None:
+        bundle = new_reverse_dcf_bundle()
+        _ingest_liveco_metrics(bundle)
+        self._ingest_price(bundle, 20.0, utc(2025, 2, 12, 20, 0), utc(2025, 2, 13, 4, 0))
+
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.FCF_MARGIN,
+            lower_bound=0.0, upper_bound=0.9,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.05, fixed_fcf_margin=0.0, fixed_terminal_growth=0.02,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="LIVECO", security_id="LIVECO", as_of=utc(2025, 2, 14), assumptions=assumptions,
+        )
+
+        self.assertEqual(gap.gap_status, GapStatus.SOLVED)
+        revenue_obs = next(o for o in gap.evidence if o.startswith("XBRL-1111111-REVENUE-"))
+        net_debt_obs = next(o for o in gap.evidence if o.startswith("XBRL-1111111-NET_DEBT-"))
+        shares_obs = next(o for o in gap.evidence if o.startswith("XBRL-1111111-DILUTED_SHARES_OUTSTANDING-"))
+        self.assertTrue(revenue_obs.endswith("2024-12-31"))
+        self.assertTrue(net_debt_obs.endswith("2024-12-31"))
+        self.assertTrue(shares_obs.endswith("2024-12-31"))
 
 
 class OptRealDataCorrectedNetDebtTests(unittest.TestCase):

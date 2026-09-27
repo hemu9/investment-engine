@@ -314,7 +314,7 @@ class ReverseDCFAssumptions:
         # overridden value's sign/zero-ness is known purely from the
         # assumption itself (a data-SOURCED zero/negative share count is
         # instead a GapStatus.INSUFFICIENT_EVIDENCE outcome — see
-        # _resolve_latest_metric_fact's require_positive handling).
+        # _resolve_fundamentals_snapshot's require_positive handling).
         if self.diluted_shares_override is not None and self.diluted_shares_override <= 0:
             raise ReverseDCFConfigurationError(
                 f"diluted_shares_override must be positive, got {self.diluted_shares_override}"
@@ -539,78 +539,135 @@ def _values_conflict(values: list[Any]) -> bool:
 _DEFAULT_RESOLVABLE_CATEGORIES = frozenset({MetricValueCategory.FACT})
 
 
-def _resolve_latest_metric_fact(
+@dataclass(frozen=True)
+class _FundamentalsSpec:
+    """One non-overridden fundamentals input the snapshot search must
+    resolve: which metric_id to look under, whether its value must be
+    positive (diluted_shares only), and which categories are trustworthy
+    for it (net_debt alone also accepts DERIVED, per round-4 review)."""
+
+    label: str
+    metric_id: str
+    require_positive: bool
+    allowed_categories: frozenset
+
+
+def _resolve_fundamentals_snapshot(
     metric_observations: MetricObservationRepository,
-    metric_id: str,
     company_id: str,
     as_of: dt.datetime,
-    *,
-    require_positive: bool = False,
-    allowed_categories: frozenset = _DEFAULT_RESOLVABLE_CATEGORIES,
-) -> tuple[Optional[MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
-    """Returns (observation, reason, note, candidate_ids). `observation` is
-    None if the metric could not be resolved to a single usable value;
-    `reason`/`note` explain why — only ever consulted when `observation`
-    is None. `candidate_ids` names every observation_id that was actually
-    considered for the latest period, populated on BOTH success and
-    failure, so a caller can preserve evidence even for a blocked
-    evaluation (round-2 review).
+    specs: tuple[_FundamentalsSpec, ...],
+) -> tuple[dict[str, MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
+    """Round-6 review (accounting-period/snapshot selection): makes the
+    accounting PERIOD, not each metric independently, the unit of
+    selection. Conceptually: candidate periods -> assemble required
+    inputs -> validate coherent snapshot -> choose freshest valid
+    snapshot. Returns (by_label, reason, note, candidate_ids); `by_label`
+    maps every `spec.label` to its resolved `MetricObservation` on
+    success (empty dict on failure).
 
-    `allowed_categories` defaults to FACT only, unchanged from round-1
-    through this module's original construction. A caller may widen this
-    to also accept `MetricValueCategory.DERIVED` for a specific input --
-    per `docs/ENGINE_SPEC.md` §3.2, a deterministic, reproducible
-    "Calculation" over Fact inputs (e.g. net_debt = long_term_debt +
-    current_debt - cash) is its own legitimate, separately-named category,
-    not a Fact, and not untrustworthy merely for being computed: `DERIVED`
-    observations already carry their own `derivation.input_observation_ids`
-    (each independently validated to resolve to real, already-stored
-    observations at `add()` time, `metrics.py`'s own `_validate_provenance`)
-    and `formula`/`methodology_version`, giving the identical audit trail a
-    FACT's `source_id` gives. Widening this set is the caller's explicit,
-    per-input decision -- this function itself never assumes DERIVED is
-    interchangeable with FACT for every metric."""
-    facts = [
-        o
-        for o in metric_observations.research_as_of(metric_id, company_id, as_of)
-        if o.category in allowed_categories
-    ]
-    if not facts:
-        category_names = "/".join(sorted(c.value for c in allowed_categories))
-        return (
-            None, _ResolutionReason.MISSING,
-            f"no {category_names} observation for metric_id={metric_id!r} is visible as of the query time", (),
-        )
-    latest_effective_at = max(o.effective_at for o in facts)
-    latest_group = [o for o in facts if o.effective_at == latest_effective_at]
-    candidate_ids = tuple(sorted(o.observation_id for o in latest_group))
-    if _values_conflict([o.reported_value for o in latest_group]):
-        category_names = "/".join(sorted(c.value for c in allowed_categories))
-        return (
-            None, _ResolutionReason.VALUE_CONFLICT,
-            f"independent {category_names} observations for metric_id={metric_id!r} disagree for the latest period",
-            candidate_ids,
-        )
-    representative = sorted(latest_group, key=lambda o: o.observation_id)[0]
-    value = representative.reported_value
-    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
-        return (
-            None, _ResolutionReason.NON_NUMERIC,
-            f"metric_id={metric_id!r}'s latest value is not a finite number", candidate_ids,
-        )
-    if require_positive and value <= 0:
-        return (
-            None, _ResolutionReason.NON_POSITIVE,
-            f"metric_id={metric_id!r}'s latest value ({value!r}) must be positive", candidate_ids,
-        )
-    return representative, None, "", candidate_ids
+    `specs` should contain exactly the fundamentals NOT bypassed by a
+    caller-supplied override (a caller resolving zero specs — every
+    fundamental overridden — gets back an empty, non-failing result
+    immediately; there is nothing to search).
+
+    Algorithm: a candidate accounting period (`effective_at`) is only
+    considered at all if EVERY spec has at least one real observation
+    dated to it — this is what "never mix accounting periods" and "if
+    the newest period is incomplete, fall back to the next-newest
+    complete coherent snapshot" both reduce to: a period missing even one
+    required input for even one spec is never a candidate in the first
+    place, so iterating candidates newest-first and taking the first one
+    automatically skips every incomplete period and lands on the
+    freshest complete one. PIT correctness is inherited for free from
+    `research_as_of` (the same query this module's earlier, now-removed
+    single-metric resolver always used) — a fact whose
+    `publicly_available_at` is after `as_of` is
+    never visible to this function at all, so it can never be selected
+    regardless of how "fresh" its own `effective_at` looks.
+
+    A genuine VALUE_CONFLICT (or a NON_NUMERIC/NON_POSITIVE data-quality
+    defect) at the freshest complete candidate is a hard stop, never
+    silently bypassed by trying an older complete candidate — CLAUDE.md's
+    "disagreement is information" and this module's own pre-existing
+    per-metric behavior (neither ever fell back past a conflict either)
+    both apply identically here; "incomplete" (§ required behavior 2)
+    means a period missing data entirely, never a period whose data
+    disagrees with itself."""
+    if not specs:
+        return {}, None, "", ()
+
+    visible_by_label: dict[str, tuple[MetricObservation, ...]] = {}
+    for spec in specs:
+        observations = metric_observations.research_as_of(spec.metric_id, company_id, as_of)
+        visible_by_label[spec.label] = tuple(o for o in observations if o.category in spec.allowed_categories)
+
+    candidate_dates: Optional[set[dt.datetime]] = None
+    for spec in specs:
+        dates = {o.effective_at for o in visible_by_label[spec.label]}
+        candidate_dates = dates if candidate_dates is None else (candidate_dates & dates)
+    candidate_dates = candidate_dates or set()
+
+    # Seed evidence with each spec's OWN latest period, independent of
+    # whether a coherent cross-spec snapshot exists at all -- preserves
+    # this module's pre-existing "partial evidence is still recorded for
+    # a blocked evaluation" guarantee (round-2 review) even when, e.g.,
+    # one spec has zero observations anywhere and so never contributes
+    # any candidate date to the intersection below.
+    seen_candidate_ids: set[str] = set()
+    for spec in specs:
+        observations = visible_by_label[spec.label]
+        if observations:
+            own_latest = max(o.effective_at for o in observations)
+            seen_candidate_ids.update(o.observation_id for o in observations if o.effective_at == own_latest)
+
+    for target_date in sorted(candidate_dates, reverse=True):
+        resolved: dict[str, MetricObservation] = {}
+        for spec in specs:
+            group = [o for o in visible_by_label[spec.label] if o.effective_at == target_date]
+            candidate_ids = tuple(sorted(o.observation_id for o in group))
+            seen_candidate_ids.update(candidate_ids)
+            if _values_conflict([o.reported_value for o in group]):
+                category_names = "/".join(sorted(c.value for c in spec.allowed_categories))
+                return (
+                    {}, _ResolutionReason.VALUE_CONFLICT,
+                    f"independent {category_names} {spec.label} observations disagree for accounting "
+                    f"period {target_date.isoformat()!r}",
+                    tuple(sorted(seen_candidate_ids)),
+                )
+            representative = sorted(group, key=lambda o: o.observation_id)[0]
+            value = representative.reported_value
+            if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
+                return (
+                    {}, _ResolutionReason.NON_NUMERIC,
+                    f"{spec.label}'s value for accounting period {target_date.isoformat()!r} is not a finite number",
+                    tuple(sorted(seen_candidate_ids)),
+                )
+            if spec.require_positive and value <= 0:
+                return (
+                    {}, _ResolutionReason.NON_POSITIVE,
+                    f"{spec.label}'s value for accounting period {target_date.isoformat()!r} ({value!r}) must be positive",
+                    tuple(sorted(seen_candidate_ids)),
+                )
+            resolved[spec.label] = representative
+        # Every spec resolved cleanly at this exact date -- dates were
+        # tried newest first, so this is the freshest complete coherent
+        # snapshot; stop searching.
+        return resolved, None, "", tuple(sorted(seen_candidate_ids))
+
+    return (
+        {}, _ResolutionReason.MISSING,
+        "no accounting period has a complete, coherent " + "/".join(spec.label for spec in specs)
+        + " snapshot visible as of the query time",
+        tuple(sorted(seen_candidate_ids)),
+    )
 
 
 def _resolve_latest_price(
     prices: PriceObservationRepository, security_id: str, as_of: dt.datetime
 ) -> tuple[Optional[PriceObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
     """Same (observation, reason, note, candidate_ids) contract as
-    _resolve_latest_metric_fact. Round-2 review: a latest-date group whose
+    `_resolve_fundamentals_snapshot`. Round-2 review: a latest-date group whose
     members agree on price but declare DIFFERENT PriceAdjustmentBasis
     values is itself unusable — picking one member's basis and discarding
     the others' would silently corrupt whichever basis turned out to be
@@ -705,25 +762,59 @@ class ReverseDCFEngine:
                 uncertainty=SolverDiagnostics(False, 0, None, None, None, "blocked: data health is INVALID"),
             )
 
-        revenue_obs, revenue_reason, revenue_note, revenue_ids = self._resolve_or_override(
-            assumptions.revenue_override, self._metric_observations, assumptions.revenue_metric_id,
-            company_id, as_of,
+        # Round-6 review (accounting-period/snapshot selection): revenue,
+        # net_debt, and diluted_shares are resolved JOINTLY, as a single
+        # accounting-period snapshot, not independently -- see
+        # `_resolve_fundamentals_snapshot`'s own docstring. Only the
+        # fundamentals NOT bypassed by a caller override are searched; an
+        # overridden input contributes its raw value directly and is
+        # exempt from snapshot selection entirely (the caller's own
+        # already-accepted responsibility, matching this module's
+        # existing currency-unit-consistency precedent).
+        fundamentals_specs = tuple(
+            spec for spec in (
+                _FundamentalsSpec("revenue", assumptions.revenue_metric_id, False, _DEFAULT_RESOLVABLE_CATEGORIES)
+                if assumptions.revenue_override is None else None,
+                # net_debt is, per docs/ENGINE_SPEC.md §3.2, typically a
+                # "Calculation" over reported facts (e.g. long_term_debt +
+                # current_debt - cash) rather than itself a single
+                # reported line item -- unlike revenue/diluted_shares,
+                # which are always directly reported FACTs. DERIVED is
+                # therefore an equally legitimate, equally auditable
+                # source for this one input.
+                _FundamentalsSpec(
+                    "net_debt", assumptions.net_debt_metric_id, False,
+                    frozenset({MetricValueCategory.FACT, MetricValueCategory.DERIVED}),
+                ) if assumptions.net_debt_override is None else None,
+                _FundamentalsSpec("diluted_shares", assumptions.diluted_shares_metric_id, True, _DEFAULT_RESOLVABLE_CATEGORIES)
+                if assumptions.diluted_shares_override is None else None,
+            ) if spec is not None
         )
-        net_debt_obs, net_debt_reason, net_debt_note, net_debt_ids = self._resolve_or_override(
-            assumptions.net_debt_override, self._metric_observations, assumptions.net_debt_metric_id,
-            company_id, as_of,
-            # net_debt is, per docs/ENGINE_SPEC.md §3.2, typically a
-            # "Calculation" over reported facts (e.g. long_term_debt +
-            # current_debt - cash) rather than itself a single reported
-            # line item -- unlike revenue/diluted_shares, which are always
-            # directly reported FACTs. DERIVED is therefore an equally
-            # legitimate, equally auditable source for this one input.
-            allowed_categories=frozenset({MetricValueCategory.FACT, MetricValueCategory.DERIVED}),
+        fundamentals_by_label, fundamentals_reason, fundamentals_note, fundamentals_ids = _resolve_fundamentals_snapshot(
+            self._metric_observations, company_id, as_of, fundamentals_specs,
         )
-        shares_obs, shares_reason, shares_note, shares_ids = self._resolve_or_override(
-            assumptions.diluted_shares_override, self._metric_observations, assumptions.diluted_shares_metric_id,
-            company_id, as_of, require_positive=True,
-        )
+        revenue_obs = fundamentals_by_label.get("revenue")
+        net_debt_obs = fundamentals_by_label.get("net_debt")
+        shares_obs = fundamentals_by_label.get("diluted_shares")
+        # `fundamentals_reason` is None either because every spec resolved
+        # (all three of revenue_obs/net_debt_obs/shares_obs that were
+        # actually searched for are now non-None) or because there was
+        # nothing to search (every fundamental overridden) -- in neither
+        # case should the per-input `resolutions` entries below report a
+        # failure for an input that was never overridden but also never
+        # searched (impossible: every non-overridden input is always in
+        # `fundamentals_specs`). When `fundamentals_reason` IS set, it
+        # applies identically to every non-overridden fundamental, since
+        # they were resolved as one joint snapshot, not independently.
+        revenue_reason = fundamentals_reason if revenue_obs is None and assumptions.revenue_override is None else None
+        revenue_note = fundamentals_note if revenue_reason is not None else ""
+        revenue_ids = fundamentals_ids if revenue_reason is not None else ()
+        net_debt_reason = fundamentals_reason if net_debt_obs is None and assumptions.net_debt_override is None else None
+        net_debt_note = fundamentals_note if net_debt_reason is not None else ""
+        net_debt_ids = fundamentals_ids if net_debt_reason is not None else ()
+        shares_reason = fundamentals_reason if shares_obs is None and assumptions.diluted_shares_override is None else None
+        shares_note = fundamentals_note if shares_reason is not None else ""
+        shares_ids = fundamentals_ids if shares_reason is not None else ()
 
         price_obs: Optional[PriceObservation] = None
         price_reason: Optional[_ResolutionReason] = None
@@ -780,55 +871,18 @@ class ReverseDCFEngine:
                 uncertainty=SolverDiagnostics(False, 0, None, None, None, f"blocked: {note}"),
             )
 
-        # Round-5 review (docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md): a
-        # SOLVED result must never silently combine revenue/net_debt/
-        # diluted_shares resolved from different accounting periods. Until
-        # this check, each was resolved via a fully independent "latest as
-        # of `as_of`" query with no cross-input comparison at all -- which
-        # is exactly how two real live evaluations (OPTT, CNVS) combined
-        # 2026 revenue/shares with a real net_debt observation over a
-        # decade stale. Requires EXACT equality of `effective_at` -- a
-        # structural GAAP invariant (an annual filing's income-statement
-        # period and its balance sheet are always dated to the same
-        # period-end), never an invented age tolerance. `market_price` is
-        # deliberately excluded: it is resolved against wall-clock `as_of`,
-        # not against the fundamentals' own reporting date, by this
-        # model's own existing, correct design -- a filing always lags
-        # "today"; a price should not. An overridden input has no
-        # repository-resolved `effective_at` to compare and is exempt,
-        # exactly like every other check in this method (a caller-supplied
-        # override is the caller's own already-accepted responsibility --
-        # see this module's own currency-unit-consistency precedent).
-        fundamentals_effective_ats = {
-            obs.effective_at
-            for obs, override in (
-                (revenue_obs, assumptions.revenue_override),
-                (net_debt_obs, assumptions.net_debt_override),
-                (shares_obs, assumptions.diluted_shares_override),
-            )
-            if override is None and obs is not None
-        }
-        if len(fundamentals_effective_ats) > 1:
-            if assumptions.market_price_override is not None:
-                blocked_market_price = assumptions.market_price_override
-            elif price_obs is not None:
-                blocked_market_price = price_obs.close_price
-            else:
-                blocked_market_price = None
-            mismatch_note = (
-                "blocked: revenue/net_debt/diluted_shares were resolved from different accounting periods "
-                f"(effective_at values: {sorted(d.isoformat() for d in fundamentals_effective_ats)}) -- "
-                "not a coherent same-period snapshot"
-            )
-            return self._store(
-                company_id=company_id, security_id=security_id, as_of=as_of, detected_at=detected_at,
-                assumptions=assumptions, gap_status=GapStatus.INSUFFICIENT_EVIDENCE, data_health_status=data_health_status,
-                market_price=blocked_market_price,
-                market_price_source_id=price_obs.observation_id if price_obs else None,
-                evidence=evidence_so_far,
-                uncertainty=SolverDiagnostics(False, 0, None, None, None, mismatch_note),
-            )
-
+        # Coherence is now structural, not verified after the fact: since
+        # revenue/net_debt/diluted_shares were resolved as ONE joint
+        # snapshot search (`_resolve_fundamentals_snapshot`, round-6
+        # review), reaching this point with all three non-overridden
+        # inputs successfully resolved already guarantees they share the
+        # identical accounting `effective_at` -- there is no longer a
+        # separate post-hoc equality check to run. (Round-5 review
+        # originally added exactly this kind of check here, comparing
+        # each independently-resolved input's `effective_at` after the
+        # fact; round-6 replaced independent-then-verify with the
+        # snapshot search itself, which cannot produce an incoherent
+        # result in the first place.)
         base_revenue = assumptions.revenue_override if assumptions.revenue_override is not None else revenue_obs.reported_value
         net_debt = assumptions.net_debt_override if assumptions.net_debt_override is not None else net_debt_obs.reported_value
         diluted_shares = assumptions.diluted_shares_override if assumptions.diluted_shares_override is not None else shares_obs.reported_value
@@ -859,18 +913,6 @@ class ReverseDCFEngine:
             evidence=evidence_so_far, uncertainty=diagnostics, solved_x=solved_x,
             base_revenue=base_revenue, net_debt=net_debt, diluted_shares=diluted_shares,
             sensitivity_ranges=sensitivity_ranges,
-        )
-
-    def _resolve_or_override(
-        self, override: Optional[float], metric_observations: MetricObservationRepository, metric_id: str,
-        company_id: str, as_of: dt.datetime, *, require_positive: bool = False,
-        allowed_categories: frozenset = _DEFAULT_RESOLVABLE_CATEGORIES,
-    ) -> tuple[Optional[MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
-        if override is not None:
-            return None, None, "", ()
-        return _resolve_latest_metric_fact(
-            metric_observations, metric_id, company_id, as_of, require_positive=require_positive,
-            allowed_categories=allowed_categories,
         )
 
     def _compute_sensitivity(
