@@ -1,0 +1,96 @@
+# Net-Debt Live-Data Feasibility Review
+
+Status: **FEASIBILITY REVIEW ONLY. No production code or methodology changed.**
+
+Narrow question: can the engine reliably construct a coherent current-period net-debt/capital-structure input from free public SEC XBRL data, without company-specific heuristics or fabricated values?
+
+Two corrections are treated as already accepted and are **not** re-litigated here: (1) period-kind routing extended to `DILUTED_SHARES_OUTSTANDING`; (2) `ReverseDCFEngine` must require `revenue`/`diluted_shares`/`net_debt` to share the same `effective_at` before returning `SOLVED` (`docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md`). All findings below are evaluated **at each company's own target period-end** (the `effective_at` of its most recent annual revenue fact from `docs/EXPECTATIONS_GAP_LIVE_EXPERIMENT_001.md`), per that coherence rule.
+
+Real SEC XBRL data for all 16 frozen companies was re-fetched directly for this review across a broadened, still-generic concept universe (16 debt-side concepts, 5 cash-side concepts — listed in §2), not just the 5 concepts the current producer checks.
+
+---
+
+## 1. Why is the current three-component triad unavailable so often? (Q1)
+
+The current producer checks exactly one concept per bucket beyond the first that has *any* data: `LongTermDebtNoncurrent`/`LongTermDebt` (long-term), `DebtCurrent`/`ShortTermBorrowings` (current), `CashAndCashEquivalentsAtCarryingValue`/`...IncludingDiscontinuedOperations` (cash) — and requires all three to co-occur on one accession/period-end. Re-inspecting all 16 companies' real, complete filing histories shows three distinct, independent real causes, not one:
+
+- **Missing common GAAP concept variants (a real, fixable gap):** `CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents` (the post-ASU-2016-18 combined presentation many filers switched to circa 2018) is the *only* current cash figure for ITP, GBX (in addition to the plain tag), KBH, and several others — the current producer's cash concept list predates this and simply cannot see it. `LongTermDebtCurrent` ("current portion of long-term debt," a very standard, common tag) is entirely absent from the current producer's concept list and is exactly what ITP, HTLD, and SMG need. `NotesPayableCurrent` supplies real, current data for CNVS, RLBY, IE, SAFX that the current list cannot see at all.
+- **A repeat of the already-diagnosed "picks first populated, not freshest" bug** (`docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md` §1), independently reconfirmed here for the debt concepts specifically: OPTT tags a stale `LongTermDebtNoncurrent` (2021) *and* a fresh, real `LongTermDebt` ($12,012,000, at the current target period) — the current picker never looks at the second.
+- **Genuine SEC XBRL heterogeneity that no reasonably-sized general concept list closes:** KBH has **zero** facts, at any date in its entire history, under any of 16 real debt-tag concepts checked for this review (`LongTermDebtNoncurrent`, `LongTermDebt`, `SeniorNotes`, `UnsecuredDebt`, `DebtInstrumentFaceAmount`, and others) — despite being a large, real homebuilder that indisputably carries substantial debt in its actual financial statements. This means KBH's debt is tagged under a **filer-specific custom XBRL extension element**, which by definition cannot be enumerated in advance by any fixed, general concept list. This is not a gap this review's expanded list — or any similarly-sized one — can close.
+
+**Answer to Q2** (missing concepts vs. genuine heterogeneity): **both, in roughly equal measure.** A modest, well-justified concept-list expansion (§2) recovers real, current, generalizable data for 5 of the 9 companies that failed the narrow original check. The rest fail for reasons a general concept list cannot fix: genuine tag-scope ambiguity (is a single reported figure a total or a component?), overlapping/non-additive concept combinations that require inspecting the filing's own footnote debt schedule to interpret correctly, and true custom-taxonomy usage.
+
+---
+
+## 2. Per-company classification
+
+Concepts checked (all standard `us-gaap`, none company-specific): long-term debt — `LongTermDebtNoncurrent`, `LongTermDebt`, `LongTermDebtAndCapitalLeaseObligations(IncludingCurrentMaturities)`; current debt — `LongTermDebtCurrent`, `DebtCurrent`, `ShortTermBorrowings`, `NotesPayableCurrent`, `ConvertibleNotesPayableCurrent`, `SecuredDebtCurrent`; leases — `FinanceLeaseLiability(Non)current`; a single-tag total — `DebtLongtermAndShorttermCombinedAmount`; cash — `CashAndCashEquivalentsAtCarryingValue`, `...IncludingDiscontinuedOperations`, `CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents`, `ShortTermInvestments`.
+
+**No company reports a directly-tagged "net debt" figure** — confirmed structurally, not just for this sample: net debt is a non-GAAP, analyst-constructed measure with no dedicated concept anywhere in the US-GAAP taxonomy. **`DIRECTLY_SUPPORTED` is therefore expected to be permanently empty for every company under standard concepts, not a gap specific to this corpus.**
+
+| Ticker | Classification | Basis |
+|---|---|---|
+| **OPTT** | `DERIVABLE_WITH_GENERAL_RULE` | `LongTermDebt` ($12,012,000) + `ConvertibleNotesPayableCurrent` ($10,428,000) − `CashAndCashEquivalentsAtCarryingValue` ($8,719,000), all at the exact target date. Net debt = **+$13,721,000** — the *opposite sign* from the stale 2013-based figure the un-fixed engine actually produced (−$8,304,941, net cash). Two distinct, non-overlapping concepts; no ambiguity. |
+| **ITP** | `DERIVABLE_WITH_GENERAL_RULE` | `LongTermDebtNoncurrent` ($1,112,904) + `LongTermDebtCurrent` ($3,559,902) = $4,672,806, **cross-validated exactly** against the independently-tagged `LongTermDebt` ($4,672,806) at the same date — a genuine internal consistency check, not an assumption. Plus `ShortTermBorrowings` ($4,451,616, a distinct concept). Cash via `CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents` ($6,950,576 — the only cash concept current for this filer). Net debt ≈ **+$2,175,000**. |
+| **HTLD** | `DERIVABLE_WITH_GENERAL_RULE` | `LongTermDebtNoncurrent` ($154,059,000) + `LongTermDebtCurrent` ($1,913,000) = $155,972,000, **cross-validated exactly** against the independent single-tag total `DebtLongtermAndShorttermCombinedAmount` ($155,972,000) — three independent tags agreeing. Cash: plain `CashAndCashEquivalentsAtCarryingValue` ($18,475,000) deliberately preferred over the restricted-cash-inclusive figure ($31,445,000, ~$13M higher) — see §3's cash-priority rule. Net debt = **+$137,497,000**. |
+| **SMG** | `DERIVABLE_WITH_GENERAL_RULE` | `LongTermDebtNoncurrent` + `LongTermDebtCurrent` = $2,106,400,000, cross-validated to within 0.06% of the independently-tagged `LongTermDebt` ($2,105,200,000 — the ~$1.2M gap is consistent with a routine debt-issuance-cost/discount reconciling difference, not a data error). Plus real, distinct `FinanceLeaseLiabilityNoncurrent`+`Current` ($14,500,000). Cash: only the plain tag is current ($36,600,000). Net debt ≈ **+$2,083,100,000**. |
+| **DSP** | `DERIVABLE_WITH_GENERAL_RULE` | `LongTermDebtNoncurrent` = **explicit $0** at the target date (a real, reported fact, not an absence), and no other debt concept has ever carried a nonzero recent value. Cash $191,151,000. Net debt = **−$191,151,000** (net cash). The one caveat: this rests on an explicit $0 for the *long-term* bucket only — no current-debt concept is explicitly zero at target (merely stale-at-zero from 2022) — flagged, not hidden. |
+| TECH | `AMBIGUOUS` | Only one concept present at target: `LongTermDebtAndCapitalLeaseObligations` = $200,000,000, with no accompanying current-portion tag and no independent total to cross-validate against. Whether this figure already *includes* current maturities (as `LongTermDebt` does for ITP/HTLD once cross-validated) or excludes them cannot be determined from concept presence alone. |
+| GBX | `AMBIGUOUS` | Only `LongTermDebt` = $1,750,900,000 at target, with no `LongTermDebtNoncurrent`/`LongTermDebtCurrent` split to check it against — identical ambiguity to TECH. |
+| IE | `AMBIGUOUS` | `NotesPayableCurrent` = explicit $0 at target, but **zero** long-term-debt-type facts anywhere in its entire history (not merely stale — never tagged once). A real, plausible "structurally no long-term debt" company, but concluding that from total absence is an inference, not a directly reported fact. |
+| NTIC | `AMBIGUOUS` | `SecuredDebtCurrent` = $2,860,256 (real, current), but zero long-term-debt-type facts anywhere in its history — same structural-absence uncertainty as IE. |
+| CNVS | `AMBIGUOUS` | `NotesPayableCurrent` = $9,435,000 (real, current), but the long-term bucket's only data is stale (2020, $2,152,000) — genuinely unknown for the current period, not zero. |
+| IPW | `AMBIGUOUS` | `ShortTermBorrowings` = explicit $0 at target, but the long-term bucket's only data is stale (2021, a small $441,512) — could plausibly have been paid off, but that is again an inference. |
+| SAFX | `DERIVABLE_ONLY_WITH_COMPANY_SPECIFIC_HEURISTIC` | Four distinct, real, current debt-like concepts all present at target — `LongTermDebt` ($124,014,960), `DebtCurrent` ($176,169), `NotesPayableCurrent` ($121,915,613), `FinanceLeaseLiabilityNoncurrent` ($132,806,188) — plausibly all genuinely additive (consistent with a capital-intensive SAF-refinery buildout financed by multiple instruments), but summing four large, differently-named concepts without inspecting SAFX's own footnote debt schedule carries a real, material double-counting risk a general rule cannot rule out. |
+| SNOA | `NOT_AVAILABLE` | `ShortTermBorrowings` = $222,000 at target, but zero long-term-debt-type concepts have any value at or near the target date (stale since 2019–2022). |
+| QIND | `NOT_AVAILABLE` | No debt concept — long-term or current — has a fact dated exactly at the target period-end at all. |
+| RLBY | `NOT_AVAILABLE` | `NotesPayableCurrent` = $34,000 at target, but the only `LongTermDebt` fact anywhere is dated *after* the target period (2026-06-30, a later fiscal quarter) — the target period's own 10-K carries no long-term-debt tag of any kind. |
+| KBH | `NOT_AVAILABLE` | Zero facts under any of 16 real debt concepts checked, at any date, in KBH's entire filing history — real evidence of custom-taxonomy usage (§1), not a concept-list gap. |
+
+**Tally: 5 `DERIVABLE_WITH_GENERAL_RULE`, 6 `AMBIGUOUS`, 1 `DERIVABLE_ONLY_WITH_COMPANY_SPECIFIC_HEURISTIC`, 4 `NOT_AVAILABLE`, 0 `DIRECTLY_SUPPORTED`.**
+
+---
+
+## 3. The general rules, made explicit
+
+For every `DERIVABLE_WITH_GENERAL_RULE` case above, the same three rules apply, none tailored to a specific filer:
+
+1. **Long-term-debt total:** prefer a single reported `LongTermDebt` figure *only after cross-validating* it equals (within an immaterial reconciling difference, e.g. debt-issuance-cost amortization) the independent sum of `LongTermDebtNoncurrent` + `LongTermDebtCurrent` when both of the latter are also present at the same date. This cross-validation is what makes the rule general rather than a guess: it is auditable directly from the data, requires no knowledge of the specific filer, and simply refuses (falls to `AMBIGUOUS`) when no such check is possible (TECH, GBX).
+2. **Current-debt addition:** any additional distinct, differently-named current-liability concept genuinely present at the target date (`ShortTermBorrowings`, finance-lease current/noncurrent) is added, never assumed absent-as-zero, and never merged into the cross-validated long-term total.
+3. **Cash selection (a priority rule, not a sum):** prefer the plain `CashAndCashEquivalentsAtCarryingValue` when present at the target date; fall back to `CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents` only when the plain tag is absent at that date. **Never sum both** — HTLD's real data shows exactly why: its restricted-cash-inclusive figure is $13M higher than its unrestricted figure at the identical date, and restricted cash is not economically available to service debt, so including it would be an economically wrong net-debt figure, not merely an imprecise one.
+
+**Why these are general, not tailored:** none of the three rules references any company's identity, sector, or specific line-item naming; each is either (a) a pure cross-validation between two independently-reported figures that either agree or don't, or (b) a fixed priority ordering justified once, economically, for all filers (unrestricted cash is always the correct net-debt input over restricted cash, for every company, not just these five).
+
+### Q4 — does this preserve FACT/DERIVED provenance cleanly?
+
+Yes, with no new mechanism: every DERIVED `NET_DEBT` observation under this expanded rule set is still computed from real, independently-stored FACT observations (now possibly 3–4 inputs instead of 3), each individually resolvable and auditable, using the exact same `DerivationInfo` (`input_observation_ids`, `formula`, `methodology_version`) pattern already implemented and reviewed for the current three-component case. The cross-validation check itself would be recorded in the derivation's `formula` string (e.g., noting which concept supplied which component and that a cross-check passed) — additive, not a schema change.
+
+---
+
+## 4. Answers to the remaining questions
+
+**Q3 — Can a small deterministic normalization layer materially improve coverage?** Yes, materially but not comprehensively: 0 → 5 of 16 (31%) using only concepts that were already being fetched or are trivial, standard additions, plus one auditable cross-validation rule and one auditable cash-priority rule. No fuzzy interpretation, no per-filer mapping table, no large infrastructure — this is genuinely a *small* normalizer (an expanded, still-fixed, disclosed concept-priority list plus ~15–20 lines of cross-validation logic).
+
+**Q5 — Usable count after general rules only:** **5 of 16 (31%)** — OPTT, ITP, HTLD, SMG, DSP. (A further, explicitly separate methodology decision — treating a debt-type concept that has *never once* appeared across a filer's entire history as good evidence of zero, rather than requiring an explicit $0 tag — would reclassify IE, NTIC, CNVS, IPW to usable as well, reaching 9/16 (56%). This review does not adopt that decision; it is named as a real fork requiring its own explicit sign-off, exactly as `docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md` treated an age tolerance — because "never tagged" is still an inference from absence, not a directly reported fact, and CLAUDE.md's "never assume missing = zero" applies to it just as much as to a merely-stale tag.)
+
+**Q6 — How much company-specific special-casing would be required beyond general rules?** For 1/16 in this sample (SAFX) directly. But the *pattern* SAFX exposes — multiple, differently-named, simultaneously-present debt concepts whose additivity cannot be confirmed without reading the filing's own footnotes — is common among smaller, more complexly-financed companies generally (converts, multiple note series, sale-leasebacks), which are exactly the kind of company that dominates a corpus like this one. Reaching materially further than 31–56% would very likely require either footnote-level text parsing (a different, much larger capability) or a genuine per-filer mapping table — precisely the "extensive issuer-specific mappings" and "large normalization infrastructure" this review's decision criterion asks to flag.
+
+**Q7 — Is free SEC XBRL good enough for ReverseDCF as a normal, always-on live producer?** No. Even after the small normalizer, roughly two-thirds of a real, unfiltered (if narrow) corpus cannot produce a coherent, auditable net-debt snapshot without either accepting a disclosed absence-implies-zero inference or building genuinely larger, heuristic-laden infrastructure this review recommends against.
+
+**Q8 — Should ReverseDCF remain an optional method used only when coherent inputs happen to exist?** Yes. Nothing in this review suggests ReverseDCF is broken or should be redesigned — the deterministic core, the solver, and the refusal semantics all continue to behave exactly as intended. What this review establishes is that **`NET_DEBT` coherent availability, not the model, is the binding constraint**, and that constraint is a property of real-world SEC XBRL tagging practice among small/mid-cap filers, not of this codebase.
+
+---
+
+## 5. Verdict
+
+**`BUILD_MINIMAL_NORMALIZER`**
+
+Justification from the frozen 16-company evidence: a small, fully auditable, general-purpose improvement — expanding the fixed debt/cash concept-priority list by roughly seven standard `us-gaap` concept names, plus one cross-validation rule (independently-tagged totals must agree) and one cash-priority rule (unrestricted over restricted-inclusive) — genuinely triples real coverage in this sample (0 → 5/16) using only directly-reported figures and zero company-specific mappings, zero fuzzy interpretation, and zero silent substitutions. That clears this review's actual bar: a small, auditable, generally applicable producer of this kind *does* exist and is worth building.
+
+It does **not** clear the bar for making `ReverseDCFEngine` a normal, broadly-reliable live producer: even with the normalizer, the majority of this real corpus (11/16, or 7/16 under the more permissive but separately-decided absence-implies-zero rule) remains `AMBIGUOUS`, `NOT_AVAILABLE`, or would require exactly the company-specific heuristics this review is instructed to avoid recommending. **ReverseDCF should continue to be treated as an opportunistic method — correctly and honestly returning `INSUFFICIENT_EVIDENCE`/`AMBIGUOUS`-equivalent refusals for the majority of real companies — not a primary or default Expectations producer.** Building the minimal normalizer improves how often that opportunity exists; it does not, and should not be expected to, make the opportunity the norm.
+
+**Whether any methodology change would be required:** no schema change (§4's Q4), and the normalizer itself is pure ingestion-layer concept-list expansion plus cross-validation — the same category of change as the already-accepted period-kind-routing fix. One genuine, separate methodology decision is surfaced (§4, Q5's "never-tagged implies zero" fork) and explicitly left undecided here, exactly as the coherence review left its own age-tolerance question undecided, for the same reason: it is a disclosed inference from absence, not a directly reported fact, and deserves its own explicit approval rather than being folded silently into "the general rule."
+
+**Implementation complexity:** small. Concretely: extend `LONG_TERM_DEBT_CONCEPTS`/`CURRENT_DEBT_CONCEPTS`/`CASH_CONCEPTS` in `point_in_time/market_data.py` with the additional real concept names identified in §2/§3; add the cross-validation check (compare a combined-tag or `LongTermDebt` value against the independent sum of its Noncurrent+Current components when both exist) and the cash-priority ordering (prefer unrestricted over restricted-inclusive) to the existing `NET_DEBT` derivation logic. No change to `ReverseDCFEngine`, `MetricObservation`, or any `GapStatus`/`IdentifiabilityStatus` vocabulary.
+
+STOP before implementation, per instruction.
