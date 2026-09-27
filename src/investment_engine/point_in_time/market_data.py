@@ -95,10 +95,16 @@ __all__ = [
     "SEC_USER_AGENT",
     "REVENUE_CONCEPTS",
     "DILUTED_SHARES_CONCEPTS",
+    "LONG_TERM_DEBT_NONCURRENT_CONCEPT",
+    "LONG_TERM_DEBT_GENERIC_CONCEPT",
     "LONG_TERM_DEBT_CONCEPTS",
     "CURRENT_DEBT_CONCEPTS",
+    "ADDITIONAL_DEBT_CONCEPTS",
+    "TOTAL_DEBT_CONCEPT",
+    "TOTAL_DEBT_CONCEPTS",
     "CASH_CONCEPTS",
     "REVENUE_QUARTERLY_METRIC_ID",
+    "DILUTED_SHARES_QUARTERLY_METRIC_ID",
     "MetricIngestionResult",
     "fetch_xbrl_concept",
     "fetch_filing_accepted_at",
@@ -128,20 +134,58 @@ DILUTED_SHARES_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"),
     ("dei", "EntityCommonStockSharesOutstanding"),
 )
+
+# Approved in docs/NET_DEBT_LIVE_DATA_FEASIBILITY_REVIEW.md -- expands the
+# original fixed three-concept triad with additional standard, generally
+# applicable us-gaap concepts real filers commonly use instead of (or in
+# addition to) the original three, e.g. `LongTermDebtCurrent` ("current
+# portion of long-term debt", entirely absent from the original list) and
+# `CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents` (the
+# post-ASU-2016-18 combined presentation many filers switched to). None of
+# these is company-specific; see market_data.py's own NET_DEBT derivation
+# logic below for exactly how they are combined, and the feasibility
+# review for why each inclusion/exclusion decision was made.
+LONG_TERM_DEBT_NONCURRENT_CONCEPT: tuple[str, str] = ("us-gaap", "LongTermDebtNoncurrent")
+LONG_TERM_DEBT_GENERIC_CONCEPT: tuple[str, str] = ("us-gaap", "LongTermDebt")
 LONG_TERM_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (
-    ("us-gaap", "LongTermDebtNoncurrent"),
-    ("us-gaap", "LongTermDebt"),
+    LONG_TERM_DEBT_NONCURRENT_CONCEPT,
+    LONG_TERM_DEBT_GENERIC_CONCEPT,
 )
 CURRENT_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (
+    ("us-gaap", "LongTermDebtCurrent"),
     ("us-gaap", "DebtCurrent"),
     ("us-gaap", "ShortTermBorrowings"),
 )
+ADDITIONAL_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (
+    ("us-gaap", "FinanceLeaseLiabilityNoncurrent"),
+    ("us-gaap", "FinanceLeaseLiabilityCurrent"),
+    ("us-gaap", "ConvertibleNotesPayableCurrent"),
+)
+TOTAL_DEBT_CONCEPT: tuple[str, str] = ("us-gaap", "DebtLongtermAndShorttermCombinedAmount")
+TOTAL_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (TOTAL_DEBT_CONCEPT,)
 CASH_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"),
     ("us-gaap", "CashAndCashEquivalentsAtCarryingValueIncludingDiscontinuedOperations"),
+    ("us-gaap", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"),
 )
 
-_NET_DEBT_FORMULA = "net_debt = long_term_debt_noncurrent + debt_current - cash_and_equivalents"
+# Every concept that can contribute to a NET_DEBT derivation is stored as
+# its own real FACT observation first (never skipped merely because it
+# ends up on the "debt" side of a Calculation) -- this maps each concept
+# to the metric_id its own FACT observation is stored under, exactly the
+# same convention the original three-concept implementation already used
+# for LONG_TERM_DEBT_NONCURRENT/DEBT_CURRENT/CASH_AND_EQUIVALENTS.
+_DEBT_COMPONENT_METRIC_IDS: Mapping[tuple[str, str], str] = {
+    LONG_TERM_DEBT_NONCURRENT_CONCEPT: "LONG_TERM_DEBT_NONCURRENT",
+    LONG_TERM_DEBT_GENERIC_CONCEPT: "LONG_TERM_DEBT",
+    ("us-gaap", "LongTermDebtCurrent"): "LONG_TERM_DEBT_CURRENT",
+    ("us-gaap", "DebtCurrent"): "DEBT_CURRENT",
+    ("us-gaap", "ShortTermBorrowings"): "SHORT_TERM_BORROWINGS",
+    ("us-gaap", "FinanceLeaseLiabilityNoncurrent"): "FINANCE_LEASE_LIABILITY_NONCURRENT",
+    ("us-gaap", "FinanceLeaseLiabilityCurrent"): "FINANCE_LEASE_LIABILITY_CURRENT",
+    ("us-gaap", "ConvertibleNotesPayableCurrent"): "CONVERTIBLE_NOTES_PAYABLE_CURRENT",
+    TOTAL_DEBT_CONCEPT: "DEBT_TOTAL_LONGTERM_AND_SHORTTERM",
+}
 
 
 # --------------------------------------------------------------------
@@ -231,24 +275,35 @@ def _parse_date(date_str: str) -> dt.date:
 # never a new fetch, never a guess: any span outside all four windows
 # (a YTD half-year/three-quarter cumulative fact, or a genuine stub period
 # from a mid-year IPO/spin-off/fiscal-year change) is UNCLASSIFIABLE and
-# is skipped, never forced into the nearest bucket.
+# is skipped, never forced into the nearest bucket. Originally built for
+# REVENUE only; docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md approved
+# reusing the identical classifier, unmodified, for
+# DILUTED_SHARES_OUTSTANDING -- the exact same real collision (a
+# quarter-only and a year-to-date-cumulative weighted-average-diluted-
+# shares fact sharing one period `end` date) was independently confirmed
+# in 9 of the 16 real companies in
+# docs/EXPECTATIONS_GAP_LIVE_EXPERIMENT_001.md.
 _QUARTER_DAYS = range(89, 93)  # 89-92 days inclusive
 _YTD_HALF_DAYS = range(180, 184)  # 180-183 days inclusive
 _YTD_THREE_QUARTER_DAYS = range(271, 276)  # 271-275 days inclusive
 _ANNUAL_DAYS = range(364, 367)  # 364-366 days inclusive
 
 REVENUE_QUARTERLY_METRIC_ID = "REVENUE_QUARTERLY"
+DILUTED_SHARES_QUARTERLY_METRIC_ID = "DILUTED_SHARES_OUTSTANDING_QUARTERLY"
 
 
-def _classify_revenue_duration(start_str: str, end_str: str) -> str:
+def _classify_duration_kind(start_str: str, end_str: str) -> str:
     """Returns one of "ANNUAL", "QUARTER", "YTD_HALF",
-    "YTD_THREE_QUARTER", "OTHER" -- purely a function of the fact's own
-    real `start`/`end` strings, per the exact day-count windows approved
-    in docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md §4. "OTHER" covers
-    every span this module does not have an approved, disclosed rule for
-    (YTD cumulative periods and genuine stub periods alike) -- callers
-    must treat "OTHER" as "do not ingest this fact", never as a fourth
-    bucket to guess a meaning for."""
+    "YTD_THREE_QUARTER", "OTHER" -- purely a function of a duration fact's
+    own real `start`/`end` strings, per the exact day-count windows
+    approved in docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md §4. "OTHER"
+    covers every span this module does not have an approved, disclosed
+    rule for (YTD cumulative periods and genuine stub periods alike) --
+    callers must treat "OTHER" as "do not ingest this fact", never as a
+    fourth bucket to guess a meaning for. Used identically for both
+    REVENUE and DILUTED_SHARES_OUTSTANDING duration facts (never for an
+    INSTANT fact, which has no `start` at all and so never reaches this
+    function)."""
     days = (_parse_date(end_str) - _parse_date(start_str)).days
     if days in _QUARTER_DAYS:
         return "QUARTER"
@@ -295,24 +350,38 @@ def metric_observations_from_xbrl_facts(
     REVENUE and DILUTED_SHARES_OUTSTANDING are both resolved from the
     first concept in their own priority list that both appears in
     `concept_responses` and has at least one usable unit array, and
-    produced as FACT observations. REVENUE is additionally routed by its
-    own real (start, end) span into "REVENUE" (annual-duration only) or
-    "REVENUE_QUARTERLY" (quarter-only duration); a YTD-cumulative or
-    unclassifiable span is skipped (see `_classify_revenue_duration`) --
-    per docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md, this prevents a
-    quarter-only and a YTD-cumulative fact sharing one period `end` date
-    from colliding into a false VALUE_CONFLICT downstream.
-    DILUTED_SHARES_OUTSTANDING is unaffected by this classification (out
-    of this review's approved scope) and is stored exactly as before.
-    NET_DEBT is produced as a DERIVED observation
-    (per docs/ENGINE_SPEC.md §3.2's Fact/Calculation distinction -- this
-    is a deterministic combination of three separately reported facts,
-    never itself one reported figure, so it is never stored as FACT) only
-    for periods where a real LONG_TERM_DEBT_NONCURRENT, DEBT_CURRENT, and
-    CASH_AND_EQUIVALENTS fact all exist for the identical accession number
-    and identical instant date -- if any one component is missing for a
-    given period, NET_DEBT is simply not produced for that period; a
-    missing debt/cash tag is never assumed to mean zero.
+    produced as FACT observations. Both are additionally routed by their
+    own real (start, end) span into an annual-duration metric_id
+    ("REVENUE"/"DILUTED_SHARES_OUTSTANDING") or a quarter-only-duration
+    metric_id ("REVENUE_QUARTERLY"/"DILUTED_SHARES_OUTSTANDING_QUARTERLY");
+    a YTD-cumulative or unclassifiable span is skipped (see
+    `_classify_duration_kind`) -- per docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md
+    (REVENUE) and docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md
+    (DILUTED_SHARES_OUTSTANDING, the identical real collision independently
+    confirmed for shares), this prevents a quarter-only and a YTD-cumulative
+    fact sharing one period `end` date from colliding into a false
+    VALUE_CONFLICT downstream. An INSTANT diluted-shares fact (no `start`
+    at all, e.g. the `dei:EntityCommonStockSharesOutstanding` fallback) has
+    no such collision risk and is routed to "DILUTED_SHARES_OUTSTANDING"
+    unchanged.
+
+    NET_DEBT is produced as a DERIVED observation (per docs/ENGINE_SPEC.md
+    §3.2's Fact/Calculation distinction -- a deterministic combination of
+    separately reported facts, never itself one reported figure, so it is
+    never stored as FACT) using the general-rule normalizer approved in
+    docs/NET_DEBT_LIVE_DATA_FEASIBILITY_REVIEW.md: per (accession,
+    period-end), `LONG_TERM_DEBT_NONCURRENT_CONCEPT` is trusted alone (its
+    own XBRL definition already excludes current maturities) plus every
+    `CURRENT_DEBT_CONCEPTS`/`ADDITIONAL_DEBT_CONCEPTS` fact also present at
+    the identical period; failing that, `TOTAL_DEBT_CONCEPT` (a single
+    reported aggregate) is trusted alone; failing that, the scope-ambiguous
+    `LONG_TERM_DEBT_GENERIC_CONCEPT` is trusted only when accompanied by
+    EXACTLY ONE corroborating current/additional concept at the same
+    period (zero is unresolvable ambiguity; two or more compounds an
+    already-uncertain scope with an unverifiable additivity assumption,
+    exactly SAFX's real, correctly-unresolved case in that review). A
+    missing debt/cash tag is never assumed to mean zero; an unresolvable
+    combination is recorded in `skipped`, never guessed.
     """
     observations: list[MetricObservation] = []
     skipped: list[str] = []
@@ -415,7 +484,7 @@ def metric_observations_from_xbrl_facts(
             if start is None or end is None:
                 skipped.append(f"REVENUE: malformed or non-duration fact (missing start/end): {fact!r}")
                 continue
-            period_kind = _classify_revenue_duration(start, end)
+            period_kind = _classify_duration_kind(start, end)
             if period_kind == "ANNUAL":
                 target_metric_id = "REVENUE"
             elif period_kind == "QUARTER":
@@ -431,105 +500,214 @@ def metric_observations_from_xbrl_facts(
             if obs is not None:
                 observations.append(obs)
 
-    # --- DILUTED_SHARES_OUTSTANDING: unchanged -- direct FACT concept ---
+    # --- DILUTED_SHARES_OUTSTANDING: period-kind classified exactly like
+    # REVENUE (docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md) -- an INSTANT
+    # fact (no `start`) is a simple share count, not a period-averaged
+    # figure, and has no quarter/YTD collision risk at all, so it is routed
+    # unchanged.
     shares_picked = _pick_concept(DILUTED_SHARES_CONCEPTS)
     if shares_picked is None:
         skipped.append(f"DILUTED_SHARES_OUTSTANDING: no concept in {DILUTED_SHARES_CONCEPTS!r} was present/populated for CIK {cik}")
     else:
         concept_pair, _response = shares_picked
         for fact in _facts_for(concept_pair):
-            obs = _make_fact_observation("DILUTED_SHARES_OUTSTANDING", concept_pair, fact)
+            start, end = fact.get("start"), fact.get("end")
+            if end is None:
+                skipped.append(f"DILUTED_SHARES_OUTSTANDING: malformed fact (missing end): {fact!r}")
+                continue
+            if start is None:
+                obs = _make_fact_observation("DILUTED_SHARES_OUTSTANDING", concept_pair, fact)
+                if obs is not None:
+                    observations.append(obs)
+                continue
+            period_kind = _classify_duration_kind(start, end)
+            if period_kind == "ANNUAL":
+                target_metric_id = "DILUTED_SHARES_OUTSTANDING"
+            elif period_kind == "QUARTER":
+                target_metric_id = DILUTED_SHARES_QUARTERLY_METRIC_ID
+            else:
+                skipped.append(
+                    f"DILUTED_SHARES_OUTSTANDING: skipped fact for period {start!r}..{end!r} "
+                    f"(accn {fact.get('accn')!r}) -- classified as {period_kind}, not a supported annual "
+                    "or quarter-only duration; YTD-cumulative and unclassifiable stub periods are never "
+                    "ingested as DILUTED_SHARES_OUTSTANDING"
+                )
+                continue
+            obs = _make_fact_observation(target_metric_id, concept_pair, fact)
             if obs is not None:
                 observations.append(obs)
 
-    # --- NET_DEBT: DERIVED, only when all three components co-occur ---
-    debt_picked = _pick_concept(LONG_TERM_DEBT_CONCEPTS)
-    current_debt_picked = _pick_concept(CURRENT_DEBT_CONCEPTS)
-    cash_picked = _pick_concept(CASH_CONCEPTS)
-    if debt_picked is None or current_debt_picked is None or cash_picked is None:
-        missing = [
-            name for name, picked in (
-                ("LONG_TERM_DEBT_NONCURRENT", debt_picked),
-                ("DEBT_CURRENT", current_debt_picked),
-                ("CASH_AND_EQUIVALENTS", cash_picked),
-            ) if picked is None
-        ]
-        skipped.append(f"NET_DEBT: no derivation attempted -- missing component concept(s) {missing}")
-    else:
-        debt_pair, _ = debt_picked
-        current_debt_pair, _ = current_debt_picked
-        cash_pair, _ = cash_picked
+    # --- NET_DEBT: DERIVED, general-rule normalizer -------------------
+    # Approved in docs/NET_DEBT_LIVE_DATA_FEASIBILITY_REVIEW.md. See this
+    # function's own docstring above for the exact rule; summarized here:
+    # per (accession, period-end) key, LONG_TERM_DEBT_NONCURRENT_CONCEPT
+    # (unambiguous by XBRL definition) is trusted alone plus every
+    # CURRENT_DEBT_CONCEPTS/ADDITIONAL_DEBT_CONCEPTS fact also present at
+    # the SAME key; failing that, TOTAL_DEBT_CONCEPT (a single reported
+    # aggregate) is trusted alone; failing that, the scope-ambiguous
+    # LONG_TERM_DEBT_GENERIC_CONCEPT is trusted only with EXACTLY ONE
+    # corroborating current/additional concept at the same key. Cash is
+    # SELECTED (never summed) in CASH_CONCEPTS's own fixed priority order
+    # per key -- unrestricted-only cash is always preferred over a
+    # restricted-cash-inclusive figure when both are reported for the same
+    # date, since restricted cash is not economically available to
+    # service debt (confirmed as a real, material difference for at least
+    # one real company in that review). No issuer-specific handling exists
+    # anywhere below; every branch is a fixed, general rule applied
+    # identically regardless of which company's data is passed in.
+    def _facts_by_key(pair: tuple[str, str]) -> dict[tuple[str, str], dict]:
+        by_key: dict[tuple[str, str], dict] = {}
+        for fact in _facts_for(pair):
+            accn, end, val = fact.get("accn"), fact.get("end"), fact.get("val")
+            if accn is None or end is None or val is None:
+                continue
+            by_key[(accn, end)] = fact
+        return by_key
 
-        debt_by_key: dict[tuple[str, str], MetricObservation] = {}
-        for fact in _facts_for(debt_pair):
-            obs = _make_fact_observation("LONG_TERM_DEBT_NONCURRENT", debt_pair, fact)
-            if obs is not None and fact.get("accn"):
-                debt_by_key[(fact["accn"], fact["end"])] = obs
-                observations.append(obs)
+    long_term_noncurrent_by_key = _facts_by_key(LONG_TERM_DEBT_NONCURRENT_CONCEPT)
+    long_term_generic_by_key = _facts_by_key(LONG_TERM_DEBT_GENERIC_CONCEPT)
+    total_debt_by_key = _facts_by_key(TOTAL_DEBT_CONCEPT)
+    current_debt_by_concept = {pair: _facts_by_key(pair) for pair in CURRENT_DEBT_CONCEPTS}
+    additional_debt_by_concept = {pair: _facts_by_key(pair) for pair in ADDITIONAL_DEBT_CONCEPTS}
+    cash_by_concept = {pair: _facts_by_key(pair) for pair in CASH_CONCEPTS}
 
-        current_debt_by_key: dict[tuple[str, str], MetricObservation] = {}
-        for fact in _facts_for(current_debt_pair):
-            obs = _make_fact_observation("DEBT_CURRENT", current_debt_pair, fact)
-            if obs is not None and fact.get("accn"):
-                current_debt_by_key[(fact["accn"], fact["end"])] = obs
-                observations.append(obs)
+    all_debt_keys: set[tuple[str, str]] = (
+        set(long_term_noncurrent_by_key) | set(long_term_generic_by_key) | set(total_debt_by_key)
+    )
+    for by_key in current_debt_by_concept.values():
+        all_debt_keys |= set(by_key)
+    for by_key in additional_debt_by_concept.values():
+        all_debt_keys |= set(by_key)
 
-        cash_by_key: dict[tuple[str, str], MetricObservation] = {}
-        for fact in _facts_for(cash_pair):
-            obs = _make_fact_observation("CASH_AND_EQUIVALENTS", cash_pair, fact)
-            if obs is not None and fact.get("accn"):
-                cash_by_key[(fact["accn"], fact["end"])] = obs
-                observations.append(obs)
+    if not all_debt_keys:
+        skipped.append(
+            "NET_DEBT: no derivation attempted -- no concept in LONG_TERM_DEBT_CONCEPTS/"
+            f"TOTAL_DEBT_CONCEPT/CURRENT_DEBT_CONCEPTS/ADDITIONAL_DEBT_CONCEPTS was present/populated for CIK {cik}"
+        )
 
-        common_keys = set(debt_by_key) & set(current_debt_by_key) & set(cash_by_key)
-        if not common_keys:
+    for key in sorted(all_debt_keys):
+        accn, end = key
+
+        cash_fact, cash_pair = None, None
+        for pair in CASH_CONCEPTS:
+            fact = cash_by_concept[pair].get(key)
+            if fact is not None:
+                cash_fact, cash_pair = fact, pair
+                break
+        if cash_fact is None:
             skipped.append(
-                "NET_DEBT: components were individually available but no single (accession, period-end) "
-                "reported all three for the same balance sheet date"
+                f"NET_DEBT: skipped period {end!r} (accn {accn!r}) -- no cash concept reported for this exact period"
             )
-        for key in sorted(common_keys):
-            accn, end = key
-            debt_obs, current_debt_obs, cash_obs = debt_by_key[key], current_debt_by_key[key], cash_by_key[key]
-            seq += 1
-            net_debt_id = f"XBRL-{cik}-NET_DEBT-{accn}-{end}"
-            if metric_observations.get(net_debt_id) is not None:
-                continue  # idempotent replay
-            net_debt_value = debt_obs.reported_value + current_debt_obs.reported_value - cash_obs.reported_value
-            # DERIVED, not FACT: per docs/ENGINE_SPEC.md §3.2, a
-            # deterministic, reproducible "Calculation" over Fact inputs
-            # (this module's own docstring example: "Funded backlog
-            # increased 46.3% YoY") is its own legitimate category,
-            # distinct from a directly reported Fact -- net_debt here is
-            # exactly that: a small, disclosed, deterministic combination
-            # of three separately reported line items, never itself one
-            # reported figure. Mislabeling it FACT merely to satisfy a
-            # consumer would violate CLAUDE.md's "Separate: raw facts /
-            # derived metrics" and ENGINE_SPEC.md's "these categories must
-            # never silently collapse into one another." `ReverseDCFEngine`
-            # (reverse_dcf.py, round-4 review) now explicitly widens its
-            # net_debt resolution to accept DERIVED for exactly this
-            # reason, rather than this producer relabeling its output.
-            net_debt_obs = MetricObservation(
-                observation_id=net_debt_id,
-                metric_id="NET_DEBT",
-                company_id=company_id,
-                category=MetricValueCategory.DERIVED,
-                reported_value=net_debt_value,
-                effective_at=_period_effective_at(end),
-                publicly_available_at=debt_obs.publicly_available_at,
-                ingested_at=ingested_at,
-                recorded_at=recorded_at,
-                derivation=DerivationInfo(
-                    input_observation_ids=(
-                        debt_obs.observation_id, current_debt_obs.observation_id, cash_obs.observation_id,
-                    ),
-                    methodology_version=methodology_version,
-                    formula=_NET_DEBT_FORMULA,
-                ),
+            continue
+
+        current_facts = [
+            (pair, current_debt_by_concept[pair][key]) for pair in CURRENT_DEBT_CONCEPTS if key in current_debt_by_concept[pair]
+        ]
+        additional_facts = [
+            (pair, additional_debt_by_concept[pair][key]) for pair in ADDITIONAL_DEBT_CONCEPTS if key in additional_debt_by_concept[pair]
+        ]
+        noncurrent_fact = long_term_noncurrent_by_key.get(key)
+        generic_fact = long_term_generic_by_key.get(key)
+        total_fact = total_debt_by_key.get(key)
+
+        component_facts: list[tuple[tuple[str, str], dict]] = []
+        total_debt_value: Optional[float] = None
+        ambiguous_reason: Optional[str] = None
+
+        if noncurrent_fact is not None:
+            total_debt_value = (
+                noncurrent_fact["val"] + sum(f["val"] for _, f in current_facts) + sum(f["val"] for _, f in additional_facts)
             )
-            metric_observations.add(net_debt_obs)
-            observations.append(net_debt_obs)
-            concepts_used["NET_DEBT"] = _NET_DEBT_FORMULA
+            component_facts = [(LONG_TERM_DEBT_NONCURRENT_CONCEPT, noncurrent_fact)] + current_facts + additional_facts
+        elif total_fact is not None:
+            total_debt_value = total_fact["val"]
+            component_facts = [(TOTAL_DEBT_CONCEPT, total_fact)]
+        elif generic_fact is not None:
+            corroborators = current_facts + additional_facts
+            if len(corroborators) == 0:
+                ambiguous_reason = (
+                    "generic LongTermDebt present alone with no corroborating current/additional debt "
+                    "concept at the same period -- its scope (does it already include current maturities?) "
+                    "cannot be determined from concept presence alone"
+                )
+            elif len(corroborators) == 1:
+                corroborator_pair, corroborator_fact = corroborators[0]
+                total_debt_value = generic_fact["val"] + corroborator_fact["val"]
+                component_facts = [(LONG_TERM_DEBT_GENERIC_CONCEPT, generic_fact), (corroborator_pair, corroborator_fact)]
+            else:
+                ambiguous_reason = (
+                    f"generic LongTermDebt present with {len(corroborators)} simultaneous current/additional "
+                    "debt concepts -- cannot confirm they are additive rather than overlapping without "
+                    "reading the filing's own footnote debt schedule"
+                )
+        else:
+            continue  # no long-term-debt-type concept at all at this key -- never assumed to be zero
+
+        if ambiguous_reason is not None:
+            skipped.append(f"NET_DEBT: skipped period {end!r} (accn {accn!r}) -- {ambiguous_reason}")
+            continue
+
+        net_debt_id = f"XBRL-{cik}-NET_DEBT-{accn}-{end}"
+        if metric_observations.get(net_debt_id) is not None:
+            continue  # idempotent replay
+
+        component_observations: list[MetricObservation] = []
+        all_components_stored = True
+        for concept_pair, fact in component_facts:
+            obs = _make_fact_observation(_DEBT_COMPONENT_METRIC_IDS[concept_pair], concept_pair, fact)
+            if obs is None:
+                # Malformed, or (far more commonly) no real filing_accepted_at
+                # timestamp was supplied for this accession -- already
+                # recorded in `skipped` by _make_fact_observation itself.
+                # NET_DEBT cannot be trusted without every real component
+                # actually stored with real provenance.
+                all_components_stored = False
+                break
+            component_observations.append(obs)
+            observations.append(obs)
+        if not all_components_stored:
+            continue
+
+        cash_obs = _make_fact_observation("CASH_AND_EQUIVALENTS", cash_pair, cash_fact)
+        if cash_obs is None:
+            continue
+        component_observations.append(cash_obs)
+        observations.append(cash_obs)
+
+        net_debt_value = total_debt_value - cash_obs.reported_value
+        formula = (
+            "net_debt = (" + " + ".join(_DEBT_COMPONENT_METRIC_IDS[p] for p, _ in component_facts) + ") - CASH_AND_EQUIVALENTS"
+        )
+        # DERIVED, not FACT: per docs/ENGINE_SPEC.md §3.2, a deterministic,
+        # reproducible "Calculation" over Fact inputs (this module's own
+        # docstring example: "Funded backlog increased 46.3% YoY") is its
+        # own legitimate category, distinct from a directly reported Fact
+        # -- net_debt here is exactly that, never itself one reported
+        # figure. Mislabeling it FACT merely to satisfy a consumer would
+        # violate CLAUDE.md's "Separate: raw facts / derived metrics" and
+        # ENGINE_SPEC.md's "these categories must never silently collapse
+        # into one another." `ReverseDCFEngine` (round-4 review) explicitly
+        # widens its net_debt resolution to accept DERIVED for exactly
+        # this reason, rather than this producer relabeling its output.
+        net_debt_obs = MetricObservation(
+            observation_id=net_debt_id,
+            metric_id="NET_DEBT",
+            company_id=company_id,
+            category=MetricValueCategory.DERIVED,
+            reported_value=net_debt_value,
+            effective_at=_period_effective_at(end),
+            publicly_available_at=component_observations[0].publicly_available_at,
+            ingested_at=ingested_at,
+            recorded_at=recorded_at,
+            derivation=DerivationInfo(
+                input_observation_ids=tuple(o.observation_id for o in component_observations),
+                methodology_version=methodology_version,
+                formula=formula,
+            ),
+        )
+        metric_observations.add(net_debt_obs)
+        observations.append(net_debt_obs)
+        concepts_used["NET_DEBT"] = formula
 
     return MetricIngestionResult(observations=tuple(observations), skipped=tuple(skipped), concepts_used=concepts_used)
 

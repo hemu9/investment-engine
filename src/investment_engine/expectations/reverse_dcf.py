@@ -110,6 +110,25 @@ is usable here at all:
     `_ResolutionReason.UNSUITABLE_BASIS` -> `GapStatus.INSUFFICIENT_EVIDENCE`,
     exactly like any other unusable input: no substitution, no silent
     basis coercion, evidence preserved.
+
+Round-5 review (docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md) fixed a real
+temporal-incoherence bug: `revenue`, `net_debt`, and `diluted_shares` were
+each resolved via a fully independent "latest as of `as_of`" query, with
+no check that they came from the same accounting period. Two real live
+evaluations (Merck-adjacent small-caps OPTT and CNVS) reached `SOLVED` by
+combining a real, current (2026) revenue/shares snapshot with a real
+NET_DEBT observation over a decade stale — a company that simply stopped
+tagging debt concepts in recent filings still had an old value visible
+"as of" the query time, and nothing compared it against the other three
+inputs' own dates. `evaluate()` now requires `revenue`/`net_debt`/
+`diluted_shares` (whichever were resolved from the repository, not
+overridden) to share the exact same `effective_at` before proceeding to
+solve — a structural GAAP invariant (an annual filing's income statement
+and its balance sheet are always dated to the same period-end), not an
+invented age tolerance — and reuses the existing `GapStatus.INSUFFICIENT_EVIDENCE`
+rather than inventing a new status. `market_price` is deliberately exempt:
+it is resolved against wall-clock `as_of`, correctly always more current
+than a filing, by this model's own pre-existing design.
 """
 
 from __future__ import annotations
@@ -759,6 +778,55 @@ class ReverseDCFEngine:
                 market_price_source_id=price_obs.observation_id if price_obs else None,
                 evidence=evidence_so_far,
                 uncertainty=SolverDiagnostics(False, 0, None, None, None, f"blocked: {note}"),
+            )
+
+        # Round-5 review (docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md): a
+        # SOLVED result must never silently combine revenue/net_debt/
+        # diluted_shares resolved from different accounting periods. Until
+        # this check, each was resolved via a fully independent "latest as
+        # of `as_of`" query with no cross-input comparison at all -- which
+        # is exactly how two real live evaluations (OPTT, CNVS) combined
+        # 2026 revenue/shares with a real net_debt observation over a
+        # decade stale. Requires EXACT equality of `effective_at` -- a
+        # structural GAAP invariant (an annual filing's income-statement
+        # period and its balance sheet are always dated to the same
+        # period-end), never an invented age tolerance. `market_price` is
+        # deliberately excluded: it is resolved against wall-clock `as_of`,
+        # not against the fundamentals' own reporting date, by this
+        # model's own existing, correct design -- a filing always lags
+        # "today"; a price should not. An overridden input has no
+        # repository-resolved `effective_at` to compare and is exempt,
+        # exactly like every other check in this method (a caller-supplied
+        # override is the caller's own already-accepted responsibility --
+        # see this module's own currency-unit-consistency precedent).
+        fundamentals_effective_ats = {
+            obs.effective_at
+            for obs, override in (
+                (revenue_obs, assumptions.revenue_override),
+                (net_debt_obs, assumptions.net_debt_override),
+                (shares_obs, assumptions.diluted_shares_override),
+            )
+            if override is None and obs is not None
+        }
+        if len(fundamentals_effective_ats) > 1:
+            if assumptions.market_price_override is not None:
+                blocked_market_price = assumptions.market_price_override
+            elif price_obs is not None:
+                blocked_market_price = price_obs.close_price
+            else:
+                blocked_market_price = None
+            mismatch_note = (
+                "blocked: revenue/net_debt/diluted_shares were resolved from different accounting periods "
+                f"(effective_at values: {sorted(d.isoformat() for d in fundamentals_effective_ats)}) -- "
+                "not a coherent same-period snapshot"
+            )
+            return self._store(
+                company_id=company_id, security_id=security_id, as_of=as_of, detected_at=detected_at,
+                assumptions=assumptions, gap_status=GapStatus.INSUFFICIENT_EVIDENCE, data_health_status=data_health_status,
+                market_price=blocked_market_price,
+                market_price_source_id=price_obs.observation_id if price_obs else None,
+                evidence=evidence_so_far,
+                uncertainty=SolverDiagnostics(False, 0, None, None, None, mismatch_note),
             )
 
         base_revenue = assumptions.revenue_override if assumptions.revenue_override is not None else revenue_obs.reported_value

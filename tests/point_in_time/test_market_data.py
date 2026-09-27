@@ -98,13 +98,6 @@ REAL_CASH_RESPONSE = {
     ]},
 }
 
-REAL_DILUTED_SHARES_RESPONSE = {
-    "cik": 320193, "taxonomy": "us-gaap", "tag": "WeightedAverageNumberOfDilutedSharesOutstanding", "entityName": "Apple Inc.",
-    "units": {"shares": [
-        {"start": "2006-10-01", "end": "2007-09-29", "val": 889292000, "accn": "0001193125-09-214859", "fy": 2009, "fp": "FY", "form": "10-K", "filed": "2009-10-27"},
-    ]},
-}
-
 # Synthetic, SEC-response-shaped fixtures for the NET_DEBT derivation path
 # only -- Apple does not tag DebtCurrent separately. Deliberately shares
 # the exact same accn/end as REAL_CASH_RESPONSE's own 2007-09-29 entry so
@@ -318,7 +311,13 @@ class XbrlMetricIngestionTests(unittest.TestCase):
         for input_id in obs.derivation.input_observation_ids:
             self.assertIsNotNone(bundle["metric_observations"].get(input_id))
 
-    def test_net_debt_not_produced_when_a_component_is_missing(self) -> None:
+    def test_net_debt_is_derived_from_noncurrent_alone_plus_whatever_current_concepts_are_actually_present(self) -> None:
+        # LongTermDebtNoncurrent, unlike a lone generic LongTermDebt, is
+        # unambiguous by XBRL definition (it already excludes current
+        # maturities), so it is trusted on its own; DebtCurrent is omitted
+        # here entirely -- the resulting NET_DEBT correctly reflects only
+        # the components that were ACTUALLY reported (Noncurrent - Cash),
+        # never a fabricated $0 standing in for the omitted DebtCurrent.
         bundle = _new_bundle()
         result = metric_observations_from_xbrl_facts(
             company_id="SYN", cik=999999,
@@ -333,8 +332,246 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
         net_debt_obs = [o for o in result.observations if o.metric_id == "NET_DEBT"]
+        self.assertEqual(len(net_debt_obs), 1)
+        obs = net_debt_obs[0]
+        # 5,000,000,000 - 9,352,000,000 = -4,352,000,000 -- no DebtCurrent
+        # contribution at all, not a fabricated $0 one.
+        self.assertEqual(obs.reported_value, -4352000000.0)
+        self.assertEqual(len(obs.derivation.input_observation_ids), 2)
+
+    def test_net_debt_not_produced_when_no_long_term_debt_concept_exists_at_all(self) -> None:
+        # "Missing debt must never be interpreted as zero": with NEITHER
+        # LongTermDebtNoncurrent NOR the generic LongTermDebt reported at
+        # all, a lone DebtCurrent + cash must never be silently treated as
+        # "the whole capital structure" -- NET_DEBT is simply not produced.
+        bundle = _new_bundle()
+        result = metric_observations_from_xbrl_facts(
+            company_id="SYN", cik=999999,
+            concept_responses={
+                ("us-gaap", "DebtCurrent"): SYNTHETIC_CURRENT_DEBT_RESPONSE,
+                ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): REAL_CASH_RESPONSE,
+                # No LongTermDebtNoncurrent, no LongTermDebt, no total tag.
+            },
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        net_debt_obs = [o for o in result.observations if o.metric_id == "NET_DEBT"]
         self.assertEqual(net_debt_obs, [])
-        self.assertTrue(any("missing component concept" in s for s in result.skipped))
+
+    def test_net_debt_total_debt_concept_is_trusted_alone(self) -> None:
+        # A single, independently-reported aggregate tag
+        # (DebtLongtermAndShorttermCombinedAmount) is a real general
+        # concept some filers use (docs/NET_DEBT_LIVE_DATA_FEASIBILITY_REVIEW.md,
+        # confirmed real for Heartland Express) -- trusted alone, never
+        # summed with anything else.
+        bundle = _new_bundle()
+        total_debt_response = {
+            "cik": 999998, "taxonomy": "us-gaap", "tag": "DebtLongtermAndShorttermCombinedAmount",
+            "units": {"USD": [{"end": "2007-09-29", "val": 6000000000, "accn": "0001193125-09-153165"}]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="SYN2", cik=999998,
+            concept_responses={
+                ("us-gaap", "DebtLongtermAndShorttermCombinedAmount"): total_debt_response,
+                ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): REAL_CASH_RESPONSE,
+            },
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        net_debt_obs = [o for o in result.observations if o.metric_id == "NET_DEBT"]
+        self.assertEqual(len(net_debt_obs), 1)
+        # 6,000,000,000 - 9,352,000,000 = -3,352,000,000
+        self.assertEqual(net_debt_obs[0].reported_value, -3352000000.0)
+        self.assertEqual(len(net_debt_obs[0].derivation.input_observation_ids), 2)
+
+    def test_net_debt_generic_long_term_debt_alone_is_ambiguous_and_skipped(self) -> None:
+        # No LongTermDebtNoncurrent, no total tag, and no corroborating
+        # current/additional debt concept at all -- a lone generic
+        # LongTermDebt's own scope (does it already include current
+        # maturities?) cannot be determined from concept presence alone.
+        bundle = _new_bundle()
+        generic_only_response = {
+            "cik": 999998, "taxonomy": "us-gaap", "tag": "LongTermDebt",
+            "units": {"USD": [{"end": "2007-09-29", "val": 6000000000, "accn": "0001193125-09-153165"}]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="SYN2", cik=999998,
+            concept_responses={
+                ("us-gaap", "LongTermDebt"): generic_only_response,
+                ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): REAL_CASH_RESPONSE,
+            },
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        self.assertEqual([o for o in result.observations if o.metric_id == "NET_DEBT"], [])
+        self.assertTrue(any("no corroborating current/additional debt concept" in s for s in result.skipped))
+
+    def test_net_debt_generic_long_term_debt_with_exactly_one_corroborator_is_derived(self) -> None:
+        # Mirrors OPTT's own real, corrected data
+        # (docs/NET_DEBT_LIVE_DATA_FEASIBILITY_REVIEW.md): a lone generic
+        # LongTermDebt tag accompanied by EXACTLY ONE distinct
+        # current/additional debt concept is trusted -- minimal compounded
+        # uncertainty, nothing else to conflate it with.
+        bundle = _new_bundle()
+        generic_response = {
+            "cik": 999998, "taxonomy": "us-gaap", "tag": "LongTermDebt",
+            "units": {"USD": [{"end": "2007-09-29", "val": 12012000, "accn": "0001193125-09-153165"}]},
+        }
+        convertible_response = {
+            "cik": 999998, "taxonomy": "us-gaap", "tag": "ConvertibleNotesPayableCurrent",
+            "units": {"USD": [{"end": "2007-09-29", "val": 10428000, "accn": "0001193125-09-153165"}]},
+        }
+        cash_response = {
+            "cik": 999998, "taxonomy": "us-gaap", "tag": "CashAndCashEquivalentsAtCarryingValue",
+            "units": {"USD": [{"end": "2007-09-29", "val": 8719000, "accn": "0001193125-09-153165"}]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="SYN2", cik=999998,
+            concept_responses={
+                ("us-gaap", "LongTermDebt"): generic_response,
+                ("us-gaap", "ConvertibleNotesPayableCurrent"): convertible_response,
+                ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): cash_response,
+            },
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        net_debt_obs = [o for o in result.observations if o.metric_id == "NET_DEBT"]
+        self.assertEqual(len(net_debt_obs), 1)
+        # 12,012,000 + 10,428,000 - 8,719,000 = 13,721,000 -- the corrected,
+        # coherent, POSITIVE net-debt sign OPTT's own real data produces,
+        # the opposite sign from the withdrawn, temporally-incoherent
+        # -8,304,941 figure the un-fixed engine actually returned.
+        self.assertEqual(net_debt_obs[0].reported_value, 13721000.0)
+
+    def test_net_debt_generic_long_term_debt_with_multiple_corroborators_is_ambiguous(self) -> None:
+        # Mirrors SAFX's own real data (docs/NET_DEBT_LIVE_DATA_FEASIBILITY_REVIEW.md):
+        # a lone generic LongTermDebt tag accompanied by TWO OR MORE
+        # simultaneous current/additional debt concepts is left ambiguous
+        # -- no general rule can confirm they are additive rather than
+        # overlapping without reading the filing's own footnotes. No
+        # issuer-specific handling is introduced to resolve this.
+        bundle = _new_bundle()
+        generic_response = {
+            "cik": 999998, "taxonomy": "us-gaap", "tag": "LongTermDebt",
+            "units": {"USD": [{"end": "2007-09-29", "val": 124014960, "accn": "0001193125-09-153165"}]},
+        }
+        debt_current_response = {
+            "cik": 999998, "taxonomy": "us-gaap", "tag": "DebtCurrent",
+            "units": {"USD": [{"end": "2007-09-29", "val": 176169, "accn": "0001193125-09-153165"}]},
+        }
+        lease_response = {
+            "cik": 999998, "taxonomy": "us-gaap", "tag": "FinanceLeaseLiabilityNoncurrent",
+            "units": {"USD": [{"end": "2007-09-29", "val": 132806188, "accn": "0001193125-09-153165"}]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="SYN2", cik=999998,
+            concept_responses={
+                ("us-gaap", "LongTermDebt"): generic_response,
+                ("us-gaap", "DebtCurrent"): debt_current_response,
+                ("us-gaap", "FinanceLeaseLiabilityNoncurrent"): lease_response,
+                ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): REAL_CASH_RESPONSE,
+            },
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        self.assertEqual([o for o in result.observations if o.metric_id == "NET_DEBT"], [])
+        self.assertTrue(any("cannot confirm they are additive rather than overlapping" in s for s in result.skipped))
+
+    def test_net_debt_prefers_unrestricted_cash_over_restricted_inclusive(self) -> None:
+        # Real HTLD data shows these can genuinely differ ($18.475M vs.
+        # $31.445M for the identical date) -- restricted cash is not
+        # economically available to service debt, so the plain,
+        # unrestricted-only tag must be preferred whenever both are
+        # reported for the same period, never summed.
+        bundle = _new_bundle()
+        plain_cash_response = {
+            "cik": 999998, "taxonomy": "us-gaap", "tag": "CashAndCashEquivalentsAtCarryingValue",
+            "units": {"USD": [{"end": "2007-09-29", "val": 18475000, "accn": "0001193125-09-153165"}]},
+        }
+        restricted_inclusive_response = {
+            "cik": 999998, "taxonomy": "us-gaap", "tag": "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+            "units": {"USD": [{"end": "2007-09-29", "val": 31445000, "accn": "0001193125-09-153165"}]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="SYN2", cik=999998,
+            concept_responses={
+                ("us-gaap", "LongTermDebtNoncurrent"): SYNTHETIC_LONG_TERM_DEBT_RESPONSE,
+                ("us-gaap", "DebtCurrent"): SYNTHETIC_CURRENT_DEBT_RESPONSE,
+                ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): plain_cash_response,
+                ("us-gaap", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"): restricted_inclusive_response,
+            },
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        net_debt_obs = [o for o in result.observations if o.metric_id == "NET_DEBT"]
+        self.assertEqual(len(net_debt_obs), 1)
+        # 5,000,000,000 + 1,000,000,000 - 18,475,000 (unrestricted, NOT
+        # the 31,445,000 restricted-inclusive figure) = 5,981,525,000
+        self.assertEqual(net_debt_obs[0].reported_value, 5981525000.0)
+
+    def test_diluted_shares_quarter_and_ytd_no_longer_conflict(self) -> None:
+        # The identical real MRK Q2 FY2026 collision REAL_REVENUE_QUARTER_AND_YTD_COLLISION_RESPONSE
+        # demonstrates for REVENUE, now confirmed for DILUTED_SHARES_OUTSTANDING
+        # (docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md): a quarter-only and
+        # a year-to-date-cumulative weighted-average-diluted-shares fact
+        # sharing one period end date must not collide.
+        bundle = _new_bundle()
+        shares_collision_response = {
+            "cik": 310158, "taxonomy": "us-gaap", "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "units": {"shares": [
+                {"start": "2026-01-01", "end": "2026-06-30", "val": 2471000000, "accn": "0000310158-26-000212"},
+                {"start": "2026-04-01", "end": "2026-06-30", "val": 2470000000, "accn": "0000310158-26-000212"},
+            ]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="MRK", cik=310158,
+            concept_responses={("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): shares_collision_response},
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        self.assertEqual(len(result.observations), 1)
+        obs = result.observations[0]
+        self.assertEqual(obs.metric_id, "DILUTED_SHARES_OUTSTANDING_QUARTERLY")
+        self.assertEqual(obs.reported_value, 2470000000.0)
+        self.assertTrue(any("classified as YTD_HALF" in s for s in result.skipped))
+        same_period = bundle["metric_observations"].research_as_of("DILUTED_SHARES_OUTSTANDING", "MRK", utc(2030, 1, 1))
+        self.assertEqual(same_period, ())
+
+    def test_diluted_shares_instant_fact_routes_unchanged(self) -> None:
+        # An INSTANT fact (no `start` at all, e.g. the real
+        # dei:EntityCommonStockSharesOutstanding fallback) is a raw share
+        # count, not a period-averaged figure -- no quarter/YTD collision
+        # risk at all, routed exactly as before.
+        bundle = _new_bundle()
+        instant_shares_response = {
+            "cik": 320193, "taxonomy": "dei", "tag": "EntityCommonStockSharesOutstanding",
+            "units": {"shares": [{"end": "2007-09-29", "val": 889292000, "accn": "0001193125-09-214859"}]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="AAPL", cik=320193,
+            concept_responses={("dei", "EntityCommonStockSharesOutstanding"): instant_shares_response},
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        self.assertEqual(len(result.observations), 1)
+        self.assertEqual(result.observations[0].metric_id, "DILUTED_SHARES_OUTSTANDING")
+        self.assertEqual(result.observations[0].reported_value, 889292000.0)
 
 
 class PriceQuoteIngestionTests(unittest.TestCase):

@@ -318,5 +318,168 @@ class ChangeDiscoveryConsumesProducedObservationsTests(unittest.TestCase):
         self.assertAlmostEqual(candidate.magnitude, (264000000.0 - 240000000.0) / 240000000.0 * 100.0, places=6)
 
 
+class ReverseDCFAccountingPeriodCoherenceTests(unittest.TestCase):
+    """docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md: a SOLVED result must
+    never combine revenue/net_debt/diluted_shares resolved from different
+    accounting periods."""
+
+    def _ingest_price(self, bundle, close_price: float, quote_date: dt.datetime, fetched_at: dt.datetime):
+        quote_response = {
+            "chart": {"result": [{
+                "timestamp": [int(quote_date.timestamp())],
+                "indicators": {"quote": [{"close": [close_price]}]},
+            }]},
+        }
+        obs = price_observation_from_recent_quote(
+            quote_response, security_id="LIVECO",
+            documents=bundle["documents"], prices=bundle["prices"],
+            fetched_at=fetched_at, source_locator="https://query1.finance.yahoo.com/v8/finance/chart/LIVECO",
+        )
+        self.assertIsNotNone(obs)
+
+    def test_same_period_accounting_inputs_may_reach_solved(self) -> None:
+        # LIVECO's own existing fixture already has revenue/net_debt/shares
+        # all reported for the identical 2024-12-31 period end -- this is
+        # the coherent baseline case the new gate must NOT block.
+        bundle = new_reverse_dcf_bundle()
+        _ingest_liveco_metrics(bundle)
+        self._ingest_price(bundle, 20.0, utc(2025, 2, 12, 20, 0), utc(2025, 2, 13, 4, 0))
+
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.FCF_MARGIN,
+            lower_bound=0.0, upper_bound=0.9,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.05, fixed_fcf_margin=0.0, fixed_terminal_growth=0.02,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="LIVECO", security_id="LIVECO", as_of=utc(2025, 2, 14), assumptions=assumptions,
+        )
+        self.assertEqual(gap.gap_status, GapStatus.SOLVED)
+
+    def test_mismatched_accounting_periods_block_with_insufficient_evidence(self) -> None:
+        # A second, real-shaped NET_DEBT snapshot for a LATER period
+        # (2025-06-30) is ingested for the same company -- as of a query
+        # time after that later filing, NET_DEBT resolves to 2025-06-30
+        # while REVENUE/DILUTED_SHARES_OUTSTANDING still resolve to
+        # 2024-12-31 (no newer annual revenue was ever ingested). The gate
+        # must block this exactly as it blocked the real OPTT/CNVS
+        # mismatch, reusing GapStatus.INSUFFICIENT_EVIDENCE.
+        bundle = new_reverse_dcf_bundle()
+        _ingest_liveco_metrics(bundle)
+
+        later_net_debt_responses = {
+            ("us-gaap", "LongTermDebtNoncurrent"): {
+                "units": {"USD": [{"end": "2025-06-30", "val": 250000000, "accn": "0001111111-25-000099"}]},
+            },
+            ("us-gaap", "DebtCurrent"): {
+                "units": {"USD": [{"end": "2025-06-30", "val": 60000000, "accn": "0001111111-25-000099"}]},
+            },
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {
+                "units": {"USD": [{"end": "2025-06-30", "val": 120000000, "accn": "0001111111-25-000099"}]},
+            },
+        }
+        metric_observations_from_xbrl_facts(
+            company_id="LIVECO", cik=1111111,
+            concept_responses=later_net_debt_responses,
+            filing_accepted_at={"0001111111-25-000099": utc(2025, 7, 15, 21, 0, 0)},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=utc(2025, 7, 16), recorded_at=utc(2025, 7, 16),
+        )
+        self._ingest_price(bundle, 20.0, utc(2025, 7, 20, 20, 0), utc(2025, 7, 21, 4, 0))
+
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.FCF_MARGIN,
+            lower_bound=0.0, upper_bound=0.9,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.05, fixed_fcf_margin=0.0, fixed_terminal_growth=0.02,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="LIVECO", security_id="LIVECO", as_of=utc(2025, 7, 22), assumptions=assumptions,
+        )
+
+        self.assertEqual(gap.gap_status, GapStatus.INSUFFICIENT_EVIDENCE)
+        self.assertIn("different accounting periods", gap.uncertainty.notes)
+        self.assertIn("2024-12-31", gap.uncertainty.notes)
+        self.assertIn("2025-06-30", gap.uncertainty.notes)
+
+
+class OptRealDataCorrectedNetDebtTests(unittest.TestCase):
+    """Real SEC XBRL facts for Ocean Power Technologies, Inc. (CIK
+    1378140), frozen from data fetched directly during
+    docs/NET_DEBT_LIVE_DATA_FEASIBILITY_REVIEW.md, all for the identical
+    real 2026-04-30 fiscal-year-end period (accession 0001493152-26-039261)
+    -- demonstrates the corrected, coherent net debt (a lone generic
+    LongTermDebt tag plus its exactly-one real corroborator,
+    ConvertibleNotesPayableCurrent) is now POSITIVE ($13,721,000), the
+    opposite sign from the withdrawn, temporally-incoherent -$8,304,941
+    the un-fixed engine actually produced by combining this same real
+    revenue/shares with a real net-debt observation from 2013."""
+
+    def test_optt_real_data_produces_the_corrected_coherent_net_debt_sign_and_value(self) -> None:
+        bundle = new_reverse_dcf_bundle()
+        concept_responses = {
+            ("us-gaap", "Revenues"): {
+                "units": {"USD": [{"start": "2025-05-01", "end": "2026-04-30", "val": 3737000, "accn": "0001493152-26-039261"}]},
+            },
+            ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): {
+                "units": {"shares": [{"start": "2025-05-01", "end": "2026-04-30", "val": 194349416, "accn": "0001493152-26-039261"}]},
+            },
+            ("us-gaap", "LongTermDebt"): {
+                "units": {"USD": [{"end": "2026-04-30", "val": 12012000, "accn": "0001493152-26-039261"}]},
+            },
+            ("us-gaap", "ConvertibleNotesPayableCurrent"): {
+                "units": {"USD": [{"end": "2026-04-30", "val": 10428000, "accn": "0001493152-26-039261"}]},
+            },
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {
+                "units": {"USD": [{"end": "2026-04-30", "val": 8719000, "accn": "0001493152-26-039261"}]},
+            },
+        }
+        ingestion = metric_observations_from_xbrl_facts(
+            company_id="OPTT", cik=1378140,
+            concept_responses=concept_responses,
+            filing_accepted_at={"0001493152-26-039261": utc(2026, 7, 14, 21, 0, 0)},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 7, 15), recorded_at=utc(2026, 7, 15),
+        )
+        net_debt_obs = [o for o in ingestion.observations if o.metric_id == "NET_DEBT"]
+        revenue_obs = [o for o in ingestion.observations if o.metric_id == "REVENUE"]
+        self.assertEqual(len(net_debt_obs), 1)
+        self.assertEqual(net_debt_obs[0].reported_value, 13721000.0)
+        # Same real accn/end as revenue -- a genuinely coherent snapshot.
+        self.assertEqual(net_debt_obs[0].effective_at, revenue_obs[0].effective_at)
+
+        quote_response = {
+            "chart": {"result": [{
+                "timestamp": [int(utc(2026, 9, 25, 20, 0).timestamp())],
+                "indicators": {"quote": [{"close": [2.01]}]},
+            }]},
+        }
+        price_obs = price_observation_from_recent_quote(
+            quote_response, security_id="OPTT",
+            documents=bundle["documents"], prices=bundle["prices"],
+            fetched_at=utc(2026, 9, 26, 4, 0), source_locator="https://query1.finance.yahoo.com/v8/finance/chart/OPTT",
+        )
+        self.assertIsNotNone(price_obs)
+
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.REVENUE_GROWTH,
+            lower_bound=-0.90, upper_bound=5.00,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.0, fixed_fcf_margin=0.15, fixed_terminal_growth=0.025,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="OPTT", security_id="OPTT", as_of=utc(2026, 9, 27), assumptions=assumptions,
+        )
+
+        self.assertEqual(gap.gap_status, GapStatus.SOLVED)
+        self.assertEqual(gap.assumptions["net_debt"], 13721000.0)
+        self.assertGreater(gap.assumptions["net_debt"], 0.0)  # the corrected sign: net debt, not net cash
+
+
 if __name__ == "__main__":
     unittest.main()
