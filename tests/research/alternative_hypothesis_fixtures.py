@@ -20,6 +20,7 @@ from tests.research.adversarial_fixtures import (
     utc,
 )
 
+from investment_engine.research import InMemoryResearchSynthesisRepository, ResearchSynthesizer
 from investment_engine.research.alternative_hypothesis import InMemoryAlternativeHypothesisRepository
 from investment_engine.research.alternative_hypothesis_analyst import AlternativeHypothesisAnalyst
 from investment_engine.research.expectations_map import InMemoryExpectationsMapRepository
@@ -29,17 +30,35 @@ __all__ = [
     "new_hypothesis_bundle", "solve_gap_with_dates",
 ]
 
+_NULL_SYNTHESIS_OUTPUT = {
+    "findings": [], "disagreements": [], "unknowns": [], "resolution_conditions": [],
+    "contradicting_evidence_claim_ids": [], "synthesis_narrative": None,
+}
+
 
 def new_hypothesis_bundle(semantic_fn):
     bundle = new_adversarial_bundle(lambda inputs: {"challenges": [], "unknowns": []})
+    # ResearchSynthesis wiring -- exactly synthesis_fixtures.py's own
+    # `new_synthesis_bundle` shape, built directly on this bundle's
+    # already-shared claims/analyses/interpretations/assessments so an
+    # end-to-end ChangeCandidate -> ... -> ExpectationsMap chain can be
+    # exercised from one bundle.
+    syntheses = InMemoryResearchSynthesisRepository(
+        bundle["claims"], bundle["analyses"], bundle["interpretations"], bundle["validation_assessments"],
+        bundle["survival_assessments"], bundle["adversarial_assessments"], bundle["challenges"],
+    )
+    synthesizer = ResearchSynthesizer(syntheses=syntheses, semantic_fn=lambda inputs: _NULL_SYNTHESIS_OUTPUT)
+
     hypotheses = InMemoryAlternativeHypothesisRepository(
         bundle["claims"], bundle["interpretations"], bundle["challenges"],
     )
     expectations_maps = InMemoryExpectationsMapRepository(
         bundle["interpretations"], bundle["expectations_gaps"],
-        research_syntheses=None, alternative_hypotheses=hypotheses,
+        research_syntheses=syntheses, alternative_hypotheses=hypotheses,
     )
     analyst = AlternativeHypothesisAnalyst(hypotheses=hypotheses, semantic_fn=semantic_fn)
+    bundle["syntheses"] = syntheses
+    bundle["synthesizer"] = synthesizer
     bundle["hypotheses"] = hypotheses
     bundle["expectations_maps"] = expectations_maps
     bundle["hypothesis_analyst"] = analyst

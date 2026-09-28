@@ -266,7 +266,10 @@ class Case4ReverseDCFMaterialTests(unittest.TestCase):
             alternative_hypothesis_ids=(hyp.hypothesis_id,),
         )
         bundle["expectations_maps"].add(m)
-        self.assertIn("meaningful, and reasonably fresh", describe_reverse_dcf_status(m))
+        description = describe_reverse_dcf_status(m)
+        self.assertIn(f"{gap.valuation_date_gap_days} day", description)
+        self.assertNotIn("fresh", description.lower())
+        self.assertNotIn("stale", description.lower())
 
 
 class Case5ReverseDCFUnavailableTests(unittest.TestCase):

@@ -97,16 +97,28 @@ class FreshMeaningfulReverseDCFTests(unittest.TestCase):
         self.assertTrue(m.treated_as_meaningful_market_expectation)
         self.assertEqual(m.reverse_dcf_gap_status, GapStatus.SOLVED)
         self.assertLess(m.valuation_date_gap_days, 180)
-        self.assertIn("meaningful, and reasonably fresh", describe_reverse_dcf_status(m))
+        description = describe_reverse_dcf_status(m)
+        self.assertIn(f"{m.valuation_date_gap_days} day", description)
+        # Round-2 correction: no fixed day-count threshold classifies this
+        # as "fresh"/"current" -- the description reports the fact only.
+        self.assertNotIn("fresh", description.lower())
+        self.assertNotIn("current", description.lower())
+        self.assertNotIn("stale", description.lower())
 
 
-class StaleSolvedReverseDCFTests(unittest.TestCase):
+class LargeValuationDateGapReverseDCFTests(unittest.TestCase):
     """The SMG-style case named explicitly in the kickoff instruction: a
     SOLVED, meaningful result whose fundamentals snapshot is ~800 days
-    older than the market price used must remain visibly STALE once
-    wrapped in an ExpectationsMap -- never silently presented as current."""
+    older than the market price used. Round-2 correction: this module
+    reports that gap as a FACT (day count), never as a "stale"/"current"
+    semantic classification -- materiality depends on issuer reporting
+    cadence, delinquency, and accounting period type, none of which this
+    module has visibility into. `treated_as_meaningful_market_expectation`
+    is untouched by the size of the gap: it reflects only the real
+    ExpectationsInterpretation's identifiability/applicability, never an
+    independent freshness judgment invented by ExpectationsMap itself."""
 
-    def test_stale_solved_gap_remains_visibly_stale(self) -> None:
+    def test_large_gap_is_reported_as_a_fact_not_a_classification(self) -> None:
         bundle = new_hypothesis_bundle(lambda inputs: _HYP_OUTPUT)
         gap = solve_gap_with_dates(
             bundle, fundamentals_effective_at=utc(2022, 12, 31), fundamentals_publicly_available_at=utc(2023, 2, 1),
@@ -120,11 +132,50 @@ class StaleSolvedReverseDCFTests(unittest.TestCase):
         m = _map_from_interpretation(bundle, "map-stale", interpretation, gap, as_of_time=utc(2025, 3, 5), detected_at=utc(2025, 3, 5), ingested_at=utc(2025, 3, 5), recorded_at=utc(2025, 3, 5))
         bundle["expectations_maps"].add(m)
 
+        # The gap remains VISIBLE as structured metadata, unconverted...
+        self.assertGreater(m.valuation_date_gap_days, 700)
+        # ...and treated_as_meaningful_market_expectation is untouched by
+        # its size -- it comes only from the real Interpretation, which
+        # this large gap never influenced.
         self.assertTrue(m.treated_as_meaningful_market_expectation)
-        self.assertGreater(m.valuation_date_gap_days, 180)
+        self.assertEqual(m.treated_as_meaningful_market_expectation, interpretation.treated_as_meaningful_market_expectation)
+
         description = describe_reverse_dcf_status(m)
-        self.assertIn("STALE", description)
         self.assertIn("SOLVED", description)
+        self.assertIn(f"{gap.valuation_date_gap_days} day", description)
+        # No semantic staleness classification anywhere in the description.
+        self.assertNotIn("STALE", description)
+        self.assertNotIn("stale", description.lower())
+        self.assertNotIn("current", description.lower())
+        self.assertNotIn("fresh", description.lower())
+
+    def test_no_fixed_day_threshold_changes_classification_behavior(self) -> None:
+        """A gap just under, at, and just over the OLD 180-day cutoff must
+        all be described identically in shape -- purely factual, with no
+        branch in the code keyed to any day count."""
+        bundle = new_hypothesis_bundle(lambda inputs: _HYP_OUTPUT)
+        for day_offset, label in ((10, "short"), (180, "at-old-cutoff"), (400, "long")):
+            fundamentals_at = utc(2025, 1, 1) - dt.timedelta(days=day_offset)
+            gap = solve_gap_with_dates(
+                bundle, company_id=f"COMPANY-{label}", security_id=f"SEC-{label}",
+                fundamentals_effective_at=fundamentals_at, fundamentals_publicly_available_at=fundamentals_at + dt.timedelta(days=5),
+                price_date=dt.date(2025, 1, 1), price_publicly_available_at=utc(2025, 1, 1, 21), as_of=utc(2025, 1, 2),
+                model_applicability_assessment=True, model_applicability_rationale="Mature company.",
+            )
+            interpretation = make_expectations_interpretation(
+                bundle, f"interp-{label}", gap, as_of_time=utc(2025, 1, 3),
+                company_id=gap.company_id, security_id=gap.security_id,
+            )
+            m = _map_from_interpretation(
+                bundle, f"map-{label}", interpretation, gap,
+                company_id=gap.company_id, security_id=gap.security_id,
+                as_of_time=utc(2025, 1, 5), detected_at=utc(2025, 1, 5), ingested_at=utc(2025, 1, 5), recorded_at=utc(2025, 1, 5),
+            )
+            bundle["expectations_maps"].add(m)
+            description = describe_reverse_dcf_status(m)
+            self.assertIn(f"{m.valuation_date_gap_days} day", description, msg=label)
+            self.assertNotIn("stale", description.lower(), msg=label)
+            self.assertNotIn("fresh", description.lower(), msg=label)
 
 
 class InapplicableReverseDCFTests(unittest.TestCase):
