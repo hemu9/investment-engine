@@ -24,6 +24,7 @@ from investment_engine.research.alternative_hypothesis_analyst import (
 )
 from tests.research.alternative_hypothesis_fixtures import (
     add_fact_claim,
+    make_causal_analysis,
     make_expectations_interpretation,
     new_hypothesis_bundle,
     solve_gap_with_dates,
@@ -56,10 +57,11 @@ def _output(hypotheses=None, unknowns=None):
     return {"hypotheses": hypotheses or [], "unknowns": unknowns or []}
 
 
-def _generate(bundle, *, claims=(), expectations_interpretation=None, change_context=(), as_of=None, run_id="run-1", **overrides):
+def _generate(bundle, *, claims=(), expectations_interpretation=None, change_context=(), adversarial_challenges=(), as_of=None, run_id="run-1", **overrides):
     kwargs = dict(
         company_id="COMPANY-1", security_id="SEC-1", claims=claims,
         expectations_interpretation=expectations_interpretation, change_context=change_context,
+        adversarial_challenges=adversarial_challenges,
         as_of=as_of or utc(2025, 3, 5), detected_at=as_of or utc(2025, 3, 5),
         run_id=run_id, methodology_version="methodology_v2.2",
     )
@@ -361,6 +363,73 @@ class DeterminismTests(unittest.TestCase):
         result1 = _generate(bundle1, run_id="run-Z")
         result2 = _generate(bundle2, run_id="run-Z")
         self.assertEqual(result1.hypotheses[0].hypothesis_id, result2.hypotheses[0].hypothesis_id)
+
+
+class AdversarialChallengeLinkageTests(unittest.TestCase):
+    """Round-2 hardening: an AlternativeHypothesis must be able to cite a
+    real, prior AdversarialChallenge as supporting context -- this was
+    previously schema-complete (`supporting_adversarial_challenge_ids` on
+    `AlternativeHypothesis` itself) but unreachable from the Analyst,
+    which always hardcoded it to `()`."""
+
+    def _real_challenge(self, bundle):
+        claim = add_fact_claim(bundle, "CLAIM-EDGE", "DOC-EDGE", "New contract signed.", publicly_available_at=utc(2025, 1, 1))
+        analysis = make_causal_analysis(bundle, "analysis-1", evidence_claim_id="CLAIM-EDGE", as_of_time=utc(2025, 1, 2))
+        bundle["adversarial_analyst"]._semantic_fn = lambda inputs: {"challenges": [{
+            "target_edge_id": "EDGE-1", "challenge_type": "ALTERNATIVE_CAUSE",
+            "challenge_text": "The orders increase may reflect pull-forward, not durable demand.",
+            "challenged_assumption": "The orders increase represents durable demand.",
+            "alternative_explanation": "Customers pulled forward orders ahead of an announced price increase.",
+            "evidence_status": "UNVERIFIED_HYPOTHESIS",
+        }], "unknowns": []}
+        result = bundle["adversarial_analyst"].challenge(
+            analysis, claims=[claim], as_of=utc(2025, 1, 3), detected_at=utc(2025, 1, 3),
+            run_id="chal-run", methodology_version="methodology_v2.2", **_MODEL_KWARGS,
+        )
+        return claim, result.challenges[0]
+
+    def test_hypothesis_can_cite_a_real_adversarial_challenge(self) -> None:
+        bundle = new_hypothesis_bundle(lambda inputs: _output())
+        claim, challenge = self._real_challenge(bundle)
+
+        bundle["hypothesis_analyst"]._semantic_fn = lambda inputs: _output([
+            _hyp(supporting_adversarial_challenge_ids=[challenge.challenge_id])
+        ])
+        result = _generate(bundle, claims=[claim], adversarial_challenges=[challenge], as_of=utc(2025, 1, 4))
+
+        self.assertEqual(len(result.hypotheses), 1)
+        self.assertEqual(result.hypotheses[0].supporting_adversarial_challenge_ids, (challenge.challenge_id,))
+
+    def test_invented_challenge_id_is_filtered_but_hypothesis_survives(self) -> None:
+        bundle = new_hypothesis_bundle(lambda inputs: _output([
+            _hyp(supporting_adversarial_challenge_ids=["GHOST-CHALLENGE"])
+        ]))
+        result = _generate(bundle)
+
+        self.assertEqual(len(result.hypotheses), 1)
+        self.assertEqual(result.hypotheses[0].supporting_adversarial_challenge_ids, ())
+        reasons = {r.reason for r in result.rejected_items}
+        self.assertIn(AlternativeHypothesisRejectionReason.INVENTED_CHALLENGE_ID, reasons)
+
+    def test_company_mismatched_challenge_is_rejected_eagerly(self) -> None:
+        bundle = new_hypothesis_bundle(lambda inputs: _output())
+        claim = add_fact_claim(bundle, "CLAIM-EDGE-2", "DOC-EDGE-2", "New contract signed.", publicly_available_at=utc(2025, 1, 1), company_id="OTHER-COMPANY", security_id="OTHER-SEC")
+        analysis = make_causal_analysis(bundle, "analysis-2", company_id="OTHER-COMPANY", security_id="OTHER-SEC", evidence_claim_id="CLAIM-EDGE-2", as_of_time=utc(2025, 1, 2))
+        bundle["adversarial_analyst"]._semantic_fn = lambda inputs: {"challenges": [{
+            "target_edge_id": "EDGE-1", "challenge_type": "ALTERNATIVE_CAUSE",
+            "challenge_text": "The orders increase may reflect pull-forward, not durable demand.",
+            "challenged_assumption": "The orders increase represents durable demand.",
+            "alternative_explanation": "Customers pulled forward orders.",
+            "evidence_status": "UNVERIFIED_HYPOTHESIS",
+        }], "unknowns": []}
+        result = bundle["adversarial_analyst"].challenge(
+            analysis, claims=[claim], as_of=utc(2025, 1, 3), detected_at=utc(2025, 1, 3),
+            run_id="chal-run-2", methodology_version="methodology_v2.2", **_MODEL_KWARGS,
+        )
+        challenge = result.challenges[0]
+
+        with self.assertRaises(AlternativeHypothesisValidationError):
+            _generate(bundle, adversarial_challenges=[challenge], as_of=utc(2025, 1, 4))
 
 
 if __name__ == "__main__":

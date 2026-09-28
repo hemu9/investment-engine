@@ -15,10 +15,18 @@ applied one hop further): `treated_as_meaningful_market_expectation`,
 `ExpectationsGap` (reached via the cited `ExpectationsInterpretation`)
 and RE-VERIFIED against it at repository storage time -- an
 `ExpectationsMap` can never claim a fresher or more meaningful valuation
-signal than the real Phase 4 record actually supports. A stale `SOLVED`
-result (e.g. 818 days between the fundamentals snapshot and the market
-price used) is carried forward explicitly as `valuation_date_gap_days`,
-never laundered into an unqualified "SOLVED, therefore current" claim.
+signal than the real Phase 4 record actually supports. A large gap
+between the fundamentals snapshot and the market price used (e.g. 818
+days) is carried forward explicitly as `valuation_date_gap_days`, never
+laundered into an unqualified "SOLVED, therefore current" claim -- and,
+per the Round-2 correction below, never classified as "stale" or "fresh"
+by this module either. Whether a given gap is material depends on the
+issuer's reporting cadence, delinquency, accounting period type, and
+whether a newer point-in-time filing exists -- none of which this module
+has visibility into. `describe_reverse_dcf_status()` reports the gap as
+a plain fact (days) and stops there; a fixed day-count threshold (an
+earlier version of this module used 180 days) is not justified by the
+methodology and has been removed.
 
 Purely an AGGREGATOR of already-existing, already-validated objects
 (`ExpectationsInterpretation`, `ResearchSynthesis`, `AlternativeHypothesis`)
@@ -136,10 +144,18 @@ def describe_reverse_dcf_status(expectations_map: ExpectationsMap) -> str:
     """A plain, deterministic, always-accurate human-readable summary of
     what ReverseDCF does and does not establish for this map -- computed
     fresh from the map's own verified fields every time, never itself a
-    stored field that could drift out of sync with them. This is the
-    direct mechanism for "a stale SOLVED result must remain visibly stale
-    downstream": the staleness is arithmetic on `valuation_date_gap_days`,
-    never prose someone forgot to update.
+    stored field that could drift out of sync with them.
+
+    Round-2 correction: this function reports `valuation_date_gap_days`
+    as a FACT ("the valuation snapshot is N day(s) older than the market
+    date used"), never as a semantic classification such as "stale" or
+    "fresh"/"current." An earlier version applied a fixed 180-day cutoff;
+    that threshold was not justified by the methodology -- freshness
+    materiality depends on the issuer's reporting cadence, delinquency,
+    accounting period type, and whether a newer point-in-time filing
+    exists, none of which this function has visibility into. Deciding
+    whether a given gap matters is left to the caller (or a future,
+    issuer-cadence-aware component), never asserted here.
     """
     if expectations_map.expectations_interpretation_id is None:
         return "ReverseDCF: no interpretation available -- market expectations were not derived from Phase 4 for this map."
@@ -152,12 +168,11 @@ def describe_reverse_dcf_status(expectations_map: ExpectationsMap) -> str:
     gap_days = expectations_map.valuation_date_gap_days
     if gap_days is None:
         return f"ReverseDCF: {status}, meaningful, but no valuation-date freshness metadata was recorded."
-    if gap_days > 180:
-        return (
-            f"ReverseDCF: {status} and treated as meaningful, but the underlying fundamentals snapshot is "
-            f"{gap_days} days older than the market price used -- treat the implied assumption as STALE, not current."
-        )
-    return f"ReverseDCF: {status}, meaningful, and reasonably fresh ({gap_days} days between fundamentals and market price)."
+    return (
+        f"ReverseDCF: {status}, meaningful; the valuation snapshot is {gap_days} day(s) older than the market "
+        "date used. Materiality of this gap depends on issuer reporting cadence, filing delinquency, and "
+        "accounting period type, and is not assessed here."
+    )
 
 
 class ExpectationsMapRepository(ABC):
