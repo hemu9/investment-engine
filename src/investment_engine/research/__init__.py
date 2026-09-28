@@ -163,6 +163,28 @@ from investment_engine.research.research_synthesizer import (
     SynthesisRejectionReason,
 )
 from investment_engine.research.research_synthesizer import RejectedItem as SynthesisRejectedItem
+from investment_engine.research.alternative_hypothesis import (
+    AlternativeHypothesis,
+    AlternativeHypothesisRepository,
+    AlternativeHypothesisStatus,
+    InMemoryAlternativeHypothesisRepository,
+)
+from investment_engine.research.alternative_hypothesis_analyst import (
+    STRUCTURAL_QUESTIONS,
+    AlternativeHypothesisAnalyst,
+    AlternativeHypothesisGenerationInputs,
+    AlternativeHypothesisGenerationResult,
+    AlternativeHypothesisRejectionReason,
+    AlternativeHypothesisSemanticFn,
+    AlternativeHypothesisValidationError,
+)
+from investment_engine.research.alternative_hypothesis_analyst import RejectedItem as AlternativeHypothesisRejectedItem
+from investment_engine.research.expectations_map import (
+    ExpectationsMap,
+    ExpectationsMapRepository,
+    InMemoryExpectationsMapRepository,
+    describe_reverse_dcf_status,
+)
 
 __all__ = [
     "EvidenceReference",
@@ -281,4 +303,20 @@ __all__ = [
     "ResearchSynthesisSemanticFn",
     "SynthesisRejectionReason",
     "SynthesisRejectedItem",
+    "AlternativeHypothesis",
+    "AlternativeHypothesisStatus",
+    "AlternativeHypothesisRepository",
+    "InMemoryAlternativeHypothesisRepository",
+    "STRUCTURAL_QUESTIONS",
+    "AlternativeHypothesisValidationError",
+    "AlternativeHypothesisSemanticFn",
+    "AlternativeHypothesisGenerationInputs",
+    "AlternativeHypothesisRejectionReason",
+    "AlternativeHypothesisRejectedItem",
+    "AlternativeHypothesisGenerationResult",
+    "AlternativeHypothesisAnalyst",
+    "ExpectationsMap",
+    "ExpectationsMapRepository",
+    "InMemoryExpectationsMapRepository",
+    "describe_reverse_dcf_status",
 ]
