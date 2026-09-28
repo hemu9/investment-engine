@@ -889,6 +889,30 @@ class ReverseDCFEngine:
         market_price = assumptions.market_price_override if assumptions.market_price_override is not None else price_obs.close_price
         market_price_source_id = price_obs.observation_id if (price_obs is not None and assumptions.market_price_override is None) else None
 
+        # Valuation-date freshness metadata (docs/VALUATION_DATE_FRESHNESS_AUDIT.md):
+        # revenue_obs/net_debt_obs/shares_obs share one effective_at by
+        # construction whenever they are real (non-overridden) observations
+        # (the joint snapshot search above), so any one of them anchors the
+        # accounting period this evaluation actually rests on; None only
+        # when every fundamental was overridden (a pure hypothetical
+        # evaluation with no real accounting period at all).
+        fundamentals_effective_at = next(
+            (obs.effective_at for obs in (revenue_obs, net_debt_obs, shares_obs) if obs is not None), None
+        )
+        # PriceObservation.trading_date is a plain dt.date; converted to a
+        # timezone-aware midnight-UTC datetime for the same reason
+        # `_period_effective_at` (market_data.py) already converts XBRL
+        # period-end date strings the identical way -- an existing, not a
+        # new, convention for representing a date as an effective_at.
+        market_price_effective_at = (
+            dt.datetime.combine(price_obs.trading_date, dt.time.min, tzinfo=dt.timezone.utc)
+            if price_obs is not None else None
+        )
+        valuation_date_gap_days: Optional[int] = None
+        if fundamentals_effective_at is not None:
+            reference_date = market_price_effective_at if market_price_effective_at is not None else as_of
+            valuation_date_gap_days = (reference_date - fundamentals_effective_at).days
+
         def value_fn(x: float, *, override_assumptions: ReverseDCFAssumptions = assumptions) -> float:
             return _value_for_target(
                 x, target_variable=override_assumptions.target_variable, base_revenue=base_revenue,
@@ -913,6 +937,9 @@ class ReverseDCFEngine:
             evidence=evidence_so_far, uncertainty=diagnostics, solved_x=solved_x,
             base_revenue=base_revenue, net_debt=net_debt, diluted_shares=diluted_shares,
             sensitivity_ranges=sensitivity_ranges,
+            fundamentals_effective_at=fundamentals_effective_at,
+            market_price_effective_at=market_price_effective_at,
+            valuation_date_gap_days=valuation_date_gap_days,
         )
 
     def _compute_sensitivity(
@@ -977,6 +1004,9 @@ class ReverseDCFEngine:
         net_debt: Optional[float] = None,
         diluted_shares: Optional[float] = None,
         sensitivity_ranges: tuple[SensitivityPoint, ...] = (),
+        fundamentals_effective_at: Optional[dt.datetime] = None,
+        market_price_effective_at: Optional[dt.datetime] = None,
+        valuation_date_gap_days: Optional[int] = None,
     ) -> ExpectationsGap:
         self._seq += 1
         gap_id = f"{self._run_id}-gap-{self._seq}"
@@ -1060,6 +1090,9 @@ class ReverseDCFEngine:
             gap_status=gap_status,
             data_health_status=data_health_status,
             identifiability=identifiability,
+            fundamentals_effective_at=fundamentals_effective_at,
+            market_price_effective_at=market_price_effective_at,
+            valuation_date_gap_days=valuation_date_gap_days,
         )
         self._expectations_gaps.add(gap)
         return gap
