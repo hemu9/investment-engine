@@ -106,6 +106,13 @@ from investment_engine.thesis_watch.head_selection import select_current_thesis_
 from investment_engine.thesis_watch.resolution_integration import ThesisWatchResolutionIntegration
 from investment_engine.thesis_watch.review_service import ExpectedEventResolutionOutcome, ExpectedEventReviewService
 from investment_engine.thesis_watch.attention_queue import AttentionQueueItem, AttentionSeverity, attention_queue
+from investment_engine.thesis_watch.daily_brief import (
+    DailyAttentionBrief,
+    DailyAttentionItem,
+    OpenResearchItem,
+    build_daily_attention_brief,
+    render_daily_attention_brief,
+)
 
 __all__ = [
     "InMemoryThesisWatchEvaluationRepository",
@@ -126,4 +133,9 @@ __all__ = [
     "AttentionSeverity",
     "AttentionQueueItem",
     "attention_queue",
+    "OpenResearchItem",
+    "DailyAttentionItem",
+    "DailyAttentionBrief",
+    "build_daily_attention_brief",
+    "render_daily_attention_brief",
 ]
