@@ -22,18 +22,23 @@ module reuses that same ordering and introduces no new one of its own
 This module itself introduces NO new persisted schema either -- see
 below.
 
-**Relationship to §31 Research Queue.** No `ResearchQuestion`-shaped
-object exists anywhere in this codebase yet (confirmed by direct
-search) -- §31 is spec-only. Per the task's own explicit instruction
-("do not automatically persist a new one unless the existing methodology
-explicitly authorizes it"), this module does NOT invent or persist one.
-`open_research_items` is a plain, caller-supplied `Sequence[OpenResearchItem]`
-(default empty) -- a composition point, not a new store: a future §31
-producer can hand its own already-computed items to this function
-without this module ever owning, storing, or deriving them itself. Every
-test in this suite that exercises this section constructs an
-`OpenResearchItem` directly, exactly as an external, not-yet-built
-producer eventually would.
+**Relationship to §31 Research Queue.** A narrow, purely-derived §31
+producer now exists (`thesis_watch.research_queue.research_queue()`,
+scoped to three already-approved structural facts -- see that module's
+own docstring for the full methodology-compatibility reasoning and the
+one source it explicitly declines to generate). This module wires it in
+automatically: `derived_research_questions` is populated by calling it
+with the same repositories/collaborators this function already receives,
+whenever `thesis_watch_evaluations` is supplied (it always is). Callers
+no longer need to construct these by hand. `open_research_items` remains
+a SEPARATE, plain, caller-supplied `Sequence[OpenResearchItem]` (default
+empty) for externally-sourced questions this module cannot derive
+itself (e.g. a genuinely open-ended research candidate with no
+structural Thesis Watch/variant-perception artifact behind it yet) --
+the two are never merged into one field, since they carry different
+provenance guarantees (derived-and-reproducible vs. caller-asserted).
+`render_daily_attention_brief()` shows both under one "Open Research"
+heading for a reader, without conflating their underlying types.
 
 **Composition, not duplication.** This entire module is a thin
 re-organizer over `thesis_watch.attention_queue.attention_queue()`
@@ -66,6 +71,7 @@ from investment_engine.thesis.thesis_version import ThesisVersionRepository
 from investment_engine.thesis.variant_perception import ThesisVariantPerceptionAssessmentRepository
 from investment_engine.thesis_watch.attention_queue import AttentionQueueItem, AttentionSeverity, attention_queue
 from investment_engine.thesis_watch.evaluation import ThesisWatchEvaluationRepository, ThesisWatchSignalType
+from investment_engine.thesis_watch.research_queue import ResearchQuestion, research_queue
 
 __all__ = ["OpenResearchItem", "DailyAttentionItem", "DailyAttentionBrief", "build_daily_attention_brief", "render_daily_attention_brief"]
 
@@ -126,6 +132,7 @@ class DailyAttentionBrief:
     thesis_or_decision_items: tuple[DailyAttentionItem, ...]
     ambiguous_evidence_items: tuple[DailyAttentionItem, ...]
     addressed_items: tuple[DailyAttentionItem, ...]
+    derived_research_questions: tuple[ResearchQuestion, ...]
     open_research_items: tuple[OpenResearchItem, ...]
 
     def __post_init__(self) -> None:
@@ -133,6 +140,7 @@ class DailyAttentionBrief:
         object.__setattr__(self, "thesis_or_decision_items", tuple(self.thesis_or_decision_items))
         object.__setattr__(self, "ambiguous_evidence_items", tuple(self.ambiguous_evidence_items))
         object.__setattr__(self, "addressed_items", tuple(self.addressed_items))
+        object.__setattr__(self, "derived_research_questions", tuple(self.derived_research_questions))
         object.__setattr__(self, "open_research_items", tuple(self.open_research_items))
 
 
@@ -221,6 +229,16 @@ def build_daily_attention_brief(
     if holdings_only:
         queue_items = tuple(i for i in queue_items if i.company_id in held_companies)
 
+    derived_questions = research_queue(
+        as_of=as_of, company_id=None if holdings_only else company_id, mode=mode,
+        thesis_versions=thesis_versions, thesis_watch_evaluations=thesis_watch_evaluations,
+        human_decisions=human_decisions, decision_thesis_contexts=decision_thesis_contexts,
+        resolutions=resolutions, original_expected_event_ids=original_expected_event_ids,
+        variant_perception_assessments=variant_perception_assessments,
+    )
+    if holdings_only:
+        derived_questions = tuple(q for q in derived_questions if q.company_id in held_companies)
+
     thesis_or_decision: list[DailyAttentionItem] = []
     ambiguous: list[DailyAttentionItem] = []
     addressed: list[DailyAttentionItem] = []
@@ -242,6 +260,7 @@ def build_daily_attention_brief(
         thesis_or_decision_items=tuple(thesis_or_decision),
         ambiguous_evidence_items=tuple(ambiguous),
         addressed_items=tuple(addressed),
+        derived_research_questions=derived_questions,
         open_research_items=tuple(open_research_items),
     )
 
@@ -267,7 +286,12 @@ def render_daily_attention_brief(brief: DailyAttentionBrief) -> str:
 
     _render_section("Thesis / Decision Attention", brief.thesis_or_decision_items)
     _render_section("Evidence Ambiguity", brief.ambiguous_evidence_items)
-    lines.append(f"\nOpen Research ({len(brief.open_research_items)})")
+    lines.append(f"\nOpen Research ({len(brief.derived_research_questions) + len(brief.open_research_items)})")
+    for question in brief.derived_research_questions:
+        lines.append(f"  - [{question.company_id}] ({question.source_type.value}) {question.question}")
+        if question.decision_linked:
+            lines.append(f"      Decision(s): {', '.join(question.linked_decision_ids)}")
+        lines.append(f"      Evidence needed: {question.evidence_needed}")
     for research_item in brief.open_research_items:
         lines.append(f"  - [{research_item.company_id}] {research_item.candidate}: {research_item.next_question}")
     _render_section("Already Addressed", brief.addressed_items)

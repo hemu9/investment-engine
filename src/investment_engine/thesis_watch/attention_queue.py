@@ -96,7 +96,7 @@ from investment_engine.thesis.thesis_version import ThesisVersionRepository
 from investment_engine.thesis_watch.evaluation import ThesisWatchEvaluation, ThesisWatchEvaluationRepository, ThesisWatchOutcome, ThesisWatchReasonCode, ThesisWatchSignalType
 from investment_engine.thesis_watch.head_selection import select_current_thesis_heads
 
-__all__ = ["AttentionSeverity", "AttentionQueueItem", "attention_queue"]
+__all__ = ["AttentionSeverity", "AttentionQueueItem", "attention_queue", "decision_linkage_for_thesis_version"]
 
 
 class AttentionSeverity(Enum):
@@ -179,10 +179,16 @@ def _reason_text(*, signal_type: ThesisWatchSignalType, reason_code: ThesisWatch
     return base
 
 
-def _decision_linkage(
+def decision_linkage_for_thesis_version(
     thesis_version_id: str, company_id: str, *, human_decisions: HumanDecisionRepository,
     decision_thesis_contexts: Optional[DecisionThesisContextRepository], as_of: dt.datetime,
 ) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Every `HumanDecision` whose own `current_thesis_version_id` matches
+    `thesis_version_id`, PIT-valid as of `as_of`, plus each one's
+    `DecisionThesisContext` id when one exists -- a small, shared,
+    public helper (this module's own use, and
+    `thesis_watch.research_queue`'s own identical need) so the two
+    modules never re-derive the same structural fact two different ways."""
     decisions = [
         d for d in human_decisions.for_company(company_id)
         if d.current_thesis_version_id == thesis_version_id and d.recorded_at <= as_of
@@ -289,7 +295,7 @@ def attention_queue(
         linked_decision_ids: set = set()
         linked_context_ids: set = set()
         for thesis_version_id in affected_thesis_ids:
-            decision_ids, context_ids = _decision_linkage(
+            decision_ids, context_ids = decision_linkage_for_thesis_version(
                 thesis_version_id, group["company_id"], human_decisions=human_decisions,
                 decision_thesis_contexts=decision_thesis_contexts, as_of=as_of,
             )

@@ -105,7 +105,13 @@ from investment_engine.thesis_watch.evaluation import (
 from investment_engine.thesis_watch.head_selection import select_current_thesis_heads
 from investment_engine.thesis_watch.resolution_integration import ThesisWatchResolutionIntegration
 from investment_engine.thesis_watch.review_service import ExpectedEventResolutionOutcome, ExpectedEventReviewService
-from investment_engine.thesis_watch.attention_queue import AttentionQueueItem, AttentionSeverity, attention_queue
+from investment_engine.thesis_watch.attention_queue import (
+    AttentionQueueItem,
+    AttentionSeverity,
+    attention_queue,
+    decision_linkage_for_thesis_version,
+)
+from investment_engine.thesis_watch.research_queue import ResearchQuestion, ResearchQuestionSourceType, research_queue
 from investment_engine.thesis_watch.daily_brief import (
     DailyAttentionBrief,
     DailyAttentionItem,
@@ -133,6 +139,10 @@ __all__ = [
     "AttentionSeverity",
     "AttentionQueueItem",
     "attention_queue",
+    "decision_linkage_for_thesis_version",
+    "ResearchQuestionSourceType",
+    "ResearchQuestion",
+    "research_queue",
     "OpenResearchItem",
     "DailyAttentionItem",
     "DailyAttentionBrief",
