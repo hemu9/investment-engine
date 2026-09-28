@@ -77,6 +77,19 @@ REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE = {
     ]},
 }
 
+# Merck & Co.'s real WeightedAverageNumberOfDilutedSharesOutstanding for the
+# exact same two real filings/periods as REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE
+# above -- used to confirm the diluted-shares duration classifier (ANNUAL vs
+# QUARTER) works identically to REVENUE's, per
+# docs/DILUTED_SHARES_SEMANTICS_AUDIT.md.
+REAL_DILUTED_SHARES_ANNUAL_AND_QUARTERLY_RESPONSE = {
+    "cik": 310158, "taxonomy": "us-gaap", "tag": "WeightedAverageNumberOfDilutedSharesOutstanding", "entityName": "Merck & Co., Inc.",
+    "units": {"shares": [
+        {"start": "2025-01-01", "end": "2025-12-31", "val": 2507000000, "accn": "0000310158-26-000063", "fy": 2025, "fp": "FY", "form": "10-K", "filed": "2026-02-24"},
+        {"start": "2026-01-01", "end": "2026-03-31", "val": 2472000000, "accn": "0001628280-26-029802", "fy": 2026, "fp": "Q1", "form": "10-Q", "filed": "2026-05-04"},
+    ]},
+}
+
 # Merck & Co.'s real Q2 FY2026 10-Q: a quarter-only fact (90 days) AND a
 # year-to-date fact (181 days) sharing the exact same accession and the
 # exact same period end date (2026-06-30) -- the real collision
@@ -583,11 +596,22 @@ class XbrlMetricIngestionTests(unittest.TestCase):
         same_period = bundle["metric_observations"].research_as_of("DILUTED_SHARES_OUTSTANDING", "MRK", utc(2030, 1, 1))
         self.assertEqual(same_period, ())
 
-    def test_diluted_shares_instant_fact_routes_unchanged(self) -> None:
-        # An INSTANT fact (no `start` at all, e.g. the real
-        # dei:EntityCommonStockSharesOutstanding fallback) is a raw share
-        # count, not a period-averaged figure -- no quarter/YTD collision
-        # risk at all, routed exactly as before.
+
+class DilutedSharesSemanticsTests(unittest.TestCase):
+    """docs/DILUTED_SHARES_SEMANTICS_AUDIT.md: `dei:EntityCommonStockSharesOutstanding`
+    (a BASIC, INSTANT, cover-page-dated count) is not a genuine substitute
+    for `us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding` (a
+    DILUTED, DURATION, fiscal-period-matched count) -- ReverseDCF's
+    `equity_value / diluted_shares` divides an equity value by a share
+    count that must be on the same diluted, per-period basis as the
+    revenue/net_debt it is compared against. DILUTED_SHARES_CONCEPTS was
+    narrowed to the single genuine concept; these tests prove the excluded
+    concept can never re-enter as a silent substitute."""
+
+    def test_basic_instant_shares_are_not_ingested_as_diluted_duration_shares(self) -> None:
+        # dei:EntityCommonStockSharesOutstanding is no longer a member of
+        # DILUTED_SHARES_CONCEPTS at all -- even if a caller supplies it,
+        # it must not be silently absorbed as DILUTED_SHARES_OUTSTANDING.
         bundle = _new_bundle()
         instant_shares_response = {
             "cik": 320193, "taxonomy": "dei", "tag": "EntityCommonStockSharesOutstanding",
@@ -601,9 +625,124 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
-        self.assertEqual(len(result.observations), 1)
-        self.assertEqual(result.observations[0].metric_id, "DILUTED_SHARES_OUTSTANDING")
-        self.assertEqual(result.observations[0].reported_value, 889292000.0)
+        self.assertEqual(result.observations, ())
+        self.assertTrue(
+            any(s.startswith("DILUTED_SHARES_OUTSTANDING: no concept") for s in result.skipped), result.skipped,
+        )
+        self.assertEqual(bundle["metric_observations"].research_as_of("DILUTED_SHARES_OUTSTANDING", "AAPL", utc(2030, 1, 1)), ())
+
+    def test_weighted_average_diluted_shares_retain_correct_annual_and_quarterly_classification(self) -> None:
+        # The identical real MRK FY2025-annual/Q1-FY2026-quarterly split
+        # REVENUE already demonstrates, now confirmed for the sole
+        # remaining DILUTED_SHARES_CONCEPTS member: real diluted-share
+        # duration facts still classify correctly with the DEI concept
+        # gone.
+        bundle = _new_bundle()
+        result = metric_observations_from_xbrl_facts(
+            company_id="MRK", cik=310158,
+            concept_responses={
+                ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): REAL_DILUTED_SHARES_ANNUAL_AND_QUARTERLY_RESPONSE,
+            },
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        self.assertEqual([s for s in result.skipped if s.startswith("DILUTED_SHARES_OUTSTANDING")], [])
+        annual = [o for o in result.observations if o.metric_id == "DILUTED_SHARES_OUTSTANDING"]
+        quarterly = [o for o in result.observations if o.metric_id == "DILUTED_SHARES_OUTSTANDING_QUARTERLY"]
+        self.assertEqual(len(annual), 1)
+        self.assertEqual(len(quarterly), 1)
+        self.assertEqual(annual[0].reported_value, 2507000000.0)
+        self.assertEqual(annual[0].effective_at, utc(2025, 12, 31))
+        self.assertEqual(annual[0].category, MetricValueCategory.FACT)
+        self.assertEqual(quarterly[0].reported_value, 2472000000.0)
+        self.assertEqual(quarterly[0].effective_at, utc(2026, 3, 31))
+        self.assertEqual(result.concepts_used["DILUTED_SHARES_OUTSTANDING"], "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding")
+
+    def test_pit_cutoff_hides_a_future_diluted_shares_fact(self) -> None:
+        bundle = _new_bundle()
+        metric_observations_from_xbrl_facts(
+            company_id="MRK", cik=310158,
+            concept_responses={
+                ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): REAL_DILUTED_SHARES_ANNUAL_AND_QUARTERLY_RESPONSE,
+            },
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        # The FY2025 10-K's real acceptance instant.
+        annual_filed_at = REAL_ACCEPTED_AT["0000310158-26-000063"]
+        before = annual_filed_at - dt.timedelta(seconds=1)
+        after = annual_filed_at + dt.timedelta(seconds=1)
+        self.assertEqual(bundle["metric_observations"].research_as_of("DILUTED_SHARES_OUTSTANDING", "MRK", before), ())
+        visible_after = bundle["metric_observations"].research_as_of("DILUTED_SHARES_OUTSTANDING", "MRK", after)
+        self.assertEqual(len(visible_after), 1)
+        self.assertEqual(visible_after[0].reported_value, 2507000000.0)
+
+    def test_concept_ordering_cannot_change_semantic_share_type(self) -> None:
+        # Even if a caller supplies the excluded instant/basic concept
+        # ALONGSIDE the real duration/diluted concept, in either dict
+        # insertion order, only the duration concept's fact becomes
+        # DILUTED_SHARES_OUTSTANDING.
+        instant_shares_response = {
+            "cik": 320193, "taxonomy": "dei", "tag": "EntityCommonStockSharesOutstanding",
+            "units": {"shares": [{"end": "2007-09-29", "val": 889292000, "accn": "0001193125-09-214859"}]},
+        }
+        duration_response = {
+            "cik": 320193, "taxonomy": "us-gaap", "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+            "units": {"shares": [{"start": "2025-01-01", "end": "2025-12-31", "val": 2507000000, "accn": "0000310158-26-000063"}]},
+        }
+        orderings = (
+            {
+                ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): duration_response,
+                ("dei", "EntityCommonStockSharesOutstanding"): instant_shares_response,
+            },
+            {
+                ("dei", "EntityCommonStockSharesOutstanding"): instant_shares_response,
+                ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): duration_response,
+            },
+        )
+        for concept_responses in orderings:
+            bundle = _new_bundle()
+            result = metric_observations_from_xbrl_facts(
+                company_id="MIXED", cik=999994, concept_responses=concept_responses,
+                filing_accepted_at=REAL_ACCEPTED_AT,
+                documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+                run_id="r", methodology_version="methodology_v2.4",
+                ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+            )
+            self.assertEqual(len(result.observations), 1, concept_responses)
+            self.assertEqual(result.observations[0].reported_value, 2507000000.0)
+            self.assertEqual(
+                result.concepts_used["DILUTED_SHARES_OUTSTANDING"],
+                "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+            )
+
+    def test_a_company_with_only_the_excluded_basic_instant_concept_fails_conservatively(self) -> None:
+        # A company that (like many real filers) reports ONLY the DEI
+        # cover-page instant count and never a real diluted weighted-
+        # average -- must yield no DILUTED_SHARES_OUTSTANDING observation
+        # at all (INSUFFICIENT_EVIDENCE downstream), never a fabricated
+        # substitute built from the wrong-semantics concept.
+        bundle = _new_bundle()
+        instant_only_response = {
+            "cik": 999993, "taxonomy": "dei", "tag": "EntityCommonStockSharesOutstanding",
+            "units": {"shares": [{"end": "2026-08-15", "val": 12000000, "accn": "0000999993-26-000001"}]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="ONLYINSTANT", cik=999993,
+            concept_responses={("dei", "EntityCommonStockSharesOutstanding"): instant_only_response},
+            filing_accepted_at={"0000999993-26-000001": utc(2026, 8, 16)},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        self.assertEqual(result.observations, ())
+        self.assertEqual(
+            bundle["metric_observations"].research_as_of("DILUTED_SHARES_OUTSTANDING", "ONLYINSTANT", utc(2030, 1, 1)), (),
+        )
 
 
 class RevenueConceptFamilyTests(unittest.TestCase):

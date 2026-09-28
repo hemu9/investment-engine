@@ -136,9 +136,25 @@ REVENUE_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "Revenues"),
     ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"),
 )
+# Deliberately a single-member family. `dei:EntityCommonStockSharesOutstanding`
+# was removed (docs/DILUTED_SHARES_SEMANTICS_AUDIT.md) after auditing what
+# ReverseDCF's `equity_value / diluted_shares` division actually requires:
+# a share count on the SAME diluted, per-period basis as the revenue/
+# net_debt it is compared against. `EntityCommonStockSharesOutstanding` is
+# a BASIC (not diluted) count, INSTANT as of the filing's cover-page date
+# (routinely weeks/months after the fiscal period end it would be paired
+# with) -- it fails all three of concept-family membership's own
+# requirements (economic quantity, dilution treatment, and accounting-
+# period alignment), never a genuine substitute the way REVENUE_CONCEPTS'
+# two members are for each other. Silently accepting it here previously
+# risked a silent valuation error (wrong divisor, never surfaced as a
+# conflict) rather than OPTT/SMG's fail-closed CONFLICTING_EVIDENCE. No
+# replacement/fallback concept is added in its place: a company that does
+# not report `WeightedAverageNumberOfDilutedSharesOutstanding` for the
+# matching period now correctly yields INSUFFICIENT_EVIDENCE for shares,
+# never a fabricated substitute.
 DILUTED_SHARES_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"),
-    ("dei", "EntityCommonStockSharesOutstanding"),
 )
 
 # Approved in docs/NET_DEBT_LIVE_DATA_FEASIBILITY_REVIEW.md -- expands the
@@ -369,10 +385,13 @@ def metric_observations_from_xbrl_facts(
     (DILUTED_SHARES_OUTSTANDING, the identical real collision independently
     confirmed for shares), this prevents a quarter-only and a YTD-cumulative
     fact sharing one period `end` date from colliding into a false
-    VALUE_CONFLICT downstream. An INSTANT diluted-shares fact (no `start`
-    at all, e.g. the `dei:EntityCommonStockSharesOutstanding` fallback) has
-    no such collision risk and is routed to "DILUTED_SHARES_OUTSTANDING"
-    unchanged.
+    VALUE_CONFLICT downstream. `DILUTED_SHARES_CONCEPTS` intentionally
+    excludes any INSTANT, basic-share-count concept (e.g. the DEI cover-page
+    `EntityCommonStockSharesOutstanding` fact) -- docs/DILUTED_SHARES_SEMANTICS_AUDIT.md
+    found it is neither diluted nor period-matched to the fiscal date it
+    would be paired with, so an instant fact reaching this function is
+    treated as malformed data for this family and skipped, never silently
+    accepted as a substitute.
 
     NET_DEBT is produced as a DERIVED observation (per docs/ENGINE_SPEC.md
     §3.2's Fact/Calculation distinction -- a deterministic combination of
@@ -536,14 +555,13 @@ def metric_observations_from_xbrl_facts(
     # --- DILUTED_SHARES_OUTSTANDING: every concept in the family is
     # ingested, exactly like REVENUE above (same rationale, same
     # docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md/this task's own
-    # concept-family fix). An INSTANT fact (no `start`) is a simple share
-    # count, not a period-averaged figure, and has no quarter/YTD
-    # collision risk at all, so it is routed unchanged -- but is still
-    # concept-disambiguated, since `DILUTED_SHARES_CONCEPTS` itself mixes
-    # a duration concept (`WeightedAverageNumberOfDilutedSharesOutstanding`)
-    # with an instant one (`dei:EntityCommonStockSharesOutstanding`), and
-    # both remain real, independent candidate claims for the same
-    # observation_id space.
+    # concept-family fix). Every remaining member of DILUTED_SHARES_CONCEPTS
+    # is a duration (weighted-average) fact on the SAME diluted, per-period
+    # basis (docs/DILUTED_SHARES_SEMANTICS_AUDIT.md removed the one INSTANT,
+    # basic-share-count member that was never a genuine substitute) -- an
+    # instant fact reaching here at all is malformed data for this family,
+    # never a valid alternate representation, so it is skipped exactly like
+    # any other malformed fact rather than silently accepted.
     any_shares_concept_populated = False
     for concept_pair in DILUTED_SHARES_CONCEPTS:
         facts = _facts_for(concept_pair)
@@ -551,15 +569,10 @@ def metric_observations_from_xbrl_facts(
             any_shares_concept_populated = True
         for fact in facts:
             start, end = fact.get("start"), fact.get("end")
-            if end is None:
-                skipped.append(f"DILUTED_SHARES_OUTSTANDING: malformed fact (missing end): {fact!r}")
-                continue
-            if start is None:
-                obs = _make_fact_observation(
-                    "DILUTED_SHARES_OUTSTANDING", concept_pair, fact, disambiguate_by_concept=True,
+            if start is None or end is None:
+                skipped.append(
+                    f"DILUTED_SHARES_OUTSTANDING: malformed or non-duration fact (missing start/end): {fact!r}"
                 )
-                if obs is not None:
-                    observations.append(obs)
                 continue
             period_kind = _classify_duration_kind(start, end)
             if period_kind == "ANNUAL":

@@ -901,5 +901,122 @@ class SMGRealDataValidationTests(unittest.TestCase):
         self.assertEqual(gap.gap_status, GapStatus.INSUFFICIENT_EVIDENCE)
 
 
+class DilutedSharesSemanticsEndToEndTests(unittest.TestCase):
+    """docs/DILUTED_SHARES_SEMANTICS_AUDIT.md, proven through the real,
+    unmodified ReverseDCFEngine: a company whose only share data is the
+    excluded basic/instant DEI concept must fail conservatively rather
+    than silently valuing off the wrong share quantity; a company with the
+    correct diluted/duration concept is unaffected."""
+
+    def test_a_company_with_only_basic_instant_shares_is_insufficient_evidence_not_a_fabricated_solve(self) -> None:
+        bundle = new_reverse_dcf_bundle()
+        concept_responses = dict(LIVECO_CONCEPT_RESPONSES)
+        del concept_responses[("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding")]
+        concept_responses[("dei", "EntityCommonStockSharesOutstanding")] = {
+            "units": {"shares": [{"end": "2025-02-05", "val": 95000000, "accn": "0001111111-25-000001"}]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="ONLYINSTANTCO", cik=2222229,
+            concept_responses=concept_responses,
+            filing_accepted_at=LIVECO_FILING_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=utc(2025, 2, 11), recorded_at=utc(2025, 2, 11),
+        )
+        self.assertTrue(any(s.startswith("DILUTED_SHARES_OUTSTANDING: no concept") for s in result.skipped))
+        quote_response = {
+            "chart": {"result": [{
+                "timestamp": [int(utc(2025, 2, 12, 20, 0).timestamp())],
+                "indicators": {"quote": [{"close": [20.0]}]},
+            }]},
+        }
+        price_observation_from_recent_quote(
+            quote_response, security_id="ONLYINSTANTCO",
+            documents=bundle["documents"], prices=bundle["prices"],
+            fetched_at=utc(2025, 2, 13, 4, 0), source_locator="https://query1.finance.yahoo.com/v8/finance/chart/ONLYINSTANTCO",
+        )
+
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.FCF_MARGIN,
+            lower_bound=0.0, upper_bound=0.9,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.05, fixed_fcf_margin=0.0, fixed_terminal_growth=0.02,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="ONLYINSTANTCO", security_id="ONLYINSTANTCO", as_of=utc(2025, 2, 14), assumptions=assumptions,
+        )
+        # Never a fabricated SOLVED built on the wrong share-count
+        # semantics -- missing correct share evidence blocks the whole
+        # evaluation, exactly like any other missing fundamental.
+        self.assertEqual(gap.gap_status, GapStatus.INSUFFICIENT_EVIDENCE)
+
+    def test_itp_style_real_diluted_shares_concept_still_reaches_a_coherent_solved_result(self) -> None:
+        # Real ITP data (Intra-Cellular Therapies is NOT this -- "ITP" here
+        # is the frozen-corpus ticker for Intchains Group -- the exact
+        # figures from the frozen 16-company corpus run this task's own
+        # audit re-verified): WeightedAverageNumberOfDilutedSharesOutstanding
+        # for FY2024, matching the SAME period as revenue/net_debt.
+        # Confirms this slice's DILUTED_SHARES_CONCEPTS narrowing does not
+        # disturb an already-correct, already-SOLVED corpus case.
+        bundle = new_reverse_dcf_bundle()
+        concept_responses = {
+            ("us-gaap", "Revenues"): {
+                "units": {"USD": [{"start": "2024-01-01", "end": "2024-12-31", "val": 75837943, "accn": "0001213900-25-031072"}]},
+            },
+            ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): {
+                "units": {"shares": [{"start": "2024-01-01", "end": "2024-12-31", "val": 10065920, "accn": "0001213900-25-031072"}]},
+            },
+            ("us-gaap", "LongTermDebtNoncurrent"): {
+                "units": {"USD": [{"end": "2024-12-31", "val": 1112904, "accn": "0001213900-25-031072"}]},
+            },
+            ("us-gaap", "DebtCurrent"): {
+                "units": {"USD": [{"end": "2024-12-31", "val": 3559902, "accn": "0001213900-25-031072"}]},
+            },
+            ("us-gaap", "ShortTermBorrowings"): {
+                "units": {"USD": [{"end": "2024-12-31", "val": 4451616, "accn": "0001213900-25-031072"}]},
+            },
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {
+                "units": {"USD": [{"end": "2024-12-31", "val": 6950576, "accn": "0001213900-25-031072"}]},
+            },
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="ITP", cik=1358190, concept_responses=concept_responses,
+            filing_accepted_at={"0001213900-25-031072": utc(2025, 3, 17, 21, 0, 0)},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        assert result.skipped == (), f"unexpected skips: {result.skipped}"
+        shares_obs = bundle["metric_observations"].research_as_of("DILUTED_SHARES_OUTSTANDING", "ITP", utc(2026, 9, 27))
+        self.assertEqual(len(shares_obs), 1)
+        self.assertIn("WeightedAverageNumberOfDilutedSharesOutstanding", shares_obs[0].observation_id)
+        self.assertEqual(shares_obs[0].effective_at, utc(2024, 12, 31))
+
+        quote_response = {
+            "chart": {"result": [{
+                "timestamp": [int(utc(2026, 9, 25, 20, 0).timestamp())],
+                "indicators": {"quote": [{"close": [0.16]}]},
+            }]},
+        }
+        price_observation_from_recent_quote(
+            quote_response, security_id="ITP",
+            documents=bundle["documents"], prices=bundle["prices"],
+            fetched_at=utc(2026, 9, 26, 4, 0), source_locator="https://query1.finance.yahoo.com/v8/finance/chart/ITP",
+        )
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.REVENUE_GROWTH,
+            lower_bound=-0.90, upper_bound=5.00,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.0, fixed_fcf_margin=0.15, fixed_terminal_growth=0.025,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="ITP", security_id="ITP", as_of=utc(2026, 9, 27), assumptions=assumptions,
+        )
+        self.assertEqual(gap.gap_status, GapStatus.SOLVED)
+        self.assertEqual(gap.assumptions["diluted_shares"], 10065920.0)
+
+
 if __name__ == "__main__":
     unittest.main()
