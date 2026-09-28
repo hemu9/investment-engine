@@ -78,6 +78,7 @@ from __future__ import annotations
 import datetime as dt
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from enum import Enum
 from typing import Optional
 
 from investment_engine.change_discovery.change_candidate import ChangeCandidateRepository
@@ -90,6 +91,9 @@ __all__ = [
     "ExpectedEventResolution",
     "ExpectedEventResolutionRepository",
     "InMemoryExpectedEventResolutionRepository",
+    "EffectiveResolutionStatus",
+    "EffectiveResolution",
+    "effective_resolution",
 ]
 
 
@@ -169,6 +173,12 @@ def _validate_expected_event_resolution_invariants(resolution: ExpectedEventReso
                 "never justify a non-UNKNOWN result"
             )
 
+    if resolution.supersedes_resolution_id is not None and resolution.supersedes_resolution_id == resolution.resolution_id:
+        raise ValueError(
+            f"ExpectedEventResolution {resolution.resolution_id!r} cannot supersede itself "
+            f"(supersedes_resolution_id == resolution_id)"
+        )
+
 
 class ExpectedEventResolutionRepository(ABC):
     @abstractmethod
@@ -212,15 +222,16 @@ class InMemoryExpectedEventResolutionRepository(ExpectedEventResolutionRepositor
 
         natural_key = (
             resolution.expected_event_id, tuple(sorted(resolution.evidence_claim_ids)),
-            resolution.resolving_change_candidate_id, resolution.result,
+            resolution.resolving_change_candidate_id, resolution.result, resolution.supersedes_resolution_id,
         )
         if natural_key in self._by_natural_key:
             raise ValueError(
                 f"an identical resolution (expected_event_id={resolution.expected_event_id!r}, "
                 f"evidence_claim_ids={sorted(resolution.evidence_claim_ids)}, "
                 f"resolving_change_candidate_id={resolution.resolving_change_candidate_id!r}, "
-                f"result={resolution.result.value}) already exists -- asserting the identical determination from "
-                "the identical evidence a second time is a no-op, not a new fact"
+                f"result={resolution.result.value}, supersedes_resolution_id={resolution.supersedes_resolution_id!r}) "
+                "already exists -- asserting the identical determination from the identical evidence (and the "
+                "identical supersession claim) a second time is a no-op, not a new fact"
             )
 
         event = self._expected_events.get(resolution.expected_event_id)
@@ -256,6 +267,13 @@ class InMemoryExpectedEventResolutionRepository(ExpectedEventResolutionRepositor
                     f"{predecessor.resolution_id!r}, which is about a different expected_event_id "
                     f"({predecessor.expected_event_id!r} != {resolution.expected_event_id!r})"
                 )
+            mismatch = context_association_mismatch_reason(
+                context_company_id=predecessor.company_id, context_security_id=predecessor.security_id,
+                target_company_id=resolution.company_id, target_security_id=resolution.security_id,
+                context_label=f"predecessor ExpectedEventResolution {predecessor.resolution_id!r}",
+            )
+            if mismatch is not None:
+                raise ValueError(f"ExpectedEventResolution {resolution.resolution_id!r}: {mismatch}")
             require_dependent_not_before_dependency(
                 dependent_publicly_available_at=resolution.as_of_time, dependent_recorded_at=resolution.recorded_at,
                 dependency_publicly_available_at=predecessor.as_of_time, dependency_recorded_at=predecessor.recorded_at,
@@ -320,3 +338,120 @@ class InMemoryExpectedEventResolutionRepository(ExpectedEventResolutionRepositor
     def for_event(self, expected_event_id: str) -> tuple[ExpectedEventResolution, ...]:
         matches = self._by_event.get(expected_event_id, [])
         return tuple(sorted(matches, key=lambda r: (r.as_of_time, r.resolution_id)))
+
+
+class EffectiveResolutionStatus(Enum):
+    """The one, unambiguous source-of-truth classification for an
+    `ExpectedEvent`'s current resolution state, per this module's own
+    "one unambiguous source-of-truth rule" (see `effective_resolution`'s
+    own docstring for the full reasoning)."""
+
+    NO_RESOLUTION = "NO_RESOLUTION"
+    RESOLVED = "RESOLVED"
+    AMBIGUOUS = "AMBIGUOUS"
+
+
+@dataclass(frozen=True)
+class EffectiveResolution:
+    """The result of asking "what is the effective resolution state of
+    this `ExpectedEvent`, as of this instant" -- never itself stored;
+    always computed fresh from the real, permanent `ExpectedEventResolution`
+    history via `effective_resolution()` below. `resolution` is set if
+    and only if `status is RESOLVED`; `competing_resolutions` (at least
+    two entries, sorted deterministically) is set if and only if
+    `status is AMBIGUOUS`."""
+
+    expected_event_id: str
+    as_of: dt.datetime
+    status: EffectiveResolutionStatus
+    resolution: Optional[ExpectedEventResolution]
+    competing_resolutions: tuple[ExpectedEventResolution, ...]
+
+    def __post_init__(self) -> None:
+        require_timezone_aware("as_of", self.as_of)
+        object.__setattr__(self, "competing_resolutions", tuple(self.competing_resolutions))
+        if self.status is EffectiveResolutionStatus.RESOLVED:
+            if self.resolution is None:
+                raise ValueError("resolution must be set when status is RESOLVED")
+        elif self.resolution is not None:
+            raise ValueError(f"resolution must be None when status is {self.status.value}")
+        if self.status is EffectiveResolutionStatus.AMBIGUOUS:
+            if len(self.competing_resolutions) < 2:
+                raise ValueError("competing_resolutions must have at least two entries when status is AMBIGUOUS")
+        elif self.competing_resolutions:
+            raise ValueError(f"competing_resolutions must be empty when status is {self.status.value}")
+
+
+def effective_resolution(
+    expected_event_id: str, as_of: dt.datetime, *, resolutions: ExpectedEventResolutionRepository,
+) -> EffectiveResolution:
+    """The authoritative, as-of-T view of one `ExpectedEvent`'s
+    resolution state -- computed fresh every call, never itself stored,
+    from the real `ExpectedEventResolution` history alone.
+
+    **The one unambiguous source-of-truth rule this module establishes:**
+    `ExpectedEvent.resolution_status` reflects only the value the event
+    was CREATED with (per `calendar.py`'s own convention, almost always
+    `UNKNOWN` for a newly-discovered milestone) and is NEVER treated as
+    authoritative once even one `ExpectedEventResolution` exists for
+    that event -- this function, not that field, is the single source of
+    truth from that point on. `ExpectedEvent` itself is never mutated to
+    "synchronize" the two; there is nothing to synchronize, because only
+    one of them is ever authoritative for a given moment (before any
+    resolution exists: the event's own field, honestly `UNKNOWN`; after:
+    this function, exclusively).
+
+    **PIT correctness (select-then-resolve, matching `head_selection.
+    select_current_thesis_heads`'s own identical precedent):** filtering
+    every resolution to `resolution.as_of_time <= as_of` happens FIRST;
+    "which of these is still a head" (not referenced as
+    `supersedes_resolution_id` by another resolution INSIDE that same
+    already-filtered set) is computed only within that filtered view. A
+    resolution recorded after `as_of` can therefore never make an
+    earlier one look superseded in a replay at an earlier time, and a
+    correction only takes effect from the moment it itself becomes
+    knowable, never retroactively.
+
+    **Three outcomes, deliberately not collapsed into one:**
+
+    - `NO_RESOLUTION` -- no `ExpectedEventResolution` exists yet as of
+      `as_of` (nobody has reviewed this event yet at this point in time;
+      distinct from an explicit `UNKNOWN` resolution -- see below).
+    - `RESOLVED` -- exactly one head resolution exists. Its own `result`
+      may itself be `EventResolutionStatus.UNKNOWN` (a caller explicitly
+      reviewed the event and recorded "still not known," a real,
+      terminal-for-now judgment, distinct from `NO_RESOLUTION`'s "no one
+      has looked") or a genuine terminal value.
+    - `AMBIGUOUS` -- two or more competing, unsuperseded head resolutions
+      exist as of `as_of` (e.g. `R1 -> R2` and `R1 -> R3`, both
+      superseding the same predecessor, or two independent resolutions
+      neither of which supersedes the other). Never arbitrated here by
+      "latest timestamp wins" or any other implicit tie-break --
+      `competing_resolutions` lists every head so a human/caller can
+      resolve the conflict explicitly (e.g. by recording a further
+      resolution that supersedes both).
+    """
+    require_timezone_aware("as_of", as_of)
+    history = resolutions.for_event(expected_event_id)
+    pit_eligible = [r for r in history if r.as_of_time <= as_of]
+
+    if not pit_eligible:
+        return EffectiveResolution(
+            expected_event_id=expected_event_id, as_of=as_of, status=EffectiveResolutionStatus.NO_RESOLUTION,
+            resolution=None, competing_resolutions=(),
+        )
+
+    superseded_ids = {r.supersedes_resolution_id for r in pit_eligible if r.supersedes_resolution_id is not None}
+    heads = [r for r in pit_eligible if r.resolution_id not in superseded_ids]
+
+    if len(heads) == 1:
+        return EffectiveResolution(
+            expected_event_id=expected_event_id, as_of=as_of, status=EffectiveResolutionStatus.RESOLVED,
+            resolution=heads[0], competing_resolutions=(),
+        )
+
+    sorted_heads = tuple(sorted(heads, key=lambda r: (r.as_of_time, r.resolution_id)))
+    return EffectiveResolution(
+        expected_event_id=expected_event_id, as_of=as_of, status=EffectiveResolutionStatus.AMBIGUOUS,
+        resolution=None, competing_resolutions=sorted_heads,
+    )
