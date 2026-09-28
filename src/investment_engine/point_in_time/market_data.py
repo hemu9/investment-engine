@@ -111,6 +111,9 @@ __all__ = [
     "CASH_CONCEPTS",
     "REVENUE_QUARTERLY_METRIC_ID",
     "DILUTED_SHARES_QUARTERLY_METRIC_ID",
+    "REVENUE_YTD_HALF_METRIC_ID",
+    "REVENUE_YTD_THREE_QUARTER_METRIC_ID",
+    "REVENUE_TTM_METRIC_ID",
     "MetricIngestionResult",
     "fetch_xbrl_concept",
     "fetch_filing_accepted_at",
@@ -313,6 +316,32 @@ _ANNUAL_DAYS = range(364, 367)  # 364-366 days inclusive
 REVENUE_QUARTERLY_METRIC_ID = "REVENUE_QUARTERLY"
 DILUTED_SHARES_QUARTERLY_METRIC_ID = "DILUTED_SHARES_OUTSTANDING_QUARTERLY"
 
+# docs/REVENUE_TTM_CONSTRUCTION_REVIEW.md: YTD-cumulative REVENUE facts
+# were previously discarded entirely after classification (never stored
+# under any metric_id) -- the quarter/YTD collision fix above only ever
+# needed to keep them from colliding with QUARTER/ANNUAL, not to erase
+# them. They are now stored under their own metric_ids so a later,
+# explicit REVENUE_TTM derivation (FY + current YTD - prior-year
+# comparable YTD) has real, PIT-safe, provenance-preserving observations
+# to build on, rather than needing a second, separate re-fetch/re-parse
+# of the same raw facts.
+REVENUE_YTD_HALF_METRIC_ID = "REVENUE_YTD_HALF"
+REVENUE_YTD_THREE_QUARTER_METRIC_ID = "REVENUE_YTD_THREE_QUARTER"
+REVENUE_TTM_METRIC_ID = "REVENUE_TTM"
+
+
+# TTM construction tolerances (docs/REVENUE_TTM_CONSTRUCTION_REVIEW.md):
+# a fiscal year immediately preceding a period should end right before
+# that period starts (a few days' slack for 52/53-week filers whose
+# fiscal year-end floats, e.g. "closest Saturday to Dec 31"); two periods
+# "one year apart" are never assumed to be exactly 365 days apart for the
+# same reason -- a 53-week fiscal year adds a full extra week, and the
+# year after one removes it. Both windows are deliberately generous
+# (roughly +/-2 weeks) rather than a tight, issuer-tuned number, since no
+# issuer-specific exception is permitted.
+_TTM_FY_ANCHOR_GAP_DAYS = range(0, 11)
+_TTM_YEAR_APART_DAYS = range(355, 381)
+
 
 def _classify_duration_kind(start_str: str, end_str: str) -> str:
     """Returns one of "ANNUAL", "QUARTER", "YTD_HALF",
@@ -336,6 +365,175 @@ def _classify_duration_kind(start_str: str, end_str: str) -> str:
     if days in _ANNUAL_DAYS:
         return "ANNUAL"
     return "OTHER"
+
+
+def _ttm_values_conflict(observations: list[MetricObservation]) -> bool:
+    if len(observations) <= 1:
+        return False
+    first = observations[0].reported_value
+    return any(o.reported_value != first for o in observations[1:])
+
+
+def _ttm_representative(observations: list[MetricObservation]) -> Optional[MetricObservation]:
+    """None if `observations` (all sharing one (concept, kind, start, end)
+    key) genuinely disagree -- e.g. SMG's real Hawthorne-recast comparative
+    quarters, reported differently across accessions for the identical
+    period. TTM construction must never silently pick a side of a real
+    disagreement; the caller treats None as "this leg is blocked", not
+    "this leg is missing"."""
+    if _ttm_values_conflict(observations):
+        return None
+    return sorted(observations, key=lambda o: o.observation_id)[0]
+
+
+def _derive_revenue_ttm(
+    *,
+    cik: int,
+    company_id: str,
+    revenue_family_facts: list[tuple[tuple[str, str], str, Mapping[str, Any], MetricObservation]],
+    metric_observations: MetricObservationRepository,
+    observations: list[MetricObservation],
+    skipped: list[str],
+    concepts_used: dict[str, str],
+    methodology_version: str,
+    ingested_at: dt.datetime,
+    recorded_at: dt.datetime,
+) -> None:
+    """REVENUE_TTM (DERIVED): latest FY + current YTD - prior-year
+    comparable YTD (docs/REVENUE_TTM_CONSTRUCTION_REVIEW.md). A discrete
+    QUARTER fact is itself eligible as a "current"/"prior" leg exactly
+    when an FY anchor ends right before it starts -- i.e. it is a real Q1,
+    the one-quarter-long "YTD" of its own fiscal year; a Q2/Q3/Q4 discrete
+    quarter never has an FY ending immediately before it, so it is never
+    mistaken for one.
+
+    Never constructed from a bare numeric coincidence: FY anchor, current
+    leg, and prior-comparable leg must all be the SAME real XBRL concept
+    (concept-family membership alone does not establish economic
+    equivalence -- the OPTT audit's own finding) and must temporally align
+    as the same fiscal position one year apart, within a tolerant window
+    (52/53-week fiscal calendars legitimately shift period boundaries a
+    few days year over year; a bare 365-day assumption would wrongly
+    reject or wrongly accept real data). Any leg whose own same-(concept,
+    kind, period) candidates genuinely disagree (a real restatement/recast
+    across accessions) blocks construction for that period entirely --
+    never silently resolved by picking one side."""
+    by_kind: dict[str, dict[tuple[tuple[str, str], str, str], list[MetricObservation]]] = {
+        "QUARTER": {}, "YTD_HALF": {}, "YTD_THREE_QUARTER": {}, "ANNUAL": {},
+    }
+    for concept_pair, kind, fact, obs in revenue_family_facts:
+        by_kind[kind].setdefault((concept_pair, fact["start"], fact["end"]), []).append(obs)
+
+    annual_by_concept: dict[tuple[str, str], list[tuple[str, str, list[MetricObservation]]]] = {}
+    for (concept_pair, start, end), group in by_kind["ANNUAL"].items():
+        annual_by_concept.setdefault(concept_pair, []).append((start, end, group))
+
+    for kind in ("QUARTER", "YTD_HALF", "YTD_THREE_QUARTER"):
+        for (concept_pair, cur_start, cur_end), cur_group in by_kind[kind].items():
+            current = _ttm_representative(cur_group)
+            if current is None:
+                skipped.append(
+                    f"REVENUE_TTM: blocked -- independent {concept_pair[0]}:{concept_pair[1]} observations "
+                    f"disagree for period {cur_start!r}..{cur_end!r}"
+                )
+                continue
+
+            fy_candidates = [
+                (fy_start, fy_end, group) for fy_start, fy_end, group in annual_by_concept.get(concept_pair, ())
+                if (_parse_date(cur_start) - _parse_date(fy_end)).days in _TTM_FY_ANCHOR_GAP_DAYS
+            ]
+            if not fy_candidates:
+                continue  # no FY anchor at all -- missing component, not a conflict; silently no TTM here
+            if len(fy_candidates) > 1:
+                skipped.append(
+                    f"REVENUE_TTM: blocked -- more than one FY anchor candidate for "
+                    f"{concept_pair[0]}:{concept_pair[1]} period ending {cur_end!r}"
+                )
+                continue
+            fy_start, fy_end, fy_group = fy_candidates[0]
+            fy_repr = _ttm_representative(fy_group)
+            if fy_repr is None:
+                skipped.append(
+                    f"REVENUE_TTM: blocked -- independent {concept_pair[0]}:{concept_pair[1]} FY-anchor "
+                    f"observations disagree for period ending {fy_end!r}"
+                )
+                continue
+
+            prior_candidates = [
+                (p_start, p_end, group) for (p_concept, p_start, p_end), group in by_kind[kind].items()
+                if p_concept == concept_pair
+                and (p_start, p_end) != (cur_start, cur_end)
+                and (_parse_date(cur_start) - _parse_date(p_start)).days in _TTM_YEAR_APART_DAYS
+                and (_parse_date(cur_end) - _parse_date(p_end)).days in _TTM_YEAR_APART_DAYS
+            ]
+            if not prior_candidates:
+                continue  # no prior-year comparable -- missing component, not a conflict
+            if len(prior_candidates) > 1:
+                skipped.append(
+                    f"REVENUE_TTM: blocked -- more than one prior-year-comparable candidate for "
+                    f"{concept_pair[0]}:{concept_pair[1]} period ending {cur_end!r}"
+                )
+                continue
+            prior_start, prior_end, prior_group = prior_candidates[0]
+            # Sanity containment: the prior-year comparable leg must fall
+            # (with a generous +/-15-day slack for 52/53-week calendars)
+            # WITHIN the fiscal year FY anchor represents -- i.e. on/after
+            # the fiscal year's own start and on/before its own end. (A Q1
+            # or half-year comparable leg ends WELL BEFORE the fiscal
+            # year's own end, by design -- checking closeness to fy_end
+            # here, rather than containment within [fy_start, fy_end],
+            # would wrongly reject every genuine Q1/half-year case.) Guards
+            # against a fiscal-calendar mismatch that happened to satisfy
+            # the two pairwise one-year-apart checks above in isolation.
+            slack = dt.timedelta(days=15)
+            if not (
+                _parse_date(prior_start) >= _parse_date(fy_start) - slack
+                and _parse_date(prior_end) <= _parse_date(fy_end) + slack
+            ):
+                skipped.append(
+                    f"REVENUE_TTM: blocked -- fiscal-calendar mismatch between the FY anchor ({fy_start!r}.."
+                    f"{fy_end!r}) and the prior-year-comparable period ({prior_start!r}..{prior_end!r}) for "
+                    f"{concept_pair[0]}:{concept_pair[1]}"
+                )
+                continue
+            prior_repr = _ttm_representative(prior_group)
+            if prior_repr is None:
+                skipped.append(
+                    f"REVENUE_TTM: blocked -- independent {concept_pair[0]}:{concept_pair[1]} prior-year-"
+                    f"comparable observations disagree for period ending {prior_end!r}"
+                )
+                continue
+
+            ttm_id = f"XBRL-{cik}-REVENUE_TTM-{concept_pair[1]}-{cur_start}-{cur_end}"
+            if metric_observations.get(ttm_id) is not None:
+                continue  # idempotent replay
+
+            ttm_value = fy_repr.reported_value + current.reported_value - prior_repr.reported_value
+            formula = (
+                f"REVENUE_TTM = ANNUAL[{fy_start}..{fy_end}] + {kind}[{cur_start}..{cur_end}] - "
+                f"{kind}[{prior_start}..{prior_end}] (concept {concept_pair[0]}:{concept_pair[1]})"
+            )
+            ttm_obs = MetricObservation(
+                observation_id=ttm_id,
+                metric_id=REVENUE_TTM_METRIC_ID,
+                company_id=company_id,
+                category=MetricValueCategory.DERIVED,
+                reported_value=ttm_value,
+                effective_at=_period_effective_at(cur_end),
+                publicly_available_at=max(
+                    fy_repr.publicly_available_at, current.publicly_available_at, prior_repr.publicly_available_at,
+                ),
+                ingested_at=ingested_at,
+                recorded_at=recorded_at,
+                derivation=DerivationInfo(
+                    input_observation_ids=(fy_repr.observation_id, current.observation_id, prior_repr.observation_id),
+                    methodology_version=methodology_version,
+                    formula=formula,
+                ),
+            )
+            metric_observations.add(ttm_obs)
+            observations.append(ttm_obs)
+            concepts_used[REVENUE_TTM_METRIC_ID] = formula
 
 
 def metric_observations_from_xbrl_facts(
@@ -524,6 +722,11 @@ def metric_observations_from_xbrl_facts(
     # exactly like any other independent-claims disagreement -- never
     # silently resolved by concept-list order, concept name, or recency.
     any_revenue_concept_populated = False
+    # Every stored REVENUE-family observation, alongside the real concept
+    # and classified period kind that produced it -- the only input
+    # `_derive_revenue_ttm` (below) needs; never re-parses observation_id
+    # strings to recover concept identity.
+    revenue_family_facts: list[tuple[tuple[str, str], str, Mapping[str, Any], MetricObservation]] = []
     for concept_pair in REVENUE_CONCEPTS:
         facts = _facts_for(concept_pair)
         if facts:
@@ -538,19 +741,31 @@ def metric_observations_from_xbrl_facts(
                 target_metric_id = "REVENUE"
             elif period_kind == "QUARTER":
                 target_metric_id = REVENUE_QUARTERLY_METRIC_ID
+            elif period_kind == "YTD_HALF":
+                target_metric_id = REVENUE_YTD_HALF_METRIC_ID
+            elif period_kind == "YTD_THREE_QUARTER":
+                target_metric_id = REVENUE_YTD_THREE_QUARTER_METRIC_ID
             else:
                 skipped.append(
                     f"REVENUE: skipped fact for period {start!r}..{end!r} (accn {fact.get('accn')!r}, "
                     f"concept {concept_pair[0]}:{concept_pair[1]}) -- classified as {period_kind}, not a "
-                    "supported annual or quarter-only duration; YTD-cumulative and unclassifiable stub "
-                    "periods are never ingested as REVENUE"
+                    "supported annual, quarter, or year-to-date duration; unclassifiable stub periods are "
+                    "never ingested as REVENUE"
                 )
                 continue
             obs = _make_fact_observation(target_metric_id, concept_pair, fact, disambiguate_by_concept=True)
             if obs is not None:
                 observations.append(obs)
+                revenue_family_facts.append((concept_pair, period_kind, fact, obs))
     if not any_revenue_concept_populated:
         skipped.append(f"REVENUE: no concept in {REVENUE_CONCEPTS!r} was present/populated for CIK {cik}")
+
+    _derive_revenue_ttm(
+        cik=cik, company_id=company_id, revenue_family_facts=revenue_family_facts,
+        metric_observations=metric_observations, observations=observations, skipped=skipped,
+        concepts_used=concepts_used, methodology_version=methodology_version,
+        ingested_at=ingested_at, recorded_at=recorded_at,
+    )
 
     # --- DILUTED_SHARES_OUTSTANDING: every concept in the family is
     # ingested, exactly like REVENUE above (same rationale, same

@@ -204,7 +204,7 @@ class XbrlMetricIngestionTests(unittest.TestCase):
         self.assertEqual(quarterly[0].effective_at, utc(2026, 3, 31))
         self.assertEqual(result.concepts_used["REVENUE"], "us-gaap:Revenues")
 
-    def test_quarter_and_ytd_sharing_the_same_end_date_no_longer_conflict_because_ytd_is_skipped(self) -> None:
+    def test_quarter_and_ytd_sharing_the_same_end_date_no_longer_conflict_because_ytd_gets_its_own_metric_id(self) -> None:
         bundle = _new_bundle()
         result = metric_observations_from_xbrl_facts(
             company_id="MRK", cik=310158,
@@ -214,23 +214,22 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
-        # Only the quarter-only fact (90 days) is ingested; the YTD fact
-        # (181 days) sharing the identical 2026-06-30 end date is skipped,
-        # never forced into "REVENUE" or "REVENUE_QUARTERLY" alongside it
-        # -- no VALUE_CONFLICT is possible because only one observation
-        # for this period/metric_id pair is ever produced.
-        self.assertEqual(len(result.observations), 1)
-        obs = result.observations[0]
-        self.assertEqual(obs.metric_id, "REVENUE_QUARTERLY")
-        self.assertEqual(obs.reported_value, 16607000000.0)
-        self.assertEqual(obs.effective_at, utc(2026, 6, 30))
-        self.assertTrue(
-            any("classified as YTD_HALF" in s and "2026-06-30" in s for s in result.skipped),
-            result.skipped,
-        )
-        # And no observation at all was stored under the same effective_at
-        # for the OTHER metric_id -- the two facts do not collide because
-        # they never shared a metric_id/effective_at pair in the first place.
+        # Both the quarter-only fact (90 days) and the YTD fact (181 days)
+        # sharing the identical 2026-06-30 end date are now ingested --
+        # docs/REVENUE_TTM_CONSTRUCTION_REVIEW.md: YTD facts are no longer
+        # discarded, only kept out of "REVENUE"/"REVENUE_QUARTERLY" -- no
+        # VALUE_CONFLICT is possible because they are stored under two
+        # DIFFERENT metric_ids, never colliding.
+        self.assertEqual(len(result.observations), 2)
+        quarterly = next(o for o in result.observations if o.metric_id == "REVENUE_QUARTERLY")
+        ytd_half = next(o for o in result.observations if o.metric_id == "REVENUE_YTD_HALF")
+        self.assertEqual(quarterly.reported_value, 16607000000.0)
+        self.assertEqual(quarterly.effective_at, utc(2026, 6, 30))
+        self.assertEqual(ytd_half.reported_value, 32893000000.0)
+        self.assertEqual(ytd_half.effective_at, utc(2026, 6, 30))
+        # No fact at all was stored under the ANNUAL "REVENUE" metric_id --
+        # the two facts do not collide because they never shared a
+        # metric_id/effective_at pair in the first place.
         same_period = bundle["metric_observations"].research_as_of("REVENUE", "MRK", utc(2030, 1, 1))
         self.assertEqual(same_period, ())
 
@@ -977,6 +976,174 @@ class PriceQuoteIngestionTests(unittest.TestCase):
         self.assertEqual(obs.adjustment_basis, PriceAdjustmentBasis.UNADJUSTED)
         self.assertNotEqual(obs.adjustment_basis, PriceAdjustmentBasis.SPLIT_ADJUSTED_ONLY)
         self.assertNotEqual(obs.adjustment_basis, PriceAdjustmentBasis.SPLIT_AND_DIVIDEND_ADJUSTED)
+
+
+class RevenueTTMConstructionTests(unittest.TestCase):
+    """docs/REVENUE_TTM_CONSTRUCTION_REVIEW.md: REVENUE_TTM = latest FY +
+    current YTD - prior-year comparable YTD, DERIVED at ingestion time,
+    never fabricated when a required leg is missing, ambiguous, or
+    conflicts with itself."""
+
+    def _ingest(self, company_id: str, cik: int, concept_responses, filing_accepted_at):
+        bundle = _new_bundle()
+        result = metric_observations_from_xbrl_facts(
+            company_id=company_id, cik=cik, concept_responses=concept_responses,
+            filing_accepted_at=filing_accepted_at,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        return bundle, result
+
+    def test_valid_fy_plus_current_ytd_minus_prior_ytd_construction(self) -> None:
+        concept_responses = {
+            ("us-gaap", "Revenues"): {
+                "units": {"USD": [
+                    {"start": "2024-01-01", "end": "2024-12-31", "val": 1000000, "accn": "0009999980-25-000001"},
+                    {"start": "2024-01-01", "end": "2024-06-30", "val": 480000, "accn": "0009999980-25-000010"},
+                    {"start": "2025-01-01", "end": "2025-06-30", "val": 520000, "accn": "0009999980-25-000010"},
+                ]},
+            },
+        }
+        filing_accepted_at = {
+            "0009999980-25-000001": utc(2025, 2, 10, 21, 0),
+            "0009999980-25-000010": utc(2025, 8, 8, 21, 0),
+        }
+        bundle, result = self._ingest("TTMCO", 999980, concept_responses, filing_accepted_at)
+        ttm = [o for o in result.observations if o.metric_id == "REVENUE_TTM"]
+        self.assertEqual(len(ttm), 1)
+        self.assertEqual(ttm[0].reported_value, 1040000.0)  # 1,000,000 + 520,000 - 480,000
+        self.assertEqual(ttm[0].effective_at, utc(2025, 6, 30))
+        self.assertEqual(ttm[0].category, MetricValueCategory.DERIVED)
+        self.assertEqual(len(ttm[0].derivation.input_observation_ids), 3)
+        # publicly_available_at is the LATEST of the three real legs, not
+        # the earliest -- the derived value cannot be known before every
+        # input is public.
+        self.assertEqual(ttm[0].publicly_available_at, utc(2025, 8, 8, 21, 0))
+
+    def test_q1_construction_uses_the_discrete_quarter_as_a_one_quarter_ytd(self) -> None:
+        concept_responses = {
+            ("us-gaap", "Revenues"): {
+                "units": {"USD": [
+                    {"start": "2024-01-01", "end": "2024-12-31", "val": 1000000, "accn": "0009999981-25-000001"},
+                    {"start": "2024-01-01", "end": "2024-03-31", "val": 200000, "accn": "0009999981-25-000005"},
+                    {"start": "2025-01-01", "end": "2025-03-31", "val": 250000, "accn": "0009999981-25-000005"},
+                ]},
+            },
+        }
+        filing_accepted_at = {
+            "0009999981-25-000001": utc(2025, 2, 10, 21, 0),
+            "0009999981-25-000005": utc(2025, 5, 9, 21, 0),
+        }
+        bundle, result = self._ingest("Q1TTMCO", 999981, concept_responses, filing_accepted_at)
+        ttm = [o for o in result.observations if o.metric_id == "REVENUE_TTM"]
+        self.assertEqual(len(ttm), 1)
+        self.assertEqual(ttm[0].reported_value, 1050000.0)  # 1,000,000 + 250,000 - 200,000
+        self.assertEqual(ttm[0].effective_at, utc(2025, 3, 31))
+
+    def test_missing_prior_ytd_does_not_fabricate_a_ttm(self) -> None:
+        # Only the current-year 6-month YTD and the FY anchor exist -- no
+        # prior-year comparable at all. Never approximated or skipped over.
+        concept_responses = {
+            ("us-gaap", "Revenues"): {
+                "units": {"USD": [
+                    {"start": "2024-01-01", "end": "2024-12-31", "val": 1000000, "accn": "0009999982-25-000001"},
+                    {"start": "2025-01-01", "end": "2025-06-30", "val": 520000, "accn": "0009999982-25-000010"},
+                ]},
+            },
+        }
+        filing_accepted_at = {
+            "0009999982-25-000001": utc(2025, 2, 10, 21, 0),
+            "0009999982-25-000010": utc(2025, 8, 8, 21, 0),
+        }
+        bundle, result = self._ingest("NOPRIORCO", 999982, concept_responses, filing_accepted_at)
+        self.assertEqual([o for o in result.observations if o.metric_id == "REVENUE_TTM"], [])
+        # The current YTD and FY are still stored as real, independent
+        # observations -- only the DERIVED TTM combination is withheld.
+        self.assertTrue(any(o.metric_id == "REVENUE_YTD_HALF" for o in result.observations))
+        self.assertTrue(any(o.metric_id == "REVENUE" for o in result.observations))
+
+    def test_mismatched_fiscal_calendar_fails_closed(self) -> None:
+        # The "prior-year comparable" on offer is actually ~2 fiscal years
+        # before the current period (a genuine, disclosed real-world
+        # pattern for some reorganized/spun-off filers), not the required
+        # ~1 year -- the year-apart tolerance window correctly rejects it
+        # as a candidate at all, so no TTM is fabricated from a
+        # numerically-present but fiscally-wrong comparable.
+        concept_responses = {
+            ("us-gaap", "Revenues"): {
+                "units": {"USD": [
+                    {"start": "2024-01-01", "end": "2024-12-31", "val": 1000000, "accn": "0009999983-25-000001"},
+                    {"start": "2023-01-01", "end": "2023-06-30", "val": 400000, "accn": "0009999983-25-000010"},
+                    {"start": "2025-01-01", "end": "2025-06-30", "val": 520000, "accn": "0009999983-25-000010"},
+                ]},
+            },
+        }
+        filing_accepted_at = {
+            "0009999983-25-000001": utc(2025, 2, 10, 21, 0),
+            "0009999983-25-000010": utc(2025, 8, 8, 21, 0),
+        }
+        bundle, result = self._ingest("CALENDARMISMATCHCO", 999983, concept_responses, filing_accepted_at)
+        self.assertEqual([o for o in result.observations if o.metric_id == "REVENUE_TTM"], [])
+
+    def test_concept_mismatch_across_legs_never_produces_a_ttm(self) -> None:
+        # The FY anchor is real ("Revenues") but the only current-YTD-shaped
+        # fact comes from a DIFFERENT concept ("RevenueFromContractWithCustomerExcludingAssessedTax")
+        # -- concept-family membership alone (the OPTT audit's own finding)
+        # never establishes economic equivalence; TTM construction requires
+        # the SAME concept across all three legs, never mixing.
+        concept_responses = {
+            ("us-gaap", "Revenues"): {
+                "units": {"USD": [
+                    {"start": "2024-01-01", "end": "2024-12-31", "val": 1000000, "accn": "0009999984-25-000001"},
+                    {"start": "2024-01-01", "end": "2024-06-30", "val": 480000, "accn": "0009999984-25-000010"},
+                ]},
+            },
+            ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): {
+                "units": {"USD": [
+                    {"start": "2025-01-01", "end": "2025-06-30", "val": 520000, "accn": "0009999984-25-000010"},
+                ]},
+            },
+        }
+        filing_accepted_at = {
+            "0009999984-25-000001": utc(2025, 2, 10, 21, 0),
+            "0009999984-25-000010": utc(2025, 8, 8, 21, 0),
+        }
+        bundle, result = self._ingest("CONCEPTMISMATCHCO", 999984, concept_responses, filing_accepted_at)
+        self.assertEqual([o for o in result.observations if o.metric_id == "REVENUE_TTM"], [])
+
+    def test_same_period_leg_conflict_blocks_construction_rather_than_being_hidden(self) -> None:
+        # Two DIFFERENT accessions report DIFFERING values for the
+        # IDENTICAL current-YTD period (a real restatement/recast, exactly
+        # SMG's own real Hawthorne-divestiture case) -- TTM construction
+        # must refuse rather than silently picking one side.
+        concept_responses = {
+            ("us-gaap", "Revenues"): {
+                "units": {"USD": [
+                    {"start": "2024-01-01", "end": "2024-12-31", "val": 1000000, "accn": "0009999985-25-000001"},
+                    {"start": "2024-01-01", "end": "2024-06-30", "val": 480000, "accn": "0009999985-25-000010"},
+                    {"start": "2025-01-01", "end": "2025-06-30", "val": 520000, "accn": "0009999985-25-000010"},
+                    # A LATER filing restates the SAME current-YTD period
+                    # with a DIFFERENT value.
+                    {"start": "2025-01-01", "end": "2025-06-30", "val": 505000, "accn": "0009999985-26-000003"},
+                ]},
+            },
+        }
+        filing_accepted_at = {
+            "0009999985-25-000001": utc(2025, 2, 10, 21, 0),
+            "0009999985-25-000010": utc(2025, 8, 8, 21, 0),
+            "0009999985-26-000003": utc(2026, 2, 9, 21, 0),
+        }
+        bundle, result = self._ingest("RESTATEDCO", 999985, concept_responses, filing_accepted_at)
+        self.assertEqual([o for o in result.observations if o.metric_id == "REVENUE_TTM"], [])
+        self.assertTrue(
+            any("disagree" in s and "REVENUE_TTM" in s for s in result.skipped), result.skipped,
+        )
+        # Both real, independent restated observations are still stored
+        # (never dropped) -- the conflict is preserved as visible evidence.
+        ytd_half = [o for o in result.observations if o.metric_id == "REVENUE_YTD_HALF" and o.effective_at == utc(2025, 6, 30)]
+        self.assertEqual(len(ytd_half), 2)
+        self.assertEqual({o.reported_value for o in ytd_half}, {520000.0, 505000.0})
 
 
 if __name__ == "__main__":

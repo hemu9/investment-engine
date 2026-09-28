@@ -707,6 +707,134 @@ def _resolve_latest_price(
     return representative, None, "", candidate_ids
 
 
+# docs/REVENUE_TTM_CONSTRUCTION_REVIEW.md: a PIT-safe TTM revenue base
+# (latest FY + current YTD - prior-year comparable YTD, market_data.py's
+# `_derive_revenue_ttm`) is a strictly more temporally-coherent base_revenue
+# than the annual figure whenever it can be safely constructed -- string
+# literals, not an import from market_data.py, deliberately preserving this
+# module's existing decoupling from any one data source (mirrors
+# `revenue_metric_id: str = "REVENUE"` itself being a bare string default).
+_TTM_REVENUE_METRIC_ID = "REVENUE_TTM"
+_TTM_DILUTED_SHARES_METRIC_ID = "DILUTED_SHARES_OUTSTANDING_QUARTERLY"
+_TTM_REVENUE_LEG_METRIC_IDS = ("REVENUE_QUARTERLY", "REVENUE_YTD_HALF", "REVENUE_YTD_THREE_QUARTER")
+
+
+def _ttm_leg_conflict(
+    metric_observations: MetricObservationRepository, company_id: str, as_of: dt.datetime,
+) -> tuple[Optional[str], tuple[str, ...]]:
+    """Before silently falling back from an unavailable REVENUE_TTM to
+    annual REVENUE, checks whether any ONE of the raw quarterly/YTD leg
+    metrics that would have fed a TTM construction disagrees with ITSELF
+    (independent claims for the identical period under the SAME metric_id)
+    at its own freshest available period. REVENUE_QUARTERLY,
+    REVENUE_YTD_HALF, and REVENUE_YTD_THREE_QUARTER are never compared
+    against EACH OTHER here even when they share an `effective_at` --
+    a quarter-only figure and a year-to-date figure are different
+    quantities by design (the entire reason they were split into separate
+    metric_ids in the first place) and a numeric difference between them
+    is expected, not a conflict. Ingestion (`_derive_revenue_ttm`) already
+    refuses to construct REVENUE_TTM when one of its own required legs
+    conflicts with itself this way -- but from this engine's side, that
+    refusal is indistinguishable from "no TTM data exists at all" unless
+    checked explicitly, and a fallback to a different revenue basis must
+    never look like nothing was wrong when a real disagreement was found.
+    Returns (note, candidate_ids); note is None when no such conflict is
+    found -- a genuinely missing TTM, not a concealed one, and the annual
+    fallback may proceed."""
+    conflicts: list[tuple[dt.datetime, str, tuple[str, ...]]] = []
+    for metric_id in _TTM_REVENUE_LEG_METRIC_IDS:
+        obs = metric_observations.research_as_of(metric_id, company_id, as_of)
+        if not obs:
+            continue
+        latest = max(o.effective_at for o in obs)
+        group = [o for o in obs if o.effective_at == latest]
+        if _values_conflict([o.reported_value for o in group]):
+            conflicts.append((latest, metric_id, tuple(sorted(o.observation_id for o in group))))
+    if not conflicts:
+        return None, ()
+    latest_date, metric_id, candidate_ids = max(conflicts, key=lambda c: c[0])
+    return (
+        f"a TTM revenue base was not used because independent {metric_id} observations genuinely disagree "
+        f"for accounting period {latest_date.isoformat()!r}",
+        candidate_ids,
+    )
+
+
+def _resolve_revenue_preferring_ttm(
+    metric_observations: MetricObservationRepository,
+    company_id: str,
+    as_of: dt.datetime,
+    assumptions: ReverseDCFAssumptions,
+) -> tuple[dict[str, MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
+    """Prefers a PIT-safe TTM snapshot (REVENUE_TTM + period-end NET_DEBT +
+    the discrete quarter's own WeightedAverageNumberOfDilutedSharesOutstanding,
+    all sharing one `effective_at` -- exactly the existing snapshot
+    resolver's own invariant, unmodified) over the annual REVENUE snapshot,
+    falling back to annual ONLY when a TTM snapshot is genuinely
+    unavailable -- never when it is blocked by a genuine conflict.
+    TTM preference activates only when the caller has not customized
+    `revenue_metric_id`/`diluted_shares_metric_id` away from their
+    documented defaults, and revenue is not overridden -- an explicit
+    caller choice is never silently overridden."""
+    prefers_ttm = (
+        assumptions.revenue_override is None
+        and assumptions.revenue_metric_id == "REVENUE"
+        and assumptions.diluted_shares_metric_id == "DILUTED_SHARES_OUTSTANDING"
+    )
+    net_debt_spec = (
+        _FundamentalsSpec(
+            "net_debt", assumptions.net_debt_metric_id, False,
+            frozenset({MetricValueCategory.FACT, MetricValueCategory.DERIVED}),
+        ) if assumptions.net_debt_override is None else None
+    )
+    shares_overridden = assumptions.diluted_shares_override is not None
+
+    if prefers_ttm:
+        ttm_specs = tuple(
+            spec for spec in (
+                # REVENUE_TTM is DERIVED (a Calculation over three real FACT
+                # legs -- docs/ENGINE_SPEC.md Sec3.2, exactly like NET_DEBT),
+                # never itself a FACT -- the FACT-only default would silently
+                # filter every real REVENUE_TTM observation out here.
+                _FundamentalsSpec(
+                    "revenue", _TTM_REVENUE_METRIC_ID, False,
+                    frozenset({MetricValueCategory.FACT, MetricValueCategory.DERIVED}),
+                ),
+                net_debt_spec,
+                _FundamentalsSpec("diluted_shares", _TTM_DILUTED_SHARES_METRIC_ID, True, _DEFAULT_RESOLVABLE_CATEGORIES)
+                if not shares_overridden else None,
+            ) if spec is not None
+        )
+        by_label, reason, note, ids = _resolve_fundamentals_snapshot(metric_observations, company_id, as_of, ttm_specs)
+        if reason is None or reason in _CONFLICT_REASONS:
+            # Either a real TTM snapshot was resolved, or TTM was
+            # attempted and genuinely conflicts -- never silently fall
+            # back to annual in the conflicting case: a known
+            # disagreement must never be erased by trying a different,
+            # unrelated revenue basis.
+            return by_label, reason, note, ids
+        # `reason` is MISSING (or a data-quality defect unrelated to
+        # conflict) -- before falling back, confirm a genuine conflict is
+        # not hiding one level down, in the raw legs a TTM construction
+        # would have needed but never reached (e.g. ingestion itself
+        # already refused to construct REVENUE_TTM for exactly this
+        # reason).
+        leg_note, leg_ids = _ttm_leg_conflict(metric_observations, company_id, as_of)
+        if leg_note is not None:
+            return {}, _ResolutionReason.VALUE_CONFLICT, leg_note, tuple(sorted(set(ids) | set(leg_ids)))
+
+    annual_specs = tuple(
+        spec for spec in (
+            _FundamentalsSpec("revenue", assumptions.revenue_metric_id, False, _DEFAULT_RESOLVABLE_CATEGORIES)
+            if assumptions.revenue_override is None else None,
+            net_debt_spec,
+            _FundamentalsSpec("diluted_shares", assumptions.diluted_shares_metric_id, True, _DEFAULT_RESOLVABLE_CATEGORIES)
+            if not shares_overridden else None,
+        ) if spec is not None
+    )
+    return _resolve_fundamentals_snapshot(metric_observations, company_id, as_of, annual_specs)
+
+
 class ReverseDCFEngine:
     """Orchestrates one deterministic §24/§25 reverse-DCF evaluation.
 
@@ -771,27 +899,16 @@ class ReverseDCFEngine:
         # exempt from snapshot selection entirely (the caller's own
         # already-accepted responsibility, matching this module's
         # existing currency-unit-consistency precedent).
-        fundamentals_specs = tuple(
-            spec for spec in (
-                _FundamentalsSpec("revenue", assumptions.revenue_metric_id, False, _DEFAULT_RESOLVABLE_CATEGORIES)
-                if assumptions.revenue_override is None else None,
-                # net_debt is, per docs/ENGINE_SPEC.md §3.2, typically a
-                # "Calculation" over reported facts (e.g. long_term_debt +
-                # current_debt - cash) rather than itself a single
-                # reported line item -- unlike revenue/diluted_shares,
-                # which are always directly reported FACTs. DERIVED is
-                # therefore an equally legitimate, equally auditable
-                # source for this one input.
-                _FundamentalsSpec(
-                    "net_debt", assumptions.net_debt_metric_id, False,
-                    frozenset({MetricValueCategory.FACT, MetricValueCategory.DERIVED}),
-                ) if assumptions.net_debt_override is None else None,
-                _FundamentalsSpec("diluted_shares", assumptions.diluted_shares_metric_id, True, _DEFAULT_RESOLVABLE_CATEGORIES)
-                if assumptions.diluted_shares_override is None else None,
-            ) if spec is not None
-        )
-        fundamentals_by_label, fundamentals_reason, fundamentals_note, fundamentals_ids = _resolve_fundamentals_snapshot(
-            self._metric_observations, company_id, as_of, fundamentals_specs,
+        #
+        # docs/REVENUE_TTM_CONSTRUCTION_REVIEW.md: `_resolve_revenue_preferring_ttm`
+        # additionally prefers a PIT-safe TTM snapshot over the annual one
+        # when available, falling back to annual only when TTM is
+        # genuinely unavailable (never when it is blocked by a genuine
+        # conflict) -- it returns the identical (by_label, reason, note,
+        # ids) shape `_resolve_fundamentals_snapshot` always has, so
+        # nothing below this call changes.
+        fundamentals_by_label, fundamentals_reason, fundamentals_note, fundamentals_ids = _resolve_revenue_preferring_ttm(
+            self._metric_observations, company_id, as_of, assumptions,
         )
         revenue_obs = fundamentals_by_label.get("revenue")
         net_debt_obs = fundamentals_by_label.get("net_debt")
