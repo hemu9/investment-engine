@@ -39,10 +39,22 @@ from investment_engine.thesis.thesis_version import (
     ThesisVersion,
     ThesisVersionRepository,
 )
+from investment_engine.thesis.variant_perception import (
+    InMemoryThesisVariantPerceptionAssessmentRepository,
+    ThesisAlternativeRelationship,
+    ThesisAlternativeRelationshipType,
+    ThesisVariantPerceptionAssessment,
+    ThesisVariantPerceptionAssessmentRepository,
+)
 
 __all__ = [
     "HorizonSpec",
     "ThesisVersion",
     "ThesisVersionRepository",
     "InMemoryThesisVersionRepository",
+    "ThesisAlternativeRelationshipType",
+    "ThesisAlternativeRelationship",
+    "ThesisVariantPerceptionAssessment",
+    "ThesisVariantPerceptionAssessmentRepository",
+    "InMemoryThesisVariantPerceptionAssessmentRepository",
 ]
