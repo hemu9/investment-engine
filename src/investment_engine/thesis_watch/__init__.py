@@ -105,6 +105,7 @@ from investment_engine.thesis_watch.evaluation import (
 from investment_engine.thesis_watch.head_selection import select_current_thesis_heads
 from investment_engine.thesis_watch.resolution_integration import ThesisWatchResolutionIntegration
 from investment_engine.thesis_watch.review_service import ExpectedEventResolutionOutcome, ExpectedEventReviewService
+from investment_engine.thesis_watch.attention_queue import AttentionQueueItem, AttentionSeverity, attention_queue
 
 __all__ = [
     "InMemoryThesisWatchEvaluationRepository",
@@ -122,4 +123,7 @@ __all__ = [
     "record_change_candidate_evaluation",
     "record_expected_event_evaluation",
     "select_current_thesis_heads",
+    "AttentionSeverity",
+    "AttentionQueueItem",
+    "attention_queue",
 ]

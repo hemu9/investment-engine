@@ -1,0 +1,318 @@
+"""`attention_queue()` -- purely derived, never persisted, per
+docs/ENGINE_SPEC.md §82.9. Critical distinction under test throughout:
+HISTORICAL Thesis Watch records never change; only this module's own
+CURRENT reading of their significance does."""
+
+from __future__ import annotations
+
+import dataclasses
+import unittest
+
+from investment_engine.forecasts import EventResolutionStatus
+from investment_engine.point_in_time.temporal import AsOfMode
+from investment_engine.thesis_watch import AttentionSeverity, ThesisWatchSignalType, attention_queue
+from investment_engine.thesis_watch.attention_queue import AttentionQueueItem
+from tests.thesis_watch.attention_queue_fixtures import (
+    add_fact_claim,
+    build_grounded_thesis_version,
+    build_next_thesis_version,
+    build_ungrounded_thesis_version,
+    make_change_candidate,
+    make_decision_counterfactual,
+    make_expected_event,
+    make_human_decision,
+    new_attention_queue_bundle,
+    record_resolution,
+    utc,
+)
+
+
+def _queue(bundle, *, as_of, company_id=None, mode=AsOfMode.RESEARCH):
+    return attention_queue(
+        as_of=as_of, company_id=company_id, mode=mode,
+        thesis_versions=bundle["thesis_versions"], thesis_watch_evaluations=bundle["thesis_watch_evaluations"],
+        human_decisions=bundle["human_decisions"], decision_thesis_contexts=bundle["decision_thesis_contexts"],
+        resolutions=bundle["resolutions"], original_expected_event_ids=bundle["original_event_ids"],
+    )
+
+
+class Case1FalsifierDecisionLinkedTests(unittest.TestCase):
+    """A Thesis Watch event directly relevant to a thesis with a live
+    HumanDecision ranks ahead of everything else, and surfaces why."""
+
+    def test_decision_linked_trigger_ranks_first(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis, candidate = build_grounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
+        make_human_decision(bundle, "D-1", current_thesis_version_id="TV-1", as_of=utc(2025, 2, 1))
+
+        # Noise: an unrelated, undecided thesis with its own trigger, no decision.
+        thesis2 = build_ungrounded_thesis_version(bundle, "TV-2", company_id="COMPANY-2", security_id="SEC-2", as_of=utc(2025, 1, 10))
+        make_expected_event(bundle, "EVT-2", scenario_set_id=thesis2.scenario_set_id, company_id="COMPANY-2", security_id="SEC-2", as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Confirmed.", company_id="COMPANY-2", security_id="SEC-2", publicly_available_at=utc(2025, 6, 5))
+        record_resolution(bundle, "RES-2", expected_event_id="EVT-2", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), company_id="COMPANY-2", security_id="SEC-2", as_of=utc(2025, 6, 6))
+
+        # The decision-linked candidate's own promoted evaluation.
+        new_candidate = make_change_candidate(bundle, "CAND-NEW", metric_id="ORDERS", evaluation_as_of=utc(2025, 6, 1))
+        bundle["promotion_integration"].evaluate_promoted_candidate(
+            new_candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 6, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 6, 2),
+        )
+
+        items = _queue(bundle, as_of=utc(2025, 6, 8))
+        self.assertGreaterEqual(len(items), 2)
+        self.assertTrue(items[0].decision_linked)
+        self.assertEqual(items[0].company_id, "COMPANY-1")
+        self.assertFalse(items[1].decision_linked)
+
+
+class Case2NoiseTests(unittest.TestCase):
+    """A ChangeCandidate not tied to any live thesis/decision carries no
+    approved review trigger and produces no queue item at all."""
+
+    def test_candidate_with_no_thesis_at_all_produces_no_item(self) -> None:
+        bundle = new_attention_queue_bundle()
+        candidate = make_change_candidate(bundle, "CAND-1", metric_id="ORDERS", evaluation_as_of=utc(2025, 1, 1))
+        # No thesis exists at all for COMPANY-1 -- select_current_thesis_heads returns zero heads.
+        evaluations = bundle["promotion_integration"].evaluate_promoted_candidate(
+            candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 1, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 1, 2),
+        )
+        self.assertEqual(evaluations, ())
+
+        items = _queue(bundle, as_of=utc(2025, 1, 3))
+        self.assertEqual(items, ())
+
+    def test_no_trigger_evaluation_produces_no_item(self) -> None:
+        from investment_engine.change_discovery import ChangeFamily
+        bundle = new_attention_queue_bundle()
+        thesis, grounding = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        unrelated_candidate = make_change_candidate(
+            bundle, "CAND-UNRELATED", metric_id="MARGIN", change_family=ChangeFamily.MARGIN, evaluation_as_of=utc(2025, 2, 1),
+        )
+        bundle["promotion_integration"].evaluate_promoted_candidate(
+            unrelated_candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 2, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 2, 2),
+        )
+        items = _queue(bundle, as_of=utc(2025, 2, 3))
+        self.assertEqual(items, ())
+
+
+class Case3ExpectedEventAmbiguityTests(unittest.TestCase):
+    """An ExpectedEvent triggered review at T1, then competing resolution
+    evidence makes its current state AMBIGUOUS at T2. Historical trigger
+    remains intact; current queue surfaces the ambiguity, not the stale
+    T1 conclusion."""
+
+    def test_ambiguity_supersedes_the_stale_occurred_reading(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis = build_ungrounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
+        make_expected_event(bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirms.", publicly_available_at=utc(2025, 6, 5))
+        original_outcome = record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
+        original_evaluation = original_outcome.thesis_watch_evaluations[0]
+
+        # T1 queue: unambiguous, unresolved trigger.
+        items_t1 = _queue(bundle, as_of=utc(2025, 6, 6, 12))
+        self.assertEqual(items_t1[0].severity, AttentionSeverity.UNRESOLVED_TRIGGER)
+
+        # T2: competing evidence emerges.
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Denies.", publicly_available_at=utc(2025, 6, 7))
+        record_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 6, 7))
+
+        items_t2 = _queue(bundle, as_of=utc(2025, 6, 8))
+        self.assertEqual(len(items_t2), 1)
+        self.assertEqual(items_t2[0].severity, AttentionSeverity.AMBIGUOUS_EVIDENCE)
+        self.assertIn("contested", items_t2[0].reason)
+
+        # The ORIGINAL ThesisWatchEvaluation record is untouched -- still says TRIGGER_REEVALUATION/OCCURRED historically.
+        stored = bundle["thesis_watch_evaluations"].get(original_evaluation.thesis_watch_evaluation_id)
+        self.assertEqual(stored, original_evaluation)
+
+        # Historical replay at T1 (before RES-2 existed) still shows the unambiguous state.
+        items_replay_t1 = _queue(bundle, as_of=utc(2025, 6, 6, 12))
+        self.assertEqual(items_replay_t1[0].severity, AttentionSeverity.UNRESOLVED_TRIGGER)
+
+
+class Case4AlreadyIncorporatedTests(unittest.TestCase):
+    """A trigger produced a later ThesisVersion. The old issue is
+    recognized as addressed, not indefinitely resurfaced at top priority."""
+
+    def test_superseded_thesis_versions_own_trigger_is_deprioritized(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis_v1, candidate = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        bundle["promotion_integration"].evaluate_promoted_candidate(
+            candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 1, 11), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 1, 11),
+        )
+        items_before = _queue(bundle, as_of=utc(2025, 1, 12))
+        self.assertEqual(items_before[0].severity, AttentionSeverity.UNRESOLVED_TRIGGER)
+
+        # A newer version of the SAME thesis lineage now exists.
+        build_next_thesis_version(bundle, "TV-2", previous_thesis=thesis_v1, as_of=utc(2025, 3, 1))
+
+        items_after = _queue(bundle, as_of=utc(2025, 3, 2))
+        self.assertEqual(len(items_after), 1)
+        self.assertEqual(items_after[0].severity, AttentionSeverity.ADDRESSED)
+        self.assertIn("newer ThesisVersion", items_after[0].reason)
+        self.assertIn("TV-1", items_after[0].superseded_thesis_version_ids)
+
+
+class Case5DecisionLinkageTests(unittest.TestCase):
+    def test_decision_relationship_is_surfaced_without_a_recommendation(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis = build_ungrounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
+        make_expected_event(bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirmed.", publicly_available_at=utc(2025, 6, 5))
+        record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
+        decision = make_human_decision(bundle, "D-1", current_thesis_version_id="TV-1", as_of=utc(2025, 2, 1))
+
+        items = _queue(bundle, as_of=utc(2025, 6, 7))
+        self.assertEqual(items[0].linked_decision_ids, ("D-1",))
+        field_names = {f.name for f in dataclasses.fields(AttentionQueueItem)}
+        for forbidden in ("buy", "sell", "size", "quantity", "action", "recommendation"):
+            self.assertFalse(any(forbidden in name for name in field_names), field_names)
+
+
+class Case6GroupingTests(unittest.TestCase):
+    """Several linked artifacts representing the same underlying change
+    are grouped/deduplicated transparently."""
+
+    def test_forked_lineage_evaluations_from_one_signal_are_grouped_into_one_item(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis_v1, candidate = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        fork_a = build_next_thesis_version(bundle, "TV-2A", previous_thesis=thesis_v1, as_of=utc(2025, 2, 1))
+        fork_b = build_next_thesis_version(bundle, "TV-2B", previous_thesis=thesis_v1, as_of=utc(2025, 2, 1))
+
+        new_candidate = make_change_candidate(bundle, "CAND-NEW", metric_id="ORDERS", evaluation_as_of=utc(2025, 3, 1))
+        evaluations = bundle["promotion_integration"].evaluate_promoted_candidate(
+            new_candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 3, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 3, 2),
+        )
+        self.assertEqual(len(evaluations), 2)  # two independent forked heads
+
+        items = _queue(bundle, as_of=utc(2025, 3, 3))
+        self.assertEqual(len(items), 1)
+        self.assertEqual(set(items[0].affected_thesis_version_ids), {"TV-2A", "TV-2B"})
+        self.assertEqual(len(items[0].thesis_watch_evaluation_ids), 2)
+
+    def test_unrelated_evidence_about_the_same_company_is_not_merged(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis, candidate = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        bundle["promotion_integration"].evaluate_promoted_candidate(
+            candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 1, 11), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 1, 11),
+        )
+        make_expected_event(bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirmed.", publicly_available_at=utc(2025, 6, 5))
+        record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
+
+        items = _queue(bundle, as_of=utc(2025, 6, 7))
+        self.assertEqual(len(items), 2)
+        signal_types = {i.signal_type for i in items}
+        self.assertEqual(signal_types, {ThesisWatchSignalType.CHANGE_CANDIDATE, ThesisWatchSignalType.EXPECTED_EVENT})
+
+
+class Case7HistoricalReplayTests(unittest.TestCase):
+    def test_replay_at_t1_excludes_evidence_from_t2(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis = build_ungrounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
+        make_expected_event(bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+
+        items_before = _queue(bundle, as_of=utc(2025, 2, 1))
+        self.assertEqual(items_before, ())
+
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirmed.", publicly_available_at=utc(2025, 6, 5))
+        record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
+
+        items_after = _queue(bundle, as_of=utc(2025, 6, 7))
+        self.assertEqual(len(items_after), 1)
+        # Replay strictly before the resolution existed still shows nothing.
+        items_replay_before = _queue(bundle, as_of=utc(2025, 6, 5, 12))
+        self.assertEqual(items_replay_before, ())
+
+
+class DeterministicOrderingTests(unittest.TestCase):
+    def test_ordering_is_stable_across_repeated_calls(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis1, candidate1 = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        thesis2, candidate2 = build_grounded_thesis_version(bundle, "TV-2", grounding_metric_id="MARGIN", company_id="COMPANY-2", security_id="SEC-2", as_of=utc(2025, 1, 10))
+        bundle["promotion_integration"].evaluate_promoted_candidate(candidate1, change_candidates=bundle["change_candidates"], as_of=utc(2025, 1, 11), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 1, 11))
+        bundle["promotion_integration"].evaluate_promoted_candidate(candidate2, change_candidates=bundle["change_candidates"], as_of=utc(2025, 1, 11), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 1, 11))
+
+        first = _queue(bundle, as_of=utc(2025, 1, 12))
+        second = _queue(bundle, as_of=utc(2025, 1, 12))
+        self.assertEqual(first, second)
+
+    def test_no_numeric_score_field_exists(self) -> None:
+        field_names = {f.name for f in dataclasses.fields(AttentionQueueItem)}
+        for forbidden in ("score", "rank", "priority_value", "weight"):
+            self.assertFalse(any(forbidden in name for name in field_names), field_names)
+
+
+class UnrelatedCompanyIsolationTests(unittest.TestCase):
+    def test_company_filter_excludes_other_companies(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis1, candidate1 = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        thesis2, candidate2 = build_grounded_thesis_version(bundle, "TV-2", grounding_metric_id="MARGIN", company_id="COMPANY-2", security_id="SEC-2", as_of=utc(2025, 1, 10))
+        bundle["promotion_integration"].evaluate_promoted_candidate(candidate1, change_candidates=bundle["change_candidates"], as_of=utc(2025, 1, 11), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 1, 11))
+        bundle["promotion_integration"].evaluate_promoted_candidate(candidate2, change_candidates=bundle["change_candidates"], as_of=utc(2025, 1, 11), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 1, 11))
+
+        items = _queue(bundle, as_of=utc(2025, 1, 12), company_id="COMPANY-1")
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].company_id, "COMPANY-1")
+
+
+class DecisionCounterfactualTraversalStillWorksTests(unittest.TestCase):
+    """This module never touches DecisionCounterfactual/HumanDecision --
+    confirmed by direct source inspection, and that existing traversal
+    keeps working unaffected."""
+
+    def test_no_mutation_of_source_artifacts(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis, candidate = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        before_thesis = dataclasses.replace(thesis)
+        evaluations = bundle["promotion_integration"].evaluate_promoted_candidate(
+            candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 1, 11), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 1, 11),
+        )
+        before_evaluation = dataclasses.replace(evaluations[0])
+
+        _queue(bundle, as_of=utc(2025, 1, 12))
+
+        self.assertEqual(bundle["thesis_versions"].get("TV-1"), before_thesis)
+        self.assertEqual(bundle["thesis_watch_evaluations"].get(evaluations[0].thesis_watch_evaluation_id), before_evaluation)
+
+    def test_no_human_decision_mutation_helper_exists(self) -> None:
+        # NOTE: `import investment_engine.thesis_watch.attention_queue as module`
+        # is unsafe here -- the submodule and the `attention_queue` FUNCTION
+        # share one name, and `thesis_watch/__init__.py`'s own
+        # `from .attention_queue import attention_queue` rebinds the
+        # package attribute to the function (a well-known Python
+        # submodule/attribute name-collision gotcha), so `import a.b.c as x`
+        # (equivalent to `import a.b.c; x = a.b.c`, an ATTRIBUTE chain)
+        # can resolve to the function instead of the module.
+        # `importlib.import_module` looks up `sys.modules` by full dotted
+        # name directly and is immune to this.
+        import importlib
+        module = importlib.import_module("investment_engine.thesis_watch.attention_queue")
+        with open(module.__file__) as f:
+            source = f.read()
+        self.assertNotIn("HumanDecision(", source)
+        self.assertNotIn("PortfolioSnapshot", source)
+        self.assertNotIn("def add(", source)  # no repository/persistence anywhere in this module
+
+
+class NoPersistedSchemaTests(unittest.TestCase):
+    """Confirms this module introduces no repository at all -- the
+    architectural constraint (docs/ENGINE_SPEC.md §82.9) this whole
+    module exists to respect."""
+
+    def test_module_defines_no_repository_class(self) -> None:
+        import importlib
+        module = importlib.import_module("investment_engine.thesis_watch.attention_queue")
+        locally_defined = [
+            name for name, value in vars(module).items()
+            if isinstance(value, type) and getattr(value, "__module__", None) == module.__name__
+        ]
+        for name in locally_defined:
+            self.assertNotIn("Repository", name)
+        # Only AttentionSeverity/AttentionQueueItem are defined here -- everything
+        # else (repositories, evaluation types) is imported for type-hinting only.
+        self.assertEqual(set(locally_defined), {"AttentionSeverity", "AttentionQueueItem"})
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,324 @@
+"""A purely-derived, non-persisted "what deserves human attention now"
+view, per docs/ENGINE_SPEC.md §82.9 ("Attention, distinct from
+Discovery... architectural boundaries only... No new persisted schema,
+learned model, or scoring formula is authorized").
+
+**Why this is a function, not a schema.** §82.9/§82.10 explicitly makes
+Attention first-class at the architectural/vocabulary level only and
+explicitly lists `AnalysisTask`, `CognitionAssignment`, and "learned
+attention allocation" as NOT authorized -- persisted schema for this
+domain requires its own future Method Change RFC. This module introduces
+NO repository, NO `add()`, and NO stored record: `attention_queue()` is a
+pure, read-only aggregation computed fresh on every call from
+already-approved, already-persisted artifacts (`ThesisWatchEvaluation`,
+`ThesisVersion`, `HumanDecision`, `DecisionThesisContext`,
+`ExpectedEventResolution`), exactly the same shape as
+`decision.thesis_comparison.assemble_thesis_version_comparison` or
+`forecasts.expected_event_resolution.effective_resolution` -- both
+already-shipped precedents for "compute a view over frozen records,
+store nothing new." `AttentionQueueItem` is a transient return value,
+never given a repository, mirroring `ThesisVersionComparison`/
+`EffectiveResolution`'s own identical precedent.
+
+**No scoring formula.** `AttentionSeverity` is a small, closed,
+explicitly-ordered vocabulary (never a numeric score), and ordering is a
+plain Python tuple sort over (decision linkage, severity rank, recency)
+-- lexicographic, transparent, and reproducible by inspection, per the
+task's own explicit instruction to prefer this over "fake precision."
+
+**Source selection -- already-structured conclusions only.** This module
+never reads a raw `ResearchClaim`/`ChangeCandidate` directly as a queue
+source; it is built entirely from `ThesisWatchEvaluation` records with
+`result in (TRIGGER_REEVALUATION, UNKNOWN_RELEVANCE)` -- `NO_TRIGGER`
+evaluations, and any `ChangeCandidate`/`ExpectedEvent` that never reached
+a live thesis at all, are structurally excluded (per docs/ENGINE_SPEC.md
+§46.1, a `ChangeCandidate` review by `ThesisWatchPromotionIntegration`
+already happens against every current thesis head; if it never touched
+one, no evaluation exists, and this view correctly shows nothing).
+
+**Historical event vs. current attention state -- the module's central
+distinction.** A `ThesisWatchEvaluation` is permanent and never
+reinterpreted; this module NEVER edits or reads it as if it could
+change. Instead, for each evaluation this module independently computes
+what its CURRENT significance is, as of the caller's own `as_of`:
+
+  - `ADDRESSED` -- the evaluated `ThesisVersion` is no longer a CURRENT
+    STRUCTURAL HEAD (`thesis_watch.head_selection.select_current_thesis_heads`,
+    reused verbatim -- a newer version in the same lineage now exists).
+    Purely structural: this module never inspects whether the newer
+    version's own content actually discusses the original issue, exactly
+    as Thesis Watch's own `TRIGGER_REEVALUATION` never claims to know
+    what a downstream re-evaluation concluded.
+  - `AMBIGUOUS_EVIDENCE` -- an `EXPECTED_EVENT`-signaled evaluation whose
+    underlying `ExpectedEvent`'s CURRENT `effective_resolution` (re-read
+    fresh at the caller's own `as_of`, via
+    `forecasts.expected_event_resolution.effective_resolution`) is now
+    `AMBIGUOUS` -- a later, competing resolution has emerged since the
+    evaluation was recorded. The original evaluation record is untouched;
+    only this module's own CURRENT read of it changes.
+  - `UNRESOLVED_TRIGGER` -- a live, unaddressed `TRIGGER_REEVALUATION`
+    whose underlying evidence remains (as far as this module can tell,
+    structurally) exactly as it was when recorded.
+  - `UNKNOWN_RELEVANCE` -- carried straight from the evaluation's own
+    result; genuinely unresolved relevance, never coerced to a verdict.
+
+**Grouping.** One `(signal_type, signal_id)` pair -- one `ChangeCandidate`
+or one resolved `ExpectedEvent` -- may legitimately produce several
+`ThesisWatchEvaluation`s (one per current thesis head in a forked
+lineage, or one now-addressed plus one still-live across two versions of
+the same lineage). These are grouped into ONE `AttentionQueueItem`,
+never flooding the queue with what is structurally one underlying
+signal; `thesis_watch_evaluation_ids`/`affected_thesis_version_ids`
+preserve full traceability back to every grouped source.
+
+**Decision linkage, never an action.** For each affected `ThesisVersion`,
+this module looks up every `HumanDecision` whose own
+`current_thesis_version_id` matches (via the real, already-shipped
+`HumanDecisionRepository.for_company`) and, when one exists, its
+`DecisionThesisContext` if any. This is surfaced as a structural fact
+("decision D was made on exactly this thesis version") -- never a
+buy/sell/hold inference, and never a claim that the decision is "still
+active" (this codebase has no open/closed concept for either
+`ThesisVersion` or `HumanDecision`, and none is invented here)."""
+
+from __future__ import annotations
+
+import datetime as dt
+from dataclasses import dataclass
+from enum import Enum
+from typing import Optional, Sequence
+
+from investment_engine.decision.decision_thesis_context import DecisionThesisContextRepository
+from investment_engine.decision.human_decision import HumanDecisionRepository
+from investment_engine.forecasts.expected_event_resolution import EffectiveResolutionStatus, ExpectedEventResolutionRepository, effective_resolution
+from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
+from investment_engine.thesis.thesis_version import ThesisVersionRepository
+from investment_engine.thesis_watch.evaluation import ThesisWatchEvaluation, ThesisWatchEvaluationRepository, ThesisWatchOutcome, ThesisWatchReasonCode, ThesisWatchSignalType
+from investment_engine.thesis_watch.head_selection import select_current_thesis_heads
+
+__all__ = ["AttentionSeverity", "AttentionQueueItem", "attention_queue"]
+
+
+class AttentionSeverity(Enum):
+    """A small, closed, explicitly-ordered vocabulary -- never a numeric
+    score. Ordering is given by `_SEVERITY_ORDER` below, read top to
+    bottom as "most deserving of attention first." Adding a fifth value
+    is a real design decision, not a casual schema extension."""
+
+    AMBIGUOUS_EVIDENCE = "AMBIGUOUS_EVIDENCE"
+    UNRESOLVED_TRIGGER = "UNRESOLVED_TRIGGER"
+    UNKNOWN_RELEVANCE = "UNKNOWN_RELEVANCE"
+    ADDRESSED = "ADDRESSED"
+
+
+_SEVERITY_ORDER = (
+    AttentionSeverity.AMBIGUOUS_EVIDENCE,
+    AttentionSeverity.UNRESOLVED_TRIGGER,
+    AttentionSeverity.UNKNOWN_RELEVANCE,
+    AttentionSeverity.ADDRESSED,
+)
+_SEVERITY_RANK = {severity: rank for rank, severity in enumerate(_SEVERITY_ORDER)}
+
+
+@dataclass(frozen=True)
+class AttentionQueueItem:
+    """One grouped attention topic -- never persisted (module docstring).
+    `reason` is deterministic, plain-language text assembled from typed
+    fields only (`ThesisWatchReasonCode`/`AttentionSeverity`/
+    `ThesisWatchSignalType`) -- never LLM-authored, never a claim this
+    module cannot structurally support."""
+
+    company_id: str
+    security_id: Optional[str]
+
+    signal_type: ThesisWatchSignalType
+    signal_id: str
+
+    thesis_watch_evaluation_ids: tuple[str, ...]
+    affected_thesis_version_ids: tuple[str, ...]
+
+    severity: AttentionSeverity
+    reason: str
+
+    superseded_thesis_version_ids: tuple[str, ...]
+
+    linked_decision_ids: tuple[str, ...]
+    linked_decision_thesis_context_ids: tuple[str, ...]
+
+    first_detected_at: dt.datetime
+    most_recent_change_at: dt.datetime
+
+    def __post_init__(self) -> None:
+        require_timezone_aware("first_detected_at", self.first_detected_at)
+        require_timezone_aware("most_recent_change_at", self.most_recent_change_at)
+        object.__setattr__(self, "thesis_watch_evaluation_ids", tuple(self.thesis_watch_evaluation_ids))
+        object.__setattr__(self, "affected_thesis_version_ids", tuple(self.affected_thesis_version_ids))
+        object.__setattr__(self, "superseded_thesis_version_ids", tuple(self.superseded_thesis_version_ids))
+        object.__setattr__(self, "linked_decision_ids", tuple(self.linked_decision_ids))
+        object.__setattr__(self, "linked_decision_thesis_context_ids", tuple(self.linked_decision_thesis_context_ids))
+
+    @property
+    def decision_linked(self) -> bool:
+        return bool(self.linked_decision_ids)
+
+
+def _reason_text(*, signal_type: ThesisWatchSignalType, reason_code: ThesisWatchReasonCode, severity: AttentionSeverity) -> str:
+    base = {
+        ThesisWatchReasonCode.METRIC_MATCH: "A promoted ChangeCandidate directly matches this thesis's own causal-grounding metric.",
+        ThesisWatchReasonCode.GROUNDING_FAMILY_MATCH: "A promoted ChangeCandidate matches this thesis's own causal-grounding change family.",
+        ThesisWatchReasonCode.NO_GROUNDING_OVERLAP: "A promoted ChangeCandidate was evaluated with no established overlap.",
+        ThesisWatchReasonCode.GROUNDING_UNRESOLVABLE: "This thesis's own causal grounding could not be resolved, so relevance of the new signal could not be established deterministically.",
+        ThesisWatchReasonCode.EXPECTED_EVENT_OCCURRED: "An expected milestone tied to this thesis's own scenario resolved as OCCURRED.",
+        ThesisWatchReasonCode.EXPECTED_EVENT_DELAYED: "An expected milestone tied to this thesis's own scenario resolved as DELAYED.",
+        ThesisWatchReasonCode.EXPECTED_EVENT_FAILED_TO_OCCUR: "An expected milestone tied to this thesis's own scenario resolved as FAILED_TO_OCCUR.",
+    }[reason_code]
+    if severity is AttentionSeverity.AMBIGUOUS_EVIDENCE:
+        return base + " Since then, a competing resolution has emerged and the current evidence is contested -- review the ambiguity, not the original conclusion."
+    if severity is AttentionSeverity.ADDRESSED:
+        return base + " A newer ThesisVersion now exists in this thesis's own lineage; this issue was raised against an earlier version."
+    return base
+
+
+def _decision_linkage(
+    thesis_version_id: str, company_id: str, *, human_decisions: HumanDecisionRepository,
+    decision_thesis_contexts: Optional[DecisionThesisContextRepository], as_of: dt.datetime,
+) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    decisions = [
+        d for d in human_decisions.for_company(company_id)
+        if d.current_thesis_version_id == thesis_version_id and d.recorded_at <= as_of
+    ]
+    decision_ids = tuple(sorted(d.decision_id for d in decisions))
+    context_ids: list[str] = []
+    if decision_thesis_contexts is not None:
+        for decision_id in decision_ids:
+            context = decision_thesis_contexts.for_decision(decision_id)
+            if context is not None and context.recorded_at <= as_of:
+                context_ids.append(context.context_id)
+    return decision_ids, tuple(sorted(context_ids))
+
+
+def attention_queue(
+    *,
+    as_of: dt.datetime,
+    company_id: Optional[str] = None,
+    mode: AsOfMode = AsOfMode.RESEARCH,
+    thesis_versions: ThesisVersionRepository,
+    thesis_watch_evaluations: ThesisWatchEvaluationRepository,
+    human_decisions: HumanDecisionRepository,
+    decision_thesis_contexts: Optional[DecisionThesisContextRepository] = None,
+    resolutions: Optional[ExpectedEventResolutionRepository] = None,
+    original_expected_event_ids: Optional[dict] = None,
+) -> tuple[AttentionQueueItem, ...]:
+    """Full current queue when `company_id` is `None`; a single
+    company's queue otherwise. Deterministic ordering:
+    `(decision-linked first, severity rank, most recent change first)` --
+    a plain lexicographic tuple sort, no numeric score anywhere.
+
+    `original_expected_event_ids`: `{resolved_expected_event_id:
+    original_expected_event_id}`. Needed because a `ThesisWatchEvaluation`'s
+    own `signal_id` for the `EXPECTED_EVENT` path is the RESOLVED
+    calendar entry `ThesisWatchResolutionIntegration` constructed
+    (`f"{resolution_id}-EVENT"`), not the original, still-`UNKNOWN`
+    `ExpectedEvent` this module needs to re-check `effective_resolution`
+    against. A caller that used `ThesisWatchResolutionIntegration` already
+    has this mapping (it is exactly `{f"{resolution.resolution_id}-EVENT":
+    resolution.expected_event_id}` for every resolution it has recorded);
+    this module does not invent a second, competing lookup mechanism for
+    it. Ambiguity re-checking is skipped (not an error) for any signal
+    this mapping does not cover -- an honest, structural limitation, not
+    a silent guess.
+    """
+    require_timezone_aware("as_of", as_of)
+    original_expected_event_ids = original_expected_event_ids or {}
+
+    if company_id is not None:
+        company_ids = [company_id]
+    else:
+        company_ids = sorted({tv.company_id for tv in thesis_versions.all() if tv.recorded_at <= as_of})
+
+    groups: dict[tuple[ThesisWatchSignalType, str], dict] = {}
+
+    for cid in company_ids:
+        all_versions = [tv for tv in thesis_versions.for_company(cid) if tv.recorded_at <= as_of]
+        if not all_versions:
+            continue
+        security_ids = sorted({tv.security_id for tv in all_versions if tv.security_id is not None})
+        head_scopes = security_ids or [None]
+        current_head_ids: set = set()
+        for sec_id in head_scopes:
+            heads = select_current_thesis_heads(thesis_versions, company_id=cid, security_id=sec_id, as_of=as_of, mode=mode)
+            current_head_ids.update(h.thesis_version_id for h in heads)
+
+        for tv in all_versions:
+            evaluations = [e for e in thesis_watch_evaluations.for_thesis_version(tv.thesis_version_id) if e.recorded_at <= as_of]
+            for evaluation in evaluations:
+                if evaluation.result is ThesisWatchOutcome.NO_TRIGGER:
+                    continue
+
+                if tv.thesis_version_id not in current_head_ids:
+                    severity = AttentionSeverity.ADDRESSED
+                elif evaluation.result is ThesisWatchOutcome.UNKNOWN_RELEVANCE:
+                    severity = AttentionSeverity.UNKNOWN_RELEVANCE
+                elif evaluation.signal_type is ThesisWatchSignalType.EXPECTED_EVENT and evaluation.signal_id in original_expected_event_ids and resolutions is not None:
+                    original_event_id = original_expected_event_ids[evaluation.signal_id]
+                    current_effective = effective_resolution(original_event_id, as_of, resolutions=resolutions)
+                    severity = AttentionSeverity.AMBIGUOUS_EVIDENCE if current_effective.status is EffectiveResolutionStatus.AMBIGUOUS else AttentionSeverity.UNRESOLVED_TRIGGER
+                else:
+                    severity = AttentionSeverity.UNRESOLVED_TRIGGER
+
+                key = (evaluation.signal_type, evaluation.signal_id)
+                group = groups.setdefault(key, {
+                    "company_id": cid, "security_id": tv.security_id,
+                    "evaluations": [], "severities": [],
+                })
+                group["evaluations"].append(evaluation)
+                group["severities"].append(severity)
+
+    items: list[AttentionQueueItem] = []
+    for (signal_type, signal_id), group in groups.items():
+        evaluations: list[ThesisWatchEvaluation] = group["evaluations"]
+        severities: list[AttentionSeverity] = group["severities"]
+        best_index = min(range(len(severities)), key=lambda i: _SEVERITY_RANK[severities[i]])
+        group_severity = severities[best_index]
+        representative = evaluations[best_index]
+
+        addressed_thesis_ids = tuple(sorted({e.thesis_version_id for e, s in zip(evaluations, severities) if s is AttentionSeverity.ADDRESSED}))
+        active_thesis_ids = tuple(sorted({e.thesis_version_id for e, s in zip(evaluations, severities) if s is not AttentionSeverity.ADDRESSED}))
+        affected_thesis_ids = active_thesis_ids or addressed_thesis_ids
+
+        linked_decision_ids: set = set()
+        linked_context_ids: set = set()
+        for thesis_version_id in affected_thesis_ids:
+            decision_ids, context_ids = _decision_linkage(
+                thesis_version_id, group["company_id"], human_decisions=human_decisions,
+                decision_thesis_contexts=decision_thesis_contexts, as_of=as_of,
+            )
+            linked_decision_ids.update(decision_ids)
+            linked_context_ids.update(context_ids)
+
+        first_detected_at = min(e.recorded_at for e in evaluations)
+        most_recent_change_at = max(e.recorded_at for e in evaluations)
+        if group_severity is AttentionSeverity.AMBIGUOUS_EVIDENCE:
+            original_event_id = original_expected_event_ids.get(representative.signal_id)
+            if original_event_id is not None and resolutions is not None:
+                competing = effective_resolution(original_event_id, as_of, resolutions=resolutions).competing_resolutions
+                if competing:
+                    most_recent_change_at = max(most_recent_change_at, max(r.as_of_time for r in competing))
+
+        items.append(AttentionQueueItem(
+            company_id=group["company_id"], security_id=group["security_id"],
+            signal_type=signal_type, signal_id=signal_id,
+            thesis_watch_evaluation_ids=tuple(sorted(e.thesis_watch_evaluation_id for e in evaluations)),
+            affected_thesis_version_ids=affected_thesis_ids,
+            severity=group_severity,
+            reason=_reason_text(signal_type=signal_type, reason_code=representative.reason_code, severity=group_severity),
+            superseded_thesis_version_ids=addressed_thesis_ids,
+            linked_decision_ids=tuple(sorted(linked_decision_ids)),
+            linked_decision_thesis_context_ids=tuple(sorted(linked_context_ids)),
+            first_detected_at=first_detected_at, most_recent_change_at=most_recent_change_at,
+        ))
+
+    def sort_key(item: AttentionQueueItem):
+        return (0 if item.decision_linked else 1, _SEVERITY_RANK[item.severity], -item.most_recent_change_at.timestamp())
+
+    return tuple(sorted(items, key=sort_key))
