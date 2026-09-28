@@ -31,6 +31,17 @@ period lengths demonstrate:
     52/53-week retail fiscal calendar -- used here as a real (not
     synthetic) demonstration of "unclassifiable is skipped, never
     guessed."
+  - Scotts Miracle-Gro Co (CIK 0000825542): the real motivating case for
+    this session's concept-FAMILY fix. Its real `us-gaap:Revenues` tag
+    has reported nothing since FY2015 ($3,016,500,000, accession
+    0001546380-15-000033); its real
+    `us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax` tag
+    carries its real, current FY2025 figure ($3,413,100,000, accession
+    0000825542-25-000022, filed 2025-11-25) -- two economically
+    equivalent alternate concepts (a pre-/post-ASC-606 tag-name
+    transition), never meant to be summed, used here to prove the fresh
+    concept's real data is no longer permanently hidden by the stale
+    one's mere presence.
 """
 
 from __future__ import annotations
@@ -115,6 +126,23 @@ SYNTHETIC_CURRENT_DEBT_RESPONSE = {
     ]},
 }
 
+# Scotts Miracle-Gro Co (CIK 825542): real, stale `Revenues` fact (nothing
+# reported since FY2015) and real, current
+# `RevenueFromContractWithCustomerExcludingAssessedTax` fact (FY2025) --
+# the real motivating case for this task's concept-family fix.
+REAL_SMG_REVENUES_STALE_RESPONSE = {
+    "cik": 825542, "taxonomy": "us-gaap", "tag": "Revenues", "entityName": "Scotts Miracle-Gro Co",
+    "units": {"USD": [
+        {"start": "2014-10-01", "end": "2015-09-30", "val": 3016500000, "accn": "0001546380-15-000033", "fy": 2015, "fp": "FY", "form": "10-K", "filed": "2015-11-24"},
+    ]},
+}
+REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE = {
+    "cik": 825542, "taxonomy": "us-gaap", "tag": "RevenueFromContractWithCustomerExcludingAssessedTax", "entityName": "Scotts Miracle-Gro Co",
+    "units": {"USD": [
+        {"start": "2024-10-01", "end": "2025-09-30", "val": 3413100000, "accn": "0000825542-25-000022", "fy": 2025, "fp": "FY", "form": "10-K", "filed": "2025-11-25"},
+    ]},
+}
+
 REAL_ACCEPTED_AT = {
     "0000320193-18-000145": utc(2018, 11, 5, 21, 30, 0),
     "0001193125-09-214859": utc(2009, 10, 27, 21, 0, 0),
@@ -125,6 +153,10 @@ REAL_ACCEPTED_AT = {
     "0000310158-26-000063": utc(2026, 2, 24, 21, 15, 30),
     "0001628280-26-029802": utc(2026, 5, 4, 21, 10, 32),
     "0000310158-26-000212": utc(2026, 8, 7, 21, 11, 12),
+    # Real <ACCEPTANCE-DATETIME> values for SMG's real FY2015 10-K and
+    # real FY2025 10-K.
+    "0001546380-15-000033": utc(2015, 11, 24, 21, 15, 21),
+    "0000825542-25-000022": utc(2025, 11, 25, 21, 57, 4),
 }
 
 
@@ -572,6 +604,155 @@ class XbrlMetricIngestionTests(unittest.TestCase):
         self.assertEqual(len(result.observations), 1)
         self.assertEqual(result.observations[0].metric_id, "DILUTED_SHARES_OUTSTANDING")
         self.assertEqual(result.observations[0].reported_value, 889292000.0)
+
+
+class RevenueConceptFamilyTests(unittest.TestCase):
+    """This task's own fix: REVENUE_CONCEPTS is a FAMILY of economically
+    equivalent alternate concepts, every member of which is now ingested
+    -- never just the first one with any historical data. Real Scotts
+    Miracle-Gro Co (SMG) data is the motivating case: its real
+    `Revenues` tag is stale since FY2015; its real
+    `RevenueFromContractWithCustomerExcludingAssessedTax` tag carries its
+    real, current FY2025 figure."""
+
+    def test_earlier_concept_stale_later_concept_current_both_reach_the_repository(self) -> None:
+        bundle = _new_bundle()
+        result = metric_observations_from_xbrl_facts(
+            company_id="SMG", cik=825542,
+            concept_responses={
+                ("us-gaap", "Revenues"): REAL_SMG_REVENUES_STALE_RESPONSE,
+                ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
+            },
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        revenue_obs = {o.effective_at: o.reported_value for o in result.observations if o.metric_id == "REVENUE"}
+        self.assertEqual(revenue_obs, {utc(2015, 9, 30): 3016500000.0, utc(2025, 9, 30): 3413100000.0})
+        # The real, current figure is genuinely resolvable downstream --
+        # research_as_of, queried today, returns the FRESH one as latest.
+        current = bundle["metric_observations"].research_as_of("REVENUE", "SMG", utc(2026, 9, 27))
+        latest = max(current, key=lambda o: o.effective_at)
+        self.assertEqual(latest.reported_value, 3413100000.0)
+
+    def test_reversing_which_concept_holds_stale_vs_current_data_does_not_change_the_result(self) -> None:
+        # Synthetic, clearly-labeled: the STALE value is placed under
+        # whichever concept is SECOND in REVENUE_CONCEPTS, and the CURRENT
+        # value under whichever is FIRST -- the opposite arrangement from
+        # the real SMG case above. The result must be structurally
+        # identical either way: both periods present, nothing preferred
+        # merely for being named/positioned first.
+        bundle = _new_bundle()
+        stale_under_second_concept = {
+            "cik": 999997, "taxonomy": "us-gaap", "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "units": {"USD": [{"start": "2014-01-01", "end": "2014-12-31", "val": 500000000, "accn": "0001999997-15-000001"}]},
+        }
+        current_under_first_concept = {
+            "cik": 999997, "taxonomy": "us-gaap", "tag": "Revenues",
+            "units": {"USD": [{"start": "2024-01-01", "end": "2024-12-31", "val": 900000000, "accn": "0001999997-25-000001"}]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="SYN3", cik=999997,
+            concept_responses={
+                ("us-gaap", "Revenues"): current_under_first_concept,
+                ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): stale_under_second_concept,
+            },
+            filing_accepted_at={
+                "0001999997-15-000001": utc(2015, 2, 1, 21, 0, 0),
+                "0001999997-25-000001": utc(2025, 2, 1, 21, 0, 0),
+            },
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        revenue_obs = {o.effective_at: o.reported_value for o in result.observations if o.metric_id == "REVENUE"}
+        self.assertEqual(revenue_obs, {utc(2014, 12, 31): 500000000.0, utc(2024, 12, 31): 900000000.0})
+
+    def test_pit_cutoff_hides_a_newer_concept_observation_filed_after_the_cutoff(self) -> None:
+        bundle = _new_bundle()
+        metric_observations_from_xbrl_facts(
+            company_id="SMG", cik=825542,
+            concept_responses={
+                ("us-gaap", "Revenues"): REAL_SMG_REVENUES_STALE_RESPONSE,
+                ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
+            },
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        # As of a moment BEFORE the fresh FY2025 filing's own real
+        # <ACCEPTANCE-DATETIME> (2025-11-25 21:57:04 UTC), only the stale
+        # FY2015 observation could ever have been known.
+        before_fresh_filing = bundle["metric_observations"].research_as_of("REVENUE", "SMG", utc(2020, 1, 1))
+        self.assertEqual(len(before_fresh_filing), 1)
+        self.assertEqual(before_fresh_filing[0].reported_value, 3016500000.0)
+        after_fresh_filing = bundle["metric_observations"].research_as_of("REVENUE", "SMG", utc(2026, 9, 27))
+        self.assertEqual(len(after_fresh_filing), 2)
+
+    def test_equivalent_concepts_agreeing_on_the_same_period_do_not_collide_or_conflict(self) -> None:
+        # Two concepts reporting the IDENTICAL value for the IDENTICAL
+        # period are two independent, corroborating claims -- both must
+        # reach the repository (distinct observation_ids, per
+        # `disambiguate_by_concept`), never silently deduplicated or
+        # treated as one fact seen twice.
+        bundle = _new_bundle()
+        agree_a = {
+            "cik": 999996, "taxonomy": "us-gaap", "tag": "Revenues",
+            "units": {"USD": [{"start": "2024-01-01", "end": "2024-12-31", "val": 700000000, "accn": "0001999996-25-000001"}]},
+        }
+        agree_b = {
+            "cik": 999996, "taxonomy": "us-gaap", "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "units": {"USD": [{"start": "2024-01-01", "end": "2024-12-31", "val": 700000000, "accn": "0001999996-25-000001"}]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="SYN4", cik=999996,
+            concept_responses={("us-gaap", "Revenues"): agree_a, ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): agree_b},
+            filing_accepted_at={"0001999996-25-000001": utc(2025, 2, 1, 21, 0, 0)},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        revenue_obs = [o for o in result.observations if o.metric_id == "REVENUE"]
+        self.assertEqual(len(revenue_obs), 2)
+        self.assertEqual({o.observation_id for o in revenue_obs}, {
+            "XBRL-999996-REVENUE-Revenues-0001999996-25-000001-2024-01-01-2024-12-31",
+            "XBRL-999996-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0001999996-25-000001-2024-01-01-2024-12-31",
+        })
+        self.assertEqual({o.reported_value for o in revenue_obs}, {700000000.0})
+
+    def test_mixed_family_annual_and_quarterly_classification_remains_correct(self) -> None:
+        # Concept A supplies a real annual duration; concept B (a
+        # DIFFERENT, later period) supplies a real quarter-only duration
+        # -- both must still classify and route correctly even though
+        # they now come from two different family members.
+        bundle = _new_bundle()
+        annual_from_a = {
+            "cik": 999995, "taxonomy": "us-gaap", "tag": "Revenues",
+            "units": {"USD": [{"start": "2024-01-01", "end": "2024-12-31", "val": 800000000, "accn": "0001999995-25-000001"}]},
+        }
+        quarter_from_b = {
+            "cik": 999995, "taxonomy": "us-gaap", "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+            "units": {"USD": [{"start": "2025-01-01", "end": "2025-03-31", "val": 210000000, "accn": "0001999995-25-000005"}]},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id="SYN5", cik=999995,
+            concept_responses={("us-gaap", "Revenues"): annual_from_a, ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): quarter_from_b},
+            filing_accepted_at={
+                "0001999995-25-000001": utc(2025, 2, 1, 21, 0, 0),
+                "0001999995-25-000005": utc(2025, 5, 1, 21, 0, 0),
+            },
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        annual = [o for o in result.observations if o.metric_id == "REVENUE"]
+        quarterly = [o for o in result.observations if o.metric_id == "REVENUE_QUARTERLY"]
+        self.assertEqual(len(annual), 1)
+        self.assertEqual(annual[0].reported_value, 800000000.0)
+        self.assertEqual(len(quarterly), 1)
+        self.assertEqual(quarterly[0].reported_value, 210000000.0)
 
 
 class PriceQuoteIngestionTests(unittest.TestCase):

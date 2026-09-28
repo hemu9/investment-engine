@@ -17,9 +17,15 @@ function (mirroring `point_in_time.corpus_import`'s own
 fetch/parse split):
 
     SEC XBRL company-facts  -> metric_observations_from_xbrl_facts()
-        REVENUE, DILUTED_SHARES_OUTSTANDING (FACT, single real XBRL
-        concept each, from a fixed, disclosed concept-priority list --
-        never a cross-concept "best guess"). REVENUE is additionally
+        REVENUE, DILUTED_SHARES_OUTSTANDING (FACT, from a fixed, disclosed
+        FAMILY of economically equivalent alternate XBRL concepts each --
+        every concept in the family is ingested, never just the first one
+        with any historical data, so a legacy tag-name a filer has since
+        replaced can never permanently hide a fresher, real successor
+        concept's own current data; two concepts in the same family
+        agreeing or genuinely disagreeing for the same real period is
+        never decided by concept-list order or name -- see this
+        function's own docstring). REVENUE is additionally
         classified by its own real (start, end) span
         (docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md): an annual-duration
         fact (~364-366 days) is stored under metric_id "REVENUE"
@@ -78,7 +84,7 @@ import json
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import Any, Mapping, Optional, Sequence
+from typing import Any, Mapping, Optional
 
 from investment_engine.point_in_time.documents import RawDocumentContent, SourceDocument, SourceDocumentRepository
 from investment_engine.point_in_time.metrics import (
@@ -347,9 +353,12 @@ def metric_observations_from_xbrl_facts(
     approximated timestamp -- `publicly_available_at` must be a real,
     verified filing-acceptance instant or the fact is not used at all.
 
-    REVENUE and DILUTED_SHARES_OUTSTANDING are both resolved from the
-    first concept in their own priority list that both appears in
-    `concept_responses` and has at least one usable unit array, and
+    REVENUE and DILUTED_SHARES_OUTSTANDING are each resolved from EVERY
+    concept in their own family (`REVENUE_CONCEPTS`/`DILUTED_SHARES_CONCEPTS`)
+    present in `concept_responses`, never just the first one with any
+    data (this task's own fix -- see the module docstring and
+    `_make_fact_observation`'s `disambiguate_by_concept` for why two
+    concepts in a family never collide into one observation_id), and
     produced as FACT observations. Both are additionally routed by their
     own real (start, end) span into an annual-duration metric_id
     ("REVENUE"/"DILUTED_SHARES_OUTSTANDING") or a quarter-only-duration
@@ -411,17 +420,6 @@ def metric_observations_from_xbrl_facts(
             )
         return doc_id
 
-    def _pick_concept(priority: Sequence[tuple[str, str]]) -> Optional[tuple[tuple[str, str], dict]]:
-        for pair in priority:
-            response = concept_responses.get(pair)
-            if response is None:
-                continue
-            units = response.get("units", {})
-            for unit_facts in units.values():
-                if unit_facts:
-                    return pair, response
-        return None
-
     def _facts_for(pair: tuple[str, str]) -> list[dict]:
         response = concept_responses.get(pair)
         if response is None:
@@ -431,7 +429,9 @@ def metric_observations_from_xbrl_facts(
             facts.extend(unit_facts)
         return facts
 
-    def _make_fact_observation(metric_id: str, concept_pair: tuple[str, str], fact: Mapping[str, Any]) -> Optional[MetricObservation]:
+    def _make_fact_observation(
+        metric_id: str, concept_pair: tuple[str, str], fact: Mapping[str, Any], *, disambiguate_by_concept: bool = False,
+    ) -> Optional[MetricObservation]:
         nonlocal seq
         accn = fact.get("accn")
         end = fact.get("end")
@@ -448,7 +448,19 @@ def metric_observations_from_xbrl_facts(
             return None
         document = documents.get_version(doc_id)
         seq += 1
-        obs_id = f"XBRL-{cik}-{metric_id}-{accn}-{fact.get('start') or 'INSTANT'}-{end}"
+        # `disambiguate_by_concept` embeds the real XBRL concept name in the
+        # id -- required whenever a metric_id can legitimately be sourced
+        # from more than one concept in the SAME call (a concept FAMILY,
+        # e.g. REVENUE_CONCEPTS), so that two different concepts reporting
+        # the identical (accn, start, end) never collide onto one
+        # observation_id and get silently treated as an idempotent replay
+        # of each other -- they are two independent claims, not one fact
+        # seen twice, and both must reach the repository to be compared.
+        # Never needed for a metric_id sourced from exactly one fixed
+        # concept (all debt/cash/net_debt component metric_ids), so their
+        # existing id format is left completely unchanged.
+        concept_segment = f"-{concept_pair[1]}" if disambiguate_by_concept else ""
+        obs_id = f"XBRL-{cik}-{metric_id}{concept_segment}-{accn}-{fact.get('start') or 'INSTANT'}-{end}"
         if metric_observations.get(obs_id) is not None:
             return None  # idempotent replay: already produced, safe no-op
         observation = MetricObservation(
@@ -464,22 +476,40 @@ def metric_observations_from_xbrl_facts(
             source_id=doc_id,
         )
         metric_observations.add(observation)
-        concepts_used[metric_id] = f"{concept_pair[0]}:{concept_pair[1]}"
+        concepts_used.setdefault(metric_id, f"{concept_pair[0]}:{concept_pair[1]}")
         return observation
 
-    # --- REVENUE: period-kind classified from the fact's own real
-    # (start, end) -- ANNUAL routes to "REVENUE" (ReverseDCFAssumptions's
-    # own existing default `revenue_metric_id`, unchanged), QUARTER routes
-    # to "REVENUE_QUARTERLY" (for ChangeDiscoveryEngine-style like-for-like
-    # quarter-over-quarter comparisons), and everything else (YTD
-    # cumulative periods, unclassifiable stub periods) is skipped rather
-    # than guessed -- per docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md.
-    revenue_picked = _pick_concept(REVENUE_CONCEPTS)
-    if revenue_picked is None:
-        skipped.append(f"REVENUE: no concept in {REVENUE_CONCEPTS!r} was present/populated for CIK {cik}")
-    else:
-        concept_pair, _response = revenue_picked
-        for fact in _facts_for(concept_pair):
+    # --- REVENUE: every concept in the FAMILY is ingested, never just the
+    # first with any data. `REVENUE_CONCEPTS` names economically
+    # equivalent alternate XBRL tags for the SAME underlying quantity
+    # (typically a pre-/post-ASC-606 tag-name transition) -- never a set
+    # of concepts meant to be summed, unlike ADDITIONAL_DEBT_CONCEPTS'
+    # genuinely additive relationship. The previous design (`_pick_concept`,
+    # removed) committed to the FIRST concept in this list with ANY
+    # historical data at all and never even looked at the others -- for a
+    # real filer (SMG) whose legacy `Revenues` tag has data only through
+    # 2015, this permanently hid the fresher, economically equivalent
+    # `RevenueFromContractWithCustomerExcludingAssessedTax` tag's real,
+    # current data. Every concept's facts are now individually classified
+    # by their own real (start, end) span exactly as before, and stored
+    # with a concept-disambiguated observation_id (see
+    # `_make_fact_observation`) so that two concepts genuinely reporting
+    # the SAME period never collide into one id. What happens next is
+    # deliberately NOT decided here: two concepts agreeing on a period's
+    # value are two independent, corroborating claims (`_values_conflict`
+    # downstream already treats agreeing claims as corroboration, not
+    # conflict -- this is the exact, already-tested "two agreeing
+    # independent claims" semantic, now able to apply to a cross-concept
+    # pair for the first time); two concepts genuinely DISAGREEING for the
+    # same period become a real, visible CONFLICTING_EVIDENCE downstream,
+    # exactly like any other independent-claims disagreement -- never
+    # silently resolved by concept-list order, concept name, or recency.
+    any_revenue_concept_populated = False
+    for concept_pair in REVENUE_CONCEPTS:
+        facts = _facts_for(concept_pair)
+        if facts:
+            any_revenue_concept_populated = True
+        for fact in facts:
             start, end = fact.get("start"), fact.get("end")
             if start is None or end is None:
                 skipped.append(f"REVENUE: malformed or non-duration fact (missing start/end): {fact!r}")
@@ -491,32 +521,43 @@ def metric_observations_from_xbrl_facts(
                 target_metric_id = REVENUE_QUARTERLY_METRIC_ID
             else:
                 skipped.append(
-                    f"REVENUE: skipped fact for period {start!r}..{end!r} (accn {fact.get('accn')!r}) -- "
-                    f"classified as {period_kind}, not a supported annual or quarter-only duration; "
-                    "YTD-cumulative and unclassifiable stub periods are never ingested as REVENUE"
+                    f"REVENUE: skipped fact for period {start!r}..{end!r} (accn {fact.get('accn')!r}, "
+                    f"concept {concept_pair[0]}:{concept_pair[1]}) -- classified as {period_kind}, not a "
+                    "supported annual or quarter-only duration; YTD-cumulative and unclassifiable stub "
+                    "periods are never ingested as REVENUE"
                 )
                 continue
-            obs = _make_fact_observation(target_metric_id, concept_pair, fact)
+            obs = _make_fact_observation(target_metric_id, concept_pair, fact, disambiguate_by_concept=True)
             if obs is not None:
                 observations.append(obs)
+    if not any_revenue_concept_populated:
+        skipped.append(f"REVENUE: no concept in {REVENUE_CONCEPTS!r} was present/populated for CIK {cik}")
 
-    # --- DILUTED_SHARES_OUTSTANDING: period-kind classified exactly like
-    # REVENUE (docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md) -- an INSTANT
-    # fact (no `start`) is a simple share count, not a period-averaged
-    # figure, and has no quarter/YTD collision risk at all, so it is routed
-    # unchanged.
-    shares_picked = _pick_concept(DILUTED_SHARES_CONCEPTS)
-    if shares_picked is None:
-        skipped.append(f"DILUTED_SHARES_OUTSTANDING: no concept in {DILUTED_SHARES_CONCEPTS!r} was present/populated for CIK {cik}")
-    else:
-        concept_pair, _response = shares_picked
-        for fact in _facts_for(concept_pair):
+    # --- DILUTED_SHARES_OUTSTANDING: every concept in the family is
+    # ingested, exactly like REVENUE above (same rationale, same
+    # docs/EXPECTATIONS_INPUT_COHERENCE_REVIEW.md/this task's own
+    # concept-family fix). An INSTANT fact (no `start`) is a simple share
+    # count, not a period-averaged figure, and has no quarter/YTD
+    # collision risk at all, so it is routed unchanged -- but is still
+    # concept-disambiguated, since `DILUTED_SHARES_CONCEPTS` itself mixes
+    # a duration concept (`WeightedAverageNumberOfDilutedSharesOutstanding`)
+    # with an instant one (`dei:EntityCommonStockSharesOutstanding`), and
+    # both remain real, independent candidate claims for the same
+    # observation_id space.
+    any_shares_concept_populated = False
+    for concept_pair in DILUTED_SHARES_CONCEPTS:
+        facts = _facts_for(concept_pair)
+        if facts:
+            any_shares_concept_populated = True
+        for fact in facts:
             start, end = fact.get("start"), fact.get("end")
             if end is None:
                 skipped.append(f"DILUTED_SHARES_OUTSTANDING: malformed fact (missing end): {fact!r}")
                 continue
             if start is None:
-                obs = _make_fact_observation("DILUTED_SHARES_OUTSTANDING", concept_pair, fact)
+                obs = _make_fact_observation(
+                    "DILUTED_SHARES_OUTSTANDING", concept_pair, fact, disambiguate_by_concept=True,
+                )
                 if obs is not None:
                     observations.append(obs)
                 continue
@@ -528,14 +569,16 @@ def metric_observations_from_xbrl_facts(
             else:
                 skipped.append(
                     f"DILUTED_SHARES_OUTSTANDING: skipped fact for period {start!r}..{end!r} "
-                    f"(accn {fact.get('accn')!r}) -- classified as {period_kind}, not a supported annual "
-                    "or quarter-only duration; YTD-cumulative and unclassifiable stub periods are never "
-                    "ingested as DILUTED_SHARES_OUTSTANDING"
+                    f"(accn {fact.get('accn')!r}, concept {concept_pair[0]}:{concept_pair[1]}) -- classified "
+                    f"as {period_kind}, not a supported annual or quarter-only duration; YTD-cumulative and "
+                    "unclassifiable stub periods are never ingested as DILUTED_SHARES_OUTSTANDING"
                 )
                 continue
-            obs = _make_fact_observation(target_metric_id, concept_pair, fact)
+            obs = _make_fact_observation(target_metric_id, concept_pair, fact, disambiguate_by_concept=True)
             if obs is not None:
                 observations.append(obs)
+    if not any_shares_concept_populated:
+        skipped.append(f"DILUTED_SHARES_OUTSTANDING: no concept in {DILUTED_SHARES_CONCEPTS!r} was present/populated for CIK {cik}")
 
     # --- NET_DEBT: DERIVED, general-rule normalizer -------------------
     # Approved in docs/NET_DEBT_LIVE_DATA_FEASIBILITY_REVIEW.md. See this

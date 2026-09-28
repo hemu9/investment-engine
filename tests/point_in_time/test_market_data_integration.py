@@ -379,7 +379,12 @@ class ReverseDCFAccountingPeriodCoherenceTests(unittest.TestCase):
             run_id="integration-test", methodology_version="methodology_v2.4",
             ingested_at=ingested_at, recorded_at=ingested_at,
         )
-        assert result.skipped == (), f"unexpected skips: {result.skipped}"
+        # This helper deliberately omits REVENUE (ingested separately by
+        # each test, via its own concept family) -- the resulting "no
+        # REVENUE concept populated" skip message is expected here, not a
+        # real failure; anything else is not.
+        unexpected = tuple(s for s in result.skipped if not s.startswith("REVENUE:"))
+        assert unexpected == (), f"unexpected skips: {unexpected}"
 
     def test_newer_incomplete_snapshot_falls_back_to_older_complete_snapshot(self) -> None:
         # A NET_DEBT-only snapshot for a LATER period (2025-06-30, no
@@ -690,6 +695,210 @@ class OptRealDataCorrectedNetDebtTests(unittest.TestCase):
         self.assertEqual(gap.gap_status, GapStatus.SOLVED)
         self.assertEqual(gap.assumptions["net_debt"], 13721000.0)
         self.assertGreater(gap.assumptions["net_debt"], 0.0)  # the corrected sign: net debt, not net cash
+
+
+class RevenueConceptFamilyEndToEndTests(unittest.TestCase):
+    """This task's own fix (REVENUE_CONCEPTS as a concept FAMILY, every
+    member ingested) proven all the way through the unmodified
+    ReverseDCFEngine snapshot resolver -- not just at the ingestion
+    layer."""
+
+    def _ingest_shares_and_net_debt(self, bundle, *, company_id: str, cik: int, accn: str, period_end: str, shares: float, ltd: float, debt_current: float, cash: float, accepted_at: dt.datetime, ingested_at: dt.datetime) -> None:
+        period_start = f"{int(period_end[:4])}-01-01"
+        concept_responses = {
+            ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): {
+                "units": {"shares": [{"start": period_start, "end": period_end, "val": shares, "accn": accn}]},
+            },
+            ("us-gaap", "LongTermDebtNoncurrent"): {"units": {"USD": [{"end": period_end, "val": ltd, "accn": accn}]}},
+            ("us-gaap", "DebtCurrent"): {"units": {"USD": [{"end": period_end, "val": debt_current, "accn": accn}]}},
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {"units": {"USD": [{"end": period_end, "val": cash, "accn": accn}]}},
+        }
+        result = metric_observations_from_xbrl_facts(
+            company_id=company_id, cik=cik, concept_responses=concept_responses,
+            filing_accepted_at={accn: accepted_at},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=ingested_at, recorded_at=ingested_at,
+        )
+        # This helper deliberately omits REVENUE (ingested separately by
+        # each test, via its own concept family) -- the resulting "no
+        # REVENUE concept populated" skip message is expected here, not a
+        # real failure; anything else is not.
+        unexpected = tuple(s for s in result.skipped if not s.startswith("REVENUE:"))
+        assert unexpected == (), f"unexpected skips: {unexpected}"
+
+    def test_a_fresher_concept_lets_the_snapshot_resolver_reach_a_current_solved_result(self) -> None:
+        # A company whose legacy `Revenues` tag is stale (2024) and whose
+        # current, real revenue lives only under
+        # `RevenueFromContractWithCustomerExcludingAssessedTax` (2025) --
+        # before this fix, the 2025 figure would never have reached the
+        # repository at all, and the snapshot resolver (however correct)
+        # would have had nothing current to find.
+        bundle = new_reverse_dcf_bundle()
+        stale_revenues = {
+            ("us-gaap", "Revenues"): {
+                "units": {"USD": [{"start": "2024-01-01", "end": "2024-12-31", "val": 500000000, "accn": "0003333333-25-000001"}]},
+            },
+        }
+        fresh_revenue_from_contract = {
+            ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): {
+                "units": {"USD": [{"start": "2025-01-01", "end": "2025-12-31", "val": 600000000, "accn": "0003333333-26-000001"}]},
+            },
+        }
+        metric_observations_from_xbrl_facts(
+            company_id="CONCEPTCO", cik=3333333, concept_responses=stale_revenues,
+            filing_accepted_at={"0003333333-25-000001": utc(2025, 2, 10, 21, 0, 0)},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=utc(2025, 2, 11), recorded_at=utc(2025, 2, 11),
+        )
+        metric_observations_from_xbrl_facts(
+            company_id="CONCEPTCO", cik=3333333, concept_responses=fresh_revenue_from_contract,
+            filing_accepted_at={"0003333333-26-000001": utc(2026, 2, 10, 21, 0, 0)},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 2, 11), recorded_at=utc(2026, 2, 11),
+        )
+        self._ingest_shares_and_net_debt(
+            bundle, company_id="CONCEPTCO", cik=3333333, accn="0003333333-26-000001", period_end="2025-12-31",
+            shares=50000000, ltd=100000000, debt_current=20000000, cash=30000000,
+            accepted_at=utc(2026, 2, 10, 21, 0, 0), ingested_at=utc(2026, 2, 11),
+        )
+        quote_response = {
+            "chart": {"result": [{
+                "timestamp": [int(utc(2026, 2, 12, 20, 0).timestamp())],
+                "indicators": {"quote": [{"close": [15.0]}]},
+            }]},
+        }
+        price_obs = price_observation_from_recent_quote(
+            quote_response, security_id="CONCEPTCO",
+            documents=bundle["documents"], prices=bundle["prices"],
+            fetched_at=utc(2026, 2, 13, 4, 0), source_locator="https://query1.finance.yahoo.com/v8/finance/chart/CONCEPTCO",
+        )
+        self.assertIsNotNone(price_obs)
+
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.FCF_MARGIN,
+            lower_bound=0.0, upper_bound=0.9,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.05, fixed_fcf_margin=0.0, fixed_terminal_growth=0.02,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="CONCEPTCO", security_id="CONCEPTCO", as_of=utc(2026, 2, 14), assumptions=assumptions,
+        )
+
+        self.assertEqual(gap.gap_status, GapStatus.SOLVED)
+        # The FRESH 2025 figure was used, not the stale 2024 one -- the
+        # snapshot resolver's existing "freshest complete coherent
+        # snapshot" behavior now actually sees it.
+        self.assertEqual(gap.assumptions["base_revenue"], 600000000.0)
+
+    def test_genuinely_conflicting_concepts_for_the_same_period_reach_conflicting_evidence(self) -> None:
+        # Two family members reporting DIFFERENT values for the IDENTICAL
+        # real period -- never silently resolved by concept name or
+        # recency; both real, independent claims reach the repository and
+        # the existing, unmodified snapshot resolver correctly refuses
+        # via CONFLICTING_EVIDENCE, exactly like any other independent-
+        # claims disagreement.
+        bundle = new_reverse_dcf_bundle()
+        conflicting_responses = {
+            ("us-gaap", "Revenues"): {
+                "units": {"USD": [{"start": "2024-01-01", "end": "2024-12-31", "val": 500000000, "accn": "0004444444-25-000001"}]},
+            },
+            ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): {
+                "units": {"USD": [{"start": "2024-01-01", "end": "2024-12-31", "val": 480000000, "accn": "0004444444-25-000001"}]},
+            },
+        }
+        metric_observations_from_xbrl_facts(
+            company_id="CONFLICTCO", cik=4444444, concept_responses=conflicting_responses,
+            filing_accepted_at={"0004444444-25-000001": utc(2025, 2, 10, 21, 0, 0)},
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=utc(2025, 2, 11), recorded_at=utc(2025, 2, 11),
+        )
+        self._ingest_shares_and_net_debt(
+            bundle, company_id="CONFLICTCO", cik=4444444, accn="0004444444-25-000001", period_end="2024-12-31",
+            shares=40000000, ltd=90000000, debt_current=10000000, cash=20000000,
+            accepted_at=utc(2025, 2, 10, 21, 0, 0), ingested_at=utc(2025, 2, 11),
+        )
+        quote_response = {
+            "chart": {"result": [{
+                "timestamp": [int(utc(2025, 2, 12, 20, 0).timestamp())],
+                "indicators": {"quote": [{"close": [15.0]}]},
+            }]},
+        }
+        price_observation_from_recent_quote(
+            quote_response, security_id="CONFLICTCO",
+            documents=bundle["documents"], prices=bundle["prices"],
+            fetched_at=utc(2025, 2, 13, 4, 0), source_locator="https://query1.finance.yahoo.com/v8/finance/chart/CONFLICTCO",
+        )
+
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.FCF_MARGIN,
+            lower_bound=0.0, upper_bound=0.9,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.05, fixed_fcf_margin=0.0, fixed_terminal_growth=0.02,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="CONFLICTCO", security_id="CONFLICTCO", as_of=utc(2025, 2, 14), assumptions=assumptions,
+        )
+
+        self.assertEqual(gap.gap_status, GapStatus.CONFLICTING_EVIDENCE)
+        self.assertIn("revenue", gap.uncertainty.notes)
+        self.assertIn("disagree", gap.uncertainty.notes)
+
+
+class SMGRealDataValidationTests(unittest.TestCase):
+    """Real SEC XBRL data for Scotts Miracle-Gro Co (CIK 825542) -- the
+    exact company this whole slice was written to fix. Frozen from data
+    fetched directly during this task; see
+    tests/point_in_time/test_market_data.py's own SMG fixtures for the
+    real revenue facts this reuses."""
+
+    def test_smg_real_revenue_is_now_current_but_a_different_input_still_legitimately_blocks_solved(self) -> None:
+        from tests.point_in_time.test_market_data import (
+            REAL_ACCEPTED_AT, REAL_SMG_REVENUES_STALE_RESPONSE, REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
+        )
+        bundle = new_reverse_dcf_bundle()
+        metric_observations_from_xbrl_facts(
+            company_id="SMG", cik=825542,
+            concept_responses={
+                ("us-gaap", "Revenues"): REAL_SMG_REVENUES_STALE_RESPONSE,
+                ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
+            },
+            filing_accepted_at=REAL_ACCEPTED_AT,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="integration-test", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        # The real, current FY2025 revenue is now genuinely visible and
+        # would be selected as the freshest -- confirmed directly, without
+        # forcing SOLVED (no diluted_shares/net_debt were ingested for
+        # this exact test, deliberately -- this test is about REVENUE
+        # concept-family resolution specifically, not the whole snapshot).
+        current_revenue = bundle["metric_observations"].research_as_of("REVENUE", "SMG", utc(2026, 9, 27))
+        self.assertEqual(len(current_revenue), 2)
+        latest = max(current_revenue, key=lambda o: o.effective_at)
+        self.assertEqual(latest.reported_value, 3413100000.0)
+        self.assertEqual(latest.effective_at, utc(2025, 9, 30))
+
+        # Without diluted_shares/net_debt for the same 2025-09-30 period,
+        # ReverseDCFEngine correctly still refuses -- REVENUE's own
+        # concept-family fix does not, and must not, force a SOLVED result
+        # by itself.
+        assumptions = ReverseDCFAssumptions(
+            target_variable=TargetVariable.REVENUE_GROWTH,
+            lower_bound=-0.90, upper_bound=5.00,
+            discount_rate=0.10, forecast_years=5,
+            fixed_revenue_growth=0.0, fixed_fcf_margin=0.15, fixed_terminal_growth=0.025,
+            model_applicability_assessment=True,
+        )
+        gap = bundle["engine"].evaluate(
+            company_id="SMG", security_id="SMG", as_of=utc(2026, 9, 27), assumptions=assumptions,
+        )
+        self.assertEqual(gap.gap_status, GapStatus.INSUFFICIENT_EVIDENCE)
 
 
 if __name__ == "__main__":
