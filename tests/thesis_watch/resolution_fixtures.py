@@ -10,7 +10,11 @@ import datetime as dt
 from typing import Optional
 
 from investment_engine.forecasts import EventResolutionStatus, ExpectedEventResolution, InMemoryExpectedEventResolutionRepository
-from investment_engine.thesis_watch import InMemoryThesisWatchEvaluationRepository, ThesisWatchResolutionIntegration
+from investment_engine.thesis_watch import (
+    ExpectedEventReviewService,
+    InMemoryThesisWatchEvaluationRepository,
+    ThesisWatchResolutionIntegration,
+)
 
 from tests.forecasts.fixtures import make_expected_event
 from tests.thesis_watch.fixtures import (
@@ -45,7 +49,10 @@ def new_resolution_bundle():
     )
     bundle["resolution_integration"] = ThesisWatchResolutionIntegration(
         thesis_versions=bundle["thesis_versions"], expected_events=bundle["calendar"],
-        thesis_watch_evaluations=bundle["thesis_watch_evaluations"],
+        resolutions=bundle["resolutions"], thesis_watch_evaluations=bundle["thesis_watch_evaluations"],
+    )
+    bundle["review_service"] = ExpectedEventReviewService(
+        resolutions=bundle["resolutions"], thesis_watch_integration=bundle["resolution_integration"],
     )
     return bundle
 

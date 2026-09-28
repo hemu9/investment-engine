@@ -104,6 +104,7 @@ from investment_engine.thesis_watch.evaluation import (
 )
 from investment_engine.thesis_watch.head_selection import select_current_thesis_heads
 from investment_engine.thesis_watch.resolution_integration import ThesisWatchResolutionIntegration
+from investment_engine.thesis_watch.review_service import ExpectedEventResolutionOutcome, ExpectedEventReviewService
 
 __all__ = [
     "InMemoryThesisWatchEvaluationRepository",
@@ -114,6 +115,8 @@ __all__ = [
     "ThesisWatchSignalType",
     "ThesisWatchPromotionIntegration",
     "ThesisWatchResolutionIntegration",
+    "ExpectedEventReviewService",
+    "ExpectedEventResolutionOutcome",
     "evaluate_change_candidate",
     "evaluate_expected_event",
     "record_change_candidate_evaluation",
