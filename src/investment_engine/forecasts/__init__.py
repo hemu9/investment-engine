@@ -48,6 +48,11 @@ from investment_engine.forecasts.calendar import (
 )
 from investment_engine.forecasts.catalyst_alignment import CatalystAlignmentState, resolve_catalyst_alignment
 from investment_engine.forecasts.confirmability import ConfirmabilityResolution, ConfirmabilityState, resolve_confirmability
+from investment_engine.forecasts.expected_event_resolution import (
+    ExpectedEventResolution,
+    ExpectedEventResolutionRepository,
+    InMemoryExpectedEventResolutionRepository,
+)
 from investment_engine.forecasts.ledger import Forecast, ForecastRepository, InMemoryForecastRepository
 from investment_engine.forecasts.mispricing import MispricingState, resolve_mispricing_state
 from investment_engine.forecasts.validated_asymmetry import (
@@ -68,6 +73,9 @@ __all__ = [
     "ExpectedEvent",
     "ExpectationCalendarRepository",
     "InMemoryExpectationCalendarRepository",
+    "ExpectedEventResolution",
+    "ExpectedEventResolutionRepository",
+    "InMemoryExpectedEventResolutionRepository",
     "CatalystAlignmentState",
     "resolve_catalyst_alignment",
     "ConfirmabilityState",

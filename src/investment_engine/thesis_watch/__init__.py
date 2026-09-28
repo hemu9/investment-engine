@@ -55,19 +55,38 @@ is relevant to a specific, already-open, immutable `ThesisVersion`.
                                                   structural head via
                                                   the two functions
                                                   above, idempotently
+    ThesisWatchResolutionIntegration            -- Slice D (ExpectedEvent
+                                                  path): wires a real,
+                                                  non-UNKNOWN
+                                                  `investment_engine.
+                                                  forecasts.expected_event_resolution.
+                                                  ExpectedEventResolution`
+                                                  to every current
+                                                  structural head whose
+                                                  own `scenario_set_id`
+                                                  matches, via the same
+                                                  two functions above,
+                                                  idempotently -- the
+                                                  upstream resolution
+                                                  mechanism this slice
+                                                  was previously blocked
+                                                  on now exists
+                                                  (`forecasts.
+                                                  expected_event_resolution`)
 
 Deliberately NOT implemented, and why (see each module's own docstring
 for full detail): `discovery_engine.py` is not modified by this
-package -- `ThesisWatchPromotionIntegration` is an optional
-collaborator a caller may wire in, not something this package injects
-itself; any ExpectedEvent-path caller integration (no production code
-resolves an `ExpectedEvent` yet); any thesis lifecycle/open-closed
-state (a confirmed, separate design gap --
+package -- `ThesisWatchPromotionIntegration`/`ThesisWatchResolutionIntegration`
+are optional collaborators a caller may wire in, not something this
+package injects itself; any thesis lifecycle/open-closed state (a
+confirmed, separate design gap --
 docs/THESIS_VERSION_SELECTION_DESIGN.md §5/§14 -- deliberately not
 filled in with `is_active`/`is_open`/`closed_at` or similar); any
 Attention/`AnalysisTask`/CognitionAssignment/portfolio/LLM component;
 `for_thesis_version()` query method on the repository (no real caller
-needs one yet).
+needs one yet); any broadening of §46.1's own signal universe or
+output vocabulary (unchanged, still exactly ChangeCandidate/ExpectedEvent
+and TRIGGER_REEVALUATION/NO_TRIGGER/UNKNOWN_RELEVANCE).
 """
 
 from investment_engine.thesis_watch.caller_integration import ThesisWatchPromotionIntegration
@@ -84,6 +103,7 @@ from investment_engine.thesis_watch.evaluation import (
     record_expected_event_evaluation,
 )
 from investment_engine.thesis_watch.head_selection import select_current_thesis_heads
+from investment_engine.thesis_watch.resolution_integration import ThesisWatchResolutionIntegration
 
 __all__ = [
     "InMemoryThesisWatchEvaluationRepository",
@@ -93,6 +113,7 @@ __all__ = [
     "ThesisWatchReasonCode",
     "ThesisWatchSignalType",
     "ThesisWatchPromotionIntegration",
+    "ThesisWatchResolutionIntegration",
     "evaluate_change_candidate",
     "evaluate_expected_event",
     "record_change_candidate_evaluation",

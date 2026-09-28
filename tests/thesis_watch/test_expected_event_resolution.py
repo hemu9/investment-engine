@@ -1,0 +1,273 @@
+"""`ExpectedEventResolution` (`forecasts.expected_event_resolution`), the
+missing upstream mechanism `thesis_watch/evaluation.py`'s own
+`ExpectedEvent`-path gate was previously blocked on.
+
+Critical distinction under test throughout: EVENT OCCURRENCE (did the
+predicted observable actually happen -- this module's own job) vs.
+THESIS INTERPRETATION (what that means for the investment thesis --
+Thesis Watch's own, unchanged job, exercised only via the separate
+`ThesisWatchResolutionIntegration`). No test here asserts anything about
+buy/sell, thesis correctness, or a HumanDecision.
+"""
+
+from __future__ import annotations
+
+import unittest
+
+from investment_engine.forecasts import EventResolutionStatus, ExpectedEventResolution
+from tests.thesis_watch.resolution_fixtures import add_fact_claim, make_expected_event, make_resolution, new_resolution_bundle, utc
+
+_MODEL_KWARGS = dict(run_id="fixture-run", methodology_version="methodology_v2.2")
+
+
+class OccurrenceResolutionTests(unittest.TestCase):
+    def test_valid_occurrence_resolution_with_cited_evidence(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Site visit confirmed the new capacity line is online and shipping.", publicly_available_at=utc(2025, 3, 20))
+
+        resolution = make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=(claim.claim_id,), as_of=utc(2025, 3, 21))
+
+        self.assertEqual(bundle["resolutions"].get("RES-1"), resolution)
+        self.assertEqual(resolution.result, EventResolutionStatus.OCCURRED)
+        self.assertEqual(resolution.evidence_claim_ids, ("CLAIM-1",))
+
+
+class FailureResolutionTests(unittest.TestCase):
+    def test_valid_failure_resolution_with_cited_evidence(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Management disclosed on the Q1 call that the capacity expansion project was cancelled.", publicly_available_at=utc(2025, 4, 1))
+
+        resolution = make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=(claim.claim_id,), as_of=utc(2025, 4, 2))
+
+        self.assertEqual(resolution.result, EventResolutionStatus.FAILED_TO_OCCUR)
+
+
+class InsufficientEvidenceTests(unittest.TestCase):
+    """No false terminal result: evidence exists but does not settle it."""
+
+    def test_still_unresolved_is_a_legitimate_stored_state(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Management reiterated the capacity expansion is 'progressing' with no further detail.", publicly_available_at=utc(2025, 3, 20))
+
+        resolution = make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN, evidence_claim_ids=(claim.claim_id,), as_of=utc(2025, 3, 21))
+
+        self.assertEqual(resolution.result, EventResolutionStatus.UNKNOWN)
+        # UNKNOWN may legitimately cite evidence considered but insufficient, or none at all.
+        self.assertEqual(resolution.evidence_claim_ids, ("CLAIM-1",))
+
+    def test_unknown_result_is_valid_with_zero_evidence(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        resolution = make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN, as_of=utc(2025, 2, 1))
+        self.assertEqual(resolution.evidence_claim_ids, ())
+
+
+class DeadlineAloneInsufficientTests(unittest.TestCase):
+    """The central mechanical guarantee: passage of a deadline, with no
+    cited evidence, can never produce a non-UNKNOWN result."""
+
+    def test_terminal_result_with_no_evidence_at_all_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            ExpectedEventResolution(
+                resolution_id="RES-BAD", expected_event_id="EVT-1", supersedes_resolution_id=None,
+                **_MODEL_KWARGS, company_id="COMPANY-1", security_id="SEC-1",
+                result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=(), resolving_change_candidate_id=None,
+                rationale="The expected date simply passed.",
+                as_of_time=utc(2025, 4, 1), detected_at=utc(2025, 4, 1), ingested_at=utc(2025, 4, 1), recorded_at=utc(2025, 4, 1),
+            )
+
+    def test_occurred_with_no_evidence_at_all_is_also_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            ExpectedEventResolution(
+                resolution_id="RES-BAD-2", expected_event_id="EVT-1", supersedes_resolution_id=None,
+                **_MODEL_KWARGS, company_id="COMPANY-1", security_id="SEC-1",
+                result=EventResolutionStatus.OCCURRED, evidence_claim_ids=(), resolving_change_candidate_id=None,
+                rationale="It probably happened by now.",
+                as_of_time=utc(2025, 4, 1), detected_at=utc(2025, 4, 1), ingested_at=utc(2025, 4, 1), recorded_at=utc(2025, 4, 1),
+            )
+
+    def test_a_date_far_past_the_deadline_with_zero_evidence_still_only_permits_unknown(self) -> None:
+        """A deadline passing by a large margin still cannot, by itself,
+        justify FAILED_TO_OCCUR -- there is no code path anywhere in this
+        module that inspects expected_date/expected_window_end at all."""
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        resolution = make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN, as_of=utc(2026, 1, 1))
+        self.assertEqual(resolution.result, EventResolutionStatus.UNKNOWN)
+
+
+class PointInTimeTests(unittest.TestCase):
+    def test_future_evidence_cannot_resolve_a_historical_event(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        future_claim = add_fact_claim(bundle, "CLAIM-FUTURE", "DOC-FUTURE", "Confirmed online.", publicly_available_at=utc(2025, 6, 1))
+        with self.assertRaises(ValueError):
+            make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-FUTURE",), as_of=utc(2025, 3, 20))
+
+    def test_resolution_cannot_predate_the_expected_event_itself(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 3, 1), expected_date=utc(2025, 6, 15))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 1, 1))
+        with self.assertRaises(ValueError):
+            make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 1, 2))
+
+    def test_historical_replay_at_t1_correctly_shows_unresolved(self) -> None:
+        """An event unresolved at T1 but resolvable at T2 must remain
+        correctly unresolved when queried as of T1 -- there is simply no
+        resolution record yet at that point, and nothing here fabricates one."""
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        t1_view = bundle["resolutions"].for_event("EVT-1")
+        self.assertEqual(t1_view, ())
+
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirmed online per site visit.", publicly_available_at=utc(2025, 4, 1))
+        make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 4, 2))
+
+        t2_view = bundle["resolutions"].for_event("EVT-1")
+        self.assertEqual(len(t2_view), 1)
+        self.assertEqual(t2_view[0].result, EventResolutionStatus.OCCURRED)
+
+
+class CompanySecurityMismatchTests(unittest.TestCase):
+    def test_company_mismatched_event_is_rejected(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", company_id="OTHER-COMPANY", security_id="OTHER-SEC", publicly_available_at=utc(2025, 3, 1))
+        with self.assertRaises(ValueError):
+            make_resolution(bundle, "RES-1", expected_event_id="EVT-1", company_id="OTHER-COMPANY", security_id="OTHER-SEC", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 3, 20))
+
+    def test_company_mismatched_evidence_claim_is_rejected(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", company_id="OTHER-COMPANY", security_id="OTHER-SEC", publicly_available_at=utc(2025, 3, 1))
+        with self.assertRaises(ValueError):
+            make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 3, 20))
+
+
+class IrrelevantEvidenceTests(unittest.TestCase):
+    """No structural bridge exists to force irrelevant evidence to
+    resolve an event -- this module never inspects claim CONTENT (no
+    keyword/semantic matching anywhere), so 'irrelevance' is caught only
+    at the level this codebase already polices content elsewhere: an
+    invented, nonexistent claim id is rejected outright; genuinely
+    off-topic but real, PIT-valid, correctly-associated evidence is
+    accepted structurally (the same limitation `ResearchClaim` citation
+    has everywhere else in this codebase -- content is never
+    semantically validated)."""
+
+    def test_invented_claim_id_is_rejected(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        with self.assertRaises(ValueError):
+            make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("GHOST-CLAIM",), as_of=utc(2025, 3, 20))
+
+    def test_nonexistent_expected_event_is_rejected(self) -> None:
+        bundle = new_resolution_bundle()
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 1, 1))
+        with self.assertRaises(ValueError):
+            make_resolution(bundle, "RES-1", expected_event_id="GHOST-EVENT", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 3, 20))
+
+
+class ContradictoryEvidenceTests(unittest.TestCase):
+    """The resolver does not arbitrarily choose one side: two
+    resolutions citing different evidence and reaching opposite
+    conclusions both persist, independently, for a human to adjudicate."""
+
+    def test_contradictory_resolutions_both_persist_independently(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim_confirms = add_fact_claim(bundle, "CLAIM-CONFIRMS", "DOC-CONFIRMS", "Analyst site visit confirms the line is running.", publicly_available_at=utc(2025, 4, 1))
+        claim_denies = add_fact_claim(bundle, "CLAIM-DENIES", "DOC-DENIES", "A separate supplier contact states the line has not started.", publicly_available_at=utc(2025, 4, 2))
+
+        occurred = make_resolution(bundle, "RES-CONFIRMS", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-CONFIRMS",), as_of=utc(2025, 4, 3))
+        failed = make_resolution(bundle, "RES-DENIES", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-DENIES",), as_of=utc(2025, 4, 3))
+
+        history = bundle["resolutions"].for_event("EVT-1")
+        self.assertEqual(len(history), 2)
+        results = {r.result for r in history}
+        self.assertEqual(results, {EventResolutionStatus.OCCURRED, EventResolutionStatus.FAILED_TO_OCCUR})
+
+
+class IdempotencyTests(unittest.TestCase):
+    def test_identical_determination_from_identical_evidence_twice_is_rejected(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirmed online.", publicly_available_at=utc(2025, 4, 1))
+        make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 4, 2))
+        with self.assertRaises(ValueError):
+            make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 4, 5))
+
+    def test_new_evidence_before_terminal_produces_a_genuinely_new_record(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Still in progress.", publicly_available_at=utc(2025, 3, 20))
+        first = make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 3, 21))
+
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Confirmed online.", publicly_available_at=utc(2025, 4, 1))
+        second = make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 4, 2))
+
+        self.assertNotEqual(first.resolution_id, second.resolution_id)
+        self.assertEqual(len(bundle["resolutions"].for_event("EVT-1")), 2)
+
+
+class SupersessionTests(unittest.TestCase):
+    """A terminal result can legitimately be superseded -- explicitly,
+    never silently."""
+
+    def test_explicit_supersession_of_an_earlier_terminal_result(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Preliminary report suggested completion.", publicly_available_at=utc(2025, 3, 20))
+        original = make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 3, 21))
+
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Corrected: the earlier report was mistaken; the line never started.", publicly_available_at=utc(2025, 5, 1))
+        corrected = make_resolution(
+            bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR,
+            evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 5, 2),
+        )
+
+        self.assertEqual(corrected.supersedes_resolution_id, "RES-1")
+        history = bundle["resolutions"].for_event("EVT-1")
+        self.assertEqual(len(history), 2)
+        # The original, superseded record is untouched -- still OCCURRED, never mutated.
+        self.assertEqual(bundle["resolutions"].get("RES-1").result, EventResolutionStatus.OCCURRED)
+
+    def test_supersedes_reference_must_be_about_the_same_event(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        make_expected_event(bundle, "EVT-2", subject_id="SUBJECT-2", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 3, 20))
+        make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 3, 21))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "text", publicly_available_at=utc(2025, 4, 1))
+        with self.assertRaises(ValueError):
+            make_resolution(bundle, "RES-2", expected_event_id="EVT-2", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 4, 2))
+
+
+class SerializationPersistenceTests(unittest.TestCase):
+    def test_resolution_retrievable_after_storage(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 3, 1))
+        resolution = make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 3, 20))
+        self.assertEqual(bundle["resolutions"].get("RES-1"), resolution)
+
+    def test_duplicate_resolution_id_is_rejected(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 3, 1))
+        make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 3, 20))
+        with self.assertRaises(ValueError):
+            make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 3, 25))
+
+    def test_rationale_required_non_empty(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        with self.assertRaises(ValueError):
+            make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN, rationale="   ", as_of=utc(2025, 2, 1))
+
+
+if __name__ == "__main__":
+    unittest.main()
