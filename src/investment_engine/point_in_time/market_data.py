@@ -171,23 +171,98 @@ DILUTED_SHARES_CONCEPTS: tuple[tuple[str, str], ...] = (
 # logic below for exactly how they are combined, and the feasibility
 # review for why each inclusion/exclusion decision was made.
 LONG_TERM_DEBT_NONCURRENT_CONCEPT: tuple[str, str] = ("us-gaap", "LongTermDebtNoncurrent")
+# docs/NET_DEBT_GENERIC_MAPPING_SAFETY_REVIEW.md: verified directly against
+# real SEC filings' own embedded us-gaap taxonomy documentation (not
+# inferred from any one issuer's balance-sheet presentation) --
+# `LongTermDebtAndCapitalLeaseObligations`'s own definition is "Amount of
+# long-term debt and capital lease obligation due after one year or beyond
+# the normal operating cycle, if longer" -- it EXCLUDES current maturities
+# by definition (its own sibling concept,
+# LongTermDebtAndCapitalLeaseObligationsCurrent, covers those separately),
+# making it structurally equivalent to LongTermDebtNoncurrent: an
+# alternate NONCURRENT-only anchor, never a complete total by itself. The
+# two are alternate representations of the SAME thing for a given issuer
+# (an issuer uses one or the other), never additive, and never assumed to
+# agree if somehow both are present at once (see
+# LONG_TERM_DEBT_NONCURRENT_ANCHOR_CONCEPTS' resolution below).
+LONG_TERM_DEBT_AND_CAPITAL_LEASE_CONCEPT: tuple[str, str] = ("us-gaap", "LongTermDebtAndCapitalLeaseObligations")
+LONG_TERM_DEBT_NONCURRENT_ANCHOR_CONCEPTS: tuple[tuple[str, str], ...] = (
+    LONG_TERM_DEBT_NONCURRENT_CONCEPT,
+    LONG_TERM_DEBT_AND_CAPITAL_LEASE_CONCEPT,
+)
 LONG_TERM_DEBT_GENERIC_CONCEPT: tuple[str, str] = ("us-gaap", "LongTermDebt")
 LONG_TERM_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (
-    LONG_TERM_DEBT_NONCURRENT_CONCEPT,
+    *LONG_TERM_DEBT_NONCURRENT_ANCHOR_CONCEPTS,
     LONG_TERM_DEBT_GENERIC_CONCEPT,
 )
 CURRENT_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "LongTermDebtCurrent"),
     ("us-gaap", "DebtCurrent"),
     ("us-gaap", "ShortTermBorrowings"),
+    # docs/NET_DEBT_GENERIC_MAPPING_SAFETY_REVIEW.md: each is a genuinely
+    # distinct current-debt instrument category (revolving credit, secured
+    # term debt) confirmed via real balance-sheet cross-checks to coexist
+    # additively with the three above, never a synonym for any of them --
+    # unlike the convertible-debt concepts below, these do not need
+    # substitute-family treatment. `NotesPayableCurrent` was evaluated and
+    # REJECTED (not merely downgraded): it matched CNVS's real consolidated
+    # balance sheet exactly, but the identical concept, for QIND, turned
+    # out to be tagged EXCLUSIVELY under per-lender dimensional contexts
+    # (us-gaap:DebtInstrumentAxis with individual lender-name members, e.g.
+    # "RBCapitalPartnersInc") in the real filing's own XBRL instance -- SEC's
+    # companyconcept API (this pipeline's only data source) silently
+    # flattens away that dimensional qualifier, surfacing what looks like a
+    # clean, consolidated $9,000,000 current-notes balance that does not
+    # correspond to any real line on QIND's actual balance sheet at all.
+    # Its safety is therefore proven issuer-dependent, not generic -- the
+    # exact class of risk this review's own required test ("safe only if
+    # the generic rule itself is safe, not merely correct for the issuer
+    # that motivated it") exists to catch.
+    ("us-gaap", "LinesOfCreditCurrent"),
+    ("us-gaap", "SecuredDebtCurrent"),
+)
+# Substitute families: synonymous alternate tags real filers use for the
+# IDENTICAL convertible-debt quantity (current or noncurrent) -- never
+# additive. Resolved via `_resolve_debt_alternatives` below: agreeing
+# values corroborate (one representative used, never summed); disagreeing
+# values are a genuine, surfaced conflict, exactly the same principle
+# REVENUE_CONCEPTS already established for revenue concept families.
+CONVERTIBLE_DEBT_CURRENT_FAMILY: tuple[tuple[str, str], ...] = (
+    ("us-gaap", "ConvertibleNotesPayableCurrent"),
+    ("us-gaap", "ConvertibleDebtCurrent"),
+)
+CONVERTIBLE_DEBT_NONCURRENT_FAMILY: tuple[tuple[str, str], ...] = (
+    ("us-gaap", "ConvertibleDebtNoncurrent"),
+    ("us-gaap", "ConvertibleLongTermNotesPayable"),
+)
+ADDITIONAL_DEBT_SUBSTITUTE_FAMILIES: tuple[tuple[tuple[str, str], ...], ...] = (
+    CONVERTIBLE_DEBT_CURRENT_FAMILY,
+    CONVERTIBLE_DEBT_NONCURRENT_FAMILY,
 )
 ADDITIONAL_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "FinanceLeaseLiabilityNoncurrent"),
     ("us-gaap", "FinanceLeaseLiabilityCurrent"),
-    ("us-gaap", "ConvertibleNotesPayableCurrent"),
+    *CONVERTIBLE_DEBT_CURRENT_FAMILY,
+    *CONVERTIBLE_DEBT_NONCURRENT_FAMILY,
+    # SecuredLongTermDebt's own name is definitionally PARTIAL -- "secured"
+    # implies unsecured long-term debt could exist elsewhere -- so it is
+    # never a primary/total anchor, only ever an additive component
+    # alongside a defensible anchor/total.
+    ("us-gaap", "SecuredLongTermDebt"),
 )
 TOTAL_DEBT_CONCEPT: tuple[str, str] = ("us-gaap", "DebtLongtermAndShorttermCombinedAmount")
-TOTAL_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (TOTAL_DEBT_CONCEPT,)
+# docs/NET_DEBT_GENERIC_MAPPING_SAFETY_REVIEW.md: verified directly against
+# a real SEC filing's own embedded taxonomy documentation --
+# `NotesAndLoansPayable`'s own definition is "Including the current and
+# noncurrent portions, carrying value as of the balance sheet date of all
+# notes and loans payable" -- unlike LongTermDebtAndCapitalLeaseObligations
+# above, its OWN definition explicitly claims completeness across BOTH
+# current and noncurrent for its category, making it a genuine alternate
+# TOTAL-debt representation, trusted alone exactly like
+# DebtLongtermAndShorttermCombinedAmount -- never inferred from any one
+# issuer merely reporting nothing else.
+NOTES_AND_LOANS_PAYABLE_CONCEPT: tuple[str, str] = ("us-gaap", "NotesAndLoansPayable")
+TOTAL_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (TOTAL_DEBT_CONCEPT, NOTES_AND_LOANS_PAYABLE_CONCEPT)
 CASH_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"),
     ("us-gaap", "CashAndCashEquivalentsAtCarryingValueIncludingDiscontinuedOperations"),
@@ -199,17 +274,28 @@ CASH_CONCEPTS: tuple[tuple[str, str], ...] = (
 # ends up on the "debt" side of a Calculation) -- this maps each concept
 # to the metric_id its own FACT observation is stored under, exactly the
 # same convention the original three-concept implementation already used
-# for LONG_TERM_DEBT_NONCURRENT/DEBT_CURRENT/CASH_AND_EQUIVALENTS.
+# for LONG_TERM_DEBT_NONCURRENT/DEBT_CURRENT/CASH_AND_EQUIVALENTS. Every
+# concept has its OWN distinct metric_id (never shared, even within a
+# substitute family) so two synonymous concepts can never collide into one
+# observation_id regardless of which one a given derivation resolves to.
 _DEBT_COMPONENT_METRIC_IDS: Mapping[tuple[str, str], str] = {
     LONG_TERM_DEBT_NONCURRENT_CONCEPT: "LONG_TERM_DEBT_NONCURRENT",
+    LONG_TERM_DEBT_AND_CAPITAL_LEASE_CONCEPT: "LONG_TERM_DEBT_AND_CAPITAL_LEASE_OBLIGATIONS",
     LONG_TERM_DEBT_GENERIC_CONCEPT: "LONG_TERM_DEBT",
     ("us-gaap", "LongTermDebtCurrent"): "LONG_TERM_DEBT_CURRENT",
     ("us-gaap", "DebtCurrent"): "DEBT_CURRENT",
     ("us-gaap", "ShortTermBorrowings"): "SHORT_TERM_BORROWINGS",
+    ("us-gaap", "LinesOfCreditCurrent"): "LINES_OF_CREDIT_CURRENT",
+    ("us-gaap", "SecuredDebtCurrent"): "SECURED_DEBT_CURRENT",
     ("us-gaap", "FinanceLeaseLiabilityNoncurrent"): "FINANCE_LEASE_LIABILITY_NONCURRENT",
     ("us-gaap", "FinanceLeaseLiabilityCurrent"): "FINANCE_LEASE_LIABILITY_CURRENT",
     ("us-gaap", "ConvertibleNotesPayableCurrent"): "CONVERTIBLE_NOTES_PAYABLE_CURRENT",
+    ("us-gaap", "ConvertibleDebtCurrent"): "CONVERTIBLE_DEBT_CURRENT",
+    ("us-gaap", "ConvertibleDebtNoncurrent"): "CONVERTIBLE_DEBT_NONCURRENT",
+    ("us-gaap", "ConvertibleLongTermNotesPayable"): "CONVERTIBLE_LONG_TERM_NOTES_PAYABLE",
+    ("us-gaap", "SecuredLongTermDebt"): "SECURED_LONG_TERM_DEBT",
     TOTAL_DEBT_CONCEPT: "DEBT_TOTAL_LONGTERM_AND_SHORTTERM",
+    NOTES_AND_LOANS_PAYABLE_CONCEPT: "DEBT_TOTAL_NOTES_AND_LOANS_PAYABLE",
 }
 
 
@@ -809,23 +895,48 @@ def metric_observations_from_xbrl_facts(
         skipped.append(f"DILUTED_SHARES_OUTSTANDING: no concept in {DILUTED_SHARES_CONCEPTS!r} was present/populated for CIK {cik}")
 
     # --- NET_DEBT: DERIVED, general-rule normalizer -------------------
-    # Approved in docs/NET_DEBT_LIVE_DATA_FEASIBILITY_REVIEW.md. See this
-    # function's own docstring above for the exact rule; summarized here:
-    # per (accession, period-end) key, LONG_TERM_DEBT_NONCURRENT_CONCEPT
-    # (unambiguous by XBRL definition) is trusted alone plus every
-    # CURRENT_DEBT_CONCEPTS/ADDITIONAL_DEBT_CONCEPTS fact also present at
-    # the SAME key; failing that, TOTAL_DEBT_CONCEPT (a single reported
-    # aggregate) is trusted alone; failing that, the scope-ambiguous
-    # LONG_TERM_DEBT_GENERIC_CONCEPT is trusted only with EXACTLY ONE
-    # corroborating current/additional concept at the same key. Cash is
-    # SELECTED (never summed) in CASH_CONCEPTS's own fixed priority order
-    # per key -- unrestricted-only cash is always preferred over a
-    # restricted-cash-inclusive figure when both are reported for the same
-    # date, since restricted cash is not economically available to
-    # service debt (confirmed as a real, material difference for at least
-    # one real company in that review). No issuer-specific handling exists
-    # anywhere below; every branch is a fixed, general rule applied
-    # identically regardless of which company's data is passed in.
+    # Approved in docs/NET_DEBT_LIVE_DATA_FEASIBILITY_REVIEW.md, expanded
+    # per docs/NET_DEBT_GENERIC_MAPPING_SAFETY_REVIEW.md. Explicit
+    # precedence per (accession, period-end) key -- never a generic "sum
+    # every debt-looking fact we happen to recognize" rule:
+    #   1. a true TOTAL_DEBT_CONCEPTS representation, trusted ALONE,
+    #      whenever its OWN taxonomy semantics establish completeness
+    #      across current AND noncurrent (verified directly against real
+    #      SEC filing documentation for each member -- never inferred from
+    #      one issuer happening to report nothing else);
+    #   2. otherwise a trusted LONG_TERM_DEBT_NONCURRENT_ANCHOR_CONCEPTS
+    #      representation, additively combined with whatever
+    #      CURRENT_DEBT_CONCEPTS/ADDITIONAL_DEBT_CONCEPTS facts co-occur at
+    #      the SAME key;
+    #   3. otherwise the scope-ambiguous LONG_TERM_DEBT_GENERIC_CONCEPT,
+    #      trusted only with EXACTLY ONE corroborating current/additional
+    #      concept at the same key;
+    #   4. otherwise INSUFFICIENT EVIDENCE. Component-level facts
+    #      (CURRENT_DEBT_CONCEPTS/ADDITIONAL_DEBT_CONCEPTS) ALONE, with no
+    #      defensible anchor/total present, never establish that all debt
+    #      has been captured -- e.g. SecuredDebtCurrent/SecuredLongTermDebt
+    #      are definitionally partial ("secured" implies unsecured debt
+    #      could exist elsewhere) and can never themselves prove
+    #      completeness. This is a deliberate design choice, not an
+    #      oversight: a company whose only debt evidence is component-level
+    #      correctly remains INSUFFICIENT_EVIDENCE rather than risk a
+    #      silently understated NET_DEBT.
+    # Within each of TOTAL_DEBT_CONCEPTS and LONG_TERM_DEBT_NONCURRENT_ANCHOR_CONCEPTS,
+    # members are ALTERNATE representations of the SAME quantity, never
+    # additive -- if more than one is present at the same key, agreeing
+    # values corroborate (one used, never summed) and disagreeing values
+    # are a genuine, surfaced conflict, never arbitrarily resolved by
+    # concept name or order (`_resolve_debt_alternatives`, reused
+    # identically for the two convertible-debt substitute families inside
+    # ADDITIONAL_DEBT_CONCEPTS). Cash is SELECTED (never summed) in
+    # CASH_CONCEPTS's own fixed priority order per key -- unrestricted-only
+    # cash is always preferred over a restricted-cash-inclusive figure when
+    # both are reported for the same date, since restricted cash is not
+    # economically available to service debt (confirmed as a real,
+    # material difference for at least one real company in that review).
+    # No issuer-specific handling exists anywhere below; every branch is a
+    # fixed, general rule applied identically regardless of which
+    # company's data is passed in.
     def _facts_by_key(pair: tuple[str, str]) -> dict[tuple[str, str], dict]:
         by_key: dict[tuple[str, str], dict] = {}
         for fact in _facts_for(pair):
@@ -835,25 +946,49 @@ def metric_observations_from_xbrl_facts(
             by_key[(accn, end)] = fact
         return by_key
 
-    long_term_noncurrent_by_key = _facts_by_key(LONG_TERM_DEBT_NONCURRENT_CONCEPT)
+    def _resolve_debt_alternatives(
+        key: tuple[str, str], group: tuple[tuple[str, str], ...], facts_by_concept: Mapping[tuple[str, str], dict],
+    ) -> tuple[Optional[tuple[tuple[str, str], dict]], Optional[str], list[tuple[tuple[str, str], dict]]]:
+        """Resolves a group of economically-equivalent ALTERNATE concepts
+        (never additive) at one (accn, end) key. Returns
+        (representative_or_None, ambiguous_reason_or_None, matches).
+        0 matches: (None, None, []) -- genuinely missing, not ambiguous.
+        1 match: that fact, unambiguous. 2+ matches agreeing on value: one
+        representative (never summed -- summing would double-count the
+        identical underlying obligation). 2+ matches disagreeing:
+        (None, reason, matches) -- a genuine conflict, never arbitrarily
+        resolved by concept name or order; `matches` is still returned so
+        the caller can preserve every disagreeing observation as visible
+        evidence."""
+        matches = [(pair, facts_by_concept[pair][key]) for pair in group if key in facts_by_concept[pair]]
+        if not matches:
+            return None, None, matches
+        if len(matches) == 1:
+            return matches[0], None, matches
+        values = {f["val"] for _, f in matches}
+        if len(values) == 1:
+            return sorted(matches, key=lambda m: m[0])[0], None, matches
+        concept_names = ", ".join(f"{p[0]}:{p[1]}" for p, _ in matches)
+        return None, f"independent representations ({concept_names}) disagree for the same accounting period", matches
+
+    long_term_anchor_by_concept = {pair: _facts_by_key(pair) for pair in LONG_TERM_DEBT_NONCURRENT_ANCHOR_CONCEPTS}
     long_term_generic_by_key = _facts_by_key(LONG_TERM_DEBT_GENERIC_CONCEPT)
-    total_debt_by_key = _facts_by_key(TOTAL_DEBT_CONCEPT)
+    total_debt_by_concept = {pair: _facts_by_key(pair) for pair in TOTAL_DEBT_CONCEPTS}
     current_debt_by_concept = {pair: _facts_by_key(pair) for pair in CURRENT_DEBT_CONCEPTS}
     additional_debt_by_concept = {pair: _facts_by_key(pair) for pair in ADDITIONAL_DEBT_CONCEPTS}
     cash_by_concept = {pair: _facts_by_key(pair) for pair in CASH_CONCEPTS}
 
-    all_debt_keys: set[tuple[str, str]] = (
-        set(long_term_noncurrent_by_key) | set(long_term_generic_by_key) | set(total_debt_by_key)
-    )
-    for by_key in current_debt_by_concept.values():
-        all_debt_keys |= set(by_key)
-    for by_key in additional_debt_by_concept.values():
+    all_debt_keys: set[tuple[str, str]] = set(long_term_generic_by_key)
+    for by_key in (
+        list(long_term_anchor_by_concept.values()) + list(total_debt_by_concept.values())
+        + list(current_debt_by_concept.values()) + list(additional_debt_by_concept.values())
+    ):
         all_debt_keys |= set(by_key)
 
     if not all_debt_keys:
         skipped.append(
             "NET_DEBT: no derivation attempted -- no concept in LONG_TERM_DEBT_CONCEPTS/"
-            f"TOTAL_DEBT_CONCEPT/CURRENT_DEBT_CONCEPTS/ADDITIONAL_DEBT_CONCEPTS was present/populated for CIK {cik}"
+            f"TOTAL_DEBT_CONCEPTS/CURRENT_DEBT_CONCEPTS/ADDITIONAL_DEBT_CONCEPTS was present/populated for CIK {cik}"
         )
 
     for key in sorted(all_debt_keys):
@@ -874,45 +1009,106 @@ def metric_observations_from_xbrl_facts(
         current_facts = [
             (pair, current_debt_by_concept[pair][key]) for pair in CURRENT_DEBT_CONCEPTS if key in current_debt_by_concept[pair]
         ]
-        additional_facts = [
-            (pair, additional_debt_by_concept[pair][key]) for pair in ADDITIONAL_DEBT_CONCEPTS if key in additional_debt_by_concept[pair]
-        ]
-        noncurrent_fact = long_term_noncurrent_by_key.get(key)
+
+        ambiguous_reason: Optional[str] = None
+
+        def _preserve_disagreement(matches: list[tuple[tuple[str, str], dict]]) -> None:
+            # A genuine conflict must remain visible, auditable evidence --
+            # never silently dropped merely because the overall NET_DEBT
+            # derivation for this period is withheld.
+            for concept_pair, fact in matches:
+                obs = _make_fact_observation(_DEBT_COMPONENT_METRIC_IDS[concept_pair], concept_pair, fact)
+                if obs is not None:
+                    observations.append(obs)
+
+        # ADDITIONAL_DEBT_CONCEPTS mixes genuinely-additive, distinct
+        # component concepts (FinanceLeaseLiabilityNoncurrent/Current,
+        # SecuredLongTermDebt) with SUBSTITUTE FAMILIES of synonymous
+        # alternate tags for the identical quantity (the two convertible-
+        # debt families) -- the latter must never be summed with each
+        # other. Resolve each declared family to at most one representative
+        # first; every remaining, non-family concept is additive exactly as
+        # before.
+        additional_facts: list[tuple[tuple[str, str], dict]] = []
+        family_members: set[tuple[str, str]] = set()
+        for family in ADDITIONAL_DEBT_SUBSTITUTE_FAMILIES:
+            family_members.update(family)
+            representative, reason, matches = _resolve_debt_alternatives(key, family, additional_debt_by_concept)
+            if reason is not None:
+                _preserve_disagreement(matches)
+                ambiguous_reason = f"convertible-debt {reason}"
+                break
+            if representative is not None:
+                additional_facts.append(representative)
+        if ambiguous_reason is None:
+            for pair in ADDITIONAL_DEBT_CONCEPTS:
+                if pair in family_members:
+                    continue
+                fact = additional_debt_by_concept[pair].get(key)
+                if fact is not None:
+                    additional_facts.append((pair, fact))
+
+        noncurrent_fact_entry: Optional[tuple[tuple[str, str], dict]] = None
+        if ambiguous_reason is None:
+            noncurrent_fact_entry, noncurrent_reason, noncurrent_matches = _resolve_debt_alternatives(
+                key, LONG_TERM_DEBT_NONCURRENT_ANCHOR_CONCEPTS, long_term_anchor_by_concept,
+            )
+            if noncurrent_reason is not None:
+                _preserve_disagreement(noncurrent_matches)
+                ambiguous_reason = f"noncurrent-debt-anchor {noncurrent_reason}"
+
+        total_fact_entry: Optional[tuple[tuple[str, str], dict]] = None
+        if ambiguous_reason is None:
+            total_fact_entry, total_reason, total_matches = _resolve_debt_alternatives(
+                key, TOTAL_DEBT_CONCEPTS, total_debt_by_concept,
+            )
+            if total_reason is not None:
+                _preserve_disagreement(total_matches)
+                ambiguous_reason = f"total-debt-representation {total_reason}"
+
         generic_fact = long_term_generic_by_key.get(key)
-        total_fact = total_debt_by_key.get(key)
 
         component_facts: list[tuple[tuple[str, str], dict]] = []
         total_debt_value: Optional[float] = None
-        ambiguous_reason: Optional[str] = None
 
-        if noncurrent_fact is not None:
-            total_debt_value = (
-                noncurrent_fact["val"] + sum(f["val"] for _, f in current_facts) + sum(f["val"] for _, f in additional_facts)
-            )
-            component_facts = [(LONG_TERM_DEBT_NONCURRENT_CONCEPT, noncurrent_fact)] + current_facts + additional_facts
-        elif total_fact is not None:
-            total_debt_value = total_fact["val"]
-            component_facts = [(TOTAL_DEBT_CONCEPT, total_fact)]
-        elif generic_fact is not None:
-            corroborators = current_facts + additional_facts
-            if len(corroborators) == 0:
-                ambiguous_reason = (
-                    "generic LongTermDebt present alone with no corroborating current/additional debt "
-                    "concept at the same period -- its scope (does it already include current maturities?) "
-                    "cannot be determined from concept presence alone"
+        if ambiguous_reason is None:
+            if total_fact_entry is not None:
+                total_concept, total_fact = total_fact_entry
+                total_debt_value = total_fact["val"]
+                component_facts = [(total_concept, total_fact)]
+            elif noncurrent_fact_entry is not None:
+                noncurrent_concept, noncurrent_fact = noncurrent_fact_entry
+                total_debt_value = (
+                    noncurrent_fact["val"] + sum(f["val"] for _, f in current_facts) + sum(f["val"] for _, f in additional_facts)
                 )
-            elif len(corroborators) == 1:
-                corroborator_pair, corroborator_fact = corroborators[0]
-                total_debt_value = generic_fact["val"] + corroborator_fact["val"]
-                component_facts = [(LONG_TERM_DEBT_GENERIC_CONCEPT, generic_fact), (corroborator_pair, corroborator_fact)]
+                component_facts = [(noncurrent_concept, noncurrent_fact)] + current_facts + additional_facts
+            elif generic_fact is not None:
+                corroborators = current_facts + additional_facts
+                if len(corroborators) == 0:
+                    ambiguous_reason = (
+                        "generic LongTermDebt present alone with no corroborating current/additional debt "
+                        "concept at the same period -- its scope (does it already include current maturities?) "
+                        "cannot be determined from concept presence alone"
+                    )
+                elif len(corroborators) == 1:
+                    corroborator_pair, corroborator_fact = corroborators[0]
+                    total_debt_value = generic_fact["val"] + corroborator_fact["val"]
+                    component_facts = [(LONG_TERM_DEBT_GENERIC_CONCEPT, generic_fact), (corroborator_pair, corroborator_fact)]
+                else:
+                    ambiguous_reason = (
+                        f"generic LongTermDebt present with {len(corroborators)} simultaneous current/additional "
+                        "debt concepts -- cannot confirm they are additive rather than overlapping without "
+                        "reading the filing's own footnote debt schedule"
+                    )
             else:
-                ambiguous_reason = (
-                    f"generic LongTermDebt present with {len(corroborators)} simultaneous current/additional "
-                    "debt concepts -- cannot confirm they are additive rather than overlapping without "
-                    "reading the filing's own footnote debt schedule"
-                )
-        else:
-            continue  # no long-term-debt-type concept at all at this key -- never assumed to be zero
+                # No defensible total/anchor/generic representation exists
+                # at this key -- component-only evidence (e.g. bare
+                # CURRENT_DEBT_CONCEPTS/ADDITIONAL_DEBT_CONCEPTS facts with
+                # no anchor) is deliberately NEVER treated as a complete
+                # picture of total debt; missing debt is never assumed to
+                # be zero, and seeing SOME components never proves no
+                # unrecognized component also exists.
+                continue
 
         if ambiguous_reason is not None:
             skipped.append(f"NET_DEBT: skipped period {end!r} (accn {accn!r}) -- {ambiguous_reason}")

@@ -1146,5 +1146,158 @@ class RevenueTTMConstructionTests(unittest.TestCase):
         self.assertEqual({o.reported_value for o in ytd_half}, {520000.0, 505000.0})
 
 
+class NetDebtGenericMappingSafetyTests(unittest.TestCase):
+    """docs/NET_DEBT_GENERIC_MAPPING_SAFETY_REVIEW.md: the nine newly-added
+    debt concepts must never create a components-only completeness claim,
+    never double-count an aggregate against its own components, and must
+    treat synonymous convertible-debt tags as substitute (never additive)
+    representations."""
+
+    def _ingest(self, company_id, cik, concept_responses, filing_accepted_at):
+        bundle = _new_bundle()
+        result = metric_observations_from_xbrl_facts(
+            company_id=company_id, cik=cik, concept_responses=concept_responses,
+            filing_accepted_at=filing_accepted_at,
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            run_id="r", methodology_version="methodology_v2.4",
+            ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
+        )
+        return bundle, result
+
+    def test_alternate_noncurrent_anchor_plus_current_components(self) -> None:
+        # LongTermDebtAndCapitalLeaseObligations is, by its own us-gaap
+        # taxonomy definition, a NONCURRENT-only anchor structurally
+        # equivalent to LongTermDebtNoncurrent -- trusted alone, additively
+        # combined with whatever current-debt facts co-occur.
+        accn = "0009999970-26-000001"
+        concept_responses = {
+            ("us-gaap", "LongTermDebtAndCapitalLeaseObligations"): {"units": {"USD": [{"end": "2026-06-30", "val": 200000000, "accn": accn}]}},
+            ("us-gaap", "ShortTermBorrowings"): {"units": {"USD": [{"end": "2026-06-30", "val": 5000000, "accn": accn}]}},
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {"units": {"USD": [{"end": "2026-06-30", "val": 50000000, "accn": accn}]}},
+        }
+        _, result = self._ingest("TECHLIKE", 999970, concept_responses, {accn: utc(2026, 8, 24, 21, 0)})
+        nd = [o for o in result.observations if o.metric_id == "NET_DEBT"]
+        self.assertEqual(len(nd), 1)
+        self.assertEqual(nd[0].reported_value, 155000000.0)  # 200M + 5M - 50M
+        self.assertIn("LONG_TERM_DEBT_AND_CAPITAL_LEASE_OBLIGATIONS", nd[0].derivation.formula)
+
+    def test_total_debt_suppresses_overlapping_components_never_double_counted(self) -> None:
+        # NotesAndLoansPayable's own taxonomy definition explicitly spans
+        # BOTH current and noncurrent portions -- if a current-debt
+        # component ALSO happens to be present at the identical key, it
+        # must NOT be additionally summed on top of the already-complete
+        # total (that would double-count).
+        accn = "0009999971-26-000001"
+        concept_responses = {
+            ("us-gaap", "NotesAndLoansPayable"): {"units": {"USD": [{"end": "2026-05-31", "val": 1968714000, "accn": accn}]}},
+            ("us-gaap", "ShortTermBorrowings"): {"units": {"USD": [{"end": "2026-05-31", "val": 50000000, "accn": accn}]}},
+            ("us-gaap", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents"): {"units": {"USD": [{"end": "2026-05-31", "val": 200760000, "accn": accn}]}},
+        }
+        _, result = self._ingest("KBHLIKE", 999971, concept_responses, {accn: utc(2026, 7, 9, 21, 0)})
+        nd = [o for o in result.observations if o.metric_id == "NET_DEBT"]
+        self.assertEqual(len(nd), 1)
+        # 1,968,714,000 - 200,760,000 = 1,767,954,000 -- NOT also minus/plus
+        # the co-occurring $50M ShortTermBorrowings, which would double-count.
+        self.assertEqual(nd[0].reported_value, 1767954000.0)
+        self.assertEqual(len(nd[0].derivation.input_observation_ids), 2)
+        self.assertIn("DEBT_TOTAL_NOTES_AND_LOANS_PAYABLE", nd[0].derivation.formula)
+        self.assertNotIn("SHORT_TERM_BORROWINGS", nd[0].derivation.formula)
+
+    def test_synonymous_convertible_concepts_agreeing_corroborate(self) -> None:
+        accn = "0009999972-26-000001"
+        concept_responses = {
+            ("us-gaap", "LongTermDebtNoncurrent"): {"units": {"USD": [{"end": "2026-06-30", "val": 10000000, "accn": accn}]}},
+            ("us-gaap", "ConvertibleNotesPayableCurrent"): {"units": {"USD": [{"end": "2026-06-30", "val": 5000000, "accn": accn}]}},
+            ("us-gaap", "ConvertibleDebtCurrent"): {"units": {"USD": [{"end": "2026-06-30", "val": 5000000, "accn": accn}]}},
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {"units": {"USD": [{"end": "2026-06-30", "val": 1000000, "accn": accn}]}},
+        }
+        _, result = self._ingest("CONVAGREE", 999972, concept_responses, {accn: utc(2026, 8, 1, 21, 0)})
+        nd = [o for o in result.observations if o.metric_id == "NET_DEBT"]
+        self.assertEqual(len(nd), 1)
+        # 10M + 5M (convertible counted ONCE, not 5M+5M=10M) - 1M = 14M
+        self.assertEqual(nd[0].reported_value, 14000000.0)
+        self.assertEqual(len(nd[0].derivation.input_observation_ids), 3)
+
+    def test_synonymous_convertible_concepts_disagreeing_surface_conflict(self) -> None:
+        accn = "0009999973-26-000001"
+        concept_responses = {
+            ("us-gaap", "LongTermDebtNoncurrent"): {"units": {"USD": [{"end": "2026-06-30", "val": 10000000, "accn": accn}]}},
+            ("us-gaap", "ConvertibleNotesPayableCurrent"): {"units": {"USD": [{"end": "2026-06-30", "val": 5000000, "accn": accn}]}},
+            ("us-gaap", "ConvertibleDebtCurrent"): {"units": {"USD": [{"end": "2026-06-30", "val": 4500000, "accn": accn}]}},
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {"units": {"USD": [{"end": "2026-06-30", "val": 1000000, "accn": accn}]}},
+        }
+        _, result = self._ingest("CONVCONFLICT", 999973, concept_responses, {accn: utc(2026, 8, 1, 21, 0)})
+        self.assertEqual([o for o in result.observations if o.metric_id == "NET_DEBT"], [])
+        self.assertTrue(
+            any("convertible-debt" in s and "disagree" in s for s in result.skipped), result.skipped,
+        )
+        # Both disagreeing observations are preserved as visible evidence,
+        # never silently dropped.
+        conv_obs = [o for o in result.observations if o.metric_id in ("CONVERTIBLE_NOTES_PAYABLE_CURRENT", "CONVERTIBLE_DEBT_CURRENT")]
+        self.assertEqual(len(conv_obs), 2)
+        self.assertEqual({o.reported_value for o in conv_obs}, {5000000.0, 4500000.0})
+
+    def test_component_only_evidence_remains_insufficient(self) -> None:
+        # SecuredDebtCurrent/LinesOfCreditCurrent alone, with no
+        # noncurrent-anchor, total, or generic-with-corroborator
+        # representation present at all -- component evidence never
+        # independently establishes total-debt completeness.
+        accn = "0009999974-26-000001"
+        concept_responses = {
+            ("us-gaap", "SecuredDebtCurrent"): {"units": {"USD": [{"end": "2026-05-31", "val": 3014086, "accn": accn}]}},
+            ("us-gaap", "LinesOfCreditCurrent"): {"units": {"USD": [{"end": "2026-05-31", "val": 11763555, "accn": accn}]}},
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {"units": {"USD": [{"end": "2026-05-31", "val": 7275981, "accn": accn}]}},
+        }
+        _, result = self._ingest("NTICLIKE", 999974, concept_responses, {accn: utc(2026, 7, 9, 21, 0)})
+        self.assertEqual([o for o in result.observations if o.metric_id == "NET_DEBT"], [])
+
+    def test_secured_debt_components_cannot_prove_total_completeness(self) -> None:
+        # SecuredLongTermDebt alone (noncurrent) is definitionally partial
+        # ("secured" implies unsecured debt could exist elsewhere) -- it
+        # must never be promoted to a primary/total anchor merely because
+        # it is the only noncurrent-shaped debt concept present.
+        accn = "0009999975-26-000001"
+        concept_responses = {
+            ("us-gaap", "SecuredLongTermDebt"): {"units": {"USD": [{"end": "2026-05-31", "val": 389236, "accn": accn}]}},
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {"units": {"USD": [{"end": "2026-05-31", "val": 7275981, "accn": accn}]}},
+        }
+        _, result = self._ingest("SECUREDONLY", 999975, concept_responses, {accn: utc(2026, 7, 9, 21, 0)})
+        # No NET_DEBT is fabricated from a partial-by-definition component
+        # concept alone -- matches the existing, pre-established behavior
+        # for any component-only, no-anchor case (see
+        # test_net_debt_generic_long_term_debt_alone_is_ambiguous_and_skipped).
+        self.assertEqual([o for o in result.observations if o.metric_id == "NET_DEBT"], [])
+
+    def test_missing_debt_never_becomes_zero_with_new_concepts_present(self) -> None:
+        # Cash exists; a new component concept (LinesOfCreditCurrent)
+        # exists; but no anchor/total/generic representation exists at
+        # all -- NET_DEBT must be withheld, never fabricated as
+        # "0 - cash" or as "LinesOfCreditCurrent - cash" alone.
+        accn = "0009999976-26-000001"
+        concept_responses = {
+            ("us-gaap", "LinesOfCreditCurrent"): {"units": {"USD": [{"end": "2026-05-31", "val": 11763555, "accn": accn}]}},
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {"units": {"USD": [{"end": "2026-05-31", "val": 7275981, "accn": accn}]}},
+        }
+        bundle, result = self._ingest("NOANCHORCO", 999976, concept_responses, {accn: utc(2026, 7, 9, 21, 0)})
+        self.assertEqual([o for o in result.observations if o.metric_id == "NET_DEBT"], [])
+        self.assertEqual(bundle["metric_observations"].research_as_of("NET_DEBT", "NOANCHORCO", utc(2030, 1, 1)), ())
+
+    def test_pit_cutoff_hides_a_new_debt_concept_filed_after_as_of(self) -> None:
+        accn = "0009999977-26-000001"
+        concept_responses = {
+            ("us-gaap", "LongTermDebtAndCapitalLeaseObligations"): {"units": {"USD": [{"end": "2026-06-30", "val": 200000000, "accn": accn}]}},
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {"units": {"USD": [{"end": "2026-06-30", "val": 50000000, "accn": accn}]}},
+        }
+        bundle, result = self._ingest("PITDEBTCO", 999977, concept_responses, {accn: utc(2026, 8, 24, 21, 0)})
+        nd = [o for o in result.observations if o.metric_id == "NET_DEBT"]
+        self.assertEqual(len(nd), 1)
+        before = utc(2026, 8, 24, 20, 0)
+        after = utc(2026, 8, 24, 22, 0)
+        self.assertEqual(bundle["metric_observations"].research_as_of("NET_DEBT", "PITDEBTCO", before), ())
+        visible_after = bundle["metric_observations"].research_as_of("NET_DEBT", "PITDEBTCO", after)
+        self.assertEqual(len(visible_after), 1)
+        self.assertEqual(visible_after[0].reported_value, 150000000.0)
+
+
 if __name__ == "__main__":
     unittest.main()
