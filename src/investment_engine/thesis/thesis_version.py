@@ -242,6 +242,14 @@ class ThesisVersionRepository(ABC):
     @abstractmethod
     def for_thesis(self, thesis_id: str) -> tuple[ThesisVersion, ...]: ...
 
+    @abstractmethod
+    def all(self) -> tuple[ThesisVersion, ...]:
+        """Every stored `ThesisVersion`, across every company -- needed
+        by a company-unscoped reader (e.g. a full, cross-company
+        attention view) that has no other way to discover which
+        companies exist at all. Read-only; no new persisted schema or
+        invariant is introduced by this accessor."""
+
 
 class InMemoryThesisVersionRepository(ThesisVersionRepository):
     """Keyed by permanent `thesis_version_id`. `add()` independently
@@ -472,3 +480,6 @@ class InMemoryThesisVersionRepository(ThesisVersionRepository):
         nothing here decides which one is authoritative."""
         matches = [t for t in self._by_id.values() if t.thesis_id == thesis_id]
         return tuple(sorted(matches, key=lambda t: t.as_of_time))
+
+    def all(self) -> tuple[ThesisVersion, ...]:
+        return tuple(sorted(self._by_id.values(), key=lambda t: (t.company_id, t.as_of_time, t.thesis_version_id)))
