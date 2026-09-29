@@ -223,6 +223,16 @@ class ExpectedEventResolutionRepository(ABC):
         or genuinely contradictory evidence); this accessor never picks a
         single "current" one for the caller."""
 
+    @abstractmethod
+    def all(self) -> tuple[ExpectedEventResolution, ...]:
+        """Every stored resolution, across every `ExpectedEvent`, in
+        `(as_of_time, resolution_id)` order -- added for the daily
+        orchestrator (`orchestration.daily_engine`), which needs to
+        derive the full `{resolved_event_id: original_expected_event_id}`
+        mapping `attention_queue()`/`research_queue()` require WITHOUT a
+        caller-maintained side dict (mirrors `ThesisVersionRepository.
+        all()`'s own identical precedent and rationale)."""
+
 
 class InMemoryExpectedEventResolutionRepository(ExpectedEventResolutionRepository):
     """Validates every reference against the real objects it names, and
@@ -367,6 +377,9 @@ class InMemoryExpectedEventResolutionRepository(ExpectedEventResolutionRepositor
     def for_event(self, expected_event_id: str) -> tuple[ExpectedEventResolution, ...]:
         matches = self._by_event.get(expected_event_id, [])
         return tuple(sorted(matches, key=lambda r: (r.as_of_time, r.resolution_id)))
+
+    def all(self) -> tuple[ExpectedEventResolution, ...]:
+        return tuple(sorted(self._by_id.values(), key=lambda r: (r.as_of_time, r.resolution_id)))
 
 
 class EffectiveResolutionStatus(Enum):
