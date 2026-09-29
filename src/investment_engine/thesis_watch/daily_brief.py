@@ -61,20 +61,29 @@ from __future__ import annotations
 
 import datetime as dt
 from dataclasses import dataclass
+from enum import Enum
 from typing import Optional, Sequence
 
+from investment_engine.change_discovery.change_candidate import ChangeCandidateRepository
 from investment_engine.decision.decision_thesis_context import DecisionThesisContextRepository
 from investment_engine.decision.human_decision import HumanDecisionRepository
 from investment_engine.forecasts.expected_event_resolution import ExpectedEventResolutionRepository
 from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
+from investment_engine.research.claims import ResearchClaimRepository
+from investment_engine.research.document_derived_facts import DocumentDerivedMetricFactRepository
 from investment_engine.thesis.thesis_version import ThesisVersionRepository
 from investment_engine.thesis.variant_perception import ThesisVariantPerceptionAssessmentRepository
-from investment_engine.thesis_watch.attention_queue import AttentionQueueItem, AttentionSeverity, attention_queue
+from investment_engine.thesis_watch.attention_queue import (
+    AttentionQueueItem,
+    AttentionSeverity,
+    attention_queue,
+    document_derived_fact_for_change_candidate,
+)
 from investment_engine.thesis_watch.evaluation import ThesisWatchEvaluationRepository, ThesisWatchSignalType
 from investment_engine.thesis_watch.research_queue import ResearchQuestion, research_queue
 
 __all__ = [
-    "OpenResearchItem", "DailyAttentionItem", "DailyAttentionBrief",
+    "OpenResearchItem", "DailyAttentionItem", "DailyAttentionBrief", "ContextClaimRelationship", "RenderedContextClaim",
     "build_daily_attention_brief", "render_daily_attention_brief", "held_companies",
 ]
 
@@ -104,20 +113,78 @@ class OpenResearchItem:
                 raise ValueError(f"{name} must be a non-empty string")
 
 
+class ContextClaimRelationship(Enum):
+    """A small, closed, honest vocabulary -- never SUPPORTS/REFUTES
+    (this module never infers semantic stance from prose). Each value
+    corresponds to a relationship that already exists STRUCTURALLY on a
+    real, already-persisted object; none is inferred here:
+
+      OBSERVED_FACT_QUOTE     -- the real `research.document_derived_facts.
+                                  DocumentDerivedMetricFact.grounding_claim_id`
+                                  -- the exact quote the numeric change
+                                  itself was extracted from.
+      ATTRIBUTED_EXPLANATION  -- one of that same fact's own
+                                  `attribution_claim_ids` -- a real quote
+                                  the source document offers as context/
+                                  explanation for the change. A CLAIM
+                                  the source made, never engine-established
+                                  causation (module docstring's own
+                                  central semantic boundary).
+      CONTRADICTING_EVIDENCE  -- reuses `research.claims.ResearchClaim.
+                                  contradicting_claim_ids`, an existing,
+                                  already-approved field -- surfaced only
+                                  when that structural relationship
+                                  already exists on one of the linked
+                                  claims, never inferred fresh here."""
+
+    OBSERVED_FACT_QUOTE = "OBSERVED_FACT_QUOTE"
+    ATTRIBUTED_EXPLANATION = "ATTRIBUTED_EXPLANATION"
+    CONTRADICTING_EVIDENCE = "CONTRADICTING_EVIDENCE"
+
+
+@dataclass(frozen=True)
+class RenderedContextClaim:
+    """A real, already-persisted `ResearchClaim`, resolved for display --
+    never a copy that could drift from its own source of truth (this
+    dataclass carries no field `ResearchClaim` doesn't already have,
+    except the relationship label itself, which is a fact ABOUT the
+    link, not about the claim's own content)."""
+
+    claim_id: str
+    relationship: ContextClaimRelationship
+    claim_text: str
+    source_document_id: Optional[str]
+    publicly_available_at: dt.datetime
+    company_id: Optional[str]
+    security_id: Optional[str]
+
+    def __post_init__(self) -> None:
+        require_timezone_aware("publicly_available_at", self.publicly_available_at)
+        if not self.claim_text or not self.claim_text.strip():
+            raise ValueError("claim_text must be a non-empty string")
+
+
 @dataclass(frozen=True)
 class DailyAttentionItem:
     """One `AttentionQueueItem`, enriched with brief-specific structural
     context. Every field on `queue_item` remains the single source of
     truth for company/security/signal/severity/reason/decision-linkage/
     timestamps/drill-down ids -- this wrapper never restates or
-    duplicates any of it."""
+    duplicates any of it. `linked_context` is purely additive context
+    surfacing (module docstring's own central task: "preserve relevant
+    linked explanatory/contradictory evidence... without treating those
+    explanations as established truth") -- it never feeds `queue_item.
+    severity`/`reason`/ordering, which remain computed exactly as before
+    by `attention_queue()` alone."""
 
     queue_item: AttentionQueueItem
     linked_alternative_hypothesis_ids: tuple[str, ...]
     next_step: str
+    linked_context: tuple[RenderedContextClaim, ...] = ()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "linked_alternative_hypothesis_ids", tuple(self.linked_alternative_hypothesis_ids))
+        object.__setattr__(self, "linked_context", tuple(self.linked_context))
         if not self.next_step or not self.next_step.strip():
             raise ValueError("next_step must be a non-empty string")
 
@@ -175,6 +242,83 @@ def _next_step(item: AttentionQueueItem, linked_alternative_hypothesis_ids: tupl
     return base
 
 
+def _render_claim(
+    claim_id: str, relationship: ContextClaimRelationship, *,
+    claims: ResearchClaimRepository, company_id: str, as_of: dt.datetime,
+) -> Optional[RenderedContextClaim]:
+    claim = claims.get(claim_id)
+    if claim is None:
+        return None
+    # No existing repository validates a company match for contradicting_claim_ids the way
+    # supporting_evidence/counterevidence already are (evidence_extractor.py's own
+    # _validate_evidence_ref) -- this module never surfaces a claim about a different
+    # company as if it were context for THIS item, regardless of how it got linked.
+    if claim.company_id is not None and claim.company_id != company_id:
+        return None
+    # PIT: a claim recorded/published after as_of must never surface, even if it is
+    # already sitting in the repository (the same "select-then-resolve" discipline used
+    # everywhere else in this codebase).
+    if claim.publicly_available_at > as_of:
+        return None
+    source_document_id = claim.supporting_evidence[0].source_id if claim.supporting_evidence else None
+    return RenderedContextClaim(
+        claim_id=claim.claim_id, relationship=relationship, claim_text=claim.claim_text,
+        source_document_id=source_document_id, publicly_available_at=claim.publicly_available_at,
+        company_id=claim.company_id, security_id=claim.security_id,
+    )
+
+
+def _linked_context(
+    item: AttentionQueueItem, *,
+    change_candidates: Optional[ChangeCandidateRepository],
+    document_derived_facts: Optional[DocumentDerivedMetricFactRepository],
+    claims: Optional[ResearchClaimRepository],
+    as_of: dt.datetime,
+) -> tuple[RenderedContextClaim, ...]:
+    """Resolves `item.linked_context_claim_ids` into concise,
+    provenance-carrying, explicitly-labeled entries -- module docstring's
+    own "the Daily Attention renderer may resolve those IDs into concise
+    text/provenance for display." Absent context stays absent: `()`
+    whenever no repository was supplied, the signal isn't a
+    `ChangeCandidate`, or it has no document-derived grounding at all
+    (an XBRL-sourced candidate correctly resolves to nothing here)."""
+    if claims is None or item.signal_type is not ThesisWatchSignalType.CHANGE_CANDIDATE:
+        return ()
+    fact = document_derived_fact_for_change_candidate(
+        item.signal_id, change_candidates=change_candidates, document_derived_facts=document_derived_facts,
+    )
+    if fact is None:
+        return ()
+
+    rendered: list[RenderedContextClaim] = []
+    seen_claim_ids: set = set()
+
+    def _add(claim_id: str, relationship: ContextClaimRelationship) -> None:
+        if claim_id in seen_claim_ids:
+            return
+        entry = _render_claim(claim_id, relationship, claims=claims, company_id=item.company_id, as_of=as_of)
+        if entry is not None:
+            rendered.append(entry)
+            seen_claim_ids.add(claim_id)
+
+    _add(fact.grounding_claim_id, ContextClaimRelationship.OBSERVED_FACT_QUOTE)
+    for attribution_claim_id in fact.attribution_claim_ids:
+        _add(attribution_claim_id, ContextClaimRelationship.ATTRIBUTED_EXPLANATION)
+
+    # CONTRADICTING_EVIDENCE: reuses ResearchClaim.contradicting_claim_ids, an existing,
+    # already-approved field -- surfaced only where that structural relationship already
+    # exists on one of the claims already linked above, never inferred fresh here.
+    already_linked_ids = tuple(seen_claim_ids)
+    for claim_id in already_linked_ids:
+        claim = claims.get(claim_id)
+        if claim is None:
+            continue
+        for contradicting_id in claim.contradicting_claim_ids:
+            _add(contradicting_id, ContextClaimRelationship.CONTRADICTING_EVIDENCE)
+
+    return tuple(rendered)
+
+
 def held_companies(
     as_of: dt.datetime, *, portfolio_snapshots, positions,
 ) -> set:
@@ -208,6 +352,9 @@ def build_daily_attention_brief(
     holdings_only: bool = False,
     portfolio_snapshots=None,
     positions=None,
+    claims: Optional[ResearchClaimRepository] = None,
+    change_candidates: Optional[ChangeCandidateRepository] = None,
+    document_derived_facts: Optional[DocumentDerivedMetricFactRepository] = None,
 ) -> DailyAttentionBrief:
     """Full universe when `company_id` is `None`; a single company's
     brief otherwise; `holdings_only=True` (requires `portfolio_snapshots`/
@@ -215,6 +362,14 @@ def build_daily_attention_brief(
     `PortfolioSnapshot` PIT-valid as of `as_of` -- a plain company-scope
     filter, never a priority signal (module docstring: no portfolio-based
     priority scoring is introduced).
+
+    `claims`/`change_candidates`/`document_derived_facts` (all optional,
+    all `None` by default -- exact prior behavior, no regression):
+    populate each `DailyAttentionItem.linked_context` -- context
+    surfacing only, per this module's own "never treat explanations as
+    established truth" boundary. NEVER read by severity/ordering/section
+    assignment below, which are computed from `queue_item` exactly as
+    before.
 
     Deterministic: for the same repository contents and `as_of`, output
     is always identical, since every step is either a pure filter, a
@@ -235,6 +390,7 @@ def build_daily_attention_brief(
         thesis_versions=thesis_versions, thesis_watch_evaluations=thesis_watch_evaluations,
         human_decisions=human_decisions, decision_thesis_contexts=decision_thesis_contexts,
         resolutions=resolutions, original_expected_event_ids=original_expected_event_ids,
+        change_candidates=change_candidates, document_derived_facts=document_derived_facts,
     )
     if holdings_only:
         queue_items = tuple(i for i in queue_items if i.company_id in currently_held_company_ids)
@@ -254,9 +410,13 @@ def build_daily_attention_brief(
     addressed: list[DailyAttentionItem] = []
     for item in queue_items:
         linked_hypotheses = _linked_alternative_hypothesis_ids(item, variant_perception_assessments)
+        context = _linked_context(
+            item, change_candidates=change_candidates, document_derived_facts=document_derived_facts,
+            claims=claims, as_of=as_of,
+        )
         wrapped = DailyAttentionItem(
             queue_item=item, linked_alternative_hypothesis_ids=linked_hypotheses,
-            next_step=_next_step(item, linked_hypotheses),
+            next_step=_next_step(item, linked_hypotheses), linked_context=context,
         )
         if item.severity is AttentionSeverity.AMBIGUOUS_EVIDENCE:
             ambiguous.append(wrapped)
@@ -292,6 +452,12 @@ def render_daily_attention_brief(brief: DailyAttentionBrief) -> str:
                 lines.append(f"      Decision(s): {', '.join(q.linked_decision_ids)}")
             if item.linked_alternative_hypothesis_ids:
                 lines.append(f"      AlternativeHypothesis: {', '.join(item.linked_alternative_hypothesis_ids)}")
+            for context_claim in item.linked_context:
+                lines.append(
+                    f"      [{context_claim.relationship.value}, source claim, not established causation] "
+                    f"{context_claim.claim_text} (claim {context_claim.claim_id}, source "
+                    f"{context_claim.source_document_id}, public {context_claim.publicly_available_at.isoformat()})"
+                )
             lines.append(f"      Next step: {item.next_step}")
 
     _render_section("Thesis / Decision Attention", brief.thesis_or_decision_items)

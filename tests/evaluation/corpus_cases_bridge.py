@@ -98,7 +98,7 @@ def build_bridge_variant_cases():
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-HON-BRIDGE", human_decision_id=None,
         expected_important_issue="Identical to CASE-HON-BACKLOG-GAP: real +23% organic orders growth.",
-        later_outcome_notes="Bridge-enabled re-run of the same real document/date -- does the +23% orders development now reach the brief?",
+        later_outcome_notes="SYNTHETIC COMPARISON SCAFFOLDING: the current-period value (+23%) is real and extracted via the bridge, but this corpus has no real prior-period ORDERS observation for HON, so a synthetic 5%-growth baseline was seeded for comparability. This case demonstrates the bridge's mechanics, not unattended real-data acquisition -- do not count it as proof the pipeline can run on real data alone.",
         is_real_historical_thesis=False,
     )
     results.append((case_hon, run_historical_case(
@@ -138,7 +138,7 @@ def build_bridge_variant_cases():
         evaluation_date=utc(2026, 5, 10), methodology_version="methodology_v2.4",
         thesis_version_id="TV-MCD-BRIDGE", human_decision_id=None,
         expected_important_issue="Identical to CASE-MCD-COMP-SALES-DECELERATION: real deceleration from +5.7% to +3.8%.",
-        later_outcome_notes="Bridge-enabled re-run of the same real documents/dates -- does the deceleration now reach the brief?",
+        later_outcome_notes="FULLY REAL COMPARISON DATA: both the current period (+3.8%) and the comparison baseline (+5.7%, from CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T1) are real, extracted values from two real documents -- no synthetic scaffolding was needed for comparability, unlike CASE-HON-BACKLOG-GAP-BRIDGE.",
         is_real_historical_thesis=False,
     )
     results.append((case_mcd_t2, run_historical_case(
@@ -168,7 +168,7 @@ def build_bridge_variant_cases():
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-DOW-BRIDGE", human_decision_id=None,
         expected_important_issue="Identical underlying real evidence to CASE-DOW-NARRATIVE-NUANCE: a real -8% YoY pricing decline explicitly attributed by DOW's own text to normal seasonality.",
-        later_outcome_notes="Bridge-enabled: the numeric decline now comes from a REAL extracted quote (not a synthetic injection), and the seasonality explanation is now a structurally-linked attribution claim rather than an unlinked bullet.",
+        later_outcome_notes="SYNTHETIC COMPARISON SCAFFOLDING (prior-period baseline only): the current-period value (-8%) and its seasonality attribution are both real, extracted via the bridge -- but this corpus has no real prior-quarter PRICING observation for DOW, so a synthetic -2% baseline was seeded for comparability. The observed-change/attribution LINKAGE this task adds is fully real regardless; only the comparability baseline is synthetic.",
         is_real_historical_thesis=False,
     )
     results.append((case_dow, run_historical_case(

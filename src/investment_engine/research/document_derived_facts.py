@@ -118,6 +118,7 @@ from __future__ import annotations
 
 import datetime as dt
 import time
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Mapping, Optional, Protocol, Sequence
@@ -138,7 +139,10 @@ __all__ = [
     "DevelopmentExtractionResult",
     "extract_document_derived_facts",
     "materialize_metric_observation",
+    "observation_id_for_fact",
     "ALLOWED_METRIC_TYPES",
+    "DocumentDerivedMetricFactRepository",
+    "InMemoryDocumentDerivedMetricFactRepository",
 ]
 
 # The one, closed allowlist -- see module docstring. Never extended by an
@@ -437,6 +441,13 @@ def extract_document_derived_facts(
     )
 
 
+def observation_id_for_fact(fact_id: str) -> str:
+    """The one, fixed, deterministic naming rule both `materialize_metric_observation`
+    and `DocumentDerivedMetricFactRepository.for_observation_id` share --
+    defined once so the two never drift apart."""
+    return f"DOC-{fact_id}"
+
+
 def materialize_metric_observation(
     fact: DocumentDerivedMetricFact, *, metric_observations: MetricObservationRepository,
 ) -> Optional[MetricObservation]:
@@ -447,7 +458,7 @@ def materialize_metric_observation(
     Never decides materiality/promotion itself -- `ChangeDiscoveryEngine.
     evaluate()`, unchanged, still makes that determination independently
     once this observation exists."""
-    observation_id = f"DOC-{fact.fact_id}"
+    observation_id = observation_id_for_fact(fact.fact_id)
     if metric_observations.get(observation_id) is not None:
         return None
     observation = MetricObservation(
@@ -458,3 +469,47 @@ def materialize_metric_observation(
     )
     metric_observations.add(observation)
     return observation
+
+
+class DocumentDerivedMetricFactRepository(ABC):
+    """The exact point of loss this task's own audit found: `materialize_metric_observation()`
+    copies only `reported_value` into the real `MetricObservation` --
+    `attribution_claim_ids`/`grounding_claim_id`/`evidence_quote` were
+    previously discarded the instant that call returned, since
+    `DocumentDerivedMetricFact` was never persisted anywhere past
+    acquisition time. This repository closes that gap -- a small,
+    permanent, JUDGMENT-adjacent evidence-linkage record, never a Thesis
+    Watch signal, never a ChangeCandidate field, never mutated once
+    written."""
+
+    @abstractmethod
+    def add(self, fact: DocumentDerivedMetricFact) -> None: ...
+
+    @abstractmethod
+    def get(self, fact_id: str) -> Optional[DocumentDerivedMetricFact]: ...
+
+    @abstractmethod
+    def for_observation_id(self, observation_id: str) -> Optional[DocumentDerivedMetricFact]:
+        """The one query the Attention layer actually needs: given the
+        `MetricObservation.observation_id` a real, already-persisted
+        `ChangeCandidate.current_state` carries, find the fact (if any)
+        that produced it."""
+
+
+class InMemoryDocumentDerivedMetricFactRepository(DocumentDerivedMetricFactRepository):
+    def __init__(self) -> None:
+        self._by_fact_id: dict[str, DocumentDerivedMetricFact] = {}
+
+    def add(self, fact: DocumentDerivedMetricFact) -> None:
+        if fact.fact_id in self._by_fact_id:
+            raise ValueError(f"fact_id {fact.fact_id!r} already exists; facts are permanent")
+        self._by_fact_id[fact.fact_id] = fact
+
+    def get(self, fact_id: str) -> Optional[DocumentDerivedMetricFact]:
+        return self._by_fact_id.get(fact_id)
+
+    def for_observation_id(self, observation_id: str) -> Optional[DocumentDerivedMetricFact]:
+        for fact in self._by_fact_id.values():
+            if observation_id_for_fact(fact.fact_id) == observation_id:
+                return fact
+        return None

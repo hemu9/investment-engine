@@ -24,6 +24,7 @@ from investment_engine.change_discovery import (
 )
 from investment_engine.point_in_time.data_health import InMemoryDataHealthRunRepository
 from investment_engine.point_in_time.metrics import InMemoryMetricDefinitionRepository, InMemoryMetricObservationRepository
+from investment_engine.research.document_derived_facts import InMemoryDocumentDerivedMetricFactRepository
 from investment_engine.orchestration import DailyEngineRepositories
 
 from tests.change_discovery.fixtures import add_definition
@@ -81,6 +82,7 @@ def new_daily_engine_bundle():
     bundle["definitions"] = InMemoryMetricDefinitionRepository()
     bundle["data_health"] = InMemoryDataHealthRunRepository()
     bundle["rejections"] = InMemoryRejectionMemoryRepository()
+    bundle["document_derived_facts"] = InMemoryDocumentDerivedMetricFactRepository()
     return bundle
 
 
@@ -127,5 +129,6 @@ def repos_from_bundle(bundle) -> DailyEngineRepositories:
         scenario_sets=bundle["scenario_sets"], causal_analyses=bundle["analyses"], human_decisions=bundle["human_decisions"],
         decision_thesis_contexts=bundle["decision_thesis_contexts"],
         variant_perception_assessments=bundle["variant_perception_assessments"],
+        document_derived_facts=bundle["document_derived_facts"],
         portfolio_snapshots=bundle.get("portfolio_snapshots"), positions=bundle.get("positions"),
     )

@@ -88,15 +88,20 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional, Sequence
 
+from investment_engine.change_discovery.change_candidate import ChangeCandidateRepository
 from investment_engine.decision.decision_thesis_context import DecisionThesisContextRepository
 from investment_engine.decision.human_decision import HumanDecisionRepository
 from investment_engine.forecasts.expected_event_resolution import EffectiveResolutionStatus, ExpectedEventResolutionRepository, effective_resolution
 from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
+from investment_engine.research.document_derived_facts import DocumentDerivedMetricFactRepository
 from investment_engine.thesis.thesis_version import ThesisVersionRepository
 from investment_engine.thesis_watch.evaluation import ThesisWatchEvaluation, ThesisWatchEvaluationRepository, ThesisWatchOutcome, ThesisWatchReasonCode, ThesisWatchSignalType
 from investment_engine.thesis_watch.head_selection import select_current_thesis_heads
 
-__all__ = ["AttentionSeverity", "AttentionQueueItem", "attention_queue", "decision_linkage_for_thesis_version"]
+__all__ = [
+    "AttentionSeverity", "AttentionQueueItem", "attention_queue", "decision_linkage_for_thesis_version",
+    "linked_context_claim_ids_for_change_candidate", "document_derived_fact_for_change_candidate",
+]
 
 
 class AttentionSeverity(Enum):
@@ -148,6 +153,19 @@ class AttentionQueueItem:
     first_detected_at: dt.datetime
     most_recent_change_at: dt.datetime
 
+    linked_context_claim_ids: tuple[str, ...] = ()
+    """Real, already-persisted `ResearchClaim` ids structurally linked to
+    the triggering observation/fact via `research.document_derived_facts.
+    DocumentDerivedMetricFact` (its own `grounding_claim_id`/
+    `attribution_claim_ids`) -- context surfacing only, never a severity/
+    trigger input (module docstring's own "reason is deterministic,
+    assembled from typed fields only" still holds: this field is
+    additive, read by the RENDERER, never by `_reason_text`/`sort_key`).
+    Empty when the signal has no document-derived grounding at all (an
+    XBRL-only ChangeCandidate, or no `change_candidates`/
+    `document_derived_facts` repository was supplied) -- absent context
+    stays absent, never fabricated."""
+
     def __post_init__(self) -> None:
         require_timezone_aware("first_detected_at", self.first_detected_at)
         require_timezone_aware("most_recent_change_at", self.most_recent_change_at)
@@ -156,6 +174,7 @@ class AttentionQueueItem:
         object.__setattr__(self, "superseded_thesis_version_ids", tuple(self.superseded_thesis_version_ids))
         object.__setattr__(self, "linked_decision_ids", tuple(self.linked_decision_ids))
         object.__setattr__(self, "linked_decision_thesis_context_ids", tuple(self.linked_decision_thesis_context_ids))
+        object.__setattr__(self, "linked_context_claim_ids", tuple(self.linked_context_claim_ids))
 
     @property
     def decision_linked(self) -> bool:
@@ -203,6 +222,48 @@ def decision_linkage_for_thesis_version(
     return decision_ids, tuple(sorted(context_ids))
 
 
+def document_derived_fact_for_change_candidate(
+    candidate_id: str, *, change_candidates: Optional[ChangeCandidateRepository],
+    document_derived_facts: Optional[DocumentDerivedMetricFactRepository],
+):
+    """The exact context-loss point this task's own audit found, closed:
+    `ChangeCandidate.current_state` already reuses the real
+    `MetricObservation` directly (change_candidate.py's own "Reuses
+    Phase 1's MetricObservation directly... rather than duplicating
+    fields" design) -- so given only the real, already-persisted
+    `ChangeCandidate`, its own `current_state.observation_id` is exactly
+    the key `DocumentDerivedMetricFactRepository.for_observation_id`
+    needs. No new field on `ChangeCandidate`/`MetricObservation` at all;
+    this is a pure read-side join over two already-real, unmodified
+    repositories. Returns `None` (never fabricated) whenever either
+    repository is absent, the candidate has no `current_state`, or that
+    observation did not come from the document-derived bridge (an
+    XBRL-sourced candidate correctly has no linked context). The ONE
+    canonical join -- `linked_context_claim_ids_for_change_candidate`
+    (this module's own flat-id view) and `thesis_watch.daily_brief`'s
+    own rendered/labeled view both call this, never re-deriving it."""
+    if change_candidates is None or document_derived_facts is None:
+        return None
+    candidate = change_candidates.get(candidate_id)
+    if candidate is None or candidate.current_state is None:
+        return None
+    return document_derived_facts.for_observation_id(candidate.current_state.observation_id)
+
+
+def linked_context_claim_ids_for_change_candidate(
+    candidate_id: str, *, change_candidates: Optional[ChangeCandidateRepository],
+    document_derived_facts: Optional[DocumentDerivedMetricFactRepository],
+) -> tuple[str, ...]:
+    """The flat, PIT-safe id view `AttentionQueueItem` itself carries --
+    see `document_derived_fact_for_change_candidate` for the actual join."""
+    fact = document_derived_fact_for_change_candidate(
+        candidate_id, change_candidates=change_candidates, document_derived_facts=document_derived_facts,
+    )
+    if fact is None:
+        return ()
+    return tuple(sorted({fact.grounding_claim_id, *fact.attribution_claim_ids}))
+
+
 def attention_queue(
     *,
     as_of: dt.datetime,
@@ -214,11 +275,19 @@ def attention_queue(
     decision_thesis_contexts: Optional[DecisionThesisContextRepository] = None,
     resolutions: Optional[ExpectedEventResolutionRepository] = None,
     original_expected_event_ids: Optional[dict] = None,
+    change_candidates: Optional[ChangeCandidateRepository] = None,
+    document_derived_facts: Optional[DocumentDerivedMetricFactRepository] = None,
 ) -> tuple[AttentionQueueItem, ...]:
     """Full current queue when `company_id` is `None`; a single
     company's queue otherwise. Deterministic ordering:
     `(decision-linked first, severity rank, most recent change first)` --
     a plain lexicographic tuple sort, no numeric score anywhere.
+    UNCHANGED by `change_candidates`/`document_derived_facts` being
+    supplied -- both are read-only additions that populate
+    `AttentionQueueItem.linked_context_claim_ids` alone; neither
+    parameter is read by `sort_key`/severity resolution anywhere in this
+    function (this task's own explicit "no trigger or severity change"
+    requirement).
 
     `original_expected_event_ids`: `{resolved_expected_event_id:
     original_expected_event_id}`. Needed because a `ThesisWatchEvaluation`'s
@@ -311,6 +380,12 @@ def attention_queue(
                 if competing:
                     most_recent_change_at = max(most_recent_change_at, max(r.as_of_time for r in competing))
 
+        context_claim_ids: tuple[str, ...] = ()
+        if signal_type is ThesisWatchSignalType.CHANGE_CANDIDATE:
+            context_claim_ids = linked_context_claim_ids_for_change_candidate(
+                signal_id, change_candidates=change_candidates, document_derived_facts=document_derived_facts,
+            )
+
         items.append(AttentionQueueItem(
             company_id=group["company_id"], security_id=group["security_id"],
             signal_type=signal_type, signal_id=signal_id,
@@ -322,6 +397,7 @@ def attention_queue(
             linked_decision_ids=tuple(sorted(linked_decision_ids)),
             linked_decision_thesis_context_ids=tuple(sorted(linked_context_ids)),
             first_detected_at=first_detected_at, most_recent_change_at=most_recent_change_at,
+            linked_context_claim_ids=context_claim_ids,
         ))
 
     def sort_key(item: AttentionQueueItem):

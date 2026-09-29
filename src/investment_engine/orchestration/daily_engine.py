@@ -467,6 +467,11 @@ class DailyEngineRepositories:
     portfolio_snapshots: Optional[object] = None
     positions: Optional[object] = None
 
+    # research.document_derived_facts's own evidence-linkage store (optional -- None
+    # preserves exact prior behavior for a caller that hasn't opted into the
+    # document-evidence -> Change Discovery bridge at all).
+    document_derived_facts: Optional[object] = None
+
 
 @dataclass(frozen=True)
 class DailyEngineRunResult:
@@ -844,6 +849,7 @@ def run_daily_engine(
         resolutions=repos.resolutions, original_expected_event_ids=original_expected_event_ids,
         variant_perception_assessments=repos.variant_perception_assessments,
         holdings_only=holdings_only, portfolio_snapshots=repos.portfolio_snapshots, positions=repos.positions,
+        claims=repos.claims, change_candidates=repos.change_candidates, document_derived_facts=repos.document_derived_facts,
     )
     stages.append(StageExecutionRecord(
         stage=StageName.CURRENT_STATE_DERIVATION, status=StageStatus.EXECUTED,

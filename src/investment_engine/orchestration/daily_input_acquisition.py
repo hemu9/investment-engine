@@ -217,6 +217,7 @@ from investment_engine.research.claims import ResearchClaim, ResearchClaimReposi
 from investment_engine.research.document_derived_facts import (
     ALLOWED_METRIC_TYPES,
     DevelopmentRejectionReason,
+    DocumentDerivedMetricFactRepository,
     QuantitativeDevelopmentSemanticFn,
     extract_document_derived_facts,
     materialize_metric_observation,
@@ -586,7 +587,8 @@ def acquire_document_derived_change_evidence(
     document_security_ids: Optional[Mapping[str, Optional[str]]] = None,
     claims: ResearchClaimRepository,
     metric_observations: MetricObservationRepository,
-    quantitative_development_extraction_fn: Optional[QuantitativeDevelopmentSemanticFn],
+    document_derived_facts: Optional[DocumentDerivedMetricFactRepository] = None,
+    quantitative_development_extraction_fn: Optional[QuantitativeDevelopmentSemanticFn] = None,
     run_id: str,
     methodology_version: str,
     as_of: dt.datetime,
@@ -604,7 +606,18 @@ def acquire_document_derived_change_evidence(
     path to handle either origin. `quantitative_development_extraction_fn=
     None` (the default) is a structural no-op -- this module never
     fabricates one, exactly `acquire_unstructured_evidence`'s own
-    `extraction_fn=None` precedent."""
+    `extraction_fn=None` precedent.
+
+    `document_derived_facts` (optional): when supplied, every ACCEPTED
+    fact is also persisted here, keyed for later lookup by its own
+    resulting `MetricObservation.observation_id`
+    (`DocumentDerivedMetricFactRepository.for_observation_id`) -- this is
+    what lets `attention_queue()` later recover `attribution_claim_ids`/
+    `grounding_claim_id` from a `ChangeCandidate.current_state`, closing
+    the exact context-loss point this task's own audit found (the fact
+    object was previously discarded the instant `materialize_metric_observation`
+    returned). `None` (the default) preserves the exact prior behavior --
+    no persistence, no regression for a caller that hasn't opted in."""
     require_timezone_aware("as_of", as_of)
     require_timezone_aware("extracted_at", extracted_at)
     document_security_ids = document_security_ids or {}
@@ -651,6 +664,8 @@ def acquire_document_derived_change_evidence(
             observation = materialize_metric_observation(fact, metric_observations=metric_observations)
             if observation is not None:
                 new_observation_ids.append(observation.observation_id)
+                if document_derived_facts is not None:
+                    document_derived_facts.add(fact)
         skipped = tuple(f"development[{r.index}]: {r.reason.value} -- {r.detail}" for r in result.rejected_items)
         outcomes.append(StructuredMetricAcquisitionOutcome(
             company_id=company_id, cik=None,
@@ -821,6 +836,7 @@ def assemble_daily_engine_inputs(
     document_derived_outcomes = acquire_document_derived_change_evidence(
         new_documents=new_documents, document_company_ids=document_company_ids, document_security_ids=document_security_ids,
         claims=repos.claims, metric_observations=repos.observations,
+        document_derived_facts=repos.document_derived_facts,
         quantitative_development_extraction_fn=quantitative_development_extraction_fn,
         run_id=run_id, methodology_version=methodology_version, as_of=as_of, extracted_at=ingested_at,
         model_name=model_name, model_version=model_version, prompt_version=prompt_version,
