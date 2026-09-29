@@ -42,9 +42,12 @@ Does not call `point_in_time.temporal.timestamp_for_mode`/
 `publicly_available_at` attribute, which `ThesisVersion` does not
 carry (it uses `as_of_time` for that role, like every other Phase 5-9
 record) -- verified, not assumed, against `TemporalRecord`'s own
-Protocol shape. `_timestamp_for_mode` below reimplements the identical
-two-branch mapping locally, exactly matching the substitution every
-other `ThesisVersion`-referencing repository already makes.
+Protocol shape. `thesis_version_timestamp_for_mode` below reimplements
+the identical two-branch mapping locally (public: `attention_queue`,
+`research_queue`, and `orchestration.daily_input_acquisition` all reuse
+it directly rather than re-deriving the same mapping), exactly matching
+the substitution every other `ThesisVersion`-referencing repository
+already makes.
 """
 
 from __future__ import annotations
@@ -55,10 +58,10 @@ from typing import Optional
 from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
 from investment_engine.thesis.thesis_version import ThesisVersion, ThesisVersionRepository
 
-__all__ = ["select_current_thesis_heads"]
+__all__ = ["select_current_thesis_heads", "thesis_version_timestamp_for_mode"]
 
 
-def _timestamp_for_mode(thesis: ThesisVersion, mode: AsOfMode) -> dt.datetime:
+def thesis_version_timestamp_for_mode(thesis: ThesisVersion, mode: AsOfMode) -> dt.datetime:
     if mode is AsOfMode.RESEARCH:
         return thesis.as_of_time
     if mode is AsOfMode.OPERATIONAL_REPLAY:
@@ -87,7 +90,7 @@ def select_current_thesis_heads(
     pit_eligible = [
         t for t in scoped
         if (security_id is None or t.security_id is None or t.security_id == security_id)
-        and _timestamp_for_mode(t, mode) <= as_of
+        and thesis_version_timestamp_for_mode(t, mode) <= as_of
     ]
 
     referenced_as_predecessor = {

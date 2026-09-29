@@ -351,9 +351,41 @@ class DailyAttentionBriefCompositionTests(unittest.TestCase):
             variant_perception_assessments=bundle["variant_perception_assessments"],
         )
         self.assertEqual(len(brief.derived_research_questions), 1)
-        self.assertEqual(brief.thesis_or_decision_items, ())
+        self.assertEqual(brief.unresolved_trigger_items, ())
+        self.assertEqual(brief.unknown_relevance_items, ())
         self.assertEqual(brief.ambiguous_evidence_items, ())
-        self.assertEqual(brief.addressed_items, ())
+        self.assertEqual(brief.superseded_items, ())
+
+
+class PointInTimeModeTests(unittest.TestCase):
+    """Correctness fix for Source 3's own independent company/version
+    pre-filter (Sources 1/2 delegate to attention_queue() and inherit its
+    already-fixed, already-tested behavior for free). Mirrors
+    tests.thesis_watch.test_attention_queue.PointInTimeModeTests exactly:
+    a successor version publicly knowable well before this engine
+    actually recorded it must close Source 3's question under RESEARCH
+    but not yet under OPERATIONAL_REPLAY."""
+
+    def test_research_mode_uses_as_of_time_operational_replay_uses_recorded_at(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis1 = build_ungrounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
+        make_hypothesis(bundle, "HYP-A", statement="A", mechanism="m", challenged_consensus_assumption="c", as_of=utc(2025, 1, 1))
+        make_expectations_map(bundle, "EM-1", alternative_hypothesis_ids=("HYP-A",), as_of=utc(2025, 1, 2))
+        make_assessment(bundle, "VPA-1", thesis_version_id="TV-1", expectations_map_id="EM-1", unaddressed_alternative_hypothesis_ids=("HYP-A",), as_of=utc(2025, 1, 15))
+
+        tv2 = build_next_thesis_version(bundle, "TV-2", previous_thesis=thesis1, as_of=utc(2025, 3, 1))
+        bundle["thesis_versions"]._by_id["TV-2"] = dataclasses.replace(
+            tv2, as_of_time=utc(2025, 3, 1), recorded_at=utc(2025, 6, 1),
+        )
+
+        query_time = utc(2025, 4, 1)  # after TV-2's as_of_time, before its recorded_at
+
+        questions_research = _queue(bundle, as_of=query_time, mode=AsOfMode.RESEARCH)
+        self.assertEqual(questions_research, ())  # TV-1 no longer a current head under RESEARCH
+
+        questions_replay = _queue(bundle, as_of=query_time, mode=AsOfMode.OPERATIONAL_REPLAY)
+        self.assertEqual(len(questions_replay), 1)
+        self.assertEqual(questions_replay[0].source_type, ResearchQuestionSourceType.UNADDRESSED_ALTERNATIVE_HYPOTHESIS)
 
 
 if __name__ == "__main__":

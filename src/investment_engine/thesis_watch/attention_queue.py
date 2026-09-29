@@ -20,11 +20,16 @@ store nothing new." `AttentionQueueItem` is a transient return value,
 never given a repository, mirroring `ThesisVersionComparison`/
 `EffectiveResolution`'s own identical precedent.
 
-**No scoring formula.** `AttentionSeverity` is a small, closed,
-explicitly-ordered vocabulary (never a numeric score), and ordering is a
-plain Python tuple sort over (decision linkage, severity rank, recency)
--- lexicographic, transparent, and reproducible by inspection, per the
-task's own explicit instruction to prefer this over "fake precision."
+**No scoring formula, no cross-category ranking.**
+`AttentionSeverity` is a small, closed vocabulary of four UNRANKED
+semantic categories (never a numeric score, and never an implicit
+importance order across categories -- per
+docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md).
+`sort_key` orders purely by recency, with a stable, non-semantic
+tiebreak (`signal_type`, `signal_id`) for an exact timestamp tie --
+lexicographic, transparent, and reproducible by inspection. Decision
+linkage (`AttentionQueueItem.linked_decision_ids`/`decision_linked`) is
+surfaced as metadata only and is never read by `sort_key`.
 
 **Source selection -- already-structured conclusions only.** This module
 never reads a raw `ResearchClaim`/`ChangeCandidate` directly as a queue
@@ -42,13 +47,14 @@ reinterpreted; this module NEVER edits or reads it as if it could
 change. Instead, for each evaluation this module independently computes
 what its CURRENT significance is, as of the caller's own `as_of`:
 
-  - `ADDRESSED` -- the evaluated `ThesisVersion` is no longer a CURRENT
+  - `SUPERSEDED` -- the evaluated `ThesisVersion` is no longer a CURRENT
     STRUCTURAL HEAD (`thesis_watch.head_selection.select_current_thesis_heads`,
     reused verbatim -- a newer version in the same lineage now exists).
     Purely structural: this module never inspects whether the newer
     version's own content actually discusses the original issue, exactly
     as Thesis Watch's own `TRIGGER_REEVALUATION` never claims to know
-    what a downstream re-evaluation concluded.
+    what a downstream re-evaluation concluded. Communicates only this
+    structural fact -- never that the issue was reviewed or resolved.
   - `AMBIGUOUS_EVIDENCE` -- an `EXPECTED_EVENT`-signaled evaluation whose
     underlying `ExpectedEvent`'s CURRENT `effective_resolution` (re-read
     fresh at the caller's own `as_of`, via
@@ -96,7 +102,7 @@ from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_
 from investment_engine.research.document_derived_facts import DocumentDerivedMetricFactRepository
 from investment_engine.thesis.thesis_version import ThesisVersionRepository
 from investment_engine.thesis_watch.evaluation import ThesisWatchEvaluation, ThesisWatchEvaluationRepository, ThesisWatchOutcome, ThesisWatchReasonCode, ThesisWatchSignalType
-from investment_engine.thesis_watch.head_selection import select_current_thesis_heads
+from investment_engine.thesis_watch.head_selection import select_current_thesis_heads, thesis_version_timestamp_for_mode
 
 __all__ = [
     "AttentionSeverity", "AttentionQueueItem", "attention_queue", "decision_linkage_for_thesis_version",
@@ -105,24 +111,16 @@ __all__ = [
 
 
 class AttentionSeverity(Enum):
-    """A small, closed, explicitly-ordered vocabulary -- never a numeric
-    score. Ordering is given by `_SEVERITY_ORDER` below, read top to
-    bottom as "most deserving of attention first." Adding a fifth value
-    is a real design decision, not a casual schema extension."""
+    """A small, closed vocabulary of four UNRANKED semantic categories
+    (docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md) --
+    never a numeric score, and never a cross-category importance claim.
+    Adding a fifth value is a real design decision, not a casual schema
+    extension."""
 
     AMBIGUOUS_EVIDENCE = "AMBIGUOUS_EVIDENCE"
     UNRESOLVED_TRIGGER = "UNRESOLVED_TRIGGER"
     UNKNOWN_RELEVANCE = "UNKNOWN_RELEVANCE"
-    ADDRESSED = "ADDRESSED"
-
-
-_SEVERITY_ORDER = (
-    AttentionSeverity.AMBIGUOUS_EVIDENCE,
-    AttentionSeverity.UNRESOLVED_TRIGGER,
-    AttentionSeverity.UNKNOWN_RELEVANCE,
-    AttentionSeverity.ADDRESSED,
-)
-_SEVERITY_RANK = {severity: rank for rank, severity in enumerate(_SEVERITY_ORDER)}
+    SUPERSEDED = "SUPERSEDED"
 
 
 @dataclass(frozen=True)
@@ -193,7 +191,7 @@ def _reason_text(*, signal_type: ThesisWatchSignalType, reason_code: ThesisWatch
     }[reason_code]
     if severity is AttentionSeverity.AMBIGUOUS_EVIDENCE:
         return base + " Since then, a competing resolution has emerged and the current evidence is contested -- review the ambiguity, not the original conclusion."
-    if severity is AttentionSeverity.ADDRESSED:
+    if severity is AttentionSeverity.SUPERSEDED:
         return base + " A newer ThesisVersion now exists in this thesis's own lineage; this issue was raised against an earlier version."
     return base
 
@@ -308,9 +306,12 @@ def attention_queue(
     document_derived_facts: Optional[DocumentDerivedMetricFactRepository] = None,
 ) -> tuple[AttentionQueueItem, ...]:
     """Full current queue when `company_id` is `None`; a single
-    company's queue otherwise. Deterministic ordering:
-    `(decision-linked first, severity rank, most recent change first)` --
-    a plain lexicographic tuple sort, no numeric score anywhere.
+    company's queue otherwise. Deterministic ordering: most recent change
+    first, with a stable `(signal_type, signal_id)` tiebreak for an exact
+    timestamp tie -- a plain lexicographic tuple sort, no numeric score
+    anywhere. Severity and decision linkage are never sort inputs (the
+    four `AttentionSeverity` categories are unranked; decision linkage is
+    metadata only, via `AttentionQueueItem.decision_linked`).
     UNCHANGED by `change_candidates`/`document_derived_facts` being
     supplied -- both are read-only additions that populate
     `AttentionQueueItem.linked_context_claim_ids` alone; neither
@@ -338,12 +339,18 @@ def attention_queue(
     if company_id is not None:
         company_ids = [company_id]
     else:
-        company_ids = sorted({tv.company_id for tv in thesis_versions.all() if tv.recorded_at <= as_of})
+        company_ids = sorted({
+            tv.company_id for tv in thesis_versions.all()
+            if thesis_version_timestamp_for_mode(tv, mode) <= as_of
+        })
 
     groups: dict[tuple[ThesisWatchSignalType, str], dict] = {}
 
     for cid in company_ids:
-        all_versions = [tv for tv in thesis_versions.for_company(cid) if tv.recorded_at <= as_of]
+        all_versions = [
+            tv for tv in thesis_versions.for_company(cid)
+            if thesis_version_timestamp_for_mode(tv, mode) <= as_of
+        ]
         if not all_versions:
             continue
         security_ids = sorted({tv.security_id for tv in all_versions if tv.security_id is not None})
@@ -360,12 +367,12 @@ def attention_queue(
                     continue
 
                 if tv.thesis_version_id not in current_head_ids:
-                    severity = AttentionSeverity.ADDRESSED
+                    severity = AttentionSeverity.SUPERSEDED
                 elif evaluation.result is ThesisWatchOutcome.UNKNOWN_RELEVANCE:
                     severity = AttentionSeverity.UNKNOWN_RELEVANCE
                 elif evaluation.signal_type is ThesisWatchSignalType.EXPECTED_EVENT and evaluation.signal_id in original_expected_event_ids and resolutions is not None:
                     original_event_id = original_expected_event_ids[evaluation.signal_id]
-                    current_effective = effective_resolution(original_event_id, as_of, resolutions=resolutions)
+                    current_effective = effective_resolution(original_event_id, as_of, resolutions=resolutions, mode=mode)
                     severity = AttentionSeverity.AMBIGUOUS_EVIDENCE if current_effective.status is EffectiveResolutionStatus.AMBIGUOUS else AttentionSeverity.UNRESOLVED_TRIGGER
                 else:
                     severity = AttentionSeverity.UNRESOLVED_TRIGGER
@@ -382,12 +389,23 @@ def attention_queue(
     for (signal_type, signal_id), group in groups.items():
         evaluations: list[ThesisWatchEvaluation] = group["evaluations"]
         severities: list[AttentionSeverity] = group["severities"]
-        best_index = min(range(len(severities)), key=lambda i: _SEVERITY_RANK[severities[i]])
+        # Collapses one signal's several per-thesis-version evaluations into one
+        # representative severity/evaluation. SUPERSEDED (evaluated against a thesis
+        # version no longer a current structural head) never wins over a live
+        # evaluation -- a structural currency fact, not an importance judgment. Among
+        # multiple live evaluations for the same signal (a forked lineage's several
+        # current heads independently evaluating the same external signal), the most
+        # recently recorded one wins -- recency, never a severity ranking, per the
+        # approved "four unranked sections" methodology (no AMBIGUOUS_EVIDENCE >
+        # UNRESOLVED_TRIGGER > UNKNOWN_RELEVANCE precedence is encoded anywhere).
+        live_indices = [i for i, s in enumerate(severities) if s is not AttentionSeverity.SUPERSEDED]
+        candidate_indices = live_indices or list(range(len(severities)))
+        best_index = max(candidate_indices, key=lambda i: evaluations[i].recorded_at)
         group_severity = severities[best_index]
         representative = evaluations[best_index]
 
-        addressed_thesis_ids = tuple(sorted({e.thesis_version_id for e, s in zip(evaluations, severities) if s is AttentionSeverity.ADDRESSED}))
-        active_thesis_ids = tuple(sorted({e.thesis_version_id for e, s in zip(evaluations, severities) if s is not AttentionSeverity.ADDRESSED}))
+        addressed_thesis_ids = tuple(sorted({e.thesis_version_id for e, s in zip(evaluations, severities) if s is AttentionSeverity.SUPERSEDED}))
+        active_thesis_ids = tuple(sorted({e.thesis_version_id for e, s in zip(evaluations, severities) if s is not AttentionSeverity.SUPERSEDED}))
         affected_thesis_ids = active_thesis_ids or addressed_thesis_ids
 
         linked_decision_ids: set = set()
@@ -405,7 +423,7 @@ def attention_queue(
         if group_severity is AttentionSeverity.AMBIGUOUS_EVIDENCE:
             original_event_id = original_expected_event_ids.get(representative.signal_id)
             if original_event_id is not None and resolutions is not None:
-                competing = effective_resolution(original_event_id, as_of, resolutions=resolutions).competing_resolutions
+                competing = effective_resolution(original_event_id, as_of, resolutions=resolutions, mode=mode).competing_resolutions
                 if competing:
                     most_recent_change_at = max(most_recent_change_at, max(r.as_of_time for r in competing))
 
@@ -431,6 +449,15 @@ def attention_queue(
         ))
 
     def sort_key(item: AttentionQueueItem):
-        return (0 if item.decision_linked else 1, _SEVERITY_RANK[item.severity], -item.most_recent_change_at.timestamp())
+        # Recency only (docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md):
+        # decision linkage is never a sort input (metadata only, via item.decision_linked/
+        # linked_decision_ids), and severity is never used here either -- the four
+        # sections are unranked, so cross-severity order in this flat return value is
+        # deliberately not meaningful; a caller partitioning by item.severity (e.g.
+        # thesis_watch.daily_brief) gets each partition already in recency order for
+        # free. (signal_type.value, signal_id) is the deterministic, non-semantic
+        # tiebreak for an exact most_recent_change_at tie -- never severity or
+        # decision-linkage.
+        return (-item.most_recent_change_at.timestamp(), item.signal_type.value, item.signal_id)
 
     return tuple(sorted(items, key=sort_key))

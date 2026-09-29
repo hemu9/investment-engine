@@ -104,7 +104,7 @@ class ThesisWatchResolutionIntegration:
         `as_of`/`recorded_at` are caller-supplied, deterministic inputs
         -- no `datetime.now()` anywhere in this method or in anything it
         calls."""
-        effective = effective_resolution(expected_event_id, as_of, resolutions=self.resolutions)
+        effective = effective_resolution(expected_event_id, as_of, resolutions=self.resolutions, mode=mode)
         if effective.status is EffectiveResolutionStatus.NO_RESOLUTION:
             return ()
         if effective.status is EffectiveResolutionStatus.AMBIGUOUS:

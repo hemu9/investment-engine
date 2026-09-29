@@ -76,7 +76,7 @@ class EndToEndBridgeTests(unittest.TestCase):
         )
         self.assertEqual(run_result.change_discovery_outcomes[0].outcome, RequestOutcomeStatus.CREATED)
         self.assertEqual(run_result.change_discovery_outcomes[0].candidate_status, CandidateStatus.PROMOTED)
-        self.assertEqual(len(run_result.daily_attention_brief.thesis_or_decision_items), 1)
+        self.assertEqual(len(run_result.daily_attention_brief.unresolved_trigger_items), 1)
 
     def test_ambiguous_extraction_never_reaches_change_discovery(self) -> None:
         """One text item that correctly should NOT become a structured

@@ -37,21 +37,24 @@ def _queue(bundle, *, as_of, company_id=None, mode=AsOfMode.RESEARCH):
 
 
 class Case1FalsifierDecisionLinkedTests(unittest.TestCase):
-    """A Thesis Watch event directly relevant to a thesis with a live
-    HumanDecision ranks ahead of everything else, and surfaces why."""
+    """Decision linkage is real, structural metadata -- correctly computed
+    -- but per the approved methodology
+    (docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md) it is
+    never a sort input. Ordering is recency-only, so a more recent,
+    undecided item legitimately outranks an older, decision-linked one."""
 
-    def test_decision_linked_trigger_ranks_first(self) -> None:
+    def test_decision_linkage_is_metadata_only_never_a_ranking_input(self) -> None:
         bundle = new_attention_queue_bundle()
         thesis, candidate = build_grounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
         make_human_decision(bundle, "D-1", current_thesis_version_id="TV-1", as_of=utc(2025, 2, 1))
 
-        # Noise: an unrelated, undecided thesis with its own trigger, no decision.
+        # An unrelated, undecided thesis with its own, chronologically LATER trigger, no decision.
         thesis2 = build_ungrounded_thesis_version(bundle, "TV-2", company_id="COMPANY-2", security_id="SEC-2", as_of=utc(2025, 1, 10))
         make_expected_event(bundle, "EVT-2", scenario_set_id=thesis2.scenario_set_id, company_id="COMPANY-2", security_id="SEC-2", as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Confirmed.", company_id="COMPANY-2", security_id="SEC-2", publicly_available_at=utc(2025, 6, 5))
         record_resolution(bundle, "RES-2", expected_event_id="EVT-2", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), company_id="COMPANY-2", security_id="SEC-2", as_of=utc(2025, 6, 6))
 
-        # The decision-linked candidate's own promoted evaluation.
+        # The decision-linked candidate's own promoted evaluation -- recorded EARLIER than the noise above.
         new_candidate = make_change_candidate(bundle, "CAND-NEW", metric_id="ORDERS", evaluation_as_of=utc(2025, 6, 1))
         bundle["promotion_integration"].evaluate_promoted_candidate(
             new_candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 6, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 6, 2),
@@ -59,9 +62,11 @@ class Case1FalsifierDecisionLinkedTests(unittest.TestCase):
 
         items = _queue(bundle, as_of=utc(2025, 6, 8))
         self.assertGreaterEqual(len(items), 2)
-        self.assertTrue(items[0].decision_linked)
-        self.assertEqual(items[0].company_id, "COMPANY-1")
-        self.assertFalse(items[1].decision_linked)
+        by_company = {i.company_id: i for i in items}
+        self.assertTrue(by_company["COMPANY-1"].decision_linked)
+        self.assertFalse(by_company["COMPANY-2"].decision_linked)
+        # Recency, not decision linkage, governs order: COMPANY-2's later evaluation comes first.
+        self.assertEqual(items[0].company_id, "COMPANY-2")
 
 
 class Case2NoiseTests(unittest.TestCase):
@@ -172,9 +177,11 @@ class Case3bConvergenceClosesAmbiguityTests(unittest.TestCase):
 
 class Case4AlreadyIncorporatedTests(unittest.TestCase):
     """A trigger produced a later ThesisVersion. The old issue is
-    recognized as addressed, not indefinitely resurfaced at top priority."""
+    recognized as SUPERSEDED -- a structural currency fact, never a claim
+    that it was reviewed or resolved, and never a claim of lower
+    importance than the other three (unranked) categories."""
 
-    def test_superseded_thesis_versions_own_trigger_is_deprioritized(self) -> None:
+    def test_superseded_thesis_versions_own_trigger_is_marked_superseded(self) -> None:
         bundle = new_attention_queue_bundle()
         thesis_v1, candidate = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
         bundle["promotion_integration"].evaluate_promoted_candidate(
@@ -188,7 +195,7 @@ class Case4AlreadyIncorporatedTests(unittest.TestCase):
 
         items_after = _queue(bundle, as_of=utc(2025, 3, 2))
         self.assertEqual(len(items_after), 1)
-        self.assertEqual(items_after[0].severity, AttentionSeverity.ADDRESSED)
+        self.assertEqual(items_after[0].severity, AttentionSeverity.SUPERSEDED)
         self.assertIn("newer ThesisVersion", items_after[0].reason)
         self.assertIn("TV-1", items_after[0].superseded_thesis_version_ids)
 
@@ -352,6 +359,45 @@ class NoPersistedSchemaTests(unittest.TestCase):
         # Only AttentionSeverity/AttentionQueueItem are defined here -- everything
         # else (repositories, evaluation types) is imported for type-hinting only.
         self.assertEqual(set(locally_defined), {"AttentionSeverity", "AttentionQueueItem"})
+
+
+class PointInTimeModeTests(unittest.TestCase):
+    """Correctness fix: the company/version pre-filter previously hardcoded
+    `tv.recorded_at <= as_of` regardless of `mode`. Constructs a successor
+    ThesisVersion that is publicly knowable (`as_of_time`) well before this
+    engine actually recorded it (`recorded_at`), and proves the pre-filter
+    now produces a DIFFERENT read of whether the original version is
+    SUPERSEDED under each mode -- exactly the divergence the old,
+    mode-blind `recorded_at`-only filter could never express."""
+
+    def test_research_mode_uses_as_of_time_operational_replay_uses_recorded_at(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis1, candidate = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        bundle["promotion_integration"].evaluate_promoted_candidate(
+            candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 1, 11), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 1, 11),
+        )
+
+        # A successor version, built normally, then overwritten in the repository with a
+        # divergent as_of_time/recorded_at -- publicly knowable by 2025-03-01, but this engine
+        # did not actually record it until 2025-06-01 (a legitimate backfill, per
+        # docs/data_model.md's own "later-recorded is not a defect" convention). Only
+        # dataclasses.replace + the repository's own in-memory _by_id dict are touched -- no
+        # public API exists to construct this state directly, since add() always stamps
+        # as_of_time == recorded_at from the fixture's single `as_of` argument.
+        tv2 = build_next_thesis_version(bundle, "TV-2", previous_thesis=thesis1, as_of=utc(2025, 3, 1))
+        bundle["thesis_versions"]._by_id["TV-2"] = dataclasses.replace(
+            tv2, as_of_time=utc(2025, 3, 1), recorded_at=utc(2025, 6, 1),
+        )
+
+        query_time = utc(2025, 4, 1)  # after TV-2's as_of_time, before its recorded_at
+
+        items_research = _queue(bundle, as_of=query_time, mode=AsOfMode.RESEARCH)
+        self.assertEqual(len(items_research), 1)
+        self.assertEqual(items_research[0].severity, AttentionSeverity.SUPERSEDED)
+
+        items_replay = _queue(bundle, as_of=query_time, mode=AsOfMode.OPERATIONAL_REPLAY)
+        self.assertEqual(len(items_replay), 1)
+        self.assertEqual(items_replay[0].severity, AttentionSeverity.UNRESOLVED_TRIGGER)
 
 
 if __name__ == "__main__":

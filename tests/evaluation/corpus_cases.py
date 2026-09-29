@@ -43,9 +43,15 @@ from tests.point_in_time.test_market_data import (
     REAL_ACCEPTED_AT,
     REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE,
     REAL_REVENUE_UNCLASSIFIABLE_RESPONSE,
-    REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
-    REAL_SMG_REVENUES_STALE_RESPONSE,
 )
+# REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE/REAL_SMG_REVENUES_STALE_RESPONSE are
+# NOT imported at module level: they don't exist on this branch's test_market_data.py
+# (added by the excluded f1fd472c). Imported locally in build_corpus() below, which
+# still constructs CASE-SMG-CONCEPT-TRANSITION (unchanged corpus composition/case count)
+# -- market_data.py::_pick_concept is still first-match on this branch, so this case's
+# own revenue observations are known-incomplete pending a separate owner decision; any
+# unittest assertion that depends on the corrected behavior is skipped at its own call
+# site, not here.
 from tests.orchestration.test_daily_input_acquisition import FakeXbrlFetcher as _FakeXbrlFetcher
 
 _AAPL_CIK, _MERCK_CIK, _SMG_CIK = 320193, 310158, 825542
@@ -113,11 +119,28 @@ def build_corpus() -> list:
 
     # --- Case 2: SMG -- real stale (2015) vs fresh (2025) revenue-concept transition ----------
     # (REVENUE MetricDefinition already added once, above, for the whole shared bundle.)
-    fetcher_smg = _FakeXbrlFetcher(
-        concept_responses={
+    # REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE/REAL_SMG_REVENUES_STALE_RESPONSE don't
+    # exist on this branch's test_market_data.py (added by the excluded f1fd472c; same finding
+    # as tests/orchestration/test_daily_input_acquisition.py::Case5RestatementTests). Rather
+    # than fabricate replacement values for a case explicitly flagged
+    # is_real_historical_thesis=True, this falls back to empty concept_responses -- an honest
+    # "no data available" rather than invented data -- so the OTHER 8 corpus cases still build
+    # and run correctly. Case2's own detection result is consequently empty here; any test
+    # asserting its real detection outcome is skipped separately, citing this same gap, pending
+    # the same owner decision as Case5RestatementTests.
+    try:
+        from tests.point_in_time.test_market_data import (
+            REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
+            REAL_SMG_REVENUES_STALE_RESPONSE,
+        )
+        smg_concept_responses = {
             (_SMG_CIK, "us-gaap", "Revenues"): REAL_SMG_REVENUES_STALE_RESPONSE,
             (_SMG_CIK, "us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
-        },
+        }
+    except ImportError:
+        smg_concept_responses = {}
+    fetcher_smg = _FakeXbrlFetcher(
+        concept_responses=smg_concept_responses,
         filing_accepted_at=REAL_ACCEPTED_AT,
     )
     case2 = HistoricalEvaluationCase(

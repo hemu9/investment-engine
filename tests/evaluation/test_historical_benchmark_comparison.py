@@ -71,12 +71,12 @@ class OriginalMarginCaseRemainsUnresolvedTests(unittest.TestCase):
     not assumed."""
 
     def test_original_case_has_no_linked_context_whatsoever(self) -> None:
-        before_item = {c.case_id: r for c, r in build_corpus()}["CASE-DOW-NARRATIVE-NUANCE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        before_item = {c.case_id: r for c, r in build_corpus()}["CASE-DOW-NARRATIVE-NUANCE"].run_result.daily_attention_brief.unresolved_trigger_items[0]
         self.assertEqual(before_item.linked_context, ())
         self.assertEqual(before_item.queue_item.linked_context_claim_ids, ())
 
     def test_original_case_reason_text_still_never_mentions_seasonality_or_sadara(self) -> None:
-        before_item = {c.case_id: r for c, r in build_corpus()}["CASE-DOW-NARRATIVE-NUANCE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        before_item = {c.case_id: r for c, r in build_corpus()}["CASE-DOW-NARRATIVE-NUANCE"].run_result.daily_attention_brief.unresolved_trigger_items[0]
         self.assertNotIn("seasonality", before_item.queue_item.reason)
         self.assertNotIn("Sadara", before_item.queue_item.reason)
 
@@ -104,11 +104,11 @@ class DowPricingBridgeCaseTests(unittest.TestCase):
         cls.after = {c.case_id: r for c, r in build_bridge_variant_cases()}
 
     def test_observed_fact_and_attribution_are_both_linked(self) -> None:
-        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.unresolved_trigger_items[0]
         self.assertEqual(len(item.linked_context), 2)
 
     def test_severity_and_reason_text_are_unaffected_by_linked_context(self) -> None:
-        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.unresolved_trigger_items[0]
         self.assertEqual(item.queue_item.severity.name, "UNRESOLVED_TRIGGER")
         self.assertNotIn("seasonality", item.queue_item.reason)
         self.assertNotIn("Sadara", item.queue_item.reason)
@@ -125,6 +125,6 @@ class DowPricingBridgeCaseTests(unittest.TestCase):
         that EXISTS in a source is not the same as context that is
         actually linked and displayed; this test confirms the two are
         not being conflated."""
-        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.unresolved_trigger_items[0]
         for claim in item.linked_context:
             self.assertNotIn("Sadara", claim.claim_text)

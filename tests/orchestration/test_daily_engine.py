@@ -65,7 +65,7 @@ class Case1OrdinaryQuietDayTests(unittest.TestCase):
         self.assertEqual(result.change_discovery_outcomes, ())
         self.assertEqual(result.expected_event_resolution_outcomes, ())
         self.assertFalse(result.has_failures)
-        self.assertEqual(result.daily_attention_brief.thesis_or_decision_items, ())
+        self.assertEqual(result.daily_attention_brief.unresolved_trigger_items, ())
         self.assertEqual(result.daily_attention_brief.ambiguous_evidence_items, ())
         self.assertEqual(result.daily_attention_brief.derived_research_questions, ())
 
@@ -97,8 +97,8 @@ class Case2PromotedChangeCandidateTests(unittest.TestCase):
         self.assertEqual(result.created_change_candidate_ids, (outcome.candidate_id,))
 
         brief = result.daily_attention_brief
-        self.assertEqual(len(brief.thesis_or_decision_items), 1)
-        self.assertEqual(brief.thesis_or_decision_items[0].queue_item.signal_id, outcome.candidate_id)
+        self.assertEqual(len(brief.unresolved_trigger_items), 1)
+        self.assertEqual(brief.unresolved_trigger_items[0].queue_item.signal_id, outcome.candidate_id)
 
 
 class Case3ExpectedEventResolutionTests(unittest.TestCase):
@@ -125,7 +125,7 @@ class Case3ExpectedEventResolutionTests(unittest.TestCase):
         self.assertEqual(result.created_resolution_ids, ("RES-1",))
 
         brief = result.daily_attention_brief
-        self.assertEqual(len(brief.thesis_or_decision_items), 1)
+        self.assertEqual(len(brief.unresolved_trigger_items), 1)
 
 
 class Case4AmbiguousExpectedEventTests(unittest.TestCase):
@@ -171,8 +171,8 @@ class Case4AmbiguousExpectedEventTests(unittest.TestCase):
         self.assertEqual(result.expected_event_resolution_outcomes[1].thesis_watch_evaluation_ids, ())
 
         # The FINAL, current-state read is unambiguous about the ambiguity: never silently
-        # resolved to one side, and never duplicated into "thesis_or_decision_items" either.
-        self.assertEqual(result.daily_attention_brief.thesis_or_decision_items, ())
+        # resolved to one side, and never duplicated into "unresolved_trigger_items" either.
+        self.assertEqual(result.daily_attention_brief.unresolved_trigger_items, ())
         self.assertEqual(len(result.daily_attention_brief.ambiguous_evidence_items), 1)
 
 
@@ -203,7 +203,7 @@ class Case6ExistingHumanDecisionTests(unittest.TestCase):
             ChangeDiscoveryRequest(company_id="COMPANY-1", security_id="SEC-1", metric_id="REVENUE", change_family=ChangeFamily.DEMAND),
         ))
 
-        item = result.daily_attention_brief.thesis_or_decision_items[0]
+        item = result.daily_attention_brief.unresolved_trigger_items[0]
         self.assertEqual(item.queue_item.linked_decision_ids, ("D-1",))
         field_names = {f.name for cls in (type(result), type(item)) for f in dataclasses.fields(cls)}
         for forbidden in ("buy", "sell", "trade", "size", "quantity"):
@@ -300,7 +300,7 @@ class Case8PartialFailureTests(unittest.TestCase):
         self.assertTrue(result.has_failures)
         self.assertEqual(len(result.failures), 1)
         # The valid Change Discovery outcome, and the final brief, are both still fully produced.
-        self.assertEqual(len(result.daily_attention_brief.thesis_or_decision_items), 1)
+        self.assertEqual(len(result.daily_attention_brief.unresolved_trigger_items), 1)
 
     def test_ambiguous_revision_error_propagates_and_aborts_the_whole_run(self) -> None:
         """The one documented existing invariant that requires global
@@ -333,7 +333,7 @@ class Case9HistoricalReplayTests(unittest.TestCase):
         record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
 
         t1_result_before = _run(bundle, as_of=utc(2025, 6, 6, 12), recorded_at=utc(2025, 6, 6, 12))
-        self.assertEqual(len(t1_result_before.daily_attention_brief.thesis_or_decision_items), 1)
+        self.assertEqual(len(t1_result_before.daily_attention_brief.unresolved_trigger_items), 1)
 
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Denies.", publicly_available_at=utc(2025, 6, 7))
         record_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 6, 7))
@@ -342,11 +342,11 @@ class Case9HistoricalReplayTests(unittest.TestCase):
         self.assertEqual(len(t2_result.daily_attention_brief.ambiguous_evidence_items), 1)
 
         t1_result_replay = _run(bundle, as_of=utc(2025, 6, 6, 12), recorded_at=utc(2025, 6, 6, 12))
-        self.assertEqual(len(t1_result_replay.daily_attention_brief.thesis_or_decision_items), 1)
+        self.assertEqual(len(t1_result_replay.daily_attention_brief.unresolved_trigger_items), 1)
         self.assertEqual(t1_result_replay.daily_attention_brief.ambiguous_evidence_items, ())
         self.assertEqual(
-            t1_result_before.daily_attention_brief.thesis_or_decision_items[0].queue_item.signal_id,
-            t1_result_replay.daily_attention_brief.thesis_or_decision_items[0].queue_item.signal_id,
+            t1_result_before.daily_attention_brief.unresolved_trigger_items[0].queue_item.signal_id,
+            t1_result_replay.daily_attention_brief.unresolved_trigger_items[0].queue_item.signal_id,
         )
 
 
@@ -374,7 +374,7 @@ class Case10MultiParentConvergenceTests(unittest.TestCase):
         # RES-1 (processed first, above) reached Thesis Watch before RES-2 existed; the CURRENT
         # read at T1 correctly reclassifies that evaluation as AMBIGUOUS_EVIDENCE (Case4's own
         # identical finding) -- the baseline this convergence test builds on.
-        self.assertEqual(t1_brief.thesis_or_decision_items, ())
+        self.assertEqual(t1_brief.unresolved_trigger_items, ())
         self.assertEqual(len(t1_brief.ambiguous_evidence_items), 1)
 
         claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "Independent audit confirms occurrence.", publicly_available_at=utc(2025, 8, 1))
@@ -392,11 +392,11 @@ class Case10MultiParentConvergenceTests(unittest.TestCase):
         # Watch's own pre-existing idempotency rule, not something this convergence fix changes
         # (identical finding to test_attention_queue.py::Case3bConvergenceClosesAmbiguityTests).
         # What matters: the ambiguity is gone from BOTH -- neither is AMBIGUOUS_EVIDENCE any more.
-        self.assertEqual(len(t2_result.daily_attention_brief.thesis_or_decision_items), 2)
+        self.assertEqual(len(t2_result.daily_attention_brief.unresolved_trigger_items), 2)
         self.assertEqual(t2_result.daily_attention_brief.ambiguous_evidence_items, ())
 
         t1_replay = _run(bundle, as_of=t1, recorded_at=t1)
-        self.assertEqual(t1_replay.daily_attention_brief.thesis_or_decision_items, ())
+        self.assertEqual(t1_replay.daily_attention_brief.unresolved_trigger_items, ())
         self.assertEqual(len(t1_replay.daily_attention_brief.ambiguous_evidence_items), 1)
 
 

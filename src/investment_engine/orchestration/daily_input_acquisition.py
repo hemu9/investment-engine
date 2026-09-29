@@ -133,15 +133,18 @@ A human/caller reviews it and, if warranted, constructs a real
 `ExpectedEventResolutionRequest` (with their own `result`/`rationale`)
 separately -- this module never does that itself.
 
-**Universe assembly (Step 2).** `assemble_universe()` unions
-thesis-covered companies (`ThesisVersionRepository.all()`, already
-public) and currently-held companies
+**Universe assembly (Step 2), portfolio-agnostic by default (owner-approved
+architectural rule).** `assemble_universe()`'s default universe is every
+thesis-covered company (`ThesisVersionRepository.all()`, already public)
+-- or, when the caller supplies `company_ids` explicitly, that exact set
+instead (a caller-supplied subset, per the task's own Step 2
+requirement). Currently-held companies
 (`thesis_watch.daily_brief.held_companies()`, made public alongside this
 module specifically so this and `build_daily_attention_brief` never
-re-derive "who do we hold" two different ways) -- or, when the caller
-supplies `company_ids` explicitly, that exact set is used instead
-(a caller-supplied subset, per the task's own Step 2 requirement). No
-new persisted universe/watchlist schema is introduced.
+re-derive "who do we hold" two different ways) are unioned in ONLY when
+the caller explicitly opts in via `include_held_companies=True` --
+portfolio membership alone must never silently determine discovery
+relevance. No new persisted universe/watchlist schema is introduced.
 
 **Failure isolation.** Every per-company structured-metric acquisition
 and every per-document unstructured-evidence extraction is wrapped in
@@ -211,7 +214,7 @@ from investment_engine.point_in_time.market_data import (
     metric_observations_from_xbrl_facts,
 )
 from investment_engine.point_in_time.metrics import MetricObservationRepository
-from investment_engine.point_in_time.temporal import require_timezone_aware
+from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
 from investment_engine.research.claims import ResearchClaim, ResearchClaimRepository
 from investment_engine.research.document_derived_facts import (
     ALLOWED_METRIC_TYPES,
@@ -224,6 +227,7 @@ from investment_engine.research.document_derived_facts import (
 from investment_engine.research.evidence_extractor import EvidenceExtractor, RawExtractionFn
 from investment_engine.thesis.thesis_version import ThesisVersionRepository
 from investment_engine.thesis_watch.daily_brief import held_companies
+from investment_engine.thesis_watch.head_selection import thesis_version_timestamp_for_mode
 
 __all__ = [
     "XbrlFetcher",
@@ -281,21 +285,37 @@ def assemble_universe(
     *,
     as_of: dt.datetime,
     thesis_versions: ThesisVersionRepository,
+    mode: AsOfMode = AsOfMode.RESEARCH,
     portfolio_snapshots=None,
     positions=None,
     company_ids: Optional[Sequence[str]] = None,
+    include_held_companies: bool = False,
 ) -> frozenset:
-    """A caller-supplied `company_ids` subset is used exactly as given
-    (Step 2's own "support a caller-supplied subset" requirement).
-    Otherwise: every thesis-covered company union every currently-held
-    company, PIT-valid as of `as_of` -- no new persisted universe model."""
+    """Architectural rule (owner-approved): the default discovery
+    universe consists of thesis-covered companies plus companies
+    explicitly supplied by the caller. Portfolio holdings may expand the
+    discovery universe only through the explicit opt-in
+    `include_held_companies=True` -- portfolio membership alone must
+    never silently determine discovery relevance. `include_held_companies`
+    defaults to `False`: passing `portfolio_snapshots`/`positions` alone,
+    without also opting in, no longer expands the universe (a real
+    behavior change from this function's own prior default -- previously
+    held companies were always unioned in whenever both repositories
+    were supplied).
+
+    A caller-supplied `company_ids` subset is used exactly as given
+    (Step 2's own "support a caller-supplied subset" requirement) and is
+    unaffected by `include_held_companies`."""
     require_timezone_aware("as_of", as_of)
     if company_ids is not None:
         return frozenset(company_ids)
-    thesis_covered = {tv.company_id for tv in thesis_versions.all() if tv.recorded_at <= as_of}
+    thesis_covered = {
+        tv.company_id for tv in thesis_versions.all()
+        if thesis_version_timestamp_for_mode(tv, mode) <= as_of
+    }
     held: set = set()
-    if portfolio_snapshots is not None and positions is not None:
-        held = held_companies(as_of, portfolio_snapshots=portfolio_snapshots, positions=positions)
+    if include_held_companies and portfolio_snapshots is not None and positions is not None:
+        held = held_companies(as_of, portfolio_snapshots=portfolio_snapshots, positions=positions, mode=mode)
     return frozenset(thesis_covered | held)
 
 
@@ -809,13 +829,21 @@ def assemble_daily_engine_inputs(
     model_name: str = "unspecified",
     model_version: str = "unspecified",
     prompt_version: str = "unspecified",
+    include_held_companies: bool = False,
 ) -> DailyEngineInputBundle:
     """The stable composition path: `assemble_daily_engine_inputs(...)`
     -> `run_daily_engine(...)`. `repos` is the SAME
     `orchestration.daily_engine.DailyEngineRepositories` bundle
     `run_daily_engine()` itself takes -- one shared repository set, never
     a second, competing one. See module docstring for the full pipeline,
-    idempotency, and PIT-limitation design."""
+    idempotency, and PIT-limitation design.
+
+    `include_held_companies` (default `False`, portfolio-agnostic):
+    forwarded to `assemble_universe()` verbatim -- passing
+    `repos.portfolio_snapshots`/`repos.positions` alone no longer expands
+    the discovery universe on its own; portfolio holdings only expand it
+    when this is explicitly `True` (owner-approved architectural rule,
+    module docstring's own "Universe assembly" section)."""
     require_timezone_aware("as_of", as_of)
     company_ciks = company_ciks or {}
     metric_id_to_change_family = metric_id_to_change_family or {}
@@ -825,6 +853,7 @@ def assemble_daily_engine_inputs(
     universe = assemble_universe(
         as_of=as_of, thesis_versions=repos.thesis_versions,
         portfolio_snapshots=repos.portfolio_snapshots, positions=repos.positions, company_ids=company_ids,
+        include_held_companies=include_held_companies,
     )
     eligible_ciks = {cid: cik for cid, cik in company_ciks.items() if cid in universe}
 

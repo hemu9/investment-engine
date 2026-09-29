@@ -55,14 +55,14 @@ class Case1DecisionUnderThreatTests(unittest.TestCase):
         )
 
         brief = _brief(bundle, as_of=utc(2025, 3, 2))
-        self.assertEqual(len(brief.thesis_or_decision_items), 1)
-        item = brief.thesis_or_decision_items[0]
+        self.assertEqual(len(brief.unresolved_trigger_items), 1)
+        item = brief.unresolved_trigger_items[0]
         self.assertTrue(item.queue_item.decision_linked)
         self.assertEqual(item.queue_item.linked_decision_ids, ("D-1",))
         self.assertEqual(item.queue_item.affected_thesis_version_ids, ("TV-1",))
-        self.assertIn("ChangeCandidate", item.next_step)
+        self.assertEqual(item.next_step, "Review this signal against the current thesis version.")
         self.assertEqual(brief.ambiguous_evidence_items, ())
-        self.assertEqual(brief.addressed_items, ())
+        self.assertEqual(brief.superseded_items, ())
 
 
 class Case2AmbiguityTests(unittest.TestCase):
@@ -74,20 +74,23 @@ class Case2AmbiguityTests(unittest.TestCase):
         record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
 
         brief_t1 = _brief(bundle, as_of=utc(2025, 6, 6, 12))
-        self.assertEqual(len(brief_t1.thesis_or_decision_items), 1)
+        self.assertEqual(len(brief_t1.unresolved_trigger_items), 1)
         self.assertEqual(brief_t1.ambiguous_evidence_items, ())
 
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Denies.", publicly_available_at=utc(2025, 6, 7))
         record_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 6, 7))
 
         brief_t2 = _brief(bundle, as_of=utc(2025, 6, 8))
-        self.assertEqual(brief_t2.thesis_or_decision_items, ())
+        self.assertEqual(brief_t2.unresolved_trigger_items, ())
         self.assertEqual(len(brief_t2.ambiguous_evidence_items), 1)
-        self.assertIn("conflicting", brief_t2.ambiguous_evidence_items[0].next_step)
+        self.assertEqual(
+            brief_t2.ambiguous_evidence_items[0].next_step,
+            "Review the competing resolutions of this expected event before treating it as settled.",
+        )
 
         # T1 replay is untouched by the later ambiguity.
         brief_replay_t1 = _brief(bundle, as_of=utc(2025, 6, 6, 12))
-        self.assertEqual(len(brief_replay_t1.thesis_or_decision_items), 1)
+        self.assertEqual(len(brief_replay_t1.unresolved_trigger_items), 1)
         self.assertEqual(brief_replay_t1.ambiguous_evidence_items, ())
 
 
@@ -99,14 +102,14 @@ class Case3AlreadyAddressedTests(unittest.TestCase):
             candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 1, 11), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 1, 11),
         )
         brief_before = _brief(bundle, as_of=utc(2025, 1, 12))
-        self.assertEqual(len(brief_before.thesis_or_decision_items), 1)
+        self.assertEqual(len(brief_before.unresolved_trigger_items), 1)
 
         build_next_thesis_version(bundle, "TV-2", previous_thesis=thesis_v1, as_of=utc(2025, 3, 1))
 
         brief_after = _brief(bundle, as_of=utc(2025, 3, 2))
-        self.assertEqual(brief_after.thesis_or_decision_items, ())
-        self.assertEqual(len(brief_after.addressed_items), 1)
-        self.assertIn("No structural next step", brief_after.addressed_items[0].next_step)
+        self.assertEqual(brief_after.unresolved_trigger_items, ())
+        self.assertEqual(len(brief_after.superseded_items), 1)
+        self.assertIsNone(brief_after.superseded_items[0].next_step)
 
 
 class Case4OpenResearchTests(unittest.TestCase):
@@ -121,9 +124,9 @@ class Case4OpenResearchTests(unittest.TestCase):
         )
         brief = _brief(bundle, as_of=utc(2025, 1, 1), open_research_items=(research_item,))
         self.assertEqual(brief.open_research_items, (research_item,))
-        self.assertEqual(brief.thesis_or_decision_items, ())
+        self.assertEqual(brief.unresolved_trigger_items, ())
         self.assertEqual(brief.ambiguous_evidence_items, ())
-        self.assertEqual(brief.addressed_items, ())
+        self.assertEqual(brief.superseded_items, ())
 
 
 class Case5GroupingTests(unittest.TestCase):
@@ -138,8 +141,12 @@ class Case5GroupingTests(unittest.TestCase):
         )
 
         brief = _brief(bundle, as_of=utc(2025, 3, 3))
-        self.assertEqual(len(brief.thesis_or_decision_items), 1)
-        self.assertEqual(set(brief.thesis_or_decision_items[0].queue_item.affected_thesis_version_ids), {"TV-2A", "TV-2B"})
+        # TV-2A/TV-2B are both ungrounded (build_next_thesis_version's own "grounding is
+        # irrelevant" fixture design), so this evaluates as UNKNOWN_RELEVANCE, not
+        # UNRESOLVED_TRIGGER -- its own, now-distinct section under the four-section split.
+        self.assertEqual(len(brief.unknown_relevance_items), 1)
+        self.assertEqual(set(brief.unknown_relevance_items[0].queue_item.affected_thesis_version_ids), {"TV-2A", "TV-2B"})
+        self.assertEqual(brief.unresolved_trigger_items, ())
 
 
 class Case6NoiseTests(unittest.TestCase):
@@ -151,9 +158,9 @@ class Case6NoiseTests(unittest.TestCase):
             unrelated_candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 2, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 2, 2),
         )
         brief = _brief(bundle, as_of=utc(2025, 2, 3))
-        self.assertEqual(brief.thesis_or_decision_items, ())
+        self.assertEqual(brief.unresolved_trigger_items, ())
         self.assertEqual(brief.ambiguous_evidence_items, ())
-        self.assertEqual(brief.addressed_items, ())
+        self.assertEqual(brief.superseded_items, ())
 
 
 class Case7HistoricalReplayTests(unittest.TestCase):
@@ -163,16 +170,16 @@ class Case7HistoricalReplayTests(unittest.TestCase):
         make_expected_event(bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
 
         brief_before = _brief(bundle, as_of=utc(2025, 2, 1))
-        self.assertEqual(brief_before.thesis_or_decision_items, ())
+        self.assertEqual(brief_before.unresolved_trigger_items, ())
 
         claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirmed.", publicly_available_at=utc(2025, 6, 5))
         record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
 
         brief_after = _brief(bundle, as_of=utc(2025, 6, 7))
-        self.assertEqual(len(brief_after.thesis_or_decision_items), 1)
+        self.assertEqual(len(brief_after.unresolved_trigger_items), 1)
 
         brief_replay_before = _brief(bundle, as_of=utc(2025, 6, 5, 12))
-        self.assertEqual(brief_replay_before.thesis_or_decision_items, ())
+        self.assertEqual(brief_replay_before.unresolved_trigger_items, ())
 
 
 class DeterministicOrderingTests(unittest.TestCase):
@@ -199,6 +206,17 @@ class DeterministicOrderingTests(unittest.TestCase):
             for forbidden in ("buy", "sell", "quantity", "size", "action"):
                 self.assertFalse(any(forbidden in name for name in field_names), field_names)
 
+    def test_next_step_vocabulary_is_closed_and_contains_no_trade_language(self) -> None:
+        from investment_engine.thesis_watch.daily_brief import _NEXT_STEP_TEXT
+        self.assertEqual(set(_NEXT_STEP_TEXT), {
+            AttentionSeverity.UNRESOLVED_TRIGGER, AttentionSeverity.UNKNOWN_RELEVANCE, AttentionSeverity.AMBIGUOUS_EVIDENCE,
+        })
+        forbidden = ("buy", "sell", "trim", "exit", "hold", "add ", "size", "quantity", "shares", "position", "portfolio", "trade")
+        for severity, text in _NEXT_STEP_TEXT.items():
+            lowered = text.lower()
+            for word in forbidden:
+                self.assertNotIn(word, lowered, f"{severity}: {text!r}")
+
 
 class CompanyFilteringTests(unittest.TestCase):
     def test_company_filter_excludes_others(self) -> None:
@@ -209,8 +227,8 @@ class CompanyFilteringTests(unittest.TestCase):
         bundle["promotion_integration"].evaluate_promoted_candidate(candidate2, change_candidates=bundle["change_candidates"], as_of=utc(2025, 1, 11), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 1, 11))
 
         brief = _brief(bundle, as_of=utc(2025, 1, 12), company_id="COMPANY-1")
-        self.assertEqual(len(brief.thesis_or_decision_items), 1)
-        self.assertEqual(brief.thesis_or_decision_items[0].queue_item.company_id, "COMPANY-1")
+        self.assertEqual(len(brief.unresolved_trigger_items), 1)
+        self.assertEqual(brief.unresolved_trigger_items[0].queue_item.company_id, "COMPANY-1")
 
 
 class HoldingsOnlyScopeTests(unittest.TestCase):
@@ -236,8 +254,72 @@ class HoldingsOnlyScopeTests(unittest.TestCase):
         ))
 
         brief = _brief(bundle, as_of=utc(2025, 1, 12), holdings_only=True)
-        self.assertEqual(len(brief.thesis_or_decision_items), 1)
-        self.assertEqual(brief.thesis_or_decision_items[0].queue_item.company_id, "COMPANY-1")
+        self.assertEqual(len(brief.unresolved_trigger_items), 1)
+        self.assertEqual(brief.unresolved_trigger_items[0].queue_item.company_id, "COMPANY-1")
+
+
+class HeldCompaniesPointInTimeModeTests(unittest.TestCase):
+    """Correctness fix (docs/data_model.md §10.4, re-read directly before
+    fixing, not paraphrased): `held_companies()` previously used
+    `publicly_available_at` unconditionally and never filtered `Position`
+    by its own `recorded_at` at all under any mode. §10.4's own words: "a
+    future 'as known at system time T' portfolio reconstruction must
+    independently filter BOTH snapshot.recorded_at <= T AND
+    position.recorded_at <= T -- one is never inferred from the other."
+
+    Note on the three combinations: `position.recorded_at >=
+    snapshot.recorded_at` is itself an enforced write-time invariant
+    (`InMemoryPositionRepository.add()`), so "snapshot ineligible under
+    OPERATIONAL_REPLAY / position eligible" is structurally impossible to
+    construct at all -- whenever a snapshot's own `recorded_at` fails the
+    `<= T` filter, every position on it necessarily does too. The three
+    tests below cover every combination that is actually reachable."""
+
+    def _bundle_with(self, *, snapshot_recorded_at, position_recorded_at):
+        from investment_engine.portfolio.snapshot import InMemoryPortfolioSnapshotRepository, InMemoryPositionRepository, PortfolioSnapshot, Position
+        portfolio_snapshots = InMemoryPortfolioSnapshotRepository()
+        positions = InMemoryPositionRepository(portfolio_snapshots=portfolio_snapshots)
+        portfolio_snapshots.add(PortfolioSnapshot(
+            portfolio_snapshot_id="SNAP-1", run_id="fixture-run", methodology_version="methodology_v2.2",
+            snapshot_date=utc(2025, 1, 5).date(), publicly_available_at=utc(2025, 1, 5),
+            ingested_at=utc(2025, 1, 5), recorded_at=snapshot_recorded_at,
+        ))
+        positions.add(Position(
+            position_id="POS-1", portfolio_snapshot_id="SNAP-1", company_id="COMPANY-1", security_id="SEC-1",
+            quantity=100.0, portfolio_weight=0.5, ingested_at=position_recorded_at, recorded_at=position_recorded_at,
+        ))
+        return portfolio_snapshots, positions
+
+    def test_both_eligible_under_operational_replay(self) -> None:
+        from investment_engine.thesis_watch.daily_brief import held_companies
+        portfolio_snapshots, positions = self._bundle_with(
+            snapshot_recorded_at=utc(2025, 1, 5), position_recorded_at=utc(2025, 1, 5),
+        )
+        held = held_companies(utc(2025, 2, 1), portfolio_snapshots=portfolio_snapshots, positions=positions, mode=AsOfMode.OPERATIONAL_REPLAY)
+        self.assertEqual(held, {"COMPANY-1"})
+
+    def test_snapshot_eligible_position_backfilled_later_is_excluded_under_operational_replay(self) -> None:
+        from investment_engine.thesis_watch.daily_brief import held_companies
+        # A legitimate backfilled position (data_model.md §10.4: "a later/backfilled Position
+        # ... is legitimate and must retain its own, later recorded_at") -- recorded well after
+        # its snapshot, and well after the query time below.
+        portfolio_snapshots, positions = self._bundle_with(
+            snapshot_recorded_at=utc(2025, 1, 5), position_recorded_at=utc(2025, 6, 1),
+        )
+        held = held_companies(utc(2025, 2, 1), portfolio_snapshots=portfolio_snapshots, positions=positions, mode=AsOfMode.OPERATIONAL_REPLAY)
+        self.assertEqual(held, set())
+
+    def test_research_mode_is_unaffected_by_the_positions_own_recorded_at(self) -> None:
+        from investment_engine.thesis_watch.daily_brief import held_companies
+        # Position carries no publicly_available_at of its own (data_model.md §10.4) -- RESEARCH
+        # mode gates only on the snapshot's own publicly_available_at, exactly as before this fix.
+        portfolio_snapshots, positions = self._bundle_with(
+            snapshot_recorded_at=utc(2025, 1, 5), position_recorded_at=utc(2025, 6, 1),
+        )
+        held = held_companies(utc(2025, 2, 1), portfolio_snapshots=portfolio_snapshots, positions=positions, mode=AsOfMode.RESEARCH)
+        self.assertEqual(held, {"COMPANY-1"})
+        held_default = held_companies(utc(2025, 2, 1), portfolio_snapshots=portfolio_snapshots, positions=positions)
+        self.assertEqual(held_default, {"COMPANY-1"})
 
 
 class NoMutationOrPersistenceTests(unittest.TestCase):
@@ -273,8 +355,8 @@ class RendererTests(unittest.TestCase):
         brief = _brief(bundle, as_of=utc(2025, 3, 2))
         text = render_daily_attention_brief(brief)
         self.assertIn("D-1", text)
-        self.assertIn("Thesis / Decision Attention", text)
-        self.assertIn(brief.thesis_or_decision_items[0].next_step, text)
+        self.assertIn("Unresolved Triggers", text)
+        self.assertIn(brief.unresolved_trigger_items[0].next_step, text)
 
 
 if __name__ == "__main__":

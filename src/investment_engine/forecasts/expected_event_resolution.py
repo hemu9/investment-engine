@@ -103,7 +103,7 @@ from typing import Optional
 
 from investment_engine.change_discovery.change_candidate import ChangeCandidateRepository
 from investment_engine.forecasts.calendar import EventResolutionStatus, ExpectationCalendarRepository
-from investment_engine.point_in_time.temporal import require_dependent_not_before_dependency, require_timezone_aware
+from investment_engine.point_in_time.temporal import AsOfMode, require_dependent_not_before_dependency, require_timezone_aware
 from investment_engine.research.adversarial import context_association_mismatch_reason
 from investment_engine.research.claims import ResearchClaimRepository
 
@@ -425,11 +425,25 @@ class EffectiveResolution:
 
 
 def effective_resolution(
-    expected_event_id: str, as_of: dt.datetime, *, resolutions: ExpectedEventResolutionRepository,
+    expected_event_id: str, as_of: dt.datetime, *,
+    resolutions: ExpectedEventResolutionRepository, mode: AsOfMode = AsOfMode.RESEARCH,
 ) -> EffectiveResolution:
     """The authoritative, as-of-T view of one `ExpectedEvent`'s
     resolution state -- computed fresh every call, never itself stored,
     from the real `ExpectedEventResolution` history alone.
+
+    **PIT mode (correctness fix; this function previously had no `mode`
+    parameter at all and always filtered on `as_of_time` regardless of
+    caller intent).** Per docs/data_model.md §2.1 /
+    docs/THESIS_VERSION_SELECTION_DESIGN.md §9's identical mapping for
+    `ThesisVersion`: `RESEARCH_AS_OF(T)` uses each resolution's own
+    `as_of_time` (what a diligent researcher could have known); `mode is
+    AsOfMode.RESEARCH` is the default, matching this function's own prior
+    (mode-blind) behavior exactly. `OPERATIONAL_REPLAY_AS_OF(T)` uses
+    each resolution's own `recorded_at` (what this engine had actually
+    recorded by T) -- a resolution recorded after `as_of` must not affect
+    an operational replay at `as_of`, even if its own `as_of_time` is
+    earlier.
 
     **The one unambiguous source-of-truth rule this module establishes:**
     `ExpectedEvent.resolution_status` reflects only the value the event
@@ -493,7 +507,10 @@ def effective_resolution(
     """
     require_timezone_aware("as_of", as_of)
     history = resolutions.for_event(expected_event_id)
-    pit_eligible = [r for r in history if r.as_of_time <= as_of]
+    if mode is AsOfMode.RESEARCH:
+        pit_eligible = [r for r in history if r.as_of_time <= as_of]
+    else:
+        pit_eligible = [r for r in history if r.recorded_at <= as_of]
 
     if not pit_eligible:
         return EffectiveResolution(

@@ -45,12 +45,13 @@ re-organizer over `thesis_watch.attention_queue.attention_queue()`
 (unchanged, reused verbatim) -- it adds exactly two things
 `AttentionQueueItem` does not already carry: (1) `linked_alternative_hypothesis_ids`,
 read via the real `ThesisVariantPerceptionAssessmentRepository.for_thesis_version()`
-(already shipped; never re-derived here), and (2) `next_step`, a
-deterministic, structural sentence assembled from already-typed fields
-only (`AttentionSeverity`/`ThesisWatchSignalType`/whether an alternative
-hypothesis is linked) -- never invented from free text, and explicitly
-`"No structural next step..."` when none can be derived (the `ADDRESSED`
-case), per the task's own instruction not to hallucinate one.
+(already shipped; never re-derived here), and (2) `next_step`, drawn
+from a closed, deterministic, non-LLM vocabulary keyed only on
+`AttentionSeverity` (docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md)
+-- research-process guidance only, never buy/sell/sizing/portfolio-action
+language, and `None` for `SUPERSEDED` (no generated next-step text at
+all -- generating one would risk implying the issue was reviewed, which
+`SUPERSEDED`'s own structural meaning explicitly forbids).
 
 **No persisted schema.** Exactly the same discipline `attention_queue()`
 itself already established (see that module's own docstring): no
@@ -179,37 +180,44 @@ class DailyAttentionItem:
 
     queue_item: AttentionQueueItem
     linked_alternative_hypothesis_ids: tuple[str, ...]
-    next_step: str
+    next_step: Optional[str]
     linked_context: tuple[RenderedContextClaim, ...] = ()
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "linked_alternative_hypothesis_ids", tuple(self.linked_alternative_hypothesis_ids))
         object.__setattr__(self, "linked_context", tuple(self.linked_context))
-        if not self.next_step or not self.next_step.strip():
-            raise ValueError("next_step must be a non-empty string")
+        # None is the only accepted "no next step" value (SUPERSEDED items) --
+        # an empty/whitespace-only string is never a legitimate substitute for it.
+        if self.next_step is not None and not self.next_step.strip():
+            raise ValueError("next_step must be a non-empty string when present, or None")
 
 
 @dataclass(frozen=True)
 class DailyAttentionBrief:
-    """The four conceptually-separate sections the task requires,
+    """The four unranked semantic sections
+    (docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md),
     deliberately never flattened into one ranked list or one severity
-    score. Each section preserves `attention_queue()`'s own deterministic
-    ordering internally (a stable partition, never a re-sort)."""
+    score, and never presented as if one category were more important
+    than another. Each section preserves `attention_queue()`'s own
+    deterministic (recency-first) ordering internally (a stable
+    partition, never a re-sort)."""
 
     as_of: dt.datetime
     company_id: Optional[str]
 
-    thesis_or_decision_items: tuple[DailyAttentionItem, ...]
+    unresolved_trigger_items: tuple[DailyAttentionItem, ...]
+    unknown_relevance_items: tuple[DailyAttentionItem, ...]
     ambiguous_evidence_items: tuple[DailyAttentionItem, ...]
-    addressed_items: tuple[DailyAttentionItem, ...]
+    superseded_items: tuple[DailyAttentionItem, ...]
     derived_research_questions: tuple[ResearchQuestion, ...]
     open_research_items: tuple[OpenResearchItem, ...]
 
     def __post_init__(self) -> None:
         require_timezone_aware("as_of", self.as_of)
-        object.__setattr__(self, "thesis_or_decision_items", tuple(self.thesis_or_decision_items))
+        object.__setattr__(self, "unresolved_trigger_items", tuple(self.unresolved_trigger_items))
+        object.__setattr__(self, "unknown_relevance_items", tuple(self.unknown_relevance_items))
         object.__setattr__(self, "ambiguous_evidence_items", tuple(self.ambiguous_evidence_items))
-        object.__setattr__(self, "addressed_items", tuple(self.addressed_items))
+        object.__setattr__(self, "superseded_items", tuple(self.superseded_items))
         object.__setattr__(self, "derived_research_questions", tuple(self.derived_research_questions))
         object.__setattr__(self, "open_research_items", tuple(self.open_research_items))
 
@@ -226,20 +234,27 @@ def _linked_alternative_hypothesis_ids(
     return tuple(sorted(hypothesis_ids))
 
 
-def _next_step(item: AttentionQueueItem, linked_alternative_hypothesis_ids: tuple[str, ...]) -> str:
-    if item.severity is AttentionSeverity.ADDRESSED:
-        return "No structural next step -- a newer ThesisVersion already exists in this thesis's own lineage."
-    if item.severity is AttentionSeverity.AMBIGUOUS_EVIDENCE:
-        base = "Inspect the conflicting ExpectedEvent resolution evidence before treating this signal as settled."
-    elif item.severity is AttentionSeverity.UNKNOWN_RELEVANCE:
-        base = "Investigate why this signal's relevance to the thesis could not be established deterministically."
-    elif item.signal_type is ThesisWatchSignalType.CHANGE_CANDIDATE:
-        base = "Inspect the new ChangeCandidate and reassess the thesis's causal grounding in light of it."
-    else:
-        base = "Reassess the thesis's operating assumptions in light of the resolved expected event."
-    if linked_alternative_hypothesis_ids:
-        base += f" Compare the new evidence against AlternativeHypothesis {', '.join(linked_alternative_hypothesis_ids)}."
-    return base
+# Closed, deterministic, non-LLM vocabulary -- exactly one fixed string per
+# AttentionSeverity, approved by the owner
+# (docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md). Research-process
+# guidance only: never buy/sell/sizing/portfolio-action language, never signal-type-
+# dependent branching, never appended free text (e.g. linked-hypothesis ids) -- each
+# string follows directly and only from the structural state, nothing else.
+_NEXT_STEP_TEXT: dict = {
+    AttentionSeverity.UNRESOLVED_TRIGGER: "Review this signal against the current thesis version.",
+    AttentionSeverity.UNKNOWN_RELEVANCE: "Determine whether this signal is relevant to the thesis.",
+    AttentionSeverity.AMBIGUOUS_EVIDENCE: "Review the competing resolutions of this expected event before treating it as settled.",
+    # SUPERSEDED: deliberately absent -- see _next_step below.
+}
+
+
+def _next_step(item: AttentionQueueItem) -> Optional[str]:
+    """`None` for `SUPERSEDED` -- no generated next-step text at all
+    (module docstring); every other severity returns its one fixed,
+    approved string from `_NEXT_STEP_TEXT`, unconditionally."""
+    if item.severity is AttentionSeverity.SUPERSEDED:
+        return None
+    return _NEXT_STEP_TEXT[item.severity]
 
 
 def _render_claim(
@@ -333,7 +348,7 @@ def _linked_context(
 
 
 def held_companies(
-    as_of: dt.datetime, *, portfolio_snapshots, positions,
+    as_of: dt.datetime, *, portfolio_snapshots, positions, mode: AsOfMode = AsOfMode.RESEARCH,
 ) -> set:
     """Company ids held per the latest `PortfolioSnapshot` PIT-valid as of
     `as_of` -- a small, shared, public helper (this module's own
@@ -341,12 +356,37 @@ def held_companies(
     identical need for universe assembly) so the two modules never
     re-derive the same structural fact two different ways (mirrors
     `thesis_watch.attention_queue.decision_linkage_for_thesis_version`'s
-    own identical precedent for being made public)."""
-    snapshots = [s for s in portfolio_snapshots.all_snapshots() if s.publicly_available_at <= as_of]
+    own identical precedent for being made public).
+
+    Mode-aware per docs/data_model.md §10.4, re-read directly for this
+    fix rather than relying on a paraphrase: `PortfolioSnapshot` owns
+    `publicly_available_at` (a research-side world-time envelope);
+    `Position` carries NO `publicly_available_at` of its own, only its
+    own independent `recorded_at`. §10.4's own words: "A future 'as known
+    at system time T' portfolio reconstruction must independently filter
+    BOTH `snapshot.recorded_at <= T` AND `position.recorded_at <= T' --
+    one is never inferred from the other." Under `RESEARCH` there is no
+    position-level world-time field to filter on at all, so only the
+    snapshot's own `publicly_available_at` gates (unchanged prior
+    behavior). Under `OPERATIONAL_REPLAY`, both the snapshot AND every
+    position are independently gated on their own `recorded_at`, exactly
+    as §10.4 requires -- a position recorded by this engine after `as_of`
+    must not appear in an operational replay at `as_of`, even if its
+    snapshot was recorded earlier."""
+    if mode is AsOfMode.RESEARCH:
+        snapshots = [s for s in portfolio_snapshots.all_snapshots() if s.publicly_available_at <= as_of]
+    else:
+        snapshots = [s for s in portfolio_snapshots.all_snapshots() if s.recorded_at <= as_of]
     if not snapshots:
         return set()
-    latest = max(snapshots, key=lambda s: (s.publicly_available_at, s.portfolio_snapshot_id))
-    return {p.company_id for p in positions.for_snapshot(latest.portfolio_snapshot_id)}
+    if mode is AsOfMode.RESEARCH:
+        latest = max(snapshots, key=lambda s: (s.publicly_available_at, s.portfolio_snapshot_id))
+    else:
+        latest = max(snapshots, key=lambda s: (s.recorded_at, s.portfolio_snapshot_id))
+    snapshot_positions = positions.for_snapshot(latest.portfolio_snapshot_id)
+    if mode is AsOfMode.OPERATIONAL_REPLAY:
+        snapshot_positions = [p for p in snapshot_positions if p.recorded_at <= as_of]
+    return {p.company_id for p in snapshot_positions}
 
 
 def build_daily_attention_brief(
@@ -394,7 +434,7 @@ def build_daily_attention_brief(
     if holdings_only:
         if portfolio_snapshots is None or positions is None:
             raise ValueError("holdings_only=True requires both portfolio_snapshots and positions to be supplied")
-        currently_held_company_ids = held_companies(as_of, portfolio_snapshots=portfolio_snapshots, positions=positions)
+        currently_held_company_ids = held_companies(as_of, portfolio_snapshots=portfolio_snapshots, positions=positions, mode=mode)
         if company_id is not None:
             currently_held_company_ids &= {company_id}
 
@@ -418,9 +458,13 @@ def build_daily_attention_brief(
     if holdings_only:
         derived_questions = tuple(q for q in derived_questions if q.company_id in currently_held_company_ids)
 
-    thesis_or_decision: list[DailyAttentionItem] = []
+    # Four unranked sections, each a stable partition of queue_items -- preserving
+    # attention_queue()'s own recency-first order within each, never re-sorted here
+    # and never given a cross-section priority (docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md).
+    unresolved_trigger: list[DailyAttentionItem] = []
+    unknown_relevance: list[DailyAttentionItem] = []
     ambiguous: list[DailyAttentionItem] = []
-    addressed: list[DailyAttentionItem] = []
+    superseded: list[DailyAttentionItem] = []
     for item in queue_items:
         linked_hypotheses = _linked_alternative_hypothesis_ids(item, variant_perception_assessments)
         context = _linked_context(
@@ -429,20 +473,23 @@ def build_daily_attention_brief(
         )
         wrapped = DailyAttentionItem(
             queue_item=item, linked_alternative_hypothesis_ids=linked_hypotheses,
-            next_step=_next_step(item, linked_hypotheses), linked_context=context,
+            next_step=_next_step(item), linked_context=context,
         )
         if item.severity is AttentionSeverity.AMBIGUOUS_EVIDENCE:
             ambiguous.append(wrapped)
-        elif item.severity is AttentionSeverity.ADDRESSED:
-            addressed.append(wrapped)
+        elif item.severity is AttentionSeverity.SUPERSEDED:
+            superseded.append(wrapped)
+        elif item.severity is AttentionSeverity.UNKNOWN_RELEVANCE:
+            unknown_relevance.append(wrapped)
         else:
-            thesis_or_decision.append(wrapped)
+            unresolved_trigger.append(wrapped)
 
     return DailyAttentionBrief(
         as_of=as_of, company_id=company_id,
-        thesis_or_decision_items=tuple(thesis_or_decision),
+        unresolved_trigger_items=tuple(unresolved_trigger),
+        unknown_relevance_items=tuple(unknown_relevance),
         ambiguous_evidence_items=tuple(ambiguous),
-        addressed_items=tuple(addressed),
+        superseded_items=tuple(superseded),
         derived_research_questions=derived_questions,
         open_research_items=tuple(open_research_items),
     )
@@ -471,9 +518,13 @@ def render_daily_attention_brief(brief: DailyAttentionBrief) -> str:
                     f"{context_claim.claim_text} (claim {context_claim.claim_id}, source "
                     f"{context_claim.source_document_id}, public {context_claim.publicly_available_at.isoformat()})"
                 )
-            lines.append(f"      Next step: {item.next_step}")
+            if item.next_step is not None:
+                lines.append(f"      Next step: {item.next_step}")
 
-    _render_section("Thesis / Decision Attention", brief.thesis_or_decision_items)
+    # Four unranked sections, rendered in a fixed, stable, purely mechanical order --
+    # the order below carries no importance claim (docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md).
+    _render_section("Unresolved Triggers", brief.unresolved_trigger_items)
+    _render_section("Unknown Relevance", brief.unknown_relevance_items)
     _render_section("Evidence Ambiguity", brief.ambiguous_evidence_items)
     lines.append(f"\nOpen Research ({len(brief.derived_research_questions) + len(brief.open_research_items)})")
     for question in brief.derived_research_questions:
@@ -483,5 +534,5 @@ def render_daily_attention_brief(brief: DailyAttentionBrief) -> str:
         lines.append(f"      Evidence needed: {question.evidence_needed}")
     for research_item in brief.open_research_items:
         lines.append(f"  - [{research_item.company_id}] {research_item.candidate}: {research_item.next_question}")
-    _render_section("Already Addressed", brief.addressed_items)
+    _render_section("Superseded", brief.superseded_items)
     return "\n".join(lines)

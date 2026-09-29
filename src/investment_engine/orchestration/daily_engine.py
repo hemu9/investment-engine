@@ -719,7 +719,7 @@ def _run_expected_event_resolutions(
             replayed = resolution_integration.evaluate_resolution(
                 request.expected_event_id, as_of=as_of, mode=mode, recorded_at=recorded_at,
             )
-            effective = effective_resolution(request.expected_event_id, as_of, resolutions=repos.resolutions)
+            effective = effective_resolution(request.expected_event_id, as_of, resolutions=repos.resolutions, mode=mode)
             outcomes.append(ExpectedEventResolutionOutcomeRecord(
                 request=request, outcome=RequestOutcomeStatus.REUSED, resolution_id=existing.resolution_id,
                 effective_status=effective.status, thesis_watch_evaluation_ids=tuple(sorted(e.thesis_watch_evaluation_id for e in replayed)),

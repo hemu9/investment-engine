@@ -99,15 +99,16 @@ specific to this source was added; it falls out of composing
 `attention_queue()`'s own already-correct re-derivation. The other
 closure path this module also supports, unchanged: the affected
 `ThesisVersion` itself being superseded by a newer one, exactly
-`attention_queue()`'s own `ADDRESSED` mechanism.
+`attention_queue()`'s own `SUPERSEDED` mechanism.
 
-**Ordering, per the task's own suggested structural tiers, never a
-score** -- a plain lexicographic tuple sort, the same non-scoring
-justification `attention_queue()`'s own docstring already gives in
-full: `(decision-linked first, source-type rank, most recent change
-first)`. `_SOURCE_ORDER` encodes "tied to unresolved Thesis Watch
-attention" > "tied to ambiguity" > "hypothesis assumption/falsifier",
-matching the task's own explicit suggested order.
+**Ordering: recency only, source types unranked** (revised per
+docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md, applying
+the same methodology `attention_queue()` itself implements) -- most
+recent change first, with a stable, non-semantic `(source_type,
+source_artifact_ids)` tiebreak for an exact timestamp tie. Decision
+linkage (`ResearchQuestion.decision_linked`) is surfaced as metadata
+only and is never a sort input. No source type is treated as more
+urgent than another.
 
 **Deduplication.** Identity is `(company_id, source_type,
 affected_thesis_version_id, the specific hypothesis_id/signal_id)` --
@@ -128,27 +129,22 @@ from investment_engine.thesis.thesis_version import ThesisVersionRepository
 from investment_engine.thesis.variant_perception import ThesisVariantPerceptionAssessmentRepository
 from investment_engine.thesis_watch.attention_queue import AttentionSeverity, decision_linkage_for_thesis_version, attention_queue
 from investment_engine.thesis_watch.evaluation import ThesisWatchEvaluationRepository, ThesisWatchSignalType
-from investment_engine.thesis_watch.head_selection import select_current_thesis_heads
+from investment_engine.thesis_watch.head_selection import select_current_thesis_heads, thesis_version_timestamp_for_mode
 
 __all__ = ["ResearchQuestionSourceType", "ResearchQuestion", "research_queue"]
 
 
 class ResearchQuestionSourceType(Enum):
-    """Closed, small, explicitly-ordered -- never a numeric score. See
-    module docstring for exactly why each of these three, and only
-    these three, is authorized."""
+    """Closed, small vocabulary of three UNRANKED source types -- never a
+    numeric score, and never a cross-source importance claim (per
+    docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md, the
+    same "unranked categories" methodology applied to attention_queue()'s
+    own `AttentionSeverity`). See module docstring for exactly why each
+    of these three, and only these three, is authorized."""
 
     UNKNOWN_THESIS_WATCH_RELEVANCE = "UNKNOWN_THESIS_WATCH_RELEVANCE"
     AMBIGUOUS_EXPECTED_EVENT_RESOLUTION = "AMBIGUOUS_EXPECTED_EVENT_RESOLUTION"
     UNADDRESSED_ALTERNATIVE_HYPOTHESIS = "UNADDRESSED_ALTERNATIVE_HYPOTHESIS"
-
-
-_SOURCE_ORDER = (
-    ResearchQuestionSourceType.UNKNOWN_THESIS_WATCH_RELEVANCE,
-    ResearchQuestionSourceType.AMBIGUOUS_EXPECTED_EVENT_RESOLUTION,
-    ResearchQuestionSourceType.UNADDRESSED_ALTERNATIVE_HYPOTHESIS,
-)
-_SOURCE_RANK = {source: rank for rank, source in enumerate(_SOURCE_ORDER)}
 
 
 @dataclass(frozen=True)
@@ -243,9 +239,9 @@ def research_queue(
     variant_perception_assessments: Optional[ThesisVariantPerceptionAssessmentRepository] = None,
 ) -> tuple[ResearchQuestion, ...]:
     """Full current queue when `company_id` is `None`; a single
-    company's otherwise. Deterministic ordering: `(decision-linked
-    first, source-type rank, most recent change first)` -- see module
-    docstring. Only OPEN questions are returned."""
+    company's otherwise. Deterministic ordering: most recent change
+    first, source types unranked -- see module docstring. Only OPEN
+    questions are returned."""
     require_timezone_aware("as_of", as_of)
 
     questions: list[ResearchQuestion] = []
@@ -299,9 +295,15 @@ def research_queue(
 
     # Source 3: unaddressed AlternativeHypothesis -- attention_queue() has no concept of this; derived independently here.
     if variant_perception_assessments is not None:
-        company_ids = [company_id] if company_id is not None else sorted({tv.company_id for tv in thesis_versions.all() if tv.recorded_at <= as_of})
+        company_ids = [company_id] if company_id is not None else sorted({
+            tv.company_id for tv in thesis_versions.all()
+            if thesis_version_timestamp_for_mode(tv, mode) <= as_of
+        })
         for cid in company_ids:
-            all_versions = [tv for tv in thesis_versions.for_company(cid) if tv.recorded_at <= as_of]
+            all_versions = [
+                tv for tv in thesis_versions.for_company(cid)
+                if thesis_version_timestamp_for_mode(tv, mode) <= as_of
+            ]
             security_ids = sorted({tv.security_id for tv in all_versions if tv.security_id is not None}) or [None]
             current_head_ids: set = set()
             for sec_id in security_ids:
@@ -340,6 +342,8 @@ def research_queue(
                     ))
 
     def sort_key(q: ResearchQuestion):
-        return (0 if q.decision_linked else 1, _SOURCE_RANK[q.source_type], -q.most_recent_change_at.timestamp())
+        # Recency only; source types are unranked and decision linkage is
+        # metadata only (module docstring) -- neither is a sort input here.
+        return (-q.most_recent_change_at.timestamp(), q.source_type.value, tuple(sorted(q.source_artifact_ids)))
 
     return tuple(sorted(questions, key=sort_key))

@@ -113,8 +113,8 @@ class DowSyntheticStyledCaseTests(unittest.TestCase):
         bundle = new_daily_engine_bundle()
         _repos, run_result = _build_dow_case(bundle)
         brief = run_result.daily_attention_brief
-        self.assertEqual(len(brief.thesis_or_decision_items), 1)
-        item = brief.thesis_or_decision_items[0]
+        self.assertEqual(len(brief.unresolved_trigger_items), 1)
+        item = brief.unresolved_trigger_items[0]
         by_relationship = {c.relationship: c for c in item.linked_context}
         self.assertEqual(by_relationship[ContextClaimRelationship.OBSERVED_FACT_QUOTE].claim_text, "Local price was down 8% versus the year-ago period and down 3% sequentially.")
         self.assertEqual(by_relationship[ContextClaimRelationship.ATTRIBUTED_EXPLANATION].claim_text, "led by local price and volume declines from normal seasonality")
@@ -125,7 +125,7 @@ class DowSyntheticStyledCaseTests(unittest.TestCase):
         ordering must be byte-for-byte identical."""
         bundle = new_daily_engine_bundle()
         repos, run_result = _build_dow_case(bundle)
-        item_with_context = run_result.daily_attention_brief.thesis_or_decision_items[0]
+        item_with_context = run_result.daily_attention_brief.unresolved_trigger_items[0]
 
         from investment_engine.thesis_watch.daily_brief import build_daily_attention_brief
         brief_without_context = build_daily_attention_brief(
@@ -135,7 +135,7 @@ class DowSyntheticStyledCaseTests(unittest.TestCase):
             variant_perception_assessments=repos.variant_perception_assessments,
             # claims/change_candidates/document_derived_facts deliberately omitted
         )
-        item_without_context = brief_without_context.thesis_or_decision_items[0]
+        item_without_context = brief_without_context.unresolved_trigger_items[0]
 
         self.assertEqual(item_with_context.queue_item.severity, item_without_context.queue_item.severity)
         self.assertEqual(item_with_context.queue_item.reason, item_without_context.queue_item.reason)
@@ -165,7 +165,7 @@ class AbsentContextTests(unittest.TestCase):
             change_discovery_requests=(ChangeDiscoveryRequest(company_id="COMPANY-1", security_id="SEC-1", metric_id="REVENUE", change_family=ChangeFamily.DEMAND),),
             materiality_rule=ten_percent_materiality_rule,
         )
-        item = run_result.daily_attention_brief.thesis_or_decision_items[0]
+        item = run_result.daily_attention_brief.unresolved_trigger_items[0]
         self.assertEqual(item.linked_context, ())
         self.assertEqual(item.queue_item.linked_context_claim_ids, ())
 
@@ -184,7 +184,7 @@ class WrongCompanyRejectionTests(unittest.TestCase):
     def test_a_contradicting_claim_for_a_different_company_is_ignored(self) -> None:
         bundle = new_daily_engine_bundle()
         _repos, run_result = _build_dow_case(bundle)
-        item = run_result.daily_attention_brief.thesis_or_decision_items[0]
+        item = run_result.daily_attention_brief.unresolved_trigger_items[0]
         grounding_claim_id = [c.claim_id for c in item.linked_context if c.relationship.name == "OBSERVED_FACT_QUOTE"][0]
 
         # Inject a real, but WRONG-COMPANY, contradicting claim referencing the grounding claim.
@@ -212,7 +212,7 @@ class PitFilteringTests(unittest.TestCase):
     def test_a_claim_published_after_as_of_is_excluded(self) -> None:
         bundle = new_daily_engine_bundle()
         _repos, run_result = _build_dow_case(bundle)
-        item = run_result.daily_attention_brief.thesis_or_decision_items[0]
+        item = run_result.daily_attention_brief.unresolved_trigger_items[0]
         grounding_claim_id = [c.claim_id for c in item.linked_context if c.relationship.name == "OBSERVED_FACT_QUOTE"][0]
 
         from investment_engine.thesis_watch.daily_brief import _render_claim, ContextClaimRelationship
@@ -231,8 +231,8 @@ class HonMcdRegressionTests(unittest.TestCase):
         mcd = results["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"]
         self.assertEqual(hon.engine_item_count, 1)
         self.assertEqual(mcd.engine_item_count, 1)
-        hon_item = hon.run_result.daily_attention_brief.thesis_or_decision_items[0]
-        mcd_item = mcd.run_result.daily_attention_brief.thesis_or_decision_items[0]
+        hon_item = hon.run_result.daily_attention_brief.unresolved_trigger_items[0]
+        mcd_item = mcd.run_result.daily_attention_brief.unresolved_trigger_items[0]
         # Both have a real grounding quote (observed fact) but no attribution -- absent stays absent.
         self.assertEqual(len(hon_item.linked_context), 1)
         self.assertEqual(hon_item.linked_context[0].relationship, ContextClaimRelationship.OBSERVED_FACT_QUOTE)
@@ -244,7 +244,7 @@ class NoCausalTruthPromotionTests(unittest.TestCase):
     def test_attributed_explanation_text_is_never_merged_into_the_reason_field(self) -> None:
         bundle = new_daily_engine_bundle()
         _repos, run_result = _build_dow_case(bundle)
-        item = run_result.daily_attention_brief.thesis_or_decision_items[0]
+        item = run_result.daily_attention_brief.unresolved_trigger_items[0]
         self.assertNotIn("seasonality", item.queue_item.reason)
         self.assertNotIn("seasonality", item.next_step)
 
@@ -277,7 +277,7 @@ class OperationalReplayVisibilityTests(unittest.TestCase):
     def _setup(self):
         bundle = new_daily_engine_bundle()
         _repos, run_result = _build_dow_case(bundle)
-        item = run_result.daily_attention_brief.thesis_or_decision_items[0]
+        item = run_result.daily_attention_brief.unresolved_trigger_items[0]
         grounding_claim_id = [c.claim_id for c in item.linked_context if c.relationship.name == "OBSERVED_FACT_QUOTE"][0]
 
         # A real, independent claim: publicly available WELL BEFORE the cutoff T below, but not
@@ -347,7 +347,7 @@ class OperationalReplayVisibilityTests(unittest.TestCase):
         from investment_engine.thesis_watch.attention_queue import linked_context_claim_ids_for_change_candidate
         bundle = new_daily_engine_bundle()
         _repos, run_result = _build_dow_case(bundle)
-        item = run_result.daily_attention_brief.thesis_or_decision_items[0]
+        item = run_result.daily_attention_brief.unresolved_trigger_items[0]
         candidate_id = item.queue_item.signal_id
 
         # The grounding/attribution claims in this fixture share one early recorded_at (the fact

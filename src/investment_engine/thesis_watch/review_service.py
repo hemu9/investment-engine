@@ -109,7 +109,7 @@ class ExpectedEventReviewService:
         )
         self.resolutions.add(resolution)
 
-        effective = effective_resolution(expected_event_id, as_of_time, resolutions=self.resolutions)
+        effective = effective_resolution(expected_event_id, as_of_time, resolutions=self.resolutions, mode=mode)
 
         evaluations: tuple[ThesisWatchEvaluation, ...] = ()
         if effective.status is EffectiveResolutionStatus.RESOLVED and effective.resolution.result is not EventResolutionStatus.UNKNOWN:

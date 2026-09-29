@@ -15,6 +15,7 @@ from __future__ import annotations
 import unittest
 
 from investment_engine.forecasts import EffectiveResolutionStatus, EventResolutionStatus, ExpectedEventResolution, effective_resolution
+from investment_engine.point_in_time.temporal import AsOfMode
 from tests.thesis_watch.resolution_fixtures import add_fact_claim, make_expected_event, make_resolution, new_resolution_bundle, utc
 
 _MODEL_KWARGS = dict(run_id="fixture-run", methodology_version="methodology_v2.2")
@@ -409,6 +410,47 @@ class EffectiveResolutionTests(unittest.TestCase):
         result = effective_resolution("EVT-1", utc(2025, 2, 3), resolutions=bundle["resolutions"])
         self.assertEqual(result.status, EffectiveResolutionStatus.RESOLVED)
         self.assertEqual(result.resolution.result, EventResolutionStatus.UNKNOWN)
+
+
+class PointInTimeModeTests(unittest.TestCase):
+    """Correctness fix: `effective_resolution()` previously had no `mode`
+    parameter at all and always filtered on `as_of_time`, regardless of
+    caller intent -- a bug against the same dual RESEARCH_AS_OF/
+    OPERATIONAL_REPLAY_AS_OF rule already canonical elsewhere
+    (docs/data_model.md §2.1, docs/THESIS_VERSION_SELECTION_DESIGN.md §9).
+    These tests construct one resolution whose `as_of_time` and
+    `recorded_at` genuinely diverge and prove the same ledger produces a
+    DIFFERENT PIT-visible state under each mode."""
+
+    def test_research_mode_uses_as_of_time_operational_replay_uses_recorded_at(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 2, 1))
+        # Publicly knowable (as_of_time) well before this engine actually recorded it.
+        make_resolution(
+            bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+            evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 2, 2), recorded_at=utc(2025, 5, 1),
+        )
+        query_time = utc(2025, 3, 1)  # after as_of_time, before recorded_at
+
+        research = effective_resolution("EVT-1", query_time, resolutions=bundle["resolutions"], mode=AsOfMode.RESEARCH)
+        self.assertEqual(research.status, EffectiveResolutionStatus.RESOLVED)
+        self.assertEqual(research.resolution.resolution_id, "RES-1")
+
+        replay = effective_resolution("EVT-1", query_time, resolutions=bundle["resolutions"], mode=AsOfMode.OPERATIONAL_REPLAY)
+        self.assertEqual(replay.status, EffectiveResolutionStatus.NO_RESOLUTION)
+
+    def test_default_mode_is_research_matching_prior_behavior(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 2, 1))
+        make_resolution(
+            bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+            evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 2, 2), recorded_at=utc(2025, 5, 1),
+        )
+        default = effective_resolution("EVT-1", utc(2025, 3, 1), resolutions=bundle["resolutions"])
+        explicit_research = effective_resolution("EVT-1", utc(2025, 3, 1), resolutions=bundle["resolutions"], mode=AsOfMode.RESEARCH)
+        self.assertEqual(default, explicit_research)
 
 
 class MultiParentConvergenceTests(unittest.TestCase):

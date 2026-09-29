@@ -179,7 +179,10 @@ class HistoricalCaseRunResult:
     @property
     def engine_item_count(self) -> int:
         brief = self.run_result.daily_attention_brief
-        return len(brief.thesis_or_decision_items) + len(brief.ambiguous_evidence_items) + len(brief.derived_research_questions)
+        return (
+            len(brief.unresolved_trigger_items) + len(brief.unknown_relevance_items)
+            + len(brief.ambiguous_evidence_items) + len(brief.derived_research_questions)
+        )
 
     @property
     def baseline_item_count(self) -> int:
