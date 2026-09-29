@@ -73,7 +73,10 @@ from investment_engine.thesis_watch.attention_queue import AttentionQueueItem, A
 from investment_engine.thesis_watch.evaluation import ThesisWatchEvaluationRepository, ThesisWatchSignalType
 from investment_engine.thesis_watch.research_queue import ResearchQuestion, research_queue
 
-__all__ = ["OpenResearchItem", "DailyAttentionItem", "DailyAttentionBrief", "build_daily_attention_brief", "render_daily_attention_brief"]
+__all__ = [
+    "OpenResearchItem", "DailyAttentionItem", "DailyAttentionBrief",
+    "build_daily_attention_brief", "render_daily_attention_brief", "held_companies",
+]
 
 
 @dataclass(frozen=True)
@@ -172,9 +175,16 @@ def _next_step(item: AttentionQueueItem, linked_alternative_hypothesis_ids: tupl
     return base
 
 
-def _held_companies(
+def held_companies(
     as_of: dt.datetime, *, portfolio_snapshots, positions,
 ) -> set:
+    """Company ids held per the latest `PortfolioSnapshot` PIT-valid as of
+    `as_of` -- a small, shared, public helper (this module's own
+    `holdings_only` use, and `orchestration.daily_input_acquisition`'s own
+    identical need for universe assembly) so the two modules never
+    re-derive the same structural fact two different ways (mirrors
+    `thesis_watch.attention_queue.decision_linkage_for_thesis_version`'s
+    own identical precedent for being made public)."""
     snapshots = [s for s in portfolio_snapshots.all_snapshots() if s.publicly_available_at <= as_of]
     if not snapshots:
         return set()
@@ -212,13 +222,13 @@ def build_daily_attention_brief(
     """
     require_timezone_aware("as_of", as_of)
 
-    held_companies: Optional[set] = None
+    currently_held_company_ids: Optional[set] = None
     if holdings_only:
         if portfolio_snapshots is None or positions is None:
             raise ValueError("holdings_only=True requires both portfolio_snapshots and positions to be supplied")
-        held_companies = _held_companies(as_of, portfolio_snapshots=portfolio_snapshots, positions=positions)
+        currently_held_company_ids = held_companies(as_of, portfolio_snapshots=portfolio_snapshots, positions=positions)
         if company_id is not None:
-            held_companies &= {company_id}
+            currently_held_company_ids &= {company_id}
 
     queue_items = attention_queue(
         as_of=as_of, company_id=None if holdings_only else company_id, mode=mode,
@@ -227,7 +237,7 @@ def build_daily_attention_brief(
         resolutions=resolutions, original_expected_event_ids=original_expected_event_ids,
     )
     if holdings_only:
-        queue_items = tuple(i for i in queue_items if i.company_id in held_companies)
+        queue_items = tuple(i for i in queue_items if i.company_id in currently_held_company_ids)
 
     derived_questions = research_queue(
         as_of=as_of, company_id=None if holdings_only else company_id, mode=mode,
@@ -237,7 +247,7 @@ def build_daily_attention_brief(
         variant_perception_assessments=variant_perception_assessments,
     )
     if holdings_only:
-        derived_questions = tuple(q for q in derived_questions if q.company_id in held_companies)
+        derived_questions = tuple(q for q in derived_questions if q.company_id in currently_held_company_ids)
 
     thesis_or_decision: list[DailyAttentionItem] = []
     ambiguous: list[DailyAttentionItem] = []

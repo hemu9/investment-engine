@@ -158,6 +158,17 @@ class ExpectationCalendarRepository(ABC):
     @abstractmethod
     def for_scenario_set(self, scenario_set_id: str) -> tuple[ExpectedEvent, ...]: ...
 
+    @abstractmethod
+    def all(self) -> tuple[ExpectedEvent, ...]:
+        """Every stored calendar entry, across every subject/company, in
+        `(expected_event_id)` order -- added for the daily input
+        acquisition layer (`orchestration.daily_input_acquisition`),
+        which needs to find every still-open ExpectedEvent for a given
+        company/security WITHOUT a query this repository has never
+        offered (there is no `for_company`) -- mirrors
+        `ThesisVersionRepository.all()`/`ExpectedEventResolutionRepository.
+        all()`'s own identical precedent and rationale."""
+
 
 class InMemoryExpectationCalendarRepository(ExpectationCalendarRepository):
     """Keyed by permanent `expected_event_id` -- calendar entries are
@@ -215,3 +226,6 @@ class InMemoryExpectationCalendarRepository(ExpectationCalendarRepository):
     def for_scenario_set(self, scenario_set_id: str) -> tuple[ExpectedEvent, ...]:
         matches = [e for e in self._by_id.values() if e.scenario_set_id == scenario_set_id]
         return tuple(sorted(matches, key=lambda e: e.expected_date or e.expected_window_start))
+
+    def all(self) -> tuple[ExpectedEvent, ...]:
+        return tuple(sorted(self._by_id.values(), key=lambda e: e.expected_event_id))
