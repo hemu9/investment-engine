@@ -13,6 +13,7 @@ from investment_engine.change_discovery import ChangeFamily
 from investment_engine.evaluation.historical_case import HistoricalCaseRunResult, HistoricalEvaluationCase
 from investment_engine.orchestration.daily_engine import ChangeDiscoveryRequest, ExpectedEventResolutionRequest, run_daily_engine
 from investment_engine.orchestration.daily_input_acquisition import (
+    QuantitativeDevelopmentSemanticFn,
     UnstructuredEvidenceOutcomeStatus,
     XbrlFetcher,
     assemble_daily_engine_inputs,
@@ -36,6 +37,7 @@ def run_historical_case(
     company_ciks: Optional[Mapping[str, int]] = None,
     metric_id_to_change_family: Optional[Mapping[str, ChangeFamily]] = None,
     fetcher: Optional[XbrlFetcher] = None,
+    quantitative_development_extraction_fn: Optional[QuantitativeDevelopmentSemanticFn] = None,
     additional_change_discovery_requests: Sequence[ChangeDiscoveryRequest] = (),
     expected_event_resolution_requests: Sequence[ExpectedEventResolutionRequest] = (),
     materiality_rule=None,
@@ -80,6 +82,7 @@ def run_historical_case(
         company_ids=(case.company_id,), company_ciks=company_ciks, metric_id_to_change_family=metric_id_to_change_family,
         fetcher=fetcher, new_documents=new_documents, document_company_ids=document_company_ids,
         document_security_ids=document_security_ids, extraction_fn=extraction_fn,
+        quantitative_development_extraction_fn=quantitative_development_extraction_fn,
     )
 
     run_result = run_daily_engine(

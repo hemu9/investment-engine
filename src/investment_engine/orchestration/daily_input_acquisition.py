@@ -214,6 +214,13 @@ from investment_engine.point_in_time.market_data import (
 from investment_engine.point_in_time.metrics import MetricObservationRepository
 from investment_engine.point_in_time.temporal import require_timezone_aware
 from investment_engine.research.claims import ResearchClaim, ResearchClaimRepository
+from investment_engine.research.document_derived_facts import (
+    ALLOWED_METRIC_TYPES,
+    DevelopmentRejectionReason,
+    QuantitativeDevelopmentSemanticFn,
+    extract_document_derived_facts,
+    materialize_metric_observation,
+)
 from investment_engine.research.evidence_extractor import EvidenceExtractor, RawExtractionFn
 from investment_engine.thesis.thesis_version import ThesisVersionRepository
 from investment_engine.thesis_watch.daily_brief import held_companies
@@ -228,6 +235,7 @@ __all__ = [
     "UnstructuredEvidenceOutcomeStatus",
     "UnstructuredEvidenceOutcome",
     "acquire_unstructured_evidence",
+    "acquire_document_derived_change_evidence",
     "CandidateExpectedEventEvidence",
     "surface_candidate_expected_event_evidence",
     "DailyEngineInputBundle",
@@ -298,15 +306,21 @@ class StructuredMetricAcquisitionOutcome:
     fetch succeeded but produced zero new observations (everything
     fetched was already known -- `metric_observations_from_xbrl_facts`'s
     own idempotent-replay guard, module docstring). `FAILED` -- isolated;
-    never aborts any other company."""
+    never aborts any other company. `cik` is `None` for a `source=
+    "DOCUMENT"` outcome (`research.document_derived_facts`'s own bridge
+    has no CIK concept at all) -- this is the SAME outcome type both
+    producers return specifically so `change_discovery_requests_from_new_observations`
+    handles either origin identically, with zero new code path (module
+    docstring's own "no alternate daily-engine path")."""
 
     company_id: str
-    cik: int
+    cik: Optional[int]
     outcome: RequestOutcomeStatus
     new_observation_ids: tuple
     skipped: tuple
     failure_category: Optional[FailureCategory]
     failure_message: Optional[str]
+    source: str = "XBRL"
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "new_observation_ids", tuple(self.new_observation_ids))
@@ -565,6 +579,88 @@ def acquire_unstructured_evidence(
     return tuple(outcomes)
 
 
+def acquire_document_derived_change_evidence(
+    *,
+    new_documents: Sequence[SourceDocument],
+    document_company_ids: Mapping[str, str],
+    document_security_ids: Optional[Mapping[str, Optional[str]]] = None,
+    claims: ResearchClaimRepository,
+    metric_observations: MetricObservationRepository,
+    quantitative_development_extraction_fn: Optional[QuantitativeDevelopmentSemanticFn],
+    run_id: str,
+    methodology_version: str,
+    as_of: dt.datetime,
+    extracted_at: dt.datetime,
+    model_name: str = "unspecified",
+    model_version: str = "unspecified",
+    prompt_version: str = "unspecified",
+) -> tuple:
+    """The document-evidence -> Change Discovery bridge's own acquisition
+    wrapper -- see `research.document_derived_facts`'s own module
+    docstring for the full methodology reasoning. Returns the SAME
+    `StructuredMetricAcquisitionOutcome` type `acquire_structured_metrics`
+    returns (`source="DOCUMENT"`, `cik=None`), so
+    `change_discovery_requests_from_new_observations` needs no new code
+    path to handle either origin. `quantitative_development_extraction_fn=
+    None` (the default) is a structural no-op -- this module never
+    fabricates one, exactly `acquire_unstructured_evidence`'s own
+    `extraction_fn=None` precedent."""
+    require_timezone_aware("as_of", as_of)
+    require_timezone_aware("extracted_at", extracted_at)
+    document_security_ids = document_security_ids or {}
+    outcomes: list[StructuredMetricAcquisitionOutcome] = []
+
+    if quantitative_development_extraction_fn is None:
+        return ()
+
+    for document in new_documents:
+        company_id = document_company_ids.get(document.document_version_id)
+        if company_id is None:
+            outcomes.append(StructuredMetricAcquisitionOutcome(
+                company_id="UNKNOWN", cik=None, outcome=RequestOutcomeStatus.FAILED,
+                new_observation_ids=(), skipped=(), failure_category=FailureCategory.INVALID_INPUT,
+                failure_message=f"no company_id supplied for document {document.document_version_id!r}",
+                source="DOCUMENT",
+            ))
+            continue
+        try:
+            result = extract_document_derived_facts(
+                document, claims=claims, semantic_fn=quantitative_development_extraction_fn,
+                as_of=as_of, extracted_at=extracted_at, company_id=company_id,
+                security_id=document_security_ids.get(document.document_version_id),
+                run_id=f"{run_id}-{document.document_version_id}", methodology_version=methodology_version,
+                model_name=model_name, model_version=model_version, prompt_version=prompt_version,
+            )
+        except ValueError as exc:
+            outcomes.append(StructuredMetricAcquisitionOutcome(
+                company_id=company_id, cik=None, outcome=RequestOutcomeStatus.FAILED,
+                new_observation_ids=(), skipped=(), failure_category=FailureCategory.INVALID_INPUT,
+                failure_message=str(exc), source="DOCUMENT",
+            ))
+            continue
+        except Exception as exc:  # noqa: BLE001 -- isolate, never abort sibling documents
+            outcomes.append(StructuredMetricAcquisitionOutcome(
+                company_id=company_id, cik=None, outcome=RequestOutcomeStatus.FAILED,
+                new_observation_ids=(), skipped=(), failure_category=FailureCategory.SUBSYSTEM_FAILURE,
+                failure_message=str(exc), source="DOCUMENT",
+            ))
+            continue
+
+        new_observation_ids = []
+        for fact in result.facts:
+            observation = materialize_metric_observation(fact, metric_observations=metric_observations)
+            if observation is not None:
+                new_observation_ids.append(observation.observation_id)
+        skipped = tuple(f"development[{r.index}]: {r.reason.value} -- {r.detail}" for r in result.rejected_items)
+        outcomes.append(StructuredMetricAcquisitionOutcome(
+            company_id=company_id, cik=None,
+            outcome=RequestOutcomeStatus.CREATED if new_observation_ids else RequestOutcomeStatus.REUSED,
+            new_observation_ids=tuple(new_observation_ids), skipped=skipped,
+            failure_category=None, failure_message=None, source="DOCUMENT",
+        ))
+    return tuple(outcomes)
+
+
 @dataclass(frozen=True)
 class CandidateExpectedEventEvidence:
     """A structural fact -- "this evidence exists while this event
@@ -695,6 +791,7 @@ def assemble_daily_engine_inputs(
     document_company_ids: Optional[Mapping[str, str]] = None,
     document_security_ids: Optional[Mapping[str, Optional[str]]] = None,
     extraction_fn: Optional[RawExtractionFn] = None,
+    quantitative_development_extraction_fn: Optional[QuantitativeDevelopmentSemanticFn] = None,
     model_name: str = "unspecified",
     model_version: str = "unspecified",
     prompt_version: str = "unspecified",
@@ -721,8 +818,24 @@ def assemble_daily_engine_inputs(
         company_ciks=eligible_ciks, fetcher=fetcher, documents=repos.documents, metric_observations=repos.observations,
         run_id=run_id, methodology_version=methodology_version, ingested_at=ingested_at, recorded_at=recorded_at,
     )
+    document_derived_outcomes = acquire_document_derived_change_evidence(
+        new_documents=new_documents, document_company_ids=document_company_ids, document_security_ids=document_security_ids,
+        claims=repos.claims, metric_observations=repos.observations,
+        quantitative_development_extraction_fn=quantitative_development_extraction_fn,
+        run_id=run_id, methodology_version=methodology_version, as_of=as_of, extracted_at=ingested_at,
+        model_name=model_name, model_version=model_version, prompt_version=prompt_version,
+    )
+    all_structured_outcomes = structured_outcomes + document_derived_outcomes
+    # research.document_derived_facts.ALLOWED_METRIC_TYPES is its own closed, already-approved
+    # metric_id -> ChangeFamily allowlist (module docstring's own "no LLM-invented families");
+    # merged in here so a caller doesn't have to redundantly restate it, never overriding
+    # anything the caller supplies for XBRL-sourced metric_ids (disjoint id spaces).
+    effective_metric_id_to_change_family = {
+        metric_id: change_family for _, (metric_id, change_family) in ALLOWED_METRIC_TYPES.items()
+    }
+    effective_metric_id_to_change_family.update(metric_id_to_change_family)
     change_requests, unmapped = change_discovery_requests_from_new_observations(
-        structured_outcomes, metric_observations=repos.observations, metric_id_to_change_family=metric_id_to_change_family,
+        all_structured_outcomes, metric_observations=repos.observations, metric_id_to_change_family=effective_metric_id_to_change_family,
         company_securities=company_securities, thesis_versions=repos.thesis_versions, as_of=as_of,
     )
 
@@ -745,13 +858,15 @@ def assemble_daily_engine_inputs(
     sources_checked = tuple(sorted(
         (f"XBRL:{o.company_id}" for o in structured_outcomes)
     )) + tuple(sorted(
+        f"DOCUMENT_DEVELOPMENTS:{o.company_id}" for o in document_derived_outcomes
+    )) + tuple(sorted(
         f"DOCUMENT:{o.document_version_id}" for o in unstructured_outcomes
     ))
 
     return DailyEngineInputBundle(
         run_id=run_id, methodology_version=methodology_version, as_of=as_of,
         companies_evaluated=tuple(sorted(universe)), sources_checked=sources_checked,
-        structured_metric_outcomes=structured_outcomes, unstructured_evidence_outcomes=unstructured_outcomes,
+        structured_metric_outcomes=all_structured_outcomes, unstructured_evidence_outcomes=unstructured_outcomes,
         unmapped_metric_ids=unmapped, new_research_claims=new_claims,
         change_discovery_requests=change_requests, candidate_expected_event_evidence=candidate_evidence,
     )
