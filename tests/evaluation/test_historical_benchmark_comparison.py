@@ -1,9 +1,21 @@
-"""Before/after comparison against the historical evaluation corpus
-(df7e2e4) -- the task's own "historical evaluation benchmark" section.
-The original 9-case corpus (`corpus_cases.build_corpus()`) is NEVER
-mutated or re-labeled here; this test only compares its already-
-committed results against the 3 new bridge-enabled variants
-(`corpus_cases_bridge.build_bridge_variant_cases()`)."""
+"""Historical benchmark regression checks against the corpus introduced
+in df7e2e4. The original 9-case corpus (`corpus_cases.build_corpus()`)
+is NEVER mutated or re-labeled here.
+
+**Correction (found by review, fixed here): `CASE-DOW-NARRATIVE-NUANCE`
+(the original corpus) and `CASE-DOW-PRICING-BRIDGE` (the bridge corpus)
+are TWO DIFFERENT CASES, not the same case before/after this task's own
+changes.** They use different metrics (synthetic MARGIN vs. real
+sequential PRICING), different ChangeFamily values, different synthetic
+thesis versions, and different company_id namespaces
+(`DOW`/`DOW-PRICING-BRIDGE`). An earlier version of this file's own test
+names/docstrings described them as a single case's "before" and "after"
+state, which is misleading: equal item counts or severity between two
+different cases proves nothing about whether either case's own gap was
+fixed. `CASE-DOW-NARRATIVE-NUANCE`'s own MARGIN/Sadara gap is untouched
+and remains completely unresolved by the document-derived-facts bridge
+-- see `OriginalMarginCaseRemainsUnresolvedTests` below, which tests this
+directly rather than assuming it."""
 
 from __future__ import annotations
 
@@ -11,21 +23,23 @@ import unittest
 
 from investment_engine.change_discovery import CandidateStatus
 
-from tests.evaluation.corpus_cases import build_corpus
+from tests.evaluation.corpus_cases import build_corpus, label_corpus
 from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases
 
 
-class BeforeAfterComparisonTests(unittest.TestCase):
+class HonMcdImprovementTests(unittest.TestCase):
+    """HON and MCD's bridge cases reuse the exact same real
+    company/document/date as their original counterparts (only the
+    metric/thesis-grounding company_id namespace differs, e.g.
+    "HON"/"HON-BRIDGE") -- these ARE legitimate before/after comparisons
+    of the same underlying real signal, unlike the DOW case."""
+
     @classmethod
     def setUpClass(cls) -> None:
         cls.before = {c.case_id: r for c, r in build_corpus()}
         cls.after = {c.case_id: r for c, r in build_bridge_variant_cases()}
 
     def test_original_corpus_is_unchanged_by_the_bridge_existing(self) -> None:
-        """The regression benchmark itself must still reproduce its own
-        original, committed numbers exactly -- the bridge is opt-in
-        (`quantitative_development_extraction_fn=None` by default) and
-        touches none of the original 9 cases' own behavior."""
         self.assertEqual(self.before["CASE-HON-BACKLOG-GAP"].engine_item_count, 0)
         self.assertEqual(self.before["CASE-MCD-COMP-SALES-DECELERATION"].engine_item_count, 0)
         self.assertEqual(self.before["CASE-DOW-NARRATIVE-NUANCE"].engine_item_count, 1)
@@ -41,59 +55,76 @@ class BeforeAfterComparisonTests(unittest.TestCase):
         after = self.after["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"]
         self.assertEqual(before.engine_item_count, 0)
         self.assertEqual(after.engine_item_count, 1)
-        self.assertEqual(
-            after.run_result.change_discovery_outcomes[0].candidate_status, CandidateStatus.PROMOTED,
-        )
-
-    def test_dow_attention_outcome_is_unchanged_but_attribution_is_now_linked(self) -> None:
-        """DOW already reached the brief before (via a synthetic MARGIN
-        injection) -- attention/detection do not regress or improve in
-        count, but the qualitative attribution is now a real, linked
-        artifact instead of an unlinked bullet among many."""
-        before = self.before["CASE-DOW-NARRATIVE-NUANCE"]
-        after = self.after["CASE-DOW-NARRATIVE-NUANCE-BRIDGE"]
-        self.assertEqual(before.engine_item_count, 1)
-        self.assertEqual(after.engine_item_count, 1)
-
-    def test_dow_original_case_has_no_linked_context_bridge_case_does(self) -> None:
-        """The ORIGINAL DOW case injected its MetricObservation directly
-        (bypassing the document-derived-facts bridge entirely) -- it
-        correctly has no linked context, exactly as it always has (this
-        task's own change is additive and never retroactively attaches
-        context to a candidate that was never bridge-sourced). The
-        bridge variant now DOES carry it."""
-        before_item = self.before["CASE-DOW-NARRATIVE-NUANCE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
-        after_item = self.after["CASE-DOW-NARRATIVE-NUANCE-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
-        self.assertEqual(before_item.linked_context, ())
-        self.assertEqual(len(after_item.linked_context), 2)
-
-    def test_dow_severity_and_reason_text_are_identical_before_and_after_this_task(self) -> None:
-        """The task's own success criterion #4: trigger/severity
-        behavior is unchanged by context surfacing becoming available."""
-        after_item = self.after["CASE-DOW-NARRATIVE-NUANCE-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
-        self.assertEqual(after_item.queue_item.severity.name, "UNRESOLVED_TRIGGER")
-        self.assertNotIn("seasonality", after_item.queue_item.reason)
-        self.assertNotIn("Sadara", after_item.queue_item.reason)
-
-    def test_dow_false_positive_label_is_not_auto_edited(self) -> None:
-        """The historical evaluation's original FALSE_POSITIVE judgment
-        for CASE-DOW-NARRATIVE-NUANCE (recorded in
-        tests/evaluation/corpus_cases.py::label_corpus, committed in
-        df7e2e4) is a human-authored label this task must NOT modify
-        automatically. This test only confirms the underlying case
-        output the label was based on is available for a human to
-        manually re-review -- it does not re-assign the label itself."""
-        from tests.evaluation.corpus_cases import build_corpus, label_corpus
-        _, original_failures = label_corpus(build_corpus())
-        original_dow_categories = {f.category.value for f in original_failures if f.case_id == "CASE-DOW-NARRATIVE-NUANCE"}
-        self.assertIn("FALSE_POSITIVE", original_dow_categories)
-        # The NEW output a human would review to decide whether to change that label:
-        after_item = self.after["CASE-DOW-NARRATIVE-NUANCE-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
-        self.assertTrue(any(c.relationship.value == "ATTRIBUTED_EXPLANATION" for c in after_item.linked_context))
+        self.assertEqual(after.run_result.change_discovery_outcomes[0].candidate_status, CandidateStatus.PROMOTED)
 
     def test_no_new_false_positive_on_the_original_quiet_and_correct_no_op_cases(self) -> None:
         """AAPL and AMGN (both "correctly does nothing" in the original
-        corpus) are untouched by this task's changes -- confirms the
-        bridge does not regress cases it was never wired into."""
+        corpus) are untouched by this task's changes."""
         self.assertEqual(self.before["CASE-AAPL-FISCAL-CALENDAR"].engine_item_count, 0)
         self.assertEqual(self.before["CASE-AMGN-QUIET-DAY"].engine_item_count, 0)
+
+
+class OriginalMarginCaseRemainsUnresolvedTests(unittest.TestCase):
+    """`CASE-DOW-NARRATIVE-NUANCE` was never run through the document-
+    derived-facts bridge (it injects its synthetic MARGIN observation
+    directly) and is not touched by this task at all. Tested directly,
+    not assumed."""
+
+    def test_original_case_has_no_linked_context_whatsoever(self) -> None:
+        before_item = {c.case_id: r for c, r in build_corpus()}["CASE-DOW-NARRATIVE-NUANCE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        self.assertEqual(before_item.linked_context, ())
+        self.assertEqual(before_item.queue_item.linked_context_claim_ids, ())
+
+    def test_original_case_reason_text_still_never_mentions_seasonality_or_sadara(self) -> None:
+        before_item = {c.case_id: r for c, r in build_corpus()}["CASE-DOW-NARRATIVE-NUANCE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        self.assertNotIn("seasonality", before_item.queue_item.reason)
+        self.assertNotIn("Sadara", before_item.queue_item.reason)
+
+    def test_original_false_positive_label_is_untouched_and_not_reassessed_by_this_task(self) -> None:
+        """The label belongs to CASE-DOW-NARRATIVE-NUANCE specifically.
+        CASE-DOW-PRICING-BRIDGE is a different signal on a different
+        (synthetic) thesis and its own output does NOT inform whether
+        this label should change -- this task does not claim otherwise
+        and does not modify the label."""
+        _, original_failures = label_corpus(build_corpus())
+        original_dow_categories = {f.category.value for f in original_failures if f.case_id == "CASE-DOW-NARRATIVE-NUANCE"}
+        self.assertIn("FALSE_POSITIVE", original_dow_categories)
+
+
+class DowPricingBridgeCaseTests(unittest.TestCase):
+    """`CASE-DOW-PRICING-BRIDGE` is its own, distinct case: a real
+    sequential (-3%) local-price decline plus its real, correctly-scoped
+    (verified against data/corpus_v1/final_text/13_DOW_Q4FY2025.txt)
+    seasonality attribution, on a synthetic PRICING thesis. It
+    demonstrates the linked-context capability; it does not fix, and was
+    never intended to fix, `CASE-DOW-NARRATIVE-NUANCE`'s own gap."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.after = {c.case_id: r for c, r in build_bridge_variant_cases()}
+
+    def test_observed_fact_and_attribution_are_both_linked(self) -> None:
+        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        self.assertEqual(len(item.linked_context), 2)
+
+    def test_severity_and_reason_text_are_unaffected_by_linked_context(self) -> None:
+        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        self.assertEqual(item.queue_item.severity.name, "UNRESOLVED_TRIGGER")
+        self.assertNotIn("seasonality", item.queue_item.reason)
+        self.assertNotIn("Sadara", item.queue_item.reason)
+
+    def test_candidate_is_promoted(self) -> None:
+        after = self.after["CASE-DOW-PRICING-BRIDGE"]
+        self.assertEqual(after.run_result.change_discovery_outcomes[0].candidate_status, CandidateStatus.PROMOTED)
+
+    def test_sadara_is_never_actually_linked_or_rendered_anywhere(self) -> None:
+        """The real source document does mention suspending Sadara
+        equity-loss recognition (verified directly against the source
+        file) -- but nothing in this bridge case's own extraction_fn
+        ever references it, and no rendered claim mentions it. Context
+        that EXISTS in a source is not the same as context that is
+        actually linked and displayed; this test confirms the two are
+        not being conflated."""
+        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        for claim in item.linked_context:
+            self.assertNotIn("Sadara", claim.claim_text)

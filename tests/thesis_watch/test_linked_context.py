@@ -10,6 +10,7 @@ from __future__ import annotations
 import unittest
 
 from investment_engine.change_discovery import CandidateStatus, ChangeFamily
+from investment_engine.point_in_time.temporal import AsOfMode
 from investment_engine.research.claims import EvidenceReference, ResearchClaim
 from investment_engine.research.document_derived_facts import (
     DocumentDerivedMetricFact,
@@ -34,17 +35,30 @@ from tests.orchestration.test_daily_input_acquisition import FakeXbrlFetcher
 
 
 def _dow_extraction_fn(raw_content):
+    """Mirrors the REAL, corrected linkage in
+    tests/evaluation/corpus_cases_bridge.py -- the seasonality
+    attribution is tied to the SEQUENTIAL (-3%) figure, since that is
+    the comparison basis the source's own attribution sentence actually
+    names ("Sequentially, net sales were down 5%, led by local price and
+    volume declines from normal seasonality"). An earlier version of
+    this fixture paired the same attribution text with the YEAR-OVER-YEAR
+    (-8%) figure instead, which the (synthetic, but real-source-styled)
+    text below does not support -- found and corrected by review."""
     return {"developments": [{
-        "metric_type": "PRICING", "value": -8.0, "unit": "PERCENT", "direction": "DECREASE",
-        "comparison_basis": "YoY", "quote": "Local price was down 8% versus the year-ago period",
-        "confidence": 0.85, "attribution_quotes": ["declines from normal seasonality"],
+        "metric_type": "PRICING", "value": -3.0, "unit": "PERCENT", "direction": "DECREASE",
+        "comparison_basis": "sequential (QoQ)", "quote": "Local price was down 8% versus the year-ago period and down 3% sequentially.",
+        "confidence": 0.85, "attribution_quotes": ["led by local price and volume declines from normal seasonality"],
     }]}
 
 
 def _build_dow_case(bundle):
-    """Real-shaped DOW setup: a real quote + real attribution, run
-    through the full assemble_daily_engine_inputs -> run_daily_engine
-    chain, mirroring corpus_cases_bridge.py's own DOW case exactly."""
+    """A SYNTHETIC, hand-written text styled after the real DOW release
+    (not the real corpus_v1 document) -- kept deliberately separate from
+    `corpus_cases_bridge.py`'s own real-document DOW case so this test
+    module has no dependency on the real corpus. The sentence pairing
+    below mirrors the real document's own actual structure (one sentence
+    stating the sequential price decline and naming it as a driver of
+    the seasonally-attributed sequential net-sales decline)."""
     from investment_engine.orchestration.daily_input_acquisition import assemble_daily_engine_inputs
     from investment_engine.orchestration.daily_engine import run_daily_engine
 
@@ -61,8 +75,9 @@ def _build_dow_case(bundle):
         source_id="PRICING-BASELINE",
     ))
     text = (
-        "Dow reports fourth quarter 2025 results. Local price was down 8% versus the year-ago period. "
-        "Sequentially, net sales were down 5%, led by local price and volume declines from normal seasonality."
+        "Dow reports fourth quarter 2025 results. Local price was down 8% versus the year-ago period and "
+        "down 3% sequentially. Sequentially, net sales were down 5%, led by local price and volume declines "
+        "from normal seasonality."
     )
     doc = make_document("DOW-Q4-2025", text, publicly_available_at=utc(2026, 1, 29), ingested_at=utc(2026, 1, 29), recorded_at=utc(2026, 1, 29))
     bundle["documents"].add(doc)
@@ -82,16 +97,27 @@ def _build_dow_case(bundle):
     return repos, run_result
 
 
-class DowRealCaseTests(unittest.TestCase):
+class DowSyntheticStyledCaseTests(unittest.TestCase):
+    """Uses a SYNTHETIC, hand-written text styled after the real DOW
+    release (see `_build_dow_case`'s own docstring) -- NOT the real
+    corpus_v1 document. For the real-document version of this same
+    corrected linkage, see
+    tests/evaluation/test_historical_benchmark_comparison.py::
+    DowPricingBridgeCaseTests."""
+
     def test_observed_fact_and_attribution_both_surface_with_correct_labels(self) -> None:
+        """The linkage tested here is a CURATED fixture pairing (a human
+        determined which figure the attribution sentence actually names),
+        not evidence of automated semantic matching -- see
+        `_dow_extraction_fn`'s own docstring."""
         bundle = new_daily_engine_bundle()
         _repos, run_result = _build_dow_case(bundle)
         brief = run_result.daily_attention_brief
         self.assertEqual(len(brief.thesis_or_decision_items), 1)
         item = brief.thesis_or_decision_items[0]
         by_relationship = {c.relationship: c for c in item.linked_context}
-        self.assertEqual(by_relationship[ContextClaimRelationship.OBSERVED_FACT_QUOTE].claim_text, "Local price was down 8% versus the year-ago period")
-        self.assertEqual(by_relationship[ContextClaimRelationship.ATTRIBUTED_EXPLANATION].claim_text, "declines from normal seasonality")
+        self.assertEqual(by_relationship[ContextClaimRelationship.OBSERVED_FACT_QUOTE].claim_text, "Local price was down 8% versus the year-ago period and down 3% sequentially.")
+        self.assertEqual(by_relationship[ContextClaimRelationship.ATTRIBUTED_EXPLANATION].claim_text, "led by local price and volume declines from normal seasonality")
 
     def test_severity_and_trigger_are_unaffected_by_linked_context(self) -> None:
         """Same case, run with vs without the linkage repositories
@@ -228,3 +254,113 @@ class NoCausalTruthPromotionTests(unittest.TestCase):
         field_names = {f.name for f in dc.fields(RenderedContextClaim)}
         self.assertNotIn("engine_inference", field_names)
         self.assertNotIn("caused_by", field_names)
+
+
+class OperationalReplayVisibilityTests(unittest.TestCase):
+    """Reproduces, then fixes, the review's third finding: `_render_claim`
+    checked only `publicly_available_at`, never `mode`/`recorded_at`.
+    `research.claims.ResearchClaim.contradicting_claim_ids` is the
+    cleanest REAL demonstration -- a contradicting claim can legitimately
+    come from an entirely independent, later extraction pass, so its own
+    `recorded_at` is genuinely decoupled from the grounding fact's own
+    timing (unlike the grounding/attribution claims, which always share
+    one `recorded_at` from one `extract_document_derived_facts()` call).
+
+    A source publicly available before cutoff T, but not RECORDED by
+    this engine until after T, must be invisible under
+    `AsOfMode.OPERATIONAL_REPLAY` at T (what did the engine actually
+    know), while still correctly visible under `AsOfMode.RESEARCH` at T
+    (what could a diligent researcher have known) -- reusing this
+    codebase's own existing RESEARCH/OPERATIONAL_REPLAY distinction,
+    never a new temporal policy."""
+
+    def _setup(self):
+        bundle = new_daily_engine_bundle()
+        _repos, run_result = _build_dow_case(bundle)
+        item = run_result.daily_attention_brief.thesis_or_decision_items[0]
+        grounding_claim_id = [c.claim_id for c in item.linked_context if c.relationship.name == "OBSERVED_FACT_QUOTE"][0]
+
+        # A real, independent claim: publicly available WELL BEFORE the cutoff T below, but not
+        # recorded by this engine until WELL AFTER T -- a realistic processing-lag scenario.
+        t_public = utc(2026, 1, 15)
+        t_recorded = utc(2026, 3, 1)
+        other_doc = make_document("LATE-PROCESSED-DOC", "a document this engine only got to later", publicly_available_at=t_public, ingested_at=t_recorded, recorded_at=t_recorded)
+        bundle["documents"].add(other_doc)
+        late_claim = ResearchClaim(
+            claim_id="LATE-RECORDED-CONTRADICTING-CLAIM", run_id="R", methodology_version="methodology_v2.4",
+            category=bundle["claims"].get(grounding_claim_id).category, company_id="DOW", security_id="DOW",
+            change_candidate_id=None, claim_type="OTHER", claim_text="A contradicting fact this engine only processed later.",
+            supporting_evidence=(EvidenceReference(source_id="LATE-PROCESSED-DOC"),), counterevidence=(),
+            publicly_available_at=t_public, ingested_at=t_recorded, recorded_at=t_recorded,
+        )
+        bundle["claims"].add(late_claim)
+        return bundle, grounding_claim_id
+
+    def test_t_between_public_and_recorded_hides_under_operational_replay(self) -> None:
+        from investment_engine.thesis_watch.daily_brief import _render_claim
+        _bundle, _claim_id = self._setup()
+        t_between = utc(2026, 2, 1)  # after publicly_available_at, before recorded_at
+        rendered_replay = _render_claim(
+            "LATE-RECORDED-CONTRADICTING-CLAIM", ContextClaimRelationship.CONTRADICTING_EVIDENCE,
+            claims=_bundle["claims"], company_id="DOW", as_of=t_between, mode=AsOfMode.OPERATIONAL_REPLAY,
+        )
+        self.assertIsNone(rendered_replay)
+
+    def test_t_between_public_and_recorded_still_shows_under_research_mode(self) -> None:
+        from investment_engine.thesis_watch.daily_brief import _render_claim
+        _bundle, _claim_id = self._setup()
+        t_between = utc(2026, 2, 1)
+        rendered_research = _render_claim(
+            "LATE-RECORDED-CONTRADICTING-CLAIM", ContextClaimRelationship.CONTRADICTING_EVIDENCE,
+            claims=_bundle["claims"], company_id="DOW", as_of=t_between, mode=AsOfMode.RESEARCH,
+        )
+        self.assertIsNotNone(rendered_research)
+
+    def test_t_after_recorded_shows_under_both_modes(self) -> None:
+        from investment_engine.thesis_watch.daily_brief import _render_claim
+        _bundle, _claim_id = self._setup()
+        t_after = utc(2026, 4, 1)
+        for mode in (AsOfMode.RESEARCH, AsOfMode.OPERATIONAL_REPLAY):
+            rendered = _render_claim(
+                "LATE-RECORDED-CONTRADICTING-CLAIM", ContextClaimRelationship.CONTRADICTING_EVIDENCE,
+                claims=_bundle["claims"], company_id="DOW", as_of=t_after, mode=mode,
+            )
+            self.assertIsNotNone(rendered, mode)
+
+    def test_t_before_public_hides_under_both_modes(self) -> None:
+        from investment_engine.thesis_watch.daily_brief import _render_claim
+        _bundle, _claim_id = self._setup()
+        t_before = utc(2026, 1, 1)
+        for mode in (AsOfMode.RESEARCH, AsOfMode.OPERATIONAL_REPLAY):
+            rendered = _render_claim(
+                "LATE-RECORDED-CONTRADICTING-CLAIM", ContextClaimRelationship.CONTRADICTING_EVIDENCE,
+                claims=_bundle["claims"], company_id="DOW", as_of=t_before, mode=mode,
+            )
+            self.assertIsNone(rendered, mode)
+
+    def test_exposed_claim_ids_on_attention_queue_item_also_respect_operational_replay(self) -> None:
+        """"Filtering displayed text alone is insufficient if unavailable
+        references still leak through the attention item" -- the
+        review's own words. This test asserts the ID-level field itself
+        (`AttentionQueueItem.linked_context_claim_ids`), not just the
+        rendered text `DailyAttentionItem.linked_context` produces."""
+        from investment_engine.thesis_watch.attention_queue import linked_context_claim_ids_for_change_candidate
+        bundle = new_daily_engine_bundle()
+        _repos, run_result = _build_dow_case(bundle)
+        item = run_result.daily_attention_brief.thesis_or_decision_items[0]
+        candidate_id = item.queue_item.signal_id
+
+        # The grounding/attribution claims in this fixture share one early recorded_at (the fact
+        # was extracted at as_of=2026-02-01 in _build_dow_case) -- exercise the id-level function
+        # directly at a cutoff before that recording to confirm ids (not just text) are withheld.
+        t_before_extraction = utc(2026, 1, 20)
+        ids_replay = linked_context_claim_ids_for_change_candidate(
+            candidate_id, change_candidates=bundle["change_candidates"], document_derived_facts=bundle["document_derived_facts"],
+            as_of=t_before_extraction, mode=AsOfMode.OPERATIONAL_REPLAY,
+        )
+        self.assertEqual(ids_replay, ())
+        ids_current = linked_context_claim_ids_for_change_candidate(
+            candidate_id, change_candidates=bundle["change_candidates"], document_derived_facts=bundle["document_derived_facts"],
+            as_of=utc(2026, 2, 2), mode=AsOfMode.OPERATIONAL_REPLAY,
+        )
+        self.assertNotEqual(ids_current, ())
