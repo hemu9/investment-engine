@@ -268,6 +268,20 @@ class SerializationPersistenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN, rationale="   ", as_of=utc(2025, 2, 1))
 
+    def test_all_returns_every_resolution_across_every_event_in_order(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        make_expected_event(bundle, "EVT-2", subject_id="SUBJECT-2", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 2, 1))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "text", publicly_available_at=utc(2025, 1, 1))
+        make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 2, 2))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-2", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 1, 2))
+
+        self.assertEqual(
+            [r.resolution_id for r in bundle["resolutions"].all()],
+            ["RES-2", "RES-1"],
+        )
+
 
 class SelfSupersessionAndCycleTests(unittest.TestCase):
     def test_self_supersession_is_rejected(self) -> None:
