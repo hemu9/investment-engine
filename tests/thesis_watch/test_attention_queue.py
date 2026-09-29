@@ -130,6 +130,46 @@ class Case3ExpectedEventAmbiguityTests(unittest.TestCase):
         self.assertEqual(items_replay_t1[0].severity, AttentionSeverity.UNRESOLVED_TRIGGER)
 
 
+class Case3bConvergenceClosesAmbiguityTests(unittest.TestCase):
+    """A later resolution whose own `supersedes_resolution_ids` cites
+    both competing heads at once converges the lineage back to one
+    authoritative state. No closure logic specific to Attention Queue
+    was added for this -- it falls out automatically from this module's
+    own pre-existing fresh re-read of `effective_resolution()`."""
+
+    def test_ambiguity_disappears_from_the_current_queue_after_convergence(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis = build_ungrounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
+        make_expected_event(bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirms.", publicly_available_at=utc(2025, 6, 5))
+        record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Denies.", publicly_available_at=utc(2025, 6, 7))
+        record_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 6, 7))
+
+        items_t2 = _queue(bundle, as_of=utc(2025, 6, 8))
+        self.assertEqual(items_t2[0].severity, AttentionSeverity.AMBIGUOUS_EVIDENCE)
+
+        claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "Independent audit confirms occurrence; the denial was stale.", publicly_available_at=utc(2025, 8, 1))
+        record_resolution(
+            bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+            evidence_claim_ids=("CLAIM-3",), supersedes_resolution_ids=("RES-1", "RES-2"), as_of=utc(2025, 8, 2),
+        )
+
+        items_t3 = _queue(bundle, as_of=utc(2025, 8, 3))
+        # Two items, not one: the convergence resolution (RES-3) is a genuinely new effective
+        # resolution and so gets its own resolved-event signal ("RES-3-EVENT"), independent of the
+        # original "RES-1-EVENT" signal -- ThesisWatchResolutionIntegration's own pre-existing,
+        # unchanged idempotency rule (module docstring: "a genuinely new effective resolution... has
+        # its own resolution id and therefore its own... Thesis Watch signal_id"), not something this
+        # task's convergence fix introduces. What matters here: NEITHER item is AMBIGUOUS_EVIDENCE.
+        self.assertEqual(len(items_t3), 2)
+        self.assertTrue(all(item.severity is AttentionSeverity.UNRESOLVED_TRIGGER for item in items_t3))
+
+        # Historical replay before the convergence still shows AMBIGUOUS_EVIDENCE -- never rewritten.
+        items_replay = _queue(bundle, as_of=utc(2025, 6, 8))
+        self.assertEqual(items_replay[0].severity, AttentionSeverity.AMBIGUOUS_EVIDENCE)
+
+
 class Case4AlreadyIncorporatedTests(unittest.TestCase):
     """A trigger produced a later ThesisVersion. The old issue is
     recognized as addressed, not indefinitely resurfaced at top priority."""

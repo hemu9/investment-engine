@@ -78,7 +78,7 @@ class ExpectedEventReviewService:
         result: EventResolutionStatus,
         evidence_claim_ids: tuple[str, ...] = (),
         resolving_change_candidate_id: Optional[str] = None,
-        supersedes_resolution_id: Optional[str] = None,
+        supersedes_resolution_ids: tuple[str, ...] = (),
         rationale: str,
         run_id: str,
         methodology_version: str,
@@ -100,7 +100,7 @@ class ExpectedEventReviewService:
         anywhere in this method or in anything it calls."""
         resolution = ExpectedEventResolution(
             resolution_id=resolution_id, expected_event_id=expected_event_id,
-            supersedes_resolution_id=supersedes_resolution_id,
+            supersedes_resolution_ids=supersedes_resolution_ids,
             run_id=run_id, methodology_version=methodology_version,
             company_id=company_id, security_id=security_id,
             result=result, evidence_claim_ids=evidence_claim_ids,

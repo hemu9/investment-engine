@@ -79,7 +79,7 @@ def new_attention_queue_bundle():
 
 def record_resolution(
     bundle, resolution_id: str, *, expected_event_id: str, result: EventResolutionStatus,
-    evidence_claim_ids: tuple[str, ...] = (), supersedes_resolution_id: Optional[str] = None,
+    evidence_claim_ids: tuple[str, ...] = (), supersedes_resolution_ids: tuple[str, ...] = (),
     company_id: str = "COMPANY-1", security_id: Optional[str] = "SEC-1",
     rationale: str = "Fixture-generated rationale.", as_of: dt.datetime,
 ):
@@ -90,7 +90,7 @@ def record_resolution(
     already have."""
     outcome = bundle["review_service"].record_expected_event_resolution(
         resolution_id=resolution_id, expected_event_id=expected_event_id, result=result,
-        evidence_claim_ids=evidence_claim_ids, supersedes_resolution_id=supersedes_resolution_id,
+        evidence_claim_ids=evidence_claim_ids, supersedes_resolution_ids=supersedes_resolution_ids,
         rationale=rationale, run_id="fixture-run", methodology_version="methodology_v2.2",
         company_id=company_id, security_id=security_id,
         as_of_time=as_of, detected_at=as_of, ingested_at=as_of, recorded_at=as_of,

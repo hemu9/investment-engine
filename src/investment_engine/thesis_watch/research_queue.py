@@ -84,22 +84,22 @@ generated it still holds as of the query's own `as_of`:
         `attention_queue()` is itself always re-computed, this is
         automatically PIT-correct with zero extra bookkeeping.
 
-**A genuine, pre-existing limitation, surfaced rather than worked
-around: an `AMBIGUOUS_EXPECTED_EVENT_RESOLUTION` question can never close
-via a supersession of the resolution lineage itself.**
-`forecasts.expected_event_resolution.ExpectedEventResolution.supersedes_resolution_id`
-is single-parent; once two independent lineage heads exist, no sequence
-of further single-parent supersessions can ever reduce the head count
-back to one (superseding one head removes it but adds its own successor
-as a new head -- the count never drops below two). This is a structural
-property of that already-shipped lineage model, not something this
-narrow slice invents or silently patches (doing so would mean adding a
-multi-parent supersession concept -- a change to the resolution-lineage
-methodology, out of this task's own scope). The one closure path this
-module DOES support for this source, tested explicitly: the affected
+**Closure of an `AMBIGUOUS_EXPECTED_EVENT_RESOLUTION` question via
+lineage convergence itself.** `forecasts.expected_event_resolution.
+ExpectedEventResolution.supersedes_resolution_ids` is a tuple (the
+"Fix the resolution-lineage limitation" task made it multi-parent,
+replacing the original singular `supersedes_resolution_id` field): a
+single new resolution can now explicitly cite two or more competing
+heads at once and converge them into one authoritative state. Once such
+a convergence resolution becomes PIT-visible, `attention_queue()`'s own
+fresh re-read of `effective_resolution()` reports `RESOLVED`, this
+module's own `AMBIGUOUS_EXPECTED_EVENT_RESOLUTION` question source stops
+matching, and the question closes automatically -- no closure logic
+specific to this source was added; it falls out of composing
+`attention_queue()`'s own already-correct re-derivation. The other
+closure path this module also supports, unchanged: the affected
 `ThesisVersion` itself being superseded by a newer one, exactly
-`attention_queue()`'s own `ADDRESSED` mechanism -- an ambiguous question
-tied to a no-longer-current thesis head simply stops being surfaced.
+`attention_queue()`'s own `ADDRESSED` mechanism.
 
 **Ordering, per the task's own suggested structural tiers, never a
 score** -- a plain lexicographic tuple sort, the same non-scoring
