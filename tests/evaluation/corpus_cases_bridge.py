@@ -178,6 +178,18 @@ def build_bridge_variant_cases():
     # observation and remains completely untouched and unresolved by this bridge (see
     # tests/evaluation/test_historical_benchmark_comparison.py::
     # test_original_margin_case_is_untouched_and_its_gap_remains_unresolved).
+    # Historical-accuracy correction (found by review): an earlier task (the one that introduced
+    # this document-evidence -> Change Discovery bridge in the first place) DID seek to resolve
+    # CASE-DOW-NARRATIVE-NUANCE's own MARGIN/seasonality interpretation gap -- that was an
+    # explicit goal of that task, not something later disclaimed. This specific bridge variant
+    # still does not resolve it, but for a narrower, factual reason: it targets a different metric
+    # (PRICING, extracted via a real bullet-point pairing) rather than re-deriving the original
+    # case's own synthetic MARGIN observation, so the original case's gap is left exactly as it
+    # was. Separately, that original case's own INTERPRETATION gap description also names a
+    # "Sadara equity-loss recognition" suspension -- corpus_cases.py's own audit note on
+    # CASE-DOW-NARRATIVE-NUANCE now documents that this specific claim is a confirmed factual
+    # error (the disclosure exists, but in a later document this case never references), a
+    # separate finding from the metric-mismatch point made here.
     build_grounded_thesis_version(
         bundle, "TV-DOW-PRICING-BRIDGE", grounding_metric_id="PRICING", grounding_change_family=ChangeFamily.PRICING,
         as_of=utc(2025, 1, 10), company_id="DOW-PRICING-BRIDGE", security_id="DOW-PRICING-BRIDGE",
@@ -196,7 +208,7 @@ def build_bridge_variant_cases():
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-DOW-PRICING-BRIDGE", human_decision_id=None,
         expected_important_issue="A DIFFERENT signal from CASE-DOW-NARRATIVE-NUANCE's own synthetic MARGIN case: DOW's real text states local price was down 3% SEQUENTIALLY, and the SAME sentence's own seasonality attribution explicitly names local price as a contributing factor to that sequential decline -- a correctly-scoped observed-change/attribution pairing (verified directly against data/corpus_v1/final_text/13_DOW_Q4FY2025.txt).",
-        later_outcome_notes="SYNTHETIC COMPARISON SCAFFOLDING (prior-period baseline only): the current-period value (-3% sequential) and its seasonality attribution are both real, extracted via the bridge from one sentence pair -- but this corpus has no real prior-quarter PRICING observation for DOW, so a synthetic -2% baseline was seeded for comparability. This is a DIFFERENT case from CASE-DOW-NARRATIVE-NUANCE (different metric, different company_id namespace, different synthetic thesis) -- it does not resolve, and was never intended to resolve, that case's own MARGIN/Sadara gap, which remains completely unaddressed by this bridge.",
+        later_outcome_notes="SYNTHETIC COMPARISON SCAFFOLDING (prior-period baseline only): the current-period value (-3% sequential) and its seasonality attribution are both real, extracted via the bridge from one sentence pair -- but this corpus has no real prior-quarter PRICING observation for DOW, so a synthetic -2% baseline was seeded for comparability. This is a DIFFERENT case from CASE-DOW-NARRATIVE-NUANCE (different metric, different company_id namespace, different synthetic thesis). An earlier task did seek to resolve CASE-DOW-NARRATIVE-NUANCE's own MARGIN/seasonality interpretation gap; this bridge variant still does not resolve it, because it targets a different metric (PRICING, not MARGIN) rather than re-deriving that case's own synthetic MARGIN observation -- see the comment above this case's definition for the full correction and for a separate finding about that case's own Sadara claim.",
         is_real_historical_thesis=False,
     )
     results.append((case_dow, run_historical_case(

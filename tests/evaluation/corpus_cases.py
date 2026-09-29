@@ -212,8 +212,10 @@ def build_corpus() -> list:
         extraction_fn=bullet_point_extraction_fn,
     )))
 
-    # --- Case 7: DOW -- real narrative nuance (Sadara) invisible; real seasonal decline mistaken
-    # for a genuine trigger by a synthetic, number-only MARGIN metric (pipeline-mechanics) -------
+    # --- Case 7: DOW -- real seasonal decline mistaken for a genuine trigger by a synthetic,
+    # number-only MARGIN metric (pipeline-mechanics). Its own `expected_important_issue`, below,
+    # also names a Sadara equity-loss-recognition suspension; see the audit note directly above
+    # `case7`'s own definition for a confirmed correction to that specific claim -----------------
     build_grounded_thesis_version(
         bundle, "TV-DOW", grounding_metric_id="MARGIN", grounding_change_family=ChangeFamily.MARGIN,
         as_of=utc(2025, 1, 10), company_id="DOW", security_id="DOW",
@@ -233,6 +235,48 @@ def build_corpus() -> list:
         source_id="DOW-Q4FY2025-EARNINGS_RELEASE",
     ))
     dow_doc = _early_copy(bundle, "DOW-Q4FY2025-EARNINGS_RELEASE", recorded_at=dates["DOW-Q4FY2025-EARNINGS_RELEASE"] + dt.timedelta(hours=1))
+    # --- Audit note (added by review, not by this case's original author) ---
+    # `case7.expected_important_issue`, below, asserts that "DOW's real
+    # Q4FY2025 release... separately discloses suspending Sadara
+    # equity-loss recognition." This is FALSE. The real document this case
+    # actually uses (source_id "DOW-Q4FY2025-EARNINGS_RELEASE", the real
+    # text at data/corpus_v1/final_text/13_DOW_Q4FY2025.txt,
+    # publicly_available_at 2026-01-29T06:09:25-05:00 per manifest.json --
+    # correctly before this case's own evaluation_date of 2026-02-01)
+    # contains exactly one Sadara mention: an equity-loss IMPROVEMENT of
+    # $10M "driven by lower fixed costs at Sadara," attributed to recovery
+    # from "an unplanned outage last quarter." It does not disclose, or
+    # even mention, suspending equity-loss recognition.
+    # The actual "suspended Sadara equity loss recognition" disclosure
+    # (e.g. "The Company suspended Sadara equity loss recognition in the
+    # first quarter of 2026 in accordance with GAAP...") is real, but it
+    # appears in a DIFFERENT, LATER document: DOW-Q1FY2026-EARNINGS_RELEASE
+    # (data/corpus_v1/final_text/14_DOW_Q1FY2026.txt), publicly_available_at
+    # 2026-04-23T06:58:21-04:00 per manifest.json -- about 12 weeks AFTER
+    # this case's own evaluation_date, and never referenced anywhere in
+    # this case's own construction.
+    # Classification: this is a confirmed factual error in this case's own
+    # (Claude-authored, not human-authored -- see label_corpus's own
+    # "Authorship correction" note, below) `expected_important_issue` text.
+    # It is later-information contaminating the WRITTEN EXPECTATION, not
+    # the engine leaking future information into its own run: the actual
+    # run below reads only the correctly-dated Q4 document, and
+    # `tests/evaluation/test_historical_benchmark_comparison.py`'s own
+    # `test_sadara_is_never_actually_linked_or_rendered_anywhere`
+    # independently confirms the engine's real output never mentions
+    # Sadara at all. The "normal seasonality" portion of this same
+    # `expected_important_issue` is unaffected and remains supported by
+    # the real Q4 document (see `corpus_cases_bridge.py`'s own
+    # `_dow_extraction_fn`, corrected in commit 0b096fe).
+    # Disposition: `case7`'s own field values are left unmodified below --
+    # a frozen benchmark case is not silently rewritten after the fact.
+    # The FALSE_POSITIVE failure judgment recorded for this case in
+    # `label_corpus`, further below, is NOT automatically reversed by this
+    # finding: it rests on the seasonality/numeric-only-gate argument,
+    # which is independently valid. Whether that judgment's own
+    # INTERPRETATION rationale (which also repeats the Sadara claim, see
+    # `label_corpus`'s own Case 7 note) should itself be revised is left to
+    # a human reviewer -- not decided unilaterally here.
     case7 = HistoricalEvaluationCase(
         case_id="CASE-DOW-NARRATIVE-NUANCE", company_id="DOW", security_id="DOW",
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
@@ -310,14 +354,31 @@ def build_corpus() -> list:
 
 
 def label_corpus(results):
-    """Human-authored (analyst) judgments for each of the 9 cases,
-    written AFTER actually running them (module docstring's own
-    "avoid encoding hindsight as an engine input" applies to the RUN;
-    these labels are the separate, external evaluation step the task's
-    own "ground-truth / evaluator design" section requires -- see
-    `historical_case.py`'s own `CapabilityJudgment`/`CaseFailureRecord`
-    docstrings for why these are structurally separate from engine
-    output)."""
+    """Claude-authored judgments for each of the 9 cases, written AFTER
+    actually running them (module docstring's own "avoid encoding
+    hindsight as an engine input" applies to the RUN; these labels are
+    the separate, external evaluation step the task's own "ground-truth /
+    evaluator design" section requires -- see `historical_case.py`'s own
+    `CapabilityJudgment`/`CaseFailureRecord` docstrings for why these are
+    structurally separate from engine output).
+
+    **Authorship correction (found by review, not self-reported
+    originally):** these judgments were previously described in this
+    module's own docstring, and in this repository's own task reports,
+    as "human-authored (analyst)." They are not -- they were authored by
+    Claude (an AI), in this repository's own development session,
+    without independent human review. They should be read as a
+    documented FIRST PASS a human reviewer has not yet checked, not as
+    validated ground truth. One of them (`CASE-DOW-NARRATIVE-NUANCE`'s
+    own `expected_important_issue`, defined above) was subsequently found
+    by review to assert a fact (a Sadara equity-loss-recognition
+    suspension) that the case's own referenced document does not contain
+    at all -- see that case's own comment, above, for the full finding.
+    That specific error is a property of the ORIGINAL, Claude-authored
+    expectation text, not of these `label_corpus()` judgments themselves,
+    which are left unmodified below (per this task's own "preserve the
+    original case and its labels; do not automatically reverse the
+    entire DOW false-positive judgment")."""
     from investment_engine.evaluation import CapabilityJudgment, CaseFailureRecord, EvaluationCapability, EvaluationFailureCategory, JudgmentValue
 
     recorded_at = utc(2026, 9, 28)
@@ -364,6 +425,20 @@ def label_corpus(results):
     f("CASE-MCD-COMP-SALES-DECELERATION", EvaluationFailureCategory.CAUSAL_RELEVANCE_FAILURE, "No structural path exists from an extracted ResearchClaim to Change Discovery or Thesis Watch for company-specific, non-GAAP metrics like comparable sales.")
 
     # Case 7: DOW -- numeric signal caught; both a real interpretation gap AND a real false positive.
+    # Audit note: the INTERPRETATION rationale immediately below repeats
+    # case7's own "Sadara equity-loss recognition was suspended" claim,
+    # which this same case's own definition (above, in build_corpus) is
+    # now annotated as a confirmed factual error -- that disclosure is
+    # real but belongs to a later document (DOW-Q1FY2026-EARNINGS_RELEASE)
+    # this case never references, not to the Q4FY2025 release this case
+    # actually uses. Per this task's own "preserve the original case and
+    # labels; do not automatically reverse the FALSE_POSITIVE judgment,"
+    # the judgments below are left as originally recorded rather than
+    # silently rewritten; a human reviewer should separately decide
+    # whether the INTERPRETATION rationale's own wording needs revision.
+    # The FALSE_POSITIVE record below does not depend on the Sadara claim
+    # at all (it rests solely on the "normal seasonality" attribution) and
+    # is unaffected by this finding.
     j("CASE-DOW-NARRATIVE-NUANCE", C.DETECTION, V.TRUE, "The (synthetic-baseline, real-current) MARGIN decline is correctly detected and promoted.")
     j("CASE-DOW-NARRATIVE-NUANCE", C.INTERPRETATION, V.FALSE, "The brief's own reason text is generic ('A promoted ChangeCandidate directly matches...') -- it never surfaces that DOW's own real text attributes the decline partly to normal seasonality, or that Sadara equity-loss recognition was suspended (a real, structurally significant accounting change entirely invisible here).")
     j("CASE-DOW-NARRATIVE-NUANCE", C.ATTENTION, V.TRUE, "The item does appear, prominently, as the sole thesis_or_decision_item.")

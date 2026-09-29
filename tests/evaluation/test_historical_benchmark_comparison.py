@@ -15,7 +15,22 @@ different cases proves nothing about whether either case's own gap was
 fixed. `CASE-DOW-NARRATIVE-NUANCE`'s own MARGIN/Sadara gap is untouched
 and remains completely unresolved by the document-derived-facts bridge
 -- see `OriginalMarginCaseRemainsUnresolvedTests` below, which tests this
-directly rather than assuming it."""
+directly rather than assuming it.
+
+**Second correction (found by later review): the "Sadara" half of that
+gap description names a claim -- that DOW's real Q4FY2025 release
+discloses suspending Sadara equity-loss recognition -- that is itself a
+confirmed factual error in `CASE-DOW-NARRATIVE-NUANCE`'s own
+`expected_important_issue` text (the real disclosure exists, but in a
+later document that case never references).** See
+`corpus_cases.py`'s own audit note on that case for the full finding.
+That error does not change what this file's own tests verify (the
+original case still has zero linked context and an unmodified
+FALSE_POSITIVE label; the bridge case still never links or renders
+anything Sadara-related) -- see
+`test_sadara_is_never_actually_linked_or_rendered_anywhere`, below, which
+was itself corrected by the same review for making the same source-
+verification error in its own docstring."""
 
 from __future__ import annotations
 
@@ -118,13 +133,29 @@ class DowPricingBridgeCaseTests(unittest.TestCase):
         self.assertEqual(after.run_result.change_discovery_outcomes[0].candidate_status, CandidateStatus.PROMOTED)
 
     def test_sadara_is_never_actually_linked_or_rendered_anywhere(self) -> None:
-        """The real source document does mention suspending Sadara
-        equity-loss recognition (verified directly against the source
-        file) -- but nothing in this bridge case's own extraction_fn
-        ever references it, and no rendered claim mentions it. Context
-        that EXISTS in a source is not the same as context that is
-        actually linked and displayed; this test confirms the two are
-        not being conflated."""
+        """Correction (found by review): this docstring previously claimed
+        the real source document "does mention suspending Sadara
+        equity-loss recognition... verified directly against the source
+        file." That was checked against the wrong document and is false
+        for the document this case actually uses. The document this case's
+        own DOW-Q4FY2025-EARNINGS_RELEASE evidence is built from
+        (data/corpus_v1/final_text/13_DOW_Q4FY2025.txt) mentions Sadara
+        exactly once, describing an equity-loss IMPROVEMENT and recovery
+        from a prior-quarter outage -- it does not mention suspending
+        anything. The real "suspended Sadara equity loss recognition"
+        disclosure exists, but in a different, later document
+        (data/corpus_v1/final_text/14_DOW_Q1FY2026.txt, publicly available
+        2026-04-23) that this case never references at all -- see
+        `corpus_cases.py`'s own audit note on `CASE-DOW-NARRATIVE-NUANCE`
+        for the full finding. What this test actually verifies, and the
+        only claim it supports, is narrower and still correct: nothing in
+        this bridge case's own extraction_fn references Sadara at all
+        (it extracts only the local-price/seasonality sentence pair), and
+        no claim this case's own run actually links or renders mentions
+        Sadara either -- confirming this case's own output isn't
+        accidentally picking up text its own extraction was never designed
+        to touch, independent of what any source document does or doesn't
+        say about Sadara."""
         item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
         for claim in item.linked_context:
             self.assertNotIn("Sadara", claim.claim_text)

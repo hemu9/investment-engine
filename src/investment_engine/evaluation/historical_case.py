@@ -4,8 +4,24 @@ own principal output, `DailyAttentionBrief`.
 **This is an evaluation subsystem, not investment methodology.** It
 produces no `ThesisVersion`, no `HumanDecision`, no trade, no score --
 only frozen records of what the real, unmodified production pipeline
-produced at a historical point in time, plus human-authored judgments
-about how good that was.
+produced at a historical point in time, plus a place for judgments about
+how good that was to live, kept structurally separate from what they
+judge.
+
+**Judgment authorship, stated honestly.** `CapabilityJudgment`/
+`CaseFailureRecord` are DESIGNED to hold a human reviewer's own
+determination (mirroring `outcomes.postmortem.PostmortemAssessment`'s
+identical intent) -- but a schema designed for human input does not
+itself certify that any particular populated instance received one. The
+instances currently populating this repository's own corpus
+(`tests/evaluation/corpus_cases.py::label_corpus`) were authored by
+Claude (this session's own AI) reading the real source material, NOT by
+an independent human reviewer -- they must not be described as "human-
+authored," "human-reviewed," or independently validated anywhere in
+this codebase's own documentation. Where a caller cannot establish who
+authored a given judgment, its provenance should be treated as UNKNOWN,
+never assumed to be human merely because the schema was designed to
+accommodate one.
 
 **Audit performed first.** The closest existing precedent is
 `open_world_discovery.evaluation` (`EvaluationCase`/`ComparisonRun`/
@@ -20,9 +36,12 @@ score) but is NOT that module extended: it evaluates the FULL
 pipeline, not one extraction stage, and its own failure taxonomy
 (`EvaluationFailureCategory`) is pipeline-stage-specific, per this
 task's own explicit list. `outcomes.postmortem.PostmortemAssessment`
-(human-authored categorical judgment + rationale, never a numeric
-score, never inferred from returns) is the second precedent this
-module's own `CapabilityJudgment`/`CaseFailureRecord` shape mirrors.
+(a categorical judgment + rationale schema DESIGNED for human authorship,
+never a numeric score, never inferred from returns) is the second
+precedent this module's own `CapabilityJudgment`/`CaseFailureRecord`
+shape mirrors -- see this module's own "Judgment authorship, stated
+honestly" note above for why "designed for" is not the same claim as
+"populated by."
 `counterfactuals.ledger.DecisionCounterfactual` (free-text counterfactual
 paths per decision) is unrelated to this module (portfolio-action
 counterfactuals, not replay evaluation) and is not reused.
@@ -118,11 +137,19 @@ class EvaluationFailureCategory(Enum):
 class HistoricalEvaluationCase:
     """The frozen evaluation unit. References REAL, already-persisted
     repository objects by id -- never copies, never constructs them
-    itself. `expected_important_issue`/`later_outcome_notes` are
-    analyst-authored, human judgments about what a reasonable investor
-    should have noticed and what subsequently happened -- NEVER fed into
-    `run_historical_case`'s own engine call (module docstring's own "no
-    future leakage" + "avoid encoding hindsight as an engine input").
+    itself. `expected_important_issue`/`later_outcome_notes` state what a
+    reasonable investor should have noticed and what subsequently
+    happened -- NEVER fed into `run_historical_case`'s own engine call
+    (module docstring's own "no future leakage" + "avoid encoding
+    hindsight as an engine input"). Their own authorship is whatever the
+    caller who constructed this case actually was (module docstring's
+    own "Judgment authorship, stated honestly" -- do not assume human
+    authorship, and do not assume the text is free of error merely
+    because it reads as fact: a documented case in this repository's own
+    corpus was found, by review, to assert a disclosure from a document
+    published AFTER the case's own `evaluation_date` -- see
+    `tests/evaluation/corpus_cases.py`'s own audit note on
+    `CASE-DOW-NARRATIVE-NUANCE`).
     `thesis_version_id`/`human_decision_id` reference real, already-
     persisted records when a genuine one exists; `None` is a legitimate,
     honestly-reported value when it does not (the task's own "if some
@@ -188,8 +215,10 @@ class HistoricalCaseRunResult:
 
 @dataclass(frozen=True)
 class CapabilityJudgment:
-    """One human-authored (never engine-inferred) judgment of a single
-    capability for a single case. `rationale` is required -- an
+    """One reviewer-authored (never engine-inferred) judgment of a single
+    capability for a single case -- "reviewer" states no claim about
+    whether that reviewer was human (module docstring's own "Judgment
+    authorship, stated honestly"). `rationale` is required -- an
     unexplained TRUE/FALSE is not an evaluation (mirrors
     `PostmortemAssessment`'s own "never a numeric score, always a
     rationale" convention)."""
