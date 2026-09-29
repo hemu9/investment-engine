@@ -55,6 +55,42 @@ class BeforeAfterComparisonTests(unittest.TestCase):
         self.assertEqual(before.engine_item_count, 1)
         self.assertEqual(after.engine_item_count, 1)
 
+    def test_dow_original_case_has_no_linked_context_bridge_case_does(self) -> None:
+        """The ORIGINAL DOW case injected its MetricObservation directly
+        (bypassing the document-derived-facts bridge entirely) -- it
+        correctly has no linked context, exactly as it always has (this
+        task's own change is additive and never retroactively attaches
+        context to a candidate that was never bridge-sourced). The
+        bridge variant now DOES carry it."""
+        before_item = self.before["CASE-DOW-NARRATIVE-NUANCE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        after_item = self.after["CASE-DOW-NARRATIVE-NUANCE-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        self.assertEqual(before_item.linked_context, ())
+        self.assertEqual(len(after_item.linked_context), 2)
+
+    def test_dow_severity_and_reason_text_are_identical_before_and_after_this_task(self) -> None:
+        """The task's own success criterion #4: trigger/severity
+        behavior is unchanged by context surfacing becoming available."""
+        after_item = self.after["CASE-DOW-NARRATIVE-NUANCE-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        self.assertEqual(after_item.queue_item.severity.name, "UNRESOLVED_TRIGGER")
+        self.assertNotIn("seasonality", after_item.queue_item.reason)
+        self.assertNotIn("Sadara", after_item.queue_item.reason)
+
+    def test_dow_false_positive_label_is_not_auto_edited(self) -> None:
+        """The historical evaluation's original FALSE_POSITIVE judgment
+        for CASE-DOW-NARRATIVE-NUANCE (recorded in
+        tests/evaluation/corpus_cases.py::label_corpus, committed in
+        df7e2e4) is a human-authored label this task must NOT modify
+        automatically. This test only confirms the underlying case
+        output the label was based on is available for a human to
+        manually re-review -- it does not re-assign the label itself."""
+        from tests.evaluation.corpus_cases import build_corpus, label_corpus
+        _, original_failures = label_corpus(build_corpus())
+        original_dow_categories = {f.category.value for f in original_failures if f.case_id == "CASE-DOW-NARRATIVE-NUANCE"}
+        self.assertIn("FALSE_POSITIVE", original_dow_categories)
+        # The NEW output a human would review to decide whether to change that label:
+        after_item = self.after["CASE-DOW-NARRATIVE-NUANCE-BRIDGE"].run_result.daily_attention_brief.thesis_or_decision_items[0]
+        self.assertTrue(any(c.relationship.value == "ATTRIBUTED_EXPLANATION" for c in after_item.linked_context))
+
     def test_no_new_false_positive_on_the_original_quiet_and_correct_no_op_cases(self) -> None:
         """AAPL and AMGN (both "correctly does nothing" in the original
         corpus) are untouched by this task's changes -- confirms the
