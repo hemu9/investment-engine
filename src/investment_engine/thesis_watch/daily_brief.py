@@ -244,7 +244,7 @@ def _next_step(item: AttentionQueueItem, linked_alternative_hypothesis_ids: tupl
 
 def _render_claim(
     claim_id: str, relationship: ContextClaimRelationship, *,
-    claims: ResearchClaimRepository, company_id: str, as_of: dt.datetime,
+    claims: ResearchClaimRepository, company_id: str, as_of: dt.datetime, mode: AsOfMode = AsOfMode.RESEARCH,
 ) -> Optional[RenderedContextClaim]:
     claim = claims.get(claim_id)
     if claim is None:
@@ -255,10 +255,15 @@ def _render_claim(
     # company as if it were context for THIS item, regardless of how it got linked.
     if claim.company_id is not None and claim.company_id != company_id:
         return None
-    # PIT: a claim recorded/published after as_of must never surface, even if it is
-    # already sitting in the repository (the same "select-then-resolve" discipline used
-    # everywhere else in this codebase).
-    if claim.publicly_available_at > as_of:
+    # PIT, mode-aware (review's own finding: this previously checked ONLY
+    # publicly_available_at, regardless of mode). RESEARCH -- "what could a diligent
+    # researcher have known" -- gates on publicly_available_at alone; OPERATIONAL_REPLAY --
+    # "what did this engine actually know" -- gates on recorded_at, reusing the exact
+    # dispatch point_in_time.temporal's own resolve_current_per_key already uses. A claim
+    # this engine had not yet recorded as of `as_of` must never surface under replay, even
+    # if it was already publicly available and is already sitting in the repository.
+    gating_timestamp = claim.publicly_available_at if mode is AsOfMode.RESEARCH else claim.recorded_at
+    if gating_timestamp > as_of:
         return None
     source_document_id = claim.supporting_evidence[0].source_id if claim.supporting_evidence else None
     return RenderedContextClaim(
@@ -274,18 +279,26 @@ def _linked_context(
     document_derived_facts: Optional[DocumentDerivedMetricFactRepository],
     claims: Optional[ResearchClaimRepository],
     as_of: dt.datetime,
+    mode: AsOfMode = AsOfMode.RESEARCH,
 ) -> tuple[RenderedContextClaim, ...]:
     """Resolves `item.linked_context_claim_ids` into concise,
     provenance-carrying, explicitly-labeled entries -- module docstring's
     own "the Daily Attention renderer may resolve those IDs into concise
     text/provenance for display." Absent context stays absent: `()`
     whenever no repository was supplied, the signal isn't a
-    `ChangeCandidate`, or it has no document-derived grounding at all
-    (an XBRL-sourced candidate correctly resolves to nothing here)."""
+    `ChangeCandidate`, it has no document-derived grounding at all (an
+    XBRL-sourced candidate correctly resolves to nothing here), or the
+    fact/claim is not yet visible as of `as_of` under `mode`
+    (`attention_queue.document_derived_fact_for_change_candidate`'s own
+    mode-aware gate, and `_render_claim`'s own per-claim gate below --
+    applied at both the fact join AND every individual claim, since
+    `CONTRADICTING_EVIDENCE` claims can be entirely independent records
+    with their own, unrelated timing)."""
     if claims is None or item.signal_type is not ThesisWatchSignalType.CHANGE_CANDIDATE:
         return ()
     fact = document_derived_fact_for_change_candidate(
         item.signal_id, change_candidates=change_candidates, document_derived_facts=document_derived_facts,
+        as_of=as_of, mode=mode,
     )
     if fact is None:
         return ()
@@ -296,7 +309,7 @@ def _linked_context(
     def _add(claim_id: str, relationship: ContextClaimRelationship) -> None:
         if claim_id in seen_claim_ids:
             return
-        entry = _render_claim(claim_id, relationship, claims=claims, company_id=item.company_id, as_of=as_of)
+        entry = _render_claim(claim_id, relationship, claims=claims, company_id=item.company_id, as_of=as_of, mode=mode)
         if entry is not None:
             rendered.append(entry)
             seen_claim_ids.add(claim_id)
@@ -412,7 +425,7 @@ def build_daily_attention_brief(
         linked_hypotheses = _linked_alternative_hypothesis_ids(item, variant_perception_assessments)
         context = _linked_context(
             item, change_candidates=change_candidates, document_derived_facts=document_derived_facts,
-            claims=claims, as_of=as_of,
+            claims=claims, as_of=as_of, mode=mode,
         )
         wrapped = DailyAttentionItem(
             queue_item=item, linked_alternative_hypothesis_ids=linked_hypotheses,

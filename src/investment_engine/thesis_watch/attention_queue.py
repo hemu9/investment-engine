@@ -222,9 +222,27 @@ def decision_linkage_for_thesis_version(
     return decision_ids, tuple(sorted(context_ids))
 
 
+def _fact_visible_at(fact, *, as_of: dt.datetime, mode: AsOfMode) -> bool:
+    """The SAME RESEARCH/OPERATIONAL_REPLAY dispatch `point_in_time.temporal`'s
+    own `resolve_current_per_key` already uses (RESEARCH ->
+    `publicly_available_at`, OPERATIONAL_REPLAY -> `recorded_at`) --
+    reused here, not reinvented, for one fact's own visibility. A source
+    publicly available before `as_of` but not RECORDED by this engine
+    until after it must stay invisible under OPERATIONAL_REPLAY ("what
+    did the engine actually know") while remaining correctly visible
+    under RESEARCH ("what could a diligent researcher have known") --
+    the exact scenario a prior version of this module's own
+    `document_derived_fact_for_change_candidate`/`_render_claim`
+    (daily_brief.py) ignored entirely by checking only
+    `publicly_available_at`, regardless of `mode`."""
+    timestamp = fact.publicly_available_at if mode is AsOfMode.RESEARCH else fact.recorded_at
+    return timestamp <= as_of
+
+
 def document_derived_fact_for_change_candidate(
     candidate_id: str, *, change_candidates: Optional[ChangeCandidateRepository],
     document_derived_facts: Optional[DocumentDerivedMetricFactRepository],
+    as_of: dt.datetime, mode: AsOfMode = AsOfMode.RESEARCH,
 ):
     """The exact context-loss point this task's own audit found, closed:
     `ChangeCandidate.current_state` already reuses the real
@@ -236,28 +254,39 @@ def document_derived_fact_for_change_candidate(
     needs. No new field on `ChangeCandidate`/`MetricObservation` at all;
     this is a pure read-side join over two already-real, unmodified
     repositories. Returns `None` (never fabricated) whenever either
-    repository is absent, the candidate has no `current_state`, or that
+    repository is absent, the candidate has no `current_state`, that
     observation did not come from the document-derived bridge (an
-    XBRL-sourced candidate correctly has no linked context). The ONE
-    canonical join -- `linked_context_claim_ids_for_change_candidate`
-    (this module's own flat-id view) and `thesis_watch.daily_brief`'s
-    own rendered/labeled view both call this, never re-deriving it."""
+    XBRL-sourced candidate correctly has no linked context), or the
+    fact itself is not yet visible as of `as_of` under `mode`
+    (`_fact_visible_at`) -- the review's own "exposed claim IDs must
+    also respect operational-replay timing" finding, fixed at the join
+    itself so no caller can bypass it. The ONE canonical join --
+    `linked_context_claim_ids_for_change_candidate` (this module's own
+    flat-id view) and `thesis_watch.daily_brief`'s own rendered/labeled
+    view both call this, never re-deriving it."""
+    require_timezone_aware("as_of", as_of)
     if change_candidates is None or document_derived_facts is None:
         return None
     candidate = change_candidates.get(candidate_id)
     if candidate is None or candidate.current_state is None:
         return None
-    return document_derived_facts.for_observation_id(candidate.current_state.observation_id)
+    fact = document_derived_facts.for_observation_id(candidate.current_state.observation_id)
+    if fact is None or not _fact_visible_at(fact, as_of=as_of, mode=mode):
+        return None
+    return fact
 
 
 def linked_context_claim_ids_for_change_candidate(
     candidate_id: str, *, change_candidates: Optional[ChangeCandidateRepository],
     document_derived_facts: Optional[DocumentDerivedMetricFactRepository],
+    as_of: dt.datetime, mode: AsOfMode = AsOfMode.RESEARCH,
 ) -> tuple[str, ...]:
     """The flat, PIT-safe id view `AttentionQueueItem` itself carries --
-    see `document_derived_fact_for_change_candidate` for the actual join."""
+    see `document_derived_fact_for_change_candidate` for the actual join
+    and its own mode-aware visibility gate."""
     fact = document_derived_fact_for_change_candidate(
         candidate_id, change_candidates=change_candidates, document_derived_facts=document_derived_facts,
+        as_of=as_of, mode=mode,
     )
     if fact is None:
         return ()
@@ -384,6 +413,7 @@ def attention_queue(
         if signal_type is ThesisWatchSignalType.CHANGE_CANDIDATE:
             context_claim_ids = linked_context_claim_ids_for_change_candidate(
                 signal_id, change_candidates=change_candidates, document_derived_facts=document_derived_facts,
+                as_of=as_of, mode=mode,
             )
 
         items.append(AttentionQueueItem(
