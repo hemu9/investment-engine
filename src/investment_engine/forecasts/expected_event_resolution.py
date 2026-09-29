@@ -56,21 +56,41 @@ is not a deterministic pure function of its inputs the way Thesis
 Watch's own gate is (there is no single "correct" output to enforce
 idempotently), so genuinely new evidence, a later reaffirmation, or an
 explicit correction of an earlier resolution are all legitimate,
-independent, permanent records, never edits. `supersedes_resolution_id`
-(Optional) lets a caller explicitly mark "this corrects that earlier
-one" for audit clarity; `for_event()` returns the full history in
-`as_of_time` order so a reader can always see what was known when,
-including two contradictory resolutions sitting side by side when
-evidence genuinely conflicts -- this module never arbitrates between
-them or silently prefers one.
+independent, permanent records, never edits. `supersedes_resolution_ids`
+(a tuple, possibly empty) lets a caller explicitly mark "this corrects
+that/those earlier one(s)" for audit clarity; `for_event()` returns the
+full history in `as_of_time` order so a reader can always see what was
+known when, including two contradictory resolutions sitting side by
+side when evidence genuinely conflicts -- this module never arbitrates
+between them or silently prefers one.
+
+**Multi-parent convergence (this field was originally
+`supersedes_resolution_id: Optional[str]`, singular).** Branching is
+permitted (`R1 -> R2` and `R1 -> R3`, both citing new evidence that
+disagrees), which correctly produces `AMBIGUOUS`. Under the original
+singular-parent field, once two independent heads existed, NO sequence
+of further single-parent supersessions could ever reduce the head count
+back to one: superseding one head removes it but adds its own successor
+as a replacement head, so the count never drops below two. This was a
+genuine, permanent structural gap (surfaced and documented, not silently
+patched, in the original ExpectedEvent-resolution-lineage-hardening
+task), closed here by making `supersedes_resolution_ids` a tuple: a
+single new resolution may cite two or more competing heads at once and
+explicitly converge them into one authoritative state (`R4` superseding
+`{R2, R3}`). Partial convergence (citing some but not all currently
+competing heads) is allowed and correctly leaves the event `AMBIGUOUS`
+between the new head and whichever head was not cited -- this module
+never infers "the rest must also be resolved" from a partial citation.
+An empty tuple means "does not supersede anything" (a fresh, first
+determination), exactly the old field's `None`.
 
 **Idempotency (identical inputs).** `add()` rejects an exact duplicate
 of `(expected_event_id, sorted evidence_claim_ids,
-resolving_change_candidate_id, result)` -- asserting the identical
-determination from the identical evidence a second time is a no-op, not
-a new fact. A different evidence set, a different result, or an
-explicit `supersedes_resolution_id` all produce a genuinely new,
-independent record.
+resolving_change_candidate_id, result, sorted supersedes_resolution_ids)`
+-- asserting the identical determination from the identical evidence a
+second time is a no-op, not a new fact. A different evidence set, a
+different result, or an explicit `supersedes_resolution_ids` all produce
+a genuinely new, independent record.
 """
 
 from __future__ import annotations
@@ -116,7 +136,7 @@ class ExpectedEventResolution:
 
     resolution_id: str
     expected_event_id: str
-    supersedes_resolution_id: Optional[str]
+    supersedes_resolution_ids: tuple[str, ...]
 
     run_id: str
     methodology_version: str
@@ -136,6 +156,7 @@ class ExpectedEventResolution:
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "evidence_claim_ids", tuple(self.evidence_claim_ids))
+        object.__setattr__(self, "supersedes_resolution_ids", tuple(self.supersedes_resolution_ids))
         _validate_expected_event_resolution_invariants(self)
 
 
@@ -155,7 +176,14 @@ def _validate_expected_event_resolution_invariants(resolution: ExpectedEventReso
 
     _require_non_blank("resolution_id", resolution.resolution_id)
     _require_non_blank("expected_event_id", resolution.expected_event_id)
-    _require_non_blank_optional("supersedes_resolution_id", resolution.supersedes_resolution_id)
+    if any(not p or not p.strip() for p in resolution.supersedes_resolution_ids):
+        raise ValueError("supersedes_resolution_ids must contain only non-empty strings")
+    if len(set(resolution.supersedes_resolution_ids)) != len(resolution.supersedes_resolution_ids):
+        raise ValueError(
+            f"ExpectedEventResolution {resolution.resolution_id!r}: supersedes_resolution_ids contains a duplicate "
+            f"parent id ({resolution.supersedes_resolution_ids!r}) -- citing the same predecessor twice is not a "
+            "second, independent supersession"
+        )
     _require_non_blank("company_id", resolution.company_id)
     _require_non_blank_optional("resolving_change_candidate_id", resolution.resolving_change_candidate_id)
     _require_non_blank("rationale", resolution.rationale)
@@ -173,10 +201,10 @@ def _validate_expected_event_resolution_invariants(resolution: ExpectedEventReso
                 "never justify a non-UNKNOWN result"
             )
 
-    if resolution.supersedes_resolution_id is not None and resolution.supersedes_resolution_id == resolution.resolution_id:
+    if resolution.resolution_id in resolution.supersedes_resolution_ids:
         raise ValueError(
             f"ExpectedEventResolution {resolution.resolution_id!r} cannot supersede itself "
-            f"(supersedes_resolution_id == resolution_id)"
+            f"(resolution_id appears in supersedes_resolution_ids)"
         )
 
 
@@ -191,8 +219,8 @@ class ExpectedEventResolutionRepository(ABC):
     def for_event(self, expected_event_id: str) -> tuple[ExpectedEventResolution, ...]:
         """Full resolution history for one `ExpectedEvent`, ordered by
         `as_of_time` -- may legitimately contain more than one entry
-        (reaffirmation, correction via `supersedes_resolution_id`, or
-        genuinely contradictory evidence); this accessor never picks a
+        (reaffirmation, correction/convergence via `supersedes_resolution_ids`,
+        or genuinely contradictory evidence); this accessor never picks a
         single "current" one for the caller."""
 
 
@@ -222,14 +250,15 @@ class InMemoryExpectedEventResolutionRepository(ExpectedEventResolutionRepositor
 
         natural_key = (
             resolution.expected_event_id, tuple(sorted(resolution.evidence_claim_ids)),
-            resolution.resolving_change_candidate_id, resolution.result, resolution.supersedes_resolution_id,
+            resolution.resolving_change_candidate_id, resolution.result, tuple(sorted(resolution.supersedes_resolution_ids)),
         )
         if natural_key in self._by_natural_key:
             raise ValueError(
                 f"an identical resolution (expected_event_id={resolution.expected_event_id!r}, "
                 f"evidence_claim_ids={sorted(resolution.evidence_claim_ids)}, "
                 f"resolving_change_candidate_id={resolution.resolving_change_candidate_id!r}, "
-                f"result={resolution.result.value}, supersedes_resolution_id={resolution.supersedes_resolution_id!r}) "
+                f"result={resolution.result.value}, "
+                f"supersedes_resolution_ids={sorted(resolution.supersedes_resolution_ids)}) "
                 "already exists -- asserting the identical determination from the identical evidence (and the "
                 "identical supersession claim) a second time is a no-op, not a new fact"
             )
@@ -254,17 +283,17 @@ class InMemoryExpectedEventResolutionRepository(ExpectedEventResolutionRepositor
             dependency_label=f"its referenced ExpectedEvent {event.expected_event_id!r}",
         )
 
-        if resolution.supersedes_resolution_id is not None:
-            predecessor = self._by_id.get(resolution.supersedes_resolution_id)
+        for parent_id in resolution.supersedes_resolution_ids:
+            predecessor = self._by_id.get(parent_id)
             if predecessor is None:
                 raise ValueError(
-                    f"ExpectedEventResolution {resolution.resolution_id!r} references supersedes_resolution_id "
-                    f"{resolution.supersedes_resolution_id!r}, which does not exist"
+                    f"ExpectedEventResolution {resolution.resolution_id!r} references supersedes_resolution_ids "
+                    f"entry {parent_id!r}, which does not exist"
                 )
             if predecessor.expected_event_id != resolution.expected_event_id:
                 raise ValueError(
-                    f"ExpectedEventResolution {resolution.resolution_id!r} references supersedes_resolution_id "
-                    f"{predecessor.resolution_id!r}, which is about a different expected_event_id "
+                    f"ExpectedEventResolution {resolution.resolution_id!r} references supersedes_resolution_ids "
+                    f"entry {predecessor.resolution_id!r}, which is about a different expected_event_id "
                     f"({predecessor.expected_event_id!r} != {resolution.expected_event_id!r})"
                 )
             mismatch = context_association_mismatch_reason(
@@ -404,13 +433,27 @@ def effective_resolution(
     **PIT correctness (select-then-resolve, matching `head_selection.
     select_current_thesis_heads`'s own identical precedent):** filtering
     every resolution to `resolution.as_of_time <= as_of` happens FIRST;
-    "which of these is still a head" (not referenced as
-    `supersedes_resolution_id` by another resolution INSIDE that same
+    "which of these is still a head" (not referenced anywhere in
+    `supersedes_resolution_ids` by another resolution INSIDE that same
     already-filtered set) is computed only within that filtered view. A
     resolution recorded after `as_of` can therefore never make an
     earlier one look superseded in a replay at an earlier time, and a
-    correction only takes effect from the moment it itself becomes
-    knowable, never retroactively.
+    correction/convergence only takes effect from the moment it itself
+    becomes knowable, never retroactively.
+
+    **Active-head derivation (multi-parent).** A PIT-visible resolution
+    is an active head iff no PIT-visible resolution's own
+    `supersedes_resolution_ids` names it -- exactly the same rule as the
+    original singular-parent model, generalized from "referenced by
+    exactly one field" to "referenced anywhere in a tuple." This is what
+    makes convergence possible: one new resolution can name two or more
+    currently-competing heads in its own `supersedes_resolution_ids`,
+    removing all of them as heads at once and leaving only itself. Citing
+    fewer than every competing head (partial convergence) removes only
+    the cited ones -- any head left uncited remains a head, and the event
+    correctly remains `AMBIGUOUS` between the new resolution and that
+    uncited survivor. No insertion-order or timestamp tie-breaking is
+    used anywhere in this derivation.
 
     **Three outcomes, deliberately not collapsed into one:**
 
@@ -421,15 +464,19 @@ def effective_resolution(
       may itself be `EventResolutionStatus.UNKNOWN` (a caller explicitly
       reviewed the event and recorded "still not known," a real,
       terminal-for-now judgment, distinct from `NO_RESOLUTION`'s "no one
-      has looked") or a genuine terminal value.
+      has looked" -- including a convergence resolution that reviews two
+      contradictory heads and honestly concludes only uncertainty is
+      established, not a preference for either side) or a genuine
+      terminal value.
     - `AMBIGUOUS` -- two or more competing, unsuperseded head resolutions
       exist as of `as_of` (e.g. `R1 -> R2` and `R1 -> R3`, both
-      superseding the same predecessor, or two independent resolutions
-      neither of which supersedes the other). Never arbitrated here by
+      superseding the same predecessor; two independent resolutions
+      neither of which supersedes the other; or a partial convergence
+      that left one competing head uncited). Never arbitrated here by
       "latest timestamp wins" or any other implicit tie-break --
       `competing_resolutions` lists every head so a human/caller can
       resolve the conflict explicitly (e.g. by recording a further
-      resolution that supersedes both).
+      resolution that supersedes all of them at once).
     """
     require_timezone_aware("as_of", as_of)
     history = resolutions.for_event(expected_event_id)
@@ -441,7 +488,9 @@ def effective_resolution(
             resolution=None, competing_resolutions=(),
         )
 
-    superseded_ids = {r.supersedes_resolution_id for r in pit_eligible if r.supersedes_resolution_id is not None}
+    superseded_ids: set = set()
+    for r in pit_eligible:
+        superseded_ids.update(r.supersedes_resolution_ids)
     heads = [r for r in pit_eligible if r.resolution_id not in superseded_ids]
 
     if len(heads) == 1:

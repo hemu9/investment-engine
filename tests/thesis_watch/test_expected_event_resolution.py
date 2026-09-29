@@ -72,7 +72,7 @@ class DeadlineAloneInsufficientTests(unittest.TestCase):
     def test_terminal_result_with_no_evidence_at_all_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             ExpectedEventResolution(
-                resolution_id="RES-BAD", expected_event_id="EVT-1", supersedes_resolution_id=None,
+                resolution_id="RES-BAD", expected_event_id="EVT-1", supersedes_resolution_ids=(),
                 **_MODEL_KWARGS, company_id="COMPANY-1", security_id="SEC-1",
                 result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=(), resolving_change_candidate_id=None,
                 rationale="The expected date simply passed.",
@@ -82,7 +82,7 @@ class DeadlineAloneInsufficientTests(unittest.TestCase):
     def test_occurred_with_no_evidence_at_all_is_also_rejected(self) -> None:
         with self.assertRaises(ValueError):
             ExpectedEventResolution(
-                resolution_id="RES-BAD-2", expected_event_id="EVT-1", supersedes_resolution_id=None,
+                resolution_id="RES-BAD-2", expected_event_id="EVT-1", supersedes_resolution_ids=(),
                 **_MODEL_KWARGS, company_id="COMPANY-1", security_id="SEC-1",
                 result=EventResolutionStatus.OCCURRED, evidence_claim_ids=(), resolving_change_candidate_id=None,
                 rationale="It probably happened by now.",
@@ -226,10 +226,10 @@ class SupersessionTests(unittest.TestCase):
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Corrected: the earlier report was mistaken; the line never started.", publicly_available_at=utc(2025, 5, 1))
         corrected = make_resolution(
             bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR,
-            evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 5, 2),
+            evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 5, 2),
         )
 
-        self.assertEqual(corrected.supersedes_resolution_id, "RES-1")
+        self.assertEqual(corrected.supersedes_resolution_ids, ("RES-1",))
         history = bundle["resolutions"].for_event("EVT-1")
         self.assertEqual(len(history), 2)
         # The original, superseded record is untouched -- still OCCURRED, never mutated.
@@ -243,7 +243,7 @@ class SupersessionTests(unittest.TestCase):
         make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 3, 21))
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "text", publicly_available_at=utc(2025, 4, 1))
         with self.assertRaises(ValueError):
-            make_resolution(bundle, "RES-2", expected_event_id="EVT-2", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 4, 2))
+            make_resolution(bundle, "RES-2", expected_event_id="EVT-2", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 4, 2))
 
 
 class SerializationPersistenceTests(unittest.TestCase):
@@ -273,7 +273,7 @@ class SelfSupersessionAndCycleTests(unittest.TestCase):
     def test_self_supersession_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             ExpectedEventResolution(
-                resolution_id="RES-1", expected_event_id="EVT-1", supersedes_resolution_id="RES-1",
+                resolution_id="RES-1", expected_event_id="EVT-1", supersedes_resolution_ids=("RES-1",),
                 **_MODEL_KWARGS, company_id="COMPANY-1", security_id="SEC-1",
                 result=EventResolutionStatus.UNKNOWN, evidence_claim_ids=(), resolving_change_candidate_id=None,
                 rationale="text",
@@ -281,7 +281,7 @@ class SelfSupersessionAndCycleTests(unittest.TestCase):
             )
 
     def test_a_cycle_cannot_be_constructed_through_normal_repository_operations(self) -> None:
-        """A supersedes_resolution_id must already exist in the
+        """Every id named in supersedes_resolution_ids must already exist in the
         repository before it can be referenced (append-only, exactly
         ThesisVersion's own precedent) -- for a cycle R1 -> R2 -> R1 to
         exist, R2 would have to exist before R1 (so R1 can reference it)
@@ -293,7 +293,7 @@ class SelfSupersessionAndCycleTests(unittest.TestCase):
         claim = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 2, 1))
         # RES-2 cannot be built yet (it does not exist), so RES-1 cannot supersede it.
         with self.assertRaises(ValueError):
-            make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), supersedes_resolution_id="RES-2", as_of=utc(2025, 2, 2))
+            make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), supersedes_resolution_ids=("RES-2",), as_of=utc(2025, 2, 2))
 
     def test_predecessor_company_mismatch_is_rejected(self) -> None:
         bundle = new_resolution_bundle()
@@ -302,7 +302,7 @@ class SelfSupersessionAndCycleTests(unittest.TestCase):
         make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 2, 2))
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "text", company_id="OTHER-COMPANY", security_id="OTHER-SEC", publicly_available_at=utc(2025, 3, 1))
         with self.assertRaises(ValueError):
-            make_resolution(bundle, "RES-2", expected_event_id="EVT-1", company_id="OTHER-COMPANY", security_id="OTHER-SEC", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 3, 2))
+            make_resolution(bundle, "RES-2", expected_event_id="EVT-1", company_id="OTHER-COMPANY", security_id="OTHER-SEC", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 3, 2))
 
     def test_superseding_record_must_pit_follow_the_superseded_record(self) -> None:
         bundle = new_resolution_bundle()
@@ -311,7 +311,7 @@ class SelfSupersessionAndCycleTests(unittest.TestCase):
         make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 4, 2))
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "text", publicly_available_at=utc(2025, 1, 5))
         with self.assertRaises(ValueError):
-            make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 1, 6))
+            make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 1, 6))
 
     def test_duplicate_supersession_claim_is_idempotent(self) -> None:
         bundle = new_resolution_bundle()
@@ -319,9 +319,9 @@ class SelfSupersessionAndCycleTests(unittest.TestCase):
         claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 2, 1))
         make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 2, 2))
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "text", publicly_available_at=utc(2025, 3, 1))
-        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 3, 2))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 3, 2))
         with self.assertRaises(ValueError):
-            make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 3, 5))
+            make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 3, 5))
 
 
 class EffectiveResolutionTests(unittest.TestCase):
@@ -349,7 +349,7 @@ class EffectiveResolutionTests(unittest.TestCase):
         claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 2, 1))
         make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 2, 2))
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "text", publicly_available_at=utc(2025, 3, 1))
-        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 3, 2))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 3, 2))
 
         result = effective_resolution("EVT-1", utc(2025, 3, 3), resolutions=bundle["resolutions"])
         self.assertEqual(result.status, EffectiveResolutionStatus.RESOLVED)
@@ -362,8 +362,8 @@ class EffectiveResolutionTests(unittest.TestCase):
         make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN, evidence_claim_ids=("CLAIM-0",), as_of=utc(2025, 1, 6))
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "text", publicly_available_at=utc(2025, 2, 1))
         claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "text", publicly_available_at=utc(2025, 2, 1))
-        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 2, 2))
-        make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.DELAYED, evidence_claim_ids=("CLAIM-3",), supersedes_resolution_id="RES-1", as_of=utc(2025, 2, 2))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 2, 2))
+        make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.DELAYED, evidence_claim_ids=("CLAIM-3",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 2, 2))
 
         result = effective_resolution("EVT-1", utc(2025, 2, 3), resolutions=bundle["resolutions"])
         self.assertEqual(result.status, EffectiveResolutionStatus.AMBIGUOUS)
@@ -376,7 +376,7 @@ class EffectiveResolutionTests(unittest.TestCase):
         claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "text", publicly_available_at=utc(2025, 2, 1))
         make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 2, 2))
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "text", publicly_available_at=utc(2025, 5, 1))
-        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 5, 2))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 5, 2))
 
         t1 = effective_resolution("EVT-1", utc(2025, 3, 1), resolutions=bundle["resolutions"])
         self.assertEqual(t1.status, EffectiveResolutionStatus.RESOLVED)
@@ -395,6 +395,178 @@ class EffectiveResolutionTests(unittest.TestCase):
         result = effective_resolution("EVT-1", utc(2025, 2, 3), resolutions=bundle["resolutions"])
         self.assertEqual(result.status, EffectiveResolutionStatus.RESOLVED)
         self.assertEqual(result.resolution.result, EventResolutionStatus.UNKNOWN)
+
+
+class MultiParentConvergenceTests(unittest.TestCase):
+    """`supersedes_resolution_ids` (a tuple, replacing the original
+    singular `supersedes_resolution_id`) lets one later resolution
+    explicitly converge two or more competing heads into one
+    authoritative state -- the fix for the "no sequence of single-parent
+    supersessions can ever reduce a branched lineage back to one head"
+    limitation surfaced by the prior lineage-hardening slice."""
+
+    def test_two_head_convergence_produces_one_effective_head(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim0 = add_fact_claim(bundle, "CLAIM-0", "DOC-0", "text", publicly_available_at=utc(2025, 1, 5))
+        make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN, evidence_claim_ids=("CLAIM-0",), as_of=utc(2025, 1, 6))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Confirms.", publicly_available_at=utc(2025, 2, 1))
+        claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "Denies.", publicly_available_at=utc(2025, 2, 1))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 2, 2))
+        make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.DELAYED, evidence_claim_ids=("CLAIM-3",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 2, 2))
+        self.assertEqual(effective_resolution("EVT-1", utc(2025, 2, 3), resolutions=bundle["resolutions"]).status, EffectiveResolutionStatus.AMBIGUOUS)
+
+        claim4 = add_fact_claim(bundle, "CLAIM-4", "DOC-4", "Independent audit confirms occurrence; the delay report was stale.", publicly_available_at=utc(2025, 4, 1))
+        make_resolution(
+            bundle, "RES-4", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+            evidence_claim_ids=("CLAIM-4",), supersedes_resolution_ids=("RES-2", "RES-3"), as_of=utc(2025, 4, 2),
+        )
+
+        result = effective_resolution("EVT-1", utc(2025, 4, 3), resolutions=bundle["resolutions"])
+        self.assertEqual(result.status, EffectiveResolutionStatus.RESOLVED)
+        self.assertEqual(result.resolution.resolution_id, "RES-4")
+
+    def test_historical_replay_before_convergence_still_shows_ambiguous(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Confirms.", publicly_available_at=utc(2025, 2, 1))
+        claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "Denies.", publicly_available_at=utc(2025, 2, 1))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 2, 2))
+        make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-3",), as_of=utc(2025, 2, 2))
+        claim4 = add_fact_claim(bundle, "CLAIM-4", "DOC-4", "Resolves the contradiction.", publicly_available_at=utc(2025, 4, 1))
+        make_resolution(
+            bundle, "RES-4", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+            evidence_claim_ids=("CLAIM-4",), supersedes_resolution_ids=("RES-2", "RES-3"), as_of=utc(2025, 4, 2),
+        )
+
+        t1 = effective_resolution("EVT-1", utc(2025, 3, 1), resolutions=bundle["resolutions"])
+        self.assertEqual(t1.status, EffectiveResolutionStatus.AMBIGUOUS)
+        self.assertEqual({r.resolution_id for r in t1.competing_resolutions}, {"RES-2", "RES-3"})
+
+        t2 = effective_resolution("EVT-1", utc(2025, 5, 1), resolutions=bundle["resolutions"])
+        self.assertEqual(t2.status, EffectiveResolutionStatus.RESOLVED)
+        self.assertEqual(t2.resolution.resolution_id, "RES-4")
+
+    def test_partial_convergence_leaves_the_event_ambiguous(self) -> None:
+        """Active heads = {RES-2, RES-3, RES-5}; RES-6 supersedes only
+        {RES-2, RES-3} -- the event must remain AMBIGUOUS between RES-6
+        and the uncited survivor RES-5, never silently treated as resolved."""
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "A.", publicly_available_at=utc(2025, 2, 1))
+        claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "B.", publicly_available_at=utc(2025, 2, 1))
+        claim5 = add_fact_claim(bundle, "CLAIM-5", "DOC-5", "C.", publicly_available_at=utc(2025, 2, 1))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 2, 2))
+        make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-3",), as_of=utc(2025, 2, 2))
+        make_resolution(bundle, "RES-5", expected_event_id="EVT-1", result=EventResolutionStatus.DELAYED, evidence_claim_ids=("CLAIM-5",), as_of=utc(2025, 2, 2))
+
+        claim6 = add_fact_claim(bundle, "CLAIM-6", "DOC-6", "Resolves RES-2 vs RES-3 only.", publicly_available_at=utc(2025, 4, 1))
+        make_resolution(
+            bundle, "RES-6", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+            evidence_claim_ids=("CLAIM-6",), supersedes_resolution_ids=("RES-2", "RES-3"), as_of=utc(2025, 4, 2),
+        )
+
+        result = effective_resolution("EVT-1", utc(2025, 4, 3), resolutions=bundle["resolutions"])
+        self.assertEqual(result.status, EffectiveResolutionStatus.AMBIGUOUS)
+        self.assertEqual({r.resolution_id for r in result.competing_resolutions}, {"RES-5", "RES-6"})
+
+    def test_convergence_citing_a_cross_event_parent_is_rejected(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        make_expected_event(bundle, "EVT-2", subject_id="SUBJECT-2", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "A.", publicly_available_at=utc(2025, 2, 1))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "B.", publicly_available_at=utc(2025, 2, 1))
+        make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 2, 2))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-2", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 2, 2))
+
+        claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "C.", publicly_available_at=utc(2025, 3, 1))
+        with self.assertRaises(ValueError):
+            make_resolution(
+                bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+                evidence_claim_ids=("CLAIM-3",), supersedes_resolution_ids=("RES-1", "RES-2"), as_of=utc(2025, 3, 2),
+            )
+
+    def test_duplicate_parent_id_in_supersedes_resolution_ids_is_rejected(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "A.", publicly_available_at=utc(2025, 2, 1))
+        make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 2, 2))
+
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "B.", publicly_available_at=utc(2025, 3, 1))
+        with self.assertRaises(ValueError):
+            make_resolution(
+                bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+                evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1", "RES-1"), as_of=utc(2025, 3, 2),
+            )
+
+    def test_self_reference_among_multiple_parents_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            ExpectedEventResolution(
+                resolution_id="RES-1", expected_event_id="EVT-1", supersedes_resolution_ids=("RES-OTHER", "RES-1"),
+                **_MODEL_KWARGS, company_id="COMPANY-1", security_id="SEC-1",
+                result=EventResolutionStatus.UNKNOWN, evidence_claim_ids=(), resolving_change_candidate_id=None,
+                rationale="text",
+                as_of_time=utc(2025, 2, 1), detected_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
+            )
+
+    def test_a_multi_parent_cycle_cannot_be_constructed_through_normal_repository_operations(self) -> None:
+        """Exactly the same append-only/existence argument as the
+        single-parent cycle test, generalized: one of the cited parents
+        (RES-2) does not exist yet, so the whole convergence record is
+        rejected."""
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "A.", publicly_available_at=utc(2025, 2, 1))
+        make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 2, 2))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "B.", publicly_available_at=utc(2025, 3, 1))
+        with self.assertRaises(ValueError):
+            make_resolution(
+                bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+                evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1", "RES-2"), as_of=utc(2025, 3, 2),
+            )
+
+    def test_unknown_convergence_of_two_conflicting_heads_is_a_legitimate_reviewed_state(self) -> None:
+        """Evidence establishes only that the two prior determinations
+        conflict, not which one is correct -- converging into an explicit
+        UNKNOWN is a real, reviewed-but-unresolved state, distinct from
+        AMBIGUOUS (the ambiguity has been reviewed and honestly found
+        unresolvable, not merely left uninspected) and distinct from
+        NO_RESOLUTION."""
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "A.", publicly_available_at=utc(2025, 2, 1))
+        claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "B.", publicly_available_at=utc(2025, 2, 1))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 2, 2))
+        make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-3",), as_of=utc(2025, 2, 2))
+
+        make_resolution(
+            bundle, "RES-4", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN,
+            supersedes_resolution_ids=("RES-2", "RES-3"), as_of=utc(2025, 4, 2),
+        )
+
+        result = effective_resolution("EVT-1", utc(2025, 4, 3), resolutions=bundle["resolutions"])
+        self.assertEqual(result.status, EffectiveResolutionStatus.RESOLVED)
+        self.assertEqual(result.resolution.resolution_id, "RES-4")
+        self.assertEqual(result.resolution.result, EventResolutionStatus.UNKNOWN)
+
+    def test_no_mutation_of_superseded_records_on_convergence(self) -> None:
+        bundle = new_resolution_bundle()
+        make_expected_event(bundle, "EVT-1", as_of=utc(2025, 1, 1), expected_date=utc(2025, 3, 15))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "A.", publicly_available_at=utc(2025, 2, 1))
+        claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "B.", publicly_available_at=utc(2025, 2, 1))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 2, 2))
+        make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-3",), as_of=utc(2025, 2, 2))
+        claim4 = add_fact_claim(bundle, "CLAIM-4", "DOC-4", "C.", publicly_available_at=utc(2025, 4, 1))
+        make_resolution(
+            bundle, "RES-4", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+            evidence_claim_ids=("CLAIM-4",), supersedes_resolution_ids=("RES-2", "RES-3"), as_of=utc(2025, 4, 2),
+        )
+
+        self.assertEqual(bundle["resolutions"].get("RES-2").result, EventResolutionStatus.OCCURRED)
+        self.assertEqual(bundle["resolutions"].get("RES-3").result, EventResolutionStatus.FAILED_TO_OCCUR)
+        self.assertEqual(bundle["resolutions"].get("RES-2").supersedes_resolution_ids, ())
+        self.assertEqual(bundle["resolutions"].get("RES-3").supersedes_resolution_ids, ())
+        self.assertEqual(len(bundle["resolutions"].for_event("EVT-1")), 3)
 
 
 if __name__ == "__main__":

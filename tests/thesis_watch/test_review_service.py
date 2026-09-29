@@ -51,7 +51,7 @@ class SupersessionViaServiceTests(unittest.TestCase):
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Corrected: never actually started.", publicly_available_at=utc(2025, 8, 1))
         second_outcome = bundle["review_service"].record_expected_event_resolution(
             resolution_id="RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR,
-            evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", rationale="Correction based on new information.",
+            evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), rationale="Correction based on new information.",
             as_of_time=utc(2025, 8, 2), detected_at=utc(2025, 8, 2), ingested_at=utc(2025, 8, 2), recorded_at=utc(2025, 8, 2),
             **_SERVICE_KWARGS,
         )
@@ -79,8 +79,8 @@ class AmbiguousViaServiceTests(unittest.TestCase):
         make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN, evidence_claim_ids=("CLAIM-0",), as_of=utc(2025, 3, 2))
         claim_confirms = add_fact_claim(bundle, "CLAIM-CONFIRMS", "DOC-CONFIRMS", "Confirms.", publicly_available_at=utc(2025, 6, 5))
         claim_denies = add_fact_claim(bundle, "CLAIM-DENIES", "DOC-DENIES", "Denies.", publicly_available_at=utc(2025, 6, 6))
-        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-CONFIRMS",), supersedes_resolution_id="RES-1", as_of=utc(2025, 6, 7))
-        make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-DENIES",), supersedes_resolution_id="RES-1", as_of=utc(2025, 6, 7))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-CONFIRMS",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 6, 7))
+        make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-DENIES",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 6, 7))
         # Confirmed ambiguous BEFORE the service is asked to do anything further.
         from investment_engine.forecasts import effective_resolution
         self.assertEqual(effective_resolution("EVT-1", utc(2025, 6, 8), resolutions=bundle["resolutions"]).status, EffectiveResolutionStatus.AMBIGUOUS)
@@ -89,7 +89,7 @@ class AmbiguousViaServiceTests(unittest.TestCase):
         claim4 = add_fact_claim(bundle, "CLAIM-4", "DOC-4", "Further review, still contested.", publicly_available_at=utc(2025, 7, 1))
         outcome = bundle["review_service"].record_expected_event_resolution(
             resolution_id="RES-4", expected_event_id="EVT-1", result=EventResolutionStatus.UNKNOWN,
-            evidence_claim_ids=("CLAIM-4",), supersedes_resolution_id="RES-2", rationale="Reviewed further; still contested against RES-3.",
+            evidence_claim_ids=("CLAIM-4",), supersedes_resolution_ids=("RES-2",), rationale="Reviewed further; still contested against RES-3.",
             as_of_time=utc(2025, 7, 2), detected_at=utc(2025, 7, 2), ingested_at=utc(2025, 7, 2), recorded_at=utc(2025, 7, 2),
             **_SERVICE_KWARGS,
         )

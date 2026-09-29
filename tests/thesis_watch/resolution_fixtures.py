@@ -60,14 +60,14 @@ def new_resolution_bundle():
 def make_resolution(
     bundle, resolution_id: str, *, expected_event_id: str, result: EventResolutionStatus,
     evidence_claim_ids: tuple[str, ...] = (), resolving_change_candidate_id: Optional[str] = None,
-    supersedes_resolution_id: Optional[str] = None,
+    supersedes_resolution_ids: tuple[str, ...] = (),
     company_id: str = "COMPANY-1", security_id: Optional[str] = "SEC-1",
     rationale: str = "Fixture-generated rationale citing the evidence above.",
     as_of: dt.datetime, **overrides,
 ) -> ExpectedEventResolution:
     defaults = dict(
         resolution_id=resolution_id, expected_event_id=expected_event_id,
-        supersedes_resolution_id=supersedes_resolution_id,
+        supersedes_resolution_ids=supersedes_resolution_ids,
         run_id="fixture-run", methodology_version="methodology_v2.2",
         company_id=company_id, security_id=security_id,
         result=result, evidence_claim_ids=evidence_claim_ids, resolving_change_candidate_id=resolving_change_candidate_id,

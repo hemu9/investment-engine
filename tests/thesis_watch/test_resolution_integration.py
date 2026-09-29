@@ -94,7 +94,7 @@ class Case2SupersessionTests(unittest.TestCase):
         claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Corrected: the line never actually started.", publicly_available_at=utc(2025, 8, 1))
         corrected = make_resolution(
             bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR,
-            evidence_claim_ids=("CLAIM-2",), supersedes_resolution_id="RES-1", as_of=utc(2025, 8, 2),
+            evidence_claim_ids=("CLAIM-2",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 8, 2),
         )
         second_evaluations = _evaluate(bundle, "EVT-1", as_of=utc(2025, 8, 3))
 
@@ -121,8 +121,8 @@ class Case3ConflictingBranchTests(unittest.TestCase):
 
         claim_confirms = add_fact_claim(bundle, "CLAIM-CONFIRMS", "DOC-CONFIRMS", "Site visit confirms operational.", publicly_available_at=utc(2025, 6, 5))
         claim_denies = add_fact_claim(bundle, "CLAIM-DENIES", "DOC-DENIES", "Supplier contact states it has not started.", publicly_available_at=utc(2025, 6, 6))
-        r2 = make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-CONFIRMS",), supersedes_resolution_id="RES-1", as_of=utc(2025, 6, 7))
-        r3 = make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-DENIES",), supersedes_resolution_id="RES-1", as_of=utc(2025, 6, 7))
+        r2 = make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-CONFIRMS",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 6, 7))
+        r3 = make_resolution(bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-DENIES",), supersedes_resolution_ids=("RES-1",), as_of=utc(2025, 6, 7))
 
         from investment_engine.forecasts import EffectiveResolutionStatus, effective_resolution
         effective = effective_resolution("EVT-1", utc(2025, 6, 8), resolutions=bundle["resolutions"])
@@ -143,7 +143,7 @@ class Case4InvalidCrossEventSupersessionTests(unittest.TestCase):
 
         claim_a = add_fact_claim(bundle, "CLAIM-A", "DOC-A", "text", publicly_available_at=utc(2025, 4, 1))
         with self.assertRaises(ValueError):
-            make_resolution(bundle, "RES-A", expected_event_id="EVT-A", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-A",), supersedes_resolution_id="RES-B", as_of=utc(2025, 4, 2))
+            make_resolution(bundle, "RES-A", expected_event_id="EVT-A", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-A",), supersedes_resolution_ids=("RES-B",), as_of=utc(2025, 4, 2))
 
 
 class Case5UnknownReviewTests(unittest.TestCase):
@@ -183,7 +183,7 @@ class Case6ThesisWatchExactlyOnceTests(unittest.TestCase):
 class Case7AmbiguousResolutionTests(unittest.TestCase):
     def test_no_signal_from_two_independent_unrelated_resolutions_neither_superseding(self) -> None:
         """Two resolutions for the same event, neither referencing the
-        other via supersedes_resolution_id at all -- both are heads,
+        other via supersedes_resolution_ids at all -- both are heads,
         hence AMBIGUOUS, hence no signal."""
         bundle = new_resolution_bundle()
         thesis, _ = build_grounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
@@ -195,6 +195,43 @@ class Case7AmbiguousResolutionTests(unittest.TestCase):
 
         evaluations = _evaluate(bundle, "EVT-1", as_of=utc(2025, 6, 8))
         self.assertEqual(evaluations, ())
+
+
+class Case8ConvergenceThesisWatchTests(unittest.TestCase):
+    """A multi-parent convergence resolution (this task's own new
+    capability) is, from Thesis Watch's point of view, just another
+    real, non-UNKNOWN effective resolution -- it flows through the
+    unchanged `evaluate_resolution` exactly once/idempotently, and the
+    two prior, now-superseded evaluations (there are none here, since
+    the ambiguous heads never independently qualified) are never
+    retracted."""
+
+    def test_convergence_resolution_triggers_thesis_watch_exactly_once(self) -> None:
+        bundle = new_resolution_bundle()
+        thesis, _ = build_grounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
+        make_expected_event(bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirms.", publicly_available_at=utc(2025, 6, 5))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Denies.", publicly_available_at=utc(2025, 6, 6))
+        make_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 7))
+        make_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 6, 7))
+
+        # Ambiguous as of now -- no signal.
+        self.assertEqual(_evaluate(bundle, "EVT-1", as_of=utc(2025, 6, 8)), ())
+
+        claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "Independent audit confirms occurrence.", publicly_available_at=utc(2025, 7, 1))
+        make_resolution(
+            bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+            evidence_claim_ids=("CLAIM-3",), supersedes_resolution_ids=("RES-1", "RES-2"), as_of=utc(2025, 7, 2),
+        )
+
+        first = _evaluate(bundle, "EVT-1", as_of=utc(2025, 7, 3))
+        second = _evaluate(bundle, "EVT-1", as_of=utc(2025, 7, 4))
+        self.assertEqual(len(first), 1)
+        self.assertEqual(first, second)
+        self.assertEqual(first[0].result, ThesisWatchOutcome.TRIGGER_REEVALUATION)
+
+        # Historical replay before the convergence remains ambiguous -- no retroactive signal.
+        self.assertEqual(_evaluate(bundle, "EVT-1", as_of=utc(2025, 6, 8)), ())
 
 
 class NoScenarioSetScopeTests(unittest.TestCase):

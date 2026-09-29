@@ -89,23 +89,18 @@ class Case2RequiredAssumptionClosureTests(unittest.TestCase):
 
 
 class Case3AmbiguousExpectedEventTests(unittest.TestCase):
-    """NOTE on closure mechanism: `effective_resolution()`'s own lineage
-    model (built in the prior "harden resolution lineage" slice) uses
-    single-parent `supersedes_resolution_id` -- once two independent
-    branches exist (two heads), no sequence of further single-parent
-    supersessions can ever reduce the head count back to one (superseding
-    one branch removes it but adds its own successor as a new head,
-    leaving the count unchanged). This is a genuine, pre-existing
-    structural property of that lineage model, not something this
-    narrow §31 slice invents or should silently work around by adding
-    a multi-parent supersession concept (that would be a change to the
-    resolution-lineage methodology, out of this task's own scope). The
-    achievable, honest closure path this module actually supports is the
-    SAME one `attention_queue()`'s own `ADDRESSED` classification already
-    uses: once the affected `ThesisVersion` is itself superseded by a
-    newer one, the ambiguity is no longer presented as an open research
-    question (it is simply no longer surfaced at all, exactly like an
-    `ADDRESSED` attention item produces no question either)."""
+    """Two closure mechanisms are exercised: (1) a later
+    `ExpectedEventResolution` whose own `supersedes_resolution_ids`
+    explicitly cites both competing heads at once (multi-parent
+    convergence, added by the "fix the resolution-lineage limitation"
+    task -- `effective_resolution()` then reports `RESOLVED`, and this
+    module's `AMBIGUOUS_EXPECTED_EVENT_RESOLUTION` source stops matching
+    with zero source-specific closure logic, since it only composes
+    `attention_queue()`'s own fresh re-derivation); and (2) the affected
+    `ThesisVersion` itself being superseded by a newer one, exactly
+    `attention_queue()`'s own `ADDRESSED` classification -- unchanged
+    from before, still the right closure path when no convergence
+    evidence exists yet."""
 
     def test_ambiguous_event_produces_a_question(self) -> None:
         bundle = new_attention_queue_bundle()
@@ -140,6 +135,59 @@ class Case3AmbiguousExpectedEventTests(unittest.TestCase):
 
         questions_after = _queue(bundle, as_of=utc(2025, 7, 2))
         self.assertEqual(questions_after, ())
+
+    def test_ambiguous_question_closes_once_a_convergence_resolution_is_recorded(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis = build_ungrounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
+        import tests.thesis_watch.attention_queue_fixtures as fx
+        fx.make_expected_event(bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirms.", publicly_available_at=utc(2025, 6, 5))
+        record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Denies.", publicly_available_at=utc(2025, 6, 7))
+        record_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 6, 7))
+
+        self.assertEqual(len(_queue(bundle, as_of=utc(2025, 6, 8))), 1)
+
+        # A later resolution, citing evidence that resolves the contradiction, converges both
+        # competing heads (RES-1, RES-2) into one authoritative state -- no ThesisVersion supersession needed.
+        claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "Independent audit confirms the milestone occurred; the earlier denial was based on stale data.", publicly_available_at=utc(2025, 8, 1))
+        record_resolution(
+            bundle, "RES-3", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+            evidence_claim_ids=("CLAIM-3",), supersedes_resolution_ids=("RES-1", "RES-2"), as_of=utc(2025, 8, 2),
+        )
+
+        questions_after = _queue(bundle, as_of=utc(2025, 8, 3))
+        self.assertEqual(questions_after, ())
+
+        # Historical replay before the convergence still shows the ambiguity as open.
+        questions_replay = _queue(bundle, as_of=utc(2025, 6, 8))
+        self.assertEqual(len(questions_replay), 1)
+
+    def test_partial_convergence_leaves_the_question_open(self) -> None:
+        """Three competing heads; a new resolution converges only two of
+        them -- the event must remain AMBIGUOUS (between the new
+        resolution and the uncited survivor), so the question must
+        remain open."""
+        bundle = new_attention_queue_bundle()
+        thesis = build_ungrounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
+        import tests.thesis_watch.attention_queue_fixtures as fx
+        fx.make_expected_event(bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirms.", publicly_available_at=utc(2025, 6, 5))
+        record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Denies.", publicly_available_at=utc(2025, 6, 7))
+        record_resolution(bundle, "RES-2", expected_event_id="EVT-1", result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",), as_of=utc(2025, 6, 7))
+        claim3 = add_fact_claim(bundle, "CLAIM-3", "DOC-3", "Delays.", publicly_available_at=utc(2025, 6, 7))
+        record_resolution(bundle, "RES-5", expected_event_id="EVT-1", result=EventResolutionStatus.DELAYED, evidence_claim_ids=("CLAIM-3",), as_of=utc(2025, 6, 7))
+
+        claim4 = add_fact_claim(bundle, "CLAIM-4", "DOC-4", "Resolves RES-1 vs RES-2 only.", publicly_available_at=utc(2025, 8, 1))
+        record_resolution(
+            bundle, "RES-6", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+            evidence_claim_ids=("CLAIM-4",), supersedes_resolution_ids=("RES-1", "RES-2"), as_of=utc(2025, 8, 2),
+        )
+
+        questions_after = _queue(bundle, as_of=utc(2025, 8, 3))
+        self.assertEqual(len(questions_after), 1)
+        self.assertEqual(questions_after[0].source_type, ResearchQuestionSourceType.AMBIGUOUS_EXPECTED_EVENT_RESOLUTION)
 
 
 class Case4UnknownRelevanceTests(unittest.TestCase):
