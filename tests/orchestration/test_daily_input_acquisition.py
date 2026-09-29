@@ -45,7 +45,6 @@ from tests.orchestration.fixtures import (
 )
 from tests.point_in_time.test_market_data import (
     REAL_ACCEPTED_AT,
-    REAL_DILUTED_SHARES_ANNUAL_AND_QUARTERLY_RESPONSE,
     REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE,
     REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
     REAL_SMG_REVENUES_STALE_RESPONSE,
@@ -54,6 +53,31 @@ from tests.point_in_time.test_market_data import (
 _MERCK_CIK = 310158
 _SMG_CIK = 825542
 _METRIC_FAMILY = {"REVENUE": ChangeFamily.DEMAND, "DILUTED_SHARES_OUTSTANDING": ChangeFamily.CAPITAL_ALLOCATION}
+
+# Locally-defined, synthetic fixture -- deliberately NOT sourced from
+# tests/point_in_time/test_market_data.py (nothing here traces back to
+# any real filing or to the excluded valuation-lineage commit that once
+# defined an equivalent fixture there). Same shape a real SEC XBRL
+# companyconcept response takes (see FakeXbrlFetcher's own docstring):
+# one ANNUAL-duration fact (364-366 days) and one QUARTER-duration fact
+# (89-92 days) for Merck's WeightedAverageNumberOfDilutedSharesOutstanding
+# tag, matching market_data.py's own period-length classification so
+# Case3 below still routes them to "DILUTED_SHARES_OUTSTANDING" and
+# "DILUTED_SHARES_OUTSTANDING_QUARTERLY" respectively. Accession numbers,
+# dates, and share counts are independently chosen, not derived from any
+# real Merck filing.
+SYNTHETIC_DILUTED_SHARES_ANNUAL_AND_QUARTERLY_RESPONSE = {
+    "cik": _MERCK_CIK, "taxonomy": "us-gaap", "tag": "WeightedAverageNumberOfDilutedSharesOutstanding",
+    "entityName": "Synthetic test fixture -- not a real SEC filing",
+    "units": {"shares": [
+        {"start": "2024-01-01", "end": "2024-12-31", "val": 803000000, "accn": "0001199999-25-000099", "fy": 2024, "fp": "FY", "form": "10-K", "filed": "2025-02-20"},
+        {"start": "2025-04-01", "end": "2025-06-30", "val": 799500000, "accn": "0001199999-25-000155", "fy": 2025, "fp": "Q2", "form": "10-Q", "filed": "2025-08-05"},
+    ]},
+}
+SYNTHETIC_DILUTED_SHARES_ACCEPTED_AT = {
+    "0001199999-25-000099": utc(2025, 2, 20, 21, 0, 0),
+    "0001199999-25-000155": utc(2025, 8, 5, 21, 0, 0),
+}
 
 
 class FakeXbrlFetcher:
@@ -173,9 +197,9 @@ class Case3FilingWithSeveralFactsTests(unittest.TestCase):
         fetcher = FakeXbrlFetcher(
             concept_responses={
                 (_MERCK_CIK, "us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE,
-                (_MERCK_CIK, "us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): REAL_DILUTED_SHARES_ANNUAL_AND_QUARTERLY_RESPONSE,
+                (_MERCK_CIK, "us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"): SYNTHETIC_DILUTED_SHARES_ANNUAL_AND_QUARTERLY_RESPONSE,
             },
-            filing_accepted_at=REAL_ACCEPTED_AT,
+            filing_accepted_at={**REAL_ACCEPTED_AT, **SYNTHETIC_DILUTED_SHARES_ACCEPTED_AT},
         )
 
         result = _assemble(bundle, company_ciks={"MERCK": _MERCK_CIK}, fetcher=fetcher, as_of=utc(2026, 3, 1))
