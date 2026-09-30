@@ -25,11 +25,15 @@ never given a repository, mirroring `ThesisVersionComparison`/
 semantic categories (never a numeric score, and never an implicit
 importance order across categories -- per
 docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md).
-`sort_key` orders purely by recency, with a stable, non-semantic
-tiebreak (`signal_type`, `signal_id`) for an exact timestamp tie --
-lexicographic, transparent, and reproducible by inspection. Decision
-linkage (`AttentionQueueItem.linked_decision_ids`/`decision_linked`) is
-surfaced as metadata only and is never read by `sort_key`.
+`sort_key` orders purely by recency; `(signal_type, signal_id)` are
+mechanical, non-semantic tiebreaks for an exact timestamp tie, and
+`thesis_watch_evaluation_ids` is the final stable, non-semantic tiebreak
+when two distinct-category items for the same signal still tie on all
+three -- lexicographic, transparent, and reproducible by inspection.
+Severity is never a sort input (see "No scoring formula" above).
+Decision linkage (`AttentionQueueItem.linked_decision_ids`/
+`decision_linked`) is surfaced as metadata only and is never read by
+`sort_key`.
 
 **Source selection -- already-structured conclusions only.** This module
 never reads a raw `ResearchClaim`/`ChangeCandidate` directly as a queue
@@ -318,11 +322,14 @@ def attention_queue(
 ) -> tuple[AttentionQueueItem, ...]:
     """Full current queue when `company_id` is `None`; a single
     company's queue otherwise. Deterministic ordering: most recent change
-    first, with a stable `(signal_type, signal_id)` tiebreak for an exact
-    timestamp tie -- a plain lexicographic tuple sort, no numeric score
-    anywhere. Severity and decision linkage are never sort inputs (the
-    four `AttentionSeverity` categories are unranked; decision linkage is
-    metadata only, via `AttentionQueueItem.decision_linked`).
+    first; `(signal_type, signal_id)` are mechanical, non-semantic
+    tiebreaks for an exact timestamp tie, followed by
+    `thesis_watch_evaluation_ids` as the final stable tiebreak when two
+    distinct-category items for the same signal still tie -- a plain
+    lexicographic tuple sort, no numeric score anywhere. Severity and
+    decision linkage are never sort inputs (the four `AttentionSeverity`
+    categories are unranked; decision linkage is metadata only, via
+    `AttentionQueueItem.decision_linked`).
     UNCHANGED by `change_candidates`/`document_derived_facts` being
     supplied -- both are read-only additions that populate
     `AttentionQueueItem.linked_context_claim_ids` alone; neither
