@@ -27,6 +27,13 @@ from investment_engine.evaluation.benchmark_a import (
     compare_benchmark_a_across_cases,
     compare_benchmark_a_to_full_engine,
 )
+from investment_engine.evaluation.validation_selection import (
+    ManifestPopulationMember,
+    ValidationSelectionDraw,
+    ValidationSelectionSample,
+    construct_validation_selection_draw,
+    derive_eligible_population_from_manifest,
+)
 
 __all__ = [
     "JudgmentValue",
@@ -50,4 +57,9 @@ __all__ = [
     "compare_benchmark_a_across_cases",
     "change_candidate_enrichment",
     "case_research_outputs",
+    "ManifestPopulationMember",
+    "ValidationSelectionSample",
+    "ValidationSelectionDraw",
+    "derive_eligible_population_from_manifest",
+    "construct_validation_selection_draw",
 ]
