@@ -344,7 +344,7 @@ def attention_queue(
             if thesis_version_timestamp_for_mode(tv, mode) <= as_of
         })
 
-    groups: dict[tuple[ThesisWatchSignalType, str], dict] = {}
+    groups: dict[tuple[ThesisWatchSignalType, str, AttentionSeverity], dict] = {}
 
     for cid in company_ids:
         all_versions = [
@@ -377,36 +377,35 @@ def attention_queue(
                 else:
                     severity = AttentionSeverity.UNRESOLVED_TRIGGER
 
-                key = (evaluation.signal_type, evaluation.signal_id)
+                # Grouping key includes severity (Finding 1 fix): two simultaneous current
+                # ThesisVersion heads (a documented, legitimate state -- select_current_thesis_heads
+                # explicitly returns "0, 1, or N" heads) can produce genuinely DIFFERENT
+                # ThesisWatchOutcomes for the same signal. Collapsing them into one item under a
+                # single severity previously depended on repository insertion order to break a
+                # recorded_at tie. Now each distinct (signal_type, signal_id, severity) combination
+                # gets its own item -- a signal may legitimately appear in more than one section at
+                # once (e.g. a live category item AND a SUPERSEDED item), never arbitrated by a
+                # category-precedence rule.
+                key = (evaluation.signal_type, evaluation.signal_id, severity)
                 group = groups.setdefault(key, {
                     "company_id": cid, "security_id": tv.security_id,
-                    "evaluations": [], "severities": [],
+                    "evaluations": [],
                 })
                 group["evaluations"].append(evaluation)
-                group["severities"].append(severity)
 
     items: list[AttentionQueueItem] = []
-    for (signal_type, signal_id), group in groups.items():
+    for (signal_type, signal_id, group_severity), group in groups.items():
         evaluations: list[ThesisWatchEvaluation] = group["evaluations"]
-        severities: list[AttentionSeverity] = group["severities"]
-        # Collapses one signal's several per-thesis-version evaluations into one
-        # representative severity/evaluation. SUPERSEDED (evaluated against a thesis
-        # version no longer a current structural head) never wins over a live
-        # evaluation -- a structural currency fact, not an importance judgment. Among
-        # multiple live evaluations for the same signal (a forked lineage's several
-        # current heads independently evaluating the same external signal), the most
-        # recently recorded one wins -- recency, never a severity ranking, per the
-        # approved "four unranked sections" methodology (no AMBIGUOUS_EVIDENCE >
-        # UNRESOLVED_TRIGGER > UNKNOWN_RELEVANCE precedence is encoded anywhere).
-        live_indices = [i for i, s in enumerate(severities) if s is not AttentionSeverity.SUPERSEDED]
-        candidate_indices = live_indices or list(range(len(severities)))
-        best_index = max(candidate_indices, key=lambda i: evaluations[i].recorded_at)
-        group_severity = severities[best_index]
+        # Every evaluation in this group already shares group_severity (the key itself).
+        # Deduplicating multiple evaluations of the same (signal_type, signal_id, severity) still
+        # happens here exactly as before -- only the representative-selection tie-break is purely
+        # non-semantic now (recorded_at, then the evaluation's own stable id): there is no more
+        # SUPERSEDED-vs-live distinction to arbitrate within one, now-homogeneous group.
+        best_index = max(range(len(evaluations)), key=lambda i: (evaluations[i].recorded_at, evaluations[i].thesis_watch_evaluation_id))
         representative = evaluations[best_index]
 
-        addressed_thesis_ids = tuple(sorted({e.thesis_version_id for e, s in zip(evaluations, severities) if s is AttentionSeverity.SUPERSEDED}))
-        active_thesis_ids = tuple(sorted({e.thesis_version_id for e, s in zip(evaluations, severities) if s is not AttentionSeverity.SUPERSEDED}))
-        affected_thesis_ids = active_thesis_ids or addressed_thesis_ids
+        affected_thesis_ids = tuple(sorted({e.thesis_version_id for e in evaluations}))
+        superseded_thesis_version_ids = affected_thesis_ids if group_severity is AttentionSeverity.SUPERSEDED else ()
 
         linked_decision_ids: set = set()
         linked_context_ids: set = set()
@@ -425,7 +424,14 @@ def attention_queue(
             if original_event_id is not None and resolutions is not None:
                 competing = effective_resolution(original_event_id, as_of, resolutions=resolutions, mode=mode).competing_resolutions
                 if competing:
-                    most_recent_change_at = max(most_recent_change_at, max(r.as_of_time for r in competing))
+                    # Finding 2 fix: this previously always read r.as_of_time regardless of mode,
+                    # even though effective_resolution(..., mode=mode) just above is already
+                    # correct. Same RESEARCH->as_of_time / OPERATIONAL_REPLAY->recorded_at mapping,
+                    # inline (matching effective_resolution()'s own internal dispatch).
+                    most_recent_change_at = max(
+                        most_recent_change_at,
+                        max((r.as_of_time if mode is AsOfMode.RESEARCH else r.recorded_at) for r in competing),
+                    )
 
         context_claim_ids: tuple[str, ...] = ()
         if signal_type is ThesisWatchSignalType.CHANGE_CANDIDATE:
@@ -441,7 +447,7 @@ def attention_queue(
             affected_thesis_version_ids=affected_thesis_ids,
             severity=group_severity,
             reason=_reason_text(signal_type=signal_type, reason_code=representative.reason_code, severity=group_severity),
-            superseded_thesis_version_ids=addressed_thesis_ids,
+            superseded_thesis_version_ids=superseded_thesis_version_ids,
             linked_decision_ids=tuple(sorted(linked_decision_ids)),
             linked_decision_thesis_context_ids=tuple(sorted(linked_context_ids)),
             first_detected_at=first_detected_at, most_recent_change_at=most_recent_change_at,

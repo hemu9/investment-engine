@@ -17,11 +17,12 @@ The presentation/prioritization layer surfacing `ThesisWatchEvaluation` records 
    - `UNKNOWN_RELEVANCE`: `"Determine whether this signal is relevant to the thesis."`
    - `AMBIGUOUS_EVIDENCE`: `"Review the competing resolutions of this expected event before treating it as settled."`
    - `SUPERSEDED`: no generated next-step text.
-6. **Grouping:** `(signal_type, signal_id)`.
+6. **Grouping:** `(signal_type, signal_id, semantic_category)` — one item per distinct combination, not per `(signal_type, signal_id)` alone. Two simultaneous current `ThesisVersion` heads (a documented, legitimate state) can produce genuinely different categories for the same signal; when they do, that signal legitimately appears in more than one section at once. This is never arbitrated by a category-precedence rule — there is no ranking among `UNRESOLVED_TRIGGER`/`UNKNOWN_RELEVANCE`/`AMBIGUOUS_EVIDENCE`/`SUPERSEDED` to break a tie with. Multiple evaluations that land in the *same* category for the same signal are still deduplicated into one item, using only non-semantic, deterministic tie-breaking (recency, then a stable id) to pick a representative for the rendered reason text.
 7. **Linked explanatory/contradictory context** may be surfaced; it must never affect category or ordering absent a future methodology change.
 8. **`holdings_only`:** opt-in presentation filtering only; unscoped view remains the default; never alters severity or ordering.
 9. **`AMBIGUOUS_EVIDENCE`** relies on `EffectiveResolutionStatus.AMBIGUOUS` (`docs/METHOD_CHANGE_RFC_EXPECTED_EVENT_RESOLUTION_LEDGER.md`) for `EXPECTED_EVENT`-sourced signals. The Attention layer consumes this derived structural fact; it does not independently re-derive resolution ambiguity.
 10. **Daily orchestrator:** remains `SHADOW_ONLY` pending: this methodology implemented as approved; the correctness-fix queue applied; tests passing; representative historical/real cases evaluated; a separate, explicit promotion approval.
+11. **Discovery-universe scope (clarification, not new methodology).** An explicit, caller-supplied `company_ids` is an exact override/subset for scoped execution (e.g. a one-company historical replay) — it replaces the default universe entirely, it is never additive to it. This is distinct from the separate, already-approved architectural rule that portfolio holdings may expand the *default* universe only through an explicit opt-in.
 
 ## Non-goals
 

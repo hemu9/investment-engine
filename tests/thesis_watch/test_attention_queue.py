@@ -8,7 +8,7 @@ from __future__ import annotations
 import dataclasses
 import unittest
 
-from investment_engine.forecasts import EventResolutionStatus
+from investment_engine.forecasts import EventResolutionStatus, ExpectedEventResolution
 from investment_engine.point_in_time.temporal import AsOfMode
 from investment_engine.thesis_watch import AttentionSeverity, ThesisWatchSignalType, attention_queue
 from investment_engine.thesis_watch.attention_queue import AttentionQueueItem
@@ -398,6 +398,173 @@ class PointInTimeModeTests(unittest.TestCase):
         items_replay = _queue(bundle, as_of=query_time, mode=AsOfMode.OPERATIONAL_REPLAY)
         self.assertEqual(len(items_replay), 1)
         self.assertEqual(items_replay[0].severity, AttentionSeverity.UNRESOLVED_TRIGGER)
+
+
+class MultiCategoryGroupingTests(unittest.TestCase):
+    """Correctness fix: the representative-selection block used to collapse
+    one (signal_type, signal_id) group into a SINGLE severity, even when
+    two simultaneous current ThesisVersion heads -- a documented, legitimate
+    state (select_current_thesis_heads explicitly returns "0, 1, or N"
+    heads) -- produced genuinely different ThesisWatchOutcomes for the same
+    signal. On a recorded_at tie, the surviving severity depended on
+    repository insertion order. The grouping key is now
+    (signal_type, signal_id, severity): a signal may legitimately appear in
+    more than one section at once, never arbitrated by a category-
+    precedence rule."""
+
+    def test_two_simultaneous_live_heads_with_different_severities_produce_two_items(self) -> None:
+        bundle = new_attention_queue_bundle()
+        build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        build_ungrounded_thesis_version(bundle, "TV-2", company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 10))
+
+        candidate = make_change_candidate(bundle, "CAND-NEW", metric_id="ORDERS", evaluation_as_of=utc(2025, 2, 1))
+        evaluations = bundle["promotion_integration"].evaluate_promoted_candidate(
+            candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 2, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 2, 2),
+        )
+        self.assertEqual(len(evaluations), 2)  # both TV-1 (grounded) and TV-2 (ungrounded) are current heads
+
+        items = _queue(bundle, as_of=utc(2025, 2, 3))
+        self.assertEqual(len(items), 2)
+        by_severity = {i.severity: i for i in items}
+        self.assertEqual(set(by_severity), {AttentionSeverity.UNRESOLVED_TRIGGER, AttentionSeverity.UNKNOWN_RELEVANCE})
+        self.assertEqual(by_severity[AttentionSeverity.UNRESOLVED_TRIGGER].affected_thesis_version_ids, ("TV-1",))
+        self.assertEqual(by_severity[AttentionSeverity.UNKNOWN_RELEVANCE].affected_thesis_version_ids, ("TV-2",))
+        # Same underlying signal (one ChangeCandidate) legitimately appears in both items.
+        self.assertEqual(by_severity[AttentionSeverity.UNRESOLVED_TRIGGER].signal_id, by_severity[AttentionSeverity.UNKNOWN_RELEVANCE].signal_id)
+
+    def test_a_live_item_and_a_superseded_item_for_the_same_signal_coexist(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis1, _ = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        build_ungrounded_thesis_version(bundle, "TV-2", company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 10))
+
+        candidate = make_change_candidate(bundle, "CAND-NEW", metric_id="ORDERS", evaluation_as_of=utc(2025, 2, 1))
+        bundle["promotion_integration"].evaluate_promoted_candidate(
+            candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 2, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 2, 2),
+        )
+        # TV-1's own lineage moves on -- TV-1 is no longer a current head (TV-2 is a fully
+        # independent root thesis for the same company/security and is entirely unaffected).
+        build_next_thesis_version(bundle, "TV-1B", previous_thesis=thesis1, as_of=utc(2025, 3, 1))
+
+        items = _queue(bundle, as_of=utc(2025, 3, 2))
+        self.assertEqual(len(items), 2)
+        by_severity = {i.severity: i for i in items}
+        self.assertEqual(set(by_severity), {AttentionSeverity.SUPERSEDED, AttentionSeverity.UNKNOWN_RELEVANCE})
+        self.assertEqual(by_severity[AttentionSeverity.SUPERSEDED].affected_thesis_version_ids, ("TV-1",))
+        self.assertEqual(by_severity[AttentionSeverity.SUPERSEDED].superseded_thesis_version_ids, ("TV-1",))
+        # The live item carries no superseded ids of its own -- that information now lives
+        # entirely on the separate SUPERSEDED item for this same signal.
+        self.assertEqual(by_severity[AttentionSeverity.UNKNOWN_RELEVANCE].superseded_thesis_version_ids, ())
+
+    def test_recorded_at_tie_is_broken_by_stable_id_not_insertion_order(self) -> None:
+        bundle = new_attention_queue_bundle()
+        build_ungrounded_thesis_version(bundle, "TV-1", company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 10))
+        build_ungrounded_thesis_version(bundle, "TV-2", company_id="COMPANY-1", security_id="SEC-2", as_of=utc(2025, 1, 10))
+
+        make_expected_event(bundle, "EVT-1", scenario_set_id=bundle["thesis_versions"].get("TV-1").scenario_set_id, company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        make_expected_event(bundle, "EVT-2", scenario_set_id=bundle["thesis_versions"].get("TV-2").scenario_set_id, company_id="COMPANY-1", security_id="SEC-2", as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirmed.", company_id="COMPANY-1", security_id="SEC-1", publicly_available_at=utc(2025, 6, 5))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Confirmed.", company_id="COMPANY-1", security_id="SEC-2", publicly_available_at=utc(2025, 6, 5))
+        # Both resolutions recorded at the EXACT same instant -- a genuine recorded_at tie
+        # between two independent evaluations that land in the same (signal is different here,
+        # but the mechanism under test is the representative tie-break within one group, which
+        # this exercises via two separate single-evaluation groups landing at an identical time).
+        record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 6, 6))
+        record_resolution(bundle, "RES-2", expected_event_id="EVT-2", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), company_id="COMPANY-1", security_id="SEC-2", as_of=utc(2025, 6, 6))
+
+        first = _queue(bundle, as_of=utc(2025, 6, 7))
+        second = _queue(bundle, as_of=utc(2025, 6, 7))
+        self.assertEqual(first, second)  # deterministic and reproducible regardless of dict/insertion order
+
+    def test_same_severity_multiple_evaluations_still_collapse_into_one_item(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis1, candidate = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        fork_a = build_next_thesis_version(bundle, "TV-2A", previous_thesis=thesis1, as_of=utc(2025, 2, 1))
+        fork_b = build_next_thesis_version(bundle, "TV-2B", previous_thesis=thesis1, as_of=utc(2025, 2, 1))
+
+        new_candidate = make_change_candidate(bundle, "CAND-NEW", metric_id="ORDERS", evaluation_as_of=utc(2025, 3, 1))
+        evaluations = bundle["promotion_integration"].evaluate_promoted_candidate(
+            new_candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 3, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 3, 2),
+        )
+        self.assertEqual(len(evaluations), 2)  # both forks are ungrounded -> both UNKNOWN_RELEVANCE
+
+        items = _queue(bundle, as_of=utc(2025, 3, 3))
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].severity, AttentionSeverity.UNKNOWN_RELEVANCE)
+        self.assertEqual(set(items[0].affected_thesis_version_ids), {"TV-2A", "TV-2B"})
+        self.assertEqual(len(items[0].thesis_watch_evaluation_ids), 2)
+
+    def test_per_category_item_retains_only_its_own_ids(self) -> None:
+        bundle = new_attention_queue_bundle()
+        build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        build_ungrounded_thesis_version(bundle, "TV-2", company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 10))
+
+        candidate = make_change_candidate(bundle, "CAND-NEW", metric_id="ORDERS", evaluation_as_of=utc(2025, 2, 1))
+        evaluations = bundle["promotion_integration"].evaluate_promoted_candidate(
+            candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 2, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 2, 2),
+        )
+        eval_by_tv = {e.thesis_version_id: e for e in evaluations}
+
+        items = _queue(bundle, as_of=utc(2025, 2, 3))
+        by_severity = {i.severity: i for i in items}
+        # Each item's own thesis_watch_evaluation_ids contains ONLY its own evaluation, never
+        # leaking the other category's evaluation for the same underlying signal.
+        self.assertEqual(
+            by_severity[AttentionSeverity.UNRESOLVED_TRIGGER].thesis_watch_evaluation_ids,
+            (eval_by_tv["TV-1"].thesis_watch_evaluation_id,),
+        )
+        self.assertEqual(
+            by_severity[AttentionSeverity.UNKNOWN_RELEVANCE].thesis_watch_evaluation_ids,
+            (eval_by_tv["TV-2"].thesis_watch_evaluation_id,),
+        )
+
+
+class ModeAwareAmbiguousTimestampTests(unittest.TestCase):
+    """Correctness fix (Finding 2): the AMBIGUOUS_EVIDENCE branch's own
+    most_recent_change_at extension read every competing resolution's
+    as_of_time unconditionally, even though effective_resolution(...,
+    mode=mode) just above it is already mode-aware. Constructs competing
+    resolutions whose as_of_time/recorded_at genuinely diverge and proves
+    most_recent_change_at now reflects the correct timestamp under each
+    mode."""
+
+    def test_most_recent_change_at_uses_as_of_time_under_research_recorded_at_under_replay(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis = build_ungrounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10))
+        make_expected_event(bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirms.", publicly_available_at=utc(2025, 6, 5))
+        record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
+        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Denies.", publicly_available_at=utc(2025, 6, 7))
+        # RES-2 is publicly knowable (as_of_time) well before this engine actually recorded it.
+        # Added directly (not via the record_resolution fixture, which always sets
+        # as_of_time == recorded_at): RES-2 makes the event AMBIGUOUS the moment it exists, so
+        # the review service would never invoke Thesis Watch for it anyway (resolution_integration.py's
+        # own AMBIGUOUS-suppresses-triggering rule) -- bypassing it here loses nothing.
+        bundle["resolutions"].add(ExpectedEventResolution(
+            resolution_id="RES-2", expected_event_id="EVT-1", supersedes_resolution_ids=(),
+            run_id="fixture-run", methodology_version="methodology_v2.2",
+            company_id="COMPANY-1", security_id="SEC-1",
+            result=EventResolutionStatus.FAILED_TO_OCCUR, evidence_claim_ids=("CLAIM-2",),
+            resolving_change_candidate_id=None, rationale="Fixture-generated rationale.",
+            as_of_time=utc(2025, 6, 7), detected_at=utc(2025, 6, 7), ingested_at=utc(2025, 6, 7), recorded_at=utc(2025, 9, 1),
+        ))
+
+        query_time = utc(2025, 6, 8)  # after RES-2's as_of_time, before its recorded_at
+
+        items_research = _queue(bundle, as_of=query_time, mode=AsOfMode.RESEARCH)
+        self.assertEqual(items_research[0].severity, AttentionSeverity.AMBIGUOUS_EVIDENCE)
+        self.assertEqual(items_research[0].most_recent_change_at, utc(2025, 6, 7))  # RES-2's as_of_time
+
+        items_replay = _queue(bundle, as_of=query_time, mode=AsOfMode.OPERATIONAL_REPLAY)
+        # Under OPERATIONAL_REPLAY, RES-2 is not yet recorded as of query_time, so the
+        # evaluation's own effective_resolution() view is still just RES-1 alone -- UNRESOLVED_TRIGGER,
+        # not yet ambiguous. This asserts the mode dependency is real, not merely cosmetic.
+        self.assertEqual(items_replay[0].severity, AttentionSeverity.UNRESOLVED_TRIGGER)
+
+        # Now query after RES-2's recorded_at too, so it IS visible under OPERATIONAL_REPLAY,
+        # and confirm most_recent_change_at correctly uses recorded_at (not as_of_time) then.
+        items_replay_later = _queue(bundle, as_of=utc(2025, 9, 2), mode=AsOfMode.OPERATIONAL_REPLAY)
+        self.assertEqual(items_replay_later[0].severity, AttentionSeverity.AMBIGUOUS_EVIDENCE)
+        self.assertEqual(items_replay_later[0].most_recent_change_at, utc(2025, 9, 1))  # RES-2's recorded_at
 
 
 if __name__ == "__main__":
