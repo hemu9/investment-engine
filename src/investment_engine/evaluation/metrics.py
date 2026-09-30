@@ -87,7 +87,14 @@ def compute_evaluation_metrics(
     `engine_items_total`. Now:
 
     1. Every case_id in `run_results` is collected (via
-       `HistoricalCaseRunResult.case.case_id`).
+       `HistoricalCaseRunResult.case.case_id`) -- `run_results` itself
+       must contain no duplicate `case_id` (below): a duplicate would
+       silently double-count that case in `total_cases`/
+       `baseline_items_total`/`engine_items_total` (all computed by
+       iterating the raw list) while collapsing to one entry for
+       judgment/failure validation -- exactly the "ambiguous counting"
+       a duplicate case_id would cause, caught before any counting
+       happens, not after.
     2. Every `run_results` entry's `case.partition` must be identical --
        computing metrics across a mix of partitions would silently
        conflate methodologically distinct evaluation sets (e.g.
@@ -96,6 +103,15 @@ def compute_evaluation_metrics(
        set -- a judgment or failure record about a case that was not
        actually run in this call is rejected, not silently counted."""
     case_ids = {r.case.case_id for r in run_results}
+    if len(case_ids) != len(run_results):
+        seen: set = set()
+        duplicates = sorted({r.case.case_id for r in run_results if r.case.case_id in seen or seen.add(r.case.case_id)})
+        raise ValueError(
+            f"compute_evaluation_metrics() received run_results with duplicate case_id(s) {duplicates} -- "
+            "each case must appear at most once, or total_cases/baseline_items_total/engine_items_total "
+            "would silently double-count it while case_id-based judgment/failure validation collapses it "
+            "to one entry."
+        )
 
     partitions = {r.case.partition for r in run_results}
     if len(partitions) > 1:

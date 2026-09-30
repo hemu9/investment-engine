@@ -314,6 +314,17 @@ class MetricsCrossCheckTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compute_evaluation_metrics([result, mixed_result], judgments=[], failures=[])
 
+    def test_duplicate_case_id_in_run_results_is_rejected(self) -> None:
+        """The same case included twice would otherwise silently
+        double-count it in total_cases/baseline_items_total/
+        engine_items_total (both computed by iterating the raw list)
+        while case_id-based judgment/failure validation collapses it to
+        one entry -- exactly the ambiguous counting this guards against."""
+        result = self._single_run_result()
+        duplicate = dataclasses.replace(result)  # same case, same case_id, a second entry
+        with self.assertRaises(ValueError):
+            compute_evaluation_metrics([result, duplicate], judgments=[], failures=[])
+
     def test_empty_run_results_reports_no_partition_rather_than_a_fabricated_one(self) -> None:
         metrics = compute_evaluation_metrics([], judgments=[], failures=[])
         self.assertIsNone(metrics.partition)
