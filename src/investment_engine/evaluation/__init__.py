@@ -19,7 +19,11 @@ from investment_engine.evaluation.metrics import EvaluationMetrics, compute_eval
 from investment_engine.evaluation.runner import run_historical_case
 from investment_engine.evaluation.benchmark_a import (
     BenchmarkAComparison,
+    CaseResearchOutputs,
+    ChangeCandidateEnrichment,
     benchmark_a_promoted_candidate_ids,
+    case_research_outputs,
+    change_candidate_enrichment,
     compare_benchmark_a_across_cases,
     compare_benchmark_a_to_full_engine,
 )
@@ -39,7 +43,11 @@ __all__ = [
     "EvaluationMetrics",
     "compute_evaluation_metrics",
     "BenchmarkAComparison",
+    "ChangeCandidateEnrichment",
+    "CaseResearchOutputs",
     "benchmark_a_promoted_candidate_ids",
     "compare_benchmark_a_to_full_engine",
     "compare_benchmark_a_across_cases",
+    "change_candidate_enrichment",
+    "case_research_outputs",
 ]

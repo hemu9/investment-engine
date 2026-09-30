@@ -32,7 +32,27 @@ against, or Thesis Watch correctly returned `NO_TRIGGER`, which is
 suppressed from every Attention surface by the already-approved
 methodology) or a genuine downstream miss; this module does not decide
 which -- that is a human judgment, exactly like every other evaluation
-label in this harness."""
+label in this harness.
+
+**Filtering vs. enrichment -- a real distinction found by independent
+review, corrected here.** `BenchmarkAComparison` alone answers only
+"which signals survived" (filtering). It cannot answer whether the full
+engine attached anything further to a signal that survived on BOTH
+sides -- identical candidate visibility does NOT imply the downstream
+engine added no value. `ChangeCandidateEnrichment` (below) reports that
+second, separate dimension for exactly the candidates in
+`surfaced_by_both_ids`: what additional thesis/decision/context/
+alternative-hypothesis structure accompanies a surviving candidate.
+Neither dimension is scored, and neither is automatically "valuable"
+merely because it is non-empty -- this module reports the structural
+fact; a human decides whether it mattered. `CaseResearchOutputs` reports
+`research_queue()`'s/`OpenResearchItem`'s own output at the case level,
+deliberately never force-matched to a `ChangeCandidate` id -- inspected
+`ResearchQuestion`'s own fields (`source_artifact_ids`, a tuple; no
+single `signal_id`) and `OpenResearchItem`'s (a plain caller-supplied
+value object with no id field of any kind) and used the smallest
+deterministic structural key each already offers, rather than inventing
+a new persisted id neither object has."""
 
 from __future__ import annotations
 
@@ -41,9 +61,19 @@ from typing import Sequence
 
 from investment_engine.change_discovery import CandidateStatus
 from investment_engine.evaluation.historical_case import EvaluationPartition, HistoricalCaseRunResult
+from investment_engine.thesis_watch.daily_brief import DailyAttentionItem
 from investment_engine.thesis_watch.evaluation import ThesisWatchSignalType
 
-__all__ = ["BenchmarkAComparison", "benchmark_a_promoted_candidate_ids", "compare_benchmark_a_to_full_engine", "compare_benchmark_a_across_cases"]
+__all__ = [
+    "BenchmarkAComparison",
+    "ChangeCandidateEnrichment",
+    "CaseResearchOutputs",
+    "benchmark_a_promoted_candidate_ids",
+    "compare_benchmark_a_to_full_engine",
+    "compare_benchmark_a_across_cases",
+    "change_candidate_enrichment",
+    "case_research_outputs",
+]
 
 
 def benchmark_a_promoted_candidate_ids(run_result: HistoricalCaseRunResult) -> tuple[str, ...]:
@@ -176,3 +206,119 @@ def compare_benchmark_a_across_cases(run_results: Sequence[HistoricalCaseRunResu
             "evaluation sets."
         )
     return tuple(compare_benchmark_a_to_full_engine(r) for r in run_results)
+
+
+def _daily_attention_items_for_signal_id(run_result: HistoricalCaseRunResult, candidate_id: str) -> tuple[DailyAttentionItem, ...]:
+    """Every `DailyAttentionItem` in the brief whose own `queue_item.
+    signal_id` matches -- ordinarily at most one, but the approved
+    multi-category grouping fix (a signal may legitimately produce
+    separate items in more than one unranked section) means more than
+    one is possible; enrichment below unions across all of them rather
+    than assuming exactly one."""
+    brief = run_result.run_result.daily_attention_brief
+    all_items = (*brief.unresolved_trigger_items, *brief.unknown_relevance_items, *brief.ambiguous_evidence_items, *brief.superseded_items)
+    return tuple(item for item in all_items if item.queue_item.signal_id == candidate_id)
+
+
+@dataclass(frozen=True)
+class ChangeCandidateEnrichment:
+    """Structural attribution only, for one `candidate_id` already known
+    (via `BenchmarkAComparison.surfaced_by_both_ids`) to have survived
+    into the full engine. Every field is an id tuple or a plain boolean
+    -- never a score, never a judgment of whether the enrichment is
+    useful. `linked_context_claim_ids` reports the real `claim_id` of
+    each rendered `RenderedContextClaim` the brief actually attached
+    (never `claim_text`, per "do not copy large prose blobs merely for
+    comparison")."""
+
+    candidate_id: str
+    affected_thesis_version_ids: tuple[str, ...]
+    linked_decision_ids: tuple[str, ...]
+    linked_decision_thesis_context_ids: tuple[str, ...]
+    linked_alternative_hypothesis_ids: tuple[str, ...]
+    linked_context_claim_ids: tuple[str, ...]
+    has_next_step: bool
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "affected_thesis_version_ids", tuple(self.affected_thesis_version_ids))
+        object.__setattr__(self, "linked_decision_ids", tuple(self.linked_decision_ids))
+        object.__setattr__(self, "linked_decision_thesis_context_ids", tuple(self.linked_decision_thesis_context_ids))
+        object.__setattr__(self, "linked_alternative_hypothesis_ids", tuple(self.linked_alternative_hypothesis_ids))
+        object.__setattr__(self, "linked_context_claim_ids", tuple(self.linked_context_claim_ids))
+
+
+def change_candidate_enrichment(run_result: HistoricalCaseRunResult, candidate_id: str) -> ChangeCandidateEnrichment:
+    """The full engine's additional structure for one candidate already
+    known to be in `surfaced_by_both_ids` -- callers should only ever
+    call this for ids from that tuple; called for an id with no matching
+    brief item, every field is honestly empty/`False`, never fabricated."""
+    items = _daily_attention_items_for_signal_id(run_result, candidate_id)
+
+    affected_thesis_version_ids: set = set()
+    linked_decision_ids: set = set()
+    linked_decision_thesis_context_ids: set = set()
+    linked_alternative_hypothesis_ids: set = set()
+    linked_context_claim_ids: set = set()
+    has_next_step = False
+
+    for item in items:
+        affected_thesis_version_ids.update(item.queue_item.affected_thesis_version_ids)
+        linked_decision_ids.update(item.queue_item.linked_decision_ids)
+        linked_decision_thesis_context_ids.update(item.queue_item.linked_decision_thesis_context_ids)
+        linked_alternative_hypothesis_ids.update(item.linked_alternative_hypothesis_ids)
+        linked_context_claim_ids.update(c.claim_id for c in item.linked_context)
+        has_next_step = has_next_step or item.next_step is not None
+
+    return ChangeCandidateEnrichment(
+        candidate_id=candidate_id,
+        affected_thesis_version_ids=tuple(sorted(affected_thesis_version_ids)),
+        linked_decision_ids=tuple(sorted(linked_decision_ids)),
+        linked_decision_thesis_context_ids=tuple(sorted(linked_decision_thesis_context_ids)),
+        linked_alternative_hypothesis_ids=tuple(sorted(linked_alternative_hypothesis_ids)),
+        linked_context_claim_ids=tuple(sorted(linked_context_claim_ids)),
+        has_next_step=has_next_step,
+    )
+
+
+@dataclass(frozen=True)
+class CaseResearchOutputs:
+    """`research_queue()`'s/`daily_brief`'s own research-output surface,
+    reported at the CASE level only -- never force-matched to a
+    `ChangeCandidate` id (`ResearchQuestion` has no single `signal_id`;
+    `OpenResearchItem` has no id field of any kind). Each identity tuple
+    below is the smallest deterministic structural key already available
+    on the real object -- not a newly invented persisted id:
+
+      ResearchQuestion  -> (company_id, security_id, source_type.value,
+                             sorted(source_artifact_ids))
+      OpenResearchItem  -> (company_id, security_id, candidate)
+    """
+
+    case_id: str
+    derived_research_question_identities: tuple[tuple, ...]
+    open_research_item_identities: tuple[tuple, ...]
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "derived_research_question_identities", tuple(self.derived_research_question_identities))
+        object.__setattr__(self, "open_research_item_identities", tuple(self.open_research_item_identities))
+
+    @property
+    def has_any_research_output(self) -> bool:
+        return bool(self.derived_research_question_identities) or bool(self.open_research_item_identities)
+
+
+def case_research_outputs(run_result: HistoricalCaseRunResult) -> CaseResearchOutputs:
+    brief = run_result.run_result.daily_attention_brief
+    question_ids = tuple(sorted(
+        (q.company_id, q.security_id, q.source_type.value, tuple(sorted(q.source_artifact_ids)))
+        for q in brief.derived_research_questions
+    ))
+    open_item_ids = tuple(sorted(
+        (i.company_id, i.security_id, i.candidate)
+        for i in brief.open_research_items
+    ))
+    return CaseResearchOutputs(
+        case_id=run_result.case.case_id,
+        derived_research_question_identities=question_ids,
+        open_research_item_identities=open_item_ids,
+    )
