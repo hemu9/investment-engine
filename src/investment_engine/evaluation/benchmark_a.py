@@ -290,9 +290,24 @@ class CaseResearchOutputs:
     on the real object -- not a newly invented persisted id:
 
       ResearchQuestion  -> (company_id, security_id, source_type.value,
+                             affected_thesis_version_id,
+                             related_alternative_hypothesis_id,
+                             related_expected_event_id,
                              sorted(source_artifact_ids))
       OpenResearchItem  -> (company_id, security_id, candidate)
-    """
+
+    The first three ResearchQuestion fields alone are not sufficient:
+    `research_queue()`'s own construction (confirmed by direct
+    inspection before this fix) builds distinct questions for distinct
+    `affected_thesis_version_id`/`related_alternative_hypothesis_id`/
+    `related_expected_event_id` combinations, and `source_artifact_ids`
+    can legitimately be `()` for more than one such question at once
+    (e.g. an `UNADDRESSED_ALTERNATIVE_HYPOTHESIS` question with no
+    `assessment_id`) -- omitting these three fields let two
+    structurally distinct questions collapse onto one identical
+    signature. None of §31/ResearchQuestion's own schema was changed to
+    fix this; the correction is entirely in how this evaluation-only
+    module reads it."""
 
     case_id: str
     derived_research_question_identities: tuple[tuple, ...]
@@ -309,10 +324,21 @@ class CaseResearchOutputs:
 
 def case_research_outputs(run_result: HistoricalCaseRunResult) -> CaseResearchOutputs:
     brief = run_result.run_result.daily_attention_brief
-    question_ids = tuple(sorted(
-        (q.company_id, q.security_id, q.source_type.value, tuple(sorted(q.source_artifact_ids)))
+    question_identities = [
+        (
+            q.company_id, q.security_id, q.source_type.value,
+            q.affected_thesis_version_id, q.related_alternative_hypothesis_id, q.related_expected_event_id,
+            tuple(sorted(q.source_artifact_ids)),
+        )
         for q in brief.derived_research_questions
-    ))
+    ]
+    # Three of the seven fields are Optional[str]; Python 3 cannot compare None to
+    # str, so a plain sorted() crashes the instant two questions share every
+    # preceding field but differ on whether one of these is populated (a real,
+    # confirmed-reachable case: two UNADDRESSED_ALTERNATIVE_HYPOTHESIS questions,
+    # one with a related_alternative_hypothesis_id and one without). Sort on a
+    # None-safe key; the returned tuples themselves keep the real None values.
+    question_ids = tuple(sorted(question_identities, key=lambda t: tuple((x is None, x) if x is not None else (True, "") for x in t[:6]) + (t[6],)))
     open_item_ids = tuple(sorted(
         (i.company_id, i.security_id, i.candidate)
         for i in brief.open_research_items

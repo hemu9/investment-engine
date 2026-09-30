@@ -133,12 +133,15 @@ def _rendered_context_claim(claim_id: str) -> RenderedContextClaim:
     )
 
 
-def _research_question(source_artifact_ids=("TW-1",)) -> ResearchQuestion:
+def _research_question(
+    source_artifact_ids=("TW-1",), affected_thesis_version_id="TV-1",
+    related_alternative_hypothesis_id=None, related_expected_event_id=None,
+) -> ResearchQuestion:
     return ResearchQuestion(
-        company_id="C", security_id="S", source_type=ResearchQuestionSourceType.UNKNOWN_THESIS_WATCH_RELEVANCE,
+        company_id="C", security_id="S", source_type=ResearchQuestionSourceType.UNADDRESSED_ALTERNATIVE_HYPOTHESIS,
         question="What determines relevance here?", why_it_matters="It affects thesis validity.",
-        evidence_needed="A clearer causal link.", affected_thesis_version_id="TV-1",
-        related_alternative_hypothesis_id=None, related_expected_event_id=None,
+        evidence_needed="A clearer causal link.", affected_thesis_version_id=affected_thesis_version_id,
+        related_alternative_hypothesis_id=related_alternative_hypothesis_id, related_expected_event_id=related_expected_event_id,
         source_artifact_ids=source_artifact_ids, linked_decision_ids=(), linked_decision_thesis_context_ids=(),
         is_open=True, first_detected_at=utc(2025, 6, 1), most_recent_change_at=utc(2025, 6, 1),
     )
@@ -415,10 +418,37 @@ class ResearchOutputTests(unittest.TestCase):
         run_result = _with_change_discovery_and_brief(self._base, change_discovery_outcomes=(), brief=brief)
         outputs = case_research_outputs(run_result)
         self.assertEqual(len(outputs.derived_research_question_identities), 1)
-        self.assertEqual(outputs.derived_research_question_identities[0], ("C", "S", "UNKNOWN_THESIS_WATCH_RELEVANCE", ("TW-1",)))
+        self.assertEqual(
+            outputs.derived_research_question_identities[0],
+            ("C", "S", "UNADDRESSED_ALTERNATIVE_HYPOTHESIS", "TV-1", None, None, ("TW-1",)),
+        )
         # Not force-matched to any candidate id -- the comparison's own ids are untouched.
         cmp = compare_benchmark_a_to_full_engine(run_result)
         self.assertEqual(cmp.benchmark_a_candidate_ids, ())
+
+    def test_two_structurally_distinct_questions_are_not_collapsed_onto_one_signature(self) -> None:
+        # Same company/security/source_type/source_artifact_ids (both empty) --
+        # differ ONLY by which alternative hypothesis they're about. Confirmed
+        # reachable in real research_queue() construction (distinct
+        # related_alternative_hypothesis_id values, no assessment_id in either).
+        q1 = _research_question(source_artifact_ids=(), related_alternative_hypothesis_id="HYP-1")
+        q2 = _research_question(source_artifact_ids=(), related_alternative_hypothesis_id="HYP-2")
+        brief = dataclasses.replace(_empty_brief(), derived_research_questions=(q1, q2))
+        run_result = _with_change_discovery_and_brief(self._base, change_discovery_outcomes=(), brief=brief)
+        outputs = case_research_outputs(run_result)
+        self.assertEqual(len(outputs.derived_research_question_identities), 2)
+        self.assertEqual(len(set(outputs.derived_research_question_identities)), 2)  # genuinely distinct, not deduplicated away
+
+    def test_sorting_does_not_crash_when_optional_identity_fields_are_none(self) -> None:
+        # A prior version of this function crashed here: Python 3 cannot compare
+        # None to str, and three of the seven identity fields are Optional[str].
+        q1 = _research_question(source_artifact_ids=(), related_alternative_hypothesis_id="HYP-1")
+        q2 = _research_question(source_artifact_ids=(), related_alternative_hypothesis_id=None)
+        q3 = _research_question(source_artifact_ids=(), affected_thesis_version_id=None, related_expected_event_id="EVT-1")
+        brief = dataclasses.replace(_empty_brief(), derived_research_questions=(q1, q2, q3))
+        run_result = _with_change_discovery_and_brief(self._base, change_discovery_outcomes=(), brief=brief)
+        outputs = case_research_outputs(run_result)  # must not raise
+        self.assertEqual(len(outputs.derived_research_question_identities), 3)
 
     def test_open_research_items_are_represented_separately(self) -> None:
         brief = dataclasses.replace(_empty_brief(), open_research_items=(_open_research_item("metric X"),))
