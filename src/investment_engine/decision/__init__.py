@@ -99,6 +99,12 @@ from investment_engine.decision.human_decision import (
     InMemoryHumanDecisionRepository,
     validate_decision_execution_context,
 )
+from investment_engine.decision.decision_thesis_context import (
+    DecisionThesisContext,
+    DecisionThesisContextRepository,
+    InMemoryDecisionThesisContextRepository,
+    resolve_decision_thesis_context,
+)
 from investment_engine.decision.thesis_comparison import (
     ImpliedExpectationsSnapshot,
     NewInformationDelta,
@@ -117,6 +123,10 @@ __all__ = [
     "HumanDecision",
     "HumanDecisionRepository",
     "InMemoryHumanDecisionRepository",
+    "DecisionThesisContext",
+    "DecisionThesisContextRepository",
+    "InMemoryDecisionThesisContextRepository",
+    "resolve_decision_thesis_context",
     "ImpliedExpectationsSnapshot",
     "NewInformationDelta",
     "NewInformationSnapshot",

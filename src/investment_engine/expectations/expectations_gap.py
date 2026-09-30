@@ -128,6 +128,21 @@ class ExpectationsGap:
     # round-1/2 tests) keep working unmodified.
     identifiability: Optional[IdentifiabilityAssessment] = None
 
+    # Generic valuation-date diagnostic metadata: how close the resolved
+    # accounting period and market-price observation are to each other,
+    # as an explicit, always-inspectable fact rather than something only
+    # recoverable by parsing `evidence` observation-id strings. Deliberately
+    # does not change `gap_status` or introduce a freshness cutoff/eligibility
+    # rule -- GapStatus remains a pure computability signal; freshness is an
+    # orthogonal diagnostic dimension a human, or a later, deliberately
+    # designed eligibility rule, judges separately. Optional and defaulted
+    # so no existing producer of ExpectationsGap is required to populate
+    # them; the __post_init__ check below only enforces internal
+    # consistency when a value is present.
+    fundamentals_effective_at: Optional[dt.datetime] = None
+    market_price_effective_at: Optional[dt.datetime] = None
+    valuation_date_gap_days: Optional[int] = None
+
     def __post_init__(self) -> None:
         require_timezone_aware("as_of_time", self.as_of_time)
         require_timezone_aware("detected_at", self.detected_at)
@@ -180,6 +195,16 @@ class ExpectationsGap:
             raise ValueError(
                 "consensus/internal-base-case fields must be None while consensus_and_internal_status is "
                 "NOT_YET_ASSESSED — Phase 4 has no consensus data source or forecast ledger to populate them"
+            )
+
+        if self.fundamentals_effective_at is not None:
+            require_timezone_aware("fundamentals_effective_at", self.fundamentals_effective_at)
+        if self.market_price_effective_at is not None:
+            require_timezone_aware("market_price_effective_at", self.market_price_effective_at)
+        if self.valuation_date_gap_days is not None and self.fundamentals_effective_at is None:
+            raise ValueError(
+                "valuation_date_gap_days must be None when fundamentals_effective_at is None -- there is no "
+                "resolved accounting-period date to measure a gap against"
             )
 
 

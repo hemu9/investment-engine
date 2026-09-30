@@ -209,6 +209,15 @@ class ThesisWatchEvaluationRepository(ABC):
         (docs/THESIS_WATCH_EVALUATION_DESIGN.md §4's own anticipated
         caller pattern)."""
 
+    @abstractmethod
+    def for_thesis_version(self, thesis_version_id: str) -> tuple[ThesisWatchEvaluation, ...]:
+        """Every evaluation on file for one `ThesisVersion` -- needed by
+        a reader that must enumerate what has already been evaluated
+        against a specific version (e.g. an attention/current-state
+        view), rather than checking one known `(signal_type, signal_id)`
+        pair at a time via `get_by_signal`. Read-only; no new persisted
+        schema or invariant is introduced by this accessor."""
+
 
 class InMemoryThesisWatchEvaluationRepository(ThesisWatchEvaluationRepository):
     """Keyed by permanent `thesis_watch_evaluation_id` -- append-only,
@@ -321,6 +330,10 @@ class InMemoryThesisWatchEvaluationRepository(ThesisWatchEvaluationRepository):
         self, thesis_version_id: str, signal_type: ThesisWatchSignalType, signal_id: str,
     ) -> Optional[ThesisWatchEvaluation]:
         return self._by_natural_key.get((thesis_version_id, signal_type, signal_id))
+
+    def for_thesis_version(self, thesis_version_id: str) -> tuple[ThesisWatchEvaluation, ...]:
+        matches = [e for e in self._by_id.values() if e.thesis_version_id == thesis_version_id]
+        return tuple(sorted(matches, key=lambda e: (e.recorded_at, e.thesis_watch_evaluation_id)))
 
 
 def evaluate_change_candidate(

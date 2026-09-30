@@ -1,0 +1,246 @@
+"""`investment_engine.evaluation` -- the historical evaluation / replay
+harness. Covers the task's own required test list: PIT leakage
+prevention, replay determinism, later-object exclusion, failure-category
+assignment, baseline-vs-engine comparison, aggregate metrics, no
+mutation, and the real 9-case corpus."""
+
+from __future__ import annotations
+
+import dataclasses
+import datetime as dt
+import unittest
+
+from investment_engine.change_discovery import ChangeFamily
+from investment_engine.evaluation import (
+    CapabilityJudgment,
+    CaseFailureRecord,
+    EvaluationCapability,
+    EvaluationFailureCategory,
+    HistoricalEvaluationCase,
+    JudgmentValue,
+    compute_evaluation_metrics,
+    run_historical_case,
+)
+from investment_engine.forecasts import EventResolutionStatus
+
+from tests.evaluation.corpus_cases import build_corpus, label_corpus
+from tests.orchestration.fixtures import (
+    build_grounded_thesis_version,
+    build_next_thesis_version,
+    make_human_decision,
+    new_daily_engine_bundle,
+    repos_from_bundle,
+    ten_percent_materiality_rule,
+    utc,
+)
+
+
+def _make_case(**overrides):
+    defaults = dict(
+        case_id="CASE-1", company_id="COMPANY-1", security_id="SEC-1",
+        evaluation_date=utc(2025, 6, 1), methodology_version="methodology_v2.4",
+        thesis_version_id=None, human_decision_id=None,
+        expected_important_issue="test issue", later_outcome_notes="test outcome",
+    )
+    defaults.update(overrides)
+    return HistoricalEvaluationCase(**defaults)
+
+
+class CaseValidationTests(unittest.TestCase):
+    def test_blank_expected_important_issue_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            _make_case(expected_important_issue="   ")
+
+    def test_naive_evaluation_date_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            _make_case(evaluation_date=dt.datetime(2025, 6, 1))
+
+
+class PitLeakagePreventionTests(unittest.TestCase):
+    """The central invariant: nothing with a later publicly_available_at/
+    recorded_at/as_of_time may affect a historical run."""
+
+    def test_a_later_thesis_version_does_not_leak_into_an_earlier_run(self) -> None:
+        bundle = new_daily_engine_bundle()
+        v1, _ = build_grounded_thesis_version(
+            bundle, "TV-1", grounding_metric_id="REVENUE", grounding_change_family=ChangeFamily.DEMAND,
+            as_of=utc(2025, 1, 10), company_id="COMPANY-1", security_id="SEC-1",
+        )
+        case = _make_case(evaluation_date=utc(2025, 1, 15), thesis_version_id="TV-1")
+        before = run_historical_case(case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date)
+
+        build_next_thesis_version(bundle, "TV-2", previous_thesis=v1, as_of=utc(2025, 6, 1))
+        replay = run_historical_case(case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date)
+
+        self.assertEqual(
+            [i.queue_item.affected_thesis_version_ids for i in before.run_result.daily_attention_brief.unresolved_trigger_items],
+            [i.queue_item.affected_thesis_version_ids for i in replay.run_result.daily_attention_brief.unresolved_trigger_items],
+        )
+        self.assertNotIn("TV-2", str(replay.run_result.daily_attention_brief.unresolved_trigger_items))
+
+    def test_a_later_human_decision_does_not_leak_into_an_earlier_run(self) -> None:
+        bundle = new_daily_engine_bundle()
+        build_grounded_thesis_version(
+            bundle, "TV-1", grounding_metric_id="REVENUE", grounding_change_family=ChangeFamily.DEMAND,
+            as_of=utc(2025, 1, 10), company_id="COMPANY-1", security_id="SEC-1",
+        )
+        case = _make_case(evaluation_date=utc(2025, 1, 15), thesis_version_id="TV-1")
+        before = run_historical_case(case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date)
+        self.assertEqual(before.run_result.daily_attention_brief.unresolved_trigger_items, ())
+
+        make_human_decision(bundle, "D-1", current_thesis_version_id="TV-1", as_of=utc(2025, 6, 1))
+        replay = run_historical_case(case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date)
+        self.assertEqual(replay.run_result.daily_attention_brief.unresolved_trigger_items, ())
+
+    def test_a_later_research_claim_does_not_leak_into_baseline(self) -> None:
+        from tests.orchestration.fixtures import add_fact_claim
+        bundle = new_daily_engine_bundle()
+        build_grounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10), company_id="COMPANY-1", security_id="SEC-1")
+        case = _make_case(evaluation_date=utc(2025, 2, 1), thesis_version_id="TV-1")
+
+        add_fact_claim(bundle, "CLAIM-FUTURE", "DOC-FUTURE", "A future development.", publicly_available_at=utc(2025, 6, 1), company_id="COMPANY-1", security_id="SEC-1")
+        result = run_historical_case(case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date)
+        self.assertEqual(result.baseline_claim_texts, ())
+
+    def test_a_later_expected_event_resolution_does_not_leak(self) -> None:
+        import tests.thesis_watch.attention_queue_fixtures as fx
+        from tests.orchestration.fixtures import add_fact_claim, record_resolution
+        bundle = new_daily_engine_bundle()
+        thesis, _ = build_grounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10), company_id="COMPANY-1", security_id="SEC-1")
+        fx.make_expected_event(bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
+        case = _make_case(evaluation_date=utc(2025, 2, 1), thesis_version_id="TV-1")
+
+        add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirmed.", publicly_available_at=utc(2025, 6, 5), company_id="COMPANY-1", security_id="SEC-1")
+        record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), as_of=utc(2025, 6, 6))
+
+        result = run_historical_case(case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date)
+        self.assertEqual(result.run_result.daily_attention_brief.unresolved_trigger_items, ())
+        self.assertEqual(result.run_result.daily_attention_brief.ambiguous_evidence_items, ())
+
+
+class ReplayDeterminismTests(unittest.TestCase):
+    def test_rebuilding_and_rerunning_the_same_case_is_identical(self) -> None:
+        """The whole corpus (fresh repositories, fresh run) is rebuilt
+        twice from scratch -- a real determinism guarantee, not just
+        "calling the function twice against the same live objects"."""
+        r1 = [r for c, r in build_corpus() if c.case_id == "CASE-MERCK-SUCCESS"][0]
+        r2 = [r for c, r in build_corpus() if c.case_id == "CASE-MERCK-SUCCESS"][0]
+        self.assertEqual(r1.engine_item_count, r2.engine_item_count)
+        self.assertEqual(r1.baseline_claim_texts, r2.baseline_claim_texts)
+        self.assertEqual(
+            [i.queue_item.signal_id for i in r1.run_result.daily_attention_brief.unresolved_trigger_items],
+            [i.queue_item.signal_id for i in r2.run_result.daily_attention_brief.unresolved_trigger_items],
+        )
+
+
+class NoMutationTests(unittest.TestCase):
+    def test_case_and_repositories_are_not_mutated_by_evaluation(self) -> None:
+        bundle = new_daily_engine_bundle()
+        thesis, _ = build_grounded_thesis_version(
+            bundle, "TV-1", grounding_metric_id="REVENUE", grounding_change_family=ChangeFamily.DEMAND,
+            as_of=utc(2025, 1, 10), company_id="COMPANY-1", security_id="SEC-1",
+        )
+        before = dataclasses.replace(thesis)
+        case = _make_case(evaluation_date=utc(2025, 1, 15), thesis_version_id="TV-1")
+        run_historical_case(case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date)
+        self.assertEqual(bundle["thesis_versions"].get("TV-1"), before)
+
+    def test_no_score_field_anywhere_in_evaluation_types(self) -> None:
+        import investment_engine.evaluation as m
+        for cls in (m.HistoricalEvaluationCase, m.HistoricalCaseRunResult, m.CapabilityJudgment, m.CaseFailureRecord, m.EvaluationMetrics):
+            for field in dataclasses.fields(cls):
+                self.assertNotIn("score", field.name)
+                self.assertNotIn("priority", field.name)
+                self.assertNotIn("rank", field.name)
+
+
+class FailureCategoryAssignmentTests(unittest.TestCase):
+    def test_a_case_with_no_failure_has_no_failure_record(self) -> None:
+        results = build_corpus()
+        judgments, failures = label_corpus(results)
+        aapl_failures = [f for f in failures if f.case_id == "CASE-AAPL-FISCAL-CALENDAR"]
+        self.assertEqual(aapl_failures, [])
+
+    def test_a_case_may_carry_more_than_one_failure_category(self) -> None:
+        results = build_corpus()
+        _, failures = label_corpus(results)
+        dow_failures = {f.category for f in failures if f.case_id == "CASE-DOW-NARRATIVE-NUANCE"}
+        self.assertEqual(dow_failures, {EvaluationFailureCategory.METHODOLOGY_LIMITATION, EvaluationFailureCategory.FALSE_POSITIVE})
+
+
+class BaselineVsEngineComparisonTests(unittest.TestCase):
+    def test_engine_surfaces_far_fewer_items_than_the_raw_baseline(self) -> None:
+        results = build_corpus()
+        by_id = {c.case_id: r for c, r in results}
+        mcd = by_id["CASE-MCD-COMP-SALES-DECELERATION"]
+        self.assertGreater(mcd.baseline_item_count, 0)
+        self.assertEqual(mcd.engine_item_count, 0)
+
+
+class AggregateMetricsTests(unittest.TestCase):
+    def test_metrics_have_no_composite_score_and_explicit_denominators(self) -> None:
+        results = build_corpus()
+        judgments, failures = label_corpus(results)
+        metrics = compute_evaluation_metrics([r for _, r in results], judgments=judgments, failures=failures)
+        self.assertEqual(metrics.total_cases, 9)
+        self.assertIn("/", metrics.detection_coverage)
+        field_names = {f.name for f in dataclasses.fields(type(metrics))}
+        for forbidden in ("score", "quality", "overall"):
+            self.assertFalse(any(forbidden in name for name in field_names), field_names)
+
+
+class RealCorpusTests(unittest.TestCase):
+    """The 9-case real corpus, actually run. See the final evaluation
+    report for the full per-case narrative."""
+
+    def test_corpus_has_nine_cases_covering_every_required_category(self) -> None:
+        results = build_corpus()
+        self.assertEqual(len(results), 9)
+        _, failures = label_corpus(results)
+        categories = {f.category for f in failures}
+        self.assertIn(EvaluationFailureCategory.SOURCE_MISSING, categories)
+        self.assertIn(EvaluationFailureCategory.FALSE_POSITIVE, categories)
+        self.assertIn(EvaluationFailureCategory.METHODOLOGY_LIMITATION, categories)
+        self.assertIn(EvaluationFailureCategory.HUMAN_JUDGMENT_REQUIRED, categories)
+
+    def test_aapl_real_unclassifiable_period_produces_no_fabricated_comparison(self) -> None:
+        results = build_corpus()
+        run = [r for c, r in results if c.case_id == "CASE-AAPL-FISCAL-CALENDAR"][0]
+        self.assertEqual(run.run_result.change_discovery_outcomes, ())
+
+    @unittest.skip(
+        "Depends on f1fd472c's family-based REVENUE_CONCEPTS resolution, excluded from this "
+        "integration, and on the real REAL_SMG_* fixtures that only exist alongside it -- "
+        "corpus_cases.py::build_corpus() falls back to empty concept_responses for this case "
+        "on this branch (no fabricated data), so it detects nothing here. Same finding as "
+        "tests/orchestration/test_daily_input_acquisition.py::Case5RestatementTests; pending "
+        "the same separate owner decision, not resolved here."
+    )
+    def test_smg_real_concept_transition_is_detected(self) -> None:
+        results = build_corpus()
+        run = [r for c, r in results if c.case_id == "CASE-SMG-CONCEPT-TRANSITION"][0]
+        outcome = run.input_bundle.structured_metric_outcomes[0]
+        self.assertEqual(len(outcome.new_observation_ids), 2)
+
+    def test_merck_real_fact_reaches_the_brief(self) -> None:
+        results = build_corpus()
+        run = [r for c, r in results if c.case_id == "CASE-MERCK-SUCCESS"][0]
+        self.assertEqual(len(run.run_result.daily_attention_brief.unresolved_trigger_items), 1)
+
+    def test_trv_source_missing_produces_zero_structured_outcomes(self) -> None:
+        results = build_corpus()
+        run = [r for c, r in results if c.case_id == "CASE-TRV-SOURCE-MISSING"][0]
+        self.assertEqual(run.input_bundle.structured_metric_outcomes, ())
+
+    def test_hon_real_backlog_text_is_extracted_but_never_reaches_the_brief(self) -> None:
+        results = build_corpus()
+        run = [r for c, r in results if c.case_id == "CASE-HON-BACKLOG-GAP"][0]
+        self.assertGreater(run.baseline_item_count, 0)
+        self.assertEqual(run.engine_item_count, 0)
+
+    def test_full_suite_metrics_are_computable_and_stable(self) -> None:
+        results = build_corpus()
+        judgments, failures = label_corpus(results)
+        metrics = compute_evaluation_metrics([r for _, r in results], judgments=judgments, failures=failures)
+        self.assertEqual(metrics.baseline_items_total, 66)
+        self.assertEqual(metrics.engine_items_total, 2)

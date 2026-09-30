@@ -1,0 +1,29 @@
+"""Historical evaluation / replay harness for `DailyAttentionBrief` and
+its upstream pipeline -- an evaluation subsystem, never investment
+methodology. See `historical_case.py`'s own module docstring for the
+full architecture, PIT-leakage discipline, and precedent audit."""
+
+from investment_engine.evaluation.historical_case import (
+    CapabilityJudgment,
+    CaseFailureRecord,
+    EvaluationCapability,
+    EvaluationFailureCategory,
+    HistoricalCaseRunResult,
+    HistoricalEvaluationCase,
+    JudgmentValue,
+)
+from investment_engine.evaluation.metrics import EvaluationMetrics, compute_evaluation_metrics
+from investment_engine.evaluation.runner import run_historical_case
+
+__all__ = [
+    "JudgmentValue",
+    "EvaluationCapability",
+    "EvaluationFailureCategory",
+    "HistoricalEvaluationCase",
+    "HistoricalCaseRunResult",
+    "CapabilityJudgment",
+    "CaseFailureRecord",
+    "run_historical_case",
+    "EvaluationMetrics",
+    "compute_evaluation_metrics",
+]
