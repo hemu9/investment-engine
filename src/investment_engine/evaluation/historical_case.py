@@ -103,14 +103,18 @@ class EvaluationPartition(Enum):
     """Which corpus partition a case belongs to -- required on every
     `HistoricalEvaluationCase` (no default: every case must state this
     explicitly, never inherit one silently). `DEVELOPMENT` is the only
-    partition populated by Slice 1 (the current 13-case corpus); a
-    `VALIDATION` selection mechanism is Slice 3's own, separate,
-    not-yet-built job -- this value exists now purely as the other half
-    of a real partition distinction, not as an implementation of that
-    later selection mechanism."""
+    partition populated by Slice 1 (the current 13-case corpus).
+    `VALIDATION` (Slice 3's own, separate, not-yet-built selection
+    mechanism) and `HIDDEN_TEST` are both reserved the same way: the
+    member existing in code establishes the type-level vocabulary only --
+    it does not itself make a case genuinely held out or hidden.
+    `HIDDEN_TEST` specifically requires an operational lockbox that is
+    NOT built in this slice; no real `HIDDEN_TEST` case exists yet, and
+    none is created here."""
 
     DEVELOPMENT = "DEVELOPMENT"
     VALIDATION = "VALIDATION"
+    HIDDEN_TEST = "HIDDEN_TEST"
 
 
 class EvaluationFailureCategory(Enum):
@@ -226,17 +230,26 @@ class HistoricalCaseReferenceJudgment:
     (that record's own docstring): `run_historical_case()` takes no
     parameter through which this could reach the engine call, by
     construction, not by convention. Linked to its case by `case_id`
-    only -- never embedded on the executable case itself."""
+    only -- never embedded on the executable case itself.
+
+    `rationale` is `Optional[str] = None`: no separate rationale text
+    exists in the migrated source data (`expected_important_issue`
+    already carries the analyst's own reasoning inline), and none is
+    invented here to fill it -- left `None` rather than fabricated,
+    exactly this codebase's own "do not substitute fabricated values
+    when data is unavailable" discipline applied to this field."""
 
     judgment_id: str
     case_id: str
     expected_important_issue: str
     recorded_at: dt.datetime
+    rationale: Optional[str] = None
 
     def __post_init__(self) -> None:
         _require_non_blank("judgment_id", self.judgment_id)
         _require_non_blank("case_id", self.case_id)
         _require_non_blank("expected_important_issue", self.expected_important_issue)
+        _require_non_blank_optional("rationale", self.rationale)
         require_timezone_aware("recorded_at", self.recorded_at)
 
 
