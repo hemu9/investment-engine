@@ -223,14 +223,26 @@ class HistoricalCaseRunResult:
 
 @dataclass(frozen=True)
 class HistoricalCaseReferenceJudgment:
-    """`HUMAN_JUDGMENT` (docs/ENGINE_SPEC.md §47) -- an analyst's own,
-    pre-outcome assessment of what a reasonable investor should have
-    noticed for this case, authored independently of the engine's own
-    output. Structurally separate from `HistoricalEvaluationCase`
-    (that record's own docstring): `run_historical_case()` takes no
-    parameter through which this could reach the engine call, by
-    construction, not by convention. Linked to its case by `case_id`
-    only -- never embedded on the executable case itself.
+    """`HUMAN_JUDGMENT` (docs/ENGINE_SPEC.md §47) -- an analyst's own
+    reference assessment of what a reasonable investor should have
+    noticed for this case. Corrected wording (independent review, found
+    real): this record's own type does NOT establish, and its existing
+    migrated content does NOT satisfy, "pre-outcome" or "authored
+    independently of the engine's own output" -- the 13 cases currently
+    attached to this type were written with full, contemporaneous
+    knowledge of the engine's own real behavior and specific
+    implementation details (e.g. naming exact XBRL concept-family
+    coverage gaps), not as a blind, pre-registered prediction. Nothing
+    about `HistoricalCaseReferenceJudgment` enforces authorship timing or
+    independence from engine output either -- a genuinely blind,
+    pre-registered judgment and a hindsight-informed one are both valid
+    instances of this same type, and this record makes no claim about
+    which kind any particular instance is. What IS structurally
+    guaranteed, by construction rather than convention: `run_historical_case()`
+    takes no parameter through which this record could reach the engine
+    call, so whatever its own provenance, it cannot influence the run it
+    describes. Linked to its case by `case_id` only -- never embedded on
+    the executable case itself.
 
     `rationale` is `Optional[str] = None`: no separate rationale text
     exists in the migrated source data (`expected_important_issue`
