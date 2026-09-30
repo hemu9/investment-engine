@@ -13,7 +13,7 @@ from __future__ import annotations
 import datetime as dt
 
 from investment_engine.change_discovery import ChangeFamily
-from investment_engine.evaluation import HistoricalEvaluationCase, run_historical_case
+from investment_engine.evaluation import EvaluationPartition, HistoricalEvaluationCase, run_historical_case
 from investment_engine.orchestration.daily_engine import ChangeDiscoveryRequest
 
 from tests.evaluation.corpus_cases import _CORPUS_RECORDED_AT, _early_copy, _real_doc_dates
@@ -119,8 +119,7 @@ def build_bridge_variant_cases():
         case_id="CASE-HON-BACKLOG-GAP-BRIDGE", company_id="HON-BRIDGE", security_id="HON-BRIDGE",
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-HON-BRIDGE", human_decision_id=None,
-        expected_important_issue="Identical to CASE-HON-BACKLOG-GAP: real +23% organic orders growth.",
-        later_outcome_notes="SYNTHETIC COMPARISON SCAFFOLDING: the current-period value (+23%) is real and extracted via the bridge, but this corpus has no real prior-period ORDERS observation for HON, so a synthetic 5%-growth baseline was seeded for comparability. This case demonstrates the bridge's mechanics, not unattended real-data acquisition -- do not count it as proof the pipeline can run on real data alone.",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
     )
     results.append((case_hon, run_historical_case(
@@ -144,8 +143,7 @@ def build_bridge_variant_cases():
         case_id="CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T1", company_id="MCD-BRIDGE", security_id="MCD-BRIDGE",
         evaluation_date=dates["MCD-Q4FY2025-EARNINGS_RELEASE"] + dt.timedelta(days=1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-MCD-BRIDGE", human_decision_id=None,
-        expected_important_issue="Real Q4FY2025 comparable sales +5.7% -- the first period on file, nothing yet to compare against.",
-        later_outcome_notes="Establishes the baseline comparable-sales observation via the bridge.",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
     )
     results.append((case_mcd_t1, run_historical_case(
@@ -159,8 +157,7 @@ def build_bridge_variant_cases():
         case_id="CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", company_id="MCD-BRIDGE", security_id="MCD-BRIDGE",
         evaluation_date=utc(2026, 5, 10), methodology_version="methodology_v2.4",
         thesis_version_id="TV-MCD-BRIDGE", human_decision_id=None,
-        expected_important_issue="Identical to CASE-MCD-COMP-SALES-DECELERATION: real deceleration from +5.7% to +3.8%.",
-        later_outcome_notes="FULLY REAL COMPARISON DATA: both the current period (+3.8%) and the comparison baseline (+5.7%, from CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T1) are real, extracted values from two real documents -- no synthetic scaffolding was needed for comparability, unlike CASE-HON-BACKLOG-GAP-BRIDGE.",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
     )
     results.append((case_mcd_t2, run_historical_case(
@@ -195,8 +192,7 @@ def build_bridge_variant_cases():
         case_id="CASE-DOW-PRICING-BRIDGE", company_id="DOW-PRICING-BRIDGE", security_id="DOW-PRICING-BRIDGE",
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-DOW-PRICING-BRIDGE", human_decision_id=None,
-        expected_important_issue="A DIFFERENT signal from CASE-DOW-NARRATIVE-NUANCE's own synthetic MARGIN case: DOW's real text states local price was down 3% SEQUENTIALLY, and the SAME sentence's own seasonality attribution explicitly names local price as a contributing factor to that sequential decline -- a correctly-scoped observed-change/attribution pairing (verified directly against data/corpus_v1/final_text/13_DOW_Q4FY2025.txt).",
-        later_outcome_notes="SYNTHETIC COMPARISON SCAFFOLDING (prior-period baseline only): the current-period value (-3% sequential) and its seasonality attribution are both real, extracted via the bridge from one sentence pair -- but this corpus has no real prior-quarter PRICING observation for DOW, so a synthetic -2% baseline was seeded for comparability. This is a DIFFERENT case from CASE-DOW-NARRATIVE-NUANCE (different metric, different company_id namespace, different synthetic thesis) -- it does not resolve, and was never intended to resolve, that case's own MARGIN/Sadara gap, which remains completely unaddressed by this bridge.",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
     )
     results.append((case_dow, run_historical_case(
@@ -208,3 +204,30 @@ def build_bridge_variant_cases():
     )))
 
     return results
+
+
+_REFERENCE_JUDGMENTS_AND_OUTCOME_NOTES = (
+    ("CASE-HON-BACKLOG-GAP-BRIDGE", "Identical to CASE-HON-BACKLOG-GAP: real +23% organic orders growth.", "SYNTHETIC COMPARISON SCAFFOLDING: the current-period value (+23%) is real and extracted via the bridge, but this corpus has no real prior-period ORDERS observation for HON, so a synthetic 5%-growth baseline was seeded for comparability. This case demonstrates the bridge's mechanics, not unattended real-data acquisition -- do not count it as proof the pipeline can run on real data alone."),
+    ("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T1", "Real Q4FY2025 comparable sales +5.7% -- the first period on file, nothing yet to compare against.", "Establishes the baseline comparable-sales observation via the bridge."),
+    ("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "Identical to CASE-MCD-COMP-SALES-DECELERATION: real deceleration from +5.7% to +3.8%.", "FULLY REAL COMPARISON DATA: both the current period (+3.8%) and the comparison baseline (+5.7%, from CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T1) are real, extracted values from two real documents -- no synthetic scaffolding was needed for comparability, unlike CASE-HON-BACKLOG-GAP-BRIDGE."),
+    ("CASE-DOW-PRICING-BRIDGE", "A DIFFERENT signal from CASE-DOW-NARRATIVE-NUANCE's own synthetic MARGIN case: DOW's real text states local price was down 3% SEQUENTIALLY, and the SAME sentence's own seasonality attribution explicitly names local price as a contributing factor to that sequential decline -- a correctly-scoped observed-change/attribution pairing (verified directly against data/corpus_v1/final_text/13_DOW_Q4FY2025.txt).", "SYNTHETIC COMPARISON SCAFFOLDING (prior-period baseline only): the current-period value (-3% sequential) and its seasonality attribution are both real, extracted via the bridge from one sentence pair -- but this corpus has no real prior-quarter PRICING observation for DOW, so a synthetic -2% baseline was seeded for comparability. This is a DIFFERENT case from CASE-DOW-NARRATIVE-NUANCE (different metric, different company_id namespace, different synthetic thesis) -- it does not resolve, and was never intended to resolve, that case's own MARGIN/Sadara gap, which remains completely unaddressed by this bridge."),
+)
+
+
+def reference_judgments_and_outcome_notes():
+    """`HistoricalCaseReferenceJudgment`/`HistoricalCaseOutcomeNote` for the
+    4 bridge cases above -- same discipline as
+    `corpus_cases.reference_judgments_and_outcome_notes()`, migrated
+    verbatim from what used to live inline on each `HistoricalEvaluationCase`."""
+    from investment_engine.evaluation import HistoricalCaseOutcomeNote, HistoricalCaseReferenceJudgment
+
+    recorded_at = utc(2026, 9, 28)
+    judgments, notes = [], []
+    for case_id, issue, outcome in _REFERENCE_JUDGMENTS_AND_OUTCOME_NOTES:
+        judgments.append(HistoricalCaseReferenceJudgment(
+            judgment_id=f"REF-{case_id}", case_id=case_id, expected_important_issue=issue, recorded_at=recorded_at,
+        ))
+        notes.append(HistoricalCaseOutcomeNote(
+            note_id=f"OUTCOME-{case_id}", case_id=case_id, later_outcome_notes=outcome, recorded_at=recorded_at,
+        ))
+    return tuple(judgments), tuple(notes)

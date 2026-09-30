@@ -69,8 +69,11 @@ __all__ = [
     "JudgmentValue",
     "EvaluationCapability",
     "EvaluationFailureCategory",
+    "EvaluationPartition",
     "HistoricalEvaluationCase",
     "HistoricalCaseRunResult",
+    "HistoricalCaseReferenceJudgment",
+    "HistoricalCaseOutcomeNote",
     "CapabilityJudgment",
     "CaseFailureRecord",
 ]
@@ -96,6 +99,24 @@ class EvaluationCapability(Enum):
     ATTENTION = "ATTENTION"
 
 
+class EvaluationPartition(Enum):
+    """Which corpus partition a case belongs to -- required on every
+    `HistoricalEvaluationCase` (no default: every case must state this
+    explicitly, never inherit one silently). `DEVELOPMENT` is the only
+    partition populated by Slice 1 (the current 13-case corpus).
+    `VALIDATION` (Slice 3's own, separate, not-yet-built selection
+    mechanism) and `HIDDEN_TEST` are both reserved the same way: the
+    member existing in code establishes the type-level vocabulary only --
+    it does not itself make a case genuinely held out or hidden.
+    `HIDDEN_TEST` specifically requires an operational lockbox that is
+    NOT built in this slice; no real `HIDDEN_TEST` case exists yet, and
+    none is created here."""
+
+    DEVELOPMENT = "DEVELOPMENT"
+    VALIDATION = "VALIDATION"
+    HIDDEN_TEST = "HIDDEN_TEST"
+
+
 class EvaluationFailureCategory(Enum):
     """Verbatim from the task's own taxonomy -- not derived from
     `open_world_discovery.evaluation.MissAttribution` (that enum
@@ -116,17 +137,27 @@ class EvaluationFailureCategory(Enum):
 
 @dataclass(frozen=True)
 class HistoricalEvaluationCase:
-    """The frozen evaluation unit. References REAL, already-persisted
+    """The frozen, EXECUTABLE evaluation unit -- inputs to
+    `run_historical_case()` only. References REAL, already-persisted
     repository objects by id -- never copies, never constructs them
-    itself. `expected_important_issue`/`later_outcome_notes` are
-    analyst-authored, human judgments about what a reasonable investor
-    should have noticed and what subsequently happened -- NEVER fed into
-    `run_historical_case`'s own engine call (module docstring's own "no
-    future leakage" + "avoid encoding hindsight as an engine input").
-    `thesis_version_id`/`human_decision_id` reference real, already-
-    persisted records when a genuine one exists; `None` is a legitimate,
-    honestly-reported value when it does not (the task's own "if some
-    desired cases cannot be evaluated... report that explicitly")."""
+    itself. `thesis_version_id`/`human_decision_id` reference real,
+    already-persisted records when a genuine one exists; `None` is a
+    legitimate, honestly-reported value when it does not (the task's own
+    "if some desired cases cannot be evaluated... report that
+    explicitly").
+
+    **Structural separation from human judgment (docs/ENGINE_SPEC.md
+    §47: `MODEL_JUDGMENT`/`HUMAN_JUDGMENT`/`SUBSEQUENT_EVIDENCE`/
+    `EVENTUAL_OUTCOME`, "never treat one source of judgment as truth...
+    store... separately").** This record deliberately carries NO
+    analyst-authored reference/outcome text at all -- no
+    `expected_important_issue`, no `later_outcome_notes`. Those are
+    `HistoricalCaseReferenceJudgment` (`HUMAN_JUDGMENT`) and
+    `HistoricalCaseOutcomeNote` (`SUBSEQUENT_EVIDENCE`) below: separate,
+    immutable records, linked only by `case_id`, that `run_historical_case()`
+    neither takes as a parameter nor could physically reach even if it
+    wanted to -- this is now a structural guarantee (no such field
+    exists to read), not merely a convention nothing currently violates."""
 
     case_id: str
     company_id: str
@@ -137,9 +168,11 @@ class HistoricalEvaluationCase:
     thesis_version_id: Optional[str]
     human_decision_id: Optional[str]
 
-    expected_important_issue: str
-    later_outcome_notes: str
-    analyst_notes: Optional[str] = None
+    partition: EvaluationPartition
+    """No default: every case must state its partition explicitly.
+    `DEVELOPMENT` for this slice's 13 cases; `VALIDATION` is reserved for
+    Slice 3's own, separate, not-yet-built selection mechanism."""
+
     is_real_historical_thesis: bool = True
     """`False` marks a case built to demonstrate pipeline MECHANICS using
     real evidence plus a synthetic ThesisVersion/HumanDecision -- never
@@ -155,9 +188,8 @@ class HistoricalEvaluationCase:
         _require_non_blank("methodology_version", self.methodology_version)
         _require_non_blank_optional("thesis_version_id", self.thesis_version_id)
         _require_non_blank_optional("human_decision_id", self.human_decision_id)
-        _require_non_blank("expected_important_issue", self.expected_important_issue)
-        _require_non_blank("later_outcome_notes", self.later_outcome_notes)
-        _require_non_blank_optional("analyst_notes", self.analyst_notes)
+        if not isinstance(self.partition, EvaluationPartition):
+            raise ValueError(f"partition must be an EvaluationPartition member, got {self.partition!r}")
 
 
 @dataclass(frozen=True)
@@ -187,6 +219,75 @@ class HistoricalCaseRunResult:
     @property
     def baseline_item_count(self) -> int:
         return len(self.baseline_claim_texts)
+
+
+@dataclass(frozen=True)
+class HistoricalCaseReferenceJudgment:
+    """`HUMAN_JUDGMENT` (docs/ENGINE_SPEC.md §47) -- an analyst's own
+    reference assessment of what a reasonable investor should have
+    noticed for this case. Corrected wording (independent review, found
+    real): this record's own type does NOT establish, and its existing
+    migrated content does NOT satisfy, "pre-outcome" or "authored
+    independently of the engine's own output" -- the 13 cases currently
+    attached to this type were written with full, contemporaneous
+    knowledge of the engine's own real behavior and specific
+    implementation details (e.g. naming exact XBRL concept-family
+    coverage gaps), not as a blind, pre-registered prediction. Nothing
+    about `HistoricalCaseReferenceJudgment` enforces authorship timing or
+    independence from engine output either -- a genuinely blind,
+    pre-registered judgment and a hindsight-informed one are both valid
+    instances of this same type, and this record makes no claim about
+    which kind any particular instance is. What IS structurally
+    guaranteed, by construction rather than convention: `run_historical_case()`
+    takes no parameter through which this record could reach the engine
+    call, so whatever its own provenance, it cannot influence the run it
+    describes. Linked to its case by `case_id` only -- never embedded on
+    the executable case itself.
+
+    `rationale` is `Optional[str] = None`: no separate rationale text
+    exists in the migrated source data (`expected_important_issue`
+    already carries the analyst's own reasoning inline), and none is
+    invented here to fill it -- left `None` rather than fabricated,
+    exactly this codebase's own "do not substitute fabricated values
+    when data is unavailable" discipline applied to this field."""
+
+    judgment_id: str
+    case_id: str
+    expected_important_issue: str
+    recorded_at: dt.datetime
+    rationale: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        _require_non_blank("judgment_id", self.judgment_id)
+        _require_non_blank("case_id", self.case_id)
+        _require_non_blank("expected_important_issue", self.expected_important_issue)
+        _require_non_blank_optional("rationale", self.rationale)
+        require_timezone_aware("recorded_at", self.recorded_at)
+
+
+@dataclass(frozen=True)
+class HistoricalCaseOutcomeNote:
+    """`SUBSEQUENT_EVIDENCE` (docs/ENGINE_SPEC.md §47) -- what was
+    actually observed about this case after the fact (including "no
+    production change was ever made" or "this remains a known
+    limitation" -- an outcome note is not required to be flattering).
+    Structurally separate from `HistoricalEvaluationCase` for the exact
+    same reason as `HistoricalCaseReferenceJudgment` above: this is
+    SUBSEQUENT evidence by definition, so a record type that could be
+    read by `run_historical_case()` would already be a leakage risk by
+    design, independent of whether any current caller happens to misuse
+    it. Linked to its case by `case_id` only."""
+
+    note_id: str
+    case_id: str
+    later_outcome_notes: str
+    recorded_at: dt.datetime
+
+    def __post_init__(self) -> None:
+        _require_non_blank("note_id", self.note_id)
+        _require_non_blank("case_id", self.case_id)
+        _require_non_blank("later_outcome_notes", self.later_outcome_notes)
+        require_timezone_aware("recorded_at", self.recorded_at)
 
 
 @dataclass(frozen=True)

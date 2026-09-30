@@ -11,13 +11,14 @@ is ambiguous" applies equally to capability judgments)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Sequence
+from typing import Optional, Sequence
 
 from investment_engine.evaluation.historical_case import (
     CapabilityJudgment,
     CaseFailureRecord,
     EvaluationCapability,
     EvaluationFailureCategory,
+    EvaluationPartition,
     HistoricalCaseRunResult,
     JudgmentValue,
 )
@@ -27,6 +28,15 @@ __all__ = ["EvaluationMetrics", "compute_evaluation_metrics"]
 
 @dataclass(frozen=True)
 class EvaluationMetrics:
+    """`partition` is the single `EvaluationPartition` every supplied
+    `run_results` entry shares -- `compute_evaluation_metrics()` now
+    enforces this as a hard invariant (mixing partitions in one call is
+    rejected), so the result reports the fact it already validated
+    rather than discarding it. `None` only when `run_results` is empty
+    (no cases means no partition to report -- honest, not fabricated;
+    never a default value invented to fill the field)."""
+
+    partition: Optional[EvaluationPartition]
     total_cases: int
 
     detection_true: int
@@ -68,6 +78,64 @@ def compute_evaluation_metrics(
     judgments: Sequence[CapabilityJudgment],
     failures: Sequence[CaseFailureRecord],
 ) -> EvaluationMetrics:
+    """Correctness fix (independent review, found real): this function
+    previously never cross-checked `judgments`/`failures` against
+    `run_results` at all -- `_count()`/`failure_category_counts` counted
+    whatever was in `judgments`/`failures` independent of whether those
+    records were about a case that was actually run, and `run_results`
+    was used only for `total_cases`/`baseline_items_total`/
+    `engine_items_total`. Now:
+
+    1. Every case_id in `run_results` is collected (via
+       `HistoricalCaseRunResult.case.case_id`) -- `run_results` itself
+       must contain no duplicate `case_id` (below): a duplicate would
+       silently double-count that case in `total_cases`/
+       `baseline_items_total`/`engine_items_total` (all computed by
+       iterating the raw list) while collapsing to one entry for
+       judgment/failure validation -- exactly the "ambiguous counting"
+       a duplicate case_id would cause, caught before any counting
+       happens, not after.
+    2. Every `run_results` entry's `case.partition` must be identical --
+       computing metrics across a mix of partitions would silently
+       conflate methodologically distinct evaluation sets (e.g.
+       `DEVELOPMENT` and a future `HIDDEN_TEST` run).
+    3. Every judgment/failure's own `case_id` must be a member of that
+       set -- a judgment or failure record about a case that was not
+       actually run in this call is rejected, not silently counted."""
+    case_ids = {r.case.case_id for r in run_results}
+    if len(case_ids) != len(run_results):
+        seen: set = set()
+        duplicates = sorted({r.case.case_id for r in run_results if r.case.case_id in seen or seen.add(r.case.case_id)})
+        raise ValueError(
+            f"compute_evaluation_metrics() received run_results with duplicate case_id(s) {duplicates} -- "
+            "each case must appear at most once, or total_cases/baseline_items_total/engine_items_total "
+            "would silently double-count it while case_id-based judgment/failure validation collapses it "
+            "to one entry."
+        )
+
+    partitions = {r.case.partition for r in run_results}
+    if len(partitions) > 1:
+        raise ValueError(
+            "compute_evaluation_metrics() received run_results spanning more than one partition "
+            f"({sorted(p.value for p in partitions)}) -- metrics must be computed within a single "
+            "partition at a time; mixing partitions would silently conflate methodologically distinct "
+            "evaluation sets."
+        )
+    partition = next(iter(partitions)) if partitions else None
+
+    for j in judgments:
+        if j.case_id not in case_ids:
+            raise ValueError(
+                f"CapabilityJudgment {j.judgment_id!r} references case_id {j.case_id!r}, which is not "
+                "present in the supplied run_results -- a judgment must be for a case that was actually run."
+            )
+    for record in failures:
+        if record.case_id not in case_ids:
+            raise ValueError(
+                f"CaseFailureRecord {record.record_id!r} references case_id {record.case_id!r}, which is not "
+                "present in the supplied run_results -- a failure record must be for a case that was actually run."
+            )
+
     def _count(capability: EvaluationCapability, value: JudgmentValue) -> int:
         return sum(1 for j in judgments if j.capability is capability and j.value is value)
 
@@ -76,6 +144,7 @@ def compute_evaluation_metrics(
         failure_category_counts[record.category] += 1
 
     return EvaluationMetrics(
+        partition=partition,
         total_cases=len(run_results),
         detection_true=_count(EvaluationCapability.DETECTION, JudgmentValue.TRUE),
         detection_false=_count(EvaluationCapability.DETECTION, JudgmentValue.FALSE),

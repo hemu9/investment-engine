@@ -16,6 +16,9 @@ from investment_engine.evaluation import (
     CaseFailureRecord,
     EvaluationCapability,
     EvaluationFailureCategory,
+    EvaluationPartition,
+    HistoricalCaseOutcomeNote,
+    HistoricalCaseReferenceJudgment,
     HistoricalEvaluationCase,
     JudgmentValue,
     compute_evaluation_metrics,
@@ -23,7 +26,7 @@ from investment_engine.evaluation import (
 )
 from investment_engine.forecasts import EventResolutionStatus
 
-from tests.evaluation.corpus_cases import build_corpus, label_corpus
+from tests.evaluation.corpus_cases import build_corpus, label_corpus, reference_judgments_and_outcome_notes
 from tests.orchestration.fixtures import (
     build_grounded_thesis_version,
     build_next_thesis_version,
@@ -40,20 +43,69 @@ def _make_case(**overrides):
         case_id="CASE-1", company_id="COMPANY-1", security_id="SEC-1",
         evaluation_date=utc(2025, 6, 1), methodology_version="methodology_v2.4",
         thesis_version_id=None, human_decision_id=None,
-        expected_important_issue="test issue", later_outcome_notes="test outcome",
+        partition=EvaluationPartition.DEVELOPMENT,
     )
     defaults.update(overrides)
     return HistoricalEvaluationCase(**defaults)
 
 
 class CaseValidationTests(unittest.TestCase):
-    def test_blank_expected_important_issue_is_rejected(self) -> None:
-        with self.assertRaises(ValueError):
-            _make_case(expected_important_issue="   ")
-
     def test_naive_evaluation_date_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             _make_case(evaluation_date=dt.datetime(2025, 6, 1))
+
+    def test_partition_must_be_a_real_enum_member(self) -> None:
+        with self.assertRaises(ValueError):
+            _make_case(partition="DEVELOPMENT")  # a string, not EvaluationPartition.DEVELOPMENT
+
+    def test_partition_has_no_default_it_is_a_required_constructor_argument(self) -> None:
+        overrides = dict(
+            case_id="CASE-1", company_id="COMPANY-1", security_id="SEC-1",
+            evaluation_date=utc(2025, 6, 1), methodology_version="methodology_v2.4",
+            thesis_version_id=None, human_decision_id=None,
+        )
+        with self.assertRaises(TypeError):
+            HistoricalEvaluationCase(**overrides)  # partition intentionally omitted
+
+
+class ReferenceJudgmentAndOutcomeNoteTests(unittest.TestCase):
+    """docs/ENGINE_SPEC.md §47: HUMAN_JUDGMENT and SUBSEQUENT_EVIDENCE are
+    stored separately from the executable case, never as fields on it."""
+
+    def test_historical_evaluation_case_has_no_reference_or_outcome_fields_at_all(self) -> None:
+        field_names = {f.name for f in dataclasses.fields(HistoricalEvaluationCase)}
+        self.assertNotIn("expected_important_issue", field_names)
+        self.assertNotIn("later_outcome_notes", field_names)
+        self.assertNotIn("analyst_notes", field_names)
+
+    def test_run_historical_case_has_no_parameter_through_which_either_could_reach_the_engine(self) -> None:
+        import inspect
+        parameter_names = set(inspect.signature(run_historical_case).parameters)
+        self.assertNotIn("expected_important_issue", parameter_names)
+        self.assertNotIn("later_outcome_notes", parameter_names)
+        self.assertNotIn("reference_judgment", parameter_names)
+        self.assertNotIn("outcome_note", parameter_names)
+
+    def test_blank_expected_important_issue_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            HistoricalCaseReferenceJudgment(
+                judgment_id="REF-1", case_id="CASE-1", expected_important_issue="   ", recorded_at=utc(2026, 1, 1),
+            )
+
+    def test_blank_later_outcome_notes_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            HistoricalCaseOutcomeNote(
+                note_id="OUTCOME-1", case_id="CASE-1", later_outcome_notes="   ", recorded_at=utc(2026, 1, 1),
+            )
+
+    def test_every_corpus_case_has_exactly_one_reference_judgment_and_one_outcome_note(self) -> None:
+        results = build_corpus()
+        judgments, notes = reference_judgments_and_outcome_notes()
+        case_ids = {c.case_id for c, _ in results}
+        self.assertEqual({j.case_id for j in judgments}, case_ids)
+        self.assertEqual({n.case_id for n in notes}, case_ids)
+        self.assertEqual(len(judgments), len(case_ids))
+        self.assertEqual(len(notes), len(case_ids))
 
 
 class PitLeakagePreventionTests(unittest.TestCase):
@@ -147,7 +199,10 @@ class NoMutationTests(unittest.TestCase):
 
     def test_no_score_field_anywhere_in_evaluation_types(self) -> None:
         import investment_engine.evaluation as m
-        for cls in (m.HistoricalEvaluationCase, m.HistoricalCaseRunResult, m.CapabilityJudgment, m.CaseFailureRecord, m.EvaluationMetrics):
+        for cls in (
+            m.HistoricalEvaluationCase, m.HistoricalCaseRunResult, m.HistoricalCaseReferenceJudgment,
+            m.HistoricalCaseOutcomeNote, m.CapabilityJudgment, m.CaseFailureRecord, m.EvaluationMetrics,
+        ):
             for field in dataclasses.fields(cls):
                 self.assertNotIn("score", field.name)
                 self.assertNotIn("priority", field.name)
@@ -187,6 +242,104 @@ class AggregateMetricsTests(unittest.TestCase):
         field_names = {f.name for f in dataclasses.fields(type(metrics))}
         for forbidden in ("score", "quality", "overall"):
             self.assertFalse(any(forbidden in name for name in field_names), field_names)
+
+    def test_metrics_report_the_single_partition_every_run_result_shares(self) -> None:
+        results = build_corpus()
+        judgments, failures = label_corpus(results)
+        metrics = compute_evaluation_metrics([r for _, r in results], judgments=judgments, failures=failures)
+        self.assertEqual(metrics.partition, EvaluationPartition.DEVELOPMENT)
+
+
+class MetricsCrossCheckTests(unittest.TestCase):
+    """Correctness fix (independent review, found real):
+    compute_evaluation_metrics() never cross-checked judgments/failures
+    against run_results at all -- both were counted independent of
+    whether they were even about a case that was actually run, and
+    run_results spanning more than one EvaluationPartition were silently
+    aggregated together."""
+
+    def _single_run_result(self):
+        bundle = new_daily_engine_bundle()
+        build_grounded_thesis_version(
+            bundle, "TV-1", grounding_metric_id="REVENUE", grounding_change_family=ChangeFamily.DEMAND,
+            as_of=utc(2025, 1, 10), company_id="COMPANY-1", security_id="SEC-1",
+        )
+        case = _make_case(case_id="CASE-REAL", evaluation_date=utc(2025, 1, 15), thesis_version_id="TV-1")
+        return run_historical_case(case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date)
+
+    def test_a_judgment_for_an_unrun_case_id_is_rejected(self) -> None:
+        result = self._single_run_result()
+        bad_judgment = CapabilityJudgment(
+            judgment_id="J-1", case_id="CASE-NEVER-RUN", capability=EvaluationCapability.DETECTION,
+            value=JudgmentValue.TRUE, rationale="Fabricated for this test.", recorded_at=utc(2026, 1, 1),
+        )
+        with self.assertRaises(ValueError):
+            compute_evaluation_metrics([result], judgments=[bad_judgment], failures=[])
+
+    def test_a_failure_record_for_an_unrun_case_id_is_rejected(self) -> None:
+        result = self._single_run_result()
+        bad_failure = CaseFailureRecord(
+            record_id="F-1", case_id="CASE-NEVER-RUN", category=EvaluationFailureCategory.FALSE_POSITIVE,
+            rationale="Fabricated for this test.", recorded_at=utc(2026, 1, 1),
+        )
+        with self.assertRaises(ValueError):
+            compute_evaluation_metrics([result], judgments=[], failures=[bad_failure])
+
+    def test_a_valid_judgment_for_a_real_run_case_is_accepted(self) -> None:
+        result = self._single_run_result()
+        good_judgment = CapabilityJudgment(
+            judgment_id="J-1", case_id="CASE-REAL", capability=EvaluationCapability.DETECTION,
+            value=JudgmentValue.TRUE, rationale="Matches the real case_id actually run.", recorded_at=utc(2026, 1, 1),
+        )
+        metrics = compute_evaluation_metrics([result], judgments=[good_judgment], failures=[])
+        self.assertEqual(metrics.detection_true, 1)
+
+    def test_one_invalid_judgment_among_otherwise_valid_ones_still_fails_closed(self) -> None:
+        result = self._single_run_result()
+        good_judgment = CapabilityJudgment(
+            judgment_id="J-1", case_id="CASE-REAL", capability=EvaluationCapability.DETECTION,
+            value=JudgmentValue.TRUE, rationale="Valid.", recorded_at=utc(2026, 1, 1),
+        )
+        bad_judgment = CapabilityJudgment(
+            judgment_id="J-2", case_id="CASE-NEVER-RUN", capability=EvaluationCapability.ATTENTION,
+            value=JudgmentValue.TRUE, rationale="Invalid -- different, unrun case_id.", recorded_at=utc(2026, 1, 1),
+        )
+        with self.assertRaises(ValueError):
+            compute_evaluation_metrics([result], judgments=[good_judgment, bad_judgment], failures=[])
+
+    def test_run_results_spanning_more_than_one_partition_is_rejected(self) -> None:
+        result = self._single_run_result()
+        mixed_partition_case = dataclasses.replace(result.case, case_id="CASE-HIDDEN", partition=EvaluationPartition.HIDDEN_TEST)
+        mixed_result = dataclasses.replace(result, case=mixed_partition_case)
+        with self.assertRaises(ValueError):
+            compute_evaluation_metrics([result, mixed_result], judgments=[], failures=[])
+
+    def test_duplicate_case_id_in_run_results_is_rejected(self) -> None:
+        """The same case included twice would otherwise silently
+        double-count it in total_cases/baseline_items_total/
+        engine_items_total (both computed by iterating the raw list)
+        while case_id-based judgment/failure validation collapses it to
+        one entry -- exactly the ambiguous counting this guards against."""
+        result = self._single_run_result()
+        duplicate = dataclasses.replace(result)  # same case, same case_id, a second entry
+        with self.assertRaises(ValueError):
+            compute_evaluation_metrics([result, duplicate], judgments=[], failures=[])
+
+    def test_empty_run_results_reports_no_partition_rather_than_a_fabricated_one(self) -> None:
+        metrics = compute_evaluation_metrics([], judgments=[], failures=[])
+        self.assertIsNone(metrics.partition)
+        self.assertEqual(metrics.total_cases, 0)
+
+    def test_real_corpus_and_its_own_labels_pass_the_new_cross_check_unchanged(self) -> None:
+        """Regression: the real 9-case corpus's own label_corpus() output
+        must still compute cleanly under the new, stricter validation --
+        confirms the fix rejects genuinely invalid input without any
+        false positive against real, internally-consistent data."""
+        results = build_corpus()
+        judgments, failures = label_corpus(results)
+        metrics = compute_evaluation_metrics([r for _, r in results], judgments=judgments, failures=failures)
+        self.assertEqual(metrics.total_cases, 9)
+        self.assertEqual(metrics.partition, EvaluationPartition.DEVELOPMENT)
 
 
 class RealCorpusTests(unittest.TestCase):
