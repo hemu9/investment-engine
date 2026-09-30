@@ -8,6 +8,7 @@ from __future__ import annotations
 import dataclasses
 import unittest
 
+from investment_engine.change_discovery import ChangeFamily
 from investment_engine.forecasts import EventResolutionStatus, ExpectedEventResolution
 from investment_engine.point_in_time.temporal import AsOfMode
 from investment_engine.thesis_watch import AttentionSeverity, ThesisWatchSignalType, attention_queue
@@ -456,24 +457,69 @@ class MultiCategoryGroupingTests(unittest.TestCase):
         self.assertEqual(by_severity[AttentionSeverity.UNKNOWN_RELEVANCE].superseded_thesis_version_ids, ())
 
     def test_recorded_at_tie_is_broken_by_stable_id_not_insertion_order(self) -> None:
+        # Two independent grounded heads for the SAME company/security, both matching a single
+        # new candidate -- one by exact METRIC_MATCH (TV-1), one by GROUNDING_FAMILY_MATCH (TV-2,
+        # grounded to a different metric in the same ChangeFamily). This is a genuine, homogeneous
+        # (signal_type, signal_id, severity) group: both evaluations are UNRESOLVED_TRIGGER for the
+        # SAME signal_id (the new candidate), recorded at the EXACT same instant (one
+        # evaluate_promoted_candidate() call stamps both with the same recorded_at) -- a real
+        # recorded_at tie within one group, exactly what the production representative tie-break
+        # (evaluation.recorded_at, evaluation.thesis_watch_evaluation_id) exists to resolve.
         bundle = new_attention_queue_bundle()
-        build_ungrounded_thesis_version(bundle, "TV-1", company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 10))
-        build_ungrounded_thesis_version(bundle, "TV-2", company_id="COMPANY-1", security_id="SEC-2", as_of=utc(2025, 1, 10))
+        build_grounded_thesis_version(
+            bundle, "TV-1", grounding_metric_id="ORDERS", grounding_change_family=ChangeFamily.ORDERS,
+            company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 10),
+        )
+        build_grounded_thesis_version(
+            bundle, "TV-2", grounding_metric_id="BACKLOG", grounding_change_family=ChangeFamily.ORDERS,
+            company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 10),
+        )
+        new_candidate = make_change_candidate(bundle, "CAND-NEW", metric_id="ORDERS", change_family=ChangeFamily.ORDERS, evaluation_as_of=utc(2025, 2, 1))
+        evaluations = bundle["promotion_integration"].evaluate_promoted_candidate(
+            new_candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 2, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 2, 2),
+        )
+        eval_by_tv = {e.thesis_version_id: e for e in evaluations}
+        self.assertEqual(eval_by_tv["TV-1"].recorded_at, eval_by_tv["TV-2"].recorded_at)  # the genuine tie
+        self.assertEqual(eval_by_tv["TV-1"].thesis_watch_evaluation_id, "CAND-NEW-TW-TV-1")
+        self.assertEqual(eval_by_tv["TV-2"].thesis_watch_evaluation_id, "CAND-NEW-TW-TV-2")
+        self.assertNotEqual(eval_by_tv["TV-1"].reason_code, eval_by_tv["TV-2"].reason_code)  # genuinely different, not just differently-labeled
 
-        make_expected_event(bundle, "EVT-1", scenario_set_id=bundle["thesis_versions"].get("TV-1").scenario_set_id, company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
-        make_expected_event(bundle, "EVT-2", scenario_set_id=bundle["thesis_versions"].get("TV-2").scenario_set_id, company_id="COMPANY-1", security_id="SEC-2", as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1))
-        claim1 = add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirmed.", company_id="COMPANY-1", security_id="SEC-1", publicly_available_at=utc(2025, 6, 5))
-        claim2 = add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Confirmed.", company_id="COMPANY-1", security_id="SEC-2", publicly_available_at=utc(2025, 6, 5))
-        # Both resolutions recorded at the EXACT same instant -- a genuine recorded_at tie
-        # between two independent evaluations that land in the same (signal is different here,
-        # but the mechanism under test is the representative tie-break within one group, which
-        # this exercises via two separate single-evaluation groups landing at an identical time).
-        record_resolution(bundle, "RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-1",), company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 6, 6))
-        record_resolution(bundle, "RES-2", expected_event_id="EVT-2", result=EventResolutionStatus.OCCURRED, evidence_claim_ids=("CLAIM-2",), company_id="COMPANY-1", security_id="SEC-2", as_of=utc(2025, 6, 6))
+        items = _queue(bundle, as_of=utc(2025, 2, 3))
+        self.assertEqual(len(items), 1)  # one homogeneous group, not two -- both landed in UNRESOLVED_TRIGGER
+        self.assertEqual(items[0].severity, AttentionSeverity.UNRESOLVED_TRIGGER)
+        self.assertEqual(set(items[0].thesis_watch_evaluation_ids), {"CAND-NEW-TW-TV-1", "CAND-NEW-TW-TV-2"})
+        # On the recorded_at tie, "CAND-NEW-TW-TV-2" > "CAND-NEW-TW-TV-1" lexicographically, so the
+        # max()-based tie-break picks TV-2 as the representative -- verified via its OWN, genuinely
+        # different reason text, not merely "the same result on repeated calls" (which a
+        # coincidentally-stable insertion order could also produce).
+        self.assertEqual(items[0].reason, "A promoted ChangeCandidate matches this thesis's own causal-grounding change family.")
 
-        first = _queue(bundle, as_of=utc(2025, 6, 7))
-        second = _queue(bundle, as_of=utc(2025, 6, 7))
-        self.assertEqual(first, second)  # deterministic and reproducible regardless of dict/insertion order
+        # Reproducibility remains true too, but is not by itself proof of which tie-break rule fired.
+        self.assertEqual(_queue(bundle, as_of=utc(2025, 2, 3)), items)
+
+        # Opposite insertion order: swap TV-1/TV-2's own as_of_time so select_current_thesis_heads
+        # (and therefore evaluate_promoted_candidate's own internal evaluation order) processes
+        # TV-2 BEFORE TV-1 this time -- the reverse of the bundle above. The same representative
+        # (TV-2, via its own distinct reason text) must still win: the tie-break is the
+        # evaluation's own stable id, never incidental construction/iteration order.
+        reordered = new_attention_queue_bundle()
+        build_grounded_thesis_version(
+            reordered, "TV-1", grounding_metric_id="ORDERS", grounding_change_family=ChangeFamily.ORDERS,
+            company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 12),
+        )
+        build_grounded_thesis_version(
+            reordered, "TV-2", grounding_metric_id="BACKLOG", grounding_change_family=ChangeFamily.ORDERS,
+            company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 10),
+        )
+        reordered_candidate = make_change_candidate(reordered, "CAND-NEW", metric_id="ORDERS", change_family=ChangeFamily.ORDERS, evaluation_as_of=utc(2025, 2, 1))
+        reordered_evaluations = reordered["promotion_integration"].evaluate_promoted_candidate(
+            reordered_candidate, change_candidates=reordered["change_candidates"], as_of=utc(2025, 2, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 2, 2),
+        )
+        self.assertEqual([e.thesis_version_id for e in reordered_evaluations], ["TV-2", "TV-1"])  # confirms the order is genuinely reversed
+
+        reordered_items = _queue(reordered, as_of=utc(2025, 2, 3))
+        self.assertEqual(len(reordered_items), 1)
+        self.assertEqual(reordered_items[0].reason, items[0].reason)  # identical representative despite reversed insertion order
 
     def test_same_severity_multiple_evaluations_still_collapse_into_one_item(self) -> None:
         bundle = new_attention_queue_bundle()
@@ -516,6 +562,37 @@ class MultiCategoryGroupingTests(unittest.TestCase):
             by_severity[AttentionSeverity.UNKNOWN_RELEVANCE].thesis_watch_evaluation_ids,
             (eval_by_tv["TV-2"].thesis_watch_evaluation_id,),
         )
+
+    def test_flat_queue_sort_key_breaks_a_same_signal_cross_category_tie_deterministically(self) -> None:
+        # Step 2 fix: two DIFFERENT items (one per category) for the SAME (signal_type,
+        # signal_id) now share an identical most_recent_change_at too (one
+        # evaluate_promoted_candidate() call stamps both evaluations with the same recorded_at)
+        # -- a genuine tie in attention_queue()'s own flat sort_key that (signal_type, signal_id)
+        # alone can no longer break, since it is now identical for both items. The appended
+        # thesis_watch_evaluation_ids tiebreak must still produce a deterministic order.
+        bundle = new_attention_queue_bundle()
+        build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        build_ungrounded_thesis_version(bundle, "TV-2", company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 10))
+        candidate = make_change_candidate(bundle, "CAND-NEW", metric_id="ORDERS", evaluation_as_of=utc(2025, 2, 1))
+        bundle["promotion_integration"].evaluate_promoted_candidate(
+            candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 2, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 2, 2),
+        )
+
+        items = _queue(bundle, as_of=utc(2025, 2, 3))
+        self.assertEqual(len(items), 2)
+        self.assertEqual(items[0].signal_id, items[1].signal_id)  # same underlying signal
+        self.assertEqual(items[0].most_recent_change_at, items[1].most_recent_change_at)  # genuine tie
+        self.assertNotEqual(items[0].severity, items[1].severity)  # never the tiebreak
+
+        # ("CAND-NEW-TW-TV-1",) < ("CAND-NEW-TW-TV-2",) lexicographically -> UNRESOLVED_TRIGGER
+        # (TV-1's evaluation) sorts first.
+        self.assertEqual(items[0].thesis_watch_evaluation_ids, ("CAND-NEW-TW-TV-1",))
+        self.assertEqual(items[0].severity, AttentionSeverity.UNRESOLVED_TRIGGER)
+        self.assertEqual(items[1].thesis_watch_evaluation_ids, ("CAND-NEW-TW-TV-2",))
+        self.assertEqual(items[1].severity, AttentionSeverity.UNKNOWN_RELEVANCE)
+
+        # Deterministic and reproducible.
+        self.assertEqual(_queue(bundle, as_of=utc(2025, 2, 3)), items)
 
 
 class ModeAwareAmbiguousTimestampTests(unittest.TestCase):

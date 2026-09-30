@@ -359,5 +359,59 @@ class RendererTests(unittest.TestCase):
         self.assertIn(brief.unresolved_trigger_items[0].next_step, text)
 
 
+class MultiCategoryPerSignalSurvivesToTheBriefTests(unittest.TestCase):
+    """Regression: attention_queue()'s (signal_type, signal_id, severity)
+    grouping fix (one signal legitimately producing more than one item, in
+    different categories) must survive build_daily_attention_brief()'s own
+    section-partitioning intact -- both items land in their own correct
+    section, neither collapsed nor dropped, and both still trace back to
+    the same underlying signal."""
+
+    def test_one_signal_in_two_different_sections_at_once(self) -> None:
+        bundle = new_attention_queue_bundle()
+        build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        build_ungrounded_thesis_version(bundle, "TV-2", company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 10))
+        candidate = make_change_candidate(bundle, "CAND-NEW", metric_id="ORDERS", evaluation_as_of=utc(2025, 2, 1))
+        bundle["promotion_integration"].evaluate_promoted_candidate(
+            candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 2, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 2, 2),
+        )
+
+        brief = _brief(bundle, as_of=utc(2025, 2, 3))
+        self.assertEqual(len(brief.unresolved_trigger_items), 1)
+        self.assertEqual(len(brief.unknown_relevance_items), 1)
+        self.assertEqual(brief.ambiguous_evidence_items, ())
+        self.assertEqual(brief.superseded_items, ())
+        self.assertEqual(
+            brief.unresolved_trigger_items[0].queue_item.signal_id,
+            brief.unknown_relevance_items[0].queue_item.signal_id,
+        )
+        self.assertEqual(brief.unresolved_trigger_items[0].queue_item.affected_thesis_version_ids, ("TV-1",))
+        self.assertEqual(brief.unknown_relevance_items[0].queue_item.affected_thesis_version_ids, ("TV-2",))
+        # Each section's own item gets its own correct next-step text (Decision 1/5's approved
+        # closed vocabulary), not one bleeding into the other.
+        self.assertEqual(brief.unresolved_trigger_items[0].next_step, "Review this signal against the current thesis version.")
+        self.assertEqual(brief.unknown_relevance_items[0].next_step, "Determine whether this signal is relevant to the thesis.")
+
+    def test_a_live_item_and_a_superseded_item_for_the_same_signal_both_reach_the_brief(self) -> None:
+        bundle = new_attention_queue_bundle()
+        thesis1, _ = build_grounded_thesis_version(bundle, "TV-1", grounding_metric_id="ORDERS", as_of=utc(2025, 1, 10))
+        build_ungrounded_thesis_version(bundle, "TV-2", company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 1, 10))
+        candidate = make_change_candidate(bundle, "CAND-NEW", metric_id="ORDERS", evaluation_as_of=utc(2025, 2, 1))
+        bundle["promotion_integration"].evaluate_promoted_candidate(
+            candidate, change_candidates=bundle["change_candidates"], as_of=utc(2025, 2, 2), mode=AsOfMode.RESEARCH, recorded_at=utc(2025, 2, 2),
+        )
+        build_next_thesis_version(bundle, "TV-1B", previous_thesis=thesis1, as_of=utc(2025, 3, 1))
+
+        brief = _brief(bundle, as_of=utc(2025, 3, 2))
+        self.assertEqual(len(brief.superseded_items), 1)
+        self.assertEqual(len(brief.unknown_relevance_items), 1)
+        self.assertEqual(brief.unresolved_trigger_items, ())
+        self.assertEqual(
+            brief.superseded_items[0].queue_item.signal_id,
+            brief.unknown_relevance_items[0].queue_item.signal_id,
+        )
+        self.assertIsNone(brief.superseded_items[0].next_step)
+
+
 if __name__ == "__main__":
     unittest.main()

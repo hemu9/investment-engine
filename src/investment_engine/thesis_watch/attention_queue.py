@@ -71,11 +71,22 @@ what its CURRENT significance is, as of the caller's own `as_of`:
 **Grouping.** One `(signal_type, signal_id)` pair -- one `ChangeCandidate`
 or one resolved `ExpectedEvent` -- may legitimately produce several
 `ThesisWatchEvaluation`s (one per current thesis head in a forked
-lineage, or one now-addressed plus one still-live across two versions of
-the same lineage). These are grouped into ONE `AttentionQueueItem`,
-never flooding the queue with what is structurally one underlying
-signal; `thesis_watch_evaluation_ids`/`affected_thesis_version_ids`
-preserve full traceability back to every grouped source.
+lineage, or one now-superseded plus one still-live across two versions
+of the same lineage), and those several evaluations do not always share
+one severity: two simultaneous current heads (`select_current_thesis_heads`
+explicitly returns "0, 1, or N" heads) can independently produce
+genuinely different `ThesisWatchOutcome`s for the identical signal. The
+grouping key is therefore `(signal_type, signal_id, severity)`, not
+`(signal_type, signal_id)` alone -- evaluations sharing all three are
+grouped into ONE `AttentionQueueItem` (never flooding the queue with what
+is structurally one underlying signal within one category), while
+evaluations for the same signal that land in *different* categories
+correctly produce separate items, one per category. A signal may
+therefore legitimately appear in more than one section of the queue at
+once (e.g. a live category item and a `SUPERSEDED` item) -- this is never
+arbitrated by a category-precedence rule. `thesis_watch_evaluation_ids`/
+`affected_thesis_version_ids` preserve full traceability back to every
+grouped source, scoped to that item's own category.
 
 **Decision linkage, never an action.** For each affected `ThesisVersion`,
 this module looks up every `HumanDecision` whose own
@@ -461,9 +472,15 @@ def attention_queue(
         # sections are unranked, so cross-severity order in this flat return value is
         # deliberately not meaningful; a caller partitioning by item.severity (e.g.
         # thesis_watch.daily_brief) gets each partition already in recency order for
-        # free. (signal_type.value, signal_id) is the deterministic, non-semantic
-        # tiebreak for an exact most_recent_change_at tie -- never severity or
-        # decision-linkage.
-        return (-item.most_recent_change_at.timestamp(), item.signal_type.value, item.signal_id)
+        # free. (signal_type.value, signal_id) is the deterministic, non-semantic tiebreak
+        # for an exact most_recent_change_at tie -- never severity or decision-linkage.
+        # Since the (signal_type, signal_id, severity) grouping key can now legitimately
+        # produce more than one item for the same (signal_type, signal_id) pair (one per
+        # category), (signal_type, signal_id) alone can genuinely tie between two DIFFERENT
+        # items -- item.thesis_watch_evaluation_ids (already sorted at construction) is
+        # appended as one further non-semantic, non-severity tiebreak, since it is unique
+        # per item by construction (disjoint across an item's own siblings, which each hold
+        # a different category's own evaluations).
+        return (-item.most_recent_change_at.timestamp(), item.signal_type.value, item.signal_id, item.thesis_watch_evaluation_ids)
 
     return tuple(sorted(items, key=sort_key))
