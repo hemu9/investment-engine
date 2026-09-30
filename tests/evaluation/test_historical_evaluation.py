@@ -16,6 +16,9 @@ from investment_engine.evaluation import (
     CaseFailureRecord,
     EvaluationCapability,
     EvaluationFailureCategory,
+    EvaluationPartition,
+    HistoricalCaseOutcomeNote,
+    HistoricalCaseReferenceJudgment,
     HistoricalEvaluationCase,
     JudgmentValue,
     compute_evaluation_metrics,
@@ -23,7 +26,7 @@ from investment_engine.evaluation import (
 )
 from investment_engine.forecasts import EventResolutionStatus
 
-from tests.evaluation.corpus_cases import build_corpus, label_corpus
+from tests.evaluation.corpus_cases import build_corpus, label_corpus, reference_judgments_and_outcome_notes
 from tests.orchestration.fixtures import (
     build_grounded_thesis_version,
     build_next_thesis_version,
@@ -40,20 +43,69 @@ def _make_case(**overrides):
         case_id="CASE-1", company_id="COMPANY-1", security_id="SEC-1",
         evaluation_date=utc(2025, 6, 1), methodology_version="methodology_v2.4",
         thesis_version_id=None, human_decision_id=None,
-        expected_important_issue="test issue", later_outcome_notes="test outcome",
+        partition=EvaluationPartition.DEVELOPMENT,
     )
     defaults.update(overrides)
     return HistoricalEvaluationCase(**defaults)
 
 
 class CaseValidationTests(unittest.TestCase):
-    def test_blank_expected_important_issue_is_rejected(self) -> None:
-        with self.assertRaises(ValueError):
-            _make_case(expected_important_issue="   ")
-
     def test_naive_evaluation_date_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             _make_case(evaluation_date=dt.datetime(2025, 6, 1))
+
+    def test_partition_must_be_a_real_enum_member(self) -> None:
+        with self.assertRaises(ValueError):
+            _make_case(partition="DEVELOPMENT")  # a string, not EvaluationPartition.DEVELOPMENT
+
+    def test_partition_has_no_default_it_is_a_required_constructor_argument(self) -> None:
+        overrides = dict(
+            case_id="CASE-1", company_id="COMPANY-1", security_id="SEC-1",
+            evaluation_date=utc(2025, 6, 1), methodology_version="methodology_v2.4",
+            thesis_version_id=None, human_decision_id=None,
+        )
+        with self.assertRaises(TypeError):
+            HistoricalEvaluationCase(**overrides)  # partition intentionally omitted
+
+
+class ReferenceJudgmentAndOutcomeNoteTests(unittest.TestCase):
+    """docs/ENGINE_SPEC.md §47: HUMAN_JUDGMENT and SUBSEQUENT_EVIDENCE are
+    stored separately from the executable case, never as fields on it."""
+
+    def test_historical_evaluation_case_has_no_reference_or_outcome_fields_at_all(self) -> None:
+        field_names = {f.name for f in dataclasses.fields(HistoricalEvaluationCase)}
+        self.assertNotIn("expected_important_issue", field_names)
+        self.assertNotIn("later_outcome_notes", field_names)
+        self.assertNotIn("analyst_notes", field_names)
+
+    def test_run_historical_case_has_no_parameter_through_which_either_could_reach_the_engine(self) -> None:
+        import inspect
+        parameter_names = set(inspect.signature(run_historical_case).parameters)
+        self.assertNotIn("expected_important_issue", parameter_names)
+        self.assertNotIn("later_outcome_notes", parameter_names)
+        self.assertNotIn("reference_judgment", parameter_names)
+        self.assertNotIn("outcome_note", parameter_names)
+
+    def test_blank_expected_important_issue_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            HistoricalCaseReferenceJudgment(
+                judgment_id="REF-1", case_id="CASE-1", expected_important_issue="   ", recorded_at=utc(2026, 1, 1),
+            )
+
+    def test_blank_later_outcome_notes_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            HistoricalCaseOutcomeNote(
+                note_id="OUTCOME-1", case_id="CASE-1", later_outcome_notes="   ", recorded_at=utc(2026, 1, 1),
+            )
+
+    def test_every_corpus_case_has_exactly_one_reference_judgment_and_one_outcome_note(self) -> None:
+        results = build_corpus()
+        judgments, notes = reference_judgments_and_outcome_notes()
+        case_ids = {c.case_id for c, _ in results}
+        self.assertEqual({j.case_id for j in judgments}, case_ids)
+        self.assertEqual({n.case_id for n in notes}, case_ids)
+        self.assertEqual(len(judgments), len(case_ids))
+        self.assertEqual(len(notes), len(case_ids))
 
 
 class PitLeakagePreventionTests(unittest.TestCase):
@@ -147,7 +199,10 @@ class NoMutationTests(unittest.TestCase):
 
     def test_no_score_field_anywhere_in_evaluation_types(self) -> None:
         import investment_engine.evaluation as m
-        for cls in (m.HistoricalEvaluationCase, m.HistoricalCaseRunResult, m.CapabilityJudgment, m.CaseFailureRecord, m.EvaluationMetrics):
+        for cls in (
+            m.HistoricalEvaluationCase, m.HistoricalCaseRunResult, m.HistoricalCaseReferenceJudgment,
+            m.HistoricalCaseOutcomeNote, m.CapabilityJudgment, m.CaseFailureRecord, m.EvaluationMetrics,
+        ):
             for field in dataclasses.fields(cls):
                 self.assertNotIn("score", field.name)
                 self.assertNotIn("priority", field.name)

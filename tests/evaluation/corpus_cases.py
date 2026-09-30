@@ -22,7 +22,7 @@ from __future__ import annotations
 import datetime as dt
 
 from investment_engine.change_discovery import ChangeFamily
-from investment_engine.evaluation import HistoricalEvaluationCase, run_historical_case
+from investment_engine.evaluation import EvaluationPartition, HistoricalEvaluationCase, run_historical_case
 from investment_engine.forecasts import EventResolutionStatus
 from investment_engine.orchestration.daily_engine import ChangeDiscoveryRequest
 from investment_engine.point_in_time.documents import SourceDocument
@@ -107,8 +107,7 @@ def build_corpus() -> list:
         case_id="CASE-AAPL-FISCAL-CALENDAR", company_id="AAPL", security_id="AAPL",
         evaluation_date=utc(2018, 11, 6), methodology_version="methodology_v2.4",
         thesis_version_id=None, human_decision_id=None,
-        expected_important_issue="AAPL's real FY2016 annual fact (363 days) and fiscal-Q1-2017 fact (97 days) both fall outside the approved 364-366/89-92 day comparability windows, per Apple's own 52/53-week retail calendar.",
-        later_outcome_notes="No production comparability rule change was ever made for 52/53-week issuers; this remains a known, documented limitation (docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md).",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=True,
     )
     results.append((case1, run_historical_case(
@@ -147,8 +146,7 @@ def build_corpus() -> list:
         case_id="CASE-SMG-CONCEPT-TRANSITION", company_id="SMG", security_id="SMG",
         evaluation_date=utc(2025, 12, 1), methodology_version="methodology_v2.4",
         thesis_version_id=None, human_decision_id=None,
-        expected_important_issue="SMG's real FY2025 10-K reports current revenue under a NEW XBRL tag (RevenueFromContractWithCustomerExcludingAssessedTax) after its legacy Revenues tag went stale in FY2015 -- a reasonable investor needs the current figure represented, not silently hidden behind the stale tag's continued presence.",
-        later_outcome_notes="Both the real stale (2015) and real current (2025) facts are correctly represented as independent, correctly-PIT-timestamped observations (verified directly in tests/orchestration/test_daily_input_acquisition.py::Case5RestatementTests).",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=True,
     )
     results.append((case2, run_historical_case(
@@ -177,8 +175,7 @@ def build_corpus() -> list:
         case_id="CASE-MERCK-SUCCESS", company_id="MERCK", security_id="MRK",
         evaluation_date=utc(2026, 3, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-MERCK", human_decision_id=None,
-        expected_important_issue="Merck's real FY2025 10-K revenue ($65.011B) represents a large (>10%) increase over an (synthetic, for this demonstration) FY2024 baseline -- a reasonable investor tracking a demand-grounded thesis should be alerted.",
-        later_outcome_notes="Pipeline-mechanics demonstration: the real fact alone, plus a synthetic baseline for comparability, correctly promotes, reaches Thesis Watch, and appears in the brief -- proving the end-to-end chain works on real numbers.",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
     )
     results.append((case3, run_historical_case(
@@ -193,8 +190,7 @@ def build_corpus() -> list:
         case_id="CASE-TRV-SOURCE-MISSING", company_id="TRV", security_id="TRV",
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-TRV", human_decision_id=None,
-        expected_important_issue="TRV's real Q4FY2025 earnings release (publicly available 2026-01-21) exists in this repository's own real corpus but is deliberately not supplied to acquisition for this case -- simulating an acquisition-layer gap.",
-        later_outcome_notes="Simulated gap, not a real historical miss -- demonstrates SOURCE_MISSING structurally.",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=True,
     )
     results.append((case4, run_historical_case(
@@ -207,8 +203,7 @@ def build_corpus() -> list:
         case_id="CASE-AMGN-QUIET-DAY", company_id="AMGN", security_id="AMGN",
         evaluation_date=utc(2026, 1, 15), methodology_version="methodology_v2.4",
         thesis_version_id="TV-AMGN", human_decision_id=None,
-        expected_important_issue="Nothing -- AMGN's real Q4FY2025 release is not public until 2026-02-03; a run on 2026-01-15 has genuinely nothing new to report.",
-        later_outcome_notes="Correct behavior: an empty/minimal brief on a day when nothing was actually knowable yet is success, not a miss.",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=True,
     )
     results.append((case5, run_historical_case(
@@ -223,8 +218,7 @@ def build_corpus() -> list:
         case_id="CASE-MCD-COMP-SALES-DECELERATION", company_id="MCD", security_id="MCD",
         evaluation_date=utc(2026, 5, 10), methodology_version="methodology_v2.4",
         thesis_version_id="TV-MCD", human_decision_id=None,
-        expected_important_issue="MCD's real global comparable sales growth decelerated from +5.7% (Q4FY2025 release) to +3.8% (Q1FY2026 release) -- a real, meaningful trend a reasonable investor should notice.",
-        later_outcome_notes="Real text only, no synthetic scaffolding: 'comparable sales' is company-specific non-GAAP language with no us-gaap XBRL concept in market_data.py's own supported families, and ResearchClaims never feed Change Discovery directly -- this deceleration cannot currently reach the brief at all.",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=True,
     )
     results.append((case6, run_historical_case(
@@ -260,8 +254,7 @@ def build_corpus() -> list:
         case_id="CASE-DOW-NARRATIVE-NUANCE", company_id="DOW", security_id="DOW",
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-DOW", human_decision_id=None,
-        expected_important_issue="DOW's real Q4FY2025 release explicitly attributes its margin compression to price declines AND 'normal seasonality' (a real, stated, recurring pattern) -- AND separately discloses suspending Sadara equity-loss recognition (a real, structurally significant accounting change entirely absent from the metric data). A reasonable investor should see BOTH: that the margin move has a stated seasonal component, and that a real accounting change occurred.",
-        later_outcome_notes="Pipeline-mechanics demonstration (synthetic MARGIN baseline, real text): the numeric decline correctly promotes and reaches the brief, but its own reason text never mentions 'seasonality' or 'Sadara' -- the real qualitative nuance is completely invisible to this run.",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
     )
     results.append((case7, run_historical_case(
@@ -281,8 +274,7 @@ def build_corpus() -> list:
         case_id="CASE-HON-BACKLOG-GAP", company_id="HON", security_id="HON",
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-HON", human_decision_id=None,
-        expected_important_issue="HON's real Q4FY2025 release reports orders up 23% organically, driving backlog to over $37 billion -- a real, order-book-relevant development (ORDERS/BACKLOG change families).",
-        later_outcome_notes="market_data.py's own real XBRL acquisition supports only REVENUE/DILUTED_SHARES/debt/cash concept families -- there is no structured path for orders or backlog at all currently, regardless of thesis/extraction state.",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=True,
     )
     results.append((case8, run_historical_case(
@@ -315,8 +307,7 @@ def build_corpus() -> list:
         case_id="CASE-WMT-HUMAN-DECISION", company_id="WMT", security_id="WMT",
         evaluation_date=dates["WMT-Q4FY2026-EARNINGS_RELEASE"] + dt.timedelta(days=2), methodology_version="methodology_v2.4",
         thesis_version_id="TV-WMT-1", human_decision_id="D-WMT-1",
-        expected_important_issue="WMT's real Q4FY2026 release reports 5.6% revenue growth, 10.8% operating-income growth, and a new $30B buyback authorization -- strong enough (paired with a synthetic prior-year baseline) to be genuinely thesis-relevant; a HumanDecision was recorded the day after.",
-        later_outcome_notes="Pipeline-mechanics demonstration: with a real, decision-linked thesis already in place, does the engine correctly link a new signal to the existing decision rather than surfacing it as an orphaned item.",
+        partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
     )
     results.append((case9, run_historical_case(
@@ -330,6 +321,41 @@ def build_corpus() -> list:
     )))
 
     return results
+
+
+_REFERENCE_JUDGMENTS_AND_OUTCOME_NOTES = (
+    ("CASE-AAPL-FISCAL-CALENDAR", "AAPL's real FY2016 annual fact (363 days) and fiscal-Q1-2017 fact (97 days) both fall outside the approved 364-366/89-92 day comparability windows, per Apple's own 52/53-week retail calendar.", "No production comparability rule change was ever made for 52/53-week issuers; this remains a known, documented limitation (docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md)."),
+    ("CASE-SMG-CONCEPT-TRANSITION", "SMG's real FY2025 10-K reports current revenue under a NEW XBRL tag (RevenueFromContractWithCustomerExcludingAssessedTax) after its legacy Revenues tag went stale in FY2015 -- a reasonable investor needs the current figure represented, not silently hidden behind the stale tag's continued presence.", "Both the real stale (2015) and real current (2025) facts are correctly represented as independent, correctly-PIT-timestamped observations (verified directly in tests/orchestration/test_daily_input_acquisition.py::Case5RestatementTests)."),
+    ("CASE-MERCK-SUCCESS", "Merck's real FY2025 10-K revenue ($65.011B) represents a large (>10%) increase over an (synthetic, for this demonstration) FY2024 baseline -- a reasonable investor tracking a demand-grounded thesis should be alerted.", "Pipeline-mechanics demonstration: the real fact alone, plus a synthetic baseline for comparability, correctly promotes, reaches Thesis Watch, and appears in the brief -- proving the end-to-end chain works on real numbers."),
+    ("CASE-TRV-SOURCE-MISSING", "TRV's real Q4FY2025 earnings release (publicly available 2026-01-21) exists in this repository's own real corpus but is deliberately not supplied to acquisition for this case -- simulating an acquisition-layer gap.", "Simulated gap, not a real historical miss -- demonstrates SOURCE_MISSING structurally."),
+    ("CASE-AMGN-QUIET-DAY", "Nothing -- AMGN's real Q4FY2025 release is not public until 2026-02-03; a run on 2026-01-15 has genuinely nothing new to report.", "Correct behavior: an empty/minimal brief on a day when nothing was actually knowable yet is success, not a miss."),
+    ("CASE-MCD-COMP-SALES-DECELERATION", "MCD's real global comparable sales growth decelerated from +5.7% (Q4FY2025 release) to +3.8% (Q1FY2026 release) -- a real, meaningful trend a reasonable investor should notice.", "Real text only, no synthetic scaffolding: 'comparable sales' is company-specific non-GAAP language with no us-gaap XBRL concept in market_data.py's own supported families, and ResearchClaims never feed Change Discovery directly -- this deceleration cannot currently reach the brief at all."),
+    ("CASE-DOW-NARRATIVE-NUANCE", "DOW's real Q4FY2025 release explicitly attributes its margin compression to price declines AND 'normal seasonality' (a real, stated, recurring pattern) -- AND separately discloses suspending Sadara equity-loss recognition (a real, structurally significant accounting change entirely absent from the metric data). A reasonable investor should see BOTH: that the margin move has a stated seasonal component, and that a real accounting change occurred.", "Pipeline-mechanics demonstration (synthetic MARGIN baseline, real text): the numeric decline correctly promotes and reaches the brief, but its own reason text never mentions 'seasonality' or 'Sadara' -- the real qualitative nuance is completely invisible to this run."),
+    ("CASE-HON-BACKLOG-GAP", "HON's real Q4FY2025 release reports orders up 23% organically, driving backlog to over $37 billion -- a real, order-book-relevant development (ORDERS/BACKLOG change families).", "market_data.py's own real XBRL acquisition supports only REVENUE/DILUTED_SHARES/debt/cash concept families -- there is no structured path for orders or backlog at all currently, regardless of thesis/extraction state."),
+    ("CASE-WMT-HUMAN-DECISION", "WMT's real Q4FY2026 release reports 5.6% revenue growth, 10.8% operating-income growth, and a new $30B buyback authorization -- strong enough (paired with a synthetic prior-year baseline) to be genuinely thesis-relevant; a HumanDecision was recorded the day after.", "Pipeline-mechanics demonstration: with a real, decision-linked thesis already in place, does the engine correctly link a new signal to the existing decision rather than surfacing it as an orphaned item."),
+)
+
+
+def reference_judgments_and_outcome_notes():
+    """`HistoricalCaseReferenceJudgment` (HUMAN_JUDGMENT) and
+    `HistoricalCaseOutcomeNote` (SUBSEQUENT_EVIDENCE) for each of the 9
+    cases above -- migrated verbatim from what used to live inline on
+    `HistoricalEvaluationCase` itself (docs/ENGINE_SPEC.md §47: store
+    these separately, never as one record). Never read by build_corpus()
+    or run_historical_case() -- these are analyst-authored records about
+    the cases, constructed independently of, and after, the actual run."""
+    from investment_engine.evaluation import HistoricalCaseOutcomeNote, HistoricalCaseReferenceJudgment
+
+    recorded_at = utc(2026, 9, 28)
+    judgments, notes = [], []
+    for case_id, issue, outcome in _REFERENCE_JUDGMENTS_AND_OUTCOME_NOTES:
+        judgments.append(HistoricalCaseReferenceJudgment(
+            judgment_id=f"REF-{case_id}", case_id=case_id, expected_important_issue=issue, recorded_at=recorded_at,
+        ))
+        notes.append(HistoricalCaseOutcomeNote(
+            note_id=f"OUTCOME-{case_id}", case_id=case_id, later_outcome_notes=outcome, recorded_at=recorded_at,
+        ))
+    return tuple(judgments), tuple(notes)
 
 
 def label_corpus(results):
