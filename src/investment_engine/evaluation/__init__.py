@@ -33,6 +33,15 @@ from investment_engine.evaluation.validation_selection import (
     ValidationSelectionSample,
     construct_validation_selection_draw,
     derive_eligible_population_from_manifest,
+    hash_manifest_file,
+)
+from investment_engine.evaluation.corpus_v2_preregistration import (
+    CORPUS_V1_EXPOSED_COMPANY_IDS,
+    DJIA_30_AS_OF_2023_12_31,
+    CorpusV2Preregistration,
+    CorpusV2SelectionDraw,
+    construct_corpus_v2_selection_draw,
+    eligible_djia30_company_ids,
 )
 
 __all__ = [
@@ -62,4 +71,11 @@ __all__ = [
     "ValidationSelectionDraw",
     "derive_eligible_population_from_manifest",
     "construct_validation_selection_draw",
+    "hash_manifest_file",
+    "DJIA_30_AS_OF_2023_12_31",
+    "CORPUS_V1_EXPOSED_COMPANY_IDS",
+    "eligible_djia30_company_ids",
+    "CorpusV2Preregistration",
+    "CorpusV2SelectionDraw",
+    "construct_corpus_v2_selection_draw",
 ]

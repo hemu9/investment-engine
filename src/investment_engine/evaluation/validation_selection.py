@@ -1,54 +1,64 @@
-"""Ex-ante, mechanical selection of `EvaluationPartition.VALIDATION`
-cases, per `docs/ENGINE_SPEC.md` §§49/53-54 and §81.8/§81.12's own
-preregister-then-select discipline.
+"""Generic, reusable machinery for ex-ante, mechanical selection of
+`EvaluationPartition.VALIDATION` (or `HIDDEN_TEST`) cases from a real,
+already-committed document manifest, per `docs/ENGINE_SPEC.md` §§49/53-54
+and §81.8/§81.12's own preregister-then-select discipline.
+
+**Correction (independent review, found real):** an earlier version of
+this module was used to draw a 4-company "VALIDATION" sample from
+`data/corpus_v1/manifest.json` (HD/JNJ/JPM/UNH), reasoning only that
+those 4 companies were absent from the 13 DEVELOPMENT
+`HistoricalEvaluationCase`s. That was wrong: `docs/
+OPEN_WORLD_DISCOVERY_CORPUS_V1_COMPARISON_RESULTS.md` (lines 9, 53-54,
+77) documents that ALL 20 Corpus V1 documents, across all 10 companies,
+were read and had extraction/judgment output produced during the
+Open-World Discovery experiment -- directly by a Claude session for
+UNH/HD, by scope-limited subagents for the rest. Absence from the 13
+DEVELOPMENT cases proves nothing about whether a company's real content
+was ever read. The corrected exposure audit and a genuinely unexposed
+Corpus V2 population now live in `corpus_v2_preregistration.py`; this
+module no longer claims, and must never again claim, that any Corpus V1
+company is clean VALIDATION evidence.
 
 **Mirrors `research_timing.rejected_idea_audit`'s own two-stage shape
-exactly, applied to VALIDATION case selection instead of rejected-idea
-auditing**, per the owner's own explicit instruction to reuse the
-existing `SIMPLE_RANDOM_HASH_V1` protocol rather than invent a second
-PRNG convention: `ValidationSelectionSample` is the frozen, ex-ante rule
-(population definition, window, sampling method, sample size, seed,
-preregistration time); `ValidationSelectionDraw` is the deterministic
-act of applying it. The draw freezes the exact eligible population, not
-only its size -- the same anti-cherry-picking boundary §81.12 already
-established -- and is computed with zero access to any candidate's later
-engine output or outcome.
+exactly**, per instruction to reuse the existing `SIMPLE_RANDOM_HASH_V1`
+protocol rather than invent a second PRNG convention:
+`ValidationSelectionSample` is the frozen, ex-ante rule;
+`ValidationSelectionDraw` is the deterministic act of applying it. The
+draw freezes the exact eligible population, not only its size, and is
+computed with zero access to any candidate's later engine output or
+outcome.
 
-**Population source integrity.** The eligible population is never a
-caller-supplied id list. It is mechanically derived, by
-`derive_eligible_population_from_manifest()`, directly from the real,
-already-committed `data/corpus_v1/manifest.json` document corpus --
-filtered only by `excluded_company_ids`, a set this module never
-computes itself (this module has no dependency on `tests.evaluation.
-corpus_cases`, keeping `src/` from importing test code; the caller is
-responsible for deriving that set honestly from the real DEVELOPMENT
-corpus, e.g. from `tests.evaluation.corpus_cases.build_corpus()` /
-`corpus_cases_bridge.build_bridge_variant_cases()`, never by hand-typing
-it).
+**Population source integrity, now enforced, not merely asserted.** Two
+further gaps independent review found, both fixed here:
 
-**What this module does NOT do.** It does not evaluate any selected
-case. It does not read, construct, or reference any case's engine
-output, human judgment, or eventual investment outcome -- selection
-happens strictly before any of those exist. It does not decide company
-attractiveness, interestingness, or expected difficulty; eligibility is
-determined solely by (a) real presence in the manifest and (b) absence
-from the already-used-in-DEVELOPMENT set, both facts fixed independently
-of anything this module or a future evaluator might conclude about a
-selected case."""
+1. `population_window_start`/`population_window_end` existed on the
+   sample but were never actually applied when deriving the population
+   -- a manifest document outside the frozen window could silently enter
+   the eligible set. Now enforced against each member's own
+   `publicly_available_at`.
+2. The manifest file passed to `construct_validation_selection_draw()`
+   was not bound to what was preregistered -- nothing prevented the
+   underlying file from changing between preregistration and draw
+   without detection. `ValidationSelectionSample` now carries
+   `manifest_content_hash`, a SHA-256 of the manifest file's own raw
+   bytes as of preregistration; `construct_validation_selection_draw()`
+   re-hashes the file it is actually given and refuses to proceed on any
+   mismatch."""
 
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, Sequence
 
 from investment_engine.point_in_time.temporal import require_timezone_aware
 from investment_engine.research_timing.rejected_idea_audit import SamplingMethod, canonical_population_hash, simple_random_hash_v1
 
 __all__ = [
     "ManifestPopulationMember",
+    "hash_manifest_file",
     "derive_eligible_population_from_manifest",
     "ValidationSelectionSample",
     "ValidationSelectionDraw",
@@ -62,8 +72,10 @@ class ManifestPopulationMember:
     real, already-committed document manifest -- never hand-typed.
     `population_id` is the canonical string identity used for hashing
     and sampling; `publicly_available_at` is carried through verbatim
-    from the manifest's own field for audit purposes only -- this module
-    makes no PIT computation or claim of its own."""
+    from the manifest's own field, both for audit purposes and for
+    population-window enforcement -- this module makes no PIT
+    computation of its own beyond parsing that field as an ISO
+    timestamp."""
 
     company_id: str
     document_version_id: str
@@ -74,24 +86,41 @@ class ManifestPopulationMember:
     def population_id(self) -> str:
         return f"{self.company_id}::{self.document_version_id}"
 
+    @property
+    def publicly_available_at_datetime(self) -> dt.datetime:
+        return dt.datetime.fromisoformat(self.publicly_available_at)
+
+
+def hash_manifest_file(manifest_path: Path) -> str:
+    """A stable SHA-256 over the manifest file's own raw bytes -- the
+    source-binding fingerprint `ValidationSelectionSample` freezes at
+    preregistration and `construct_validation_selection_draw()` verifies
+    at draw time. Deliberately a raw byte hash, not `canonical_hash`
+    (which is for JSON-like Python structures, not file identity)."""
+    return hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+
 
 def derive_eligible_population_from_manifest(
     manifest_path: Path, *, excluded_company_ids: frozenset,
+    window_start: dt.datetime, window_end: dt.datetime,
 ) -> tuple[ManifestPopulationMember, ...]:
-    """Mechanically derives the eligible VALIDATION population from a
-    real manifest file. Every member is a real, already-committed
-    document; nothing here is invented, and nothing is excluded for any
-    reason other than `company_id` membership in the caller-supplied
-    `excluded_company_ids` set."""
+    """Mechanically derives the eligible population from a real manifest
+    file. A member is excluded for exactly two reasons: `company_id`
+    membership in `excluded_company_ids`, or `publicly_available_at`
+    falling outside `[window_start, window_end)` -- both frozen,
+    mechanical rules, never a per-member judgment call."""
     manifest = json.loads(manifest_path.read_text())
-    members = [
-        ManifestPopulationMember(
+    members = []
+    for d in manifest["documents"]:
+        if d["company_id"] in excluded_company_ids:
+            continue
+        member = ManifestPopulationMember(
             company_id=d["company_id"], document_version_id=d["document_version_id"],
             source_type=d["source_type"], publicly_available_at=d["publicly_available_at"],
         )
-        for d in manifest["documents"]
-        if d["company_id"] not in excluded_company_ids
-    ]
+        if not (window_start <= member.publicly_available_at_datetime < window_end):
+            continue
+        members.append(member)
     return tuple(sorted(members, key=lambda m: m.population_id))
 
 
@@ -99,14 +128,15 @@ def derive_eligible_population_from_manifest(
 class ValidationSelectionSample:
     """The frozen, ex-ante sampling rule -- mirrors
     `RejectedIdeaAuditSample`'s own shape and discipline exactly.
-    Preregistered before the eligible population is even computed:
-    `population_definition`/`manifest_source_path`/`excluded_company_ids`
-    fully determine the population mechanically, with no discretion left
-    for draw time."""
+    `manifest_content_hash` binds this preregistration to the exact
+    manifest file content it was written against; a draw against a
+    file whose content hash differs is refused, not silently applied to
+    whatever the file happens to contain now."""
 
     sample_id: str
     population_definition: str
     manifest_source_path: str
+    manifest_content_hash: str
     excluded_company_ids: tuple[str, ...]
     population_window_start: dt.datetime
     population_window_end: dt.datetime
@@ -130,6 +160,8 @@ class ValidationSelectionSample:
             raise ValueError("random_seed must be a non-empty string")
         if not self.population_definition or not self.population_definition.strip():
             raise ValueError("population_definition must be a non-empty string")
+        if not self.manifest_content_hash or len(self.manifest_content_hash) != 64:
+            raise ValueError("manifest_content_hash must be a non-empty 64-character hex SHA-256 digest")
 
 
 @dataclass(frozen=True)
@@ -188,11 +220,23 @@ class ValidationSelectionDraw:
 def construct_validation_selection_draw(
     *, sample: ValidationSelectionSample, manifest_path: Path, draw_id: str, drawn_at: dt.datetime, recorded_at: dt.datetime,
 ) -> ValidationSelectionDraw:
-    """Applies an already-frozen `ValidationSelectionSample` to the real
-    manifest, exactly once. Nothing here reads any case's engine output
-    or outcome -- the only inputs are the frozen sample and the real,
-    already-committed manifest file."""
-    population = derive_eligible_population_from_manifest(manifest_path, excluded_company_ids=frozenset(sample.excluded_company_ids))
+    """Applies an already-frozen `ValidationSelectionSample` to a real
+    manifest file, exactly once. Refuses to proceed if `manifest_path`'s
+    current content hash does not match `sample.manifest_content_hash`
+    -- the source-binding check independent review required. Nothing
+    here reads any case's engine output or outcome."""
+    actual_hash = hash_manifest_file(manifest_path)
+    if actual_hash != sample.manifest_content_hash:
+        raise ValueError(
+            f"manifest_path {manifest_path!r} has content hash {actual_hash!r}, which does not match "
+            f"the preregistered sample's manifest_content_hash {sample.manifest_content_hash!r} -- the "
+            "source file has changed (or a different file was supplied) since preregistration; refusing "
+            "to draw against an unbound source"
+        )
+    population = derive_eligible_population_from_manifest(
+        manifest_path, excluded_company_ids=frozenset(sample.excluded_company_ids),
+        window_start=sample.population_window_start, window_end=sample.population_window_end,
+    )
     population_ids = tuple(m.population_id for m in population)
     selected = simple_random_hash_v1(
         eligible_population_candidate_ids=population_ids, random_seed=sample.random_seed, sample_size_target=sample.sample_size_target,
