@@ -139,7 +139,7 @@ def new_repricing_bundle(*, trading_calendar=None):
     }
 
 
-_REAL_WORLD_TICKERS = {"MRK": "MRK", "DOW": "DOW"}
+_REAL_WORLD_IDENTITY_SECURITY_IDS = {"MRK", "DOW"}
 
 
 class RealCorpusBenchmarkBTests(unittest.TestCase):
@@ -170,7 +170,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         for case_id, run_result in self.results.items():
             comparison = compute_benchmark_b_repricings(
                 run_result, change_candidates=self._change_candidates_for(case_id),
-                repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
             )
             self.assertEqual(comparison.candidate_ids, benchmark_a_promoted_candidate_ids(run_result))
             self.assertEqual(comparison.case_id, case_id)
@@ -181,7 +181,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         self.assertEqual(run_result.case.evaluation_date, utc(2026, 3, 1))
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
         )
         self.assertEqual(len(comparison.repricings), 1)
         repricing = comparison.repricings[0]
@@ -229,7 +229,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         self.assertEqual(run_result.case.evaluation_date, utc(2026, 2, 1))
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-DOW-NARRATIVE-NUANCE"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
         )
         self.assertEqual(len(comparison.repricings), 1)
         repricing = comparison.repricings[0]
@@ -265,7 +265,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         self.assertLess(session_close, candidate.publicly_available_at)  # confirms this really is after-hours
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
         )
         rep = comparison.repricings[0].event_repricing
         self.assertEqual(rep.event_session_date, dt.date(2026, 2, 25))
@@ -280,7 +280,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         self.assertEqual(candidate.event_time, utc(2025, 12, 31))  # untouched
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
         )
         repricing = comparison.repricings[0]
         self.assertEqual(repricing.underlying_fact_effective_at, candidate.event_time)
@@ -292,7 +292,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
             run_result = self.results[case_id]
             comparison = compute_benchmark_b_repricings(
                 run_result, change_candidates=self._change_candidates_for(case_id),
-                repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
             )
             self.assertEqual(len(comparison.repricings), 1)
             repricing = comparison.repricings[0]
@@ -304,12 +304,12 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         comparisons9 = compute_benchmark_b_repricings_across_cases(
             [self.results[cid] for cid in self._nine_case_ids()],
             change_candidates=self.change_candidates_9, repricing_engine=bundle["engine"],
-            real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
         )
         comparisons4 = compute_benchmark_b_repricings_across_cases(
             [self.results[cid] for cid in ("CASE-HON-BACKLOG-GAP-BRIDGE", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-DOW-PRICING-BRIDGE")],
             change_candidates=self.change_candidates_4, repricing_engine=bundle["engine"],
-            real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
         )
         all_candidate_ids = {cid for c in (*comparisons9, *comparisons4) for cid in c.candidate_ids}
         self.assertEqual(
@@ -340,7 +340,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
             run_result = self.results[case_id]
             comparison = compute_benchmark_b_repricings(
                 run_result, change_candidates=self._change_candidates_for(case_id),
-                repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
             )
             rep = comparison.repricings[0].event_repricing
             self.assertEqual(rep.classification, RepricingClassification.UNKNOWN)
@@ -350,7 +350,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         run_result = self.results["CASE-MERCK-SUCCESS"]
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
         )
         rep = comparison.repricings[0].event_repricing
         self.assertEqual(rep.economic_interpretability, EconomicInterpretabilityStatus.UNKNOWN)
@@ -366,7 +366,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         run_result = self.results["CASE-MERCK-SUCCESS"]
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
         )
         rep = comparison.repricings[0].event_repricing
         self.assertIsNone(rep.sector)
@@ -391,7 +391,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
 
         at_real_evaluation_date = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
         )
         rep_real = at_real_evaluation_date.repricings[0].event_repricing
         self.assertIsNone(rep_real.five_day_return)
@@ -401,7 +401,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         later_run_result = dataclasses.replace(run_result, case=later_case)
         at_later_evaluation_date = compute_benchmark_b_repricings(
             later_run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
         )
         rep_later = at_later_evaluation_date.repricings[0].event_repricing
         self.assertIsNotNone(rep_later.five_day_return)
@@ -429,7 +429,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         run_result = self.results["CASE-MERCK-SUCCESS"]
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
         )
         rep = comparison.repricings[0].event_repricing
         self.assertIsNone(rep.event_day_return)
@@ -451,7 +451,17 @@ class BenchmarkBRepricingInvariantTests(unittest.TestCase):
             BenchmarkBRepricing(
                 candidate_id="C-1", company_id="CO", security_id="SEC-1",
                 underlying_fact_effective_at=utc(2026, 1, 1), repricing_anchor_at=utc(2026, 1, 2),
-                has_real_world_security_mapping=False, event_repricing="not-none",
+                has_real_world_security_mapping=False, repricing_security_id=None,
+                evidence_realism_status=None, event_repricing="not-none",
+            )
+
+    def test_has_real_world_mapping_false_requires_none_repricing_security_id(self) -> None:
+        with self.assertRaises(ValueError):
+            BenchmarkBRepricing(
+                candidate_id="C-1", company_id="CO", security_id="SEC-1",
+                underlying_fact_effective_at=utc(2026, 1, 1), repricing_anchor_at=utc(2026, 1, 2),
+                has_real_world_security_mapping=False, repricing_security_id="SEC-1",
+                evidence_realism_status=None, event_repricing=None,
             )
 
     def test_has_real_world_mapping_true_requires_non_none_event_repricing(self) -> None:
@@ -459,7 +469,17 @@ class BenchmarkBRepricingInvariantTests(unittest.TestCase):
             BenchmarkBRepricing(
                 candidate_id="C-1", company_id="CO", security_id="SEC-1",
                 underlying_fact_effective_at=utc(2026, 1, 1), repricing_anchor_at=utc(2026, 1, 2),
-                has_real_world_security_mapping=True, event_repricing=None,
+                has_real_world_security_mapping=True, repricing_security_id="SEC-1",
+                evidence_realism_status=None, event_repricing=None,
+            )
+
+    def test_has_real_world_mapping_true_requires_non_none_repricing_security_id(self) -> None:
+        with self.assertRaises(ValueError):
+            BenchmarkBRepricing(
+                candidate_id="C-1", company_id="CO", security_id="SEC-1",
+                underlying_fact_effective_at=utc(2026, 1, 1), repricing_anchor_at=utc(2026, 1, 2),
+                has_real_world_security_mapping=True, repricing_security_id=None,
+                evidence_realism_status=None, event_repricing="not-none",
             )
 
 
@@ -477,7 +497,7 @@ class PartitionInvariantTests(unittest.TestCase):
             compute_benchmark_b_repricings_across_cases(
                 [run_result, validation_run_result],
                 change_candidates=bundle9["change_candidates"],
-                repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
             )
 
 

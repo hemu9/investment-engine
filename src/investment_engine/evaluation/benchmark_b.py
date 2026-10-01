@@ -30,20 +30,37 @@ expose either -- callers must supply it explicitly (see
 same explicit-dependency discipline `run_historical_case()` itself
 already uses for `repos`.
 
-**Real-world security mapping is never assumed, never fabricated.** Of
-the 13 DEVELOPMENT cases' 5 Benchmark-A-promoted candidates, only two
-(`MERCK`/`MRK`, `DOW-NARRATIVE-NUANCE`/`DOW`) have a real-world ticker at
-all; the three "-BRIDGE" cases use synthetic security-id namespaces
-(`HON-BRIDGE`, `MCD-BRIDGE`, `DOW-PRICING-BRIDGE`) built only to
-demonstrate pipeline mechanics on real text with a synthetic numeric
-baseline (`corpus_cases_bridge.py`'s own docstring) and have no
-real-world market counterpart under any possible data source. A
-candidate's `security_id` is attempted against real market data only if
-the caller's own `real_world_ticker_by_security_id` mapping explicitly
-names it; every other candidate is honestly reported as having no
-real-world security mapping (`has_real_world_security_mapping=False`,
-`event_repricing=None`) rather than silently skipped or fabricated
-against a security no real price was ever wired for.
+**Real-world security mapping is never assumed, never fabricated, and --
+correction (independent review, found real) -- never an arbitrary loose
+dictionary either.** Of the 13 DEVELOPMENT cases' 5 Benchmark-A-promoted
+candidates, two (`MERCK`/`MRK`, `DOW-NARRATIVE-NUANCE`/`DOW`) already use
+their own real ticker as `ChangeCandidate.security_id` -- an IDENTITY
+mapping, declared via `real_world_identity_security_ids` (a plain
+collection of security_ids this caller is asserting already equal their
+own real ticker; nothing more to verify, since no remapping happens at
+all). The three "-BRIDGE" cases use synthetic security-id namespaces
+(`HON-BRIDGE`, `MCD-BRIDGE`, `DOW-PRICING-BRIDGE`) that are NOT
+themselves real tickers (`corpus_cases_bridge.py`'s own docstring) --
+remapping one of these to a real ticker requires an actual, evidence-
+grounded `bridge_security_mapping.BridgeCandidateSecurityMapping` for
+that EXACT `candidate_id`, never a bare string. A prior version of this
+function took `real_world_ticker_by_security_id: Mapping[str, str]`, an
+arbitrary caller-supplied dict that could assert e.g. `"HON-BRIDGE":
+"TSLA"` with nothing to stop it -- the mapping PROOF
+(`construct_bridge_candidate_security_mapping()`'s own fail-closed
+evidence verification) existed but did not actually constrain what
+reached `RepricingEngine`. It is now structurally impossible to supply
+a non-identity remap without going through that proof: `candidate_id`
+and `evaluation_security_id` are both re-checked against the candidate
+actually being repriced (see `compute_benchmark_b_repricings`), and the
+real ticker that ends up passed to `RepricingEngine` is always exactly
+`mapping.real_world_repricing_security_id` -- visible on the output via
+the new `repricing_security_id` field, never a value this function
+invents. A candidate matching neither path is honestly reported as
+having no real-world security mapping (`has_real_world_security_mapping=False`,
+`repricing_security_id=None`, `event_repricing=None`) rather than
+silently skipped or fabricated against a security no real price was ever
+wired for.
 
 **Partial vectors are the existing `EventRepricing` semantics, not a new
 completeness rule.** This module introduces no additional nullability
@@ -89,12 +106,13 @@ handling is introduced here.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping, Optional, Sequence
+from typing import Collection, Mapping, Optional, Sequence
 
 import datetime as dt
 
-from investment_engine.change_discovery.change_candidate import ChangeCandidateRepository
+from investment_engine.change_discovery.change_candidate import ChangeCandidate, ChangeCandidateRepository
 from investment_engine.evaluation.benchmark_a import benchmark_a_promoted_candidate_ids
+from investment_engine.evaluation.bridge_security_mapping import BridgeCandidateSecurityMapping, EvidenceRealismStatus
 from investment_engine.evaluation.historical_case import EvaluationPartition, HistoricalCaseRunResult
 from investment_engine.repricing.event_repricing import EventRepricing
 from investment_engine.repricing.repricing_engine import RepricingEngine
@@ -130,22 +148,54 @@ class BenchmarkBRepricing:
     `event_time` argument (and therefore also `EventRepricing.event_time`
     on `event_repricing` below, when populated)."""
     has_real_world_security_mapping: bool
+    repricing_security_id: Optional[str]
+    """The real ticker actually passed to `RepricingEngine` as
+    `security_id` -- `candidate.security_id` itself for an identity
+    mapping, or exactly `mapping.real_world_repricing_security_id` for a
+    bridge mapping; `None` iff `has_real_world_security_mapping` is
+    `False`. Exposed so the output itself proves which real security was
+    used, rather than forcing a reader to re-join against whatever
+    mapping inputs this function happened to be called with."""
+    evidence_realism_status: Optional[EvidenceRealismStatus]
+    """The bridge candidate's own `BridgeCandidateSecurityMapping.realism_status`,
+    surfaced here so a consumer never has to join it back manually. `None`
+    for an identity-mapped or unmapped candidate (neither one went through
+    `bridge_security_mapping`'s own evidence-realism characterization at
+    all) -- never a guessed or defaulted status."""
     event_repricing: Optional[EventRepricing]
 
     def __post_init__(self) -> None:
-        if not self.has_real_world_security_mapping and self.event_repricing is not None:
-            raise ValueError(
-                f"candidate_id {self.candidate_id!r}: event_repricing must be None when "
-                "has_real_world_security_mapping is False -- Benchmark B never attempts, and never "
-                "fabricates, a repricing computation for a security_id with no real-world market data source"
-            )
-        if self.has_real_world_security_mapping and self.event_repricing is None:
-            raise ValueError(
-                f"candidate_id {self.candidate_id!r}: event_repricing must be populated whenever "
-                "has_real_world_security_mapping is True -- RepricingEngine.evaluate_event_repricing() "
-                "always returns a fully-formed EventRepricing (an UNKNOWN classification/blocking_reason "
-                "is a legitimate answer, never represented as a missing record)"
-            )
+        if not self.has_real_world_security_mapping:
+            if self.event_repricing is not None:
+                raise ValueError(
+                    f"candidate_id {self.candidate_id!r}: event_repricing must be None when "
+                    "has_real_world_security_mapping is False -- Benchmark B never attempts, and never "
+                    "fabricates, a repricing computation for a security_id with no real-world market data source"
+                )
+            if self.repricing_security_id is not None:
+                raise ValueError(
+                    f"candidate_id {self.candidate_id!r}: repricing_security_id must be None when "
+                    "has_real_world_security_mapping is False"
+                )
+        else:
+            if self.event_repricing is None:
+                raise ValueError(
+                    f"candidate_id {self.candidate_id!r}: event_repricing must be populated whenever "
+                    "has_real_world_security_mapping is True -- RepricingEngine.evaluate_event_repricing() "
+                    "always returns a fully-formed EventRepricing (an UNKNOWN classification/blocking_reason "
+                    "is a legitimate answer, never represented as a missing record)"
+                )
+            if self.repricing_security_id is None:
+                raise ValueError(
+                    f"candidate_id {self.candidate_id!r}: repricing_security_id must be populated whenever "
+                    "has_real_world_security_mapping is True"
+                )
+            if self.event_repricing.security_id != self.repricing_security_id:
+                raise ValueError(
+                    f"candidate_id {self.candidate_id!r}: event_repricing.security_id "
+                    f"({self.event_repricing.security_id!r}) does not match repricing_security_id "
+                    f"({self.repricing_security_id!r}) -- these must always agree"
+                )
 
 
 @dataclass(frozen=True)
@@ -169,12 +219,51 @@ class BenchmarkBComparison:
         return tuple(r.candidate_id for r in self.repricings)
 
 
+def _resolve_repricing_security(
+    candidate: ChangeCandidate,
+    *,
+    real_world_identity_security_ids: Collection[str],
+    bridge_security_mappings: Mapping[str, BridgeCandidateSecurityMapping],
+) -> tuple[Optional[str], Optional[EvidenceRealismStatus]]:
+    """Resolves the real ticker (if any) to reprice `candidate` against,
+    and the `EvidenceRealismStatus` to surface alongside it. Returns
+    `(None, None)` when neither path applies -- never a guess, never a
+    fabricated ticker."""
+    if candidate.security_id in real_world_identity_security_ids:
+        return candidate.security_id, None
+
+    mapping = bridge_security_mappings.get(candidate.candidate_id)
+    if mapping is None:
+        return None, None
+
+    # Correction (independent review, found real): the proof a
+    # BridgeCandidateSecurityMapping represents is only meaningful if it
+    # is actually FOR the candidate being repriced -- both checks below
+    # are re-verified here, not merely assumed from the dict key, so a
+    # caller cannot smuggle in a mapping built for a different candidate
+    # (or a different security namespace) under this candidate_id's key.
+    if mapping.candidate_id != candidate.candidate_id:
+        raise ValueError(
+            f"bridge_security_mappings[{candidate.candidate_id!r}] has its own candidate_id "
+            f"{mapping.candidate_id!r}, which does not match the key it was supplied under -- refusing a "
+            "mismatched mapping"
+        )
+    if mapping.evaluation_security_id != candidate.security_id:
+        raise ValueError(
+            f"candidate_id {candidate.candidate_id!r}'s own security_id {candidate.security_id!r} does not "
+            f"match its supplied BridgeCandidateSecurityMapping's evaluation_security_id "
+            f"{mapping.evaluation_security_id!r} -- refusing a mismatched mapping"
+        )
+    return mapping.real_world_repricing_security_id, mapping.realism_status
+
+
 def compute_benchmark_b_repricings(
     run_result: HistoricalCaseRunResult,
     *,
     change_candidates: ChangeCandidateRepository,
     repricing_engine: RepricingEngine,
-    real_world_ticker_by_security_id: Mapping[str, str],
+    real_world_identity_security_ids: Collection[str],
+    bridge_security_mappings: Mapping[str, BridgeCandidateSecurityMapping],
 ) -> BenchmarkBComparison:
     """Benchmark B's own output for one case: `repricing_engine`'s real
     §22 vector for every Benchmark-A-promoted candidate in `run_result` --
@@ -187,13 +276,23 @@ def compute_benchmark_b_repricings(
     constructed one, which could silently diverge from the candidates
     `run_result` itself was produced from.
 
-    `real_world_ticker_by_security_id` is the caller's own explicit
-    declaration of which `ChangeCandidate.security_id`s have a real,
-    independently-verifiable market-data mapping wired into
-    `repricing_engine`'s own `PriceObservationRepository`. A
-    `security_id` absent from it is reported as having no real-world
-    security mapping -- never silently attempted against a security the
-    caller never actually wired real prices for, and never a KeyError.
+    **Correction (independent review, found real): a real security is now
+    resolved through exactly two paths, neither an arbitrary dict
+    entry.** `real_world_identity_security_ids` is a plain collection of
+    `ChangeCandidate.security_id`s the caller asserts ALREADY equal their
+    own real ticker (e.g. `{"MRK", "DOW"}`) -- an identity mapping, with
+    nothing to remap and therefore nothing further to verify.
+    `bridge_security_mappings` (keyed by `candidate_id`) supplies an
+    actual, evidence-grounded `bridge_security_mapping.BridgeCandidateSecurityMapping`
+    for any candidate whose real repricing security differs from its own
+    `security_id` -- the ONLY way such a remap can happen at all, since
+    that type can only be constructed via
+    `construct_bridge_candidate_security_mapping()`'s own fail-closed
+    real-evidence verification. A candidate matching neither path is
+    reported as having no real-world security mapping -- never silently
+    attempted against a security the caller never actually wired real
+    prices for, and never a KeyError. See `bridge_security_mapping.py`'s
+    own module docstring for the full mapping-construction discipline.
 
     **Correction (independent review, found real): this function
     previously took an explicit, caller-supplied `as_of` parameter.**
@@ -227,7 +326,11 @@ def compute_benchmark_b_repricings(
                 "ChangeCandidate in the supplied change_candidates repository -- Benchmark A and "
                 "Benchmark B must read the same real candidate identity from the same run"
             )
-        ticker = real_world_ticker_by_security_id.get(candidate.security_id)
+        ticker, realism_status = _resolve_repricing_security(
+            candidate,
+            real_world_identity_security_ids=real_world_identity_security_ids,
+            bridge_security_mappings=bridge_security_mappings,
+        )
         if ticker is None:
             repricings.append(
                 BenchmarkBRepricing(
@@ -237,6 +340,8 @@ def compute_benchmark_b_repricings(
                     underlying_fact_effective_at=candidate.event_time,
                     repricing_anchor_at=candidate.publicly_available_at,
                     has_real_world_security_mapping=False,
+                    repricing_security_id=None,
+                    evidence_realism_status=None,
                     event_repricing=None,
                 )
             )
@@ -261,6 +366,8 @@ def compute_benchmark_b_repricings(
                 underlying_fact_effective_at=candidate.event_time,
                 repricing_anchor_at=candidate.publicly_available_at,
                 has_real_world_security_mapping=True,
+                repricing_security_id=ticker,
+                evidence_realism_status=realism_status,
                 event_repricing=event_repricing,
             )
         )
@@ -276,7 +383,8 @@ def compute_benchmark_b_repricings_across_cases(
     *,
     change_candidates: ChangeCandidateRepository,
     repricing_engine: RepricingEngine,
-    real_world_ticker_by_security_id: Mapping[str, str],
+    real_world_identity_security_ids: Collection[str],
+    bridge_security_mappings: Mapping[str, BridgeCandidateSecurityMapping],
 ) -> tuple[BenchmarkBComparison, ...]:
     """One `BenchmarkBComparison` per case -- never blended into an
     aggregate. Mirrors `compare_benchmark_a_across_cases`'s own hard
@@ -301,7 +409,8 @@ def compute_benchmark_b_repricings_across_cases(
             r,
             change_candidates=change_candidates,
             repricing_engine=repricing_engine,
-            real_world_ticker_by_security_id=real_world_ticker_by_security_id,
+            real_world_identity_security_ids=real_world_identity_security_ids,
+            bridge_security_mappings=bridge_security_mappings,
         )
         for r in run_results
     )

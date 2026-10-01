@@ -143,6 +143,7 @@ class MappingConstructionFailsClosedTests(unittest.TestCase):
 
     def test_mismatched_disclosure_timestamp_is_refused(self) -> None:
         wrong_evidence = RealEvidenceSource(
+            requested_source_id=self.candidate.current_state.source_id,  # correct alias, wrong timestamp
             source_document_version_id="HON-Q4FY2025-EARNINGS_RELEASE",
             real_issuer_company_id="HON", real_security_id="HON",
             source_publicly_available_at=utc(2020, 1, 1),  # deliberately wrong
@@ -150,6 +151,42 @@ class MappingConstructionFailsClosedTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             construct_bridge_candidate_security_mapping(self.candidate, real_evidence_lookup=lambda source_id: wrong_evidence)
+
+    def test_buggy_lookup_returning_a_mismatched_requested_alias_is_refused(self) -> None:
+        # Correction (independent review, found real): a lookup that
+        # returns evidence for a DIFFERENT real document than the one it
+        # was actually asked to resolve (e.g. a lookup-table indexing bug)
+        # -- even with a timestamp that happens to match -- must fail
+        # closed rather than silently substitute the wrong evidence.
+        real_hon_evidence = real_evidence_source_for_corpus_v1(self.candidate.current_state.source_id)
+        mismatched_evidence = dataclasses.replace(real_hon_evidence, requested_source_id="SOME-OTHER-DOCUMENT-ID")
+        with self.assertRaises(ValueError):
+            construct_bridge_candidate_security_mapping(
+                self.candidate, real_evidence_lookup=lambda source_id: mismatched_evidence
+            )
+
+    def test_cross_issuer_prior_evidence_is_refused_not_promoted_to_fully_real(self) -> None:
+        # Correction (independent review, found real): resolving to SOME
+        # real document for the prior period is not sufficient -- it must
+        # be the SAME real issuer/security as the current period's. A
+        # candidate whose current evidence is real HON and whose prior
+        # evidence resolves to real MCD must never become FULLY_REAL.
+        real_current = real_evidence_source_for_corpus_v1(self.candidate.current_state.source_id)
+        real_mcd_evidence = real_evidence_source_for_corpus_v1("MCD-Q4FY2025-EARNINGS_RELEASE-EARLY")
+        self.assertIsNotNone(real_mcd_evidence)
+        self.assertNotEqual(real_mcd_evidence.real_security_id, real_current.real_security_id)
+
+        def cross_issuer_lookup(source_id: str):
+            if source_id == self.candidate.current_state.source_id:
+                return real_current
+            # Deliberately returns a DIFFERENT real issuer's evidence for
+            # whatever the prior period's own source_id is -- simulating
+            # a lookup bug that resolves the right alias to the wrong
+            # company's real document.
+            return dataclasses.replace(real_mcd_evidence, requested_source_id=self.candidate.prior_state.source_id)
+
+        with self.assertRaises(ValueError):
+            construct_bridge_candidate_security_mapping(self.candidate, real_evidence_lookup=cross_issuer_lookup)
 
     def test_candidate_without_current_state_is_refused(self) -> None:
         no_current = dataclasses.replace(self.candidate, current_state=None)
@@ -165,6 +202,7 @@ class MappingConstructionFailsClosedTests(unittest.TestCase):
 class BridgeCandidateSecurityMappingInvariantTests(unittest.TestCase):
     def _real_evidence(self) -> RealEvidenceSource:
         return RealEvidenceSource(
+            requested_source_id="DOC-1-ALIAS",
             source_document_version_id="DOC-1", real_issuer_company_id="CO", real_security_id="SEC",
             source_publicly_available_at=utc(2026, 1, 1), source_locator="https://example.com/doc-1",
         )
@@ -181,6 +219,7 @@ class BridgeCandidateSecurityMappingInvariantTests(unittest.TestCase):
     def test_real_evidence_source_rejects_naive_timestamp(self) -> None:
         with self.assertRaises(ValueError):
             RealEvidenceSource(
+                requested_source_id="DOC-1-ALIAS",
                 source_document_version_id="DOC-1", real_issuer_company_id="CO", real_security_id="SEC",
                 source_publicly_available_at=dt.datetime(2026, 1, 1),  # naive -- no tzinfo
                 source_locator="https://example.com/doc-1",

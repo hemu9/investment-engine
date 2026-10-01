@@ -62,12 +62,16 @@ def real_evidence_source_for_corpus_v1(source_id: str) -> Optional[RealEvidenceS
     code applies, never a guess about an unrelated id. Returns `None`
     (never fabricates a source) when the resulting id is not a real
     corpus_v1 document at all -- e.g. a wholly synthetic, in-fixture
-    baseline document."""
+    baseline document. `requested_source_id` is stamped as the exact,
+    unmodified `source_id` this function was called with (never the
+    stripped `base_id`) -- `construct_bridge_candidate_security_mapping()`
+    cross-checks this verbatim against what it actually asked for."""
     base_id = source_id[: -len("-EARLY")] if source_id.endswith("-EARLY") else source_id
     entry = corpus_v1_company_of(base_id)
     if entry is None:
         return None
     return RealEvidenceSource(
+        requested_source_id=source_id,
         source_document_version_id=entry["document_version_id"],
         real_issuer_company_id=entry["company_id"],
         real_security_id=entry["security_id"],

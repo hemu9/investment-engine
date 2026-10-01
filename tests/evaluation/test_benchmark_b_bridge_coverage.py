@@ -26,6 +26,19 @@ more specific finding than "no real-world security mapping" (the
 synthetic "-BRIDGE" security_id cases), and this module tests both as
 structurally distinct outcomes.
 
+**Correction (independent review, found real): the real ticker a bridge
+candidate is repriced against is now consumed through the actual,
+evidence-grounded `BridgeCandidateSecurityMapping` for its exact
+`candidate_id`, never a loose `{security_id: ticker}` dict entry.** A
+prior version of this file built `_REAL_WORLD_TICKERS` as a plain dict
+that could, in principle, have asserted any string at all (e.g.
+`"HON-BRIDGE": "TSLA"`) with nothing to stop it; the typed mapping this
+module now builds via `construct_bridge_candidate_security_mapping()`
+can only ever be constructed from real, independently-verified evidence
+(see `test_bridge_security_mapping.py`), and `compute_benchmark_b_repricings`
+itself re-verifies `candidate_id`/`evaluation_security_id` agreement
+before using it.
+
 Corpus V2 is never imported, referenced, or touched anywhere in this
 file."""
 
@@ -35,6 +48,7 @@ import datetime as dt
 import unittest
 
 from investment_engine.evaluation import (
+    BridgeCandidateSecurityMapping,
     EvidenceRealismStatus,
     compute_benchmark_b_repricings,
     construct_bridge_candidate_security_mapping,
@@ -134,12 +148,15 @@ def new_five_candidate_repricing_bundle():
     }
 
 
-# Derived from the real, evidence-grounded BridgeCandidateSecurityMapping
-# for each of the 3 bridge candidates (test_bridge_security_mapping.py) --
-# compute_benchmark_b_repricings()'s own existing, unmodified
-# real_world_ticker_by_security_id: Mapping[str, str] parameter needs
-# nothing more than this.
-_REAL_WORLD_TICKERS = {"MRK": "MRK", "DOW": "DOW", "HON-BRIDGE": "HON", "MCD-BRIDGE": "MCD", "DOW-PRICING-BRIDGE": "DOW"}
+# MRK/DOW already use their own real ticker as ChangeCandidate.security_id
+# -- an identity mapping, nothing to remap or verify further.
+_REAL_WORLD_IDENTITY_SECURITY_IDS = {"MRK", "DOW"}
+
+_BRIDGE_CANDIDATE_IDS = (
+    "CASE-HON-BACKLOG-GAP-BRIDGE-1",
+    "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1",
+    "CASE-DOW-PRICING-BRIDGE-1",
+)
 
 
 class ExpandedBridgeCoverageTests(unittest.TestCase):
@@ -150,6 +167,15 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         cls.results = {case.case_id: run_result for case, run_result in (*results9, *results4)}
         cls.change_candidates_9 = bundle9["change_candidates"]
         cls.change_candidates_4 = bundle4["change_candidates"]
+        # The ONLY way a non-identity remap reaches compute_benchmark_b_repricings:
+        # a real, evidence-grounded BridgeCandidateSecurityMapping, keyed by
+        # the exact candidate_id it was built for.
+        cls.bridge_security_mappings = {
+            candidate_id: construct_bridge_candidate_security_mapping(
+                cls.change_candidates_4.get(candidate_id), real_evidence_lookup=real_evidence_source_for_corpus_v1,
+            )
+            for candidate_id in _BRIDGE_CANDIDATE_IDS
+        }
 
     def _change_candidates_for(self, case_id: str):
         return self.change_candidates_9 if case_id in (
@@ -164,7 +190,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         self.assertEqual(run_result.case.evaluation_date, utc(2026, 5, 10))
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
         )
         self.assertEqual(len(comparison.repricings), 1)
         repricing = comparison.repricings[0]
@@ -187,7 +213,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         run_result = self.results["CASE-DOW-PRICING-BRIDGE"]
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-DOW-PRICING-BRIDGE"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
         )
         rep = comparison.repricings[0].event_repricing
         self.assertEqual(rep.event_session_date, dt.date(2026, 1, 29))
@@ -203,7 +229,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         original_run_result = self.results["CASE-DOW-NARRATIVE-NUANCE"]
         original_comparison = compute_benchmark_b_repricings(
             original_run_result, change_candidates=self._change_candidates_for("CASE-DOW-NARRATIVE-NUANCE"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
         )
         original_rep = original_comparison.repricings[0].event_repricing
         self.assertAlmostEqual(rep.event_day_return, original_rep.event_day_return, places=12)
@@ -222,7 +248,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         self.assertEqual(run_result.case.evaluation_date, utc(2026, 2, 1))
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-HON-BACKLOG-GAP-BRIDGE"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
         )
         self.assertEqual(len(comparison.repricings), 1)
         repricing = comparison.repricings[0]
@@ -286,7 +312,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
             run_result = self.results[case_id]
             comparison = compute_benchmark_b_repricings(
                 run_result, change_candidates=self._change_candidates_for(case_id),
-                repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
             )
             # No candidate is ever dropped/filtered regardless of outcome.
             self.assertEqual(len(comparison.repricings), 1)
@@ -298,12 +324,54 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         run_result = self.results["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"]
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
         )
         rep = comparison.repricings[0].event_repricing
         self.assertIsNone(rep.sector)
         self.assertIsNone(rep.sector_excess_return)
         self.assertEqual(rep.sector_excess_blocking_reason, RepricingBlockingReason.NO_SECTOR_ASSIGNED)
+
+    def test_repricing_security_id_exactly_equals_the_mapping_artifacts_real_ticker(self) -> None:
+        # Direct proof that the ticker actually handed to RepricingEngine
+        # is exactly the mapping artifact's own real_world_repricing_security_id
+        # -- never a value this function invents or copies from elsewhere.
+        bundle = new_five_candidate_repricing_bundle()
+        for case_id, candidate_id in (
+            ("CASE-HON-BACKLOG-GAP-BRIDGE", "CASE-HON-BACKLOG-GAP-BRIDGE-1"),
+            ("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1"),
+            ("CASE-DOW-PRICING-BRIDGE", "CASE-DOW-PRICING-BRIDGE-1"),
+        ):
+            run_result = self.results[case_id]
+            comparison = compute_benchmark_b_repricings(
+                run_result, change_candidates=self._change_candidates_for(case_id),
+                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS,
+                bridge_security_mappings=self.bridge_security_mappings,
+            )
+            repricing = comparison.repricings[0]
+            mapping = self.bridge_security_mappings[candidate_id]
+            self.assertEqual(repricing.repricing_security_id, mapping.real_world_repricing_security_id)
+            self.assertEqual(repricing.evidence_realism_status, mapping.realism_status)
+            # The candidate's OWN (synthetic) security_id is untouched and
+            # distinct from the real repricing security actually used.
+            self.assertNotEqual(repricing.security_id, repricing.repricing_security_id)
+            if repricing.event_repricing is not None:
+                self.assertEqual(repricing.event_repricing.security_id, mapping.real_world_repricing_security_id)
+
+    def test_identity_mapped_candidates_report_no_evidence_realism_status(self) -> None:
+        # MRK/DOW never went through bridge_security_mapping's own
+        # evidence-realism characterization at all -- None, never a
+        # guessed or defaulted FULLY_REAL.
+        bundle = new_five_candidate_repricing_bundle()
+        for case_id in ("CASE-MERCK-SUCCESS", "CASE-DOW-NARRATIVE-NUANCE"):
+            run_result = self.results[case_id]
+            comparison = compute_benchmark_b_repricings(
+                run_result, change_candidates=self._change_candidates_for(case_id),
+                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS,
+                bridge_security_mappings=self.bridge_security_mappings,
+            )
+            repricing = comparison.repricings[0]
+            self.assertIsNone(repricing.evidence_realism_status)
+            self.assertEqual(repricing.repricing_security_id, repricing.security_id)
 
     def test_evidence_realism_status_matches_the_tasks_own_expected_categories(self) -> None:
         for candidate_id, expected_status in (
@@ -323,6 +391,88 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
             source = open(module.__file__).read()
             self.assertNotIn("corpus_v2", source.lower())
             self.assertNotIn("CorpusV2", source)
+
+
+class StructuralMappingEnforcementTests(unittest.TestCase):
+    """Direct structural proof (independent review's own explicit ask):
+    `HON-BRIDGE -> TSLA` cannot be supplied through Benchmark B; the real
+    repricing security actually used always equals the mapping artifact's
+    own `real_world_repricing_security_id`; `candidate_id` and
+    `evaluation_security_id` must both match the candidate being
+    repriced."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        results4, bundle4 = build_bridge_variant_cases_with_bundle()
+        cls.results = {case.case_id: run_result for case, run_result in results4}
+        cls.change_candidates = bundle4["change_candidates"]
+
+    def test_construct_mapping_has_no_caller_override_for_the_real_security_id(self) -> None:
+        # Structural proof, not just a convention: the ONLY sanctioned
+        # constructor has no parameter through which a caller could assert
+        # "real_world_repricing_security_id=TSLA" at all -- it is always
+        # derived from the real_evidence_lookup's own returned
+        # RealEvidenceSource.real_security_id.
+        import inspect
+
+        from investment_engine.evaluation import construct_bridge_candidate_security_mapping
+
+        signature = inspect.signature(construct_bridge_candidate_security_mapping)
+        self.assertEqual(set(signature.parameters), {"candidate", "real_evidence_lookup"})
+
+    def test_the_old_bare_ticker_dict_parameter_no_longer_exists(self) -> None:
+        # Correction (independent review, found real): a bare
+        # {security_id: ticker} dict -- which could have asserted
+        # "HON-BRIDGE": "TSLA" with nothing to stop it -- is no longer an
+        # accepted parameter at all. Passing one raises TypeError, not a
+        # silently-ignored extra argument.
+        bundle = new_five_candidate_repricing_bundle()
+        run_result = self.results["CASE-HON-BACKLOG-GAP-BRIDGE"]
+        with self.assertRaises(TypeError):
+            compute_benchmark_b_repricings(
+                run_result, change_candidates=self.change_candidates, repricing_engine=bundle["engine"],
+                real_world_ticker_by_security_id={"HON-BRIDGE": "TSLA"},
+            )
+
+    def test_a_hand_built_mapping_under_the_wrong_candidate_id_key_is_rejected(self) -> None:
+        # Simulates a caller accidentally (or maliciously) filing one
+        # candidate's real, evidence-grounded mapping under a DIFFERENT
+        # candidate's own candidate_id key in the dict.
+        hon_candidate = self.change_candidates.get("CASE-HON-BACKLOG-GAP-BRIDGE-1")
+        hon_mapping = construct_bridge_candidate_security_mapping(
+            hon_candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1
+        )
+        mismatched_mappings = {"CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1": hon_mapping}  # wrong key
+
+        bundle = new_five_candidate_repricing_bundle()
+        run_result = self.results["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"]
+        with self.assertRaises(ValueError):
+            compute_benchmark_b_repricings(
+                run_result, change_candidates=self.change_candidates, repricing_engine=bundle["engine"],
+                real_world_identity_security_ids=frozenset(), bridge_security_mappings=mismatched_mappings,
+            )
+
+    def test_a_mapping_with_a_mismatched_evaluation_security_id_is_rejected(self) -> None:
+        # Simulates a mapping that is internally self-consistent (correct
+        # candidate_id key) but claims a DIFFERENT evaluation_security_id
+        # than the real candidate it is supposedly for -- e.g. built
+        # against a stale or unrelated ChangeCandidate snapshot.
+        import dataclasses
+
+        hon_candidate = self.change_candidates.get("CASE-HON-BACKLOG-GAP-BRIDGE-1")
+        hon_mapping = construct_bridge_candidate_security_mapping(
+            hon_candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1
+        )
+        relabeled_mapping = dataclasses.replace(hon_mapping, evaluation_security_id="SOME-OTHER-NAMESPACE")
+        mismatched_mappings = {"CASE-HON-BACKLOG-GAP-BRIDGE-1": relabeled_mapping}
+
+        bundle = new_five_candidate_repricing_bundle()
+        run_result = self.results["CASE-HON-BACKLOG-GAP-BRIDGE"]
+        with self.assertRaises(ValueError):
+            compute_benchmark_b_repricings(
+                run_result, change_candidates=self.change_candidates, repricing_engine=bundle["engine"],
+                real_world_identity_security_ids=frozenset(), bridge_security_mappings=mismatched_mappings,
+            )
 
 
 if __name__ == "__main__":
