@@ -13,17 +13,32 @@ in this file. MRK's window brackets the corrected repricing anchor
 disclosure), not the fiscal `event_time` (2025-12-31) an earlier version
 of this module wrongly anchored on.
 
+**Correction (independent review, found real): same-cutoff fairness.**
+`compute_benchmark_b_repricings` no longer takes a caller-supplied
+`as_of` -- it is always `run_result.case.evaluation_date`, exactly
+matching the historical boundary Benchmark A and the full engine are
+themselves evaluated at. Under this corrected, real cutoff, BOTH real
+candidates' `five_day_return` is honestly `None`
+(`NO_PRICE_FOR_SESSION`): `CASE-MERCK-SUCCESS`'s own real
+`evaluation_date` (2026-03-01) is before the +5 session's close
+(2026-03-04), and `CASE-DOW-NARRATIVE-NUANCE`'s (2026-02-01) is before
+its own +5 session's close (2026-02-05) -- the acceptance bar still
+holds via `event_day_return`/`one_day_return`/`market_excess_return`,
+all genuinely non-null for both.
+
 Corpus V2 is never imported, referenced, or touched anywhere in this
 file -- only the existing DEVELOPMENT corpus (`tests.evaluation.corpus_cases`/
 `corpus_cases_bridge`)."""
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 import unittest
 
 from investment_engine.evaluation import (
     BenchmarkBRepricing,
+    EvaluationPartition,
     benchmark_a_promoted_candidate_ids,
     compute_benchmark_b_repricings,
     compute_benchmark_b_repricings_across_cases,
@@ -35,7 +50,7 @@ from investment_engine.point_in_time.universe import InMemoryUniverseSnapshotRep
 from investment_engine.repricing.enums import EconomicInterpretabilityStatus, PriceAdjustmentBasis, RepricingBlockingReason, RepricingClassification
 from investment_engine.repricing.event_repricing import InMemoryEventRepricingRepository
 from investment_engine.repricing.long_term_rerating import InMemoryLongTermReratingRepository
-from investment_engine.repricing.prices import InMemoryPriceObservationRepository
+from investment_engine.repricing.prices import InMemoryPriceObservationRepository, PriceObservation
 from investment_engine.repricing.repricing_engine import RepricingEngine
 from investment_engine.repricing.trading_calendar import ExplicitTradingCalendar
 
@@ -56,7 +71,6 @@ def utc(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second:
 
 
 _INGESTED_AT = utc(2026, 9, 30)
-_EVALUATION_AS_OF = utc(2026, 9, 30)
 _CLOSE_TIME = dt.time(21, 0)
 
 
@@ -77,11 +91,15 @@ def new_repricing_bundle(*, trading_calendar=None):
     """A real repricing engine wired with real, historical MRK/DOW/SPY
     price data (the `close` field, `SPLIT_ADJUSTED_ONLY` -- see
     `price_observations_from_historical_bars`'s own corrected docstring
-    for why not `adjclose`) -- the Benchmark B price-data foundation. SPY
-    is both the market benchmark and the real session-calendar source
-    (its own real series has no gap across this window). No sector/
-    universe data is wired (see benchmark_b.py's own module docstring: an
-    honest, explicitly-flagged partial-vector gap, never fabricated)."""
+    for why not `adjclose`). `split_history_verified=True`: a real
+    `events=splits` query (this task's own deliverable report) confirmed
+    zero stock splits for MRK/DOW/SPY from before the earliest bar here
+    through at least `_INGESTED_AT`, the actual acquisition cutoff -- not
+    assumed, independently checked. SPY is both the market benchmark and
+    the real session-calendar source (its own real series has no gap
+    across this window). No sector/universe data is wired (see
+    benchmark_b.py's own module docstring: an honest, explicitly-flagged
+    partial-vector gap, never fabricated)."""
     documents = InMemorySourceDocumentRepository()
     chunks = InMemorySourceChunkRepository(documents)
     prices = InMemoryPriceObservationRepository(documents, chunks)
@@ -103,6 +121,7 @@ def new_repricing_bundle(*, trading_calendar=None):
             security_id=security_id, documents=documents, prices=prices, trading_calendar=calendar,
             ingested_at=_INGESTED_AT, recorded_at=_INGESTED_AT,
             source_locator=f"https://query1.finance.yahoo.com/v8/finance/chart/{security_id}",
+            split_history_verified=True,
         )
 
     engine = RepricingEngine(
@@ -152,7 +171,6 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
             comparison = compute_benchmark_b_repricings(
                 run_result, change_candidates=self._change_candidates_for(case_id),
                 repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-                as_of=_EVALUATION_AS_OF,
             )
             self.assertEqual(comparison.candidate_ids, benchmark_a_promoted_candidate_ids(run_result))
             self.assertEqual(comparison.case_id, case_id)
@@ -160,10 +178,10 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
     def test_real_merck_candidate_gets_a_genuine_non_null_repricing_vector(self) -> None:
         bundle = new_repricing_bundle()
         run_result = self.results["CASE-MERCK-SUCCESS"]
+        self.assertEqual(run_result.case.evaluation_date, utc(2026, 3, 1))
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
             repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-            as_of=_EVALUATION_AS_OF,
         )
         self.assertEqual(len(comparison.repricings), 1)
         repricing = comparison.repricings[0]
@@ -189,14 +207,49 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         self.assertEqual(rep.event_session_date, dt.date(2026, 2, 25))
         self.assertEqual(rep.prior_session_date, dt.date(2026, 2, 24))
         self.assertEqual(rep.one_day_session_date, dt.date(2026, 2, 26))
-        self.assertEqual(rep.five_day_session_date, dt.date(2026, 3, 4))
         self.assertIsNotNone(rep.event_day_return)
         self.assertIsNotNone(rep.one_day_return)
-        self.assertIsNotNone(rep.five_day_return)
         self.assertIsNotNone(rep.market_excess_return)
         self.assertAlmostEqual(rep.prior_close, 123.93, places=4)
         self.assertAlmostEqual(rep.event_close, 122.459999, places=4)
         self.assertEqual(rep.event_reference_id, "CASE-MERCK-SUCCESS-1")
+        # Same-cutoff fairness (independent review, found real): the +5
+        # session's calendar DATE is still computable (pure calendar
+        # arithmetic), but its real evaluation_date (2026-03-01) is
+        # BEFORE that session's own close (2026-03-04) -- the real price
+        # genuinely was not yet knowable at Benchmark A/the full engine's
+        # own historical cutoff, so the return stays honestly None.
+        self.assertEqual(rep.five_day_session_date, dt.date(2026, 3, 4))
+        self.assertIsNone(rep.five_day_return)
+        self.assertEqual(rep.five_day_blocking_reason, RepricingBlockingReason.NO_PRICE_FOR_SESSION)
+
+    def test_real_dow_candidate_gets_a_genuine_non_null_repricing_vector(self) -> None:
+        bundle = new_repricing_bundle()
+        run_result = self.results["CASE-DOW-NARRATIVE-NUANCE"]
+        self.assertEqual(run_result.case.evaluation_date, utc(2026, 2, 1))
+        comparison = compute_benchmark_b_repricings(
+            run_result, change_candidates=self._change_candidates_for("CASE-DOW-NARRATIVE-NUANCE"),
+            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+        )
+        self.assertEqual(len(comparison.repricings), 1)
+        repricing = comparison.repricings[0]
+        # DOW's two timestamps already coincide -- this anchor correction
+        # changes nothing about its own real result.
+        self.assertEqual(repricing.underlying_fact_effective_at, repricing.repricing_anchor_at)
+        rep = repricing.event_repricing
+        self.assertIsNotNone(rep)
+        self.assertEqual(rep.event_session_date, dt.date(2026, 1, 29))
+        self.assertEqual(rep.prior_session_date, dt.date(2026, 1, 28))
+        self.assertEqual(rep.one_day_session_date, dt.date(2026, 1, 30))
+        self.assertIsNotNone(rep.event_day_return)
+        self.assertIsNotNone(rep.one_day_return)
+        self.assertIsNotNone(rep.market_excess_return)
+        # Same-cutoff fairness: evaluation_date (2026-02-01) is BEFORE the
+        # +5 session's own close (2026-02-05) -- honestly None, exactly
+        # as it was for MERCK above.
+        self.assertEqual(rep.five_day_session_date, dt.date(2026, 2, 5))
+        self.assertIsNone(rep.five_day_return)
+        self.assertEqual(rep.five_day_blocking_reason, RepricingBlockingReason.NO_PRICE_FOR_SESSION)
 
     def test_after_hours_public_availability_resolves_to_next_session(self) -> None:
         # Dedicated test for the exact property the task's own correction
@@ -213,7 +266,6 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
             repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-            as_of=_EVALUATION_AS_OF,
         )
         rep = comparison.repricings[0].event_repricing
         self.assertEqual(rep.event_session_date, dt.date(2026, 2, 25))
@@ -229,35 +281,10 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
             repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-            as_of=_EVALUATION_AS_OF,
         )
         repricing = comparison.repricings[0]
         self.assertEqual(repricing.underlying_fact_effective_at, candidate.event_time)
         self.assertEqual(repricing.repricing_anchor_at, candidate.publicly_available_at)
-
-    def test_real_dow_candidate_gets_a_genuine_non_null_repricing_vector(self) -> None:
-        bundle = new_repricing_bundle()
-        run_result = self.results["CASE-DOW-NARRATIVE-NUANCE"]
-        comparison = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-DOW-NARRATIVE-NUANCE"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-            as_of=_EVALUATION_AS_OF,
-        )
-        self.assertEqual(len(comparison.repricings), 1)
-        repricing = comparison.repricings[0]
-        # DOW's two timestamps already coincide -- this anchor correction
-        # changes nothing about its own real result.
-        self.assertEqual(repricing.underlying_fact_effective_at, repricing.repricing_anchor_at)
-        rep = repricing.event_repricing
-        self.assertIsNotNone(rep)
-        self.assertEqual(rep.event_session_date, dt.date(2026, 1, 29))
-        self.assertEqual(rep.prior_session_date, dt.date(2026, 1, 28))
-        self.assertEqual(rep.one_day_session_date, dt.date(2026, 1, 30))
-        self.assertEqual(rep.five_day_session_date, dt.date(2026, 2, 5))
-        self.assertIsNotNone(rep.event_day_return)
-        self.assertIsNotNone(rep.one_day_return)
-        self.assertIsNotNone(rep.five_day_return)
-        self.assertIsNotNone(rep.market_excess_return)
 
     def test_bridge_candidates_have_no_real_world_security_mapping(self) -> None:
         bundle = new_repricing_bundle()
@@ -266,7 +293,6 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
             comparison = compute_benchmark_b_repricings(
                 run_result, change_candidates=self._change_candidates_for(case_id),
                 repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-                as_of=_EVALUATION_AS_OF,
             )
             self.assertEqual(len(comparison.repricings), 1)
             repricing = comparison.repricings[0]
@@ -278,12 +304,12 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         comparisons9 = compute_benchmark_b_repricings_across_cases(
             [self.results[cid] for cid in self._nine_case_ids()],
             change_candidates=self.change_candidates_9, repricing_engine=bundle["engine"],
-            real_world_ticker_by_security_id=_REAL_WORLD_TICKERS, as_of=_EVALUATION_AS_OF,
+            real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
         )
         comparisons4 = compute_benchmark_b_repricings_across_cases(
             [self.results[cid] for cid in ("CASE-HON-BACKLOG-GAP-BRIDGE", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-DOW-PRICING-BRIDGE")],
             change_candidates=self.change_candidates_4, repricing_engine=bundle["engine"],
-            real_world_ticker_by_security_id=_REAL_WORLD_TICKERS, as_of=_EVALUATION_AS_OF,
+            real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
         )
         all_candidate_ids = {cid for c in (*comparisons9, *comparisons4) for cid in c.candidate_ids}
         self.assertEqual(
@@ -315,7 +341,6 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
             comparison = compute_benchmark_b_repricings(
                 run_result, change_candidates=self._change_candidates_for(case_id),
                 repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-                as_of=_EVALUATION_AS_OF,
             )
             rep = comparison.repricings[0].event_repricing
             self.assertEqual(rep.classification, RepricingClassification.UNKNOWN)
@@ -326,7 +351,6 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
             repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-            as_of=_EVALUATION_AS_OF,
         )
         rep = comparison.repricings[0].event_repricing
         self.assertEqual(rep.economic_interpretability, EconomicInterpretabilityStatus.UNKNOWN)
@@ -343,7 +367,6 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
             repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-            as_of=_EVALUATION_AS_OF,
         )
         rep = comparison.repricings[0].event_repricing
         self.assertIsNone(rep.sector)
@@ -352,43 +375,43 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         self.assertIsNotNone(rep.event_day_return)
         self.assertIsNotNone(rep.market_excess_return)
 
-    def test_pit_exclusion_an_as_of_before_the_five_day_session_hides_it(self) -> None:
-        # The central PIT-correctness test: setting as_of to a moment
-        # BEFORE the +5 session's own real close must make five_day_return
-        # None (NO_PRICE_FOR_SESSION) even though that same price genuinely
-        # exists in the repository for a LATER as_of -- proving the engine
-        # never leaks a not-yet-visible future price into an earlier query.
+    def test_future_leakage_a_price_after_evaluation_date_cannot_influence_benchmark_b(self) -> None:
+        # Correction (independent review, found real): Benchmark B
+        # previously accepted an arbitrary caller-supplied as_of (tests
+        # used 2026-09-30), letting future sessions the historical
+        # evaluation could never have known about leak into the result.
+        # There is no longer a parameter to pass a later as_of at all --
+        # this test proves the gate is genuinely driven by
+        # run_result.case.evaluation_date, not some unrelated reason (the
+        # data "just not existing" would look identical from the outside,
+        # so this test shows the SAME real price becomes visible once
+        # evaluation_date moves far enough forward).
         bundle = new_repricing_bundle()
         run_result = self.results["CASE-MERCK-SUCCESS"]
-        early_as_of = bundle["trading_calendar"].session_close_at(dt.date(2026, 2, 26))  # the +1 session's own close -- before +5 (2026-03-04)
-        comparison = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-            as_of=early_as_of,
-        )
-        rep = comparison.repricings[0].event_repricing
-        self.assertIsNotNone(rep.one_day_return)  # +1 session's own close: visible by its own as_of
-        self.assertIsNone(rep.five_day_return)
-        self.assertEqual(rep.five_day_blocking_reason, RepricingBlockingReason.NO_PRICE_FOR_SESSION)
 
-        # The SAME candidate, evaluated at the later as_of this test suite
-        # otherwise always uses, genuinely gets the +5 return -- proving
-        # the prior assertion was really about PIT visibility, not a
-        # permanently missing price.
-        later_comparison = compute_benchmark_b_repricings(
+        at_real_evaluation_date = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
             repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-            as_of=_EVALUATION_AS_OF,
         )
-        self.assertIsNotNone(later_comparison.repricings[0].event_repricing.five_day_return)
+        rep_real = at_real_evaluation_date.repricings[0].event_repricing
+        self.assertIsNone(rep_real.five_day_return)
+        self.assertEqual(rep_real.five_day_blocking_reason, RepricingBlockingReason.NO_PRICE_FOR_SESSION)
+
+        later_case = dataclasses.replace(run_result.case, evaluation_date=utc(2026, 3, 10))
+        later_run_result = dataclasses.replace(run_result, case=later_case)
+        at_later_evaluation_date = compute_benchmark_b_repricings(
+            later_run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
+            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+        )
+        rep_later = at_later_evaluation_date.repricings[0].event_repricing
+        self.assertIsNotNone(rep_later.five_day_return)
+        self.assertAlmostEqual(rep_real.event_day_return, rep_later.event_day_return, places=9)
 
     def test_adjustment_basis_mismatch_blocks_rather_than_silently_mixing_bases(self) -> None:
         # Re-ingests the MRK event-session price a second time under an
         # independent claim_id on an INCOMPATIBLE basis -- the engine's
         # own _resolve_day_price must then refuse the whole event (never
         # silently pick one, never silently compute across the mismatch).
-        from investment_engine.repricing.prices import PriceObservation
-
         bundle = new_repricing_bundle()
         existing_doc_id = f"HIST-MARKET-QUOTE-MRK-2026-02-25-{_INGESTED_AT.isoformat()}"
         self.assertIsNotNone(bundle["documents"].get_version(existing_doc_id))
@@ -407,7 +430,6 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
             repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-            as_of=_EVALUATION_AS_OF,
         )
         rep = comparison.repricings[0].event_repricing
         self.assertIsNone(rep.event_day_return)
@@ -446,10 +468,6 @@ class PartitionInvariantTests(unittest.TestCase):
     single-partition invariant: Benchmark B must reject the same way."""
 
     def test_mixed_partition_run_results_are_rejected(self) -> None:
-        import dataclasses
-
-        from investment_engine.evaluation import EvaluationPartition
-
         bundle = new_repricing_bundle()
         results9, bundle9 = build_corpus_with_bundle()
         run_result = next(r for c, r in results9 if c.case_id == "CASE-MERCK-SUCCESS")
@@ -460,7 +478,6 @@ class PartitionInvariantTests(unittest.TestCase):
                 [run_result, validation_run_result],
                 change_candidates=bundle9["change_candidates"],
                 repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
-                as_of=_EVALUATION_AS_OF,
             )
 
 

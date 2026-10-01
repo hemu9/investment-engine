@@ -175,7 +175,6 @@ def compute_benchmark_b_repricings(
     change_candidates: ChangeCandidateRepository,
     repricing_engine: RepricingEngine,
     real_world_ticker_by_security_id: Mapping[str, str],
-    as_of: dt.datetime,
 ) -> BenchmarkBComparison:
     """Benchmark B's own output for one case: `repricing_engine`'s real
     §22 vector for every Benchmark-A-promoted candidate in `run_result` --
@@ -196,15 +195,28 @@ def compute_benchmark_b_repricings(
     security mapping -- never silently attempted against a security the
     caller never actually wired real prices for, and never a KeyError.
 
-    `as_of` is the single, explicit `RepricingEngine.evaluate_event_repricing`
-    cutoff applied uniformly to every candidate -- this is a retrospective
-    evaluation of real historical events (not a live/operational replay),
-    so the natural, non-arbitrary choice is a timestamp at or after the
-    latest price this corpus's own ingestion could possibly supply;
-    passing anything earlier is a legitimate way to exercise genuine PIT
-    exclusion of not-yet-visible future sessions (see this module's own
-    tests), never an error.
+    **Correction (independent review, found real): this function
+    previously took an explicit, caller-supplied `as_of` parameter.**
+    Benchmark A and the full engine are both evaluated at exactly
+    `run_result.case.evaluation_date` -- the historical information
+    boundary `historical_case.py`'s own module docstring establishes as
+    this harness's central "what could a diligent researcher have known
+    by T" question. An independently-chosen, later Benchmark B `as_of`
+    (the removed parameter was tested with 2026-09-30, long after every
+    DEVELOPMENT case's own `evaluation_date`) let FUTURE price sessions
+    that had not yet occurred as of the historical cutoff leak into the
+    comparison -- Benchmark A/B would then no longer be answering the
+    same "what was knowable at the same cutoff" question, which is the
+    entire point of comparing them. There is no longer a parameter to
+    get this wrong: the `RepricingEngine.evaluate_event_repricing` cutoff
+    is always `run_result.case.evaluation_date`, exactly matching Benchmark
+    A's own boundary. A session genuinely still in the future as of that
+    date correctly yields `None` with the engine's own existing
+    `NO_PRICE_FOR_SESSION`/similar blocking reason -- never backfilled
+    from this module's own later knowledge of what actually happened;
+    that is `outcomes`/subsequent-evaluation's job, not Benchmark B's.
     """
+    as_of = run_result.case.evaluation_date
     promoted_ids = benchmark_a_promoted_candidate_ids(run_result)
     repricings: list[BenchmarkBRepricing] = []
     for candidate_id in promoted_ids:
@@ -265,13 +277,17 @@ def compute_benchmark_b_repricings_across_cases(
     change_candidates: ChangeCandidateRepository,
     repricing_engine: RepricingEngine,
     real_world_ticker_by_security_id: Mapping[str, str],
-    as_of: dt.datetime,
 ) -> tuple[BenchmarkBComparison, ...]:
     """One `BenchmarkBComparison` per case -- never blended into an
     aggregate. Mirrors `compare_benchmark_a_across_cases`'s own hard
     single-partition invariant exactly, for the identical reason: mixing
     `DEVELOPMENT` and `VALIDATION`/`HIDDEN_TEST` results in one call would
-    silently conflate methodologically distinct evaluation sets."""
+    silently conflate methodologically distinct evaluation sets. Each
+    case's own repricing cutoff is its own `run_result.case.evaluation_date`
+    (see `compute_benchmark_b_repricings`'s own corrected docstring) --
+    there is no single shared `as_of` across cases to pass here even in
+    principle, since different cases legitimately have different
+    evaluation dates."""
     partitions = {r.case.partition for r in run_results}
     if len(partitions) > 1:
         raise ValueError(
@@ -286,7 +302,6 @@ def compute_benchmark_b_repricings_across_cases(
             change_candidates=change_candidates,
             repricing_engine=repricing_engine,
             real_world_ticker_by_security_id=real_world_ticker_by_security_id,
-            as_of=as_of,
         )
         for r in run_results
     )

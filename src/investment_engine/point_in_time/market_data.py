@@ -709,6 +709,7 @@ def price_observations_from_historical_bars(
     ingested_at: dt.datetime,
     recorded_at: dt.datetime,
     source_locator: str,
+    split_history_verified: bool,
 ) -> tuple[PriceObservation, ...]:
     """Produces one real `PriceObservation` per genuinely-traded daily bar
     in an already-fetched historical quote series, using the provider's
@@ -748,13 +749,39 @@ def price_observations_from_historical_bars(
     evaluating a specific candidate should check whether a dividend record
     date fell inside its own event-to-+5-session window.
 
-    `publicly_available_at` for a FRESH bar (no prior observation recorded
-    for this `(security_id, trading_date)` under this function's own
-    stable `claim_id`) is the real trading session's own close instant
+    **Split-history safety (independent review, found real): a current
+    `close` fetched today can be retroactively rescaled by a stock split
+    that occurred AFTER the historical bar, same as `adjclose` was for
+    dividends above -- `SPLIT_ADJUSTED_ONLY` correctly names what the
+    FIELD is, but does not by itself establish that THIS bar's exact
+    fetched value is safe to backdate to the historical close.** Per
+    CLAUDE.md ("do not substitute fabricated values... never turn an
+    uncertain inference into a stored fact"), this function refuses to
+    assume no later split occurred. `split_history_verified` is a
+    required, caller-supplied assertion (no default -- mirrors
+    `RepricingEngine`'s own `overlapping_event_reference_ids`/
+    `session_state_is_normal` pattern: never inferred by this module,
+    always explicit): the caller affirmatively states they have
+    independently verified (e.g. a real `events=splits` query against the
+    provider) that this security underwent ZERO stock splits from before
+    the earliest bar in this call through AT LEAST `ingested_at` -- i.e.
+    through the actual acquisition cutoff, not merely within whatever
+    narrower window a consumer happens to use later. When `True`, a FRESH
+    bar (see revision handling below) gets
+    `publicly_available_at=trading_calendar.session_close_at(trading_date)`
+    -- the honest historical-availability claim. When `False` (or the
+    caller cannot make this assertion), every bar -- fresh or revised --
+    gets `publicly_available_at=ingested_at`: conservatively "only known
+    now", never a retroactive historical claim this function cannot
+    verify. This module does not build a split-history acquisition
+    subsystem; it only refuses to fabricate the guarantee silently.
+
+    `publicly_available_at` for a FRESH, split-history-verified bar is the
+    real trading session's own close instant
     (`trading_calendar.session_close_at`), never `ingested_at`/the fetch
     time -- for a genuine historical backfill, the real-world
     public-availability moment of a trading day's close IS that trading
-    day's close; using fetch time here (correct for
+    day's close; using fetch time here unconditionally (correct for
     `price_observation_from_recent_quote()`'s own near-real-time use case,
     where fetch time and true availability nearly coincide) would make
     every `RESEARCH_AS_OF` query at a historical `as_of` see nothing at
@@ -785,18 +812,29 @@ def price_observations_from_historical_bars(
         append-only, exactly `PriceObservation`'s own documented
         "independently sourced... might disagree... both must remain
         visible" discipline), but with `publicly_available_at=ingested_at`
-        (now), not the historical session close -- the REVISED figure
-        only became knowable at re-ingestion time, not retroactively at
-        the original close. `resolve_current_per_key`'s own "latest
+        (now, regardless of `split_history_verified`) -- the REVISED
+        figure only became knowable at re-ingestion time, not retroactively
+        at the original close. `resolve_current_per_key`'s own "latest
         qualifying timestamp wins" rule then makes the revision the
         correctly-visible value for any `as_of` at or after `ingested_at`,
         while the original value remains correctly visible for any
         earlier historical `as_of` -- no explicit `superseded_*` field
         needs to be set for this to work;
       - a DIFFERENT, unrelated `claim_id` already covering this date
-        (never produced by this function) -> untouched; this function
-        only ever compares against its OWN lineage, never force-resolves
-        an independent third-party claim.
+        (never produced by this function) -> untouched and never
+        consulted at all. **Correction (independent review, found real):
+        a prior version looked up "the existing observation for this
+        date" by `trading_date` ALONE across ALL of `research_as_of`'s
+        results, which could silently select an unrelated provider's
+        independent claim for the same date (`PriceObservationRepository`
+        explicitly permits several) INSTEAD of this function's own
+        lineage, corrupting both idempotency and revision detection.**
+        The lookup now filters to observations whose OWN `claim_id`
+        already equals this function's own deterministic scheme for
+        their OWN `trading_date` BEFORE indexing by date -- an unrelated
+        claim can therefore never occupy this function's own per-date
+        slot, regardless of how many independent claims exist for that
+        date or what order `research_as_of` happens to return them in.
 
     Returns the observations actually produced (fresh inserts and real
     revisions alike), in trading-date order; a true no-op bar contributes
@@ -811,8 +849,17 @@ def price_observations_from_historical_bars(
     if not timestamps or not closes:
         return ()
 
-    existing_by_date: dict[dt.date, PriceObservation] = {
-        obs.trading_date: obs for obs in prices.research_as_of(security_id, ingested_at)
+    def _own_claim_id(trading_date: dt.date) -> str:
+        return f"HIST-MARKET-PRICE-{security_id}-{trading_date.isoformat()}"
+
+    # Filtered to THIS function's own lineage (own claim_id for its own
+    # trading_date) before indexing by date -- an unrelated independent
+    # claim for the same date can never occupy a slot here (see the
+    # revision-handling docstring section above).
+    existing_own_lineage_by_date: dict[dt.date, PriceObservation] = {
+        obs.trading_date: obs
+        for obs in prices.research_as_of(security_id, ingested_at)
+        if obs.claim_id == _own_claim_id(obs.trading_date)
     }
 
     produced: list[PriceObservation] = []
@@ -821,14 +868,17 @@ def price_observations_from_historical_bars(
             continue
         trading_date = dt.datetime.fromtimestamp(ts, tz=dt.timezone.utc).date()
         close_price = float(closes[i])
-        claim_id = f"HIST-MARKET-PRICE-{security_id}-{trading_date.isoformat()}"
+        claim_id = _own_claim_id(trading_date)
 
-        existing = existing_by_date.get(trading_date)
-        is_own_lineage = existing is not None and existing.claim_id == claim_id
-        if is_own_lineage and existing.close_price == close_price:
+        existing = existing_own_lineage_by_date.get(trading_date)
+        is_revision = existing is not None
+        if is_revision and existing.close_price == close_price:
             continue  # true no-op: identical value already recorded under this lineage
 
-        publicly_available_at = ingested_at if is_own_lineage else trading_calendar.session_close_at(trading_date)
+        publicly_available_at = (
+            ingested_at if (is_revision or not split_history_verified)
+            else trading_calendar.session_close_at(trading_date)
+        )
         observation_id = f"{claim_id}-{ingested_at.isoformat()}"
         if prices.get(observation_id) is not None:
             continue  # this exact (security, date, ingestion run) already produced
@@ -837,7 +887,7 @@ def price_observations_from_historical_bars(
         if documents.get_version(doc_id) is None:
             revision_note = (
                 f" (revision of an earlier recorded value {existing.close_price!r} under the same claim)"
-                if is_own_lineage else ""
+                if is_revision else ""
             )
             raw = RawDocumentContent(
                 f"Historical daily close bar for {security_id} on "
