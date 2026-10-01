@@ -496,6 +496,95 @@ class FirstDisclosureAnchorTests(_CorpusFixture):
         )
 
 
+class PrimaryDisclosureSecurityIdentityTests(unittest.TestCase):
+    """Audit F2 regression: on the identity path, the verified primary
+    disclosure must belong to the very security being repriced. Built
+    through the real pipeline: a case whose own wiring
+    (`document_company_ids`) attributes Dow's real Q4 FY2025 earnings
+    release to MERCK/MRK. The evidence registry is TRUTHFUL -- it reports the
+    release as Dow's -- and the alias/timestamp checks pass; before this
+    correction Benchmark B still repriced MRK at Dow's release session."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        from investment_engine.change_discovery import ChangeFamily
+        from investment_engine.evaluation import HistoricalEvaluationCase, run_historical_case
+
+        from tests.evaluation.corpus_cases import _CORPUS_RECORDED_AT, _early_copy, _real_doc_dates
+        from tests.evaluation.corpus_cases_bridge import _dow_extraction_fn
+        from tests.evaluation.fixtures_corpus import load_corpus_v1
+        from tests.orchestration.fixtures import (
+            add_definition, build_grounded_thesis_version, make_document, make_fact_observation, new_daily_engine_bundle,
+            repos_from_bundle, ten_percent_materiality_rule,
+        )
+
+        bundle = new_daily_engine_bundle()
+        load_corpus_v1(bundle["documents"], bundle["chunks"], recorded_at=_CORPUS_RECORDED_AT)
+        release_at = _real_doc_dates()["DOW-Q4FY2025-EARNINGS_RELEASE"]
+        build_grounded_thesis_version(
+            bundle, "TV-MISWIRED", grounding_metric_id="PRICING", grounding_change_family=ChangeFamily.PRICING,
+            as_of=utc(2025, 1, 10), company_id="MERCK", security_id="MRK",
+        )
+        add_definition(bundle["definitions"], "PRICING", publicly_available_at=utc(2025, 1, 1))
+        bundle["documents"].add(make_document(
+            "PRICING-BASELINE-DOC-MISWIRED", "Prior-quarter baseline",
+            publicly_available_at=utc(2025, 10, 1), ingested_at=utc(2025, 10, 1), recorded_at=utc(2025, 10, 1),
+        ))
+        bundle["observations"].add(make_fact_observation(
+            "PRICING-BASELINE-OBS-MISWIRED", "PRICING", "MERCK", -2.0, effective_at=utc(2025, 9, 30),
+            publicly_available_at=utc(2025, 10, 1), ingested_at=utc(2025, 10, 1), recorded_at=utc(2025, 10, 1),
+            source_id="PRICING-BASELINE-DOC-MISWIRED",
+        ))
+        dow_release = _early_copy(bundle, "DOW-Q4FY2025-EARNINGS_RELEASE", recorded_at=release_at + dt.timedelta(hours=1))
+        case = HistoricalEvaluationCase(
+            case_id="CASE-MISWIRED-IDENTITY", company_id="MERCK", security_id="MRK", evaluation_date=utc(2026, 2, 1),
+            methodology_version="methodology_v2.4", thesis_version_id="TV-MISWIRED", human_decision_id=None,
+            partition=EvaluationPartition.DEVELOPMENT, is_real_historical_thesis=False,
+            evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
+        )
+        cls.run_result = run_historical_case(
+            case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date, new_documents=(dow_release,),
+            document_company_ids={dow_release.document_version_id: "MERCK"},  # the miswiring
+            document_security_ids={dow_release.document_version_id: "MRK"},
+            quantitative_development_extraction_fn=_dow_extraction_fn, materiality_rule=ten_percent_materiality_rule,
+        )
+        cls.change_candidates = bundle["change_candidates"]
+
+    def test_preconditions_identity_path_alias_and_timestamp_all_pass(self) -> None:
+        (candidate_id,) = benchmark_a_promoted_candidate_ids(self.run_result)
+        candidate = self.change_candidates.get(candidate_id)
+        self.assertEqual(candidate.security_id, "MRK")
+        evidence = real_evidence_source_for_corpus_v1(candidate.current_state.source_id)
+        self.assertEqual(evidence.requested_source_id, candidate.current_state.source_id)
+        self.assertIs(evidence.disclosure_role, DisclosureRole.ISSUER_PRIMARY_DISCLOSURE)
+        self.assertEqual(evidence.source_publicly_available_at, candidate.publicly_available_at)
+        self.assertEqual(evidence.real_security_id, "DOW")  # the registry is truthful
+
+    def test_a_primary_disclosure_of_another_security_never_anchors_an_identity_path_vector(self) -> None:
+        bundle = new_repricing_bundle()
+        with self.assertRaises(ValueError):
+            compute_benchmark_b_repricings(
+                self.run_result, change_candidates=self.change_candidates, repricing_engine=bundle["engine"],
+                real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
+                real_evidence_lookup=real_evidence_source_for_corpus_v1,
+            )
+        # Refused BEFORE RepricingEngine ran: nothing computed or persisted for MRK.
+        self.assertEqual(bundle["event_repricings"].for_security("MRK"), ())
+
+    def test_a_correctly_wired_identity_path_candidate_is_unchanged(self) -> None:
+        results9, bundle9 = build_corpus_with_bundle()
+        dow = dict((c.case_id, r) for c, r in results9)["CASE-DOW-NARRATIVE-NUANCE"]
+        bundle = new_repricing_bundle()
+        rep = compute_benchmark_b_repricings(
+            dow, change_candidates=bundle9["change_candidates"], repricing_engine=bundle["engine"],
+            real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
+            real_evidence_lookup=real_evidence_source_for_corpus_v1,
+        ).repricings[0]
+        self.assertEqual(rep.repricing_security_id, "DOW")
+        self.assertEqual(rep.event_repricing.event_session_date, dt.date(2026, 1, 29))
+        self.assertIsNotNone(rep.event_repricing.event_day_return)
+
+
 class BenchmarkBRepricingInvariantTests(unittest.TestCase):
     _VERIFIED = RepricingAnchorStatus.ISSUER_PRIMARY_DISCLOSURE_VERIFIED
     _NOT_ESTABLISHED = RepricingAnchorStatus.FIRST_DISCLOSURE_NOT_ESTABLISHED

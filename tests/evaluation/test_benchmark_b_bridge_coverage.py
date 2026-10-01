@@ -455,6 +455,28 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
                 bridge_security_mappings=self.bridge_security_mappings, real_evidence_lookup=other_release,
             )
 
+    def test_a_bridge_anchor_must_identify_the_mappings_own_real_security(self) -> None:
+        # Audit F2: the security-identity invariant holds on the bridge path too.
+        # The mapping (built with the true lookup) reprices MCD; a lookup that now
+        # attributes the same release document to a different real security is
+        # refused before RepricingEngine runs.
+        import dataclasses
+
+        def other_security(source_id):
+            evidence = real_evidence_source_for_corpus_v1(source_id)
+            return None if evidence is None else dataclasses.replace(evidence, real_security_id="MRK")
+
+        bundle = new_five_candidate_repricing_bundle()
+        with self.assertRaises(ValueError):
+            compute_benchmark_b_repricings(
+                self.results["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"],
+                change_candidates=self._change_candidates_for("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"),
+                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS,
+                bridge_security_mappings=self.bridge_security_mappings, real_evidence_lookup=other_security,
+            )
+        self.assertEqual(bundle["event_repricings"].for_security("MCD"), ())
+        self.assertEqual(bundle["event_repricings"].for_security("MRK"), ())
+
     def test_corpus_v2_is_never_imported_or_referenced(self) -> None:
         import investment_engine.evaluation.bridge_security_mapping as mapping_module
         import tests.evaluation.fixtures_corpus as fixtures_module

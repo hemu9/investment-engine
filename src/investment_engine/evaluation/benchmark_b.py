@@ -120,6 +120,13 @@ stays visible and distinct on `BenchmarkBRepricing`:
 (the PIT-gating availability), and `repricing_anchor_at` (the verified
 first-disclosure instant actually passed to `RepricingEngine`, and
 therefore also `EventRepricing.event_time`; `None` when not established).
+Correction (audit F2): that verified disclosure must also identify, by its
+own typed `real_security_id`, the very security about to be repriced --
+on the identity path as well as the bridge path. A mismatch (e.g. a case
+that wires another issuer's release to this candidate) is refused with a
+`ValueError` before `RepricingEngine` is invoked, so no `EventRepricing` is
+computed or persisted -- the same refusal convention as every other
+source-identity mismatch in this module and in `bridge_security_mapping.py`.
 After-hours/session resolution remains entirely `RepricingEngine`'s own
 existing `TradingCalendar.first_session_at_or_after` logic -- unchanged
 here (its single-close-time DST limitation is a separate, known finding).
@@ -513,6 +520,17 @@ def compute_benchmark_b_repricings(
                 f"candidate {candidate_id!r}: anchor source {anchor_evidence.source_document_version_id!r} is not the "
                 f"current-period source its own bridge mapping verified "
                 f"({mapping.current_period_source.source_document_version_id!r})"
+            )
+        # Correction (audit F2): the verified disclosure must be the repriced
+        # security's own -- on BOTH paths, before RepricingEngine is ever
+        # invoked. Compared on the typed real_security_id only; never inferred
+        # from company names or symbols.
+        if anchor_evidence is not None and ticker is not None and anchor_evidence.real_security_id != ticker:
+            raise ValueError(
+                f"candidate {candidate_id!r}: its verified primary disclosure "
+                f"{anchor_evidence.source_document_version_id!r} belongs to real security "
+                f"{anchor_evidence.real_security_id!r}, not to {ticker!r}, the security Benchmark B would reprice -- "
+                "refusing a cross-security reaction anchor"
             )
         anchor_at = anchor_evidence.source_publicly_available_at if anchor_evidence is not None else None
 

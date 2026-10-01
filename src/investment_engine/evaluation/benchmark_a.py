@@ -37,12 +37,16 @@ crediting the full engine with a signal Benchmark A had already produced,
 inflating exactly the incremental value §51/§52 exist to measure. The
 full-engine side is now restricted to signals attributable to THIS run
 (`_signal_ids_attributable_to_this_run`): a CHANGE_CANDIDATE signal whose
-candidate this run's own Change Discovery stage produced, or any signal
-whose own `thesis_watch_evaluation_ids` include an evaluation this run's
-own outcomes report (`DailyEngineRunResult.thesis_watch_evaluation_ids`).
-Every other brief signal is earlier state carried forward -- never
-cleared, never hidden, never counted on either side of this run's
-comparison: it is reported explicitly in `carried_forward_signal_ids`.
+candidate this run's own Change Discovery stage produced, or an
+EXPECTED_EVENT signal that is the resolved event of a resolution this run
+CREATED, carrying an evaluation reported by that CREATED outcome. An
+evaluation merely re-reported by this run confers no credit (audit F1): an
+expected-event resolution is REUSED across runs by its global
+`resolution_id`, and a REUSED -- or a CREATED-but-not-yet-effective --
+outcome re-reports evaluations an earlier run already produced. Every
+other brief signal is earlier state carried forward -- never cleared,
+never hidden, never counted on either side of this run's comparison: it is
+reported explicitly in `carried_forward_signal_ids`.
 
 **No scoring, no ranking.** `BenchmarkAComparison` holds only sets of
 ids. Fewer full-engine items is never treated as better than more
@@ -81,6 +85,7 @@ from typing import Sequence
 
 from investment_engine.change_discovery import CandidateStatus
 from investment_engine.evaluation.historical_case import CaseEvidenceProvenance, EvaluationPartition, HistoricalCaseRunResult
+from investment_engine.orchestration.daily_engine import RequestOutcomeStatus
 from investment_engine.thesis_watch.daily_brief import DailyAttentionItem
 from investment_engine.thesis_watch.evaluation import ThesisWatchSignalType
 
@@ -158,25 +163,59 @@ def _change_candidate_signal_ids(run_result: HistoricalCaseRunResult) -> set:
 def _signal_ids_attributable_to_this_run(run_result: HistoricalCaseRunResult) -> set:
     """The brief signal ids THIS run itself produced -- the full-engine
     side of a like-for-like comparison against Benchmark A (module
-    docstring, audit H2 correction). A brief item is attributable to this
-    run iff it is a CHANGE_CANDIDATE signal whose `signal_id` is a
-    candidate this run's own Change Discovery stage produced, or any of its
-    own `thesis_watch_evaluation_ids` is an evaluation this run's own
-    Change Discovery / expected-event-resolution outcomes report. Both
-    tests are exact id identity, read off fields the real pipeline already
-    produced -- never a timestamp heuristic. A signal is attributable if
-    ANY of its items is (the approved multi-category grouping can split
-    one signal across several sections)."""
+    docstring, audit H2 correction). Exact id identity per signal type
+    (`ThesisWatchSignalType` is a closed, two-member vocabulary), read off
+    fields the real pipeline already produced -- never a timestamp
+    heuristic:
+
+      - CHANGE_CANDIDATE: the `signal_id` is a candidate this run's own
+        Change Discovery stage produced. A Change Discovery outcome is
+        REUSED only within this SAME `run_id`
+        (`daily_engine._find_existing_candidate_for_run`), i.e. the same
+        unit of work -- exactly as Benchmark A itself still counts it.
+      - EXPECTED_EVENT: the `signal_id` is the resolved event of a
+        resolution this run CREATED -- `f"{resolution_id}-EVENT"`, the
+        pipeline's own signal identity (`ThesisWatchResolutionIntegration.
+        evaluate_resolution`, also relied on by `daily_engine.
+        _original_expected_event_ids`) -- AND the item carries an
+        evaluation that CREATED outcome reported. Such an evaluation can
+        only be this run's own: the signal did not exist before the
+        resolution did.
+
+    **Correction (audit F1): re-reported evaluations confer no credit.**
+    An expected-event outcome can report evaluations an EARLIER run
+    produced: a REUSED outcome (the resolution is REUSED across runs by
+    its global `resolution_id`) re-derives the earlier run's signal, and so
+    does a CREATED outcome whose new resolution is not yet the effective
+    head where it is evaluated (e.g. `OPERATIONAL_REPLAY` with a
+    `recorded_at` later than its `as_of_time`). Counting every reported
+    evaluation id credited that earlier signal to this run as
+    `full_engine_only` -- the H2 defect again. Such a signal now stays
+    `carried_forward`. A signal is attributable if ANY of its items is (the
+    approved multi-category grouping can split one signal across several
+    sections)."""
     run = run_result.run_result
     run_candidate_ids = {o.candidate_id for o in run.change_discovery_outcomes if o.candidate_id is not None}
-    run_evaluation_ids = set(run.thesis_watch_evaluation_ids)
+    created_expected_event_outcomes = [
+        o for o in run.expected_event_resolution_outcomes
+        if o.outcome is RequestOutcomeStatus.CREATED and o.resolution_id is not None
+    ]
+    created_expected_event_signal_ids = {f"{o.resolution_id}-EVENT" for o in created_expected_event_outcomes}
+    created_expected_event_evaluation_ids = {
+        evaluation_id for o in created_expected_event_outcomes for evaluation_id in o.thesis_watch_evaluation_ids
+    }
     brief = run.daily_attention_brief
     ids: set = set()
     for item in (*brief.unresolved_trigger_items, *brief.unknown_relevance_items, *brief.ambiguous_evidence_items, *brief.superseded_items):
         queue_item = item.queue_item
-        produced_this_run = (
-            queue_item.signal_type is ThesisWatchSignalType.CHANGE_CANDIDATE and queue_item.signal_id in run_candidate_ids
-        ) or bool(run_evaluation_ids & set(queue_item.thesis_watch_evaluation_ids))
+        if queue_item.signal_type is ThesisWatchSignalType.CHANGE_CANDIDATE:
+            produced_this_run = queue_item.signal_id in run_candidate_ids
+        else:
+            produced_this_run = (
+                queue_item.signal_type is ThesisWatchSignalType.EXPECTED_EVENT
+                and queue_item.signal_id in created_expected_event_signal_ids
+                and bool(created_expected_event_evaluation_ids & set(queue_item.thesis_watch_evaluation_ids))
+            )
         if produced_this_run:
             ids.add(queue_item.signal_id)
     return ids

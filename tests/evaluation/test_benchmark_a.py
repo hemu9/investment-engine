@@ -108,18 +108,29 @@ def _promoted_outcome(candidate_id: str) -> ChangeDiscoveryOutcome:
     )
 
 
-def _expected_event_resolution_outcome(signal_id: str) -> ExpectedEventResolutionOutcomeRecord:
-    """An outcome THIS run's own expected-event-resolution stage reports,
-    whose evaluation id matches `_attention_item(EXPECTED_EVENT, signal_id)`'s
-    own `thesis_watch_evaluation_ids` -- i.e. the expected-event signal is
-    attributable to this run (benchmark_a.py's audit H2 correction)."""
+def _expected_event_resolution_outcome(
+    resolution_id: str, outcome: RequestOutcomeStatus = RequestOutcomeStatus.CREATED, *, thesis_watch_evaluation_ids=None,
+) -> ExpectedEventResolutionOutcomeRecord:
+    """An outcome THIS run's own expected-event-resolution stage reports
+    for `resolution_id`. Mirrors the real pipeline's signal identity
+    (`ThesisWatchResolutionIntegration.evaluate_resolution`): the resolved
+    event -- the signal -- is `f"{resolution_id}-EVENT"`, and by default the
+    outcome reports that signal's own evaluation, matching
+    `_attention_item(EXPECTED_EVENT, f"{resolution_id}-EVENT")`. CREATED
+    (the default) makes that signal attributable to this run; REUSED -- an
+    already-recorded resolution re-submitted, re-reporting an earlier run's
+    evaluation -- never does (audit F1). `thesis_watch_evaluation_ids`
+    overrides the reported evaluations, e.g. to model an outcome that
+    re-reports an older signal's evaluation."""
+    signal_id = f"{resolution_id}-EVENT"
     return ExpectedEventResolutionOutcomeRecord(
         request=ExpectedEventResolutionRequest(
-            resolution_id=f"RES-{signal_id}", expected_event_id=signal_id, result=EventResolutionStatus.OCCURRED,
+            resolution_id=resolution_id, expected_event_id=f"EVT-FOR-{resolution_id}", result=EventResolutionStatus.OCCURRED,
             rationale="test fixture resolution", company_id="C", security_id="S",
         ),
-        outcome=RequestOutcomeStatus.CREATED, resolution_id=f"RES-{signal_id}", effective_status=None,
-        thesis_watch_evaluation_ids=(f"{signal_id}-TW",), failure_category=None, failure_message=None,
+        outcome=outcome, resolution_id=resolution_id, effective_status=None,
+        thesis_watch_evaluation_ids=thesis_watch_evaluation_ids if thesis_watch_evaluation_ids is not None else (f"{signal_id}-TW",),
+        failure_category=None, failure_message=None,
     )
 
 
@@ -263,16 +274,16 @@ class ComparisonCategoryTests(unittest.TestCase):
                 _empty_brief(),
                 unresolved_trigger_items=(
                     _attention_item(ThesisWatchSignalType.CHANGE_CANDIDATE, "CAND-BOTH"),
-                    _attention_item(ThesisWatchSignalType.EXPECTED_EVENT, "EVT-ENGINE-ONLY"),
+                    _attention_item(ThesisWatchSignalType.EXPECTED_EVENT, "RES-ENGINE-ONLY-EVENT"),
                     _attention_item(ThesisWatchSignalType.CHANGE_CANDIDATE, "CAND-FROM-AN-EARLIER-RUN"),
                 ),
             ),
-            expected_event_resolution_outcomes=(_expected_event_resolution_outcome("EVT-ENGINE-ONLY"),),
+            expected_event_resolution_outcomes=(_expected_event_resolution_outcome("RES-ENGINE-ONLY"),),
         )
         cmp = compare_benchmark_a_to_full_engine(run_result)
         self.assertEqual(cmp.surfaced_by_both_ids, ("CAND-BOTH",))
         self.assertEqual(cmp.benchmark_a_only_ids, ("CAND-A-ONLY",))
-        self.assertEqual(cmp.full_engine_only_signal_ids, ("EVT-ENGINE-ONLY",))
+        self.assertEqual(cmp.full_engine_only_signal_ids, ("RES-ENGINE-ONLY-EVENT",))
         self.assertEqual(cmp.carried_forward_signal_ids, ("CAND-FROM-AN-EARLIER-RUN",))
         self.assertFalse(cmp.neither_surfaced_anything)
 
@@ -298,6 +309,46 @@ class ComparisonCategoryTests(unittest.TestCase):
         self.assertEqual(cmp.carried_forward_signal_ids, ("CAND-OLD", "EVT-OLD"))
         # The brief was not empty, so this is never reported as "nothing surfaced".
         self.assertFalse(cmp.neither_surfaced_anything)
+
+    def test_an_evaluation_reported_only_by_a_reused_outcome_confers_no_current_run_credit(self) -> None:
+        # Audit F1: a REUSED outcome re-reports an evaluation an earlier run
+        # produced -- its signal is carried forward, never this run's own.
+        run_result = _with_change_discovery_and_brief(
+            self._base,
+            change_discovery_outcomes=(),
+            brief=dataclasses.replace(
+                _empty_brief(),
+                unresolved_trigger_items=(
+                    _attention_item(ThesisWatchSignalType.EXPECTED_EVENT, "RES-REUSED-EVENT"),
+                    _attention_item(ThesisWatchSignalType.EXPECTED_EVENT, "RES-CREATED-EVENT"),
+                ),
+            ),
+            expected_event_resolution_outcomes=(
+                _expected_event_resolution_outcome("RES-REUSED", outcome=RequestOutcomeStatus.REUSED),
+                _expected_event_resolution_outcome("RES-CREATED"),
+            ),
+        )
+        cmp = compare_benchmark_a_to_full_engine(run_result)
+        self.assertEqual(cmp.full_engine_only_signal_ids, ("RES-CREATED-EVENT",))
+        self.assertEqual(cmp.carried_forward_signal_ids, ("RES-REUSED-EVENT",))
+
+    def test_a_created_outcome_re_reporting_an_older_signals_evaluation_confers_no_credit_on_it(self) -> None:
+        # Audit F1: a CREATED resolution that is not (yet) the effective head
+        # where it is evaluated re-reports the OLDER resolution's evaluation.
+        # Only the CREATED resolution's own signal could ever be this run's.
+        run_result = _with_change_discovery_and_brief(
+            self._base,
+            change_discovery_outcomes=(),
+            brief=dataclasses.replace(
+                _empty_brief(), unresolved_trigger_items=(_attention_item(ThesisWatchSignalType.EXPECTED_EVENT, "RES-OLD-EVENT"),),
+            ),
+            expected_event_resolution_outcomes=(
+                _expected_event_resolution_outcome("RES-NEW", thesis_watch_evaluation_ids=("RES-OLD-EVENT-TW",)),
+            ),
+        )
+        cmp = compare_benchmark_a_to_full_engine(run_result)
+        self.assertEqual(cmp.full_engine_only_signal_ids, ())
+        self.assertEqual(cmp.carried_forward_signal_ids, ("RES-OLD-EVENT",))
 
     def test_carried_forward_overlapping_this_runs_ids_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
@@ -437,6 +488,87 @@ class SameTemporalUnitTests(unittest.TestCase):
         # ... while T1's promotion stays carried forward, never re-credited.
         self.assertEqual(t2.carried_forward_signal_ids, ("T1-1",))
         self.assertEqual(t2.benchmark_a_candidate_ids, ())
+
+    def _expected_event_bundle(self):
+        import tests.thesis_watch.attention_queue_fixtures as fx
+        from tests.orchestration.fixtures import add_fact_claim
+
+        bundle, thesis = self._bundle()
+        fx.make_expected_event(
+            bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, company_id="CO-1", security_id="SEC-1",
+            as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1),
+        )
+        add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirmed.", publicly_available_at=utc(2025, 6, 5), company_id="CO-1", security_id="SEC-1")
+        add_fact_claim(bundle, "CLAIM-2", "DOC-2", "Denied.", publicly_available_at=utc(2025, 6, 20), company_id="CO-1", security_id="SEC-1")
+        return bundle
+
+    @staticmethod
+    def _resolution_request(resolution_id, *, result=EventResolutionStatus.OCCURRED, claim_id="CLAIM-1", supersedes=()):
+        return ExpectedEventResolutionRequest(
+            resolution_id=resolution_id, expected_event_id="EVT-1", result=result, rationale="Reviewed.",
+            company_id="CO-1", security_id="SEC-1", evidence_claim_ids=(claim_id,), supersedes_resolution_ids=supersedes,
+        )
+
+    def _run(self, bundle, case_id, evaluation_date, *requests):
+        return run_historical_case(
+            self._case(case_id, evaluation_date), repos=repos_from_bundle(bundle), recorded_at=evaluation_date,
+            expected_event_resolution_requests=tuple(requests),
+        )
+
+    def test_a_later_run_re_submitting_an_already_recorded_resolution_gets_no_new_credit(self) -> None:
+        # Audit F1 regression, end to end: T1 creates RES-1 and surfaces RES-1-EVENT;
+        # T2 re-submits the identical request (a documented, legitimate retry).
+        bundle = self._expected_event_bundle()
+        t1_result = self._run(bundle, "T1", utc(2025, 6, 6), self._resolution_request("RES-1"))
+        t1 = compare_benchmark_a_to_full_engine(t1_result)
+        self.assertEqual(t1.full_engine_only_signal_ids, ("RES-1-EVENT",))  # T1's own CREATED output
+
+        t2_result = self._run(bundle, "T2", utc(2025, 7, 1), self._resolution_request("RES-1"))
+        (outcome,) = t2_result.run_result.expected_event_resolution_outcomes
+        self.assertIs(outcome.outcome, RequestOutcomeStatus.REUSED)
+        # The trap: the REUSED outcome re-reports T1's own evaluation id.
+        self.assertEqual(outcome.thesis_watch_evaluation_ids, t1_result.run_result.thesis_watch_evaluation_ids)
+        t2 = compare_benchmark_a_to_full_engine(t2_result)
+        # Pre-fix: full_engine_only_signal_ids == ("RES-1-EVENT",) -- T1's signal credited again.
+        self.assertNotIn("RES-1-EVENT", t2.full_engine_only_signal_ids)
+        self.assertEqual(t2.full_engine_only_signal_ids, ())
+        # Still in the brief, and still explicitly visible -- never cleared or hidden.
+        self.assertEqual(t2.carried_forward_signal_ids, ("RES-1-EVENT",))
+        self.assertFalse(t2.neither_surfaced_anything)
+
+    def test_a_genuinely_new_superseding_resolution_in_a_later_run_is_that_runs_own_output(self) -> None:
+        bundle = self._expected_event_bundle()
+        self._run(bundle, "T1", utc(2025, 6, 6), self._resolution_request("RES-1"))
+        t2_result = self._run(
+            bundle, "T2", utc(2025, 7, 1),
+            self._resolution_request("RES-2", result=EventResolutionStatus.FAILED_TO_OCCUR, claim_id="CLAIM-2", supersedes=("RES-1",)),
+        )
+        (outcome,) = t2_result.run_result.expected_event_resolution_outcomes
+        self.assertIs(outcome.outcome, RequestOutcomeStatus.CREATED)
+        t2 = compare_benchmark_a_to_full_engine(t2_result)
+        self.assertEqual(t2.full_engine_only_signal_ids, ("RES-2-EVENT",))
+        self.assertEqual(t2.carried_forward_signal_ids, ("RES-1-EVENT",))
+
+    def test_a_created_resolution_not_yet_effective_never_re_credits_the_older_signal(self) -> None:
+        # Audit F1, the CREATED variant: under OPERATIONAL_REPLAY with a
+        # recorded_at later than the run's as_of, T2's newly CREATED RES-2 is not
+        # yet visible where it is evaluated, so the effective head is still T1's
+        # RES-1 -- and the CREATED outcome re-reports T1's own evaluation.
+        bundle = self._expected_event_bundle()
+        self._run(bundle, "T1", utc(2025, 6, 6), self._resolution_request("RES-1"))
+        t2_result = run_historical_case(
+            self._case("T2", utc(2025, 7, 1)), repos=repos_from_bundle(bundle), recorded_at=utc(2025, 7, 10),
+            mode=AsOfMode.OPERATIONAL_REPLAY,
+            expected_event_resolution_requests=(self._resolution_request(
+                "RES-2", result=EventResolutionStatus.FAILED_TO_OCCUR, claim_id="CLAIM-2", supersedes=("RES-1",),
+            ),),
+        )
+        (outcome,) = t2_result.run_result.expected_event_resolution_outcomes
+        self.assertIs(outcome.outcome, RequestOutcomeStatus.CREATED)
+        self.assertEqual(outcome.thesis_watch_evaluation_ids, ("RES-1-EVENT-TW-TV-1",))  # T1's, re-reported
+        t2 = compare_benchmark_a_to_full_engine(t2_result)
+        self.assertEqual(t2.full_engine_only_signal_ids, ())
+        self.assertEqual(t2.carried_forward_signal_ids, ("RES-1-EVENT",))
 
 
 class PartitionInvariantTests(unittest.TestCase):
@@ -637,14 +769,14 @@ class ResearchOutputTests(unittest.TestCase):
 class ExpectedEventRemainsFullEngineOnlyTests(unittest.TestCase):
     def test_expected_event_signal_is_not_converted_into_benchmark_a(self) -> None:
         base = build_corpus()[2][1]
-        brief = dataclasses.replace(_empty_brief(), unresolved_trigger_items=(_attention_item(ThesisWatchSignalType.EXPECTED_EVENT, "EVT-1"),))
+        brief = dataclasses.replace(_empty_brief(), unresolved_trigger_items=(_attention_item(ThesisWatchSignalType.EXPECTED_EVENT, "RES-1-EVENT"),))
         run_result = _with_change_discovery_and_brief(
             base, change_discovery_outcomes=(), brief=brief,
-            expected_event_resolution_outcomes=(_expected_event_resolution_outcome("EVT-1"),),
+            expected_event_resolution_outcomes=(_expected_event_resolution_outcome("RES-1"),),
         )
         cmp = compare_benchmark_a_to_full_engine(run_result)
         self.assertEqual(cmp.benchmark_a_candidate_ids, ())
-        self.assertEqual(cmp.full_engine_only_signal_ids, ("EVT-1",))
+        self.assertEqual(cmp.full_engine_only_signal_ids, ("RES-1-EVENT",))
         self.assertEqual(cmp.surfaced_by_both_ids, ())
         self.assertEqual(cmp.carried_forward_signal_ids, ())
 
