@@ -60,6 +60,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Optional
 
+from investment_engine.evaluation.materiality_provenance import MaterialityRuleDescriptor
 from investment_engine.open_world_discovery.evaluation import JudgmentValue
 from investment_engine.orchestration.daily_engine import DailyEngineRunResult
 from investment_engine.orchestration.daily_input_acquisition import DailyEngineInputBundle
@@ -257,10 +258,17 @@ class HistoricalCaseRunResult:
     input_bundle: DailyEngineInputBundle
     baseline_claim_texts: tuple
     recorded_at: dt.datetime
+    materiality_rule: Optional[MaterialityRuleDescriptor]
+    """The caller-supplied §21 materiality rule this run executed, as data
+    (audit M3, `materiality_provenance.py`) -- `None` when none was supplied
+    (Change Discovery's own default: nothing is MATERIAL). Required, never
+    defaulted: every run states it."""
 
     def __post_init__(self) -> None:
         require_timezone_aware("recorded_at", self.recorded_at)
         object.__setattr__(self, "baseline_claim_texts", tuple(self.baseline_claim_texts))
+        if self.materiality_rule is not None and not isinstance(self.materiality_rule, MaterialityRuleDescriptor):
+            raise ValueError(f"materiality_rule must be a MaterialityRuleDescriptor or None, got {self.materiality_rule!r}")
 
     @property
     def engine_item_count(self) -> int:
@@ -350,7 +358,15 @@ class CapabilityJudgment:
     capability for a single case. `rationale` is required -- an
     unexplained TRUE/FALSE is not an evaluation (mirrors
     `PostmortemAssessment`'s own "never a numeric score, always a
-    rationale" convention)."""
+    rationale" convention).
+
+    `supersedes_judgment_id` (audit M4) makes this judgment a
+    `LABEL_REVISED` revision (docs/ENGINE_SPEC.md §49: "Allow
+    LABEL_DISPUTED, LABEL_REVISED. Never rewrite the original label.") of
+    an earlier judgment for the same case and capability. The original is
+    never edited or deleted -- it stays in the label set as history;
+    `compute_evaluation_metrics()` counts only the effective (unsuperseded)
+    judgment."""
 
     judgment_id: str
     case_id: str
@@ -358,6 +374,7 @@ class CapabilityJudgment:
     value: JudgmentValue
     rationale: str
     recorded_at: dt.datetime
+    supersedes_judgment_id: Optional[str] = None
 
     def __post_init__(self) -> None:
         _require_non_blank("judgment_id", self.judgment_id)
@@ -368,6 +385,9 @@ class CapabilityJudgment:
             raise ValueError(f"value must be a JudgmentValue member, got {self.value!r}")
         _require_non_blank("rationale", self.rationale)
         require_timezone_aware("recorded_at", self.recorded_at)
+        _require_non_blank_optional("supersedes_judgment_id", self.supersedes_judgment_id)
+        if self.supersedes_judgment_id == self.judgment_id:
+            raise ValueError(f"judgment {self.judgment_id!r} cannot supersede itself")
 
 
 @dataclass(frozen=True)
@@ -386,6 +406,10 @@ class CaseFailureRecord:
     category: EvaluationFailureCategory
     rationale: str
     recorded_at: dt.datetime
+    supersedes_record_id: Optional[str] = None
+    """A `LABEL_REVISED` revision (§49) of an earlier failure record for the
+    same case (audit M4) -- the original stays in the record set as
+    history; only the effective (unsuperseded) record is counted."""
 
     def __post_init__(self) -> None:
         _require_non_blank("record_id", self.record_id)
@@ -394,3 +418,6 @@ class CaseFailureRecord:
             raise ValueError(f"category must be an EvaluationFailureCategory member, got {self.category!r}")
         _require_non_blank("rationale", self.rationale)
         require_timezone_aware("recorded_at", self.recorded_at)
+        _require_non_blank_optional("supersedes_record_id", self.supersedes_record_id)
+        if self.supersedes_record_id == self.record_id:
+            raise ValueError(f"failure record {self.record_id!r} cannot supersede itself")

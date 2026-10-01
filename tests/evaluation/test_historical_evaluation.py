@@ -406,6 +406,115 @@ class MetricsCrossCheckTests(unittest.TestCase):
         self.assertEqual(metrics.partition, EvaluationPartition.DEVELOPMENT)
 
 
+class SmgLabelRevisionTests(unittest.TestCase):
+    """Audit M4: CASE-SMG-CONCEPT-TRANSITION was labeled DETECTION=TRUE, but
+    the executable case on this branch ingests nothing (its real XBRL
+    fixtures are absent). The correction is a §49 LABEL_REVISED record --
+    the original label is never rewritten."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.results = build_corpus()
+        cls.judgments, cls.failures = label_corpus(cls.results)
+        cls.metrics = compute_evaluation_metrics([r for _, r in cls.results], judgments=cls.judgments, failures=cls.failures)
+
+    def test_the_executable_smg_case_genuinely_detects_nothing(self) -> None:
+        run = dict((c.case_id, r) for c, r in self.results)["CASE-SMG-CONCEPT-TRANSITION"]
+        self.assertEqual([o.new_observation_ids for o in run.input_bundle.structured_metric_outcomes], [()])
+        self.assertEqual(run.run_result.change_discovery_outcomes, ())
+        self.assertEqual(run.engine_item_count, 0)
+
+    def test_the_effective_detection_label_is_not_evaluable_and_the_original_is_preserved(self) -> None:
+        smg = [j for j in self.judgments if j.case_id == "CASE-SMG-CONCEPT-TRANSITION" and j.capability is EvaluationCapability.DETECTION]
+        original = next(j for j in smg if j.supersedes_judgment_id is None)
+        revision = next(j for j in smg if j.supersedes_judgment_id is not None)
+        self.assertIs(original.value, JudgmentValue.TRUE)  # never rewritten
+        self.assertIs(revision.value, JudgmentValue.NOT_EVALUABLE)
+        self.assertEqual(revision.supersedes_judgment_id, original.judgment_id)
+        self.assertGreater(revision.recorded_at, original.recorded_at)
+        self.assertIn(original.judgment_id, self.metrics.superseded_judgment_ids)
+
+    def test_smg_no_longer_contributes_a_positive_detection(self) -> None:
+        # Before the revision: detection 3/6 (TRUE: SMG, MERCK, DOW).
+        self.assertEqual((self.metrics.detection_true, self.metrics.detection_false, self.metrics.detection_not_evaluable), (2, 3, 4))
+        self.assertEqual(self.metrics.detection_coverage, "2/5")
+
+    def test_the_failure_record_is_revised_to_what_actually_occurred(self) -> None:
+        smg = [f for f in self.failures if f.case_id == "CASE-SMG-CONCEPT-TRANSITION"]
+        superseded = next(f for f in smg if f.supersedes_record_id is None)
+        effective = next(f for f in smg if f.supersedes_record_id is not None)
+        self.assertIs(superseded.category, EvaluationFailureCategory.METHODOLOGY_LIMITATION)  # preserved, unedited
+        self.assertIs(effective.category, EvaluationFailureCategory.SOURCE_MISSING)
+        self.assertEqual(self.metrics.superseded_failure_record_ids, (superseded.record_id,))
+        counts = self.metrics.failure_category_counts
+        self.assertEqual((counts[EvaluationFailureCategory.SOURCE_MISSING], counts[EvaluationFailureCategory.METHODOLOGY_LIMITATION]), (2, 2))
+
+
+class LabelRevisionIntegrityTests(unittest.TestCase):
+    """§49 LABEL_REVISED, fail closed on every ambiguous revision history."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        bundle = new_daily_engine_bundle()
+        build_grounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10), company_id="COMPANY-1", security_id="SEC-1")
+        cls.result = run_historical_case(
+            _make_case(case_id="CASE-REAL", evaluation_date=utc(2025, 1, 15), thesis_version_id="TV-1"),
+            repos=repos_from_bundle(bundle), recorded_at=utc(2025, 1, 15),
+        )
+        cls.other = dataclasses.replace(cls.result, case=dataclasses.replace(cls.result.case, case_id="CASE-OTHER"))
+
+    @staticmethod
+    def _j(judgment_id, value, *, case_id="CASE-REAL", capability=EvaluationCapability.DETECTION, at=utc(2026, 1, 1), supersedes=None):
+        return CapabilityJudgment(
+            judgment_id=judgment_id, case_id=case_id, capability=capability, value=value, rationale="r",
+            recorded_at=at, supersedes_judgment_id=supersedes,
+        )
+
+    def _metrics(self, judgments):
+        return compute_evaluation_metrics([self.result, self.other], judgments=judgments, failures=[])
+
+    def test_a_revision_supersedes_and_only_the_effective_label_counts(self) -> None:
+        metrics = self._metrics([
+            self._j("J-1", JudgmentValue.TRUE),
+            self._j("J-1-REV1", JudgmentValue.FALSE, at=utc(2026, 2, 1), supersedes="J-1"),
+        ])
+        self.assertEqual((metrics.detection_true, metrics.detection_false), (0, 1))
+        self.assertEqual(metrics.superseded_judgment_ids, ("J-1",))
+
+    def test_two_effective_labels_for_one_case_and_capability_are_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            self._metrics([self._j("J-1", JudgmentValue.TRUE), self._j("J-2", JudgmentValue.FALSE)])
+
+    def test_ambiguous_revision_histories_are_rejected(self) -> None:
+        for label, judgments in (
+            ("unknown target", [self._j("J-1-REV1", JudgmentValue.FALSE, supersedes="J-MISSING")]),
+            ("different case", [self._j("J-1", JudgmentValue.TRUE), self._j("J-X", JudgmentValue.FALSE, case_id="CASE-OTHER", supersedes="J-1")]),
+            ("different capability", [
+                self._j("J-1", JudgmentValue.TRUE),
+                self._j("J-X", JudgmentValue.FALSE, capability=EvaluationCapability.ATTENTION, supersedes="J-1"),
+            ]),
+            ("fork", [
+                self._j("J-1", JudgmentValue.TRUE),
+                self._j("J-A", JudgmentValue.FALSE, at=utc(2026, 2, 1), supersedes="J-1"),
+                self._j("J-B", JudgmentValue.NOT_EVALUABLE, at=utc(2026, 2, 1), supersedes="J-1"),
+            ]),
+            ("cycle", [
+                self._j("J-A", JudgmentValue.TRUE, supersedes="J-B"),
+                self._j("J-B", JudgmentValue.FALSE, supersedes="J-A"),
+            ]),
+            ("revision predates original", [
+                self._j("J-1", JudgmentValue.TRUE, at=utc(2026, 2, 1)),
+                self._j("J-1-REV1", JudgmentValue.FALSE, at=utc(2026, 1, 1), supersedes="J-1"),
+            ]),
+        ):
+            with self.subTest(label), self.assertRaises(ValueError):
+                self._metrics(judgments)
+
+    def test_a_judgment_cannot_supersede_itself(self) -> None:
+        with self.assertRaises(ValueError):
+            self._j("J-1", JudgmentValue.TRUE, supersedes="J-1")
+
+
 class RealCorpusTests(unittest.TestCase):
     """The 9-case real corpus, actually run. See the final evaluation
     report for the full per-case narrative."""

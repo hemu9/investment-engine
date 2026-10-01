@@ -159,7 +159,7 @@ class ReturnArithmeticEdgeCaseTests(unittest.TestCase):
         # A calendar that starts ON the event day — there is no session
         # before it at all, which is a distinct condition from "a session
         # exists but has no price".
-        narrow_calendar = ExplicitTradingCalendar([dt.date(2025, 6, 2)], dt.time(21, 0))
+        narrow_calendar = ExplicitTradingCalendar([dt.date(2025, 6, 2)], dt.time(21, 0), market_timezone=dt.timezone.utc)
         bundle = new_engine_bundle(trading_calendar=narrow_calendar)
         add_price(bundle, "OBS-EVENT", "SEC-1", dt.date(2025, 6, 2), 110.0, publicly_available_at=utc(2025, 6, 2, 21))
 
@@ -207,7 +207,7 @@ class ReturnArithmeticEdgeCaseTests(unittest.TestCase):
         # NO_TRADING_SESSION_AVAILABLE, distinct from NO_PRICE_FOR_SESSION.
         narrow_calendar = ExplicitTradingCalendar(
             [dt.date(2025, 5, 30), dt.date(2025, 6, 2), dt.date(2025, 6, 3), dt.date(2025, 6, 4)],
-            dt.time(21, 0),
+            dt.time(21, 0), market_timezone=dt.timezone.utc,
         )
         bundle = new_engine_bundle(trading_calendar=narrow_calendar)
         add_price(bundle, "OBS-PRIOR", "SEC-1", dt.date(2025, 5, 30), 100.0, publicly_available_at=utc(2025, 5, 30, 21))

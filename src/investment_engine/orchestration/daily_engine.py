@@ -266,6 +266,7 @@ from investment_engine.point_in_time.errors import AmbiguousRevisionError
 from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
 from investment_engine.research.causal import CausalAnalysisRepository
 from investment_engine.research.claims import ResearchClaim, ResearchClaimRepository
+from investment_engine.research.document_derived_facts import DocumentDerivedMetricFactRepository, comparison_semantics_lookup
 from investment_engine.thesis.thesis_version import ThesisVersionRepository
 from investment_engine.thesis.variant_perception import ThesisVariantPerceptionAssessmentRepository
 from investment_engine.thesis_watch.caller_integration import ThesisWatchPromotionIntegration
@@ -461,16 +462,19 @@ class DailyEngineRepositories:
     causal_analyses: CausalAnalysisRepository
     human_decisions: HumanDecisionRepository
 
+    # research.document_derived_facts's own typed-fact store: the attention
+    # brief's evidence linkage, and (audit M3) the ONLY place a
+    # document-derived observation's unit/comparison basis lives. Required,
+    # never defaulted: with no store, Change Discovery could not tell a
+    # document-derived observation from a definition-governed one and would
+    # compare it as a plain float.
+    document_derived_facts: DocumentDerivedMetricFactRepository
+
     decision_thesis_contexts: Optional[DecisionThesisContextRepository] = None
     variant_perception_assessments: Optional[ThesisVariantPerceptionAssessmentRepository] = None
 
     portfolio_snapshots: Optional[object] = None
     positions: Optional[object] = None
-
-    # research.document_derived_facts's own evidence-linkage store (optional -- None
-    # preserves exact prior behavior for a caller that hasn't opted into the
-    # document-evidence -> Change Discovery bridge at all).
-    document_derived_facts: Optional[object] = None
 
 
 @dataclass(frozen=True)
@@ -622,10 +626,13 @@ def _run_change_discovery(
         thesis_versions=repos.thesis_versions, scenario_sets=repos.scenario_sets,
         causal_analyses=repos.causal_analyses, thesis_watch_evaluations=repos.thesis_watch_evaluations,
     )
+    # Audit M3: document-derived observations carry typed unit/comparison-basis
+    # semantics on their persisted fact; Change Discovery must compare on them.
+    comparison_semantics = comparison_semantics_lookup(repos.document_derived_facts)
     engine = ChangeDiscoveryEngine(
         observations=repos.observations, definitions=repos.definitions, documents=repos.documents,
         data_health=repos.data_health, candidates=repos.change_candidates, rejections=repos.rejections,
-        methodology_version=methodology_version, run_id=run_id,
+        methodology_version=methodology_version, run_id=run_id, comparison_semantics=comparison_semantics,
         materiality_rule=materiality_rule, max_baseline_periods=max_baseline_periods,
         thesis_watch=thesis_watch_integration,
     )

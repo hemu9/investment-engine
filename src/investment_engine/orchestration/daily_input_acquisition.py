@@ -627,16 +627,18 @@ def acquire_document_derived_change_evidence(
     fabricates one, exactly `acquire_unstructured_evidence`'s own
     `extraction_fn=None` precedent.
 
-    `document_derived_facts` (optional): when supplied, every ACCEPTED
-    fact is also persisted here, keyed for later lookup by its own
-    resulting `MetricObservation.observation_id`
-    (`DocumentDerivedMetricFactRepository.for_observation_id`) -- this is
-    what lets `attention_queue()` later recover `attribution_claim_ids`/
-    `grounding_claim_id` from a `ChangeCandidate.current_state`, closing
-    the exact context-loss point this task's own audit found (the fact
-    object was previously discarded the instant `materialize_metric_observation`
-    returned). `None` (the default) preserves the exact prior behavior --
-    no persistence, no regression for a caller that hasn't opted in."""
+    `document_derived_facts`: every ACCEPTED fact is persisted here, with
+    its `MetricObservation`, keyed for later lookup by that observation's
+    own `observation_id` (`DocumentDerivedMetricFactRepository.for_observation_id`)
+    -- what lets `attention_queue()` recover `attribution_claim_ids`/
+    `grounding_claim_id`, and (audit M3) what lets Change Discovery reach
+    the fact's own `unit`/`comparison_basis` at comparison time. Correction
+    (audit M3): it is now REQUIRED whenever a
+    `quantitative_development_extraction_fn` is supplied -- previously
+    `None` silently materialized observations whose semantics were then
+    unreachable, so a year-over-year figure could be compared against a
+    sequential one as if both were plain floats. A missing repository is a
+    configuration error and raises; nothing is materialized."""
     require_timezone_aware("as_of", as_of)
     require_timezone_aware("extracted_at", extracted_at)
     document_security_ids = document_security_ids or {}
@@ -644,6 +646,11 @@ def acquire_document_derived_change_evidence(
 
     if quantitative_development_extraction_fn is None:
         return ()
+    if document_derived_facts is None:
+        raise ValueError(
+            "document-derived observations cannot be materialized without a DocumentDerivedMetricFactRepository: "
+            "their unit and comparison basis would be unreachable when Change Discovery compares them"
+        )
 
     for document in new_documents:
         company_id = document_company_ids.get(document.document_version_id)
@@ -680,11 +687,11 @@ def acquire_document_derived_change_evidence(
 
         new_observation_ids = []
         for fact in result.facts:
-            observation = materialize_metric_observation(fact, metric_observations=metric_observations)
+            observation = materialize_metric_observation(
+                fact, metric_observations=metric_observations, document_derived_facts=document_derived_facts,
+            )
             if observation is not None:
                 new_observation_ids.append(observation.observation_id)
-                if document_derived_facts is not None:
-                    document_derived_facts.add(fact)
         skipped = tuple(f"development[{r.index}]: {r.reason.value} -- {r.detail}" for r in result.rejected_items)
         outcomes.append(StructuredMetricAcquisitionOutcome(
             company_id=company_id, cik=None,

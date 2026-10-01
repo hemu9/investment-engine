@@ -11,7 +11,13 @@ from typing import Mapping, Optional, Sequence
 
 from investment_engine.change_discovery import ChangeFamily
 from investment_engine.evaluation.historical_case import HistoricalCaseRunResult, HistoricalEvaluationCase
-from investment_engine.orchestration.daily_engine import ChangeDiscoveryRequest, ExpectedEventResolutionRequest, run_daily_engine
+from investment_engine.evaluation.materiality_provenance import IdentifiedMaterialityRule
+from investment_engine.orchestration.daily_engine import (
+    ChangeDiscoveryRequest,
+    ExpectedEventResolutionRequest,
+    RequestOutcomeStatus,
+    run_daily_engine,
+)
 from investment_engine.orchestration.daily_input_acquisition import (
     QuantitativeDevelopmentSemanticFn,
     UnstructuredEvidenceOutcomeStatus,
@@ -40,7 +46,7 @@ def run_historical_case(
     quantitative_development_extraction_fn: Optional[QuantitativeDevelopmentSemanticFn] = None,
     additional_change_discovery_requests: Sequence[ChangeDiscoveryRequest] = (),
     expected_event_resolution_requests: Sequence[ExpectedEventResolutionRequest] = (),
-    materiality_rule=None,
+    materiality_rule: Optional[IdentifiedMaterialityRule] = None,
     max_baseline_periods: int = 8,
     mode: AsOfMode = AsOfMode.RESEARCH,
 ) -> HistoricalCaseRunResult:
@@ -75,7 +81,23 @@ def run_historical_case(
     (which would then wrongly treat every fact as unknown until the
     corpus-load date, regardless of case). A caller reconstructing a
     genuine day-by-day ingestion timeline may still pass
-    `OPERATIONAL_REPLAY` explicitly."""
+    `OPERATIONAL_REPLAY` explicitly.
+
+    `materiality_rule` (audit M3): a rule is accepted only as an
+    `IdentifiedMaterialityRule`, and its descriptor -- never the callable --
+    is recorded on the returned `HistoricalCaseRunResult.materiality_rule`,
+    so no run can execute a rule its own artifact does not name. `None`
+    (no rule) is Change Discovery's own default: `NEEDS_RESEARCH`, nothing
+    MATERIAL. Neither choice is, or is presented as, a canonical production
+    materiality rule -- none exists (`materiality_provenance.py`). A
+    Change Discovery outcome REUSED from an earlier run of the same case
+    against the same repositories was decided under THAT run's rule, which
+    this artifact cannot name, so it is refused rather than reported."""
+    if materiality_rule is not None and not isinstance(materiality_rule, IdentifiedMaterialityRule):
+        raise TypeError(
+            f"materiality_rule must be an IdentifiedMaterialityRule or None, got {materiality_rule!r} -- a bare "
+            "callable would leave this run's evaluation artifacts unable to state which materiality rule governed it"
+        )
     bundle = assemble_daily_engine_inputs(
         repos=repos, run_id=case.case_id, methodology_version=case.methodology_version,
         as_of=case.evaluation_date, ingested_at=case.evaluation_date, recorded_at=recorded_at,
@@ -91,12 +113,24 @@ def run_historical_case(
         new_research_claims=bundle.new_research_claims,
         change_discovery_requests=bundle.change_discovery_requests + tuple(additional_change_discovery_requests),
         expected_event_resolution_requests=tuple(expected_event_resolution_requests),
-        materiality_rule=materiality_rule, max_baseline_periods=max_baseline_periods,
+        materiality_rule=materiality_rule.rule if materiality_rule is not None else None,
+        max_baseline_periods=max_baseline_periods,
     )
+
+    reused_candidate_ids = sorted(
+        o.candidate_id for o in run_result.change_discovery_outcomes if o.outcome is RequestOutcomeStatus.REUSED
+    )
+    if reused_candidate_ids:
+        raise ValueError(
+            f"case {case.case_id!r} reused Change Discovery candidate(s) {reused_candidate_ids} that an earlier run of "
+            "the same case created against these repositories -- their materiality status was decided under that "
+            "run's materiality rule, which this run's artifact cannot name; replay a case against fresh repositories"
+        )
 
     baseline_claim_texts = tuple(sorted(claim.claim_text for claim in bundle.new_research_claims))
 
     return HistoricalCaseRunResult(
         case=case, run_result=run_result, input_bundle=bundle,
         baseline_claim_texts=baseline_claim_texts, recorded_at=recorded_at,
+        materiality_rule=materiality_rule.descriptor if materiality_rule is not None else None,
     )

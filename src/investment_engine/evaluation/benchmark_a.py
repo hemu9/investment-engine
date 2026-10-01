@@ -81,10 +81,11 @@ a new persisted id neither object has."""
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Sequence
+from typing import Optional, Sequence
 
 from investment_engine.change_discovery import CandidateStatus
 from investment_engine.evaluation.historical_case import CaseEvidenceProvenance, EvaluationPartition, HistoricalCaseRunResult
+from investment_engine.evaluation.materiality_provenance import MaterialityRuleDescriptor
 from investment_engine.orchestration.daily_engine import RequestOutcomeStatus
 from investment_engine.thesis_watch.daily_brief import DailyAttentionItem
 from investment_engine.thesis_watch.evaluation import ThesisWatchSignalType
@@ -250,6 +251,11 @@ class BenchmarkAComparison:
     verbatim (audit H3) -- a comparison built on synthetic/fixture-authored
     inputs states so on its own face, never only via a join back to the
     case."""
+    materiality_rule: Optional[MaterialityRuleDescriptor]
+    """The run's own `HistoricalCaseRunResult.materiality_rule`, carried
+    verbatim (audit M3): Benchmark A IS the set of candidates that rule
+    made MATERIAL, so the comparison names it on its own face. `None` = no
+    rule supplied (nothing MATERIAL), never a canonical rule."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "benchmark_a_candidate_ids", tuple(self.benchmark_a_candidate_ids))
@@ -259,6 +265,8 @@ class BenchmarkAComparison:
         object.__setattr__(self, "carried_forward_signal_ids", tuple(self.carried_forward_signal_ids))
         if not isinstance(self.evidence_provenance, CaseEvidenceProvenance):
             raise ValueError(f"evidence_provenance must be a CaseEvidenceProvenance member, got {self.evidence_provenance!r}")
+        if self.materiality_rule is not None and not isinstance(self.materiality_rule, MaterialityRuleDescriptor):
+            raise ValueError(f"materiality_rule must be a MaterialityRuleDescriptor or None, got {self.materiality_rule!r}")
         overlap = set(self.carried_forward_signal_ids) & (
             set(self.benchmark_a_candidate_ids) | set(self.surfaced_by_both_ids) | set(self.full_engine_only_signal_ids)
         )
@@ -308,6 +316,7 @@ def compare_benchmark_a_to_full_engine(run_result: HistoricalCaseRunResult) -> B
         full_engine_only_signal_ids=tuple(sorted(full_engine_only)),
         carried_forward_signal_ids=tuple(sorted(carried_forward)),
         evidence_provenance=run_result.case.evidence_provenance,
+        materiality_rule=run_result.materiality_rule,
     )
 
 

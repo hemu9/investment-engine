@@ -39,7 +39,8 @@ def utc(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second:
 
 class RealBridgeCandidateMappingTests(unittest.TestCase):
     """Runs the real mapping construction against the real, unmodified 3
-    bridge candidates."""
+    bridge candidates -- of which only MCD-T2 is still a comparison after
+    audit M3 (see `test_hon_and_dow_pricing_are_no_longer_comparisons_so_no_mapping_is_built`)."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -53,24 +54,29 @@ class RealBridgeCandidateMappingTests(unittest.TestCase):
         }
         cls.candidates = {cid: cls.change_candidates.get(cid) for cid in promoted_ids}
 
-    def test_hon_bridge_maps_to_real_honeywell_with_synthetic_prior_baseline(self) -> None:
-        candidate = self.candidates["CASE-HON-BACKLOG-GAP-BRIDGE-1"]
-        mapping = construct_bridge_candidate_security_mapping(candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1)
+    def test_hon_and_dow_pricing_are_no_longer_comparisons_so_no_mapping_is_built(self) -> None:
+        # Audit M3: both compared a typed document-derived figure against a seeded
+        # synthetic baseline that never stated a unit/comparison basis; Change
+        # Discovery now refuses that comparison (PENDING, no prior_state), so there
+        # is no comparison for a mapping to characterize -- refused, never guessed.
+        for candidate_id in ("CASE-HON-BACKLOG-GAP-BRIDGE-1", "CASE-DOW-PRICING-BRIDGE-1"):
+            with self.subTest(candidate_id):
+                self.assertNotIn(candidate_id, self.candidates)  # not promoted
+                candidate = self.change_candidates.get(candidate_id)
+                self.assertEqual(candidate.status.value, "PENDING")
+                self.assertIsNone(candidate.prior_state)
+                with self.assertRaisesRegex(ValueError, "has no prior_state"):
+                    construct_bridge_candidate_security_mapping(candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1)
 
-        # Synthetic candidate identity is NEVER rewritten.
-        self.assertEqual(mapping.evaluation_security_id, "HON-BRIDGE")
-        self.assertEqual(candidate.security_id, "HON-BRIDGE")  # the candidate's OWN field is untouched
+    def test_a_synthetic_prior_baseline_is_still_characterized_as_such(self) -> None:
+        # The REAL_CURRENT_PERIOD_SYNTHETIC_PRIOR_BASELINE status, exercised on MCD-T2 with
+        # a lookup that cannot resolve its prior-period source (as for a seeded baseline).
+        candidate = self.candidates["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1"]
 
-        # Real issuer/repricing security, evidence-grounded.
-        self.assertEqual(mapping.real_issuer_security_id, "HON")
-        self.assertEqual(mapping.real_world_repricing_security_id, "HON")
-        self.assertEqual(mapping.current_period_source.real_issuer_company_id, "HON")
-        self.assertEqual(mapping.current_period_source.source_document_version_id, "HON-Q4FY2025-EARNINGS_RELEASE")
-        self.assertIn("sec.gov", mapping.current_period_source.source_locator)
-        self.assertIn("773840", mapping.current_period_source.source_locator)  # Honeywell's real SEC CIK
+        def current_only(source_id):
+            return real_evidence_source_for_corpus_v1(source_id) if source_id == candidate.current_state.source_id else None
 
-        # Real current period, SYNTHETIC prior baseline -- the task's own
-        # "particularly preserve" requirement for HON specifically.
+        mapping = construct_bridge_candidate_security_mapping(candidate, real_evidence_lookup=current_only)
         self.assertFalse(mapping.prior_period_evidence_is_real)
         self.assertEqual(mapping.realism_status, EvidenceRealismStatus.REAL_CURRENT_PERIOD_SYNTHETIC_PRIOR_BASELINE)
         self.assertFalse(mapping.is_fully_real)
@@ -94,19 +100,6 @@ class RealBridgeCandidateMappingTests(unittest.TestCase):
         # (via BRIDGE-T1), not a synthetic in-fixture document.
         self.assertEqual(candidate.prior_state.source_id, "MCD-Q4FY2025-EARNINGS_RELEASE-EARLY")
 
-    def test_dow_pricing_bridge_maps_to_real_dow_with_synthetic_prior_baseline(self) -> None:
-        candidate = self.candidates["CASE-DOW-PRICING-BRIDGE-1"]
-        mapping = construct_bridge_candidate_security_mapping(candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1)
-
-        self.assertEqual(mapping.evaluation_security_id, "DOW-PRICING-BRIDGE")
-        self.assertEqual(mapping.real_issuer_security_id, "DOW")
-        self.assertEqual(mapping.real_world_repricing_security_id, "DOW")
-        self.assertEqual(mapping.current_period_source.source_document_version_id, "DOW-Q4FY2025-EARNINGS_RELEASE")
-        self.assertIn("1751788", mapping.current_period_source.source_locator)  # Dow Inc.'s real SEC CIK
-
-        self.assertFalse(mapping.prior_period_evidence_is_real)
-        self.assertEqual(mapping.realism_status, EvidenceRealismStatus.REAL_CURRENT_PERIOD_SYNTHETIC_PRIOR_BASELINE)
-
     def test_repricing_anchor_timestamp_matches_the_real_evidence_source_exactly(self) -> None:
         # The constructor's own consistency check: candidate.publicly_available_at
         # must exactly match the real evidence source's own disclosure
@@ -116,10 +109,14 @@ class RealBridgeCandidateMappingTests(unittest.TestCase):
             ("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1", utc(2026, 5, 7, 11, 1, 19)),  # 07:01:19-04:00
             ("CASE-DOW-PRICING-BRIDGE-1", utc(2026, 1, 29, 11, 9, 25)),  # 06:09:25-05:00
         ):
-            candidate = self.candidates[candidate_id]
-            mapping = construct_bridge_candidate_security_mapping(candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1)
+            candidate = self.change_candidates.get(candidate_id)
             self.assertEqual(candidate.publicly_available_at, expected_anchor)
-            self.assertEqual(mapping.current_period_source.source_publicly_available_at, expected_anchor)
+            evidence = real_evidence_source_for_corpus_v1(candidate.current_state.source_id)
+            self.assertEqual(evidence.source_publicly_available_at, expected_anchor)
+        # Only the still-promoted MCD-T2 is a comparison a mapping can characterize (audit M3).
+        mcd = self.candidates["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1"]
+        mapping = construct_bridge_candidate_security_mapping(mcd, real_evidence_lookup=real_evidence_source_for_corpus_v1)
+        self.assertEqual(mapping.current_period_source.source_publicly_available_at, utc(2026, 5, 7, 11, 1, 19))
 
     def test_no_corpus_v2_or_sector_references(self) -> None:
         import investment_engine.evaluation.bridge_security_mapping as module
@@ -132,26 +129,31 @@ class RealBridgeCandidateMappingTests(unittest.TestCase):
 
 class MappingConstructionFailsClosedTests(unittest.TestCase):
     """Direct, synthetic unit tests of the refusal paths -- never a silent,
-    partially-built mapping."""
+    partially-built mapping. Vehicle: MCD-T2, the bridge candidate that is
+    still a real comparison (both a current and a prior state) after audit
+    M3 -- on a candidate WITHOUT a prior state every refusal below would
+    fire on the missing prior first and pass for the wrong reason, which is
+    why each test also pins the refusal message."""
 
     def setUp(self) -> None:
         results, bundle = build_bridge_variant_cases_with_bundle()
-        self.candidate = bundle["change_candidates"].get("CASE-HON-BACKLOG-GAP-BRIDGE-1")
+        self.candidate = bundle["change_candidates"].get("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1")
+        self.assertIsNotNone(self.candidate.prior_state)
 
     def test_unresolvable_current_period_source_is_refused(self) -> None:
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "does not resolve to any real"):
             construct_bridge_candidate_security_mapping(self.candidate, real_evidence_lookup=lambda source_id: None)
 
     def test_mismatched_disclosure_timestamp_is_refused(self) -> None:
         wrong_evidence = RealEvidenceSource(
             requested_source_id=self.candidate.current_state.source_id,  # correct alias, wrong timestamp
-            source_document_version_id="HON-Q4FY2025-EARNINGS_RELEASE",
-            real_issuer_company_id="HON", real_security_id="HON",
+            source_document_version_id="MCD-Q1FY2026-EARNINGS_RELEASE",
+            real_issuer_company_id="MCD", real_security_id="MCD",
             source_publicly_available_at=utc(2020, 1, 1),  # deliberately wrong
             source_locator="https://www.sec.gov/example",
             disclosure_role=DisclosureRole.ISSUER_PRIMARY_DISCLOSURE,
         )
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "disclosure timestamp"):
             construct_bridge_candidate_security_mapping(self.candidate, real_evidence_lookup=lambda source_id: wrong_evidence)
 
     def test_buggy_lookup_returning_a_mismatched_requested_alias_is_refused(self) -> None:
@@ -160,9 +162,9 @@ class MappingConstructionFailsClosedTests(unittest.TestCase):
         # was actually asked to resolve (e.g. a lookup-table indexing bug)
         # -- even with a timestamp that happens to match -- must fail
         # closed rather than silently substitute the wrong evidence.
-        real_hon_evidence = real_evidence_source_for_corpus_v1(self.candidate.current_state.source_id)
-        mismatched_evidence = dataclasses.replace(real_hon_evidence, requested_source_id="SOME-OTHER-DOCUMENT-ID")
-        with self.assertRaises(ValueError):
+        real_evidence = real_evidence_source_for_corpus_v1(self.candidate.current_state.source_id)
+        mismatched_evidence = dataclasses.replace(real_evidence, requested_source_id="SOME-OTHER-DOCUMENT-ID")
+        with self.assertRaisesRegex(ValueError, "exact alias"):
             construct_bridge_candidate_security_mapping(
                 self.candidate, real_evidence_lookup=lambda source_id: mismatched_evidence
             )
@@ -171,12 +173,12 @@ class MappingConstructionFailsClosedTests(unittest.TestCase):
         # Correction (independent review, found real): resolving to SOME
         # real document for the prior period is not sufficient -- it must
         # be the SAME real issuer/security as the current period's. A
-        # candidate whose current evidence is real HON and whose prior
-        # evidence resolves to real MCD must never become FULLY_REAL.
+        # candidate whose current evidence is real MCD and whose prior
+        # evidence resolves to real HON must never become FULLY_REAL.
         real_current = real_evidence_source_for_corpus_v1(self.candidate.current_state.source_id)
-        real_mcd_evidence = real_evidence_source_for_corpus_v1("MCD-Q4FY2025-EARNINGS_RELEASE-EARLY")
-        self.assertIsNotNone(real_mcd_evidence)
-        self.assertNotEqual(real_mcd_evidence.real_security_id, real_current.real_security_id)
+        real_hon_evidence = real_evidence_source_for_corpus_v1("HON-Q4FY2025-EARNINGS_RELEASE-EARLY")
+        self.assertIsNotNone(real_hon_evidence)
+        self.assertNotEqual(real_hon_evidence.real_security_id, real_current.real_security_id)
 
         def cross_issuer_lookup(source_id: str):
             if source_id == self.candidate.current_state.source_id:
@@ -185,19 +187,19 @@ class MappingConstructionFailsClosedTests(unittest.TestCase):
             # whatever the prior period's own source_id is -- simulating
             # a lookup bug that resolves the right alias to the wrong
             # company's real document.
-            return dataclasses.replace(real_mcd_evidence, requested_source_id=self.candidate.prior_state.source_id)
+            return dataclasses.replace(real_hon_evidence, requested_source_id=self.candidate.prior_state.source_id)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "cross-issuer"):
             construct_bridge_candidate_security_mapping(self.candidate, real_evidence_lookup=cross_issuer_lookup)
 
     def test_candidate_without_current_state_is_refused(self) -> None:
         no_current = dataclasses.replace(self.candidate, current_state=None)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "has no current_state"):
             construct_bridge_candidate_security_mapping(no_current, real_evidence_lookup=real_evidence_source_for_corpus_v1)
 
     def test_candidate_without_prior_state_is_refused(self) -> None:
         no_prior = dataclasses.replace(self.candidate, prior_state=None)
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "has no prior_state"):
             construct_bridge_candidate_security_mapping(no_prior, real_evidence_lookup=real_evidence_source_for_corpus_v1)
 
 

@@ -124,6 +124,7 @@ No existing round-1/6/7 test's expectations changed — round 7 and round 8 are 
 
 - `PriceObservation` is FACT-only — there is no `DERIVED` price (e.g. a computed VWAP), mirroring Phase 2's FACT-only baselining decision for metrics.
 - `ExplicitTradingCalendar` applies one uniform `session_close_time` to every session — no per-exchange or daylight-saving-aware close time.
+  - *Resolved post-checkpoint (independent audit M2, 2026-10-01):* each session's close is now a real instant resolved in an explicit, required `market_timezone` (DST-aware: 4:00 PM America/New_York is 21:00 UTC under EST, 20:00 UTC under EDT), with optional caller-supplied per-session `session_close_overrides` for early closes. No authoritative early-close calendar exists in this repository — none is invented. The approved "first session whose close is at or after the event" rule is unchanged.
 - `long_term_horizon_tolerance_sessions` is a single global tolerance applied uniformly to the "current" reference price and all four horizons; a caller cannot configure a tighter tolerance for 6m than for 5y (arguably reasonable given more staleness is tolerable further back, but not currently expressible).
 - Test fixtures (`tests/repricing/fixtures.py`) default to a wide Monday-Friday `ExplicitTradingCalendar` spanning 2015-2035 with no holiday calendar — a defensible test-only simplification, never used by the production `RepricingEngine` itself, which always requires an explicit calendar from its caller.
 

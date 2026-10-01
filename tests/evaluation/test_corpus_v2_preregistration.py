@@ -20,17 +20,28 @@ reproducibility/integrity of the deterministic sampling machinery.
    "never been researched or discussed anywhere" -- they are DJIA
    constituents; general public discussion of each is unavoidable and
    irrelevant. The actual, defensible guarantee is that Corpus V2 is
-   prospectively blind with respect to the frozen July-December 2026
-   target documents and their subsequent outcomes, at preregistration
-   time.
+   prospectively blind with respect to its frozen target documents and
+   their subsequent outcomes, at preregistration time.
 3. The second pool is no longer called `HIDDEN_TEST`. It is disclosed
    the moment this draw is constructed (its identities are read by
    anyone who reads this file), so calling it "hidden" would misrepresent
    it. It is `unallocated_reserve_company_ids` -- a reserved pool for a
    later, separate, genuinely hidden cohort with its own lockbox process,
    not implemented here.
-4. The reporting window (2026-07-01 to 2026-12-01) is unchanged and
-   deliberately still in the future -- see `test_window_has_not_elapsed_yet`."""
+4. Correction (independent audit M1): the original preregistration
+   (`CORPUS-V2-PREREGISTRATION-001`, frozen 2026-09-30) used a
+   2026-07-01 to 2026-12-01 window, three months of which were already
+   public at freeze time -- one of each company's two target releases
+   included. It is superseded by `-002` (frozen no later than
+   2026-10-02T12:00Z, a conservative upper bound), never
+   edited in place: every company-selection input is unchanged, so the
+   draw is identical; only the window moves, to 2026-10-03 to 2027-03-01,
+   so every in-window document is published after the freeze. On each
+   VALIDATION company's usual reporting calendar that window holds its next
+   two quarterly releases -- an expectation about future publication
+   dates, not a verified fact; an off-cycle fiscal year (e.g. reserve-pool
+   NKE's) can leave fewer than two in it. `CorpusV2Preregistration` now
+   refuses any window starting before its own `preregistered_at`."""
 
 from __future__ import annotations
 
@@ -50,10 +61,22 @@ from investment_engine.research_timing.rejected_idea_audit import SamplingMethod
 from tests.evaluation.corpus_cases import build_corpus
 from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases
 
-_PREREGISTERED_AT = dt.datetime(2026, 9, 30, tzinfo=dt.timezone.utc)
-_DRAWN_AT = dt.datetime(2026, 9, 30, tzinfo=dt.timezone.utc)
-_WINDOW_START = dt.datetime(2026, 7, 1, tzinfo=dt.timezone.utc)
-_WINDOW_END = dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc)
+# CORPUS-V2-PREREGISTRATION-002 (audit M1 amendment of -001; see module docstring).
+_PREREGISTRATION_ID = "CORPUS-V2-PREREGISTRATION-002"
+# A conservative UPPER bound on the freeze instant, never a backdated one: the amendment
+# is committed and pushed before it, and the window still opens well after it.
+_PREREGISTERED_AT = dt.datetime(2026, 10, 2, 12, 0, tzinfo=dt.timezone.utc)
+_DRAWN_AT = dt.datetime(2026, 10, 2, 12, 0, tzinfo=dt.timezone.utc)
+_WINDOW_START = dt.datetime(2026, 10, 3, tzinfo=dt.timezone.utc)
+_WINDOW_END = dt.datetime(2027, 3, 1, tzinfo=dt.timezone.utc)
+
+# The superseded original, kept verbatim as history -- it can no longer be constructed.
+_ORIGINAL_001 = {
+    "preregistration_id": "CORPUS-V2-PREREGISTRATION-001",
+    "preregistered_at": dt.datetime(2026, 9, 30, tzinfo=dt.timezone.utc),
+    "reporting_window_start": dt.datetime(2026, 7, 1, tzinfo=dt.timezone.utc),
+    "reporting_window_end": dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc),
+}
 
 
 def _development_excluded_company_ids() -> frozenset:
@@ -72,7 +95,7 @@ def _real_preregistration(
     excluded_company_ids=None,
 ) -> CorpusV2Preregistration:
     return CorpusV2Preregistration(
-        preregistration_id="CORPUS-V2-PREREGISTRATION-001",
+        preregistration_id=_PREREGISTRATION_ID,
         methodology_version="methodology_v2.4",
         eligible_company_universe_source="docs/OPEN_WORLD_DISCOVERY_CORPUS_V1_PREREGISTRATION.md section 2 (DJIA-30 as of 2023-12-31)",
         excluded_company_ids=excluded_company_ids if excluded_company_ids is not None else _full_excluded_company_ids(),
@@ -189,27 +212,66 @@ class BlindnessTerminologyTests(unittest.TestCase):
 class WindowMaturityTests(unittest.TestCase):
     def test_window_has_not_elapsed_yet(self) -> None:
         prereg = _real_preregistration()
-        self.assertFalse(prereg.reporting_window_has_elapsed(dt.datetime(2026, 9, 30, tzinfo=dt.timezone.utc)))
+        self.assertFalse(prereg.reporting_window_has_elapsed(_PREREGISTERED_AT))
 
     def test_window_is_considered_elapsed_only_at_or_after_its_own_end(self) -> None:
         prereg = _real_preregistration()
         self.assertFalse(prereg.reporting_window_has_elapsed(_WINDOW_END - dt.timedelta(seconds=1)))
         self.assertTrue(prereg.reporting_window_has_elapsed(_WINDOW_END))
 
-    def test_window_bounds_are_unchanged_from_the_original_preregistration(self) -> None:
+    def test_window_bounds_are_the_amended_prospective_window(self) -> None:
         prereg = _real_preregistration()
-        self.assertEqual(prereg.reporting_window_start, dt.datetime(2026, 7, 1, tzinfo=dt.timezone.utc))
-        self.assertEqual(prereg.reporting_window_end, dt.datetime(2026, 12, 1, tzinfo=dt.timezone.utc))
+        self.assertEqual(prereg.preregistration_id, "CORPUS-V2-PREREGISTRATION-002")
+        self.assertEqual(prereg.reporting_window_start, dt.datetime(2026, 10, 3, tzinfo=dt.timezone.utc))
+        self.assertEqual(prereg.reporting_window_end, dt.datetime(2027, 3, 1, tzinfo=dt.timezone.utc))
+        self.assertGreaterEqual(prereg.reporting_window_start, prereg.preregistered_at)
+
+
+class ProspectiveWindowInvariantTests(unittest.TestCase):
+    """Audit M1: a prospectively preregistered VALIDATION window must not
+    begin before its own preregistration -- enforced at construction."""
+
+    def test_the_superseded_original_window_is_refused(self) -> None:
+        # -001's own frozen parameters: window 2026-07-01, frozen 2026-09-30.
+        import dataclasses
+        with self.assertRaises(ValueError):
+            dataclasses.replace(_real_preregistration(), **_ORIGINAL_001)
+
+    def test_a_window_starting_one_microsecond_before_preregistration_is_refused(self) -> None:
+        import dataclasses
+        with self.assertRaises(ValueError):
+            dataclasses.replace(_real_preregistration(), reporting_window_start=_PREREGISTERED_AT - dt.timedelta(microseconds=1))
+
+    def test_a_window_starting_exactly_at_preregistration_is_allowed(self) -> None:
+        # Defined boundary: nothing in a window that opens AT the freeze instant was public before it.
+        import dataclasses
+        prereg = dataclasses.replace(_real_preregistration(), reporting_window_start=_PREREGISTERED_AT)
+        self.assertEqual(prereg.reporting_window_start, prereg.preregistered_at)
+
+    def test_the_amendment_changes_only_its_identity_freeze_instant_and_window(self) -> None:
+        import dataclasses
+        amended = _real_preregistration()
+        unchanged = {f.name for f in dataclasses.fields(amended)} - set(_ORIGINAL_001)
+        original_inputs = {name: getattr(amended, name) for name in unchanged}
+        # Every selection input (population/exclusions, sampling method, seed, sizes) and every other
+        # frozen rule is carried over verbatim -- so the drawn companies cannot have moved.
+        self.assertIn("random_seed", unchanged)
+        self.assertEqual(original_inputs["random_seed"], "CORPUS_V2_PREREGISTRATION_001")
+        self.assertEqual(original_inputs["documents_per_company"], 2)
+        self.assertEqual(original_inputs["validation_sample_size_target"], 10)
+        self.assertEqual(original_inputs["unallocated_reserve_sample_size_target"], 8)
 
 
 class FrozenCorpusV2DrawTests(unittest.TestCase):
     """Locks in the real, reproducible Corpus V2 selection draw --
     VALIDATION selection is unchanged from the prior revision (its
-    derivation was never the bug); only the reserve pool's name changed."""
+    derivation was never the bug); only the reserve pool's name changed.
+    The M1 amendment moved only the window: the companies below are
+    exactly those the superseded -001 draw selected."""
 
     def _draw(self) -> CorpusV2SelectionDraw:
         return construct_corpus_v2_selection_draw(
-            preregistration=_real_preregistration(), draw_id="CORPUS-V2-DRAW-001", drawn_at=_DRAWN_AT, recorded_at=_DRAWN_AT,
+            preregistration=_real_preregistration(), draw_id="CORPUS-V2-DRAW-002", drawn_at=_DRAWN_AT, recorded_at=_DRAWN_AT,
         )
 
     def test_validation_selection_remains_deterministic_and_unchanged(self) -> None:

@@ -14,6 +14,7 @@ from tests.point_in_time.fixtures import make_document, make_fact_observation, n
 
 from investment_engine.change_discovery import (
     ChangeDiscoveryEngine,
+    definition_governed_only,
     InMemoryChangeCandidateRepository,
     InMemoryRejectionMemoryRepository,
 )
@@ -59,6 +60,8 @@ def new_engine_bundle(
         rejections=rejections,
         methodology_version=methodology_version,
         run_id=run_id,
+        # Every observation these fixtures create is definition-governed (stated, never defaulted).
+        comparison_semantics=definition_governed_only,
         materiality_rule=materiality_rule,
         max_baseline_periods=max_baseline_periods,
     )

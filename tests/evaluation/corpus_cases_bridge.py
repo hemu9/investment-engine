@@ -17,7 +17,15 @@ synthetic prior-period baseline. `bridge_security_mapping.EvidenceRealismStatus`
 still reports, separately and correctly, whether each comparison's SOURCE
 DOCUMENTS are real (e.g. MCD-T2's `FULLY_REAL`) -- that narrower,
 document-level statement never makes the case itself genuine historical
-evidence."""
+evidence.
+
+Audit M3: HON and DOW-PRICING compare a typed, document-derived current
+figure against a seeded baseline that states no unit or comparison basis,
+so Change Discovery now refuses the comparison (`COMPARISON_SEMANTICS_UNKNOWN`:
+PENDING, no prior state) and neither is a Benchmark A promotion any longer.
+MCD-T2 compares two typed figures on the same basis and is unaffected. The
+4 cases run under the DEVELOPMENT materiality test convention
+(`corpus_cases.TEN_PERCENT_TEST_MATERIALITY_RULE`), which every run artifact names."""
 
 from __future__ import annotations
 
@@ -27,7 +35,7 @@ from investment_engine.change_discovery import ChangeFamily
 from investment_engine.evaluation import CaseEvidenceProvenance, EvaluationPartition, HistoricalEvaluationCase, run_historical_case
 from investment_engine.orchestration.daily_engine import ChangeDiscoveryRequest
 
-from tests.evaluation.corpus_cases import _CORPUS_RECORDED_AT, _early_copy, _real_doc_dates
+from tests.evaluation.corpus_cases import TEN_PERCENT_TEST_MATERIALITY_RULE, _CORPUS_RECORDED_AT, _early_copy, _real_doc_dates
 from tests.evaluation.fixtures_corpus import load_corpus_v1
 from tests.orchestration.fixtures import (
     add_definition,
@@ -37,7 +45,6 @@ from tests.orchestration.fixtures import (
     make_fact_observation,
     new_daily_engine_bundle,
     repos_from_bundle,
-    ten_percent_materiality_rule,
     utc,
 )
 from tests.orchestration.test_daily_input_acquisition import FakeXbrlFetcher as _FakeXbrlFetcher
@@ -143,7 +150,7 @@ def _build_bridge_variant_cases() -> tuple:
         new_documents=(hon_doc,), document_company_ids={"HON-Q4FY2025-EARNINGS_RELEASE-EARLY": "HON-BRIDGE"},
         document_security_ids={"HON-Q4FY2025-EARNINGS_RELEASE-EARLY": "HON-BRIDGE"},
         quantitative_development_extraction_fn=_hon_extraction_fn,
-        materiality_rule=ten_percent_materiality_rule,
+        materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
     )))
 
     # --- MCD, bridge variant: real Q4+Q1 comparable-sales facts, both via the bridge. --------
@@ -168,7 +175,7 @@ def _build_bridge_variant_cases() -> tuple:
         new_documents=(mcd_q4,), document_company_ids={"MCD-Q4FY2025-EARNINGS_RELEASE-EARLY": "MCD-BRIDGE"},
         document_security_ids={"MCD-Q4FY2025-EARNINGS_RELEASE-EARLY": "MCD-BRIDGE"},
         quantitative_development_extraction_fn=_mcd_q4_extraction_fn,
-        materiality_rule=ten_percent_materiality_rule,
+        materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
     )))
     case_mcd_t2 = HistoricalEvaluationCase(
         case_id="CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", company_id="MCD-BRIDGE", security_id="MCD-BRIDGE",
@@ -183,7 +190,7 @@ def _build_bridge_variant_cases() -> tuple:
         new_documents=(mcd_q1,), document_company_ids={"MCD-Q1FY2026-EARNINGS_RELEASE-EARLY": "MCD-BRIDGE"},
         document_security_ids={"MCD-Q1FY2026-EARNINGS_RELEASE-EARLY": "MCD-BRIDGE"},
         quantitative_development_extraction_fn=_mcd_q1_extraction_fn,
-        materiality_rule=ten_percent_materiality_rule,
+        materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
     )))
 
     # --- DOW, bridge variant: a DIFFERENT case from CASE-DOW-NARRATIVE-NUANCE (see corpus_cases.py) --
@@ -219,7 +226,7 @@ def _build_bridge_variant_cases() -> tuple:
         new_documents=(dow_doc,), document_company_ids={"DOW-Q4FY2025-EARNINGS_RELEASE-EARLY": "DOW-PRICING-BRIDGE"},
         document_security_ids={"DOW-Q4FY2025-EARNINGS_RELEASE-EARLY": "DOW-PRICING-BRIDGE"},
         quantitative_development_extraction_fn=_dow_extraction_fn,
-        materiality_rule=ten_percent_materiality_rule,
+        materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
     )))
 
     return results, bundle

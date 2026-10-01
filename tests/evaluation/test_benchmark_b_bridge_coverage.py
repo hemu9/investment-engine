@@ -15,6 +15,15 @@ extraction and synthetic theses (HON/DOW also on synthetic baselines), so a
 non-null vector here is real price movement around a real release -- never
 evidence of genuine historical discovery.
 
+**Audit M3: only MCD-T2 is still a Benchmark B candidate.** HON-BRIDGE-1 and
+DOW-PRICING-BRIDGE-1 compared a typed, document-derived figure (a stated unit
+and comparison basis) against a seeded synthetic baseline that states
+neither; Change Discovery now refuses that comparison
+(`COMPARISON_SEMANTICS_UNKNOWN`: PENDING, no prior state), so neither is a
+Benchmark A promotion and Benchmark B has no row for either -- each candidate
+itself persists, with its reason, in the run's own repository. MCD-T2
+compares two typed figures on the same basis and is unaffected.
+
 **HON's real corporate action (found via this task's own real
 `events=splits` check, reported in the deliverable): a real spin-off/
 split-shaped adjustment (ratio 1907:2000) occurred on 2026-06-29 --
@@ -26,12 +35,10 @@ observation conservatively gets `publicly_available_at=ingested_at`
 (2026-09-30), which is AFTER `CASE-HON-BACKLOG-GAP-BRIDGE`'s own real
 `evaluation_date` (2026-02-01). Under the existing same-cutoff-fairness
 invariant, this means NO HON price (not even the event-session price
-itself) is visible to the repricing evaluation at all -- the candidate
-has a verified real security mapping, but its repricing comes back fully
-`UNPRICED` (`NO_PRICE_FOR_SESSION`). This is a genuinely different,
-more specific finding than "no real-world security mapping" (the
-synthetic "-BRIDGE" security_id cases), and this module tests both as
-structurally distinct outcomes.
+itself) is visible to the repricing evaluation at all -- a repricing of
+HON's own release comes back fully `UNPRICED` (`NO_PRICE_FOR_SESSION`).
+Since audit M3 the HON-BRIDGE candidate no longer reaches Benchmark B, so
+this finding is pinned directly against the repricing engine below.
 
 **Correction (independent review, found real): the real ticker a bridge
 candidate is repriced against is now consumed through the actual,
@@ -50,6 +57,8 @@ Corpus V2 is never imported, referenced, or touched anywhere in this
 file."""
 
 from __future__ import annotations
+
+from zoneinfo import ZoneInfo
 
 import datetime as dt
 import unittest
@@ -95,7 +104,9 @@ def utc(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second:
 
 
 _INGESTED_AT = utc(2026, 9, 30)
-_CLOSE_TIME = dt.time(21, 0)
+# The real U.S. regular close, 4:00 PM America/New_York, DST-aware (audit M2).
+_CLOSE_TIME = dt.time(16, 0)
+_US_MARKET_TIMEZONE = ZoneInfo("America/New_York")
 
 
 def _historical_response(timestamps, closes):
@@ -125,7 +136,7 @@ def new_five_candidate_repricing_bundle():
     long_term_ratings = InMemoryLongTermReratingRepository()
 
     sessions = sorted({dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date() for t in SPY_HISTORICAL_TIMESTAMPS})
-    calendar = ExplicitTradingCalendar(sessions, _CLOSE_TIME)
+    calendar = ExplicitTradingCalendar(sessions, _CLOSE_TIME, market_timezone=_US_MARKET_TIMEZONE)
 
     for security_id, timestamps, closes, split_verified in (
         ("MRK", MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE, True),
@@ -161,10 +172,12 @@ def new_five_candidate_repricing_bundle():
 # -- an identity mapping, nothing to remap or verify further.
 _REAL_WORLD_IDENTITY_SECURITY_IDS = {"MRK", "DOW"}
 
-_BRIDGE_CANDIDATE_IDS = (
-    "CASE-HON-BACKLOG-GAP-BRIDGE-1",
-    "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1",
-    "CASE-DOW-PRICING-BRIDGE-1",
+# (case_id, candidate_id). Only MCD-T2 is still a comparison a mapping can
+# characterize; the other two are refused comparisons (audit M3, module docstring).
+_MAPPED_BRIDGE_CASES = (("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1"),)
+_UNCOMPARED_BRIDGE_CASES = (
+    ("CASE-HON-BACKLOG-GAP-BRIDGE", "CASE-HON-BACKLOG-GAP-BRIDGE-1"),
+    ("CASE-DOW-PRICING-BRIDGE", "CASE-DOW-PRICING-BRIDGE-1"),
 )
 
 
@@ -183,7 +196,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
             candidate_id: construct_bridge_candidate_security_mapping(
                 cls.change_candidates_4.get(candidate_id), real_evidence_lookup=real_evidence_source_for_corpus_v1,
             )
-            for candidate_id in _BRIDGE_CANDIDATE_IDS
+            for _case_id, candidate_id in _MAPPED_BRIDGE_CASES
         }
 
     def _change_candidates_for(self, case_id: str):
@@ -227,66 +240,47 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         self.assertIsNone(rep.five_day_return)
         self.assertEqual(rep.five_day_blocking_reason, RepricingBlockingReason.NO_PRICE_FOR_SESSION)
 
-    def test_dow_pricing_bridge_reuses_the_real_dow_ticker_and_matches_the_original_dow_case(self) -> None:
+    def test_hon_and_dow_pricing_bridges_are_refused_comparisons_not_benchmark_b_candidates(self) -> None:
+        # Audit M3: no established comparison -> no Benchmark A promotion -> no
+        # Benchmark B row, and nothing repriced. Not silently dropped: each candidate
+        # persists, PENDING, with the excluded baseline and its reason on its face.
         bundle = new_five_candidate_repricing_bundle()
-        run_result = self.results["CASE-DOW-PRICING-BRIDGE"]
-        comparison = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-DOW-PRICING-BRIDGE"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
-            real_evidence_lookup=real_evidence_source_for_corpus_v1,
-        )
-        repricing = comparison.repricings[0]
-        self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.ISSUER_PRIMARY_DISCLOSURE_VERIFIED)
-        self.assertEqual(repricing.repricing_anchor_document_version_id, "DOW-Q4FY2025-EARNINGS_RELEASE")
-        rep = repricing.event_repricing
-        self.assertEqual(rep.event_session_date, dt.date(2026, 1, 29))
-        self.assertIsNotNone(rep.event_day_return)
-        self.assertIsNotNone(rep.one_day_return)
-        self.assertIsNone(rep.five_day_return)
+        for case_id, candidate_id in _UNCOMPARED_BRIDGE_CASES:
+            with self.subTest(case_id):
+                candidate = self.change_candidates_4.get(candidate_id)
+                self.assertEqual(candidate.status.value, "PENDING")
+                self.assertIsNone(candidate.prior_state)
+                self.assertEqual(
+                    [excluded.reason for excluded in candidate.excluded_prior_periods], ["COMPARISON_SEMANTICS_UNKNOWN"],
+                )
+                comparison = compute_benchmark_b_repricings(
+                    self.results[case_id], change_candidates=self._change_candidates_for(case_id),
+                    repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS,
+                    bridge_security_mappings=self.bridge_security_mappings,
+                    real_evidence_lookup=real_evidence_source_for_corpus_v1,
+                )
+                self.assertEqual(comparison.repricings, ())
+        self.assertEqual(bundle["event_repricings"].for_security("HON"), ())
+        self.assertEqual(bundle["event_repricings"].for_security("DOW"), ())
 
-        # Same real event, same real DOW ticker data as CASE-DOW-NARRATIVE-NUANCE
-        # -- the two candidates' event_day/one_day returns must match
-        # exactly (same underlying real prices), even though they are
-        # otherwise unrelated candidates (different metric, different
-        # synthetic thesis -- corpus_cases_bridge.py's own docstring).
-        original_run_result = self.results["CASE-DOW-NARRATIVE-NUANCE"]
-        original_comparison = compute_benchmark_b_repricings(
-            original_run_result, change_candidates=self._change_candidates_for("CASE-DOW-NARRATIVE-NUANCE"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
-            real_evidence_lookup=real_evidence_source_for_corpus_v1,
-        )
-        original_rep = original_comparison.repricings[0].event_repricing
-        self.assertAlmostEqual(rep.event_day_return, original_rep.event_day_return, places=12)
-        self.assertAlmostEqual(rep.one_day_return, original_rep.one_day_return, places=12)
-
-    def test_hon_bridge_has_a_real_security_mapping_but_is_honestly_unpriced(self) -> None:
-        # The central finding of this task's own real events=splits check:
-        # HON has a verified real security mapping (unlike the structurally
-        # synthetic-only cases), but its real prices cannot be honestly
-        # backdated past its own real 2026-06-29 corporate action, so
-        # under the same-cutoff-fairness invariant NO HON price -- not
-        # even the event session's own -- is visible as of
-        # CASE-HON-BACKLOG-GAP-BRIDGE's real evaluation_date (2026-02-01).
+    def test_hons_own_release_is_honestly_unpriced_at_the_hon_bridge_evaluation_date(self) -> None:
+        # The central finding of this task's own real events=splits check: HON's
+        # real prices cannot be honestly backdated past its own real 2026-06-29
+        # corporate action, so under the same-cutoff-fairness invariant NO HON
+        # price -- not even the event session's own -- is visible as of
+        # CASE-HON-BACKLOG-GAP-BRIDGE's real evaluation_date (2026-02-01). Pinned
+        # directly against the engine at HON's verified release instant, since
+        # the HON-BRIDGE candidate no longer reaches Benchmark B (audit M3).
         bundle = new_five_candidate_repricing_bundle()
-        run_result = self.results["CASE-HON-BACKLOG-GAP-BRIDGE"]
-        self.assertEqual(run_result.case.evaluation_date, utc(2026, 2, 1))
-        comparison = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-HON-BACKLOG-GAP-BRIDGE"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
-            real_evidence_lookup=real_evidence_source_for_corpus_v1,
+        self.assertEqual(self.results["CASE-HON-BACKLOG-GAP-BRIDGE"].case.evaluation_date, utc(2026, 2, 1))
+        release = real_evidence_source_for_corpus_v1("HON-Q4FY2025-EARNINGS_RELEASE-EARLY")
+        self.assertEqual(release.real_security_id, "HON")
+        rep = bundle["engine"].evaluate_event_repricing(
+            company_id="HON", security_id="HON", event_time=release.source_publicly_available_at, as_of=utc(2026, 2, 1),
         )
-        self.assertEqual(len(comparison.repricings), 1)
-        repricing = comparison.repricings[0]
-        # Real security mapping EXISTS (distinct from the "-BRIDGE"
-        # synthetic-only cases, which have none at all), and the anchor is
-        # verified (HON's own earnings release) ...
-        self.assertTrue(repricing.has_real_world_security_mapping)
-        self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.ISSUER_PRIMARY_DISCLOSURE_VERIFIED)
-        self.assertIsNotNone(repricing.event_repricing)
-        rep = repricing.event_repricing
-        # ... but the vector is fully UNPRICED: the engine's own
-        # top-level blocking_reason fires because even the event
-        # session's own price is invisible at this as_of.
+        # The vector is fully UNPRICED: the engine's own top-level
+        # blocking_reason fires because even the event session's own price is
+        # invisible at this as_of.
         self.assertEqual(rep.classification, RepricingClassification.UNKNOWN)
         self.assertEqual(rep.blocking_reason, RepricingBlockingReason.NO_PRICE_FOR_SESSION)
         self.assertIsNone(rep.event_day_return)
@@ -335,7 +329,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
 
     def test_no_threshold_no_filtering_classification_and_interpretability_stay_unknown(self) -> None:
         bundle = new_five_candidate_repricing_bundle()
-        for case_id in ("CASE-HON-BACKLOG-GAP-BRIDGE", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-DOW-PRICING-BRIDGE"):
+        for case_id, _candidate_id in _MAPPED_BRIDGE_CASES:
             run_result = self.results[case_id]
             comparison = compute_benchmark_b_repricings(
                 run_result, change_candidates=self._change_candidates_for(case_id),
@@ -365,11 +359,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         # is exactly the mapping artifact's own real_world_repricing_security_id
         # -- never a value this function invents or copies from elsewhere.
         bundle = new_five_candidate_repricing_bundle()
-        for case_id, candidate_id in (
-            ("CASE-HON-BACKLOG-GAP-BRIDGE", "CASE-HON-BACKLOG-GAP-BRIDGE-1"),
-            ("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1"),
-            ("CASE-DOW-PRICING-BRIDGE", "CASE-DOW-PRICING-BRIDGE-1"),
-        ):
+        for case_id, candidate_id in _MAPPED_BRIDGE_CASES:
             run_result = self.results[case_id]
             comparison = compute_benchmark_b_repricings(
                 run_result, change_candidates=self._change_candidates_for(case_id),
@@ -409,31 +399,40 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
             self.assertEqual(repricing.repricing_security_id, repricing.security_id)
 
     def test_evidence_realism_status_matches_the_tasks_own_expected_categories(self) -> None:
-        for candidate_id, expected_status in (
-            ("CASE-HON-BACKLOG-GAP-BRIDGE-1", EvidenceRealismStatus.REAL_CURRENT_PERIOD_SYNTHETIC_PRIOR_BASELINE),
-            ("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1", EvidenceRealismStatus.FULLY_REAL),
-            ("CASE-DOW-PRICING-BRIDGE-1", EvidenceRealismStatus.REAL_CURRENT_PERIOD_SYNTHETIC_PRIOR_BASELINE),
-        ):
-            candidate = self.change_candidates_4.get(candidate_id)
-            mapping = construct_bridge_candidate_security_mapping(candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1)
-            self.assertEqual(mapping.realism_status, expected_status)
+        # HON-BRIDGE-1 / DOW-PRICING-BRIDGE-1 no longer have a comparison to characterize
+        # (audit M3; test_bridge_security_mapping.py pins that refusal).
+        candidate = self.change_candidates_4.get("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1")
+        mapping = construct_bridge_candidate_security_mapping(candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1)
+        self.assertEqual(mapping.realism_status, EvidenceRealismStatus.FULLY_REAL)
 
     def test_a_genuine_provenance_claim_contradicting_a_synthetic_baseline_mapping_is_refused(self) -> None:
         # Audit H3: a case cannot claim every input is genuine while its own
         # candidate's evidence-grounded mapping reports a synthetic prior baseline.
         import dataclasses
 
+        # Vehicle: MCD-T2 (the one bridge candidate still promoted after audit M3),
+        # mapped through a lookup that cannot resolve its prior-period source -- the
+        # mapping then reports a synthetic prior baseline, as a seeded baseline would.
+        candidate_id = "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1"
+        candidate = self.change_candidates_4.get(candidate_id)
+
+        def current_only(source_id):
+            return real_evidence_source_for_corpus_v1(source_id) if source_id == candidate.current_state.source_id else None
+
+        mapping = construct_bridge_candidate_security_mapping(candidate, real_evidence_lookup=current_only)
+        self.assertIs(mapping.realism_status, EvidenceRealismStatus.REAL_CURRENT_PERIOD_SYNTHETIC_PRIOR_BASELINE)
+
         bundle = new_five_candidate_repricing_bundle()
-        run_result = self.results["CASE-HON-BACKLOG-GAP-BRIDGE"]
+        run_result = self.results["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"]
         claimed_genuine = dataclasses.replace(
             run_result.case, is_real_historical_thesis=True, evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL,
         )
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "contradictory realism claims"):
             compute_benchmark_b_repricings(
                 dataclasses.replace(run_result, case=claimed_genuine),
-                change_candidates=self._change_candidates_for("CASE-HON-BACKLOG-GAP-BRIDGE"),
+                change_candidates=self._change_candidates_for("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"),
                 repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS,
-                bridge_security_mappings=self.bridge_security_mappings,
+                bridge_security_mappings={candidate_id: mapping},
                 real_evidence_lookup=real_evidence_source_for_corpus_v1,
             )
 
@@ -493,7 +492,8 @@ class StructuralMappingEnforcementTests(unittest.TestCase):
     repricing security actually used always equals the mapping artifact's
     own `real_world_repricing_security_id`; `candidate_id` and
     `evaluation_security_id` must both match the candidate being
-    repriced."""
+    repriced. Vehicle: MCD-T2, the one bridge candidate still promoted --
+    and therefore still repriced -- after audit M3."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -529,18 +529,21 @@ class StructuralMappingEnforcementTests(unittest.TestCase):
             )
 
     def test_a_hand_built_mapping_under_the_wrong_candidate_id_key_is_rejected(self) -> None:
-        # Simulates a caller accidentally (or maliciously) filing one
-        # candidate's real, evidence-grounded mapping under a DIFFERENT
-        # candidate's own candidate_id key in the dict.
-        hon_candidate = self.change_candidates.get("CASE-HON-BACKLOG-GAP-BRIDGE-1")
-        hon_mapping = construct_bridge_candidate_security_mapping(
-            hon_candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1
+        # Simulates a caller accidentally (or maliciously) filing a mapping
+        # built for a DIFFERENT candidate under this candidate's own
+        # candidate_id key in the dict.
+        import dataclasses
+
+        mcd_candidate = self.change_candidates.get("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1")
+        mcd_mapping = construct_bridge_candidate_security_mapping(
+            mcd_candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1
         )
-        mismatched_mappings = {"CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1": hon_mapping}  # wrong key
+        other_candidates_mapping = dataclasses.replace(mcd_mapping, candidate_id="CASE-HON-BACKLOG-GAP-BRIDGE-1")
+        mismatched_mappings = {"CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1": other_candidates_mapping}  # wrong key
 
         bundle = new_five_candidate_repricing_bundle()
         run_result = self.results["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"]
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "does not match the key it was supplied under"):
             compute_benchmark_b_repricings(
                 run_result, change_candidates=self.change_candidates, repricing_engine=bundle["engine"],
                 real_world_identity_security_ids=frozenset(), bridge_security_mappings=mismatched_mappings,
@@ -554,16 +557,16 @@ class StructuralMappingEnforcementTests(unittest.TestCase):
         # against a stale or unrelated ChangeCandidate snapshot.
         import dataclasses
 
-        hon_candidate = self.change_candidates.get("CASE-HON-BACKLOG-GAP-BRIDGE-1")
-        hon_mapping = construct_bridge_candidate_security_mapping(
-            hon_candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1
+        mcd_candidate = self.change_candidates.get("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1")
+        mcd_mapping = construct_bridge_candidate_security_mapping(
+            mcd_candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1
         )
-        relabeled_mapping = dataclasses.replace(hon_mapping, evaluation_security_id="SOME-OTHER-NAMESPACE")
-        mismatched_mappings = {"CASE-HON-BACKLOG-GAP-BRIDGE-1": relabeled_mapping}
+        relabeled_mapping = dataclasses.replace(mcd_mapping, evaluation_security_id="SOME-OTHER-NAMESPACE")
+        mismatched_mappings = {"CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1": relabeled_mapping}
 
         bundle = new_five_candidate_repricing_bundle()
-        run_result = self.results["CASE-HON-BACKLOG-GAP-BRIDGE"]
-        with self.assertRaises(ValueError):
+        run_result = self.results["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"]
+        with self.assertRaisesRegex(ValueError, "evaluation_security_id"):
             compute_benchmark_b_repricings(
                 run_result, change_candidates=self.change_candidates, repricing_engine=bundle["engine"],
                 real_world_identity_security_ids=frozenset(), bridge_security_mappings=mismatched_mappings,

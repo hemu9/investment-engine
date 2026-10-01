@@ -45,7 +45,13 @@ class ExcludedPriorPeriod:
     metric definition is not registered at all, so compatibility cannot be
     determined either way), or "INCONSISTENT_DEFINITION_WITHIN_PERIOD" (the
     period's own corroborating claims do not even agree on which metric
-    definition applies to them)."""
+    definition applies to them). Audit M3 adds the same three outcomes for
+    an observation's own typed comparison semantics (unit / comparison
+    basis, `comparison_semantics.py`): "COMPARISON_SEMANTICS_MISMATCH"
+    (both periods state their semantics, and they differ),
+    "COMPARISON_SEMANTICS_UNKNOWN" (one period states them and the other
+    does not, or a comparison basis is unstated -- compatibility was never
+    established), and "INCONSISTENT_COMPARISON_SEMANTICS_WITHIN_PERIOD"."""
 
     effective_at: dt.datetime
     observation_ids: tuple[str, ...]

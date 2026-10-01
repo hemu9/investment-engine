@@ -70,13 +70,14 @@ never been researched, mentioned, or discussed anywhere -- they are
 DJIA constituents; some level of general public discussion of each is
 unavoidable and irrelevant. The guarantee is narrower and is the one
 that actually matters for blind evaluation: **Corpus V2 is
-prospectively blind with respect to the frozen July-December 2026
-target documents and their subsequent outcomes, at preregistration
-time.** Concretely: no target-period document for any eligible company
-has been fetched or read by any process; no target-period outcome has
-been inspected; no per-company selection decision was made based on
-engine behavior, expected difficulty, or any other outcome-adjacent
-judgment. Real, general-purpose historical knowledge about a DJIA
+prospectively blind with respect to its frozen target documents and
+their subsequent outcomes, at preregistration time -- every target
+document is published at or after the preregistration instant**
+(enforced structurally by `CorpusV2Preregistration`, below).
+Concretely: no target-period document for any eligible company has been
+fetched or read by any process; no target-period outcome has been
+inspected; no per-company selection decision was made based on engine
+behavior, expected difficulty, or any other outcome-adjacent judgment. Real, general-purpose historical knowledge about a DJIA
 constituent (its business, its sector, coverage of its OLDER, non-target
 filings) is not equivalent to having seen the target-period documents
 this preregistration will eventually evaluate, and is not what this
@@ -88,11 +89,27 @@ It does not inspect any company's subsequent investment outcome.
 Selection is determined entirely by frozen identifiers and frozen
 rules, before any target-period document is looked at.
 
-**The reporting window is deliberately prospective and must not be
-treated as already satisfiable.** `reporting_window_start`/`_end`
-(2026-07-01 to 2026-12-01) is in the future relative to this
-preregistration. The corpus is NOT complete, and must not be evaluated
-as if it were, until either (a) the window has genuinely elapsed and
+**The reporting window is prospective -- enforced, not asserted.**
+`reporting_window_start` may never precede `preregistered_at`
+(`__post_init__` refuses construction otherwise); a window starting
+exactly AT the preregistration instant is allowed, since nothing in it
+was published before the record was frozen. Correction (independent
+audit M1): the first preregistration (`CORPUS-V2-PREREGISTRATION-001`,
+frozen 2026-09-30 with a 2026-07-01 to 2026-12-01 window) claimed its
+window was "in the future relative to this preregistration" while three
+of its five months -- and one of each selected company's two target
+releases -- were already public, with realized outcomes. Nothing checked
+it. That record is superseded, never silently edited: its replacement
+(`-002`, see `tests/evaluation/test_corpus_v2_preregistration.py`)
+keeps every company-selection input unchanged (population, exclusions,
+sampling method, seed, sample sizes -- so the drawn companies are
+identical) and moves only the window, past its own freeze, so that every
+in-window target document is a genuinely future one. July-September 2026
+documents are never VALIDATION targets; if ever used at all, it is only
+as explicitly non-prospective context.
+
+The corpus is NOT complete, and must not be evaluated as if it were,
+until either (a) the window has genuinely elapsed and
 `documents_per_company` real documents have actually been acquired for
 a given company, or (b) the frozen `missing_document_replacement_rule`
 has been explicitly applied to that company. `reporting_window_has_elapsed()`
@@ -220,6 +237,12 @@ class CorpusV2Preregistration:
         object.__setattr__(self, "excluded_company_ids", tuple(sorted(set(self.excluded_company_ids))))
         if self.reporting_window_start >= self.reporting_window_end:
             raise ValueError("reporting_window_start must be strictly before reporting_window_end")
+        if self.reporting_window_start < self.preregistered_at:
+            raise ValueError(
+                f"reporting_window_start ({self.reporting_window_start.isoformat()}) precedes preregistered_at "
+                f"({self.preregistered_at.isoformat()}) -- a prospective VALIDATION window must not begin before "
+                "its own preregistration; documents already public at freeze time can never be prospective targets"
+            )
         if not isinstance(self.sampling_method, SamplingMethod):
             raise ValueError(f"sampling_method must be a SamplingMethod member, got {self.sampling_method!r}")
         if self.documents_per_company <= 0:

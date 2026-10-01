@@ -16,6 +16,7 @@ from investment_engine.evaluation.historical_case import (
     HistoricalEvaluationCase,
     JudgmentValue,
 )
+from investment_engine.evaluation.materiality_provenance import IdentifiedMaterialityRule, MaterialityRuleDescriptor
 from investment_engine.evaluation.metrics import EvaluationMetrics, compute_evaluation_metrics
 from investment_engine.evaluation.runner import run_historical_case
 from investment_engine.evaluation.benchmark_a import (
@@ -72,6 +73,8 @@ __all__ = [
     "CapabilityJudgment",
     "CaseFailureRecord",
     "run_historical_case",
+    "MaterialityRuleDescriptor",
+    "IdentifiedMaterialityRule",
     "EvaluationMetrics",
     "compute_evaluation_metrics",
     "BenchmarkAComparison",
