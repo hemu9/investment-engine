@@ -33,6 +33,12 @@ from investment_engine.evaluation.benchmark_b import (
     compute_benchmark_b_repricings,
     compute_benchmark_b_repricings_across_cases,
 )
+from investment_engine.evaluation.bridge_security_mapping import (
+    BridgeCandidateSecurityMapping,
+    EvidenceRealismStatus,
+    RealEvidenceSource,
+    construct_bridge_candidate_security_mapping,
+)
 from investment_engine.evaluation.validation_selection import (
     ManifestPopulationMember,
     ValidationSelectionDraw,
@@ -76,6 +82,10 @@ __all__ = [
     "BenchmarkBRepricing",
     "compute_benchmark_b_repricings",
     "compute_benchmark_b_repricings_across_cases",
+    "BridgeCandidateSecurityMapping",
+    "EvidenceRealismStatus",
+    "RealEvidenceSource",
+    "construct_bridge_candidate_security_mapping",
     "ManifestPopulationMember",
     "ValidationSelectionSample",
     "ValidationSelectionDraw",

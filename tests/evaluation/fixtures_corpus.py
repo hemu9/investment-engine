@@ -22,6 +22,7 @@ import json
 from pathlib import Path
 from typing import Optional
 
+from investment_engine.evaluation.bridge_security_mapping import RealEvidenceSource
 from investment_engine.point_in_time.corpus_import import import_corpus
 from investment_engine.point_in_time.documents import InMemorySourceChunkRepository, InMemorySourceDocumentRepository
 
@@ -40,6 +41,39 @@ def corpus_v1_company_of(document_version_id: str) -> Optional[dict]:
         if entry["document_version_id"] == document_version_id:
             return entry
     return None
+
+
+def real_evidence_source_for_corpus_v1(source_id: str) -> Optional[RealEvidenceSource]:
+    """The concrete, Corpus-V1-specific `real_evidence_lookup` callable
+    `construct_bridge_candidate_security_mapping()` (src/) takes as a
+    caller-supplied dependency -- `src/` has no opinion about where any
+    DEVELOPMENT corpus's real manifest lives, so this module (a test
+    fixture, tied to this one specific corpus) supplies the actual lookup.
+
+    `source_id` is a `MetricObservation.source_id` as the evaluation
+    corpus's own construction code (`corpus_cases.py`/`corpus_cases_bridge.py`)
+    produces it. A trailing `-EARLY` suffix (`corpus_cases.py`'s own
+    `_early_copy()` naming convention -- a same-content, same-
+    `publicly_available_at` copy of a real corpus_v1 document under a
+    fresh `document_version_id`, made only so a case replaying near the
+    document's own real publication date does not fail an unrelated
+    cross-object timing check) is stripped before lookup -- reversing a
+    known, deterministic transformation this exact codebase's own fixture
+    code applies, never a guess about an unrelated id. Returns `None`
+    (never fabricates a source) when the resulting id is not a real
+    corpus_v1 document at all -- e.g. a wholly synthetic, in-fixture
+    baseline document."""
+    base_id = source_id[: -len("-EARLY")] if source_id.endswith("-EARLY") else source_id
+    entry = corpus_v1_company_of(base_id)
+    if entry is None:
+        return None
+    return RealEvidenceSource(
+        source_document_version_id=entry["document_version_id"],
+        real_issuer_company_id=entry["company_id"],
+        real_security_id=entry["security_id"],
+        source_publicly_available_at=dt.datetime.fromisoformat(entry["publicly_available_at"]),
+        source_locator=entry["source_locator"],
+    )
 
 
 def load_corpus_v1(documents, chunks, *, recorded_at: dt.datetime):
