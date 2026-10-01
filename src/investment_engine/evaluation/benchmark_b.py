@@ -53,20 +53,37 @@ could not compute (e.g. `sector_excess_return`, when no
 stay `None` with that engine's own typed `RepricingBlockingReason`,
 exactly as for any other caller of that engine.
 
-**Known, flagged gap, not resolved here (CLAUDE.md: "report conflicts
-explicitly before proceeding; do not resolve unilaterally").**
-`ChangeCandidate.event_time` (per `discovery_engine.py`) is the
-underlying metric's own fiscal/accounting `effective_at`, not its public
-disclosure timestamp (`ChangeCandidate.publicly_available_at`). For
-`CASE-MERCK-SUCCESS-1` these differ by nearly two months
-(`event_time=2025-12-31` fiscal year-end vs.
-`publicly_available_at=2026-02-24` real 10-K filing date); for
-`CASE-DOW-NARRATIVE-NUANCE-1` they coincide. This module anchors on
-`event_time` per the owner's own explicit instruction, unmodified; for
-MERCK specifically this measures market behavior around a date with no
-public announcement, not a genuine market reaction to disclosure -- see
-this task's own deliverable report, not a silent substitution of
-`publicly_available_at` here.
+**Correction (independent review, found real): the repricing anchor was
+wrong.** `ChangeCandidate.event_time` (per `discovery_engine.py`:
+`event_time = current_state.effective_at`) is the underlying metric's own
+fiscal/accounting effective date -- when the fact was TRUE, never when a
+market participant could have known it. §22 is an "immediate repricing
+gate" keyed to when information reaches the market, so the correct
+`RepricingEngine.evaluate_event_repricing(event_time=...)` argument is
+`ChangeCandidate.publicly_available_at` -- when a market participant
+could actually know it -- not `event_time`. For `CASE-MERCK-SUCCESS-1`
+these differ by nearly two months (`event_time=2025-12-31` fiscal
+year-end vs. `publicly_available_at=2026-02-24T21:15:30Z`, the real
+10-K filing's own disclosure instant); anchoring on `event_time` there
+measured market behavior around a date with no public announcement at
+all, not a genuine market reaction. `CASE-DOW-NARRATIVE-NUANCE-1`'s two
+fields already coincide, so its own real repricing result is unchanged
+by this fix.
+
+`ChangeCandidate.event_time` itself is NOT modified anywhere by this
+correction (the owner's own explicit instruction) -- only this module's
+OWN choice of which field to pass as `RepricingEngine`'s `event_time`
+argument changes. Both concepts remain visible and distinct on
+`BenchmarkBRepricing`: `underlying_fact_effective_at`
+(`ChangeCandidate.event_time`, the fiscal/accounting fact) and
+`repricing_anchor_at` (`ChangeCandidate.publicly_available_at`, the
+actual argument passed to `RepricingEngine`, and therefore also what
+ends up on the nested `EventRepricing.event_time`). An after-hours
+`publicly_available_at` (as MERCK's real 21:15:30 UTC filing instant is,
+relative to this corpus's own ~21:00 UTC session-close convention) is
+handled entirely by `RepricingEngine`'s own existing
+`TradingCalendar.first_session_at_or_after` logic -- no new after-hours
+handling is introduced here.
 """
 
 from __future__ import annotations
@@ -101,7 +118,17 @@ class BenchmarkBRepricing:
     candidate_id: str
     company_id: str
     security_id: str
-    event_time: dt.datetime
+    underlying_fact_effective_at: dt.datetime
+    """`ChangeCandidate.event_time`: when the underlying metric fact was
+    true (e.g. a fiscal period end) -- never passed to `RepricingEngine`;
+    kept here only so the distinction from `repricing_anchor_at` stays
+    visible on the output, never silently collapsed into one timestamp."""
+    repricing_anchor_at: dt.datetime
+    """`ChangeCandidate.publicly_available_at`: when a market participant
+    could actually know this information -- the real §22 repricing
+    anchor, passed as `RepricingEngine.evaluate_event_repricing`'s own
+    `event_time` argument (and therefore also `EventRepricing.event_time`
+    on `event_repricing` below, when populated)."""
     has_real_world_security_mapping: bool
     event_repricing: Optional[EventRepricing]
 
@@ -195,16 +222,21 @@ def compute_benchmark_b_repricings(
                     candidate_id=candidate_id,
                     company_id=candidate.company_id,
                     security_id=candidate.security_id,
-                    event_time=candidate.event_time,
+                    underlying_fact_effective_at=candidate.event_time,
+                    repricing_anchor_at=candidate.publicly_available_at,
                     has_real_world_security_mapping=False,
                     event_repricing=None,
                 )
             )
             continue
+        # §22's repricing anchor is PUBLIC AVAILABILITY, not the
+        # underlying fact's own effective date -- see this module's own
+        # corrected docstring. candidate.event_time is read only for
+        # underlying_fact_effective_at below, never passed to the engine.
         event_repricing = repricing_engine.evaluate_event_repricing(
             company_id=candidate.company_id,
             security_id=ticker,
-            event_time=candidate.event_time,
+            event_time=candidate.publicly_available_at,
             as_of=as_of,
             detected_at=candidate.detected_at,
             event_reference_id=candidate.candidate_id,
@@ -214,7 +246,8 @@ def compute_benchmark_b_repricings(
                 candidate_id=candidate_id,
                 company_id=candidate.company_id,
                 security_id=candidate.security_id,
-                event_time=candidate.event_time,
+                underlying_fact_effective_at=candidate.event_time,
+                repricing_anchor_at=candidate.publicly_available_at,
                 has_real_world_security_mapping=True,
                 event_repricing=event_repricing,
             )

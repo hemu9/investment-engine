@@ -3,11 +3,15 @@
 every candidate Benchmark A already promotes, built on a real,
 DEVELOPMENT-only historical price-data foundation.
 
-Real price data: MRK/DOW/SPY historical daily bars from
+Real price data: MRK/DOW/SPY historical daily `close` bars
+(`PriceAdjustmentBasis.SPLIT_ADJUSTED_ONLY`) from
 `tests.point_in_time.test_market_data`'s own real, trimmed Yahoo Finance
 fixtures (see that module's docstring) -- the SAME real evidence used to
 prove the acceptance bar for this task. No price is fabricated anywhere
-in this file.
+in this file. MRK's window brackets the corrected repricing anchor
+(`ChangeCandidate.publicly_available_at`, the real 2026-02-24 10-K
+disclosure), not the fiscal `event_time` (2025-12-31) an earlier version
+of this module wrongly anchored on.
 
 Corpus V2 is never imported, referenced, or touched anywhere in this
 file -- only the existing DEVELOPMENT corpus (`tests.evaluation.corpus_cases`/
@@ -38,13 +42,11 @@ from investment_engine.repricing.trading_calendar import ExplicitTradingCalendar
 from tests.evaluation.corpus_cases import build_corpus_with_bundle
 from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases_with_bundle
 from tests.point_in_time.test_market_data import (
-    DOW_HISTORICAL_ADJCLOSE,
     DOW_HISTORICAL_CLOSE,
     DOW_HISTORICAL_TIMESTAMPS,
-    MRK_HISTORICAL_ADJCLOSE,
     MRK_HISTORICAL_CLOSE,
     MRK_HISTORICAL_TIMESTAMPS,
-    SPY_HISTORICAL_ADJCLOSE,
+    SPY_HISTORICAL_CLOSE,
     SPY_HISTORICAL_TIMESTAMPS,
 )
 
@@ -58,13 +60,13 @@ _EVALUATION_AS_OF = utc(2026, 9, 30)
 _CLOSE_TIME = dt.time(21, 0)
 
 
-def _historical_response(timestamps, closes, adjcloses):
+def _historical_response(timestamps, closes):
     return {
         "chart": {
             "result": [
                 {
                     "timestamp": timestamps,
-                    "indicators": {"quote": [{"close": closes}], "adjclose": [{"adjclose": adjcloses}]},
+                    "indicators": {"quote": [{"close": closes}], "adjclose": [{"adjclose": closes}]},
                 }
             ]
         }
@@ -73,11 +75,13 @@ def _historical_response(timestamps, closes, adjcloses):
 
 def new_repricing_bundle(*, trading_calendar=None):
     """A real repricing engine wired with real, historical MRK/DOW/SPY
-    price data -- the Benchmark B price-data foundation. SPY is both the
-    market benchmark and the real session-calendar source (its own real
-    series has no gap across this window). No sector/universe data is
-    wired (see benchmark_b.py's own module docstring: an honest,
-    explicitly-flagged partial-vector gap, never fabricated)."""
+    price data (the `close` field, `SPLIT_ADJUSTED_ONLY` -- see
+    `price_observations_from_historical_bars`'s own corrected docstring
+    for why not `adjclose`) -- the Benchmark B price-data foundation. SPY
+    is both the market benchmark and the real session-calendar source
+    (its own real series has no gap across this window). No sector/
+    universe data is wired (see benchmark_b.py's own module docstring: an
+    honest, explicitly-flagged partial-vector gap, never fabricated)."""
     documents = InMemorySourceDocumentRepository()
     chunks = InMemorySourceChunkRepository(documents)
     prices = InMemoryPriceObservationRepository(documents, chunks)
@@ -89,13 +93,13 @@ def new_repricing_bundle(*, trading_calendar=None):
     sessions = sorted({dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date() for t in SPY_HISTORICAL_TIMESTAMPS})
     calendar = trading_calendar or ExplicitTradingCalendar(sessions, _CLOSE_TIME)
 
-    for security_id, timestamps, closes, adjcloses in (
-        ("MRK", MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE, MRK_HISTORICAL_ADJCLOSE),
-        ("DOW", DOW_HISTORICAL_TIMESTAMPS, DOW_HISTORICAL_CLOSE, DOW_HISTORICAL_ADJCLOSE),
-        ("SPY", SPY_HISTORICAL_TIMESTAMPS, SPY_HISTORICAL_ADJCLOSE, SPY_HISTORICAL_ADJCLOSE),
+    for security_id, timestamps, closes in (
+        ("MRK", MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE),
+        ("DOW", DOW_HISTORICAL_TIMESTAMPS, DOW_HISTORICAL_CLOSE),
+        ("SPY", SPY_HISTORICAL_TIMESTAMPS, SPY_HISTORICAL_CLOSE),
     ):
         price_observations_from_historical_bars(
-            _historical_response(timestamps, closes, adjcloses),
+            _historical_response(timestamps, closes),
             security_id=security_id, documents=documents, prices=prices, trading_calendar=calendar,
             ingested_at=_INGESTED_AT, recorded_at=_INGESTED_AT,
             source_locator=f"https://query1.finance.yahoo.com/v8/finance/chart/{security_id}",
@@ -167,24 +171,69 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         self.assertTrue(repricing.has_real_world_security_mapping)
         rep = repricing.event_repricing
         self.assertIsNotNone(rep)
-        # The real anchor is ChangeCandidate.event_time (fiscal
-        # 2025-12-31), per the owner's own explicit instruction -- NOT
-        # case.evaluation_date (2026-03-01) or publicly_available_at
-        # (2026-02-24, the real 10-K filing date; see this module's own
-        # flagged discrepancy).
-        self.assertEqual(repricing.event_time, utc(2025, 12, 31))
-        self.assertNotEqual(repricing.event_time, run_result.case.evaluation_date)
-        self.assertEqual(rep.event_session_date, dt.date(2025, 12, 31))
-        self.assertEqual(rep.prior_session_date, dt.date(2025, 12, 30))
-        self.assertEqual(rep.one_day_session_date, dt.date(2026, 1, 2))
-        self.assertEqual(rep.five_day_session_date, dt.date(2026, 1, 8))
+        # Corrected anchor (independent review, found real): §22's real
+        # anchor is ChangeCandidate.publicly_available_at (the real 10-K
+        # filing's own disclosure instant, 2026-02-24T21:15:30Z) -- NOT
+        # event_time (the fiscal 2025-12-31 year-end) and NOT
+        # case.evaluation_date (2026-03-01).
+        self.assertEqual(repricing.repricing_anchor_at, utc(2026, 2, 24, 21, 15, 30))
+        self.assertEqual(repricing.underlying_fact_effective_at, utc(2025, 12, 31))
+        self.assertNotEqual(repricing.repricing_anchor_at, repricing.underlying_fact_effective_at)
+        self.assertNotEqual(repricing.repricing_anchor_at, run_result.case.evaluation_date)
+        self.assertEqual(rep.event_time, repricing.repricing_anchor_at)
+        # 2026-02-24T21:15:30Z is AFTER this corpus's ~21:00 UTC session
+        # close -- a genuine after-hours release -- so the event session
+        # is the NEXT real trading day (2026-02-25), never 2026-02-24
+        # itself (whose close already happened before the filing) and
+        # never the (irrelevant) fiscal 2025-12-31 date.
+        self.assertEqual(rep.event_session_date, dt.date(2026, 2, 25))
+        self.assertEqual(rep.prior_session_date, dt.date(2026, 2, 24))
+        self.assertEqual(rep.one_day_session_date, dt.date(2026, 2, 26))
+        self.assertEqual(rep.five_day_session_date, dt.date(2026, 3, 4))
         self.assertIsNotNone(rep.event_day_return)
         self.assertIsNotNone(rep.one_day_return)
         self.assertIsNotNone(rep.five_day_return)
         self.assertIsNotNone(rep.market_excess_return)
-        self.assertAlmostEqual(rep.prior_close, 103.915138, places=4)
-        self.assertAlmostEqual(rep.event_close, 103.131317, places=4)
+        self.assertAlmostEqual(rep.prior_close, 123.93, places=4)
+        self.assertAlmostEqual(rep.event_close, 122.459999, places=4)
         self.assertEqual(rep.event_reference_id, "CASE-MERCK-SUCCESS-1")
+
+    def test_after_hours_public_availability_resolves_to_next_session(self) -> None:
+        # Dedicated test for the exact property the task's own correction
+        # named: an after-hours publicly_available_at must resolve to the
+        # NEXT real session, never the same-day close that already
+        # happened before the release, and never silently fall back to
+        # the fiscal event_time.
+        bundle = new_repricing_bundle()
+        run_result = self.results["CASE-MERCK-SUCCESS"]
+        candidate = self._change_candidates_for("CASE-MERCK-SUCCESS").get("CASE-MERCK-SUCCESS-1")
+        self.assertEqual(candidate.publicly_available_at, utc(2026, 2, 24, 21, 15, 30))
+        session_close = bundle["trading_calendar"].session_close_at(dt.date(2026, 2, 24))
+        self.assertLess(session_close, candidate.publicly_available_at)  # confirms this really is after-hours
+        comparison = compute_benchmark_b_repricings(
+            run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
+            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            as_of=_EVALUATION_AS_OF,
+        )
+        rep = comparison.repricings[0].event_repricing
+        self.assertEqual(rep.event_session_date, dt.date(2026, 2, 25))
+
+    def test_fiscal_and_repricing_anchor_remain_distinct_fields(self) -> None:
+        # ChangeCandidate.event_time itself is never modified by this
+        # module -- only which field Benchmark B passes to RepricingEngine
+        # changes. Both concepts stay visible, separately, on the output.
+        bundle = new_repricing_bundle()
+        run_result = self.results["CASE-MERCK-SUCCESS"]
+        candidate = self._change_candidates_for("CASE-MERCK-SUCCESS").get("CASE-MERCK-SUCCESS-1")
+        self.assertEqual(candidate.event_time, utc(2025, 12, 31))  # untouched
+        comparison = compute_benchmark_b_repricings(
+            run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
+            repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
+            as_of=_EVALUATION_AS_OF,
+        )
+        repricing = comparison.repricings[0]
+        self.assertEqual(repricing.underlying_fact_effective_at, candidate.event_time)
+        self.assertEqual(repricing.repricing_anchor_at, candidate.publicly_available_at)
 
     def test_real_dow_candidate_gets_a_genuine_non_null_repricing_vector(self) -> None:
         bundle = new_repricing_bundle()
@@ -196,6 +245,9 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         )
         self.assertEqual(len(comparison.repricings), 1)
         repricing = comparison.repricings[0]
+        # DOW's two timestamps already coincide -- this anchor correction
+        # changes nothing about its own real result.
+        self.assertEqual(repricing.underlying_fact_effective_at, repricing.repricing_anchor_at)
         rep = repricing.event_repricing
         self.assertIsNotNone(rep)
         self.assertEqual(rep.event_session_date, dt.date(2026, 1, 29))
@@ -308,7 +360,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         # never leaks a not-yet-visible future price into an earlier query.
         bundle = new_repricing_bundle()
         run_result = self.results["CASE-MERCK-SUCCESS"]
-        early_as_of = bundle["trading_calendar"].session_close_at(dt.date(2026, 1, 2))  # the +1 session's own close -- before +5 (2026-01-08)
+        early_as_of = bundle["trading_calendar"].session_close_at(dt.date(2026, 2, 26))  # the +1 session's own close -- before +5 (2026-03-04)
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
             repricing_engine=bundle["engine"], real_world_ticker_by_security_id=_REAL_WORLD_TICKERS,
@@ -338,15 +390,15 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         from investment_engine.repricing.prices import PriceObservation
 
         bundle = new_repricing_bundle()
-        existing_doc_id = "HIST-MARKET-QUOTE-MRK-2025-12-31"
+        existing_doc_id = f"HIST-MARKET-QUOTE-MRK-2026-02-25-{_INGESTED_AT.isoformat()}"
         self.assertIsNotNone(bundle["documents"].get_version(existing_doc_id))
         conflicting = PriceObservation(
-            observation_id="HIST-MARKET-PRICE-MRK-2025-12-31-UNADJUSTED-DUPLICATE",
-            security_id="MRK", trading_date=dt.date(2025, 12, 31), close_price=103.131317,
+            observation_id="HIST-MARKET-PRICE-MRK-2026-02-25-UNADJUSTED-DUPLICATE",
+            security_id="MRK", trading_date=dt.date(2026, 2, 25), close_price=122.459999,
             adjustment_basis=PriceAdjustmentBasis.UNADJUSTED,
-            publicly_available_at=bundle["trading_calendar"].session_close_at(dt.date(2025, 12, 31)),
+            publicly_available_at=bundle["trading_calendar"].session_close_at(dt.date(2026, 2, 25)),
             ingested_at=_INGESTED_AT, recorded_at=_INGESTED_AT,
-            claim_id="MRK-2025-12-31-ALT-CLAIM",
+            claim_id="MRK-2026-02-25-ALT-CLAIM",
             source_id=existing_doc_id,
         )
         bundle["prices"].add(conflicting)
@@ -375,14 +427,16 @@ class BenchmarkBRepricingInvariantTests(unittest.TestCase):
     def test_has_real_world_mapping_false_requires_none_event_repricing(self) -> None:
         with self.assertRaises(ValueError):
             BenchmarkBRepricing(
-                candidate_id="C-1", company_id="CO", security_id="SEC-1", event_time=utc(2026, 1, 1),
+                candidate_id="C-1", company_id="CO", security_id="SEC-1",
+                underlying_fact_effective_at=utc(2026, 1, 1), repricing_anchor_at=utc(2026, 1, 2),
                 has_real_world_security_mapping=False, event_repricing="not-none",
             )
 
     def test_has_real_world_mapping_true_requires_non_none_event_repricing(self) -> None:
         with self.assertRaises(ValueError):
             BenchmarkBRepricing(
-                candidate_id="C-1", company_id="CO", security_id="SEC-1", event_time=utc(2026, 1, 1),
+                candidate_id="C-1", company_id="CO", security_id="SEC-1",
+                underlying_fact_effective_at=utc(2026, 1, 1), repricing_anchor_at=utc(2026, 1, 2),
                 has_real_world_security_mapping=True, event_repricing=None,
             )
 

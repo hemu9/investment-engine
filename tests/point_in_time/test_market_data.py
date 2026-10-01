@@ -33,17 +33,27 @@ period lengths demonstrate:
     guessed."
 
 MRK/DOW/SPY `_HISTORICAL_*` fixtures below are real, trimmed Yahoo
-Finance chart-endpoint historical daily bars (`timestamp`/`close`/
-`adjclose`), fetched directly from query1.finance.yahoo.com and
-reproduced verbatim (values/dates unmodified, only truncated to the
-real trading days these tests need) -- the Benchmark B price-data
-foundation's own real evidence: MRK/DOW bracket
-`CASE-MERCK-SUCCESS-1`'s/`CASE-DOW-NARRATIVE-NUANCE-1`'s real
-`ChangeCandidate.event_time` windows, and SPY (the market benchmark)
-genuinely has no bar on 2026-01-19 (a real US market holiday, Martin
-Luther King Jr. Day) -- left in deliberately as real evidence that a
-calendar built from this series reflects actual trading sessions, not a
-naive weekday count.
+Finance chart-endpoint historical daily bars (`timestamp`/`close`,
+fetched directly from query1.finance.yahoo.com and reproduced verbatim
+(values/dates unmodified, only truncated to the real trading days these
+tests need) -- the Benchmark B price-data foundation's own real
+evidence. **Corrected (independent review, found real): MRK's window now
+brackets `CASE-MERCK-SUCCESS-1`'s real public-disclosure instant
+(`ChangeCandidate.publicly_available_at`=2026-02-24T21:15:30Z, the real
+10-K filing), not its fiscal `event_time` (2025-12-31)** -- §22's own
+repricing anchor is public availability, never the underlying fact's
+effective date; see `evaluation/benchmark_b.py`'s own corrected module
+docstring. DOW's window is unchanged (its two timestamps already
+coincide). A couple of real MRK `adjclose` values are also kept
+(`MRK_HISTORICAL_ADJCLOSE_SAMPLE`) solely to prove, by a real, concrete
+numeric divergence, that the historical-bars producer reads `close` --
+never `adjclose` (see that producer's own corrected docstring for why
+`adjclose`, fetched today, is a look-ahead-contaminated FACT claim, even
+though the derived RETURN ratio is usually numerically fine). SPY (the
+market benchmark, spanning both MRK's and DOW's windows) genuinely has
+no bar on 2026-01-19 (a real US market holiday, Martin Luther King Jr.
+Day) -- left in deliberately as real evidence that a calendar built from
+this series reflects actual trading sessions, not a naive weekday count.
 """
 
 from __future__ import annotations
@@ -439,24 +449,32 @@ class PriceQuoteIngestionTests(unittest.TestCase):
 
 
 # --- Real, trimmed Yahoo Finance historical chart-endpoint bars (see module docstring) ---
+# MRK's window now brackets the real 2026-02-24/25 disclosure (corrected
+# anchor), not the old 2025-12-31 fiscal-date window.
 
-MRK_HISTORICAL_TIMESTAMPS = [1766413800, 1766500200, 1766586600, 1766759400, 1767018600, 1767105000, 1767191400, 1767364200, 1767623400, 1767709800, 1767796200, 1767882600, 1767969000, 1768228200, 1768314600, 1768401000, 1768487400, 1768573800, 1768919400]
-MRK_HISTORICAL_ADJCLOSE = [102.602242, 102.915779, 104.297249, 104.620583, 104.463821, 103.915138, 103.131317, 104.297249, 105.267242, 106.66832, 106.40377, 108.745438, 108.294746, 106.98185, 106.070656, 108.765038, 108.725853, 106.629135, 107.236588]
-MRK_HISTORICAL_CLOSE = [104.720001, 105.040001, 106.449997, 106.779999, 106.620003, 106.059998, 105.260002, 106.449997, 107.440002, 108.870003, 108.599998, 110.989998, 110.529999, 109.190002, 108.260002, 111.010002, 110.970001, 108.830002, 109.449997]
+MRK_HISTORICAL_TIMESTAMPS = [1771338600, 1771425000, 1771511400, 1771597800, 1771857000, 1771943400, 1772029800, 1772116200, 1772202600, 1772461800, 1772548200, 1772634600, 1772721000, 1772807400, 1773063000, 1773149400]
+MRK_HISTORICAL_CLOSE = [121.57, 121.660004, 121.860001, 122.260002, 123.82, 123.93, 122.459999, 119.300003, 123.82, 121.410004, 119.830002, 120.279999, 116.07, 115.790001, 117.110001, 117.089996]
+# Real adjclose for 2026-02-24/25 only, used solely to prove the producer
+# reads `close`, never `adjclose` -- a real, concrete divergence (MRK's
+# later real dividends, ex-dates 2026-03-16/06-15/09-15, each $0.85,
+# already retroactively reduce these two fetched-today adjclose values).
+MRK_HISTORICAL_ADJCLOSE_SAMPLE = {
+    dt.date(2026, 2, 24): 121.423759,
+    dt.date(2026, 2, 25): 119.983482,
+}
 
 DOW_HISTORICAL_TIMESTAMPS = [1769005800, 1769092200, 1769178600, 1769437800, 1769524200, 1769610600, 1769697000, 1769783400, 1770042600, 1770129000, 1770215400, 1770301800, 1770388200, 1770647400, 1770733800, 1770820200, 1770906600, 1770993000]
-DOW_HISTORICAL_ADJCLOSE = [27.475958, 27.398588, 27.321217, 27.253519, 26.895683, 26.866671, 26.267056, 26.64423, 27.930504, 29.487574, 31.33478, 29.593956, 30.735161, 31.025301, 32.495323, 32.882175, 31.576557, 31.421818]
 DOW_HISTORICAL_CLOSE = [28.41, 28.33, 28.25, 28.18, 27.809999, 27.780001, 27.16, 27.549999, 28.879999, 30.49, 32.400002, 30.6, 31.780001, 32.080002, 33.599998, 34.0, 32.650002, 32.490002]
 
-# SPY (market benchmark) spans the union of the MRK and DOW windows above
-# -- it also doubles as the real session calendar's own source series
-# (see trading_calendar.py's own warning against inferring a calendar
-# from one single, possibly gap-prone security).
-SPY_HISTORICAL_TIMESTAMPS = [1766413800, 1766500200, 1766586600, 1766759400, 1767018600, 1767105000, 1767191400, 1767364200, 1767623400, 1767709800, 1767796200, 1767882600, 1767969000, 1768228200, 1768314600, 1768401000, 1768487400, 1768573800, 1768919400, 1769005800, 1769092200, 1769178600, 1769437800, 1769524200, 1769610600, 1769697000, 1769783400, 1770042600, 1770129000, 1770215400, 1770301800, 1770388200, 1770647400, 1770733800, 1770820200, 1770906600, 1770993000]
-SPY_HISTORICAL_ADJCLOSE = [679.522522, 682.628174, 685.02948, 684.960022, 682.519043, 681.685608, 676.63501, 677.875305, 682.390015, 686.448364, 684.235657, 684.166199, 688.690857, 689.7724, 688.393188, 685.009644, 686.875061, 686.2995, 672.328613, 680.088074, 683.64032, 683.888306, 687.361206, 690.099792, 690.030334, 688.661072, 686.607117, 690.020508, 684.186035, 680.871948, 672.368347, 685.267578, 688.571838, 686.75592, 686.597229, 675.990112, 676.466309]
+# SPY (market benchmark) spans the union of the DOW and (corrected) MRK
+# windows above -- it also doubles as the real session calendar's own
+# source series (see trading_calendar.py's own warning against inferring
+# a calendar from one single, possibly gap-prone security).
+SPY_HISTORICAL_TIMESTAMPS = [1769005800, 1769092200, 1769178600, 1769437800, 1769524200, 1769610600, 1769697000, 1769783400, 1770042600, 1770129000, 1770215400, 1770301800, 1770388200, 1770647400, 1770733800, 1770820200, 1770906600, 1770993000, 1771338600, 1771425000, 1771511400, 1771597800, 1771857000, 1771943400, 1772029800, 1772116200, 1772202600, 1772461800, 1772548200, 1772634600, 1772721000, 1772807400, 1773063000, 1773149400]
+SPY_HISTORICAL_CLOSE = [685.400024, 688.97998, 689.22998, 692.72998, 695.48999, 695.419983, 694.039978, 691.969971, 695.409973, 689.530029, 686.190002, 677.619995, 690.619995, 693.950012, 692.119995, 691.960022, 681.27002, 681.75, 682.849976, 686.289978, 684.47998, 689.429993, 682.390015, 687.349976, 693.150024, 689.299988, 685.98999, 686.380005, 680.330017, 685.130005, 681.309998, 672.380005, 678.27002, 677.179993]
 
 
-def _historical_quote_response(timestamps, closes, adjcloses):
+def _historical_quote_response(timestamps, closes, adjcloses=None):
     return {
         "chart": {
             "result": [
@@ -464,7 +482,7 @@ def _historical_quote_response(timestamps, closes, adjcloses):
                     "timestamp": timestamps,
                     "indicators": {
                         "quote": [{"close": closes}],
-                        "adjclose": [{"adjclose": adjcloses}],
+                        "adjclose": [{"adjclose": adjcloses if adjcloses is not None else closes}],
                     },
                 }
             ]
@@ -477,24 +495,51 @@ class HistoricalDailyBarsTests(unittest.TestCase):
     -- the Benchmark B price-data foundation. Real MRK/SPY bars (see
     module docstring); dates/values are the real, unmodified series."""
 
-    def test_real_adjclose_bars_become_split_and_dividend_adjusted_observations(self) -> None:
+    def test_real_close_bars_become_split_adjusted_only_observations(self) -> None:
         bundle = _new_bundle()
         sessions = [dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date() for t in MRK_HISTORICAL_TIMESTAMPS]
         calendar = ExplicitTradingCalendar(sessions, dt.time(21, 0))
-        response = _historical_quote_response(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE, MRK_HISTORICAL_ADJCLOSE)
+        response = _historical_quote_response(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE)
         produced = price_observations_from_historical_bars(
             response, security_id="MRK", documents=bundle["documents"], prices=bundle["prices"],
             trading_calendar=calendar, ingested_at=utc(2026, 9, 30), recorded_at=utc(2026, 9, 30),
             source_locator="https://query1.finance.yahoo.com/v8/finance/chart/MRK",
         )
         self.assertEqual(len(produced), len(MRK_HISTORICAL_TIMESTAMPS))
-        dec31 = next(o for o in produced if o.trading_date == dt.date(2025, 12, 31))
-        self.assertAlmostEqual(dec31.close_price, 103.131317, places=5)
-        self.assertEqual(dec31.adjustment_basis, PriceAdjustmentBasis.SPLIT_AND_DIVIDEND_ADJUSTED)
-        # The real adjclose, not the real close -- the two genuinely
-        # differ (MRK pays real dividends), proving this path reads the
-        # dividend-backed-out field, never the split-only one.
-        self.assertNotAlmostEqual(dec31.close_price, 105.260002, places=2)
+        feb24 = next(o for o in produced if o.trading_date == dt.date(2026, 2, 24))
+        self.assertAlmostEqual(feb24.close_price, 123.93, places=4)
+        self.assertEqual(feb24.adjustment_basis, PriceAdjustmentBasis.SPLIT_ADJUSTED_ONLY)
+        self.assertNotEqual(feb24.adjustment_basis, PriceAdjustmentBasis.SPLIT_AND_DIVIDEND_ADJUSTED)
+
+    def test_reads_close_never_adjclose_even_when_the_response_has_both(self) -> None:
+        # Correction (independent review, found real): the producer
+        # previously read `adjclose`, which -- fetched today -- is
+        # retroactively rescaled for dividends paid between the historical
+        # date and today, a real look-ahead-contaminated FACT claim (see
+        # this producer's own corrected docstring). It now reads `close`
+        # only. Real, concrete divergence: MRK's real adjclose for
+        # 2026-02-24/25 differs from `close` by ~$2.50 (three real
+        # subsequent $0.85 dividends already baked in) -- if this
+        # function ever again reads `adjclose`, this test catches it.
+        bundle = _new_bundle()
+        sessions = [dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date() for t in MRK_HISTORICAL_TIMESTAMPS]
+        calendar = ExplicitTradingCalendar(sessions, dt.time(21, 0))
+        adjcloses = [
+            MRK_HISTORICAL_ADJCLOSE_SAMPLE.get(dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date(), c)
+            for t, c in zip(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE)
+        ]
+        response = _historical_quote_response(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE, adjcloses)
+        produced = price_observations_from_historical_bars(
+            response, security_id="MRK", documents=bundle["documents"], prices=bundle["prices"],
+            trading_calendar=calendar, ingested_at=utc(2026, 9, 30), recorded_at=utc(2026, 9, 30),
+            source_locator="https://query1.finance.yahoo.com/v8/finance/chart/MRK",
+        )
+        feb24 = next(o for o in produced if o.trading_date == dt.date(2026, 2, 24))
+        feb25 = next(o for o in produced if o.trading_date == dt.date(2026, 2, 25))
+        self.assertAlmostEqual(feb24.close_price, 123.93, places=4)
+        self.assertAlmostEqual(feb25.close_price, 122.459999, places=4)
+        self.assertNotAlmostEqual(feb24.close_price, MRK_HISTORICAL_ADJCLOSE_SAMPLE[dt.date(2026, 2, 24)], places=1)
+        self.assertNotAlmostEqual(feb25.close_price, MRK_HISTORICAL_ADJCLOSE_SAMPLE[dt.date(2026, 2, 25)], places=1)
 
     def test_publicly_available_at_is_the_real_sessions_own_close_not_ingestion_time(self) -> None:
         # Central PIT-correctness property (RESEARCH_AS_OF semantics):
@@ -507,24 +552,24 @@ class HistoricalDailyBarsTests(unittest.TestCase):
         bundle = _new_bundle()
         sessions = [dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date() for t in MRK_HISTORICAL_TIMESTAMPS]
         calendar = ExplicitTradingCalendar(sessions, dt.time(21, 0))
-        response = _historical_quote_response(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE, MRK_HISTORICAL_ADJCLOSE)
+        response = _historical_quote_response(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE)
         ingestion_time = utc(2026, 9, 30, 12, 0)
         produced = price_observations_from_historical_bars(
             response, security_id="MRK", documents=bundle["documents"], prices=bundle["prices"],
             trading_calendar=calendar, ingested_at=ingestion_time, recorded_at=ingestion_time,
             source_locator="https://query1.finance.yahoo.com/v8/finance/chart/MRK",
         )
-        dec31 = next(o for o in produced if o.trading_date == dt.date(2025, 12, 31))
-        self.assertEqual(dec31.publicly_available_at, calendar.session_close_at(dt.date(2025, 12, 31)))
-        self.assertNotEqual(dec31.publicly_available_at, ingestion_time)
-        self.assertEqual(dec31.ingested_at, ingestion_time)
-        self.assertEqual(dec31.recorded_at, ingestion_time)
+        feb24 = next(o for o in produced if o.trading_date == dt.date(2026, 2, 24))
+        self.assertEqual(feb24.publicly_available_at, calendar.session_close_at(dt.date(2026, 2, 24)))
+        self.assertNotEqual(feb24.publicly_available_at, ingestion_time)
+        self.assertEqual(feb24.ingested_at, ingestion_time)
+        self.assertEqual(feb24.recorded_at, ingestion_time)
 
     def test_replay_is_idempotent(self) -> None:
         bundle = _new_bundle()
         sessions = [dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date() for t in MRK_HISTORICAL_TIMESTAMPS]
         calendar = ExplicitTradingCalendar(sessions, dt.time(21, 0))
-        response = _historical_quote_response(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE, MRK_HISTORICAL_ADJCLOSE)
+        response = _historical_quote_response(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE)
         kwargs = dict(
             security_id="MRK", documents=bundle["documents"], prices=bundle["prices"], trading_calendar=calendar,
             ingested_at=utc(2026, 9, 30), recorded_at=utc(2026, 9, 30),
@@ -533,15 +578,14 @@ class HistoricalDailyBarsTests(unittest.TestCase):
         first = price_observations_from_historical_bars(response, **kwargs)
         self.assertEqual(len(first), len(MRK_HISTORICAL_TIMESTAMPS))
         second = price_observations_from_historical_bars(response, **kwargs)
-        self.assertEqual(second, ())  # every bar already present: a safe no-op, never a duplicate-id error
+        self.assertEqual(second, ())  # every bar already present with an identical value: a true no-op
 
-    def test_a_null_adjclose_bar_is_skipped_never_fabricated(self) -> None:
+    def test_a_null_close_bar_is_skipped_never_fabricated(self) -> None:
         bundle = _new_bundle()
         timestamps = [int(utc(2026, 1, 2, 15, 0).timestamp()), int(utc(2026, 1, 3, 15, 0).timestamp())]
         closes = [106.45, None]
-        adjcloses = [104.297249, None]
         calendar = ExplicitTradingCalendar([dt.date(2026, 1, 2), dt.date(2026, 1, 3)], dt.time(21, 0))
-        response = _historical_quote_response(timestamps, closes, adjcloses)
+        response = _historical_quote_response(timestamps, closes)
         produced = price_observations_from_historical_bars(
             response, security_id="MRK", documents=bundle["documents"], prices=bundle["prices"],
             trading_calendar=calendar, ingested_at=utc(2026, 9, 30), recorded_at=utc(2026, 9, 30),
@@ -551,15 +595,98 @@ class HistoricalDailyBarsTests(unittest.TestCase):
         self.assertEqual(produced[0].trading_date, dt.date(2026, 1, 2))
 
     def test_trading_sessions_from_historical_bars_reflects_real_calendar_gaps(self) -> None:
-        # SPY's own real series has no bar on 2026-01-19 (MLK Day) despite
-        # it falling on a weekday -- proving the extracted session set is
-        # the real trading calendar, not every weekday in range.
-        response = _historical_quote_response(SPY_HISTORICAL_TIMESTAMPS, SPY_HISTORICAL_ADJCLOSE, SPY_HISTORICAL_ADJCLOSE)
+        # SPY's own real series has no bar on 2026-02-16 (a real US market
+        # holiday, Presidents Day) despite it falling on a weekday --
+        # proving the extracted session set is the real trading calendar,
+        # not every weekday in range.
+        response = _historical_quote_response(SPY_HISTORICAL_TIMESTAMPS, SPY_HISTORICAL_CLOSE)
         sessions = trading_sessions_from_historical_bars(response)
-        self.assertNotIn(dt.date(2026, 1, 19), sessions)
-        self.assertIn(dt.date(2026, 1, 16), sessions)
-        self.assertIn(dt.date(2026, 1, 20), sessions)
+        self.assertNotIn(dt.date(2026, 2, 16), sessions)
+        self.assertIn(dt.date(2026, 2, 13), sessions)
+        self.assertIn(dt.date(2026, 2, 17), sessions)
         self.assertEqual(sessions, tuple(sorted(sessions)))
+
+    def test_a_revised_provider_value_is_recorded_not_silently_swallowed(self) -> None:
+        # Correction (independent review, found real): the previous
+        # version's (security_id, trading_date)-only observation_id made
+        # a later call with a CHANGED value for an already-recorded date
+        # silently no-op, discarding the revision. A genuine revision must
+        # instead be recorded as a NEW, independent observation sharing
+        # the original's claim_id -- never overwritten, never dropped.
+        bundle = _new_bundle()
+        calendar = ExplicitTradingCalendar([dt.date(2026, 2, 24), dt.date(2026, 2, 25)], dt.time(21, 0))
+        first_ts = int(utc(2026, 2, 24, 15, 0).timestamp())
+        first_response = _historical_quote_response([first_ts], [123.93])
+        original_ingested_at = utc(2026, 9, 30)
+        first = price_observations_from_historical_bars(
+            first_response, security_id="MRK", documents=bundle["documents"], prices=bundle["prices"],
+            trading_calendar=calendar, ingested_at=original_ingested_at, recorded_at=original_ingested_at,
+            source_locator="https://query1.finance.yahoo.com/v8/finance/chart/MRK",
+        )
+        self.assertEqual(len(first), 1)
+        original = first[0]
+        self.assertEqual(original.publicly_available_at, calendar.session_close_at(dt.date(2026, 2, 24)))
+
+        # A later re-ingestion with a GENUINELY CHANGED provider value for
+        # the exact same trading_date (e.g. a provider correction).
+        revised_ingested_at = utc(2026, 10, 15)
+        revised_response = _historical_quote_response([first_ts], [124.50])
+        second = price_observations_from_historical_bars(
+            revised_response, security_id="MRK", documents=bundle["documents"], prices=bundle["prices"],
+            trading_calendar=calendar, ingested_at=revised_ingested_at, recorded_at=revised_ingested_at,
+            source_locator="https://query1.finance.yahoo.com/v8/finance/chart/MRK",
+        )
+        self.assertEqual(len(second), 1)
+        revision = second[0]
+
+        # The original observation is still there, immutable and
+        # unmutated -- never overwritten, never deleted.
+        self.assertIs(bundle["prices"].get(original.observation_id), original)
+        self.assertEqual(original.close_price, 123.93)
+
+        # The revision is a genuinely NEW, independent record...
+        self.assertNotEqual(revision.observation_id, original.observation_id)
+        self.assertEqual(revision.close_price, 124.50)
+        # ...sharing the SAME claim lineage as the original (a correction,
+        # not an unrelated independent claim)...
+        self.assertEqual(revision.claim_id, original.claim_id)
+        # ...and honestly dated to when the REVISED figure became known
+        # (now), never retroactively claimed as knowable at the original
+        # historical close.
+        self.assertEqual(revision.publicly_available_at, revised_ingested_at)
+        self.assertNotEqual(revision.publicly_available_at, original.publicly_available_at)
+
+        # RESEARCH_AS_OF resolves to the version that was ACTUALLY visible
+        # at each as_of -- the original between the two ingestions, the
+        # revision afterward -- never the other way around.
+        mid_window_as_of = utc(2026, 10, 1)
+        visible_before_revision = bundle["prices"].research_as_of("MRK", mid_window_as_of)
+        self.assertEqual(len(visible_before_revision), 1)
+        self.assertEqual(visible_before_revision[0].close_price, 123.93)
+
+        visible_after_revision = bundle["prices"].research_as_of("MRK", utc(2026, 11, 1))
+        self.assertEqual(len(visible_after_revision), 1)
+        self.assertEqual(visible_after_revision[0].close_price, 124.50)
+
+    def test_an_identical_revalue_on_replay_is_a_true_no_op(self) -> None:
+        # The flip side of the revision test: re-running with the SAME
+        # value for an already-recorded date must still be a safe no-op
+        # (never a spurious "revision" of an unchanged fact).
+        bundle = _new_bundle()
+        calendar = ExplicitTradingCalendar([dt.date(2026, 2, 24)], dt.time(21, 0))
+        ts = int(utc(2026, 2, 24, 15, 0).timestamp())
+        kwargs = dict(
+            security_id="MRK", documents=bundle["documents"], prices=bundle["prices"], trading_calendar=calendar,
+            source_locator="https://query1.finance.yahoo.com/v8/finance/chart/MRK",
+        )
+        first = price_observations_from_historical_bars(
+            _historical_quote_response([ts], [123.93]), ingested_at=utc(2026, 9, 30), recorded_at=utc(2026, 9, 30), **kwargs
+        )
+        self.assertEqual(len(first), 1)
+        second = price_observations_from_historical_bars(
+            _historical_quote_response([ts], [123.93]), ingested_at=utc(2026, 10, 15), recorded_at=utc(2026, 10, 15), **kwargs
+        )
+        self.assertEqual(second, ())
 
 
 if __name__ == "__main__":
