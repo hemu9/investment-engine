@@ -27,6 +27,12 @@ from investment_engine.evaluation.benchmark_a import (
     compare_benchmark_a_across_cases,
     compare_benchmark_a_to_full_engine,
 )
+from investment_engine.evaluation.benchmark_b import (
+    BenchmarkBComparison,
+    BenchmarkBRepricing,
+    compute_benchmark_b_repricings,
+    compute_benchmark_b_repricings_across_cases,
+)
 from investment_engine.evaluation.validation_selection import (
     ManifestPopulationMember,
     ValidationSelectionDraw,
@@ -66,6 +72,10 @@ __all__ = [
     "compare_benchmark_a_across_cases",
     "change_candidate_enrichment",
     "case_research_outputs",
+    "BenchmarkBComparison",
+    "BenchmarkBRepricing",
+    "compute_benchmark_b_repricings",
+    "compute_benchmark_b_repricings_across_cases",
     "ManifestPopulationMember",
     "ValidationSelectionSample",
     "ValidationSelectionDraw",

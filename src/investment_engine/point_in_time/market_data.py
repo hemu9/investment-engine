@@ -90,6 +90,7 @@ from investment_engine.point_in_time.metrics import (
 from investment_engine.point_in_time.temporal import require_timezone_aware
 from investment_engine.repricing.prices import PriceObservation, PriceObservationRepository
 from investment_engine.repricing.enums import PriceAdjustmentBasis
+from investment_engine.repricing.trading_calendar import TradingCalendar
 
 __all__ = [
     "SEC_USER_AGENT",
@@ -105,6 +106,9 @@ __all__ = [
     "metric_observations_from_xbrl_facts",
     "fetch_recent_quote",
     "price_observation_from_recent_quote",
+    "fetch_historical_daily_bars",
+    "trading_sessions_from_historical_bars",
+    "price_observations_from_historical_bars",
 ]
 
 # A descriptive User-Agent is required by SEC's own access policy for
@@ -644,3 +648,278 @@ def price_observation_from_recent_quote(
     )
     prices.add(observation)
     return observation
+
+
+# --------------------------------------------------------------------
+# Historical daily bars -> PriceObservation (Benchmark B foundation)
+# --------------------------------------------------------------------
+
+
+def fetch_historical_daily_bars(ticker: str, *, period1: int, period2: int) -> dict:
+    """Thin, real network fetch of a historical daily-bar series from the
+    SAME Yahoo Finance public chart endpoint `fetch_recent_quote()` uses,
+    over an explicit, caller-supplied `[period1, period2)` Unix-second
+    window -- never a `range=` window relative to whenever this function
+    happens to run, so a backfill over a fixed historical window is
+    exactly reproducible regardless of when it is executed. No
+    transformation happens here; `price_observations_from_historical_bars()`
+    decides which bars are usable and on what adjustment basis."""
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?period1={period1}&period2={period2}&interval=1d"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def trading_sessions_from_historical_bars(quote_response: dict) -> tuple[dt.date, ...]:
+    """Extracts the real set of genuinely-traded session dates from an
+    already-fetched historical bar series (any bar with a non-null
+    `close`), for building an `ExplicitTradingCalendar`.
+
+    Callers should derive the calendar from a broad, highly liquid,
+    rarely-halted instrument (e.g. a market-index ETF such as the
+    security used as `market_benchmark_security_id`) rather than from the
+    specific security being evaluated -- trading_calendar.py's own module
+    docstring: session identity must never be inferred solely from
+    whatever dates happen to have a price observation for ONE particular
+    security, since a trading halt or data gap in that one series would
+    then silently change what "the next session" or "5 sessions later"
+    means for every candidate anchored to it."""
+    result = quote_response.get("chart", {}).get("result")
+    if not result:
+        return ()
+    series = result[0]
+    timestamps = series.get("timestamp") or []
+    quote = series.get("indicators", {}).get("quote", [{}])[0]
+    closes = quote.get("close") or []
+    sessions = {
+        dt.datetime.fromtimestamp(ts, tz=dt.timezone.utc).date()
+        for i, ts in enumerate(timestamps)
+        if i < len(closes) and closes[i] is not None
+    }
+    return tuple(sorted(sessions))
+
+
+def price_observations_from_historical_bars(
+    quote_response: dict,
+    *,
+    security_id: str,
+    documents: SourceDocumentRepository,
+    prices: PriceObservationRepository,
+    trading_calendar: TradingCalendar,
+    ingested_at: dt.datetime,
+    recorded_at: dt.datetime,
+    source_locator: str,
+    split_history_verified: bool,
+) -> tuple[PriceObservation, ...]:
+    """Produces one real `PriceObservation` per genuinely-traded daily bar
+    in an already-fetched historical quote series, using the provider's
+    own `close` field, tagged `PriceAdjustmentBasis.SPLIT_ADJUSTED_ONLY`.
+
+    **Correction (independent review, found real): this function
+    previously read `adjclose` and tagged `SPLIT_AND_DIVIDEND_ADJUSTED`.**
+    That was wrong for a FACT record, for a reason distinct from whether
+    the resulting RETURN RATIO is numerically correct (it usually is --
+    see below): `adjclose`, fetched today, is retroactively rescaled for
+    every dividend paid between the historical date and today, so the
+    EXACT LEVEL fetched today was not itself knowable at the historical
+    close `publicly_available_at` claimed -- a real instance of
+    "turning an uncertain/future-dependent value into a stored fact"
+    (CLAUDE.md). Unlike a pure split adjustment (a single multiplicative
+    factor applied uniformly to the whole pre-split series, which cancels
+    exactly in a same-series ratio with nothing else to distinguish it
+    from the raw ratio), a dividend adjustment accrues DIFFERENTLY per
+    historical bar depending on how many ex-dividend dates have occurred
+    between THAT bar and "now" -- so the claim embedded in the level
+    itself, not merely the derived ratio, is what was dishonest.
+
+    `close` has the SAME category of look-ahead property with respect to
+    SPLITS that `price_observation_from_recent_quote()`'s own docstring
+    already established (retroactively rescaled for every split since the
+    historical date) -- this function does not relabel that risk away;
+    it tags `close`-derived observations `SPLIT_ADJUSTED_ONLY`
+    unconditionally, the conservative, general-purpose truth about this
+    field regardless of whether any split actually occurred for a given
+    security/window (this module makes no per-security assumption about
+    split history). `SPLIT_ADJUSTED_ONLY` is one of the two bases
+    `repricing_engine.py`'s own `_SUITABLE_ADJUSTMENT_BASES` already
+    accepts for return computation -- no new basis, no `RepricingEngine`
+    change. A return window containing a real ex-dividend date will show
+    the mechanical ex-dividend drop as part of the measured move (a known,
+    disclosed limitation of this basis, not a fabrication); callers
+    evaluating a specific candidate should check whether a dividend record
+    date fell inside its own event-to-+5-session window.
+
+    **Split-history safety (independent review, found real): a current
+    `close` fetched today can be retroactively rescaled by a stock split
+    that occurred AFTER the historical bar, same as `adjclose` was for
+    dividends above -- `SPLIT_ADJUSTED_ONLY` correctly names what the
+    FIELD is, but does not by itself establish that THIS bar's exact
+    fetched value is safe to backdate to the historical close.** Per
+    CLAUDE.md ("do not substitute fabricated values... never turn an
+    uncertain inference into a stored fact"), this function refuses to
+    assume no later split occurred. `split_history_verified` is a
+    required, caller-supplied assertion (no default -- mirrors
+    `RepricingEngine`'s own `overlapping_event_reference_ids`/
+    `session_state_is_normal` pattern: never inferred by this module,
+    always explicit): the caller affirmatively states they have
+    independently verified (e.g. a real `events=splits` query against the
+    provider) that this security underwent ZERO stock splits from before
+    the earliest bar in this call through AT LEAST `ingested_at` -- i.e.
+    through the actual acquisition cutoff, not merely within whatever
+    narrower window a consumer happens to use later. When `True`, a FRESH
+    bar (see revision handling below) gets
+    `publicly_available_at=trading_calendar.session_close_at(trading_date)`
+    -- the honest historical-availability claim. When `False` (or the
+    caller cannot make this assertion), every bar -- fresh or revised --
+    gets `publicly_available_at=ingested_at`: conservatively "only known
+    now", never a retroactive historical claim this function cannot
+    verify. This module does not build a split-history acquisition
+    subsystem; it only refuses to fabricate the guarantee silently.
+
+    `publicly_available_at` for a FRESH, split-history-verified bar is the
+    real trading session's own close instant
+    (`trading_calendar.session_close_at`), never `ingested_at`/the fetch
+    time -- for a genuine historical backfill, the real-world
+    public-availability moment of a trading day's close IS that trading
+    day's close; using fetch time here unconditionally (correct for
+    `price_observation_from_recent_quote()`'s own near-real-time use case,
+    where fetch time and true availability nearly coincide) would make
+    every `RESEARCH_AS_OF` query at a historical `as_of` see nothing at
+    all. `point_in_time.temporal.validate_temporal_fields` explicitly
+    anticipates and allows this exact shape ("a legitimate historical
+    backfill has publicly_available_at far in the past and
+    ingested_at/recorded_at far in the future").
+
+    **Revision handling (independent review, found real): a provider's
+    historical value for a given `(security_id, trading_date)` can
+    genuinely change between two calls of this function (e.g. a
+    corporate-action rescale applied after the first ingestion, or a
+    provider data correction).** The previous version's idempotency check
+    was keyed on a (security_id, trading_date)-only `observation_id`, so a
+    later call with a CHANGED value for an already-recorded date would
+    silently no-op (`prices.get(observation_id) is not None`) rather than
+    represent the revision -- discarding real information, never a safe
+    no-op. This function now keys each bar's identity on a STABLE
+    `claim_id` (`f"HIST-MARKET-PRICE-{security_id}-{trading_date}"`) and
+    compares the newly-fetched value against whatever this function's own
+    lineage already has on record for that claim, via
+    `prices.research_as_of(security_id, ingested_at)`:
+
+      - identical value under the SAME claim_id -> true no-op, skipped;
+      - DIFFERENT value under the SAME claim_id -> a genuine revision:
+        recorded as a NEW `PriceObservation` sharing the same `claim_id`
+        (never overwriting or discarding the earlier one -- immutable,
+        append-only, exactly `PriceObservation`'s own documented
+        "independently sourced... might disagree... both must remain
+        visible" discipline), but with `publicly_available_at=ingested_at`
+        (now, regardless of `split_history_verified`) -- the REVISED
+        figure only became knowable at re-ingestion time, not retroactively
+        at the original close. `resolve_current_per_key`'s own "latest
+        qualifying timestamp wins" rule then makes the revision the
+        correctly-visible value for any `as_of` at or after `ingested_at`,
+        while the original value remains correctly visible for any
+        earlier historical `as_of` -- no explicit `superseded_*` field
+        needs to be set for this to work;
+      - a DIFFERENT, unrelated `claim_id` already covering this date
+        (never produced by this function) -> untouched and never
+        consulted at all. **Correction (independent review, found real):
+        a prior version looked up "the existing observation for this
+        date" by `trading_date` ALONE across ALL of `research_as_of`'s
+        results, which could silently select an unrelated provider's
+        independent claim for the same date (`PriceObservationRepository`
+        explicitly permits several) INSTEAD of this function's own
+        lineage, corrupting both idempotency and revision detection.**
+        The lookup now filters to observations whose OWN `claim_id`
+        already equals this function's own deterministic scheme for
+        their OWN `trading_date` BEFORE indexing by date -- an unrelated
+        claim can therefore never occupy this function's own per-date
+        slot, regardless of how many independent claims exist for that
+        date or what order `research_as_of` happens to return them in.
+
+    Returns the observations actually produced (fresh inserts and real
+    revisions alike), in trading-date order; a true no-op bar contributes
+    nothing to the returned tuple."""
+    result = quote_response.get("chart", {}).get("result")
+    if not result:
+        return ()
+    series = result[0]
+    timestamps = series.get("timestamp") or []
+    quote_series = series.get("indicators", {}).get("quote") or [{}]
+    closes = quote_series[0].get("close") or []
+    if not timestamps or not closes:
+        return ()
+
+    def _own_claim_id(trading_date: dt.date) -> str:
+        return f"HIST-MARKET-PRICE-{security_id}-{trading_date.isoformat()}"
+
+    # Filtered to THIS function's own lineage (own claim_id for its own
+    # trading_date) before indexing by date -- an unrelated independent
+    # claim for the same date can never occupy a slot here (see the
+    # revision-handling docstring section above).
+    existing_own_lineage_by_date: dict[dt.date, PriceObservation] = {
+        obs.trading_date: obs
+        for obs in prices.research_as_of(security_id, ingested_at)
+        if obs.claim_id == _own_claim_id(obs.trading_date)
+    }
+
+    produced: list[PriceObservation] = []
+    for i, ts in enumerate(timestamps):
+        if i >= len(closes) or closes[i] is None:
+            continue
+        trading_date = dt.datetime.fromtimestamp(ts, tz=dt.timezone.utc).date()
+        close_price = float(closes[i])
+        claim_id = _own_claim_id(trading_date)
+
+        existing = existing_own_lineage_by_date.get(trading_date)
+        is_revision = existing is not None
+        if is_revision and existing.close_price == close_price:
+            continue  # true no-op: identical value already recorded under this lineage
+
+        publicly_available_at = (
+            ingested_at if (is_revision or not split_history_verified)
+            else trading_calendar.session_close_at(trading_date)
+        )
+        observation_id = f"{claim_id}-{ingested_at.isoformat()}"
+        if prices.get(observation_id) is not None:
+            continue  # this exact (security, date, ingestion run) already produced
+
+        doc_id = f"HIST-MARKET-QUOTE-{security_id}-{trading_date.isoformat()}-{ingested_at.isoformat()}"
+        if documents.get_version(doc_id) is None:
+            revision_note = (
+                f" (revision of an earlier recorded value {existing.close_price!r} under the same claim)"
+                if is_revision else ""
+            )
+            raw = RawDocumentContent(
+                f"Historical daily close bar for {security_id} on "
+                f"{trading_date.isoformat()}: close={close_price!r}{revision_note} "
+                f"(source series fetched from {source_locator})"
+            )
+            documents.add(
+                SourceDocument(
+                    document_version_id=doc_id,
+                    source_id=doc_id,
+                    source_type="PROVIDER_FEED",
+                    document_location=source_locator,
+                    raw_content=raw,
+                    content_hash=raw.content_hash(),
+                    publicly_available_at=publicly_available_at,
+                    ingested_at=ingested_at,
+                    recorded_at=recorded_at,
+                )
+            )
+
+        observation = PriceObservation(
+            observation_id=observation_id,
+            security_id=security_id,
+            trading_date=trading_date,
+            close_price=close_price,
+            adjustment_basis=PriceAdjustmentBasis.SPLIT_ADJUSTED_ONLY,
+            publicly_available_at=publicly_available_at,
+            ingested_at=ingested_at,
+            recorded_at=recorded_at,
+            claim_id=claim_id,
+            source_id=doc_id,
+        )
+        prices.add(observation)
+        produced.append(observation)
+    return tuple(produced)

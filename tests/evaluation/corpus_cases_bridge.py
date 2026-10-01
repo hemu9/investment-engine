@@ -92,10 +92,14 @@ def _dow_extraction_fn(raw_content):
     ]}
 
 
-def build_bridge_variant_cases():
-    """Returns `[(case, run_result), ...]` for the 3 bridge-enabled
-    variants, each independently comparable to its original counterpart
-    in `corpus_cases.build_corpus()`'s own, unmodified results."""
+def _build_bridge_variant_cases() -> tuple:
+    """Returns `(results, bundle)`; `results` is `[(case, run_result), ...]`
+    for the 3 bridge-enabled variants, each independently comparable to
+    its original counterpart in `corpus_cases.build_corpus()`'s own,
+    unmodified results. `build_bridge_variant_cases()` below returns only
+    `results` (its existing, depended-upon public contract, unchanged);
+    `build_bridge_variant_cases_with_bundle()` returns both, mirroring
+    `corpus_cases.build_corpus_with_bundle()`."""
     bundle = new_daily_engine_bundle()
     load_corpus_v1(bundle["documents"], bundle["chunks"], recorded_at=_CORPUS_RECORDED_AT)
     dates = _real_doc_dates()
@@ -203,7 +207,19 @@ def build_bridge_variant_cases():
         materiality_rule=ten_percent_materiality_rule,
     )))
 
+    return results, bundle
+
+
+def build_bridge_variant_cases():
+    results, _bundle = _build_bridge_variant_cases()
     return results
+
+
+def build_bridge_variant_cases_with_bundle() -> tuple:
+    """`(results, bundle)` -- same 3 `(case, run_result)` tuples
+    `build_bridge_variant_cases()` returns, plus the shared bundle dict
+    (notably `bundle["change_candidates"]`) from the SAME run."""
+    return _build_bridge_variant_cases()
 
 
 _REFERENCE_JUDGMENTS_AND_OUTCOME_NOTES = (
