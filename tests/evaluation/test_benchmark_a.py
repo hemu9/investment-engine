@@ -16,6 +16,7 @@ import unittest
 from investment_engine.change_discovery import CandidateStatus, ChangeFamily
 from investment_engine.evaluation import (
     BenchmarkAComparison,
+    CaseEvidenceProvenance,
     CaseResearchOutputs,
     ChangeCandidateEnrichment,
     EvaluationPartition,
@@ -27,7 +28,14 @@ from investment_engine.evaluation import (
     compare_benchmark_a_to_full_engine,
     run_historical_case,
 )
-from investment_engine.orchestration.daily_engine import ChangeDiscoveryOutcome, ChangeDiscoveryRequest, RequestOutcomeStatus
+from investment_engine.forecasts import EventResolutionStatus
+from investment_engine.orchestration.daily_engine import (
+    ChangeDiscoveryOutcome,
+    ChangeDiscoveryRequest,
+    ExpectedEventResolutionOutcomeRecord,
+    ExpectedEventResolutionRequest,
+    RequestOutcomeStatus,
+)
 from investment_engine.point_in_time.temporal import AsOfMode
 from investment_engine.thesis_watch.attention_queue import AttentionQueueItem, AttentionSeverity
 from investment_engine.thesis_watch.daily_brief import ContextClaimRelationship, DailyAttentionBrief, DailyAttentionItem, OpenResearchItem, RenderedContextClaim
@@ -83,6 +91,7 @@ def _real_merck_run_result(evaluation_date):
         evaluation_date=evaluation_date, methodology_version="methodology_v2.4",
         thesis_version_id="TV-MERCK-PIT", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT, is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
     )
     return run_historical_case(
         case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date,
@@ -96,6 +105,21 @@ def _promoted_outcome(candidate_id: str) -> ChangeDiscoveryOutcome:
         request=ChangeDiscoveryRequest(company_id="C", security_id="S", metric_id="REVENUE", change_family=ChangeFamily.DEMAND),
         outcome=RequestOutcomeStatus.CREATED, candidate_id=candidate_id, candidate_status=CandidateStatus.PROMOTED,
         thesis_watch_evaluation_ids=(), failure_category=None, failure_message=None,
+    )
+
+
+def _expected_event_resolution_outcome(signal_id: str) -> ExpectedEventResolutionOutcomeRecord:
+    """An outcome THIS run's own expected-event-resolution stage reports,
+    whose evaluation id matches `_attention_item(EXPECTED_EVENT, signal_id)`'s
+    own `thesis_watch_evaluation_ids` -- i.e. the expected-event signal is
+    attributable to this run (benchmark_a.py's audit H2 correction)."""
+    return ExpectedEventResolutionOutcomeRecord(
+        request=ExpectedEventResolutionRequest(
+            resolution_id=f"RES-{signal_id}", expected_event_id=signal_id, result=EventResolutionStatus.OCCURRED,
+            rationale="test fixture resolution", company_id="C", security_id="S",
+        ),
+        outcome=RequestOutcomeStatus.CREATED, resolution_id=f"RES-{signal_id}", effective_status=None,
+        thesis_watch_evaluation_ids=(f"{signal_id}-TW",), failure_category=None, failure_message=None,
     )
 
 
@@ -163,15 +187,18 @@ def _empty_brief() -> DailyAttentionBrief:
     )
 
 
-def _with_change_discovery_and_brief(base_run_result, *, change_discovery_outcomes, brief):
+def _with_change_discovery_and_brief(base_run_result, *, change_discovery_outcomes, brief, expected_event_resolution_outcomes=()):
     """Takes a real `HistoricalCaseRunResult` from the corpus (already
     valid, already carrying a real `input_bundle`) and surgically
-    replaces only the two fields Benchmark A/the comparison actually
-    read -- avoids needing to hand-construct a `DailyEngineInputBundle`
-    from scratch for pure comparison-logic tests that have nothing to do
-    with acquisition."""
+    replaces only the fields Benchmark A/the comparison actually read --
+    avoids needing to hand-construct a `DailyEngineInputBundle` from
+    scratch for pure comparison-logic tests that have nothing to do with
+    acquisition. `expected_event_resolution_outcomes` is what makes an
+    EXPECTED_EVENT brief item attributable to THIS run (audit H2); left
+    empty, such an item is earlier state carried forward."""
     new_run_result = dataclasses.replace(
         base_run_result.run_result, change_discovery_outcomes=change_discovery_outcomes, daily_attention_brief=brief,
+        expected_event_resolution_outcomes=expected_event_resolution_outcomes,
     )
     return dataclasses.replace(base_run_result, run_result=new_run_result)
 
@@ -237,14 +264,49 @@ class ComparisonCategoryTests(unittest.TestCase):
                 unresolved_trigger_items=(
                     _attention_item(ThesisWatchSignalType.CHANGE_CANDIDATE, "CAND-BOTH"),
                     _attention_item(ThesisWatchSignalType.EXPECTED_EVENT, "EVT-ENGINE-ONLY"),
+                    _attention_item(ThesisWatchSignalType.CHANGE_CANDIDATE, "CAND-FROM-AN-EARLIER-RUN"),
                 ),
             ),
+            expected_event_resolution_outcomes=(_expected_event_resolution_outcome("EVT-ENGINE-ONLY"),),
         )
         cmp = compare_benchmark_a_to_full_engine(run_result)
         self.assertEqual(cmp.surfaced_by_both_ids, ("CAND-BOTH",))
         self.assertEqual(cmp.benchmark_a_only_ids, ("CAND-A-ONLY",))
         self.assertEqual(cmp.full_engine_only_signal_ids, ("EVT-ENGINE-ONLY",))
+        self.assertEqual(cmp.carried_forward_signal_ids, ("CAND-FROM-AN-EARLIER-RUN",))
         self.assertFalse(cmp.neither_surfaced_anything)
+
+    def test_brief_signal_not_attributable_to_this_run_is_carried_forward_not_full_engine_only(self) -> None:
+        # Audit H2: a CHANGE_CANDIDATE item this run's own Change Discovery
+        # stage did not produce, and an EXPECTED_EVENT item no outcome of
+        # this run reports, are both earlier state -- reported, never
+        # credited to the full engine as this run's own signal.
+        run_result = _with_change_discovery_and_brief(
+            self._base,
+            change_discovery_outcomes=(),
+            brief=dataclasses.replace(
+                _empty_brief(),
+                unresolved_trigger_items=(
+                    _attention_item(ThesisWatchSignalType.CHANGE_CANDIDATE, "CAND-OLD"),
+                    _attention_item(ThesisWatchSignalType.EXPECTED_EVENT, "EVT-OLD"),
+                ),
+            ),
+        )
+        cmp = compare_benchmark_a_to_full_engine(run_result)
+        self.assertEqual(cmp.full_engine_only_signal_ids, ())
+        self.assertEqual(cmp.surfaced_by_both_ids, ())
+        self.assertEqual(cmp.carried_forward_signal_ids, ("CAND-OLD", "EVT-OLD"))
+        # The brief was not empty, so this is never reported as "nothing surfaced".
+        self.assertFalse(cmp.neither_surfaced_anything)
+
+    def test_carried_forward_overlapping_this_runs_ids_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            BenchmarkAComparison(
+                case_id="C", partition=EvaluationPartition.DEVELOPMENT,
+                benchmark_a_candidate_ids=("X",), surfaced_by_both_ids=("X",), benchmark_a_only_ids=(),
+                full_engine_only_signal_ids=(), carried_forward_signal_ids=("X",),
+                evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
+            )
 
     def test_neither_system_surfaces_anything(self) -> None:
         run_result = _with_change_discovery_and_brief(self._base, change_discovery_outcomes=(), brief=_empty_brief())
@@ -278,6 +340,105 @@ class PitReplayTests(unittest.TestCase):
         self.assertNotEqual(benchmark_a_promoted_candidate_ids(after), ())
 
 
+class SameTemporalUnitTests(unittest.TestCase):
+    """Audit H2 regression, end to end through the real pipeline: Benchmark
+    A (this run's own promotions) and the full engine must be compared
+    over the SAME run. The brief is a current-state derivation, so an
+    earlier run's unresolved promotion legitimately stays in every later
+    brief for the same company -- it must be reported as carried forward,
+    never credited to the full engine as a later run's own signal."""
+
+    _REQUEST = ChangeDiscoveryRequest(company_id="CO-1", security_id="SEC-1", metric_id="REVENUE", change_family=ChangeFamily.DEMAND)
+
+    @staticmethod
+    def _bundle():
+        from tests.orchestration.fixtures import seed_two_quarters
+
+        bundle = new_daily_engine_bundle()
+        thesis, _ = build_grounded_thesis_version(
+            bundle, "TV-1", grounding_metric_id="REVENUE", grounding_change_family=ChangeFamily.DEMAND,
+            as_of=utc(2025, 1, 10), company_id="CO-1", security_id="SEC-1",
+        )
+        seed_two_quarters(
+            bundle, metric_id="REVENUE", company_id="CO-1", q1_value=100.0, q2_value=150.0,
+            q1_at=utc(2025, 2, 1), q2_at=utc(2025, 5, 1),
+        )
+        return bundle, thesis
+
+    @staticmethod
+    def _case(case_id, evaluation_date):
+        return HistoricalEvaluationCase(
+            case_id=case_id, company_id="CO-1", security_id="SEC-1", evaluation_date=evaluation_date,
+            methodology_version="methodology_v2.4", thesis_version_id="TV-1", human_decision_id=None,
+            partition=EvaluationPartition.DEVELOPMENT, is_real_historical_thesis=False,
+            evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
+        )
+
+    def _run_t1(self, bundle):
+        return run_historical_case(
+            self._case("T1", utc(2025, 5, 2)), repos=repos_from_bundle(bundle), recorded_at=utc(2025, 5, 2),
+            additional_change_discovery_requests=(self._REQUEST,), materiality_rule=ten_percent_materiality_rule,
+        )
+
+    def test_an_earlier_runs_unresolved_promotion_is_never_full_engine_only_on_a_later_no_op_run(self) -> None:
+        bundle, _ = self._bundle()
+        t1 = compare_benchmark_a_to_full_engine(self._run_t1(bundle))
+        self.assertEqual(t1.benchmark_a_candidate_ids, ("T1-1",))
+        self.assertEqual(t1.surfaced_by_both_ids, ("T1-1",))
+
+        # T2: same company, nothing new at all.
+        t2_result = run_historical_case(self._case("T2", utc(2025, 6, 1)), repos=repos_from_bundle(bundle), recorded_at=utc(2025, 6, 1))
+        # The engine's own state is untouched -- T1-1 genuinely remains in T2's cumulative brief ...
+        t2_brief = t2_result.run_result.daily_attention_brief
+        self.assertIn("T1-1", {i.queue_item.signal_id for i in t2_brief.unresolved_trigger_items})
+        # ... but it is NOT a T2 full-engine signal (pre-fix: full_engine_only_signal_ids == ("T1-1",)).
+        t2 = compare_benchmark_a_to_full_engine(t2_result)
+        self.assertEqual(t2.benchmark_a_candidate_ids, ())
+        self.assertNotIn("T1-1", t2.full_engine_only_signal_ids)
+        self.assertNotIn("T1-1", t2.surfaced_by_both_ids)
+        self.assertEqual(t2.full_engine_only_signal_ids, ())
+        # It stays explicitly visible as carried-forward state, never silently dropped.
+        self.assertEqual(t1.carried_forward_signal_ids, ())
+        self.assertEqual(t2.carried_forward_signal_ids, ("T1-1",))
+        self.assertFalse(t2.neither_surfaced_anything)  # the brief is not empty -- nothing hidden
+
+    def test_a_later_run_re_promoting_the_same_change_compares_only_its_own_candidate(self) -> None:
+        bundle, _ = self._bundle()
+        self._run_t1(bundle)
+        t2 = compare_benchmark_a_to_full_engine(run_historical_case(
+            self._case("T2", utc(2025, 6, 1)), repos=repos_from_bundle(bundle), recorded_at=utc(2025, 6, 1),
+            additional_change_discovery_requests=(self._REQUEST,), materiality_rule=ten_percent_materiality_rule,
+        ))
+        self.assertEqual(t2.benchmark_a_candidate_ids, ("T2-1",))
+        self.assertEqual(t2.surfaced_by_both_ids, ("T2-1",))
+        self.assertEqual(t2.full_engine_only_signal_ids, ())
+        self.assertEqual(t2.carried_forward_signal_ids, ("T1-1",))
+
+    def test_a_later_runs_own_expected_event_signal_is_still_full_engine_only(self) -> None:
+        import tests.thesis_watch.attention_queue_fixtures as fx
+        from tests.orchestration.fixtures import add_fact_claim
+
+        bundle, thesis = self._bundle()
+        fx.make_expected_event(
+            bundle, "EVT-1", scenario_set_id=thesis.scenario_set_id, company_id="CO-1", security_id="SEC-1",
+            as_of=utc(2025, 1, 15), expected_date=utc(2025, 6, 1),
+        )
+        add_fact_claim(bundle, "CLAIM-1", "DOC-1", "Confirmed.", publicly_available_at=utc(2025, 6, 5), company_id="CO-1", security_id="SEC-1")
+        self._run_t1(bundle)
+        t2 = compare_benchmark_a_to_full_engine(run_historical_case(
+            self._case("T2", utc(2025, 6, 6)), repos=repos_from_bundle(bundle), recorded_at=utc(2025, 6, 6),
+            expected_event_resolution_requests=(ExpectedEventResolutionRequest(
+                resolution_id="RES-1", expected_event_id="EVT-1", result=EventResolutionStatus.OCCURRED,
+                rationale="Confirmed.", company_id="CO-1", security_id="SEC-1", evidence_claim_ids=("CLAIM-1",),
+            ),),
+        ))
+        # The full engine's own, genuinely-new T2 signal is still credited to it ...
+        self.assertEqual(t2.full_engine_only_signal_ids, ("RES-1-EVENT",))
+        # ... while T1's promotion stays carried forward, never re-credited.
+        self.assertEqual(t2.carried_forward_signal_ids, ("T1-1",))
+        self.assertEqual(t2.benchmark_a_candidate_ids, ())
+
+
 class PartitionInvariantTests(unittest.TestCase):
     def test_mixed_partitions_are_rejected(self) -> None:
         base_case, base_result = build_corpus()[2]
@@ -301,7 +462,10 @@ class NoScoringFieldTests(unittest.TestCase):
             self.assertFalse(any(forbidden in name for name in field_names), f"found a {forbidden!r}-like field: {field_names}")
         self.assertEqual(
             field_names,
-            {"case_id", "partition", "benchmark_a_candidate_ids", "surfaced_by_both_ids", "benchmark_a_only_ids", "full_engine_only_signal_ids"},
+            {
+                "case_id", "partition", "benchmark_a_candidate_ids", "surfaced_by_both_ids", "benchmark_a_only_ids",
+                "full_engine_only_signal_ids", "carried_forward_signal_ids", "evidence_provenance",
+            },
         )
 
 
@@ -474,11 +638,15 @@ class ExpectedEventRemainsFullEngineOnlyTests(unittest.TestCase):
     def test_expected_event_signal_is_not_converted_into_benchmark_a(self) -> None:
         base = build_corpus()[2][1]
         brief = dataclasses.replace(_empty_brief(), unresolved_trigger_items=(_attention_item(ThesisWatchSignalType.EXPECTED_EVENT, "EVT-1"),))
-        run_result = _with_change_discovery_and_brief(base, change_discovery_outcomes=(), brief=brief)
+        run_result = _with_change_discovery_and_brief(
+            base, change_discovery_outcomes=(), brief=brief,
+            expected_event_resolution_outcomes=(_expected_event_resolution_outcome("EVT-1"),),
+        )
         cmp = compare_benchmark_a_to_full_engine(run_result)
         self.assertEqual(cmp.benchmark_a_candidate_ids, ())
         self.assertEqual(cmp.full_engine_only_signal_ids, ("EVT-1",))
         self.assertEqual(cmp.surfaced_by_both_ids, ())
+        self.assertEqual(cmp.carried_forward_signal_ids, ())
 
 
 class ExistingComparisonUnchangedTests(unittest.TestCase):
@@ -487,10 +655,16 @@ class ExistingComparisonUnchangedTests(unittest.TestCase):
     the enrichment layer alongside it."""
 
     def test_benchmark_a_comparison_fields_are_unchanged(self) -> None:
+        # Extended deliberately by the audit H2 (carried_forward_signal_ids) and H3
+        # (evidence_provenance) corrections -- every pre-existing field keeps its
+        # name and position.
         field_names = tuple(f.name for f in dataclasses.fields(BenchmarkAComparison))
         self.assertEqual(
             field_names,
-            ("case_id", "partition", "benchmark_a_candidate_ids", "surfaced_by_both_ids", "benchmark_a_only_ids", "full_engine_only_signal_ids"),
+            (
+                "case_id", "partition", "benchmark_a_candidate_ids", "surfaced_by_both_ids", "benchmark_a_only_ids",
+                "full_engine_only_signal_ids", "carried_forward_signal_ids", "evidence_provenance",
+            ),
         )
 
     def test_all_13_cases_still_run_and_produce_the_same_filtering_result(self) -> None:
@@ -499,6 +673,54 @@ class ExistingComparisonUnchangedTests(unittest.TestCase):
         self.assertEqual(sum(len(c.benchmark_a_only_ids) for c in comparisons), 0)
         self.assertEqual(sum(len(c.full_engine_only_signal_ids) for c in comparisons), 0)
         self.assertEqual(len([c for c in comparisons if c.neither_surfaced_anything]), 8)
+
+
+class EvidenceProvenanceSurvivesTests(unittest.TestCase):
+    """Audit H3: whether a comparison rests on synthetic/fixture-authored
+    inputs must survive onto Benchmark A's own output -- read off the
+    case, never defaulted."""
+
+    def test_every_development_comparison_states_its_synthetic_or_fixture_derived_basis(self) -> None:
+        results = [r for _, r in build_corpus()] + [r for _, r in build_bridge_variant_cases()]
+        comparisons = compare_benchmark_a_across_cases(results)
+        self.assertEqual(len(comparisons), 13)
+        for comparison in comparisons:
+            self.assertIs(comparison.evidence_provenance, CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED, comparison.case_id)
+        # In particular, every case that promotes anything at all:
+        promoting = {c.case_id for c in comparisons if c.benchmark_a_candidate_ids}
+        self.assertEqual(
+            promoting,
+            {"CASE-MERCK-SUCCESS", "CASE-DOW-NARRATIVE-NUANCE", "CASE-HON-BACKLOG-GAP-BRIDGE",
+             "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-DOW-PRICING-BRIDGE"},
+        )
+
+    def test_provenance_is_copied_from_the_case_not_defaulted(self) -> None:
+        base = build_corpus()[2][1]
+        genuine_case = dataclasses.replace(
+            base.case, is_real_historical_thesis=True, evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL,
+        )
+        genuine = compare_benchmark_a_to_full_engine(dataclasses.replace(base, case=genuine_case))
+        synthetic = compare_benchmark_a_to_full_engine(base)
+        self.assertIs(genuine.evidence_provenance, CaseEvidenceProvenance.GENUINE_HISTORICAL)
+        self.assertIs(synthetic.evidence_provenance, CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
+
+    def test_enrichment_and_research_outputs_carry_the_cases_provenance(self) -> None:
+        # The remaining Benchmark A outputs never shed the label either.
+        results = dict(build_bridge_variant_cases())
+        run_result = next(r for c, r in results.items() if c.case_id == "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2")
+        comparison = compare_benchmark_a_to_full_engine(run_result)
+        self.assertEqual(comparison.surfaced_by_both_ids, ("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1",))
+        enrichment = change_candidate_enrichment(run_result, comparison.surfaced_by_both_ids[0])
+        self.assertIs(enrichment.evidence_provenance, CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
+        self.assertIs(case_research_outputs(run_result).evidence_provenance, CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
+
+    def test_comparison_rejects_a_missing_or_non_enum_provenance(self) -> None:
+        with self.assertRaises(ValueError):
+            BenchmarkAComparison(
+                case_id="C", partition=EvaluationPartition.DEVELOPMENT, benchmark_a_candidate_ids=(),
+                surfaced_by_both_ids=(), benchmark_a_only_ids=(), full_engine_only_signal_ids=(),
+                carried_forward_signal_ids=(), evidence_provenance=None,
+            )
 
 
 class PartitionAndPitStillHoldTests(unittest.TestCase):

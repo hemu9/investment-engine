@@ -6,14 +6,25 @@ regression benchmark and is never mutated or re-labeled here. Each
 bridge variant reuses the exact same real evaluation_date/company/
 document as its original counterpart; the only difference is that
 `quantitative_development_extraction_fn` is now wired in. See the final
-report for the side-by-side before/after metrics this produces."""
+report for the side-by-side before/after metrics this produces.
+
+All 4 cases are `CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED`
+(independent audit H3): every current-period value below comes from a
+curated, hardcoded extraction function (a human paired each figure with its
+verbatim quote -- quote presence is verified, the pairing is not
+engine-produced), every thesis is synthetic, and HON/DOW additionally use a
+synthetic prior-period baseline. `bridge_security_mapping.EvidenceRealismStatus`
+still reports, separately and correctly, whether each comparison's SOURCE
+DOCUMENTS are real (e.g. MCD-T2's `FULLY_REAL`) -- that narrower,
+document-level statement never makes the case itself genuine historical
+evidence."""
 
 from __future__ import annotations
 
 import datetime as dt
 
 from investment_engine.change_discovery import ChangeFamily
-from investment_engine.evaluation import EvaluationPartition, HistoricalEvaluationCase, run_historical_case
+from investment_engine.evaluation import CaseEvidenceProvenance, EvaluationPartition, HistoricalEvaluationCase, run_historical_case
 from investment_engine.orchestration.daily_engine import ChangeDiscoveryRequest
 
 from tests.evaluation.corpus_cases import _CORPUS_RECORDED_AT, _early_copy, _real_doc_dates
@@ -125,6 +136,7 @@ def _build_bridge_variant_cases() -> tuple:
         thesis_version_id="TV-HON-BRIDGE", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # synthetic ORDERS baseline + curated hardcoded extraction + synthetic thesis
     )
     results.append((case_hon, run_historical_case(
         case_hon, repos=repos_from_bundle(bundle), recorded_at=case_hon.evaluation_date,
@@ -149,6 +161,7 @@ def _build_bridge_variant_cases() -> tuple:
         thesis_version_id="TV-MCD-BRIDGE", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # curated hardcoded extraction + synthetic thesis
     )
     results.append((case_mcd_t1, run_historical_case(
         case_mcd_t1, repos=repos_from_bundle(bundle), recorded_at=case_mcd_t1.evaluation_date,
@@ -163,6 +176,7 @@ def _build_bridge_variant_cases() -> tuple:
         thesis_version_id="TV-MCD-BRIDGE", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # curated hardcoded extraction (of two real figures) + synthetic thesis
     )
     results.append((case_mcd_t2, run_historical_case(
         case_mcd_t2, repos=repos_from_bundle(bundle), recorded_at=case_mcd_t2.evaluation_date,
@@ -198,6 +212,7 @@ def _build_bridge_variant_cases() -> tuple:
         thesis_version_id="TV-DOW-PRICING-BRIDGE", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # synthetic PRICING baseline + curated hardcoded extraction + synthetic thesis
     )
     results.append((case_dow, run_historical_case(
         case_dow, repos=repos_from_bundle(bundle), recorded_at=case_dow.evaluation_date,

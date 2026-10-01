@@ -3,10 +3,17 @@
 `CASE-DOW-PRICING-BRIDGE-1`) attached to real HON/MCD/DOW market data via
 their own evidence-grounded `BridgeCandidateSecurityMapping` (see
 `test_bridge_security_mapping.py`), reusing every existing Benchmark B
-safeguard unmodified: repricing anchor = `ChangeCandidate.publicly_available_at`,
-cutoff = `case.evaluation_date`, verified split history through the
-actual acquisition cutoff, no future-session leakage, stable revision
-lineage, no fabricated sector data, no threshold, no filtering.
+safeguard unmodified: repricing anchor = the verified issuer-primary-
+disclosure instant (independent audit H1 -- for these three candidates,
+whose own evidence document IS the issuer's earnings release, that equals
+`ChangeCandidate.publicly_available_at`), cutoff = `case.evaluation_date`,
+verified split history through the actual acquisition cutoff, no
+future-session leakage, stable revision lineage, no fabricated sector
+data, no threshold, no filtering. Every output row also carries its case's
+`evidence_provenance` (audit H3): all of these candidates rest on curated
+extraction and synthetic theses (HON/DOW also on synthetic baselines), so a
+non-null vector here is real price movement around a real release -- never
+evidence of genuine historical discovery.
 
 **HON's real corporate action (found via this task's own real
 `events=splits` check, reported in the deliverable): a real spin-off/
@@ -49,7 +56,9 @@ import unittest
 
 from investment_engine.evaluation import (
     BridgeCandidateSecurityMapping,
+    CaseEvidenceProvenance,
     EvidenceRealismStatus,
+    RepricingAnchorStatus,
     compute_benchmark_b_repricings,
     construct_bridge_candidate_security_mapping,
 )
@@ -184,18 +193,28 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
             "CASE-HON-BACKLOG-GAP", "CASE-WMT-HUMAN-DECISION", "CASE-MERCK-SUCCESS",
         ) else self.change_candidates_4
 
-    def test_mcd_bridge_t2_gets_a_genuine_non_null_vector_at_its_own_evaluation_date(self) -> None:
+    def test_mcd_bridge_t2_gets_a_non_null_vector_anchored_on_its_verified_release(self) -> None:
         bundle = new_five_candidate_repricing_bundle()
         run_result = self.results["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"]
         self.assertEqual(run_result.case.evaluation_date, utc(2026, 5, 10))
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"),
             repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
+            real_evidence_lookup=real_evidence_source_for_corpus_v1,
         )
         self.assertEqual(len(comparison.repricings), 1)
         repricing = comparison.repricings[0]
         self.assertTrue(repricing.has_real_world_security_mapping)
+        self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.ISSUER_PRIMARY_DISCLOSURE_VERIFIED)
+        self.assertEqual(repricing.repricing_anchor_document_version_id, "MCD-Q1FY2026-EARNINGS_RELEASE")
+        self.assertEqual(repricing.repricing_anchor_at, dt.datetime.fromisoformat("2026-05-07T07:01:19-04:00"))
+        # FULLY_REAL is a document-level statement about the comparison's two
+        # source documents; the case itself still rests on curated extraction
+        # and a synthetic thesis (audit H3) -- both are reported, neither hidden.
+        self.assertIs(repricing.evidence_realism_status, EvidenceRealismStatus.FULLY_REAL)
+        self.assertIs(repricing.evidence_provenance, CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
         rep = repricing.event_repricing
+        self.assertEqual(rep.event_time, repricing.repricing_anchor_at)
         self.assertEqual(rep.event_session_date, dt.date(2026, 5, 7))
         self.assertEqual(rep.prior_session_date, dt.date(2026, 5, 6))
         self.assertEqual(rep.one_day_session_date, dt.date(2026, 5, 8))
@@ -214,8 +233,12 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-DOW-PRICING-BRIDGE"),
             repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
+            real_evidence_lookup=real_evidence_source_for_corpus_v1,
         )
-        rep = comparison.repricings[0].event_repricing
+        repricing = comparison.repricings[0]
+        self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.ISSUER_PRIMARY_DISCLOSURE_VERIFIED)
+        self.assertEqual(repricing.repricing_anchor_document_version_id, "DOW-Q4FY2025-EARNINGS_RELEASE")
+        rep = repricing.event_repricing
         self.assertEqual(rep.event_session_date, dt.date(2026, 1, 29))
         self.assertIsNotNone(rep.event_day_return)
         self.assertIsNotNone(rep.one_day_return)
@@ -230,6 +253,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         original_comparison = compute_benchmark_b_repricings(
             original_run_result, change_candidates=self._change_candidates_for("CASE-DOW-NARRATIVE-NUANCE"),
             repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
+            real_evidence_lookup=real_evidence_source_for_corpus_v1,
         )
         original_rep = original_comparison.repricings[0].event_repricing
         self.assertAlmostEqual(rep.event_day_return, original_rep.event_day_return, places=12)
@@ -249,12 +273,15 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-HON-BACKLOG-GAP-BRIDGE"),
             repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
+            real_evidence_lookup=real_evidence_source_for_corpus_v1,
         )
         self.assertEqual(len(comparison.repricings), 1)
         repricing = comparison.repricings[0]
         # Real security mapping EXISTS (distinct from the "-BRIDGE"
-        # synthetic-only cases, which have none at all) ...
+        # synthetic-only cases, which have none at all), and the anchor is
+        # verified (HON's own earnings release) ...
         self.assertTrue(repricing.has_real_world_security_mapping)
+        self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.ISSUER_PRIMARY_DISCLOSURE_VERIFIED)
         self.assertIsNotNone(repricing.event_repricing)
         rep = repricing.event_repricing
         # ... but the vector is fully UNPRICED: the engine's own
@@ -313,6 +340,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
             comparison = compute_benchmark_b_repricings(
                 run_result, change_candidates=self._change_candidates_for(case_id),
                 repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
+                real_evidence_lookup=real_evidence_source_for_corpus_v1,
             )
             # No candidate is ever dropped/filtered regardless of outcome.
             self.assertEqual(len(comparison.repricings), 1)
@@ -325,6 +353,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         comparison = compute_benchmark_b_repricings(
             run_result, change_candidates=self._change_candidates_for("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"),
             repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings=self.bridge_security_mappings,
+            real_evidence_lookup=real_evidence_source_for_corpus_v1,
         )
         rep = comparison.repricings[0].event_repricing
         self.assertIsNone(rep.sector)
@@ -346,6 +375,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
                 run_result, change_candidates=self._change_candidates_for(case_id),
                 repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS,
                 bridge_security_mappings=self.bridge_security_mappings,
+                real_evidence_lookup=real_evidence_source_for_corpus_v1,
             )
             repricing = comparison.repricings[0]
             mapping = self.bridge_security_mappings[candidate_id]
@@ -357,10 +387,13 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
             if repricing.event_repricing is not None:
                 self.assertEqual(repricing.event_repricing.security_id, mapping.real_world_repricing_security_id)
 
-    def test_identity_mapped_candidates_report_no_evidence_realism_status(self) -> None:
+    def test_identity_mapped_candidates_report_no_bridge_realism_but_carry_case_provenance(self) -> None:
         # MRK/DOW never went through bridge_security_mapping's own
         # evidence-realism characterization at all -- None, never a
-        # guessed or defaulted FULLY_REAL.
+        # guessed or defaulted FULLY_REAL. Correction (independent audit
+        # H3): that None previously left these rows indistinguishable from
+        # genuine evidence; both rows now state, on their own face, that
+        # their case rests on synthetic/fixture-authored inputs.
         bundle = new_five_candidate_repricing_bundle()
         for case_id in ("CASE-MERCK-SUCCESS", "CASE-DOW-NARRATIVE-NUANCE"):
             run_result = self.results[case_id]
@@ -368,9 +401,11 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
                 run_result, change_candidates=self._change_candidates_for(case_id),
                 repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS,
                 bridge_security_mappings=self.bridge_security_mappings,
+                real_evidence_lookup=real_evidence_source_for_corpus_v1,
             )
             repricing = comparison.repricings[0]
             self.assertIsNone(repricing.evidence_realism_status)
+            self.assertIs(repricing.evidence_provenance, CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
             self.assertEqual(repricing.repricing_security_id, repricing.security_id)
 
     def test_evidence_realism_status_matches_the_tasks_own_expected_categories(self) -> None:
@@ -382,6 +417,43 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
             candidate = self.change_candidates_4.get(candidate_id)
             mapping = construct_bridge_candidate_security_mapping(candidate, real_evidence_lookup=real_evidence_source_for_corpus_v1)
             self.assertEqual(mapping.realism_status, expected_status)
+
+    def test_a_genuine_provenance_claim_contradicting_a_synthetic_baseline_mapping_is_refused(self) -> None:
+        # Audit H3: a case cannot claim every input is genuine while its own
+        # candidate's evidence-grounded mapping reports a synthetic prior baseline.
+        import dataclasses
+
+        bundle = new_five_candidate_repricing_bundle()
+        run_result = self.results["CASE-HON-BACKLOG-GAP-BRIDGE"]
+        claimed_genuine = dataclasses.replace(
+            run_result.case, is_real_historical_thesis=True, evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL,
+        )
+        with self.assertRaises(ValueError):
+            compute_benchmark_b_repricings(
+                dataclasses.replace(run_result, case=claimed_genuine),
+                change_candidates=self._change_candidates_for("CASE-HON-BACKLOG-GAP-BRIDGE"),
+                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS,
+                bridge_security_mappings=self.bridge_security_mappings,
+                real_evidence_lookup=real_evidence_source_for_corpus_v1,
+            )
+
+    def test_a_bridge_anchor_must_be_the_mappings_own_verified_current_period_source(self) -> None:
+        # Audit H1: the anchor's source document must be exactly the document
+        # the candidate's own mapping verified -- never a different real release.
+        import dataclasses
+
+        def other_release(source_id):
+            evidence = real_evidence_source_for_corpus_v1(source_id)
+            return None if evidence is None else dataclasses.replace(evidence, source_document_version_id="MCD-Q4FY2025-EARNINGS_RELEASE")
+
+        bundle = new_five_candidate_repricing_bundle()
+        with self.assertRaises(ValueError):
+            compute_benchmark_b_repricings(
+                self.results["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"],
+                change_candidates=self._change_candidates_for("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"),
+                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS,
+                bridge_security_mappings=self.bridge_security_mappings, real_evidence_lookup=other_release,
+            )
 
     def test_corpus_v2_is_never_imported_or_referenced(self) -> None:
         import investment_engine.evaluation.bridge_security_mapping as mapping_module
@@ -450,6 +522,7 @@ class StructuralMappingEnforcementTests(unittest.TestCase):
             compute_benchmark_b_repricings(
                 run_result, change_candidates=self.change_candidates, repricing_engine=bundle["engine"],
                 real_world_identity_security_ids=frozenset(), bridge_security_mappings=mismatched_mappings,
+                real_evidence_lookup=real_evidence_source_for_corpus_v1,
             )
 
     def test_a_mapping_with_a_mismatched_evaluation_security_id_is_rejected(self) -> None:
@@ -472,6 +545,7 @@ class StructuralMappingEnforcementTests(unittest.TestCase):
             compute_benchmark_b_repricings(
                 run_result, change_candidates=self.change_candidates, repricing_engine=bundle["engine"],
                 real_world_identity_security_ids=frozenset(), bridge_security_mappings=mismatched_mappings,
+                real_evidence_lookup=real_evidence_source_for_corpus_v1,
             )
 
 

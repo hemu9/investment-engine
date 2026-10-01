@@ -5,6 +5,7 @@ full architecture, PIT-leakage discipline, and precedent audit."""
 
 from investment_engine.evaluation.historical_case import (
     CapabilityJudgment,
+    CaseEvidenceProvenance,
     CaseFailureRecord,
     EvaluationCapability,
     EvaluationFailureCategory,
@@ -30,11 +31,13 @@ from investment_engine.evaluation.benchmark_a import (
 from investment_engine.evaluation.benchmark_b import (
     BenchmarkBComparison,
     BenchmarkBRepricing,
+    RepricingAnchorStatus,
     compute_benchmark_b_repricings,
     compute_benchmark_b_repricings_across_cases,
 )
 from investment_engine.evaluation.bridge_security_mapping import (
     BridgeCandidateSecurityMapping,
+    DisclosureRole,
     EvidenceRealismStatus,
     RealEvidenceSource,
     construct_bridge_candidate_security_mapping,
@@ -61,6 +64,7 @@ __all__ = [
     "EvaluationCapability",
     "EvaluationFailureCategory",
     "EvaluationPartition",
+    "CaseEvidenceProvenance",
     "HistoricalEvaluationCase",
     "HistoricalCaseRunResult",
     "HistoricalCaseReferenceJudgment",
@@ -80,9 +84,11 @@ __all__ = [
     "case_research_outputs",
     "BenchmarkBComparison",
     "BenchmarkBRepricing",
+    "RepricingAnchorStatus",
     "compute_benchmark_b_repricings",
     "compute_benchmark_b_repricings_across_cases",
     "BridgeCandidateSecurityMapping",
+    "DisclosureRole",
     "EvidenceRealismStatus",
     "RealEvidenceSource",
     "construct_bridge_candidate_security_mapping",

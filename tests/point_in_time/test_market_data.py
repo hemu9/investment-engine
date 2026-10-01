@@ -37,14 +37,18 @@ Finance chart-endpoint historical daily bars (`timestamp`/`close`,
 fetched directly from query1.finance.yahoo.com and reproduced verbatim
 (values/dates unmodified, only truncated to the real trading days these
 tests need) -- the Benchmark B price-data foundation's own real
-evidence. **Corrected (independent review, found real): MRK's window now
-brackets `CASE-MERCK-SUCCESS-1`'s real public-disclosure instant
-(`ChangeCandidate.publicly_available_at`=2026-02-24T21:15:30Z, the real
-10-K filing), not its fiscal `event_time` (2025-12-31)** -- §22's own
-repricing anchor is public availability, never the underlying fact's
-effective date; see `evaluation/benchmark_b.py`'s own corrected module
-docstring. DOW's window is unchanged (its two timestamps already
-coincide). A couple of real MRK `adjclose` values are also kept
+evidence. MRK's window brackets `CASE-MERCK-SUCCESS-1`'s
+`ChangeCandidate.publicly_available_at` (2026-02-24T21:15:30Z, its FY2025
+10-K's EDGAR acceptance), not its fiscal `event_time` (2025-12-31).
+**Correction (independent audit H1):** an earlier version of this
+docstring called that 10-K acceptance the "real public-disclosure
+instant". It is only a latest availability bound -- Merck's FY2025
+earnings release (8-K Item 2.02) was public on 2026-02-03 -- so
+Benchmark B no longer treats it as a market-reaction anchor at all
+(`evaluation/benchmark_b.py`'s module docstring); these MRK bars are kept
+for the price-producer tests below and to prove that no repricing is ever
+computed on that filing session. DOW's window is unchanged (its candidate
+is anchored on its own verified earnings release). A couple of real MRK `adjclose` values are also kept
 (`MRK_HISTORICAL_ADJCLOSE_SAMPLE`) solely to prove, by a real, concrete
 numeric divergence, that the historical-bars producer reads `close` --
 never `adjclose` (see that producer's own corrected docstring for why
@@ -454,8 +458,9 @@ class PriceQuoteIngestionTests(unittest.TestCase):
 
 
 # --- Real, trimmed Yahoo Finance historical chart-endpoint bars (see module docstring) ---
-# MRK's window now brackets the real 2026-02-24/25 disclosure (corrected
-# anchor), not the old 2025-12-31 fiscal-date window.
+# MRK's window brackets the 2026-02-24 10-K acceptance / 2026-02-25 session --
+# a latest-bound filing instant, NOT Merck's FY2025 disclosure (its earnings
+# release was public 2026-02-03; see module docstring, audit H1).
 
 MRK_HISTORICAL_TIMESTAMPS = [1771338600, 1771425000, 1771511400, 1771597800, 1771857000, 1771943400, 1772029800, 1772116200, 1772202600, 1772461800, 1772548200, 1772634600, 1772721000, 1772807400, 1773063000, 1773149400]
 MRK_HISTORICAL_CLOSE = [121.57, 121.660004, 121.860001, 122.260002, 123.82, 123.93, 122.459999, 119.300003, 123.82, 121.410004, 119.830002, 120.279999, 116.07, 115.790001, 117.110001, 117.089996]

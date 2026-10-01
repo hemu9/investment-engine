@@ -6,25 +6,36 @@ DEVELOPMENT-only historical price-data foundation.
 Real price data: MRK/DOW/SPY historical daily `close` bars
 (`PriceAdjustmentBasis.SPLIT_ADJUSTED_ONLY`) from
 `tests.point_in_time.test_market_data`'s own real, trimmed Yahoo Finance
-fixtures (see that module's docstring) -- the SAME real evidence used to
-prove the acceptance bar for this task. No price is fabricated anywhere
-in this file. MRK's window brackets the corrected repricing anchor
-(`ChangeCandidate.publicly_available_at`, the real 2026-02-24 10-K
-disclosure), not the fiscal `event_time` (2025-12-31) an earlier version
-of this module wrongly anchored on.
+fixtures (see that module's docstring). No price is fabricated anywhere in
+this file.
 
-**Correction (independent review, found real): same-cutoff fairness.**
-`compute_benchmark_b_repricings` no longer takes a caller-supplied
-`as_of` -- it is always `run_result.case.evaluation_date`, exactly
-matching the historical boundary Benchmark A and the full engine are
-themselves evaluated at. Under this corrected, real cutoff, BOTH real
-candidates' `five_day_return` is honestly `None`
-(`NO_PRICE_FOR_SESSION`): `CASE-MERCK-SUCCESS`'s own real
-`evaluation_date` (2026-03-01) is before the +5 session's close
-(2026-03-04), and `CASE-DOW-NARRATIVE-NUANCE`'s (2026-02-01) is before
-its own +5 session's close (2026-02-05) -- the acceptance bar still
-holds via `event_day_return`/`one_day_return`/`market_excess_return`,
-all genuinely non-null for both.
+**Correction (independent audit H1): the anchor must be a verified FIRST
+disclosure.** An earlier version of this file asserted that
+`CASE-MERCK-SUCCESS-1` got "a genuine non-null repricing vector" anchored on
+its FY2025 10-K's acceptance (2026-02-24T21:15:30Z), calling that "the real
+10-K filing's own disclosure instant". It was not: Merck's FY2025 earnings
+release (8-K Item 2.02) was public on 2026-02-03, fifteen sessions earlier,
+so that vector measured an unrelated session. The MRK candidate now has NO
+established first-disclosure anchor (its only evidence is the XBRL filing)
+and Benchmark B computes no vector for it -- tested directly below
+(`FirstDisclosureAnchorTests`). `CASE-DOW-NARRATIVE-NUANCE-1`'s evidence
+document IS Dow's own earnings release, so it keeps a vector anchored on
+that release's verified instant. Tests that used MRK only as a vehicle for
+other properties (same-cutoff fairness, basis mismatch, partial vectors)
+now use DOW.
+
+**Provenance (independent audit H3).** Every candidate here rests on
+synthetic/fixture-authored inputs (MRK: synthetic FY2024 baseline; DOW: a
+synthetic baseline and a hand-derived current value), and every output
+row now says so (`evidence_provenance=SYNTHETIC_OR_FIXTURE_DERIVED`). A
+repricing vector here is real price movement around a real event -- never
+evidence that the candidate's own change was a genuine historical
+discovery.
+
+**Same-cutoff fairness (independent review, found real).**
+`compute_benchmark_b_repricings` takes no caller-supplied `as_of` -- it is
+always `run_result.case.evaluation_date`, exactly matching the historical
+boundary Benchmark A and the full engine are themselves evaluated at.
 
 Corpus V2 is never imported, referenced, or touched anywhere in this
 file -- only the existing DEVELOPMENT corpus (`tests.evaluation.corpus_cases`/
@@ -37,8 +48,13 @@ import datetime as dt
 import unittest
 
 from investment_engine.evaluation import (
+    BenchmarkBComparison,
     BenchmarkBRepricing,
+    CaseEvidenceProvenance,
+    DisclosureRole,
     EvaluationPartition,
+    RealEvidenceSource,
+    RepricingAnchorStatus,
     benchmark_a_promoted_candidate_ids,
     compute_benchmark_b_repricings,
     compute_benchmark_b_repricings_across_cases,
@@ -56,6 +72,7 @@ from investment_engine.repricing.trading_calendar import ExplicitTradingCalendar
 
 from tests.evaluation.corpus_cases import build_corpus_with_bundle
 from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases_with_bundle
+from tests.evaluation.fixtures_corpus import real_evidence_source_for_corpus_v1
 from tests.point_in_time.test_market_data import (
     DOW_HISTORICAL_CLOSE,
     DOW_HISTORICAL_TIMESTAMPS,
@@ -141,11 +158,17 @@ def new_repricing_bundle(*, trading_calendar=None):
 
 _REAL_WORLD_IDENTITY_SECURITY_IDS = {"MRK", "DOW"}
 
+_NINE_CASE_IDS = (
+    "CASE-AAPL-FISCAL-CALENDAR", "CASE-SMG-CONCEPT-TRANSITION", "CASE-TRV-SOURCE-MISSING",
+    "CASE-AMGN-QUIET-DAY", "CASE-MCD-COMP-SALES-DECELERATION", "CASE-DOW-NARRATIVE-NUANCE",
+    "CASE-HON-BACKLOG-GAP", "CASE-WMT-HUMAN-DECISION", "CASE-MERCK-SUCCESS",
+)
+_MERCK_10K_ACCEPTED_AT = utc(2026, 2, 24, 21, 15, 30)
+_DOW_Q4_RELEASE_AT = dt.datetime.fromisoformat("2026-01-29T06:09:25-05:00")
 
-class RealCorpusBenchmarkBTests(unittest.TestCase):
-    """Runs Benchmark B against the real, unmodified 13-case DEVELOPMENT
-    corpus -- the same corpus Benchmark A's own `RealCorpusUnchangedTests`
-    locks in."""
+
+class _CorpusFixture(unittest.TestCase):
+    """Shared real-corpus setup: both DEVELOPMENT bundles, built once."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -159,85 +182,45 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         cls.change_candidates_4 = bundle4["change_candidates"]
 
     def _change_candidates_for(self, case_id: str):
-        return self.change_candidates_9 if case_id in (
-            "CASE-AAPL-FISCAL-CALENDAR", "CASE-SMG-CONCEPT-TRANSITION", "CASE-TRV-SOURCE-MISSING",
-            "CASE-AMGN-QUIET-DAY", "CASE-MCD-COMP-SALES-DECELERATION", "CASE-DOW-NARRATIVE-NUANCE",
-            "CASE-HON-BACKLOG-GAP", "CASE-WMT-HUMAN-DECISION", "CASE-MERCK-SUCCESS",
-        ) else self.change_candidates_4
+        return self.change_candidates_9 if case_id in _NINE_CASE_IDS else self.change_candidates_4
+
+    def _compute(self, case_id, *, bundle, run_result=None, real_evidence_lookup=real_evidence_source_for_corpus_v1):
+        return compute_benchmark_b_repricings(
+            run_result or self.results[case_id], change_candidates=self._change_candidates_for(case_id),
+            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS,
+            bridge_security_mappings={}, real_evidence_lookup=real_evidence_lookup,
+        )
+
+
+class RealCorpusBenchmarkBTests(_CorpusFixture):
+    """Runs Benchmark B against the real, unmodified 13-case DEVELOPMENT
+    corpus -- the same corpus Benchmark A's own `RealCorpusUnchangedTests`
+    locks in."""
 
     def test_candidate_identity_matches_benchmark_a_exactly(self) -> None:
         bundle = new_repricing_bundle()
         for case_id, run_result in self.results.items():
-            comparison = compute_benchmark_b_repricings(
-                run_result, change_candidates=self._change_candidates_for(case_id),
-                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-            )
+            comparison = self._compute(case_id, bundle=bundle)
             self.assertEqual(comparison.candidate_ids, benchmark_a_promoted_candidate_ids(run_result))
             self.assertEqual(comparison.case_id, case_id)
 
-    def test_real_merck_candidate_gets_a_genuine_non_null_repricing_vector(self) -> None:
-        bundle = new_repricing_bundle()
-        run_result = self.results["CASE-MERCK-SUCCESS"]
-        self.assertEqual(run_result.case.evaluation_date, utc(2026, 3, 1))
-        comparison = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-        )
-        self.assertEqual(len(comparison.repricings), 1)
-        repricing = comparison.repricings[0]
-        self.assertEqual(repricing.candidate_id, "CASE-MERCK-SUCCESS-1")
-        self.assertTrue(repricing.has_real_world_security_mapping)
-        rep = repricing.event_repricing
-        self.assertIsNotNone(rep)
-        # Corrected anchor (independent review, found real): §22's real
-        # anchor is ChangeCandidate.publicly_available_at (the real 10-K
-        # filing's own disclosure instant, 2026-02-24T21:15:30Z) -- NOT
-        # event_time (the fiscal 2025-12-31 year-end) and NOT
-        # case.evaluation_date (2026-03-01).
-        self.assertEqual(repricing.repricing_anchor_at, utc(2026, 2, 24, 21, 15, 30))
-        self.assertEqual(repricing.underlying_fact_effective_at, utc(2025, 12, 31))
-        self.assertNotEqual(repricing.repricing_anchor_at, repricing.underlying_fact_effective_at)
-        self.assertNotEqual(repricing.repricing_anchor_at, run_result.case.evaluation_date)
-        self.assertEqual(rep.event_time, repricing.repricing_anchor_at)
-        # 2026-02-24T21:15:30Z is AFTER this corpus's ~21:00 UTC session
-        # close -- a genuine after-hours release -- so the event session
-        # is the NEXT real trading day (2026-02-25), never 2026-02-24
-        # itself (whose close already happened before the filing) and
-        # never the (irrelevant) fiscal 2025-12-31 date.
-        self.assertEqual(rep.event_session_date, dt.date(2026, 2, 25))
-        self.assertEqual(rep.prior_session_date, dt.date(2026, 2, 24))
-        self.assertEqual(rep.one_day_session_date, dt.date(2026, 2, 26))
-        self.assertIsNotNone(rep.event_day_return)
-        self.assertIsNotNone(rep.one_day_return)
-        self.assertIsNotNone(rep.market_excess_return)
-        self.assertAlmostEqual(rep.prior_close, 123.93, places=4)
-        self.assertAlmostEqual(rep.event_close, 122.459999, places=4)
-        self.assertEqual(rep.event_reference_id, "CASE-MERCK-SUCCESS-1")
-        # Same-cutoff fairness (independent review, found real): the +5
-        # session's calendar DATE is still computable (pure calendar
-        # arithmetic), but its real evaluation_date (2026-03-01) is
-        # BEFORE that session's own close (2026-03-04) -- the real price
-        # genuinely was not yet knowable at Benchmark A/the full engine's
-        # own historical cutoff, so the return stays honestly None.
-        self.assertEqual(rep.five_day_session_date, dt.date(2026, 3, 4))
-        self.assertIsNone(rep.five_day_return)
-        self.assertEqual(rep.five_day_blocking_reason, RepricingBlockingReason.NO_PRICE_FOR_SESSION)
-
-    def test_real_dow_candidate_gets_a_genuine_non_null_repricing_vector(self) -> None:
+    def test_dow_candidate_is_anchored_on_its_own_verified_earnings_release(self) -> None:
+        # The candidate's own evidence document IS Dow's Q4 FY2025 earnings
+        # release (corpus_v1, a declared issuer primary disclosure), so its
+        # publication instant is a verified first-disclosure anchor.
         bundle = new_repricing_bundle()
         run_result = self.results["CASE-DOW-NARRATIVE-NUANCE"]
         self.assertEqual(run_result.case.evaluation_date, utc(2026, 2, 1))
-        comparison = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-DOW-NARRATIVE-NUANCE"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-        )
+        comparison = self._compute("CASE-DOW-NARRATIVE-NUANCE", bundle=bundle)
         self.assertEqual(len(comparison.repricings), 1)
         repricing = comparison.repricings[0]
-        # DOW's two timestamps already coincide -- this anchor correction
-        # changes nothing about its own real result.
-        self.assertEqual(repricing.underlying_fact_effective_at, repricing.repricing_anchor_at)
+        self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.ISSUER_PRIMARY_DISCLOSURE_VERIFIED)
+        self.assertEqual(repricing.repricing_anchor_at, _DOW_Q4_RELEASE_AT)
+        self.assertEqual(repricing.repricing_anchor_document_version_id, "DOW-Q4FY2025-EARNINGS_RELEASE")
+        self.assertEqual(repricing.candidate_publicly_available_at, _DOW_Q4_RELEASE_AT)
         rep = repricing.event_repricing
         self.assertIsNotNone(rep)
+        self.assertEqual(rep.event_time, repricing.repricing_anchor_at)
         self.assertEqual(rep.event_session_date, dt.date(2026, 1, 29))
         self.assertEqual(rep.prior_session_date, dt.date(2026, 1, 28))
         self.assertEqual(rep.one_day_session_date, dt.date(2026, 1, 30))
@@ -245,114 +228,91 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         self.assertIsNotNone(rep.one_day_return)
         self.assertIsNotNone(rep.market_excess_return)
         # Same-cutoff fairness: evaluation_date (2026-02-01) is BEFORE the
-        # +5 session's own close (2026-02-05) -- honestly None, exactly
-        # as it was for MERCK above.
+        # +5 session's own close (2026-02-05) -- honestly None.
         self.assertEqual(rep.five_day_session_date, dt.date(2026, 2, 5))
         self.assertIsNone(rep.five_day_return)
         self.assertEqual(rep.five_day_blocking_reason, RepricingBlockingReason.NO_PRICE_FOR_SESSION)
+        # Audit H3: the vector is real price movement around a real release,
+        # but the candidate's own change rests on fixture-authored inputs.
+        self.assertIs(repricing.evidence_provenance, CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
 
-    def test_after_hours_public_availability_resolves_to_next_session(self) -> None:
-        # Dedicated test for the exact property the task's own correction
-        # named: an after-hours publicly_available_at must resolve to the
-        # NEXT real session, never the same-day close that already
-        # happened before the release, and never silently fall back to
-        # the fiscal event_time.
+    def test_fiscal_availability_and_anchor_timestamps_remain_distinct_fields(self) -> None:
+        # ChangeCandidate.event_time is never modified; the PIT-gating
+        # availability and the (verified or absent) anchor stay separate.
         bundle = new_repricing_bundle()
-        run_result = self.results["CASE-MERCK-SUCCESS"]
-        candidate = self._change_candidates_for("CASE-MERCK-SUCCESS").get("CASE-MERCK-SUCCESS-1")
-        self.assertEqual(candidate.publicly_available_at, utc(2026, 2, 24, 21, 15, 30))
-        session_close = bundle["trading_calendar"].session_close_at(dt.date(2026, 2, 24))
-        self.assertLess(session_close, candidate.publicly_available_at)  # confirms this really is after-hours
-        comparison = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-        )
-        rep = comparison.repricings[0].event_repricing
-        self.assertEqual(rep.event_session_date, dt.date(2026, 2, 25))
-
-    def test_fiscal_and_repricing_anchor_remain_distinct_fields(self) -> None:
-        # ChangeCandidate.event_time itself is never modified by this
-        # module -- only which field Benchmark B passes to RepricingEngine
-        # changes. Both concepts stay visible, separately, on the output.
-        bundle = new_repricing_bundle()
-        run_result = self.results["CASE-MERCK-SUCCESS"]
+        merck = self._compute("CASE-MERCK-SUCCESS", bundle=bundle).repricings[0]
         candidate = self._change_candidates_for("CASE-MERCK-SUCCESS").get("CASE-MERCK-SUCCESS-1")
         self.assertEqual(candidate.event_time, utc(2025, 12, 31))  # untouched
-        comparison = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-        )
-        repricing = comparison.repricings[0]
-        self.assertEqual(repricing.underlying_fact_effective_at, candidate.event_time)
-        self.assertEqual(repricing.repricing_anchor_at, candidate.publicly_available_at)
+        self.assertEqual(merck.underlying_fact_effective_at, candidate.event_time)
+        self.assertEqual(merck.candidate_publicly_available_at, candidate.publicly_available_at)
+        self.assertEqual(merck.candidate_publicly_available_at, _MERCK_10K_ACCEPTED_AT)
+        self.assertIsNone(merck.repricing_anchor_at)  # neither of the two above is ever used as the anchor
 
-    def test_bridge_candidates_have_no_real_world_security_mapping(self) -> None:
+    def test_bridge_candidates_without_a_supplied_mapping_have_no_real_world_security_mapping(self) -> None:
+        # The anchor and the security mapping are independent conditions:
+        # these candidates' anchors ARE verified (their evidence documents are
+        # corpus_v1 releases), yet with no mapping supplied there is still no vector.
         bundle = new_repricing_bundle()
         for case_id in ("CASE-HON-BACKLOG-GAP-BRIDGE", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-DOW-PRICING-BRIDGE"):
-            run_result = self.results[case_id]
-            comparison = compute_benchmark_b_repricings(
-                run_result, change_candidates=self._change_candidates_for(case_id),
-                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-            )
+            comparison = self._compute(case_id, bundle=bundle)
             self.assertEqual(len(comparison.repricings), 1)
             repricing = comparison.repricings[0]
             self.assertFalse(repricing.has_real_world_security_mapping)
+            self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.ISSUER_PRIMARY_DISCLOSURE_VERIFIED)
             self.assertIsNone(repricing.event_repricing)
 
     def test_no_filtering_every_promoted_candidate_across_the_corpus_appears(self) -> None:
         bundle = new_repricing_bundle()
         comparisons9 = compute_benchmark_b_repricings_across_cases(
-            [self.results[cid] for cid in self._nine_case_ids()],
+            [self.results[cid] for cid in _NINE_CASE_IDS],
             change_candidates=self.change_candidates_9, repricing_engine=bundle["engine"],
             real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
+            real_evidence_lookup=real_evidence_source_for_corpus_v1,
         )
         comparisons4 = compute_benchmark_b_repricings_across_cases(
             [self.results[cid] for cid in ("CASE-HON-BACKLOG-GAP-BRIDGE", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-DOW-PRICING-BRIDGE")],
             change_candidates=self.change_candidates_4, repricing_engine=bundle["engine"],
             real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
+            real_evidence_lookup=real_evidence_source_for_corpus_v1,
         )
-        all_candidate_ids = {cid for c in (*comparisons9, *comparisons4) for cid in c.candidate_ids}
+        all_repricings = {r.candidate_id: r for c in (*comparisons9, *comparisons4) for r in c.repricings}
         self.assertEqual(
-            all_candidate_ids,
+            set(all_repricings),
             {
                 "CASE-MERCK-SUCCESS-1", "CASE-DOW-NARRATIVE-NUANCE-1", "CASE-HON-BACKLOG-GAP-BRIDGE-1",
                 "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1", "CASE-DOW-PRICING-BRIDGE-1",
             },
         )
+        # The unanchored MRK candidate is reported, never filtered out.
+        self.assertIs(
+            all_repricings["CASE-MERCK-SUCCESS-1"].repricing_anchor_status,
+            RepricingAnchorStatus.FIRST_DISCLOSURE_NOT_ESTABLISHED,
+        )
         # Zero cases have more than 1 promoted candidate (matches
         # test_benchmark_a.py's own RealCorpusUnchangedTests result); the
-        # other 8 cases contribute zero candidates each, never filtered
+        # other cases contribute zero candidates each, never filtered
         # out of the comparison -- they simply have none to report.
         empty_cases = {c.case_id for c in comparisons9 if not c.repricings}
         self.assertEqual(len(empty_cases), 7)
 
-    @staticmethod
-    def _nine_case_ids():
-        return (
-            "CASE-AAPL-FISCAL-CALENDAR", "CASE-SMG-CONCEPT-TRANSITION", "CASE-TRV-SOURCE-MISSING",
-            "CASE-AMGN-QUIET-DAY", "CASE-MCD-COMP-SALES-DECELERATION", "CASE-DOW-NARRATIVE-NUANCE",
-            "CASE-HON-BACKLOG-GAP", "CASE-WMT-HUMAN-DECISION", "CASE-MERCK-SUCCESS",
-        )
+    def test_every_output_row_states_its_synthetic_or_fixture_derived_provenance(self) -> None:
+        # Audit H3: provenance survives onto every Benchmark B output, not
+        # only the bridge rows that happen to carry an evidence_realism_status.
+        bundle = new_repricing_bundle()
+        for case_id in self.results:
+            comparison = self._compute(case_id, bundle=bundle)
+            self.assertIs(comparison.evidence_provenance, CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
+            for repricing in comparison.repricings:
+                self.assertIs(repricing.evidence_provenance, CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
 
     def test_classification_is_always_unknown_no_threshold_invented(self) -> None:
         bundle = new_repricing_bundle()
-        for case_id in ("CASE-MERCK-SUCCESS", "CASE-DOW-NARRATIVE-NUANCE"):
-            run_result = self.results[case_id]
-            comparison = compute_benchmark_b_repricings(
-                run_result, change_candidates=self._change_candidates_for(case_id),
-                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-            )
-            rep = comparison.repricings[0].event_repricing
-            self.assertEqual(rep.classification, RepricingClassification.UNKNOWN)
+        rep = self._compute("CASE-DOW-NARRATIVE-NUANCE", bundle=bundle).repricings[0].event_repricing
+        self.assertEqual(rep.classification, RepricingClassification.UNKNOWN)
 
     def test_economic_interpretability_stays_unknown_never_fabricated_clean(self) -> None:
         bundle = new_repricing_bundle()
-        run_result = self.results["CASE-MERCK-SUCCESS"]
-        comparison = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-        )
-        rep = comparison.repricings[0].event_repricing
+        rep = self._compute("CASE-DOW-NARRATIVE-NUANCE", bundle=bundle).repricings[0].event_repricing
         self.assertEqual(rep.economic_interpretability, EconomicInterpretabilityStatus.UNKNOWN)
 
     def test_partial_vector_sector_excess_is_honestly_unavailable_not_fabricated(self) -> None:
@@ -363,12 +323,7 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         # remain genuinely populated: this is EventRepricing's own
         # existing partial-vector behavior, not a new completeness rule.
         bundle = new_repricing_bundle()
-        run_result = self.results["CASE-MERCK-SUCCESS"]
-        comparison = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-        )
-        rep = comparison.repricings[0].event_repricing
+        rep = self._compute("CASE-DOW-NARRATIVE-NUANCE", bundle=bundle).repricings[0].event_repricing
         self.assertIsNone(rep.sector)
         self.assertIsNone(rep.sector_excess_return)
         self.assertEqual(rep.sector_excess_blocking_reason, RepricingBlockingReason.NO_SECTOR_ASSIGNED)
@@ -376,62 +331,44 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
         self.assertIsNotNone(rep.market_excess_return)
 
     def test_future_leakage_a_price_after_evaluation_date_cannot_influence_benchmark_b(self) -> None:
-        # Correction (independent review, found real): Benchmark B
-        # previously accepted an arbitrary caller-supplied as_of (tests
-        # used 2026-09-30), letting future sessions the historical
-        # evaluation could never have known about leak into the result.
-        # There is no longer a parameter to pass a later as_of at all --
-        # this test proves the gate is genuinely driven by
+        # Benchmark B takes no caller-supplied as_of at all -- this test
+        # proves the gate is genuinely driven by
         # run_result.case.evaluation_date, not some unrelated reason (the
         # data "just not existing" would look identical from the outside,
         # so this test shows the SAME real price becomes visible once
         # evaluation_date moves far enough forward).
         bundle = new_repricing_bundle()
-        run_result = self.results["CASE-MERCK-SUCCESS"]
-
-        at_real_evaluation_date = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-        )
-        rep_real = at_real_evaluation_date.repricings[0].event_repricing
+        run_result = self.results["CASE-DOW-NARRATIVE-NUANCE"]
+        rep_real = self._compute("CASE-DOW-NARRATIVE-NUANCE", bundle=bundle).repricings[0].event_repricing
         self.assertIsNone(rep_real.five_day_return)
         self.assertEqual(rep_real.five_day_blocking_reason, RepricingBlockingReason.NO_PRICE_FOR_SESSION)
 
-        later_case = dataclasses.replace(run_result.case, evaluation_date=utc(2026, 3, 10))
+        later_case = dataclasses.replace(run_result.case, evaluation_date=utc(2026, 2, 10))
         later_run_result = dataclasses.replace(run_result, case=later_case)
-        at_later_evaluation_date = compute_benchmark_b_repricings(
-            later_run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-        )
-        rep_later = at_later_evaluation_date.repricings[0].event_repricing
+        rep_later = self._compute("CASE-DOW-NARRATIVE-NUANCE", bundle=bundle, run_result=later_run_result).repricings[0].event_repricing
         self.assertIsNotNone(rep_later.five_day_return)
         self.assertAlmostEqual(rep_real.event_day_return, rep_later.event_day_return, places=9)
 
     def test_adjustment_basis_mismatch_blocks_rather_than_silently_mixing_bases(self) -> None:
-        # Re-ingests the MRK event-session price a second time under an
+        # Re-ingests the DOW event-session price a second time under an
         # independent claim_id on an INCOMPATIBLE basis -- the engine's
         # own _resolve_day_price must then refuse the whole event (never
         # silently pick one, never silently compute across the mismatch).
         bundle = new_repricing_bundle()
-        existing_doc_id = f"HIST-MARKET-QUOTE-MRK-2026-02-25-{_INGESTED_AT.isoformat()}"
-        self.assertIsNotNone(bundle["documents"].get_version(existing_doc_id))
+        event_date = dt.date(2026, 1, 29)
+        existing = next(o for o in bundle["prices"].research_as_of("DOW", utc(2026, 2, 1)) if o.trading_date == event_date)
         conflicting = PriceObservation(
-            observation_id="HIST-MARKET-PRICE-MRK-2026-02-25-UNADJUSTED-DUPLICATE",
-            security_id="MRK", trading_date=dt.date(2026, 2, 25), close_price=122.459999,
+            observation_id="HIST-MARKET-PRICE-DOW-2026-01-29-UNADJUSTED-DUPLICATE",
+            security_id="DOW", trading_date=event_date, close_price=existing.close_price,
             adjustment_basis=PriceAdjustmentBasis.UNADJUSTED,
-            publicly_available_at=bundle["trading_calendar"].session_close_at(dt.date(2026, 2, 25)),
+            publicly_available_at=bundle["trading_calendar"].session_close_at(event_date),
             ingested_at=_INGESTED_AT, recorded_at=_INGESTED_AT,
-            claim_id="MRK-2026-02-25-ALT-CLAIM",
-            source_id=existing_doc_id,
+            claim_id="DOW-2026-01-29-ALT-CLAIM",
+            source_id=existing.source_id,
         )
         bundle["prices"].add(conflicting)
 
-        run_result = self.results["CASE-MERCK-SUCCESS"]
-        comparison = compute_benchmark_b_repricings(
-            run_result, change_candidates=self._change_candidates_for("CASE-MERCK-SUCCESS"),
-            repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
-        )
-        rep = comparison.repricings[0].event_repricing
+        rep = self._compute("CASE-DOW-NARRATIVE-NUANCE", bundle=bundle).repricings[0].event_repricing
         self.assertIsNone(rep.event_day_return)
         self.assertEqual(rep.blocking_reason, RepricingBlockingReason.INCONSISTENT_PRICE_ADJUSTMENT_BASIS)
         self.assertEqual(rep.classification, RepricingClassification.UNKNOWN)
@@ -439,47 +376,200 @@ class RealCorpusBenchmarkBTests(unittest.TestCase):
     def test_corpus_v2_is_never_imported_or_referenced(self) -> None:
         import investment_engine.evaluation.benchmark_b as benchmark_b_module
 
-        source = open(benchmark_b_module.__file__).read()
+        with open(benchmark_b_module.__file__) as f:
+            source = f.read()
         self.assertNotIn("corpus_v2", source.lower())
         self.assertNotIn("CorpusV2", source)
         self.assertNotIn("ValidationSelection", source)
 
 
+class FirstDisclosureAnchorTests(_CorpusFixture):
+    """Audit H1 regression: an XBRL fact's filing-acceptance instant is a
+    LATEST availability bound, never treated as the market-reaction event
+    merely because the extracted value came from that filing. Real case:
+    `CASE-MERCK-SUCCESS-1` -- its only evidence is its FY2025 10-K's XBRL
+    (accepted 2026-02-24T21:15:30Z), while Merck's earnings release
+    publishing the same figures was public 2026-02-03. Before this
+    correction, Benchmark B reported a vector for it anchored on the 10-K
+    (event session 2026-02-25: -1.19% / -2.03% vs. SPY)."""
+
+    _XBRL_SOURCE_ID = "SEC-XBRL-FILING-0000310158-26-000063"
+    _EARLIER_RELEASE_AT = utc(2026, 2, 3, 11, 38, 40)
+
+    def _merck(self, bundle, real_evidence_lookup=real_evidence_source_for_corpus_v1):
+        return self._compute("CASE-MERCK-SUCCESS", bundle=bundle, real_evidence_lookup=real_evidence_lookup).repricings[0]
+
+    def _assert_no_vector_and_never_anchored_on_the_filing(self, repricing, bundle) -> None:
+        self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.FIRST_DISCLOSURE_NOT_ESTABLISHED)
+        self.assertIsNone(repricing.repricing_anchor_at)
+        self.assertIsNone(repricing.repricing_anchor_document_version_id)
+        self.assertIsNone(repricing.event_repricing)
+        # Not merely hidden on the output: RepricingEngine was never asked to
+        # evaluate the filing session at all (it persists every evaluation).
+        self.assertEqual(bundle["event_repricings"].for_security("MRK"), ())
+        # The latest-bound filing instant stays visible, labeled for what it is.
+        self.assertEqual(repricing.candidate_publicly_available_at, _MERCK_10K_ACCEPTED_AT)
+
+    def test_merck_candidate_is_reported_with_no_anchor_and_no_vector(self) -> None:
+        bundle = new_repricing_bundle()
+        candidate = self._change_candidates_for("CASE-MERCK-SUCCESS").get("CASE-MERCK-SUCCESS-1")
+        self.assertEqual(candidate.current_state.source_id, self._XBRL_SOURCE_ID)  # the 10-K's XBRL, nothing earlier
+        repricing = self._merck(bundle)
+        self._assert_no_vector_and_never_anchored_on_the_filing(repricing, bundle)
+        # The security mapping itself still exists -- the vector is withheld for the
+        # anchor reason alone, not because MRK prices are missing (they are loaded).
+        self.assertTrue(repricing.has_real_world_security_mapping)
+        self.assertEqual(repricing.repricing_security_id, "MRK")
+        self.assertTrue(bundle["prices"].research_as_of("MRK", utc(2026, 3, 1)))
+
+    def test_an_earlier_release_existing_does_not_make_the_filing_an_anchor_or_link_itself(self) -> None:
+        # MRK-style scenario, made explicit: the evidence registry KNOWS an
+        # earlier primary earnings release for the same issuer AND resolves the
+        # XBRL filing as a real document (latest bound, not a primary
+        # disclosure). The filing still never becomes the reaction anchor, and
+        # no filing-to-release link is inferred without evidence.
+        earlier_release = RealEvidenceSource(
+            requested_source_id="MRK-Q4FY2025-EARNINGS_RELEASE", source_document_version_id="MRK-Q4FY2025-EARNINGS_RELEASE",
+            real_issuer_company_id="MERCK", real_security_id="MRK", source_publicly_available_at=self._EARLIER_RELEASE_AT,
+            source_locator="https://www.sec.gov/(Merck 8-K Item 2.02, test registry entry)",
+            disclosure_role=DisclosureRole.ISSUER_PRIMARY_DISCLOSURE,
+        )
+        filing = RealEvidenceSource(
+            requested_source_id=self._XBRL_SOURCE_ID, source_document_version_id=self._XBRL_SOURCE_ID,
+            real_issuer_company_id="MERCK", real_security_id="MRK", source_publicly_available_at=_MERCK_10K_ACCEPTED_AT,
+            source_locator="https://www.sec.gov/(Merck FY2025 10-K, test registry entry)",
+            disclosure_role=DisclosureRole.NOT_ESTABLISHED_AS_PRIMARY,
+        )
+        registry = {earlier_release.requested_source_id: earlier_release, filing.requested_source_id: filing}
+        bundle = new_repricing_bundle()
+        repricing = self._merck(bundle, real_evidence_lookup=registry.get)
+        self._assert_no_vector_and_never_anchored_on_the_filing(repricing, bundle)
+        self.assertNotEqual(repricing.repricing_anchor_at, self._EARLIER_RELEASE_AT)  # never a guessed link either
+
+    def test_a_lookup_that_resolves_nothing_fails_closed(self) -> None:
+        bundle = new_repricing_bundle()
+        for case_id in ("CASE-MERCK-SUCCESS", "CASE-DOW-NARRATIVE-NUANCE"):
+            repricing = self._compute(case_id, bundle=bundle, real_evidence_lookup=lambda source_id: None).repricings[0]
+            self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.FIRST_DISCLOSURE_NOT_ESTABLISHED)
+            self.assertIsNone(repricing.event_repricing)
+        self.assertEqual(bundle["event_repricings"].for_security("DOW"), ())
+
+    def test_a_release_not_established_as_primary_is_not_an_anchor(self) -> None:
+        # Even the real Dow release, if the registry does not state it is the
+        # issuer's primary disclosure, never anchors a vector.
+        def not_primary(source_id):
+            evidence = real_evidence_source_for_corpus_v1(source_id)
+            return None if evidence is None else dataclasses.replace(evidence, disclosure_role=DisclosureRole.NOT_ESTABLISHED_AS_PRIMARY)
+
+        bundle = new_repricing_bundle()
+        repricing = self._compute("CASE-DOW-NARRATIVE-NUANCE", bundle=bundle, real_evidence_lookup=not_primary).repricings[0]
+        self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.FIRST_DISCLOSURE_NOT_ESTABLISHED)
+        self.assertIsNone(repricing.event_repricing)
+
+    def test_a_lookup_answering_for_a_different_alias_is_refused(self) -> None:
+        def wrong_alias(source_id):
+            evidence = real_evidence_source_for_corpus_v1(source_id)
+            return None if evidence is None else dataclasses.replace(evidence, requested_source_id="SOME-OTHER-DOCUMENT")
+
+        with self.assertRaises(ValueError):
+            self._compute("CASE-DOW-NARRATIVE-NUANCE", bundle=new_repricing_bundle(), real_evidence_lookup=wrong_alias)
+
+    def test_a_primary_disclosure_disagreeing_with_the_candidates_own_timestamp_is_refused(self) -> None:
+        def shifted(source_id):
+            evidence = real_evidence_source_for_corpus_v1(source_id)
+            return None if evidence is None else dataclasses.replace(
+                evidence, source_publicly_available_at=evidence.source_publicly_available_at - dt.timedelta(days=1),
+            )
+
+        with self.assertRaises(ValueError):
+            self._compute("CASE-DOW-NARRATIVE-NUANCE", bundle=new_repricing_bundle(), real_evidence_lookup=shifted)
+
+    def test_no_parameter_exists_through_which_a_caller_could_assert_an_anchor_time(self) -> None:
+        import inspect
+
+        self.assertEqual(
+            set(inspect.signature(compute_benchmark_b_repricings).parameters),
+            {
+                "run_result", "change_candidates", "repricing_engine", "real_world_identity_security_ids",
+                "bridge_security_mappings", "real_evidence_lookup",
+            },
+        )
+
+
 class BenchmarkBRepricingInvariantTests(unittest.TestCase):
+    _VERIFIED = RepricingAnchorStatus.ISSUER_PRIMARY_DISCLOSURE_VERIFIED
+    _NOT_ESTABLISHED = RepricingAnchorStatus.FIRST_DISCLOSURE_NOT_ESTABLISHED
+
+    def _repricing(self, **overrides):
+        fields = dict(
+            candidate_id="C-1", company_id="CO", security_id="SEC-1",
+            underlying_fact_effective_at=utc(2026, 1, 1), candidate_publicly_available_at=utc(2026, 1, 2),
+            repricing_anchor_status=self._NOT_ESTABLISHED, repricing_anchor_at=None, repricing_anchor_document_version_id=None,
+            has_real_world_security_mapping=False, repricing_security_id=None,
+            evidence_realism_status=None, evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
+            event_repricing=None,
+        )
+        fields.update(overrides)
+        return BenchmarkBRepricing(**fields)
+
+    def test_the_default_fixture_itself_is_valid(self) -> None:
+        self._repricing()
+
     def test_has_real_world_mapping_false_requires_none_event_repricing(self) -> None:
         with self.assertRaises(ValueError):
-            BenchmarkBRepricing(
-                candidate_id="C-1", company_id="CO", security_id="SEC-1",
-                underlying_fact_effective_at=utc(2026, 1, 1), repricing_anchor_at=utc(2026, 1, 2),
-                has_real_world_security_mapping=False, repricing_security_id=None,
-                evidence_realism_status=None, event_repricing="not-none",
+            self._repricing(
+                repricing_anchor_status=self._VERIFIED, repricing_anchor_at=utc(2026, 1, 2),
+                repricing_anchor_document_version_id="DOC-1", event_repricing="not-none",
             )
 
     def test_has_real_world_mapping_false_requires_none_repricing_security_id(self) -> None:
         with self.assertRaises(ValueError):
-            BenchmarkBRepricing(
-                candidate_id="C-1", company_id="CO", security_id="SEC-1",
-                underlying_fact_effective_at=utc(2026, 1, 1), repricing_anchor_at=utc(2026, 1, 2),
-                has_real_world_security_mapping=False, repricing_security_id="SEC-1",
-                evidence_realism_status=None, event_repricing=None,
-            )
+            self._repricing(repricing_security_id="SEC-1")
 
-    def test_has_real_world_mapping_true_requires_non_none_event_repricing(self) -> None:
+    def test_mapping_and_verified_anchor_require_non_none_event_repricing(self) -> None:
         with self.assertRaises(ValueError):
-            BenchmarkBRepricing(
-                candidate_id="C-1", company_id="CO", security_id="SEC-1",
-                underlying_fact_effective_at=utc(2026, 1, 1), repricing_anchor_at=utc(2026, 1, 2),
+            self._repricing(
                 has_real_world_security_mapping=True, repricing_security_id="SEC-1",
-                evidence_realism_status=None, event_repricing=None,
+                repricing_anchor_status=self._VERIFIED, repricing_anchor_at=utc(2026, 1, 2),
+                repricing_anchor_document_version_id="DOC-1", event_repricing=None,
             )
 
     def test_has_real_world_mapping_true_requires_non_none_repricing_security_id(self) -> None:
         with self.assertRaises(ValueError):
-            BenchmarkBRepricing(
-                candidate_id="C-1", company_id="CO", security_id="SEC-1",
-                underlying_fact_effective_at=utc(2026, 1, 1), repricing_anchor_at=utc(2026, 1, 2),
-                has_real_world_security_mapping=True, repricing_security_id=None,
-                evidence_realism_status=None, event_repricing="not-none",
+            self._repricing(has_real_world_security_mapping=True, repricing_security_id=None)
+
+    def test_a_vector_without_a_verified_anchor_is_refused(self) -> None:
+        # Audit H1: a mapping alone never licenses a vector.
+        with self.assertRaises(ValueError):
+            self._repricing(has_real_world_security_mapping=True, repricing_security_id="SEC-1", event_repricing="not-none")
+
+    def test_anchor_fields_populated_iff_verified(self) -> None:
+        with self.assertRaises(ValueError):
+            self._repricing(repricing_anchor_at=utc(2026, 1, 2))  # NOT_ESTABLISHED with an anchor time
+        with self.assertRaises(ValueError):
+            self._repricing(repricing_anchor_status=self._VERIFIED)  # VERIFIED without an anchor time/source
+        with self.assertRaises(ValueError):
+            self._repricing(repricing_anchor_status=self._VERIFIED, repricing_anchor_at=utc(2026, 1, 2))  # no source document
+
+    def test_anchor_later_than_the_candidates_own_availability_is_refused(self) -> None:
+        with self.assertRaises(ValueError):
+            self._repricing(
+                repricing_anchor_status=self._VERIFIED, repricing_anchor_at=utc(2026, 1, 3),
+                repricing_anchor_document_version_id="DOC-1",
+            )
+
+    def test_provenance_and_anchor_status_must_be_enum_members(self) -> None:
+        with self.assertRaises(ValueError):
+            self._repricing(evidence_provenance="SYNTHETIC_OR_FIXTURE_DERIVED")
+        with self.assertRaises(ValueError):
+            self._repricing(repricing_anchor_status="FIRST_DISCLOSURE_NOT_ESTABLISHED")
+
+    def test_comparison_rejects_a_row_with_a_different_provenance(self) -> None:
+        row = self._repricing()
+        with self.assertRaises(ValueError):
+            BenchmarkBComparison(
+                case_id="CASE-1", partition=EvaluationPartition.DEVELOPMENT,
+                evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL, repricings=(row,),
             )
 
 
@@ -497,7 +587,8 @@ class PartitionInvariantTests(unittest.TestCase):
             compute_benchmark_b_repricings_across_cases(
                 [run_result, validation_run_result],
                 change_candidates=bundle9["change_candidates"],
-                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS, bridge_security_mappings={},
+                repricing_engine=bundle["engine"], real_world_identity_security_ids=_REAL_WORLD_IDENTITY_SECURITY_IDS,
+                bridge_security_mappings={}, real_evidence_lookup=real_evidence_source_for_corpus_v1,
             )
 
 

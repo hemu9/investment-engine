@@ -22,7 +22,7 @@ import json
 from pathlib import Path
 from typing import Optional
 
-from investment_engine.evaluation.bridge_security_mapping import RealEvidenceSource
+from investment_engine.evaluation.bridge_security_mapping import DisclosureRole, RealEvidenceSource
 from investment_engine.point_in_time.corpus_import import import_corpus
 from investment_engine.point_in_time.documents import InMemorySourceChunkRepository, InMemorySourceDocumentRepository
 
@@ -65,7 +65,22 @@ def real_evidence_source_for_corpus_v1(source_id: str) -> Optional[RealEvidenceS
     baseline document. `requested_source_id` is stamped as the exact,
     unmodified `source_id` this function was called with (never the
     stripped `base_id`) -- `construct_bridge_candidate_security_mapping()`
-    cross-checks this verbatim against what it actually asked for."""
+    cross-checks this verbatim against what it actually asked for.
+
+    `disclosure_role` (independent audit H1) is `ISSUER_PRIMARY_DISCLOSURE`
+    for every corpus_v1 document, from the corpus's OWN documented
+    construction -- not inferred from any id or text:
+    docs/OPEN_WORLD_DISCOVERY_CORPUS_V1_PREREGISTRATION.md §6 admits only
+    "primary-source earnings releases" (the company's own IR release, or the
+    Exhibit 99.1 to its Item 2.02 Form 8-K), and
+    docs/OPEN_WORLD_DISCOVERY_CORPUS_V1_IMPORT_RESULTS.md §2 sets every
+    document's `publicly_available_at` to that 8-K's EDGAR "Accepted"
+    instant, the IR posting and the 8-K furnishing being one Reg FD
+    disclosure event. Known residual imprecision, disclosed rather than
+    hidden: a wire/IR posting can precede EDGAR acceptance by minutes (the
+    session it resolves to is unchanged for every DEVELOPMENT candidate, all
+    of which are clearly pre-market releases), and no check rules out an
+    earlier issuer pre-announcement of the same figures."""
     base_id = source_id[: -len("-EARLY")] if source_id.endswith("-EARLY") else source_id
     entry = corpus_v1_company_of(base_id)
     if entry is None:
@@ -77,6 +92,7 @@ def real_evidence_source_for_corpus_v1(source_id: str) -> Optional[RealEvidenceS
         real_security_id=entry["security_id"],
         source_publicly_available_at=dt.datetime.fromisoformat(entry["publicly_available_at"]),
         source_locator=entry["source_locator"],
+        disclosure_role=DisclosureRole.ISSUER_PRIMARY_DISCLOSURE,
     )
 
 

@@ -50,11 +50,41 @@ from typing import Callable, Optional
 from investment_engine.change_discovery.change_candidate import ChangeCandidate
 
 __all__ = [
+    "DisclosureRole",
     "RealEvidenceSource",
     "EvidenceRealismStatus",
     "BridgeCandidateSecurityMapping",
     "construct_bridge_candidate_security_mapping",
 ]
+
+
+class DisclosureRole(Enum):
+    """What a real source document's own publication instant is evidence OF
+    for market-reaction purposes (independent audit H1). Stated by the
+    caller-supplied real-evidence lookup from the corpus's own documented
+    construction -- never inferred here from a document's id, type, or text.
+
+    The distinction matters because one timestamp cannot serve both roles:
+    a LATEST plausible availability bound is the conservative, correct
+    choice for point-in-time eligibility, but anchoring a market reaction on
+    it measures the wrong session whenever the same information was public
+    earlier (e.g. a 10-K's XBRL repeating figures its earnings release
+    published weeks before)."""
+
+    ISSUER_PRIMARY_DISCLOSURE = "ISSUER_PRIMARY_DISCLOSURE"
+    """The issuer's own release that first made the information it carries
+    public -- e.g. the quarterly earnings press release itself (the
+    Exhibit 99.1 to an Item 2.02 Form 8-K, or the investor-relations
+    release Reg FD makes simultaneous with it). Its publication instant is
+    the earliest public availability of that information this evidence
+    establishes."""
+
+    NOT_ESTABLISHED_AS_PRIMARY = "NOT_ESTABLISHED_AS_PRIMARY"
+    """Nothing establishes this document as the first public disclosure of
+    what it carries (a 10-K/10-Q whose XBRL repeats an earlier release, a
+    restatement, a secondary report, or simply unknown). Its publication
+    instant is at best a latest bound -- valid for point-in-time gating,
+    never a market-reaction anchor."""
 
 
 @dataclass(frozen=True)
@@ -82,10 +112,17 @@ class RealEvidenceSource:
     real_security_id: str
     source_publicly_available_at: dt.datetime
     source_locator: str
+    disclosure_role: DisclosureRole
+    """Required, no default (independent audit H1): whether this document's
+    own publication instant is the issuer's FIRST public disclosure of what
+    it carries. Only `ISSUER_PRIMARY_DISCLOSURE` can anchor Benchmark B's
+    market-reaction measurement (`benchmark_b.py`)."""
 
     def __post_init__(self) -> None:
         if self.source_publicly_available_at.tzinfo is None:
             raise ValueError("source_publicly_available_at must be timezone-aware")
+        if not isinstance(self.disclosure_role, DisclosureRole):
+            raise ValueError(f"disclosure_role must be a DisclosureRole member, got {self.disclosure_role!r}")
         for name, value in (
             ("requested_source_id", self.requested_source_id),
             ("source_document_version_id", self.source_document_version_id),

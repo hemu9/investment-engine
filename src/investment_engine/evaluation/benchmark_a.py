@@ -24,6 +24,26 @@ already enforces") therefore applies identically to both sides of this
 comparison -- there is no additional PIT surface for Benchmark A to get
 wrong, because it introduces no new data read.
 
+**Correction (independent audit H2, found real): same temporal unit on
+both sides.** Benchmark A is, by definition, THIS run's own Change
+Discovery output. The brief, however, is a current-state derivation
+(`run_daily_engine`'s own `CURRENT_STATE_DERIVATION` stage: "reflects
+current repository state regardless of fresh inputs this run"), so an
+earlier run's still-unresolved promotion stays in every later brief for
+the same company. The comparison previously diffed this run's Benchmark A
+set against the WHOLE brief, so a promotion surfaced as `surfaced_by_both`
+on run T1 reappeared as `full_engine_only` on a later no-op run T2 --
+crediting the full engine with a signal Benchmark A had already produced,
+inflating exactly the incremental value §51/§52 exist to measure. The
+full-engine side is now restricted to signals attributable to THIS run
+(`_signal_ids_attributable_to_this_run`): a CHANGE_CANDIDATE signal whose
+candidate this run's own Change Discovery stage produced, or any signal
+whose own `thesis_watch_evaluation_ids` include an evaluation this run's
+own outcomes report (`DailyEngineRunResult.thesis_watch_evaluation_ids`).
+Every other brief signal is earlier state carried forward -- never
+cleared, never hidden, never counted on either side of this run's
+comparison: it is reported explicitly in `carried_forward_signal_ids`.
+
 **No scoring, no ranking.** `BenchmarkAComparison` holds only sets of
 ids. Fewer full-engine items is never treated as better than more
 Benchmark A items, or vice versa -- a Benchmark-A-only candidate may
@@ -60,7 +80,7 @@ from dataclasses import dataclass
 from typing import Sequence
 
 from investment_engine.change_discovery import CandidateStatus
-from investment_engine.evaluation.historical_case import EvaluationPartition, HistoricalCaseRunResult
+from investment_engine.evaluation.historical_case import CaseEvidenceProvenance, EvaluationPartition, HistoricalCaseRunResult
 from investment_engine.thesis_watch.daily_brief import DailyAttentionItem
 from investment_engine.thesis_watch.evaluation import ThesisWatchSignalType
 
@@ -135,6 +155,33 @@ def _change_candidate_signal_ids(run_result: HistoricalCaseRunResult) -> set:
     }
 
 
+def _signal_ids_attributable_to_this_run(run_result: HistoricalCaseRunResult) -> set:
+    """The brief signal ids THIS run itself produced -- the full-engine
+    side of a like-for-like comparison against Benchmark A (module
+    docstring, audit H2 correction). A brief item is attributable to this
+    run iff it is a CHANGE_CANDIDATE signal whose `signal_id` is a
+    candidate this run's own Change Discovery stage produced, or any of its
+    own `thesis_watch_evaluation_ids` is an evaluation this run's own
+    Change Discovery / expected-event-resolution outcomes report. Both
+    tests are exact id identity, read off fields the real pipeline already
+    produced -- never a timestamp heuristic. A signal is attributable if
+    ANY of its items is (the approved multi-category grouping can split
+    one signal across several sections)."""
+    run = run_result.run_result
+    run_candidate_ids = {o.candidate_id for o in run.change_discovery_outcomes if o.candidate_id is not None}
+    run_evaluation_ids = set(run.thesis_watch_evaluation_ids)
+    brief = run.daily_attention_brief
+    ids: set = set()
+    for item in (*brief.unresolved_trigger_items, *brief.unknown_relevance_items, *brief.ambiguous_evidence_items, *brief.superseded_items):
+        queue_item = item.queue_item
+        produced_this_run = (
+            queue_item.signal_type is ThesisWatchSignalType.CHANGE_CANDIDATE and queue_item.signal_id in run_candidate_ids
+        ) or bool(run_evaluation_ids & set(queue_item.thesis_watch_evaluation_ids))
+        if produced_this_run:
+            ids.add(queue_item.signal_id)
+    return ids
+
+
 @dataclass(frozen=True)
 class BenchmarkAComparison:
     """One case's structural comparison. Every field is a tuple of ids
@@ -150,34 +197,68 @@ class BenchmarkAComparison:
     surfaced_by_both_ids: tuple[str, ...]
     benchmark_a_only_ids: tuple[str, ...]
     full_engine_only_signal_ids: tuple[str, ...]
+    """Brief signals attributable to THIS run that Benchmark A did not
+    produce -- never an earlier run's carried-forward state (audit H2)."""
+    carried_forward_signal_ids: tuple[str, ...]
+    """Brief signals NOT attributable to this run: current state an
+    earlier run produced that is still unresolved. Reported explicitly so
+    nothing in the brief is hidden, but never counted as
+    `surfaced_by_both_ids` or `full_engine_only_signal_ids` -- that would
+    compare this run's Benchmark A output against a different (earlier)
+    unit of work."""
+    evidence_provenance: CaseEvidenceProvenance
+    """The case's own `HistoricalEvaluationCase.evidence_provenance`, carried
+    verbatim (audit H3) -- a comparison built on synthetic/fixture-authored
+    inputs states so on its own face, never only via a join back to the
+    case."""
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "benchmark_a_candidate_ids", tuple(self.benchmark_a_candidate_ids))
         object.__setattr__(self, "surfaced_by_both_ids", tuple(self.surfaced_by_both_ids))
         object.__setattr__(self, "benchmark_a_only_ids", tuple(self.benchmark_a_only_ids))
         object.__setattr__(self, "full_engine_only_signal_ids", tuple(self.full_engine_only_signal_ids))
+        object.__setattr__(self, "carried_forward_signal_ids", tuple(self.carried_forward_signal_ids))
+        if not isinstance(self.evidence_provenance, CaseEvidenceProvenance):
+            raise ValueError(f"evidence_provenance must be a CaseEvidenceProvenance member, got {self.evidence_provenance!r}")
+        overlap = set(self.carried_forward_signal_ids) & (
+            set(self.benchmark_a_candidate_ids) | set(self.surfaced_by_both_ids) | set(self.full_engine_only_signal_ids)
+        )
+        if overlap:
+            raise ValueError(
+                f"carried_forward_signal_ids {sorted(overlap)} also appear among this run's own comparison ids -- "
+                "a carried-forward signal is by definition not attributable to this run"
+            )
 
     @property
     def neither_surfaced_anything(self) -> bool:
         """Case-level fact, not a per-id category: true only when
         Benchmark A promoted nothing AND the brief surfaced nothing at
         all -- the "neither system surfaces anything" case named
-        explicitly in the task's own required inspection list."""
-        return not self.benchmark_a_candidate_ids and not self.full_engine_only_signal_ids and not self.surfaced_by_both_ids
+        explicitly in the task's own required inspection list. A brief
+        holding only carried-forward signals is NOT empty, so this stays
+        False then; see `carried_forward_signal_ids`."""
+        return (
+            not self.benchmark_a_candidate_ids and not self.full_engine_only_signal_ids
+            and not self.surfaced_by_both_ids and not self.carried_forward_signal_ids
+        )
 
 
 def compare_benchmark_a_to_full_engine(run_result: HistoricalCaseRunResult) -> BenchmarkAComparison:
     """Structurally compares Benchmark A's output against the SAME run's
     full-engine output, reading both off the one supplied `run_result`.
     `surfaced_by_both_ids` uses exact candidate_id identity -- never a
-    heuristic or a fuzzy match."""
+    heuristic or a fuzzy match. Only brief signals attributable to this
+    run take part in the comparison (module docstring, audit H2
+    correction); the rest are reported as `carried_forward_signal_ids`."""
     benchmark_a_ids = set(benchmark_a_promoted_candidate_ids(run_result))
-    change_candidate_signal_ids = _change_candidate_signal_ids(run_result)
     all_brief_signal_ids = set(_brief_signal_ids(run_result))
+    this_run_signal_ids = _signal_ids_attributable_to_this_run(run_result)
+    this_run_change_candidate_signal_ids = this_run_signal_ids & _change_candidate_signal_ids(run_result)
 
-    both = benchmark_a_ids & change_candidate_signal_ids
-    benchmark_a_only = benchmark_a_ids - change_candidate_signal_ids
-    full_engine_only = all_brief_signal_ids - benchmark_a_ids
+    both = benchmark_a_ids & this_run_change_candidate_signal_ids
+    benchmark_a_only = benchmark_a_ids - this_run_change_candidate_signal_ids
+    full_engine_only = this_run_signal_ids - benchmark_a_ids
+    carried_forward = all_brief_signal_ids - this_run_signal_ids
 
     return BenchmarkAComparison(
         case_id=run_result.case.case_id,
@@ -186,6 +267,8 @@ def compare_benchmark_a_to_full_engine(run_result: HistoricalCaseRunResult) -> B
         surfaced_by_both_ids=tuple(sorted(both)),
         benchmark_a_only_ids=tuple(sorted(benchmark_a_only)),
         full_engine_only_signal_ids=tuple(sorted(full_engine_only)),
+        carried_forward_signal_ids=tuple(sorted(carried_forward)),
+        evidence_provenance=run_result.case.evidence_provenance,
     )
 
 
@@ -238,8 +321,14 @@ class ChangeCandidateEnrichment:
     linked_alternative_hypothesis_ids: tuple[str, ...]
     linked_context_claim_ids: tuple[str, ...]
     has_next_step: bool
+    evidence_provenance: CaseEvidenceProvenance
+    """The run's own case provenance, carried verbatim (audit H3) -- an
+    enrichment record never outlives the synthetic/genuine label of the
+    case it was read from."""
 
     def __post_init__(self) -> None:
+        if not isinstance(self.evidence_provenance, CaseEvidenceProvenance):
+            raise ValueError(f"evidence_provenance must be a CaseEvidenceProvenance member, got {self.evidence_provenance!r}")
         object.__setattr__(self, "affected_thesis_version_ids", tuple(self.affected_thesis_version_ids))
         object.__setattr__(self, "linked_decision_ids", tuple(self.linked_decision_ids))
         object.__setattr__(self, "linked_decision_thesis_context_ids", tuple(self.linked_decision_thesis_context_ids))
@@ -277,6 +366,7 @@ def change_candidate_enrichment(run_result: HistoricalCaseRunResult, candidate_i
         linked_alternative_hypothesis_ids=tuple(sorted(linked_alternative_hypothesis_ids)),
         linked_context_claim_ids=tuple(sorted(linked_context_claim_ids)),
         has_next_step=has_next_step,
+        evidence_provenance=run_result.case.evidence_provenance,
     )
 
 
@@ -312,8 +402,12 @@ class CaseResearchOutputs:
     case_id: str
     derived_research_question_identities: tuple[tuple, ...]
     open_research_item_identities: tuple[tuple, ...]
+    evidence_provenance: CaseEvidenceProvenance
+    """The case's own provenance, carried verbatim (audit H3)."""
 
     def __post_init__(self) -> None:
+        if not isinstance(self.evidence_provenance, CaseEvidenceProvenance):
+            raise ValueError(f"evidence_provenance must be a CaseEvidenceProvenance member, got {self.evidence_provenance!r}")
         object.__setattr__(self, "derived_research_question_identities", tuple(self.derived_research_question_identities))
         object.__setattr__(self, "open_research_item_identities", tuple(self.open_research_item_identities))
 
@@ -347,4 +441,5 @@ def case_research_outputs(run_result: HistoricalCaseRunResult) -> CaseResearchOu
         case_id=run_result.case.case_id,
         derived_research_question_identities=question_ids,
         open_research_item_identities=open_item_ids,
+        evidence_provenance=run_result.case.evidence_provenance,
     )

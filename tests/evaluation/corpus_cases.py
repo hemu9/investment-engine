@@ -11,18 +11,29 @@ real, already-committed DJIA press-release corpus (`data/corpus_v1/`)
 and the real, already-frozen Apple/Merck XBRL fixtures
 (`tests/point_in_time/test_market_data.py`) instead.
 
-Four cases (`is_real_historical_thesis=False`) pair real evidence with a
-SYNTHETIC ThesisVersion/MetricObservation/HumanDecision, built ONLY to
-exercise the full pipeline's mechanics on real numbers/text -- never
-presented as a genuine historical investment record. The other five use
-no synthetic scaffolding at all."""
+Correction (independent audit H3): an earlier version of this docstring
+said four cases used synthetic scaffolding and "the other five use no
+synthetic scaffolding at all". That was false. Every case that names a
+thesis (all but AAPL/SMG) uses a SYNTHETIC ThesisVersion built by
+`build_grounded_thesis_version` -- a fixture-authored thesis plus an
+injected, fixture-authored PROMOTED grounding ChangeCandidate -- so all
+seven of those are `is_real_historical_thesis=False` (TRV/AMGN/MCD/HON were
+previously, wrongly, labeled `True`). MERCK/DOW/WMT additionally seed
+synthetic or hand-derived MetricObservations. AAPL's filing-acceptance
+timestamps are fixture-authored round values that, unlike Merck's, were
+never documented as fetched; SMG runs on an empty fixture fallback because
+its real XBRL fixtures are absent on this branch. Every one of the 9 cases
+is therefore `CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED` (the
+conservative label for anything not verified genuine): this corpus is a
+golden/pipeline-mechanics corpus (docs/ENGINE_SPEC.md §54), never evidence
+of genuine historical discovery."""
 
 from __future__ import annotations
 
 import datetime as dt
 
 from investment_engine.change_discovery import ChangeFamily
-from investment_engine.evaluation import EvaluationPartition, HistoricalEvaluationCase, run_historical_case
+from investment_engine.evaluation import CaseEvidenceProvenance, EvaluationPartition, HistoricalEvaluationCase, run_historical_case
 from investment_engine.forecasts import EventResolutionStatus
 from investment_engine.orchestration.daily_engine import ChangeDiscoveryRequest
 from investment_engine.point_in_time.documents import SourceDocument
@@ -117,6 +128,7 @@ def _build_corpus() -> tuple:
         thesis_version_id=None, human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=True,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # filing-acceptance timestamps are fixture-authored round values, never documented as fetched
     )
     results.append((case1, run_historical_case(
         case1, repos=repos_from_bundle(bundle), recorded_at=case1.evaluation_date,
@@ -156,6 +168,7 @@ def _build_corpus() -> tuple:
         thesis_version_id=None, human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=True,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # real SMG XBRL fixtures absent on this branch -- runs on an empty fixture fallback
     )
     results.append((case2, run_historical_case(
         case2, repos=repos_from_bundle(bundle), recorded_at=case2.evaluation_date,
@@ -185,6 +198,7 @@ def _build_corpus() -> tuple:
         thesis_version_id="TV-MERCK", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # synthetic FY2024 REVENUE baseline + synthetic thesis TV-MERCK
     )
     results.append((case3, run_historical_case(
         case3, repos=repos_from_bundle(bundle), recorded_at=case3.evaluation_date,
@@ -199,7 +213,8 @@ def _build_corpus() -> tuple:
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-TRV", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
-        is_real_historical_thesis=True,
+        is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # synthetic thesis TV-TRV (fixture thesis + injected grounding candidate)
     )
     results.append((case4, run_historical_case(
         case4, repos=repos_from_bundle(bundle), recorded_at=case4.evaluation_date,
@@ -212,7 +227,8 @@ def _build_corpus() -> tuple:
         evaluation_date=utc(2026, 1, 15), methodology_version="methodology_v2.4",
         thesis_version_id="TV-AMGN", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
-        is_real_historical_thesis=True,
+        is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # synthetic thesis TV-AMGN (fixture thesis + injected grounding candidate)
     )
     results.append((case5, run_historical_case(
         case5, repos=repos_from_bundle(bundle), recorded_at=case5.evaluation_date,
@@ -227,7 +243,8 @@ def _build_corpus() -> tuple:
         evaluation_date=utc(2026, 5, 10), methodology_version="methodology_v2.4",
         thesis_version_id="TV-MCD", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
-        is_real_historical_thesis=True,
+        is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # synthetic thesis TV-MCD (fixture thesis + injected grounding candidate)
     )
     results.append((case6, run_historical_case(
         case6, repos=repos_from_bundle(bundle), recorded_at=case6.evaluation_date,
@@ -264,6 +281,7 @@ def _build_corpus() -> tuple:
         thesis_version_id="TV-DOW", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # synthetic MARGIN baseline + hand-derived current value + synthetic thesis TV-DOW
     )
     results.append((case7, run_historical_case(
         case7, repos=repos_from_bundle(bundle), recorded_at=case7.evaluation_date,
@@ -283,7 +301,8 @@ def _build_corpus() -> tuple:
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-HON", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
-        is_real_historical_thesis=True,
+        is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # synthetic thesis TV-HON (fixture thesis + injected grounding candidate)
     )
     results.append((case8, run_historical_case(
         case8, repos=repos_from_bundle(bundle), recorded_at=case8.evaluation_date,
@@ -317,6 +336,7 @@ def _build_corpus() -> tuple:
         thesis_version_id="TV-WMT-1", human_decision_id="D-WMT-1",
         partition=EvaluationPartition.DEVELOPMENT,
         is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # synthetic baseline + synthetic-derived current value + synthetic thesis/decision
     )
     results.append((case9, run_historical_case(
         case9, repos=repos_from_bundle(bundle), recorded_at=case9.evaluation_date,

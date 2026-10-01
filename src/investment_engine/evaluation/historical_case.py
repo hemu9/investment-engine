@@ -70,6 +70,7 @@ __all__ = [
     "EvaluationCapability",
     "EvaluationFailureCategory",
     "EvaluationPartition",
+    "CaseEvidenceProvenance",
     "HistoricalEvaluationCase",
     "HistoricalCaseRunResult",
     "HistoricalCaseReferenceJudgment",
@@ -115,6 +116,41 @@ class EvaluationPartition(Enum):
     DEVELOPMENT = "DEVELOPMENT"
     VALIDATION = "VALIDATION"
     HIDDEN_TEST = "HIDDEN_TEST"
+
+
+class CaseEvidenceProvenance(Enum):
+    """Whether ANY input a case's run consumes is synthetic, hand-
+    constructed, or fixture-authored -- required on every
+    `HistoricalEvaluationCase` (no default), and carried verbatim onto every
+    evaluation output derived from that case (Benchmark A/B comparisons,
+    `EvaluationMetrics`) so a result built on scaffolding can never be read
+    as genuine historical evidence (independent audit H3: these outputs
+    previously dropped the distinction entirely).
+
+    Deliberately conservative: anything that cannot be verified as genuine
+    is `SYNTHETIC_OR_FIXTURE_DERIVED`. Orthogonal to `EvaluationPartition`
+    (a `DEVELOPMENT` case may be either; a golden/regression case built on
+    scaffolding is legitimate for correctness testing, docs/ENGINE_SPEC.md
+    §54) and broader than `is_real_historical_thesis` (which covers only the
+    thesis/decision scaffolding)."""
+
+    GENUINE_HISTORICAL = "GENUINE_HISTORICAL"
+    """Every input -- source documents and their availability timestamps,
+    metric observations (current period AND every comparison baseline),
+    extracted values, and any ThesisVersion/HumanDecision -- is a verified,
+    genuine historical record obtained through the engine's own acquisition/
+    extraction path. Nothing was synthesized, hand-derived, hand-transcribed
+    by a curated extraction function, approximated, or substituted by a
+    fixture fallback."""
+
+    SYNTHETIC_OR_FIXTURE_DERIVED = "SYNTHETIC_OR_FIXTURE_DERIVED"
+    """At least one input is synthetic, hand-constructed, or fixture-
+    authored (e.g. a seeded comparison baseline, a hand-derived metric
+    value, a curated hardcoded extraction function's output, an
+    unverified/approximated availability timestamp, a fixture fallback, or
+    a synthetic ThesisVersion/HumanDecision). Usable for DEVELOPMENT/golden
+    correctness testing; never presentable as genuine historical
+    discovery."""
 
 
 class EvaluationFailureCategory(Enum):
@@ -173,12 +209,20 @@ class HistoricalEvaluationCase:
     `DEVELOPMENT` for this slice's 13 cases; `VALIDATION` is reserved for
     Slice 3's own, separate, not-yet-built selection mechanism."""
 
-    is_real_historical_thesis: bool = True
+    is_real_historical_thesis: bool
     """`False` marks a case built to demonstrate pipeline MECHANICS using
     real evidence plus a synthetic ThesisVersion/HumanDecision -- never
     presented as a genuine historical investment record (module
     docstring's own distinction, kept as an explicit, visible field
-    rather than an implicit convention)."""
+    rather than an implicit convention). Correction (independent audit
+    H3): this field previously defaulted to `True`, so any case that
+    omitted it -- including synthetic unit-test cases -- was silently
+    labeled real. It is now required, like `partition`."""
+
+    evidence_provenance: CaseEvidenceProvenance
+    """No default: every case must state whether any of its inputs is
+    synthetic or fixture-authored (see `CaseEvidenceProvenance`). Carried
+    onto every evaluation output derived from this case."""
 
     def __post_init__(self) -> None:
         require_timezone_aware("evaluation_date", self.evaluation_date)
@@ -190,6 +234,16 @@ class HistoricalEvaluationCase:
         _require_non_blank_optional("human_decision_id", self.human_decision_id)
         if not isinstance(self.partition, EvaluationPartition):
             raise ValueError(f"partition must be an EvaluationPartition member, got {self.partition!r}")
+        if not isinstance(self.is_real_historical_thesis, bool):
+            raise ValueError(f"is_real_historical_thesis must be a bool, got {self.is_real_historical_thesis!r}")
+        if not isinstance(self.evidence_provenance, CaseEvidenceProvenance):
+            raise ValueError(f"evidence_provenance must be a CaseEvidenceProvenance member, got {self.evidence_provenance!r}")
+        if not self.is_real_historical_thesis and self.evidence_provenance is CaseEvidenceProvenance.GENUINE_HISTORICAL:
+            raise ValueError(
+                f"case {self.case_id!r} declares a synthetic thesis/decision (is_real_historical_thesis=False) but "
+                "evidence_provenance=GENUINE_HISTORICAL -- a synthetic ThesisVersion/HumanDecision is itself a "
+                "fixture-authored input, so the case cannot claim every input is genuine"
+            )
 
 
 @dataclass(frozen=True)
