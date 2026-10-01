@@ -90,6 +90,7 @@ from investment_engine.point_in_time.metrics import (
 from investment_engine.point_in_time.temporal import require_timezone_aware
 from investment_engine.repricing.prices import PriceObservation, PriceObservationRepository
 from investment_engine.repricing.enums import PriceAdjustmentBasis
+from investment_engine.repricing.trading_calendar import TradingCalendar
 
 __all__ = [
     "SEC_USER_AGENT",
@@ -105,6 +106,9 @@ __all__ = [
     "metric_observations_from_xbrl_facts",
     "fetch_recent_quote",
     "price_observation_from_recent_quote",
+    "fetch_historical_daily_bars",
+    "trading_sessions_from_historical_bars",
+    "price_observations_from_historical_bars",
 ]
 
 # A descriptive User-Agent is required by SEC's own access policy for
@@ -644,3 +648,163 @@ def price_observation_from_recent_quote(
     )
     prices.add(observation)
     return observation
+
+
+# --------------------------------------------------------------------
+# Historical daily bars -> PriceObservation (Benchmark B foundation)
+# --------------------------------------------------------------------
+
+
+def fetch_historical_daily_bars(ticker: str, *, period1: int, period2: int) -> dict:
+    """Thin, real network fetch of a historical daily-bar series from the
+    SAME Yahoo Finance public chart endpoint `fetch_recent_quote()` uses,
+    over an explicit, caller-supplied `[period1, period2)` Unix-second
+    window -- never a `range=` window relative to whenever this function
+    happens to run, so a backfill over a fixed historical window is
+    exactly reproducible regardless of when it is executed. No
+    transformation happens here; `price_observations_from_historical_bars()`
+    decides which bars are usable and on what adjustment basis."""
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?period1={period1}&period2={period2}&interval=1d"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def trading_sessions_from_historical_bars(quote_response: dict) -> tuple[dt.date, ...]:
+    """Extracts the real set of genuinely-traded session dates from an
+    already-fetched historical bar series (any bar with a non-null
+    `close`), for building an `ExplicitTradingCalendar`.
+
+    Callers should derive the calendar from a broad, highly liquid,
+    rarely-halted instrument (e.g. a market-index ETF such as the
+    security used as `market_benchmark_security_id`) rather than from the
+    specific security being evaluated -- trading_calendar.py's own module
+    docstring: session identity must never be inferred solely from
+    whatever dates happen to have a price observation for ONE particular
+    security, since a trading halt or data gap in that one series would
+    then silently change what "the next session" or "5 sessions later"
+    means for every candidate anchored to it."""
+    result = quote_response.get("chart", {}).get("result")
+    if not result:
+        return ()
+    series = result[0]
+    timestamps = series.get("timestamp") or []
+    quote = series.get("indicators", {}).get("quote", [{}])[0]
+    closes = quote.get("close") or []
+    sessions = {
+        dt.datetime.fromtimestamp(ts, tz=dt.timezone.utc).date()
+        for i, ts in enumerate(timestamps)
+        if i < len(closes) and closes[i] is not None
+    }
+    return tuple(sorted(sessions))
+
+
+def price_observations_from_historical_bars(
+    quote_response: dict,
+    *,
+    security_id: str,
+    documents: SourceDocumentRepository,
+    prices: PriceObservationRepository,
+    trading_calendar: TradingCalendar,
+    ingested_at: dt.datetime,
+    recorded_at: dt.datetime,
+    source_locator: str,
+) -> tuple[PriceObservation, ...]:
+    """Produces one real `PriceObservation` per genuinely-traded daily bar
+    in an already-fetched historical quote series, using the provider's
+    own `adjclose` field -- NOT `close` -- tagged
+    `PriceAdjustmentBasis.SPLIT_AND_DIVIDEND_ADJUSTED`.
+
+    Why `adjclose`, unlike `price_observation_from_recent_quote()`'s
+    deliberate refusal to use `close` for anything but the single newest
+    bar: that function's own docstring already established `close` is
+    retroactively rescaled for every split since the historical date --
+    `SPLIT_ADJUSTED_ONLY`, never `UNADJUSTED`, for any bar but the very
+    latest. `adjclose` goes one step further and additionally backs out
+    dividends (the provider's own documented "Adjusted Close" semantics),
+    which is exactly the basis a RETURN computed across a window that may
+    span an ex-dividend date requires, and exactly what
+    `PriceAdjustmentBasis.SPLIT_AND_DIVIDEND_ADJUSTED` names. There is no
+    look-ahead-bias concern analogous to `close`'s here: this function
+    produces a backward-looking, already-adjusted series consumed only
+    for retrospective return computation within repricing_engine.py
+    (which requires both legs of any one return to share an identical,
+    caller-declared basis) -- never presented as, or compared against, a
+    literal historical trade price.
+
+    `publicly_available_at` for each bar is the real trading session's
+    own close instant (`trading_calendar.session_close_at`), never
+    `ingested_at`/the fetch time: for a genuine historical backfill, the
+    real-world public-availability moment of a trading day's close IS
+    that trading day's close, not "whenever this function happened to
+    run" -- using fetch time here (correct for
+    `price_observation_from_recent_quote()`'s own near-real-time use
+    case, where fetch time and true availability nearly coincide) would
+    make every `RESEARCH_AS_OF` query at a historical `as_of` see nothing
+    at all, which would misrepresent when this information genuinely
+    became public. `point_in_time.temporal.validate_temporal_fields`
+    explicitly anticipates and allows this exact shape ("a legitimate
+    historical backfill has publicly_available_at far in the past and
+    ingested_at/recorded_at far in the future").
+
+    Idempotent replay: a (security_id, trading_date) pair already present
+    in `prices` is skipped, never re-added or treated as an error.
+    Returns the observations actually produced, in trading-date order."""
+    result = quote_response.get("chart", {}).get("result")
+    if not result:
+        return ()
+    series = result[0]
+    timestamps = series.get("timestamp") or []
+    adjclose_series = series.get("indicators", {}).get("adjclose") or [{}]
+    adjclose = adjclose_series[0].get("adjclose") or []
+    if not timestamps or not adjclose:
+        return ()
+
+    produced: list[PriceObservation] = []
+    for i, ts in enumerate(timestamps):
+        if i >= len(adjclose) or adjclose[i] is None:
+            continue
+        trading_date = dt.datetime.fromtimestamp(ts, tz=dt.timezone.utc).date()
+        close_price = float(adjclose[i])
+
+        observation_id = f"HIST-MARKET-PRICE-{security_id}-{trading_date.isoformat()}"
+        if prices.get(observation_id) is not None:
+            continue  # idempotent replay: already produced, safe no-op
+
+        publicly_available_at = trading_calendar.session_close_at(trading_date)
+
+        doc_id = f"HIST-MARKET-QUOTE-{security_id}-{trading_date.isoformat()}"
+        if documents.get_version(doc_id) is None:
+            raw = RawDocumentContent(
+                f"Historical daily adjusted-close bar for {security_id} on "
+                f"{trading_date.isoformat()}: adjclose={close_price!r} "
+                f"(source series fetched from {source_locator})"
+            )
+            documents.add(
+                SourceDocument(
+                    document_version_id=doc_id,
+                    source_id=doc_id,
+                    source_type="PROVIDER_FEED",
+                    document_location=source_locator,
+                    raw_content=raw,
+                    content_hash=raw.content_hash(),
+                    publicly_available_at=publicly_available_at,
+                    ingested_at=ingested_at,
+                    recorded_at=recorded_at,
+                )
+            )
+
+        observation = PriceObservation(
+            observation_id=observation_id,
+            security_id=security_id,
+            trading_date=trading_date,
+            close_price=close_price,
+            adjustment_basis=PriceAdjustmentBasis.SPLIT_AND_DIVIDEND_ADJUSTED,
+            publicly_available_at=publicly_available_at,
+            ingested_at=ingested_at,
+            recorded_at=recorded_at,
+            source_id=doc_id,
+        )
+        prices.add(observation)
+        produced.append(observation)
+    return tuple(produced)

@@ -87,11 +87,19 @@ def _real_doc_dates() -> dict:
     return {e["document_version_id"]: _iso(e["publicly_available_at"]) for e in corpus_v1_manifest_entries()}
 
 
-def build_corpus() -> list:
+def _build_corpus() -> tuple:
     """Builds and runs all 9 cases against ONE shared bundle/repository
     set (the real corpus is ingested once, up front, with its own real
     timestamps -- every case's PIT correctness comes entirely from its
-    own `evaluation_date`, never from re-ingesting a smaller slice)."""
+    own `evaluation_date`, never from re-ingesting a smaller slice).
+    Returns `(results, bundle)`; `build_corpus()` below returns only
+    `results` (its existing, depended-upon public contract, unchanged).
+    `build_corpus_with_bundle()` returns both, for a caller (Benchmark B)
+    that needs to resolve a real `ChangeCandidate` by id from the SAME
+    run `change_discovery_outcomes` already came from -- never a second,
+    independent `run_historical_case()` pass that could drift from this
+    one (this module's own docstring: "never two separate runs that
+    could drift")."""
     bundle = new_daily_engine_bundle()
     load_corpus_v1(bundle["documents"], bundle["chunks"], recorded_at=_CORPUS_RECORDED_AT)
     dates = _real_doc_dates()
@@ -320,7 +328,20 @@ def build_corpus() -> list:
         materiality_rule=ten_percent_materiality_rule,
     )))
 
+    return results, bundle
+
+
+def build_corpus() -> list:
+    results, _bundle = _build_corpus()
     return results
+
+
+def build_corpus_with_bundle() -> tuple:
+    """`(results, bundle)` -- same 9 `(case, run_result)` tuples
+    `build_corpus()` returns, plus the shared bundle dict (notably
+    `bundle["change_candidates"]`, a `ChangeCandidateRepository`) from
+    the SAME run."""
+    return _build_corpus()
 
 
 _REFERENCE_JUDGMENTS_AND_OUTCOME_NOTES = (
