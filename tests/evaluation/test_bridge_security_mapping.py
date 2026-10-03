@@ -23,6 +23,7 @@ import unittest
 
 from investment_engine.evaluation.bridge_security_mapping import (
     BridgeCandidateSecurityMapping,
+    DisclosureRole,
     EvidenceRealismStatus,
     RealEvidenceSource,
     construct_bridge_candidate_security_mapping,
@@ -148,6 +149,7 @@ class MappingConstructionFailsClosedTests(unittest.TestCase):
             real_issuer_company_id="HON", real_security_id="HON",
             source_publicly_available_at=utc(2020, 1, 1),  # deliberately wrong
             source_locator="https://www.sec.gov/example",
+            disclosure_role=DisclosureRole.ISSUER_PRIMARY_DISCLOSURE,
         )
         with self.assertRaises(ValueError):
             construct_bridge_candidate_security_mapping(self.candidate, real_evidence_lookup=lambda source_id: wrong_evidence)
@@ -205,6 +207,7 @@ class BridgeCandidateSecurityMappingInvariantTests(unittest.TestCase):
             requested_source_id="DOC-1-ALIAS",
             source_document_version_id="DOC-1", real_issuer_company_id="CO", real_security_id="SEC",
             source_publicly_available_at=utc(2026, 1, 1), source_locator="https://example.com/doc-1",
+            disclosure_role=DisclosureRole.ISSUER_PRIMARY_DISCLOSURE,
         )
 
     def test_realism_status_must_agree_with_prior_period_evidence_is_real(self) -> None:
@@ -223,7 +226,28 @@ class BridgeCandidateSecurityMappingInvariantTests(unittest.TestCase):
                 source_document_version_id="DOC-1", real_issuer_company_id="CO", real_security_id="SEC",
                 source_publicly_available_at=dt.datetime(2026, 1, 1),  # naive -- no tzinfo
                 source_locator="https://example.com/doc-1",
+                disclosure_role=DisclosureRole.ISSUER_PRIMARY_DISCLOSURE,
             )
+
+    def test_real_evidence_source_requires_a_typed_disclosure_role(self) -> None:
+        # Audit H1: whether a document is the issuer's first public disclosure
+        # is stated explicitly by the lookup -- never defaulted, never a string.
+        kwargs = dict(
+            requested_source_id="DOC-1-ALIAS", source_document_version_id="DOC-1", real_issuer_company_id="CO",
+            real_security_id="SEC", source_publicly_available_at=utc(2026, 1, 1), source_locator="https://example.com/doc-1",
+        )
+        with self.assertRaises(TypeError):
+            RealEvidenceSource(**kwargs)
+        with self.assertRaises(ValueError):
+            RealEvidenceSource(**kwargs, disclosure_role="ISSUER_PRIMARY_DISCLOSURE")
+
+    def test_corpus_v1_sources_are_declared_issuer_primary_disclosures(self) -> None:
+        # Grounded in the corpus's own documented construction (fixtures_corpus.py
+        # docstring): every corpus_v1 document is a primary-source earnings release.
+        evidence = real_evidence_source_for_corpus_v1("DOW-Q4FY2025-EARNINGS_RELEASE")
+        self.assertIs(evidence.disclosure_role, DisclosureRole.ISSUER_PRIMARY_DISCLOSURE)
+        # A document outside corpus_v1 (e.g. an XBRL filing document) is never resolved at all.
+        self.assertIsNone(real_evidence_source_for_corpus_v1("SEC-XBRL-FILING-0000310158-26-000063"))
 
 
 if __name__ == "__main__":

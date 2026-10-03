@@ -15,6 +15,7 @@ from typing import Optional, Sequence
 
 from investment_engine.evaluation.historical_case import (
     CapabilityJudgment,
+    CaseEvidenceProvenance,
     CaseFailureRecord,
     EvaluationCapability,
     EvaluationFailureCategory,
@@ -37,6 +38,12 @@ class EvaluationMetrics:
     never a default value invented to fill the field)."""
 
     partition: Optional[EvaluationPartition]
+    evidence_provenance: Optional[CaseEvidenceProvenance]
+    """The single `CaseEvidenceProvenance` every supplied case shares --
+    enforced exactly like `partition` (independent audit H3: counts from
+    cases built on synthetic/fixture-authored inputs were previously summed
+    together with any genuine-evidence cases into one undifferentiated
+    figure). `None` only when `run_results` is empty."""
     total_cases: int
 
     detection_true: int
@@ -98,7 +105,9 @@ def compute_evaluation_metrics(
     2. Every `run_results` entry's `case.partition` must be identical --
        computing metrics across a mix of partitions would silently
        conflate methodologically distinct evaluation sets (e.g.
-       `DEVELOPMENT` and a future `HIDDEN_TEST` run).
+       `DEVELOPMENT` and a future `HIDDEN_TEST` run). Likewise every
+       entry's `case.evidence_provenance` (audit H3): genuine-historical
+       and synthetic/fixture-derived cases are never summed together.
     3. Every judgment/failure's own `case_id` must be a member of that
        set -- a judgment or failure record about a case that was not
        actually run in this call is rejected, not silently counted."""
@@ -123,6 +132,16 @@ def compute_evaluation_metrics(
         )
     partition = next(iter(partitions)) if partitions else None
 
+    provenances = {r.case.evidence_provenance for r in run_results}
+    if len(provenances) > 1:
+        raise ValueError(
+            "compute_evaluation_metrics() received run_results spanning more than one evidence_provenance "
+            f"({sorted(p.value for p in provenances)}) -- metrics must be computed within a single provenance at a "
+            "time; summing cases built on synthetic/fixture-authored inputs together with genuine-historical "
+            "cases would present scaffolding-driven results as if they were equivalent real-world evidence."
+        )
+    evidence_provenance = next(iter(provenances)) if provenances else None
+
     for j in judgments:
         if j.case_id not in case_ids:
             raise ValueError(
@@ -145,6 +164,7 @@ def compute_evaluation_metrics(
 
     return EvaluationMetrics(
         partition=partition,
+        evidence_provenance=evidence_provenance,
         total_cases=len(run_results),
         detection_true=_count(EvaluationCapability.DETECTION, JudgmentValue.TRUE),
         detection_false=_count(EvaluationCapability.DETECTION, JudgmentValue.FALSE),

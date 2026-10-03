@@ -13,6 +13,7 @@ import unittest
 from investment_engine.change_discovery import ChangeFamily
 from investment_engine.evaluation import (
     CapabilityJudgment,
+    CaseEvidenceProvenance,
     CaseFailureRecord,
     EvaluationCapability,
     EvaluationFailureCategory,
@@ -39,11 +40,17 @@ from tests.orchestration.fixtures import (
 
 
 def _make_case(**overrides):
+    # Every case built here runs on fixture-authored inputs (a synthetic
+    # TV-1 thesis, seeded observations) -- stated explicitly, never left to
+    # a default (independent audit H3: is_real_historical_thesis used to
+    # default to True, silently labeling exactly these cases "real").
     defaults = dict(
         case_id="CASE-1", company_id="COMPANY-1", security_id="SEC-1",
         evaluation_date=utc(2025, 6, 1), methodology_version="methodology_v2.4",
         thesis_version_id=None, human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
+        is_real_historical_thesis=False,
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
     )
     defaults.update(overrides)
     return HistoricalEvaluationCase(**defaults)
@@ -63,9 +70,34 @@ class CaseValidationTests(unittest.TestCase):
             case_id="CASE-1", company_id="COMPANY-1", security_id="SEC-1",
             evaluation_date=utc(2025, 6, 1), methodology_version="methodology_v2.4",
             thesis_version_id=None, human_decision_id=None,
+            is_real_historical_thesis=False, evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
         )
         with self.assertRaises(TypeError):
             HistoricalEvaluationCase(**overrides)  # partition intentionally omitted
+
+    def test_realism_fields_have_no_default_they_are_required_constructor_arguments(self) -> None:
+        # Audit H3: a realism label must never be inherited silently --
+        # is_real_historical_thesis previously defaulted to True.
+        base = dict(
+            case_id="CASE-1", company_id="COMPANY-1", security_id="SEC-1",
+            evaluation_date=utc(2025, 6, 1), methodology_version="methodology_v2.4",
+            thesis_version_id=None, human_decision_id=None, partition=EvaluationPartition.DEVELOPMENT,
+            is_real_historical_thesis=False, evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
+        )
+        for omitted in ("is_real_historical_thesis", "evidence_provenance"):
+            kwargs = {k: v for k, v in base.items() if k != omitted}
+            with self.assertRaises(TypeError, msg=omitted):
+                HistoricalEvaluationCase(**kwargs)
+
+    def test_evidence_provenance_must_be_a_real_enum_member(self) -> None:
+        with self.assertRaises(ValueError):
+            _make_case(evidence_provenance="GENUINE_HISTORICAL")
+
+    def test_a_synthetic_thesis_case_cannot_claim_genuine_historical_provenance(self) -> None:
+        with self.assertRaises(ValueError):
+            _make_case(is_real_historical_thesis=False, evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL)
+        # The reverse (a real thesis over fixture-derived evidence) is a legitimate combination.
+        _make_case(is_real_historical_thesis=True, evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
 
 
 class ReferenceJudgmentAndOutcomeNoteTests(unittest.TestCase):
@@ -249,6 +281,15 @@ class AggregateMetricsTests(unittest.TestCase):
         metrics = compute_evaluation_metrics([r for _, r in results], judgments=judgments, failures=failures)
         self.assertEqual(metrics.partition, EvaluationPartition.DEVELOPMENT)
 
+    def test_development_metrics_state_their_synthetic_or_fixture_derived_basis(self) -> None:
+        # Audit H3: the DEVELOPMENT corpus's aggregate counts rest entirely on
+        # synthetic/fixture-authored inputs, and the metrics now say so on
+        # their own face -- they can never be read as genuine historical results.
+        results = build_corpus()
+        judgments, failures = label_corpus(results)
+        metrics = compute_evaluation_metrics([r for _, r in results], judgments=judgments, failures=failures)
+        self.assertIs(metrics.evidence_provenance, CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
+
 
 class MetricsCrossCheckTests(unittest.TestCase):
     """Correctness fix (independent review, found real):
@@ -314,6 +355,28 @@ class MetricsCrossCheckTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             compute_evaluation_metrics([result, mixed_result], judgments=[], failures=[])
 
+    def test_run_results_spanning_more_than_one_evidence_provenance_is_rejected(self) -> None:
+        # Audit H3: genuine-historical and synthetic/fixture-derived cases are
+        # never summed into one undifferentiated count. (The GENUINE label below
+        # is a test stand-in that exercises the invariant only.)
+        result = self._single_run_result()
+        genuine_case = dataclasses.replace(
+            result.case, case_id="CASE-GENUINE", is_real_historical_thesis=True,
+            evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL,
+        )
+        genuine_result = dataclasses.replace(result, case=genuine_case)
+        with self.assertRaises(ValueError):
+            compute_evaluation_metrics([result, genuine_result], judgments=[], failures=[])
+        # Each provenance on its own still computes, and reports itself.
+        self.assertIs(
+            compute_evaluation_metrics([genuine_result], judgments=[], failures=[]).evidence_provenance,
+            CaseEvidenceProvenance.GENUINE_HISTORICAL,
+        )
+        self.assertIs(
+            compute_evaluation_metrics([result], judgments=[], failures=[]).evidence_provenance,
+            CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
+        )
+
     def test_duplicate_case_id_in_run_results_is_rejected(self) -> None:
         """The same case included twice would otherwise silently
         double-count it in total_cases/baseline_items_total/
@@ -328,6 +391,7 @@ class MetricsCrossCheckTests(unittest.TestCase):
     def test_empty_run_results_reports_no_partition_rather_than_a_fabricated_one(self) -> None:
         metrics = compute_evaluation_metrics([], judgments=[], failures=[])
         self.assertIsNone(metrics.partition)
+        self.assertIsNone(metrics.evidence_provenance)
         self.assertEqual(metrics.total_cases, 0)
 
     def test_real_corpus_and_its_own_labels_pass_the_new_cross_check_unchanged(self) -> None:
