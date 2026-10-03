@@ -1,0 +1,2756 @@
+{
+ "completed_at": "2026-10-03T02:52:29.993048+00:00",
+ "criteria": {
+  "A1_all_extractions_succeeded": true,
+  "A2_known_answers": true,
+  "A3_mcd_replay": true,
+  "A4_rerun_made_zero_provider_calls": true
+ },
+ "documents": [
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "8ca2510efe74048911066b6dab10651f02666d4d64b26705eebfcdc5978d0f58",
+   "cost_estimate_usd": 0.131108,
+   "document_version_id": "UNH-Q4FY2025-EARNINGS_RELEASE",
+   "extraction_identity": "5243169099f23362534d7d49f90c5879e598b22eacbd368937f78d61284a9f30",
+   "items": [
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Full Year 2026 Revenue Outlook Greater Than $439.0 Billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 439000000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "2026 revenues are projected to exceed $439.0 billion, a 2% year-over-year decline",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": -2.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Earnings from Operations Greater Than $24.0 Billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 24000000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Cash Flows from Operations Expected to be Greater Than $18.0 Billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 18000000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Earnings Outlook Greater Than $17.10 Per Share",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 17.1
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Adjusted Earnings Greater Than $17.75 Per Share",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 17.75
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "UnitedHealthcare revenues of more than $335.0 billion",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "Optum revenues of more than $257.5 billion",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "UnitedHealthcare earnings from operations of greater than $10.8 billion",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "Optum earnings from operations are expected to be greater than $13.2 billion",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    }
+   ],
+   "materialized": [],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXERoNkc6nv1jZAt1i3",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 20437,
+    "output_tokens": 2468,
+    "output_tokens_details": {
+     "thinking_tokens": 998
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "7c99fedaa56b69ed8e6fbd7365a5503d2103f79d2d33c266a9da2036ba649246",
+   "cost_estimate_usd": 0.077192,
+   "document_version_id": "UNH-Q1FY2026-EARNINGS_RELEASE",
+   "extraction_identity": "482b80c9f626070b4f4d351d2e8de7d7fd793340362b568d12b852cfac8260da",
+   "items": [
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Full Year 2026 Earnings Outlook Raised to Greater Than $17.35 Per Share",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 17.35
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "The company expects full year 2026 adjusted net earnings of greater than $18.25 per share.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 18.25
+    }
+   ],
+   "materialized": [],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXERme9a1gQDPYbuZRL",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 14408,
+    "output_tokens": 978,
+    "output_tokens_details": {
+     "thinking_tokens": 663
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "1dc630ca6d8e2f5864103ce46827d863184bac2d6172a00016177797cfbb0335",
+   "cost_estimate_usd": 0.088796,
+   "document_version_id": "HD-Q4FY2025-EARNINGS_RELEASE",
+   "extraction_identity": "3ea95bd14ff89d697fa0e297515d4f1ef1db9eebd908fa5d2ee09395134330e9",
+   "items": [
+    {
+     "disposition": "MATERIALIZED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "QUARTER"
+     ],
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "Comparable sales for the fourth quarter of fiscal 2025 increased 0.4%",
+     "reason": "CANONICAL_FORM_SELECTED",
+     "value": 0.4
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "comparable sales in the U.S. increased 0.3%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "NOT_SELECTED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "Comparable sales for fiscal 2025 increased 0.3%",
+     "reason": "NON_QUARTER_PERIOD",
+     "value": 0.3
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "comparable sales in the U.S. increased 0.5%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "increase in its quarterly dividend to $2.33 per share",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2.33
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "which equates to an annual dividend of $9.32 per share",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 9.32
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "COUNT",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Approximately 15 new stores",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 15.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Net interest expense of approximately $2.3 billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2300000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Total sales growth of approximately 2.5% to 4.5%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2.5
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Total sales growth of approximately 2.5% to 4.5%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4.5
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Comparable sales growth of approximately flat to 2.0%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2.0
+    }
+   ],
+   "materialized": [
+    {
+     "comparison_basis": "YOY",
+     "confidence": null,
+     "direction": "INCREASE",
+     "metric_type": "COMPARABLE_SALES",
+     "period_scope": "QUARTER",
+     "quote": "Comparable sales for the fourth quarter of fiscal 2025 increased 0.4%",
+     "unit": "PERCENT",
+     "value": 0.4,
+     "value_kind": "RATE_OF_CHANGE"
+    }
+   ],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXERqrqNa5wX6CJPHt1",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 10629,
+    "output_tokens": 2314,
+    "output_tokens_details": {
+     "thinking_tokens": 678
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "0dedfddb2d05bf1083801dafefd6dd596df144fd8e50f140a989974dd199f291",
+   "cost_estimate_usd": 0.08168,
+   "document_version_id": "HD-Q1FY2026-EARNINGS_RELEASE",
+   "extraction_identity": "331523c17f06b9869776cac8c7bc97b4c9a913ad819dedd48e6b9415d2385e41",
+   "items": [
+    {
+     "disposition": "MATERIALIZED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "QUARTER"
+     ],
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "Comparable sales for the first quarter of fiscal 2026 increased 0.6%",
+     "reason": "CANONICAL_FORM_SELECTED",
+     "value": 0.6
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "comparable sales in the U.S. increased 0.4%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Total sales growth of approximately 2.5% to 4.5%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2.5
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Total sales growth of approximately 2.5% to 4.5%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4.5
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Comparable sales growth of approximately flat to 2.0%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "COUNT",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Approximately 15 new stores",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 15.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Net interest expense of approximately $2.3 billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2300000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Diluted earnings-per-share to grow approximately flat to 4.0% from $14.23 in fiscal 2025",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Adjusted(1) diluted earnings-per-share to grow approximately flat to 4.0% from $14.69 in fiscal 2025",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4.0
+    }
+   ],
+   "materialized": [
+    {
+     "comparison_basis": "YOY",
+     "confidence": null,
+     "direction": "INCREASE",
+     "metric_type": "COMPARABLE_SALES",
+     "period_scope": "QUARTER",
+     "quote": "Comparable sales for the first quarter of fiscal 2026 increased 0.6%",
+     "unit": "PERCENT",
+     "value": 0.6,
+     "value_kind": "RATE_OF_CHANGE"
+    }
+   ],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXERqbn3ZAGVrP1GSRY",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 8950,
+    "output_tokens": 2294,
+    "output_tokens_details": {
+     "thinking_tokens": 920
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "850b30c6abaed31e77547fdc9a4aca6f7bb14926cc5a33291f582abcfe74f192",
+   "cost_estimate_usd": 0.14564,
+   "document_version_id": "WMT-Q4FY2026-EARNINGS_RELEASE",
+   "extraction_identity": "a08f26cd8f0dc28a5c2e399bda45aecf13f40cd777cbc9ff6031a1ce70a15662",
+   "items": [
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "Walmart U.S. comp sales2 grew 4.6%.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "net sales expected to grow 3.5% to 4.5%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 3.5
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "net sales expected to grow 3.5% to 4.5%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4.5
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "adjusted operating income to grow 6.0% to 8.0%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 6.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "adjusted operating income to grow 6.0% to 8.0%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 8.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Adjusted EPS1 is expected to be $2.75 to $2.85.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2.75
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Adjusted EPS1 is expected to be $2.75 to $2.85.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2.85
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "QUARTER"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Increase 4.0% to 6.0%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "QUARTER"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Increase 4.0% to 6.0%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 6.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "$0.63 to $0.65",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 0.63
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "$0.63 to $0.65",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 0.65
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "STOCK_LEVEL",
+      "USD",
+      "NONE",
+      "POINT_IN_TIME"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "Company announces new $30 billion share repurchase authorization",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 30000000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "Increased annual dividend to $0.99 per share",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 0.99
+    }
+   ],
+   "materialized": [],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXFC3AtruMBtfbxgkHi",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 20670,
+    "output_tokens": 3148,
+    "output_tokens_details": {
+     "thinking_tokens": 1181
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "09b49d45db31be73f0088f241ee0cf93ee2c6a7a4cd7aed96bdf05943a9c4d62",
+   "cost_estimate_usd": 0.131924,
+   "document_version_id": "WMT-Q1FY2027-EARNINGS_RELEASE",
+   "extraction_identity": "55baa52640f582efb06510252db3f5fca8ada2cae79daf25efd0e54c53489dd2",
+   "items": [
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "Walmart U.S. comp sales2 grew 4.1%.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "QUARTER"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "net sales expected to grow 4% to 5% and adjusted operating income to grow 7% to 10%, both in constant currency",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "QUARTER"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "net sales expected to grow 4% to 5% and adjusted operating income to grow 7% to 10%, both in constant currency",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 5.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "QUARTER"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "net sales expected to grow 4% to 5% and adjusted operating income to grow 7% to 10%, both in constant currency",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 7.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "QUARTER"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "net sales expected to grow 4% to 5% and adjusted operating income to grow 7% to 10%, both in constant currency",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 10.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Adjusted EPS1 is expected to be $0.72 to $0.74.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 0.72
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Adjusted EPS1 is expected to be $0.72 to $0.74.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 0.74
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Increase 3.5% to 4.5%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 3.5
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Increase 3.5% to 4.5%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4.5
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Increase 6.0% to 8.0%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 6.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_CONSTANT_CURRENCY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Increase 6.0% to 8.0%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 8.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "$2.75 to $2.85",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2.75
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "$2.75 to $2.85",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2.85
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "STOCK_LEVEL",
+      "USD",
+      "NONE",
+      "POINT_IN_TIME"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "In February 2026, the Company announced a new $30 billion repurchase authorization",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 30000000000.0
+    }
+   ],
+   "materialized": [],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXFkeUnJpfeXcwBh6uA",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 16966,
+    "output_tokens": 3203,
+    "output_tokens_details": {
+     "thinking_tokens": 1006
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "266b98f8715c8f4438e3464cbb406570a83a7d54cc2bf98d399615b7ca138cc9",
+   "cost_estimate_usd": 0.192928,
+   "document_version_id": "AMGN-Q4FY2025-EARNINGS_RELEASE",
+   "extraction_identity": "cf767a83931a13735a3242e8ff0b40ca0c27591f2888887f3e32add9d36f2e84",
+   "items": [
+    {
+     "disposition": "MATERIALIZED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "QUARTER"
+     ],
+     "metric_type": "PRICING",
+     "quote": "Product sales grew 7%, driven by 10% volume growth, partially offset by 4% lower net selling price.",
+     "reason": "CANONICAL_FORM_SELECTED",
+     "value": -4.0
+    },
+    {
+     "disposition": "NOT_SELECTED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "PRICING",
+     "quote": "Product sales grew 10%, driven by 13% volume growth, partially offset by 3% lower net selling price.",
+     "reason": "NON_QUARTER_PERIOD",
+     "value": -3.0
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "driven by 31% volume growth, 8% higher net selling price, and higher inventory levels",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "driven by 8% lower net selling price and decreased volume",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "primarily driven by 35% lower net selling price",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "primarily driven by 36% lower net selling price",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "partially offset by 9% lower net selling price and 6% lower inventory levels",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "ORDERS",
+     "quote": "U.S. government orders were $90 million in 2025 compared to $128 million in 2024.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "ORDERS",
+     "quote": "U.S. government orders were $90 million in 2025 compared to $128 million in 2024.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "The Company declared a fourth quarter 2025 dividend on October 31, 2025 of $2.38 per share",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 2.38
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "representing a 6% increase from the same period in 2024",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 6.0
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "Total revenues in the range of $37.0 billion to $38.4 billion.",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "Total revenues in the range of $37.0 billion to $38.4 billion.",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "On a GAAP basis, EPS in the range of $15.45 to $16.94",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 15.45
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "On a GAAP basis, EPS in the range of $15.45 to $16.94",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 16.94
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "On a non-GAAP basis, EPS in the range of $21.60 to $23.00",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 21.6
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "On a non-GAAP basis, EPS in the range of $21.60 to $23.00",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 23.0
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "Capital expenditures to be approximately $2.6 billion.",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    }
+   ],
+   "materialized": [
+    {
+     "comparison_basis": "YOY",
+     "confidence": null,
+     "direction": "DECREASE",
+     "metric_type": "PRICING",
+     "period_scope": "QUARTER",
+     "quote": "Product sales grew 7%, driven by 10% volume growth, partially offset by 4% lower net selling price.",
+     "unit": "PERCENT",
+     "value": -4.0,
+     "value_kind": "RATE_OF_CHANGE"
+    }
+   ],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXFpzArLYtpuAQWFCGZ",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 29167,
+    "output_tokens": 3813,
+    "output_tokens_details": {
+     "thinking_tokens": 1171
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "19a117c00cce9fa7e03a216561467286d6189040b98dc571b286b42f686cddfc",
+   "cost_estimate_usd": 0.178804,
+   "document_version_id": "AMGN-Q1FY2026-EARNINGS_RELEASE",
+   "extraction_identity": "9f0f4d7f1d625ed6473a74cba7c7220c7f68cfe5a7b670ec0cc033f41b6d0375",
+   "items": [
+    {
+     "disposition": "MATERIALIZED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "QUARTER"
+     ],
+     "metric_type": "PRICING",
+     "quote": "Product sales grew 4%, driven by 9% volume growth, partially offset by 2% lower net selling price and 2% from lower inventory levels.",
+     "reason": "CANONICAL_FORM_SELECTED",
+     "value": -2.0
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "8% favorable changes to estimated sales deductions, partially offset by 7% lower net selling price.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "10% lower net selling price, and 4% from lower inventory levels",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "primarily driven by 20% higher net selling price",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "as 8% lower net selling price and 2% lower volume",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "18% and 15% lower net selling price",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "primarily driven by 18% higher net selling price",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "driven by 8% lower net selling price and 7% unfavorable changes",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "driven by 10% higher net selling price",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "Total revenues in the range of $37.1 billion to $38.5 billion.",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "Total revenues in the range of $37.1 billion to $38.5 billion.",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "On a GAAP basis, EPS in the range of $15.62 to $17.10",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "On a GAAP basis, EPS in the range of $15.62 to $17.10",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "On a non-GAAP basis, EPS in the range of $21.70 to $23.10",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "On a non-GAAP basis, EPS in the range of $21.70 to $23.10",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "Capital expenditures to be approximately $2.6 billion.",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "Share repurchases not to exceed $3.0 billion.",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "The Company declared a first quarter 2026 dividend on December 9, 2025 of $2.52 per share",
+     "reason": "QUOTE_NOT_VERIFIED",
+     "value": null
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "representing a 6% increase from the same period in 2025",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 6.0
+    }
+   ],
+   "materialized": [
+    {
+     "comparison_basis": "YOY",
+     "confidence": null,
+     "direction": "DECREASE",
+     "metric_type": "PRICING",
+     "period_scope": "QUARTER",
+     "quote": "Product sales grew 4%, driven by 9% volume growth, partially offset by 2% lower net selling price and 2% from lower inventory levels.",
+     "unit": "PERCENT",
+     "value": -2.0,
+     "value_kind": "RATE_OF_CHANGE"
+    }
+   ],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXFqRDitf8PWbQjyEDK",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 24236,
+    "output_tokens": 4093,
+    "output_tokens_details": {
+     "thinking_tokens": 1353
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "4bd4900438cdd9cb846484f1321555737f6a704165967c2a42fc6d67fe206837",
+   "cost_estimate_usd": 0.06274,
+   "document_version_id": "JPM-Q4FY2025-EARNINGS_RELEASE",
+   "extraction_identity": "c2b07b048274545b55c73f5c9a44b9f3912a099a4f8e3a9f51a5daf4669dd402",
+   "items": [
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "Common dividend of $4.1 billion or $1.50 per share",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4100000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "Common dividend of $4.1 billion or $1.50 per share",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 1.5
+    }
+   ],
+   "materialized": [],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXGyBa8vVoYA5UvDZwf",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 11580,
+    "output_tokens": 821,
+    "output_tokens_details": {
+     "thinking_tokens": 507
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "18d81db578c69b3f491d85a4370a9290739819b935b04f99eeabb341a806d4d6",
+   "cost_estimate_usd": 0.05656,
+   "document_version_id": "JPM-Q1FY2026-EARNINGS_RELEASE",
+   "extraction_identity": "06c9f8963f969231a29cd285ae03107a1d05124c4007b2f8a49aa8ddaac64cdf",
+   "items": [
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "Common dividend of $4.1 billion or $1.50 per share",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 1.5
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "Common dividend of $4.1 billion or $1.50 per share",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4100000000.0
+    }
+   ],
+   "materialized": [],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXHcMxBgE1UN4AqSY5i",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 10645,
+    "output_tokens": 699,
+    "output_tokens_details": {
+     "thinking_tokens": 385
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "682f313a3f23d8c3f2809acc609d2d817c736c3619be45cb520aa6613330a39a",
+   "cost_estimate_usd": 0.166632,
+   "document_version_id": "HON-Q4FY2025-EARNINGS_RELEASE",
+   "extraction_identity": "4c57655d50f40bcbab4f5eca04cff8ab283f83d92a5a3e1299ec5225160c4b7d",
+   "items": [
+    {
+     "disposition": "MATERIALIZED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_ORGANIC",
+      "QUARTER"
+     ],
+     "metric_type": "ORDERS",
+     "quote": "Orders grew 23% organically, led by double-digit growth in Aerospace Technologies and Energy and Sustainability Solutions (ESS)",
+     "reason": "CANONICAL_FORM_SELECTED",
+     "value": 23.0
+    },
+    {
+     "disposition": "NOT_SELECTED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "SEQUENTIAL",
+      "POINT_IN_TIME"
+     ],
+     "metric_type": "BACKLOG",
+     "quote": "which drove a 4% sequential increase in backlog to over $37 billion",
+     "reason": "NON_CANONICAL_FORM",
+     "value": 4.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "The company expects sales of $38.8 billion to $39.8 billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 38800000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "The company expects sales of $38.8 billion to $39.8 billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 39800000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_ORGANIC",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "organic1 sales growth in the range of 3% to 6%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 3.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_ORGANIC",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "organic1 sales growth in the range of 3% to 6%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 6.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Expect 2026 Adjusted EPS2,3 of $10.35 - $10.65, Up 6% - 9%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 10.35
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Expect 2026 Adjusted EPS2,3 of $10.35 - $10.65, Up 6% - 9%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 10.65
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Expect 2026 Adjusted EPS2,3 of $10.35 - $10.65, Up 6% - 9%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 6.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Expect 2026 Adjusted EPS2,3 of $10.35 - $10.65, Up 6% - 9%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 9.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "The company expects operating cash flow of $4.7 billion to $5.0 billion.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4700000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "The company expects operating cash flow of $4.7 billion to $5.0 billion.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 5000000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Free cash flow1,5 is expected to be $5.3 billion to $5.6 billion, representing growth of 4% to 10% for the full year.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 5300000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Free cash flow1,5 is expected to be $5.3 billion to $5.6 billion, representing growth of 4% to 10% for the full year.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 5600000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Free cash flow1,5 is expected to be $5.3 billion to $5.6 billion, representing growth of 4% to 10% for the full year.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Free cash flow1,5 is expected to be $5.3 billion to $5.6 billion, representing growth of 4% to 10% for the full year.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 10.0
+    }
+   ],
+   "materialized": [
+    {
+     "comparison_basis": "YOY_ORGANIC",
+     "confidence": null,
+     "direction": "INCREASE",
+     "metric_type": "ORDERS",
+     "period_scope": "QUARTER",
+     "quote": "Orders grew 23% organically, led by double-digit growth in Aerospace Technologies and Energy and Sustainability Solutions (ESS)",
+     "unit": "PERCENT",
+     "value": 23.0,
+     "value_kind": "RATE_OF_CHANGE"
+    }
+   ],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXARbNKzEot2m6wNdw3",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 22613,
+    "output_tokens": 3809,
+    "output_tokens_details": {
+     "thinking_tokens": 1243
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "de57af2e193dec1bd81e8ed98e94d514057e544c72b0b386cd42f1e92a6655c8",
+   "cost_estimate_usd": 0.152804,
+   "document_version_id": "HON-Q1FY2026-EARNINGS_RELEASE",
+   "extraction_identity": "1982f3544841c83afbd324fac81caa3b4eed587a0c55ce5b0d651db62b774264",
+   "items": [
+    {
+     "disposition": "MATERIALIZED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_ORGANIC",
+      "QUARTER"
+     ],
+     "metric_type": "ORDERS",
+     "quote": "Orders grew 7% organically fueled by strong demand in Building and Industrial Automation.",
+     "reason": "CANONICAL_FORM_SELECTED",
+     "value": 7.0
+    },
+    {
+     "disposition": "NOT_SELECTED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "SEQUENTIAL",
+      "POINT_IN_TIME"
+     ],
+     "metric_type": "BACKLOG",
+     "quote": "backlog was up 2% sequentially to $38.3 billion",
+     "reason": "NON_CANONICAL_FORM",
+     "value": 2.0
+    },
+    {
+     "disposition": "MATERIALIZED",
+     "form": [
+      "STOCK_LEVEL",
+      "USD",
+      "NONE",
+      "POINT_IN_TIME"
+     ],
+     "metric_type": "BACKLOG",
+     "quote": "backlog was up 2% sequentially to $38.3 billion",
+     "reason": "CANONICAL_FORM_SELECTED",
+     "value": 38300000000.0
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "ORDERS",
+     "quote": "Orders increased 6% compared to the previous year, with a book-to-bill of 1.1x",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "ORDERS",
+     "quote": "Orders increased 9% led by growth in data center and hospitality verticals.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "ORDERS",
+     "quote": "orders were up 3% driven by double-digit growth in process technology",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "full-year sales of $38.8 billion to $39.8 billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 38800000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "full-year sales of $38.8 billion to $39.8 billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 39800000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_ORGANIC",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "organic1 sales growth of 3% to 6%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 3.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY_ORGANIC",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "organic1 sales growth of 3% to 6%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 6.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "adjusted earnings per share2,3 in the range of $10.35 to $10.65, up 6% to 9%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 10.35
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "adjusted earnings per share2,3 in the range of $10.35 to $10.65, up 6% to 9%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 10.65
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "adjusted earnings per share2,3 in the range of $10.35 to $10.65, up 6% to 9%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 6.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "adjusted earnings per share2,3 in the range of $10.35 to $10.65, up 6% to 9%",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 9.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Operating cash flow is now expected to be in the range of $4.4 billion to $4.7 billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4400000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Operating cash flow is now expected to be in the range of $4.4 billion to $4.7 billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 4700000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "free cash flow1,4 expectations are unchanged at $5.3 billion to $5.6 billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 5300000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "free cash flow1,4 expectations are unchanged at $5.3 billion to $5.6 billion",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 5600000000.0
+    }
+   ],
+   "materialized": [
+    {
+     "comparison_basis": "YOY_ORGANIC",
+     "confidence": null,
+     "direction": "INCREASE",
+     "metric_type": "ORDERS",
+     "period_scope": "QUARTER",
+     "quote": "Orders grew 7% organically fueled by strong demand in Building and Industrial Automation.",
+     "unit": "PERCENT",
+     "value": 7.0,
+     "value_kind": "RATE_OF_CHANGE"
+    },
+    {
+     "comparison_basis": "NONE",
+     "confidence": null,
+     "direction": null,
+     "metric_type": "BACKLOG",
+     "period_scope": "POINT_IN_TIME",
+     "quote": "backlog was up 2% sequentially to $38.3 billion",
+     "unit": "USD",
+     "value": 38300000000.0,
+     "value_kind": "STOCK_LEVEL"
+    }
+   ],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXHczQhZzmYJoH4rTzt",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 19046,
+    "output_tokens": 3831,
+    "output_tokens_details": {
+     "thinking_tokens": 1104
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "e6d7c389905575ac86998da699623fd7b8fcd775a99cb630c4a16395c83759e0",
+   "cost_estimate_usd": 0.100996,
+   "document_version_id": "DOW-Q4FY2025-EARNINGS_RELEASE",
+   "extraction_identity": "2e0d2e0f7972271d70963e0db2f02002189e82412b70613d241a3071a9160b1d",
+   "items": [
+    {
+     "disposition": "MATERIALIZED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "QUARTER"
+     ],
+     "metric_type": "PRICING",
+     "quote": "Local price was down 8% versus the year-ago period and down 3% sequentially.",
+     "reason": "CANONICAL_FORM_SELECTED",
+     "value": -8.0
+    },
+    {
+     "disposition": "NOT_SELECTED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "SEQUENTIAL",
+      "QUARTER"
+     ],
+     "metric_type": "PRICING",
+     "quote": "Local price was down 8% versus the year-ago period and down 3% sequentially.",
+     "reason": "LOWER_PRECEDENCE_FORM",
+     "value": -3.0
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "Local price decreased 9% year-over-year, primarily driven by lower downstream polymer prices.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "Local price declined 9% year-over-year, reflecting declines in both businesses.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "Local price decreased 4% year-over-year, driven by declines in both businesses.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    }
+   ],
+   "materialized": [
+    {
+     "comparison_basis": "YOY",
+     "confidence": null,
+     "direction": "DECREASE",
+     "metric_type": "PRICING",
+     "period_scope": "QUARTER",
+     "quote": "Local price was down 8% versus the year-ago period and down 3% sequentially.",
+     "unit": "PERCENT",
+     "value": -8.0,
+     "value_kind": "RATE_OF_CHANGE"
+    }
+   ],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXARebCLwz2m6Z65QJk",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 20264,
+    "output_tokens": 997,
+    "output_tokens_details": {
+     "thinking_tokens": 259
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "1e6488c7fc9162bc41e2807d097aca7e78904b2064942a3d76f50bdbbb90f17b",
+   "cost_estimate_usd": 0.074872,
+   "document_version_id": "DOW-Q1FY2026-EARNINGS_RELEASE",
+   "extraction_identity": "9f3ffd969e313fb4dd18510fd15851a99e192601cd5b33f02ff5c5c24d7b6ce0",
+   "items": [
+    {
+     "disposition": "MATERIALIZED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "QUARTER"
+     ],
+     "metric_type": "PRICING",
+     "quote": "Local price was down 7% versus the year-ago period.",
+     "reason": "CANONICAL_FORM_SELECTED",
+     "value": -7.0
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "Local price decreased 9% year-over-year, primarily driven by lower polyethylene prices.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "Local price declined 8% year-over-year, reflecting declines in both businesses.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "PRICING",
+     "quote": "Local price decreased 4% year-over-year, driven by a decline in Coatings & Performance Monomers.",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    }
+   ],
+   "materialized": [
+    {
+     "comparison_basis": "YOY",
+     "confidence": null,
+     "direction": "DECREASE",
+     "metric_type": "PRICING",
+     "period_scope": "QUARTER",
+     "quote": "Local price was down 7% versus the year-ago period.",
+     "unit": "PERCENT",
+     "value": -7.0,
+     "value_kind": "RATE_OF_CHANGE"
+    }
+   ],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXHyrHAGwdibzZGrtRk",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 14308,
+    "output_tokens": 882,
+    "output_tokens_details": {
+     "thinking_tokens": 296
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "1dd008f7bb0c3b5941da38350259f076eb7f6b27b26d71ab5cba1fa1fc6e98e7",
+   "cost_estimate_usd": 0.055832,
+   "document_version_id": "JNJ-Q4FY2025-EARNINGS_RELEASE",
+   "extraction_identity": "2cc33a64046186349a0400cd76c43e132ebd86930581e22dd0c8e219a24ba051",
+   "items": [
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "estimated reported sales of $100.5 Billion or 6.7% at the midpoint",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 100500000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "estimated reported sales of $100.5 Billion or 6.7% at the midpoint",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 6.7
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "adjusted EPS4 of $11.53 or 6.9% at the midpoint",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 11.53
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "adjusted EPS4 of $11.53 or 6.9% at the midpoint",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 6.9
+    }
+   ],
+   "materialized": [],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXJ4HB19eMrWyfUapCs",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 8483,
+    "output_tokens": 1095,
+    "output_tokens_details": {
+     "thinking_tokens": 473
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "6c584f94fb53942337f58d58479ab34c6856ea80146086696f965b5fb749d1ac",
+   "cost_estimate_usd": 0.051676,
+   "document_version_id": "JNJ-Q1FY2026-EARNINGS_RELEASE",
+   "extraction_identity": "726074d4fb260749e986d2e0a2a6f7c6c24a0cd0cc414d1cbec0032d31d15774",
+   "items": [
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Company increases 2026 guidance with estimated reported sales of $100.8 Billion or 7.0% at the midpoint",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 100800000000.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "Company increases 2026 guidance with estimated reported sales of $100.8 Billion or 7.0% at the midpoint",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 7.0
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "adjusted EPS4 of $11.55 or 7.1% at the midpoint",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 11.55
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "GUIDANCE",
+     "quote": "adjusted EPS4 of $11.55 or 7.1% at the midpoint",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 7.1
+    }
+   ],
+   "materialized": [],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXJBZyjXwMS5jntBASs",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 7959,
+    "output_tokens": 992,
+    "output_tokens_details": {
+     "thinking_tokens": 346
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "51cee2a7813d3b0840483ef2f9d78c9021ff83ee625756b3aaec06eeb6848d08",
+   "cost_estimate_usd": 0.069284,
+   "document_version_id": "MCD-Q4FY2025-EARNINGS_RELEASE",
+   "extraction_identity": "30df7622beb62e70202350cf0a0dc41e995873154aceb288a96d00f4a671a566",
+   "items": [
+    {
+     "disposition": "MATERIALIZED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "QUARTER"
+     ],
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "Global comparable sales in the fourth quarter increased 5.7%",
+     "reason": "CANONICAL_FORM_SELECTED",
+     "value": 5.7
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "U.S. increased 6.8%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "International Operated Markets increased 5.2%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "International Developmental Licensed Markets increased 4.5%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "NOT_SELECTED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "FULL_YEAR"
+     ],
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "Global comparable sales increased 3.1%",
+     "reason": "NON_QUARTER_PERIOD",
+     "value": 3.1
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "U.S. increased 2.1%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "International Operated Markets increased 3.2%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "International Developmental Licensed Markets increased 4.6%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "The Company declared a 5% increase in its quarterly cash dividend to $1.86 per share.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 1.86
+    }
+   ],
+   "materialized": [
+    {
+     "comparison_basis": "YOY",
+     "confidence": null,
+     "direction": "INCREASE",
+     "metric_type": "COMPARABLE_SALES",
+     "period_scope": "QUARTER",
+     "quote": "Global comparable sales in the fourth quarter increased 5.7%",
+     "unit": "PERCENT",
+     "value": 5.7,
+     "value_kind": "RATE_OF_CHANGE"
+    }
+   ],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXARacs5sU3ZVDUvTT9",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 8361,
+    "output_tokens": 1792,
+    "output_tokens_details": {
+     "thinking_tokens": 464
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "3a2e8d1c3feb7a6f2759139939f7b3d7d9ab571e9b37cdfa086055952372db79",
+   "cost_estimate_usd": 0.04246,
+   "document_version_id": "MCD-Q1FY2026-EARNINGS_RELEASE",
+   "extraction_identity": "e8afe2ff786fd3818343517c329a3e1609f17ba4d2ce6556d93035c784d8964c",
+   "items": [
+    {
+     "disposition": "MATERIALIZED",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "YOY",
+      "QUARTER"
+     ],
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "Global comparable sales increased 3.8% for the quarter",
+     "reason": "CANONICAL_FORM_SELECTED",
+     "value": 3.8
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "U.S. increased 3.9%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "International Operated Markets increased 3.9%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "COMPARABLE_SALES",
+     "quote": "International Developmental Licensed Markets increased 3.4%",
+     "reason": "NOT_CONSOLIDATED",
+     "value": null
+    }
+   ],
+   "materialized": [
+    {
+     "comparison_basis": "YOY",
+     "confidence": null,
+     "direction": "INCREASE",
+     "metric_type": "COMPARABLE_SALES",
+     "period_scope": "QUARTER",
+     "quote": "Global comparable sales increased 3.8% for the quarter",
+     "unit": "PERCENT",
+     "value": 3.8,
+     "value_kind": "RATE_OF_CHANGE"
+    }
+   ],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXARZdEeN49FgRmGPqk",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 5685,
+    "output_tokens": 986,
+    "output_tokens_details": {
+     "thinking_tokens": 402
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "39c1b73b1eda2c20234bae8322762ad147bd5decb451914dd48caff9c28f7534",
+   "cost_estimate_usd": 0.124668,
+   "document_version_id": "TRV-Q4FY2025-EARNINGS_RELEASE",
+   "extraction_identity": "3a19b63cbe1d8e9567bfe325d9e654c9081028c7271fe76ee9cfc705b09e7ae4",
+   "items": [
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "The Board of Directors also authorized an additional $5.0 billion of share repurchases.",
+     "reason": "INVALID_SEMANTIC_COMBINATION",
+     "value": null
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "The Board of Directors declared a regular quarterly dividend of $1.10 per share.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 1.1
+    }
+   ],
+   "materialized": [],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXJczBXLgXWzLycTnpw",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 26562,
+    "output_tokens": 921,
+    "output_tokens_details": {
+     "thinking_tokens": 590
+    },
+    "service_tier": "standard"
+   }
+  },
+  {
+   "attempts_recorded": 1,
+   "content_sha256": "9a35fd23f419560718aa3dee4d48b4ffc811432408ca492613d5e09cb253d9a2",
+   "cost_estimate_usd": 0.1169,
+   "document_version_id": "TRV-Q1FY2026-EARNINGS_RELEASE",
+   "extraction_identity": "aac01847d039db35323aeec500988c5bf068de79992879faa1c5db1534bbb71f",
+   "items": [
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "FLOW_AMOUNT",
+      "USD",
+      "NONE",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "The Board of Directors declared a 14% increase in the regular quarterly dividend to $1.25 per share.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 1.25
+    },
+    {
+     "disposition": "CLAIM_ONLY",
+     "form": [
+      "RATE_OF_CHANGE",
+      "PERCENT",
+      "SEQUENTIAL",
+      "QUARTER"
+     ],
+     "metric_type": "CAPITAL_ALLOCATION_ACTION",
+     "quote": "The Board of Directors declared a 14% increase in the regular quarterly dividend to $1.25 per share.",
+     "reason": "CLAIM_ONLY_METRIC_TYPE",
+     "value": 14.0
+    },
+    {
+     "disposition": "REJECTED",
+     "form": null,
+     "metric_type": "GUIDANCE",
+     "quote": "The Company continues to expect the full year 2026 expense ratio to be approximately 28.5%.",
+     "reason": "INVALID_SEMANTIC_COMBINATION",
+     "value": null
+    }
+   ],
+   "materialized": [],
+   "provider_calls_this_run": 0,
+   "request_id": "msg_011CfeXJjkjdJd8bbVExtvba",
+   "reused_recorded_success": true,
+   "served_model": "claude-opus-5-5",
+   "status": "SUCCEEDED",
+   "usage": {
+    "cache_creation": {
+     "ephemeral_1h_input_tokens": 0,
+     "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 22800,
+    "output_tokens": 1285,
+    "output_tokens_details": {
+     "thinking_tokens": 783
+    },
+    "service_tier": "standard"
+   }
+  }
+ ],
+ "documents_run": 20,
+ "known_answers": [
+  {
+   "document": "HON-Q4FY2025-EARNINGS_RELEASE",
+   "form": [
+    "RATE_OF_CHANGE",
+    "PERCENT",
+    "YOY_ORGANIC",
+    "QUARTER"
+   ],
+   "metric_type": "ORDERS",
+   "passed": true,
+   "value": 23.0
+  },
+  {
+   "document": "MCD-Q4FY2025-EARNINGS_RELEASE",
+   "form": [
+    "RATE_OF_CHANGE",
+    "PERCENT",
+    "YOY",
+    "QUARTER"
+   ],
+   "metric_type": "COMPARABLE_SALES",
+   "passed": true,
+   "value": 5.7
+  },
+  {
+   "document": "MCD-Q1FY2026-EARNINGS_RELEASE",
+   "form": [
+    "RATE_OF_CHANGE",
+    "PERCENT",
+    "YOY",
+    "QUARTER"
+   ],
+   "metric_type": "COMPARABLE_SALES",
+   "passed": true,
+   "value": 3.8
+  },
+  {
+   "document": "DOW-Q4FY2025-EARNINGS_RELEASE",
+   "form": [
+    "RATE_OF_CHANGE",
+    "PERCENT",
+    "YOY",
+    "QUARTER"
+   ],
+   "metric_type": "PRICING",
+   "passed": true,
+   "value": -8.0
+  },
+  {
+   "document": "DOW-Q4FY2025-EARNINGS_RELEASE",
+   "form": [
+    "RATE_OF_CHANGE",
+    "PERCENT",
+    "SEQUENTIAL",
+    "QUARTER"
+   ],
+   "metric_type": "PRICING",
+   "passed": true,
+   "value": -3.0
+  }
+ ],
+ "mcd_replay": {
+  "candidates": [
+   {
+    "comparability_status": "COMPARABLE",
+    "current": 3.8,
+    "evidence_quality": "UNKNOWN",
+    "materiality_status": "NEEDS_RESEARCH",
+    "metric_id": "COMPARABLE_SALES",
+    "prior": 5.7,
+    "screen": "SCREENING_UNKNOWN",
+    "screen_reason": "EVIDENCE_NOT_HIGH",
+    "status": "PENDING"
+   }
+  ],
+  "passed": true
+ },
+ "model_id": "claude-opus-5-5",
+ "parameters": {
+  "fallbacks": null,
+  "max_tokens": 16000,
+  "output_config": {
+   "effort": "high",
+   "format": "json_schema(RESPONSE_SCHEMA)"
+  },
+  "thinking": {
+   "type": "adaptive"
+  },
+  "tools": null
+ },
+ "prompt_id": "CORPUS-V2-EXTRACTION-PROMPT-003-V1",
+ "prompt_sha256": "472bf597c1e516e29becb8e4cf48a0e53e1cad70ed58ba76fa4c84e449fdbf71",
+ "provider_calls_this_run": 0,
+ "rerun_provider_calls": 0,
+ "total_cost_estimate_usd": 0
+}

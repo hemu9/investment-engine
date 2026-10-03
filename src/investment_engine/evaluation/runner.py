@@ -49,6 +49,11 @@ def run_historical_case(
     materiality_rule: Optional[IdentifiedMaterialityRule] = None,
     max_baseline_periods: int = 8,
     mode: AsOfMode = AsOfMode.RESEARCH,
+    ingested_at: Optional[dt.datetime] = None,
+    extraction_model_name: str = "unspecified",
+    extraction_model_version: str = "unspecified",
+    extraction_prompt_version: str = "unspecified",
+    company_securities: Optional[Mapping[str, str]] = None,
 ) -> HistoricalCaseRunResult:
     """Runs the real production pipeline as of `case.evaluation_date`,
     scoped to `case.company_id`, and freezes the result. `new_documents`/
@@ -89,7 +94,17 @@ def run_historical_case(
     so no run can execute a rule its own artifact does not name. `None`
     (no rule) is Change Discovery's own default: `NEEDS_RESEARCH`, nothing
     MATERIAL. Neither choice is, or is presented as, a canonical production
-    materiality rule -- none exists (`materiality_provenance.py`). A
+    materiality rule -- none exists (`materiality_provenance.py`).
+
+    `ingested_at` defaults to `case.evaluation_date` (the DEVELOPMENT
+    convention). A caller replaying a case after the fact (Corpus V2 -003)
+    passes the real processing time instead, so no operational timestamp is
+    ever backdated; under `RESEARCH` mode only public availability gates
+    what the run can see. `extraction_model_*`/`extraction_prompt_version`
+    pass the extractor's identity through to every document-derived fact
+    (DEVELOPMENT keeps the "unspecified" defaults). `company_securities`
+    states each company's security explicitly, for a thesis-free run that
+    has no ThesisVersion to resolve it from (DEVELOPMENT leaves it unset). A
     Change Discovery outcome REUSED from an earlier run of the same case
     against the same repositories was decided under THAT run's rule, which
     this artifact cannot name, so it is refused rather than reported."""
@@ -100,11 +115,14 @@ def run_historical_case(
         )
     bundle = assemble_daily_engine_inputs(
         repos=repos, run_id=case.case_id, methodology_version=case.methodology_version,
-        as_of=case.evaluation_date, ingested_at=case.evaluation_date, recorded_at=recorded_at,
+        as_of=case.evaluation_date, ingested_at=ingested_at if ingested_at is not None else case.evaluation_date,
+        recorded_at=recorded_at,
         company_ids=(case.company_id,), company_ciks=company_ciks, metric_id_to_change_family=metric_id_to_change_family,
         fetcher=fetcher, new_documents=new_documents, document_company_ids=document_company_ids,
         document_security_ids=document_security_ids, extraction_fn=extraction_fn,
         quantitative_development_extraction_fn=quantitative_development_extraction_fn,
+        model_name=extraction_model_name, model_version=extraction_model_version,
+        prompt_version=extraction_prompt_version, company_securities=company_securities,
     )
 
     run_result = run_daily_engine(

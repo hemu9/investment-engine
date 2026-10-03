@@ -245,3 +245,62 @@ class NoInvestmentMethodologyTests(unittest.TestCase):
         from investment_engine.research.document_derived_facts import extract_document_derived_facts
         source = inspect.getsource(extract_document_derived_facts)
         self.assertNotIn("metric_observations", source)
+
+
+class FiscalPeriodFieldTests(unittest.TestCase):
+    """Corpus V2 -003 fields: value_kind and period_scope are stated together
+    or not at all; flows and levels carry no direction; the extraction
+    input hash covers the document's content."""
+
+    _ORDERS = {"metric_type": "ORDERS", "value": 23.0, "unit": "PERCENT", "direction": "INCREASE",
+               "comparison_basis": "YOY_ORGANIC", "quote": "Fourth Quarter Orders Up 23% Organically"}
+
+    def test_a_typed_rate_is_accepted_with_both_fields(self) -> None:
+        result = _extract(_bundle(), [dict(self._ORDERS, value_kind="RATE_OF_CHANGE", period_scope="QUARTER")])
+        self.assertEqual(len(result.facts), 1)
+        fact = result.facts[0]
+        self.assertEqual((fact.value_kind.value, fact.period_scope.value), ("RATE_OF_CHANGE", "QUARTER"))
+
+    def test_one_field_alone_or_an_unknown_value_is_rejected(self) -> None:
+        for extra in ({"value_kind": "RATE_OF_CHANGE"}, {"period_scope": "QUARTER"},
+                      {"value_kind": "RATE", "period_scope": "QUARTER"}, {"value_kind": "RATE_OF_CHANGE", "period_scope": "Q"}):
+            with self.subTest(extra=extra):
+                result = _extract(_bundle(), [dict(self._ORDERS, **extra)])
+                self.assertEqual(result.facts, ())
+                self.assertEqual(result.rejected_items[0].reason, DevelopmentRejectionReason.INVALID_SEMANTIC_FIELD)
+
+    def test_a_level_must_carry_no_direction(self) -> None:
+        backlog = {"metric_type": "BACKLOG", "value": 37e9, "unit": "USD", "comparison_basis": "NONE",
+                   "quote": "Driving Backlog to Over $37 Billion", "value_kind": "STOCK_LEVEL", "period_scope": "POINT_IN_TIME"}
+        rejected = _extract(_bundle(), [dict(backlog, direction="INCREASE")])
+        self.assertEqual(rejected.rejected_items[0].reason, DevelopmentRejectionReason.DIRECTION_NOT_APPLICABLE)
+        accepted = _extract(_bundle(), [dict(backlog, direction=None)])
+        self.assertEqual(len(accepted.facts), 1)
+        self.assertIsNone(accepted.facts[0].direction)
+
+    def test_a_legacy_fact_without_the_new_fields_still_requires_a_direction(self) -> None:
+        result = _extract(_bundle(), [dict(self._ORDERS, direction=None)])
+        self.assertEqual(result.rejected_items[0].reason, DevelopmentRejectionReason.MISSING_OR_INVALID_DIRECTION)
+        legacy = _extract(_bundle(), [self._ORDERS]).facts[0]
+        self.assertIsNone(legacy.value_kind)
+        self.assertIsNone(legacy.period_scope)
+
+    def test_the_semantics_lookup_carries_the_new_fields(self) -> None:
+        bundle = _bundle()
+        result = _extract(bundle, [dict(self._ORDERS, value_kind="RATE_OF_CHANGE", period_scope="QUARTER")])
+        facts = InMemoryDocumentDerivedMetricFactRepository()
+        observation = materialize_metric_observation(result.facts[0], metric_observations=bundle["metric_observations"], document_derived_facts=facts)
+        semantics = comparison_semantics_lookup(facts)(observation)
+        self.assertEqual((semantics.value_kind.value, semantics.period_scope.value), ("RATE_OF_CHANGE", "QUARTER"))
+
+    def test_the_input_hash_changes_with_the_document_content(self) -> None:
+        first = _extract(_bundle(), [self._ORDERS]).facts[0].input_hash
+        changed_text = _REAL_TEXT + " Restated."
+        bundle = _bundle()
+        bundle["document"] = SourceDocument(
+            document_version_id="DOC-1", source_id="DOC-1", source_type="SEC_EXHIBIT", document_location="https://example.com",
+            raw_content=RawDocumentContent(changed_text), content_hash=RawDocumentContent(changed_text).content_hash(),
+            publicly_available_at=utc(2026, 1, 29), ingested_at=utc(2026, 1, 29), recorded_at=utc(2026, 1, 29),
+        )
+        second = _extract(bundle, [self._ORDERS]).facts[0].input_hash
+        self.assertNotEqual(first, second)

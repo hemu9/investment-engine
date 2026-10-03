@@ -15,6 +15,8 @@ from investment_engine.change_discovery.change_candidate import (
 from investment_engine.change_discovery.comparison_semantics import (
     ComparisonSemanticsLookup,
     ObservationComparisonSemantics,
+    PeriodScope,
+    ValueKind,
     comparison_semantics_compatibility,
     definition_governed_only,
 )
@@ -52,6 +54,8 @@ __all__ = [
     "ChangeDiscoveryEngine",
     "ComparisonSemanticsLookup",
     "ObservationComparisonSemantics",
+    "PeriodScope",
+    "ValueKind",
     "comparison_semantics_compatibility",
     "definition_governed_only",
     "MaterialityRuleContractError",

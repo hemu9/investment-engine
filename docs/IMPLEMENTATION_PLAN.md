@@ -311,7 +311,7 @@ Both of these historical steps happened and are not re-litigated: the repository
 **PARTIAL** — real, working coverage, materially incomplete relative to the full spec section:
 
 - Phase 7 / Temporal Opportunity — `research_timing` provides a 3-state deadline/window check (`DelayStatus`) and preregistered rejected-idea audit sampling; no numeric expected-value-of-information score exists (§30's own title overstates what is actually built). Only about three of `ENGINE_SPEC.md` §82.9's six named temporal-opportunity clocks (catalyst, entry-window, information-latency) have any representation at all.
-- Outcome & Learning — `research_timing.rejected_idea_audit`'s sampling mechanism is the one real piece of this domain; everything else in §47-63 (human labels, blind evaluation, outcome evaluation, error taxonomy, model disagreement protocol, research-system metrics) is unbuilt.
+- Outcome & Learning — `research_timing.rejected_idea_audit`'s sampling mechanism is the one real piece of this domain; everything else in §47-63 (human labels, blind evaluation, outcome evaluation, error taxonomy, model disagreement protocol, research-system metrics) is unbuilt. Exception: the approved Corpus V2 -003 evaluation protocol (`docs/CORPUS_V2_PREREGISTRATION_003.md`, `evaluation/corpus_v2/`). It covers one prospective VALIDATION study's label ledger, outcome measurement and frozen analysis only. It governs only once merged with its frozen content hash, and no collection has begun.
 
 **PLANNED / DEFERRED** — not yet built, and none of it authorized by `methodology_v2.4`'s adoption:
 

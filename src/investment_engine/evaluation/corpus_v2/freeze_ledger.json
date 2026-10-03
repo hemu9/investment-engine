@@ -1,0 +1,39 @@
+{
+ "description": "Append-only Corpus V2 preregistration freeze ledger. Entries are never edited or removed; corrections are new entries. Evidence is GitHub server-side records only (Events API created_at, pull-request created_at); git author and committer dates are never evidence.",
+ "entries": [
+  {
+   "entry_sequence": 1,
+   "preregistration_id": "CORPUS-V2-PREREGISTRATION-001",
+   "entry_type": "FREEZE",
+   "validity": "INVALID",
+   "commit_sha": "a04897e9f25b329b5b7c747d7a945bcd7c367c29",
+   "content_hash": null,
+   "declared_preregistered_at": "2026-09-30T00:00:00+00:00",
+   "reporting_window_start": "2026-07-01T00:00:00+00:00",
+   "earliest_server_side_record_at": "2026-09-30T23:32:20+00:00",
+   "evidence": [
+    {"kind": "PUSH_EVENT", "source": "GET /repos/hemu9/investment-engine/events", "ref": "refs/heads/evaluation/validation-selection", "head": "a04897e9f25b329b5b7c747d7a945bcd7c367c29", "created_at": "2026-09-30T23:32:20Z"},
+    {"kind": "PULL_REQUEST_OPENED", "source": "GET /repos/hemu9/investment-engine/pulls/5", "number": 5, "created_at": "2026-09-30T23:45:58Z"}
+   ],
+   "superseded_by": "CORPUS-V2-PREREGISTRATION-002",
+   "notes": "Invalid on two counts: its earliest server-side record (23:32:20Z) is after its declared preregistered_at (00:00Z), and its window (2026-07-01) began before its own freeze (audit M1). It predates the content-hash scheme. Preserved verbatim at its commit."
+  },
+  {
+   "entry_sequence": 2,
+   "preregistration_id": "CORPUS-V2-PREREGISTRATION-002",
+   "entry_type": "FREEZE",
+   "validity": "VALID",
+   "commit_sha": "0e537b1b2d76652baad9180923ec82d081a116b7",
+   "content_hash": null,
+   "declared_preregistered_at": "2026-10-02T12:00:00+00:00",
+   "reporting_window_start": "2026-10-03T00:00:00+00:00",
+   "earliest_server_side_record_at": "2026-10-01T23:45:48+00:00",
+   "evidence": [
+    {"kind": "BRANCH_CREATE_EVENT", "source": "GET /repos/hemu9/investment-engine/events", "ref": "evaluation/audit-m1-m4-remediation", "created_at": "2026-10-01T23:45:48Z"},
+    {"kind": "PULL_REQUEST_OPENED", "source": "GET /repos/hemu9/investment-engine/pulls/9", "number": 9, "created_at": "2026-10-01T23:46:11Z"}
+   ],
+   "superseded_by": "CORPUS-V2-PREREGISTRATION-003",
+   "notes": "Valid freeze (earliest server-side record before 2026-10-02T12:00Z), never merged to master, so it never governed. It froze company selection and a window only. It predates the content-hash scheme. Preserved verbatim at its commit (tests/evaluation/test_corpus_v2_preregistration.py)."
+  }
+ ]
+}

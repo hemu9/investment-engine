@@ -132,8 +132,8 @@ class CaseEvidenceProvenance(Enum):
     is `SYNTHETIC_OR_FIXTURE_DERIVED`. Orthogonal to `EvaluationPartition`
     (a `DEVELOPMENT` case may be either; a golden/regression case built on
     scaffolding is legitimate for correctness testing, docs/ENGINE_SPEC.md
-    §54) and broader than `is_real_historical_thesis` (which covers only the
-    thesis/decision scaffolding)."""
+    §54) and broader than `thesis_provenance` (which covers only the
+    thesis/decision inputs)."""
 
     GENUINE_HISTORICAL = "GENUINE_HISTORICAL"
     """Every input -- source documents and their availability timestamps,
@@ -152,6 +152,23 @@ class CaseEvidenceProvenance(Enum):
     a synthetic ThesisVersion/HumanDecision). Usable for DEVELOPMENT/golden
     correctness testing; never presentable as genuine historical
     discovery."""
+
+
+class ThesisProvenance(Enum):
+    """Where a case's ThesisVersion/HumanDecision inputs came from -- a
+    tri-state, so "no thesis exists" is never conflated with "the thesis is
+    synthetic" (Corpus V2 -003 RFC). Required on every
+    `HistoricalEvaluationCase`, no default."""
+
+    GENUINE_HISTORICAL = "GENUINE_HISTORICAL"
+    """The case references a genuine, contemporaneous thesis/decision record."""
+
+    SYNTHETIC_OR_FIXTURE_DERIVED = "SYNTHETIC_OR_FIXTURE_DERIVED"
+    """The referenced thesis/decision is fixture-authored or synthetic."""
+
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+    """The case references no thesis and no decision at all -- e.g. a
+    thesis-free Corpus V2 case. Exactly when both ids are `None`."""
 
 
 class EvaluationFailureCategory(Enum):
@@ -210,15 +227,13 @@ class HistoricalEvaluationCase:
     `DEVELOPMENT` for this slice's 13 cases; `VALIDATION` is reserved for
     Slice 3's own, separate, not-yet-built selection mechanism."""
 
-    is_real_historical_thesis: bool
-    """`False` marks a case built to demonstrate pipeline MECHANICS using
-    real evidence plus a synthetic ThesisVersion/HumanDecision -- never
-    presented as a genuine historical investment record (module
-    docstring's own distinction, kept as an explicit, visible field
-    rather than an implicit convention). Correction (independent audit
-    H3): this field previously defaulted to `True`, so any case that
-    omitted it -- including synthetic unit-test cases -- was silently
-    labeled real. It is now required, like `partition`."""
+    thesis_provenance: ThesisProvenance
+    """Provenance of the case's thesis/decision inputs (`ThesisProvenance`).
+    Required, like `partition` -- independent audit H3 found the boolean
+    this replaces once defaulted to "real", silently labelling synthetic
+    cases genuine; the Corpus V2 -003 RFC then replaced that boolean with
+    this tri-state, so a case with no thesis at all is `NOT_APPLICABLE`
+    rather than being forced to read as either "real" or "synthetic"."""
 
     evidence_provenance: CaseEvidenceProvenance
     """No default: every case must state whether any of its inputs is
@@ -235,15 +250,26 @@ class HistoricalEvaluationCase:
         _require_non_blank_optional("human_decision_id", self.human_decision_id)
         if not isinstance(self.partition, EvaluationPartition):
             raise ValueError(f"partition must be an EvaluationPartition member, got {self.partition!r}")
-        if not isinstance(self.is_real_historical_thesis, bool):
-            raise ValueError(f"is_real_historical_thesis must be a bool, got {self.is_real_historical_thesis!r}")
+        if not isinstance(self.thesis_provenance, ThesisProvenance):
+            raise ValueError(f"thesis_provenance must be a ThesisProvenance member, got {self.thesis_provenance!r}")
         if not isinstance(self.evidence_provenance, CaseEvidenceProvenance):
             raise ValueError(f"evidence_provenance must be a CaseEvidenceProvenance member, got {self.evidence_provenance!r}")
-        if not self.is_real_historical_thesis and self.evidence_provenance is CaseEvidenceProvenance.GENUINE_HISTORICAL:
+        has_thesis_or_decision = self.thesis_version_id is not None or self.human_decision_id is not None
+        if (self.thesis_provenance is ThesisProvenance.NOT_APPLICABLE) == has_thesis_or_decision:
             raise ValueError(
-                f"case {self.case_id!r} declares a synthetic thesis/decision (is_real_historical_thesis=False) but "
-                "evidence_provenance=GENUINE_HISTORICAL -- a synthetic ThesisVersion/HumanDecision is itself a "
-                "fixture-authored input, so the case cannot claim every input is genuine"
+                f"case {self.case_id!r}: thesis_provenance={self.thesis_provenance.value} but the case "
+                f"{'references' if has_thesis_or_decision else 'references no'} thesis/decision -- NOT_APPLICABLE "
+                "applies exactly when thesis_version_id and human_decision_id are both None"
+            )
+        if (
+            self.thesis_provenance is ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED
+            and self.evidence_provenance is CaseEvidenceProvenance.GENUINE_HISTORICAL
+        ):
+            raise ValueError(
+                f"case {self.case_id!r} declares a synthetic thesis/decision (thesis_provenance="
+                "SYNTHETIC_OR_FIXTURE_DERIVED) but evidence_provenance=GENUINE_HISTORICAL -- a synthetic "
+                "ThesisVersion/HumanDecision is itself a fixture-authored input, so the case cannot claim every input "
+                "is genuine"
             )
 
 
