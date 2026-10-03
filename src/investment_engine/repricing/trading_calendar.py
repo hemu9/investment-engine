@@ -7,13 +7,18 @@ sessions later" means, and an after-hours event would incorrectly resolve
 to a close that was set BEFORE the event happened. The calendar is the
 single, explicit, caller-supplied source of truth for (a) which dates are
 trading sessions and (b) when each session's regular session closes.
+
+Correction (independent audit M2): each session's close is now a real,
+daylight-saving-aware instant resolved in the market's own timezone (see
+`ExplicitTradingCalendar`), never one naive UTC time-of-day applied to
+every date.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 from abc import ABC, abstractmethod
-from typing import Optional, Sequence
+from typing import Mapping, Optional, Sequence
 
 
 class TradingCalendar(ABC):
@@ -50,23 +55,90 @@ class TradingCalendar(ABC):
 
 class ExplicitTradingCalendar(TradingCalendar):
     """A calendar built directly from a caller-supplied, explicit list of
-    session dates. `session_close_time` is a single naive UTC time-of-day
-    applied uniformly to every session — a documented Phase 3
-    simplification (no per-exchange or daylight-saving-aware close time;
-    see the Phase 3 checkpoint's known limitations)."""
+    session dates and an explicit market timezone. Each session's close is a
+    real, timezone-aware instant: `regular_close_time` -- a naive wall-clock
+    time IN `market_timezone` -- on that session's own date, converted through
+    the zone's own UTC offset for that date (a 4:00 PM `America/New_York`
+    close is 21:00 UTC under EST and 20:00 UTC under EDT); or, for a session
+    listed in `session_close_overrides` (e.g. an early close), that session's
+    own explicitly supplied local close time.
 
-    def __init__(self, sessions: Sequence[dt.date], session_close_time: dt.time) -> None:
-        if session_close_time.tzinfo is not None:
-            raise ValueError("session_close_time must be a naive time-of-day, interpreted as UTC")
+    **Correction (independent audit M2).** This class previously took one
+    naive UTC time-of-day applied to every session -- a documented Phase 3
+    simplification that put the U.S. close at 21:00 UTC year-round. During
+    daylight saving time a 4:05 PM EDT release (20:05 UTC) therefore
+    resolved to the SAME session, whose 4:00 PM close had already been set
+    before the release (docs/ENGINE_SPEC.md §81.3: "An after-hours release
+    cannot be evaluated using a pre-release price"). `market_timezone` has
+    no default: a caller must state which zone its close times are
+    expressed in, so no existing naive-UTC call can silently be
+    reinterpreted. A fixed-offset zone (e.g. `datetime.timezone.utc`) is a
+    legitimate explicit choice for a synthetic test market.
+
+    No close time is ever inferred from observed price timestamps, and no
+    early close is invented: a session without an override closes at the
+    regular time. This repository holds no authoritative early-close
+    (half-day) data source; `session_close_overrides` exists so a caller
+    that has one can state it explicitly, per session. A local close time
+    that does not exist, or is ambiguous, on its own date (a daylight-saving
+    transition) is refused rather than guessed."""
+
+    def __init__(
+        self,
+        sessions: Sequence[dt.date],
+        regular_close_time: dt.time,
+        *,
+        market_timezone: dt.tzinfo,
+        session_close_overrides: Optional[Mapping[dt.date, dt.time]] = None,
+    ) -> None:
+        if not isinstance(regular_close_time, dt.time) or regular_close_time.tzinfo is not None:
+            raise ValueError(
+                "regular_close_time must be a naive wall-clock time-of-day, interpreted in market_timezone"
+            )
+        if not isinstance(market_timezone, dt.tzinfo):
+            raise ValueError(
+                f"market_timezone must be a datetime.tzinfo (e.g. zoneinfo.ZoneInfo('America/New_York')), "
+                f"got {market_timezone!r}"
+            )
         ordered = sorted(set(sessions))
         if not ordered:
             raise ValueError("a TradingCalendar must be given at least one session")
+        overrides = dict(session_close_overrides or {})
+        session_set = set(ordered)
+        for session, close_time in overrides.items():
+            if session not in session_set:
+                raise ValueError(f"session_close_overrides names {session!r}, which is not a session on this calendar")
+            if not isinstance(close_time, dt.time) or close_time.tzinfo is not None:
+                raise ValueError(f"session_close_overrides[{session!r}] must be a naive local time-of-day")
         self._sessions = ordered
         self._index = {session: i for i, session in enumerate(ordered)}
-        self._close_time = session_close_time
+        self._regular_close_time = regular_close_time
+        self._market_timezone = market_timezone
+        self._overrides = overrides
+        # Resolved (and validated) once per session, up front.
+        self._close_at = {session: self._resolve_close(session) for session in ordered}
+
+    def _resolve_close(self, day: dt.date) -> dt.datetime:
+        local_time = self._overrides.get(day, self._regular_close_time)
+        wall_clock = dt.datetime.combine(day, local_time)
+        # Both readings of the wall-clock time; only those that map back to it exist.
+        instants = {
+            instant
+            for instant in (
+                wall_clock.replace(tzinfo=self._market_timezone, fold=fold).astimezone(dt.timezone.utc) for fold in (0, 1)
+            )
+            if instant.astimezone(self._market_timezone).replace(tzinfo=None) == wall_clock
+        }
+        if not instants:
+            raise ValueError(f"the local close {wall_clock.isoformat()} does not exist in {self._market_timezone} on {day}")
+        if len(instants) > 1:
+            raise ValueError(f"the local close {wall_clock.isoformat()} is ambiguous in {self._market_timezone} on {day}")
+        return instants.pop()
 
     def session_close_at(self, session: dt.date) -> dt.datetime:
-        return dt.datetime.combine(session, self._close_time, tzinfo=dt.timezone.utc)
+        if session in self._close_at:
+            return self._close_at[session]
+        return self._resolve_close(session)
 
     def first_session_at_or_after(self, moment: dt.datetime) -> Optional[dt.date]:
         for session in self._sessions:

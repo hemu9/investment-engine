@@ -42,7 +42,7 @@ from investment_engine.thesis_watch.daily_brief import ContextClaimRelationship,
 from investment_engine.thesis_watch.evaluation import ThesisWatchSignalType
 from investment_engine.thesis_watch.research_queue import ResearchQuestion, ResearchQuestionSourceType
 
-from tests.evaluation.corpus_cases import build_corpus
+from tests.evaluation.corpus_cases import TEN_PERCENT_TEST_MATERIALITY_RULE, build_corpus
 from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases
 from tests.orchestration.fixtures import (
     add_definition,
@@ -51,7 +51,6 @@ from tests.orchestration.fixtures import (
     make_fact_observation,
     new_daily_engine_bundle,
     repos_from_bundle,
-    ten_percent_materiality_rule,
     utc,
 )
 from tests.orchestration.test_daily_input_acquisition import FakeXbrlFetcher
@@ -96,7 +95,7 @@ def _real_merck_run_result(evaluation_date):
     return run_historical_case(
         case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date,
         company_ciks={"MERCK-PIT": _MERCK_CIK}, metric_id_to_change_family={"REVENUE": ChangeFamily.DEMAND},
-        fetcher=fetcher, materiality_rule=ten_percent_materiality_rule,
+        fetcher=fetcher, materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
     )
 
 
@@ -356,7 +355,7 @@ class ComparisonCategoryTests(unittest.TestCase):
                 case_id="C", partition=EvaluationPartition.DEVELOPMENT,
                 benchmark_a_candidate_ids=("X",), surfaced_by_both_ids=("X",), benchmark_a_only_ids=(),
                 full_engine_only_signal_ids=(), carried_forward_signal_ids=("X",),
-                evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
+                evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED, materiality_rule=None,
             )
 
     def test_neither_system_surfaces_anything(self) -> None:
@@ -428,7 +427,7 @@ class SameTemporalUnitTests(unittest.TestCase):
     def _run_t1(self, bundle):
         return run_historical_case(
             self._case("T1", utc(2025, 5, 2)), repos=repos_from_bundle(bundle), recorded_at=utc(2025, 5, 2),
-            additional_change_discovery_requests=(self._REQUEST,), materiality_rule=ten_percent_materiality_rule,
+            additional_change_discovery_requests=(self._REQUEST,), materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
         )
 
     def test_an_earlier_runs_unresolved_promotion_is_never_full_engine_only_on_a_later_no_op_run(self) -> None:
@@ -458,7 +457,7 @@ class SameTemporalUnitTests(unittest.TestCase):
         self._run_t1(bundle)
         t2 = compare_benchmark_a_to_full_engine(run_historical_case(
             self._case("T2", utc(2025, 6, 1)), repos=repos_from_bundle(bundle), recorded_at=utc(2025, 6, 1),
-            additional_change_discovery_requests=(self._REQUEST,), materiality_rule=ten_percent_materiality_rule,
+            additional_change_discovery_requests=(self._REQUEST,), materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
         ))
         self.assertEqual(t2.benchmark_a_candidate_ids, ("T2-1",))
         self.assertEqual(t2.surfaced_by_both_ids, ("T2-1",))
@@ -596,7 +595,7 @@ class NoScoringFieldTests(unittest.TestCase):
             field_names,
             {
                 "case_id", "partition", "benchmark_a_candidate_ids", "surfaced_by_both_ids", "benchmark_a_only_ids",
-                "full_engine_only_signal_ids", "carried_forward_signal_ids", "evidence_provenance",
+                "full_engine_only_signal_ids", "carried_forward_signal_ids", "evidence_provenance", "materiality_rule",
             },
         )
 
@@ -626,14 +625,16 @@ class RealCorpusUnchangedTests(unittest.TestCase):
         self.assertEqual(sum(a_only_counts.values()), 0)
         self.assertEqual(sum(engine_only_counts.values()), 0)
 
+        # Audit M3: HON-BRIDGE and DOW-PRICING-BRIDGE no longer promote -- each compared
+        # a typed document-derived figure against a seeded synthetic baseline that never
+        # stated a unit or comparison basis, a comparison Change Discovery now refuses.
         non_empty_cases = {case_id for case_id, n in both_counts.items() if n > 0}
         self.assertEqual(
             non_empty_cases,
-            {"CASE-MERCK-SUCCESS", "CASE-DOW-NARRATIVE-NUANCE", "CASE-HON-BACKLOG-GAP-BRIDGE",
-             "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-DOW-PRICING-BRIDGE"},
+            {"CASE-MERCK-SUCCESS", "CASE-DOW-NARRATIVE-NUANCE", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"},
         )
         neither_cases = {c.case_id for c in comparisons if c.neither_surfaced_anything}
-        self.assertEqual(len(neither_cases), 8)
+        self.assertEqual(len(neither_cases), 10)
 
 
 class EnrichmentTests(unittest.TestCase):
@@ -787,15 +788,15 @@ class ExistingComparisonUnchangedTests(unittest.TestCase):
     the enrichment layer alongside it."""
 
     def test_benchmark_a_comparison_fields_are_unchanged(self) -> None:
-        # Extended deliberately by the audit H2 (carried_forward_signal_ids) and H3
-        # (evidence_provenance) corrections -- every pre-existing field keeps its
-        # name and position.
+        # Extended deliberately by the audit H2 (carried_forward_signal_ids), H3
+        # (evidence_provenance) and M3 (materiality_rule) corrections -- every
+        # pre-existing field keeps its name and position.
         field_names = tuple(f.name for f in dataclasses.fields(BenchmarkAComparison))
         self.assertEqual(
             field_names,
             (
                 "case_id", "partition", "benchmark_a_candidate_ids", "surfaced_by_both_ids", "benchmark_a_only_ids",
-                "full_engine_only_signal_ids", "carried_forward_signal_ids", "evidence_provenance",
+                "full_engine_only_signal_ids", "carried_forward_signal_ids", "evidence_provenance", "materiality_rule",
             ),
         )
 
@@ -804,7 +805,7 @@ class ExistingComparisonUnchangedTests(unittest.TestCase):
         comparisons = compare_benchmark_a_across_cases(results)
         self.assertEqual(sum(len(c.benchmark_a_only_ids) for c in comparisons), 0)
         self.assertEqual(sum(len(c.full_engine_only_signal_ids) for c in comparisons), 0)
-        self.assertEqual(len([c for c in comparisons if c.neither_surfaced_anything]), 8)
+        self.assertEqual(len([c for c in comparisons if c.neither_surfaced_anything]), 10)  # 8 before audit M3
 
 
 class EvidenceProvenanceSurvivesTests(unittest.TestCase):
@@ -822,8 +823,7 @@ class EvidenceProvenanceSurvivesTests(unittest.TestCase):
         promoting = {c.case_id for c in comparisons if c.benchmark_a_candidate_ids}
         self.assertEqual(
             promoting,
-            {"CASE-MERCK-SUCCESS", "CASE-DOW-NARRATIVE-NUANCE", "CASE-HON-BACKLOG-GAP-BRIDGE",
-             "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-DOW-PRICING-BRIDGE"},
+            {"CASE-MERCK-SUCCESS", "CASE-DOW-NARRATIVE-NUANCE", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"},
         )
 
     def test_provenance_is_copied_from_the_case_not_defaulted(self) -> None:
@@ -851,7 +851,7 @@ class EvidenceProvenanceSurvivesTests(unittest.TestCase):
             BenchmarkAComparison(
                 case_id="C", partition=EvaluationPartition.DEVELOPMENT, benchmark_a_candidate_ids=(),
                 surfaced_by_both_ids=(), benchmark_a_only_ids=(), full_engine_only_signal_ids=(),
-                carried_forward_signal_ids=(), evidence_provenance=None,
+                carried_forward_signal_ids=(), evidence_provenance=None, materiality_rule=None,
             )
 
 

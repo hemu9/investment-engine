@@ -54,7 +54,9 @@ def weekday_test_calendar(
         if current.weekday() < 5:  # Monday-Friday
             sessions.append(current)
         current += one_day
-    return ExplicitTradingCalendar(sessions, _WEEKDAY_CALENDAR_CLOSE_TIME)
+    # A SYNTHETIC test market that closes at 21:00 UTC every session -- stated as an
+    # explicit fixed-offset zone (audit M2: the calendar no longer assumes UTC).
+    return ExplicitTradingCalendar(sessions, _WEEKDAY_CALENDAR_CLOSE_TIME, market_timezone=dt.timezone.utc)
 
 
 def new_engine_bundle(

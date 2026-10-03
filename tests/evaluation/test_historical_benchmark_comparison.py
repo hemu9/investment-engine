@@ -21,10 +21,10 @@ from __future__ import annotations
 
 import unittest
 
-from investment_engine.change_discovery import CandidateStatus
+from investment_engine.change_discovery import CandidateStatus, ComparabilityStatus
 
 from tests.evaluation.corpus_cases import build_corpus, label_corpus
-from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases
+from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases, build_bridge_variant_cases_with_bundle
 
 
 class HonMcdImprovementTests(unittest.TestCase):
@@ -32,23 +32,35 @@ class HonMcdImprovementTests(unittest.TestCase):
     company/document/date as their original counterparts (only the
     metric/thesis-grounding company_id namespace differs, e.g.
     "HON"/"HON-BRIDGE") -- these ARE legitimate before/after comparisons
-    of the same underlying real signal, unlike the DOW case."""
+    of the same underlying real signal, unlike the DOW case.
+
+    Correction (independent audit M3): HON's earlier "improvement" compared
+    its typed, document-derived +23% (PERCENT, YoY_organic) against a
+    seeded synthetic 5.0 that never stated any unit or comparison basis --
+    a comparison whose compatibility was never established. Change
+    Discovery now refuses it (PENDING, COMPARISON_SEMANTICS_UNKNOWN), so
+    HON-BRIDGE no longer reaches the brief. MCD-T2 compares two typed
+    figures on the same basis and still does."""
 
     @classmethod
     def setUpClass(cls) -> None:
         cls.before = {c.case_id: r for c, r in build_corpus()}
-        cls.after = {c.case_id: r for c, r in build_bridge_variant_cases()}
+        results, cls.after_bundle = build_bridge_variant_cases_with_bundle()
+        cls.after = {c.case_id: r for c, r in results}
 
     def test_original_corpus_is_unchanged_by_the_bridge_existing(self) -> None:
         self.assertEqual(self.before["CASE-HON-BACKLOG-GAP"].engine_item_count, 0)
         self.assertEqual(self.before["CASE-MCD-COMP-SALES-DECELERATION"].engine_item_count, 0)
         self.assertEqual(self.before["CASE-DOW-NARRATIVE-NUANCE"].engine_item_count, 1)
 
-    def test_hon_detection_improves_with_the_bridge(self) -> None:
+    def test_hon_bridge_is_refused_because_its_baseline_semantics_were_never_established(self) -> None:
         before = self.before["CASE-HON-BACKLOG-GAP"]
         after = self.after["CASE-HON-BACKLOG-GAP-BRIDGE"]
         self.assertEqual(before.engine_item_count, 0)
-        self.assertEqual(after.engine_item_count, 1)
+        self.assertEqual(after.engine_item_count, 0)
+        candidate = self.after_bundle["change_candidates"].get(after.run_result.change_discovery_outcomes[0].candidate_id)
+        self.assertIs(candidate.status, CandidateStatus.PENDING)
+        self.assertEqual([e.reason for e in candidate.excluded_prior_periods], ["COMPARISON_SEMANTICS_UNKNOWN"])
 
     def test_mcd_deceleration_now_reaches_the_brief(self) -> None:
         before = self.before["CASE-MCD-COMP-SALES-DECELERATION"]
@@ -95,36 +107,49 @@ class DowPricingBridgeCaseTests(unittest.TestCase):
     """`CASE-DOW-PRICING-BRIDGE` is its own, distinct case: a real
     sequential (-3%) local-price decline plus its real, correctly-scoped
     (verified against data/corpus_v1/final_text/13_DOW_Q4FY2025.txt)
-    seasonality attribution, on a synthetic PRICING thesis. It
-    demonstrates the linked-context capability; it does not fix, and was
-    never intended to fix, `CASE-DOW-NARRATIVE-NUANCE`'s own gap."""
+    seasonality attribution, on a synthetic PRICING thesis. It does not
+    fix, and was never intended to fix, `CASE-DOW-NARRATIVE-NUANCE`'s own gap.
+
+    Correction (independent audit M3): its comparison baseline is a seeded
+    synthetic -2.0 that never stated a unit or comparison basis, while the
+    extracted current figure is typed PERCENT / "sequential (QoQ)". That
+    pair's compatibility was never established, so Change Discovery no
+    longer compares it: the candidate is PENDING and nothing reaches the
+    brief. The observed fact and its attribution are still preserved as
+    evidence -- never discarded, simply never surfaced as a material
+    change. Linked-context surfacing itself stays covered on a valid
+    same-basis comparison (tests/thesis_watch/test_linked_context.py)."""
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.after = {c.case_id: r for c, r in build_bridge_variant_cases()}
+        results, cls.bundle = build_bridge_variant_cases_with_bundle()
+        cls.after = {c.case_id: r for c, r in results}
+        cls.candidate = cls.bundle["change_candidates"].get(
+            cls.after["CASE-DOW-PRICING-BRIDGE"].run_result.change_discovery_outcomes[0].candidate_id
+        )
 
-    def test_observed_fact_and_attribution_are_both_linked(self) -> None:
-        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.unresolved_trigger_items[0]
-        self.assertEqual(len(item.linked_context), 2)
+    def test_candidate_is_pending_because_its_baseline_semantics_were_never_established(self) -> None:
+        self.assertIs(self.candidate.status, CandidateStatus.PENDING)
+        self.assertIs(self.candidate.comparability_status, ComparabilityStatus.UNKNOWN)
+        self.assertEqual([e.reason for e in self.candidate.excluded_prior_periods], ["COMPARISON_SEMANTICS_UNKNOWN"])
+        self.assertIsNone(self.candidate.magnitude)
 
-    def test_severity_and_reason_text_are_unaffected_by_linked_context(self) -> None:
-        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.unresolved_trigger_items[0]
-        self.assertEqual(item.queue_item.severity.name, "UNRESOLVED_TRIGGER")
-        self.assertNotIn("seasonality", item.queue_item.reason)
-        self.assertNotIn("Sadara", item.queue_item.reason)
+    def test_nothing_reaches_the_brief(self) -> None:
+        self.assertEqual(self.after["CASE-DOW-PRICING-BRIDGE"].engine_item_count, 0)
 
-    def test_candidate_is_promoted(self) -> None:
-        after = self.after["CASE-DOW-PRICING-BRIDGE"]
-        self.assertEqual(after.run_result.change_discovery_outcomes[0].candidate_status, CandidateStatus.PROMOTED)
+    def test_observed_fact_and_attribution_are_still_preserved_as_evidence(self) -> None:
+        fact = self.bundle["document_derived_facts"].for_observation_id(self.candidate.current_state.observation_id)
+        self.assertEqual((fact.unit, fact.comparison_basis, fact.value), ("PERCENT", "sequential (QoQ)", -3.0))
+        self.assertEqual(len(fact.attribution_claim_ids), 1)
 
     def test_sadara_is_never_actually_linked_or_rendered_anywhere(self) -> None:
         """The real source document does mention suspending Sadara
         equity-loss recognition (verified directly against the source
         file) -- but nothing in this bridge case's own extraction_fn
-        ever references it, and no rendered claim mentions it. Context
+        ever references it, and no recorded claim mentions it. Context
         that EXISTS in a source is not the same as context that is
         actually linked and displayed; this test confirms the two are
         not being conflated."""
-        item = self.after["CASE-DOW-PRICING-BRIDGE"].run_result.daily_attention_brief.unresolved_trigger_items[0]
-        for claim in item.linked_context:
-            self.assertNotIn("Sadara", claim.claim_text)
+        fact = self.bundle["document_derived_facts"].for_observation_id(self.candidate.current_state.observation_id)
+        for claim_id in (fact.grounding_claim_id, *fact.attribution_claim_ids):
+            self.assertNotIn("Sadara", self.bundle["claims"].get(claim_id).claim_text)

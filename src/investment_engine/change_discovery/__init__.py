@@ -12,6 +12,12 @@ from investment_engine.change_discovery.change_candidate import (
     ExcludedPriorPeriod,
     InMemoryChangeCandidateRepository,
 )
+from investment_engine.change_discovery.comparison_semantics import (
+    ComparisonSemanticsLookup,
+    ObservationComparisonSemantics,
+    comparison_semantics_compatibility,
+    definition_governed_only,
+)
 from investment_engine.change_discovery.discovery_engine import ChangeDiscoveryEngine
 from investment_engine.change_discovery.errors import MaterialityRuleContractError
 from investment_engine.change_discovery.enums import (
@@ -44,6 +50,10 @@ __all__ = [
     "ExcludedPriorPeriod",
     "InMemoryChangeCandidateRepository",
     "ChangeDiscoveryEngine",
+    "ComparisonSemanticsLookup",
+    "ObservationComparisonSemantics",
+    "comparison_semantics_compatibility",
+    "definition_governed_only",
     "MaterialityRuleContractError",
     "CandidateStatus",
     "ChangeFamily",

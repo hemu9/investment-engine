@@ -124,6 +124,7 @@ from enum import Enum
 from typing import Any, Mapping, Optional, Protocol, Sequence
 
 from investment_engine._immutable import canonical_hash
+from investment_engine.change_discovery.comparison_semantics import ComparisonSemanticsLookup, ObservationComparisonSemantics
 from investment_engine.change_discovery.enums import ChangeFamily, Direction
 from investment_engine.point_in_time.documents import RawDocumentContent, SourceDocument
 from investment_engine.point_in_time.errors import ProvenanceError, TemporalIntegrityError
@@ -450,14 +451,24 @@ def observation_id_for_fact(fact_id: str) -> str:
 
 def materialize_metric_observation(
     fact: DocumentDerivedMetricFact, *, metric_observations: MetricObservationRepository,
+    document_derived_facts: "DocumentDerivedMetricFactRepository",
 ) -> Optional[MetricObservation]:
     """Constructs and persists a real `MetricObservation` (`category=
     FACT`, module docstring) from an already-verified
     `DocumentDerivedMetricFact` -- idempotent (a safe no-op replay,
     exactly `metric_observations_from_xbrl_facts`'s own precedent).
     Never decides materiality/promotion itself -- `ChangeDiscoveryEngine.
-    evaluate()`, unchanged, still makes that determination independently
-    once this observation exists."""
+    evaluate()` still makes that determination independently once this
+    observation exists.
+
+    **Correction (audit M3): the fact is persisted WITH its observation.**
+    `MetricObservation` carries only the number; the fact's own `unit` and
+    `comparison_basis` are what Change Discovery must compare
+    (`comparison_semantics_lookup()`). An observation materialized without
+    its fact made those semantics unreachable, so the engine could compare
+    a year-over-year figure against a sequential one as if both were plain
+    floats. `document_derived_facts` is therefore required: no
+    document-derived observation can exist without its typed fact."""
     observation_id = observation_id_for_fact(fact.fact_id)
     if metric_observations.get(observation_id) is not None:
         return None
@@ -468,7 +479,23 @@ def materialize_metric_observation(
         ingested_at=fact.ingested_at, recorded_at=fact.recorded_at, source_id=fact.source_document_version_id,
     )
     metric_observations.add(observation)
+    document_derived_facts.add(fact)
     return observation
+
+
+def comparison_semantics_lookup(document_derived_facts: "DocumentDerivedMetricFactRepository") -> ComparisonSemanticsLookup:
+    """The `ComparisonSemanticsLookup` Change Discovery uses (audit M3): a
+    document-derived observation's semantics are exactly its fact's own
+    typed `unit`/`comparison_basis`; any observation with no fact is
+    definition-governed (`None`)."""
+
+    def lookup(observation: MetricObservation) -> Optional[ObservationComparisonSemantics]:
+        fact = document_derived_facts.for_observation_id(observation.observation_id)
+        if fact is None:
+            return None
+        return ObservationComparisonSemantics(unit=fact.unit, comparison_basis=fact.comparison_basis)
+
+    return lookup
 
 
 class DocumentDerivedMetricFactRepository(ABC):

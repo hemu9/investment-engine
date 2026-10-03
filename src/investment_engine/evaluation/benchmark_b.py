@@ -159,6 +159,7 @@ from investment_engine.evaluation.bridge_security_mapping import (
     RealEvidenceSource,
 )
 from investment_engine.evaluation.historical_case import CaseEvidenceProvenance, EvaluationPartition, HistoricalCaseRunResult
+from investment_engine.evaluation.materiality_provenance import MaterialityRuleDescriptor
 from investment_engine.repricing.event_repricing import EventRepricing
 from investment_engine.repricing.repricing_engine import RepricingEngine
 
@@ -311,17 +312,23 @@ class BenchmarkBComparison:
     `benchmark_a_promoted_candidate_ids`'s own sorted candidate_id order,
     so Benchmark A's and Benchmark B's candidate identity for one case
     are trivially, structurally comparable. `evidence_provenance` is the
-    case's own (audit H3), and every repricing must carry the same value."""
+    case's own (audit H3), and every repricing must carry the same value.
+    `materiality_rule` is the run's own (audit M3): every row is a
+    Benchmark A promotion, i.e. a candidate that rule made MATERIAL --
+    `None` = no rule supplied, never a canonical rule."""
 
     case_id: str
     partition: EvaluationPartition
     evidence_provenance: CaseEvidenceProvenance
     repricings: tuple[BenchmarkBRepricing, ...]
+    materiality_rule: Optional[MaterialityRuleDescriptor]
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "repricings", tuple(self.repricings))
         if not isinstance(self.evidence_provenance, CaseEvidenceProvenance):
             raise ValueError(f"evidence_provenance must be a CaseEvidenceProvenance member, got {self.evidence_provenance!r}")
+        if self.materiality_rule is not None and not isinstance(self.materiality_rule, MaterialityRuleDescriptor):
+            raise ValueError(f"materiality_rule must be a MaterialityRuleDescriptor or None, got {self.materiality_rule!r}")
         for repricing in self.repricings:
             if repricing.evidence_provenance is not self.evidence_provenance:
                 raise ValueError(
@@ -568,6 +575,7 @@ def compute_benchmark_b_repricings(
         partition=run_result.case.partition,
         evidence_provenance=evidence_provenance,
         repricings=tuple(repricings),
+        materiality_rule=run_result.materiality_rule,
     )
 
 

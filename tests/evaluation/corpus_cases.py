@@ -33,7 +33,14 @@ from __future__ import annotations
 import datetime as dt
 
 from investment_engine.change_discovery import ChangeFamily
-from investment_engine.evaluation import CaseEvidenceProvenance, EvaluationPartition, HistoricalEvaluationCase, run_historical_case
+from investment_engine.evaluation import (
+    CaseEvidenceProvenance,
+    EvaluationPartition,
+    HistoricalEvaluationCase,
+    IdentifiedMaterialityRule,
+    MaterialityRuleDescriptor,
+    run_historical_case,
+)
 from investment_engine.forecasts import EventResolutionStatus
 from investment_engine.orchestration.daily_engine import ChangeDiscoveryRequest
 from investment_engine.point_in_time.documents import SourceDocument
@@ -67,6 +74,23 @@ from tests.orchestration.test_daily_input_acquisition import FakeXbrlFetcher as 
 
 _AAPL_CIK, _MERCK_CIK, _SMG_CIK = 320193, 310158, 825542
 _CORPUS_RECORDED_AT = utc(2026, 9, 28)
+
+# The materiality rule this DEVELOPMENT corpus's cases run under, when they run
+# under one (audit M3): a TEST CONVENTION, named so that every artifact built from
+# such a run says so -- never the production default (no rule) and never a
+# canonical rule (none exists; choosing one is an owner/RFC decision).
+TEN_PERCENT_TEST_MATERIALITY_RULE = IdentifiedMaterialityRule(
+    MaterialityRuleDescriptor(
+        rule_id="TEST-CONVENTION-TEN-PERCENT-RELATIVE-MAGNITUDE-V1",
+        semantics=(
+            "Test convention only -- not a validated, approved or canonical investment-materiality rule. "
+            "MATERIAL iff abs(MaterialityInputs.magnitude) >= 10.0, where magnitude is Change Discovery's relative "
+            "change in percent ((current - prior) / abs(prior) * 100); otherwise NOT_MATERIAL, including when "
+            "magnitude is None. Direction, persistence, novelty and evidence quality are ignored."
+        ),
+    ),
+    ten_percent_materiality_rule,
+)
 
 
 def _iso(s: str) -> dt.datetime:
@@ -133,7 +157,7 @@ def _build_corpus() -> tuple:
     results.append((case1, run_historical_case(
         case1, repos=repos_from_bundle(bundle), recorded_at=case1.evaluation_date,
         company_ciks={"AAPL": _AAPL_CIK}, metric_id_to_change_family={"REVENUE": ChangeFamily.DEMAND},
-        fetcher=fetcher_aapl, materiality_rule=ten_percent_materiality_rule,
+        fetcher=fetcher_aapl, materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
     )))
 
     # --- Case 2: SMG -- real stale (2015) vs fresh (2025) revenue-concept transition ----------
@@ -173,7 +197,7 @@ def _build_corpus() -> tuple:
     results.append((case2, run_historical_case(
         case2, repos=repos_from_bundle(bundle), recorded_at=case2.evaluation_date,
         company_ciks={"SMG": _SMG_CIK}, metric_id_to_change_family={"REVENUE": ChangeFamily.DEMAND},
-        fetcher=fetcher_smg, materiality_rule=ten_percent_materiality_rule,
+        fetcher=fetcher_smg, materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
     )))
 
     # --- Case 3: Merck -- full-chain SUCCESS on a real revenue fact (pipeline-mechanics) ------
@@ -203,7 +227,7 @@ def _build_corpus() -> tuple:
     results.append((case3, run_historical_case(
         case3, repos=repos_from_bundle(bundle), recorded_at=case3.evaluation_date,
         company_ciks={"MERCK": _MERCK_CIK}, metric_id_to_change_family={"REVENUE": ChangeFamily.DEMAND},
-        fetcher=fetcher_merck, materiality_rule=ten_percent_materiality_rule,
+        fetcher=fetcher_merck, materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
     )))
 
     # --- Case 4: TRV -- real company, its own real document deliberately never acquired ------
@@ -290,7 +314,7 @@ def _build_corpus() -> tuple:
         new_documents=(dow_doc,), document_company_ids={"DOW-Q4FY2025-EARNINGS_RELEASE-EARLY": "DOW"},
         document_security_ids={"DOW-Q4FY2025-EARNINGS_RELEASE-EARLY": "DOW"}, extraction_fn=bullet_point_extraction_fn,
         additional_change_discovery_requests=(ChangeDiscoveryRequest(company_id="DOW", security_id="DOW", metric_id="MARGIN", change_family=ChangeFamily.MARGIN),),
-        materiality_rule=ten_percent_materiality_rule,
+        materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
     )))
 
     # --- Case 8: HON -- real orders/backlog strength, no XBRL concept family exists at all ----
@@ -345,7 +369,7 @@ def _build_corpus() -> tuple:
         new_documents=(wmt_q4,), document_company_ids={"WMT-Q4FY2026-EARNINGS_RELEASE-EARLY": "WMT"},
         document_security_ids={"WMT-Q4FY2026-EARNINGS_RELEASE-EARLY": "WMT"}, extraction_fn=bullet_point_extraction_fn,
         additional_change_discovery_requests=(ChangeDiscoveryRequest(company_id="WMT", security_id="WMT", metric_id="REVENUE", change_family=ChangeFamily.DEMAND),),
-        materiality_rule=ten_percent_materiality_rule,
+        materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
     )))
 
     return results, bundle
@@ -419,6 +443,23 @@ def label_corpus(results):
     def f(case_id, category, rationale):
         F.append(CaseFailureRecord(record_id=f"F-{case_id}-{category.value}", case_id=case_id, category=category, rationale=rationale, recorded_at=recorded_at))
 
+    # §49 LABEL_REVISED (audit M4): a correction is a NEW record superseding the
+    # original, which stays in the label set unedited, as history.
+    revised_at = utc(2026, 10, 1)
+
+    def j_revised(case_id, capability, value, rationale, *, revision):
+        J.append(CapabilityJudgment(
+            judgment_id=f"J-{case_id}-{capability.value}-REV{revision}", case_id=case_id, capability=capability, value=value,
+            rationale=rationale, recorded_at=revised_at,
+            supersedes_judgment_id=f"J-{case_id}-{capability.value}" if revision == 1 else f"J-{case_id}-{capability.value}-REV{revision - 1}",
+        ))
+
+    def f_revised(case_id, superseded_category, category, rationale):
+        F.append(CaseFailureRecord(
+            record_id=f"F-{case_id}-{category.value}-REVISES-{superseded_category.value}", case_id=case_id, category=category,
+            rationale=rationale, recorded_at=revised_at, supersedes_record_id=f"F-{case_id}-{superseded_category.value}",
+        ))
+
     C, V = EvaluationCapability, JudgmentValue
     # Case 1: AAPL -- correctly declines an unclassifiable comparison.
     j("CASE-AAPL-FISCAL-CALENDAR", C.DETECTION, V.NOT_EVALUABLE, "Nothing WAS detectable under the approved comparability rule -- both real periods are genuinely unclassifiable (52/53-week calendar); correctly skipped rather than forced.")
@@ -430,6 +471,24 @@ def label_corpus(results):
     j("CASE-SMG-CONCEPT-TRANSITION", C.INTERPRETATION, V.NOT_EVALUABLE, "No ThesisVersion exists for SMG anywhere in this repository -- there is no thesis to connect this to.")
     j("CASE-SMG-CONCEPT-TRANSITION", C.ATTENTION, V.NOT_EVALUABLE, "No thesis means no Thesis Watch evaluation is even attempted; the brief is correctly empty, but this says nothing about attention quality.")
     f("CASE-SMG-CONCEPT-TRANSITION", EvaluationFailureCategory.METHODOLOGY_LIMITATION, "Detection succeeded but has no thesis to route to -- a structural precondition, not a detection or attention defect.")
+    # Revision 2026-10-01 (audit M4): the two records above described the case's
+    # intended behavior, not what the executable case does on this branch.
+    j_revised(
+        "CASE-SMG-CONCEPT-TRANSITION", C.DETECTION, V.NOT_EVALUABLE,
+        "LABEL_REVISED: the executable case detects nothing. The real SMG XBRL fixtures it needs "
+        "(REAL_SMG_REVENUES_STALE_RESPONSE / REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE) are absent on this branch, "
+        "so build_corpus() falls back to empty concept_responses: zero observations are ingested and no Change "
+        "Discovery request is ever made. Detection cannot be exercised on input that was never supplied -- "
+        "NOT_EVALUABLE, never TRUE.",
+        revision=1,
+    )
+    f_revised(
+        "CASE-SMG-CONCEPT-TRANSITION", EvaluationFailureCategory.METHODOLOGY_LIMITATION, EvaluationFailureCategory.SOURCE_MISSING,
+        "LABEL_REVISED: the superseded record's premise ('Detection succeeded') is false for the executable case. "
+        "What actually fails is the case's input: SMG's real XBRL revenue facts are missing from this branch, so the "
+        "run receives empty concept_responses and nothing can be detected. The no-thesis limitation never "
+        "manifested, because no candidate was ever produced to route.",
+    )
 
     # Case 3: Merck -- the one clean, full-chain success (pipeline-mechanics).
     j("CASE-MERCK-SUCCESS", C.DETECTION, V.TRUE, "The real $65.011B FY2025 revenue fact is ingested and correctly compared against the (synthetic) prior-year baseline.")

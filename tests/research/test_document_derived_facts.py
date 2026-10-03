@@ -15,8 +15,10 @@ from investment_engine.point_in_time.documents import InMemorySourceChunkReposit
 from investment_engine.point_in_time.metrics import InMemoryMetricObservationRepository
 from investment_engine.research.claims import InMemoryResearchClaimRepository
 from investment_engine.research.document_derived_facts import (
+    InMemoryDocumentDerivedMetricFactRepository,
     ALLOWED_METRIC_TYPES,
     DevelopmentRejectionReason,
+    comparison_semantics_lookup,
     extract_document_derived_facts,
     materialize_metric_observation,
 )
@@ -191,10 +193,34 @@ class DuplicateSuppressionTests(unittest.TestCase):
         bundle = _bundle()
         result = _extract(bundle, [{"metric_type": "ORDERS", "value": 23.0, "unit": "PERCENT", "direction": "INCREASE", "quote": "Fourth Quarter Orders Up 23% Organically"}])
         fact = result.facts[0]
-        first = materialize_metric_observation(fact, metric_observations=bundle["metric_observations"])
-        second = materialize_metric_observation(fact, metric_observations=bundle["metric_observations"])
+        facts = InMemoryDocumentDerivedMetricFactRepository()
+        first = materialize_metric_observation(fact, metric_observations=bundle["metric_observations"], document_derived_facts=facts)
+        second = materialize_metric_observation(fact, metric_observations=bundle["metric_observations"], document_derived_facts=facts)
         self.assertIsNotNone(first)
         self.assertIsNone(second)
+        # Audit M3: the typed fact is persisted WITH its observation, exactly once.
+        self.assertEqual(facts.for_observation_id(first.observation_id), fact)
+
+
+class ComparisonSemanticsLookupTests(unittest.TestCase):
+    def test_a_materialized_observation_resolves_to_its_own_facts_typed_semantics(self) -> None:
+        # Audit M3: the semantics MetricObservation itself does not carry stay
+        # reachable at comparison time -- exactly the fact's own unit/basis.
+        import dataclasses
+
+        from investment_engine.change_discovery import ObservationComparisonSemantics
+
+        bundle = _bundle()
+        result = _extract(bundle, [{
+            "metric_type": "ORDERS", "value": 23.0, "unit": "PERCENT", "direction": "INCREASE",
+            "comparison_basis": "YoY_organic", "quote": "Fourth Quarter Orders Up 23% Organically",
+        }])
+        facts = InMemoryDocumentDerivedMetricFactRepository()
+        observation = materialize_metric_observation(result.facts[0], metric_observations=bundle["metric_observations"], document_derived_facts=facts)
+        lookup = comparison_semantics_lookup(facts)
+        self.assertEqual(lookup(observation), ObservationComparisonSemantics(unit="PERCENT", comparison_basis="YoY_organic"))
+        # Any observation without a fact (e.g. XBRL) is definition-governed.
+        self.assertIsNone(lookup(dataclasses.replace(observation, observation_id="XBRL-OBSERVATION")))
 
 
 class NoInvestmentMethodologyTests(unittest.TestCase):

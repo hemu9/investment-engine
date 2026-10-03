@@ -43,6 +43,8 @@ file -- only the existing DEVELOPMENT corpus (`tests.evaluation.corpus_cases`/
 
 from __future__ import annotations
 
+from zoneinfo import ZoneInfo
+
 import dataclasses
 import datetime as dt
 import unittest
@@ -88,7 +90,9 @@ def utc(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second:
 
 
 _INGESTED_AT = utc(2026, 9, 30)
-_CLOSE_TIME = dt.time(21, 0)
+# The real U.S. regular close, 4:00 PM America/New_York, DST-aware (audit M2).
+_CLOSE_TIME = dt.time(16, 0)
+_US_MARKET_TIMEZONE = ZoneInfo("America/New_York")
 
 
 def _historical_response(timestamps, closes):
@@ -126,7 +130,7 @@ def new_repricing_bundle(*, trading_calendar=None):
     long_term_ratings = InMemoryLongTermReratingRepository()
 
     sessions = sorted({dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date() for t in SPY_HISTORICAL_TIMESTAMPS})
-    calendar = trading_calendar or ExplicitTradingCalendar(sessions, _CLOSE_TIME)
+    calendar = trading_calendar or ExplicitTradingCalendar(sessions, _CLOSE_TIME, market_timezone=_US_MARKET_TIMEZONE)
 
     for security_id, timestamps, closes in (
         ("MRK", MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE),
@@ -250,16 +254,19 @@ class RealCorpusBenchmarkBTests(_CorpusFixture):
 
     def test_bridge_candidates_without_a_supplied_mapping_have_no_real_world_security_mapping(self) -> None:
         # The anchor and the security mapping are independent conditions:
-        # these candidates' anchors ARE verified (their evidence documents are
-        # corpus_v1 releases), yet with no mapping supplied there is still no vector.
+        # MCD-T2's anchor IS verified (its evidence document is a corpus_v1
+        # release), yet with no mapping supplied there is still no vector.
         bundle = new_repricing_bundle()
-        for case_id in ("CASE-HON-BACKLOG-GAP-BRIDGE", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", "CASE-DOW-PRICING-BRIDGE"):
-            comparison = self._compute(case_id, bundle=bundle)
-            self.assertEqual(len(comparison.repricings), 1)
-            repricing = comparison.repricings[0]
-            self.assertFalse(repricing.has_real_world_security_mapping)
-            self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.ISSUER_PRIMARY_DISCLOSURE_VERIFIED)
-            self.assertIsNone(repricing.event_repricing)
+        comparison = self._compute("CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2", bundle=bundle)
+        self.assertEqual(len(comparison.repricings), 1)
+        repricing = comparison.repricings[0]
+        self.assertFalse(repricing.has_real_world_security_mapping)
+        self.assertIs(repricing.repricing_anchor_status, RepricingAnchorStatus.ISSUER_PRIMARY_DISCLOSURE_VERIFIED)
+        self.assertIsNone(repricing.event_repricing)
+        # Audit M3: HON-BRIDGE / DOW-PRICING-BRIDGE are no longer promoted at all (their
+        # seeded baselines never stated a comparison basis), so Benchmark B has no row for them.
+        for case_id in ("CASE-HON-BACKLOG-GAP-BRIDGE", "CASE-DOW-PRICING-BRIDGE"):
+            self.assertEqual(self._compute(case_id, bundle=bundle).repricings, ())
 
     def test_no_filtering_every_promoted_candidate_across_the_corpus_appears(self) -> None:
         bundle = new_repricing_bundle()
@@ -276,12 +283,10 @@ class RealCorpusBenchmarkBTests(_CorpusFixture):
             real_evidence_lookup=real_evidence_source_for_corpus_v1,
         )
         all_repricings = {r.candidate_id: r for c in (*comparisons9, *comparisons4) for r in c.repricings}
+        # Audit M3: HON-BRIDGE-1 / DOW-PRICING-BRIDGE-1 are no longer Benchmark A promotions.
         self.assertEqual(
             set(all_repricings),
-            {
-                "CASE-MERCK-SUCCESS-1", "CASE-DOW-NARRATIVE-NUANCE-1", "CASE-HON-BACKLOG-GAP-BRIDGE-1",
-                "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1", "CASE-DOW-PRICING-BRIDGE-1",
-            },
+            {"CASE-MERCK-SUCCESS-1", "CASE-DOW-NARRATIVE-NUANCE-1", "CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2-1"},
         )
         # The unanchored MRK candidate is reported, never filtered out.
         self.assertIs(
@@ -510,12 +515,14 @@ class PrimaryDisclosureSecurityIdentityTests(unittest.TestCase):
         from investment_engine.change_discovery import ChangeFamily
         from investment_engine.evaluation import HistoricalEvaluationCase, run_historical_case
 
-        from tests.evaluation.corpus_cases import _CORPUS_RECORDED_AT, _early_copy, _real_doc_dates
+        from tests.evaluation.corpus_cases import TEN_PERCENT_TEST_MATERIALITY_RULE, _CORPUS_RECORDED_AT, _early_copy, _real_doc_dates
         from tests.evaluation.corpus_cases_bridge import _dow_extraction_fn
         from tests.evaluation.fixtures_corpus import load_corpus_v1
+        from investment_engine.orchestration.daily_input_acquisition import assemble_daily_engine_inputs
+
         from tests.orchestration.fixtures import (
-            add_definition, build_grounded_thesis_version, make_document, make_fact_observation, new_daily_engine_bundle,
-            repos_from_bundle, ten_percent_materiality_rule,
+            add_definition, build_grounded_thesis_version, make_document, new_daily_engine_bundle,
+            repos_from_bundle,
         )
 
         bundle = new_daily_engine_bundle()
@@ -526,15 +533,24 @@ class PrimaryDisclosureSecurityIdentityTests(unittest.TestCase):
             as_of=utc(2025, 1, 10), company_id="MERCK", security_id="MRK",
         )
         add_definition(bundle["definitions"], "PRICING", publicly_available_at=utc(2025, 1, 1))
-        bundle["documents"].add(make_document(
-            "PRICING-BASELINE-DOC-MISWIRED", "Prior-quarter baseline",
+        # A typed, same-basis prior-quarter baseline (PERCENT / "sequential (QoQ)"), materialized
+        # through the same bridge so the comparison is a valid one (audit M3) -- the ONLY
+        # defect left in this case is the miswired security identity under test.
+        prior_quote = "Local price was down 2% sequentially."
+        prior_doc = make_document(
+            "PRICING-PRIOR-DOC-MISWIRED", f"Prior quarter results. {prior_quote}",
             publicly_available_at=utc(2025, 10, 1), ingested_at=utc(2025, 10, 1), recorded_at=utc(2025, 10, 1),
-        ))
-        bundle["observations"].add(make_fact_observation(
-            "PRICING-BASELINE-OBS-MISWIRED", "PRICING", "MERCK", -2.0, effective_at=utc(2025, 9, 30),
-            publicly_available_at=utc(2025, 10, 1), ingested_at=utc(2025, 10, 1), recorded_at=utc(2025, 10, 1),
-            source_id="PRICING-BASELINE-DOC-MISWIRED",
-        ))
+        )
+        bundle["documents"].add(prior_doc)
+        assemble_daily_engine_inputs(
+            repos=repos_from_bundle(bundle), run_id="MISWIRED-PRIOR", methodology_version="methodology_v2.4",
+            as_of=utc(2025, 10, 2), ingested_at=utc(2025, 10, 2), recorded_at=utc(2025, 10, 2), new_documents=(prior_doc,),
+            document_company_ids={prior_doc.document_version_id: "MERCK"}, document_security_ids={prior_doc.document_version_id: "MRK"},
+            quantitative_development_extraction_fn=lambda raw_content: {"developments": [{
+                "metric_type": "PRICING", "value": -2.0, "unit": "PERCENT", "direction": "DECREASE",
+                "comparison_basis": "sequential (QoQ)", "quote": prior_quote, "confidence": 0.85,
+            }]},
+        )
         dow_release = _early_copy(bundle, "DOW-Q4FY2025-EARNINGS_RELEASE", recorded_at=release_at + dt.timedelta(hours=1))
         case = HistoricalEvaluationCase(
             case_id="CASE-MISWIRED-IDENTITY", company_id="MERCK", security_id="MRK", evaluation_date=utc(2026, 2, 1),
@@ -546,7 +562,7 @@ class PrimaryDisclosureSecurityIdentityTests(unittest.TestCase):
             case, repos=repos_from_bundle(bundle), recorded_at=case.evaluation_date, new_documents=(dow_release,),
             document_company_ids={dow_release.document_version_id: "MERCK"},  # the miswiring
             document_security_ids={dow_release.document_version_id: "MRK"},
-            quantitative_development_extraction_fn=_dow_extraction_fn, materiality_rule=ten_percent_materiality_rule,
+            quantitative_development_extraction_fn=_dow_extraction_fn, materiality_rule=TEN_PERCENT_TEST_MATERIALITY_RULE,
         )
         cls.change_candidates = bundle["change_candidates"]
 
@@ -658,7 +674,7 @@ class BenchmarkBRepricingInvariantTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             BenchmarkBComparison(
                 case_id="CASE-1", partition=EvaluationPartition.DEVELOPMENT,
-                evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL, repricings=(row,),
+                evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL, repricings=(row,), materiality_rule=None,
             )
 
 

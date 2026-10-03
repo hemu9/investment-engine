@@ -67,13 +67,27 @@ def _build_dow_case(bundle):
         as_of=utc(2025, 1, 10), company_id="DOW", security_id="DOW",
     )
     add_definition(bundle["definitions"], "PRICING", publicly_available_at=utc(2025, 1, 1))
-    baseline_doc = make_document("PRICING-BASELINE", "prior quarter", publicly_available_at=utc(2025, 10, 1), ingested_at=utc(2025, 10, 1), recorded_at=utc(2025, 10, 1))
-    bundle["documents"].add(baseline_doc)
-    bundle["observations"].add(make_fact_observation(
-        "PRICING-BASELINE-OBS", "PRICING", "DOW", -2.0,
-        effective_at=utc(2025, 9, 30), publicly_available_at=utc(2025, 10, 1), ingested_at=utc(2025, 10, 1), recorded_at=utc(2025, 10, 1),
-        source_id="PRICING-BASELINE",
-    ))
+    # The prior-quarter baseline is materialized through the SAME bridge, so it
+    # carries its own typed unit/comparison basis (audit M3): a plain seeded
+    # number would leave the comparison's compatibility unestablished, and
+    # Change Discovery would (correctly) refuse to compare.
+    prior_quote = "Local price was down 2% sequentially."
+    prior_doc = make_document("DOW-Q3-2025", f"Dow reports third quarter 2025 results. {prior_quote}", publicly_available_at=utc(2025, 10, 1), ingested_at=utc(2025, 10, 1), recorded_at=utc(2025, 10, 1))
+    bundle["documents"].add(prior_doc)
+
+    def prior_fn(raw_content):
+        return {"developments": [{
+            "metric_type": "PRICING", "value": -2.0, "unit": "PERCENT", "direction": "DECREASE",
+            "comparison_basis": "sequential (QoQ)", "quote": prior_quote, "confidence": 0.85,
+        }]}
+
+    prior_as_of = utc(2025, 10, 2)
+    assemble_daily_engine_inputs(
+        repos=repos_from_bundle(bundle), run_id="RUN-DOW-PRIOR", methodology_version="methodology_v2.4", as_of=prior_as_of,
+        ingested_at=prior_as_of, recorded_at=prior_as_of, new_documents=(prior_doc,),
+        document_company_ids={"DOW-Q3-2025": "DOW"}, document_security_ids={"DOW-Q3-2025": "DOW"},
+        quantitative_development_extraction_fn=prior_fn,
+    )
     text = (
         "Dow reports fourth quarter 2025 results. Local price was down 8% versus the year-ago period and "
         "down 3% sequentially. Sequentially, net sales were down 5%, led by local price and volume declines "
@@ -224,18 +238,17 @@ class PitFilteringTests(unittest.TestCase):
 
 
 class HonMcdRegressionTests(unittest.TestCase):
-    def test_hon_and_mcd_bridge_cases_are_unaffected_by_the_linked_context_change(self) -> None:
+    def test_mcd_bridge_case_keeps_its_observed_fact_context_and_hon_no_longer_surfaces(self) -> None:
         from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases
         results = {c.case_id: r for c, r in build_bridge_variant_cases()}
         hon = results["CASE-HON-BACKLOG-GAP-BRIDGE"]
         mcd = results["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"]
-        self.assertEqual(hon.engine_item_count, 1)
+        # Audit M3: HON-BRIDGE's seeded baseline never stated a unit/comparison basis,
+        # so its comparison is refused (PENDING) and nothing surfaces.
+        self.assertEqual(hon.engine_item_count, 0)
         self.assertEqual(mcd.engine_item_count, 1)
-        hon_item = hon.run_result.daily_attention_brief.unresolved_trigger_items[0]
         mcd_item = mcd.run_result.daily_attention_brief.unresolved_trigger_items[0]
-        # Both have a real grounding quote (observed fact) but no attribution -- absent stays absent.
-        self.assertEqual(len(hon_item.linked_context), 1)
-        self.assertEqual(hon_item.linked_context[0].relationship, ContextClaimRelationship.OBSERVED_FACT_QUOTE)
+        # A real grounding quote (observed fact) but no attribution -- absent stays absent.
         self.assertEqual(len(mcd_item.linked_context), 1)
         self.assertEqual(mcd_item.linked_context[0].relationship, ContextClaimRelationship.OBSERVED_FACT_QUOTE)
 

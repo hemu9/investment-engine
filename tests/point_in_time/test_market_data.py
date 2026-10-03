@@ -62,6 +62,8 @@ this series reflects actual trading sessions, not a naive weekday count.
 
 from __future__ import annotations
 
+from zoneinfo import ZoneInfo
+
 import datetime as dt
 import unittest
 
@@ -168,6 +170,11 @@ REAL_ACCEPTED_AT = {
     "0001628280-26-029802": utc(2026, 5, 4, 21, 10, 32),
     "0000310158-26-000212": utc(2026, 8, 7, 21, 11, 12),
 }
+
+
+# The real NYSE/Nasdaq regular close, 4:00 PM America/New_York -- DST-aware (audit M2):
+# 21:00 UTC under EST, 20:00 UTC under EDT. Never inferred from the price series itself.
+_US_MARKET_TIMEZONE = ZoneInfo("America/New_York")
 
 
 def _new_bundle():
@@ -527,7 +534,7 @@ class HistoricalDailyBarsTests(unittest.TestCase):
     def test_real_close_bars_become_split_adjusted_only_observations(self) -> None:
         bundle = _new_bundle()
         sessions = [dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date() for t in MRK_HISTORICAL_TIMESTAMPS]
-        calendar = ExplicitTradingCalendar(sessions, dt.time(21, 0))
+        calendar = ExplicitTradingCalendar(sessions, dt.time(16, 0), market_timezone=_US_MARKET_TIMEZONE)
         response = _historical_quote_response(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE)
         produced = price_observations_from_historical_bars(
             response, security_id="MRK", documents=bundle["documents"], prices=bundle["prices"],
@@ -553,7 +560,7 @@ class HistoricalDailyBarsTests(unittest.TestCase):
         # function ever again reads `adjclose`, this test catches it.
         bundle = _new_bundle()
         sessions = [dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date() for t in MRK_HISTORICAL_TIMESTAMPS]
-        calendar = ExplicitTradingCalendar(sessions, dt.time(21, 0))
+        calendar = ExplicitTradingCalendar(sessions, dt.time(16, 0), market_timezone=_US_MARKET_TIMEZONE)
         adjcloses = [
             MRK_HISTORICAL_ADJCLOSE_SAMPLE.get(dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date(), c)
             for t, c in zip(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE)
@@ -582,7 +589,7 @@ class HistoricalDailyBarsTests(unittest.TestCase):
         # convention here would be dishonest.
         bundle = _new_bundle()
         sessions = [dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date() for t in MRK_HISTORICAL_TIMESTAMPS]
-        calendar = ExplicitTradingCalendar(sessions, dt.time(21, 0))
+        calendar = ExplicitTradingCalendar(sessions, dt.time(16, 0), market_timezone=_US_MARKET_TIMEZONE)
         response = _historical_quote_response(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE)
         ingestion_time = utc(2026, 9, 30, 12, 0)
         produced = price_observations_from_historical_bars(
@@ -600,7 +607,7 @@ class HistoricalDailyBarsTests(unittest.TestCase):
     def test_replay_is_idempotent(self) -> None:
         bundle = _new_bundle()
         sessions = [dt.datetime.fromtimestamp(t, tz=dt.timezone.utc).date() for t in MRK_HISTORICAL_TIMESTAMPS]
-        calendar = ExplicitTradingCalendar(sessions, dt.time(21, 0))
+        calendar = ExplicitTradingCalendar(sessions, dt.time(16, 0), market_timezone=_US_MARKET_TIMEZONE)
         response = _historical_quote_response(MRK_HISTORICAL_TIMESTAMPS, MRK_HISTORICAL_CLOSE)
         kwargs = dict(
             security_id="MRK", documents=bundle["documents"], prices=bundle["prices"], trading_calendar=calendar,
@@ -617,7 +624,7 @@ class HistoricalDailyBarsTests(unittest.TestCase):
         bundle = _new_bundle()
         timestamps = [int(utc(2026, 1, 2, 15, 0).timestamp()), int(utc(2026, 1, 3, 15, 0).timestamp())]
         closes = [106.45, None]
-        calendar = ExplicitTradingCalendar([dt.date(2026, 1, 2), dt.date(2026, 1, 3)], dt.time(21, 0))
+        calendar = ExplicitTradingCalendar([dt.date(2026, 1, 2), dt.date(2026, 1, 3)], dt.time(16, 0), market_timezone=_US_MARKET_TIMEZONE)
         response = _historical_quote_response(timestamps, closes)
         produced = price_observations_from_historical_bars(
             response, security_id="MRK", documents=bundle["documents"], prices=bundle["prices"],
@@ -648,7 +655,7 @@ class HistoricalDailyBarsTests(unittest.TestCase):
         # instead be recorded as a NEW, independent observation sharing
         # the original's claim_id -- never overwritten, never dropped.
         bundle = _new_bundle()
-        calendar = ExplicitTradingCalendar([dt.date(2026, 2, 24), dt.date(2026, 2, 25)], dt.time(21, 0))
+        calendar = ExplicitTradingCalendar([dt.date(2026, 2, 24), dt.date(2026, 2, 25)], dt.time(16, 0), market_timezone=_US_MARKET_TIMEZONE)
         first_ts = int(utc(2026, 2, 24, 15, 0).timestamp())
         first_response = _historical_quote_response([first_ts], [123.93])
         original_ingested_at = utc(2026, 9, 30)
@@ -711,7 +718,7 @@ class HistoricalDailyBarsTests(unittest.TestCase):
         # value for an already-recorded date must still be a safe no-op
         # (never a spurious "revision" of an unchanged fact).
         bundle = _new_bundle()
-        calendar = ExplicitTradingCalendar([dt.date(2026, 2, 24)], dt.time(21, 0))
+        calendar = ExplicitTradingCalendar([dt.date(2026, 2, 24)], dt.time(16, 0), market_timezone=_US_MARKET_TIMEZONE)
         ts = int(utc(2026, 2, 24, 15, 0).timestamp())
         kwargs = dict(
             security_id="MRK", documents=bundle["documents"], prices=bundle["prices"], trading_calendar=calendar,
@@ -736,7 +743,7 @@ class HistoricalDailyBarsTests(unittest.TestCase):
         # assertion -- every bar must then honestly read "only known now",
         # never a retroactive historical claim.
         bundle = _new_bundle()
-        calendar = ExplicitTradingCalendar([dt.date(2026, 2, 24), dt.date(2026, 2, 25)], dt.time(21, 0))
+        calendar = ExplicitTradingCalendar([dt.date(2026, 2, 24), dt.date(2026, 2, 25)], dt.time(16, 0), market_timezone=_US_MARKET_TIMEZONE)
         response = _historical_quote_response(
             [int(utc(2026, 2, 24, 15, 0).timestamp()), int(utc(2026, 2, 25, 15, 0).timestamp())],
             [123.93, 122.459999],
@@ -766,7 +773,7 @@ class HistoricalDailyBarsTests(unittest.TestCase):
         # claim the present $100 (normalized) value was knowable at the
         # original historical close, where the real traded price was $200.
         bundle = _new_bundle()
-        calendar = ExplicitTradingCalendar([dt.date(2026, 1, 5)], dt.time(21, 0))
+        calendar = ExplicitTradingCalendar([dt.date(2026, 1, 5)], dt.time(16, 0), market_timezone=_US_MARKET_TIMEZONE)
         split_rescaled_close = 100.0  # the true historical close ($200) retroactively halved by the later split
         response = _historical_quote_response([int(utc(2026, 1, 5, 15, 0).timestamp())], [split_rescaled_close])
         ingestion_time = utc(2026, 9, 30)  # after the hypothetical split
@@ -796,7 +803,7 @@ class HistoricalDailyBarsTests(unittest.TestCase):
         # now filters to THIS function's own deterministic claim_id before
         # indexing by date.
         bundle = _new_bundle()
-        calendar = ExplicitTradingCalendar([dt.date(2026, 2, 24)], dt.time(21, 0))
+        calendar = ExplicitTradingCalendar([dt.date(2026, 2, 24)], dt.time(16, 0), market_timezone=_US_MARKET_TIMEZONE)
         trading_date = dt.date(2026, 2, 24)
 
         # An UNRELATED, independent claim for the exact same

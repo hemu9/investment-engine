@@ -87,6 +87,11 @@ from investment_engine.change_discovery.enums import (
     NoveltyStatus,
     PersistenceHypothesis,
 )
+from investment_engine.change_discovery.comparison_semantics import (
+    ComparisonSemanticsLookup,
+    ObservationComparisonSemantics,
+    comparison_semantics_compatibility,
+)
 from investment_engine.change_discovery.errors import MaterialityRuleContractError
 from investment_engine.change_discovery.materiality import (
     MaterialityInputs,
@@ -183,6 +188,18 @@ def _group_definition(
     return resolved[0], len(keys) == 1
 
 
+def _group_comparison_semantics(
+    lookup: ComparisonSemanticsLookup, group: list[MetricObservation]
+) -> tuple[Optional[ObservationComparisonSemantics], bool]:
+    """`(semantics, all_agree)` for a corroborating group -- exactly
+    `_group_definition`'s discipline applied to an observation's own typed
+    comparison semantics (audit M3): every member is consulted, and a group
+    whose members do not all carry identical semantics (including a mix of
+    definition-governed and explicitly-typed members) does not agree."""
+    resolved = [lookup(o) for o in group]
+    return resolved[0], len(set(resolved)) == 1
+
+
 def _values_conflict(group: list[MetricObservation]) -> bool:
     """True if `group` (all observations sharing one effective_at, already
     individually independent claim_ids per Phase 1's supersession rule)
@@ -254,6 +271,7 @@ class ChangeDiscoveryEngine:
         rejections: RejectionMemoryRepository,
         methodology_version: str,
         run_id: str,
+        comparison_semantics: ComparisonSemanticsLookup,
         materiality_rule: Optional[MaterialityRuleFn] = None,
         max_baseline_periods: int = 8,
         thesis_watch: Optional[ThesisWatchPromotionIntegration] = None,
@@ -266,6 +284,9 @@ class ChangeDiscoveryEngine:
         self._rejections = rejections
         self._methodology_version = methodology_version
         self._run_id = run_id
+        if not callable(comparison_semantics):
+            raise ValueError("comparison_semantics must be a ComparisonSemanticsLookup (e.g. definition_governed_only)")
+        self._comparison_semantics = comparison_semantics
         self._materiality_rule = materiality_rule
         self._max_baseline_periods = max_baseline_periods
         self._thesis_watch = thesis_watch
@@ -428,6 +449,43 @@ class ChangeDiscoveryEngine:
                 ),
             )
 
+        # Audit M3: the same consistency requirement for an observation's own
+        # typed comparison semantics (unit/comparison basis) -- a current period
+        # whose corroborating members disagree on them has no single meaning to
+        # compare against anything.
+        current_semantics, current_semantics_consistent = _group_comparison_semantics(
+            self._comparison_semantics, current_group
+        )
+        if not current_semantics_consistent:
+            return self._build_and_store(
+                company_id=company_id,
+                security_id=security_id,
+                metric_id=metric_id,
+                change_family=change_family,
+                as_of=as_of,
+                detected_at=detected_at,
+                current_state=None,
+                prior_state=None,
+                historical_baselines=(),
+                excluded_prior_periods=(),
+                comparability_status=ComparabilityStatus.NOT_COMPARABLE,
+                magnitude=None,
+                direction=None,
+                persistence_hypothesis=PersistenceHypothesis.UNKNOWN,
+                novelty=novelty,
+                primary_source_ids=_source_ids(current_group),
+                secondary_source_ids=(),
+                evidence_quality=weakest_evidence_quality(
+                    [self._evidence_quality_for(o) for o in current_group]
+                ),
+                materiality_status=MaterialityStatus.NOT_COMPARABLE,
+                data_health_status=data_health_status,
+                change_summary=(
+                    "blocked: the current period's own corroborating FACT claims do not agree on their "
+                    "comparison semantics (unit / comparison basis)"
+                ),
+            )
+
         # A single canonical representative is still needed for the schema
         # (`current_state` holds exactly one MetricObservation) — chosen
         # deterministically, never by insertion order. Since the group is
@@ -484,6 +542,32 @@ class ChangeDiscoveryEngine:
                     ExcludedPriorPeriod(effective_at=key, observation_ids=_observation_ids(group), reason=reason)
                 )
                 break
+            # Audit M3: matching MetricDefinitions are not enough when either
+            # period's observations carry their own typed unit/comparison basis
+            # (a document-derived fact) -- compatibility must be established on
+            # those too, or no comparison is made (§19 "No fake comparison").
+            candidate_semantics, candidate_semantics_consistent = _group_comparison_semantics(
+                self._comparison_semantics, group
+            )
+            if not candidate_semantics_consistent:
+                excluded_prior_periods.append(
+                    ExcludedPriorPeriod(
+                        effective_at=key,
+                        observation_ids=_observation_ids(group),
+                        reason="INCONSISTENT_COMPARISON_SEMANTICS_WITHIN_PERIOD",
+                    )
+                )
+                break
+            semantics_compatibility = comparison_semantics_compatibility(current_semantics, candidate_semantics)
+            if semantics_compatibility != "MATCH":
+                reason = (
+                    "COMPARISON_SEMANTICS_MISMATCH" if semantics_compatibility == "MISMATCH"
+                    else "COMPARISON_SEMANTICS_UNKNOWN"
+                )
+                excluded_prior_periods.append(
+                    ExcludedPriorPeriod(effective_at=key, observation_ids=_observation_ids(group), reason=reason)
+                )
+                break
             baseline_representatives.append(_sorted_by_observation_id(group)[0])
             included_baseline_keys.append(key)
 
@@ -508,6 +592,9 @@ class ChangeDiscoveryEngine:
                     "INCONSISTENT_DEFINITION_WITHIN_PERIOD": ComparabilityStatus.UNKNOWN,
                     "DEFINITION_UNKNOWN": ComparabilityStatus.UNKNOWN,
                     "DEFINITION_MISMATCH": ComparabilityStatus.NOT_COMPARABLE,
+                    "INCONSISTENT_COMPARISON_SEMANTICS_WITHIN_PERIOD": ComparabilityStatus.UNKNOWN,
+                    "COMPARISON_SEMANTICS_UNKNOWN": ComparabilityStatus.UNKNOWN,
+                    "COMPARISON_SEMANTICS_MISMATCH": ComparabilityStatus.NOT_COMPARABLE,
                 }[blocking.reason]
                 reason = (
                     f"the nearest prior period ({blocking.effective_at.isoformat()}) could not be used "

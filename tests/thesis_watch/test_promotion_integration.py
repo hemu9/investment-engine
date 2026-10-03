@@ -13,6 +13,7 @@ import unittest
 from investment_engine.change_discovery import (
     CandidateStatus,
     ChangeDiscoveryEngine,
+    definition_governed_only,
     ChangeFamily,
     InMemoryRejectionMemoryRepository,
     MaterialityInputs,
@@ -76,7 +77,8 @@ def _new_promotion_bundle(*, materiality_rule=_always_material, methodology_vers
     bundle["engine"] = ChangeDiscoveryEngine(
         observations=bundle["cd_observations"], definitions=bundle["cd_definitions"], documents=bundle["cd_documents"],
         data_health=bundle["cd_data_health"], candidates=bundle["change_candidates"], rejections=bundle["cd_rejections"],
-        methodology_version=methodology_version, run_id="run-1", materiality_rule=materiality_rule,
+        methodology_version=methodology_version, run_id="run-1", comparison_semantics=definition_governed_only,
+        materiality_rule=materiality_rule,
         thesis_watch=bundle["thesis_watch_integration"],
     )
     return bundle
