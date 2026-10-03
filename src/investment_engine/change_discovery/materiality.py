@@ -32,9 +32,20 @@ from investment_engine.change_discovery.enums import (
 # Collapses docs/ENGINE_SPEC.md §9's 8-tier evidence hierarchy into 3
 # coarse buckets. An unrecognized source_type maps to UNKNOWN, never
 # silently assumed to be trustworthy.
+#
+# source_type is the precise provenance label; evidence quality is derived
+# from it through this explicit table (Corpus V2 -003). The three precise
+# primary-source types below are mapped through their §9 category. The
+# role-less legacy labels `SEC_EXHIBIT` (any EDGAR exhibit, including
+# contracts and third-party opinions) and `IR_RELEASE` (any issuer press
+# release) are deliberately NOT mapped: their §9 category can't be
+# determined from the label alone, so they stay UNKNOWN.
 SOURCE_TYPE_EVIDENCE_TIER: dict[str, EvidenceQuality] = {
     "REGULATORY_FILING": EvidenceQuality.HIGH,
     "EARNINGS_RELEASE": EvidenceQuality.HIGH,
+    "SEC_XBRL_FILING": EvidenceQuality.HIGH,  # §9 tier 1: XBRL data in an SEC periodic filing
+    "SEC_8K_ITEM_2_02_EXHIBIT": EvidenceQuality.HIGH,  # §9 tier 2: EX-99.x results release furnished under Item 2.02
+    "IR_EARNINGS_RELEASE": EvidenceQuality.HIGH,  # §9 tier 2: the issuer's IR release of the same results announcement
     "GOVERNMENT_DATABASE": EvidenceQuality.HIGH,
     "OFFICIAL_CONTRACT_REGISTRY": EvidenceQuality.HIGH,
     "TRANSCRIPT": EvidenceQuality.MEDIUM,

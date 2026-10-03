@@ -124,7 +124,12 @@ from enum import Enum
 from typing import Any, Mapping, Optional, Protocol, Sequence
 
 from investment_engine._immutable import canonical_hash
-from investment_engine.change_discovery.comparison_semantics import ComparisonSemanticsLookup, ObservationComparisonSemantics
+from investment_engine.change_discovery.comparison_semantics import (
+    ComparisonSemanticsLookup,
+    ObservationComparisonSemantics,
+    PeriodScope,
+    ValueKind,
+)
 from investment_engine.change_discovery.enums import ChangeFamily, Direction
 from investment_engine.point_in_time.documents import RawDocumentContent, SourceDocument
 from investment_engine.point_in_time.errors import ProvenanceError, TemporalIntegrityError
@@ -179,6 +184,10 @@ class DevelopmentRejectionReason(Enum):
     QUOTE_NOT_VERIFIED = "QUOTE_NOT_VERIFIED"
     INVALID_FIELD_TYPE = "INVALID_FIELD_TYPE"
     CONFIDENCE_OUT_OF_RANGE = "CONFIDENCE_OUT_OF_RANGE"
+    INVALID_SEMANTIC_FIELD = "INVALID_SEMANTIC_FIELD"
+    """`value_kind`/`period_scope` not in their closed vocabularies, or only one of the two stated."""
+    DIRECTION_NOT_APPLICABLE = "DIRECTION_NOT_APPLICABLE"
+    """A FLOW_AMOUNT/STOCK_LEVEL value states no change, so it must carry no direction."""
 
 
 @dataclass(frozen=True)
@@ -208,7 +217,7 @@ class DocumentDerivedMetricFact:
 
     value: float
     unit: str
-    direction: Direction
+    direction: Optional[Direction]
     comparison_basis: Optional[str]
     prior_value: Optional[float]
     period_label: Optional[str]
@@ -231,11 +240,26 @@ class DocumentDerivedMetricFact:
     prompt_version: str
     input_hash: str
 
+    value_kind: Optional[ValueKind] = None
+    """Closed fiscal-period semantics (Corpus V2 -003): stated together with
+    `period_scope`, or neither (every pre--003 fact). Compared by
+    `comparison_semantics_compatibility`, never interpreted from text."""
+    period_scope: Optional[PeriodScope] = None
+
     def __post_init__(self) -> None:
         object.__setattr__(self, "attribution_claim_ids", tuple(self.attribution_claim_ids))
         if self.metric_type not in ALLOWED_METRIC_TYPES:
             raise ValueError(f"metric_type {self.metric_type!r} is not in the allowlist {sorted(ALLOWED_METRIC_TYPES)}")
-        if not isinstance(self.direction, Direction):
+        if self.value_kind is not None and not isinstance(self.value_kind, ValueKind):
+            raise ValueError(f"value_kind must be a ValueKind member or None, got {self.value_kind!r}")
+        if self.period_scope is not None and not isinstance(self.period_scope, PeriodScope):
+            raise ValueError(f"period_scope must be a PeriodScope member or None, got {self.period_scope!r}")
+        if (self.value_kind is None) != (self.period_scope is None):
+            raise ValueError("value_kind and period_scope must be stated together, or not at all")
+        if self.value_kind in (ValueKind.FLOW_AMOUNT, ValueKind.STOCK_LEVEL):
+            if self.direction is not None:
+                raise ValueError(f"a {self.value_kind.value} value states no change, so direction must be None")
+        elif not isinstance(self.direction, Direction):
             raise ValueError(f"direction must be a Direction member, got {self.direction!r}")
         if not self.unit or not self.unit.strip():
             raise ValueError("unit must be a non-empty string")
@@ -306,9 +330,12 @@ def extract_document_derived_facts(
             "that would not yet have been knowable to research at this cutoff"
         )
 
+    # Keyed on the document's CONTENT, not only its id, so corrected or
+    # amended content can never share an extraction identity (Corpus V2 -003).
     input_hash = canonical_hash({
-        "document_version_id": document.document_version_id, "model_name": model_name,
-        "model_version": model_version, "prompt_version": prompt_version, "methodology_version": methodology_version,
+        "document_version_id": document.document_version_id, "document_content_hash": document.content_hash,
+        "model_name": model_name, "model_version": model_version, "prompt_version": prompt_version,
+        "methodology_version": methodology_version,
     })
     started = time.perf_counter()
     raw_output = semantic_fn(document.raw_content)
@@ -343,14 +370,39 @@ def extract_document_derived_facts(
             rejected.append(_reject(index, DevelopmentRejectionReason.MISSING_OR_INVALID_VALUE, f"value must be numeric, got {value!r}"))
             continue
 
-        raw_direction = raw_item.get("direction")
+        raw_value_kind, raw_period_scope = raw_item.get("value_kind"), raw_item.get("period_scope")
         try:
-            direction = Direction(raw_direction) if isinstance(raw_direction, str) else None
+            value_kind = ValueKind(raw_value_kind) if raw_value_kind is not None else None
+            period_scope = PeriodScope(raw_period_scope) if raw_period_scope is not None else None
         except ValueError:
-            direction = None
-        if direction is None:
-            rejected.append(_reject(index, DevelopmentRejectionReason.MISSING_OR_INVALID_DIRECTION, f"direction must be one of {[d.value for d in Direction]}, got {raw_direction!r}"))
+            value_kind = period_scope = None
+            raw_value_kind = raw_period_scope = "INVALID"
+        if (raw_value_kind is not None or raw_period_scope is not None) and (value_kind is None or period_scope is None):
+            rejected.append(_reject(
+                index, DevelopmentRejectionReason.INVALID_SEMANTIC_FIELD,
+                f"value_kind/period_scope must both be stated from {[k.value for k in ValueKind]} / "
+                f"{[p.value for p in PeriodScope]}, or both omitted; got {raw_item.get('value_kind')!r} / "
+                f"{raw_item.get('period_scope')!r}",
+            ))
             continue
+
+        raw_direction = raw_item.get("direction")
+        if value_kind in (ValueKind.FLOW_AMOUNT, ValueKind.STOCK_LEVEL):
+            if raw_direction is not None:
+                rejected.append(_reject(
+                    index, DevelopmentRejectionReason.DIRECTION_NOT_APPLICABLE,
+                    f"a {value_kind.value} value states no change, so it must carry no direction; got {raw_direction!r}",
+                ))
+                continue
+            direction = None
+        else:
+            try:
+                direction = Direction(raw_direction) if isinstance(raw_direction, str) else None
+            except ValueError:
+                direction = None
+            if direction is None:
+                rejected.append(_reject(index, DevelopmentRejectionReason.MISSING_OR_INVALID_DIRECTION, f"direction must be one of {[d.value for d in Direction]}, got {raw_direction!r}"))
+                continue
 
         unit = raw_item.get("unit")
         if not isinstance(unit, str) or not unit.strip():
@@ -434,6 +486,7 @@ def extract_document_derived_facts(
             publicly_available_at=document.publicly_available_at, ingested_at=extracted_at, recorded_at=extracted_at,
             confidence=confidence, run_id=run_id, methodology_version=methodology_version,
             model_name=model_name, model_version=model_version, prompt_version=prompt_version, input_hash=input_hash,
+            value_kind=value_kind, period_scope=period_scope,
         ))
 
     return DevelopmentExtractionResult(
@@ -493,7 +546,10 @@ def comparison_semantics_lookup(document_derived_facts: "DocumentDerivedMetricFa
         fact = document_derived_facts.for_observation_id(observation.observation_id)
         if fact is None:
             return None
-        return ObservationComparisonSemantics(unit=fact.unit, comparison_basis=fact.comparison_basis)
+        return ObservationComparisonSemantics(
+            unit=fact.unit, comparison_basis=fact.comparison_basis,
+            value_kind=fact.value_kind, period_scope=fact.period_scope,
+        )
 
     return lookup
 

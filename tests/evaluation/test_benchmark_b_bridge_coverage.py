@@ -64,6 +64,7 @@ import datetime as dt
 import unittest
 
 from investment_engine.evaluation import (
+    ThesisProvenance,
     BridgeCandidateSecurityMapping,
     CaseEvidenceProvenance,
     EvidenceRealismStatus,
@@ -425,7 +426,7 @@ class ExpandedBridgeCoverageTests(unittest.TestCase):
         bundle = new_five_candidate_repricing_bundle()
         run_result = self.results["CASE-MCD-COMP-SALES-DECELERATION-BRIDGE-T2"]
         claimed_genuine = dataclasses.replace(
-            run_result.case, is_real_historical_thesis=True, evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL,
+            run_result.case, thesis_provenance=ThesisProvenance.GENUINE_HISTORICAL, evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL,
         )
         with self.assertRaisesRegex(ValueError, "contradictory realism claims"):
             compute_benchmark_b_repricings(

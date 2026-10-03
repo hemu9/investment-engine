@@ -15,6 +15,7 @@ import unittest
 
 from investment_engine.change_discovery import CandidateStatus, ChangeFamily
 from investment_engine.evaluation import (
+    ThesisProvenance,
     BenchmarkAComparison,
     CaseEvidenceProvenance,
     CaseResearchOutputs,
@@ -89,7 +90,7 @@ def _real_merck_run_result(evaluation_date):
         case_id=f"CASE-MERCK-PIT-{evaluation_date.date()}", company_id="MERCK-PIT", security_id="MRK-PIT",
         evaluation_date=evaluation_date, methodology_version="methodology_v2.4",
         thesis_version_id="TV-MERCK-PIT", human_decision_id=None,
-        partition=EvaluationPartition.DEVELOPMENT, is_real_historical_thesis=False,
+        partition=EvaluationPartition.DEVELOPMENT, thesis_provenance=ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
         evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
     )
     return run_historical_case(
@@ -420,7 +421,7 @@ class SameTemporalUnitTests(unittest.TestCase):
         return HistoricalEvaluationCase(
             case_id=case_id, company_id="CO-1", security_id="SEC-1", evaluation_date=evaluation_date,
             methodology_version="methodology_v2.4", thesis_version_id="TV-1", human_decision_id=None,
-            partition=EvaluationPartition.DEVELOPMENT, is_real_historical_thesis=False,
+            partition=EvaluationPartition.DEVELOPMENT, thesis_provenance=ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
             evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
         )
 
@@ -829,7 +830,7 @@ class EvidenceProvenanceSurvivesTests(unittest.TestCase):
     def test_provenance_is_copied_from_the_case_not_defaulted(self) -> None:
         base = build_corpus()[2][1]
         genuine_case = dataclasses.replace(
-            base.case, is_real_historical_thesis=True, evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL,
+            base.case, thesis_provenance=ThesisProvenance.GENUINE_HISTORICAL, evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL,
         )
         genuine = compare_benchmark_a_to_full_engine(dataclasses.replace(base, case=genuine_case))
         synthetic = compare_benchmark_a_to_full_engine(base)

@@ -513,7 +513,7 @@ class PrimaryDisclosureSecurityIdentityTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         from investment_engine.change_discovery import ChangeFamily
-        from investment_engine.evaluation import HistoricalEvaluationCase, run_historical_case
+        from investment_engine.evaluation import HistoricalEvaluationCase, ThesisProvenance, run_historical_case
 
         from tests.evaluation.corpus_cases import TEN_PERCENT_TEST_MATERIALITY_RULE, _CORPUS_RECORDED_AT, _early_copy, _real_doc_dates
         from tests.evaluation.corpus_cases_bridge import _dow_extraction_fn
@@ -555,7 +555,7 @@ class PrimaryDisclosureSecurityIdentityTests(unittest.TestCase):
         case = HistoricalEvaluationCase(
             case_id="CASE-MISWIRED-IDENTITY", company_id="MERCK", security_id="MRK", evaluation_date=utc(2026, 2, 1),
             methodology_version="methodology_v2.4", thesis_version_id="TV-MISWIRED", human_decision_id=None,
-            partition=EvaluationPartition.DEVELOPMENT, is_real_historical_thesis=False,
+            partition=EvaluationPartition.DEVELOPMENT, thesis_provenance=ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
             evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
         )
         cls.run_result = run_historical_case(

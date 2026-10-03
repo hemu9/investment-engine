@@ -32,7 +32,13 @@ from __future__ import annotations
 import datetime as dt
 
 from investment_engine.change_discovery import ChangeFamily
-from investment_engine.evaluation import CaseEvidenceProvenance, EvaluationPartition, HistoricalEvaluationCase, run_historical_case
+from investment_engine.evaluation import (
+    CaseEvidenceProvenance,
+    EvaluationPartition,
+    HistoricalEvaluationCase,
+    ThesisProvenance,
+    run_historical_case,
+)
 from investment_engine.orchestration.daily_engine import ChangeDiscoveryRequest
 
 from tests.evaluation.corpus_cases import TEN_PERCENT_TEST_MATERIALITY_RULE, _CORPUS_RECORDED_AT, _early_copy, _real_doc_dates
@@ -142,7 +148,7 @@ def _build_bridge_variant_cases() -> tuple:
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-HON-BRIDGE", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
-        is_real_historical_thesis=False,
+        thesis_provenance=ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
         evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # synthetic ORDERS baseline + curated hardcoded extraction + synthetic thesis
     )
     results.append((case_hon, run_historical_case(
@@ -167,7 +173,7 @@ def _build_bridge_variant_cases() -> tuple:
         evaluation_date=dates["MCD-Q4FY2025-EARNINGS_RELEASE"] + dt.timedelta(days=1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-MCD-BRIDGE", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
-        is_real_historical_thesis=False,
+        thesis_provenance=ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
         evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # curated hardcoded extraction + synthetic thesis
     )
     results.append((case_mcd_t1, run_historical_case(
@@ -182,7 +188,7 @@ def _build_bridge_variant_cases() -> tuple:
         evaluation_date=utc(2026, 5, 10), methodology_version="methodology_v2.4",
         thesis_version_id="TV-MCD-BRIDGE", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
-        is_real_historical_thesis=False,
+        thesis_provenance=ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
         evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # curated hardcoded extraction (of two real figures) + synthetic thesis
     )
     results.append((case_mcd_t2, run_historical_case(
@@ -218,7 +224,7 @@ def _build_bridge_variant_cases() -> tuple:
         evaluation_date=utc(2026, 2, 1), methodology_version="methodology_v2.4",
         thesis_version_id="TV-DOW-PRICING-BRIDGE", human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
-        is_real_historical_thesis=False,
+        thesis_provenance=ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
         evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # synthetic PRICING baseline + curated hardcoded extraction + synthetic thesis
     )
     results.append((case_dow, run_historical_case(

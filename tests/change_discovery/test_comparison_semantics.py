@@ -138,5 +138,54 @@ class EngineComparabilityTests(unittest.TestCase):
             ChangeDiscoveryEngine(**repositories, comparison_semantics=None)
 
 
+
+class FiscalPeriodSemanticsTests(unittest.TestCase):
+    """Corpus V2 -003: when both sides state value_kind and period_scope, all
+    four fields must be equal; legacy facts (neither field on either side)
+    keep the unit/basis rule; any other mix is UNKNOWN."""
+
+    def _typed(self, unit="PERCENT", basis="YOY", kind=None, period=None):
+        from investment_engine.change_discovery import PeriodScope, ValueKind
+        return ObservationComparisonSemantics(
+            unit=unit, comparison_basis=basis, value_kind=kind or ValueKind.RATE_OF_CHANGE,
+            period_scope=period or PeriodScope.QUARTER,
+        )
+
+    def test_four_equal_fields_match_and_any_difference_is_a_mismatch(self) -> None:
+        from investment_engine.change_discovery import PeriodScope, ValueKind
+        quarter = self._typed()
+        self.assertEqual(comparison_semantics_compatibility(quarter, self._typed()), "MATCH")
+        for other in (
+            self._typed(period=PeriodScope.FULL_YEAR),  # quarter vs annual
+            self._typed(period=PeriodScope.YEAR_TO_DATE),  # quarter vs year to date
+            self._typed(unit="USD", basis="NONE", kind=ValueKind.FLOW_AMOUNT),  # rate vs flow
+            self._typed(basis="SEQUENTIAL"),
+        ):
+            with self.subTest(other=other):
+                self.assertEqual(comparison_semantics_compatibility(quarter, other), "MISMATCH")
+        flow = self._typed(unit="USD", basis="NONE", kind=ValueKind.FLOW_AMOUNT)
+        level = self._typed(unit="USD", basis="NONE", kind=ValueKind.STOCK_LEVEL, period=PeriodScope.POINT_IN_TIME)
+        self.assertEqual(comparison_semantics_compatibility(flow, level), "MISMATCH")
+
+    def test_typed_against_legacy_or_partially_typed_is_unknown(self) -> None:
+        from investment_engine.change_discovery import ValueKind
+        typed = self._typed(basis="YoY")
+        legacy = ObservationComparisonSemantics(unit="PERCENT", comparison_basis="YoY")
+        partial = ObservationComparisonSemantics(unit="PERCENT", comparison_basis="YoY", value_kind=ValueKind.RATE_OF_CHANGE)
+        for a, b in ((typed, legacy), (legacy, typed), (partial, partial), (partial, typed), (legacy, partial)):
+            with self.subTest(a=a, b=b):
+                self.assertEqual(comparison_semantics_compatibility(a, b), "UNKNOWN")
+
+    def test_legacy_facts_keep_the_unit_and_basis_rule(self) -> None:
+        self.assertEqual(comparison_semantics_compatibility(_YOY, ObservationComparisonSemantics(unit="PERCENT", comparison_basis="YoY")), "MATCH")
+        self.assertEqual(comparison_semantics_compatibility(_YOY, _SEQUENTIAL), "MISMATCH")
+
+    def test_the_new_fields_accept_only_their_closed_vocabularies(self) -> None:
+        with self.assertRaises(ValueError):
+            ObservationComparisonSemantics(unit="PERCENT", comparison_basis="YOY", value_kind="RATE_OF_CHANGE")
+        with self.assertRaises(ValueError):
+            ObservationComparisonSemantics(unit="PERCENT", comparison_basis="YOY", period_scope="QUARTER")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -12,6 +12,7 @@ import unittest
 
 from investment_engine.change_discovery import ChangeFamily
 from investment_engine.evaluation import (
+    ThesisProvenance,
     CapabilityJudgment,
     CaseEvidenceProvenance,
     CaseFailureRecord,
@@ -42,17 +43,23 @@ from tests.orchestration.fixtures import (
 def _make_case(**overrides):
     # Every case built here runs on fixture-authored inputs (a synthetic
     # TV-1 thesis, seeded observations) -- stated explicitly, never left to
-    # a default (independent audit H3: is_real_historical_thesis used to
-    # default to True, silently labeling exactly these cases "real").
+    # a default (independent audit H3: the realism label once defaulted to
+    # "real", silently labeling exactly these cases genuine). A case that
+    # names a thesis or decision gets SYNTHETIC_OR_FIXTURE_DERIVED; one that
+    # names neither is NOT_APPLICABLE (the -003 tri-state).
     defaults = dict(
         case_id="CASE-1", company_id="COMPANY-1", security_id="SEC-1",
         evaluation_date=utc(2025, 6, 1), methodology_version="methodology_v2.4",
         thesis_version_id=None, human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
-        is_real_historical_thesis=False,
         evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
     )
     defaults.update(overrides)
+    if "thesis_provenance" not in defaults:
+        has_thesis_or_decision = defaults["thesis_version_id"] is not None or defaults["human_decision_id"] is not None
+        defaults["thesis_provenance"] = (
+            ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED if has_thesis_or_decision else ThesisProvenance.NOT_APPLICABLE
+        )
     return HistoricalEvaluationCase(**defaults)
 
 
@@ -70,21 +77,23 @@ class CaseValidationTests(unittest.TestCase):
             case_id="CASE-1", company_id="COMPANY-1", security_id="SEC-1",
             evaluation_date=utc(2025, 6, 1), methodology_version="methodology_v2.4",
             thesis_version_id=None, human_decision_id=None,
-            is_real_historical_thesis=False, evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
+            thesis_provenance=ThesisProvenance.NOT_APPLICABLE,
+            evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
         )
         with self.assertRaises(TypeError):
             HistoricalEvaluationCase(**overrides)  # partition intentionally omitted
 
     def test_realism_fields_have_no_default_they_are_required_constructor_arguments(self) -> None:
         # Audit H3: a realism label must never be inherited silently --
-        # is_real_historical_thesis previously defaulted to True.
+        # the realism label previously defaulted to "real".
         base = dict(
             case_id="CASE-1", company_id="COMPANY-1", security_id="SEC-1",
             evaluation_date=utc(2025, 6, 1), methodology_version="methodology_v2.4",
             thesis_version_id=None, human_decision_id=None, partition=EvaluationPartition.DEVELOPMENT,
-            is_real_historical_thesis=False, evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
+            thesis_provenance=ThesisProvenance.NOT_APPLICABLE,
+            evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
         )
-        for omitted in ("is_real_historical_thesis", "evidence_provenance"):
+        for omitted in ("thesis_provenance", "evidence_provenance"):
             kwargs = {k: v for k, v in base.items() if k != omitted}
             with self.assertRaises(TypeError, msg=omitted):
                 HistoricalEvaluationCase(**kwargs)
@@ -95,9 +104,37 @@ class CaseValidationTests(unittest.TestCase):
 
     def test_a_synthetic_thesis_case_cannot_claim_genuine_historical_provenance(self) -> None:
         with self.assertRaises(ValueError):
-            _make_case(is_real_historical_thesis=False, evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL)
+            _make_case(
+                thesis_version_id="TV-1", thesis_provenance=ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
+                evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL,
+            )
         # The reverse (a real thesis over fixture-derived evidence) is a legitimate combination.
-        _make_case(is_real_historical_thesis=True, evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED)
+        _make_case(
+            thesis_version_id="TV-1", thesis_provenance=ThesisProvenance.GENUINE_HISTORICAL,
+            evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
+        )
+
+    def test_thesis_provenance_must_be_a_real_enum_member(self) -> None:
+        with self.assertRaises(ValueError):
+            _make_case(thesis_provenance="NOT_APPLICABLE")
+        with self.assertRaises(ValueError):
+            _make_case(thesis_provenance=False)  # the replaced boolean is no longer accepted
+
+    def test_not_applicable_applies_exactly_when_no_thesis_or_decision_is_referenced(self) -> None:
+        # -003 tri-state: "no thesis exists" is never conflated with "the thesis is synthetic".
+        self.assertIs(_make_case().thesis_provenance, ThesisProvenance.NOT_APPLICABLE)
+        for ids in ({"thesis_version_id": "TV-1"}, {"human_decision_id": "D-1"}):
+            with self.subTest(ids=ids), self.assertRaisesRegex(ValueError, "NOT_APPLICABLE applies exactly"):
+                _make_case(thesis_provenance=ThesisProvenance.NOT_APPLICABLE, **ids)
+        for provenance in (ThesisProvenance.GENUINE_HISTORICAL, ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED):
+            with self.subTest(provenance=provenance), self.assertRaisesRegex(ValueError, "NOT_APPLICABLE applies exactly"):
+                _make_case(thesis_provenance=provenance)
+
+    def test_a_thesis_free_case_with_genuine_inputs_is_genuine(self) -> None:
+        # The Corpus V2 shape: no thesis, every other input genuine.
+        case = _make_case(evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL)
+        self.assertIs(case.thesis_provenance, ThesisProvenance.NOT_APPLICABLE)
+        self.assertIs(case.evidence_provenance, CaseEvidenceProvenance.GENUINE_HISTORICAL)
 
 
 class ReferenceJudgmentAndOutcomeNoteTests(unittest.TestCase):
@@ -361,7 +398,7 @@ class MetricsCrossCheckTests(unittest.TestCase):
         # is a test stand-in that exercises the invariant only.)
         result = self._single_run_result()
         genuine_case = dataclasses.replace(
-            result.case, case_id="CASE-GENUINE", is_real_historical_thesis=True,
+            result.case, case_id="CASE-GENUINE", thesis_provenance=ThesisProvenance.GENUINE_HISTORICAL,
             evidence_provenance=CaseEvidenceProvenance.GENUINE_HISTORICAL,
         )
         genuine_result = dataclasses.replace(result, case=genuine_case)

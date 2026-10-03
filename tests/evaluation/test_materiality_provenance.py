@@ -16,6 +16,7 @@ import unittest
 
 from investment_engine.change_discovery import CandidateStatus, ChangeFamily
 from investment_engine.evaluation import (
+    ThesisProvenance,
     CaseEvidenceProvenance,
     EvaluationPartition,
     HistoricalEvaluationCase,
@@ -62,7 +63,7 @@ def _run(bundle, materiality_rule, *, case_id="CASE-M3"):
     case = HistoricalEvaluationCase(
         case_id=case_id, company_id="CO-1", security_id="SEC-1", evaluation_date=utc(2025, 5, 2),
         methodology_version="methodology_v2.4", thesis_version_id="TV-1", human_decision_id=None,
-        partition=EvaluationPartition.DEVELOPMENT, is_real_historical_thesis=False,
+        partition=EvaluationPartition.DEVELOPMENT, thesis_provenance=ThesisProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
         evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,
     )
     return run_historical_case(
