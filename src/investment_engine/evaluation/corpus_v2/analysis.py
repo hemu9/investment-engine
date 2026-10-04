@@ -39,11 +39,12 @@ from investment_engine.evaluation.corpus_v2.availability import (
     SlotUnavailability,
     company_completeness,
 )
-from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding
+from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_runtime
 from investment_engine.evaluation.corpus_v2.cases import CorpusV2CaseRun
 from investment_engine.evaluation.corpus_v2.extraction import MATERIALIZED_METRIC_TYPES
 from investment_engine.evaluation.corpus_v2.labels import LabelLedger, RelevanceLabel, TriState
 from investment_engine.evaluation.corpus_v2.outcomes import OUTCOME_HORIZON_SESSIONS, CorpusV2OutcomeMeasurement, OutcomeStatus
+from investment_engine.evaluation.corpus_v2.runtime import RuntimeAttestation
 from investment_engine.evaluation.corpus_v2.screening import ScreenDisposition
 from investment_engine.repricing.trading_calendar import TradingCalendar
 
@@ -82,9 +83,10 @@ class CorpusV2PrimaryResults:
     repricing_by_label: Mapping[str, Mapping[str, Optional[float]]]
     exposed_label_records: int
     second_labeller_relevance_agreement: Optional[Ratio]
+    runtime: RuntimeAttestation
 
     def __post_init__(self) -> None:
-        require_binding("CorpusV2PrimaryResults", self.binding)
+        require_runtime("CorpusV2PrimaryResults", self.binding, self.runtime)
 
 
 def _headline(case_runs: Sequence[CorpusV2CaseRun], ledger: LabelLedger) -> HeadlineMetrics:
@@ -136,7 +138,7 @@ def compute_corpus_v2_primary_results(
     *, binding: PreregistrationBinding, selected_company_ids: Sequence[str], slot_records: Sequence[SlotRecord],
     unavailabilities: Sequence[SlotUnavailability], case_runs: Sequence[CorpusV2CaseRun], ledger: LabelLedger,
     outcomes: Sequence[CorpusV2OutcomeMeasurement], window_end: dt.datetime, calendar: TradingCalendar,
-    computed_at: dt.datetime, second_labeller_id: Optional[str] = None,
+    computed_at: dt.datetime, runtime: RuntimeAttestation, second_labeller_id: Optional[str] = None,
 ) -> CorpusV2PrimaryResults:
     lock = ledger.lock_record
     if lock is None:
@@ -151,6 +153,8 @@ def compute_corpus_v2_primary_results(
     for artifact in (*slot_records, *unavailabilities, *case_runs, *outcomes, lock):
         if artifact.binding != binding:
             raise ValueError("every input must carry the governing preregistration binding")
+    for artifact in (*case_runs, *outcomes):
+        require_runtime(type(artifact).__name__, binding, artifact.runtime)
     if any(o.label_set_hash != lock.label_set_hash for o in outcomes):
         raise ValueError("an outcome was measured against a different label set")
     unknown = {r.company_id for r in case_runs} - set(selected_company_ids)
@@ -191,5 +195,5 @@ def compute_corpus_v2_primary_results(
         per_company={c: _headline([r for r in case_runs if r.company_id == c], ledger) for c in selected_company_ids},
         complete_companies_only=_headline([r for r in case_runs if r.company_id in complete], ledger),
         outcome_status_counts=status_counts, repricing_by_label=repricing_by_label,
-        exposed_label_records=ledger.exposed_record_count(), second_labeller_relevance_agreement=agreement,
+        exposed_label_records=ledger.exposed_record_count(), second_labeller_relevance_agreement=agreement, runtime=runtime,
     )

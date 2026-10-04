@@ -19,9 +19,23 @@ envelopes `earliest = max(lower bounds)` and `latest = min(upper bounds)`;
 
 Economic or event dates (the 8-K cover's "date of earliest event reported",
 filing date, period of report, fiscal period end) are never evidence here.
-Date-only evidence is converted without guessing a zone: a lower bound
-starts at 00:00 on that date at UTC+14, an upper bound ends at 24:00 at
-UTC-12, unless the source states its zone."""
+
+**Date-only evidence.** It is converted without guessing a zone:
+
+- a lower bound starts at 00:00 on that date at UTC+14;
+- an upper bound ends at 24:00 at UTC-12;
+- if the source states its zone, that zone's 00:00 and 24:00 are used
+  instead.
+
+-004 adds one owner-approved rule for a lower bound: an evidence item may
+carry `lower_bound_zone`, a zone whose 00:00 is known to be no later than
+the source's own midnight. The acquisition layer sets it to
+America/New_York for a date-only Item 2.02 statement by an issuer whose
+business address is in one of the 50 states or DC. Every such time zone is
+at or west of Eastern, so 00:00 Eastern is still a valid lower bound.
+
+**Permitted SEC copy (-004, owner-approved).** EX-99.1 if present; otherwise
+the lowest-numbered Exhibit 99, with a bare `EX-99` counting as the lowest."""
 
 from __future__ import annotations
 
@@ -98,6 +112,10 @@ class AvailabilityEvidence:
     stated_zone: Optional[str] = None
     """The IANA zone the source itself states for a date-only value; `None`
     means unstated, and the widest valid interval is used."""
+    lower_bound_zone: Optional[str] = None
+    """For a date-only value with no stated zone: an IANA zone whose 00:00 is
+    no later than the source's own midnight (the -004 US-issuer rule). It
+    tightens only the lower bound."""
     representation_id: Optional[str] = None
     """The copy this evidence concerns (required for issuer-channel evidence;
     optional for EDGAR acceptance when the 8-K has no separate exhibit;
@@ -118,6 +136,10 @@ class AvailabilityEvidence:
                 raise ValueError("stated_zone applies only to date-only evidence")
         if self.stated_zone is not None:
             ZoneInfo(self.stated_zone)  # raises for an unknown zone
+        if self.lower_bound_zone is not None:
+            if self.instant is not None:
+                raise ValueError("lower_bound_zone applies only to date-only evidence")
+            ZoneInfo(self.lower_bound_zone)
         if self.kind is AvailabilityEvidenceKind.EDGAR_ACCEPTANCE and self.instant is None:
             raise ValueError("EDGAR acceptance evidence must be an exact instant")
         if self.kind is AvailabilityEvidenceKind.ITEM_2_02_ANNOUNCEMENT_STATEMENT and self.representation_id is not None:
@@ -132,7 +154,12 @@ class AvailabilityEvidence:
     def lower_bound(self) -> dt.datetime:
         if self.instant is not None:
             return self.instant
-        zone = ZoneInfo(self.stated_zone) if self.stated_zone else _EARLIEST_ZONE
+        if self.stated_zone:
+            zone = ZoneInfo(self.stated_zone)
+        elif self.lower_bound_zone:
+            zone = ZoneInfo(self.lower_bound_zone)
+        else:
+            zone = _EARLIEST_ZONE
         return dt.datetime.combine(self.date, dt.time(0, 0), tzinfo=zone)
 
     def upper_bound(self) -> dt.datetime:
@@ -222,7 +249,7 @@ _REPRESENTATION_PRECEDENCE = {
     RepresentationKind.SEC_ITEM_2_02_EXHIBIT: 1,
     RepresentationKind.ISSUER_IR_RELEASE: 2,
 }
-_EX99 = re.compile(r"EX-99\.(\d+)")
+_EX99 = re.compile(r"EX-99(?:\.(\d+))?")
 
 
 @dataclass(frozen=True)
@@ -244,7 +271,7 @@ class AnnouncementRepresentation:
             raise ValueError("source_locator must be a non-empty string")
         if self.kind is RepresentationKind.SEC_ITEM_2_02_EXHIBIT:
             if not isinstance(self.exhibit_number, str) or not _EX99.fullmatch(self.exhibit_number):
-                raise ValueError(f"an SEC exhibit copy needs an EX-99.N exhibit_number, got {self.exhibit_number!r}")
+                raise ValueError(f"an SEC exhibit copy needs an EX-99 or EX-99.N exhibit_number, got {self.exhibit_number!r}")
         elif self.exhibit_number is not None:
             raise ValueError("only an SEC exhibit copy carries an exhibit_number")
 
@@ -257,7 +284,14 @@ class AnnouncementRepresentation:
         return _REPRESENTATION_PRECEDENCE[self.kind]
 
     def exhibit_index(self) -> int:
-        return int(_EX99.fullmatch(self.exhibit_number).group(1))
+        """N for EX-99.N; 0 for a bare EX-99."""
+        number = _EX99.fullmatch(self.exhibit_number).group(1)
+        return int(number) if number is not None else 0
+
+    def exhibit_precedence(self) -> tuple[int, int]:
+        """EX-99.1 first; otherwise the lowest-numbered Exhibit 99 (bare EX-99 lowest)."""
+        index = self.exhibit_index()
+        return (0, 0) if index == 1 else (1, index)
 
 
 @dataclass(frozen=True)
@@ -310,11 +344,15 @@ class Announcement:
 
 
 def permitted_representations(announcement: Announcement) -> tuple[AnnouncementRepresentation, ...]:
-    """The `-002` hierarchy: the 8-K's EX-99.1, or if there is none its
-    lowest-numbered EX-99.x; then the issuer's IR release. Amendments and
-    re-issues are never permitted."""
+    """The hierarchy:
+
+    1. the 8-K's EX-99.1, or if there is none its lowest-numbered Exhibit 99
+       (a bare EX-99 counting as the lowest);
+    2. the issuer's IR release.
+
+    Amendments and re-issues are never permitted."""
     originals = [r for r in announcement.representations if not r.is_amendment_or_reissue]
-    exhibits = sorted((r for r in originals if r.kind is RepresentationKind.SEC_ITEM_2_02_EXHIBIT), key=lambda r: r.exhibit_index())
+    exhibits = sorted((r for r in originals if r.kind is RepresentationKind.SEC_ITEM_2_02_EXHIBIT), key=lambda r: r.exhibit_precedence())
     permitted = exhibits[:1]
     permitted += [r for r in originals if r.kind is RepresentationKind.ISSUER_IR_RELEASE]
     return tuple(permitted)

@@ -17,16 +17,21 @@ from investment_engine.evaluation.corpus_v2.availability import (
 from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding
 from investment_engine.evaluation.corpus_v2.extraction import (
     EXTRACTION_PROMPT_003,
-    EXTRACTOR_CONFIG_003,
-    InMemoryExtractionStore,
+    EXTRACTOR_CONFIG_004,
     ProviderOutcome,
     ProviderResult,
     extract_document,
-    validate_extraction,
 )
+from investment_engine.evaluation.corpus_v2.runtime import RuntimeAttestation
 
-BINDING = PreregistrationBinding("CORPUS-V2-PREREGISTRATION-TEST", "a" * 40, "b" * 64)
-OTHER_BINDING = PreregistrationBinding("CORPUS-V2-PREREGISTRATION-OTHER", "c" * 40, "d" * 64)
+BINDING = PreregistrationBinding("CORPUS-V2-PREREGISTRATION-TEST", "a" * 40, "b" * 64, "e" * 64)
+OTHER_BINDING = PreregistrationBinding("CORPUS-V2-PREREGISTRATION-OTHER", "c" * 40, "d" * 64, "f" * 64)
+TEST_RUNTIME = RuntimeAttestation(
+    processing_manifest_sha256="e" * 64, transport_manifest_sha256="0" * 64, git_head_commit=None, git_processing_tree=None,
+    dirty_paths=(), python_version="3", platform="test", anthropic_sdk_version=None,
+    attested_at=dt.datetime(2026, 10, 3, tzinfo=dt.timezone.utc),
+)
+"""An unverified runtime: acceptable only under non-primary bindings."""
 
 ITEM_2_02 = AvailabilityEvidenceKind.ITEM_2_02_ANNOUNCEMENT_STATEMENT
 EDGAR = AvailabilityEvidenceKind.EDGAR_ACCEPTANCE
@@ -89,29 +94,30 @@ class ScriptedProvider:
 
     provider_id = "scripted-test-provider"
 
-    def __init__(self, items):
+    def __init__(self, items, *, result=None):
         self._items = items
+        self._result = result
         self.calls = 0
 
     def call(self, request):
         self.calls += 1
+        if self._result is not None:
+            return self._result
         return ProviderResult(outcome=ProviderOutcome.RESPONSE, raw_response={
-            "id": "msg_test", "model": EXTRACTOR_CONFIG_003.model_id, "stop_reason": "end_turn",
+            "id": "msg_test", "model": EXTRACTOR_CONFIG_004.model_id, "stop_reason": "end_turn",
             "content": [{"type": "text", "text": json.dumps({"developments": self._items})}],
             "usage": {"input_tokens": 100, "output_tokens": 10},
         })
 
 
-def validated_extraction(text, items, store=None):
-    """Runs the real frozen extractor against a scripted provider and the
-    real deterministic validator."""
-    store = store or InMemoryExtractionStore()
+def record_extraction(store, text, items, *, result=None, config=EXTRACTOR_CONFIG_004):
+    """Runs the real frozen extractor against a scripted provider, recording
+    the terminal outcome in `store` exactly as a live run would."""
     clock = iter(utc(2026, 10, 3, 0, 0, s) for s in range(60))
-    outcome = extract_document(
-        document_text=text, prompt=EXTRACTION_PROMPT_003, config=EXTRACTOR_CONFIG_003, provider=ScriptedProvider(items),
+    return extract_document(
+        document_text=text, prompt=EXTRACTION_PROMPT_003, config=config, provider=ScriptedProvider(items, result=result),
         store=store, clock=lambda: next(clock), sleep=lambda seconds: None,
     )
-    return validate_extraction(outcome.succeeded_attempt.parsed_output, text, identity=outcome.identity)
 
 
 def comparable_sales_item(value, quote):

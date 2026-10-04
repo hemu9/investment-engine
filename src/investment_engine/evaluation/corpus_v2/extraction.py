@@ -1,33 +1,65 @@
-"""The Corpus V2 -003 extraction contract: one frozen model call per document,
-content-addressed and idempotent, followed by deterministic validation.
+"""The Corpus V2 extraction contract: one frozen model call per document,
+content-addressed, terminal and idempotent, followed by deterministic
+validation.
 
-**No-duplicate-call invariant (reproducibility, not performance).** Before
-any provider call, an extraction identity is computed from the document's
-content hash, the frozen prompt id and hash, the response-schema hash, the
-pinned model id and every output-affecting parameter. If a successful
-attempt is already recorded for that identity, it is reused and no call is
-made. Changed or amended content has a different content hash and so a new
-identity; a new prompt, model or parameter set is intentionally a new
-identity, never an overwrite. Failed or invalid attempts are recorded but
-are never cache hits. Records are immutable and append-only, so every
-observation stays traceable to the exact document, prompt and model
-configuration that produced it.
+**Identity.** An extraction identity is computed from:
 
-**Retries.** Within one run a request is attempted at most three times, and
-only after a transport failure (connection error, timeout, HTTP 429/5xx), a
-response that isn't parseable JSON (including a refusal or a truncated
-response), or a structural schema violation. These checks happen before any
-content is examined; nothing about the extracted values ever causes a
-retry. A run that ends without a successful attempt leaves the document
-`EXTRACTION_FAILED`; a later run may try again only because no successful
-record exists, which is equally content-blind.
+- the document's content hash;
+- the frozen prompt id and hash;
+- the response-schema hash;
+- the pinned model id;
+- every output-affecting parameter.
+
+Changed or amended content has a different content hash, and so a new
+identity. A new prompt, model or parameter set is intentionally a new
+identity, never an overwrite.
+
+**One terminal outcome per identity (-004 F3/F4).** Each identity owns one
+append-only, hash-chained record stream in a `RecordStore`. A run:
+
+1. takes the identity's exclusive lease, held across threads and processes;
+2. syncs the durable store and re-reads the stream.
+
+If the stream already ends in a TERMINAL record (SUCCEEDED, or
+EXTRACTION_FAILED after the frozen retry policy), that outcome is replayed
+and no provider call is made. Otherwise the run continues the identity's
+attempts:
+
+- **Budget.** At most three provider attempts per identity, counted across
+  all runs.
+- **Order of records.** Each attempt is announced by an ATTEMPT_STARTED
+  record, published durably before the call, and closed by an
+  ATTEMPT_FINISHED record.
+- **Lost attempts.** A started attempt left open by a dead process on this
+  store is recorded as ATTEMPT_ABANDONED and counts against the budget. An
+  open attempt from another host is never guessed about: the run stops.
+- **Retries.** Within the budget, a request is retried only after a
+  transport failure (including HTTP 408/409/429/5xx), a response that isn't
+  parseable JSON (including a refusal or a truncation), or a structural
+  schema violation. Nothing about the extracted values ever causes a retry.
+- **Operator errors.** If the request was never sent (no connection could
+  be made) or credentials were refused (HTTP 401/403), the attempt is
+  closed as ATTEMPT_NOT_SENT, the budget is untouched, and the whole run
+  aborts. Such an error says nothing about the document.
+- **Terminal outcome.** The first completed run is terminal for the
+  identity. Extraction failure is an evaluation outcome, never a reason to
+  sample the model again.
 
 **Validation.** Every item a successful response reports is checked
-deterministically against the frozen vocabularies, allowed combinations,
-consolidated scope, verbatim quote, numeral and scale, unit cue, value and
-direction rules; then at most one canonical form per metric type is
-materialized. Everything else is preserved in the validation record with
-its reason, never discarded and never materialized."""
+deterministically against:
+
+- the frozen vocabularies and allowed combinations;
+- consolidated scope;
+- the verbatim quote;
+- numeral and scale;
+- the unit cue;
+- value and direction rules.
+
+Then at most one canonical form per metric type is materialized. Everything
+else is kept in the validation record with its reason, never discarded and
+never materialized. A validated extraction is only ever derived here, from
+a persisted SUCCEEDED attempt (`derive_validated_extraction`), and is
+never accepted from a caller (-004 F2)."""
 
 from __future__ import annotations
 
@@ -37,7 +69,6 @@ import json
 import math
 import re
 import time
-from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
@@ -46,6 +77,13 @@ from typing import Any, Callable, Mapping, Optional, Protocol, Sequence
 from investment_engine._immutable import canonical_hash
 from investment_engine.change_discovery.comparison_semantics import PeriodScope, ValueKind
 from investment_engine.change_discovery.enums import Direction
+from investment_engine.evaluation.corpus_v2.records import (
+    ConcurrentWriterError,
+    PublicationError,
+    RecordStore,
+    StoredRecord,
+    protect_stream_prefix,
+)
 from investment_engine.point_in_time.temporal import require_timezone_aware
 
 __all__ = [
@@ -63,6 +101,7 @@ __all__ = [
     "RESPONSE_SCHEMA",
     "ExtractorConfig",
     "EXTRACTOR_CONFIG_003",
+    "EXTRACTOR_CONFIG_004",
     "PRICE_TABLE",
     "content_sha256",
     "extraction_identity",
@@ -73,12 +112,18 @@ __all__ = [
     "AttemptStatus",
     "FailureKind",
     "ExtractionAttempt",
-    "ExtractionStore",
-    "InMemoryExtractionStore",
-    "FileExtractionStore",
+    "RecordKind",
+    "extraction_stream",
+    "ExtractionRunAborted",
     "ExtractionStatus",
     "ExtractionOutcome",
     "extract_document",
+    "declare_attempt_abandoned",
+    "TerminalExtraction",
+    "read_terminal_extraction",
+    "ExtractionProvenance",
+    "DerivedExtraction",
+    "derive_validated_extraction",
     "structural_schema_violation",
     "ItemDisposition",
     "ItemReason",
@@ -231,7 +276,9 @@ class ExtractorConfig:
     max_tokens: int
     effort: str
     thinking: Mapping[str, Any] = field(default_factory=lambda: {"type": "adaptive"})
-    max_attempts_per_run: int = 3
+    max_attempts: int = 3
+    """Provider attempts per extraction identity. -004 counts them in total,
+    across every run (F4); -003 counted them per run."""
 
     def output_affecting_parameters(self) -> dict:
         """Every parameter that can change the provider's output. The retry
@@ -246,9 +293,17 @@ class ExtractorConfig:
 
 
 EXTRACTOR_CONFIG_003 = ExtractorConfig(model_id="claude-opus-5-5", max_tokens=16000, effort="high")
-"""The pinned model (owner decision) and the frozen output-affecting
-parameters. No sampling parameters (the model rejects them), no tools, and
-no server-side fallbacks: a fallback would substitute a different model."""
+"""-003's pinned model (owner decision) and frozen output-affecting
+parameters, preserved verbatim. No sampling parameters (the model rejects
+them), no tools, and no server-side fallbacks: a fallback would substitute a
+different model."""
+
+EXTRACTOR_CONFIG_004 = ExtractorConfig(model_id="claude-opus-5-5", max_tokens=16000, effort="high")
+"""-004's extractor. Its model id and effort are owner choices made on
+2026-10-03 and recorded in `preregistration_004.OWNER_CHOICES`, which must
+agree with these values. The owner first chose effort `max`, then replaced
+it with `high` after the DEVELOPMENT run showed `max` exceeding the frozen
+16,000-token output limit (2 of 4 responses truncated)."""
 
 PRICE_TABLE: Mapping[str, Mapping[str, float]] = {
     "claude-opus-5-5": {"input": 4.00, "output": 20.00, "cache_read": 0.20, "cache_write": 5.00},
@@ -293,7 +348,11 @@ class ProviderRequest:
 class ProviderOutcome(Enum):
     RESPONSE = "RESPONSE"
     TRANSPORT_ERROR = "TRANSPORT_ERROR"
+    """The request may have reached the provider (e.g. a read timeout)."""
     HTTP_ERROR = "HTTP_ERROR"
+    NOT_SENT = "NOT_SENT"
+    """Operator-side failure: no connection could be made, or the provider
+    refused the credentials (HTTP 401/403) before any model processing."""
 
 
 @dataclass(frozen=True)
@@ -312,7 +371,7 @@ class ExtractionProvider(Protocol):
     def call(self, request: ProviderRequest) -> ProviderResult: ...
 
 
-# --- Attempt records and the immutable store ---------------------------------
+# --- Attempt records -------------------------------------------------------------
 
 
 class AttemptStatus(Enum):
@@ -393,61 +452,22 @@ class ExtractionAttempt:
         return cls(**data)
 
 
-class ExtractionStore(ABC):
-    """Append-only. At most one SUCCEEDED attempt per identity; attempt
-    numbers are consecutive; nothing is ever overwritten or deleted."""
-
-    @abstractmethod
-    def attempts(self, identity: str) -> tuple[ExtractionAttempt, ...]: ...
-
-    @abstractmethod
-    def _append(self, attempt: ExtractionAttempt) -> None: ...
-
-    def successful(self, identity: str) -> Optional[ExtractionAttempt]:
-        succeeded = [a for a in self.attempts(identity) if a.status is AttemptStatus.SUCCEEDED]
-        return succeeded[0] if succeeded else None
-
-    def add(self, attempt: ExtractionAttempt) -> None:
-        existing = self.attempts(attempt.identity)
-        if attempt.attempt_number != len(existing) + 1:
-            raise ValueError(
-                f"attempt {attempt.attempt_number} for {attempt.identity} is out of order; {len(existing)} recorded"
-            )
-        if any(a.status is AttemptStatus.SUCCEEDED for a in existing):
-            raise ValueError(f"identity {attempt.identity} already has a successful extraction; it is never replaced")
-        self._append(attempt)
+class RecordKind(Enum):
+    ATTEMPT_STARTED = "ATTEMPT_STARTED"
+    ATTEMPT_FINISHED = "ATTEMPT_FINISHED"
+    ATTEMPT_NOT_SENT = "ATTEMPT_NOT_SENT"
+    ATTEMPT_ABANDONED = "ATTEMPT_ABANDONED"
+    TERMINAL = "TERMINAL"
 
 
-class InMemoryExtractionStore(ExtractionStore):
-    def __init__(self) -> None:
-        self._by_identity: dict[str, list[ExtractionAttempt]] = {}
-
-    def attempts(self, identity: str) -> tuple[ExtractionAttempt, ...]:
-        return tuple(self._by_identity.get(identity, ()))
-
-    def _append(self, attempt: ExtractionAttempt) -> None:
-        self._by_identity.setdefault(attempt.identity, []).append(attempt)
+_CAPABILITY = object()
+protect_stream_prefix("extraction/", _CAPABILITY)
 
 
-class FileExtractionStore(ExtractionStore):
-    """One write-once JSON file per attempt, under `root/<identity>/`."""
-
-    def __init__(self, root: Path) -> None:
-        self._root = Path(root)
-
-    def attempts(self, identity: str) -> tuple[ExtractionAttempt, ...]:
-        directory = self._root / identity
-        if not directory.is_dir():
-            return ()
-        records = [ExtractionAttempt.from_json_dict(json.loads(p.read_text())) for p in sorted(directory.glob("attempt-*.json"))]
-        return tuple(sorted(records, key=lambda a: a.attempt_number))
-
-    def _append(self, attempt: ExtractionAttempt) -> None:
-        directory = self._root / attempt.identity
-        directory.mkdir(parents=True, exist_ok=True)
-        path = directory / f"attempt-{attempt.attempt_number:04d}-{attempt.status.value}.json"
-        with path.open("x", encoding="utf-8") as handle:  # write-once: refuses to overwrite
-            json.dump(attempt.to_json_dict(), handle, sort_keys=True, indent=1)
+def extraction_stream(identity: str) -> str:
+    if not re.fullmatch(r"[0-9a-f]{64}", identity or ""):
+        raise ValueError(f"invalid extraction identity {identity!r}")
+    return f"extraction/{identity}"
 
 
 # --- One extraction ------------------------------------------------------------
@@ -496,7 +516,7 @@ def _classify(result: ProviderResult, config: ExtractorConfig) -> tuple[Optional
         status = result.http_status or 0
         if status == 429:
             return FailureKind.RATE_LIMITED, details
-        if status >= 500:
+        if status >= 500 or status in (408, 409):
             return FailureKind.SERVER_ERROR, details
         return FailureKind.REQUEST_REJECTED, details
     raw = dict(result.raw_response or {})
@@ -524,60 +544,337 @@ def _classify(result: ProviderResult, config: ExtractorConfig) -> tuple[Optional
     return None, details
 
 
+def _backoff_seconds(attempt_number: int, retry_after: Optional[float]) -> float:
+    """Frozen backoff before attempt `attempt_number + 1`: 30 s, then 120 s, or
+    the provider's retry-after when longer (capped at 15 minutes)."""
+    return min(900.0, max(retry_after or 0.0, 30.0 * 4 ** (attempt_number - 1)))
+
+
 class ExtractionStatus(Enum):
     SUCCEEDED = "SUCCEEDED"
     EXTRACTION_FAILED = "EXTRACTION_FAILED"
+
+
+class ExtractionRunAborted(RuntimeError):
+    """An operator-side failure (request not sent, credentials refused, or the
+    durable store could not be published before a call): the run stops, and
+    no document's attempt budget is consumed by it."""
 
 
 @dataclass(frozen=True)
 class ExtractionOutcome:
     identity: str
     status: ExtractionStatus
+    terminal_record: StoredRecord
     succeeded_attempt: Optional[ExtractionAttempt]
+    succeeded_attempt_record: Optional[StoredRecord]
     attempts_this_run: tuple[ExtractionAttempt, ...]
     provider_calls_made: int
-    reused_recorded_success: bool
+    replayed_terminal: bool
+
+
+@dataclass
+class _StreamState:
+    terminal: Optional[StoredRecord] = None
+    open_started: list = field(default_factory=list)
+    consumed: int = 0
+    attempt_record_hashes: list = field(default_factory=list)
+    next_attempt_number: int = 1
+
+
+def _stream_state(records: Sequence[StoredRecord]) -> _StreamState:
+    state = _StreamState()
+    open_by_hash: dict[str, StoredRecord] = {}
+    for record in records:
+        if state.terminal is not None:
+            raise ValueError(f"stream {record.stream!r} has records after its TERMINAL record")
+        kind = RecordKind(record.kind)
+        if kind is RecordKind.ATTEMPT_STARTED:
+            if record.payload["attempt_number"] != state.next_attempt_number:
+                raise ValueError(f"stream {record.stream!r}: attempt numbers must be consecutive")
+            open_by_hash[record.record_hash] = record
+            state.next_attempt_number += 1
+        elif kind in (RecordKind.ATTEMPT_FINISHED, RecordKind.ATTEMPT_NOT_SENT, RecordKind.ATTEMPT_ABANDONED):
+            started = open_by_hash.pop(record.payload["started_record_hash"], None)
+            if started is None:
+                raise ValueError(f"stream {record.stream!r}: {kind.value} closes no open attempt")
+            if kind is not RecordKind.ATTEMPT_NOT_SENT:
+                state.consumed += 1
+                state.attempt_record_hashes.append(record.record_hash)
+        else:
+            state.terminal = record
+    state.open_started = list(open_by_hash.values())
+    return state
+
+
+def _attempt_from_finished(record: StoredRecord) -> ExtractionAttempt:
+    return ExtractionAttempt.from_json_dict(record.payload["attempt"])
+
+
+def _replay(store: RecordStore, identity: str, terminal: StoredRecord) -> ExtractionOutcome:
+    status = ExtractionStatus(terminal.payload["status"])
+    succeeded_record = None
+    succeeded = None
+    if status is ExtractionStatus.SUCCEEDED:
+        succeeded_record = store.find(extraction_stream(identity), terminal.payload["succeeded_attempt_record_hash"])
+        succeeded = _attempt_from_finished(succeeded_record)
+    return ExtractionOutcome(identity, status, terminal, succeeded, succeeded_record, (), 0, True)
+
+
+def _terminal(
+    store: RecordStore, stream: str, identity: str, status: ExtractionStatus, reason: str,
+    attempt_record_hashes: Sequence[str], succeeded_record: Optional[StoredRecord],
+) -> StoredRecord:
+    return store.append(stream, RecordKind.TERMINAL.value, capability=_CAPABILITY, payload={
+        "identity": identity, "status": status.value, "reason": reason,
+        "succeeded_attempt_record_hash": succeeded_record.record_hash if succeeded_record else None,
+        "attempt_record_hashes": list(attempt_record_hashes),
+    })
 
 
 def extract_document(
     *, document_text: str, prompt: FrozenPrompt, config: ExtractorConfig, provider: ExtractionProvider,
-    store: ExtractionStore, clock: Callable[[], dt.datetime], sleep: Callable[[float], None] = time.sleep,
+    store: RecordStore, clock: Callable[[], dt.datetime], sleep: Callable[[float], None] = time.sleep,
+    runtime: Optional[Mapping[str, Any]] = None,
 ) -> ExtractionOutcome:
+    """Runs (or replays) the one terminal extraction of `document_text`.
+    `runtime` (a `RuntimeAttestation.to_json_dict()`) is recorded on every
+    ATTEMPT_STARTED record."""
     doc_hash = content_sha256(document_text)
     identity = extraction_identity(document_content_sha256=doc_hash, prompt=prompt, config=config)
-    recorded = store.successful(identity)
-    if recorded is not None:
-        return ExtractionOutcome(identity, ExtractionStatus.SUCCEEDED, recorded, (), 0, True)
-
+    stream = extraction_stream(identity)
     request = ProviderRequest(
         model=config.model_id, max_tokens=config.max_tokens, system=prompt.system,
         user_text=prompt.render_user(document_text), response_schema=RESPONSE_SCHEMA,
         effort=config.effort, thinking=dict(config.thinking),
     )
-    attempts: list[ExtractionAttempt] = []
-    for run_attempt in range(1, config.max_attempts_per_run + 1):
-        started_at = clock()
-        result = provider.call(request)
-        completed_at = clock()
-        failure, details = _classify(result, config)
-        attempt = ExtractionAttempt(
-            identity=identity, attempt_number=len(store.attempts(identity)) + 1,
-            status=AttemptStatus.SUCCEEDED if failure is None else AttemptStatus.FAILED,
-            failure_kind=failure, retryable=failure in _RETRYABLE if failure is not None else False,
-            document_content_sha256=doc_hash, prompt_id=prompt.prompt_id, prompt_sha256=prompt.prompt_sha256,
-            response_schema_sha256=response_schema_sha256(), model_id=config.model_id,
-            parameters=config.output_affecting_parameters(), provider_id=provider.provider_id,
-            cost_estimate_usd=_estimate_cost(config.model_id, details["usage"]), price_table_id=PRICE_TABLE_ID,
-            started_at=started_at, completed_at=completed_at, **details,
-        )
-        store.add(attempt)
-        attempts.append(attempt)
-        if failure is None:
-            return ExtractionOutcome(identity, ExtractionStatus.SUCCEEDED, attempt, tuple(attempts), len(attempts), False)
-        if not attempt.retryable or run_attempt == config.max_attempts_per_run:
-            break
-        sleep(result.retry_after_seconds if result.retry_after_seconds is not None else 2.0 * 4 ** (run_attempt - 1))
-    return ExtractionOutcome(identity, ExtractionStatus.EXTRACTION_FAILED, None, tuple(attempts), len(attempts), False)
+    request_sha256 = canonical_hash({
+        "model": request.model, "max_tokens": request.max_tokens, "system": request.system,
+        "user_text": request.user_text, "response_schema": request.response_schema, "effort": request.effort,
+        "thinking": dict(request.thinking),
+    })
+    with store.lease(stream):
+        store.sync()
+        state = _stream_state(store.records(stream))
+        if state.terminal is not None:
+            return _replay(store, identity, state.terminal)
+
+        for started in state.open_started:
+            if not started.writer.startswith(f"{store.host_id}/"):
+                raise ConcurrentWriterError(
+                    f"attempt {started.payload['attempt_number']} of {identity} was started by another host "
+                    f"({started.writer}) and never closed; resolve it with declare_attempt_abandoned"
+                )
+            abandoned = store.append(stream, RecordKind.ATTEMPT_ABANDONED.value, capability=_CAPABILITY, payload={
+                "started_record_hash": started.record_hash, "attempt_number": started.payload["attempt_number"],
+                "reason": "STARTED_BY_A_PROCESS_OF_THIS_STORE_THAT_DID_NOT_FINISH", "declared_by": store.writer,
+            })
+            state.consumed += 1
+            state.attempt_record_hashes.append(abandoned.record_hash)
+        attempt_hashes = list(state.attempt_record_hashes)
+        if state.consumed >= config.max_attempts:
+            terminal = _terminal(store, stream, identity, ExtractionStatus.EXTRACTION_FAILED, "ATTEMPT_BUDGET_EXHAUSTED",
+                                 attempt_hashes, None)
+            store.publish(f"Terminal extraction failure {identity}")
+            return ExtractionOutcome(identity, ExtractionStatus.EXTRACTION_FAILED, terminal, None, None, (), 0, False)
+
+        attempts: list[ExtractionAttempt] = []
+        consumed = state.consumed
+        next_number = state.next_attempt_number
+        while True:
+            started_at = clock()
+            started = store.append(stream, RecordKind.ATTEMPT_STARTED.value, capability=_CAPABILITY, payload={
+                "identity": identity, "attempt_number": next_number, "document_content_sha256": doc_hash,
+                "prompt_id": prompt.prompt_id, "prompt_sha256": prompt.prompt_sha256,
+                "response_schema_sha256": response_schema_sha256(), "model_id": config.model_id,
+                "parameters": config.output_affecting_parameters(), "provider_id": provider.provider_id,
+                "request_sha256": request_sha256, "started_at": started_at.isoformat(), "runtime": runtime,
+            })
+            try:
+                store.publish(f"Start extraction attempt {next_number} of {identity}")
+            except PublicationError as exc:
+                store.append(stream, RecordKind.ATTEMPT_NOT_SENT.value, capability=_CAPABILITY, payload={
+                    "started_record_hash": started.record_hash, "attempt_number": next_number,
+                    "reason": "STARTED_RECORD_NOT_PUBLISHED", "error_message": str(exc),
+                })
+                raise ExtractionRunAborted(f"could not publish the start of attempt {next_number}: {exc}") from exc
+            try:
+                result = provider.call(request)
+            except Exception as exc:  # an unexpected client error: the request may have been sent
+                result = ProviderResult(outcome=ProviderOutcome.TRANSPORT_ERROR, error_message=f"{type(exc).__name__}: {exc}")
+            completed_at = clock()
+            if result.outcome is ProviderOutcome.NOT_SENT:
+                store.append(stream, RecordKind.ATTEMPT_NOT_SENT.value, capability=_CAPABILITY, payload={
+                    "started_record_hash": started.record_hash, "attempt_number": next_number,
+                    "reason": "OPERATOR_ERROR", "error_message": result.error_message, "http_status": result.http_status,
+                })
+                store.publish(f"Attempt {next_number} of {identity} was not sent")
+                raise ExtractionRunAborted(f"the provider request was not sent: {result.error_message}")
+            failure, details = _classify(result, config)
+            attempt = ExtractionAttempt(
+                identity=identity, attempt_number=next_number,
+                status=AttemptStatus.SUCCEEDED if failure is None else AttemptStatus.FAILED,
+                failure_kind=failure, retryable=failure in _RETRYABLE if failure is not None else False,
+                document_content_sha256=doc_hash, prompt_id=prompt.prompt_id, prompt_sha256=prompt.prompt_sha256,
+                response_schema_sha256=response_schema_sha256(), model_id=config.model_id,
+                parameters=config.output_affecting_parameters(), provider_id=provider.provider_id,
+                cost_estimate_usd=_estimate_cost(config.model_id, details["usage"]), price_table_id=PRICE_TABLE_ID,
+                started_at=started_at, completed_at=completed_at, **details,
+            )
+            finished = store.append(stream, RecordKind.ATTEMPT_FINISHED.value, capability=_CAPABILITY, payload={
+                "started_record_hash": started.record_hash, "attempt": attempt.to_json_dict(),
+            })
+            attempts.append(attempt)
+            attempt_hashes.append(finished.record_hash)
+            consumed += 1
+            next_number += 1
+            if failure is None:
+                terminal = _terminal(store, stream, identity, ExtractionStatus.SUCCEEDED, "SUCCEEDED", attempt_hashes, finished)
+                store.publish(f"Extraction succeeded {identity}")
+                return ExtractionOutcome(identity, ExtractionStatus.SUCCEEDED, terminal, attempt, finished, tuple(attempts),
+                                         len(attempts), False)
+            if not attempt.retryable or consumed >= config.max_attempts:
+                reason = "NON_RETRYABLE_FAILURE" if not attempt.retryable else "ATTEMPT_BUDGET_EXHAUSTED"
+                terminal = _terminal(store, stream, identity, ExtractionStatus.EXTRACTION_FAILED, reason, attempt_hashes, None)
+                store.publish(f"Terminal extraction failure {identity}")
+                return ExtractionOutcome(identity, ExtractionStatus.EXTRACTION_FAILED, terminal, None, None, tuple(attempts),
+                                         len(attempts), False)
+            store.publish(f"Extraction attempt {attempt.attempt_number} of {identity} failed")
+            sleep(_backoff_seconds(attempt.attempt_number, result.retry_after_seconds))
+
+
+def declare_attempt_abandoned(
+    *, store: RecordStore, identity: str, attempt_number: int, operator: str, evidence: str,
+) -> StoredRecord:
+    """The explicit, attested resolution for an attempt another host started
+    and never closed (e.g. a lost workstation). The attempt counts against
+    the identity's budget; nothing is ever deleted."""
+    if not operator.strip() or not evidence.strip():
+        raise ValueError("an abandonment must name its operator and evidence")
+    stream = extraction_stream(identity)
+    with store.lease(stream):
+        store.sync()
+        state = _stream_state(store.records(stream))
+        started = next((r for r in state.open_started if r.payload["attempt_number"] == attempt_number), None)
+        if started is None:
+            raise ValueError(f"attempt {attempt_number} of {identity} is not open")
+        record = store.append(stream, RecordKind.ATTEMPT_ABANDONED.value, capability=_CAPABILITY, payload={
+            "started_record_hash": started.record_hash, "attempt_number": attempt_number,
+            "reason": "DECLARED_BY_OPERATOR", "declared_by": operator, "evidence": evidence,
+        })
+        store.publish(f"Declare attempt {attempt_number} of {identity} abandoned")
+        return record
+
+
+# --- Reading terminal outcomes (F2) ---------------------------------------------
+
+
+@dataclass(frozen=True)
+class TerminalExtraction:
+    identity: str
+    status: ExtractionStatus
+    terminal_record: StoredRecord
+    succeeded_attempt: Optional[ExtractionAttempt]
+    succeeded_attempt_record: Optional[StoredRecord]
+
+
+def read_terminal_extraction(store: RecordStore, identity: str) -> Optional[TerminalExtraction]:
+    """The verified terminal outcome of `identity`, or `None` if it has none.
+    The whole stream's hash chain and record grammar are re-verified."""
+    records = store.records(extraction_stream(identity))
+    state = _stream_state(records)
+    terminal = state.terminal
+    if terminal is None:
+        return None
+    if terminal.payload.get("identity") != identity:
+        raise ValueError(f"terminal record of {identity} names another identity")
+    status = ExtractionStatus(terminal.payload["status"])
+    if status is ExtractionStatus.EXTRACTION_FAILED:
+        return TerminalExtraction(identity, status, terminal, None, None)
+    finished = store.find(extraction_stream(identity), terminal.payload["succeeded_attempt_record_hash"])
+    if finished is None or finished.kind != RecordKind.ATTEMPT_FINISHED.value:
+        raise ValueError(f"terminal record of {identity} does not reference a finished attempt")
+    attempt = _attempt_from_finished(finished)
+    if attempt.status is not AttemptStatus.SUCCEEDED or attempt.identity != identity:
+        raise ValueError(f"terminal record of {identity} references an attempt that did not succeed")
+    return TerminalExtraction(identity, status, terminal, attempt, finished)
+
+
+@dataclass(frozen=True)
+class ExtractionProvenance:
+    """What a case consumed for one document: always a persisted terminal
+    record, never a caller-supplied object."""
+
+    document_version_id: str
+    document_content_sha256: str
+    identity: str
+    status: ExtractionStatus
+    terminal_record_hash: str
+    succeeded_attempt_record_hash: Optional[str]
+    request_id: Optional[str]
+    published: bool
+
+
+@dataclass(frozen=True)
+class DerivedExtraction:
+    provenance: ExtractionProvenance
+    validated: Optional["ValidatedExtraction"]
+
+
+def derive_validated_extraction(
+    *, store: RecordStore, document_version_id: str, document_text: str, prompt: FrozenPrompt, config: ExtractorConfig,
+    require_published: bool, frozen_processing_identity: Optional[str] = None,
+) -> DerivedExtraction:
+    """Derives a validated extraction only from the persisted SUCCEEDED
+    attempt for the document's exact frozen identity:
+
+    - the identity is recomputed from the content, prompt and config;
+    - every frozen field of the recorded attempt is re-verified;
+    - the attempt's recorded parsed output is validated deterministically;
+    - with `require_published`, the records must be on the durable remote;
+    - with `frozen_processing_identity`, the attempt must have been started by
+      a runtime verified against that frozen processing identity."""
+    doc_hash = content_sha256(document_text)
+    identity = extraction_identity(document_content_sha256=doc_hash, prompt=prompt, config=config)
+    terminal = read_terminal_extraction(store, identity)
+    if terminal is None:
+        raise ValueError(f"document {document_version_id!r} has no terminal extraction for its exact frozen identity")
+    published = store.is_published(terminal.terminal_record) and (
+        terminal.succeeded_attempt_record is None or store.is_published(terminal.succeeded_attempt_record)
+    )
+    if require_published and not published:
+        raise ValueError(f"the extraction records of {document_version_id!r} are not published to the durable store")
+    attempt = terminal.succeeded_attempt
+    provenance = ExtractionProvenance(
+        document_version_id=document_version_id, document_content_sha256=doc_hash, identity=identity,
+        status=terminal.status, terminal_record_hash=terminal.terminal_record.record_hash,
+        succeeded_attempt_record_hash=terminal.succeeded_attempt_record.record_hash if attempt else None,
+        request_id=attempt.request_id if attempt else None, published=published,
+    )
+    if attempt is None:
+        return DerivedExtraction(provenance, None)
+    expected = {
+        "document_content_sha256": doc_hash, "prompt_id": prompt.prompt_id, "prompt_sha256": prompt.prompt_sha256,
+        "response_schema_sha256": response_schema_sha256(), "model_id": config.model_id,
+        "parameters": json.loads(json.dumps(config.output_affecting_parameters())), "served_model": config.model_id,
+    }
+    actual = {name: getattr(attempt, name) for name in expected}
+    actual["parameters"] = json.loads(json.dumps(actual["parameters"]))
+    if actual != expected:
+        mismatched = sorted(name for name in expected if actual[name] != expected[name])
+        raise ValueError(f"the recorded attempt for {document_version_id!r} does not match the frozen extractor: {mismatched}")
+    if frozen_processing_identity is not None:
+        started = store.find(extraction_stream(identity), terminal.succeeded_attempt_record.payload["started_record_hash"])
+        runtime = (started.payload.get("runtime") or {}) if started is not None else {}
+        if (
+            started is None or runtime.get("verified_against") != frozen_processing_identity
+            or runtime.get("processing_manifest_sha256") != frozen_processing_identity
+            or (require_published and not store.is_published(started))
+        ):
+            raise ValueError(
+                f"the succeeded attempt for {document_version_id!r} was not started by the frozen, verified runtime"
+            )
+    return DerivedExtraction(provenance, validate_extraction(attempt.parsed_output, document_text, identity=identity))
 
 
 # --- Deterministic validation -----------------------------------------------

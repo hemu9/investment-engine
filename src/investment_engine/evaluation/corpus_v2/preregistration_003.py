@@ -381,7 +381,7 @@ def frozen_protocol_003() -> dict:
             "response_schema_sha256": response_schema_sha256(),
             "model_id": EXTRACTOR_CONFIG_003.model_id,
             "output_affecting_parameters": EXTRACTOR_CONFIG_003.output_affecting_parameters(),
-            "max_attempts_per_run": EXTRACTOR_CONFIG_003.max_attempts_per_run,
+            "max_attempts_per_run": EXTRACTOR_CONFIG_003.max_attempts,
             "retryable_failure_kinds": sorted(k.value for k in (
                 FailureKind.TRANSPORT, FailureKind.RATE_LIMITED, FailureKind.SERVER_ERROR, FailureKind.REFUSAL,
                 FailureKind.NON_JSON, FailureKind.SCHEMA_VIOLATION,
@@ -490,35 +490,13 @@ def _instant(value: str) -> dt.datetime:
 def binding_for(
     preregistration_id: str = PREREGISTRATION_ID, *, require_governing: bool = True, path: Path = FREEZE_LEDGER_PATH,
 ) -> PreregistrationBinding:
-    """The only source of a primary-artifact binding. It requires:
+    """-003 issues no primary binding.
 
-    - a VALID freeze entry whose earliest server-side record is at or before
-      the declared `preregistered_at`, which equals the code's;
-    - a content hash equal to `H` recomputed from the code now;
-    - unless `require_governing=False` (pre-merge checks only), a GOVERNANCE
-      entry recording the merge to master with the same `H`."""
-    if preregistration_id != PREREGISTRATION_ID:
-        raise FreezeLedgerError(f"only {PREREGISTRATION_ID} can issue bindings; {preregistration_id} is not current")
-    entries = load_freeze_ledger(path)
-    freeze = next((e for e in entries if e["preregistration_id"] == preregistration_id and e["entry_type"] == "FREEZE"), None)
-    if freeze is None:
-        raise FreezeLedgerError(f"{preregistration_id} has no freeze entry; it is not frozen")
-    if freeze["validity"] != "VALID":
-        raise FreezeLedgerError(f"{preregistration_id}'s freeze is {freeze['validity']}")
-    declared = _instant(freeze["declared_preregistered_at"])
-    if declared != PREREGISTERED_AT:
-        raise FreezeLedgerError("the ledger's declared preregistered_at differs from the code's")
-    if not _instant(freeze["earliest_server_side_record_at"]) <= declared:
-        raise FreezeLedgerError("the freeze commit's earliest server-side record is after the declared preregistered_at")
-    current = content_hash_003()
-    if freeze["content_hash"] != current:
-        raise FreezeLedgerError("the frozen content hash differs from the code's current content hash")
-    if require_governing:
-        governance = next(
-            (e for e in entries if e["preregistration_id"] == preregistration_id and e["entry_type"] == "GOVERNANCE"), None,
-        )
-        if governance is None:
-            raise FreezeLedgerError(f"{preregistration_id} does not govern yet: it is not recorded as merged to master")
-        if governance["content_hash"] != current:
-            raise FreezeLedgerError("the merged content hash differs from the frozen one")
-    return PreregistrationBinding(preregistration_id, freeze["commit_sha"], current)
+    It was superseded by -004 because its implementation lacked the -004
+    trust boundary (F1-F7). In particular it has no frozen processing
+    identity, so no runtime could ever be verified against it. Its record,
+    its content hash `H` and its ledger entries are preserved unchanged."""
+    raise FreezeLedgerError(
+        f"{PREREGISTRATION_ID} issues no primary binding: it is superseded by CORPUS-V2-PREREGISTRATION-004 and has no "
+        "frozen processing identity to verify a runtime against"
+    )
