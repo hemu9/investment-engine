@@ -22,9 +22,13 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Callable, Optional, Protocol
 
-__all__ = ["SEC_USER_AGENT", "KEPT_HEADERS", "TransportResponse", "TransportError", "Transport", "HttpTransport"]
+__all__ = [
+    "SEC_USER_AGENT", "PRICE_USER_AGENT", "KEPT_HEADERS", "TransportResponse", "TransportError", "Transport", "HttpTransport",
+]
 
 SEC_USER_AGENT = "investment-engine-research contact@example.com"
+PRICE_USER_AGENT = "Mozilla/5.0"
+"""The existing price source's convention (`market_data.fetch_historical_daily_bars`)."""
 KEPT_HEADERS = ("content-type", "content-length", "last-modified", "etag", "date")
 
 

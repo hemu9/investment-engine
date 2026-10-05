@@ -59,7 +59,24 @@ Then at most one canonical form per metric type is materialized. Everything
 else is kept in the validation record with its reason, never discarded and
 never materialized. A validated extraction is only ever derived here, from
 a persisted SUCCEEDED attempt (`derive_validated_extraction`), and is
-never accepted from a caller (-004 F2)."""
+never accepted from a caller (-004 F2).
+
+**Primary extractions (-004 F8).** `extract_document` takes any provider, so
+fake providers stay usable for DEVELOPMENT and unit tests. Its records go to
+the shared namespace `extraction/<identity>`, which primary consumption
+never reads. A primary extraction is issued only by
+`primary_extract_document`, which:
+
+- takes no provider, clock or sleep;
+- requires a primary binding verified in this process;
+- builds the frozen `AnthropicMessagesProvider` itself, and uses the real
+  UTC clock and the frozen backoff;
+- records the verified runtime and its own issuance on every
+  ATTEMPT_STARTED record;
+- writes only to the binding's own namespace,
+  `extraction/<preregistration id>/<identity>`.
+
+The extraction module alone can write either namespace."""
 
 from __future__ import annotations
 
@@ -77,6 +94,7 @@ from typing import Any, Callable, Mapping, Optional, Protocol, Sequence
 from investment_engine._immutable import canonical_hash
 from investment_engine.change_discovery.comparison_semantics import PeriodScope, ValueKind
 from investment_engine.change_discovery.enums import Direction
+from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding, verified_runtime
 from investment_engine.evaluation.corpus_v2.records import (
     ConcurrentWriterError,
     PublicationError,
@@ -118,6 +136,10 @@ __all__ = [
     "ExtractionStatus",
     "ExtractionOutcome",
     "extract_document",
+    "primary_extraction_stream",
+    "PRIMARY_PROVIDER_CLASS",
+    "primary_issuance",
+    "primary_extract_document",
     "declare_attempt_abandoned",
     "TerminalExtraction",
     "read_terminal_extraction",
@@ -465,9 +487,18 @@ protect_stream_prefix("extraction/", _CAPABILITY)
 
 
 def extraction_stream(identity: str) -> str:
+    """The shared, non-primary namespace (DEVELOPMENT and tests)."""
     if not re.fullmatch(r"[0-9a-f]{64}", identity or ""):
         raise ValueError(f"invalid extraction identity {identity!r}")
     return f"extraction/{identity}"
+
+
+def primary_extraction_stream(binding: PreregistrationBinding, identity: str) -> str:
+    """The binding's own primary namespace, written only by
+    `primary_extract_document`."""
+    if not binding.is_primary:
+        raise ValueError(f"{binding.preregistration_id} is not a primary preregistration")
+    return f"extraction/{binding.preregistration_id}/{extraction_stream(identity).split('/', 1)[1]}"
 
 
 # --- One extraction ------------------------------------------------------------
@@ -611,12 +642,12 @@ def _attempt_from_finished(record: StoredRecord) -> ExtractionAttempt:
     return ExtractionAttempt.from_json_dict(record.payload["attempt"])
 
 
-def _replay(store: RecordStore, identity: str, terminal: StoredRecord) -> ExtractionOutcome:
+def _replay(store: RecordStore, stream: str, identity: str, terminal: StoredRecord) -> ExtractionOutcome:
     status = ExtractionStatus(terminal.payload["status"])
     succeeded_record = None
     succeeded = None
     if status is ExtractionStatus.SUCCEEDED:
-        succeeded_record = store.find(extraction_stream(identity), terminal.payload["succeeded_attempt_record_hash"])
+        succeeded_record = store.find(stream, terminal.payload["succeeded_attempt_record_hash"])
         succeeded = _attempt_from_finished(succeeded_record)
     return ExtractionOutcome(identity, status, terminal, succeeded, succeeded_record, (), 0, True)
 
@@ -637,12 +668,74 @@ def extract_document(
     store: RecordStore, clock: Callable[[], dt.datetime], sleep: Callable[[float], None] = time.sleep,
     runtime: Optional[Mapping[str, Any]] = None,
 ) -> ExtractionOutcome:
-    """Runs (or replays) the one terminal extraction of `document_text`.
-    `runtime` (a `RuntimeAttestation.to_json_dict()`) is recorded on every
-    ATTEMPT_STARTED record."""
+    """Runs (or replays) the one terminal extraction of `document_text` in the
+    shared, non-primary namespace, with any provider. `runtime` (a
+    `RuntimeAttestation.to_json_dict()`) is recorded on every ATTEMPT_STARTED
+    record. Nothing written here can ever serve a primary case."""
     doc_hash = content_sha256(document_text)
     identity = extraction_identity(document_content_sha256=doc_hash, prompt=prompt, config=config)
-    stream = extraction_stream(identity)
+    return _run_extraction(
+        stream=extraction_stream(identity), identity=identity, doc_hash=doc_hash, document_text=document_text, prompt=prompt,
+        config=config, provider=provider, store=store, clock=clock, sleep=sleep, runtime=runtime, issuance=None,
+    )
+
+
+PRIMARY_PROVIDER_CLASS = "investment_engine.evaluation.corpus_v2.provider.AnthropicMessagesProvider"
+
+
+def primary_issuance(binding: PreregistrationBinding) -> dict:
+    """What `primary_extract_document` records on every primary ATTEMPT_STARTED."""
+    from investment_engine.evaluation.corpus_v2.provider import FROZEN_ANTHROPIC_SDK_VERSION, provider_id_for
+
+    return {
+        "binding": binding.as_list(), "provider_class": PRIMARY_PROVIDER_CLASS,
+        "provider_id": provider_id_for(FROZEN_ANTHROPIC_SDK_VERSION), "prompt_id": EXTRACTION_PROMPT_003.prompt_id,
+        "model_id": EXTRACTOR_CONFIG_004.model_id, "effort": EXTRACTOR_CONFIG_004.effort,
+    }
+
+
+def _utc_now() -> dt.datetime:
+    return dt.datetime.now(dt.timezone.utc)
+
+
+def primary_extract_document(*, binding: PreregistrationBinding, document_text: str, store: RecordStore) -> ExtractionOutcome:
+    """The only issuer of primary -004 extraction attempts (F8). It takes no
+    provider, prompt, configuration, clock or sleep. It requires a primary
+    binding verified in this process and a durable store. It builds the
+    frozen Anthropic provider itself, so no caller-supplied object can stand
+    in for it. It also uses the real UTC clock and the frozen backoff, so a
+    caller can neither re-date an attempt nor skip a backoff."""
+    require_binding("primary_extract_document", binding)
+    if not binding.is_primary:
+        raise ValueError("primary_extract_document issues only primary extractions; use extract_document otherwise")
+    runtime = verified_runtime(binding)
+    if not store.durable:
+        raise ValueError("a primary extraction is recorded only in the durable record store")
+    from investment_engine.evaluation.corpus_v2 import provider as provider_module
+
+    provider = provider_module._frozen_provider()
+    if type(provider) is not provider_module.AnthropicMessagesProvider:
+        raise ValueError("a primary extraction is issued only through the frozen AnthropicMessagesProvider")
+    doc_hash = content_sha256(document_text)
+    identity = extraction_identity(document_content_sha256=doc_hash, prompt=EXTRACTION_PROMPT_003, config=EXTRACTOR_CONFIG_004)
+    outcome = _run_extraction(
+        stream=primary_extraction_stream(binding, identity), identity=identity, doc_hash=doc_hash, document_text=document_text,
+        prompt=EXTRACTION_PROMPT_003, config=EXTRACTOR_CONFIG_004, provider=provider, store=store, clock=_utc_now,
+        sleep=time.sleep, runtime=runtime.to_json_dict(), issuance=primary_issuance(binding),
+    )
+    published = store.is_published(outcome.terminal_record) and (
+        outcome.succeeded_attempt_record is None or store.is_published(outcome.succeeded_attempt_record)
+    )
+    if not published:
+        raise PublicationError(f"the primary extraction records of {identity} are not published")
+    return outcome
+
+
+def _run_extraction(
+    *, stream: str, identity: str, doc_hash: str, document_text: str, prompt: FrozenPrompt, config: ExtractorConfig,
+    provider: ExtractionProvider, store: RecordStore, clock: Callable[[], dt.datetime], sleep: Callable[[float], None],
+    runtime: Optional[Mapping[str, Any]], issuance: Optional[Mapping[str, Any]],
+) -> ExtractionOutcome:
     request = ProviderRequest(
         model=config.model_id, max_tokens=config.max_tokens, system=prompt.system,
         user_text=prompt.render_user(document_text), response_schema=RESPONSE_SCHEMA,
@@ -657,7 +750,7 @@ def extract_document(
         store.sync()
         state = _stream_state(store.records(stream))
         if state.terminal is not None:
-            return _replay(store, identity, state.terminal)
+            return _replay(store, stream, identity, state.terminal)
 
         for started in state.open_started:
             if not started.writer.startswith(f"{store.host_id}/"):
@@ -689,6 +782,7 @@ def extract_document(
                 "response_schema_sha256": response_schema_sha256(), "model_id": config.model_id,
                 "parameters": config.output_affecting_parameters(), "provider_id": provider.provider_id,
                 "request_sha256": request_sha256, "started_at": started_at.isoformat(), "runtime": runtime,
+                "primary_issuance": issuance,
             })
             try:
                 store.publish(f"Start extraction attempt {next_number} of {identity}")
@@ -743,15 +837,24 @@ def extract_document(
             sleep(_backoff_seconds(attempt.attempt_number, result.retry_after_seconds))
 
 
+def _stream_for(identity: str, binding: Optional[PreregistrationBinding]) -> str:
+    if binding is not None and binding.is_primary:
+        require_binding("extraction records", binding)
+        return primary_extraction_stream(binding, identity)
+    return extraction_stream(identity)
+
+
 def declare_attempt_abandoned(
     *, store: RecordStore, identity: str, attempt_number: int, operator: str, evidence: str,
+    binding: Optional[PreregistrationBinding] = None,
 ) -> StoredRecord:
     """The explicit, attested resolution for an attempt another host started
     and never closed (e.g. a lost workstation). The attempt counts against
-    the identity's budget; nothing is ever deleted."""
+    the identity's budget; nothing is ever deleted. With a primary binding,
+    it resolves the attempt in that binding's primary namespace."""
     if not operator.strip() or not evidence.strip():
         raise ValueError("an abandonment must name its operator and evidence")
-    stream = extraction_stream(identity)
+    stream = _stream_for(identity, binding)
     with store.lease(stream):
         store.sync()
         state = _stream_state(store.records(stream))
@@ -778,10 +881,15 @@ class TerminalExtraction:
     succeeded_attempt_record: Optional[StoredRecord]
 
 
-def read_terminal_extraction(store: RecordStore, identity: str) -> Optional[TerminalExtraction]:
-    """The verified terminal outcome of `identity`, or `None` if it has none.
-    The whole stream's hash chain and record grammar are re-verified."""
-    records = store.records(extraction_stream(identity))
+def read_terminal_extraction(
+    store: RecordStore, identity: str, *, binding: Optional[PreregistrationBinding] = None,
+) -> Optional[TerminalExtraction]:
+    """The verified terminal outcome of `identity`, or `None` if it has none:
+    from the binding's primary namespace under a primary binding, otherwise
+    from the shared namespace. The whole stream's hash chain and record
+    grammar are re-verified."""
+    stream = _stream_for(identity, binding)
+    records = store.records(stream)
     state = _stream_state(records)
     terminal = state.terminal
     if terminal is None:
@@ -791,7 +899,7 @@ def read_terminal_extraction(store: RecordStore, identity: str) -> Optional[Term
     status = ExtractionStatus(terminal.payload["status"])
     if status is ExtractionStatus.EXTRACTION_FAILED:
         return TerminalExtraction(identity, status, terminal, None, None)
-    finished = store.find(extraction_stream(identity), terminal.payload["succeeded_attempt_record_hash"])
+    finished = store.find(stream, terminal.payload["succeeded_attempt_record_hash"])
     if finished is None or finished.kind != RecordKind.ATTEMPT_FINISHED.value:
         raise ValueError(f"terminal record of {identity} does not reference a finished attempt")
     attempt = _attempt_from_finished(finished)
@@ -813,6 +921,8 @@ class ExtractionProvenance:
     succeeded_attempt_record_hash: Optional[str]
     request_id: Optional[str]
     published: bool
+    stream: str
+    primary: bool
 
 
 @dataclass(frozen=True)
@@ -822,34 +932,50 @@ class DerivedExtraction:
 
 
 def derive_validated_extraction(
-    *, store: RecordStore, document_version_id: str, document_text: str, prompt: FrozenPrompt, config: ExtractorConfig,
-    require_published: bool, frozen_processing_identity: Optional[str] = None,
+    *, store: RecordStore, document_version_id: str, document_text: str, binding: PreregistrationBinding,
+    prompt: FrozenPrompt = None, config: ExtractorConfig = None,
 ) -> DerivedExtraction:
     """Derives a validated extraction only from the persisted SUCCEEDED
     attempt for the document's exact frozen identity:
 
     - the identity is recomputed from the content, prompt and config;
     - every frozen field of the recorded attempt is re-verified;
-    - the attempt's recorded parsed output is validated deterministically;
-    - with `require_published`, the records must be on the durable remote;
-    - with `frozen_processing_identity`, the attempt must have been started by
-      a runtime verified against that frozen processing identity."""
+    - the attempt's recorded parsed output is validated deterministically.
+
+    Under a primary binding there are further requirements:
+
+    - the prompt and config are the frozen -004 ones and the store is durable;
+    - only the binding's primary namespace is read, so nothing written by
+      `extract_document` with any other provider can ever qualify;
+    - the terminal, finished and started records must all be published;
+    - the started record must carry the verified frozen runtime and
+      `primary_extract_document`'s own issuance (F8)."""
+    require_binding("derive_validated_extraction", binding)
+    prompt = prompt or EXTRACTION_PROMPT_003
+    config = config or EXTRACTOR_CONFIG_004
+    primary = binding.is_primary
+    if primary:
+        if (prompt, config) != (EXTRACTION_PROMPT_003, EXTRACTOR_CONFIG_004):
+            raise ValueError("a primary extraction is derived only under the frozen -004 prompt and extractor")
+        if not store.durable:
+            raise ValueError("a primary case reads extractions only from the durable record store")
     doc_hash = content_sha256(document_text)
     identity = extraction_identity(document_content_sha256=doc_hash, prompt=prompt, config=config)
-    terminal = read_terminal_extraction(store, identity)
+    stream = _stream_for(identity, binding)
+    terminal = read_terminal_extraction(store, identity, binding=binding)
     if terminal is None:
         raise ValueError(f"document {document_version_id!r} has no terminal extraction for its exact frozen identity")
     published = store.is_published(terminal.terminal_record) and (
         terminal.succeeded_attempt_record is None or store.is_published(terminal.succeeded_attempt_record)
     )
-    if require_published and not published:
+    if primary and not published:
         raise ValueError(f"the extraction records of {document_version_id!r} are not published to the durable store")
     attempt = terminal.succeeded_attempt
     provenance = ExtractionProvenance(
         document_version_id=document_version_id, document_content_sha256=doc_hash, identity=identity,
         status=terminal.status, terminal_record_hash=terminal.terminal_record.record_hash,
         succeeded_attempt_record_hash=terminal.succeeded_attempt_record.record_hash if attempt else None,
-        request_id=attempt.request_id if attempt else None, published=published,
+        request_id=attempt.request_id if attempt else None, published=published, stream=stream, primary=primary,
     )
     if attempt is None:
         return DerivedExtraction(provenance, None)
@@ -863,16 +989,21 @@ def derive_validated_extraction(
     if actual != expected:
         mismatched = sorted(name for name in expected if actual[name] != expected[name])
         raise ValueError(f"the recorded attempt for {document_version_id!r} does not match the frozen extractor: {mismatched}")
-    if frozen_processing_identity is not None:
-        started = store.find(extraction_stream(identity), terminal.succeeded_attempt_record.payload["started_record_hash"])
+    if primary:
+        started = store.find(stream, terminal.succeeded_attempt_record.payload["started_record_hash"])
         runtime = (started.payload.get("runtime") or {}) if started is not None else {}
         if (
-            started is None or runtime.get("verified_against") != frozen_processing_identity
-            or runtime.get("processing_manifest_sha256") != frozen_processing_identity
-            or (require_published and not store.is_published(started))
+            started is None or not store.is_published(started)
+            or started.payload.get("primary_issuance") != primary_issuance(binding)
+            or attempt.provider_id != primary_issuance(binding)["provider_id"]
+            or runtime.get("verified_against") != binding.processing_identity
+            or runtime.get("processing_manifest_sha256") != binding.processing_identity
+            or runtime.get("verified_transport_against") != binding.transport_identity
+            or runtime.get("transport_manifest_sha256") != binding.transport_identity
         ):
             raise ValueError(
-                f"the succeeded attempt for {document_version_id!r} was not started by the frozen, verified runtime"
+                f"the succeeded attempt for {document_version_id!r} was not issued by primary_extract_document under the "
+                "frozen, verified runtime"
             )
     return DerivedExtraction(provenance, validate_extraction(attempt.parsed_output, document_text, identity=identity))
 

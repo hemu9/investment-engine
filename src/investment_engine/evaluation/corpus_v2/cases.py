@@ -12,12 +12,16 @@ caller (-004 F2).** For each document, `run_corpus_v2_case_engine`:
 4. derives the validated extraction itself, from the attempt's recorded
    parsed output.
 
-Under a primary binding there are further requirements:
+**Primary cases (-004 F8/F9).** `run_corpus_v2_case_engine` takes documents
+from its caller, so it serves DEVELOPMENT and tests only and refuses every
+primary binding. A primary case is run only by
+`primary_case.run_primary_case`, which:
 
-- the store must be durable and every record used must be published;
-- the attempt must have been started by the runtime verified against the
-  frozen processing identity;
-- every document must name the acquisition capture it came from.
+- takes no document and no text;
+- reads its issued `AcquiredCase` itself, with every document re-verified
+  against its published acquisition chain;
+- derives each extraction from the binding's primary namespace, which only
+  `primary_extract_document` writes, through the frozen provider.
 
 **Outcomes.** A target whose terminal extraction is EXTRACTION_FAILED is
 recorded as that outcome, with no candidates. A failed baseline is left out
@@ -140,12 +144,16 @@ class CorpusV2CaseEngineRun:
     target_extraction_status: ExtractionStatus
     run_result: Optional[HistoricalCaseRunResult]
     change_candidates: Optional[ChangeCandidateRepository]
+    acquired: Optional[object] = field(default=None, repr=False, compare=False)
+    """The issued `AcquiredCase` a primary run was built from."""
     issued_by: object = field(default=None, repr=False, compare=False)
 
     def __post_init__(self) -> None:
         if self.issued_by is not _ISSUED:
             raise ValueError("a case engine run is issued only by run_corpus_v2_case_engine")
         require_binding("CorpusV2CaseEngineRun", self.binding)
+        if self.binding.is_primary and self.acquired is None:
+            raise ValueError("a primary case engine run is built only from an issued acquired case")
 
 
 def run_corpus_v2_case_engine(
@@ -154,12 +162,36 @@ def run_corpus_v2_case_engine(
     partition: EvaluationPartition = EvaluationPartition.VALIDATION,
     evidence_provenance: CaseEvidenceProvenance = CaseEvidenceProvenance.GENUINE_HISTORICAL,
 ) -> CorpusV2CaseEngineRun:
+    """A case from caller-supplied documents: DEVELOPMENT and tests only."""
     require_binding("run_corpus_v2_case_engine", binding)
+    if binding.is_primary:
+        raise ValueError("a primary case is run only by primary_case.run_primary_case, from issued acquisition records")
+    return _run_engine(
+        binding=binding, case_id=case_id, company_id=company_id, target=target, baselines=tuple(baselines), t_eval=t_eval,
+        extraction_store=extraction_store, processed_at=processed_at, partition=partition,
+        evidence_provenance=evidence_provenance, acquired=None,
+    )
+
+
+def _run_engine(
+    *, binding: PreregistrationBinding, case_id: str, company_id: str, target: CaseDocument, baselines: tuple[CaseDocument, ...],
+    t_eval: dt.datetime, extraction_store: RecordStore, processed_at: dt.datetime, partition: EvaluationPartition,
+    evidence_provenance: CaseEvidenceProvenance, acquired,
+) -> CorpusV2CaseEngineRun:
+    require_binding("case engine", binding)
     require_timezone_aware("t_eval", t_eval)
     require_timezone_aware("processed_at", processed_at)
-    primary = binding.is_primary
-    if primary and not extraction_store.durable:
-        raise ValueError("a primary case reads extractions only from the durable record store")
+    if binding.is_primary:
+        from investment_engine.evaluation.corpus_v2.acquisition.collector import AcquiredCase
+
+        if not isinstance(acquired, AcquiredCase) or acquired.binding != binding or acquired.company_id != company_id:
+            raise ValueError("a primary case is built only from its own issued acquired case")
+        if target is not acquired.target.document or len(baselines) != len(acquired.baselines) or any(
+            b is not a.document for b, a in zip(baselines, acquired.baselines)
+        ) or t_eval != acquired.t_eval:
+            raise ValueError("a primary case consumes exactly the documents and cutoff of its acquired case")
+        if partition is not EvaluationPartition.VALIDATION or evidence_provenance is not CaseEvidenceProvenance.GENUINE_HISTORICAL:
+            raise ValueError("a primary case is a genuine historical VALIDATION case")
     documents = (*baselines, target)
     for document in documents:
         if document.company_id != company_id:
@@ -169,14 +201,11 @@ def run_corpus_v2_case_engine(
                 f"document {document.document_version_id!r} is not available until {document.available_at.isoformat()}, "
                 f"after this case's cutoff {t_eval.isoformat()}"
             )
-        if primary and not document.capture_record_hash:
-            raise ValueError(f"document {document.document_version_id!r} names no acquisition capture")
 
     derived = {
         document.document_version_id: derive_validated_extraction(
             store=extraction_store, document_version_id=document.document_version_id, document_text=document.text,
-            prompt=EXTRACTION_PROMPT_003, config=EXTRACTOR_CONFIG_004, require_published=primary,
-            frozen_processing_identity=binding.processing_identity if primary else None,
+            binding=binding,
         )
         for document in documents
     }
@@ -187,7 +216,7 @@ def run_corpus_v2_case_engine(
         return CorpusV2CaseEngineRun(
             binding=binding, case_id=case_id, company_id=company_id, t_eval=t_eval, target=target,
             baselines=tuple(baselines), extraction_provenance=provenance, target_extraction_status=target_status,
-            run_result=run_result, change_candidates=candidates, issued_by=_ISSUED,
+            run_result=run_result, change_candidates=candidates, acquired=acquired, issued_by=_ISSUED,
         )
 
     if target_status is ExtractionStatus.EXTRACTION_FAILED:
@@ -259,6 +288,8 @@ class CorpusV2CaseRun:
     benchmark_a: CorpusV2BenchmarkA
     processed_at: dt.datetime
     runtime: RuntimeAttestation
+    slot_record_hash: Optional[str] = None
+    baseline_selection_record_hash: Optional[str] = None
 
     def __post_init__(self) -> None:
         require_runtime("CorpusV2CaseRun", self.binding, self.runtime)
@@ -266,8 +297,14 @@ class CorpusV2CaseRun:
         require_timezone_aware("processed_at", self.processed_at)
         if self.benchmark_a.binding != self.binding or any(s.binding != self.binding for s in self.screenings):
             raise ValueError("every artifact of a case run must carry the same preregistration binding")
-        if self.binding.is_primary and not all(p.published for p in self.extraction_provenance):
-            raise ValueError("a primary case run references only published extraction records")
+        if self.binding.is_primary and not (
+            all(p.published and p.primary for p in self.extraction_provenance)
+            and self.slot_record_hash and self.baseline_selection_record_hash
+            and all(capture for _, capture in self.document_capture_record_hashes)
+        ):
+            raise ValueError(
+                "a primary case run references only published primary extraction records and its acquisition chain"
+            )
 
 
 def record_case_run(
@@ -275,6 +312,8 @@ def record_case_run(
     runtime: RuntimeAttestation,
 ) -> CorpusV2CaseRun:
     binding = engine_run.binding
+    if binding.is_primary and (slot_number, announcement_id) != (engine_run.acquired.slot_number, engine_run.acquired.announcement_id):
+        raise ValueError("a primary case run is recorded only under the slot and announcement of its acquired case")
     if engine_run.run_result is not None:
         screenings = screen_run(binding, engine_run.run_result, engine_run.change_candidates)
     else:
@@ -289,4 +328,8 @@ def record_case_run(
         extraction_provenance=engine_run.extraction_provenance, target_extraction_status=engine_run.target_extraction_status,
         screenings=screenings, benchmark_a=corpus_v2_benchmark_a(binding, engine_run.case_id, screenings),
         processed_at=processed_at, runtime=runtime,
+        slot_record_hash=engine_run.acquired.slot_record_hash if engine_run.acquired is not None else None,
+        baseline_selection_record_hash=(
+            engine_run.acquired.baseline_selection_record_hash if engine_run.acquired is not None else None
+        ),
     )

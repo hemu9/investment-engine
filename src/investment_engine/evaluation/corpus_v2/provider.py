@@ -22,15 +22,28 @@ request through the official Anthropic SDK, nothing else.
 | Any other HTTP status | `HTTP_ERROR` |
 
 A `NOT_SENT` request consumes no document's attempt budget and aborts the
-run, because it says nothing about the document."""
+run, because it says nothing about the document.
+
+"No connection could be established" is detected from the SDK's own HTTP
+library. SDK 1.11.0 raises `APIConnectionError` caused by
+`httpx2.ConnectError` (or `ConnectTimeout`). Earlier SDKs used `httpx`, so
+both libraries are checked, whichever is installed. -004 corrects an earlier
+version that checked only `httpx`, which this SDK does not install, and so
+counted every refused connection against the budget.
+
+**Primary use (-004 F8).** `_frozen_provider()` is the only constructor
+`extraction.primary_extract_document` uses: the frozen class, the frozen SDK
+version and the default configuration. No caller can pass a provider into a
+primary extraction."""
 
 from __future__ import annotations
 
+import importlib
 from typing import Optional
 
 from investment_engine.evaluation.corpus_v2.extraction import ProviderOutcome, ProviderRequest, ProviderResult
 
-__all__ = ["FROZEN_ANTHROPIC_SDK_VERSION", "AnthropicMessagesProvider", "provider_id_for"]
+__all__ = ["FROZEN_ANTHROPIC_SDK_VERSION", "AnthropicMessagesProvider", "provider_id_for", "connect_error_types"]
 
 FROZEN_ANTHROPIC_SDK_VERSION = "1.11.0"
 
@@ -83,13 +96,27 @@ class AnthropicMessagesProvider:
         return ProviderResult(outcome=ProviderOutcome.RESPONSE, raw_response=message.to_dict())
 
 
+def connect_error_types() -> tuple[type, ...]:
+    """The connect-failure exception classes of whichever HTTP library the
+    installed SDK uses (`httpx2` for SDK 1.11.0; `httpx` for older SDKs)."""
+    found: list[type] = []
+    for module_name in ("httpx2", "httpx"):
+        try:
+            module = importlib.import_module(module_name)
+        except ImportError:
+            continue
+        found.extend(getattr(module, name) for name in ("ConnectError", "ConnectTimeout") if hasattr(module, name))
+    return tuple(found)
+
+
 def _connection_never_established(exc: BaseException) -> bool:
-    try:
-        import httpx
-    except Exception:  # pragma: no cover - httpx ships with the SDK
-        return False
-    cause = exc.__cause__
-    return isinstance(cause, (httpx.ConnectError, httpx.ConnectTimeout))
+    types = connect_error_types()
+    return bool(types) and isinstance(exc.__cause__, types)
+
+
+def _frozen_provider() -> "AnthropicMessagesProvider":
+    """The only provider a primary extraction ever uses."""
+    return AnthropicMessagesProvider()
 
 
 def _retry_after(exc) -> Optional[float]:

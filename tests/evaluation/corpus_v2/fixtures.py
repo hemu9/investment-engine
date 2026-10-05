@@ -24,8 +24,8 @@ from investment_engine.evaluation.corpus_v2.extraction import (
 )
 from investment_engine.evaluation.corpus_v2.runtime import RuntimeAttestation
 
-BINDING = PreregistrationBinding("CORPUS-V2-PREREGISTRATION-TEST", "a" * 40, "b" * 64, "e" * 64)
-OTHER_BINDING = PreregistrationBinding("CORPUS-V2-PREREGISTRATION-OTHER", "c" * 40, "d" * 64, "f" * 64)
+BINDING = PreregistrationBinding("CORPUS-V2-PREREGISTRATION-TEST", "a" * 40, "b" * 64, "e" * 64, "9" * 64)
+OTHER_BINDING = PreregistrationBinding("CORPUS-V2-PREREGISTRATION-OTHER", "c" * 40, "d" * 64, "f" * 64, "8" * 64)
 TEST_RUNTIME = RuntimeAttestation(
     processing_manifest_sha256="e" * 64, transport_manifest_sha256="0" * 64, git_head_commit=None, git_processing_tree=None,
     dirty_paths=(), python_version="3", platform="test", anthropic_sdk_version=None,

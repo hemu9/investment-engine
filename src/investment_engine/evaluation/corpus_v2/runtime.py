@@ -10,18 +10,20 @@ implementations. This module identifies the implementation itself:
   freeze) and the separately identified acquisition transport.
 - **Transport component.** The acquisition transport
   (`acquisition/transport.py`), which only moves bytes over HTTP and cannot
-  alter interpretation. Its manifest hash is recorded on every capture.
+  alter interpretation. It is frozen separately (-004 F11): its manifest
+  hash is recorded at the freeze as the transport identity, verified with
+  the processing identity, and carried by every primary capture.
 
 A primary -004 result requires all of the following:
 
-- the processing manifest equals the frozen one recorded in the freeze
-  ledger;
+- the processing manifest and the transport manifest each equal the frozen
+  ones recorded in the freeze ledger;
 - the code runs from a git checkout whose `src/` has no modified, staged or
   untracked file;
 - the git HEAD and the HEAD tree of `src/investment_engine` are recorded.
 
-`verify_runtime` checks all three and returns the `RuntimeAttestation` that
-primary artifacts carry. Python, platform and Anthropic SDK versions are
+`verify_runtime` checks all of these and returns the `RuntimeAttestation`
+that primary artifacts carry. Python, platform and Anthropic SDK versions are
 recorded alongside for audit; the SDK version is also pinned by the
 provider (`provider.py`)."""
 
@@ -168,6 +170,9 @@ class RuntimeAttestation:
     verified_against: Optional[str] = None
     """The frozen processing identity this runtime was verified against, or
     `None` for an unverified (non-primary) runtime."""
+    verified_transport_against: Optional[str] = None
+    """The frozen transport identity this runtime was verified against, or
+    `None` for an unverified (non-primary) runtime."""
 
     @property
     def working_tree_clean(self) -> bool:
@@ -175,7 +180,11 @@ class RuntimeAttestation:
 
     @property
     def is_verified(self) -> bool:
-        return self.verified_against is not None and self.verified_against == self.processing_manifest_sha256
+        return (
+            self.verified_against is not None and self.verified_against == self.processing_manifest_sha256
+            and self.verified_transport_against is not None
+            and self.verified_transport_against == self.transport_manifest_sha256
+        )
 
     def to_json_dict(self) -> dict:
         return {
@@ -184,7 +193,7 @@ class RuntimeAttestation:
             "git_head_commit": self.git_head_commit, "git_processing_tree": self.git_processing_tree,
             "dirty_paths": list(self.dirty_paths), "python_version": self.python_version, "platform": self.platform,
             "anthropic_sdk_version": self.anthropic_sdk_version, "attested_at": self.attested_at.isoformat(),
-            "verified_against": self.verified_against,
+            "verified_against": self.verified_against, "verified_transport_against": self.verified_transport_against,
         }
 
     @property
@@ -216,11 +225,11 @@ def attest_runtime(
 
 
 def verify_runtime(
-    frozen_processing_sha256: str, *, package_root: Path = PACKAGE_ROOT, repository_root: Path = REPOSITORY_ROOT,
-    clock: Callable[[], dt.datetime] = _utc_now,
+    frozen_processing_sha256: str, frozen_transport_sha256: str, *, package_root: Path = PACKAGE_ROOT,
+    repository_root: Path = REPOSITORY_ROOT, clock: Callable[[], dt.datetime] = _utc_now,
 ) -> RuntimeAttestation:
-    """Refuses any runtime that is not the exact frozen processing
-    implementation, run from a clean git checkout."""
+    """Refuses any runtime that is not the exact frozen processing and
+    transport implementation, run from a clean git checkout."""
     attestation = attest_runtime(package_root=package_root, repository_root=repository_root, clock=clock)
     if not attestation.git_head_commit:
         raise RuntimeVerificationError("primary processing must run from a git checkout of the frozen implementation")
@@ -234,4 +243,9 @@ def verify_runtime(
             f"the processing implementation ({attestation.processing_manifest_sha256}) differs from the frozen one "
             f"({frozen_processing_sha256}); primary execution is refused"
         )
-    return replace(attestation, verified_against=frozen_processing_sha256)
+    if attestation.transport_manifest_sha256 != frozen_transport_sha256:
+        raise RuntimeVerificationError(
+            f"the acquisition transport ({attestation.transport_manifest_sha256}) differs from the frozen one "
+            f"({frozen_transport_sha256}); primary execution is refused"
+        )
+    return replace(attestation, verified_against=frozen_processing_sha256, verified_transport_against=frozen_transport_sha256)

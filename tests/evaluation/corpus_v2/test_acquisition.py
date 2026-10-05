@@ -68,20 +68,20 @@ class _Collection(unittest.TestCase):
         return store
 
     def kinds(self, store=None):
-        return [r.kind for r in (store or self.store).records(acquisition_stream(COMPANY))]
+        return [r.kind for r in (store or self.store).records(acquisition_stream(BINDING, COMPANY))]
 
 
 class MetadataInterpretationTests(_Collection):
     def test_only_original_item_2_02_8ks_are_interpreted(self):
         self.collect(slots=False)
-        self.assertEqual(sorted(load_announcements(self.store, COMPANY)), [
+        self.assertEqual(sorted(load_announcements(self.store, COMPANY, BINDING)), [
             "0001000001-26-000004", "0001000001-26-000007", "0001000001-26-000012", "0001000001-27-000002",
             "0001000001-27-000005",
         ])  # no 8-K/A, no Item 5.02 8-K
 
     def test_announcements_carry_frozen_evidence_from_their_captures(self):
         self.collect(slots=False)
-        record, announcement = load_announcements(self.store, COMPANY)["0001000001-26-000012"]
+        record, announcement = load_announcements(self.store, COMPANY, BINDING)["0001000001-26-000012"]
         envelope = announcement.envelope()
         self.assertEqual(envelope.latest, utc(2026, 10, 27, 20, 30, 5))  # 16:30:05 EDT
         self.assertEqual(envelope.earliest, utc(2026, 10, 27, 4))  # 27 Oct 00:00 Eastern: a US issuer (business address CA)
@@ -91,15 +91,15 @@ class MetadataInterpretationTests(_Collection):
 
     def test_every_announcement_re_derives_from_its_own_captures(self):
         self.collect(slots=False)
-        for record, announcement in load_announcements(self.store, COMPANY).values():
-            self.assertEqual(rederive_announcement(store=self.store, company_id=COMPANY, issuer_cik=CIK, announcement_record=record),
+        for record, announcement in load_announcements(self.store, COMPANY, BINDING).values():
+            self.assertEqual(rederive_announcement(store=self.store, binding=BINDING, company_id=COMPANY, issuer_cik=CIK, announcement_record=record),
                              announcement)
 
     def test_a_filing_by_another_filer_is_uninterpretable_q1(self):
         self.filings[4] = dataclasses.replace(self.filings[4], filer_cik=999)
         self.collect(slots=False)
-        self.assertNotIn("0001000001-26-000012", load_announcements(self.store, COMPANY))
-        reasons = [r.payload["reason"] for r in self.store.records(acquisition_stream(COMPANY)) if r.kind == "ANNOUNCEMENT_UNINTERPRETABLE"]
+        self.assertNotIn("0001000001-26-000012", load_announcements(self.store, COMPANY, BINDING))
+        reasons = [r.payload["reason"] for r in self.store.records(acquisition_stream(BINDING, COMPANY)) if r.kind == "ANNOUNCEMENT_UNINTERPRETABLE"]
         self.assertTrue(any("Q1" in reason for reason in reasons))
 
     def test_only_official_exhibit_99_copies_are_permitted(self):
@@ -107,14 +107,14 @@ class MetadataInterpretationTests(_Collection):
             self.filings[4], exhibits=(("EX-99", "ex99.htm"),), extra_documents=(("EX-99.1", "ex991.pdf"), ("EX-10.1", "ex101.htm")),
         )
         self.collect(slots=False)
-        record, announcement = load_announcements(self.store, COMPANY)["0001000001-26-000012"]
+        record, announcement = load_announcements(self.store, COMPANY, BINDING)["0001000001-26-000012"]
         self.assertEqual([r.exhibit_number for r in announcement.representations], ["EX-99"])  # a bare EX-99 counts (-004)
         self.assertEqual({d["doc_type"] for d in record.payload["unread_documents"]}, {"EX-99.1", "EX-10.1"})  # PDF copy, other exhibit
 
     def test_a_non_us_business_address_keeps_the_widest_lower_bound(self):
         self.filings[4] = dataclasses.replace(self.filings[4], business_state="PR")
         self.collect(slots=False)
-        _, announcement = load_announcements(self.store, COMPANY)["0001000001-26-000012"]
+        _, announcement = load_announcements(self.store, COMPANY, BINDING)["0001000001-26-000012"]
         self.assertEqual(announcement.envelope().earliest, utc(2026, 10, 26, 10))  # 00:00 at UTC+14
 
 
@@ -166,7 +166,7 @@ class BodyOrderingTests(_Collection):
 
     def test_no_body_is_fetched_before_its_authorizing_record(self):
         self._full()
-        records = self.store.records(acquisition_stream(COMPANY))
+        records = self.store.records(acquisition_stream(BINDING, COMPANY))
         by_hash = {r.record_hash: r for r in records}
         exhibit_captures = [r for r in records if r.kind == "CAPTURE" and r.payload["kind"] == "EDGAR_EXHIBIT_BODY"]
         self.assertTrue(exhibit_captures)
@@ -206,7 +206,7 @@ class BodyOrderingTests(_Collection):
 
         def selections(store):
             return [(r.kind, r.payload.get("slot", r.payload.get("baselines")))
-                    for r in store.records(acquisition_stream(COMPANY)) if r.kind in ("SLOT", "BASELINE_SELECTION")]
+                    for r in store.records(acquisition_stream(BINDING, COMPANY)) if r.kind in ("SLOT", "BASELINE_SELECTION")]
 
         self.assertEqual([k for k, _ in selections(first)], [k for k, _ in selections(second)])
         self.assertEqual(

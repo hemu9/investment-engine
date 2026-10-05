@@ -65,6 +65,7 @@ from investment_engine.evaluation.corpus_v2.cases import run_corpus_v2_case_engi
 from investment_engine.evaluation.corpus_v2.extraction import (
     EXTRACTION_PROMPT_003,
     EXTRACTOR_CONFIG_004,
+    ExtractionAttempt,
     ExtractionStatus,
     ItemDisposition,
     derive_validated_extraction,
@@ -89,7 +90,9 @@ _REPO_ROOT = Path(__file__).resolve().parents[4]
 DEV_STORE_ROOT = _REPO_ROOT / "data" / "corpus_v2_004_dev"
 SUMMARY_PATH = Path(__file__).with_name("development_acceptance_004.json")
 
-DEVELOPMENT_ONLY_BINDING = PreregistrationBinding("DEVELOPMENT-ACCEPTANCE-NOT-A-PREREGISTRATION", "0" * 40, "0" * 64, "0" * 64)
+DEVELOPMENT_ONLY_BINDING = PreregistrationBinding(
+    "DEVELOPMENT-ACCEPTANCE-NOT-A-PREREGISTRATION", "0" * 40, "0" * 64, "0" * 64, "0" * 64,
+)
 """Visibly non-frozen: never issued by `binding_for`, so no primary artifact
 can carry it."""
 
@@ -144,9 +147,10 @@ def run_development_acquisition(*, store: RecordStore, transport, clock=_utc_now
             if slot.status is SlotStatus.BODY_SELECTED:
                 record_baseline_selection(binding=DEVELOPMENT_ONLY_BINDING, plan=plan, store=store, slot_number=number)
         capture_bodies(binding=DEVELOPMENT_ONLY_BINDING, plan=plan, store=store, transport=transport)
-        records = store.records(acquisition_stream(company_id))
+        records = store.records(acquisition_stream(DEVELOPMENT_ONLY_BINDING, company_id))
         announcements = []
-        for record, announcement in sorted(load_announcements(store, company_id).values(), key=lambda pair: pair[1].edgar_accession):
+        for record, announcement in sorted(load_announcements(store, company_id, DEVELOPMENT_ONLY_BINDING).values(),
+                                            key=lambda pair: pair[1].edgar_accession):
             envelope = announcement.envelope()
             announcements.append({
                 "accession": announcement.edgar_accession, "earliest": envelope.earliest.isoformat() if envelope.earliest else None,
@@ -155,7 +159,8 @@ def run_development_acquisition(*, store: RecordStore, transport, clock=_utc_now
                 "permitted_copies": [r.exhibit_number for r in announcement.representations],
                 "unread_document_types": sorted({d["doc_type"] for d in record.payload["unread_documents"]}),
                 "rederives_from_captures": rederive_announcement(
-                    store=store, company_id=company_id, issuer_cik=plan.issuer_cik, announcement_record=record,
+                    store=store, binding=DEVELOPMENT_ONLY_BINDING, company_id=company_id, issuer_cik=plan.issuer_cik,
+                    announcement_record=record,
                 ) == announcement,
             })
         uninterpretable = [
@@ -233,16 +238,22 @@ def run_development_extraction(
             "content_sha256": document.content_hash, "identity": outcome.identity, "status": outcome.status.value,
             "terminal_record_hash": outcome.terminal_record.record_hash, "provider_calls_this_run": outcome.provider_calls_made,
             "terminal_reason": outcome.terminal_record.payload["reason"],
+            "cost_estimate_usd_this_run": sum(a.cost_estimate_usd or 0 for a in outcome.attempts_this_run),
         }
         if outcome.succeeded_attempt is not None:
             attempt = outcome.succeeded_attempt
             row.update(usage=dict(attempt.usage), cost_estimate_usd=attempt.cost_estimate_usd, request_id=attempt.request_id,
                        stop_reason=attempt.stop_reason)
+        # The identity's whole recorded attempt history (not only this run's), so a replay reports the live evidence.
+        recorded = [
+            ExtractionAttempt.from_json_dict(r.payload["attempt"])
+            for r in extraction_store.records(outcome.terminal_record.stream) if r.kind == "ATTEMPT_FINISHED"
+        ]
         row["attempts"] = [
             {"attempt_number": a.attempt_number, "status": a.status.value,
              "failure_kind": a.failure_kind.value if a.failure_kind else None, "stop_reason": a.stop_reason,
-             "usage": dict(a.usage), "cost_estimate_usd": a.cost_estimate_usd}
-            for a in outcome.attempts_this_run
+             "usage": dict(a.usage), "cost_estimate_usd": a.cost_estimate_usd, "completed_at": a.completed_at.isoformat()}
+            for a in recorded
         ]
         return row
 
@@ -260,7 +271,7 @@ def run_development_extraction(
         if number in documents:
             derived = derive_validated_extraction(
                 store=extraction_store, document_version_id=documents[number].document_version_id, document_text=documents[number].text,
-                prompt=EXTRACTION_PROMPT_003, config=EXTRACTOR_CONFIG_004, require_published=False,
+                binding=DEVELOPMENT_ONLY_BINDING,
             )
             passed = derived.validated is not None and any(
                 item.disposition in _PASSED_CHECKS and item.metric_type == metric and item.form == form
@@ -308,7 +319,9 @@ def run_development_extraction(
         "criteria": {"A1_all_target_extractions_succeeded": a1, "A2_known_answers": all(k["passed"] for k in known),
                      "A3_mcd_case_from_acquisition": a3["passed"]},
         "known_answers": known, "mcd_case": a3,
-        "cost_estimate_usd": round(sum(a.get("cost_estimate_usd") or 0 for r in rows for a in r["attempts"]), 4),
+        "recorded_attempts": sum(len(r["attempts"]) for r in rows),
+        "recorded_cost_estimate_usd": round(sum(a["cost_estimate_usd"] or 0 for r in rows for a in r["attempts"]), 4),
+        "cost_estimate_usd_this_run": round(sum(r["cost_estimate_usd_this_run"] for r in rows), 4),
     }
 
 
@@ -335,7 +348,8 @@ def main(argv: list[str]) -> int:
         result["extraction"] = first
         result["extraction_completed_at"] = _utc_now().isoformat()
         print(json.dumps({k: first[k] for k in ("provider_calls_this_run", "rerun_provider_calls", "criteria", "known_answers",
-                                                "cost_estimate_usd")}, indent=1))
+                                                "recorded_attempts", "recorded_cost_estimate_usd", "cost_estimate_usd_this_run")},
+                         indent=1))
     if "--write-summary" in argv:
         SUMMARY_PATH.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
     criteria = result.get("extraction", {}).get("criteria", {})

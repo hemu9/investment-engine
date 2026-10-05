@@ -29,6 +29,7 @@ from investment_engine.evaluation.corpus_v2.records import (
     RecordStoreError,
 )
 
+from tests.evaluation.corpus_v2.fixtures import BINDING
 from tests.evaluation.corpus_v2.git_fixtures import BRANCH, IsolatedGit
 from tests.evaluation.corpus_v2.test_extraction import DOCUMENT, FakeProvider, _Clock
 
@@ -145,21 +146,15 @@ class DurablePublicationTests(unittest.TestCase):
             _extract(Probe(), store)
             self.assertEqual(len(seen_on_remote[0]), 1)
 
-    def test_primary_consumption_refuses_unpublished_records(self):
+    def test_non_primary_consumption_reports_publication_without_requiring_it(self):
+        # Primary consumption (which requires publication) is covered in test_primary_path.
         with tempfile.TemporaryDirectory() as directory:
             local = RecordStore(Path(directory))
             outcome = _extract(FakeProvider(), local)
             self.assertIs(outcome.status, ExtractionStatus.SUCCEEDED)
-            with self.assertRaises(ValueError):
-                derive_validated_extraction(
-                    store=local, document_version_id="DOC", document_text=DOCUMENT, prompt=EXTRACTION_PROMPT_003,
-                    config=EXTRACTOR_CONFIG_004, require_published=True,
-                )
-            derived = derive_validated_extraction(
-                store=local, document_version_id="DOC", document_text=DOCUMENT, prompt=EXTRACTION_PROMPT_003,
-                config=EXTRACTOR_CONFIG_004, require_published=False,
-            )
+            derived = derive_validated_extraction(store=local, document_version_id="DOC", document_text=DOCUMENT, binding=BINDING)
             self.assertFalse(derived.provenance.published)
+            self.assertFalse(derived.provenance.primary)
 
     def test_an_open_attempt_published_by_another_host_blocks_without_a_call(self):
         with IsolatedGit() as git:

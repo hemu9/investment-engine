@@ -188,11 +188,11 @@ def _lock():
 def _bundle(store, lock, retrieved_at=utc(2026, 12, 2)):
     transport = PriceTransport(retrieved_at)
     captures = [
-        (security, capture_price_series(binding=BINDING, label_lock=lock, store=store, transport=transport,
+        (security, capture_price_series(binding=lock.binding, label_lock=lock, store=store, transport=transport,
                                         security_id=security, ticker=security, period1=1, period2=2))
         for security in ("ACME", "SPY")
     ]
-    return bundle_from_captures(binding=BINDING, label_lock=lock, store=store, captures=captures,
+    return bundle_from_captures(binding=lock.binding, label_lock=lock, store=store, captures=captures,
                                 split_history_verified={"ACME": True, "SPY": True}, calendar=nyse_trading_calendar())
 
 

@@ -18,8 +18,9 @@ PRIMARY_ARTIFACTS = {
     "SlotRecord", "SlotUnavailability", "RawChangeScreening", "CorpusV2BenchmarkA", "CorpusV2CaseRun",
     "CorpusV2CaseEngineRun", "ReferenceDevelopmentLabel", "ReferenceStepCompleted", "CandidateLabel", "LabelLock",
     "PriceAcquisitionRecord", "PriceAcquisitionBundle", "CorpusV2OutcomeMeasurement", "CorpusV2PrimaryResults",
+    "AcquiredCase",
 }
-ISSUED_ONLY = {"CorpusV2CaseEngineRun", "PriceAcquisitionBundle"}
+ISSUED_ONLY = {"CorpusV2CaseEngineRun", "PriceAcquisitionBundle", "AcquiredCase"}
 """Issued only by their constructing function; a direct construction is refused before the binding is checked."""
 RUN_LEVEL_ARTIFACTS = {"CorpusV2CaseRun", "CorpusV2OutcomeMeasurement", "CorpusV2PrimaryResults"}
 """Also record the runtime that produced them (-004 F7)."""
@@ -52,6 +53,7 @@ NOT_ARTIFACTS = {
     "FilingIndex": "parsed value", "ItemTwoZeroTwoStatement": "parsed value",
     "TransportResponse": "transport value", "PriceObservationRef": "recorded inside a bound PriceAcquisitionBundle",
     "DurableRecordDestination": "frozen owner choice covered by H", "OwnerChoices": "frozen owner choice covered by H",
+    "AcquiredDocument": "recorded inside a bound, issued AcquiredCase",
 }
 
 
@@ -100,14 +102,15 @@ class BindingCoverageTests(unittest.TestCase):
                 self.assertIn("runtime", fields)
                 self.assertIs(fields["runtime"].default, dataclasses.MISSING)
 
-    def test_a_binding_names_id_full_sha_content_hash_and_processing_identity(self) -> None:
-        PreregistrationBinding("CORPUS-V2-PREREGISTRATION-TEST", "a" * 40, "b" * 64, "c" * 64)
-        for bad in (("", "a" * 40, "b" * 64, "c" * 64), ("X", "abc1234", "b" * 64, "c" * 64), ("X", "a" * 40, "b" * 63, "c" * 64),
-                    ("X", "A" * 40, "b" * 64, "c" * 64), ("X", "a" * 40, "b" * 64, "c" * 63)):
+    def test_a_binding_names_id_sha_content_hash_and_both_frozen_identities(self) -> None:
+        PreregistrationBinding("CORPUS-V2-PREREGISTRATION-TEST", "a" * 40, "b" * 64, "c" * 64, "d" * 64)
+        for bad in (("", "a" * 40, "b" * 64, "c" * 64, "d" * 64), ("X", "abc1234", "b" * 64, "c" * 64, "d" * 64),
+                    ("X", "a" * 40, "b" * 63, "c" * 64, "d" * 64), ("X", "A" * 40, "b" * 64, "c" * 64, "d" * 64),
+                    ("X", "a" * 40, "b" * 64, "c" * 63, "d" * 64), ("X", "a" * 40, "b" * 64, "c" * 64, "d" * 63)):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 PreregistrationBinding(*bad)
         with self.assertRaises(TypeError):
-            PreregistrationBinding("X", "a" * 40, "b" * 64)  # the processing identity is required
+            PreregistrationBinding("X", "a" * 40, "b" * 64, "c" * 64)  # the transport identity is required
 
     def test_the_label_ledger_requires_a_binding(self) -> None:
         from investment_engine.evaluation.corpus_v2.labels import LabelLedger

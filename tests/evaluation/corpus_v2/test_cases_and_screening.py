@@ -235,7 +235,7 @@ class ExtractionProvenanceTests(unittest.TestCase):
         self.assertIs(run.target_extraction_status, ExtractionStatus.EXTRACTION_FAILED)
 
     def test_a_hand_built_primary_binding_is_refused(self) -> None:
-        forged = PreregistrationBinding("CORPUS-V2-PREREGISTRATION-004", "a" * 40, "b" * 64, "e" * 64)
+        forged = PreregistrationBinding("CORPUS-V2-PREREGISTRATION-004", "a" * 40, "b" * 64, "e" * 64, "9" * 64)
         with self.assertRaisesRegex(ValueError, "not issued and verified"):
             _run(binding=forged)
 

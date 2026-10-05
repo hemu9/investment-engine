@@ -17,7 +17,17 @@ captures, each stamped by the transport with its retrieval time), and:
 
 `outcomes.measure_outcome` accepts only such a bundle, never a caller-supplied
 engine, so prices preloaded before the lock cannot be laundered through a
-later-dated acquisition record."""
+later-dated acquisition record.
+
+**Primary prices (-004 F10/F11).** Under a primary binding:
+
+- every price capture is made through the frozen transport, which `capture`
+  uses itself (none is ever supplied), and carries the frozen transport
+  identity;
+- it is recorded in the durable store and published, with its blob, before
+  use;
+- `bundle_from_captures` re-checks all of this and refuses any capture that
+  is merely local, however recently it was retrieved."""
 
 from __future__ import annotations
 
@@ -70,33 +80,43 @@ def price_series_url(ticker: str, *, period1: int, period2: int) -> str:
 
 def label_lock_hash(lock: LabelLock) -> str:
     return canonical_hash({
-        "binding": [lock.binding.preregistration_id, lock.binding.commit_sha, lock.binding.content_hash,
-                    lock.binding.processing_identity],
-        "locked_at": lock.locked_at.isoformat(), "label_set_hash": lock.label_set_hash, "record_count": lock.record_count,
+        "binding": lock.binding.as_list(), "locked_at": lock.locked_at.isoformat(), "label_set_hash": lock.label_set_hash,
+        "record_count": lock.record_count,
     })
 
 
-def price_stream(label_lock: LabelLock) -> str:
-    return f"prices/{label_lock_hash(label_lock)[:32]}"
+def price_stream(binding: PreregistrationBinding, label_lock: LabelLock) -> str:
+    return f"prices/{binding.preregistration_id}/{label_lock_hash(label_lock)[:32]}"
 
 
 def capture_price_series(
-    *, binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore, transport, security_id: str, ticker: str,
-    period1: int, period2: int,
+    *, binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore, security_id: str, ticker: str,
+    period1: int, period2: int, transport=None,
 ) -> StoredRecord:
     """Captures one raw price-series response, after the lock, into the lock's
-    own price stream (published before use when the store is durable)."""
+    own price stream. Under a primary binding, the transport is the frozen
+    one (none may be supplied), and the record and its blob are published
+    before this returns (F10/F11)."""
     require_binding("capture_price_series", binding)
     if label_lock.binding != binding:
         raise ValueError("the label lock belongs to another preregistration binding")
-    stream = price_stream(label_lock)
+    if binding.is_primary:
+        if transport is not None:
+            raise ValueError("a primary price capture uses only the frozen transport; no transport may be supplied")
+        if not store.durable:
+            raise ValueError("a primary price capture is recorded only in the durable record store")
+    elif transport is None:
+        raise ValueError("a non-primary price capture needs an explicit transport")
+    stream = price_stream(binding, label_lock)
     with store.lease(stream):
         store.sync()
-        record, _, _ = capture(
-            store=store, stream=stream, transport=transport, kind=CaptureKind.PRICE_SERIES,
+        record, raw, _ = capture(
+            binding=binding, store=store, stream=stream, transport=transport, kind=CaptureKind.PRICE_SERIES,
             url=price_series_url(ticker, period1=period1, period2=period2), purpose=f"price-series:{security_id}",
         )
         store.publish(f"Price series for {security_id}")
+    if binding.is_primary and not (store.is_published(record) and store.is_blob_published(raw.body_sha256)):
+        raise ValueError(f"the {security_id} price capture was not durably published")
     return record
 
 
@@ -220,10 +240,23 @@ def bundle_from_captures(
     refs: list[PriceObservationRef] = []
     observations: list[PriceObservation] = []
     retrieved = []
+    if binding.is_primary and not store.durable:
+        raise ValueError("a primary price bundle reads captures only from the durable record store")
     for security_id, record in captures:
         raw = load_capture(record)
         if raw.kind is not CaptureKind.PRICE_SERIES or raw.http_status != 200:
             raise ValueError(f"capture {record.record_hash} is not a successful price-series capture")
+        if record.stream != price_stream(binding, label_lock) or record.payload.get("binding") != binding.as_list():
+            raise ValueError(f"capture {record.record_hash} was not made for this binding and label lock")
+        if store.find(record.stream, record.record_hash) != record:
+            raise ValueError(f"capture {record.record_hash} is not in the record store")
+        if binding.is_primary:
+            if not store.is_published(record):
+                raise ValueError(f"the {security_id} price capture is not durably published; a local capture is never used")
+            if not store.is_blob_published(raw.body_sha256):
+                raise ValueError(f"the {security_id} price capture's bytes are not durably published")
+            if raw.transport_manifest_sha256 != binding.transport_identity:
+                raise ValueError(f"the {security_id} price capture was not made by the frozen transport")
         if not raw.retrieved_at > label_lock.locked_at:
             raise ValueError(
                 f"the {security_id} price series was retrieved at {raw.retrieved_at.isoformat()}, not after the label lock "
@@ -260,7 +293,7 @@ def bundle_from_captures(
     split = tuple(sorted(split_history_verified.items()))
     capture_hashes = tuple(record.record_hash for _, record in captures)
     bundle_hash = canonical_hash({
-        "binding": [binding.preregistration_id, binding.commit_sha, binding.content_hash, binding.processing_identity],
+        "binding": binding.as_list(),
         "label_lock_hash": lock_hash, "captures": list(capture_hashes), "split_history_verified": [list(s) for s in split],
         "observations": [[r.observation_id, r.observation_hash] for r in refs],
     })

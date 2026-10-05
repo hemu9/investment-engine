@@ -8,7 +8,9 @@ artifact was produced under:
 - the remote commit SHA that froze it;
 - the canonical content hash of the frozen protocol (`H`);
 - the frozen processing identity: the manifest hash of the exact processing
-  implementation (`runtime.py`, -004 F7).
+  implementation (`runtime.py`, -004 F7);
+- the frozen transport identity: the manifest hash of the separately
+  identified acquisition transport (-004 F11).
 
 An artifact without a binding cannot be constructed.
 
@@ -52,13 +54,15 @@ class PreregistrationBinding:
     """The 64-character canonical content hash of the frozen protocol (`H`)."""
     processing_identity: str
     """The 64-character manifest hash of the frozen processing implementation."""
+    transport_identity: str
+    """The 64-character manifest hash of the frozen acquisition transport."""
 
     def __post_init__(self) -> None:
         if not isinstance(self.preregistration_id, str) or not self.preregistration_id.strip():
             raise ValueError("preregistration_id must be a non-empty string")
         if not isinstance(self.commit_sha, str) or not _SHA1_HEX.fullmatch(self.commit_sha):
             raise ValueError(f"commit_sha must be a full 40-character lowercase hex SHA, got {self.commit_sha!r}")
-        for name in ("content_hash", "processing_identity"):
+        for name in ("content_hash", "processing_identity", "transport_identity"):
             value = getattr(self, name)
             if not isinstance(value, str) or not _SHA256_HEX.fullmatch(value):
                 raise ValueError(f"{name} must be a 64-character lowercase hex SHA-256, got {value!r}")
@@ -66,6 +70,10 @@ class PreregistrationBinding:
     @property
     def is_primary(self) -> bool:
         return self.preregistration_id in PRIMARY_PREREGISTRATION_IDS
+
+    def as_list(self) -> list:
+        """The binding as recorded inside stored payloads."""
+        return [self.preregistration_id, self.commit_sha, self.content_hash, self.processing_identity, self.transport_identity]
 
 
 _VERIFIED_PRIMARY: dict[PreregistrationBinding, RuntimeAttestation] = {}
@@ -76,8 +84,13 @@ def _register_verified_primary_binding(binding: PreregistrationBinding, attestat
     the ledger, `H` and the running implementation."""
     if not binding.is_primary:
         raise ValueError(f"{binding.preregistration_id} is not a primary preregistration")
-    if not attestation.is_verified or attestation.verified_against != binding.processing_identity:
-        raise ValueError("a primary binding can only be registered with a runtime verified against its processing identity")
+    if not (
+        attestation.is_verified and attestation.verified_against == binding.processing_identity
+        and attestation.verified_transport_against == binding.transport_identity
+    ):
+        raise ValueError(
+            "a primary binding can only be registered with a runtime verified against its processing and transport identities"
+        )
     _VERIFIED_PRIMARY[binding] = attestation
 
 
@@ -98,7 +111,7 @@ def require_binding(artifact_name: str, binding: object) -> None:
     if not isinstance(binding, PreregistrationBinding):
         raise ValueError(
             f"{artifact_name} must carry a PreregistrationBinding (preregistration id, freeze commit SHA, content "
-            f"hash, processing identity); got {binding!r}"
+            f"hash, processing identity, transport identity); got {binding!r}"
         )
     verified_runtime(binding)
 
@@ -115,6 +128,10 @@ def require_runtime(artifact_name: str, binding: PreregistrationBinding, runtime
     if not isinstance(runtime, RuntimeAttestation):
         raise ValueError(f"{artifact_name} must record a RuntimeAttestation, got {runtime!r}")
     if binding.is_primary and not (
-        runtime.is_verified and runtime.verified_against == binding.processing_identity and runtime.working_tree_clean
+        runtime.is_verified and runtime.verified_against == binding.processing_identity
+        and runtime.verified_transport_against == binding.transport_identity and runtime.working_tree_clean
     ):
-        raise ValueError(f"{artifact_name} under a primary binding must record a runtime verified against its frozen processing identity")
+        raise ValueError(
+            f"{artifact_name} under a primary binding must record a runtime verified against its frozen processing and "
+            "transport identities"
+        )

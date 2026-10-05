@@ -17,7 +17,7 @@ from investment_engine.evaluation.corpus_v2 import preregistration_003 as p3
 from investment_engine.evaluation.corpus_v2 import preregistration_004 as p4
 from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, verified_runtime
 from investment_engine.evaluation.corpus_v2.extraction import EXTRACTOR_CONFIG_004
-from investment_engine.evaluation.corpus_v2.runtime import RuntimeVerificationError, processing_manifest
+from investment_engine.evaluation.corpus_v2.runtime import RuntimeVerificationError, processing_manifest, transport_manifest
 from investment_engine.evaluation.corpus_v2.screening import RawChangeScreening, ScreenDisposition, ScreenReason
 from investment_engine.change_discovery import ComparabilityStatus
 from investment_engine.evaluation.corpus_v2_preregistration import construct_corpus_v2_selection_draw
@@ -150,24 +150,25 @@ class BindingTests(unittest.TestCase):
     """`binding_for` issues a primary binding only for a valid, governing
     freeze run from the exact frozen, clean implementation."""
 
-    def _entries(self, h, identity, **freeze_overrides):
+    def _entries(self, h, identity, transport, **freeze_overrides):
         freeze = {"preregistration_id": p4.PREREGISTRATION_ID, "entry_type": "FREEZE", "validity": "VALID", "commit_sha": "4" * 40,
-                  "content_hash": h, "processing_identity": identity, "declared_preregistered_at": T4.isoformat(),
+                  "content_hash": h, "processing_identity": identity, "transport_identity": transport,
+                  "declared_preregistered_at": T4.isoformat(),
                   "earliest_server_side_record_at": (T4 - dt.timedelta(hours=1)).isoformat()}
         freeze.update(freeze_overrides)
         governance = {"preregistration_id": p4.PREREGISTRATION_ID, "entry_type": "GOVERNANCE", "content_hash": h,
-                      "processing_identity": identity}
+                      "processing_identity": identity, "transport_identity": transport}
         return freeze, governance
 
     def test_a_valid_governing_freeze_from_the_frozen_clean_checkout_issues_a_verified_binding(self):
         with IsolatedGit() as git, declared():
             repository, package = make_checkout(git.root / "checkout")
-            identity = processing_manifest(package).sha256
+            identity, transport = processing_manifest(package).sha256, transport_manifest(package).sha256
             h = p4.content_hash_004()
-            path = _ledger(git.root, *self._entries(h, identity))
+            path = _ledger(git.root, *self._entries(h, identity, transport))
             binding = p4.binding_for(path=path, package_root=package, repository_root=repository)
-            self.assertEqual((binding.preregistration_id, binding.content_hash, binding.processing_identity),
-                             (p4.PREREGISTRATION_ID, h, identity))
+            self.assertEqual((binding.preregistration_id, binding.content_hash, binding.processing_identity, binding.transport_identity),
+                             (p4.PREREGISTRATION_ID, h, identity, transport))
             self.assertTrue(verified_runtime(binding).is_verified)
             RawChangeScreening(binding, "C", "X", "M", ScreenDisposition.SCREENED_IN, ScreenReason.CHANGED_COMPARABLE_HIGH_EVIDENCE,
                                ComparabilityStatus.COMPARABLE)  # a primary artifact can now be built
@@ -175,9 +176,9 @@ class BindingTests(unittest.TestCase):
     def test_no_primary_binding_without_a_valid_timely_matching_governing_freeze(self):
         with IsolatedGit() as git, declared():
             repository, package = make_checkout(git.root / "checkout")
-            identity = processing_manifest(package).sha256
+            identity, transport = processing_manifest(package).sha256, transport_manifest(package).sha256
             h = p4.content_hash_004()
-            freeze, governance = self._entries(h, identity)
+            freeze, governance = self._entries(h, identity, transport)
             late = dict(freeze, earliest_server_side_record_at=(T4 + dt.timedelta(seconds=1)).isoformat())
             refused = {
                 "not frozen": (),
@@ -185,8 +186,10 @@ class BindingTests(unittest.TestCase):
                 "invalid": (dict(freeze, validity="INVALID"), governance),
                 "hash drift": (dict(freeze, content_hash="0" * 64), governance),
                 "no processing identity": (dict(freeze, processing_identity=None), governance),
+                "no transport identity (F11)": (dict(freeze, transport_identity=None), governance),
                 "not merged": (freeze,),
                 "merged with another processing identity": (freeze, dict(governance, processing_identity="9" * 64)),
+                "merged with another transport identity (F11)": (freeze, dict(governance, transport_identity="9" * 64)),
             }
             for name, entries in refused.items():
                 with self.subTest(case=name), self.assertRaises(p3.FreezeLedgerError):
@@ -195,8 +198,8 @@ class BindingTests(unittest.TestCase):
     def test_a_changed_or_dirty_implementation_never_receives_a_primary_binding(self):
         with IsolatedGit() as git, declared():
             repository, package = make_checkout(git.root / "checkout")
-            identity = processing_manifest(package).sha256
-            path = _ledger(git.root, *self._entries(p4.content_hash_004(), identity))
+            identity, transport = processing_manifest(package).sha256, transport_manifest(package).sha256
+            path = _ledger(git.root, *self._entries(p4.content_hash_004(), identity, transport))
             (package / "engine.py").write_text("RULE = 2\n")
             with self.assertRaises(RuntimeVerificationError):
                 p4.binding_for(path=path, package_root=package, repository_root=repository)
@@ -204,8 +207,20 @@ class BindingTests(unittest.TestCase):
             with self.assertRaises(RuntimeVerificationError):
                 p4.binding_for(path=path, package_root=package, repository_root=repository)
 
+    def test_changed_transport_code_never_receives_a_primary_binding(self):
+        # F11: the transport is outside the processing manifest, but frozen as its own identity.
+        with IsolatedGit() as git, declared():
+            repository, package = make_checkout(git.root / "checkout")
+            identity, transport = processing_manifest(package).sha256, transport_manifest(package).sha256
+            path = _ledger(git.root, *self._entries(p4.content_hash_004(), identity, transport))
+            (package / "evaluation" / "corpus_v2" / "acquisition" / "transport.py").write_text("UA = 'changed'\n")
+            subprocess.run(["git", "-C", str(repository), "commit", "-qam", "transport changed after the freeze"], check=True)
+            self.assertEqual(processing_manifest(package).sha256, identity)
+            with self.assertRaisesRegex(RuntimeVerificationError, "acquisition transport"):
+                p4.binding_for(path=path, package_root=package, repository_root=repository)
+
     def test_a_hand_built_004_binding_cannot_produce_primary_artifacts(self):
-        forged = PreregistrationBinding(p4.PREREGISTRATION_ID, "5" * 40, "6" * 64, "7" * 64)
+        forged = PreregistrationBinding(p4.PREREGISTRATION_ID, "5" * 40, "6" * 64, "7" * 64, "8" * 64)
         with self.assertRaisesRegex(ValueError, "not issued and verified"):
             RawChangeScreening(forged, "C", "X", "M", ScreenDisposition.SCREENED_IN, ScreenReason.CHANGED_COMPARABLE_HIGH_EVIDENCE,
                                ComparabilityStatus.COMPARABLE)

@@ -41,13 +41,19 @@ class IsolatedGit:
                 os.environ[key] = value
         self._directory.cleanup()
 
-    def clone(self, name: str) -> Path:
+    def clone(self, name: str, *, remote: Path | None = None) -> Path:
         path = self.root / name
-        init_records_repository(path, remote_url=str(self.remote), branch=BRANCH)
+        init_records_repository(path, remote_url=str(remote or self.remote), branch=BRANCH)
         return path
 
-    def durable_store(self, name: str, **kwargs) -> RecordStore:
-        path = self.clone(name)
+    def durable_store(self, name: str, *, isolated: bool = False, **kwargs) -> RecordStore:
+        """A clone of the shared remote, or with `isolated=True` of a remote of
+        its own (so separate tests never see each other's records)."""
+        remote = None
+        if isolated:
+            remote = self.root / f"remote-{name}.git"
+            subprocess.run(["git", "init", "-q", "--bare", "-b", BRANCH, str(remote)], check=True)
+        path = self.clone(name, remote=remote)
         return RecordStore(path, publisher=GitPublisher(path, branch=BRANCH), **kwargs)
 
     def remote_files(self) -> list[str]:

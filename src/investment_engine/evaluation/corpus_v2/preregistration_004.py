@@ -20,6 +20,18 @@ labels and the analysis metrics. It adds:
 - **F6. Prices.** Tied to the label lock through a sealed acquisition bundle.
 - **F7. Frozen runtime.** Every primary result verifies the exact processing
   implementation it ran.
+- **F8. Frozen provider.** A primary extraction is issued only by
+  `primary_extract_document`, which builds the frozen Anthropic provider
+  itself and writes only to the binding's own namespace.
+- **F9. Acquired documents.** A primary case is run only by
+  `run_primary_case`, from an issued `AcquiredCase` re-verified against its
+  published acquisition chain and the company's frozen acquisition plan.
+  Caller text never enters.
+- **F10. Durable prices.** Every primary price capture, and its blob, is
+  published before use.
+- **F11. Frozen transport.** The acquisition transport is frozen as its own
+  identity, alongside `H` and the processing identity, and every primary
+  capture carries it.
 
 The owner-approved corrections (2026-10-03), made after the DEVELOPMENT
 acquisition evidence:
@@ -31,10 +43,14 @@ acquisition evidence:
 **What `H` covers and what it does not.** `content_hash_004` hashes the
 frozen protocol content: every rule, vocabulary, prompt, schema, calendar,
 owner choice and DEVELOPMENT acceptance summary. It does not hash Python
-function implementations. The implementation is bound separately by the
-frozen processing identity (`runtime.py`), which the freeze ledger records at
-the freeze, alongside `S` and `H`. The ledger itself is evidence, never part
-of `H`.
+function implementations. The implementation is bound separately by two
+frozen identities, recorded in the freeze ledger at the freeze alongside `S`
+and `H`:
+
+- the processing identity (`runtime.py`);
+- the transport identity (`acquisition/transport.py`).
+
+The ledger itself is evidence, never part of `H`.
 
 Nothing here acquires, fetches or reads any target-period document, price or
 outcome."""
@@ -355,14 +371,30 @@ def frozen_protocol_004() -> dict:
             "text_conversion": {"block_tags": sorted(text._BLOCK_TAGS), "cell_tags": sorted(text._CELL_TAGS),
                                 "skipped_tags": sorted(text._SKIPPED_TAGS),
                                 "decoding": "BOM, HTTP charset, meta charset, strict UTF-8, then Windows-1252"},
-            "transport": f"{TRANSPORT_COMPONENT_ID}: separately identified; its manifest hash is recorded on every capture",
+            "transport": f"{TRANSPORT_COMPONENT_ID}: separately identified and frozen as the transport identity in the freeze "
+                         "ledger; every primary capture is made by the frozen HttpTransport that capture itself uses for the "
+                         "capture kind (no caller transport is accepted, not even an instance of the frozen class), carries "
+                         "the frozen transport identity, and a changed transport can never produce a primary capture",
+            "namespaces": "every acquisition and price record lives in its binding's own namespace and records that binding",
+            "plans": "under a primary binding every acquisition step runs only under the company's frozen plan "
+                     "(acquisition_plans(): the frozen issuer CIK, reporting window, lookback, settle delay, slot count and "
+                     "baseline count); any other plan is refused before anything is fetched or recorded",
         },
         "engine": {
             "mode": "RESEARCH", "materiality_rule": None, "max_baseline_periods": 8, "extraction_fn": None,
             "partition": "VALIDATION", "evidence_provenance": "GENUINE_HISTORICAL", "thesis_provenance": "NOT_APPLICABLE",
             "company_id_equals_security_id": True, "as_of": "T_eval", "ingested_and_recorded_at": "actual processing time",
             "bundle": "fresh repositories holding only the target body and its baseline bodies",
-            "extractions": "derived only from persisted, published SUCCEEDED attempts started by the verified runtime",
+            "extractions": "derived only from persisted, published SUCCEEDED attempts in the binding's primary namespace, "
+                           "started by the verified runtime and issued by primary_extract_document",
+            "primary_runner": "run_primary_case only: it takes no document or text, reads its issued AcquiredCase itself, and "
+                              "re-verifies, for the target and every baseline: the published SLOT or BASELINE_SELECTION "
+                              "authorization, with the slot and the baseline selection re-derived under the frozen plan; the "
+                              "ANNOUNCEMENT re-derived from its captures with the frozen issuer CIK; the BODY_CAPTURE; the raw "
+                              "CAPTURE and its published blob; the exact body hash; the frozen transport identity; capture after "
+                              "authorization; and the text re-derived under the frozen converter. It takes no processing "
+                              "time (the actual time is used), and its run is recorded only under its acquired case's slot "
+                              "and announcement",
         },
         "metric_definitions": {
             "available_at": METRIC_DEFINITIONS_AVAILABLE_AT.isoformat(),
@@ -382,8 +414,14 @@ def frozen_protocol_004() -> dict:
                 FailureKind.NON_JSON, FailureKind.SCHEMA_VIOLATION,
             )),
             "retryable_http_statuses": "408, 409, 429 and 5xx",
-            "operator_errors": "a request never sent or refused for credentials (HTTP 401/403) closes the attempt as "
+            "operator_errors": "a request never sent (a connect failure of the SDK's own HTTP library: httpx2 for SDK "
+                               "1.11.0, or httpx) or refused for credentials (HTTP 401/403) closes the attempt as "
                                "ATTEMPT_NOT_SENT, consumes no budget and aborts the run",
+            "primary_issuance": "a primary attempt is issued only by primary_extract_document, which takes no provider, "
+                                "clock or sleep, builds the frozen AnthropicMessagesProvider itself, uses the real UTC clock "
+                                "and the frozen backoff, records the verified runtime and its own issuance, and writes only "
+                                "extraction/<preregistration id>/<identity>; records written with any other provider live in "
+                                "extraction/<identity> and are never read by a primary case",
             "abandoned_attempts": "an attempt started on this store and never closed counts against the budget; one "
                                   "started by another host stops the run until an attested abandonment",
             "backoff_seconds": [30, 120], "backoff_cap_seconds": 900,
@@ -405,9 +443,10 @@ def frozen_protocol_004() -> dict:
             "processing_component": f"{PROCESSING_COMPONENT_ID}: every file under src/investment_engine except byte-code "
                                     "caches, dotfiles, the freeze ledger and the transport",
             "excluded_paths": sorted(LEDGER_RELATIVE_PATHS | TRANSPORT_RELATIVE_PATHS),
-            "requirement": "primary results only from a clean git checkout whose processing manifest equals the frozen "
-                           "processing identity recorded in the freeze ledger; the runtime attestation is recorded on "
-                           "every primary run artifact and every extraction start",
+            "transport_component": f"{TRANSPORT_COMPONENT_ID}: the files {sorted(TRANSPORT_RELATIVE_PATHS)}",
+            "requirement": "primary results only from a clean git checkout whose processing manifest and transport manifest "
+                           "equal the frozen processing and transport identities recorded in the freeze ledger; the "
+                           "runtime attestation is recorded on every primary run artifact and every extraction start",
         },
         "screen": {
             "screen_id": SCREEN_ID,
@@ -430,7 +469,8 @@ def frozen_protocol_004() -> dict:
             "event_session": "first sessions whose close is at or after earliest and latest; if they differ, "
                              "EVENT_SESSION_AMBIGUOUS with no vector; otherwise anchor = latest, S = that session",
             "outcome_as_of": "close of session S+5",
-            "prices": f"{PRICE_SOURCE}, captured once after the label lock; every observation derived from a capture "
+            "prices": f"{PRICE_SOURCE}, captured once after the label lock through the frozen transport; every capture "
+                      "and its blob published to the durable store before use; every observation derived from a capture "
                       "retrieved after the lock with ingested_at = its retrieval time; the repricing engine serves only "
                       "the bundle's sealed observations; split-history rule unchanged; never backfilled",
         },
@@ -461,12 +501,13 @@ def frozen_protocol_004() -> dict:
         "freeze_rules": {
             "validity": "The earliest GitHub server-side record of freeze commit S must be at or before preregistered_at "
                         "= reporting_window_start = T4. Git dates are never evidence.",
-            "governance": "-004 governs only once merged to master with content hash equal to H and processing identity "
-                          "equal to the frozen one, both recorded in the append-only freeze ledger.",
-            "runtime": "binding_for issues a primary binding only after verifying the running implementation against the "
-                       "frozen processing identity from a clean checkout; primary artifacts record that runtime.",
-            "later_code": "Any later change to the processing implementation yields a different processing identity and "
-                          "can never produce primary -004 results.",
+            "governance": "-004 governs only once merged to master with content hash equal to H and processing and "
+                          "transport identities equal to the frozen ones, all recorded in the append-only freeze ledger.",
+            "runtime": "The FREEZE and GOVERNANCE ledger entries record the processing identity and the transport "
+                       "identity; binding_for issues a primary binding only after verifying the running implementation "
+                       "against both from a clean checkout; primary artifacts record that runtime.",
+            "later_code": "Any later change to the processing implementation or the transport yields a different "
+                          "processing or transport identity and can never produce primary -004 results.",
             "amendments": p3._FREEZE_RULES["amendments"],
             "history": "-001, -002 and -003 are preserved verbatim with their SHAs; -003 issues no primary binding.",
             "ledger": "The freeze ledger is evidence about the frozen artifact and is not part of H.",
@@ -496,10 +537,11 @@ def binding_for(
     - a VALID freeze entry whose earliest server-side record is at or before
       the declared T4, which equals the code's;
     - a content hash equal to `H` recomputed now;
+    - frozen processing and transport identities on the freeze entry;
     - unless `require_governing=False`, a GOVERNANCE entry with the same `H`
-      and processing identity;
-    - the running implementation verified against the frozen processing
-      identity, from a clean checkout (F7).
+      and the same two identities;
+    - the running implementation verified against both frozen identities,
+      from a clean checkout (F7, F11).
 
     The binding is then registered as verified in this process."""
     entries = p3.load_freeze_ledger(path)
@@ -517,17 +559,23 @@ def binding_for(
     if freeze["content_hash"] != current:
         raise p3.FreezeLedgerError("the frozen content hash differs from the code's current content hash")
     processing_identity = freeze.get("processing_identity")
-    if not processing_identity:
-        raise p3.FreezeLedgerError("the freeze entry records no frozen processing identity")
+    transport_identity = freeze.get("transport_identity")
+    if not processing_identity or not transport_identity:
+        raise p3.FreezeLedgerError("the freeze entry must record both the processing identity and the transport identity")
     if require_governing:
         governance = next(
             (e for e in entries if e["preregistration_id"] == PREREGISTRATION_ID and e["entry_type"] == "GOVERNANCE"), None,
         )
         if governance is None:
             raise p3.FreezeLedgerError(f"{PREREGISTRATION_ID} does not govern yet: it is not recorded as merged to master")
-        if governance["content_hash"] != current or governance.get("processing_identity") != processing_identity:
-            raise p3.FreezeLedgerError("the merged content hash or processing identity differs from the frozen one")
-    attestation = verify_runtime(processing_identity, package_root=package_root, repository_root=repository_root)
-    binding = PreregistrationBinding(PREREGISTRATION_ID, freeze["commit_sha"], current, processing_identity)
+        if (
+            governance["content_hash"] != current or governance.get("processing_identity") != processing_identity
+            or governance.get("transport_identity") != transport_identity
+        ):
+            raise p3.FreezeLedgerError("the merged content hash, processing identity or transport identity differs from the frozen one")
+    attestation = verify_runtime(
+        processing_identity, transport_identity, package_root=package_root, repository_root=repository_root,
+    )
+    binding = PreregistrationBinding(PREREGISTRATION_ID, freeze["commit_sha"], current, processing_identity, transport_identity)
     _register_verified_primary_binding(binding, attestation)
     return binding

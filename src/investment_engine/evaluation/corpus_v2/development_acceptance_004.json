@@ -1951,9 +1951,9 @@
    "2026-06-01T00:00:00+00:00"
   ]
  },
- "acquisition_completed_at": "2026-10-04T03:06:51.108816+00:00",
+ "acquisition_completed_at": "2026-10-05T22:52:29.863348+00:00",
  "extraction": {
-  "cost_estimate_usd": 3.0488,
+  "cost_estimate_usd_this_run": 0,
   "criteria": {
    "A1_all_target_extractions_succeeded": true,
    "A2_known_answers": true,
@@ -1965,6 +1965,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:04.537338+00:00",
       "cost_estimate_usd": 0.193936,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -1989,9 +1990,10 @@
     "company_id": "AMGN",
     "content_sha256": "171c1908cfb7ba495ddcb4737a0023b37ce4c8ea272f153f533d6b84eac93e91",
     "cost_estimate_usd": 0.193936,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000318154-26-000003:2:EX-99.1",
     "identity": "a4a4739772ea611c07baa84ec6ac0f208c7bd0542014efc1091208e526b8a785",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgU9dzNbGdamQA9KwpuX",
     "role": "TARGET",
     "slot_number": 1,
@@ -2019,6 +2021,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:04.045497+00:00",
       "cost_estimate_usd": 0.169452,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2043,9 +2046,10 @@
     "company_id": "AMGN",
     "content_sha256": "5e240276b3898027e998417b0ae71f51d78196055ada46490d317480d6119bb5",
     "cost_estimate_usd": 0.169452,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000318154-26-000054:2:EX-99.1",
     "identity": "a53ee24931cfada899c6aad0312caaee1acaba232b5ca5bf6062d896dd52095a",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgU9dy8ZawenWuQwkxRw",
     "role": "TARGET",
     "slot_number": 2,
@@ -2073,6 +2077,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:14:47.022382+00:00",
       "cost_estimate_usd": 0.102092,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2097,9 +2102,10 @@
     "company_id": "DOW",
     "content_sha256": "70228c902e25d3ff373c3178475755e85c36faef733079e2193e3387d5fbc27f",
     "cost_estimate_usd": 0.102092,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0001751788-26-000011:2:EX-99.1",
     "identity": "b9d4eb85b087aae00f1d762ea16cec804ecaaa283789e9302b53f8a5cc2726d2",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgU9duAX6EbswPfmYQ46",
     "role": "TARGET",
     "slot_number": 1,
@@ -2127,6 +2133,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:14:47.010462+00:00",
       "cost_estimate_usd": 0.099728,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2151,9 +2158,10 @@
     "company_id": "DOW",
     "content_sha256": "b258ab7089b9fabd69bb5c77120cdf0ac26ed271b8d794eeaa8183a144da9c92",
     "cost_estimate_usd": 0.099728,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0001751788-25-000153:2:EX-99.1",
     "identity": "64297d1eb4dd0bbfac2917221a83f47ab4e8bffd8371e2d749e2111f1ad261ba",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgU9dxPDSUojfAYrzZoW",
     "role": "BASELINE",
     "slot_number": 1,
@@ -2181,6 +2189,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:14:56.813799+00:00",
       "cost_estimate_usd": 0.09806,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2205,9 +2214,10 @@
     "company_id": "DOW",
     "content_sha256": "6d05878b4cb16f2431d546f54bd6dc4e5afb4850764edee3857904bd0cd2d60d",
     "cost_estimate_usd": 0.09806,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0001751788-25-000142:2:EX-99.1",
     "identity": "d5811eba084925603c12b454da7b0a4703ce9009aa4c9b30ea1bc71683300224",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUAPx3YNvMdHojMQxEm",
     "role": "BASELINE",
     "slot_number": 1,
@@ -2235,6 +2245,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:02.341976+00:00",
       "cost_estimate_usd": 0.105744,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2259,9 +2270,10 @@
     "company_id": "DOW",
     "content_sha256": "ff7ba9d38f1567f252b905d1d2ae943ce3c25fa14a255e501c4aaf09e05fdbb0",
     "cost_estimate_usd": 0.105744,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0001751788-25-000125:2:EX-99.1",
     "identity": "37083355126d57cda696aa8255b877682f847e59045c2f38cc0554c7777ae364",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUAPjerfEFd36op9JYL",
     "role": "BASELINE",
     "slot_number": 1,
@@ -2289,6 +2301,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:07.840435+00:00",
       "cost_estimate_usd": 0.09918,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2313,9 +2326,10 @@
     "company_id": "DOW",
     "content_sha256": "b28e8d486a738b14bc31105bc507a474e2f7329f1c2e849b50e75216c34b0c57",
     "cost_estimate_usd": 0.09918,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0001751788-25-000005:2:EX-99.1",
     "identity": "d38713bcd5ad070350be69197c806ceda06e52ba8753838a8f5d5f5c1eafe43b",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUB7eHzwNmj5tiqh5LF",
     "role": "BASELINE",
     "slot_number": 1,
@@ -2343,6 +2357,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:11.167839+00:00",
       "cost_estimate_usd": 0.075748,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2367,9 +2382,10 @@
     "company_id": "DOW",
     "content_sha256": "cf19c022db194ea84ebb611ed95c87bfb61e71ecbb4286c2c4663e75c9c0b831",
     "cost_estimate_usd": 0.075748,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0001751788-26-000131:2:EX-99.1",
     "identity": "285c4ef1ff50828f18af0312b5607ca6b04d1e1ed939158997974aef9058229b",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUBXJau3E8v6yNc39MT",
     "role": "TARGET",
     "slot_number": 2,
@@ -2397,6 +2413,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:27.655627+00:00",
       "cost_estimate_usd": 0.098668,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2421,9 +2438,10 @@
     "company_id": "HD",
     "content_sha256": "52b8adc772e09f42b9408a83481bec08509389b97df98553e1634971b2280820",
     "cost_estimate_usd": 0.098668,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000354950-26-000026:2:EX-99.1",
     "identity": "3cec734dcb13640a62c9ce31a6963cc1d6d1ead2f9ba0de843fdf81a3c5c0101",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUBeYuTk1ux1GwKxysC",
     "role": "TARGET",
     "slot_number": 1,
@@ -2451,6 +2469,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:15.482270+00:00",
       "cost_estimate_usd": 0.05408,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2475,9 +2494,10 @@
     "company_id": "HD",
     "content_sha256": "0c4603820b37cae0191207cdc25b3e8df28add20a45936f2e89da59d4277ac5e",
     "cost_estimate_usd": 0.05408,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000354950-26-000101:2:EX-99.1",
     "identity": "3c6dbb6a7e0558ca95111642355e8ee5edd87772b4f0c4d4e29384bd51e253ae",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUBgi8f8RMRrJLCAgyg",
     "role": "TARGET",
     "slot_number": 2,
@@ -2505,6 +2525,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:33.046164+00:00",
       "cost_estimate_usd": 0.155168,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2529,9 +2550,10 @@
     "company_id": "HON",
     "content_sha256": "abd9013940e69e7b136c32087cd12fa20f73a9d6eb25cf66b3ce8c5cfa7e2dea",
     "cost_estimate_usd": 0.155168,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000773840-26-000006:2:EX-99.1",
     "identity": "910108fdfee4a27c8a537720e1c1a0654dabea2eebaab69bb3d7b4ea581f2c72",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUBvtgBqzUw6YhoHXV3",
     "role": "TARGET",
     "slot_number": 1,
@@ -2559,6 +2581,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:13.664050+00:00",
       "cost_estimate_usd": 0.039288,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2583,9 +2606,10 @@
     "company_id": "HON",
     "content_sha256": "12dab9f9ddd349966ad6c062fd115de467173538bcd4d9a5caab37557c91c432",
     "cost_estimate_usd": 0.039288,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000773840-25-000125:2:EX-99.1",
     "identity": "e59a9d813f26b90a03b2765fb55d3b24517accd45d74b3cc427c5431153ad543",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUCB2UbxtNVSAYFY39V",
     "role": "BASELINE",
     "slot_number": 1,
@@ -2613,6 +2637,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:23.856241+00:00",
       "cost_estimate_usd": 0.096128,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2637,9 +2662,10 @@
     "company_id": "HON",
     "content_sha256": "728f58acbe50be7b552b9e0821926fce4ed8397bc3e2bb231da329fc5077543b",
     "cost_estimate_usd": 0.096128,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000773840-25-000104:2:EX-99",
     "identity": "13f079aa69b2d331bca7111239599d996b9efa1c1b457face60b1d5037eb2b56",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUCMfvyjWuCYK9xNRr1",
     "role": "BASELINE",
     "slot_number": 1,
@@ -2667,6 +2693,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:39.112025+00:00",
       "cost_estimate_usd": 0.125056,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2691,9 +2718,10 @@
     "company_id": "HON",
     "content_sha256": "9d3b9c3a5fafd8fd54e382ada8c6fd2f77f08d9c1e3d592a57a2526b3f1ac3bd",
     "cost_estimate_usd": 0.125056,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000773840-25-000062:2:EX-99",
     "identity": "84c9730beb67a180c0d81a1df8842046ae758f74347b1e8045752883d6a21c96",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUCVWE1bivMNgZxVJST",
     "role": "BASELINE",
     "slot_number": 1,
@@ -2721,6 +2749,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:37.646654+00:00",
       "cost_estimate_usd": 0.096116,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2745,9 +2774,10 @@
     "company_id": "HON",
     "content_sha256": "7dc877af2f859d2c98b444ca551723fea20ee724cbc7fbdc6acdc20f3cf4d6cf",
     "cost_estimate_usd": 0.096116,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000773840-25-000035:2:EX-99",
     "identity": "b8f8a45f6b24d69d9969f1a26b0c562ba7443e58ad809acf8fe0aa1468c4c88b",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUD7NyacpkDmsmKYRxZ",
     "role": "BASELINE",
     "slot_number": 1,
@@ -2775,6 +2805,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:55.905209+00:00",
       "cost_estimate_usd": 0.150592,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2799,9 +2830,10 @@
     "company_id": "HON",
     "content_sha256": "f50e66ac3f062114678a89123e4f2b1d7b5562ed99ee940ef7d4bf57154e3507",
     "cost_estimate_usd": 0.150592,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000773840-26-000055:2:EX-99",
     "identity": "a9fe8f5807442c1f551f0afe400548552fde08cb1aa2cc9fed7d260cae3413a7",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUDPXaXrexWGWhPXDB3",
     "role": "TARGET",
     "slot_number": 2,
@@ -2829,6 +2861,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:42.073046+00:00",
       "cost_estimate_usd": 0.055252,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2853,9 +2886,10 @@
     "company_id": "JNJ",
     "content_sha256": "b91970aec77c61cd79fc65f2d4c75ded585b18b67a9119b1de79317209622a4b",
     "cost_estimate_usd": 0.055252,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000200406-26-000002:2:EX-99.1",
     "identity": "27d544101b3c0d9d1737a7a530f75c4a432a1f320314a159c297175a8c992909",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUDnaAJ49MNV7NKTHRa",
     "role": "TARGET",
     "slot_number": 1,
@@ -2883,6 +2917,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:47.446784+00:00",
       "cost_estimate_usd": 0.052936,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2907,9 +2942,10 @@
     "company_id": "JNJ",
     "content_sha256": "6bdbdfb249ca5583d8cfc95e1a2097e5730f248ce5357beadf390067ce523e75",
     "cost_estimate_usd": 0.052936,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000200406-26-000076:2:EX-99.1",
     "identity": "828e3b5cc52c231f8d218a99a5278af73b9775f3c8eace25b06afdd128a3d942",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUE8EbUGAg8w7hjdPHo",
     "role": "TARGET",
     "slot_number": 2,
@@ -2937,6 +2973,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:48.189993+00:00",
       "cost_estimate_usd": 0.060472,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -2961,9 +2998,10 @@
     "company_id": "JPM",
     "content_sha256": "d944ab3be7abe84910ff1cb8dd359937a2e6dce39c63542b02367b04298d6e9e",
     "cost_estimate_usd": 0.060472,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0001628280-26-001902:2:EX-99.1",
     "identity": "0c44057265aa0540f4da540fb2321b1ef820922617510c9b9a188ab4610bb706",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUEEVe5hca8JnvedV4k",
     "role": "TARGET",
     "slot_number": 1,
@@ -2991,6 +3029,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:49.087716+00:00",
       "cost_estimate_usd": 0.056952,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3015,9 +3054,10 @@
     "company_id": "JPM",
     "content_sha256": "a0e4457dd4cf687457b8f257e9a3547265678713b898b81dee8d776876338f15",
     "cost_estimate_usd": 0.056952,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0001628280-26-024990:2:EX-99.1",
     "identity": "857aade3fe7f5b609c8502051042761041ee63d06fdb413f54074c1ce44f6b37",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUETAt2Tg9kjGUtmMJY",
     "role": "TARGET",
     "slot_number": 2,
@@ -3045,6 +3085,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:16:03.075511+00:00",
       "cost_estimate_usd": 0.072556,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3069,9 +3110,10 @@
     "company_id": "MCD",
     "content_sha256": "7cbeae752e2eda00cda26393f8f8e9b2834b6df4eeea062dfdf5b71884cc3598",
     "cost_estimate_usd": 0.072556,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000063908-26-000032:2:EX-99.1",
     "identity": "877c73f66c8f03141bcdc678024495a3be7d53c5c226ebf7c259205eba058955",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUErDi6AyKiv1oV3VRP",
     "role": "TARGET",
     "slot_number": 1,
@@ -3099,6 +3141,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:57.623246+00:00",
       "cost_estimate_usd": 0.048216,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3123,9 +3166,10 @@
     "company_id": "MCD",
     "content_sha256": "16d565e4c23f19c33701023543416067dac5a6090aa9217cd8a9864d221d397a",
     "cost_estimate_usd": 0.048216,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000063908-25-000057:2:EX-99.1",
     "identity": "4b8920fd4744904ddfe1be4a27efa54b82f4fe28d8802c5c588eb8d2ce424626",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUEuHGKC5WfDUBuXQ4H",
     "role": "BASELINE",
     "slot_number": 1,
@@ -3153,6 +3197,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:15:59.478058+00:00",
       "cost_estimate_usd": 0.048432,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3177,9 +3222,10 @@
     "company_id": "MCD",
     "content_sha256": "8ced2457162acad78e3aab5cf3888b4be9fec7b71765f553fc45ca8fbb5616c7",
     "cost_estimate_usd": 0.048432,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000063908-25-000036:2:EX-99.1",
     "identity": "7322389917214e66a5341f2d2199b91738e5c31966289cff6e1782be5176c778",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUEyCuwVRfVv7D4yCt9",
     "role": "BASELINE",
     "slot_number": 1,
@@ -3207,6 +3253,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:16:05.199041+00:00",
       "cost_estimate_usd": 0.042216,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3231,9 +3278,10 @@
     "company_id": "MCD",
     "content_sha256": "1251ddd8b495ff1f7c03b185e0566664f232353681e1b298bca2ad41dc097c14",
     "cost_estimate_usd": 0.042216,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000063908-25-000021:2:EX-99.1",
     "identity": "a43817c0caf18562507eb1dcaa54e20a4359c01c1199301eeab1371dbc960919",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUFUGtTxvvyacQAT3H1",
     "role": "BASELINE",
     "slot_number": 1,
@@ -3261,6 +3309,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:16:10.663244+00:00",
       "cost_estimate_usd": 0.06536,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3285,9 +3334,10 @@
     "company_id": "MCD",
     "content_sha256": "438418dbb3bffde012cb2a86761b6a47cfcbbf5da7d4784ea82132ac85cb0418",
     "cost_estimate_usd": 0.06536,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000063908-25-000006:2:EX-99.1",
     "identity": "601bf1ca174ba4a57fb88ebfc0ed16af028f3145e221428ab05db356f1cc4edd",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUFbagUquZjz4sfB3TK",
     "role": "BASELINE",
     "slot_number": 1,
@@ -3315,6 +3365,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:16:09.271315+00:00",
       "cost_estimate_usd": 0.042488,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3339,9 +3390,10 @@
     "company_id": "MCD",
     "content_sha256": "c1180b8ae7e5fddf7680baebf388bcabf7fffc61a2a9fc8425f8f05253fb77ed",
     "cost_estimate_usd": 0.042488,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000063908-26-000048:2:EX-99.1",
     "identity": "42fe764a9521a62fa2d11721374a6b64404c55b0359886f2afee55ad000b0626",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUFjbdjmYAgUC7R5LCA",
     "role": "TARGET",
     "slot_number": 2,
@@ -3369,6 +3421,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:16:12.217197+00:00",
       "cost_estimate_usd": 0.118956,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3393,9 +3446,10 @@
     "company_id": "TRV",
     "content_sha256": "c952da9e0be650798dd8fa02a9a46e998e520d5884c5410163450abc6d972eb2",
     "cost_estimate_usd": 0.118956,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000086312-26-000008:2:EX-99.1",
     "identity": "05ceecc3640a22e61fda1df3b52787c8f3ff363d7169611600c0274e76253773",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUFzxrdGHPWTHZESpwU",
     "role": "TARGET",
     "slot_number": 1,
@@ -3423,6 +3477,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:16:15.719172+00:00",
       "cost_estimate_usd": 0.104892,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3447,9 +3502,10 @@
     "company_id": "TRV",
     "content_sha256": "999e8a3bd581dcb738ee2e0d79a96f2d3f61167d21596f46c9b821ab91c05d94",
     "cost_estimate_usd": 0.104892,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000086312-26-000110:2:EX-99.1",
     "identity": "cceb8dc11021049d2ac91c87fa4fbb0fd38e423dae8e4c3b889e7c1ae2d47173",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUGA346Rhy63ZjPqnSw",
     "role": "TARGET",
     "slot_number": 2,
@@ -3477,6 +3533,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:16:27.011421+00:00",
       "cost_estimate_usd": 0.126728,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3501,9 +3558,10 @@
     "company_id": "UNH",
     "content_sha256": "08a88922dbefd83e18663c0569d537e88fe1c117fb2c8734d8a3ed6b50a08e66",
     "cost_estimate_usd": 0.126728,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000731766-26-000025:2:EX-99.1",
     "identity": "93744b53e0a9f6136cee6951b372da055e45f5cc083782af7ea095b596527218",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUGTS529iyXCMdyzBGP",
     "role": "TARGET",
     "slot_number": 1,
@@ -3531,6 +3589,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:16:22.210346+00:00",
       "cost_estimate_usd": 0.078172,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3555,9 +3614,10 @@
     "company_id": "UNH",
     "content_sha256": "5d66e7aad886687093f869f894092713f1d82c3ef111757cc6d8331e51678e8d",
     "cost_estimate_usd": 0.078172,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000731766-26-000121:2:EX-99.1",
     "identity": "6ee409e18a27eea8337f80b69d986419e3117fa8b61ae2cb2dea5b523a116dd0",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUGZbQKxc7Sbx5yMefH",
     "role": "TARGET",
     "slot_number": 2,
@@ -3585,6 +3645,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:16:46.384424+00:00",
       "cost_estimate_usd": 0.17382,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3609,9 +3670,10 @@
     "company_id": "WMT",
     "content_sha256": "7960d320204b4d00636ccbb437dacc5276eb7fc003262322760c7f8e55f21348",
     "cost_estimate_usd": 0.17382,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000104169-26-000032:2:EX-99.1",
     "identity": "086fa024ec12b3491d3521c1d032009d5d8f125e9d0cb5a5d7b2b9320486f649",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUGg55FupyXX4tF8vHR",
     "role": "TARGET",
     "slot_number": 1,
@@ -3639,6 +3701,7 @@
     "attempts": [
      {
       "attempt_number": 1,
+      "completed_at": "2026-10-04T03:16:43.021271+00:00",
       "cost_estimate_usd": 0.14228,
       "failure_kind": null,
       "status": "SUCCEEDED",
@@ -3663,9 +3726,10 @@
     "company_id": "WMT",
     "content_sha256": "1ba458bdb8b30134bd727ae35d841ee7d4a062ed22e4498cb1726080837fb97c",
     "cost_estimate_usd": 0.14228,
+    "cost_estimate_usd_this_run": 0,
     "document_version_id": "0000104169-26-000095:2:EX-99.1",
     "identity": "9a06ae17b8d056e73d32fd5aa6675541cd6466d1ed61363b1dad106ef4d3b164",
-    "provider_calls_this_run": 1,
+    "provider_calls_this_run": 0,
     "request_id": "msg_011CfgUGw1W2yY7NUYysHz44",
     "role": "TARGET",
     "slot_number": 2,
@@ -3787,8 +3851,10 @@
   },
   "prompt_id": "CORPUS-V2-EXTRACTION-PROMPT-003-V1",
   "prompt_sha256": "472bf597c1e516e29becb8e4cf48a0e53e1cad70ed58ba76fa4c84e449fdbf71",
-  "provider_calls_this_run": 32,
+  "provider_calls_this_run": 0,
+  "recorded_attempts": 32,
+  "recorded_cost_estimate_usd": 3.0488,
   "rerun_provider_calls": 0
  },
- "extraction_completed_at": "2026-10-04T03:16:57.486855+00:00"
+ "extraction_completed_at": "2026-10-05T23:06:29.538255+00:00"
 }

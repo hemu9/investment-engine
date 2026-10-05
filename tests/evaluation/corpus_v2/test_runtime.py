@@ -66,9 +66,10 @@ class VerificationTests(unittest.TestCase):
     def test_a_clean_frozen_checkout_is_verified_and_attested(self):
         with IsolatedGit() as git:
             repository, package = make_checkout(git.root / "checkout")
-            frozen = processing_manifest(package).sha256
-            attestation = verify_runtime(frozen, package_root=package, repository_root=repository)
+            frozen, transport = processing_manifest(package).sha256, transport_manifest(package).sha256
+            attestation = verify_runtime(frozen, transport, package_root=package, repository_root=repository)
             self.assertTrue(attestation.is_verified)
+            self.assertEqual((attestation.verified_against, attestation.verified_transport_against), (frozen, transport))
             self.assertTrue(attestation.working_tree_clean)
             self.assertEqual(len(attestation.git_head_commit), 40)
             self.assertEqual(len(attestation.git_processing_tree), 40)
@@ -77,32 +78,42 @@ class VerificationTests(unittest.TestCase):
     def test_changed_processing_code_is_refused(self):
         with IsolatedGit() as git:
             repository, package = make_checkout(git.root / "checkout")
-            frozen = processing_manifest(package).sha256
+            frozen, transport = processing_manifest(package).sha256, transport_manifest(package).sha256
             (package / "engine.py").write_text("RULE = 2\n")
             subprocess.run(["git", "-C", str(repository), "commit", "-qam", "changed after the freeze"], check=True)
-            with self.assertRaisesRegex(RuntimeVerificationError, "differs from the frozen one"):
-                verify_runtime(frozen, package_root=package, repository_root=repository)
+            with self.assertRaisesRegex(RuntimeVerificationError, "processing implementation .* differs"):
+                verify_runtime(frozen, transport, package_root=package, repository_root=repository)
+
+    def test_changed_transport_code_is_refused_even_with_unchanged_processing_code(self):
+        with IsolatedGit() as git:
+            repository, package = make_checkout(git.root / "checkout")
+            frozen, transport = processing_manifest(package).sha256, transport_manifest(package).sha256
+            (package / "evaluation" / "corpus_v2" / "acquisition" / "transport.py").write_text("UA = 'changed'\n")
+            subprocess.run(["git", "-C", str(repository), "commit", "-qam", "transport changed after the freeze"], check=True)
+            self.assertEqual(processing_manifest(package).sha256, frozen)
+            with self.assertRaisesRegex(RuntimeVerificationError, "acquisition transport .* differs"):
+                verify_runtime(frozen, transport, package_root=package, repository_root=repository)
 
     def test_a_dirty_working_tree_never_produces_primary_results(self):
         with IsolatedGit() as git:
             repository, package = make_checkout(git.root / "checkout")
-            frozen = processing_manifest(package).sha256
+            frozen, transport = processing_manifest(package).sha256, transport_manifest(package).sha256
             (package / "scratch.py").write_text("x = 1\n")  # untracked
             with self.assertRaisesRegex(RuntimeVerificationError, "not clean"):
-                verify_runtime(frozen, package_root=package, repository_root=repository)
+                verify_runtime(frozen, transport, package_root=package, repository_root=repository)
             (package / "scratch.py").unlink()
             (package / "engine.py").write_text("RULE = 1  \n")  # modified, uncommitted
             with self.assertRaisesRegex(RuntimeVerificationError, "not clean"):
-                verify_runtime(frozen, package_root=package, repository_root=repository)
+                verify_runtime(frozen, transport, package_root=package, repository_root=repository)
 
     def test_a_non_checkout_is_refused(self):
         with IsolatedGit() as git:
             package = git.root / "plain" / "src" / "investment_engine"
             package.mkdir(parents=True)
             (package / "engine.py").write_text("RULE = 1\n")
-            frozen = processing_manifest(package).sha256
+            frozen, transport = processing_manifest(package).sha256, transport_manifest(package).sha256
             with self.assertRaisesRegex(RuntimeVerificationError, "git checkout"):
-                verify_runtime(frozen, package_root=package, repository_root=git.root / "plain")
+                verify_runtime(frozen, transport, package_root=package, repository_root=git.root / "plain")
             self.assertFalse(attest_runtime(package_root=package, repository_root=git.root / "plain").is_verified)
 
 
