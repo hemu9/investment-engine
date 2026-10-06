@@ -44,6 +44,8 @@ An independent code review found trust-boundary gaps in -003's *implementation*.
 
 ## 3. The trust-boundary corrections (F1–F11)
 
+The price boundary (P1–P5) follows in section 4.
+
 | # | Failure path in -003 | Correction in -004 |
 |---|---|---|
 | F1 | No acquisition implementation existed, so collection code written later would have touched targets | `acquisition/` (below): SEC EDGAR only, immutable raw captures, frozen interpretation, and each slot recorded and published before its body is fetched |
@@ -116,18 +118,90 @@ The case engine refuses a primary binding unless it is given that issued `Acquir
 
 `run_primary_case` takes no processing time: it uses the actual time, as the protocol requires. `record_case_run` records a primary run only under its acquired case's slot and announcement.
 
-**F10 durable price captures.** `capture_price_series` under a primary binding uses the frozen transport and records into `prices/<preregistration id>/<first 32 hex digits of the label-lock hash>`. `bundle_from_captures` under a primary binding requires, for every capture:
+**F10 durable price captures.** A primary price capture uses the frozen transport and is recorded into `prices/<preregistration id>/<first 32 hex digits of the label-lock hash>`. A primary bundle requires, for every capture:
 
 - a durable store;
 - a published capture record;
 - a published blob;
 - the frozen transport identity.
 
-These checks are in addition to the existing post-lock and sealed-repository checks. A capture made after the lock but held only in a local store is refused.
+These checks are in addition to the existing post-lock and sealed-repository checks. A capture made after the lock but held only in a local store is refused. The price boundary below then removes every remaining caller choice.
 
 **F11 transport identity.** It is the manifest hash of `acquisition/transport.py`. The FREEZE and GOVERNANCE ledger entries record it beside the processing identity. `binding_for` verifies the running transport against it, and the binding carries it. Under a primary binding, `capture` accepts no transport. It uses the frozen `HttpTransport` for the capture kind itself, with the frozen user agent, rate limit and clock. A caller-built instance is refused even if it is of the frozen class, for example one with another clock that would forge `retrieved_at`. Every primary capture records the frozen transport identity. A changed transport can still produce non-primary captures, but never a primary one.
 
-## 4. The acquisition boundary (F1)
+## 4. The price boundary (P1–P5, owner-approved 2026-10-05)
+
+The F10 review left the caller in control of several primary price inputs:
+
+- which securities to capture;
+- each security's ticker;
+- the request window (`period1`, `period2`);
+- which capture represents which security;
+- the split-history status;
+- how many times a security is captured.
+
+For primary -004 results, none of them is a caller choice any more.
+
+| # | Failure path | Correction |
+|---|---|---|
+| P1 | Caller-chosen securities and tickers | The securities are exactly the 10 frozen VALIDATION companies (`company_id == security_id`), in sorted order, then `SPY`. Each is captured under its frozen ticker, from the explicit mapping `PRICE_TICKERS`, in which every ticker equals its security id. `capture_price_series` takes no ticker for primary use. |
+| P2 | A security could be captured repeatedly, with one capture chosen afterwards | Each security has exactly one PRICE_SERIES attempt, then exactly one SPLIT_HISTORY attempt, per label lock. Each attempt is recorded and published before its request. A second attempt is refused. A failed or interrupted attempt is kept as that security's explicit failure, never re-sampled. A primary binding has one global label lock, recorded and published before any price request, so a second lock cannot open a second price stream. |
+| P3 | Caller-chosen (security, capture) pairs | `primary_price_bundle` takes no captures. It derives every capture from the binding's published price stream and re-verifies each record against the frozen plan: security, purpose, URL, order, publication and transport. Any record outside the plan, a second attempt, a missing member or an open attempt refuses the whole bundle. Every member's status, failures included, is recorded in the bundle. `bundle_from_captures` serves non-primary work only. |
+| P4 | Caller-supplied `period1` and `period2` | One window for every security, derived from the frozen reporting window and the frozen NYSE calendar. It covers the session immediately preceding the earliest possible event session through S+5 after the latest possible one. The derivation and the resulting values are part of `H`. |
+| P5 | Caller-supplied split-history status | Derived from the provider's own split events, captured after the label lock, as below. If that cannot be established, the security fails closed: its bars are available only from their ingestion. |
+
+**P4 derivation.** An eligible announcement's envelope lies wholly in `[reporting_window_start, reporting_window_end)`. Its event session S is the first session closing at or after its `latest`, so S lies between:
+
+- the first session closing at or after `reporting_window_start`;
+- the first session closing at or after `reporting_window_end`.
+
+An outcome reads the session before S through S+5. So:
+
+- the window's **first session** is the session before the earliest possible S;
+- its **last session** is S+5 after the latest possible S;
+- `period1` is 00:00 America/New_York on the first session;
+- `period2` is 00:00 America/New_York on the day after the last session.
+
+For example, with T₄ = 2026-10-10 12:00Z the window would run from 2026-10-09 to 2027-07-14. The actual values follow from the declared T₄.
+
+**P5 split history.** `price_observations_from_historical_bars` may backdate a bar to its session close only if the security had zero stock splits from before its earliest bar through `ingested_at`, the price capture's retrieval. Each security's SPLIT_HISTORY capture is the provider's `events=split` chart for its frozen ticker, requested from `period1` to an open end, so it covers through the provider's latest session. The status is True only if all of these hold:
+
+- the evidence was retrieved at or after the price capture;
+- it is one well-formed result for the same ticker;
+- its bars start no later than the price series' first bar;
+- its bars reach the last session closed before the price capture;
+- it lists no split.
+
+Anything else is False, with its reason recorded:
+
+- an HTTP failure;
+- a transport failure;
+- malformed bytes;
+- another symbol;
+- stale or late-starting bars;
+- a listed split;
+- a capture beyond the frozen calendar.
+
+The provider lists every split in a requested range under `events.splits` and omits the key otherwise. This was checked on 2026-10-05 on WMT, an excluded DEVELOPMENT company: its 3:1 split of 2024-02-26 is reported, and a range without a split has none. No price of any eligible company or of SPY was requested, and the exposure attestation records this check.
+
+**Calendar and methodology.** A primary bundle uses the frozen NYSE calendar and `methodology_v2.4`. A primary outcome uses the bundle's own calendar and refuses any other.
+
+**Validation.** Disabling any one of these guards makes its adversarial test fail. Twelve mutations were run, and each was caught:
+
+- once per security;
+- no caller ticker or window;
+- one label lock;
+- completeness;
+- frozen URL;
+- no second attempt;
+- listed split;
+- evidence coverage;
+- evidence symbol;
+- publication;
+- frozen calendar;
+- frozen transport.
+
+## 5. The acquisition boundary (F1)
 
 **It may fetch only:**
 
@@ -156,7 +230,7 @@ It never fetches a price, an outcome or an IR page, never selects by body conten
 - every announcement re-derives from its own captures;
 - every acquisition record lives in its binding's namespace, `acquisition/<preregistration id>/<company>`, and records that binding.
 
-## 5. DEVELOPMENT acceptance (excluded companies only)
+## 6. DEVELOPMENT acceptance (excluded companies only)
 
 **Acquisition**, live SEC EDGAR, the 10 Corpus V1 companies, window 2026-01-01 to 2026-06-01:
 
@@ -180,7 +254,7 @@ The summary reports each identity's whole recorded attempt history, not only the
 
 The summary is frozen by hash: `development_acceptance_004.json`.
 
-## 6. Freeze procedure (not yet performed)
+## 7. Freeze procedure (not yet performed)
 
 1. Create the private records repo, and initialize branch `study-records` with `init_records_repository`.
 2. Declare `T₄` in `preregistration_004.py`. Freeze commit `S`, push, open the PR, and capture the server-side timestamps (each ≤ `T₄`).
@@ -195,6 +269,9 @@ The summary is frozen by hash: `development_acceptance_004.json`.
    - `capture_metadata` and `capture_bodies`, with no caller transport;
    - `primary_extract_document`, for the text of each document that `acquired_case_documents` issues;
    - `run_primary_case`, which derives every extraction from the binding's primary namespace and makes no provider call;
-   - `capture_price_series` and `bundle_from_captures`, after the label lock.
+   - after the label lock:
+     - `record_primary_label_lock`, once;
+     - `acquire_primary_prices`;
+     - `primary_price_bundle`.
 
    Text that is not an acquired document's text can still be extracted in the primary namespace, but no primary case ever reads it.

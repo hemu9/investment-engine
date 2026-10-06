@@ -8,6 +8,8 @@ Returns are outcome measurements, computed later and kept apart:
   observation was derived from a capture retrieved after the label lock, and
   the repricing engine is the bundle's own sealed engine. A caller-supplied
   engine or price record is never accepted.
+- **Calendar.** A primary outcome uses the bundle's own frozen NYSE calendar
+  (-004 P4). Any other calendar is refused.
 - **Event session.** `s_e` and `s_l` are the first NYSE sessions whose close
   is at or after the announcement's `earliest` and `latest` availability. If
   they differ, the session is ambiguous and the row is kept with no vector.
@@ -87,11 +89,19 @@ class CorpusV2OutcomeMeasurement:
 
 def measure_outcome(
     *, binding: PreregistrationBinding, slot: SlotRecord, case_run: CorpusV2CaseRun, candidate: ChangeCandidate,
-    screening: RawChangeScreening, calendar: TradingCalendar, label_lock: LabelLock, prices: PriceAcquisitionBundle,
-    runtime: RuntimeAttestation,
+    screening: RawChangeScreening, label_lock: LabelLock, prices: PriceAcquisitionBundle, runtime: RuntimeAttestation,
+    calendar: Optional[TradingCalendar] = None,
 ) -> CorpusV2OutcomeMeasurement:
+    """`calendar` is required for non-primary work. A primary outcome uses the
+    bundle's own frozen calendar and refuses any other."""
     if not isinstance(prices, PriceAcquisitionBundle):
         raise ValueError("outcomes are measured only from a price acquisition bundle")
+    if binding.is_primary:
+        if calendar is not None and calendar is not prices.calendar:
+            raise ValueError("a primary outcome uses the frozen NYSE calendar of its price bundle, never a caller's calendar")
+        calendar = prices.calendar
+    elif calendar is None:
+        raise ValueError("a non-primary outcome needs an explicit trading calendar")
     for name, artifact in (("slot", slot), ("case_run", case_run), ("screening", screening), ("label_lock", label_lock),
                            ("prices", prices)):
         if artifact.binding != binding:

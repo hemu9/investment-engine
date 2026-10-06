@@ -32,6 +32,17 @@ labels and the analysis metrics. It adds:
 - **F11. Frozen transport.** The acquisition transport is frozen as its own
   identity, alongside `H` and the processing identity, and every primary
   capture carries it.
+- **P1-P5. Price boundary (owner-approved 2026-10-05).** Nothing about
+  primary prices is the caller's choice:
+  - P1: the securities are the frozen VALIDATION companies plus SPY, under an
+    explicit frozen ticker mapping;
+  - P2: one price series and one split-history evidence per security, under
+    the one recorded label lock, never re-sampled;
+  - P3: the bundle derives every capture from the published price stream;
+  - P4: one request window, derived from the reporting window and the frozen
+    NYSE calendar;
+  - P5: split history derived from the provider's own split events, failing
+    closed.
 
 The owner-approved corrections (2026-10-03), made after the DEVELOPMENT
 acquisition evidence:
@@ -62,6 +73,7 @@ import datetime as dt
 import hashlib
 from dataclasses import dataclass
 from pathlib import Path
+from types import MappingProxyType
 from typing import Any, Mapping, Optional
 
 from investment_engine._immutable import canonical_hash
@@ -111,7 +123,14 @@ from investment_engine.evaluation.corpus_v2.labels import (
     TriState,
 )
 from investment_engine.evaluation.corpus_v2.outcomes import OUTCOME_HORIZON_SESSIONS
-from investment_engine.evaluation.corpus_v2.prices import MARKET_BENCHMARK_SECURITY_ID, PRICE_SOURCE
+from investment_engine.evaluation.corpus_v2.prices import (
+    MARKET_BENCHMARK_SECURITY_ID,
+    PRICE_SOURCE,
+    PRIMARY_METHODOLOGY_VERSION,
+    SPLIT_HISTORY_PERIOD2,
+    PrimaryPricePlan,
+    derive_price_window,
+)
 from investment_engine.evaluation.corpus_v2.provider import FROZEN_ANTHROPIC_SDK_VERSION
 from investment_engine.evaluation.corpus_v2.runtime import (
     LEDGER_RELATIVE_PATHS,
@@ -146,6 +165,8 @@ __all__ = [
     "preregistration_004",
     "selection_draw_004",
     "acquisition_plans",
+    "PRICE_TICKERS",
+    "price_plan",
     "frozen_protocol_004",
     "content_hash_004",
     "binding_for",
@@ -164,6 +185,14 @@ REPORTING_WINDOW_DAYS = 270
 EXCLUDED_COMPANY_IDS = p3.EXCLUDED_COMPANY_IDS
 VALIDATION_ISSUERS = p3.VALIDATION_ISSUERS
 """Unchanged from -003: the same exclusions, the same issuers and CIKs."""
+
+PRICE_TICKERS: Mapping[str, str] = MappingProxyType({
+    "AXP": "AXP", "BA": "BA", "CSCO": "CSCO", "DIS": "DIS", "GS": "GS", "IBM": "IBM", "MMM": "MMM", "MSFT": "MSFT",
+    "PG": "PG", "V": "V", "SPY": "SPY",
+})
+"""The frozen security -> price-provider ticker mapping (P1): the ten
+VALIDATION companies (company_id == security_id) and the market benchmark.
+For this universe each ticker equals its security id."""
 
 DEVELOPMENT_ACCEPTANCE_SUMMARY_PATH = Path(__file__).resolve().with_name("development_acceptance_004.json")
 
@@ -243,17 +272,22 @@ _AMENDMENT_REASON = (
     "to change after its freeze. -004 corrects: F1, there was no acquisition implementation; F2, a caller-built "
     "validated extraction could enter a primary case; F3, concurrent callers could both call the provider; F4, a "
     "failed extraction could be re-sampled on every later run; F5, records lived only on a workstation; F6, price "
-    "acquisition was not tied to the prices used; F7, the runtime was not verified. The DEVELOPMENT acquisition run "
-    "then showed that a bare EX-99 release had no permitted copy and that the widest date-only lower bound made "
-    "every outcome session ambiguous. The owner approved the three rule corrections listed in OWNER_CHOICES. Company "
-    "selection, the screen, the metric scope, the labels and the analysis metrics are unchanged."
+    "acquisition was not tied to the prices used; F7, the runtime was not verified. A second review found that a "
+    "primary extraction, case document, price capture or capture transport could still come from outside the frozen "
+    "implementation (F8-F11), and that the caller still chose the price securities, tickers, request window, capture "
+    "pairing and split-history status, and could capture a security more than once (P1-P5). The DEVELOPMENT "
+    "acquisition run then showed that a bare EX-99 release had no permitted copy and that the widest date-only lower "
+    "bound made every outcome session ambiguous. The owner approved the three rule corrections listed in "
+    "OWNER_CHOICES. Company selection, the screen, the metric scope, the labels and the analysis metrics are unchanged."
 )
 _EXPOSURE_ATTESTATION = (
     "Before this freeze, no process fetched, read or inspected, for any of the 18 eligible companies (the 10 "
     "VALIDATION and the 8 reserve companies): any target-period document body or results release; any price, return "
     "or outcome; or any pre-window release. Inspected for -004: SEC EDGAR metadata, 8-K documents and exhibit bodies "
     "of the ten excluded Corpus V1 companies only (DEVELOPMENT data), plus the -003 inputs (the 18 identities, the "
-    "VALIDATION issuers' CIK rows, NYSE's holiday page)."
+    "VALIDATION issuers' CIK rows, NYSE's holiday page). To verify the price provider's split-event format, the "
+    "chart responses of one excluded company (WMT) were inspected on 2026-10-05; no price of any eligible company or "
+    "of the market benchmark was requested."
 )
 
 
@@ -288,6 +322,24 @@ def acquisition_plans() -> dict[str, AcquisitionPlan]:
                                 window_end=record.reporting_window_end)
         for ticker, (cik, _) in sorted(VALIDATION_ISSUERS.items())
     }
+
+
+def price_plan() -> PrimaryPricePlan:
+    """The frozen primary price plan (P1, P4): the VALIDATION companies in
+    sorted order, then SPY, each under its frozen ticker, over the one window
+    derived from the frozen reporting window and the frozen NYSE calendar."""
+    record = preregistration_004()
+    validation = tuple(sorted(selection_draw_004().validation_selected_company_ids))
+    if set(validation) != set(VALIDATION_ISSUERS):
+        raise ValueError("the drawn VALIDATION companies differ from the frozen VALIDATION issuers")
+    securities = (*validation, MARKET_BENCHMARK_SECURITY_ID)
+    if set(PRICE_TICKERS) != set(securities):
+        raise ValueError("the frozen ticker mapping does not name exactly the frozen price securities")
+    window = derive_price_window(
+        window_start=record.reporting_window_start, window_end=record.reporting_window_end,
+        calendar=nyse_calendar.nyse_trading_calendar(), horizon_sessions=OUTCOME_HORIZON_SESSIONS,
+    )
+    return PrimaryPricePlan(securities=securities, tickers=tuple((s, PRICE_TICKERS[s]) for s in securities), window=window)
 
 
 def _plain(value: Any) -> Any:
@@ -473,6 +525,40 @@ def frozen_protocol_004() -> dict:
                       "and its blob published to the durable store before use; every observation derived from a capture "
                       "retrieved after the lock with ingested_at = its retrieval time; the repricing engine serves only "
                       "the bundle's sealed observations; split-history rule unchanged; never backfilled",
+            "price_plan": price_plan().to_json_dict(),
+            "price_boundary_decision": "P1-P5 directed by the repository owner (hemu9) on 2026-10-05, in session: freeze "
+                                       "the security universe and ticker mapping, capture each security once per label "
+                                       "lock, derive every capture from the published price stream, freeze the request "
+                                       "window, and derive split history from captured provider evidence, failing closed",
+            "price_securities": "exactly the frozen VALIDATION companies (company_id == security_id), in sorted order, "
+                                "then the market benchmark SPY; each under its frozen ticker (PRICE_TICKERS); no ticker is "
+                                "ever supplied by a caller",
+            "price_window": "one request window for every security: from the session immediately preceding the first "
+                            "session closing at or after reporting_window_start (the earliest possible event session) "
+                            f"through session S+{OUTCOME_HORIZON_SESSIONS} after the first session closing at or after "
+                            "reporting_window_end (the latest possible event session), on the frozen NYSE calendar; "
+                            "period1 = 00:00 America/New_York on the first session, period2 = 00:00 America/New_York on "
+                            "the day after the last; never caller-supplied",
+            "price_capture": "one global label lock per preregistration, recorded and published before any price request; "
+                             "per security, exactly one PRICE_SERIES attempt and then exactly one SPLIT_HISTORY attempt "
+                             "under that lock, each recorded and published before its request; a second attempt is "
+                             "refused; a failed, interrupted or unusable attempt is kept as that security's explicit "
+                             "failure and never re-sampled",
+            "price_bundle": "built only by primary_price_bundle from the binding's published price stream: no caller "
+                            "captures, pairings, split decisions, calendar or methodology version; every record must "
+                            "belong to the frozen plan, every member's two attempts must be closed, and every member's "
+                            "status (failures included) is recorded in the bundle; methodology "
+                            f"{PRIMARY_METHODOLOGY_VERSION} and the frozen NYSE calendar; outcomes use the bundle's own "
+                            "calendar",
+            "split_history": "derived, never supplied: a bar is backdated to its session close only if the security's own "
+                             "SPLIT_HISTORY capture (the provider's events=split chart for the security's ticker from "
+                             f"period1 through period2={SPLIT_HISTORY_PERIOD2}, i.e. its latest session), retrieved at or "
+                             "after the price capture, is one well-formed result for that ticker whose bars start no "
+                             "later than the price series and reach the last session closed before the price capture, "
+                             "and lists no split; otherwise every bar of that security is only available from its "
+                             "ingestion (fail closed). The provider reports a split in the requested range under "
+                             "events.splits and omits the key otherwise (checked on 2026-10-05 on WMT, an excluded "
+                             "DEVELOPMENT company: its 2024-02-26 3:1 split is reported)",
         },
         "labels": {
             "label_schema_id": LABEL_SCHEMA_ID, "primary_labeller_id": choices.primary_labeller_id,

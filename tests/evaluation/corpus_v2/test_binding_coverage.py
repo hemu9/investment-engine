@@ -54,6 +54,8 @@ NOT_ARTIFACTS = {
     "TransportResponse": "transport value", "PriceObservationRef": "recorded inside a bound PriceAcquisitionBundle",
     "DurableRecordDestination": "frozen owner choice covered by H", "OwnerChoices": "frozen owner choice covered by H",
     "AcquiredDocument": "recorded inside a bound, issued AcquiredCase",
+    "PrimaryPricePlan": "frozen plan value covered by H", "PriceWindow": "frozen plan value covered by H",
+    "PriceSecurityStatus": "recorded inside a bound PriceAcquisitionBundle",
 }
 
 

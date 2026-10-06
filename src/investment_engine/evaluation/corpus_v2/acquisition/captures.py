@@ -66,6 +66,7 @@ class CaptureKind(Enum):
     EDGAR_PRIMARY_DOCUMENT = "EDGAR_PRIMARY_DOCUMENT"
     EDGAR_EXHIBIT_BODY = "EDGAR_EXHIBIT_BODY"
     PRICE_SERIES = "PRICE_SERIES"
+    SPLIT_HISTORY = "SPLIT_HISTORY"
 
 
 @dataclass(frozen=True)
@@ -122,7 +123,7 @@ def frozen_transport(source: TransportSource) -> HttpTransport:
 
 
 def _frozen_source(kind: CaptureKind) -> TransportSource:
-    return TransportSource.PRICES if kind is CaptureKind.PRICE_SERIES else TransportSource.SEC
+    return TransportSource.PRICES if kind in (CaptureKind.PRICE_SERIES, CaptureKind.SPLIT_HISTORY) else TransportSource.SEC
 
 
 def acquisition_stream(binding: PreregistrationBinding, company_id: str) -> str:

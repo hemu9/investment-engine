@@ -86,6 +86,29 @@ class VerifiedPrimary:
         return self.git.durable_store(name, isolated=True)
 
 
+class NeverPublishes:
+    """A publisher whose remote holds nothing: a store that is never durable in fact."""
+
+    def sync(self):
+        pass
+
+    def publish(self, message):
+        pass
+
+    def published_bytes(self, relative):
+        return None
+
+
+class HidePublished(NeverPublishes):
+    """A view of a durable store whose remote lacks the paths `hidden` selects."""
+
+    def __init__(self, published, hidden) -> None:
+        self.published, self.hidden = published, hidden
+
+    def published_bytes(self, relative):
+        return None if self.hidden(relative) else self.published.published_bytes(relative)
+
+
 class _FakeHttpResponse:
     def __init__(self, status: int, headers: dict, body: bytes) -> None:
         self.status, self._headers, self._body = status, headers, body

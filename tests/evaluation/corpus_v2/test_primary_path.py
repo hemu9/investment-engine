@@ -1,5 +1,6 @@
-"""Adversarial regressions for the -004 primary path (F8-F11), under a
-genuinely verified primary binding (`primary_fixtures.VerifiedPrimary`).
+"""Adversarial regressions for the -004 primary path (F8, F9, F11), under a
+genuinely verified primary binding (`primary_fixtures.VerifiedPrimary`). The
+price boundary (F10, P1-P5) is in `test_primary_prices.py`.
 
 Only the network is faked: the HTTP layer under the frozen `HttpTransport`,
 and the SDK client inside the frozen `AnthropicMessagesProvider`. One test
@@ -40,7 +41,7 @@ from investment_engine.evaluation.corpus_v2.acquisition.collector import (
     record_slots,
 )
 from investment_engine.evaluation.corpus_v2.acquisition.text import CONVERTER_ID, html_to_text
-from investment_engine.evaluation.corpus_v2.acquisition.transport import PRICE_USER_AGENT, SEC_USER_AGENT, HttpTransport, TransportResponse
+from investment_engine.evaluation.corpus_v2.acquisition.transport import SEC_USER_AGENT, HttpTransport
 from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, verified_runtime
 from investment_engine.evaluation.corpus_v2.cases import CaseDocument, record_case_run, run_corpus_v2_case_engine
 from investment_engine.evaluation.corpus_v2.extraction import (
@@ -58,16 +59,19 @@ from investment_engine.evaluation.corpus_v2.extraction import (
     primary_extraction_stream,
     read_terminal_extraction,
 )
-from investment_engine.evaluation.corpus_v2.labels import LabelLedger
-from investment_engine.evaluation.corpus_v2.nyse_calendar import nyse_trading_calendar
-from investment_engine.evaluation.corpus_v2.prices import bundle_from_captures, capture_price_series, price_stream
 from investment_engine.evaluation.corpus_v2.primary_case import run_primary_case
 from investment_engine.evaluation.corpus_v2.records import RecordStore
 from investment_engine.evaluation.corpus_v2.screening import ScreenDisposition, screen_candidate
 
 from tests.evaluation.corpus_v2.acquisition_fixtures import CIK, FakeEdgarTransport, Filing
 from tests.evaluation.corpus_v2.fixtures import BINDING, comparable_sales_item, utc
-from tests.evaluation.corpus_v2.primary_fixtures import T4, VerifiedPrimary, frozen_provider_stub, network
+from tests.evaluation.corpus_v2.primary_fixtures import (
+    T4,
+    HidePublished,
+    VerifiedPrimary,
+    frozen_provider_stub,
+    network,
+)
 
 DOCUMENT = "ACME REPORTS THIRD QUARTER RESULTS. Comparable sales increased 3.8% in the quarter."
 WINDOW_START = utc(2025, 10, 5, 12)
@@ -111,27 +115,6 @@ class Impostor:
             "content": [{"type": "text", "text": json.dumps({"developments": items_for(request.user_text)})}],
             "usage": {"input_tokens": 1, "output_tokens": 1},
         })
-
-
-class NeverPublishes:
-    def sync(self):
-        pass
-
-    def publish(self, message):
-        pass
-
-    def published_bytes(self, relative):
-        return None
-
-
-class HidePublished(NeverPublishes):
-    """A view of a durable store whose remote lacks the paths `hidden` selects."""
-
-    def __init__(self, published, hidden) -> None:
-        self.published, self.hidden = published, hidden
-
-    def published_bytes(self, relative):
-        return None if self.hidden(relative) else self.published.published_bytes(relative)
 
 
 class _PrimaryTest(unittest.TestCase):
@@ -450,54 +433,6 @@ class F9AcquiredDocumentTests(_PrimaryCollection):
                     store.publish("forged body")
                 with self.assertRaisesRegex(AcquisitionChainError, reason):
                     acquired_case_documents(binding=self.binding, store=store, company_id="ACME", slot_number=1)
-
-
-class F10DurablePriceTests(_PrimaryTest):
-    def _lock(self):
-        ledger = LabelLedger(self.binding, primary_labeller_id="hemu9")
-        return ledger.lock(utc(2026, 10, 1))
-
-    def _prices(self, url):
-        timestamps = [int(dt.datetime(2026, 9, d, 14, 30, tzinfo=dt.timezone.utc).timestamp()) for d in (28, 29, 30)]
-        base = 500.0 if "/SPY?" in url else 100.0
-        body = json.dumps({"chart": {"result": [{"timestamp": timestamps, "indicators": {"quote": [{"close": [base, base + 1, base + 2]}]}}],
-                                     "error": None}}).encode()
-        return TransportResponse(url=url, status=200, headers=(("content-type", "application/json"),), body=body,
-                                 retrieved_at=dt.datetime.now(dt.timezone.utc))
-
-    def test_a_published_post_lock_capture_through_the_frozen_transport_forms_a_bundle(self):
-        lock, store = self._lock(), self.primary.durable_store("prices-published")
-        with network(self._prices) as requested:
-            records = [(s, capture_price_series(binding=self.binding, label_lock=lock, store=store, security_id=s, ticker=s,
-                                                period1=1, period2=2)) for s in ("ACME", "SPY")]
-        self.assertTrue(all(agent == PRICE_USER_AGENT for _, agent in requested))
-        bundle = bundle_from_captures(binding=self.binding, label_lock=lock, store=store, captures=records,
-                                      split_history_verified={"ACME": True, "SPY": True}, calendar=nyse_trading_calendar())
-        self.assertEqual(len(bundle.observations), 6)
-        self.assertTrue(all(r.payload["transport_manifest_sha256"] == self.binding.transport_identity for _, r in records))
-
-    def test_a_local_post_lock_capture_is_refused_for_primary_results(self):
-        lock = self._lock()
-        with tempfile.TemporaryDirectory() as directory, self.assertRaisesRegex(ValueError, "durable"):
-            capture_price_series(binding=self.binding, label_lock=lock, store=RecordStore(Path(directory)), security_id="ACME",
-                                 ticker="ACME", period1=1, period2=2)
-        local = RecordStore(self.primary.durable_store("prices-local").root, publisher=NeverPublishes())
-        with network(self._prices), self.assertRaisesRegex(ValueError, "not durably published"):
-            capture_price_series(binding=self.binding, label_lock=lock, store=local, security_id="ACME", ticker="ACME", period1=1, period2=2)
-        record = local.records(price_stream(self.binding, lock))[-1]
-        self.assertGreater(dt.datetime.fromisoformat(record.payload["retrieved_at"]), lock.locked_at)  # after the lock, yet local
-        with self.assertRaisesRegex(ValueError, "not durably published"):
-            bundle_from_captures(binding=self.binding, label_lock=lock, store=local, captures=[("ACME", record)],
-                                 split_history_verified={"ACME": True}, calendar=nyse_trading_calendar())
-        with tempfile.TemporaryDirectory() as directory, self.assertRaisesRegex(ValueError, "durable"):
-            bundle_from_captures(binding=self.binding, label_lock=lock, store=RecordStore(Path(directory)), captures=[("ACME", record)],
-                                 split_history_verified={"ACME": True}, calendar=nyse_trading_calendar())
-
-    def test_a_primary_price_capture_takes_no_caller_transport(self):
-        lock = self._lock()
-        with self.assertRaisesRegex(ValueError, "frozen transport"):
-            capture_price_series(binding=self.binding, label_lock=lock, store=self.primary.durable_store("prices-x"),
-                                 security_id="ACME", ticker="ACME", period1=1, period2=2, transport=HttpTransport())
 
 
 class F11FrozenTransportTests(_PrimaryCollection):
