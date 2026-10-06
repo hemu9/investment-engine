@@ -98,7 +98,7 @@ from investment_engine.evaluation.corpus_v2.availability import (
     representation_latest,
     select_baselines,
 )
-from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding
+from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding, require_primary_store
 from investment_engine.evaluation.corpus_v2.cases import CaseDocument
 from investment_engine.evaluation.corpus_v2.records import RecordStore, StoredRecord
 from investment_engine.point_in_time.temporal import require_timezone_aware
@@ -318,6 +318,7 @@ def _require_published(store: RecordStore, record: StoredRecord) -> None:
 def capture_metadata(*, binding: PreregistrationBinding, plan: AcquisitionPlan, store: RecordStore, transport=None) -> StoredRecord:
     """Returns the SUBMISSIONS_VIEW record of this run."""
     require_binding("capture_metadata", binding)
+    require_primary_store("capture_metadata", binding, store)
     _require_frozen_plan(binding, plan)
     transport = _resolve_transport(binding, transport)
     stream = acquisition_stream(binding, plan.company_id)
@@ -412,6 +413,7 @@ def record_slots(
     *, binding: PreregistrationBinding, plan: AcquisitionPlan, store: RecordStore, recorded_at: dt.datetime,
 ) -> tuple[StoredRecord, ...]:
     require_binding("record_slots", binding)
+    require_primary_store("record_slots", binding, store)
     _require_frozen_plan(binding, plan)
     stream = acquisition_stream(binding, plan.company_id)
     with store.lease(stream):
@@ -455,6 +457,7 @@ def record_baseline_selection(
     *, binding: PreregistrationBinding, plan: AcquisitionPlan, store: RecordStore, slot_number: int,
 ) -> StoredRecord:
     require_binding("record_baseline_selection", binding)
+    require_primary_store("record_baseline_selection", binding, store)
     _require_frozen_plan(binding, plan)
     stream = acquisition_stream(binding, plan.company_id)
     with store.lease(stream):
@@ -496,6 +499,7 @@ def _representation(announcement: Announcement, representation_id: str) -> Annou
 
 def capture_bodies(*, binding: PreregistrationBinding, plan: AcquisitionPlan, store: RecordStore, transport=None) -> tuple[StoredRecord, ...]:
     require_binding("capture_bodies", binding)
+    require_primary_store("capture_bodies", binding, store)
     _require_frozen_plan(binding, plan)
     transport = _resolve_transport(binding, transport)
     stream = acquisition_stream(binding, plan.company_id)
@@ -542,6 +546,8 @@ def record_unavailability(
 ) -> SlotUnavailability:
     """A data-quality fact with its evidence, recorded when it occurs. The slot
     is never refilled."""
+    require_binding("record_unavailability", binding)
+    require_primary_store("record_unavailability", binding, store)
     stream = acquisition_stream(binding, company_id)
     unavailability = SlotUnavailability(binding, company_id, slot_number, reason, evidence, recorded_at)
     with store.lease(stream):
@@ -732,8 +738,8 @@ def acquired_case_documents(
     body is still missing."""
     require_binding("acquired_case_documents", binding)
     plan = None
+    require_primary_store("acquired_case_documents", binding, store)
     if binding.is_primary:
-        _check(store.durable, "a primary case reads acquisition records only from the durable record store")
         try:
             plan = frozen_acquisition_plan(binding, company_id)
         except ValueError as exc:

@@ -44,7 +44,7 @@ from investment_engine.evaluation.corpus_v2.records import ConcurrentWriterError
 
 from tests.evaluation.corpus_v2.fixtures import BINDING, utc
 from tests.evaluation.corpus_v2.git_fixtures import BRANCH
-from tests.evaluation.corpus_v2.primary_fixtures import T4, HidePublished, NeverPublishes, VerifiedPrimary, network
+from tests.evaluation.corpus_v2.primary_fixtures import T4, NeverPublishes, VerifiedPrimary, hidden_remote_view, network
 
 LOCKED_AT = utc(2026, 10, 1)
 _BARS = (dt.date(2026, 9, 21), dt.date(2026, 9, 22), dt.date(2026, 9, 23), dt.date(2026, 9, 24), dt.date(2026, 9, 25),
@@ -247,8 +247,7 @@ class FrozenPriceSetTests(_PrimaryPrices):
             ("the captured bytes", lambda rel: rel.startswith("blobs/"), "bytes of capture .* are not durably published"),
             ("the label lock", lambda rel: "label-lock" in rel, "recorded label lock is not durably published"),
         ):
-            with self.subTest(hidden=name):
-                view = RecordStore(store.root, publisher=HidePublished(store._publisher, hidden))
+            with self.subTest(hidden=name), hidden_remote_view(store, hidden) as view:
                 with self.assertRaisesRegex(ValueError, reason):
                     primary_price_bundle(binding=self.binding, label_lock=self.lock, store=view)
 
@@ -409,10 +408,9 @@ class FailurePreservationTests(_PrimaryPrices):
         self.assertTrue(failed.payload["reason"].startswith("INTERRUPTED"))
 
     def test_another_hosts_open_attempt_stops_until_declared(self):
-        remote = self.primary.git.root / f"remote-{self._testMethodName}.git"
-        subprocess.run(["git", "init", "-q", "--bare", "-b", BRANCH, str(remote)], check=True)
-        first, second = (RecordStore(path, publisher=GitPublisher(path, branch=BRANCH))
-                         for path in (self.primary.git.clone(f"{self._testMethodName}-{h}", remote=remote) for h in ("a", "b")))
+        # Two hosts: two clones of the one canonical records repository.
+        first = self.primary.durable_store(f"{self._testMethodName}-a")
+        second = self.primary.durable_store(f"{self._testMethodName}-b", fresh=False)
         self.locked_store(first)
         with network(PriceProvider(self.calendar)) as requested:
             with self.assertRaises(ConcurrentWriterError):
@@ -476,6 +474,7 @@ class DurablePriceTests(_PrimaryPrices):
     """F10/F11: a local, unpublished or non-frozen-transport capture never serves primary results."""
 
     def test_a_local_post_lock_capture_is_refused_for_primary_results(self):
+        self.primary.new_study(self._testMethodName)  # a frozen destination exists; the local store is not a clone of it
         with tempfile.TemporaryDirectory() as directory:
             local = RecordStore(Path(directory))
             for call in (lambda: record_primary_label_lock(binding=self.binding, label_lock=self.lock, store=local),
@@ -484,7 +483,7 @@ class DurablePriceTests(_PrimaryPrices):
                 with self.subTest(), self.assertRaisesRegex(ValueError, "durable"):
                     call()
         never = RecordStore(self.store("never-published").root, publisher=NeverPublishes())
-        with network(PriceProvider(self.calendar)) as requested, self.assertRaisesRegex(ValueError, "not durably published"):
+        with network(PriceProvider(self.calendar)) as requested, self.assertRaisesRegex(ValueError, "destination cannot be established"):
             acquire_primary_prices(binding=self.binding, label_lock=self.lock, store=never)
         self.assertEqual(requested, [])
 

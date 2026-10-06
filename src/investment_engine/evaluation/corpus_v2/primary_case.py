@@ -10,7 +10,9 @@ processing time. It:
 4. replays the engine at the slot's own cutoff, with the actual processing
    time (the real UTC clock) as ingestion and recording time.
 
-Arbitrary caller text, a hand-built document or a fake provider's extraction
+Both stores must be clones of the frozen records repository and branch
+(`binding.require_primary_store`). Arbitrary caller text, a hand-built
+document, a fake provider's extraction, or records from another remote
 therefore cannot enter a primary case. `cases.record_case_run` then records
 the run only under its acquired case's slot and announcement."""
 
@@ -20,7 +22,12 @@ import datetime as dt
 
 from investment_engine.evaluation.corpus_v2 import cases
 from investment_engine.evaluation.corpus_v2.acquisition.collector import acquired_case_documents
-from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding, verified_runtime
+from investment_engine.evaluation.corpus_v2.binding import (
+    PreregistrationBinding,
+    require_binding,
+    require_primary_store,
+    verified_runtime,
+)
 from investment_engine.evaluation.corpus_v2.records import RecordStore
 from investment_engine.evaluation.historical_case import CaseEvidenceProvenance, EvaluationPartition
 
@@ -39,6 +46,8 @@ def run_primary_case(
     if not binding.is_primary:
         raise ValueError("run_primary_case runs only primary cases; use run_corpus_v2_case_engine otherwise")
     verified_runtime(binding)
+    require_primary_store("run_primary_case (acquisition store)", binding, acquisition_store)
+    require_primary_store("run_primary_case (extraction store)", binding, extraction_store)
     acquired = acquired_case_documents(binding=binding, store=acquisition_store, company_id=company_id, slot_number=slot_number)
     return cases._run_engine(
         binding=binding, case_id=primary_case_id(binding, company_id, slot_number), company_id=company_id,

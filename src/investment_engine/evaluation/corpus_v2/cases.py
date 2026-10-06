@@ -38,7 +38,12 @@ from dataclasses import dataclass, field
 from typing import Optional, Sequence
 
 from investment_engine.change_discovery.change_candidate import ChangeCandidateRepository
-from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding, require_runtime
+from investment_engine.evaluation.corpus_v2.binding import (
+    PreregistrationBinding,
+    require_binding,
+    require_primary_store,
+    require_runtime,
+)
 from investment_engine.evaluation.corpus_v2.engine_repositories import fresh_engine_repositories
 from investment_engine.evaluation.corpus_v2.extraction import (
     EXTRACTION_PROMPT_003,
@@ -183,6 +188,8 @@ def _run_engine(
     require_timezone_aware("processed_at", processed_at)
     if binding.is_primary:
         from investment_engine.evaluation.corpus_v2.acquisition.collector import AcquiredCase
+
+        require_primary_store("primary case engine", binding, extraction_store)
 
         if not isinstance(acquired, AcquiredCase) or acquired.binding != binding or acquired.company_id != company_id:
             raise ValueError("a primary case is built only from its own issued acquired case")

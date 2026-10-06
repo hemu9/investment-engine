@@ -18,7 +18,8 @@ may use: a primary binding must have been verified by `binding_for`.
 **Primary captures (F11).** Under a primary binding there are three more
 requirements:
 
-- the store must be durable;
+- the store must be a clone of the frozen records repository and branch
+  (`binding.require_primary_store`);
 - no transport may be supplied: `capture` itself uses the frozen
   `HttpTransport` for the capture kind (`frozen_transport`), with its frozen
   user agent, rate limit and clock, so no caller-configured instance can
@@ -38,7 +39,7 @@ from enum import Enum
 from typing import Any, Mapping, Optional
 
 from investment_engine.evaluation.corpus_v2.acquisition.transport import PRICE_USER_AGENT, SEC_USER_AGENT, HttpTransport
-from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding
+from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding, require_primary_store
 from investment_engine.evaluation.corpus_v2.records import RecordStore, StoredRecord, protect_stream_prefix
 from investment_engine.evaluation.corpus_v2.runtime import TRANSPORT_COMPONENT_ID, transport_manifest
 
@@ -150,8 +151,7 @@ def capture(
     transport for `kind` is used. Otherwise the caller's transport is used."""
     require_binding("capture", binding)
     if binding.is_primary:
-        if not store.durable:
-            raise ValueError("a primary capture is recorded only in the durable record store")
+        require_primary_store("capture", binding, store)
         if transport is not None:
             raise ValueError("a primary capture uses only the frozen HttpTransport, built here; no transport may be supplied")
         identity = transport_manifest().sha256

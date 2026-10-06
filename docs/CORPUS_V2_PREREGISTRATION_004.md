@@ -44,7 +44,7 @@ An independent code review found trust-boundary gaps in -003's *implementation*.
 
 ## 3. The trust-boundary corrections (F1–F11)
 
-The price boundary (P1–P5) follows in section 4.
+The price boundary (P1–P5) follows in section 4, and the canonical record store in section 5.
 
 | # | Failure path in -003 | Correction in -004 |
 |---|---|---|
@@ -201,7 +201,54 @@ The provider lists every split in a requested range under `events.splits` and om
 - frozen calendar;
 - frozen transport.
 
-## 5. The acquisition boundary (F1)
+## 5. One canonical record store (owner-approved 2026-10-05)
+
+The study has one durable record history: the frozen owner choice, `https://github.com/hemu9/investment-engine-corpus-v2-records.git` on branch `study-records`.
+
+Before this change, "durable" only meant "has some git publisher". Every per-study rule could therefore restart in another remote or branch, including copies of the real records:
+
+- each extraction's attempt budget (F4);
+- one acquisition history (F9);
+- one label lock, and one capture per security (P2).
+
+Now `records.require_primary_record_destination`, called through `binding.require_primary_store`, refuses a store unless all of these hold:
+
+- **the frozen code:** the store is exactly the frozen `RecordStore` class, and its publisher exactly the frozen `GitPublisher` class, so the destination is read from Git by frozen code and never reported by a caller's object;
+- **one clone:** the store and its publisher work on the same clone, so every record written is the one published;
+- **fetch:** every effective fetch URL of its publisher's remote is the frozen repository;
+- **push:** every effective push URL is the frozen repository. Git itself expands `insteadOf`, `pushInsteadOf` and `pushurl`, so a rewritten or redirected destination is seen as it really is;
+- **refspec:** its remote-tracking refspec is Git's default, so the "published" view is the remote's own branch;
+- **branch:** its publisher branch is `study-records`.
+
+Credentials are stripped before comparison and never shown in a refusal. For a network URL, a trailing `/` and one trailing `.git` are ignored. Scheme, host, port, owner and repository name must match exactly. An SSH remote is therefore refused, because an SSH host alias can point anywhere: use HTTPS with a credential helper.
+
+A merely local store, or a publisher whose destination cannot be established, is refused (fail closed).
+
+**Where it is enforced.** Every primary entry point checks it before any read or write:
+
+- every acquisition step, and the primary `capture` itself;
+- `acquired_case_documents`;
+- `primary_extract_document`, `derive_validated_extraction`, `read_terminal_extraction` and `declare_attempt_abandoned`;
+- `run_primary_case`, for both its acquisition store and its extraction store, and the primary case engine;
+- the label lock and every price capture;
+- `acquire_primary_prices`, `declare_price_attempt_interrupted` and `primary_price_bundle`.
+
+Any number of clones and hosts of the one repository work normally and coordinate through it.
+
+**Validation.** `test_primary_destination.py` runs against the real frozen destination (configuration only) and against a local stand-in for it. It shows:
+
+- the frozen repository and branch are accepted, with or without `.git`, a trailing slash, or credentials;
+- a second clone works and sees the first clone's records;
+- another repository, owner, host or scheme is refused, as are SSH, another port, another branch, another push URL, `insteadOf`/`pushInsteadOf` rewriting, a second fetch or push URL, and a remapped refspec;
+- a stand-in publisher or store that only claims the frozen destination is refused, and so is a store paired with another clone's publisher; neither can take a provider call;
+- copied identical records in another remote are refused;
+- extraction cannot restart its budget elsewhere: 3 attempts are used in the canonical repository, the other remote makes 0 calls, and the canonical repository still replays its terminal;
+- price acquisition cannot obtain a second capture through another remote, branch or push URL, and nothing is ever pushed to the other remote;
+- acquisition and case processing cannot mix in records from another remote.
+
+Disabling any one part of the guard makes its test fail; all 16 mutations were caught.
+
+## 6. The acquisition boundary (F1)
 
 **It may fetch only:**
 
@@ -230,7 +277,7 @@ It never fetches a price, an outcome or an IR page, never selects by body conten
 - every announcement re-derives from its own captures;
 - every acquisition record lives in its binding's namespace, `acquisition/<preregistration id>/<company>`, and records that binding.
 
-## 6. DEVELOPMENT acceptance (excluded companies only)
+## 7. DEVELOPMENT acceptance (excluded companies only)
 
 **Acquisition**, live SEC EDGAR, the 10 Corpus V1 companies, window 2026-01-01 to 2026-06-01:
 
@@ -254,9 +301,9 @@ The summary reports each identity's whole recorded attempt history, not only the
 
 The summary is frozen by hash: `development_acceptance_004.json`.
 
-## 7. Freeze procedure (not yet performed)
+## 8. Freeze procedure (not yet performed)
 
-1. Create the private records repo, and initialize branch `study-records` with `init_records_repository`.
+1. Create the private records repo, and initialize branch `study-records` with `init_records_repository`, using exactly `https://github.com/hemu9/investment-engine-corpus-v2-records.git`. Use a credential helper for authentication, not SSH. A global Git `insteadOf` rule that rewrites GitHub HTTPS URLs to SSH must not apply to the records clone: Git reports the rewritten URL, which is refused. Every collection clone, on any host, is a clone of that repository and branch.
 2. Declare `T₄` in `preregistration_004.py`. Freeze commit `S`, push, open the PR, and capture the server-side timestamps (each ≤ `T₄`).
 3. Merge to master. On master, verify `H`, the processing identity and the transport identity.
 4. In a ledger-only PR, append:

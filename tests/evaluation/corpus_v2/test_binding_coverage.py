@@ -56,6 +56,7 @@ NOT_ARTIFACTS = {
     "AcquiredDocument": "recorded inside a bound, issued AcquiredCase",
     "PrimaryPricePlan": "frozen plan value covered by H", "PriceWindow": "frozen plan value covered by H",
     "PriceSecurityStatus": "recorded inside a bound PriceAcquisitionBundle",
+    "RecordDestination": "store destination value",
 }
 
 

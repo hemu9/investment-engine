@@ -21,7 +21,14 @@ ledger, the content hash and the running implementation before registering
 the binding here. A hand-built binding that merely carries the primary id is
 refused. Bindings with other ids (tests, DEVELOPMENT) remain usable, but
 they can never pass as primary results, because the primary analysis
-requires the primary binding on every input."""
+requires the primary binding on every input.
+
+**One canonical record store.** Every primary entry point also calls
+`require_primary_store`. The store it reads or writes must be a clone and
+publisher of the frozen records repository and branch (the owner's frozen
+choice, covered by `H`). The per-study rules (each extraction's attempt
+budget, one acquisition history, one label lock, one capture per security)
+therefore never restart in another remote or branch."""
 
 from __future__ import annotations
 
@@ -29,6 +36,7 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
+from investment_engine.evaluation.corpus_v2.records import RecordStore, require_primary_record_destination
 from investment_engine.evaluation.corpus_v2.runtime import RuntimeAttestation
 
 __all__ = [
@@ -37,6 +45,8 @@ __all__ = [
     "require_binding",
     "require_runtime",
     "verified_runtime",
+    "frozen_record_destination",
+    "require_primary_store",
 ]
 
 PRIMARY_PREREGISTRATION_IDS = frozenset({"CORPUS-V2-PREREGISTRATION-004"})
@@ -135,3 +145,25 @@ def require_runtime(artifact_name: str, binding: PreregistrationBinding, runtime
             f"{artifact_name} under a primary binding must record a runtime verified against its frozen processing and "
             "transport identities"
         )
+
+
+def frozen_record_destination(binding: PreregistrationBinding):
+    """The frozen durable record destination of a primary binding: the
+    owner-chosen records repository and branch, covered by `H`."""
+    from investment_engine.evaluation.corpus_v2 import preregistration_004
+
+    if not binding.is_primary or binding.preregistration_id != preregistration_004.PREREGISTRATION_ID:
+        raise ValueError(f"{binding.preregistration_id} has no frozen record destination")
+    return preregistration_004.OWNER_CHOICES.durable_record_destination
+
+
+def require_primary_store(artifact_name: str, binding: PreregistrationBinding, store: RecordStore) -> None:
+    """Under a primary binding, `store` must be a clone and publisher of the
+    frozen records repository and branch (`records.require_primary_record_destination`).
+    It does nothing under any other binding."""
+    if not binding.is_primary:
+        return
+    try:
+        require_primary_record_destination(store, frozen_record_destination(binding))
+    except ValueError as exc:
+        raise type(exc)(f"{artifact_name}: {exc}") from exc

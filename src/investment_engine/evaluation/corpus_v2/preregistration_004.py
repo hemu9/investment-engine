@@ -43,6 +43,9 @@ labels and the analysis metrics. It adds:
     NYSE calendar;
   - P5: split history derived from the provider's own split events, failing
     closed.
+- **One canonical record store (owner-approved 2026-10-05).** Every primary
+  entry point accepts only clones of the frozen records repository and
+  branch, so no per-study rule can restart in another remote.
 
 The owner-approved corrections (2026-10-03), made after the DEVELOPMENT
 acquisition evidence:
@@ -275,7 +278,9 @@ _AMENDMENT_REASON = (
     "acquisition was not tied to the prices used; F7, the runtime was not verified. A second review found that a "
     "primary extraction, case document, price capture or capture transport could still come from outside the frozen "
     "implementation (F8-F11), and that the caller still chose the price securities, tickers, request window, capture "
-    "pairing and split-history status, and could capture a security more than once (P1-P5). The DEVELOPMENT "
+    "pairing and split-history status, and could capture a security more than once (P1-P5), and that a primary "
+    "store could publish to any remote or branch, so every per-study rule could restart in another remote. The "
+    "DEVELOPMENT "
     "acquisition run then showed that a bare EX-99 release had no permitted copy and that the widest date-only lower "
     "bound made every outcome session ambiguous. The owner approved the three rule corrections listed in "
     "OWNER_CHOICES. Company selection, the screen, the metric scope, the labels and the analysis metrics are unchanged."
@@ -491,6 +496,16 @@ def frozen_protocol_004() -> dict:
             "canonical_forms": _plain(CANONICAL_FORMS),
         },
         "durable_records": _plain(dataclasses.asdict(choices.durable_record_destination)),
+        "durable_records_enforcement": "one canonical study history: every primary entry point (acquisition steps and "
+                                       "captures, extraction and its replay, run_primary_case for both stores, the label "
+                                       "lock, price acquisition and the price bundle) refuses a store unless it is the frozen "
+                                       "RecordStore with the frozen GitPublisher on the same clone, and every "
+                                       "effective fetch URL and every effective push URL of its publisher's remote is the "
+                                       "frozen repository (credentials stripped; for a network URL a trailing slash and one "
+                                       "trailing .git ignored; scheme, host, port, owner and name exact, so SSH is refused), "
+                                       "its remote-tracking refspec is Git's default, and its publisher branch is the frozen "
+                                       "branch; a store whose destination cannot be established is refused; any number of "
+                                       "clones and hosts of that one repository coordinate through it",
         "runtime": {
             "processing_component": f"{PROCESSING_COMPONENT_ID}: every file under src/investment_engine except byte-code "
                                     "caches, dotfiles, the freeze ledger and the transport",

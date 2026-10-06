@@ -8,6 +8,15 @@ therefore equal the real ones. It then writes a temporary freeze ledger with
 verified exactly as in production. Only T4 is patched, and only during
 issuance (it is otherwise undeclared).
 
+**The canonical record store.** Production accepts only clones of the frozen
+records repository on GitHub. Here each test study gets a local bare
+repository that stands in for it: `frozen_record_destination` is patched to
+name that repository and the frozen branch, and nothing else changes. Every
+other check of `require_primary_record_destination` runs as in production.
+`durable_store(name)` starts a new study, with its own canonical remote, so
+tests never see each other's records. `durable_store(name, fresh=False)` is
+another clone of the current study (another workstation or host).
+
 Network boundaries are faked at the lowest level only:
 
 - `urllib.request.urlopen` inside the frozen `HttpTransport`;
@@ -25,15 +34,17 @@ from contextlib import contextmanager
 from pathlib import Path
 from unittest import mock
 
+from investment_engine.evaluation.corpus_v2 import binding as binding_module
+from investment_engine.evaluation.corpus_v2 import records as records_module
 from investment_engine.evaluation.corpus_v2 import preregistration_003 as p3
 from investment_engine.evaluation.corpus_v2 import preregistration_004 as p4
 from investment_engine.evaluation.corpus_v2 import provider as provider_module
 from investment_engine.evaluation.corpus_v2.acquisition import transport as transport_module
 from investment_engine.evaluation.corpus_v2.extraction import EXTRACTOR_CONFIG_004
-from investment_engine.evaluation.corpus_v2.records import RecordStore
+from investment_engine.evaluation.corpus_v2.records import GitPublisher, RecordStore
 from investment_engine.evaluation.corpus_v2.runtime import PACKAGE_ROOT, processing_manifest, transport_manifest
 
-from tests.evaluation.corpus_v2.git_fixtures import IsolatedGit
+from tests.evaluation.corpus_v2.git_fixtures import BRANCH, IsolatedGit
 
 T4 = dt.datetime(2026, 10, 10, 12, tzinfo=dt.timezone.utc)
 
@@ -77,13 +88,39 @@ class VerifiedPrimary:
             self.content_hash = p4.content_hash_004()
             self.ledger = write_ledger(self.git.root, *freeze_entries(self.content_hash, self.processing, self.transport))
             self.binding = p4.binding_for(path=self.ledger, package_root=self.package, repository_root=self.repository)
+        self.canonical = None
+        self._destination = mock.patch.object(binding_module, "frozen_record_destination", self._frozen_destination)
+        self._destination.start()
         return self
 
     def __exit__(self, *exc) -> None:
+        self._destination.stop()
         self.git.__exit__(*exc)
 
-    def durable_store(self, name: str) -> RecordStore:
-        return self.git.durable_store(name, isolated=True)
+    def _frozen_destination(self, binding):
+        if self.canonical is None:
+            raise ValueError("this test study has no canonical records repository")
+        return p4.DurableRecordDestination(remote_url=str(self.canonical), branch=BRANCH, policy="test stand-in")
+
+    def bare_remote(self, name: str) -> Path:
+        remote = self.git.root / f"remote-{name}.git"
+        subprocess.run(["git", "init", "-q", "--bare", "-b", BRANCH, str(remote)], check=True)
+        return remote
+
+    def new_study(self, name: str) -> Path:
+        """A fresh canonical records repository: the frozen destination of a new, independent study."""
+        self.canonical = self.bare_remote(f"canonical-{name}")
+        return self.canonical
+
+    def clone(self, name: str, *, remote: Path, branch: str = BRANCH) -> RecordStore:
+        path = self.git.clone(name, remote=remote)
+        return RecordStore(path, publisher=GitPublisher(path, branch=branch))
+
+    def durable_store(self, name: str, *, fresh: bool = True) -> RecordStore:
+        """A clone of the canonical records repository; with `fresh`, of a new study's."""
+        if fresh or self.canonical is None:
+            self.new_study(name)
+        return self.clone(name, remote=self.canonical)
 
 
 class NeverPublishes:
@@ -100,13 +137,27 @@ class NeverPublishes:
 
 
 class HidePublished(NeverPublishes):
-    """A view of a durable store whose remote lacks the paths `hidden` selects."""
+    """A view of a durable store whose remote lacks the paths `hidden` selects.
+    It publishes to the same destination as the store it views."""
 
     def __init__(self, published, hidden) -> None:
         self.published, self.hidden = published, hidden
 
     def published_bytes(self, relative):
         return None if self.hidden(relative) else self.published.published_bytes(relative)
+
+    def destination(self):
+        return self.published.destination()
+
+
+@contextmanager
+def hidden_remote_view(store: RecordStore, hidden):
+    """A view of `store` whose remote lacks the paths `hidden` selects, to
+    test the publication checks. Only for that, the view's publisher (which
+    states the same destination as the store's frozen GitPublisher) is
+    accepted as a primary publisher while the context lasts."""
+    with mock.patch.object(records_module, "_FROZEN_PUBLISHER_TYPES", (GitPublisher, HidePublished)):
+        yield RecordStore(store.root, publisher=HidePublished(store._publisher, hidden))
 
 
 class _FakeHttpResponse:

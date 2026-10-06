@@ -67,7 +67,7 @@ from tests.evaluation.corpus_v2.acquisition_fixtures import CIK, FakeEdgarTransp
 from tests.evaluation.corpus_v2.fixtures import BINDING, comparable_sales_item, utc
 from tests.evaluation.corpus_v2.primary_fixtures import (
     T4,
-    HidePublished,
+    hidden_remote_view,
     VerifiedPrimary,
     frozen_provider_stub,
     network,
@@ -193,9 +193,8 @@ class F8FrozenProviderTests(_PrimaryTest):
         with frozen_provider_stub(items_for):
             primary_extract_document(binding=self.binding, document_text=DOCUMENT, store=self.store)
         for kind in ("TERMINAL", "ATTEMPT_FINISHED", "ATTEMPT_STARTED"):
-            with self.subTest(unpublished=kind):
-                view = RecordStore(self.store.root, publisher=HidePublished(self.store._publisher,
-                                                                           lambda rel, kind=kind: rel.endswith(f"-{kind}.json")))
+            with self.subTest(unpublished=kind), hidden_remote_view(
+                    self.store, lambda rel, kind=kind: rel.endswith(f"-{kind}.json")) as view:
                 with self.assertRaisesRegex(ValueError, "not published|not issued by primary_extract_document"):
                     derive_validated_extraction(store=view, document_version_id="DOC", document_text=DOCUMENT, binding=self.binding)
 
@@ -278,7 +277,8 @@ class _PrimaryCollection(_PrimaryTest):
         self.filings = past_filings()
         self.edgar = FakeEdgarTransport(self.filings, now=utc(2026, 10, 5))
         self.acquisition = self.primary.durable_store(f"acquisition-{self._testMethodName}")
-        self.extractions = self.primary.durable_store(f"extractions-{self._testMethodName}")
+        # The same study, so the same canonical records repository: another clone of it.
+        self.extractions = self.primary.durable_store(f"extractions-{self._testMethodName}", fresh=False)
         # The frozen plans name real companies; the invented ACME plan stands in for them here.
         self.enterContext(mock.patch.object(p4, "acquisition_plans", lambda: {"ACME": PLAN}))
 
@@ -391,8 +391,7 @@ class F9AcquiredDocumentTests(_PrimaryCollection):
     def test_an_unpublished_record_or_blob_breaks_the_chain(self):
         self.collect()
         for name, hidden in (("body capture", lambda rel: rel.endswith("BODY_CAPTURE.json")), ("blob", lambda rel: rel.startswith("blobs/"))):
-            with self.subTest(hidden=name):
-                view = RecordStore(self.acquisition.root, publisher=HidePublished(self.acquisition._publisher, hidden))
+            with self.subTest(hidden=name), hidden_remote_view(self.acquisition, hidden) as view:
                 with self.assertRaisesRegex(AcquisitionChainError, "not published"):
                     acquired_case_documents(binding=self.binding, store=view, company_id="ACME", slot_number=1)
 

@@ -94,7 +94,12 @@ from typing import Any, Callable, Mapping, Optional, Protocol, Sequence
 from investment_engine._immutable import canonical_hash
 from investment_engine.change_discovery.comparison_semantics import PeriodScope, ValueKind
 from investment_engine.change_discovery.enums import Direction
-from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding, verified_runtime
+from investment_engine.evaluation.corpus_v2.binding import (
+    PreregistrationBinding,
+    require_binding,
+    require_primary_store,
+    verified_runtime,
+)
 from investment_engine.evaluation.corpus_v2.records import (
     ConcurrentWriterError,
     PublicationError,
@@ -709,8 +714,7 @@ def primary_extract_document(*, binding: PreregistrationBinding, document_text: 
     if not binding.is_primary:
         raise ValueError("primary_extract_document issues only primary extractions; use extract_document otherwise")
     runtime = verified_runtime(binding)
-    if not store.durable:
-        raise ValueError("a primary extraction is recorded only in the durable record store")
+    require_primary_store("primary_extract_document", binding, store)
     from investment_engine.evaluation.corpus_v2 import provider as provider_module
 
     provider = provider_module._frozen_provider()
@@ -855,6 +859,8 @@ def declare_attempt_abandoned(
     if not operator.strip() or not evidence.strip():
         raise ValueError("an abandonment must name its operator and evidence")
     stream = _stream_for(identity, binding)
+    if binding is not None:
+        require_primary_store("declare_attempt_abandoned", binding, store)
     with store.lease(stream):
         store.sync()
         state = _stream_state(store.records(stream))
@@ -887,8 +893,11 @@ def read_terminal_extraction(
     """The verified terminal outcome of `identity`, or `None` if it has none:
     from the binding's primary namespace under a primary binding, otherwise
     from the shared namespace. The whole stream's hash chain and record
-    grammar are re-verified."""
+    grammar are re-verified. A primary binding reads only the frozen records
+    repository and branch."""
     stream = _stream_for(identity, binding)
+    if binding is not None:
+        require_primary_store("read_terminal_extraction", binding, store)
     records = store.records(stream)
     state = _stream_state(records)
     terminal = state.terminal
@@ -957,8 +966,7 @@ def derive_validated_extraction(
     if primary:
         if (prompt, config) != (EXTRACTION_PROMPT_003, EXTRACTOR_CONFIG_004):
             raise ValueError("a primary extraction is derived only under the frozen -004 prompt and extractor")
-        if not store.durable:
-            raise ValueError("a primary case reads extractions only from the durable record store")
+        require_primary_store("derive_validated_extraction", binding, store)
     doc_hash = content_sha256(document_text)
     identity = extraction_identity(document_content_sha256=doc_hash, prompt=prompt, config=config)
     stream = _stream_for(identity, binding)

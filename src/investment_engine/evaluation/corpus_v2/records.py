@@ -25,7 +25,28 @@ owner-chosen git remote:
 Because the remote ref only moves forward atomically, a writer whose push is
 rejected because another writer appended to the same stream drops (and
 quarantines locally) its unpublished records and stops. A store without a
-publisher is local only and can never serve a primary study."""
+publisher is local only and can never serve a primary study.
+
+**One canonical history (-004).** A primary study has exactly one durable
+record history: the frozen records repository and branch.
+`require_primary_record_destination` refuses any store that is not a clone
+and publisher of exactly that repository and branch. It checks:
+
+- every effective fetch URL and every effective push URL of the publisher's
+  remote, after Git's own `insteadOf`/`pushInsteadOf` rewriting;
+- Git's default remote-tracking refspec, so the published view is the
+  remote's own branch;
+- the publisher's branch.
+
+Credentials are stripped before comparison. For a network URL, a trailing
+`/` and one trailing `.git` are ignored. Nothing else is normalized, so
+another owner, repository, host, scheme (including SSH), branch or push
+destination is refused. So is a store whose destination cannot be
+established by the frozen code itself: the store and its publisher must be
+exactly the frozen `RecordStore` and `GitPublisher` classes, and the same
+clone. Any number of clones and hosts may share the canonical
+repository, which is how they coordinate; a second remote never restarts a
+study, even one holding copied records."""
 
 from __future__ import annotations
 
@@ -39,6 +60,7 @@ import re
 import shutil
 import subprocess
 import threading
+import urllib.parse
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -53,10 +75,14 @@ __all__ = [
     "RecordIntegrityError",
     "ConcurrentWriterError",
     "PublicationError",
+    "RecordDestinationError",
     "StoredRecord",
     "RecordStore",
+    "RecordDestination",
     "GitPublisher",
     "init_records_repository",
+    "canonical_repository_url",
+    "require_primary_record_destination",
 ]
 
 _STREAM = re.compile(r"[a-z0-9][a-z0-9_.\-]*(/[a-zA-Z0-9][a-zA-Z0-9_.\-]*)*")
@@ -78,6 +104,11 @@ class ConcurrentWriterError(RecordStoreError):
 
 class PublicationError(RecordStoreError):
     pass
+
+
+class RecordDestinationError(RecordStoreError, ValueError):
+    """A store that is not a clone and publisher of the frozen records
+    repository and branch, or whose destination cannot be established."""
 
 
 def _utc_now() -> dt.datetime:
@@ -335,6 +366,17 @@ class RecordStore:
         if self._publisher is not None:
             self._publisher.publish(message)
 
+    def destination(self) -> "RecordDestination":
+        """Where this store's records are published. Raises
+        RecordDestinationError for a local store, or for a publisher that
+        cannot state its destination."""
+        if self._publisher is None:
+            raise RecordDestinationError("a local store has no publication destination")
+        describe = getattr(self._publisher, "destination", None)
+        if describe is None:
+            raise RecordDestinationError("the store's publisher cannot state its publication destination")
+        return describe()
+
     def is_published(self, record: StoredRecord) -> bool:
         if self._publisher is None:
             return False
@@ -350,6 +392,123 @@ class RecordStore:
 
 
 _GITIGNORE = ".locks/\n"
+
+
+@dataclass(frozen=True)
+class RecordDestination:
+    """What a publisher actually fetches from and pushes to: its clone, its
+    remote's effective URLs, its remote-tracking refspecs and its branch."""
+
+    root: Path
+    remote: str
+    fetch_urls: tuple[str, ...]
+    push_urls: tuple[str, ...]
+    fetch_refspecs: tuple[str, ...]
+    branch: str
+
+
+_SCP_LIKE = re.compile(r"^(?:[^@/:]+@)?([^:/]+):(.+)$")
+
+
+def _canonical_path(path: str) -> str:
+    return "file://" + os.path.realpath(path).rstrip("/")
+
+
+def canonical_repository_url(url: str) -> str:
+    """A repository URL in comparable form, or ValueError. Credentials are
+    removed, scheme and host lowercased and, for a network URL, a trailing
+    `/` and one trailing `.git` dropped. A local repository compares by its
+    real directory. Nothing that can change which repository is meant is
+    normalized: scheme, host, port, owner and repository name are kept."""
+    url = (url or "").strip()
+    if not url:
+        raise ValueError("an empty repository URL")
+    if "://" in url:
+        parts = urllib.parse.urlsplit(url)
+        scheme = parts.scheme.lower()
+        if parts.query or parts.fragment:
+            raise ValueError("a repository URL has no query or fragment")
+        if scheme == "file":
+            if parts.netloc not in ("", "localhost"):
+                raise ValueError("a file URL names a local path")
+            return _canonical_path(urllib.parse.unquote(parts.path))
+        host = parts.hostname or ""
+        port = parts.port  # raises ValueError for an invalid port
+        path = parts.path.rstrip("/")
+        if path.endswith(".git"):
+            path = path[: -len(".git")].rstrip("/")
+        if not host or not path:
+            raise ValueError("a repository URL names its host and path")
+        return f"{scheme}://{host}{f':{port}' if port is not None else ''}{path}"
+    if url.startswith("/"):
+        return _canonical_path(url)
+    match = _SCP_LIKE.match(url)
+    if match is None:
+        raise ValueError("an unrecognized repository URL form")
+    host, path = match.group(1).lower(), match.group(2).rstrip("/")
+    if path.endswith(".git"):
+        path = path[: -len(".git")].rstrip("/")
+    return f"ssh://{host}/{path.lstrip('/')}"
+
+
+def _redacted(url: str) -> str:
+    """A URL safe to show: any credentials are removed."""
+    if "://" not in url:
+        return url.split("@", 1)[-1] if "@" in url.split(":", 1)[0] else url
+    parts = urllib.parse.urlsplit(url)
+    netloc = parts.netloc.rsplit("@", 1)[-1]
+    return urllib.parse.urlunsplit((parts.scheme, netloc, parts.path, parts.query, parts.fragment))
+
+
+def require_primary_record_destination(store: "RecordStore", frozen_destination) -> RecordDestination:
+    """Fails closed unless `store` is a clone and publisher of exactly the
+    frozen records repository and branch. `frozen_destination` names the
+    repository URL (`remote_url`) and branch (`branch`). Many clones and
+    hosts of that one repository are accepted; no other remote or branch,
+    and no store whose destination cannot be established."""
+    if type(store) is not RecordStore:
+        raise RecordDestinationError("a primary operation uses the frozen RecordStore itself, never a substitute")
+    if not store.durable:
+        raise RecordDestinationError(
+            "a primary operation needs a durable clone of the frozen records repository; this store is merely local"
+        )
+    if type(store._publisher) not in _FROZEN_PUBLISHER_TYPES:
+        raise RecordDestinationError(
+            "the store's publisher is not the frozen GitPublisher, so its publication destination cannot be established"
+        )
+    try:
+        destination = store.destination()
+    except Exception as exc:  # any failure to read the destination fails closed
+        raise RecordDestinationError(f"the store's publication destination cannot be established: {exc}") from exc
+    if Path(destination.root).resolve() != store.root:
+        raise RecordDestinationError("the store and its publisher are different clones; its records would never be published")
+    try:
+        expected = canonical_repository_url(frozen_destination.remote_url)
+    except ValueError as exc:
+        raise RecordDestinationError("the frozen record destination is not a valid repository URL") from exc
+
+    def frozen(url: str) -> bool:
+        try:
+            return canonical_repository_url(url) == expected
+        except ValueError:
+            return False
+
+    shown = _redacted(frozen_destination.remote_url)
+    for direction, urls in (("fetches from", destination.fetch_urls), ("pushes to", destination.push_urls)):
+        if not urls or not all(frozen(u) for u in urls):
+            raise RecordDestinationError(
+                f"the store {direction} {[_redacted(u) for u in urls]}, not only the frozen records repository {shown}"
+            )
+    if destination.fetch_refspecs != (f"+refs/heads/*:refs/remotes/{destination.remote}/*",):
+        raise RecordDestinationError(
+            f"the store's remote-tracking refspec {list(destination.fetch_refspecs)} is not Git's default; its published "
+            "view could be another branch"
+        )
+    if destination.branch != frozen_destination.branch:
+        raise RecordDestinationError(
+            f"the store publishes to branch {destination.branch!r}, not the frozen branch {frozen_destination.branch!r}"
+        )
+    return destination
 
 
 def init_records_repository(root: Path, *, remote_url: str, branch: str) -> None:
@@ -392,6 +551,21 @@ class GitPublisher:
     @property
     def remote_ref(self) -> str:
         return f"{self._remote}/{self._branch}"
+
+    def destination(self) -> RecordDestination:
+        """Every effective fetch and push URL of the publisher's remote (Git
+        expands `insteadOf`/`pushInsteadOf` and `pushurl` here), its
+        remote-tracking refspecs and its branch. Raises PublicationError if
+        Git cannot state them."""
+        def lines(*args: str) -> tuple[str, ...]:
+            return tuple(line for line in self._git(*args).stdout.splitlines() if line.strip())
+
+        refspecs = self._git("config", "--get-all", f"remote.{self._remote}.fetch", check=False).stdout.splitlines()
+        return RecordDestination(
+            root=self._root, remote=self._remote, fetch_urls=lines("remote", "get-url", "--all", self._remote),
+            push_urls=lines("remote", "get-url", "--push", "--all", self._remote),
+            fetch_refspecs=tuple(r for r in refspecs if r.strip()), branch=self._branch,
+        )
 
     def _git(self, *args: str, check: bool = True) -> subprocess.CompletedProcess:
         completed = subprocess.run(["git", "-C", str(self._root), *args], capture_output=True, text=True, check=False)
@@ -490,3 +664,8 @@ class GitPublisher:
             ["git", "-C", str(self._root), "show", f"{self.remote_ref}:{relative_path}"], capture_output=True, check=False,
         )
         return completed.stdout if completed.returncode == 0 else None
+
+
+_FROZEN_PUBLISHER_TYPES: tuple[type, ...] = (GitPublisher,)
+"""The only publisher a primary store may have: the frozen Git implementation,
+which reads its destination from Git itself."""

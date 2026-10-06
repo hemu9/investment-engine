@@ -67,7 +67,7 @@ from investment_engine.evaluation.corpus_v2.acquisition.captures import (
     load_capture,
 )
 from investment_engine.evaluation.corpus_v2.acquisition.transport import TransportError
-from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding
+from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding, require_primary_store
 from investment_engine.evaluation.corpus_v2.labels import LabelLock
 from investment_engine.evaluation.corpus_v2.records import ConcurrentWriterError, RecordStore, StoredRecord
 from investment_engine.evaluation.corpus_v2.runtime import transport_manifest
@@ -264,8 +264,7 @@ def _require_primary_store(binding: PreregistrationBinding, label_lock: LabelLoc
         raise ValueError(f"{what} serves primary results only")
     if label_lock.binding != binding:
         raise ValueError("the label lock belongs to another preregistration binding")
-    if not store.durable:
-        raise ValueError(f"{what} is recorded only in the durable record store")
+    require_primary_store(what, binding, store)
 
 
 def record_primary_label_lock(*, binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore) -> StoredRecord:
@@ -452,6 +451,8 @@ def acquire_primary_prices(*, binding: PreregistrationBinding, label_lock: Label
     then makes, in the frozen order, each security's price series and then its
     split-history evidence. Anything already attempted is skipped, never
     re-sampled. Returns this run's records."""
+    require_binding("acquire_primary_prices", binding)
+    require_primary_store("acquire_primary_prices", binding, store)
     record_primary_label_lock(binding=binding, label_lock=label_lock, store=store)
     plan = frozen_price_plan(binding)
     made = []
