@@ -209,17 +209,18 @@ class Case3FilingWithSeveralFactsTests(unittest.TestCase):
         # Four real/synthetic facts fetched (2 revenue + 2 diluted-shares periods). REVENUE's
         # annual/quarterly pair routes to two DISTINCT metric_ids (REVENUE/REVENUE_QUARTERLY) --
         # only the ANNUAL one is mapped to a ChangeFamily in this test's own _METRIC_FAMILY.
-        # DILUTED_SHARES_OUTSTANDING is NOT period-classified on this branch -- that split is
-        # f1fd472c's own concept-family work, excluded from this integration (see
-        # SYNTHETIC_DILUTED_SHARES_ANNUAL_AND_QUARTERLY_RESPONSE's own comment above) -- so
-        # both diluted-shares facts route to the single "DILUTED_SHARES_OUTSTANDING" metric_id
-        # and both new observations dedupe into exactly one request for it (module docstring:
-        # one request per distinct (company_id, security_id, metric_id, change_family), never
-        # per raw fact). Three requests total, never four.
+        # DILUTED_SHARES_OUTSTANDING is period-classified exactly like REVENUE (S0b-1): the
+        # annual diluted-shares fact routes to "DILUTED_SHARES_OUTSTANDING" (mapped above) and
+        # the quarter-only one to "DILUTED_SHARES_OUTSTANDING_QUARTERLY", which -- like
+        # REVENUE_QUARTERLY -- has no ChangeFamily in this test's _METRIC_FAMILY and is
+        # therefore reported as unmapped rather than requested (module docstring: one request
+        # per distinct (company_id, security_id, metric_id, change_family), never per raw fact).
+        # Two requests total.
         self.assertEqual(len(result.change_discovery_requests), 2)
         metric_ids = {r.metric_id for r in result.change_discovery_requests}
         self.assertEqual(metric_ids, {"REVENUE", "DILUTED_SHARES_OUTSTANDING"})
         self.assertIn("REVENUE_QUARTERLY", result.unmapped_metric_ids)
+        self.assertIn("DILUTED_SHARES_OUTSTANDING_QUARTERLY", result.unmapped_metric_ids)
 
 
 class Case4DuplicateFilingTests(unittest.TestCase):
