@@ -163,38 +163,23 @@ class FreezeLedgerTests(unittest.TestCase):
                          ("CORPUS-V2-PREREGISTRATION-002", "VALID", "0e537b1b2d76652baad9180923ec82d081a116b7",
                           "2026-10-01T23:45:48+00:00", "2026-10-02T12:00:00+00:00"))
 
-    def test_a_valid_governing_freeze_issues_the_binding(self) -> None:
-        with mock.patch.object(module, "PRIMARY_LABELLER_ID", "test-labeller"):
-            h = module.content_hash_003()
-            path = self._ledger(_freeze_entry(content_hash=h),
-                                {"entry_sequence": 4, "preregistration_id": module.PREREGISTRATION_ID, "entry_type": "GOVERNANCE",
-                                 "content_hash": h})
-            binding = module.binding_for(path=path)
-        self.assertEqual((binding.preregistration_id, binding.commit_sha, binding.content_hash), (module.PREREGISTRATION_ID, "1" * 40, h))
+    def test_the_003_freeze_and_governance_entries_are_preserved_and_match_h(self) -> None:
+        entries = {(e["preregistration_id"], e["entry_type"]): e for e in module.load_freeze_ledger()}
+        freeze = entries[(module.PREREGISTRATION_ID, "FREEZE")]
+        governance = entries[(module.PREREGISTRATION_ID, "GOVERNANCE")]
+        self.assertEqual((freeze["commit_sha"], freeze["content_hash"]),
+                         ("55fea84618c5a28c340aa3b076a59ccd48f3842b", "09064d443c481ad64b51f201bd42169efd87b6d8acd87ac5ca71428801a1d565"))
+        self.assertEqual(governance["merge_commit_sha"], "add5be53788836f506d2b62bdffb71f44c5a3521")
+        self.assertEqual(module.content_hash_003(), freeze["content_hash"])  # -003 still reproduces its frozen H
 
-    def test_no_binding_without_a_valid_timely_matching_governing_freeze(self) -> None:
+    def test_003_issues_no_primary_binding_whatever_the_ledger_says(self) -> None:
+        # Superseded by -004: -003 has no frozen processing identity (F7) to verify a runtime against.
         with mock.patch.object(module, "PRIMARY_LABELLER_ID", "test-labeller"):
             h = module.content_hash_003()
             governance = {"entry_sequence": 4, "preregistration_id": module.PREREGISTRATION_ID, "entry_type": "GOVERNANCE", "content_hash": h}
-            refused = {
-                "not frozen": self._ledger(),
-                "late server record": self._ledger(_freeze_entry(
-                    content_hash=h, earliest_server_side_record_at=(module.PREREGISTERED_AT + dt.timedelta(seconds=1)).isoformat()), governance),
-                "invalid": self._ledger(_freeze_entry(content_hash=h, validity="INVALID"), governance),
-                "hash drift": self._ledger(_freeze_entry(content_hash="0" * 64), governance),
-                "declared instant differs": self._ledger(_freeze_entry(
-                    content_hash=h, declared_preregistered_at=(module.PREREGISTERED_AT + dt.timedelta(hours=1)).isoformat()), governance),
-                "not merged": self._ledger(_freeze_entry(content_hash=h)),
-                "merged with another hash": self._ledger(_freeze_entry(content_hash=h), dict(governance, content_hash="0" * 64)),
-            }
-            for name, path in refused.items():
-                with self.subTest(case=name), self.assertRaises(module.FreezeLedgerError):
+            for path in (self._ledger(_freeze_entry(content_hash=h), governance), module.FREEZE_LEDGER_PATH):
+                with self.assertRaisesRegex(module.FreezeLedgerError, "issues no primary binding"):
                     module.binding_for(path=path)
-            # Pre-merge checks may skip governance, never validity or the hash.
-            binding = module.binding_for(path=self._ledger(_freeze_entry(content_hash=h)), require_governing=False)
-            self.assertEqual(binding.content_hash, h)
-            with self.assertRaises(module.FreezeLedgerError):
-                module.binding_for("CORPUS-V2-PREREGISTRATION-002", path=self._ledger(_freeze_entry(content_hash=h), governance))
 
     def test_ledger_entries_are_consecutive_and_unique(self) -> None:
         with self.assertRaises(module.FreezeLedgerError):

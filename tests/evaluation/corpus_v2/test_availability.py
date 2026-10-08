@@ -119,6 +119,15 @@ class EnvelopeTests(unittest.TestCase):
         stated = evidence("S", ITEM_2_02, date=dt.date(2026, 10, 20), zone="America/New_York")
         self.assertEqual(stated.lower_bound(), utc(2026, 10, 20, 4))
 
+    def test_an_eastern_midnight_lower_bound_applies_only_to_date_only_evidence(self) -> None:
+        bound = evidence("S", ITEM_2_02, date=dt.date(2026, 10, 20), zone=None)
+        eastern = AvailabilityEvidence("S", ITEM_2_02, "loc", date=dt.date(2026, 10, 20), lower_bound_zone="America/New_York")
+        self.assertEqual(bound.lower_bound(), utc(2026, 10, 19, 10))  # UTC+14
+        self.assertEqual(eastern.lower_bound(), utc(2026, 10, 20, 4))  # 00:00 EDT
+        self.assertEqual(eastern.upper_bound(), bound.upper_bound())  # the upper bound is never tightened
+        with self.assertRaises(ValueError):
+            AvailabilityEvidence("S", ITEM_2_02, "loc", instant=utc(2026, 10, 20), lower_bound_zone="America/New_York")
+
     def test_mixed_timestamp_and_date_evidence_is_bounded(self) -> None:
         envelope = announcement("Q", statement_date=dt.date(2026, 10, 20), acceptance=utc(2026, 10, 20, 21, 30)).envelope()
         self.assertIs(envelope.precision, EvidenceAvailabilityPrecision.BOUNDED)
@@ -190,9 +199,22 @@ class PermittedRepresentationTests(unittest.TestCase):
         self.assertEqual(exhibit().source_type, "SEC_8K_ITEM_2_02_EXHIBIT")
         self.assertEqual(ir_release().source_type, "IR_EARNINGS_RELEASE")
 
-    def test_an_exhibit_needs_an_ex_99_number(self) -> None:
+    def test_an_exhibit_needs_an_exhibit_99_type(self) -> None:
         with self.assertRaises(ValueError):
             exhibit(number="EX-10.1")
+        with self.assertRaises(ValueError):
+            exhibit(number="EX-99A")
+
+    def test_ex_99_1_wins_otherwise_a_bare_ex_99_counts_as_the_lowest(self) -> None:
+        def chosen(*numbers):
+            reps = [exhibit(f"E{i}", n) for i, n in enumerate(numbers)]
+            a = announcement("Q", representations=reps)
+            return [r.exhibit_number for r in permitted_representations(a)]
+
+        self.assertEqual(chosen("EX-99", "EX-99.1"), ["EX-99.1"])
+        self.assertEqual(chosen("EX-99.2", "EX-99"), ["EX-99"])
+        self.assertEqual(chosen("EX-99.3", "EX-99.2"), ["EX-99.2"])
+        self.assertEqual(chosen("EX-99"), ["EX-99"])
 
 
 class SlotSelectionTests(unittest.TestCase):

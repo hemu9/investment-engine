@@ -1,12 +1,20 @@
-"""Corpus V2 -003 label protocol and outcome measurement: labels first,
-one global lock, prices only after it, outcomes at the close of S+5 with
-the same-session rule. Invented prices and documents only."""
+"""The Corpus V2 label protocol and outcome measurement:
+
+- labels first, then one global lock;
+- prices only after the lock, and only through a sealed acquisition bundle
+  derived from captures (-004 F6);
+- outcomes at the close of S+5, with the same-session rule.
+
+Invented prices and documents only."""
 
 from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import json
+import tempfile
 import unittest
+from pathlib import Path
 
 from investment_engine.evaluation.corpus_v2.availability import SlotRecord, SlotStatus
 from investment_engine.evaluation.corpus_v2.cases import record_case_run
@@ -22,18 +30,19 @@ from investment_engine.evaluation.corpus_v2.labels import (
     TriState,
 )
 from investment_engine.evaluation.corpus_v2.nyse_calendar import nyse_trading_calendar
-from investment_engine.evaluation.corpus_v2.outcomes import (
-    MARKET_BENCHMARK_SECURITY_ID,
-    OutcomeStatus,
-    PriceAcquisitionRecord,
-    measure_outcome,
+from investment_engine.evaluation.corpus_v2.outcomes import OutcomeStatus, measure_outcome
+from investment_engine.evaluation.corpus_v2.prices import (
+    PriceAcquisitionBundle,
+    bundle_from_captures,
+    capture_price_series,
 )
+from investment_engine.evaluation.corpus_v2.records import RecordStore
+from investment_engine.evaluation.corpus_v2.acquisition.transport import TransportResponse
 from investment_engine.evaluation.corpus_v2.screening import screen_candidate
 from investment_engine.research_timing.timing import EvidenceAvailabilityPrecision
 
-from tests.evaluation.corpus_v2.fixtures import BINDING, OTHER_BINDING, utc
+from tests.evaluation.corpus_v2.fixtures import BINDING, OTHER_BINDING, TEST_RUNTIME, utc
 from tests.evaluation.corpus_v2.test_cases_and_screening import T_EVAL, _comparable_sales, _run
-from tests.repricing.fixtures import add_price, new_engine_bundle
 
 LABELLER = "primary-labeller"
 SECOND = "second-labeller"
@@ -142,16 +151,23 @@ class LabelLedgerTests(unittest.TestCase):
 # 2026-10-28 and S+5 = Wed 2026-11-04, after the DST change (close 21:00Z).
 _SESSIONS = (dt.date(2026, 10, 27), dt.date(2026, 10, 28), dt.date(2026, 10, 29), dt.date(2026, 10, 30),
              dt.date(2026, 11, 2), dt.date(2026, 11, 3), dt.date(2026, 11, 4), dt.date(2026, 11, 5))
+LOCKED_AT = utc(2026, 12, 1)
 
 
-def _price_bundle():
-    calendar = nyse_trading_calendar()
-    bundle = new_engine_bundle(trading_calendar=calendar, market_benchmark_security_id=MARKET_BENCHMARK_SECURITY_ID)
-    for index, session in enumerate(_SESSIONS):
-        available_at = calendar.session_close_at(session)
-        add_price(bundle, f"ACME-{session}", "ACME", session, 100.0 + index, publicly_available_at=available_at)
-        add_price(bundle, f"SPY-{session}", "SPY", session, 500.0 + index, publicly_available_at=available_at)
-    return bundle, calendar
+def _chart(base):
+    timestamps = [int(dt.datetime.combine(d, dt.time(14, 30), tzinfo=dt.timezone.utc).timestamp()) for d in _SESSIONS]
+    return json.dumps({"chart": {"result": [{"timestamp": timestamps, "indicators": {"quote": [
+        {"close": [base + i for i in range(len(_SESSIONS))]}]}}], "error": None}}).encode()
+
+
+class PriceTransport:
+    def __init__(self, retrieved_at):
+        self.retrieved_at = retrieved_at
+
+    def get(self, url):
+        base = 500.0 if "/SPY?" in url else 100.0
+        return TransportResponse(url=url, status=200, headers=(("content-type", "application/json"),), body=_chart(base),
+                                 retrieved_at=self.retrieved_at)
 
 
 def _slot(earliest, latest=T_EVAL):
@@ -163,23 +179,40 @@ def _slot(earliest, latest=T_EVAL):
     )
 
 
+def _lock():
+    ledger = LabelLedger(BINDING, primary_labeller_id=LABELLER)
+    ledger.complete_reference_step(_step())
+    return ledger.lock(LOCKED_AT)
+
+
+def _bundle(store, lock, retrieved_at=utc(2026, 12, 2)):
+    transport = PriceTransport(retrieved_at)
+    captures = [
+        (security, capture_price_series(binding=lock.binding, label_lock=lock, store=store, transport=transport,
+                                        security_id=security, ticker=security, period1=1, period2=2))
+        for security in ("ACME", "SPY")
+    ]
+    return bundle_from_captures(binding=lock.binding, label_lock=lock, store=store, captures=captures,
+                                split_history_verified={"ACME": True, "SPY": True}, calendar=nyse_trading_calendar())
+
+
 class OutcomeMeasurementTests(unittest.TestCase):
     def setUp(self) -> None:
-        engine_run, baseline, target, validated = _run()
-        self.case_run = record_case_run(BINDING, engine_run=engine_run, slot_number=1, announcement_id="Q3", target=target,
-                                        baselines=(baseline,), validated_by_content_hash=validated, processed_at=utc(2026, 10, 28))
+        engine_run, *_ = _run()
+        self.case_run = record_case_run(engine_run=engine_run, slot_number=1, announcement_id="Q3",
+                                        processed_at=utc(2026, 10, 28), runtime=TEST_RUNTIME)
         self.candidate = _comparable_sales(engine_run)
         self.screening = screen_candidate(BINDING, self.case_run.case_id, self.candidate)
-        ledger = LabelLedger(BINDING, primary_labeller_id=LABELLER)
-        ledger.complete_reference_step(_step())
-        self.lock = ledger.lock(utc(2026, 12, 1))
-        self.prices = PriceAcquisitionRecord(BINDING, utc(2026, 12, 2), "test price source", ("ACME", "SPY"))
-        self.bundle, self.calendar = _price_bundle()
+        self.lock = _lock()
+        self._directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self._directory.cleanup)
+        self.store = RecordStore(Path(self._directory.name))
+        self.prices = _bundle(self.store, self.lock)
+        self.calendar = nyse_trading_calendar()
 
     def _measure(self, slot, **overrides):
         kwargs = dict(binding=BINDING, slot=slot, case_run=self.case_run, candidate=self.candidate, screening=self.screening,
-                      repricing_engine=self.bundle["engine"], calendar=self.calendar, label_lock=self.lock,
-                      price_acquisition=self.prices)
+                      calendar=self.calendar, label_lock=self.lock, prices=self.prices, runtime=TEST_RUNTIME)
         kwargs.update(overrides)
         return measure_outcome(**kwargs)
 
@@ -196,16 +229,15 @@ class OutcomeMeasurementTests(unittest.TestCase):
         self.assertEqual(repricing.market_benchmark_security_id, "SPY")
         self.assertIsNotNone(repricing.market_excess_return)
         self.assertEqual(outcome.label_set_hash, self.lock.label_set_hash)
+        self.assertEqual(outcome.price_bundle_hash, self.prices.bundle_hash)
+        bundle_ids = {r.observation_id for r in self.prices.observations}
+        self.assertTrue(outcome.visible_price_observation_ids)
+        self.assertTrue(set(outcome.visible_price_observation_ids) <= bundle_ids)
 
     def test_an_envelope_spanning_a_close_is_kept_without_a_vector(self) -> None:
         outcome = self._measure(_slot(earliest=utc(2026, 10, 27, 19, 55)))  # before the 20:00Z close
         self.assertIs(outcome.status, OutcomeStatus.EVENT_SESSION_AMBIGUOUS)
         self.assertIsNone(outcome.event_repricing)
-
-    def test_prices_acquired_before_the_label_lock_are_refused(self) -> None:
-        early = PriceAcquisitionRecord(BINDING, utc(2026, 12, 1), "test price source", ("ACME",))
-        with self.assertRaises(ValueError):
-            self._measure(_slot(earliest=utc(2026, 10, 27, 20, 5)), price_acquisition=early)
 
     def test_only_screened_in_changes_are_measured(self) -> None:
         unknown = dataclasses.replace(self.screening, disposition=type(self.screening.disposition).SCREENING_UNKNOWN)
@@ -222,6 +254,72 @@ class OutcomeMeasurementTests(unittest.TestCase):
     def test_every_input_must_share_the_binding(self) -> None:
         with self.assertRaises(ValueError):
             self._measure(_slot(earliest=utc(2026, 10, 27, 20, 5)), binding=OTHER_BINDING)
+
+
+class PriceAcquisitionTests(unittest.TestCase):
+    """F6: every price used was demonstrably ingested after the label lock."""
+
+    def setUp(self) -> None:
+        self._directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self._directory.cleanup)
+        self.store = RecordStore(Path(self._directory.name))
+        self.lock = _lock()
+
+    def test_prices_preloaded_before_the_lock_are_refused_whatever_the_acquisition_record_claims(self) -> None:
+        # The series was really fetched before the lock; nothing later can re-date it.
+        with self.assertRaisesRegex(ValueError, "preloaded prices are never used"):
+            _bundle(self.store, self.lock, retrieved_at=utc(2026, 11, 30))
+        bundle = _bundle(self.store, self.lock)
+        early = dataclasses.replace(bundle.observations[0], ingested_at=utc(2026, 11, 30), recorded_at=utc(2026, 11, 30))
+        with self.assertRaisesRegex(ValueError, "not after the label lock"):
+            dataclasses.replace(bundle, observations=(early, *bundle.observations[1:]))  # a later acquisition record does not help
+        with self.assertRaises(ValueError):
+            dataclasses.replace(bundle, acquisition=dataclasses.replace(bundle.acquisition, acquired_at=utc(2026, 11, 30)))
+
+    def test_a_bundle_cannot_be_hand_built_and_no_engine_can_be_supplied(self) -> None:
+        bundle = _bundle(self.store, self.lock)
+        with self.assertRaises(ValueError):
+            PriceAcquisitionBundle(**{f.name: getattr(bundle, f.name) for f in dataclasses.fields(bundle) if f.name != "issued_by"})
+        engine_run, *_ = _run()
+        case_run = record_case_run(engine_run=engine_run, slot_number=1, announcement_id="Q3", processed_at=utc(2026, 10, 28),
+                                   runtime=TEST_RUNTIME)
+        candidate = _comparable_sales(engine_run)
+        with self.assertRaises(TypeError):
+            measure_outcome(binding=BINDING, slot=_slot(earliest=utc(2026, 10, 27, 20, 5)), case_run=case_run, candidate=candidate,
+                            screening=screen_candidate(BINDING, case_run.case_id, candidate), calendar=nyse_trading_calendar(),
+                            label_lock=self.lock, prices=bundle, runtime=TEST_RUNTIME, repricing_engine=object())
+
+    def test_the_bundle_is_sealed_against_later_additions(self) -> None:
+        bundle = _bundle(self.store, self.lock)
+        with self.assertRaises(ValueError):
+            bundle.repricing_engine._prices.add(None)
+        from investment_engine.repricing import PriceAdjustmentBasis, PriceObservation
+        inner = bundle._prices._inner  # simulate tampering with the private repository
+        some = inner.get(bundle.observations[0].observation_id)
+        inner._by_id["SMUGGLED"] = dataclasses.replace(some, observation_id="SMUGGLED", adjustment_basis=PriceAdjustmentBasis.SPLIT_ADJUSTED_ONLY)
+        with self.assertRaisesRegex(ValueError, "no longer holds exactly"):
+            bundle.repricing_engine
+
+    def test_a_bundle_belongs_to_one_label_lock(self) -> None:
+        bundle = _bundle(self.store, self.lock)
+        other_ledger = LabelLedger(BINDING, primary_labeller_id=LABELLER)
+        other_lock = other_ledger.lock(utc(2026, 12, 1, 1))
+        engine_run, *_ = _run()
+        case_run = record_case_run(engine_run=engine_run, slot_number=1, announcement_id="Q3", processed_at=utc(2026, 10, 28),
+                                   runtime=TEST_RUNTIME)
+        candidate = _comparable_sales(engine_run)
+        with self.assertRaisesRegex(ValueError, "different label lock"):
+            measure_outcome(binding=BINDING, slot=_slot(earliest=utc(2026, 10, 27, 20, 5)), case_run=case_run, candidate=candidate,
+                            screening=screen_candidate(BINDING, case_run.case_id, candidate), calendar=nyse_trading_calendar(),
+                            label_lock=other_lock, prices=bundle, runtime=TEST_RUNTIME)
+
+    def test_every_observation_is_traceable_to_a_capture_after_the_lock(self) -> None:
+        bundle = _bundle(self.store, self.lock)
+        self.assertEqual(len(bundle.observations), 2 * len(_SESSIONS))
+        for ref in bundle.observations:
+            self.assertGreater(ref.ingested_at, LOCKED_AT)
+            self.assertIn(ref.capture_record_hash, bundle.capture_record_hashes)
+        self.assertGreater(bundle.acquisition.acquired_at, LOCKED_AT)
 
 
 if __name__ == "__main__":

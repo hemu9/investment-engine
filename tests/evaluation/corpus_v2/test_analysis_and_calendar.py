@@ -1,26 +1,29 @@
-"""The frozen Corpus V2 -003 analysis (computed once, after the lock and study
+"""The frozen Corpus V2 analysis (computed once, after the lock and study
 close) and the frozen NYSE calendar. Invented data only."""
 
 from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import tempfile
 import unittest
+from pathlib import Path
 
 from investment_engine.evaluation.corpus_v2 import nyse_calendar
 from investment_engine.evaluation.corpus_v2.analysis import Ratio, compute_corpus_v2_primary_results, study_close_at
 from investment_engine.evaluation.corpus_v2.availability import CompanyCompleteness
 from investment_engine.evaluation.corpus_v2.cases import record_case_run
 from investment_engine.evaluation.corpus_v2.labels import LabelLedger, RelevanceLabel
-from investment_engine.evaluation.corpus_v2.outcomes import OutcomeStatus, PriceAcquisitionRecord, measure_outcome
+from investment_engine.evaluation.corpus_v2.outcomes import OutcomeStatus, measure_outcome
+from investment_engine.evaluation.corpus_v2.records import RecordStore
 from investment_engine.evaluation.corpus_v2.screening import screen_candidate
 
-from tests.evaluation.corpus_v2.fixtures import BINDING, OTHER_BINDING, utc
+from tests.evaluation.corpus_v2.fixtures import BINDING, OTHER_BINDING, TEST_RUNTIME, utc
 from tests.evaluation.corpus_v2.test_cases_and_screening import _comparable_sales, _run
 from tests.evaluation.corpus_v2.test_outcomes_and_labels import (
     LABELLER,
+    _bundle,
     _candidate_label,
-    _price_bundle,
     _reference,
     _slot,
     _step,
@@ -31,9 +34,9 @@ WINDOW_END = utc(2027, 6, 30, 12)
 
 class AnalysisTests(unittest.TestCase):
     def setUp(self) -> None:
-        engine_run, baseline, target, validated = _run()
-        self.case_run = record_case_run(BINDING, engine_run=engine_run, slot_number=1, announcement_id="Q3", target=target,
-                                        baselines=(baseline,), validated_by_content_hash=validated, processed_at=utc(2026, 10, 28))
+        engine_run, *_ = _run()
+        self.case_run = record_case_run(engine_run=engine_run, slot_number=1, announcement_id="Q3",
+                                        processed_at=utc(2026, 10, 28), runtime=TEST_RUNTIME)
         candidate = _comparable_sales(engine_run)
         self.ledger = LabelLedger(BINDING, primary_labeller_id=LABELLER)
         self.ledger.add_reference(_reference("R1"))  # matched by the SCREENED_IN comparable-sales change
@@ -44,18 +47,19 @@ class AnalysisTests(unittest.TestCase):
         self.candidate = candidate
 
     def _outcomes(self, lock):
-        bundle, calendar = _price_bundle()
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        prices = _bundle(RecordStore(Path(directory.name)), lock, retrieved_at=lock.locked_at + dt.timedelta(days=1))
         screening = screen_candidate(BINDING, self.case_run.case_id, self.candidate)
         return (measure_outcome(
             binding=BINDING, slot=self.slot, case_run=self.case_run, candidate=self.candidate, screening=screening,
-            repricing_engine=bundle["engine"], calendar=calendar, label_lock=lock,
-            price_acquisition=PriceAcquisitionRecord(BINDING, lock.locked_at + dt.timedelta(days=1), "test", ("ACME", "SPY")),
+            calendar=nyse_calendar.nyse_trading_calendar(), label_lock=lock, prices=prices, runtime=TEST_RUNTIME,
         ),)
 
     def _compute(self, **overrides):
         kwargs = dict(binding=BINDING, selected_company_ids=("ACME", "BETA"), slot_records=(self.slot,), unavailabilities=(),
                       case_runs=(self.case_run,), ledger=self.ledger, outcomes=(), window_end=WINDOW_END,
-                      calendar=nyse_calendar.nyse_trading_calendar(), computed_at=utc(2027, 7, 10))
+                      calendar=nyse_calendar.nyse_trading_calendar(), computed_at=utc(2027, 7, 10), runtime=TEST_RUNTIME)
         kwargs.update(overrides)
         return compute_corpus_v2_primary_results(**kwargs)
 

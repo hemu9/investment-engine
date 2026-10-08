@@ -16,9 +16,15 @@ from investment_engine.evaluation.corpus_v2.binding import PreregistrationBindin
 
 PRIMARY_ARTIFACTS = {
     "SlotRecord", "SlotUnavailability", "RawChangeScreening", "CorpusV2BenchmarkA", "CorpusV2CaseRun",
-    "ReferenceDevelopmentLabel", "ReferenceStepCompleted", "CandidateLabel", "LabelLock", "PriceAcquisitionRecord",
-    "CorpusV2OutcomeMeasurement", "CorpusV2PrimaryResults",
+    "CorpusV2CaseEngineRun", "ReferenceDevelopmentLabel", "ReferenceStepCompleted", "CandidateLabel", "LabelLock",
+    "PriceAcquisitionRecord", "PriceAcquisitionBundle", "CorpusV2OutcomeMeasurement", "CorpusV2PrimaryResults",
+    "AcquiredCase", "CanonicalStudy", "PrimaryCaseRun", "CanonicalLabels", "PrimaryOutcome", "PrimaryResults",
 }
+ISSUED_ONLY = {"CorpusV2CaseEngineRun", "PriceAcquisitionBundle", "AcquiredCase", "CanonicalStudy", "PrimaryCaseRun",
+               "CanonicalLabels", "PrimaryOutcome", "PrimaryResults"}
+"""Issued only by their constructing function; a direct construction is refused before the binding is checked."""
+RUN_LEVEL_ARTIFACTS = {"CorpusV2CaseRun", "CorpusV2OutcomeMeasurement", "CorpusV2PrimaryResults"}
+"""Also record the runtime that produced them (-004 F7)."""
 
 NOT_ARTIFACTS = {
     # Metadata inputs and pure computations, recorded only inside a bound SlotRecord.
@@ -37,13 +43,29 @@ NOT_ARTIFACTS = {
     # Parts of a bound CorpusV2PrimaryResults.
     "Ratio": "value", "HeadlineMetrics": "value",
     "PreregistrationBinding": "the binding itself",
+    # -004 provenance and infrastructure: each is either content-addressed and hash-chained in the record store,
+    # or a pure value recorded inside a bound artifact.
+    "ExtractionProvenance": "recorded inside a bound CorpusV2CaseRun", "DerivedExtraction": "derived value",
+    "TerminalExtraction": "read from the hash-chained store", "_StreamState": "private computation",
+    "StoredRecord": "hash-chained store record", "ComponentManifest": "runtime identity value",
+    "GitState": "runtime identity value", "RuntimeAttestation": "recorded inside bound run-level artifacts",
+    "RawCapture": "hash-chained acquisition record", "AcquisitionPlan": "frozen plan value",
+    "FilingRow": "parsed value", "SubmissionsPage": "parsed value", "IndexDocument": "parsed value",
+    "FilingIndex": "parsed value", "ItemTwoZeroTwoStatement": "parsed value",
+    "TransportResponse": "transport value", "PriceObservationRef": "recorded inside a bound PriceAcquisitionBundle",
+    "DurableRecordDestination": "frozen owner choice covered by H", "OwnerChoices": "frozen owner choice covered by H",
+    "AcquiredDocument": "recorded inside a bound, issued AcquiredCase",
+    "PrimaryPricePlan": "frozen plan value covered by H", "PriceWindow": "frozen plan value covered by H",
+    "PriceSecurityStatus": "recorded inside a bound PriceAcquisitionBundle",
+    "RecordDestination": "store destination value",
+    "StudyFrame": "frozen study value covered by H",
 }
 
 
 def _package_dataclasses():
     found = {}
-    for info in pkgutil.iter_modules(package.__path__):
-        module = importlib.import_module(f"{package.__name__}.{info.name}")
+    for info in pkgutil.walk_packages(package.__path__, prefix=f"{package.__name__}."):
+        module = importlib.import_module(info.name)
         for name, obj in vars(module).items():
             if inspect.isclass(obj) and dataclasses.is_dataclass(obj) and obj.__module__ == module.__name__:
                 found[name] = obj
@@ -66,21 +88,34 @@ class BindingCoverageTests(unittest.TestCase):
                 self.assertIn(fields["binding"].type, (PreregistrationBinding, "PreregistrationBinding"))
 
     def test_every_primary_artifact_refuses_construction_without_a_binding(self) -> None:
-        # Construct each with binding=None and placeholder values: the binding check runs first.
+        # Construct each with binding=None and placeholder values: the binding (or issuance) check runs first.
         classes = _package_dataclasses()
         for name in sorted(PRIMARY_ARTIFACTS):
             with self.subTest(artifact=name):
                 cls = classes[name]
                 kwargs = {f.name: None for f in dataclasses.fields(cls) if f.default is dataclasses.MISSING
                           and f.default_factory is dataclasses.MISSING}
-                with self.assertRaisesRegex(ValueError, "PreregistrationBinding"):
+                pattern = "issued only by" if name in ISSUED_ONLY else "PreregistrationBinding"
+                with self.assertRaisesRegex(ValueError, pattern):
                     cls(**kwargs)
 
-    def test_a_binding_names_id_full_sha_and_content_hash(self) -> None:
-        PreregistrationBinding("CORPUS-V2-PREREGISTRATION-003", "a" * 40, "b" * 64)
-        for bad in (("", "a" * 40, "b" * 64), ("X", "abc1234", "b" * 64), ("X", "a" * 40, "b" * 63), ("X", "A" * 40, "b" * 64)):
+    def test_run_level_artifacts_record_their_runtime(self) -> None:
+        classes = _package_dataclasses()
+        for name in sorted(RUN_LEVEL_ARTIFACTS):
+            with self.subTest(artifact=name):
+                fields = {f.name: f for f in dataclasses.fields(classes[name])}
+                self.assertIn("runtime", fields)
+                self.assertIs(fields["runtime"].default, dataclasses.MISSING)
+
+    def test_a_binding_names_id_sha_content_hash_and_both_frozen_identities(self) -> None:
+        PreregistrationBinding("CORPUS-V2-PREREGISTRATION-TEST", "a" * 40, "b" * 64, "c" * 64, "d" * 64)
+        for bad in (("", "a" * 40, "b" * 64, "c" * 64, "d" * 64), ("X", "abc1234", "b" * 64, "c" * 64, "d" * 64),
+                    ("X", "a" * 40, "b" * 63, "c" * 64, "d" * 64), ("X", "A" * 40, "b" * 64, "c" * 64, "d" * 64),
+                    ("X", "a" * 40, "b" * 64, "c" * 63, "d" * 64), ("X", "a" * 40, "b" * 64, "c" * 64, "d" * 63)):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 PreregistrationBinding(*bad)
+        with self.assertRaises(TypeError):
+            PreregistrationBinding("X", "a" * 40, "b" * 64, "c" * 64)  # the transport identity is required
 
     def test_the_label_ledger_requires_a_binding(self) -> None:
         from investment_engine.evaluation.corpus_v2.labels import LabelLedger

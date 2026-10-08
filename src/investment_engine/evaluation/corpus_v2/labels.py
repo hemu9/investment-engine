@@ -15,18 +15,49 @@
   primary results use the last attested label in each revision chain.
 - Revisions are append-only (§49): a revision supersedes, never edits.
 - The label lock hashes the full label set at study close; nothing can be
-  added after it, and no price may be acquired before it."""
+  added after it, and no price may be acquired before it.
+
+**Primary labels are canonical records (-004 A2).** For a primary binding a
+`LabelLedger` is never caller-owned. Every record is appended to the one
+label stream `labels/<preregistration id>`, published, and written only by
+this module:
+
+- reference labels, reference-step completions and candidate labels;
+- revisions and retractions;
+- each record's exposure attestation;
+- an optional second-labeller registration, before any label.
+
+`record_primary_label` checks each label against the ledger rebuilt from
+that stream, with the same admission rules, and against the canonical case
+and candidates it names. The label time is set when the label is recorded,
+never by the caller.
+
+`lock_primary_labels` appends the one terminal LABEL_LOCK. It does so only
+after the study close, and once every evaluable slot has its canonical
+CASE_RUN. The lock commits to the exact persisted label-set hash and count,
+and nothing can be appended after it.
+
+`canonical_labels` rebuilds the ledger and the lock deterministically from
+the published stream, and refuses anything else. Prices take their label
+lock only from it."""
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional, Union
 
 from investment_engine._immutable import canonical_hash
-from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding
+from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding, require_primary_store
 from investment_engine.evaluation.corpus_v2.extraction import CLAIM_ONLY_METRIC_TYPES, MATERIALIZED_METRIC_TYPES
+from investment_engine.evaluation.corpus_v2.primary_records import (
+    PrimaryRecordError,
+    append_primary_record,
+    read_primary_stream,
+)
+from investment_engine.evaluation.corpus_v2.records import RecordStore, StoredRecord, protect_stream_prefix
 from investment_engine.point_in_time.temporal import require_timezone_aware
 
 __all__ = [
@@ -43,6 +74,13 @@ __all__ = [
     "CandidateLabel",
     "LabelLock",
     "LabelLedger",
+    "label_stream",
+    "CanonicalLabels",
+    "canonical_labels",
+    "canonical_label_lock",
+    "register_second_labeller",
+    "record_primary_label",
+    "lock_primary_labels",
 ]
 
 LABEL_SCHEMA_ID = "CORPUS_V2_LABEL_SCHEMA_003"
@@ -331,3 +369,237 @@ class LabelLedger:
 
     def exposed_record_count(self) -> int:
         return sum(1 for r in self._records if not r.attested_no_outcome_exposure)
+
+
+# --- Canonical primary labels (-004 A2) ------------------------------------------------------------
+
+_NAMESPACE = "labels"
+_CAPABILITY = object()
+protect_stream_prefix(f"{_NAMESPACE}/", _CAPABILITY)
+_SECOND_LABELLER, _LOCK = "SECOND_LABELLER", "LABEL_LOCK"
+_LABEL_KINDS = {
+    ReferenceDevelopmentLabel: "REFERENCE_LABEL", ReferenceStepCompleted: "REFERENCE_STEP_COMPLETED",
+    CandidateLabel: "CANDIDATE_LABEL",
+}
+_LABEL_TYPES = {kind: cls for cls, kind in _LABEL_KINDS.items()}
+_ENUM_FIELDS = {
+    "direction": ReferenceDirection, "relevance": RelevanceLabel, "action": ActionLabel, "extraction_correct": TriState,
+    "comparison_valid": TriState,
+}
+
+
+def label_stream(binding: PreregistrationBinding) -> str:
+    return f"{_NAMESPACE}/{binding.preregistration_id}"
+
+
+def _label_payload(label: _Record) -> dict:
+    payload = {}
+    for f in dataclasses.fields(label):
+        if f.name == "binding":
+            continue
+        value = getattr(label, f.name)
+        if isinstance(value, Enum):
+            value = value.value
+        elif isinstance(value, dt.datetime):
+            value = value.isoformat()
+        elif isinstance(value, tuple):
+            value = [v.value if isinstance(v, Enum) else v for v in value]
+        payload[f.name] = value
+    return {"label": payload}
+
+
+def _label_from_payload(kind: str, payload: dict, binding: PreregistrationBinding) -> _Record:
+    cls = _LABEL_TYPES[kind]
+    values = dict(payload["label"])
+    for name, enum in _ENUM_FIELDS.items():
+        if name in values:
+            values[name] = enum(values[name])
+    if "reason_codes" in values:
+        values["reason_codes"] = tuple(ReasonCode(c) for c in values["reason_codes"])
+    values["recorded_at"] = dt.datetime.fromisoformat(values["recorded_at"])
+    return cls(binding=binding, **values)
+
+
+def _admit(ledger: LabelLedger, label: _Record) -> None:
+    if isinstance(label, ReferenceDevelopmentLabel):
+        ledger.add_reference(label)
+    elif isinstance(label, ReferenceStepCompleted):
+        ledger.complete_reference_step(label)
+    else:
+        ledger.add_candidate_label(label)
+
+
+def _primary_labeller_id() -> str:
+    from investment_engine.evaluation.corpus_v2 import preregistration_004
+
+    return preregistration_004.OWNER_CHOICES.primary_labeller_id
+
+
+_ISSUED = object()
+
+
+@dataclass(frozen=True)
+class CanonicalLabels:
+    """The primary labels as the canonical stream holds them. Issued only by
+    `canonical_labels`."""
+
+    binding: PreregistrationBinding
+    ledger: LabelLedger = field(repr=False, compare=False)
+    second_labeller_id: Optional[str]
+    label_record_hashes: tuple[str, ...]
+    labels: tuple[_Record, ...]
+    lock: Optional[LabelLock]
+    lock_record: Optional[StoredRecord]
+    issued_by: object = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        if self.issued_by is not _ISSUED:
+            raise ValueError("canonical labels are issued only by canonical_labels, from the canonical label stream")
+        require_binding("CanonicalLabels", self.binding)
+
+
+def _rebuild(binding: PreregistrationBinding, records: tuple[StoredRecord, ...]) -> CanonicalLabels:
+    second: Optional[str] = None
+    ledger: Optional[LabelLedger] = None
+    labels, hashes = [], []
+    lock, lock_record = None, None
+    for record in records:
+        if lock_record is not None:
+            raise PrimaryRecordError(f"label record {record.record_hash} follows the LABEL_LOCK")
+        if record.kind == _SECOND_LABELLER:
+            if labels or second is not None:
+                raise PrimaryRecordError("a second labeller is registered once, before any label")
+            second = record.payload["labeller_id"]
+            continue
+        if ledger is None:
+            ledger = LabelLedger(binding, primary_labeller_id=_primary_labeller_id(), second_labeller_id=second)
+        if record.kind in _LABEL_TYPES:
+            label = _label_from_payload(record.kind, record.payload, binding)
+            try:
+                _admit(ledger, label)
+            except ValueError as exc:
+                raise PrimaryRecordError(f"label record {record.record_hash} breaks the label rules: {exc}") from exc
+            labels.append(label)
+            hashes.append(record.record_hash)
+        elif record.kind == _LOCK:
+            try:
+                lock = ledger.lock(dt.datetime.fromisoformat(record.payload["locked_at"]))
+            except ValueError as exc:
+                raise PrimaryRecordError(f"the LABEL_LOCK {record.record_hash} is invalid: {exc}") from exc
+            if (lock.label_set_hash, lock.record_count) != (record.payload.get("label_set_hash"), record.payload.get("record_count")):
+                raise PrimaryRecordError(f"the LABEL_LOCK {record.record_hash} does not commit to the persisted label set")
+            lock_record = record
+        else:
+            raise PrimaryRecordError(f"label record {record.record_hash} has an unknown kind {record.kind}")
+    if ledger is None:
+        ledger = LabelLedger(binding, primary_labeller_id=_primary_labeller_id(), second_labeller_id=second)
+    return CanonicalLabels(
+        binding=binding, ledger=ledger, second_labeller_id=second, label_record_hashes=tuple(hashes), labels=tuple(labels),
+        lock=lock, lock_record=lock_record, issued_by=_ISSUED,
+    )
+
+
+def _require_primary(what: str, binding: PreregistrationBinding, store: RecordStore) -> None:
+    require_binding(what, binding)
+    if not binding.is_primary:
+        raise ValueError(f"{what} serves primary labels only; a non-primary LabelLedger stays in memory")
+    require_primary_store(what, binding, store)
+
+
+def canonical_labels(binding: PreregistrationBinding, store: RecordStore) -> CanonicalLabels:
+    """The ledger and lock rebuilt from the published canonical label stream."""
+    _require_primary("canonical_labels", binding, store)
+    return _rebuild(binding, read_primary_stream(store, binding, label_stream(binding), namespace=_NAMESPACE))
+
+
+def canonical_label_lock(binding: PreregistrationBinding, store: RecordStore) -> tuple[LabelLock, StoredRecord]:
+    """The one canonical label lock and its record. Refused until the labels
+    are locked."""
+    labels = canonical_labels(binding, store)
+    if labels.lock is None:
+        raise PrimaryRecordError("the primary labels are not locked; nothing that needs the label lock can run yet")
+    return labels.lock, labels.lock_record
+
+
+def register_second_labeller(*, binding: PreregistrationBinding, store: RecordStore, labeller_id: str) -> StoredRecord:
+    _require_primary("register_second_labeller", binding, store)
+    if not isinstance(labeller_id, str) or not labeller_id.strip() or labeller_id == _primary_labeller_id():
+        raise ValueError("a second labeller is a non-empty id other than the primary labeller")
+    stream = label_stream(binding)
+    with store.lease(stream):
+        store.sync()
+        records = read_primary_stream(store, binding, stream, namespace=_NAMESPACE)
+        if records:
+            raise PrimaryRecordError("a second labeller is registered only before any label")
+        record = append_primary_record(store, binding, stream, _SECOND_LABELLER, {"labeller_id": labeller_id},
+                                       namespace=_NAMESPACE, capability=_CAPABILITY)
+        store.publish("Register the second labeller")
+    return record
+
+
+def _require_canonical_relations(binding: PreregistrationBinding, store: RecordStore, label: _Record) -> None:
+    from investment_engine.evaluation.corpus_v2.primary_case import case_slot, read_primary_case_run
+
+    company_id, slot_number = case_slot(binding, label.case_id)
+    case = read_primary_case_run(binding=binding, store=store, company_id=company_id, slot_number=slot_number)
+    if case is None or case.case_id != label.case_id:
+        raise PrimaryRecordError(f"label {label.case_id!r} names no canonical CASE_RUN")
+    if isinstance(label, CandidateLabel):
+        case.candidate(label.candidate_id)
+
+
+def record_primary_label(*, binding: PreregistrationBinding, store: RecordStore, label: _Record) -> StoredRecord:
+    """Appends one primary label record, time-stamped now, after checking it
+    against the canonical ledger and the canonical case it names."""
+    _require_primary("record_primary_label", binding, store)
+    if type(label) not in _LABEL_KINDS:
+        raise ValueError(f"a primary label is one of {[c.__name__ for c in _LABEL_KINDS]}, got {type(label).__name__}")
+    if label.binding != binding:
+        raise ValueError("a label must carry the governing preregistration binding")
+    stream = label_stream(binding)
+    with store.lease(stream):
+        store.sync()
+        current = _rebuild(binding, read_primary_stream(store, binding, stream, namespace=_NAMESPACE))
+        if current.lock is not None:
+            raise PrimaryRecordError("the primary labels are locked; no label can be added after the lock")
+        stamped = dataclasses.replace(label, recorded_at=dt.datetime.now(dt.timezone.utc))
+        _require_canonical_relations(binding, store, stamped)
+        _admit(current.ledger, stamped)
+        record = append_primary_record(store, binding, stream, _LABEL_KINDS[type(label)], _label_payload(stamped),
+                                       namespace=_NAMESPACE, capability=_CAPABILITY)
+        store.publish(f"Primary label for {label.case_id}")
+    return record
+
+
+def lock_primary_labels(*, binding: PreregistrationBinding, store: RecordStore) -> StoredRecord:
+    """The one global label lock. It can be recorded only once the study has
+    closed and every evaluable slot has its canonical CASE_RUN, and it is
+    recorded once. Calling this again returns the same lock."""
+    _require_primary("lock_primary_labels", binding, store)
+    from investment_engine.evaluation.corpus_v2.primary_case import read_primary_case_run
+    from investment_engine.evaluation.corpus_v2.primary_study import canonical_study
+
+    store.sync()
+    existing = canonical_labels(binding, store)
+    if existing.lock_record is not None:
+        return existing.lock_record
+    study = canonical_study(binding, store)
+    now = dt.datetime.now(dt.timezone.utc)
+    if now < study.closes_at:
+        raise PrimaryRecordError(f"the study closes at {study.closes_at.isoformat()}; the labels are locked only after it")
+    missing = [f"{c} slot {n}" for c, n in study.evaluable
+               if read_primary_case_run(binding=binding, store=store, company_id=c, slot_number=n) is None]
+    if missing:
+        raise PrimaryRecordError(f"evaluable slots without a canonical CASE_RUN: {missing}")
+    stream = label_stream(binding)
+    with store.lease(stream):
+        store.sync()
+        current = _rebuild(binding, read_primary_stream(store, binding, stream, namespace=_NAMESPACE))
+        if current.lock_record is not None:
+            return current.lock_record
+        lock = current.ledger.lock(dt.datetime.now(dt.timezone.utc))
+        record = append_primary_record(store, binding, stream, _LOCK, {
+            "locked_at": lock.locked_at.isoformat(), "label_set_hash": lock.label_set_hash, "record_count": lock.record_count,
+        }, namespace=_NAMESPACE, capability=_CAPABILITY)
+        store.publish("Primary label lock")
+    return record

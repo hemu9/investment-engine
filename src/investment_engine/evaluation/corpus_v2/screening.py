@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
+from typing import Any, Mapping, Optional
 
 from investment_engine.change_discovery import (
     CandidateStatus,
@@ -44,6 +44,7 @@ __all__ = [
     "ScreenReason",
     "RawChangeScreening",
     "screen_candidate",
+    "screen_summary",
     "screen_run",
     "CorpusV2BenchmarkA",
     "corpus_v2_benchmark_a",
@@ -93,21 +94,47 @@ def _refuse_materiality_claims(candidate: ChangeCandidate) -> None:
         )
 
 
+def _classify(
+    candidate_id: str, comparability_status: ComparabilityStatus, evidence_quality: EvidenceQuality,
+    direction: Optional[Direction],
+) -> tuple[ScreenDisposition, ScreenReason]:
+    if comparability_status is not ComparabilityStatus.COMPARABLE:
+        return ScreenDisposition.SCREENING_UNKNOWN, ScreenReason.NOT_COMPARABLE
+    if evidence_quality is not EvidenceQuality.HIGH:
+        return ScreenDisposition.SCREENING_UNKNOWN, ScreenReason.EVIDENCE_NOT_HIGH
+    if direction is Direction.UNCHANGED:
+        return ScreenDisposition.SCREENED_OUT, ScreenReason.UNCHANGED
+    if direction in (Direction.INCREASE, Direction.DECREASE):
+        return ScreenDisposition.SCREENED_IN, ScreenReason.CHANGED_COMPARABLE_HIGH_EVIDENCE
+    raise ValueError(f"candidate {candidate_id!r} is COMPARABLE but has no direction")
+
+
 def screen_candidate(binding: PreregistrationBinding, case_id: str, candidate: ChangeCandidate) -> RawChangeScreening:
     _refuse_materiality_claims(candidate)
-    if candidate.comparability_status is not ComparabilityStatus.COMPARABLE:
-        disposition, reason = ScreenDisposition.SCREENING_UNKNOWN, ScreenReason.NOT_COMPARABLE
-    elif candidate.evidence_quality is not EvidenceQuality.HIGH:
-        disposition, reason = ScreenDisposition.SCREENING_UNKNOWN, ScreenReason.EVIDENCE_NOT_HIGH
-    elif candidate.direction is Direction.UNCHANGED:
-        disposition, reason = ScreenDisposition.SCREENED_OUT, ScreenReason.UNCHANGED
-    elif candidate.direction in (Direction.INCREASE, Direction.DECREASE):
-        disposition, reason = ScreenDisposition.SCREENED_IN, ScreenReason.CHANGED_COMPARABLE_HIGH_EVIDENCE
-    else:
-        raise ValueError(f"candidate {candidate.candidate_id!r} is COMPARABLE but has no direction")
+    disposition, reason = _classify(candidate.candidate_id, candidate.comparability_status, candidate.evidence_quality,
+                                    candidate.direction)
     return RawChangeScreening(
         binding=binding, case_id=case_id, candidate_id=candidate.candidate_id, metric_id=candidate.metric_id,
         disposition=disposition, reason=reason, comparability_status=candidate.comparability_status,
+    )
+
+
+def screen_summary(binding: PreregistrationBinding, case_id: str, summary: Mapping[str, Any]) -> RawChangeScreening:
+    """The same frozen rule, applied to a candidate summary persisted in a
+    canonical CASE_RUN record, so that a persisted screening can be
+    re-derived and checked."""
+    if summary["materiality_status"] in (MaterialityStatus.MATERIAL.value, MaterialityStatus.NOT_MATERIAL.value) or summary[
+        "status"
+    ] in (CandidateStatus.PROMOTED.value, CandidateStatus.REJECTED.value):
+        raise ValueError(f"candidate {summary['candidate_id']!r} carries a materiality determination")
+    comparability = ComparabilityStatus(summary["comparability_status"])
+    disposition, reason = _classify(
+        summary["candidate_id"], comparability, EvidenceQuality(summary["evidence_quality"]),
+        Direction(summary["direction"]) if summary["direction"] is not None else None,
+    )
+    return RawChangeScreening(
+        binding=binding, case_id=case_id, candidate_id=summary["candidate_id"], metric_id=summary["metric_id"],
+        disposition=disposition, reason=reason, comparability_status=comparability,
     )
 
 
