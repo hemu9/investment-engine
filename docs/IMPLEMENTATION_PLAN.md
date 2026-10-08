@@ -1,8 +1,8 @@
 # Investment Engine — Implementation Plan and Design Checkpoint
 
-**Status:** Planning artifact. The original pre-code sections (§1-9) remain historical planning context, written when the repository was empty, and are preserved as such — they are not rewritten to match current terminology. **Current repository state (updated for `methodology_v2.4`):** Phases 0.5 through 9 are implemented and merged, plus three out-of-band (unnumbered) components — Decision Discipline (§40-41), Counterfactual Ledger (§42), and Portfolio Snapshot (§44 FACT half). §10 below is the current, authoritative statement of what is shipped, partial, and deferred, and supersedes this section's own historical "empty repo" framing for forward-planning purposes; it does not supersede §1-9's historical content, which remains valid design history.
+**Status:** Planning artifact. The original pre-code sections (§1-9) remain historical planning context, written when the repository was empty, and are preserved as such — they are not rewritten to match current terminology. **Current repository state (reconciled against shipped code on 2026-10-08, S0a):** Phases 0.5 through 9 are implemented and merged. So are the out-of-band (unnumbered) components listed in §10.2: Decision Discipline (§40-41), Counterfactual Ledger (§42), Portfolio Snapshot (§44 FACT half), `methodology_versions`, the Thesis Watch V1 gate and its integrations, the derived Attention/Research Queue surfacing layer, shadow-only daily orchestration, Operational V1's three gap closures, Open-World Discovery V1, the live-data producers, and the Evaluation Foundation and Corpus V2 -003 work. §10 below is the current, authoritative statement of what is shipped, partial, and deferred, and supersedes this section's own historical "empty repo" framing for forward-planning purposes; it does not supersede §1-9's historical content, which remains valid design history.
 
-**Active methodology:** `methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23 — `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`), superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). `methodology_v2.1` (2026-09-17, Validated Asymmetry) and `methodology_v2.2` (2026-09-17, Adversarial Design) remain in force, unchanged, under `v2.4` — see §11-13 below for each amendment's own planning implications.
+**Active methodology:** `methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23 — `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`), superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). **Pending:** `methodology_v2.5` (quality-first capital allocation) was approved with amendments by the owner on 2026-10-08 (`docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md`, Revision 2, under review on branch `methodology/quality-first-capital-allocation`). It is **not yet canonicalized** into `ENGINE_SPEC.md` and has no `methodology_versions` row, so `v2.4` remains the recorded active version until then (that RFC's U5). See §10.2. `methodology_v2.1` (2026-09-17, Validated Asymmetry) and `methodology_v2.2` (2026-09-17, Adversarial Design) remain in force, unchanged, under `v2.4` — see §11-13 below for each amendment's own planning implications.
 **Source of truth:** `docs/ENGINE_SPEC.md` (all section numbers below refer to it).
 **Original repo state at time of writing:** empty except for `CLAUDE.md` and `docs/ENGINE_SPEC.md`; that statement is historical and does not describe the current repository.
 
@@ -289,42 +289,72 @@ Following §73/§74/§79 as originally written, mapped onto the then-empty repo:
 
 Both of these historical steps happened and are not re-litigated: the repository proceeded well beyond this point, per §10.2 below.
 
-### 10.2 Current state (verified against the repository; full domain mapping in `docs/target_architecture.md` §10.2)
+### 10.2 Current state (verified against the repository; reconciled 2026-10-08, S0a)
+
+This section was reconciled against the shipped code and `master`'s merge history on 2026-10-08 (owner decision D18). The previous version of this section, last updated 2026-10-02, still described Thesis Watch and the Attention/Research Queue as unbuilt, although both had shipped. Every entry below names the package and the authorizing record or merge that shipped it. Where no separate authorization record exists in `docs/`, that is stated rather than inferred.
 
 **SHIPPED** — implemented and merged to `master`:
 
-- Phase 0.5 — External component framework (`external_components/`)
-- Phase 1 — Point-in-time data foundation (`point_in_time/`)
-- Phase 2 — Change Discovery (`change_discovery/`)
-- Phase 3 — Repricing (`repricing/`)
-- Phase 4 — Reverse Expectations (`expectations/`)
-- Phase 5 — Structured Research: seven analyst roles (`research/`)
-- Phase 6 — Reference Classes + Inside/Outside View (`reference_class/`, `inside_outside_view/`)
-- Phase 7 — Research Timing core (`research_timing/`) — partial, see below
-- Phase 8 — Underwriting/Forecasts, including the Validated Asymmetry Classifier (`underwriting/`, `forecasts/`)
-- Phase 9 — Thesis Object (`thesis/`)
-- Decision Discipline, §40-41, unnumbered (`decision/`)
-- Counterfactual Ledger, §42, unnumbered (`counterfactuals/`)
-- Portfolio Snapshot, §44 FACT half only, unnumbered (`portfolio/`)
-- `methodology_versions` persistence, §64-65, unnumbered (`methodology/`) — `MethodologyVersion` schema + repository + a `bootstrap_methodology_versions()` operation completing the real adopted lineage (`methodology_v2.1` → `methodology_v2.2` → `methodology_v2.4`, `methodology_v2.3` never included); see `docs/METHODOLOGY_VERSIONS_SLICE_A_CHECKPOINT.md`/`_SLICE_B_CHECKPOINT.md`
+| Component | Package / module | Authorizing record → merge |
+|---|---|---|
+| Phase 0.5 — External component framework | `external_components/` | §73–§79; Phase checkpoints |
+| Phase 1 — Point-in-time data foundation | `point_in_time/` | §73–§79 |
+| Phase 2 — Change Discovery | `change_discovery/` | `PHASE_2_CHECKPOINT.md` |
+| Phase 3 — Repricing | `repricing/` | `PHASE_3_CHECKPOINT.md` |
+| Phase 4 — Reverse Expectations | `expectations/` | `PHASE_4_CHECKPOINT.md` |
+| Phase 5 — Structured Research (seven analyst roles) | `research/` | Phase 5 checkpoints |
+| Phase 6 — Reference Classes + Inside/Outside View | `reference_class/`, `inside_outside_view/` | `PHASE_6_REFERENCE_CLASS_INTEGRITY_CHECKPOINT.md` |
+| Phase 7 — Research Timing core (partial; see below) | `research_timing/` | `PHASE_7_RESEARCH_TIMING_CORE_CHECKPOINT.md` |
+| Phase 8 — Underwriting/Forecasts, incl. the Validated Asymmetry Classifier | `underwriting/`, `forecasts/` | `PHASE_8_UNDERWRITING_FORECASTS_CORE_CHECKPOINT.md`; `METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY_CLASSIFICATION.md` |
+| Phase 9 — Thesis Object | `thesis/thesis_version.py` | Phase 9 slice checkpoints |
+| Decision Discipline (§40-41) | `decision/human_decision.py`, `decision/thesis_comparison.py` | `DECISION_DISCIPLINE_CHECKPOINT.md` |
+| Counterfactual Ledger (§42) | `counterfactuals/` | `COUNTERFACTUAL_LEDGER_CHECKPOINT.md` |
+| Portfolio Snapshot (§44 FACT half) | `portfolio/` | `PORTFOLIO_SNAPSHOT_CHECKPOINT.md` |
+| `methodology_versions` persistence (§64-65) | `methodology/` | `METHODOLOGY_VERSIONS_SLICE_A/B_CHECKPOINT.md` |
+| Thesis Watch V1 gate (§46.1): `ThesisWatchEvaluation` record and deterministic evaluator | `thesis_watch/evaluation.py` | `METHOD_CHANGE_RFC_THESIS_WATCH_TRIGGER_MATERIALITY.md`; `THESIS_WATCH_EVALUATION_DESIGN.md` → `429a467` (2026-09-23) |
+| Thesis Watch PIT head selection and promoted-change integration | `thesis_watch/head_selection.py`, `caller_integration.py` | `THESIS_VERSION_SELECTION_DESIGN.md` → `8b1473e` (2026-09-24) |
+| Open-World Discovery V1 (state-inception lead capture; evaluation harness) | `open_world_discovery/` | `OPEN_WORLD_DISCOVERY_V1_DESIGN.md`, `OPEN_WORLD_DISCOVERY_EVALUATION_DESIGN.md` → `d2f0307`, `58186a9`, `568b724` (2026-09-24) |
+| Operational V1 Gap 3 — Outcome/Postmortem | `outcomes/` | `OUTCOME_POSTMORTEM_V1_DESIGN.md` → `ba49915` (2026-09-25) |
+| Operational V1 Gap 1 — Discovery → Research bridge | `research/discovery_bridge.py` | `DISCOVERY_RESEARCH_BRIDGE_V1_DESIGN.md` → `a7e199a` (2026-09-25) |
+| Operational V1 Gap 2 — Decision ↔ Portfolio linkage | `HumanDecision.portfolio_context` | `DECISION_PORTFOLIO_LINKAGE_V1_DESIGN.md` → `20c5a7f` (2026-09-25); `OPERATIONAL_V1_FREEZE.md` |
+| Live-data producers (SEC XBRL → `MetricObservation`; Yahoo bars → `PriceObservation`), `NET_DEBT` as DERIVED, revenue period semantics | `point_in_time/market_data.py` | `EXPECTATIONS_GAP_LIVE_DATA_REVIEW.md`, `LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md` → `a40728a` (2026-09-26) |
+| `ExpectedEventResolution` append-only ledger, effective-state view, review service | `forecasts/expected_event_resolution.py`, `thesis_watch/resolution_integration.py`, `review_service.py` | `METHOD_CHANGE_RFC_EXPECTED_EVENT_RESOLUTION_LEDGER.md` (approved 2026-09-29) → PR #2 (`a918ec4`) |
+| Attention / Research Queue surfacing (derived, not persisted): four unranked sections, recency order | `thesis_watch/attention_queue.py`, `daily_brief.py` | `METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md` (approved 2026-09-29) → PR #2 |
+| Narrow §31 Research Queue producer (three approved structural sources) | `thesis_watch/research_queue.py` | No separate approval record in `docs/`. The module documents its own scope reasoning. Shipped in PR #2. |
+| Daily orchestration (`run_daily_engine`, `assemble_daily_engine_inputs`), **`SHADOW_ONLY`** | `orchestration/` | Attention RFC item 10 (shadow-only pending a separate promotion approval) → PR #2 |
+| Expectations Map, Alternative Hypothesis, `ThesisVariantPerceptionAssessment` | `research/expectations_map.py`, `research/alternative_hypothesis*.py`, `thesis/variant_perception.py` | `THESIS_VARIANT_PERCEPTION_WIRING_DESIGN.md` (the commit message cites an approved design; the document records no approval) → PR #2 |
+| `DecisionThesisContext` | `decision/decision_thesis_context.py` | No separate design document found. Shipped in PR #2. |
+| Document-evidence → Change Discovery bridge | `research/document_derived_facts.py` | No separate design document found. Shipped in PR #2. |
+| Evaluation Foundation: partitions, Benchmark A, ex-ante VALIDATION selection, Benchmark B price foundation and bridge mapping, audit fixes | `evaluation/` | PRs #3–#9 (2026-09-30 to 2026-10-03) |
+| Corpus V2 -003 preregistration and freeze ledger | `evaluation/corpus_v2/` | `CORPUS_V2_PREREGISTRATION_003.md` → PRs #10–#11. The protocol is frozen; collection has not begun. Open PR #12 proposes superseding it with -004 (not merged). |
 
 **PARTIAL** — real, working coverage, materially incomplete relative to the full spec section:
 
-- Phase 7 / Temporal Opportunity — `research_timing` provides a 3-state deadline/window check (`DelayStatus`) and preregistered rejected-idea audit sampling; no numeric expected-value-of-information score exists (§30's own title overstates what is actually built). Only about three of `ENGINE_SPEC.md` §82.9's six named temporal-opportunity clocks (catalyst, entry-window, information-latency) have any representation at all.
-- Outcome & Learning — `research_timing.rejected_idea_audit`'s sampling mechanism is the one real piece of this domain; everything else in §47-63 (human labels, blind evaluation, outcome evaluation, error taxonomy, model disagreement protocol, research-system metrics) is unbuilt. Exception: the approved Corpus V2 -003 evaluation protocol (`docs/CORPUS_V2_PREREGISTRATION_003.md`, `evaluation/corpus_v2/`). It covers one prospective VALIDATION study's label ledger, outcome measurement and frozen analysis only. It governs only once merged with its frozen content hash, and no collection has begun.
+- **Phase 7 / Temporal Opportunity** — unchanged from the previous record. `research_timing` provides a 3-state deadline/window check (`DelayStatus`) and preregistered rejected-idea audit sampling. No numeric expected-value-of-information score exists.
+- **Thesis Watch (§46)** — the V1 trigger gate, its persistence and its integrations are shipped. Automatic re-thesising is intentionally not done: `ThesisWatchEvaluation` is a terminal record (`OPERATIONAL_V1_FREEZE.md` §5).
+- **Attention / Research Queue (§30-31)** — the derived surfacing layer and the narrow §31 producer are shipped. `AnalysisTask`, scoring, learned allocation and any EV-of-information formula remain unauthorized (§82.9-82.10).
+- **Outcome & Learning** — `outcomes/` (human-constructed `DecisionOutcome`/`PostmortemAssessment`), `evaluation/` (partitions, benchmarks, selection) and `research_timing.rejected_idea_audit` exist. Human labels at scale, blind evaluation at scale, error-taxonomy tooling and research-system metrics are unbuilt.
+- **Live-data normalization** — known defects remain on `master`:
+  - basic cover-page shares are mixed into `DILUTED_SHARES_CONCEPTS`;
+  - diluted shares are not period-classified;
+  - there is no cross-input period coherence in `ReverseDCFEngine`;
+  - revenue concept resolution is first-match.
 
-**PLANNED / DEFERRED** — not yet built, and none of it authorized by `methodology_v2.4`'s adoption:
+  Fixes from the `expectations-gap/*` lineage were deliberately excluded by PR #2 ("deferred for separate consideration"). The owner has now authorized re-review and small re-landing (`methodology_v2.5` RFC, D13; slice S0b). The 2 skipped tests on `master` (SMG) depend on the revenue concept-family part.
 
-- Specialist Routing (§32) — mechanism undecided (ambiguity #9); unrelated to `methodology_v2.4`.
-- Attention / Research Queue proper (§30-31) — `AnalysisTask` and the attention-decision object; blocked on a real Attention policy, which `ENGINE_SPEC.md` §82.10 does not authorize.
-- Portfolio Risk's DERIVED half (§44) — `driver_clusters`/`risk_state`/loss-estimate methodology; blocked on its own methodology RFC, unrelated to `methodology_v2.4`.
-- Cross-Company Causal Graph (§45) — blocked on the `company_relationships` category decision (ambiguity #18) plus its own methodology RFC.
-- Thesis Watch (§46) — its V1 trigger/materiality methodology is now **approved** (`docs/ENGINE_SPEC.md` §46.1, `docs/METHOD_CHANGE_RFC_THESIS_WATCH_TRIGGER_MATERIALITY.md`), unrelated to `methodology_v2.4`'s own adoption. No implementation exists yet; the narrow next design slice is stated in §10.5.
-- Opportunity Cost (§43) — blocked on Portfolio Risk's DERIVED half plus a contemporaneous `OpportunitySetSnapshot`/opportunity-set-ranking mechanism.
-- `methodology_trials`/evaluation-lockbox persistence (§81.7) — **`methodology_versions` persistence itself is now SHIPPED** (see above); `methodology_trials` remains unbuilt, but for a different reason than before: the schema pattern is now proven (the same append-only, defense-in-depth repository convention `methodology_versions` just shipped with), yet no real methodology trial/ablation/experiment has ever been run in this repository to record — unlike `methodology_versions`, which had three real, already-decided historical transitions ready to bootstrap immediately, `methodology_trials` has zero real rows to bootstrap and no code anywhere that would create one. See §10.5.
-- Regime/Crash Warning Monitor — warning-family/combination/threshold formula undecided (ambiguity #17); unrelated to `methodology_v2.4`.
-- All seven compressed-core primitives (`EvidenceSnapshot`, `AnalysisTask`, `CognitionAssignment`, `PerspectiveRecord` extensions, `CapabilityBaselineSnapshot`, `BenchmarkProtocol` schema, `EdgeTrial` schema) — none authorized by `ENGINE_SPEC.md` §82.10.
-- Learned attention allocation, learned human-vs-AI routing, Personal Error modeling, portfolio optimization — not authorized by any approved methodology.
+**PLANNED / DEFERRED / GATED:**
+
+- **`methodology_v2.5` (quality-first capital allocation)** — approved with amendments 2026-10-08 (RFC Revision 2). Its new components are all **gated**, not implemented: `QualityAssessment`, `ForwardReturnUnderwriting`, lane assignment, `OpportunitySetSnapshot`/`AllocationComparison` (this authorizes §43 Opportunity Cost), the valuation-review attention channel, and `SizingGuidance` (a rule-based advisory envelope, explicitly not optimization). **Authorized now:** S0a (this reconciliation) and S0b (data-layer correctness). S1–S8 wait for the S0 gate: data correctness demonstrated, the specification internally consistent, and the open decisions U1–U9 that each stage depends on resolved. No new output may leave `SHADOW_ONLY`.
+- **Specialist Routing (§32)** — mechanism undecided (ambiguity #9).
+- **Portfolio Risk's DERIVED half (§44)** — `driver_clusters`/`risk_state`/loss estimates. `v2.5` approves only the advisory sizing envelope and lane diagnostics (gated); the rest remains unauthorized.
+- **Cross-Company Causal Graph (§45)** — blocked on the `company_relationships` category decision (ambiguity #18) plus its own methodology RFC.
+- **`methodology_trials` / evaluation-lockbox persistence (§81.7)** — still zero real rows. `v2.5`'s provisional thresholds are to be recorded as methodology trials, which would provide the first real rows when S1+ begins.
+- **Regime/Crash Warning Monitor** — formula undecided (ambiguity #17).
+- **Compressed-core primitives** — all seven remain unauthorized by §82.10: `EvidenceSnapshot`, `AnalysisTask`, `CognitionAssignment`, `PerspectiveRecord` extensions, `CapabilityBaselineSnapshot`, the `BenchmarkProtocol` schema and the `EdgeTrial` schema. So do learned attention allocation, learned human-vs-AI routing, Personal Error modeling and portfolio optimization.
+
+**Specification text noted, not changed** (`ENGINE_SPEC.md` is immutable without the owner's explicit request):
+- §46.1's status line ("Thesis Watch itself is not implemented by this approval") and §82.10's continuity paragraph ("Full Thesis Watch *implementation* remains unauthorized by either RFC") accurately describe what those two RFCs authorized at the time. Implementation slices shipped afterwards under the design documents cited above.
+- `docs/OPERATIONAL_V1_FREEZE.md` §6 (which describes Attention as unbuilt) is a dated checkpoint accurate as of `20c5a7f`, and is not rewritten.
 
 ### 10.3 Four independent axes (domains are not a phase-numbering system)
 
@@ -339,40 +369,45 @@ schema/artifact version    -> which representation existed
 
 The six-domain classification (Discovery & Attention → Evidence & Research → Models & Underwriting → Decision & Portfolio → Outcome & Learning → Governance) does not replace, renumber, or reorder §73's Phase 0-15 roadmap, and no phase or component listed in §10.2 above is renumbered by it. The pre-existing, self-documented conflict between §73's own roadmap and this document's historical §1 architecture-diagram ordering (`docs/NEXT_COMPONENT_AFTER_THESIS_DESIGN.md` §0) is **not resolved** by adopting this axis and must not be treated as resolved.
 
-### 10.4 Forward build sequence
+### 10.4 Forward build sequence (reconciled 2026-10-08)
 
-Given the current state (§10.2), staged by how close each item is to being buildable — not a commitment to build everything listed, and not a claim that this ordering is optimal for distant future work:
+**CURRENT:** everything in §10.2's SHIPPED table.
 
-**CURRENT** (already shipped; the foundation everything below builds on): Phases 0.5-9, Decision Discipline, Counterfactual Ledger, Portfolio Snapshot, `methodology_versions` persistence — see §10.2.
+**NEXT (authorized):**
+- **S0b — financial-data normalization**, as small reviewable PRs in the owner's priority order (D13):
+  1. diluted vs basic share semantics;
+  2. coherent accounting-period snapshots;
+  3. staleness and conflicting-evidence detection;
+  4. revenue concept families;
+  5. expanded debt and net-debt mapping;
+  6. optional TTM revenue, a derived metric with compatibility checks.
+- **S0c — data sources:** Treasury yields, benchmark total return, liquidity.
+- **S0d — quality-concept ingestion.**
 
-**NEXT DESIGN** — Thesis Watch's V1 trigger/materiality methodology is now approved (§10.5); the ripe next step is a narrow schema/API design for the evaluation record and the deterministic evaluator boundary (`ThesisVersion` + qualified signal → `ThesisWatchEvaluation`) — not the whole future Thesis Watch system, and not yet started (see §10.5's exact scope). `AnalysisTask` and `methodology_trials` remain **not** ripe: both were re-examined directly against the precedent `methodology_versions`/Portfolio Snapshot set (a schema slice is buildable pre-methodology only when it has real, present data to represent) and neither qualifies — see §10.5 for the full reasoning, unchanged from the prior review.
+All of these are data-layer work. They introduce no investment methodology beyond what D13 approved.
 
-**LATER / DEPENDENCY-GATED** (a real prerequisite names each of these as next in line, but none is buildable yet):
+**GATED** (`methodology_v2.5` S1–S8; see the RFC's dependency map): quality assessment, forward-return underwriting, lanes, opportunity-cost comparison, the valuation-review channel, sizing guidance, the first four-way demonstration, evaluation and promotion. None may begin before the S0 gate.
 
-- `methodology_trials`/evaluation-lockbox persistence (§81.7) — needs a real methodology trial/ablation to exist before there is anything to bootstrap; not gated on further schema design (the pattern is already proven by `methodology_versions`).
-- `AnalysisTask` (schema-only: FACT/reference fields, no scoring) — once a real Attention policy decision exists to create or consume one; that policy decision is itself gated on `ENGINE_SPEC.md` §82.10 (no learned attention allocator is authorized), so this is genuinely later, not next.
-- Portfolio Risk's DERIVED half, Opportunity Cost, Cross-Company Causal Graph — each blocked on its own still-unresolved methodology RFC (a loss-estimate/driver-cluster formula, a contemporaneous opportunity-set ranking mechanism, and the `company_relationships` category decision, respectively), none of which this document resolves. (Thesis Watch is no longer in this bucket — its trigger/materiality methodology is resolved; see NEXT DESIGN, above.)
+**LATER / DEPENDENCY-GATED, unchanged:** Portfolio Risk's DERIVED half beyond `v2.5`'s envelope; the Cross-Company Causal Graph; `AnalysisTask` (still no real policy creating or consuming one).
 
-**DEFERRED UNTIL DATA EXISTS** (no amount of design work unblocks these — they require real, accumulated decisions and outcomes first, per `ENGINE_SPEC.md` §82.10 and §24's own "do not finalize yet" list): `CognitionAssignment`, `PerspectiveRecord` extensions, `CapabilityBaselineSnapshot`, `BenchmarkProtocol` schema, `EdgeTrial` schema, learned attention allocation, learned human-vs-AI routing, Personal Error modeling, portfolio optimization, the Learning Architecture beyond audit sampling (§47-63), and the Regime/Crash Warning Monitor's own formula.
+**DEFERRED UNTIL DATA EXISTS, unchanged:**
+- `CognitionAssignment`, `PerspectiveRecord` extensions, `CapabilityBaselineSnapshot`, the `BenchmarkProtocol` schema, the `EdgeTrial` schema;
+- learned attention allocation, learned human-vs-AI routing, Personal Error modeling, portfolio optimization;
+- the Learning Architecture beyond audit sampling and the outcome records;
+- the Regime/Crash Warning Monitor formula.
 
-Nothing above authorizes implementation by itself. Each item still requires its own CLAUDE.md pre-implementation workflow (state understanding, identify ambiguities, produce a plan, define acceptance tests, checkpoint) when its turn actually comes, and new complexity should enter only with a concrete decision problem, a clear dependency, measurable incremental value, and an ablation/simple-baseline comparison where applicable (§3.5; `ENGINE_SPEC.md` §82.8) — never merely because this architecture can imagine using it later.
+Nothing above authorizes implementation by itself. Each item still requires its own `CLAUDE.md` pre-implementation workflow, and new complexity must justify itself against a simpler baseline (§3.5; §82.8).
 
-### 10.5 Recommended next step, re-evaluated now that Thesis Watch's trigger/materiality methodology is approved
+### 10.5 Recommended next step (reconciled 2026-10-08)
 
-`methodology_versions` persistence (§64-65) was the prior recommendation here and is now **implemented and merged** (`docs/METHODOLOGY_VERSIONS_SLICE_A_CHECKPOINT.md`/`_SLICE_B_CHECKPOINT.md`). After that, this section identified Thesis Watch's trigger/materiality gate (§46) as the next open methodology-RFC scoping question rather than a ripe code slice. That RFC has since been **drafted and approved** (`docs/METHOD_CHANGE_RFC_THESIS_WATCH_TRIGGER_MATERIALITY.md`, approved 2026-09-23; canonicalized at `docs/ENGINE_SPEC.md` §46.1). This section re-derives the next step from that new state.
+The previous recommendation here — the `ThesisWatchEvaluation` schema/evaluator design slice — is **done**: it shipped in `429a467`, and later Thesis Watch slices shipped in `8b1473e` and PR #2.
 
-**Why `methodology_versions` was buildable, precisely (the test any next candidate must also pass):** it needed no new investment methodology, AND it had real, present, already-decided data to represent — three real RFC approvals, ready to bootstrap immediately, with nothing hypothetical about them. This second condition is easy to overlook; it is also exactly what the two Governance candidates below still fail.
+The recommended next step is now **S0b part 1**:
+- correct diluted-vs-basic share semantics;
+- period-classify diluted shares;
+- make `ReverseDCFEngine`'s fundamentals a single coherent accounting-period snapshot, anchored at the latest reported period, with no fallback to an older "complete" period.
 
-**`AnalysisTask` — re-examined, still not recommended.** No Research Queue/Specialist Routing (§30-32) exists, so nothing currently produces or would consume an `AnalysisTask`, even a FACT-only one with no scoring. Unlike `PortfolioSnapshot`/`Position` (which represent real, present portfolio holdings even before any risk methodology exists) or `methodology_versions` (which had three real historical facts), an `AnalysisTask` schema today would have zero real rows and zero real callers — building it would be schema for its own sake, the same "build infrastructure because the architecture can imagine using it later" pattern §3.5/`ENGINE_SPEC.md` §82.8 warns against.
-
-**`methodology_trials` — re-examined, also not recommended, for the identical reason.** It is `methodology_versions`' own named sibling (§81.7) and the schema *pattern* is now proven, but no real methodology trial, ablation, or experiment has ever been run in this repository (confirmed: no code anywhere constructs one). It has no equivalent of "three already-decided RFC approvals" to bootstrap — it would ship with zero real rows. It fails the same test `AnalysisTask` fails, for the same reason.
-
-**Recommended next step: a narrow schema/API design slice — the `ThesisWatchEvaluation` evaluation record and its deterministic evaluator boundary, not the whole future Thesis Watch system.**
-
-1. **Why this is now ripe.** Thesis Watch's trigger/materiality methodology is approved (§46.1) and passes the same test `methodology_versions` passed: it needs no new investment methodology to build the evaluation-record schema and evaluator boundary, and every structural input it consumes already exists and is shipped — `ThesisVersion` (Phase 9, immutable, `scenario_set_id` required), `ChangeCandidate`/`CausalAnalysis`/`ObservedChange` (Phase 2), `ExpectedEvent` (§38, with `scenario_set_id`/`resolution_status`). Nothing hypothetical remains on the input side.
-2. **Exact scope.** Design (schema + repository/API shape only, no wiring to a live queue or scheduler) for representing and evaluating: `ThesisVersion` + a qualified signal (`PROMOTED ChangeCandidate` or a resolved `ExpectedEvent`) → `ThesisWatchEvaluation`, applying the §46.1 rules exactly (ChangeCandidate metric_id-primary/change_family-secondary precedence; ExpectedEvent scenario-set-identity match with all three resolution statuses triggering; the three output states; the `(thesis_version_id, signal_type, signal_id)` idempotency key; `recorded_at` PIT integrity against both referenced objects).
-3. **What this explicitly excludes.** Not the whole future Thesis Watch system. Explicitly does NOT pull in: Attention/Comparative-Cognition, `AnalysisTask`, any Research Queue/Specialist Routing, portfolio or position-sizing logic, any learned/LLM component, or a generic event bus. `AnalysisTask`, `methodology_trials`, Portfolio Risk's DERIVED half, Opportunity Cost, and Cross-Company Causal Graph all remain exactly as blocked as §10.2/§10.4 describe — none of this is a Thesis Watch implementation authorization for those.
-4. **Empirical concern noted, not a blocking ambiguity.** The RFC recorded a concern that triggering `TRIGGER_REEVALUATION` on every matching `OCCURRED` `ExpectedEvent` may eventually prove too noisy/frequent in practice. This is explicitly **not** a currently-blocking methodology ambiguity — it is to be measured empirically once real evaluations exist, and revisited only through the governance/RFC process if the evidence warrants it. This design slice must not preemptively change the approved rule to pre-empt that possibility.
+This step reproduces the live-experiment failure modes as tests before fixing them. It is authorized (D13), needs no new methodology, and is the prerequisite for every forward-return component in `methodology_v2.5`.
 
 ### Historical Phase 0 prerequisite note
 

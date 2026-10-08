@@ -4,6 +4,8 @@
 document does not implement Slice C and does not modify canonical Thesis Watch methodology
 (`docs/ENGINE_SPEC.md` §46/§46.1).
 
+**Implementation status (reconciled 2026-10-08, S0a):** implemented in `src/investment_engine/thesis_watch/head_selection.py` (commit `944b39e`) and `thesis_watch/caller_integration.py` (commit `bc517c2`), merged to `master` in `8b1473e` (2026-09-24). The status sentence above is preserved unchanged as this document's state when it was written.
+
 **Problem:** Thesis Watch (Slices A+B, merged) can evaluate `ThesisVersion + qualified signal
 → ThesisWatchEvaluation` for a specific, already-identified `ThesisVersion`. Slice C (caller
 integration with `discovery_engine.py`'s `PROMOTED`-candidate moment,

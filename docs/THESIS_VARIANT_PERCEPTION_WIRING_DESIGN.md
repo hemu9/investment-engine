@@ -2,6 +2,8 @@
 
 **Status: DESIGN ONLY.** No production code, orchestration, or methodology change is made in this document or its companion commit. Per the task instruction, this stops before implementation.
 
+**Implementation status (reconciled 2026-10-08, S0a):** `ThesisVariantPerceptionAssessment` is implemented in `src/investment_engine/thesis/variant_perception.py` (commit `0dedb4f`, whose message says "per approved wiring design"; this document itself records no approval), merged to `master` with PR #2 (`a918ec4`, 2026-09-29), together with the Expectations Map / Alternative Hypothesis subsystem (`16f6e46`). The status sentence above is preserved unchanged as this document's state when it was written.
+
 **Documents/code inspected directly, in full, before writing this design:**
 
 - `src/investment_engine/research/alternative_hypothesis.py` (schema + repository)

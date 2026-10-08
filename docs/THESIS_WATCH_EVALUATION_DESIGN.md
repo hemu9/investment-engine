@@ -3,6 +3,8 @@
 **Status:** Design checkpoint. No production code, migration, or schema exists yet. This
 document does not implement anything and does not modify canonical methodology.
 
+**Implementation status (reconciled 2026-10-08, S0a):** the `ThesisWatchEvaluation` record and deterministic evaluator are implemented in `src/investment_engine/thesis_watch/evaluation.py` (commit `aae236e`) and merged to `master` in `429a467` (2026-09-23). Later Thesis Watch slices (promoted-change integration, ExpectedEvent resolution integration, review service, attention surfacing) shipped in `8b1473e` (2026-09-24) and PR #2 (`a918ec4`, 2026-09-29). The status sentence above is preserved unchanged as this document's state when it was written.
+
 **Governing methodology (fixed, not reopened here):**
 `docs/METHOD_CHANGE_RFC_THESIS_WATCH_TRIGGER_MATERIALITY.md` (approved 2026-09-23),
 canonicalized at `docs/ENGINE_SPEC.md` §46.1. This document treats every trigger/materiality

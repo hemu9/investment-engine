@@ -2,6 +2,8 @@
 
 **Status:** Design only. No production code, no methodology change. Per `docs/OPERATIONAL_V1_COMPLETION_REVIEW.md` Part 10, this is Gap 1 (second-priority `MUST_BUILD_BEFORE_V1` item, highest overall *unlock value* — it turns the entire analytical middle of the engine from fixture-only to usable on real data). Gap 3 (Outcome/Postmortem) is already designed and implemented (`docs/OUTCOME_POSTMORTEM_V1_DESIGN.md`, `investment_engine.outcomes`).
 
+**Implementation status (reconciled 2026-10-08, S0a):** implemented in `src/investment_engine/research/discovery_bridge.py` (commit `b88ce52`), merged to `master` in `a7e199a` (2026-09-25). Recorded as Gap 1, closed, in `docs/OPERATIONAL_V1_FREEZE.md`. The status sentence above is preserved unchanged as this document's state when it was written.
+
 ---
 
 ## 0. Inspection of existing implementation (what this design must not duplicate)

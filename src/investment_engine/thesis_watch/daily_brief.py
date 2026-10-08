@@ -7,12 +7,14 @@ architectural boundaries: "no new persisted schema, learned model, or
 scoring formula") and §31 (Research Queue: candidate/next_question/
 why_question_matters/evidence_needed/research_cost/decision_impact,
 unimplemented anywhere in this codebase -- confirmed by direct search).
-Conclusion: `attention_queue()`'s existing ordering (decision-linked ->
-severity rank -> recency, over the closed `AttentionSeverity` vocabulary)
-is a plain lexicographic tuple sort over categorical/structural facts --
-no numeric magnitude is ever computed, no dimension is ever traded off
-against another via arithmetic, and the full ordering rule is stated in
-one sentence and verifiable by inspection. This is categorically
+Conclusion: `attention_queue()`'s existing ordering (recency only within
+each unranked semantic section, with a stable, non-semantic `signal_id`
+tiebreak for identical timestamps; severity and decision linkage are never
+sort inputs -- docs/METHOD_CHANGE_RFC_ATTENTION_RESEARCH_QUEUE_SURFACING.md
+items 1-2, and `attention_queue.py`'s own `sort_key`) is a plain tuple sort
+over structural facts -- no numeric magnitude is ever computed, no
+dimension is ever traded off against another via arithmetic, and the full
+ordering rule is stated in one sentence and verifiable by inspection. This is categorically
 different from the "learned attention allocation" / "expected-value-of-
 information formula" / "exploration-percentage target" §82.9 actually
 names as unauthorized, all of which would compute or learn a NUMBER

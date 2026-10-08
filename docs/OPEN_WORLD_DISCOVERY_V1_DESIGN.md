@@ -4,6 +4,8 @@
 does not modify canonical methodology — it identifies what a future Method Change RFC would
 need to cover, and is explicit everywhere it is proposing rather than deciding.
 
+**Implementation status (reconciled 2026-10-08, S0a):** implemented in `src/investment_engine/open_world_discovery/` (commit `7fe7302`), merged to `master` in `d2f0307` (2026-09-24); the evaluation harness and corpus followed in `58186a9` and `568b724`. The status sentence above is preserved unchanged as this document's state when it was written.
+
 **Domain placement (fixed by instruction, verified against canon, not reopened):**
 `docs/ENGINE_SPEC.md` §82.1's six-domain classification places this inside **Discovery &
 Attention**, alongside (not merged with) `change_discovery`. §82.9 already draws the exact
