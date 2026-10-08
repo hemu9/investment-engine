@@ -29,9 +29,9 @@ primary binding nothing about the prices is the caller's choice:
 - **P2, once.** Each security has exactly one PRICE_SERIES attempt and then
   exactly one SPLIT_HISTORY attempt per label lock. The attempt is recorded
   and published before its request. A failed or interrupted attempt is kept
-  as a failure, never re-sampled. A primary binding has one label lock,
-  recorded and published before any price request, so no second lock can
-  open a second price stream.
+  as a failure, never re-sampled. The label lock is the one canonical
+  LABEL_LOCK of the label stream (`labels.canonical_label_lock`), never a
+  caller's object, so no second lock can open a second price stream.
 - **P3, no pairing.** `primary_price_bundle` takes no captures. It derives
   every capture from the binding's published price stream, refuses any
   record outside the frozen plan, requires every member's attempts, and
@@ -68,7 +68,7 @@ from investment_engine.evaluation.corpus_v2.acquisition.captures import (
 )
 from investment_engine.evaluation.corpus_v2.acquisition.transport import TransportError
 from investment_engine.evaluation.corpus_v2.binding import PreregistrationBinding, require_binding, require_primary_store
-from investment_engine.evaluation.corpus_v2.labels import LabelLock
+from investment_engine.evaluation.corpus_v2.labels import LabelLock, canonical_label_lock
 from investment_engine.evaluation.corpus_v2.records import ConcurrentWriterError, RecordStore, StoredRecord
 from investment_engine.evaluation.corpus_v2.runtime import transport_manifest
 from investment_engine.point_in_time.data_health import InMemoryDataHealthRunRepository
@@ -99,8 +99,6 @@ __all__ = [
     "frozen_price_plan",
     "label_lock_hash",
     "price_stream",
-    "price_lock_stream",
-    "record_primary_label_lock",
     "capture_price_series",
     "capture_split_history",
     "acquire_primary_prices",
@@ -126,7 +124,6 @@ _PRIMARY_KINDS = (CaptureKind.PRICE_SERIES, CaptureKind.SPLIT_HISTORY)
 _PURPOSE = {CaptureKind.PRICE_SERIES: "price-series", CaptureKind.SPLIT_HISTORY: "split-history"}
 _STARTED = "PRICE_ATTEMPT_STARTED"
 _FAILED = "PRICE_ATTEMPT_FAILED"
-_LOCK = "LABEL_LOCK"
 
 
 def price_series_url(ticker: str, *, period1: int, period2: int) -> str:
@@ -249,65 +246,19 @@ def price_stream(binding: PreregistrationBinding, label_lock: LabelLock) -> str:
     return f"prices/{binding.preregistration_id}/{label_lock_hash(label_lock)[:32]}"
 
 
-def price_lock_stream(binding: PreregistrationBinding) -> str:
-    """The binding's one recorded label lock."""
-    return f"prices/{binding.preregistration_id}/label-lock"
-
-
 def _utc_now() -> dt.datetime:
     return dt.datetime.now(dt.timezone.utc)
 
 
-def _require_primary_store(binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore, what: str) -> None:
+def _require_primary_prices(binding: PreregistrationBinding, store: RecordStore, what: str) -> tuple[LabelLock, StoredRecord]:
+    """The canonical label lock and its record, for a primary price step on
+    a clone of the frozen records repository."""
     require_binding(what, binding)
     if not binding.is_primary:
         raise ValueError(f"{what} serves primary results only")
-    if label_lock.binding != binding:
-        raise ValueError("the label lock belongs to another preregistration binding")
     require_primary_store(what, binding, store)
-
-
-def record_primary_label_lock(*, binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore) -> StoredRecord:
-    """Records the one label lock of a primary binding, published, before any
-    price is requested. Recording the same lock again returns the existing
-    record. Any other lock is refused: there is one global label lock, so
-    prices are never acquired a second time under a second lock."""
-    _require_primary_store(binding, label_lock, store, "record_primary_label_lock")
-    stream = price_lock_stream(binding)
-    with store.lease(stream):
-        store.sync()
-        existing = store.records(stream)
-        if existing:
-            if existing[0].payload.get("label_lock_hash") != label_lock_hash(label_lock):
-                raise ValueError(
-                    f"another label lock is already recorded for {binding.preregistration_id}; there is one global label lock"
-                )
-            record = existing[0]
-        else:
-            if not _utc_now() > label_lock.locked_at:
-                raise ValueError("a label lock cannot be recorded before its own lock time")
-            record = _append(store, binding, stream, _LOCK, {
-                "label_lock_hash": label_lock_hash(label_lock), "locked_at": label_lock.locked_at.isoformat(),
-                "label_set_hash": label_lock.label_set_hash, "record_count": label_lock.record_count,
-            })
-            store.publish(f"Label lock for {binding.preregistration_id}")
-    if not store.is_published(record):
-        raise ValueError("the label lock was not durably published")
-    return record
-
-
-def _published_lock_record(binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore) -> StoredRecord:
-    records = store.records(price_lock_stream(binding))
-    if not records:
-        raise ValueError("the label lock is not recorded; call record_primary_label_lock before any price request")
-    lock_record = records[0]
-    if len(records) != 1 or lock_record.kind != _LOCK or lock_record.payload.get("binding") != binding.as_list():
-        raise ValueError("the label-lock stream must hold exactly the one recorded label lock")
-    if lock_record.payload.get("label_lock_hash") != label_lock_hash(label_lock):
-        raise ValueError("primary prices are acquired and used only under the one recorded label lock")
-    if not store.is_published(lock_record):
-        raise ValueError("the recorded label lock is not durably published")
-    return lock_record
+    store.sync()
+    return canonical_label_lock(binding, store)
 
 
 # --- Primary attempts (P2) ------------------------------------------------------------------
@@ -342,10 +293,8 @@ def _attempt_state(records: Sequence[StoredRecord]) -> dict[tuple[str, CaptureKi
     return state
 
 
-def _primary_attempt(
-    *, binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore, security_id: str, kind: CaptureKind,
-) -> StoredRecord:
-    _require_primary_store(binding, label_lock, store, f"a primary {kind.value} capture")
+def _primary_attempt(*, binding: PreregistrationBinding, store: RecordStore, security_id: str, kind: CaptureKind) -> StoredRecord:
+    label_lock, lock_record = _require_primary_prices(binding, store, f"a primary {kind.value} capture")
     plan = frozen_price_plan(binding)
     url = plan.url(security_id, kind)
     if transport_manifest().sha256 != binding.transport_identity:
@@ -353,7 +302,6 @@ def _primary_attempt(
     stream = price_stream(binding, label_lock)
     with store.lease(stream):
         store.sync()
-        _published_lock_record(binding, label_lock, store)
         state = _attempt_state(store.records(stream))
         if (security_id, kind) in state:
             started, outcome = state[(security_id, kind)]
@@ -377,7 +325,7 @@ def _primary_attempt(
             price = state.get((security_id, CaptureKind.PRICE_SERIES))
             if price is None or price[1] is None:
                 raise ValueError("a security's split-history evidence is captured only after its price series")
-        if not _utc_now() > label_lock.locked_at:
+        if not _utc_now() > max(label_lock.locked_at, lock_record.recorded_at):
             raise ValueError("prices may only be acquired after the label lock")
         started = _append(store, binding, stream, _STARTED, {"security_id": security_id, "kind": kind.value, "url": url})
         store.publish(f"Start {kind.value} for {security_id}")
@@ -399,31 +347,32 @@ def _primary_attempt(
 
 
 def capture_price_series(
-    *, binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore, security_id: str,
+    *, binding: PreregistrationBinding, store: RecordStore, security_id: str, label_lock: Optional[LabelLock] = None,
     ticker: Optional[str] = None, period1: Optional[int] = None, period2: Optional[int] = None, transport=None,
 ) -> StoredRecord:
     """Captures one raw price-series response, after the lock, into the lock's
     own price stream.
 
-    Under a primary binding the caller names only the security. The ticker,
-    the request window and the transport are frozen. The one attempt is
+    Under a primary binding the caller names only the security. The label
+    lock is the canonical one, and the ticker, the request window and the
+    transport are frozen. The one attempt is
     recorded and published before its request. A second attempt is refused,
     and a failure is kept (P1, P2, P4, F10, F11). The returned record is the
     CAPTURE, or the recorded failure. Non-primary work supplies all four."""
     require_binding("capture_price_series", binding)
-    if label_lock.binding != binding:
-        raise ValueError("the label lock belongs to another preregistration binding")
     if binding.is_primary:
-        supplied = [n for n, v in (("ticker", ticker), ("period1", period1), ("period2", period2), ("transport", transport))
-                    if v is not None]
+        supplied = [n for n, v in (("label_lock", label_lock), ("ticker", ticker), ("period1", period1), ("period2", period2),
+                                   ("transport", transport)) if v is not None]
         if supplied:
             raise ValueError(
-                f"a primary price capture takes no {', '.join(supplied)}: the ticker, request window and transport are frozen"
+                f"a primary price capture takes no {', '.join(supplied)}: the label lock is the canonical one, and the "
+                "ticker, request window and transport are frozen"
             )
-        return _primary_attempt(binding=binding, label_lock=label_lock, store=store, security_id=security_id,
-                                kind=CaptureKind.PRICE_SERIES)
-    if transport is None or ticker is None or period1 is None or period2 is None:
-        raise ValueError("a non-primary price capture needs an explicit transport, ticker and request window")
+        return _primary_attempt(binding=binding, store=store, security_id=security_id, kind=CaptureKind.PRICE_SERIES)
+    if label_lock is None or transport is None or ticker is None or period1 is None or period2 is None:
+        raise ValueError("a non-primary price capture needs an explicit label lock, transport, ticker and request window")
+    if label_lock.binding != binding:
+        raise ValueError("the label lock belongs to another preregistration binding")
     stream = price_stream(binding, label_lock)
     with store.lease(stream):
         store.sync()
@@ -435,25 +384,22 @@ def capture_price_series(
     return record
 
 
-def capture_split_history(*, binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore, security_id: str) -> StoredRecord:
+def capture_split_history(*, binding: PreregistrationBinding, store: RecordStore, security_id: str) -> StoredRecord:
     """The security's one split-history evidence capture (P5), after its price
     series. Primary results only: non-primary bundles record their split
     decision explicitly."""
     require_binding("capture_split_history", binding)
     if not binding.is_primary:
         raise ValueError("split-history evidence is captured only for primary results")
-    return _primary_attempt(binding=binding, label_lock=label_lock, store=store, security_id=security_id,
-                            kind=CaptureKind.SPLIT_HISTORY)
+    return _primary_attempt(binding=binding, store=store, security_id=security_id, kind=CaptureKind.SPLIT_HISTORY)
 
 
-def acquire_primary_prices(*, binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore) -> tuple[StoredRecord, ...]:
-    """The whole frozen primary price acquisition. It records the label lock,
-    then makes, in the frozen order, each security's price series and then its
-    split-history evidence. Anything already attempted is skipped, never
+def acquire_primary_prices(*, binding: PreregistrationBinding, store: RecordStore) -> tuple[StoredRecord, ...]:
+    """The whole frozen primary price acquisition, after the canonical label
+    lock. It makes, in the frozen order, each security's price series and then
+    its split-history evidence. Anything already attempted is skipped, never
     re-sampled. Returns this run's records."""
-    require_binding("acquire_primary_prices", binding)
-    require_primary_store("acquire_primary_prices", binding, store)
-    record_primary_label_lock(binding=binding, label_lock=label_lock, store=store)
+    label_lock, _ = _require_primary_prices(binding, store, "acquire_primary_prices")
     plan = frozen_price_plan(binding)
     made = []
     stream = price_stream(binding, label_lock)
@@ -463,18 +409,16 @@ def acquire_primary_prices(*, binding: PreregistrationBinding, label_lock: Label
                 store.sync()
                 started, outcome = _attempt_state(store.records(stream)).get((security_id, kind), (None, None))
             if started is None or outcome is None:  # never attempted, or left open: _primary_attempt resolves it
-                made.append(_primary_attempt(binding=binding, label_lock=label_lock, store=store, security_id=security_id,
-                                             kind=kind))
+                made.append(_primary_attempt(binding=binding, store=store, security_id=security_id, kind=kind))
     return tuple(made)
 
 
 def declare_price_attempt_interrupted(
-    *, binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore, security_id: str, kind: CaptureKind,
-    operator: str, evidence: str,
+    *, binding: PreregistrationBinding, store: RecordStore, security_id: str, kind: CaptureKind, operator: str, evidence: str,
 ) -> StoredRecord:
     """The attested resolution of an attempt another host started and never
     closed. The attempt stays a failure and nothing is re-requested."""
-    _require_primary_store(binding, label_lock, store, "declare_price_attempt_interrupted")
+    label_lock, _ = _require_primary_prices(binding, store, "declare_price_attempt_interrupted")
     if not operator.strip() or not evidence.strip():
         raise ValueError("an interruption must name its operator and evidence")
     url = frozen_price_plan(binding).url(security_id, kind)
@@ -817,17 +761,17 @@ def _verified_attempts(
             if not store.is_blob_published(raw.body_sha256):
                 raise ValueError(f"the bytes of capture {record.record_hash} are not durably published")
             if not (raw.retrieved_at > label_lock.locked_at and raw.retrieved_at > lock_record.recorded_at):
-                raise ValueError(f"capture {record.record_hash} was not retrieved after the recorded label lock")
+                raise ValueError(f"capture {record.record_hash} was not retrieved after the canonical label lock")
         attempts[key][1] = record
     return {key: (started, outcome) for key, (started, outcome) in attempts.items()}
 
 
-def primary_price_bundle(*, binding: PreregistrationBinding, label_lock: LabelLock, store: RecordStore) -> PriceAcquisitionBundle:
+def primary_price_bundle(*, binding: PreregistrationBinding, store: RecordStore) -> PriceAcquisitionBundle:
     """The only builder of a primary price bundle (P3, P5). It takes no
     captures, no split decisions, no calendar and no methodology version.
     Instead it:
 
-    - reads the binding's published price stream under the one recorded
+    - reads the binding's published price stream under the one canonical
       label lock, and re-verifies every record against the frozen plan;
     - requires both attempts of every frozen security, each closed by a
       capture or a recorded failure;
@@ -836,15 +780,14 @@ def primary_price_bundle(*, binding: PreregistrationBinding, label_lock: LabelLo
     - records every member's status, failures included;
     - prices only what the frozen NYSE calendar and the frozen methodology
       allow."""
-    _require_primary_store(binding, label_lock, store, "primary_price_bundle")
     from investment_engine.evaluation.corpus_v2.nyse_calendar import nyse_trading_calendar
 
+    label_lock, lock_record = _require_primary_prices(binding, store, "primary_price_bundle")
     plan = frozen_price_plan(binding)
     calendar = nyse_trading_calendar()
     stream = price_stream(binding, label_lock)
     with store.lease(stream):
         store.sync()
-        lock_record = _published_lock_record(binding, label_lock, store)
         records = store.records(stream)
     attempts = _verified_attempts(records=records, plan=plan, binding=binding, store=store, label_lock=label_lock,
                                   lock_record=lock_record)

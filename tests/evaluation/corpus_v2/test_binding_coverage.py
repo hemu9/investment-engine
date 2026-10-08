@@ -18,9 +18,10 @@ PRIMARY_ARTIFACTS = {
     "SlotRecord", "SlotUnavailability", "RawChangeScreening", "CorpusV2BenchmarkA", "CorpusV2CaseRun",
     "CorpusV2CaseEngineRun", "ReferenceDevelopmentLabel", "ReferenceStepCompleted", "CandidateLabel", "LabelLock",
     "PriceAcquisitionRecord", "PriceAcquisitionBundle", "CorpusV2OutcomeMeasurement", "CorpusV2PrimaryResults",
-    "AcquiredCase",
+    "AcquiredCase", "CanonicalStudy", "PrimaryCaseRun", "CanonicalLabels", "PrimaryOutcome", "PrimaryResults",
 }
-ISSUED_ONLY = {"CorpusV2CaseEngineRun", "PriceAcquisitionBundle", "AcquiredCase"}
+ISSUED_ONLY = {"CorpusV2CaseEngineRun", "PriceAcquisitionBundle", "AcquiredCase", "CanonicalStudy", "PrimaryCaseRun",
+               "CanonicalLabels", "PrimaryOutcome", "PrimaryResults"}
 """Issued only by their constructing function; a direct construction is refused before the binding is checked."""
 RUN_LEVEL_ARTIFACTS = {"CorpusV2CaseRun", "CorpusV2OutcomeMeasurement", "CorpusV2PrimaryResults"}
 """Also record the runtime that produced them (-004 F7)."""
@@ -57,6 +58,7 @@ NOT_ARTIFACTS = {
     "PrimaryPricePlan": "frozen plan value covered by H", "PriceWindow": "frozen plan value covered by H",
     "PriceSecurityStatus": "recorded inside a bound PriceAcquisitionBundle",
     "RecordDestination": "store destination value",
+    "StudyFrame": "frozen study value covered by H",
 }
 
 

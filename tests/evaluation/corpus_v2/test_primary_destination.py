@@ -46,7 +46,7 @@ from investment_engine.evaluation.corpus_v2.extraction import (
     primary_extract_document,
     read_terminal_extraction,
 )
-from investment_engine.evaluation.corpus_v2.labels import LabelLedger
+from investment_engine.evaluation.corpus_v2.labels import canonical_labels, lock_primary_labels
 from investment_engine.evaluation.corpus_v2.nyse_calendar import nyse_trading_calendar
 from investment_engine.evaluation.corpus_v2.prices import (
     acquire_primary_prices,
@@ -55,7 +55,6 @@ from investment_engine.evaluation.corpus_v2.prices import (
     declare_price_attempt_interrupted,
     price_stream,
     primary_price_bundle,
-    record_primary_label_lock,
 )
 from investment_engine.evaluation.corpus_v2.primary_case import run_primary_case
 from investment_engine.evaluation.corpus_v2.records import (
@@ -69,9 +68,16 @@ from investment_engine.evaluation.corpus_v2.records import (
 from tests.evaluation.corpus_v2.acquisition_fixtures import FakeEdgarTransport
 from tests.evaluation.corpus_v2.fixtures import utc
 from tests.evaluation.corpus_v2.git_fixtures import BRANCH, IsolatedGit
-from tests.evaluation.corpus_v2.primary_fixtures import T4, NeverPublishes, VerifiedPrimary, frozen_provider_stub, network
+from tests.evaluation.corpus_v2.primary_fixtures import (
+    T4,
+    NeverPublishes,
+    VerifiedPrimary,
+    canonical_test_lock,
+    frozen_provider_stub,
+    network,
+)
 from tests.evaluation.corpus_v2.test_primary_path import DOCUMENT, PLAN, items_for, past_filings
-from tests.evaluation.corpus_v2.test_primary_prices import LOCKED_AT, PriceProvider
+from tests.evaluation.corpus_v2.test_primary_prices import PriceProvider
 
 FROZEN = p4.OWNER_CHOICES.durable_record_destination
 FROZEN_URL = "https://github.com/hemu9/investment-engine-corpus-v2-records.git"
@@ -221,7 +227,6 @@ class _CanonicalStudy(unittest.TestCase):
         cls.binding = cls.primary.binding
         cls.enterClassContext(mock.patch.object(p4, "PREREGISTERED_AT", T4))  # the frozen price plan needs T4
         cls.calendar = nyse_trading_calendar()
-        cls.lock = LabelLedger(cls.binding, primary_labeller_id="hemu9").lock(LOCKED_AT)
 
     def canonical(self, name: str) -> RecordStore:
         return self.primary.durable_store(f"{self._testMethodName}-{name}")
@@ -250,10 +255,10 @@ class CanonicalStudyTests(_CanonicalStudy):
         derived = derive_validated_extraction(store=second, document_version_id="DOC", document_text=DOCUMENT, binding=self.binding)
         self.assertTrue(derived.provenance.primary and derived.provenance.published)
         with network(PriceProvider(self.calendar)) as requested:
-            record_primary_label_lock(binding=self.binding, label_lock=self.lock, store=first)
-            capture_price_series(binding=self.binding, label_lock=self.lock, store=first, security_id="MSFT")
+            canonical_test_lock(self.binding, first)
+            capture_price_series(binding=self.binding, store=first, security_id="MSFT")
             with self.assertRaisesRegex(ValueError, "captured once and never re-sampled"):
-                capture_price_series(binding=self.binding, label_lock=self.lock, store=second, security_id="MSFT")
+                capture_price_series(binding=self.binding, store=second, security_id="MSFT")
         self.assertEqual(len(requested), 1)  # the second clone saw the first clone's capture
 
     def test_no_substitute_publisher_or_other_clone_can_take_a_provider_call(self):
@@ -275,10 +280,10 @@ class CanonicalStudyTests(_CanonicalStudy):
         canonical = self.canonical("canonical")
         with frozen_provider_stub(items_for), network(PriceProvider(self.calendar)):
             primary_extract_document(binding=self.binding, document_text=DOCUMENT, store=canonical)
-            record_primary_label_lock(binding=self.binding, label_lock=self.lock, store=canonical)
-            capture_price_series(binding=self.binding, label_lock=self.lock, store=canonical, security_id="MSFT")
+            lock = canonical_test_lock(self.binding, canonical)
+            capture_price_series(binding=self.binding, store=canonical, security_id="MSFT")
         copy = self.copied_remote("copy")
-        self.assertEqual(copy.records(price_stream(self.binding, self.lock)), canonical.records(price_stream(self.binding, self.lock)))
+        self.assertEqual(copy.records(price_stream(self.binding, lock)), canonical.records(price_stream(self.binding, lock)))
         identity = extraction_identity(document_content_sha256=content_sha256(DOCUMENT), prompt=EXTRACTION_PROMPT_003,
                                        config=EXTRACTOR_CONFIG_004)
         operations = {
@@ -286,8 +291,10 @@ class CanonicalStudyTests(_CanonicalStudy):
                 store=copy, document_version_id="DOC", document_text=DOCUMENT, binding=self.binding),
             "read_terminal_extraction": lambda: read_terminal_extraction(copy, identity, binding=self.binding),
             "primary_extract_document": lambda: primary_extract_document(binding=self.binding, document_text=DOCUMENT, store=copy),
-            "record_primary_label_lock": lambda: record_primary_label_lock(binding=self.binding, label_lock=self.lock, store=copy),
-            "primary_price_bundle": lambda: primary_price_bundle(binding=self.binding, label_lock=self.lock, store=copy),
+            "canonical_labels": lambda: canonical_labels(self.binding, copy),
+            "lock_primary_labels": lambda: lock_primary_labels(binding=self.binding, store=copy),
+            "capture_price_series": lambda: capture_price_series(binding=self.binding, store=copy, security_id="V"),
+            "primary_price_bundle": lambda: primary_price_bundle(binding=self.binding, store=copy),
         }
         with frozen_provider_stub(items_for) as stub, network(PriceProvider(self.calendar)) as requested:
             for name, operation in operations.items():
@@ -316,8 +323,8 @@ class CanonicalStudyTests(_CanonicalStudy):
     def test_price_acquisition_cannot_obtain_a_second_capture_by_switching_remotes(self):
         canonical = self.canonical("canonical")
         with network(PriceProvider(self.calendar)):
-            record_primary_label_lock(binding=self.binding, label_lock=self.lock, store=canonical)
-            capture_price_series(binding=self.binding, label_lock=self.lock, store=canonical, security_id="MSFT")
+            canonical_test_lock(self.binding, canonical)
+            capture_price_series(binding=self.binding, store=canonical, security_id="MSFT")
         wrong_branch = self.primary.clone(f"{self._testMethodName}-branch", remote=self.primary.canonical, branch="prices-again")
         push_elsewhere = self.second_clone("push-elsewhere")
         elsewhere = self.primary.bare_remote(f"{self._testMethodName}-elsewhere")
@@ -326,13 +333,13 @@ class CanonicalStudyTests(_CanonicalStudy):
                   "another branch": wrong_branch, "another push URL": push_elsewhere}
         for name, store in stores.items():
             operations = (
-                lambda: record_primary_label_lock(binding=self.binding, label_lock=self.lock, store=store),
-                lambda: capture_price_series(binding=self.binding, label_lock=self.lock, store=store, security_id="MSFT"),
-                lambda: capture_split_history(binding=self.binding, label_lock=self.lock, store=store, security_id="MSFT"),
-                lambda: acquire_primary_prices(binding=self.binding, label_lock=self.lock, store=store),
-                lambda: declare_price_attempt_interrupted(binding=self.binding, label_lock=self.lock, store=store, security_id="MSFT",
+                lambda: lock_primary_labels(binding=self.binding, store=store),
+                lambda: capture_price_series(binding=self.binding, store=store, security_id="MSFT"),
+                lambda: capture_split_history(binding=self.binding, store=store, security_id="MSFT"),
+                lambda: acquire_primary_prices(binding=self.binding, store=store),
+                lambda: declare_price_attempt_interrupted(binding=self.binding, store=store, security_id="MSFT",
                                                           kind=CaptureKind.PRICE_SERIES, operator="hemu9", evidence="x"),
-                lambda: primary_price_bundle(binding=self.binding, label_lock=self.lock, store=store),
+                lambda: primary_price_bundle(binding=self.binding, store=store),
             )
             with self.subTest(store=name), network(PriceProvider(self.calendar)) as requested:
                 for operation in operations:
@@ -342,7 +349,7 @@ class CanonicalStudyTests(_CanonicalStudy):
         refs = subprocess.run(["git", "--git-dir", str(elsewhere), "for-each-ref"], capture_output=True, text=True, check=True)
         self.assertEqual(refs.stdout, "")  # nothing was ever pushed elsewhere
         with network(PriceProvider(self.calendar)) as requested, self.assertRaisesRegex(ValueError, "captured once"):
-            capture_price_series(binding=self.binding, label_lock=self.lock, store=self.second_clone("again"), security_id="MSFT")
+            capture_price_series(binding=self.binding, store=self.second_clone("again"), security_id="MSFT")
         self.assertEqual(requested, [])
 
 
@@ -370,10 +377,8 @@ class CanonicalAcquisitionTests(_CanonicalStudy):
         copy = self.copied_remote("copy")  # identical acquisition and extraction records, another remote
         empty = self.other_remote("empty")
         mixes = {
-            "copied acquisition records": lambda: run_primary_case(binding=self.binding, company_id="ACME", slot_number=1,
-                                                                   acquisition_store=copy, extraction_store=extractions),
-            "copied extraction records": lambda: run_primary_case(binding=self.binding, company_id="ACME", slot_number=1,
-                                                                  acquisition_store=acquisition, extraction_store=copy),
+            "a case run from the copied records": lambda: run_primary_case(binding=self.binding, store=copy, company_id="ACME",
+                                                                           slot_number=1),
             "documents read from the copy": lambda: acquired_case_documents(binding=self.binding, store=copy, company_id="ACME",
                                                                             slot_number=1),
         }
@@ -397,9 +402,11 @@ class CanonicalAcquisitionTests(_CanonicalStudy):
                 with self.subTest(step=name), self.assertRaisesRegex(RecordDestinationError, NOT_FROZEN):
                     operation()
         self.assertEqual(requested, [])
-        engine_run = run_primary_case(binding=self.binding, company_id="ACME", slot_number=1, acquisition_store=acquisition,
-                                      extraction_store=self.second_clone("case-reader"))  # any clone of the one repository
-        self.assertTrue(all(p.primary and p.published for p in engine_run.extraction_provenance))
+        case = run_primary_case(binding=self.binding, store=self.second_clone("case-reader"), company_id="ACME",
+                                slot_number=1)  # any clone of the one repository holds both acquisition and extraction records
+        self.assertTrue(all(e["primary"] and e["published"] for e in case.extractions))
+        with self.assertRaisesRegex(RecordDestinationError, NOT_FROZEN):  # the case's CASE_RUN copied elsewhere is not canonical
+            run_primary_case(binding=self.binding, store=self.copied_remote("copy-after-case"), company_id="ACME", slot_number=1)
 
 
 if __name__ == "__main__":

@@ -150,6 +150,25 @@ class HidePublished(NeverPublishes):
         return self.published.destination()
 
 
+def canonical_test_lock(binding, store: RecordStore):
+    """Stands in for a completed label phase in tests that only need the
+    canonical label lock (the price boundary): an empty canonical label set,
+    locked now, written through the labels module's own writer. The full
+    label phase, with its preconditions, is exercised in
+    `test_primary_study`."""
+    from investment_engine.evaluation.corpus_v2 import labels as labels_module
+
+    lock = labels_module.LabelLedger(binding, primary_labeller_id=p4.OWNER_CHOICES.primary_labeller_id).lock(
+        dt.datetime.now(dt.timezone.utc))
+    stream = labels_module.label_stream(binding)
+    with store.lease(stream):
+        labels_module.append_primary_record(store, binding, stream, "LABEL_LOCK", {
+            "locked_at": lock.locked_at.isoformat(), "label_set_hash": lock.label_set_hash, "record_count": lock.record_count,
+        }, namespace="labels", capability=labels_module._CAPABILITY)
+        store.publish("Test label lock")
+    return labels_module.canonical_label_lock(binding, store)[0]
+
+
 @contextmanager
 def hidden_remote_view(store: RecordStore, hidden):
     """A view of `store` whose remote lacks the paths `hidden` selects, to

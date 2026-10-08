@@ -301,21 +301,23 @@ class F9AcquiredDocumentTests(_PrimaryCollection):
         with frozen_provider_stub(items_for):
             for document in (acquired.target.document, *(b.document for b in acquired.baselines)):
                 primary_extract_document(binding=self.binding, document_text=document.text, store=self.extractions)
-        self.assertEqual(set(inspect.signature(run_primary_case).parameters),
-                         {"binding", "company_id", "slot_number", "acquisition_store", "extraction_store"})
-        engine_run = run_primary_case(binding=self.binding, company_id="ACME", slot_number=1, acquisition_store=self.acquisition,
-                                      extraction_store=self.extractions)
-        for slot_number, announcement_id in ((2, acquired.announcement_id), (1, "0001000001-25-000007")):
-            with self.subTest(mislabelled=(slot_number, announcement_id)), self.assertRaisesRegex(ValueError, "slot and announcement"):
-                record_case_run(engine_run=engine_run, slot_number=slot_number, announcement_id=announcement_id,
-                                processed_at=dt.datetime.now(dt.timezone.utc), runtime=verified_runtime(self.binding))
-        run = record_case_run(engine_run=engine_run, slot_number=1, announcement_id=acquired.announcement_id,
-                              processed_at=dt.datetime.now(dt.timezone.utc), runtime=verified_runtime(self.binding))
+        self.assertEqual(set(inspect.signature(run_primary_case).parameters), {"binding", "store", "company_id", "slot_number"})
+        run = run_primary_case(binding=self.binding, store=self.acquisition, company_id="ACME", slot_number=1)  # one canonical store
         (screening,) = [s for s in run.screenings if s.metric_id == "COMPARABLE_SALES"]
         self.assertIs(screening.disposition, ScreenDisposition.SCREENED_IN)  # 5.7 -> 3.8 from SEC Item 2.02 exhibits
         self.assertEqual((run.slot_record_hash, run.baseline_selection_record_hash),
                          (acquired.slot_record_hash, acquired.baseline_selection_record_hash))
-        self.assertTrue(all(p.primary and p.published for p in run.extraction_provenance))
+        self.assertTrue(all(e["primary"] and e["published"] for e in run.extractions))
+        self.assertEqual(run_primary_case(binding=self.binding, store=self.extractions, company_id="ACME", slot_number=1).record_hash,
+                         run.record_hash)  # replayed from the canonical CASE_RUN, never run again
+        with self.assertRaisesRegex(ValueError, "never a caller-held object"):
+            record_case_run(engine_run=cases._run_engine(
+                binding=self.binding, case_id=run.case_id, company_id="ACME", target=acquired.target.document,
+                baselines=tuple(b.document for b in acquired.baselines), t_eval=acquired.t_eval, extraction_store=self.acquisition,
+                processed_at=run.processed_at, partition=cases.EvaluationPartition.VALIDATION,
+                evidence_provenance=cases.CaseEvidenceProvenance.GENUINE_HISTORICAL, acquired=acquired,
+            ), slot_number=1, announcement_id=acquired.announcement_id, processed_at=run.processed_at,
+                runtime=verified_runtime(self.binding))
         self.assertTrue(all(d.transport_manifest_sha256 == self.binding.transport_identity
                             for d in (acquired.target, *acquired.baselines)))
 

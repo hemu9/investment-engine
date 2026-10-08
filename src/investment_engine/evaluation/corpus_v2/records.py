@@ -327,6 +327,17 @@ class RecordStore:
     def record_path(self, record: StoredRecord) -> Path:
         return self._stream_dir(record.stream) / f"{record.sequence:06d}-{record.kind}.json"
 
+    def streams(self, prefix: str) -> tuple[str, ...]:
+        """Every stream under `prefix` (a stream-name prefix ending in `/`)
+        that holds at least one record in this clone, sorted."""
+        if not prefix.endswith("/") or not _STREAM.fullmatch(prefix.rstrip("/")):
+            raise ValueError(f"invalid stream prefix {prefix!r}")
+        base = self._root / "streams"
+        top = base / prefix.rstrip("/")
+        if not top.is_dir():
+            return ()
+        return tuple(sorted({path.parent.relative_to(base).as_posix() for path in top.rglob("*.json")}))
+
     # --- blobs ------------------------------------------------------------------
 
     def _blob_path(self, sha256: str) -> Path:

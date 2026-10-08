@@ -37,7 +37,7 @@ labels and the analysis metrics. It adds:
   - P1: the securities are the frozen VALIDATION companies plus SPY, under an
     explicit frozen ticker mapping;
   - P2: one price series and one split-history evidence per security, under
-    the one recorded label lock, never re-sampled;
+    the one canonical label lock, never re-sampled;
   - P3: the bundle derives every capture from the published price stream;
   - P4: one request window, derived from the reporting window and the frozen
     NYSE calendar;
@@ -46,6 +46,12 @@ labels and the analysis metrics. It adds:
 - **One canonical record store (owner-approved 2026-10-05).** Every primary
   entry point accepts only clones of the frozen records repository and
   branch, so no per-study rule can restart in another remote.
+- **A1-A6. Persisted canonical records (owner-approved 2026-10-05).** The
+  records repository is the study's single source of truth: canonical
+  acquisition -> canonical extraction -> CASE_RUN -> labels and LABEL_LOCK
+  -> canonical prices -> OUTCOME -> deterministic analysis ->
+  PRIMARY_RESULTS. No primary step takes a case, label, lock, outcome,
+  company list, window, calendar, time or runtime from its caller.
 
 The owner-approved corrections (2026-10-03), made after the DEVELOPMENT
 acquisition evidence:
@@ -168,6 +174,8 @@ __all__ = [
     "preregistration_004",
     "selection_draw_004",
     "acquisition_plans",
+    "StudyFrame",
+    "study_frame",
     "PRICE_TICKERS",
     "price_plan",
     "frozen_protocol_004",
@@ -278,9 +286,10 @@ _AMENDMENT_REASON = (
     "acquisition was not tied to the prices used; F7, the runtime was not verified. A second review found that a "
     "primary extraction, case document, price capture or capture transport could still come from outside the frozen "
     "implementation (F8-F11), and that the caller still chose the price securities, tickers, request window, capture "
-    "pairing and split-history status, and could capture a security more than once (P1-P5), and that a primary "
-    "store could publish to any remote or branch, so every per-study rule could restart in another remote. The "
-    "DEVELOPMENT "
+    "pairing and split-history status, and could capture a security more than once (P1-P5), that a primary "
+    "store could publish to any remote or branch, so every per-study rule could restart in another remote, and "
+    "that case runs, labels, outcomes and the primary analysis were caller-held objects that could be omitted, "
+    "re-selected or fabricated (A1-A6). The DEVELOPMENT "
     "acquisition run then showed that a bare EX-99 release had no permitted copy and that the widest date-only lower "
     "bound made every outcome session ambiguous. The owner approved the three rule corrections listed in "
     "OWNER_CHOICES. Company selection, the screen, the metric scope, the labels and the analysis metrics are unchanged."
@@ -329,19 +338,34 @@ def acquisition_plans() -> dict[str, AcquisitionPlan]:
     }
 
 
-def price_plan() -> PrimaryPricePlan:
-    """The frozen primary price plan (P1, P4): the VALIDATION companies in
-    sorted order, then SPY, each under its frozen ticker, over the one window
-    derived from the frozen reporting window and the frozen NYSE calendar."""
+@dataclass(frozen=True)
+class StudyFrame:
+    """What the primary study is about, from the frozen record alone: the
+    VALIDATION companies (sorted) and the reporting window."""
+
+    company_ids: tuple[str, ...]
+    window_start: dt.datetime
+    window_end: dt.datetime
+
+
+def study_frame() -> StudyFrame:
     record = preregistration_004()
     validation = tuple(sorted(selection_draw_004().validation_selected_company_ids))
     if set(validation) != set(VALIDATION_ISSUERS):
         raise ValueError("the drawn VALIDATION companies differ from the frozen VALIDATION issuers")
-    securities = (*validation, MARKET_BENCHMARK_SECURITY_ID)
+    return StudyFrame(company_ids=validation, window_start=record.reporting_window_start, window_end=record.reporting_window_end)
+
+
+def price_plan() -> PrimaryPricePlan:
+    """The frozen primary price plan (P1, P4): the VALIDATION companies in
+    sorted order, then SPY, each under its frozen ticker, over the one window
+    derived from the frozen reporting window and the frozen NYSE calendar."""
+    frame = study_frame()
+    securities = (*frame.company_ids, MARKET_BENCHMARK_SECURITY_ID)
     if set(PRICE_TICKERS) != set(securities):
         raise ValueError("the frozen ticker mapping does not name exactly the frozen price securities")
     window = derive_price_window(
-        window_start=record.reporting_window_start, window_end=record.reporting_window_end,
+        window_start=frame.window_start, window_end=frame.window_end,
         calendar=nyse_calendar.nyse_trading_calendar(), horizon_sessions=OUTCOME_HORIZON_SESSIONS,
     )
     return PrimaryPricePlan(securities=securities, tickers=tuple((s, PRICE_TICKERS[s]) for s in securities), window=window)
@@ -496,9 +520,50 @@ def frozen_protocol_004() -> dict:
             "canonical_forms": _plain(CANONICAL_FORMS),
         },
         "durable_records": _plain(dataclasses.asdict(choices.durable_record_destination)),
+        "canonical_records": {
+            "invariant": "canonical acquisition -> canonical extraction -> persisted CASE_RUN -> persisted labels and "
+                         "LABEL_LOCK -> canonical prices -> persisted OUTCOME -> deterministic primary analysis -> "
+                         "persisted PRIMARY_RESULTS; the frozen records repository is the single source of truth",
+            "decision": "A1-A6 directed by the repository owner (hemu9) on 2026-10-05, in session: the persisted "
+                        "canonical-record architecture, not analysis-time re-execution",
+            "cases": "cases/<preregistration id>/<company>/slot-<n>: CASE_STARTED (the frozen processing time, published "
+                     "before execution) then exactly one CASE_RUN (case, company, slot, announcement, SLOT and "
+                     "BASELINE_SELECTION record hashes, document capture hashes, extraction terminal and attempt "
+                     "provenance, candidate summaries with the full candidate hash, screenings, Benchmark A, verified "
+                     "runtime), written only by primary_case.run_primary_case, never for a slot recorded UNAVAILABLE; a "
+                     "rerun replays it",
+            "labels": "labels/<preregistration id>: an optional SECOND_LABELLER before any label, then REFERENCE_LABEL, "
+                      "REFERENCE_STEP_COMPLETED and CANDIDATE_LABEL records (revisions, retractions and exposure "
+                      "attestations included), each time-stamped when recorded and naming a canonical case and "
+                      "candidate, then one terminal LABEL_LOCK committing to the persisted label-set hash and count, "
+                      "recorded only after the study close and once every evaluable slot has its CASE_RUN; the ledger "
+                      "is rebuilt from the stream, never taken from a caller; prices use only this lock",
+            "outcomes": "outcomes/<preregistration id>/<company>/slot-<n>: exactly one OUTCOME per SCREENED_IN candidate "
+                        "of the slot's CASE_RUN, measured from that CASE_RUN, its exact SLOT record, the canonical "
+                        "LABEL_LOCK and the canonical price bundle (case-run, slot, screening, label-lock and bundle "
+                        "references, status, anchor, event session, return vector, visible observations and their "
+                        "hashes, verified runtime); a measured candidate is replayed",
+            "analysis": "compute_primary_results(binding, store) takes no caller study contents: companies from the "
+                        "frozen draw, the window from the frozen record, the frozen NYSE calendar, slots and "
+                        "unavailabilities from the acquisition streams (each company's slot state re-derived at its "
+                        "final submissions view), cases, labels, lock and outcomes from their canonical records, the "
+                        "verified runtime and the actual time; it refuses any missing, duplicate, foreign, unpublished, "
+                        "inconsistent or unexpected record, never analysing a subset; every case's announcement, cutoff, "
+                        "target, documents and extractions and every outcome are re-derived from the canonical records "
+                        "and must match",
+            "results": "results/<preregistration id>: exactly one PRIMARY_RESULTS record (input record hashes, label-set "
+                       "hash, completeness, every frozen headline metric overall, per company and for COMPLETE "
+                       "companies only, Benchmark B, exposed-label count, second-labeller agreement when registered, "
+                       "verified runtime, computed_at); any later computation must reproduce it exactly or is refused",
+            "capabilities": "each namespace is written only by its owning module (primary_case, labels, outcomes, "
+                            "analysis) through the record store's capability check; non-primary work keeps its "
+                            "caller-held objects, which a primary binding refuses",
+        },
         "durable_records_enforcement": "one canonical study history: every primary entry point (acquisition steps and "
-                                       "captures, extraction and its replay, run_primary_case for both stores, the label "
-                                       "lock, price acquisition and the price bundle) refuses a store unless it is the frozen "
+                                       "captures, the canonical study state, extraction and its replay, primary case runs "
+                                       "and their reads, every label step and the label lock, price acquisition and the "
+                                       "price bundle, outcome measurement and reads, and the primary analysis) refuses a "
+                                       "store unless it is the frozen "
                                        "RecordStore with the frozen GitPublisher on the same clone, and every "
                                        "effective fetch URL and every effective push URL of its publisher's remote is the "
                                        "frozen repository (credentials stripped; for a network URL a trailing slash and one "
@@ -554,7 +619,7 @@ def frozen_protocol_004() -> dict:
                             "reporting_window_end (the latest possible event session), on the frozen NYSE calendar; "
                             "period1 = 00:00 America/New_York on the first session, period2 = 00:00 America/New_York on "
                             "the day after the last; never caller-supplied",
-            "price_capture": "one global label lock per preregistration, recorded and published before any price request; "
+            "price_capture": "prices only after the one canonical LABEL_LOCK of the label stream, never a caller's lock; "
                              "per security, exactly one PRICE_SERIES attempt and then exactly one SPLIT_HISTORY attempt "
                              "under that lock, each recorded and published before its request; a second attempt is "
                              "refused; a failed, interrupted or unusable attempt is kept as that security's explicit "

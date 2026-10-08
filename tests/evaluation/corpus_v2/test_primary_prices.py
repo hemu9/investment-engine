@@ -24,7 +24,8 @@ from investment_engine.evaluation.corpus_v2 import preregistration_004 as p4
 from investment_engine.evaluation.corpus_v2.acquisition import captures as captures_module
 from investment_engine.evaluation.corpus_v2.acquisition.captures import CaptureKind, RawCapture
 from investment_engine.evaluation.corpus_v2.acquisition.transport import PRICE_USER_AGENT, HttpTransport, TransportResponse
-from investment_engine.evaluation.corpus_v2.labels import LabelLedger
+from investment_engine.evaluation.corpus_v2 import labels as labels_module
+from investment_engine.evaluation.corpus_v2.labels import LabelLedger, canonical_label_lock
 from investment_engine.evaluation.corpus_v2.nyse_calendar import nyse_trading_calendar
 from investment_engine.evaluation.corpus_v2.outcomes import measure_outcome
 from investment_engine.evaluation.corpus_v2.prices import (
@@ -34,19 +35,23 @@ from investment_engine.evaluation.corpus_v2.prices import (
     capture_price_series,
     capture_split_history,
     declare_price_attempt_interrupted,
-    price_lock_stream,
     price_stream,
     primary_price_bundle,
-    record_primary_label_lock,
     split_history_status,
 )
 from investment_engine.evaluation.corpus_v2.records import ConcurrentWriterError, GitPublisher, RecordStore
 
 from tests.evaluation.corpus_v2.fixtures import BINDING, utc
 from tests.evaluation.corpus_v2.git_fixtures import BRANCH
-from tests.evaluation.corpus_v2.primary_fixtures import T4, NeverPublishes, VerifiedPrimary, hidden_remote_view, network
+from tests.evaluation.corpus_v2.primary_fixtures import (
+    T4,
+    NeverPublishes,
+    VerifiedPrimary,
+    canonical_test_lock,
+    hidden_remote_view,
+    network,
+)
 
-LOCKED_AT = utc(2026, 10, 1)
 _BARS = (dt.date(2026, 9, 21), dt.date(2026, 9, 22), dt.date(2026, 9, 23), dt.date(2026, 9, 24), dt.date(2026, 9, 25),
          dt.date(2026, 9, 28), dt.date(2026, 9, 29), dt.date(2026, 9, 30))
 """Invented bars on past sessions, so the frozen transport's real clock is after them."""
@@ -118,19 +123,25 @@ class _PrimaryPrices(unittest.TestCase):
         cls.enterClassContext(mock.patch.object(p4, "PREREGISTERED_AT", T4))  # the frozen price plan needs T4
         cls.plan = p4.price_plan()
         cls.calendar = nyse_trading_calendar()
-        cls.lock = LabelLedger(cls.binding, primary_labeller_id="hemu9").lock(LOCKED_AT)
 
-    def store(self, name: str = "store") -> RecordStore:
-        return self.primary.durable_store(f"{self._testMethodName}-{name}")
+    def store(self, name: str = "store", *, locked: bool = True) -> RecordStore:
+        """A new study's canonical store, with its canonical label lock unless `locked` is False."""
+        store = self.primary.durable_store(f"{self._testMethodName}-{name}")
+        if locked:
+            canonical_test_lock(self.binding, store)
+        return store
 
-    def acquire(self, store, provider=None, lock=None):
+    def lock_of(self, store):
+        return canonical_label_lock(self.binding, store)[0]
+
+    def acquire(self, store, provider=None):
         with network(provider or PriceProvider(self.calendar)) as requested:
-            acquire_primary_prices(binding=self.binding, label_lock=lock or self.lock, store=store)
+            acquire_primary_prices(binding=self.binding, store=store)
         return requested
 
-    def forge(self, store, kind: str, payload: dict, lock=None):
+    def forge(self, store, kind: str, payload: dict):
         """An in-process forgery through the package-private writer."""
-        stream = price_stream(self.binding, lock or self.lock)
+        stream = price_stream(self.binding, self.lock_of(store))
         with store.lease(stream):
             record = captures_module._append(store, self.binding, stream, kind, payload)
             store.publish("forged")
@@ -151,9 +162,10 @@ class FrozenPriceSetTests(_PrimaryPrices):
     def setUpClass(cls):
         super().setUpClass()
         cls.shared = cls.primary.durable_store("frozen-set")
+        cls.lock = canonical_test_lock(cls.binding, cls.shared)
         with network(PriceProvider(cls.calendar)) as cls.requested:
-            acquire_primary_prices(binding=cls.binding, label_lock=cls.lock, store=cls.shared)
-        cls.bundle = primary_price_bundle(binding=cls.binding, label_lock=cls.lock, store=cls.shared)
+            acquire_primary_prices(binding=cls.binding, store=cls.shared)
+        cls.bundle = primary_price_bundle(binding=cls.binding, store=cls.shared)
 
     def test_the_valid_frozen_security_set_builds_normally(self):
         self.assertEqual(self.plan.securities, ("AXP", "BA", "CSCO", "DIS", "GS", "IBM", "MMM", "MSFT", "PG", "V", "SPY"))
@@ -197,7 +209,7 @@ class FrozenPriceSetTests(_PrimaryPrices):
         for capture_one in (capture_price_series, capture_split_history):
             with self.subTest(capture=capture_one.__name__), network(PriceProvider(self.calendar)) as requested:
                 with self.assertRaisesRegex(ValueError, "captured once and never re-sampled"):
-                    capture_one(binding=self.binding, label_lock=self.lock, store=self.shared, security_id="MSFT")
+                    capture_one(binding=self.binding, store=self.shared, security_id="MSFT")
                 self.assertEqual(requested, [])
         self.assertEqual(self.shared.records(price_stream(self.binding, self.lock)), before)
 
@@ -205,51 +217,39 @@ class FrozenPriceSetTests(_PrimaryPrices):
         for supplied in ({"ticker": "AAPL"}, {"ticker": "MSFT"}, {"period1": 0}, {"period2": 2_000_000_000},
                          {"transport": HttpTransport()}):
             with self.subTest(supplied=supplied), network(PriceProvider(self.calendar)) as requested:
-                with self.assertRaisesRegex(ValueError, "takes no .*: the ticker, request window and transport are frozen"):
-                    capture_price_series(binding=self.binding, label_lock=self.lock, store=self.shared, security_id="MSFT",
+                with self.assertRaisesRegex(ValueError, "takes no .*the ticker, request window and transport are frozen"):
+                    capture_price_series(binding=self.binding, store=self.shared, security_id="MSFT",
                                          **supplied)
                 self.assertEqual(requested, [])
         for security_id in ("AAPL", "WMT"):
             with self.subTest(security=security_id), network(PriceProvider(self.calendar)) as requested:
                 with self.assertRaisesRegex(ValueError, "not a security of the frozen primary price plan"):
-                    capture_price_series(binding=self.binding, label_lock=self.lock, store=self.shared, security_id=security_id)
+                    capture_price_series(binding=self.binding, store=self.shared, security_id=security_id)
                 self.assertEqual(requested, [])
 
     def test_no_caller_pairing_or_split_history_truth_is_accepted(self):
-        self.assertEqual(set(inspect.signature(primary_price_bundle).parameters), {"binding", "label_lock", "store"})
+        self.assertEqual(set(inspect.signature(primary_price_bundle).parameters), {"binding", "store"})
         captured = {(r.payload["purpose"]): r for r in self.shared.records(price_stream(self.binding, self.lock)) if r.kind == "CAPTURE"}
         with self.assertRaisesRegex(ValueError, "built only by primary_price_bundle"):
             bundle_from_captures(binding=self.binding, label_lock=self.lock, store=self.shared,
                                  captures=[("MSFT", captured["price-series:V"])], split_history_verified={"MSFT": True},
                                  calendar=self.calendar)
         with self.assertRaisesRegex(ValueError, "only for primary results"):
-            capture_split_history(binding=BINDING, label_lock=self.lock, store=self.shared, security_id="MSFT")
-
-    def test_one_label_lock_per_preregistration(self):
-        self.assertEqual(record_primary_label_lock(binding=self.binding, label_lock=self.lock, store=self.shared),
-                         self.shared.records(price_lock_stream(self.binding))[0])
-        second = LabelLedger(self.binding, primary_labeller_id="hemu9").lock(LOCKED_AT + dt.timedelta(hours=1))
-        with self.assertRaisesRegex(ValueError, "one global label lock"):
-            record_primary_label_lock(binding=self.binding, label_lock=second, store=self.shared)
-        with network(PriceProvider(self.calendar)) as requested, self.assertRaisesRegex(ValueError, "the one recorded label lock"):
-            capture_price_series(binding=self.binding, label_lock=second, store=self.shared, security_id="MSFT")
-        self.assertEqual(requested, [])
-        with self.assertRaisesRegex(ValueError, "the one recorded label lock"):
-            primary_price_bundle(binding=self.binding, label_lock=second, store=self.shared)
+            capture_split_history(binding=BINDING, store=self.shared, security_id="MSFT")
 
     def test_an_unpublished_record_blob_or_lock_refuses_the_bundle(self):
         store = self.shared
         capture_files = {r.record_hash: store.record_path(r).relative_to(store.root).as_posix()
-                         for r in store.records(price_stream(self.binding, self.lock)) if r.kind == "CAPTURE"}
+                         for r in store.records(price_stream(self.binding, self.lock_of(store))) if r.kind == "CAPTURE"}
         one_capture = next(iter(capture_files.values()))
         for name, hidden, reason in (
             ("a capture record", lambda rel: rel == one_capture, "is not durably published"),
             ("the captured bytes", lambda rel: rel.startswith("blobs/"), "bytes of capture .* are not durably published"),
-            ("the label lock", lambda rel: "label-lock" in rel, "recorded label lock is not durably published"),
+            ("the label lock", lambda rel: rel.endswith("-LABEL_LOCK.json"), "is not published to the canonical repository"),
         ):
             with self.subTest(hidden=name), hidden_remote_view(store, hidden) as view:
                 with self.assertRaisesRegex(ValueError, reason):
-                    primary_price_bundle(binding=self.binding, label_lock=self.lock, store=view)
+                    primary_price_bundle(binding=self.binding, store=view)
 
     def test_primary_outcomes_use_the_bundles_frozen_calendar(self):
         with self.assertRaisesRegex(ValueError, "never a caller's calendar"):
@@ -257,13 +257,44 @@ class FrozenPriceSetTests(_PrimaryPrices):
                             label_lock=self.lock, prices=self.bundle, runtime=None, calendar=nyse_trading_calendar())
 
 
+class CanonicalLabelLockTests(_PrimaryPrices):
+    """Prices take their label lock only from the canonical label stream (A2)."""
+
+    def test_only_the_canonical_label_lock_counts(self):
+        caller_lock = LabelLedger(self.binding, primary_labeller_id="hemu9").lock(dt.datetime.now(dt.timezone.utc))
+        locked = self.store("locked")
+        with network(PriceProvider(self.calendar)) as requested, self.assertRaisesRegex(ValueError, "takes no label_lock"):
+            capture_price_series(binding=self.binding, store=locked, security_id="MSFT", label_lock=caller_lock)
+        self.assertEqual(requested, [])
+
+        def locked_twice():
+            twice = self.store("locked-twice")
+            stream = labels_module.label_stream(self.binding)
+            with twice.lease(stream):  # a second LABEL_LOCK, through the labels module's own writer
+                labels_module.append_primary_record(twice, self.binding, stream, "LABEL_LOCK", {
+                    "locked_at": caller_lock.locked_at.isoformat(), "label_set_hash": caller_lock.label_set_hash,
+                    "record_count": 0,
+                }, namespace="labels", capability=labels_module._CAPABILITY)
+                twice.publish("forged second lock")
+            return twice
+
+        for name, make, reason in (("no canonical lock yet", lambda: self.store("unlocked", locked=False), "not locked"),
+                                   ("a second lock", locked_twice, "follows the LABEL_LOCK")):
+            store = make()  # each its own study, made just before use
+            with self.subTest(store=name), network(PriceProvider(self.calendar)) as requested:
+                for call in (lambda: capture_price_series(binding=self.binding, store=store, security_id="MSFT"),
+                             lambda: acquire_primary_prices(binding=self.binding, store=store),
+                             lambda: primary_price_bundle(binding=self.binding, store=store)):
+                    with self.assertRaisesRegex(ValueError, reason):
+                        call()
+                self.assertEqual(requested, [])
+
+
 class PriceStreamIntegrityTests(_PrimaryPrices):
     """Nothing missing, extra or re-paired can be chosen at bundle time (P2, P3)."""
 
     def locked_store(self, name="store"):
-        store = self.store(name)
-        record_primary_label_lock(binding=self.binding, label_lock=self.lock, store=store)
-        return store
+        return self.store(name)
 
     def started(self, security_id, kind, url=None):
         return {"security_id": security_id, "kind": kind.value, "url": url or self.plan.url(security_id, kind)}
@@ -272,17 +303,17 @@ class PriceStreamIntegrityTests(_PrimaryPrices):
         store = self.locked_store()
         with network(PriceProvider(self.calendar)):
             for security_id in ("AXP", "MSFT"):
-                capture_price_series(binding=self.binding, label_lock=self.lock, store=store, security_id=security_id)
-            capture_split_history(binding=self.binding, label_lock=self.lock, store=store, security_id="AXP")
+                capture_price_series(binding=self.binding, store=store, security_id=security_id)
+            capture_split_history(binding=self.binding, store=store, security_id="AXP")
         with self.assertRaises(ValueError) as refused:
-            primary_price_bundle(binding=self.binding, label_lock=self.lock, store=store)
+            primary_price_bundle(binding=self.binding, store=store)
         missing = str(refused.exception)
         self.assertIn("incomplete", missing)
         self.assertIn("MSFT SPLIT_HISTORY", missing)  # absent split evidence never becomes True
         self.assertIn("V PRICE_SERIES", missing)
         self.assertNotIn("AXP", missing)
         with network(PriceProvider(self.calendar)), self.assertRaisesRegex(ValueError, "only after its price series"):
-            capture_split_history(binding=self.binding, label_lock=self.lock, store=store, security_id="V")
+            capture_split_history(binding=self.binding, store=store, security_id="V")
 
     def test_an_extra_second_or_re_paired_record_refuses_the_whole_stream(self):
         forgeries = (
@@ -310,12 +341,12 @@ class PriceStreamIntegrityTests(_PrimaryPrices):
                 for kind, payload in records:
                     self.forge(store, kind, payload)
                 with self.assertRaisesRegex(ValueError, reason):
-                    primary_price_bundle(binding=self.binding, label_lock=self.lock, store=store)
+                    primary_price_bundle(binding=self.binding, store=store)
 
     def test_a_capture_paired_with_another_security_is_refused(self):
         store = self.locked_store()
         self.forge(store, "PRICE_ATTEMPT_STARTED", self.started("MSFT", CaptureKind.PRICE_SERIES))
-        with store.lease(price_stream(self.binding, self.lock)):
+        with store.lease(price_stream(self.binding, self.lock_of(store))):
             body = json.dumps({"chart": {"result": [_chart("V", _BARS)], "error": None}}).encode()
             raw = RawCapture(
                 kind=CaptureKind.PRICE_SERIES, url=self.plan.url("V", CaptureKind.PRICE_SERIES), purpose="price-series:MSFT",
@@ -323,10 +354,10 @@ class PriceStreamIntegrityTests(_PrimaryPrices):
                 body_sha256=store.put_blob(body), body_length=len(body), transport_component_id="CORPUS-V2-ACQUISITION-TRANSPORT",
                 transport_manifest_sha256=self.binding.transport_identity,
             )
-            captures_module._append(store, self.binding, price_stream(self.binding, self.lock), "CAPTURE", raw.to_payload())
+            captures_module._append(store, self.binding, price_stream(self.binding, self.lock_of(store)), "CAPTURE", raw.to_payload())
             store.publish("forged pairing")
         with self.assertRaisesRegex(ValueError, "fetched another URL than the frozen one"):
-            primary_price_bundle(binding=self.binding, label_lock=self.lock, store=store)
+            primary_price_bundle(binding=self.binding, store=store)
 
 
 class FailedAcquisitionTests(_PrimaryPrices):
@@ -338,6 +369,7 @@ class FailedAcquisitionTests(_PrimaryPrices):
     def setUpClass(cls):
         super().setUpClass()
         cls.shared = cls.primary.durable_store("failures")
+        cls.lock = canonical_test_lock(cls.binding, cls.shared)
         split_on_a_bar = {str(_stamp(_BARS[3])): {"date": _stamp(_BARS[3]), "numerator": 2.0, "denominator": 1.0,
                                                    "splitRatio": "2:1"}}
         provider = PriceProvider(cls.calendar, {
@@ -351,8 +383,8 @@ class FailedAcquisitionTests(_PrimaryPrices):
             ("MMM", CaptureKind.SPLIT_HISTORY): lambda c: _chart("MMM", _sessions_through_now(cls.calendar, _BARS[2])),
         })
         with network(provider):
-            acquire_primary_prices(binding=cls.binding, label_lock=cls.lock, store=cls.shared)
-        cls.bundle = primary_price_bundle(binding=cls.binding, label_lock=cls.lock, store=cls.shared)
+            acquire_primary_prices(binding=cls.binding, store=cls.shared)
+        cls.bundle = primary_price_bundle(binding=cls.binding, store=cls.shared)
 
     def test_failed_captures_are_kept_as_explicit_failures(self):
         bundle = self.bundle
@@ -366,8 +398,8 @@ class FailedAcquisitionTests(_PrimaryPrices):
         with network(PriceProvider(self.calendar)) as requested:
             for security_id in ("MSFT", "V"):
                 with self.assertRaisesRegex(ValueError, "captured once and never re-sampled"):
-                    capture_price_series(binding=self.binding, label_lock=self.lock, store=self.shared, security_id=security_id)
-            acquire_primary_prices(binding=self.binding, label_lock=self.lock, store=self.shared)
+                    capture_price_series(binding=self.binding, store=self.shared, security_id=security_id)
+            acquire_primary_prices(binding=self.binding, store=self.shared)
         self.assertEqual(requested, [])
 
     def test_mismatched_unusable_or_split_evidence_fails_closed(self):
@@ -392,7 +424,6 @@ class FailurePreservationTests(_PrimaryPrices):
     """An interrupted attempt is kept as a failure and never re-requested (P2)."""
 
     def locked_store(self, store):
-        record_primary_label_lock(binding=self.binding, label_lock=self.lock, store=store)
         self.forge(store, "PRICE_ATTEMPT_STARTED", {"security_id": "AXP", "kind": "PRICE_SERIES",
                                                     "url": self.plan.url("AXP", CaptureKind.PRICE_SERIES)})
         return store
@@ -400,9 +431,9 @@ class FailurePreservationTests(_PrimaryPrices):
     def test_this_stores_unfinished_attempt_is_closed_as_interrupted(self):
         store = self.locked_store(self.store())
         with network(PriceProvider(self.calendar)) as requested:
-            failed = capture_price_series(binding=self.binding, label_lock=self.lock, store=store, security_id="AXP")
+            failed = capture_price_series(binding=self.binding, store=store, security_id="AXP")
             with self.assertRaisesRegex(ValueError, "captured once and never re-sampled"):
-                capture_price_series(binding=self.binding, label_lock=self.lock, store=store, security_id="AXP")
+                capture_price_series(binding=self.binding, store=store, security_id="AXP")
         self.assertEqual(requested, [])
         self.assertEqual(failed.kind, "PRICE_ATTEMPT_FAILED")
         self.assertTrue(failed.payload["reason"].startswith("INTERRUPTED"))
@@ -410,15 +441,16 @@ class FailurePreservationTests(_PrimaryPrices):
     def test_another_hosts_open_attempt_stops_until_declared(self):
         # Two hosts: two clones of the one canonical records repository.
         first = self.primary.durable_store(f"{self._testMethodName}-a")
+        canonical_test_lock(self.binding, first)
         second = self.primary.durable_store(f"{self._testMethodName}-b", fresh=False)
         self.locked_store(first)
         with network(PriceProvider(self.calendar)) as requested:
             with self.assertRaises(ConcurrentWriterError):
-                capture_price_series(binding=self.binding, label_lock=self.lock, store=second, security_id="AXP")
-            failed = declare_price_attempt_interrupted(binding=self.binding, label_lock=self.lock, store=second, security_id="AXP",
+                capture_price_series(binding=self.binding, store=second, security_id="AXP")
+            failed = declare_price_attempt_interrupted(binding=self.binding, store=second, security_id="AXP",
                                                        kind=CaptureKind.PRICE_SERIES, operator="hemu9", evidence="host a was lost")
             with self.assertRaisesRegex(ValueError, "captured once and never re-sampled"):
-                capture_price_series(binding=self.binding, label_lock=self.lock, store=second, security_id="AXP")
+                capture_price_series(binding=self.binding, store=second, security_id="AXP")
         self.assertEqual(requested, [])
         self.assertIn("host a was lost", failed.payload["reason"])
 
@@ -477,24 +509,23 @@ class DurablePriceTests(_PrimaryPrices):
         self.primary.new_study(self._testMethodName)  # a frozen destination exists; the local store is not a clone of it
         with tempfile.TemporaryDirectory() as directory:
             local = RecordStore(Path(directory))
-            for call in (lambda: record_primary_label_lock(binding=self.binding, label_lock=self.lock, store=local),
-                         lambda: capture_price_series(binding=self.binding, label_lock=self.lock, store=local, security_id="MSFT"),
-                         lambda: primary_price_bundle(binding=self.binding, label_lock=self.lock, store=local)):
+            for call in (lambda: acquire_primary_prices(binding=self.binding, store=local),
+                         lambda: capture_price_series(binding=self.binding, store=local, security_id="MSFT"),
+                         lambda: primary_price_bundle(binding=self.binding, store=local)):
                 with self.subTest(), self.assertRaisesRegex(ValueError, "durable"):
                     call()
         never = RecordStore(self.store("never-published").root, publisher=NeverPublishes())
         with network(PriceProvider(self.calendar)) as requested, self.assertRaisesRegex(ValueError, "destination cannot be established"):
-            acquire_primary_prices(binding=self.binding, label_lock=self.lock, store=never)
+            acquire_primary_prices(binding=self.binding, store=never)
         self.assertEqual(requested, [])
 
     def test_changed_transport_code_never_captures_primary_prices(self):
         store = self.store()
-        record_primary_label_lock(binding=self.binding, label_lock=self.lock, store=store)
         changed = type("Manifest", (), {"sha256": "0" * 64})()
         with mock.patch.object(prices_module, "transport_manifest", lambda: changed), network(PriceProvider(self.calendar)) as requested:
             with self.assertRaisesRegex(ValueError, "can never produce a primary capture"):
-                capture_price_series(binding=self.binding, label_lock=self.lock, store=store, security_id="MSFT")
-        self.assertEqual((requested, store.records(price_stream(self.binding, self.lock))), ([], ()))
+                capture_price_series(binding=self.binding, store=store, security_id="MSFT")
+        self.assertEqual((requested, store.records(price_stream(self.binding, self.lock_of(store)))), ([], ()))
 
 
 if __name__ == "__main__":

@@ -27,7 +27,8 @@ requires the primary binding on every input.
 `require_primary_store`. The store it reads or writes must be a clone and
 publisher of the frozen records repository and branch (the owner's frozen
 choice, covered by `H`). The per-study rules (each extraction's attempt
-budget, one acquisition history, one label lock, one capture per security)
+budget, one acquisition history, one case per slot, one label history and
+lock, one capture per security, one outcome per candidate, one result)
 therefore never restart in another remote or branch."""
 
 from __future__ import annotations

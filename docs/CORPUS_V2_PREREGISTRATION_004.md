@@ -44,7 +44,7 @@ An independent code review found trust-boundary gaps in -003's *implementation*.
 
 ## 3. The trust-boundary corrections (F1–F11)
 
-The price boundary (P1–P5) follows in section 4, and the canonical record store in section 5.
+The price boundary (P1–P5) follows in section 4, the canonical record store in section 5, and the persisted canonical records (A1–A6) in section 6.
 
 | # | Failure path in -003 | Correction in -004 |
 |---|---|---|
@@ -116,7 +116,7 @@ Every primary acquisition step also runs only under the company's frozen plan (`
 
 The case engine refuses a primary binding unless it is given that issued `AcquiredCase`, with the identical document objects and cutoff. Synthetic text, or a capture hash that matches no published capture, is refused.
 
-`run_primary_case` takes no processing time: it uses the actual time, as the protocol requires. `record_case_run` records a primary run only under its acquired case's slot and announcement.
+`run_primary_case` takes no processing time: it uses the actual time of its first execution, recorded before the case runs (section 6). `record_case_run` refuses a primary binding: a primary case exists only as its canonical CASE_RUN record.
 
 **F10 durable price captures.** A primary price capture uses the frozen transport and is recorded into `prices/<preregistration id>/<first 32 hex digits of the label-lock hash>`. A primary bundle requires, for every capture:
 
@@ -145,7 +145,7 @@ For primary -004 results, none of them is a caller choice any more.
 | # | Failure path | Correction |
 |---|---|---|
 | P1 | Caller-chosen securities and tickers | The securities are exactly the 10 frozen VALIDATION companies (`company_id == security_id`), in sorted order, then `SPY`. Each is captured under its frozen ticker, from the explicit mapping `PRICE_TICKERS`, in which every ticker equals its security id. `capture_price_series` takes no ticker for primary use. |
-| P2 | A security could be captured repeatedly, with one capture chosen afterwards | Each security has exactly one PRICE_SERIES attempt, then exactly one SPLIT_HISTORY attempt, per label lock. Each attempt is recorded and published before its request. A second attempt is refused. A failed or interrupted attempt is kept as that security's explicit failure, never re-sampled. A primary binding has one global label lock, recorded and published before any price request, so a second lock cannot open a second price stream. |
+| P2 | A security could be captured repeatedly, with one capture chosen afterwards | Each security has exactly one PRICE_SERIES attempt, then exactly one SPLIT_HISTORY attempt, per label lock. Each attempt is recorded and published before its request. A second attempt is refused. A failed or interrupted attempt is kept as that security's explicit failure, never re-sampled. The label lock is the one canonical LABEL_LOCK of the label stream (section 6), never a caller's object, so a second lock cannot open a second price stream. |
 | P3 | Caller-chosen (security, capture) pairs | `primary_price_bundle` takes no captures. It derives every capture from the binding's published price stream and re-verifies each record against the frozen plan: security, purpose, URL, order, publication and transport. Any record outside the plan, a second attempt, a missing member or an open attempt refuses the whole bundle. Every member's status, failures included, is recorded in the bundle. `bundle_from_captures` serves non-primary work only. |
 | P4 | Caller-supplied `period1` and `period2` | One window for every security, derived from the frozen reporting window and the frozen NYSE calendar. It covers the session immediately preceding the earliest possible event session through S+5 after the latest possible one. The derivation and the resulting values are part of `H`. |
 | P5 | Caller-supplied split-history status | Derived from the provider's own split events, captured after the label lock, as below. If that cannot be established, the security fails closed: its bars are available only from their ingestion. |
@@ -227,11 +227,13 @@ A merely local store, or a publisher whose destination cannot be established, is
 **Where it is enforced.** Every primary entry point checks it before any read or write:
 
 - every acquisition step, and the primary `capture` itself;
-- `acquired_case_documents`;
+- `acquired_case_documents` and `canonical_study`;
 - `primary_extract_document`, `derive_validated_extraction`, `read_terminal_extraction` and `declare_attempt_abandoned`;
-- `run_primary_case`, for both its acquisition store and its extraction store, and the primary case engine;
-- the label lock and every price capture;
-- `acquire_primary_prices`, `declare_price_attempt_interrupted` and `primary_price_bundle`.
+- `run_primary_case` and `read_primary_case_run`, and the primary case engine for its extraction store;
+- `register_second_labeller`, `record_primary_label`, `lock_primary_labels` and `canonical_labels`;
+- every price capture, `acquire_primary_prices`, `declare_price_attempt_interrupted` and `primary_price_bundle`;
+- `measure_primary_outcomes` and `read_primary_outcomes`;
+- `compute_primary_results`.
 
 Any number of clones and hosts of the one repository work normally and coordinate through it.
 
@@ -248,7 +250,86 @@ Any number of clones and hosts of the one repository work normally and coordinat
 
 Disabling any one part of the guard makes its test fail; all 16 mutations were caught.
 
-## 6. The acquisition boundary (F1)
+## 6. Persisted canonical records (A1–A6, owner-approved 2026-10-05)
+
+The frozen records repository is the study's single source of truth. Every primary step reads its inputs from it and appends its result to it:
+
+`canonical acquisition → canonical extraction → CASE_RUN → labels and LABEL_LOCK → canonical prices → OUTCOME → deterministic analysis → PRIMARY_RESULTS`
+
+No primary step takes a case, label, lock, outcome, company list, window, calendar, time or runtime from its caller. Each namespace is written only by its owning module, through the record store's capability check. The non-primary APIs keep their caller-held objects, and every one of those refuses a primary binding.
+
+| | Namespace and records | Rule |
+|---|---|---|
+| A1 | `cases/<id>/<company>/slot-<n>`: CASE_STARTED, then one CASE_RUN | `run_primary_case(binding, store, company, slot)` reads the slot's issued acquisition chain. It publishes CASE_STARTED with the frozen processing time before executing, and a rerun after an interruption reuses that time. The CASE_RUN records what the case was built from and produced (listed below). Once it exists, every call replays it, so there is no alternative case for a slot. A slot recorded UNAVAILABLE is refused a case. |
+| A2 | `labels/<id>`: an optional SECOND_LABELLER, then the label records, then one LABEL_LOCK | `record_primary_label` stamps each label when it is recorded. It checks the label against the ledger rebuilt from the stream, and requires the canonical case and candidate it names. `lock_primary_labels` records the one lock, only after the study close and once every evaluable slot has its CASE_RUN. The lock commits to the persisted label-set hash and count, and nothing follows it. `canonical_labels` rebuilds the ledger and lock from the stream; prices take their lock only from it. |
+| A3 | `outcomes/<id>/<company>/slot-<n>`: one OUTCOME per SCREENED_IN candidate | `measure_primary_outcomes(binding, store, company, slot)` builds each outcome from the canonical records alone (listed below). Each candidate has one outcome history. |
+| A4–A5 | — | `compute_primary_results(binding, store)` derives every input and proves the history complete (listed below), refusing rather than analysing a subset. |
+| A6 | `results/<id>`: one PRIMARY_RESULTS | Records the inputs' record hashes and every frozen metric (listed below). Any later computation, on any clone, must reproduce it exactly, or it is refused. |
+
+**What a CASE_RUN holds:**
+
+- the SLOT and BASELINE_SELECTION hashes;
+- every document's capture hashes;
+- the extraction terminal and attempt provenance;
+- candidate summaries, with each full candidate's hash;
+- the screenings and Benchmark A;
+- the verified runtime.
+
+**What an OUTCOME is built from:**
+
+- the CASE_RUN;
+- its exact SLOT record, re-derived from the acquisition stream;
+- the candidate and screening from the CASE_RUN;
+- the canonical LABEL_LOCK;
+- the canonical price bundle.
+
+**What the analysis derives, and from where:**
+
+- companies, from the frozen draw;
+- the window, from the frozen record;
+- the calendar, the frozen NYSE one;
+- slots and unavailabilities, from the acquisition streams, with each company's slot state re-derived at its final submissions view;
+- cases, labels, the lock and outcomes, from their records;
+- the runtime, the one verified now;
+- the time, now.
+
+**What the analysis proves before computing:**
+
+- exactly the frozen companies;
+- one CASE_RUN per evaluable slot, and none for any other;
+- each case's announcement, cutoff, target, documents and extractions re-derived from the canonical records;
+- every label naming a canonical case and candidate;
+- exactly one lock, at or after the study close;
+- one OUTCOME per SCREENED_IN candidate, each recomputed and matching.
+
+**What PRIMARY_RESULTS records:**
+
+- the label-set hash and completeness;
+- every frozen headline metric: overall, per company, and for COMPLETE companies only;
+- Benchmark B;
+- the exposed-label count;
+- second-labeller agreement, when a second labeller is registered;
+- the runtime and the computation time.
+
+**Integrity on read.** Every CASE_RUN read re-derives each persisted screening from its candidate summary by the frozen screen, and the Benchmark A sets from those screenings. Every OUTCOME read checks its case, slot and candidate links. The analysis then recomputes every OUTCOME. The engine itself is not re-run at analysis time (the owner's choice); a CASE_RUN is trusted as written through its owning module, by the verified frozen runtime, to the canonical repository.
+
+**Final slot state.** A company's slots count only once its latest submissions view is settled past the window end. The frozen slot rule, re-applied at that view, must give exactly the recorded slots. A slot that was never recorded can therefore never pass as a PARTIAL company.
+
+**Validation.** `test_primary_study.py` runs one invented study through the whole chain once, snapshots each stage, and forks it for each attack. It shows:
+
+- the study reaches its one result;
+- a fresh second clone reconstructs the same result with no LLM call, no request and no new record;
+- every caller-built primary object is refused: a CASE_RUN, an outcome, results, canonical labels, and the legacy case run, outcome and results;
+- an omitted, extra or duplicate case is refused, and so is a CASE_RUN naming another slot's announcement or cutoff;
+- a fabricated or modified screening, and a fabricated Benchmark A, are refused;
+- a caller-built label ledger or lock, a post-lock label, a label for a non-canonical case or candidate, and a lock that does not commit to the label set are refused;
+- a fabricated, omitted or duplicate outcome is refused;
+- an outcome with another slot's timing, SLOT or CASE_RUN, or another case's candidate, is refused;
+- a caller-selected company subset, window or calendar is impossible, and a frozen company without records is never silently left out;
+- copied canonical-looking records in another remote are refused by every A1–A6 entry point, with no request, no LLM call and no record written;
+- a divergent second PRIMARY_RESULTS is refused.
+
+## 7. The acquisition boundary (F1)
 
 **It may fetch only:**
 
@@ -277,7 +358,7 @@ It never fetches a price, an outcome or an IR page, never selects by body conten
 - every announcement re-derives from its own captures;
 - every acquisition record lives in its binding's namespace, `acquisition/<preregistration id>/<company>`, and records that binding.
 
-## 7. DEVELOPMENT acceptance (excluded companies only)
+## 8. DEVELOPMENT acceptance (excluded companies only)
 
 **Acquisition**, live SEC EDGAR, the 10 Corpus V1 companies, window 2026-01-01 to 2026-06-01:
 
@@ -301,7 +382,7 @@ The summary reports each identity's whole recorded attempt history, not only the
 
 The summary is frozen by hash: `development_acceptance_004.json`.
 
-## 8. Freeze procedure (not yet performed)
+## 9. Freeze procedure (not yet performed)
 
 1. Create the private records repo, and initialize branch `study-records` with `init_records_repository`, using exactly `https://github.com/hemu9/investment-engine-corpus-v2-records.git`. Use a credential helper for authentication, not SSH. A global Git `insteadOf` rule that rewrites GitHub HTTPS URLs to SSH must not apply to the records clone: Git reports the rewritten URL, which is refused. Every collection clone, on any host, is a clone of that repository and branch.
 2. Declare `T₄` in `preregistration_004.py`. Freeze commit `S`, push, open the PR, and capture the server-side timestamps (each ≤ `T₄`).
@@ -312,13 +393,13 @@ The summary is frozen by hash: `development_acceptance_004.json`.
    - the -003 SUPERSEDED entry.
 
    `binding_for` refuses a FREEZE entry missing either identity, and a GOVERNANCE entry that differs from it.
-5. Collection runs only from a clean checkout of the frozen commit, after `binding_for()` succeeds. It goes only through the primary entry points:
-   - `capture_metadata` and `capture_bodies`, with no caller transport;
-   - `primary_extract_document`, for the text of each document that `acquired_case_documents` issues;
-   - `run_primary_case`, which derives every extraction from the binding's primary namespace and makes no provider call;
-   - after the label lock:
-     - `record_primary_label_lock`, once;
-     - `acquire_primary_prices`;
-     - `primary_price_bundle`.
+5. The study runs only from a clean checkout of the frozen commit, after `binding_for()` succeeds, on a clone of the frozen records repository. It goes only through the primary entry points, in this order:
+   1. `capture_metadata`, `record_slots`, `record_baseline_selection` and `capture_bodies`, with no caller transport. The last metadata capture and slot recording run after the window closes, so that the slot state is final.
+   2. `primary_extract_document`, for the text of each document that `acquired_case_documents` issues.
+   3. `run_primary_case`, once per evaluable slot. It writes the CASE_RUN and makes no provider call.
+   4. `record_primary_label`, for every label, then `lock_primary_labels`, after the study close.
+   5. `acquire_primary_prices`.
+   6. `measure_primary_outcomes`, for every case.
+   7. `compute_primary_results`, which writes PRIMARY_RESULTS.
 
    Text that is not an acquired document's text can still be extracted in the primary namespace, but no primary case ever reads it.

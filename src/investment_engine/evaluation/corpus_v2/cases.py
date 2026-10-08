@@ -299,19 +299,13 @@ class CorpusV2CaseRun:
     baseline_selection_record_hash: Optional[str] = None
 
     def __post_init__(self) -> None:
+        if isinstance(self.binding, PreregistrationBinding) and self.binding.is_primary:
+            raise ValueError("a primary case run exists only as its canonical CASE_RUN record (primary_case.PrimaryCaseRun)")
         require_runtime("CorpusV2CaseRun", self.binding, self.runtime)
         require_timezone_aware("t_eval", self.t_eval)
         require_timezone_aware("processed_at", self.processed_at)
         if self.benchmark_a.binding != self.binding or any(s.binding != self.binding for s in self.screenings):
             raise ValueError("every artifact of a case run must carry the same preregistration binding")
-        if self.binding.is_primary and not (
-            all(p.published and p.primary for p in self.extraction_provenance)
-            and self.slot_record_hash and self.baseline_selection_record_hash
-            and all(capture for _, capture in self.document_capture_record_hashes)
-        ):
-            raise ValueError(
-                "a primary case run references only published primary extraction records and its acquisition chain"
-            )
 
 
 def record_case_run(
@@ -319,8 +313,11 @@ def record_case_run(
     runtime: RuntimeAttestation,
 ) -> CorpusV2CaseRun:
     binding = engine_run.binding
-    if binding.is_primary and (slot_number, announcement_id) != (engine_run.acquired.slot_number, engine_run.acquired.announcement_id):
-        raise ValueError("a primary case run is recorded only under the slot and announcement of its acquired case")
+    if binding.is_primary:
+        raise ValueError(
+            "a primary case run is never a caller-held object: it is persisted only by primary_case.run_primary_case as "
+            "the slot's canonical CASE_RUN record"
+        )
     if engine_run.run_result is not None:
         screenings = screen_run(binding, engine_run.run_result, engine_run.change_candidates)
     else:
