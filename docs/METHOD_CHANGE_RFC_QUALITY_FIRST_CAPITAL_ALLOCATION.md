@@ -1,21 +1,49 @@
 # METHOD CHANGE RFC — Quality-First Capital Allocation
 
-**Status:** **PROPOSED — NOT APPROVED.** Drafted 2026-10-08 at the owner's direction ("Investment Engine — Quality-First Capital Allocation Redesign"). No production code, schema, configuration or `docs/ENGINE_SPEC.md` text is changed by this RFC.
+**Status:** **APPROVED WITH AMENDMENTS by the owner, 2026-10-08, decisions D1–D18.** This is Revision 2. It incorporates every approval and amendment and records the owner's decision text in summary (§"Owner decision record").
 
-**Proposed methodology version:** `methodology_v2.5`. This is an additive strategic amendment: every `v2.1`, `v2.2` and `v2.4` requirement stays in force, unchanged and unweakened. The version number is the owner's decision (D1), as it was for `v2.4`.
+**Methodology version:** approved for adoption as `methodology_v2.5`. All `v2.1`, `v2.2` and `v2.4` requirements and invariants remain in force unless this RFC explicitly amends them.
 
-**Companion document:** `docs/QUALITY_FIRST_ALLOCATION_AUDIT_AND_PLAN.md`, the Phase 0 audit, gap analysis, dependency map and staged plan. Conflict numbers C1–C9 below refer to that document.
+**Not yet canonicalized.** `docs/ENGINE_SPEC.md` is unchanged and still names `methodology_v2.4` as active, and no `methodology_versions` row exists for `v2.5`. Canonicalization (an `ENGINE_SPEC.md` addendum, the §64 version list, and the bootstrap row) is a separate step that has **not** been performed (U5).
 
-**What approval would mean.** The methodology below would become binding investment logic for the stages it names, implemented stage by stage (S1–S6), each through the ordinary `CLAUDE.md` workflow.
+**Implementation status:**
+- Only S0a (status reconciliation) and S0b (financial-data normalization) are authorized now.
+- S1–S8 must not begin until S0 data correctness is demonstrated and this specification is internally consistent. Each stage also needs the U-decisions it depends on (U1–U9 below) to be resolved first.
+- No new output may leave `SHADOW_ONLY`.
 
-**What approval would not mean:**
-- that anything is implemented;
-- that any new output may influence production;
-- that any threshold is final.
+**Companion document:** `docs/QUALITY_FIRST_ALLOCATION_AUDIT_AND_PLAN.md`: the audit, conflicts C1–C13, dependency map and staged plan.
 
-Every new output starts `SHADOW_ONLY` (§82.5) and needs a separate promotion approval (P8). Every threshold lives in versioned configuration, and its initial value is an explicit owner decision (D3, D7, D10, D11, D15).
+**What approval means.** The methodology below is binding investment logic for the stages it names. Each stage is implemented through the ordinary `CLAUDE.md` workflow, and each schema lands only when its stage needs it, after its contract, provenance, invariants and tests are documented (D17).
 
-Approval may be partial. Each proposal P0–P8 is written to be accepted, modified or rejected on its own, subject to the dependencies in the audit's §6.
+**What approval does not mean:**
+- that anything beyond S0a/S0b is implemented;
+- that any threshold is validated or optimal. Every number below is an **owner-authorized provisional assumption** for shadow testing, held in versioned configuration and recorded as a methodology trial (§81.7);
+- that any output may influence production.
+
+---
+
+## Owner decision record (2026-10-08)
+
+| # | Decision | Effect on this revision |
+|---|---|---|
+| D1 | Approve with amendments; adopt `methodology_v2.5` once incorporated; preserve `v2.4` invariants | This revision; canonicalization pending (U5) |
+| D2 | Approve the six dimensions, epistemic categories, and the ban on price performance or popularity as quality evidence | P1 |
+| D3 | Conditional approval. Filing-grounded ROIC and FCF. FCF = OCF − capex, with SBC modelled separately as a shareholder cost. Minimum 3 comparable fiscal years, preferably 5. Incremental ROIC only when reliable. No moat from ROIC alone. Explain accounting distortions. Add `QUALITY_WATCHLIST`. Add an explicit unrated / alternative-model state. | P1 |
+| D4 | 3-year and 5-year annualized returns, by IRR with timed distributions; exit FCF yield preferred; versioned assumptions and sensitivities; no double-counting of dividends, buybacks, reinvestment or net-debt changes | P2; K5–K6 |
+| D5 | Scenario weights stay judgmental until calibrated | P2 |
+| D6 | Keep both lanes and the Lane B requirements. Non-Lane-A ≠ speculative. Support inapplicable and insufficient-evidence states. | P3 |
+| D7 | Shadow: Lane B premium 4 pp over the strongest comparable alternative; excess BEAR-loss coefficient 0.10; incremental stressed-dilution coefficient 0.10; survival WATCH +3 pp; FAIL ineligible. No double-counting. Provisional. | P3; K3 |
+| D8 | Broad US total-market benchmark; 3-month T-bill cash proxy; judgmental equity premium 4 pp over the Treasury yield, with sensitivity; a current short yield is never treated as guaranteed for 5 years | P4; K4 |
+| D9 | §41 is unchanged; a separate engine recommendation vocabulary is used | P4 |
+| D10 | Shadow: materiality margin 3 pp annualized; downside tolerance ≤ 15 pp additional cumulative BEAR loss unless an explicit unresolved-risk state is returned; the uncertainty-overlap rule is kept; evidence-based costs, or an illustrative 10 bp per side for liquid fixtures; taxes only when supplied by the human | P4 |
+| D11 | Rule-based sizing guidance, not optimization. Shadow caps: Lane A name 10%; Lane B name 2%; aggregate Lane B 10%; shared driver 25%; absolute name 10%; stress-loss budget 2% of NAV. Downside cap = loss_budget / BEAR_loss_fraction, with safeguards. Advisory only. | P6; K1 |
+| D12 | §82.4: downstream Decision & Portfolio may consume upstream research and underwriting; upstream never depends on downstream decisions, targets or sizing, directly or indirectly | §"Dependency clarification" |
+| D13 | Re-review the existing normalization fixes and land them in small tested PRs, in priority order: share semantics; coherent snapshots; staleness and conflict detection; revenue concept families; debt mapping. Optional TTM = FY − prior YTD + current YTD, derived, with compatibility checks. | S0b; K7 |
+| D14 | Authoritative Treasury data; documented PIT total-return benchmark; observed liquidity; Yahoo kept temporarily with recorded limitations; no fabricated availability | P4, S0c |
+| D15 | Shadow valuation alert: BASE 5-year ≥ 12% **and** ≥ benchmark + 3 pp; hysteresis 1.5 pp; 30-day cooldown; re-evaluated on new material filings and weekly price checks; price-only events never become thesis changes | P5; K8 |
+| D16 | PIT integrity, ex-ante methodology, baselines, no survivorship or look-ahead; no unsupported outperformance claims; ≥ 90-day prospective shadow period; never automatic promotion | P7, P8 |
+| D17 | Schemas approved in stages, when each stage needs them | All |
+| D18 | Correct the stale status documentation; factual and documentation-only | S0a |
 
 ---
 
@@ -25,72 +53,56 @@ The active methodology is built to find what is materially changing and what is 
 
 > Where should the next dollar go to achieve the strongest defensible long-term shareholder return, given the alternatives and the risks?
 
-**Structural gaps** (from the audit; each was verified on `master`):
+**Structural gaps** (each verified on `master`; audit §3):
 
-1. **No quality representation.** Business quality (durable advantage, economics, reinvestment runway, resilience, capital allocation, forecastability) is not represented anywhere.
-2. **No forward return.** There is no per-share forward shareholder-return model. Approved payoff methodology is deliberately qualitative (C8). The reverse DCF solves one implied variable from flat-margin economics and cannot express what an investor earns from today's price over three or five years.
-3. **No comparison against alternatives.** The engine never compares a candidate with alternatives: the best quality alternative, a passive benchmark, cash, or the existing portfolio. Opportunity Cost (§43) is unbuilt and unauthorized (§82.10). Cash is not represented at all.
-4. **No valuation channel in attention.** Attention has no channel for "an excellent business became attractively priced". Thesis Watch rightly forbids price and valuation triggers (§46.1, C9).
-5. **No sizing discipline.** There is none beyond human judgment. The derived half of Portfolio Risk is unbuilt, and portfolio optimization is unauthorized.
+1. **No quality representation.** There is no representation of business quality anywhere.
+2. **No forward return.** There is no per-share forward shareholder-return model. Approved payoff methodology is qualitative only (C8).
+3. **No comparison against alternatives.** The engine never compares a candidate with the best quality alternative, an index, or cash. Opportunity Cost is unbuilt and unauthorized (§82.10), and cash is not represented at all.
+4. **No valuation channel in attention.** Thesis Watch correctly forbids price and valuation triggers (§46.1, C9).
+5. **No sizing discipline** beyond unaided human judgment.
 
-**The result.** The engine's centre of gravity is speculative asymmetry and change detection. A slowly compounding excellent business with moderate upside, and no near-term catalyst, is structurally invisible as a capital-allocation choice.
+**The result.** The engine's centre of gravity is change detection and speculative asymmetry. An exceptional business at a reasonable price, with no near-term catalyst, is structurally invisible as a capital-allocation choice.
 
 ## Evidence
 
-- **No quality concepts.** A direct search finds no quality metric anywhere in the code (ROIC, FCF conversion, capital intensity, moat). See audit §3.3.
-- **9-case "before" baseline.** No quality, forward-return, opportunity-cost or valuation-review output exists for any of the 9 representative cases. See audit §3.8.
-- **Fragile real-data path.** The 16-company live experiment (`origin/expectations-gap/live-experiment-001`) found:
-  - 2 of 16 reverse DCFs solved;
-  - both solved cases paired current fundamentals with net debt over a decade old;
-  - 10 of 16 refused because of restated share or revenue claims.
+- Audit §3.3 and §3.8 show no quality, forward-return, opportunity-cost or valuation-review output anywhere, including on all 9 representative cases.
+- The 16-company live experiment and the earlier input-coherence review (both on unmerged branches) show the input layer is not yet decision-grade:
+  - stale net debt was reported as `SOLVED`;
+  - 9 of 10 `CONFLICTING_EVIDENCE` cases were quarter vs year-to-date diluted-share collisions;
+  - one case (SAFX) was a genuine conflict between two entities, introduced through merger-registration filings.
 
-  The defects remain on `master` (C4). Any forward-return model built before they are fixed would inherit them.
-- **The constraints the redesign must respect are already canonical:**
-  - §35 and §61 (no opaque score);
-  - §35.1–35.3 and §82.6 (validated asymmetry, anti-Goodhart);
-  - §41 and §81.14 (human-owned decisions and sizing; no optimizer);
-  - §46.1 (no valuation triggers);
-  - §81.1 (objective hierarchy);
-  - §81.12 (contemporaneous opportunity set);
-  - §81.13 (horizon-aware returns);
-  - §82.5 (influence states).
+  Hence S0b comes first (C4).
 
 ---
 
-## Proposed change
+## Proposed change (as amended)
 
 ### P0. Governing principle
 
-Add a capital-allocation objective within §81.1 levels 3–4. It does not change the ordering of the hierarchy: epistemic integrity and calibration still come first.
+Add a capital-allocation objective within §81.1 levels 3–4. The hierarchy's ordering is unchanged:
 
-> Improve human capital-allocation decisions toward the strongest defensible long-term, risk-adjusted shareholder return available among contemporaneous alternatives — including cash and a passive benchmark — while minimizing avoidable permanent capital loss and unnecessary investment complexity.
+> Identify exceptional businesses at attractive prices, and improve human capital-allocation decisions toward the strongest defensible long-term, risk-adjusted shareholder return available among contemporaneous alternatives — including cash and a broad index — while minimizing avoidable permanent capital loss and unnecessary complexity.
 
-**Priority between the lanes:**
-- **Lane A (quality compounders)** is the primary opportunity class.
-- **Lane B (special situations, including speculative asymmetry)** is secondary. It must clear a higher, explicit risk-adjusted hurdle.
+**Rules for the engine:**
+1. **Decision quality first.** Prioritize decision quality, financial-data integrity, comparative underwriting and simplicity. Do not optimize the engine for discovering more speculative multibaggers. Producing fewer candidates is acceptable.
+2. **Lane priority.** Lane A (quality compounders) is primary. Lane B (special situations) is secondary and must clear a higher, explicit hurdle.
+3. **No label decides.** A quality label never implies a buy. A speculative label never implies rejection. Not being Lane A never implies speculative.
+4. **No arbitrary scores.** No conviction score and no ranking machinery without demonstrated incremental decision value (§3.5, §52).
+5. **Cash and boring are legitimate.** The engine must be able to prefer a boring but exceptional business to an exciting speculative story, and to choose cash.
 
-**Four rules apply to every new output:**
-- A quality label never implies a buy.
-- A speculative label never implies a rejection.
-- A high score is never proof of an investment (`CLAUDE.md`).
-- The engine generating fewer ideas is an acceptable outcome. The objective is better allocation decisions, not more candidates.
+This amendment is the explicit owner-initiated trigger that lifts `ARCHITECTURE_FROZEN_BY_DEFAULT` for these components only (C7).
 
-The amendment also records itself as the explicit owner-initiated trigger that lifts `ARCHITECTURE_FROZEN_BY_DEFAULT` for these components only (C7).
+### P1. Quality Compounder Framework — `QualityAssessment` (S1)
 
-### P1. Quality Compounder Framework — `QualityAssessment`
+**Placement:** Models & Underwriting, upstream. It has no price or valuation input; quality stays structurally separate from valuation. It never depends on `decision`, `counterfactuals` or `portfolio`, directly or indirectly (D12).
 
-**Placement:** Models & Underwriting domain, upstream. It must not import `decision`, `counterfactuals` or `portfolio` (§82.4). It takes **no price or valuation input**, which keeps quality structurally separate from valuation.
-
-**Dimensions.** There are exactly six, and each is assessed separately:
-
-| Dimension | Deterministic metrics where data exists (versioned definitions, D3) | Sourced qualitative evidence |
-|---|---|---|
-| `COMPETITIVE_ADVANTAGE` | Persistence of returns on capital and margins across a full set of comparable periods; gross-margin stability | Pricing evidence, switching costs, network effects, scale or distribution, disclosed retention or renewal, disruption threats |
-| `ECONOMIC_QUALITY` | ROIC; incremental ROIC (only with sufficient comparable periods, otherwise `INSUFFICIENT_EVIDENCE`); FCF = operating cash flow − capex; FCF conversion; capital intensity (capex / revenue); variability of cash flow | Recurring or contracted revenue disclosures, cyclicality |
-| `GROWTH_AND_REINVESTMENT_RUNWAY` | Organic growth where disclosed; reinvestment rate; growth consistent with reinvestment × incremental return | Addressable demand, margin sustainability, per-share compounding capacity |
-| `FINANCIAL_RESILIENCE` | Net debt / FCF; interest coverage; maturity profile; SBC / revenue; net share-count change. Reuses `SurvivalAssessment` facts and never contradicts or replaces §35.1. | Refinancing exposure, capital-market dependence |
-| `MANAGEMENT_AND_CAPITAL_ALLOCATION` | Buyback economics (price paid vs underwritten value, where available); dividend coverage; acquisition spend vs subsequent returns | Insider alignment, capital-structure decisions, acquisition record |
-| `DURABILITY_AND_FORECASTABILITY` | Dispersion of historical outcomes; history of guidance accuracy (where disclosed) | Visibility, macro sensitivity, disruption risk, reliability of underwriting assumptions |
+**Six dimensions** (D2):
+- `COMPETITIVE_ADVANTAGE`;
+- `ECONOMIC_QUALITY`;
+- `GROWTH_AND_REINVESTMENT_RUNWAY`;
+- `FINANCIAL_RESILIENCE` (reuses `SurvivalAssessment` facts and never replaces §35.1);
+- `MANAGEMENT_AND_CAPITAL_ALLOCATION`;
+- `DURABILITY_AND_FORECASTABILITY`.
 
 **Per dimension, the record holds:**
 - `state ∈ {STRONG, ADEQUATE, WEAK, INSUFFICIENT_EVIDENCE, NOT_APPLICABLE}`;
@@ -98,367 +110,424 @@ The amendment also records itself as the explicit owner-initiated trigger that l
 - `confidence ∈ {HIGH, MEDIUM, LOW}`;
 - itemized evidence.
 
-Each evidence item carries an `epistemic_category`:
-- `OBSERVED_FACT` (a cited source or a FACT metric observation);
-- `DERIVED_METRIC` (a deterministic calculation over cited facts, with a formula id);
-- `ANALYST_INFERENCE`;
-- `UNVERIFIED_ASSUMPTION`;
-- `MISSING_DATA`, which records what is missing and why, and is never omitted.
+Each evidence item carries one of `OBSERVED_FACT`, `DERIVED_METRIC` (with a formula id), `ANALYST_INFERENCE`, `UNVERIFIED_ASSUMPTION` or `MISSING_DATA`. `INSUFFICIENT_EVIDENCE` is never coerced to another state.
 
-`INSUFFICIENT_EVIDENCE` is never coerced to `WEAK` or to `ADEQUATE`.
+**Metric definitions** (D3; versioned; filing-grounded):
 
-**Forbidden evidence.** These may never support a `STRONG` competitive-advantage or economic-quality state:
+| Metric | Definition |
+|---|---|
+| FCF | Operating cash flow − capital expenditures, from the same filing period |
+| SBC | Never added back as "free". It is modelled separately as a shareholder cost through dilution (P2), or an equivalent consistent treatment, never both. |
+| ROIC | Filing-grounded NOPAT / average invested capital, using a versioned formula id |
+| Incremental ROIC | Computed only over enough comparable periods. It is `INSUFFICIENT_EVIDENCE` when the change in invested capital is small, zero or negative, or acquisitions or accounting changes make the ratio unreliable. |
+
+**Evidence window:** at least 3 comparable fiscal years where applicable; 5 preferred. A shorter history is `INSUFFICIENT_EVIDENCE` for persistence claims.
+
+**`accounting_distortions`** is an explicit list. It names, for example:
+- negative or near-zero invested capital (such as after large buybacks);
+- goodwill-dominated capital;
+- material lease or revenue-recognition changes;
+- capitalized vs expensed development costs.
+
+It explains how each affects the metrics. Misleading denominators are flagged, never silently used.
+
+**Forbidden evidence for business quality** (D2). None of these may support any quality state:
 - market capitalization;
 - price performance;
 - index membership;
 - popularity, media or analyst prominence;
-- historical revenue growth alone;
+- historical growth alone;
 - a famous counterparty's name alone (§9.1).
 
-**Positive requirement for `STRONG` competitive advantage.** At least one `DERIVED_METRIC` showing persistence of returns or margins across the configured number of comparable periods, plus at least one `OBSERVED_FACT` of a durability mechanism. An `ANALYST_INFERENCE` alone is never sufficient.
+**No moat from ROIC alone** (D3). `COMPETITIVE_ADVANTAGE = STRONG` requires both:
+- a `DERIVED_METRIC` showing persistence of returns or margins across the evidence window;
+- at least one `OBSERVED_FACT` of a durability mechanism: pricing, switching costs, network effects, scale or distribution, or contracted or recurring revenue.
 
-**Lane A eligibility.** This is a deterministic rule over dimension states. It is not a weighted sum and produces no composite score. Proposed shape (exact rule and parameters: D3):
+High reported ROIC on its own is never sufficient.
+
+**Classification.** This is a deterministic rule over dimension states. It is not a weighted sum and produces no composite score; exact thresholds are versioned (D3). The critical dimensions are `COMPETITIVE_ADVANTAGE`, `ECONOMIC_QUALITY` and `FINANCIAL_RESILIENCE`. The rules are evaluated **in this order**, and the first match wins:
+
+| Order | State | Rule | Buy-eligible? |
+|---|---|---|---|
+| 1 | `QUALITY_UNRATED_ALTERNATIVE_MODEL_REQUIRED` | The template does not apply: banks, insurers, REITs, and other cases where ROIC/FCF are not meaningful | No, until an alternative model exists |
+| 2 | `QUALITY_ELIGIBLE` | `COMPETITIVE_ADVANTAGE` = `STRONG`; `ECONOMIC_QUALITY` = `STRONG`; `FINANCIAL_RESILIENCE` ∈ {`STRONG`, `ADEQUATE`}; every other dimension ∈ {`STRONG`, `ADEQUATE`, `NOT_APPLICABLE`} | Can enter Lane A (P3) |
+| 3 | `QUALITY_WATCHLIST` | A credible candidate that does not yet meet every strong-quality requirement: no critical dimension is `WEAK`, and at least one critical dimension is `STRONG`. Examples: a durability mechanism not yet evidenced by an `OBSERVED_FACT`; `ECONOMIC_QUALITY` only `ADEQUATE`; a critical dimension still `INSUFFICIENT_EVIDENCE` while another is `STRONG`. | **No.** Research and monitoring only. |
+| 4 | `INSUFFICIENT_EVIDENCE` | Any critical dimension is `INSUFFICIENT_EVIDENCE` | No |
+| 5 | `NOT_ELIGIBLE` | Otherwise | Not as Lane A |
+
+**Anti-Goodhart.** The §82.6 anti-Goodhart rule extends to every quality state: no state is a discovery target, a count to maximize, or a ranking.
+
+**Producers.** Deterministic metrics are computed in code. Sourced qualitative evidence may come from an existing research role under a schema (§33); it stays `ANALYST_INFERENCE` unless it cites a fact. Human overrides are recorded alongside the computed value, never replacing it (§3.4).
+
+### P2. Long-term shareholder-return underwriting — `ForwardReturnUnderwriting` (S2)
+
+**Placement:** Models & Underwriting, upstream. It references an `ExpectationsGap`, an optional `QualityAssessment`, and a `ScenarioSet` or its own explicit assumption branches.
+
+**Starting state.** One point-in-time, coherent accounting-period snapshot (S0b), resolved under a declared `AsOfMode`:
+- fundamentals with exactly equal period-ends;
+- the latest reported period, never an older "complete" one;
+- correct diluted-share semantics;
+- net debt and other disclosed claims at the same balance-sheet date;
+- an `UNADJUSTED` price, with its trading date and age.
+
+An incoherent or superseded snapshot, a conflict, or missing data is refused with a recorded reason.
+
+**Per branch (BEAR/BASE/BULL) and per horizon (3 and 5 years; D4), the assumptions are explicit, cited and versioned:**
+- revenue CAGR and the FCF-margin path;
+- the reinvestment requirement and incremental return;
+- the SBC dilution rate;
+- buybacks and the cash they consume;
+- dividends;
+- the net-debt path and acquisition spend;
+- the terminal valuation, by exit FCF yield (preferred; an exit FCF multiple is allowed only where justified).
+
+**Annualized return.** The IRR of today's price against per-share dividends, at their projected timing, plus the terminal per-share value (D4).
+
+**Cash-flow identity and no double-counting** (D4, K6). For each projected year:
 
 ```text
-QUALITY_ELIGIBLE  iff  COMPETITIVE_ADVANTAGE = STRONG
-                   and ECONOMIC_QUALITY      = STRONG
-                   and FINANCIAL_RESILIENCE  in {STRONG, ADEQUATE}
-                   and every other dimension in {STRONG, ADEQUATE, NOT_APPLICABLE}
-                   and none of COMPETITIVE_ADVANTAGE / ECONOMIC_QUALITY /
-                       FINANCIAL_RESILIENCE is INSUFFICIENT_EVIDENCE
-INSUFFICIENT_EVIDENCE  if any of those three is INSUFFICIENT_EVIDENCE
-NOT_ELIGIBLE      otherwise
+FCF_t (= OCF_t − capex_t; reinvestment capex already deducted)
+  = dividends_t + buybacks_t + net debt repayment_t (or − new borrowing)
+    + acquisition spend_t + change in excess cash_t
 ```
 
-**Anti-Goodhart.** §82.6 extends to `QUALITY_ELIGIBLE`. It is never a discovery target, a count to maximize, or a portfolio ranking by itself.
+**Treatment of each flow:**
+- A continuing holder receives **dividends only** as cash distributions.
+- Buybacks act **only** through the per-share count, net of SBC and other issuance. They are never also counted as a distribution.
+- Debt repayment acts **only** through the terminal claim structure.
+- Growth that requires acquisitions must deduct acquisition spend.
+- Any assumption set that violates the identity, or implies buybacks beyond available cash, is flagged `INCONSISTENT`, never silently corrected.
 
-**Producers:**
-- Deterministic metrics are computed in code.
-- Qualitative evidence may be extracted by an existing research role under a schema (§33). Its output stays `ANALYST_INFERENCE` unless it cites a source fact.
-- A human may author or override any state. The record keeps both values; disagreement is preserved (§3.4), never resolved silently.
+**Terminal value on a consistent basis** (K5). FCF = OCF − capex is post-interest (levered) under US GAAP, so the terminal value is computed on an **equity basis**: terminal equity value = FCF_{N+1} / exit equity FCF yield. Net debt affects equity value through interest and through explicit repayment or issuance in the identity, and is **not** subtracted again at the terminal date. The alternative unlevered method (add back after-tax interest, apply a yield to enterprise value, subtract terminal net debt) is allowed only as a fully separate, labelled method. The two are never mixed.
 
-### P2. Long-term shareholder-return underwriting — `ForwardReturnUnderwriting`
+An issuer whose OCF excludes interest paid (an IFRS classification) gets an `accounting_distortions` entry and an explicit basis adjustment, or `MODEL_INAPPLICABLE`.
 
-**Placement:** Models & Underwriting, upstream. It references an `ExpectationsGap`, a `QualityAssessment` (optional), and a `ScenarioSet` or its own explicit assumption branches.
+**Implied vs underwritten.** The cited `ExpectationsGap` (reverse DCF) treats FCF margin as a firm-level flow with net debt subtracted. Comparing its implied margin with the levered underwriting margin is therefore **basis-adjusted or restricted to implied growth**, and the record says which (K5). `UNDERIDENTIFIED` and `MODEL_INAPPLICABLE` pass through unchanged (§81.6). A low multiple is never treated as undervaluation by itself (§7).
 
-**Starting state.** A single point-in-time, coherent accounting-period snapshot (S0b), resolved with a declared `AsOfMode`:
-- revenue base (annual, or TTM if D13 approves it);
-- FCF margin;
-- net debt and other material claims (leases, preferred, minority interests, where disclosed);
-- diluted shares (correct semantics);
-- an `UNADJUSTED` price, with its trading date and staleness.
-
-An incoherent snapshot (inputs from different periods beyond a configured tolerance), a stale price, or conflicting claims is refused. The result is `INSUFFICIENT_EVIDENCE` or `CONFLICTING_EVIDENCE`, with the reason recorded and nothing silently substituted.
-
-**Per branch (`BEAR`/`BASE`/`BULL`) and per horizon (3 years and 5 years; D4), the assumptions are explicit and cited:**
-- revenue CAGR;
-- FCF-margin path (terminal-year margin);
-- reinvestment requirement (capex / revenue, or reinvestment rate);
-- incremental return on reinvested capital;
-- annual SBC dilution;
-- net buyback yield, and the cash it consumes;
-- dividends and distributions;
-- net-debt path;
-- terminal valuation method and parameter: exit FCF yield, or exit multiple of FCF (D4).
-
-**Outputs, computed deterministically:**
-- terminal per-share value;
-- cumulative distributions per share;
-- annualized total shareholder return, by the declared annualization convention (proposed: IRR of today's price against per-share distributions plus terminal value; D4).
-
-**Consistency checks.** These are flagged, never silently corrected:
-- growth vs reinvestment × incremental return;
-- buybacks vs available FCF after dividends and debt service;
-- terminal margin outside the company's observed range without a cited justification;
-- share count vs SBC and buybacks.
-
-**Scenario weights.** Weights are optional. When present, each carries `weight_basis ∈ {JUDGMENTAL, EMPIRICALLY_CALIBRATED}`. `EMPIRICALLY_CALIBRATED` requires a cited calibration record; none exist, so all initial weights are `JUDGMENTAL`. A weighted figure is named `JUDGMENTAL_WEIGHTED_RETURN`. It is never presented as a probability-calibrated expectation.
-
-**Implied vs underwritten.** The cited `ExpectationsGap`'s implied growth or margin is compared with the BASE assumptions, and the gap is recorded. If the gap is `UNDERIDENTIFIED` or `MODEL_INAPPLICABLE`, that state passes through unchanged (§81.6). A cheap-looking multiple alone is never treated as undervaluation (§7).
+**Scenario weights** (D5). They are optional. Every weight is `weight_basis = JUDGMENTAL`; `EMPIRICALLY_CALIBRATED` requires a cited calibration record, and none exists. A weighted figure is named `JUDGMENTAL_WEIGHTED_RETURN`. It is **never** the basis of the Lane B hurdle (K3).
 
 **Also recorded:**
-- **uncertainty:** a sensitivity table over each key assumption;
-- **downside:** BEAR return and peak-to-trough value change;
-- **missing critical data;**
-- **thesis invalidation conditions:** cited from `ThesisVersion.invalidation_conditions` where a thesis exists.
+- a sensitivity table over each key assumption, including the exit yield and the equity premium (D8);
+- the BEAR outcome, as a cumulative loss fraction at the horizon (a peak-to-trough interim drawdown is not modelled, and the record says so);
+- missing critical data;
+- invalidation conditions (cited from `ThesisVersion`, where a thesis exists);
+- a staleness disclosure for the price.
 
-**Applicability.** Negative FCF, pre-revenue, financials, insurers and REITs are `MODEL_INAPPLICABLE` for this template. They route to Lane B's alternative modelling: milestone and funding-path scenarios on the existing `ScenarioSet`, the survival gate, and a funding-stress test. The compounder template is never forced.
+**Applicability.** Negative FCF, pre-revenue, financials, insurers and REITs are `MODEL_INAPPLICABLE` for this template. They route to alternative modelling, never a forced compounder template.
 
-**Relationship to existing methodology.**
-- `PayoffAssessment` and the Validated-Asymmetry classifier are **unchanged**. They do not consume these numeric returns.
-- This amends the Validated-Asymmetry RFC §5's "no expected-value calculation" stance only by adding this separate artifact (C8).
-- §36's scenario structure and §81.9's completeness assessment continue to apply. A `ForwardReturnUnderwriting` built from a `ScenarioSet` cites that set's `ScenarioCompletenessAssessment` when one exists.
+`PayoffAssessment` and the Validated-Asymmetry classifier are **unchanged** and do not consume these returns (C8).
 
-### P3. Two investment lanes — `OpportunityLaneAssignment`
+### P3. Investment lanes — `OpportunityLaneAssignment` (S3)
 
-**Lane assignment** is a deterministic rule over existing states. It is not a judgment of attractiveness:
-- **`LANE_A_QUALITY_COMPOUNDER`:** `QUALITY_ELIGIBLE`, and `ForwardReturnUnderwriting` is applicable. No catalyst is required. Temporary valuation compression with an unchanged thesis is a legitimate route to attractiveness.
-- **`LANE_B_SPECIAL_SITUATION`:** every other researched opportunity. This includes emerging businesses, turnarounds, event-driven situations, capital-intensive growth and speculative asymmetry.
-- **`UNASSIGNED_INSUFFICIENT_EVIDENCE`:** when the quality assessment is `INSUFFICIENT_EVIDENCE`. It stays researchable and is never dropped.
+Lane assignment is deterministic and by **positive identification**. Non-Lane-A is never automatically speculative (D6):
 
-**Lane B requirements.** Each is a separate, cited record; a missing requirement blocks `ADVANTAGE_ESTABLISHED` (P4) but never blocks research:
+| Assignment | Rule |
+|---|---|
+| `LANE_A_QUALITY_COMPOUNDER` | `QUALITY_ELIGIBLE`, and the P2 template is applicable. No catalyst is required. Temporary valuation compression with an intact thesis is a legitimate route to attractiveness. |
+| `QUALITY_WATCHLIST` | From P1. Monitored and researched. Not buy-eligible. |
+| `LANE_B_SPECIAL_SITUATION` | Only with a declared, evidence-cited situation type: `EMERGING_BUSINESS`, `TURNAROUND`, `EVENT_DRIVEN`, `CAPITAL_INTENSIVE_GROWTH` or `SPECULATIVE_ASYMMETRY` |
+| `ORDINARY_NOT_QUALIFIED` | Neither quality-qualified nor a declared special situation. Treatment in comparison and sizing is undecided (U4). Until decided, it cannot reach `ADVANTAGE_ESTABLISHED`. |
+| `ALTERNATIVE_MODEL_REQUIRED` | `MODEL_INAPPLICABLE`, or quality is `QUALITY_UNRATED_ALTERNATIVE_MODEL_REQUIRED` |
+| `INSUFFICIENT_EVIDENCE` | Unassigned. Remains researchable. |
+
+**Lane B requirements.** Each is a separate, cited record. A missing requirement blocks `ADVANTAGE_ESTABLISHED`, never research:
 - an explicit downside scenario;
-- a funding and dilution stress test: cash runway under a BEAR operating path, shares issued if forced to raise at a stressed price, and per-share impact;
+- a funding and dilution stress test: runway under the BEAR operating path, the shares issued at a stressed price, and the per-share effect;
 - execution-risk analysis;
-- evidence of mispricing (`MispricingState` and the `ExpectationsGap`);
-- required catalysts or operating milestones as `ExpectedEvent`s;
+- evidence of mispricing (`MispricingState`, `ExpectationsGap`);
+- catalysts or operating milestones as `ExpectedEvent`s;
 - the existing Validated-Asymmetry classification, unchanged. `EMERGING_VALIDATION` remains researchable.
 
-**Lane B hurdle.** It is configurable and justified, with no hard-coded constant. Proposed form (coefficients: D7):
+**Lane B hurdle** (D7; provisional, versioned, units explicit). All quantities are decimal fractions; 4 pp = 0.04 annualized:
 
 ```text
-lane_b_required_return(h) =
-    max( best eligible Lane A BASE return(h),
-         passive benchmark expected return(h),
-         cash yield(h) )
-  + base_premium
-  + downside_coefficient  × max(0, |BEAR loss| − reference BEAR loss of the Lane A comparator)
-  + dilution_coefficient  × stressed per-share dilution
-  + survival_adjustment   (WATCH > PASS; FAIL is never eligible, §35.1)
+lane_b_required_base_return(h) =
+      R_alt(h)                                         # strongest comparable alternative's BASE
+                                                       # annualized return: best Lane A, index, or cash
+    + 0.04                                             # base premium
+    + 0.10 × max(0, L_cand − L_alt)                    # excess cumulative BEAR-loss fraction
+    + 0.10 × max(0, D_stress − D_base)                 # incremental stressed per-share dilution
+    + 0.03 if survival = WATCH                         # FAIL: never ADVANTAGE_ESTABLISHED (§35.1)
 ```
 
-The coefficients are set ex ante, recorded as a methodology trial (§81.7) and never tuned on backtests. If no eligible Lane A comparator exists, the passive benchmark is the comparator.
+**Variables:**
+- `L` is the cumulative BEAR loss fraction at the horizon: `max(0, 1 − BEAR terminal value per share plus cumulative dividends, divided by the entry price)`.
+- `D_base` is the dilution already embedded in the BASE projection. `D_stress` is the per-share dilution under the funding stress test.
 
-### P4. Opportunity-cost engine — `OpportunitySetSnapshot` and `AllocationComparison`
+**No double-counting** (K3):
+- The hurdle is compared with the **BASE** annualized return, never a weighted return that already includes BEAR outcomes.
+- The dilution term charges only dilution **beyond** what BASE already assumes.
+- These coefficients are owner-authorized provisional assumptions, not validated or optimal values. They are not horizon-scaled (a 3-year and a 5-year excess loss yield the same annualized charge); that simplification is recorded.
 
-**Placement:** Decision & Portfolio domain, downstream. It consumes upstream artifacts by id and never modifies them (§82.4; dependency direction D12). This authorizes §43 Opportunity Cost (currently listed in §82.10).
+### P4. Opportunity-cost engine — `OpportunitySetSnapshot` and `AllocationComparison` (S4)
 
-**When it runs:**
-- for every proposed `ADD` or new `BUY` the human asks to compare;
-- for each existing holding on a scheduled review, to detect relative-opportunity deterioration.
+**Placement:** Decision & Portfolio, downstream. It consumes upstream artifacts by id and never alters them (D12). This authorizes §43.
 
-**What it compares**, using evidence available as of the decision date only (`RESEARCH_AS_OF(decision_time)`):
-1. the candidate: BEAR, BASE and BULL returns; downside; lane; quality states; confidence; data health;
-2. the strongest eligible Lane A alternative. This comes from an `OpportunitySetSnapshot`: the contemporaneous, point-in-time set of `QUALITY_ELIGIBLE` companies with a current underwriting, frozen with its membership hash (§81.12);
-3. a diversified passive-equity benchmark (definition and expected-return method: D8);
-4. cash or short-duration Treasuries, at the contemporaneous 3-month bill yield (D8, D14);
-5. portfolio impact: post-trade weight, shared-driver and cluster concentration, existing position size, liquidity (ADV), and the requested funding source.
+**When it runs:** for every proposed `ADD` or new `BUY`, and for each holding on a scheduled review. All evidence is `RESEARCH_AS_OF(decision_time)`.
+
+**What it compares:**
+1. **The candidate:** BEAR, BASE and BULL; L; lane; quality state; confidence; data health.
+2. **The strongest comparable eligible Lane A alternative:** taken from an `OpportunitySetSnapshot`, a frozen, point-in-time membership with a hash (§81.12).
+3. **A broad US total-market index** (D8). Its expected return is the Treasury yield plus a **judgmental 4 pp equity premium**, with sensitivity. Its BEAR loss is undecided (U1).
+4. **Cash.** The 3-month T-bill is the current cash yield (D8). For multi-year horizons it is **never treated as guaranteed**: the return over horizon h needs an explicit reinvestment treatment (K4, U3).
+5. **Portfolio impact:** post-trade weight against the P6 caps; shared-driver exposure; existing size; liquidity; the funding source.
 
 **What it accounts for:**
-- forecast uncertainty (ranges and sensitivity, never point estimates alone);
+- uncertainty, as ranges and sensitivity;
 - liquidity and concentration;
-- correlated exposures (declared shared drivers; factor exposure is `UNKNOWN` until data exists);
-- existing size;
-- transaction costs from `DecisionExecutionContext` assumptions;
-- taxes only where the human supplies them (D10). Otherwise they are recorded as `NOT_INCLUDED`.
+- correlated exposure (declared shared drivers; factor exposure `UNKNOWN` until data exists, and disclosed);
+- transaction costs: evidence-based where available. For liquid US-listed fixtures only, a **labelled illustrative 10 bp per side** is allowed. Real costs that are missing stay `UNKNOWN`;
+- taxes, **only** when supplied by the human. This amends §81.11's "taxes out of scope" only to allow that optional input.
 
-**Comparison rule.** It never ranks by bull case or expected CAGR alone. `ADVANTAGE_ESTABLISHED` requires all of the following:
-- the BASE advantage over the best alternative is at least the materiality margin;
-- the advantage survives the sensitivity range (no overlap rule);
-- the BEAR outcome is within the downside tolerance relative to the alternative;
-- confidence is not `LOW`;
-- data health is `GOOD`;
-- for Lane B, the hurdle and every Lane B requirement in P3 are met.
+**`ADVANTAGE_ESTABLISHED` requires all of** (D10; provisional):
+- **Margin:** the candidate's BASE annualized return is at least **3 pp** above the best comparable alternative's BASE, and, for Lane B, at least the P3 hurdle. The alternative set always excludes the candidate itself;
+- **Overlap:** the advantage survives the sensitivity range (the uncertainty-overlap rule);
+- **Downside:** `L_cand − L_alt ≤ 0.15` (15 pp of additional cumulative BEAR loss). A larger excess never yields an advantage: the comparison returns the explicit unresolved-risk state `UNRESOLVED_DOWNSIDE_RISK`, as D10 requires;
+- **Confidence and data:** confidence is not `LOW`, data health is `GOOD`, and survival is not `FAIL`;
+- **Lane:** the assignment is `LANE_A` or a Lane B that meets every requirement. `QUALITY_WATCHLIST`, `ORDINARY_NOT_QUALIFIED` (until U4) and `ALTERNATIVE_MODEL_REQUIRED` cannot qualify.
 
-The margin and the tolerance are set in D10.
-
-**Engine recommendation vocabulary.** This is a closed list and is decision support only:
+**Engine recommendation vocabulary.** This is closed and is decision support only; §41 is unchanged (D9):
 
 ```text
-ADVANTAGE_ESTABLISHED
-NO_MEANINGFUL_ADVANTAGE
-ALTERNATIVE_PREFERRED        (a named Lane A alternative is stronger)
-BENCHMARK_PREFERRED
-CASH_PREFERRED
-RESEARCH_NEEDED              (thesis deterioration, a missing Lane B requirement,
-                              or a resolvable critical unknown)
-ABSTAIN_INSUFFICIENT_EVIDENCE
+ADVANTAGE_ESTABLISHED      ALTERNATIVE_PREFERRED      BENCHMARK_PREFERRED
+CASH_PREFERRED             NO_MEANINGFUL_ADVANTAGE    UNRESOLVED_DOWNSIDE_RISK
+RESEARCH_NEEDED            ABSTAIN_INSUFFICIENT_EVIDENCE
 ```
 
-§41's human `DecisionAction` taxonomy is **unchanged**. RESEARCH and ABSTAIN exist as engine recommendations, not human actions (C6, D9). The rationale is deterministic templated text generated from the structured fields; no LLM is used.
+When uncertainty prevents a defensible comparison, the result is `NO_MEANINGFUL_ADVANTAGE` or `ABSTAIN_INSUFFICIENT_EVIDENCE`, never a forced winner. The rationale is templated, deterministic text; no LLM is used.
 
-**New persisted schema:**
-- cash representation: an additive `PortfolioSnapshot` field, or a sibling record (D17);
-- `OpportunitySetSnapshot`;
-- `AllocationComparison`.
+**New schema** (D17, in stage): cash representation, `OpportunitySetSnapshot`, `AllocationComparison`.
 
-### P5. Quality-first discovery and attention
+### P5. Quality-first discovery and attention (S5)
 
-**A valuation-review channel separate from Thesis Watch.** It is derived and not persisted, like the existing brief. Nothing in it creates or influences a `ThesisWatchEvaluation`, so §46.1 is unchanged.
+**The channel.** A derived valuation-review channel, separate from Thesis Watch: §46.1 is unchanged, and nothing here creates or influences a `ThesisWatchEvaluation`. The four approved Attention sections are unchanged in content, grouping, ordering and next-step text. New sections are appended beside them, unranked, in recency order with a stable-id tiebreak:
+- `VALUATION_THRESHOLD_CROSSED`;
+- `FORWARD_RETURN_IMPROVED_WITHOUT_DETERIORATION`;
+- `ECONOMICS_DETERIORATING`;
+- `REALLOCATION_CANDIDATE` (see U7);
+- `HIGH_CONFIDENCE_ALLOCATION` (only after P8 promotion).
 
-**The four approved Attention sections are unchanged** in content, grouping, ordering and next-step text. New sections are appended beside them. Each is unranked, uses recency order with a stable-id tiebreak (as in 09-29 RFC items 1–2), and has a closed next-step text (research actions only):
+**Lane A valuation alert** (D15; provisional):
 
-| Section | Meaning | `change_basis` |
-|---|---|---|
-| `VALUATION_THRESHOLD_CROSSED` | A Lane A company's BASE return crossed the configured attractiveness threshold, with hysteresis | `PRICE_ONLY` / `FUNDAMENTAL` / `BOTH`, derived deterministically |
-| `FORWARD_RETURN_IMPROVED_WITHOUT_DETERIORATION` | Prospective return rose because of price, with no deteriorating quality trend and no PROMOTED adverse change | `PRICE_ONLY` |
-| `ECONOMICS_DETERIORATING` | A previously eligible company has a quality dimension trend `DETERIORATING`, or a PROMOTED adverse `ChangeCandidate` | `FUNDAMENTAL` |
-| `REALLOCATION_CANDIDATE` | A holding's scheduled `AllocationComparison` returned `ALTERNATIVE_PREFERRED`, `BENCHMARK_PREFERRED` or `CASH_PREFERRED` | n/a |
-| `HIGH_CONFIDENCE_ALLOCATION` | `ADVANTAGE_ESTABLISHED` with `HIGH` confidence. Surfaced only after P8 promotion. | n/a |
+```text
+T = max(0.12, benchmark_expected_return(5y) + 0.03)
+fire     when BASE_5y_annualized ≥ T and the alert state is ARMED
+re-arm   only after BASE_5y_annualized < T − 0.015          # hysteresis 1.5 pp
+cooldown 30 days per (company_id, threshold_id, direction)
+```
 
-**Noise control:**
-- each crossing alerts once;
-- alert identity is `(company_id, threshold_id, direction, regime_id)`;
-- a hysteresis band and a cooldown apply (D15);
-- scheduled reviews follow a configured cadence, such as after each periodic filing, instead of daily re-alerting.
+**Re-evaluation cadence:** on new material filings, and on weekly scheduled price checks. An unchanged state never re-alerts.
 
-**Research queue.** New derived `ResearchQuestion` source types for Lane A, each generated only from a structural gap in a persisted artifact (the 09-29 "no hallucinated task" discipline):
-- `RESOLVE_MISSING_CRITICAL_DATA`;
-- `VERIFY_DURABILITY_MECHANISM`;
-- `RECONCILE_IMPLIED_VS_UNDERWRITTEN`.
+**`change_basis` on every item:**
+- `PRICE_ONLY`;
+- `FUNDAMENTAL`;
+- `BOTH`;
+- `THRESHOLD_ONLY`: the benchmark or rate moved, and nothing about the company changed (K8).
 
-The three existing sources are unchanged.
+A `PRICE_ONLY` or `THRESHOLD_ONLY` item is never promoted into a fundamental thesis change.
 
-**Discovery screens.** These are deterministic, over persisted assessments:
-- high-quality businesses with temporary operating problems (eligible, with a recent trend dip and an improved forward return);
+**Research queue.** New derived Lane A sources: `RESOLVE_MISSING_CRITICAL_DATA`, `VERIFY_DURABILITY_MECHANISM` and `RECONCILE_IMPLIED_VS_UNDERWRITTEN`. Each arises only from a structural gap in a persisted artifact. The existing three sources are unchanged.
+
+**Discovery screens** (deterministic):
+- quality businesses with temporary problems;
 - valuation compression at strong cash generators;
 - improving incremental economics;
-- undemanding implied expectations (implied growth below the BASE case and below history).
+- undemanding implied expectations.
 
-Special-situation discovery (Change Discovery and Open-World Discovery) is preserved and labelled Lane B.
+Special-situation discovery is preserved and labelled.
 
-### P6. Capital-allocation discipline — `SizingGuidance` (an envelope, not an optimizer)
+### P6. Capital-allocation discipline — `SizingGuidance` (S6)
 
-**Placement:** Decision & Portfolio, downstream. Final sizing remains human-owned (§81.14). No trade is ever executed.
+Rule-based guidance: an advisory maximum-weight **envelope**, `SHADOW_ONLY`. It is not optimization: there is no objective function, no solver and no target weights. It never trades and never forces changes to existing positions (D11).
 
-**The guidance is a maximum-weight envelope**, the minimum of these configured caps (D11):
-- a lane cap;
-- a quality-state cap;
-- a downside cap: the BEAR loss × the per-position loss budget;
-- an uncertainty cap, from sensitivity width and confidence;
-- a liquidity cap (ADV);
-- a shared-driver cluster cap;
-- an absolute single-name cap. No single-stock all-in is permitted.
+**Provisional caps** (D11):
 
-A higher expected return **never raises** a cap above the quality, downside and uncertainty caps. The largest positions therefore do not go automatically to the highest estimated upside. There is no objective function, no solver and no target weights. That distinguishes this envelope from the "portfolio optimization" that §82.10 leaves unauthorized; D11 asks the owner to confirm the distinction.
+| Cap | Value |
+|---|---|
+| Lane A single name | 10% |
+| Lane B single name | 2% |
+| Aggregate Lane B | 10% |
+| Shared-driver cluster | 25% |
+| Absolute single name | 10% |
+| Per-position stress-loss budget | 2% of NAV |
 
-**Portfolio diagnostics.** These show capital, BEAR-weighted risk and cluster exposure by Lane A, Lane B and cash. No category has a "correct" weight.
+**Downside cap.** `max_weight_downside = 0.02 / L_sizing`, where `L_sizing` is the BEAR loss fraction **with safeguards** (K1):
+- **Unknown BEAR loss:** no downside cap can be computed. The guidance state is `INSUFFICIENT_EVIDENCE_TO_SIZE`. Only the hard caps are shown, labelled as upper bounds and not as a recommended size.
+- **BEAR loss ≤ 0, or below a floor:** use `L_sizing = max(L, L_floor)`. A non-loss BEAR case is not evidence of zero stress loss: the horizon-end loss can be smaller than an interim drawdown, and the model itself can be wrong. The floor value is undecided (U2).
 
-### P7. Evaluation and regression
+**Final maximum.** The minimum of every applicable cap. Unknown concentration, uncertainty or liquidity is **disclosed and never treated as zero risk**. A higher expected return never raises any cap.
 
-- **Baseline before any change.** Done: 2385 tests pass on `3b4777f`, and the 9-case "before" table (audit §3.8).
-- **Golden and regression tests** for the ten required behaviours (audit §8), with failing and passing examples. All are labelled `SYNTHETIC_OR_FIXTURE_DERIVED`.
-- **Historical evaluation** compares the policy against the existing engine, a diversified index strategy, and a predetermined, point-in-time investable quality universe. It runs only on data available at each decision date, and is preregistered:
-  - the universe rule is fixed ex ante on point-in-time data, never from today's known winners;
-  - parameters are frozen;
-  - DEVELOPMENT, VALIDATION and HIDDEN partitions and a lockbox are used (§53, §81.7, §81.15);
-  - costs, drawdowns and cash-flow assumptions are included;
-  - simple baselines are included: an index fund, and a simple quality-plus-FCF-yield screen (the Benchmark D analogue).
+**Portfolio diagnostics.** These show capital, BEAR-weighted risk and cluster exposure for Lane A, Lane B and cash, with no "correct" weights.
 
-  Inconclusive results are reported as inconclusive. This is not feasible on current data (audit §11.5). It is gated on S0b–S0d, and the first preregistration is its own approval step.
-- **Prospective shadow period.** All new outputs run `SHADOW_ONLY` for a configured period before any promotion is proposed.
-- **No tuning to past winners.** Parameters are never tuned to maximize backtest performance or rediscover past winners. Every variant, including failed ones, is recorded as a methodology trial. This provides the first real rows for `methodology_trials`, making that §81.7 persistence ripe.
+### P7. Evaluation (S7)
+
+- **Baseline:** done (audit §3.8).
+- **Golden and regression tests** for the ten required behaviours, failing and passing, labelled `SYNTHETIC_OR_FIXTURE_DERIVED`.
+- **Historical evaluation** (D16): point-in-time integrity; ex-ante, frozen methodology and parameters; explicit baselines (an index, cash, a simple quality-plus-FCF-yield screen, and the existing engine); no survivorship or look-ahead; costs, drawdowns and cash flows included. It is preregistered as its own approval step, gated on S0b–S0d. No outperformance is claimed without sufficient data; inconclusive results are reported as such.
+- **No tuning to the past.** No parameter is tuned to backtests or to past winners. Every variant is recorded as a methodology trial.
 
 ### P8. Influence and promotion
 
-Every new artifact and section starts `SHADOW_ONLY`. Promotion to `INFORMATIONAL_ONLY` or `DECISION_SUPPORT_ELIGIBLE` is a separate owner approval for each output. It is informed by the P7 evidence and the shadow period. No state permits trading (§82.5).
+Every new output is `SHADOW_ONLY` for **at least 90 days** of prospective observation (D16). Promotion is **never automatic**. Each output needs a separate owner approval, with evidence. No state permits trading (§82.5).
+
+### P9. First meaningful demonstration (owner objective)
+
+The first end-to-end demonstration is deliberately the simplest auditable comparison of four alternatives:
+1. one proven high-quality compounder (Lane A);
+2. one speculative opportunity (Lane B);
+3. a broad US total-market index;
+4. 3-month Treasury bills or cash.
+
+**For each, it shows:**
+- the evidence supporting its prospective return (cited facts, derived metrics and labelled assumptions);
+- what may go wrong (BEAR, funding or dilution stress, invalidation conditions);
+- why its valuation is attractive or unattractive (the BASE return against the alternatives, and implied vs underwritten expectations);
+- what evidence would change the conclusion.
+
+It must be able to conclude that the boring exceptional business is preferable to the exciting story, and that cash is preferable to both.
+
+It runs first on labelled synthetic fixtures, and only later on real companies, once S0 data correctness and S0d concept ingestion exist. It introduces no score and no ranking beyond the P4 comparison rule.
 
 ---
 
-## Alternative explanations and alternatives considered
+## Dependency clarification (D12)
+
+`ENGINE_SPEC.md` §82.4 is interpreted as follows for `methodology_v2.5`.
+
+**Permitted:**
+- Downstream Decision & Portfolio components (`decision`, `counterfactuals`, `portfolio`, and the new P4 and P6 components) may consume upstream research and underwriting artifacts by id. The existing code already does this.
+
+**Forbidden:**
+- Upstream research, underwriting, expectations, forecasts and quality components must never depend on downstream portfolio decisions, allocation targets or sizing preferences, directly or indirectly. That includes shared configuration that couples them, and feedback loops that make research content depend on positions.
+
+**Enforcement** needs both:
+- import-boundary tests (added in S1);
+- review for functional dependencies, because static import checks are not sufficient proof (`CLAUDE.md`).
+
+Whether attention-layer *presentation* of downstream results is consistent with this rule is flagged as U7. An example is `REALLOCATION_CANDIDATE`, which affects ordering only and changes no research content.
+
+---
+
+## Contradictions and invalid calculations found, with proposed corrections
+
+Per the owner's instruction, these are reported, not silently resolved. Items marked **adopted** only make an approved rule internally consistent, without changing its intent. Items marked **open** need an owner decision (U1–U9).
+
+| # | Issue | Proposed correction | Status |
+|---|---|---|---|
+| K1 | D11's downside cap divides by the BEAR loss. A BEAR loss of 0 or less makes it undefined or infinite. An unknown BEAR loss cannot be sized. | Unknown → `INSUFFICIENT_EVIDENCE_TO_SIZE`, with hard caps shown only as upper bounds. Otherwise use `max(L, L_floor)`. | Adopted; the floor value is open (U2) |
+| K2 | D7 and D10 need the comparator's BEAR loss. Cash has none (nominal 0), and the index's is undefined. | Define a judgmental index BEAR-loss assumption, with sensitivity | Open (U1) |
+| K3 | The D7 penalties double-count if the hurdle is applied to a judgmentally weighted return (which already includes BEAR), or if dilution already in BASE is charged again. | Apply the hurdle to the BASE return; charge only incremental dilution (`D_stress − D_base`); state the units | Adopted (P3) |
+| K4 | D8: using the current 3-month bill as the 5-year cash return contradicts D8's own "never guaranteed for 5 years". The index expected return inherits the same issue. | Show the 3-month bill as the current cash yield. For horizon h, either (a) use the 3-month yield as an explicitly labelled persistence assumption with a reinvestment-rate sensitivity band, or (b) use the horizon-matched Treasury constant-maturity yield (market-implied, lockable) as the BASE, and apply the 4 pp premium to it. Recommendation: (b). | Open (U3) |
+| K5 | D4: applying an "exit FCF yield" to enterprise value with post-interest FCF (OCF − capex) and then subtracting net debt double-counts debt. The reverse DCF's margin is firm-level, so comparing it with a levered margin mixes bases. | Terminal value on an equity basis; the unlevered method only as a separate labelled method; a basis-adjusted or growth-only implied comparison | Adopted (P2) |
+| K6 | D4 double-counting risk: buybacks as both distribution and share reduction; debt paydown as both distribution and lower claims; reinvestment counted twice | The per-year cash-flow identity and the treatment rules in P2 | Adopted (P2) |
+| K7 | D13 TTM: weighted-average diluted shares are **not additive**, so FY − YTD + YTD is invalid for shares. Pairing TTM revenue with FY-end shares or net debt breaks snapshot coherence. | TTM is for flow metrics only. A TTM snapshot ends at the latest quarter-end and uses that quarter's weighted diluted shares and the same quarter-end balance sheet, all with equal period-ends. TTM is `DERIVED`, never `FACT`. | Open (U6) — not implemented in S0b part 1 |
+| K8 | D15: the threshold moves with Treasury yields, so an alert can fire with no change in the company's price or fundamentals | Add `change_basis = THRESHOLD_ONLY`; never treat it as price-driven or fundamental | Adopted (P5) |
+| K9 | D11 gives no cap for `QUALITY_WATCHLIST`, `ORDINARY_NOT_QUALIFIED` or `ALTERNATIVE_MODEL_REQUIRED` | Watchlist and alternative-model cases are not buy-eligible, so no cap is needed. For ordinary businesses, treatment is open; meanwhile they cannot reach `ADVANTAGE_ESTABLISHED`. | Partly adopted; U4 open |
+
+## Unresolved decisions (owner)
+
+| # | Decision needed | Recommendation |
+|---|---|---|
+| U1 | Index BEAR-case cumulative loss assumption, for excess-loss comparisons (K2) | A judgmental, documented stress loss, with sensitivity; the owner sets the value |
+| U2 | Sizing floor `L_floor` (K1) | Use the U1 index BEAR loss: a single stock is never assumed safer than the market under stress |
+| U3 | Multi-year cash and benchmark yield basis (K4) | (b) horizon-matched Treasury yield; the 3-month bill shown as the current cash yield |
+| U4 | Treatment of `ORDINARY_NOT_QUALIFIED` businesses in comparison and sizing | Keep them out of `ADVANTAGE_ESTABLISHED` in the first shadow period; revisit with evidence |
+| U5 | When to canonicalize `v2.5` into `ENGINE_SPEC.md` (§83 addendum, §64) and add the `methodology_versions` row. This needs the owner's explicit request to modify `ENGINE_SPEC.md`. | Before S1, so that S1 artifacts carry an accurate `methodology_version` |
+| U6 | TTM snapshot rule (K7) | Approve the K7 rule; implement as a separate S0b slice |
+| U7 | Is attention-layer presentation of downstream comparison results (`REALLOCATION_CANDIDATE`) consistent with D12, given it only affects ordering? | Yes for presentation only; research content must never depend on it |
+| U8 | Restatement claim continuity: which filing form types may supersede one another for the same concept and period? (SAFX shows that S-1, S-4 and POS AM facts can describe a different entity.) | 10-K, 10-K/A, 10-Q and 10-Q/A only; everything else stays an independent claim |
+| U9 | Confirm that D13 supersedes the 2026-09-29 integration decision that excluded the `expectations-gap/*` lineage ("drop, don't reconstruct, don't touch `market_data.py`") | This revision assumes D13 supersedes it for the D13 scope, and lands fixes by re-review, never by merging the old branches |
+
+---
+
+## Alternatives considered
 
 | Alternative | Why it was not chosen |
 |---|---|
-| A single composite quality score | Forbidden by §35 and §61; the owner's request also excludes it. Dimension states plus an explicit eligibility rule are auditable. |
-| Replacing validated asymmetry with quality | Validated asymmetry is a hard requirement (`CLAUDE.md`). It is kept intact as Lane B's underwriting state. |
-| Valuation alerts as Thesis Watch triggers | Forbidden by §46.1. It would also conflate price movement with thesis change. |
-| Numeric returns inside `PayoffAssessment` | It would silently change approved methodology and the Validated-Asymmetry classifier's inputs. A separate artifact keeps both auditable. |
-| A portfolio optimizer | Unauthorized (§82.10). The owner forbids all-in sizing and automatic execution. An envelope keeps sizing human-owned. |
-| Index-only allocation | It is a legitimate outcome and is built in as the benchmark comparator and `BENCHMARK_PREFERRED`. The system must beat it to justify itself (§80 Principle 9). |
-| Building the models before fixing the data | Rejected: the live experiment shows that defects would flow into decision-relevant numbers (C4). |
+| A single composite quality score | Forbidden by §35 and §61, and by the owner |
+| Replacing validated asymmetry | It is a hard requirement. It is kept intact as Lane B's underwriting state. |
+| Valuation alerts as Thesis Watch triggers | Forbidden by §46.1 |
+| Numeric returns inside `PayoffAssessment` | It would silently change approved methodology |
+| A portfolio optimizer | Unauthorized (§82.10); the owner chose an advisory envelope |
+| Index-only allocation | Kept as the benchmark comparator and `BENCHMARK_PREFERRED` |
+| Models before data fixes | Rejected. The live experiment shows the defects would flow into decisions (C4). |
+| Re-landing the old `expectations-gap` stack as-is | Rejected (D13): it bundles unrelated changes. Its snapshot-fallback commit (`af73eac`) would select an older "complete" period and so re-create the staleness defect. |
 
 ## Historical cases affected
 
-**None retroactively.** No persisted record is rewritten. Every existing record keeps its own `methodology_version` (§64).
+None retroactively. No persisted record is rewritten, and every existing record keeps its own `methodology_version` (§64).
 
-The 9-case golden corpus and its expected outputs are unchanged. New behaviour appears only in new artifacts and new attention sections.
+S0b changes how future evaluations resolve inputs. Previously "solved" combinations with mismatched periods become honest `INSUFFICIENT_EVIDENCE`, and quarter vs year-to-date share collisions stop masquerading as `CONFLICTING_EVIDENCE`. These are disclosed in the S0b PR.
 
 ## Expected benefit
 
-- **Answering the core question.** The engine can now answer "where should the next dollar go?", explicitly against the best quality alternative, an index and cash.
-- **Recognizing quality.** An excellent business at an attractive forward valuation becomes visible without a catalyst. One at an excessive price fails the hurdle.
-- **Pricing the risk of speculation.** Speculative ideas must pay for their additional uncertainty, dilution and permanent-loss risk, but are not rejected by label.
-- **Fewer, better-justified recommendations,** with explicit abstention.
+- An explicit, auditable answer to "where should the next dollar go?", against a quality alternative, an index and cash.
+- Valuation discipline for exceptional businesses.
+- A priced-in risk premium for speculation.
+- Honest abstention.
 
-None of this is demonstrated yet. It must be shown by P7, against simple baselines.
+None of this is demonstrated yet. It must be shown by P7 against simple baselines.
 
 ## Potential failure modes
 
-1. Quality labels drift into prestige proxies (Goodhart). Mitigated by the forbidden-evidence rules and the §82.6 extension.
-2. Data gaps make most companies `INSUFFICIENT_EVIDENCE`, so the engine says little. That is honest, but low value until S0b–S0d land.
-3. Judgmental scenario weights are read as calibrated probabilities. Mitigated by `weight_basis` labelling.
-4. Threshold, hurdle and cap values are arbitrary or later tuned to backtests. Mitigated by ex-ante setting, versioned configuration and trial recording.
-5. Valuation alerts become noisy. Mitigated by hysteresis, cooldown and cadence.
-6. Survivorship or hindsight enters the quality-universe definition. Mitigated by an ex-ante point-in-time rule and keeping delisted names.
-7. The full system fails to beat an index or a simple quality-plus-FCF-yield screen. Then the components are simplified or removed (§52).
+1. Quality labels drift into prestige proxies.
+2. Data gaps leave most companies `INSUFFICIENT_EVIDENCE`. That is honest, but low value until S0 lands.
+3. Judgmental weights are read as calibrated probabilities.
+4. Provisional thresholds are later tuned to backtests.
+5. Alert noise.
+6. Survivorship in the definition of the quality universe.
+7. The full system fails to beat an index or a simple screen. If so, simplify or remove components (§52).
 
 ## Simple baseline comparison
 
-The required comparators are:
-1. a diversified index fund;
-2. cash at the contemporaneous bill yield;
-3. a simple deterministic screen: an ex-ante quality rule plus FCF yield (Benchmark D analogue);
-4. the existing engine (the current 9-case behaviour and its eventual historical replay).
-
-No result exists yet.
+The comparators are an index, cash, a simple quality-plus-FCF-yield screen (the Benchmark D analogue), and the existing engine. No result exists yet.
 
 ## Validation results
 
-None. Nothing is implemented.
+None beyond S0b's own regression tests (see the S0b PR). No investment methodology is implemented.
 
 ## Hidden-test result
 
-None. No hidden or lockbox data has been accessed or exposed for this RFC.
+None. No hidden, lockbox or VALIDATION data was accessed.
+
+## Decision
+
+Approved with amendments by the owner on 2026-10-08 (D1–D18, above).
+
+**Authorized now:** S0a and S0b.
+
+**Open:** U1–U9.
+
+**Not yet performed:** canonicalization into `ENGINE_SPEC.md` (U5).
 
 ---
 
-## Decision (pending — requires the owner)
-
-| # | Decision | Recommendation |
-|---|---|---|
-| D1 | Approve the governing principle (P0); choose the methodology version | Approve; `methodology_v2.5` (additive) |
-| D2 | Quality dimensions, states, evidence categories and forbidden evidence (P1) | Approve as written |
-| D3 | Metric definitions (ROIC, FCF and SBC treatment, the incremental-ROIC window); the eligibility rule and its initial thresholds | Owner sets the thresholds. Definitions to follow standard filings-based formulas, versioned. |
-| D4 | Horizons (3 and 5 years), annualization (IRR), terminal method (exit FCF yield vs multiple), discount-rate policy for comparisons, consistency tolerances | 3 and 5 years; IRR; exit FCF yield. Owner sets the tolerances. |
-| D5 | Scenario-weight policy (P2) | All `JUDGMENTAL` until calibration exists |
-| D6 | Lane rules and Lane B requirements (P3) | Approve as written |
-| D7 | Lane B hurdle form and initial coefficients | Approve the form; owner sets the coefficients ex ante |
-| D8 | Passive benchmark (instrument and expected-return method); cash proxy | Broad US total-market index; expected return = a cash yield plus a stated, labelled equity premium (simplest honest choice); 3-month T-bill |
-| D9 | Recommendation vocabulary vs §41 | Keep §41 unchanged; adopt the P4 vocabulary engine-side |
-| D10 | Materiality margin, downside tolerance, the uncertainty-overlap rule, transaction costs, optional human-supplied taxes (amends §81.11's "taxes out of scope") | Owner sets the values; taxes optional and human-supplied |
-| D11 | Authorize the rule-based `SizingGuidance` envelope as distinct from optimization; set the caps and the single-name cap | Authorize the envelope; owner sets the caps |
-| D12 | §82.4 dependency direction: may the downstream `decision` and `portfolio` code import the new upstream artifacts? (current code already does this for `research`, `underwriting` and others) | Confirm "upstream must not import downstream" as the reading for these components |
-| D13 | Land the existing `expectations-gap/*` data fixes (S0b); approve or reject TTM revenue preference | Land the fixes after re-review; decide TTM separately |
-| D14 | Data sources: Treasury yields, benchmark total-return series, liquidity; keep or replace the Yahoo price feed | Public Treasury yield source; benchmark TR from a named PIT feed; keep Yahoo for now with the caveat recorded |
-| D15 | Valuation-review sections, thresholds, hysteresis, cooldown and cadence (P5) | Approve the sections; owner sets the values |
-| D16 | Evaluation plan: preregistration approach, baselines, lockbox, shadow-period length, promotion criteria (P7, P8) | Approve the approach; preregistration is a separate later approval |
-| D17 | New persisted schemas: `QualityAssessment`, `ForwardReturnUnderwriting`, `OpportunityLaneAssignment` (plus Lane B stress records), `OpportunitySetSnapshot`, `AllocationComparison`, cash representation, `SizingGuidance` | Approve; each lands in its stage |
-| D18 | Reconcile the `IMPLEMENTATION_PLAN.md` §10 status record with shipped code (audit C1–C3; S0a) | Approve as a docs-only slice |
-
----
-
-## Appendix — proposed output shapes (illustrative placeholders only)
+## Appendix — output shapes (illustrative placeholders only)
 
 These show structure only. They contain no data about any real company and make no claim about any security.
 
 ```text
-QUALITY ASSESSMENT  <company_id>  as_of <T>  mode RESEARCH_AS_OF  methodology_v2.5 (proposed)
+QUALITY ASSESSMENT  <company_id>  as_of <T>  mode RESEARCH_AS_OF  methodology_v2.5
   COMPETITIVE_ADVANTAGE   <STATE> trend <TREND> confidence <CONF>
-      DERIVED_METRIC   <formula_id> over <n> comparable periods  [obs ids]
-      OBSERVED_FACT    <cited disclosure>                        [source ids]
+      DERIVED_METRIC   <formula_id> over <n> comparable fiscal years   [obs ids]
+      OBSERVED_FACT    <cited durability mechanism>                   [source ids]
       MISSING_DATA     <what is missing, why>
-  ECONOMIC_QUALITY        <STATE> ...
-  ... (six dimensions)
-  LANE A ELIGIBILITY      <QUALITY_ELIGIBLE | NOT_ELIGIBLE | INSUFFICIENT_EVIDENCE>  rule <rule_id>
+  accounting_distortions  <list with effect on metrics>
+  CLASSIFICATION  <QUALITY_ELIGIBLE | QUALITY_WATCHLIST | QUALITY_UNRATED_ALTERNATIVE_MODEL_REQUIRED |
+                   INSUFFICIENT_EVIDENCE | NOT_ELIGIBLE>  rule <rule_id>
 
-FORWARD RETURN  <company_id>  price <p> (<trading_date>, staleness <d>)  snapshot <period>
-  horizon 5y   BEAR <r_bear>  BASE <r_base>  BULL <r_bull>   (annualized, IRR)
-  weights JUDGMENTAL <w_bear>/<w_base>/<w_bull>  ->  JUDGMENTAL_WEIGHTED_RETURN <r>
-  implied (reverse DCF) growth <g_imp> vs BASE <g_base>   identifiability <STATUS>
-  consistency  <OK | FLAGGED: growth vs reinvestment × incremental return>
-  missing critical data  <list>     invalidation  <cited conditions>
+FORWARD RETURN  <company_id>  price <p> (<trading_date>, age <d> days)  snapshot <period_end>
+  horizon 5y (IRR)   BEAR <r>  BASE <r>  BULL <r>     L (BEAR cumulative loss) <l>
+  cash-flow identity  <OK | INCONSISTENT: buybacks exceed available FCF in year <t>>
+  terminal basis      EQUITY (exit FCF yield <y>)
+  implied vs underwritten  <growth-only | basis-adjusted>: implied <g> vs BASE <g>  (<identifiability>)
+  weights JUDGMENTAL -> JUDGMENTAL_WEIGHTED_RETURN <r>  (never used for the Lane B hurdle)
 
-ALLOCATION COMPARISON  candidate <id> (Lane <A|B>)  as_of decision_time
-  candidate BASE <r> [sens <lo>..<hi>]  BEAR <r>
-  best Lane A alternative <id> BASE <r> BEAR <r>   benchmark <r>   cash <y>
-  portfolio impact: post-trade weight <w> (cap <c>), cluster <name> <w_cluster>
-  recommendation  <ADVANTAGE_ESTABLISHED | NO_MEANINGFUL_ADVANTAGE | ... | ABSTAIN_INSUFFICIENT_EVIDENCE>
-  rationale (templated): "<candidate> BASE exceeds <alternative> by <d>, which is within the
-  sensitivity range; no meaningful advantage is established."
-
-DAILY BRIEF  (existing four sections unchanged)  +  VALUATION REVIEW
-  VALUATION_THRESHOLD_CROSSED      <company> <direction> threshold <id>  basis <PRICE_ONLY>
-      Next step: "Re-underwrite the base case before treating the new return as decision-relevant."
-  ECONOMICS_DETERIORATING          <company> <dimension> DETERIORATING  basis <FUNDAMENTAL>
-      Next step: "Review whether the deterioration changes the quality assessment."
+FOUR-WAY COMPARISON (P9)  as_of decision_time
+  Lane A <id>      BASE <r>  L <l>   evidence: <cited>  risks: <...>  would change if: <...>
+  Lane B <id>      BASE <r>  L <l>   hurdle <h> (alt <r_alt> + 0.04 + penalties)  requirements <met/missing>
+  Index            expected <y_h + 0.04 ± sens>   BEAR <U1>
+  Cash             current 3m <y>; horizon basis <U3>
+  recommendation   <ADVANTAGE_ESTABLISHED | ... | CASH_PREFERRED | ABSTAIN_INSUFFICIENT_EVIDENCE>
+  rationale (templated): "<Lane A> BASE exceeds <Lane B> hurdle-adjusted comparison ... ; cash ... "
 ```
