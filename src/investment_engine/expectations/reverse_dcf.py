@@ -209,6 +209,12 @@ _TARGET_TO_GAP_FIELD = {
     TargetVariable.TERMINAL_GROWTH: "implied_terminal_growth",
 }
 
+# S0b-6 (U6): the TTM revenue metric `point_in_time.market_data` derives
+# (`REVENUE_TTM_METRIC_ID`; equality is pinned by a test). Defined here
+# rather than imported, so this deterministic engine does not depend on the
+# network-fetching acquisition module.
+_TTM_REVENUE_METRIC_ID = "REVENUE_TTM"
+
 
 class _ResolutionReason(Enum):
     """Internal, typed classification of why one input (revenue, net_debt,
@@ -797,6 +803,23 @@ class ReverseDCFEngine:
                 assumptions=assumptions, gap_status=GapStatus.DATA_UNHEALTHY, data_health_status=data_health_status,
                 market_price=None, market_price_source_id=None, evidence=(),
                 uncertainty=SolverDiagnostics(False, 0, None, None, None, "blocked: data health is INVALID"),
+            )
+        # S0b-6 (U6): a TTM snapshot's share denominator is one quarter's
+        # weighted-average diluted shares -- a period average used as a
+        # labelled proxy, never an instantaneous period-end count. U6 requires
+        # INSUFFICIENT_EVIDENCE where that proxy is materially unsuitable, and
+        # no suitability rule is approved yet (quality-first RFC, K12). So no
+        # TTM snapshot is evaluated until one is.
+        if assumptions.revenue_metric_id == _TTM_REVENUE_METRIC_ID:
+            return self._store(
+                company_id=company_id, security_id=security_id, as_of=as_of, detected_at=detected_at,
+                assumptions=assumptions, gap_status=GapStatus.INSUFFICIENT_EVIDENCE,
+                data_health_status=data_health_status, market_price=None, market_price_source_id=None, evidence=(),
+                uncertainty=SolverDiagnostics(
+                    False, 0, None, None, None,
+                    "blocked: a TTM snapshot needs an approved suitability rule for its quarterly weighted-average "
+                    "diluted-share denominator proxy (U6; RFC K12 open)",
+                ),
             )
 
         revenue_obs, revenue_reason, revenue_note, revenue_ids = self._resolve_or_override(

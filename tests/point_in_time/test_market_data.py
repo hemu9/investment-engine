@@ -221,7 +221,11 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
-        self.assertEqual([s for s in result.skipped if s.startswith("REVENUE")], [])
+        self.assertEqual([s for s in result.skipped if s.startswith("REVENUE:")], [])
+        # S0b-6: the Q1 2026 quarter starts the day after FY2025 ends, so a TTM is
+        # attempted, and refused with a recorded reason: no Q1 2025 figure exists.
+        self.assertTrue(any(s.startswith("REVENUE_TTM:") and "no prior comparable period" in s
+                            for s in result.skipped), result.skipped)
         annual = [o for o in result.observations if o.metric_id == "REVENUE"]
         quarterly = [o for o in result.observations if o.metric_id == "REVENUE_QUARTERLY"]
         self.assertEqual(len(annual), 1)
@@ -233,7 +237,7 @@ class XbrlMetricIngestionTests(unittest.TestCase):
         self.assertEqual(quarterly[0].effective_at, utc(2026, 3, 31))
         self.assertEqual(result.concepts_used["REVENUE"], "us-gaap:Revenues")
 
-    def test_quarter_and_ytd_sharing_the_same_end_date_no_longer_conflict_because_ytd_is_skipped(self) -> None:
+    def test_quarter_and_ytd_sharing_the_same_end_date_never_conflict_because_ytd_has_its_own_metric_id(self) -> None:
         bundle = _new_bundle()
         result = metric_observations_from_xbrl_facts(
             company_id="MRK", cik=310158,
@@ -243,20 +247,22 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
-        # Only the quarter-only fact (90 days) is ingested; the YTD fact
-        # (181 days) sharing the identical 2026-06-30 end date is skipped,
-        # never forced into "REVENUE" or "REVENUE_QUARTERLY" alongside it
-        # -- no VALUE_CONFLICT is possible because only one observation
-        # for this period/metric_id pair is ever produced.
-        self.assertEqual(len(result.observations), 1)
-        obs = result.observations[0]
-        self.assertEqual(obs.metric_id, "REVENUE_QUARTERLY")
+        # The quarter-only fact (90 days) goes to REVENUE_QUARTERLY. The YTD
+        # fact (181 days) sharing the identical 2026-06-30 end date was skipped
+        # before S0b-6; it is now stored under its own REVENUE_YTD_HALF id (a
+        # TTM input, U6), never forced into "REVENUE" or "REVENUE_QUARTERLY"
+        # alongside it -- so no VALUE_CONFLICT is possible: each period/metric_id
+        # pair still has exactly one observation.
+        by_metric = {o.metric_id: o for o in result.observations}
+        self.assertEqual(sorted(by_metric), ["REVENUE_QUARTERLY", "REVENUE_YTD_HALF"])
+        obs = by_metric["REVENUE_QUARTERLY"]
         self.assertEqual(obs.reported_value, 16607000000.0)
         self.assertEqual(obs.effective_at, utc(2026, 6, 30))
-        self.assertTrue(
-            any("classified as YTD_HALF" in s and "2026-06-30" in s for s in result.skipped),
-            result.skipped,
-        )
+        self.assertEqual(by_metric["REVENUE_YTD_HALF"].reported_value, 32893000000.0)
+        self.assertEqual(by_metric["REVENUE_YTD_HALF"].effective_at, utc(2026, 6, 30))
+        # No FY2025 figure is in this response, so no TTM -- with the reason recorded.
+        self.assertTrue(any(s.startswith("REVENUE_TTM:") and "no annual figure ending '2025-12-31'" in s
+                            for s in result.skipped), result.skipped)
         # And no observation at all was stored under the same effective_at
         # for the OTHER metric_id -- the two facts do not collide because
         # they never shared a metric_id/effective_at pair in the first place.

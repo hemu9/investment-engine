@@ -34,12 +34,17 @@ fetch/parse split):
         fact (~364-366 days) is stored under metric_id "REVENUE"
         (ReverseDCFAssumptions's own existing default, unchanged); a
         quarter-only fact (~89-92 days) is stored under
-        "REVENUE_QUARTERLY"; a YTD-cumulative or otherwise unclassifiable
-        span is skipped, never guessed -- this is what closes the real,
-        observed bug where a quarter-only and a YTD-cumulative REVENUE
-        fact sharing one filing's period `end` date collapsed into a
-        false VALUE_CONFLICT in both ReverseDCFEngine and
-        ChangeDiscoveryEngine. NET_DEBT (DERIVED -- per
+        "REVENUE_QUARTERLY"; a fiscal year-to-date cumulative fact is
+        stored under its own per-length id (`REVENUE_YTD_METRIC_IDS`,
+        S0b-6), never under either; an unclassifiable span is skipped,
+        never guessed -- this is what closes the real, observed bug where
+        a quarter-only and a YTD-cumulative REVENUE fact sharing one
+        filing's period `end` date collapsed into a false VALUE_CONFLICT
+        in both ReverseDCFEngine and ChangeDiscoveryEngine. REVENUE_TTM
+        (DERIVED, S0b-6 / U6) = annual - prior comparable YTD + current
+        YTD, built only from facts public by the current filing's
+        acceptance, all agreeing, with an exactly closed period chain.
+        NET_DEBT (DERIVED -- per
         docs/ENGINE_SPEC.md §3.2 a deterministic "Calculation" over Fact
         inputs is its own legitimate category, never itself relabeled
         FACT merely to satisfy a consumer -- from a COMPLETE,
@@ -112,6 +117,8 @@ __all__ = [
     "TOTAL_DEBT_CONCEPTS",
     "DEBT_COMPONENT_METRIC_IDS",
     "REVENUE_QUARTERLY_METRIC_ID",
+    "REVENUE_YTD_METRIC_IDS",
+    "REVENUE_TTM_METRIC_ID",
     "DILUTED_SHARES_QUARTERLY_METRIC_ID",
     "MetricIngestionResult",
     "fetch_xbrl_concept",
@@ -309,6 +316,15 @@ _ANNUAL_DAYS = range(364, 367)  # 364-366 days inclusive
 
 REVENUE_QUARTERLY_METRIC_ID = "REVENUE_QUARTERLY"
 DILUTED_SHARES_QUARTERLY_METRIC_ID = "DILUTED_SHARES_OUTSTANDING_QUARTERLY"
+# S0b-6 (U6): fiscal year-to-date revenue, one metric id per YTD length, so
+# a half-year and a three-quarter cumulative figure never share a metric. These
+# exist only as TTM inputs. They are never REVENUE, and never compared with
+# quarter-only figures.
+REVENUE_YTD_METRIC_IDS: Mapping[str, str] = {
+    "YTD_HALF": "REVENUE_YTD_HALF",
+    "YTD_THREE_QUARTER": "REVENUE_YTD_THREE_QUARTER",
+}
+REVENUE_TTM_METRIC_ID = "REVENUE_TTM"
 
 
 def _classify_duration_kind(start_str: str, end_str: str) -> str:
@@ -317,10 +333,11 @@ def _classify_duration_kind(start_str: str, end_str: str) -> str:
     real `start`/`end` strings, per the exact day-count windows approved
     in docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md §4, applied identically
     to REVENUE and DILUTED_SHARES_OUTSTANDING (S0b-1). "OTHER" covers
-    every span this module does not have an approved, disclosed rule for
-    (YTD cumulative periods and genuine stub periods alike) -- callers
-    must treat "OTHER" as "do not ingest this fact", never as a fourth
-    bucket to guess a meaning for."""
+    every span outside the four windows (genuine stub periods, and
+    52/53-week years that fall outside them) -- callers must treat
+    "OTHER" as "do not ingest this fact", never as a bucket to guess a
+    meaning for. The two YTD kinds are ingested only as REVENUE TTM
+    inputs (S0b-6); diluted shares never use them."""
     days = (_parse_date(end_str) - _parse_date(start_str)).days
     if days in _QUARTER_DAYS:
         return "QUARTER"
@@ -384,7 +401,10 @@ def metric_observations_from_xbrl_facts(
     "REVENUE" (annual-duration only) or "REVENUE_QUARTERLY" (quarter-only
     duration); DILUTED_SHARES_OUTSTANDING identically into
     "DILUTED_SHARES_OUTSTANDING" or "DILUTED_SHARES_OUTSTANDING_QUARTERLY"
-    (S0b-1). A YTD-cumulative or unclassifiable span is skipped. Per
+    (S0b-1). A YTD-cumulative diluted-share span is skipped; a
+    YTD-cumulative REVENUE span is stored only under its own
+    `REVENUE_YTD_METRIC_IDS` id, as a TTM input (S0b-6); an
+    unclassifiable span is skipped. Per
     docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md, this prevents a
     quarter-only and a YTD-cumulative fact sharing one period `end` date
     from colliding into a false VALUE_CONFLICT downstream -- for shares,
@@ -535,9 +555,11 @@ def metric_observations_from_xbrl_facts(
     # (start, end) -- ANNUAL routes to "REVENUE" (ReverseDCFAssumptions's
     # own existing default `revenue_metric_id`, unchanged), QUARTER routes
     # to "REVENUE_QUARTERLY" (for ChangeDiscoveryEngine-style like-for-like
-    # quarter-over-quarter comparisons), and everything else (YTD
-    # cumulative periods, unclassifiable stub periods) is skipped rather
-    # than guessed -- per docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md.
+    # quarter-over-quarter comparisons), and unclassifiable stub periods are
+    # skipped rather than guessed -- per docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md.
+    # S0b-6 (U6): fiscal year-to-date cumulative facts, previously skipped, are
+    # now stored under their own per-length metric ids (REVENUE_YTD_METRIC_IDS),
+    # never as REVENUE, solely as inputs to the TTM construction below.
     # S0b-4: every concept in the family, never only the first with any data
     # (the removed first-match pick let SMG's legacy `Revenues` tag, stale
     # since FY2015, permanently hide its current
@@ -560,12 +582,13 @@ def metric_observations_from_xbrl_facts(
                 target_metric_id = "REVENUE"
             elif period_kind == "QUARTER":
                 target_metric_id = REVENUE_QUARTERLY_METRIC_ID
+            elif period_kind in REVENUE_YTD_METRIC_IDS:
+                target_metric_id = REVENUE_YTD_METRIC_IDS[period_kind]
             else:
                 skipped.append(
                     f"REVENUE: skipped fact for period {start!r}..{end!r} (accn {fact.get('accn')!r}, concept "
-                    f"{concept_pair[0]}:{concept_pair[1]}) -- classified as {period_kind}, not a supported annual "
-                    "or quarter-only duration; YTD-cumulative and unclassifiable stub periods are never ingested "
-                    "as REVENUE"
+                    f"{concept_pair[0]}:{concept_pair[1]}) -- classified as {period_kind}, not a supported annual, "
+                    "quarter-only or fiscal year-to-date duration; unclassifiable stub periods are never ingested"
                 )
                 continue
             obs = _make_fact_observation(target_metric_id, concept_pair, fact, concept_in_id=True)
@@ -573,6 +596,117 @@ def metric_observations_from_xbrl_facts(
                 observations.append(obs)
     if not any_revenue_concept_populated:
         skipped.append(f"REVENUE: no concept in {REVENUE_CONCEPTS!r} was present/populated for CIK {cik}")
+
+    # --- REVENUE_TTM: DERIVED, FY - prior comparable YTD + current YTD (S0b-6, U6) ---
+    # Built per concept (inputs never mix concepts) for each filing's own
+    # current fiscal year-to-date period: a fiscal first quarter, a half-year
+    # or a three-quarter cumulative figure. Comparative columns are not a
+    # filing's current period. Only facts public by that filing's acceptance
+    # are used (no look-ahead). Every visible figure for an input period must
+    # agree: no latest-filed-wins, so a disagreement means no TTM. The period
+    # chain must close exactly: the current period starts the day after the
+    # fiscal year ends, and the prior comparable period (same length) starts
+    # the day the fiscal year starts. Share counts are never TTM'd (U6).
+    def _metric_for(kind: str) -> str:
+        if kind == "ANNUAL":
+            return "REVENUE"
+        return REVENUE_QUARTERLY_METRIC_ID if kind == "QUARTER" else REVENUE_YTD_METRIC_IDS[kind]
+
+    for concept_pair in REVENUE_CONCEPTS:
+        concept_label = f"{concept_pair[0]}:{concept_pair[1]}"
+        dated: list[tuple[Mapping[str, Any], str, dt.datetime]] = []
+        for fact in _facts_for(concept_pair):
+            if any(fact.get(k) is None for k in ("start", "end", "accn", "val")):
+                continue
+            accepted = filing_accepted_at.get(fact["accn"])
+            kind = _classify_duration_kind(fact["start"], fact["end"])
+            if accepted is not None and kind != "OTHER":
+                dated.append((fact, kind, accepted))
+        latest_end_by_accn: dict[str, str] = {}
+        for fact, _, _ in dated:
+            latest_end_by_accn[fact["accn"]] = max(latest_end_by_accn.get(fact["accn"], fact["end"]), fact["end"])
+        for current, kind, accepted in dated:
+            if kind == "ANNUAL" or current["end"] != latest_end_by_accn[current["accn"]]:
+                continue
+            accn, period = current["accn"], f"{current['start']}..{current['end']}"
+            where = f"REVENUE_TTM: no TTM for current period {period} (accn {accn!r}, concept {concept_label})"
+            fy_end = (_parse_date(current["start"]) - dt.timedelta(days=1)).isoformat()
+            visible = [(f, k, a) for f, k, a in dated if a <= accepted]
+            fiscal_years = [(f, a) for f, k, a in visible if k == "ANNUAL" and f["end"] == fy_end]
+            if not fiscal_years:
+                if kind != "QUARTER":  # a quarter is a candidate only as a fiscal first quarter
+                    skipped.append(f"{where} -- no annual figure ending {fy_end!r} was public by this filing's acceptance")
+                continue
+            fy_periods = {(f["start"], f["end"]) for f, _ in fiscal_years}
+            if len(fy_periods) > 1:
+                skipped.append(f"{where} -- more than one annual period ends {fy_end!r} {sorted(fy_periods)}; "
+                               "period coherence cannot be demonstrated")
+                continue
+            ((fy_start, _),) = fy_periods
+            priors = [(f, a) for f, k, a in visible if k == kind and f["start"] == fy_start]
+            prior_periods = {(f["start"], f["end"]) for f, _ in priors}
+            if not prior_periods:
+                skipped.append(f"{where} -- no prior comparable period starting {fy_start!r} was public by this "
+                               "filing's acceptance")
+                continue
+            if len(prior_periods) > 1:
+                skipped.append(f"{where} -- more than one prior comparable period {sorted(prior_periods)}; "
+                               "period coherence cannot be demonstrated")
+                continue
+            disagreeing = [
+                (label, sorted({float(f["val"]) for f, _ in group}))
+                for label, group in (("fiscal year", fiscal_years), ("prior comparable period", priors))
+                if len({float(f["val"]) for f, _ in group}) > 1
+            ]
+            if disagreeing:
+                skipped.append(f"{where} -- visible figures disagree {disagreeing}; correct supersession cannot be "
+                               "established, so no figure is chosen")
+                continue
+            # The figures agree, so the choice below only sets lineage: the
+            # earliest public annual figure, and the filing's own comparative
+            # column for the prior period when it has one.
+            fy_fact = min(fiscal_years, key=lambda fa: (fa[1], fa[0]["accn"]))[0]
+            own_column = [f for f, _ in priors if f["accn"] == accn]
+            prior_fact = own_column[0] if own_column else min(priors, key=lambda fa: (fa[1], fa[0]["accn"]))[0]
+            inputs = [
+                metric_observations.get(_fact_observation_id(_metric_for(k), concept_pair, f, concept_in_id=True))
+                for f, k in ((fy_fact, "ANNUAL"), (prior_fact, kind), (current, kind))
+            ]
+            if any(o is None or o.observation_id in inconsistent_ids for o in inputs):
+                skipped.append(f"{where} -- an input observation is missing or marked inconsistent")
+                continue
+            fy_obs, prior_obs, current_obs = inputs
+            ttm_id = f"XBRL-{cik}-{REVENUE_TTM_METRIC_ID}-{concept_pair[1]}-{accn}-{current['end']}"
+            if metric_observations.get(ttm_id) is not None:
+                continue  # idempotent replay
+            ttm_obs = MetricObservation(
+                observation_id=ttm_id,
+                metric_id=REVENUE_TTM_METRIC_ID,
+                company_id=company_id,
+                category=MetricValueCategory.DERIVED,
+                reported_value=fy_obs.reported_value - prior_obs.reported_value + current_obs.reported_value,
+                effective_at=_period_effective_at(current["end"]),
+                publicly_available_at=max(o.publicly_available_at for o in inputs),
+                ingested_at=ingested_at,
+                recorded_at=recorded_at,
+                derivation=DerivationInfo(
+                    input_observation_ids=tuple(o.observation_id for o in inputs),
+                    methodology_version=methodology_version,
+                    formula=(
+                        f"revenue_ttm = annual[{fy_start}..{fy_end}] - prior {kind.lower()}"
+                        f"[{prior_fact['start']}..{prior_fact['end']}] + current {kind.lower()}[{period}] "
+                        f"({concept_label}; inputs public by accession {accn!r}'s acceptance; every visible figure "
+                        "for each input period agrees)"
+                    ),
+                ),
+            )
+            metric_observations.add(ttm_obs)
+            observations.append(ttm_obs)
+            previous = concepts_used.get(REVENUE_TTM_METRIC_ID)
+            if previous is None:
+                concepts_used[REVENUE_TTM_METRIC_ID] = concept_label
+            elif concept_label not in previous.split(" + "):
+                concepts_used[REVENUE_TTM_METRIC_ID] = f"{previous} + {concept_label}"
 
     # --- DILUTED_SHARES_OUTSTANDING: period-kind classified exactly like
     # REVENUE (S0b-1) -- ANNUAL routes to "DILUTED_SHARES_OUTSTANDING"
