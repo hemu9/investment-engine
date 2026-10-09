@@ -468,11 +468,12 @@ Per the owner's instruction, these are reported, not silently resolved. Items ma
 
 U1–U9 were resolved on 2026-10-08; the full text is in the owner decision record above.
 
-**Items still open** (none blocks S0):
+**Items still open:**
 - K10–K12 confirmation (before S2);
 - the K12 divergence threshold (S2);
 - explicit underwriting eligibility requirements for `ORDINARY_NOT_QUALIFIED` (U4; any time);
-- the treatment of TTM-proxy unsuitability, where "materially unsuitable" needs a disclosed rule (U6; S0b-6 will propose one).
+- the treatment of TTM-proxy unsuitability, where "materially unsuitable" needs a disclosed rule (U6). S0b-6 (PR #19) proposes that it be the K12 divergence rule. Until the threshold is set, the reverse DCF returns insufficient evidence for every TTM snapshot, and TTM revenue is constructed but not consumed;
+- the S0b-3 restatement-continuity representation (U8). This blocks applying continuity, i.e. S0b-3 itself. Until it is decided, conflicting claims stay preserved, which already complies with U8. Decision request: `docs/METHOD_CHANGE_RFC_S0B3_RESTATEMENT_CONTINUITY_REPRESENTATION.md` (PR #18).
 
 ---
 
