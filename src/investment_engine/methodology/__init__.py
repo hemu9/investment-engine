@@ -2,7 +2,7 @@
 
 Slice A implements the schema + repository + storage invariants for the
 top-level investment-methodology lineage. Slice B (this addition) adds
-one explicit bootstrap operation for the three real, already-adopted
+one explicit bootstrap operation for the four real, already-adopted
 historical rows -- nothing runs automatically at import time; see
 bootstrap.py's own module docstring.
 

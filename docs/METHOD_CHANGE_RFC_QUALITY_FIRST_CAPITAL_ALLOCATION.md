@@ -4,7 +4,7 @@
 
 **Methodology version:** approved for adoption as `methodology_v2.5`. All `v2.1`, `v2.2` and `v2.4` requirements and invariants remain in force unless this RFC explicitly amends them.
 
-**Canonicalization: authorized, not yet merged.** The owner explicitly authorized modifying `docs/ENGINE_SPEC.md` to canonicalize `v2.5` (U5). The `ENGINE_SPEC.md` addendum, the §64 version list and the `methodology_versions` bootstrap row are prepared in a **separate draft PR**, which is never merged automatically. Until it merges, `ENGINE_SPEC.md` still names `methodology_v2.4` as active.
+**Canonicalization: canonicalized in `docs/ENGINE_SPEC.md` §83** (U5). The same change updated the header status, the §64 version list, continuity notes at §41, §43, §81.1, §81.11, §82, §82.4 and §82.10, the active-methodology lines of `docs/data_model.md` and `docs/target_architecture.md`, and the `methodology_v2.5` row of the `methodology_versions` bootstrap. Where this RFC and §83 differ in wording, §83 governs. This RFC remains the decision record and the source of detail.
 
 **Implementation status:**
 - Authorized now:

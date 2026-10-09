@@ -1,4 +1,4 @@
-"""Bootstrap the three real, already-adopted methodology versions into a
+"""Bootstrap the four real, already-adopted methodology versions into a
 `MethodologyVersionRepository`, per docs/METHODOLOGY_VERSIONS_DESIGN.md
 §8 and docs/METHODOLOGY_VERSIONS_SLICE_B_CHECKPOINT.md.
 
@@ -30,10 +30,16 @@ themselves, not inferred from Git history:**
 - `methodology_v2.4` -- adopted 2026-09-23, per
   `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`'s
   own header ("**Approval date:** 2026-09-23").
+- `methodology_v2.5` -- adopted 2026-10-08, per
+  `docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md`'s own
+  header ("APPROVED WITH AMENDMENTS by the owner, 2026-10-08") and its
+  Decision section. As for every earlier row, `effective_at` is the
+  adoption RFC's own approval date, not the date its canonicalization
+  into `docs/ENGINE_SPEC.md` (§83) was merged.
 
-None of the three RFCs states an exact time-of-day for its own
+None of the four RFCs states an exact time-of-day for its own
 approval -- only a calendar date. `effective_at_precision` is therefore
-`DATE_ONLY` for all three, per `EffectiveAtPrecision`'s own contract:
+`DATE_ONLY` for all four, per `EffectiveAtPrecision`'s own contract:
 `effective_at` is stored normalized to 00:00:00 UTC (Slice A's
 canonical `DATE_ONLY` representation), which is a storage convention
 only and never asserts that any adoption actually happened at
@@ -67,28 +73,29 @@ instead of inventing one.
 
 **Idempotency (a valid prefix is completed, never rewritten):** this
 function treats the expected lineage as an ordered sequence
-(`methodology_v2.1` -> `methodology_v2.2` -> `methodology_v2.4`) and
-compares whatever is already stored against it as a PREFIX match on the
+(`methodology_v2.1` -> `methodology_v2.2` -> `methodology_v2.4` ->
+`methodology_v2.5`) and compares whatever is already stored against it as a PREFIX match on the
 historically authoritative fields (`methodology_version`,
 `previous_version`, `effective_at`, `effective_at_precision`,
 `adoption_rfc_ref`) -- deliberately excluding `recorded_at`, which
 correctly differs between separate bootstrap calls and must never be
 required to match, let alone be rewritten, on an already-stored row.
 
-- **Empty repository** -- all three records are inserted (through the
+- **Empty repository** -- all four records are inserted (through the
   ordinary `add()` API) using the supplied `recorded_at`, and returned.
 - **Exact complete lineage already present** -- a no-op. No writes
   occur; the already-stored records, with their own original
   `recorded_at` values untouched, are returned exactly as they are.
 - **Exact valid prefix already present** (e.g. only `v2.1`, or
-  `v2.1` -> `v2.2`) -- the existing rows are left completely alone
+  `v2.1` -> `v2.2`, or the three-record lineage an earlier revision of
+  this function produced, before `v2.5` was adopted) -- the existing rows are left completely alone
   (never re-added, never touched, their original `recorded_at`
   preserved); only the missing rows are appended, through the ordinary
   `add()` API, using THIS call's supplied `recorded_at`.
 - **Anything else** -- an existing record's historical fields disagree
   with what this bootstrap expects at that position, an unexpected
   record appears in the lineage, or the existing lineage is longer than
-  the three expected records -- `ValueError` is raised, with **no
+  the four expected records -- `ValueError` is raised, with **no
   writes performed at all**. The full existing lineage is validated
   against the expected sequence, entry by entry, before any `add()`
   call is made, specifically so a detected conflict never leaves the
@@ -140,6 +147,12 @@ _ADOPTED_LINEAGE: tuple[dict, ...] = (
         "effective_at": _date_only_utc(2026, 9, 23),
         "adoption_rfc_ref": "docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md",
     },
+    {
+        "methodology_version": "methodology_v2.5",
+        "previous_version": "methodology_v2.4",
+        "effective_at": _date_only_utc(2026, 10, 8),
+        "adoption_rfc_ref": "docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md",
+    },
 )
 
 
@@ -155,9 +168,10 @@ def _matches_expected_history(stored: MethodologyVersion, spec: dict) -> bool:
 def bootstrap_methodology_versions(
     repository: MethodologyVersionRepository, *, recorded_at: dt.datetime,
 ) -> tuple[MethodologyVersion, ...]:
-    """Ensure the three real, adopted methodology-version records
-    (`methodology_v2.1` -> `methodology_v2.2` -> `methodology_v2.4`,
-    `methodology_v2.3` never included) exist in `repository`, inserting
+    """Ensure the four real, adopted methodology-version records
+    (`methodology_v2.1` -> `methodology_v2.2` -> `methodology_v2.4` ->
+    `methodology_v2.5`, `methodology_v2.3` never included) exist in
+    `repository`, inserting
     only whatever is genuinely missing, through the ordinary `add()`
     API -- every Slice A repository invariant (unique identity, single
     root, existing predecessor, tail-only extension) is enforced exactly
@@ -169,11 +183,11 @@ def bootstrap_methodology_versions(
     call actually inserts; an already-stored record's own `recorded_at`
     is never read, compared, or overwritten.
 
-    Returns the full three-record lineage, in order, whether some, all,
+    Returns the full four-record lineage, in order, whether some, all,
     or none of it already existed before this call.
 
     Raises `ValueError`, with no writes performed at all, if the
-    existing lineage is not an exact prefix of the expected three
+    existing lineage is not an exact prefix of the expected four
     records (see this module's own docstring for the full case
     breakdown). Validation is completed in full, against every existing
     record, before any `add()` call is attempted, so a detected
