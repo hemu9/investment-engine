@@ -2,7 +2,7 @@
 
 **Status:** Planning artifact. The original pre-code sections (§1-9) remain historical planning context, written when the repository was empty, and are preserved as such — they are not rewritten to match current terminology. **Current repository state (reconciled against shipped code on 2026-10-08, S0a):** Phases 0.5 through 9 are implemented and merged. So are the out-of-band (unnumbered) components listed in §10.2: Decision Discipline (§40-41), Counterfactual Ledger (§42), Portfolio Snapshot (§44 FACT half), `methodology_versions`, the Thesis Watch V1 gate and its integrations, the derived Attention/Research Queue surfacing layer, shadow-only daily orchestration, Operational V1's three gap closures, Open-World Discovery V1, the live-data producers, and the Evaluation Foundation and Corpus V2 -003 work. §10 below is the current, authoritative statement of what is shipped, partial, and deferred, and supersedes this section's own historical "empty repo" framing for forward-planning purposes; it does not supersede §1-9's historical content, which remains valid design history.
 
-**Active methodology:** `methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23 — `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`), superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). **Pending:** `methodology_v2.5` (quality-first capital allocation) was approved with amendments by the owner on 2026-10-08 (`docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md`, Revision 2, under review on branch `methodology/quality-first-capital-allocation`). It is **not yet canonicalized** into `ENGINE_SPEC.md` and has no `methodology_versions` row, so `v2.4` remains the recorded active version until then (that RFC's U5). See §10.2. `methodology_v2.1` (2026-09-17, Validated Asymmetry) and `methodology_v2.2` (2026-09-17, Adversarial Design) remain in force, unchanged, under `v2.4` — see §11-13 below for each amendment's own planning implications.
+**Active methodology:** `methodology_v2.4` (`docs/ENGINE_SPEC.md` §82, approved 2026-09-23 — `docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md`), superseding `methodology_v2.2` directly (`methodology_v2.3` was never adopted as an active version). **Pending:** `methodology_v2.5` (quality-first capital allocation) was approved with amendments by the owner on 2026-10-08 (`docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md`, Revision 3, with decisions D1–D18 and resolutions U1–U9; draft PR #13). The owner authorized its canonicalization into `ENGINE_SPEC.md` (U5), which is prepared as a separate draft PR and never merged automatically. Until that PR merges, `v2.4` remains the recorded active version and no `methodology_versions` row exists for `v2.5`. See §10.2. `methodology_v2.1` (2026-09-17, Validated Asymmetry) and `methodology_v2.2` (2026-09-17, Adversarial Design) remain in force, unchanged, under `v2.4` — see §11-13 below for each amendment's own planning implications.
 **Source of truth:** `docs/ENGINE_SPEC.md` (all section numbers below refer to it).
 **Original repo state at time of writing:** empty except for `CLAUDE.md` and `docs/ENGINE_SPEC.md`; that statement is historical and does not describe the current repository.
 
@@ -344,7 +344,7 @@ This section was reconciled against the shipped code and `master`'s merge histor
 
 **PLANNED / DEFERRED / GATED:**
 
-- **`methodology_v2.5` (quality-first capital allocation)** — approved with amendments 2026-10-08 (RFC Revision 2). Its new components are all **gated**, not implemented: `QualityAssessment`, `ForwardReturnUnderwriting`, lane assignment, `OpportunitySetSnapshot`/`AllocationComparison` (this authorizes §43 Opportunity Cost), the valuation-review attention channel, and `SizingGuidance` (a rule-based advisory envelope, explicitly not optimization). **Authorized now:** S0a (this reconciliation) and S0b (data-layer correctness). S1–S8 wait for the S0 gate: data correctness demonstrated, the specification internally consistent, and the open decisions U1–U9 that each stage depends on resolved. No new output may leave `SHADOW_ONLY`.
+- **`methodology_v2.5` (quality-first capital allocation)** — approved with amendments 2026-10-08 (RFC Revision 3; D1–D18 and U1–U9; draft PR #13). Its new components are all **gated**, not implemented: `QualityAssessment`, `ForwardReturnUnderwriting`, lane assignment, `OpportunitySetSnapshot`/`AllocationComparison` (this authorizes §43 Opportunity Cost), the valuation-review attention channel, and `SizingGuidance` (a rule-based advisory envelope, explicitly not optimization). **Authorized now:** S0a (this reconciliation); S0b (data-layer correctness; part 1 is draft PR #15, and the remaining slices follow as separate PRs); and the `v2.5` canonicalization PR (U5). S1–S8 wait until the foundational data defects are resolved, the specification is internally consistent (including the RFC's K10–K12 accounting-basis items), and the applicable stage authorization is confirmed. No new output may leave `SHADOW_ONLY`.
 - **Specialist Routing (§32)** — mechanism undecided (ambiguity #9).
 - **Portfolio Risk's DERIVED half (§44)** — `driver_clusters`/`risk_state`/loss estimates. `v2.5` approves only the advisory sizing envelope and lane diagnostics (gated); the rest remains unauthorized.
 - **Cross-Company Causal Graph (§45)** — blocked on the `company_relationships` category decision (ambiguity #18) plus its own methodology RFC.
@@ -374,13 +374,13 @@ The six-domain classification (Discovery & Attention → Evidence & Research →
 **CURRENT:** everything in §10.2's SHIPPED table.
 
 **NEXT (authorized):**
-- **S0b — financial-data normalization**, as small reviewable PRs in the owner's priority order (D13):
-  1. diluted vs basic share semantics;
-  2. coherent accounting-period snapshots;
-  3. staleness and conflicting-evidence detection;
-  4. revenue concept families;
-  5. expanded debt and net-debt mapping;
-  6. optional TTM revenue, a derived metric with compatibility checks.
+- **S0b — financial-data normalization**, as small reviewable PRs:
+  - **Part 1 (draft PR #15):** diluted vs basic share semantics; coherent accounting-period snapshots; staleness and conflicting-evidence detection for the reverse DCF's inputs.
+  - **Remaining slices, in the owner's order:**
+    1. revenue concept families (un-skipping the 2 SMG tests);
+    2. expanded debt and net-debt mapping;
+    3. restatement continuity, under strict claim identity (U8);
+    4. optional TTM for compatible flow metrics, with a labelled share-denominator proxy (U6).
 - **S0c — data sources:** Treasury yields, benchmark total return, liquidity.
 - **S0d — quality-concept ingestion.**
 
@@ -402,12 +402,14 @@ Nothing above authorizes implementation by itself. Each item still requires its 
 
 The previous recommendation here — the `ThesisWatchEvaluation` schema/evaluator design slice — is **done**: it shipped in `429a467`, and later Thesis Watch slices shipped in `8b1473e` and PR #2.
 
-The recommended next step is now **S0b part 1**:
-- correct diluted-vs-basic share semantics;
-- period-classify diluted shares;
-- make `ReverseDCFEngine`'s fundamentals a single coherent accounting-period snapshot, anchored at the latest reported period, with no fallback to an older "complete" period.
+**S0b part 1** (draft PR #15) does the following:
+- corrects diluted-vs-basic share semantics;
+- period-classifies diluted shares;
+- makes `ReverseDCFEngine`'s fundamentals a single coherent accounting-period snapshot, anchored at the latest reported period, with no fallback to an older "complete" period.
 
-This step reproduces the live-experiment failure modes as tests before fixing them. It is authorized (D13), needs no new methodology, and is the prerequisite for every forward-return component in `methodology_v2.5`.
+It reproduces the live-experiment failure modes as tests before fixing them.
+
+The recommended next step after it is the remaining S0b slices, in the order above, each as its own reviewable PR. All are authorized (D13, U6–U9), need no new investment methodology, and are prerequisites for every forward-return component in `methodology_v2.5`.
 
 ### Historical Phase 0 prerequisite note
 
