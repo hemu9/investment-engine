@@ -374,6 +374,33 @@ Nothing above authorizes implementation by itself. Each item still requires its 
 3. **What this explicitly excludes.** Not the whole future Thesis Watch system. Explicitly does NOT pull in: Attention/Comparative-Cognition, `AnalysisTask`, any Research Queue/Specialist Routing, portfolio or position-sizing logic, any learned/LLM component, or a generic event bus. `AnalysisTask`, `methodology_trials`, Portfolio Risk's DERIVED half, Opportunity Cost, and Cross-Company Causal Graph all remain exactly as blocked as §10.2/§10.4 describe — none of this is a Thesis Watch implementation authorization for those.
 4. **Empirical concern noted, not a blocking ambiguity.** The RFC recorded a concern that triggering `TRIGGER_REEVALUATION` on every matching `OCCURRED` `ExpectedEvent` may eventually prove too noisy/frequent in practice. This is explicitly **not** a currently-blocking methodology ambiguity — it is to be measured empirically once real evaluations exist, and revisited only through the governance/RFC process if the evidence warrants it. This design slice must not preemptively change the approved rule to pre-empt that possibility.
 
+### 10.6 S0b-7 freshness disclosure (owner authorization 2026-10-09)
+
+**Authorization, exactly as given.** On 2026-10-09 the owner approved S0b-7 freshness disclosure only. That approval includes exactly one schema addition: the optional field `ExpectationsGap.latest_unused_interim_period_end: Optional[datetime] = None`.
+
+It is an explicit authorization for that one field. It is **not** a reading that D13 generally authorizes new persisted fields.
+
+It does **not** approve any other proposal in `docs/S0_DECISION_REQUEST.md` (Q1–Q7, draft PR #21). Those decisions remain open, TTM valuation remains disabled, and S1–S8 remain gated.
+
+**What S0b-7 adds.** Metadata only. It sits on `ExpectationsGap`, produced by `ReverseDCFEngine`, in a draft PR stacked on PR #15.
+
+- **`latest_unused_interim_period_end`** is the latest period-end strictly later than the snapshot (`fundamentals_effective_at`) and no later than `as_of_time`. It comes from a FACT `REVENUE_QUARTERLY` or `DILUTED_SHARES_OUTSTANDING_QUARTERLY` observation (the approved quarter-only classification) that is public under `RESEARCH_AS_OF(as_of_time)`.
+  - It is populated only when every input resolved, and only when the snapshot period came from reported (not overridden) revenue and diluted shares.
+  - `None` means not established, never "no newer filing exists".
+- **`market_price_age_days`** is a derived, never-persisted property: whole UTC calendar days from the price's trading date (stored as 00:00 UTC) to `as_of_time`. It is distinct from `valuation_date_gap_days`.
+- **What does not change:** no threshold, eligibility rule, ranking, alert, refusal or influence-state change. Inputs, solves, sensitivities, conflict handling and `gap_status` are unchanged. Every non-S0b-7 field was verified identical against PR #15's code across 26 scenario evaluations.
+
+**Remaining limitations:**
+- **No supporting-observation ids are stored** (only one field was authorized).
+  - The supporting evidence is reproducible as `research_as_of(m, company_id, as_of_time)` for the two interim metrics at that period-end.
+  - A later re-derivation can differ if evidence public before `as_of_time` is backfilled after the evaluation. The stored value is never rewritten.
+- **No availability envelope.** Metric observations carry none (§81.4/§9.1 are not implemented for them). Conservatism therefore rests on producers setting `publicly_available_at` to the latest plausible time.
+- **UTC convention for price age.** The convention follows the existing UTC-midnight trading-date representation. It can count one more day than the exchange-local date for evaluations between 00:00 UTC and local midnight.
+- **Limited interim evidence.** It covers quarter-only figures only. Filers reporting only year-to-date figures, or quarters outside the approved 89–92-day window, yield `None`. The year-to-date metrics of PR #19 are not used, since that PR is unmerged and not included here.
+- **An ambiguous revision tie in an interim lineage yields `None`.** This avoids adding a failure to an otherwise-successful evaluation, and the tie is never resolved. Ties in valuation inputs still propagate.
+- **No price age on blocked evaluations.** Blocked (early-return) evaluations do not record `market_price_effective_at`, as before, so they disclose no price age.
+- **Reconciliation pending.** This subsection must be reconciled with PR #14's §10 reconciliation when both merge.
+
 ### Historical Phase 0 prerequisite note
 
 §79 required six documents before the original Phase 0.5/1 implementation: `current_system_audit.md`, `target_architecture.md`, `migration_plan.md`, `data_model.md`, `open_source_policy.md`, and `security.md`. They now exist and have been used as the design baseline. The original statement that all six remained outstanding is retained only as historical context and is no longer a current blocker.

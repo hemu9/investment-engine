@@ -139,6 +139,14 @@ snapshot, never three independently-"latest" values.
     `fundamentals_effective_at` records the accounting period;
     `valuation_date_gap_days` records how old it is at the price date. No
     freshness threshold is applied; none is approved.
+  - S0b-7 freshness disclosure (metadata only; owner authorization
+    2026-10-09). `latest_unused_interim_period_end` names the newest
+    reported quarter-only interim period-end, public under
+    RESEARCH_AS_OF(as_of), that is later than the snapshot and therefore
+    unused (see `_latest_unused_interim_period_end`), and
+    `ExpectationsGap.market_price_age_days` derives the price's age at
+    as_of. Neither changes any input, the solve, sensitivities, conflict
+    handling or gap_status, and neither is a threshold or refusal.
   - An input with no observation at the anchor yields
     `_ResolutionReason.INCOHERENT_SNAPSHOT` -> `GapStatus.INSUFFICIENT_EVIDENCE`,
     and the note names both dates. There is deliberately NO fallback to an
@@ -169,6 +177,7 @@ from investment_engine.expectations.expectations_gap import (
 )
 from investment_engine.expectations.identifiability import IdentifiabilityAssessment, assess_identifiability
 from investment_engine.point_in_time.data_health import DataHealthRunRepository, DataHealthStatus
+from investment_engine.point_in_time.errors import AmbiguousRevisionError
 from investment_engine.point_in_time.metrics import (
     MetricObservation,
     MetricObservationRepository,
@@ -559,6 +568,47 @@ def _values_conflict(values: list[Any]) -> bool:
 
 
 _DEFAULT_RESOLVABLE_CATEGORIES = frozenset({MetricValueCategory.FACT})
+
+# S0b-7: the approved quarter-only interim metrics, as produced by
+# `point_in_time.market_data`'s period classification
+# (`REVENUE_QUARTERLY_METRIC_ID`, `DILUTED_SHARES_QUARTERLY_METRIC_ID`;
+# equality is pinned by a test). Defined here rather than imported, so this
+# deterministic engine does not depend on the network-fetching acquisition
+# module. Balance-sheet instants such as NET_DEBT are deliberately absent: an
+# instant's date never demonstrates an interim reporting period.
+_INTERIM_PERIOD_METRIC_IDS: tuple[str, ...] = ("REVENUE_QUARTERLY", "DILUTED_SHARES_OUTSTANDING_QUARTERLY")
+
+
+def _latest_unused_interim_period_end(
+    metric_observations: MetricObservationRepository, company_id: str, as_of: dt.datetime,
+    snapshot_period_end: dt.datetime,
+) -> Optional[dt.datetime]:
+    """S0b-7 freshness disclosure: the latest period-end, strictly later than
+    `snapshot_period_end` and no later than `as_of`, of a FACT quarter-only
+    interim observation visible under RESEARCH_AS_OF(`as_of`).
+
+    Visibility rests only on each observation's own `publicly_available_at`
+    (the latest plausible public time, per docs/data_model.md §2.1/§9.1),
+    never on `recorded_at`, `source_published_at` or `effective_at`: evidence
+    backfilled after `as_of` but public before it counts, and evidence
+    published after `as_of` does not. Metadata only -- the result never
+    feeds the valuation, and the observations it rests on are not valuation
+    inputs. `None` means not established: no qualifying observation, or an
+    ambiguous revision tie in an interim lineage. That tie is absorbed here,
+    never resolved, only so freshness metadata cannot add a new failure to
+    an evaluation that otherwise succeeds; ties in valuation inputs still
+    propagate."""
+    candidates: list[dt.datetime] = []
+    for metric_id in _INTERIM_PERIOD_METRIC_IDS:
+        try:
+            visible = metric_observations.research_as_of(metric_id, company_id, as_of)
+        except AmbiguousRevisionError:
+            return None
+        candidates.extend(
+            o.effective_at for o in visible
+            if o.category is MetricValueCategory.FACT and snapshot_period_end < o.effective_at <= as_of
+        )
+    return max(candidates, default=None)
 
 
 def _resolve_latest_metric_fact(
@@ -954,6 +1004,18 @@ class ReverseDCFEngine:
             market_price=market_price,
         )
 
+        # S0b-7: freshness metadata only, computed after the solve from
+        # interim evidence the valuation never reads, and only when the
+        # snapshot's period-end was established from reported (not
+        # overridden) revenue and diluted shares.
+        latest_unused_interim_period_end = (
+            _latest_unused_interim_period_end(self._metric_observations, company_id, as_of, snapshot_period_end)
+            if snapshot_period_end is not None
+            and assumptions.revenue_override is None
+            and assumptions.diluted_shares_override is None
+            else None
+        )
+
         return self._store(
             company_id=company_id, security_id=security_id, as_of=as_of, detected_at=detected_at,
             assumptions=assumptions, gap_status=gap_status, data_health_status=data_health_status,
@@ -964,6 +1026,7 @@ class ReverseDCFEngine:
             fundamentals_effective_at=fundamentals_effective_at,
             market_price_effective_at=market_price_effective_at,
             valuation_date_gap_days=valuation_date_gap_days,
+            latest_unused_interim_period_end=latest_unused_interim_period_end,
         )
 
     def _resolve_or_override(
@@ -1043,6 +1106,7 @@ class ReverseDCFEngine:
         fundamentals_effective_at: Optional[dt.datetime] = None,
         market_price_effective_at: Optional[dt.datetime] = None,
         valuation_date_gap_days: Optional[int] = None,
+        latest_unused_interim_period_end: Optional[dt.datetime] = None,
     ) -> ExpectationsGap:
         self._seq += 1
         gap_id = f"{self._run_id}-gap-{self._seq}"
@@ -1129,6 +1193,7 @@ class ReverseDCFEngine:
             fundamentals_effective_at=fundamentals_effective_at,
             market_price_effective_at=market_price_effective_at,
             valuation_date_gap_days=valuation_date_gap_days,
+            latest_unused_interim_period_end=latest_unused_interim_period_end,
         )
         self._expectations_gaps.add(gap)
         return gap
