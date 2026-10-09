@@ -21,16 +21,16 @@ def utc(year: int, month: int, day: int, hour: int = 0, minute: int = 0, second:
     return dt.datetime(year, month, day, hour, minute, second, tzinfo=dt.timezone.utc)
 
 
-BOOTSTRAP_TIME = utc(2026, 9, 24, 10, 0, 0)  # an arbitrary, deterministic "actual insertion time"
+BOOTSTRAP_TIME = utc(2026, 10, 9, 10, 0, 0)  # an arbitrary, deterministic "actual insertion time", after every adoption
 
 
 class BootstrapHistoricalContentsTests(unittest.TestCase):
-    def test_bootstrap_produces_exactly_the_v2_1_v2_2_v2_4_lineage(self) -> None:
+    def test_bootstrap_produces_exactly_the_v2_1_v2_2_v2_4_v2_5_lineage(self) -> None:
         repo = InMemoryMethodologyVersionRepository()
         bootstrap_methodology_versions(repo, recorded_at=BOOTSTRAP_TIME)
         self.assertEqual(
             [v.methodology_version for v in repo.all_versions()],
-            ["methodology_v2.1", "methodology_v2.2", "methodology_v2.4"],
+            ["methodology_v2.1", "methodology_v2.2", "methodology_v2.4", "methodology_v2.5"],
         )
 
     def test_v2_1_is_the_root(self) -> None:
@@ -43,6 +43,11 @@ class BootstrapHistoricalContentsTests(unittest.TestCase):
         bootstrap_methodology_versions(repo, recorded_at=BOOTSTRAP_TIME)
         self.assertEqual(repo.get("methodology_v2.2").previous_version, "methodology_v2.1")
         self.assertEqual(repo.get("methodology_v2.4").previous_version, "methodology_v2.2")
+
+    def test_v2_5_chains_to_v2_4(self) -> None:
+        repo = InMemoryMethodologyVersionRepository()
+        bootstrap_methodology_versions(repo, recorded_at=BOOTSTRAP_TIME)
+        self.assertEqual(repo.get("methodology_v2.5").previous_version, "methodology_v2.4")
 
     def test_methodology_v2_3_does_not_exist(self) -> None:
         repo = InMemoryMethodologyVersionRepository()
@@ -77,7 +82,15 @@ class BootstrapDatesAndPrecisionTests(unittest.TestCase):
         self.assertEqual(version.effective_at, utc(2026, 9, 23))
         self.assertEqual(version.effective_at_precision, EffectiveAtPrecision.DATE_ONLY)
 
-    def test_all_three_effective_at_values_are_normalized_to_midnight_utc(self) -> None:
+    def test_v2_5_effective_date_matches_authoritative_rfc_approval_date(self) -> None:
+        # docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md: "APPROVED WITH
+        # AMENDMENTS by the owner, 2026-10-08" -- the approval date, as for every
+        # earlier row, not the date ENGINE_SPEC.md §83 is merged.
+        version = self.repo.get("methodology_v2.5")
+        self.assertEqual(version.effective_at, utc(2026, 10, 8))
+        self.assertEqual(version.effective_at_precision, EffectiveAtPrecision.DATE_ONLY)
+
+    def test_every_effective_at_value_is_normalized_to_midnight_utc(self) -> None:
         for version in self.repo.all_versions():
             self.assertEqual(version.effective_at.time(), dt.time(0, 0, 0))
             self.assertEqual(version.effective_at.utcoffset(), dt.timedelta(0))
@@ -105,7 +118,7 @@ class BootstrapRecordedAtTests(unittest.TestCase):
     def test_different_bootstrap_calls_may_use_different_recorded_at(self) -> None:
         # Demonstrates recorded_at genuinely reflects insertion time, not
         # a fixed constant baked into the bootstrap data itself.
-        later_time = utc(2026, 10, 1)
+        later_time = utc(2026, 11, 1)
         repo_a = InMemoryMethodologyVersionRepository()
         bootstrap_methodology_versions(repo_a, recorded_at=BOOTSTRAP_TIME)
         repo_b = InMemoryMethodologyVersionRepository()
@@ -137,14 +150,20 @@ class BootstrapRfcProvenanceTests(unittest.TestCase):
             "docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md",
         )
 
+    def test_v2_5_adoption_rfc_ref(self) -> None:
+        self.assertEqual(
+            self.repo.get("methodology_v2.5").adoption_rfc_ref,
+            "docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md",
+        )
+
 
 class BootstrapIdempotencyTests(unittest.TestCase):
-    def test_empty_bootstrap_inserts_all_three(self) -> None:
+    def test_empty_bootstrap_inserts_all_four(self) -> None:
         repo = InMemoryMethodologyVersionRepository()
         result = bootstrap_methodology_versions(repo, recorded_at=BOOTSTRAP_TIME)
         self.assertEqual(
             [v.methodology_version for v in result],
-            ["methodology_v2.1", "methodology_v2.2", "methodology_v2.4"],
+            ["methodology_v2.1", "methodology_v2.2", "methodology_v2.4", "methodology_v2.5"],
         )
 
     def test_repeated_bootstrap_against_matching_history_is_a_no_op(self) -> None:
@@ -152,7 +171,7 @@ class BootstrapIdempotencyTests(unittest.TestCase):
         first = bootstrap_methodology_versions(repo, recorded_at=BOOTSTRAP_TIME)
         second = bootstrap_methodology_versions(repo, recorded_at=utc(2026, 12, 1))
         self.assertEqual(first, second)
-        self.assertEqual(len(repo.all_versions()), 3)
+        self.assertEqual(len(repo.all_versions()), 4)
 
     def test_repeated_bootstrap_preserves_original_recorded_at(self) -> None:
         repo = InMemoryMethodologyVersionRepository()
@@ -168,7 +187,7 @@ class BootstrapIdempotencyTests(unittest.TestCase):
         bootstrap_methodology_versions(repo, recorded_at=BOOTSTRAP_TIME)
         bootstrap_methodology_versions(repo, recorded_at=BOOTSTRAP_TIME)
         bootstrap_methodology_versions(repo, recorded_at=BOOTSTRAP_TIME)
-        self.assertEqual(len(repo.all_versions()), 3)
+        self.assertEqual(len(repo.all_versions()), 4)
 
     def test_valid_v2_1_prefix_is_completed_correctly(self) -> None:
         repo = InMemoryMethodologyVersionRepository()
@@ -186,7 +205,7 @@ class BootstrapIdempotencyTests(unittest.TestCase):
 
         self.assertEqual(
             [v.methodology_version for v in result],
-            ["methodology_v2.1", "methodology_v2.2", "methodology_v2.4"],
+            ["methodology_v2.1", "methodology_v2.2", "methodology_v2.4", "methodology_v2.5"],
         )
         # The pre-existing v2.1 row is untouched -- same object, same
         # original recorded_at -- never re-added or rewritten.
@@ -195,7 +214,35 @@ class BootstrapIdempotencyTests(unittest.TestCase):
         # Only the newly inserted rows use this call's recorded_at.
         self.assertEqual(repo.get("methodology_v2.2").recorded_at, BOOTSTRAP_TIME)
         self.assertEqual(repo.get("methodology_v2.4").recorded_at, BOOTSTRAP_TIME)
+        self.assertEqual(repo.get("methodology_v2.5").recorded_at, BOOTSTRAP_TIME)
         self.assertIsNone(repo.get("methodology_v2.3"))
+
+    def test_the_pre_v2_5_three_record_lineage_is_completed_with_v2_5_only(self) -> None:
+        # The upgrade path: a repository bootstrapped before v2.5 was adopted holds
+        # exactly v2.1 -> v2.2 -> v2.4. Only v2.5 is appended, with this call's
+        # recorded_at; the three existing rows are never re-added or rewritten.
+        repo = InMemoryMethodologyVersionRepository()
+        earlier = utc(2026, 9, 24, 10, 0, 0)
+        for version, previous, effective, rfc in (
+            ("methodology_v2.1", None, utc(2026, 9, 17), "docs/METHOD_CHANGE_RFC_VALIDATED_ASYMMETRY.md"),
+            ("methodology_v2.2", "methodology_v2.1", utc(2026, 9, 17), "docs/METHOD_CHANGE_RFC_V2.2_ADVERSARIAL_DESIGN.md"),
+            ("methodology_v2.4", "methodology_v2.2", utc(2026, 9, 23),
+             "docs/METHOD_CHANGE_RFC_COMPRESSED_CORE_ARCHITECTURE_ADOPTION.md"),
+        ):
+            repo.add(MethodologyVersion(
+                methodology_version=version, previous_version=previous, effective_at=effective,
+                effective_at_precision=EffectiveAtPrecision.DATE_ONLY, adoption_rfc_ref=rfc, recorded_at=earlier,
+            ))
+        original_v2_4 = repo.get("methodology_v2.4")
+
+        result = bootstrap_methodology_versions(repo, recorded_at=BOOTSTRAP_TIME)
+
+        self.assertEqual([v.methodology_version for v in result],
+                         ["methodology_v2.1", "methodology_v2.2", "methodology_v2.4", "methodology_v2.5"])
+        self.assertIs(repo.get("methodology_v2.4"), original_v2_4)
+        for version in ("methodology_v2.1", "methodology_v2.2", "methodology_v2.4"):
+            self.assertEqual(repo.get(version).recorded_at, earlier)
+        self.assertEqual(repo.get("methodology_v2.5").recorded_at, BOOTSTRAP_TIME)
 
     def test_bootstrap_recorded_at_earlier_than_existing_tail_is_rejected_with_zero_writes(self) -> None:
         # The exact scenario: existing v2.1.recorded_at = T1; bootstrap
@@ -252,11 +299,12 @@ class BootstrapIdempotencyTests(unittest.TestCase):
 
         self.assertEqual(
             [v.methodology_version for v in result],
-            ["methodology_v2.1", "methodology_v2.2", "methodology_v2.4"],
+            ["methodology_v2.1", "methodology_v2.2", "methodology_v2.4", "methodology_v2.5"],
         )
         self.assertIs(repo.get("methodology_v2.2"), original_v2_2)
         self.assertEqual(repo.get("methodology_v2.2").recorded_at, utc(2026, 9, 19))
         self.assertEqual(repo.get("methodology_v2.4").recorded_at, BOOTSTRAP_TIME)
+        self.assertEqual(repo.get("methodology_v2.5").recorded_at, BOOTSTRAP_TIME)
         self.assertIsNone(repo.get("methodology_v2.3"))
 
     def test_conflicting_unrelated_history_fails_without_mutation(self) -> None:
@@ -338,8 +386,8 @@ class BootstrapIdempotencyTests(unittest.TestCase):
         bootstrap_methodology_versions(repo, recorded_at=BOOTSTRAP_TIME)
         repo.add(
             MethodologyVersion(
-                methodology_version="methodology_v2.5",
-                previous_version="methodology_v2.4",
+                methodology_version="methodology_v2.6",  # a hypothetical, never-adopted future version
+                previous_version="methodology_v2.5",
                 effective_at=utc(2027, 1, 1),
                 effective_at_precision=EffectiveAtPrecision.DATE_ONLY,
                 adoption_rfc_ref="docs/SOME_FUTURE_RFC.md",
@@ -348,7 +396,7 @@ class BootstrapIdempotencyTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             bootstrap_methodology_versions(repo, recorded_at=utc(2027, 2, 1))
-        self.assertEqual(len(repo.all_versions()), 4)
+        self.assertEqual(len(repo.all_versions()), 5)
 
 
 if __name__ == "__main__":
