@@ -140,6 +140,26 @@ class CoherentSnapshotTests(unittest.TestCase):
         self.assertNotIn("ND-Q2-26", gap.evidence)
         self.assertEqual(gap.assumptions["net_debt"], 50.0)
 
+    def test_newer_interim_periods_do_not_move_the_annual_anchor_and_freshness_is_reported_separately(self) -> None:
+        # Accounting period vs data freshness: a 10-Q's quarterly revenue and quarterly
+        # weighted-average shares are newer than the annual snapshot, but they are different
+        # metrics (period kinds). The annual model keeps its coherent FY snapshot, and the
+        # snapshot's AGE is disclosed through valuation_date_gap_days rather than refused.
+        bundle = new_engine_bundle()
+        _fundamental(bundle, "REV-FY25", "REVENUE", 1000.0, utc(2025, 12, 31), utc(2026, 2, 20))
+        _fundamental(bundle, "SH-FY25", "DILUTED_SHARES_OUTSTANDING", 100.0, utc(2025, 12, 31), utc(2026, 2, 20))
+        _fundamental(bundle, "ND-FY25", "NET_DEBT", 50.0, utc(2025, 12, 31), utc(2026, 2, 20))
+        _fundamental(bundle, "REVQ-Q2-26", "REVENUE_QUARTERLY", 270.0, utc(2026, 6, 30), utc(2026, 8, 5))
+        _fundamental(bundle, "SHQ-Q2-26", "DILUTED_SHARES_OUTSTANDING_QUARTERLY", 98.0, utc(2026, 6, 30), utc(2026, 8, 5))
+        _price(bundle)
+
+        gap = _evaluate(bundle)
+
+        self.assertIs(gap.gap_status, GapStatus.SOLVED)
+        self.assertEqual(gap.fundamentals_effective_at, utc(2025, 12, 31))
+        self.assertEqual(gap.valuation_date_gap_days, (dt.datetime(2026, 9, 25, tzinfo=dt.timezone.utc) - utc(2025, 12, 31)).days)
+        self.assertFalse({"REVQ-Q2-26", "SHQ-Q2-26"} & set(gap.evidence))
+
     def test_the_snapshot_anchor_follows_point_in_time_visibility(self) -> None:
         bundle = new_engine_bundle()
         for year, filed in ((2024, utc(2025, 2, 20)), (2025, utc(2026, 2, 20))):

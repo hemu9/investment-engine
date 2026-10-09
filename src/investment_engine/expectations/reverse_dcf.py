@@ -124,9 +124,21 @@ snapshot, never three independently-"latest" values.
     repository-resolved DURATION inputs (revenue, diluted shares), under
     this query's RESEARCH_AS_OF visibility. Every repository-resolved
     fundamental must have an observation dated to EXACTLY that period-end.
-    That equality is a structural GAAP fact (an annual filing's income
-    statement, balance sheet and diluted weighted-average shares share one
-    period-end), not a tolerance.
+    That equality is a structural GAAP fact, not a tolerance: an annual
+    filing's income statement (revenue) and its diluted weighted-average
+    share figure both cover the fiscal period ENDING on that date, and its
+    balance sheet (net debt's components) is dated to it.
+  - DILUTED_SHARES_OUTSTANDING is a weighted AVERAGE over that fiscal
+    period, not a period-end or current share count. Dividing equity value
+    at the valuation date by it is a disclosed approximation of this model.
+    Any issuance or buybacks since the averaging period are not reflected.
+  - Accounting period is not data freshness. The snapshot is the latest
+    REPORTED period, so it is coherent; that does not make it recent. A
+    coherent annual snapshot can be many months old, and newer interim
+    (10-Q) periods may exist that this annual model does not use.
+    `fundamentals_effective_at` records the accounting period;
+    `valuation_date_gap_days` records how old it is at the price date. No
+    freshness threshold is applied; none is approved.
   - An input with no observation at the anchor yields
     `_ResolutionReason.INCOHERENT_SNAPSHOT` -> `GapStatus.INSUFFICIENT_EVIDENCE`,
     and the note names both dates. There is deliberately NO fallback to an
@@ -905,7 +917,8 @@ class ReverseDCFEngine:
         # share one effective_at by construction whenever they are real
         # (non-overridden) observations -- enforced structurally by the
         # S0b-2 snapshot rule above, so the snapshot's own period-end is the
-        # accounting period this evaluation rests on. When only net_debt was
+        # REPORTED accounting period this evaluation rests on (not a
+        # freshness measure: valuation_date_gap_days, below, is). When only net_debt was
         # resolved from the repository (both duration inputs overridden),
         # its own period-end is used; None only when every fundamental was
         # overridden (a pure hypothetical evaluation with no real accounting
