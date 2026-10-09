@@ -1,14 +1,17 @@
 # METHOD CHANGE RFC — Quality-First Capital Allocation
 
-**Status:** **APPROVED WITH AMENDMENTS by the owner, 2026-10-08, decisions D1–D18.** This is Revision 2. It incorporates every approval and amendment and records the owner's decision text in summary (§"Owner decision record").
+**Status:** **APPROVED WITH AMENDMENTS by the owner, 2026-10-08: decisions D1–D18, and resolutions U1–U9.** This is Revision 3. It incorporates every approval, amendment and resolution, and records the owner's decision text in summary (§"Owner decision record"). Revision 3 also reports three remaining accounting-basis contradictions (K10–K12) for confirmation before S2.
 
 **Methodology version:** approved for adoption as `methodology_v2.5`. All `v2.1`, `v2.2` and `v2.4` requirements and invariants remain in force unless this RFC explicitly amends them.
 
-**Not yet canonicalized.** `docs/ENGINE_SPEC.md` is unchanged and still names `methodology_v2.4` as active, and no `methodology_versions` row exists for `v2.5`. Canonicalization (an `ENGINE_SPEC.md` addendum, the §64 version list, and the bootstrap row) is a separate step that has **not** been performed (U5).
+**Canonicalization: authorized, not yet merged.** The owner explicitly authorized modifying `docs/ENGINE_SPEC.md` to canonicalize `v2.5` (U5). The `ENGINE_SPEC.md` addendum, the §64 version list and the `methodology_versions` bootstrap row are prepared in a **separate draft PR**, which is never merged automatically. Until it merges, `ENGINE_SPEC.md` still names `methodology_v2.4` as active.
 
 **Implementation status:**
-- Only S0a (status reconciliation) and S0b (financial-data normalization) are authorized now.
-- S1–S8 must not begin until S0 data correctness is demonstrated and this specification is internally consistent. Each stage also needs the U-decisions it depends on (U1–U9 below) to be resolved first.
+- Authorized now:
+  - S0a (status reconciliation);
+  - S0b (financial-data normalization), in the owner's order: revenue concept families, the net-debt mapping, restatement continuity under U8, then TTM under U6, each as a separate PR;
+  - the canonicalization PR (U5).
+- S1–S8 must not begin until three conditions hold: the foundational data defects are resolved, this specification is internally consistent (including K10–K12), and the applicable stage authorization is confirmed.
 - No new output may leave `SHADOW_ONLY`.
 
 **Companion document:** `docs/QUALITY_FIRST_ALLOCATION_AUDIT_AND_PLAN.md`: the audit, conflicts C1–C13, dependency map and staged plan.
@@ -26,7 +29,7 @@
 
 | # | Decision | Effect on this revision |
 |---|---|---|
-| D1 | Approve with amendments; adopt `methodology_v2.5` once incorporated; preserve `v2.4` invariants | This revision; canonicalization pending (U5) |
+| D1 | Approve with amendments; adopt `methodology_v2.5` once incorporated; preserve `v2.4` invariants | This revision; canonicalization authorized (U5), in a separate draft PR |
 | D2 | Approve the six dimensions, epistemic categories, and the ban on price performance or popularity as quality evidence | P1 |
 | D3 | Conditional approval. Filing-grounded ROIC and FCF. FCF = OCF − capex, with SBC modelled separately as a shareholder cost. Minimum 3 comparable fiscal years, preferably 5. Incremental ROIC only when reliable. No moat from ROIC alone. Explain accounting distortions. Add `QUALITY_WATCHLIST`. Add an explicit unrated / alternative-model state. | P1 |
 | D4 | 3-year and 5-year annualized returns, by IRR with timed distributions; exit FCF yield preferred; versioned assumptions and sensitivities; no double-counting of dividends, buybacks, reinvestment or net-debt changes | P2; K5–K6 |
@@ -44,6 +47,20 @@
 | D16 | PIT integrity, ex-ante methodology, baselines, no survivorship or look-ahead; no unsupported outperformance claims; ≥ 90-day prospective shadow period; never automatic promotion | P7, P8 |
 | D17 | Schemas approved in stages, when each stage needs them | All |
 | D18 | Correct the stale status documentation; factual and documentation-only | S0a |
+
+**Resolutions U1–U9 (owner, 2026-10-08):**
+
+| # | Resolution | Effect |
+|---|---|---|
+| U1 | Index cumulative BEAR loss: provisional **40% at 3 years** and **45% at 5 years**, with sensitivity at 25%, 40%, 50% and 60%. These are judgmental stress assumptions, not historical quantiles, probabilities or model outputs. If the recommendation changes materially across these assumptions, return an uncertainty or unresolved-comparison state. A terminal-horizon loss is not a maximum interim drawdown. | P4; K2 resolved |
+| U2 | `L_sizing = max(modelled BEAR loss fraction, 0.20)`. Unknown or unreliable BEAR estimates → insufficient evidence to size. The floor is a computational safeguard, not an assertion about any security's maximum loss. All other caps still apply. | P6; K1 resolved |
+| U3 | Rolling 3-month T-bills remain the cash alternative. The observed 3-month yield is current cash income. For 3-year and 5-year comparisons: explicit reinvestment-rate assumptions with sensitivity; a defensible point-in-time forward curve may inform them. A horizon-matched Treasury may be shown as a **separate** alternative (with mark-to-market risk), never silently replacing bills. Without reliable reinvestment assumptions the comparison is uncertain. The benchmark premium may use a compatible horizon-matched risk-free reference, explicitly as an assumption. | P4; K4 resolved |
+| U4 | `ORDINARY_NOT_QUALIFIED` stays researchable and visible in comparisons. It is never automatically Lane B, and cannot receive `ADVANTAGE_ESTABLISHED` under the initial shadow policy until explicit underwriting eligibility requirements are approved. This does not restrict human decisions. | P3, P4; K9 resolved |
+| U5 | Explicit authorization to modify `ENGINE_SPEC.md` to canonicalize `v2.5`, in a separate draft PR, after inspecting the `methodology_versions` schema and migration contracts. Never merged automatically. Prior methodology is altered only where this RFC authorizes it. | Canonicalization PR |
+| U6 | TTM is built only for compatible flow metrics: FY − prior comparable YTD + current YTD, with validated period compatibility, source availability and supersession. A TTM snapshot may use the latest quarter-end balance sheet and that quarter's weighted-average diluted shares as a **separately labelled denominator proxy**, never described as an instantaneous period-end count. Where the proxy is materially unsuitable or coherence cannot be shown → insufficient evidence. A separate S0b slice. | P2, S0b-6; K7 resolved |
+| U7 | Reallocation alerts may appear only in a downstream presentation or orchestration layer. They introduce no portfolio or decision dependency into upstream research, underwriting, Thesis Watch or quality assessment, and they never rewrite evidence, create a thesis change, or influence research conclusions. | P5; dependency clarification |
+| U8 | Restatement-continuity filing families are initially 10-K, 10-K/A, 10-Q and 10-Q/A. Filing type alone never establishes supersession. Continuity requires the same issuer and legal entity, normalized concept, period, unit, reporting dimensions, accounting basis and source claim identity, **plus** defensible evidence of amendment, restatement or later comparative revision. Conflicting claims are preserved when their relationship cannot be established. Latest-filed-wins is never a universal rule. | S0b-3 |
+| U9 | D13 supersedes the 2026-09-29 exclusion only within the approved financial-data normalization scope. Fixes are re-reviewed and re-implemented against current `master`. There is no blanket merge and no resurrection of excluded behaviour. | S0b |
 
 ---
 
@@ -172,6 +189,16 @@ High reported ROIC on its own is never sufficient.
 
 An incoherent or superseded snapshot, a conflict, or missing data is refused with a recorded reason.
 
+**Two kinds of age, kept distinct.** The *reported accounting period* (the period-end the snapshot rests on) is not the same as *data freshness* (how old that period is at the valuation date, and whether newer interim periods exist that the annual model does not use). Coherence concerns the first; disclosure of the second is required (P2 "Also recorded"). A coherent snapshot can still be old.
+
+**Share denominator.** `DILUTED_SHARES_OUTSTANDING` is a **weighted average over a fiscal period**: neither a period-end count nor a current one. Using it as a per-share denominator is a labelled proxy:
+- for an annual snapshot, the fiscal-year weighted average;
+- for a TTM snapshot (U6), the latest quarter's weighted average.
+
+The proxy and its lag are disclosed. Where the proxy is materially unsuitable (for example, large issuance or buybacks since the averaging period), the result is insufficient evidence, never a silent number (K12).
+
+**TTM** (U6) applies only to compatible flow metrics (revenue, OCF, capex), built as FY − prior comparable YTD + current YTD. It is `DERIVED`, never `FACT`. It is never applied to weighted-average share counts or to balance-sheet instants.
+
 **Per branch (BEAR/BASE/BULL) and per horizon (3 and 5 years; D4), the assumptions are explicit, cited and versioned:**
 - revenue CAGR and the FCF-margin path;
 - the reinvestment requirement and incremental return;
@@ -211,7 +238,7 @@ An issuer whose OCF excludes interest paid (an IFRS classification) gets an `acc
 - the BEAR outcome, as a cumulative loss fraction at the horizon (a peak-to-trough interim drawdown is not modelled, and the record says so);
 - missing critical data;
 - invalidation conditions (cited from `ThesisVersion`, where a thesis exists);
-- a staleness disclosure for the price.
+- a staleness disclosure for the price, and the fundamentals' data freshness (snapshot period-end, valuation-date gap, latest unused interim period-end).
 
 **Applicability.** Negative FCF, pre-revenue, financials, insurers and REITs are `MODEL_INAPPLICABLE` for this template. They route to alternative modelling, never a forced compounder template.
 
@@ -226,7 +253,7 @@ Lane assignment is deterministic and by **positive identification**. Non-Lane-A 
 | `LANE_A_QUALITY_COMPOUNDER` | `QUALITY_ELIGIBLE`, and the P2 template is applicable. No catalyst is required. Temporary valuation compression with an intact thesis is a legitimate route to attractiveness. |
 | `QUALITY_WATCHLIST` | From P1. Monitored and researched. Not buy-eligible. |
 | `LANE_B_SPECIAL_SITUATION` | Only with a declared, evidence-cited situation type: `EMERGING_BUSINESS`, `TURNAROUND`, `EVENT_DRIVEN`, `CAPITAL_INTENSIVE_GROWTH` or `SPECULATIVE_ASYMMETRY` |
-| `ORDINARY_NOT_QUALIFIED` | Neither quality-qualified nor a declared special situation. Treatment in comparison and sizing is undecided (U4). Until decided, it cannot reach `ADVANTAGE_ESTABLISHED`. |
+| `ORDINARY_NOT_QUALIFIED` | Neither quality-qualified nor a declared special situation. Researchable and visible in comparisons; never automatically Lane B. Cannot receive `ADVANTAGE_ESTABLISHED` under the initial shadow policy until explicit underwriting eligibility requirements are approved (U4). Does not restrict human decisions. |
 | `ALTERNATIVE_MODEL_REQUIRED` | `MODEL_INAPPLICABLE`, or quality is `QUALITY_UNRATED_ALTERNATIVE_MODEL_REQUIRED` |
 | `INSUFFICIENT_EVIDENCE` | Unassigned. Remains researchable. |
 
@@ -268,8 +295,11 @@ lane_b_required_base_return(h) =
 **What it compares:**
 1. **The candidate:** BEAR, BASE and BULL; L; lane; quality state; confidence; data health.
 2. **The strongest comparable eligible Lane A alternative:** taken from an `OpportunitySetSnapshot`, a frozen, point-in-time membership with a hash (§81.12).
-3. **A broad US total-market index** (D8). Its expected return is the Treasury yield plus a **judgmental 4 pp equity premium**, with sensitivity. Its BEAR loss is undecided (U1).
-4. **Cash.** The 3-month T-bill is the current cash yield (D8). For multi-year horizons it is **never treated as guaranteed**: the return over horizon h needs an explicit reinvestment treatment (K4, U3).
+3. **A broad US total-market index** (D8). Its expected return is a horizon-compatible risk-free reference plus a **judgmental 4 pp equity premium**, explicitly an assumption, with sensitivity (U3). Its cumulative BEAR loss is a judgmental stress assumption: **0.40 at 3 years, 0.45 at 5 years**, with sensitivity at 0.25, 0.40, 0.50 and 0.60 (U1). It is not a historical quantile or probability, and it is a terminal-horizon loss, not an interim drawdown.
+4. **Cash: rolling 3-month T-bills** (U3).
+   - **Current income:** the observed 3-month yield.
+   - **3-year and 5-year horizons:** an explicit reinvestment-rate assumption with sensitivity, informed by a defensible point-in-time forward curve when one is available. Without reliable reinvestment assumptions, any comparison that turns on cash is marked uncertain; today's yield is never assumed to persist unchanged.
+   - **Horizon-matched Treasury note:** may be shown as a **separate** alternative, with its mark-to-market risk before maturity. It never silently replaces bills.
 5. **Portfolio impact:** post-trade weight against the P6 caps; shared-driver exposure; existing size; liquidity; the funding source.
 
 **What it accounts for:**
@@ -284,7 +314,8 @@ lane_b_required_base_return(h) =
 - **Overlap:** the advantage survives the sensitivity range (the uncertainty-overlap rule);
 - **Downside:** `L_cand − L_alt ≤ 0.15` (15 pp of additional cumulative BEAR loss). A larger excess never yields an advantage: the comparison returns the explicit unresolved-risk state `UNRESOLVED_DOWNSIDE_RISK`, as D10 requires;
 - **Confidence and data:** confidence is not `LOW`, data health is `GOOD`, and survival is not `FAIL`;
-- **Lane:** the assignment is `LANE_A` or a Lane B that meets every requirement. `QUALITY_WATCHLIST`, `ORDINARY_NOT_QUALIFIED` (until U4) and `ALTERNATIVE_MODEL_REQUIRED` cannot qualify.
+- **Lane:** the assignment is `LANE_A` or a Lane B that meets every requirement. `QUALITY_WATCHLIST`, `ORDINARY_NOT_QUALIFIED` (U4, until underwriting eligibility requirements are approved) and `ALTERNATIVE_MODEL_REQUIRED` cannot qualify;
+- **Robust to stress assumptions** (U1): the recommendation must be the same across the index BEAR sensitivity set (0.25, 0.40, 0.50, 0.60) and the cash reinvestment sensitivity (U3). If it changes materially, the result is `NO_MEANINGFUL_ADVANTAGE` with the recorded reason `ASSUMPTION_SENSITIVE`: the uncertainty state U1 requires. This uses the existing approved vocabulary rather than adding a new state.
 
 **Engine recommendation vocabulary.** This is closed and is decision support only; §41 is unchanged (D9):
 
@@ -304,7 +335,7 @@ When uncertainty prevents a defensible comparison, the result is `NO_MEANINGFUL_
 - `VALUATION_THRESHOLD_CROSSED`;
 - `FORWARD_RETURN_IMPROVED_WITHOUT_DETERIORATION`;
 - `ECONOMICS_DETERIORATING`;
-- `REALLOCATION_CANDIDATE` (see U7);
+- `REALLOCATION_CANDIDATE`: produced only in a downstream presentation or orchestration layer that consumes P4 results. It never rewrites evidence, creates a thesis change, or influences research conclusions (U7);
 - `HIGH_CONFIDENCE_ALLOCATION` (only after P8 promotion).
 
 **Lane A valuation alert** (D15; provisional):
@@ -353,7 +384,8 @@ Rule-based guidance: an advisory maximum-weight **envelope**, `SHADOW_ONLY`. It 
 
 **Downside cap.** `max_weight_downside = 0.02 / L_sizing`, where `L_sizing` is the BEAR loss fraction **with safeguards** (K1):
 - **Unknown BEAR loss:** no downside cap can be computed. The guidance state is `INSUFFICIENT_EVIDENCE_TO_SIZE`. Only the hard caps are shown, labelled as upper bounds and not as a recommended size.
-- **BEAR loss ≤ 0, or below a floor:** use `L_sizing = max(L, L_floor)`. A non-loss BEAR case is not evidence of zero stress loss: the horizon-end loss can be smaller than an interim drawdown, and the model itself can be wrong. The floor value is undecided (U2).
+- **Otherwise:** `L_sizing = max(L, 0.20)` (U2). The 0.20 floor is a computational safeguard only, not an assertion that any security's maximum loss is 20%. A non-loss BEAR case is not evidence of zero stress loss: the horizon-end loss can be smaller than an interim drawdown, and the model can be wrong. With the floor, the downside cap never exceeds 0.02 / 0.20 = 10%, which is consistent with the absolute single-name cap.
+- **Unreliable BEAR estimate:** for example, flagged `INCONSISTENT` (P2) or built on an insufficient snapshot. Treated as unknown: `INSUFFICIENT_EVIDENCE_TO_SIZE`.
 
 **Final maximum.** The minimum of every applicable cap. Unknown concentration, uncertainty or liquidity is **disclosed and never treated as zero risk**. A higher expected return never raises any cap.
 
@@ -404,7 +436,7 @@ It runs first on labelled synthetic fixtures, and only later on real companies, 
 - import-boundary tests (added in S1);
 - review for functional dependencies, because static import checks are not sufficient proof (`CLAUDE.md`).
 
-Whether attention-layer *presentation* of downstream results is consistent with this rule is flagged as U7. An example is `REALLOCATION_CANDIDATE`, which affects ordering only and changes no research content.
+**Attention presentation** (U7). Reallocation alerts and other presentations of downstream results live only in a downstream presentation or orchestration layer. No portfolio or decision dependency enters upstream research, underwriting, Thesis Watch or quality-assessment modules. No reallocation alert rewrites upstream evidence, creates a thesis change, or influences source research conclusions.
 
 ---
 
@@ -414,29 +446,33 @@ Per the owner's instruction, these are reported, not silently resolved. Items ma
 
 | # | Issue | Proposed correction | Status |
 |---|---|---|---|
-| K1 | D11's downside cap divides by the BEAR loss. A BEAR loss of 0 or less makes it undefined or infinite. An unknown BEAR loss cannot be sized. | Unknown → `INSUFFICIENT_EVIDENCE_TO_SIZE`, with hard caps shown only as upper bounds. Otherwise use `max(L, L_floor)`. | Adopted; the floor value is open (U2) |
-| K2 | D7 and D10 need the comparator's BEAR loss. Cash has none (nominal 0), and the index's is undefined. | Define a judgmental index BEAR-loss assumption, with sensitivity | Open (U1) |
+| K1 | D11's downside cap divides by the BEAR loss. A BEAR loss of 0 or less makes it undefined or infinite. An unknown BEAR loss cannot be sized. | Unknown → `INSUFFICIENT_EVIDENCE_TO_SIZE`, with hard caps shown only as upper bounds. Otherwise use `max(L, L_floor)`. | Resolved (U2: floor 0.20; unreliable BEAR → insufficient evidence) |
+| K2 | D7 and D10 need the comparator's BEAR loss. Cash has none (nominal 0), and the index's is undefined. | Define a judgmental index BEAR-loss assumption, with sensitivity | Resolved (U1: 0.40 / 0.45; sensitivity 0.25–0.60) |
 | K3 | The D7 penalties double-count if the hurdle is applied to a judgmentally weighted return (which already includes BEAR), or if dilution already in BASE is charged again. | Apply the hurdle to the BASE return; charge only incremental dilution (`D_stress − D_base`); state the units | Adopted (P3) |
-| K4 | D8: using the current 3-month bill as the 5-year cash return contradicts D8's own "never guaranteed for 5 years". The index expected return inherits the same issue. | Show the 3-month bill as the current cash yield. For horizon h, either (a) use the 3-month yield as an explicitly labelled persistence assumption with a reinvestment-rate sensitivity band, or (b) use the horizon-matched Treasury constant-maturity yield (market-implied, lockable) as the BASE, and apply the 4 pp premium to it. Recommendation: (b). | Open (U3) |
+| K4 | D8: using the current 3-month bill as the 5-year cash return contradicts D8's own "never guaranteed for 5 years". The index expected return inherits the same issue. | Show the 3-month bill as the current cash yield. For horizon h, either (a) use the 3-month yield as an explicitly labelled persistence assumption with a reinvestment-rate sensitivity band, or (b) use the horizon-matched Treasury constant-maturity yield (market-implied, lockable) as the BASE, and apply the 4 pp premium to it. Recommendation: (b). | Resolved (U3: rolling bills kept; explicit reinvestment assumptions; horizon-matched note only as a separate alternative) |
 | K5 | D4: applying an "exit FCF yield" to enterprise value with post-interest FCF (OCF − capex) and then subtracting net debt double-counts debt. The reverse DCF's margin is firm-level, so comparing it with a levered margin mixes bases. | Terminal value on an equity basis; the unlevered method only as a separate labelled method; a basis-adjusted or growth-only implied comparison | Adopted (P2) |
 | K6 | D4 double-counting risk: buybacks as both distribution and share reduction; debt paydown as both distribution and lower claims; reinvestment counted twice | The per-year cash-flow identity and the treatment rules in P2 | Adopted (P2) |
-| K7 | D13 TTM: weighted-average diluted shares are **not additive**, so FY − YTD + YTD is invalid for shares. Pairing TTM revenue with FY-end shares or net debt breaks snapshot coherence. | TTM is for flow metrics only. A TTM snapshot ends at the latest quarter-end and uses that quarter's weighted diluted shares and the same quarter-end balance sheet, all with equal period-ends. TTM is `DERIVED`, never `FACT`. | Open (U6) — not implemented in S0b part 1 |
+| K7 | D13 TTM: weighted-average diluted shares are **not additive**, so FY − YTD + YTD is invalid for shares. Pairing TTM revenue with FY-end shares or net debt breaks snapshot coherence. | TTM is for flow metrics only. A TTM snapshot ends at the latest quarter-end and uses that quarter's weighted diluted shares and the same quarter-end balance sheet, all with equal period-ends. TTM is `DERIVED`, never `FACT`. | Resolved (U6), with a labelled denominator proxy; implemented only in its own S0b slice |
 | K8 | D15: the threshold moves with Treasury yields, so an alert can fire with no change in the company's price or fundamentals | Add `change_basis = THRESHOLD_ONLY`; never treat it as price-driven or fundamental | Adopted (P5) |
-| K9 | D11 gives no cap for `QUALITY_WATCHLIST`, `ORDINARY_NOT_QUALIFIED` or `ALTERNATIVE_MODEL_REQUIRED` | Watchlist and alternative-model cases are not buy-eligible, so no cap is needed. For ordinary businesses, treatment is open; meanwhile they cannot reach `ADVANTAGE_ESTABLISHED`. | Partly adopted; U4 open |
+| K9 | D11 gives no cap for `QUALITY_WATCHLIST`, `ORDINARY_NOT_QUALIFIED` or `ALTERNATIVE_MODEL_REQUIRED` | Watchlist and alternative-model cases are not buy-eligible, so no cap is needed. Ordinary businesses stay researchable and visible, but cannot reach `ADVANTAGE_ESTABLISHED` until underwriting eligibility requirements are approved, so no cap is needed yet. | Resolved (U4) |
 
-## Unresolved decisions (owner)
+**Remaining contradictions found in Revision 3** (accounting basis between the reverse DCF and the forward equity model). Proposed corrections need owner confirmation before S2:
 
-| # | Decision needed | Recommendation |
-|---|---|---|
-| U1 | Index BEAR-case cumulative loss assumption, for excess-loss comparisons (K2) | A judgmental, documented stress loss, with sensitivity; the owner sets the value |
-| U2 | Sizing floor `L_floor` (K1) | Use the U1 index BEAR loss: a single stock is never assumed safer than the market under stress |
-| U3 | Multi-year cash and benchmark yield basis (K4) | (b) horizon-matched Treasury yield; the 3-month bill shown as the current cash yield |
-| U4 | Treatment of `ORDINARY_NOT_QUALIFIED` businesses in comparison and sizing | Keep them out of `ADVANTAGE_ESTABLISHED` in the first shadow period; revisit with evidence |
-| U5 | When to canonicalize `v2.5` into `ENGINE_SPEC.md` (§83 addendum, §64) and add the `methodology_versions` row. This needs the owner's explicit request to modify `ENGINE_SPEC.md`. | Before S1, so that S1 artifacts carry an accurate `methodology_version` |
-| U6 | TTM snapshot rule (K7) | Approve the K7 rule; implement as a separate S0b slice |
-| U7 | Is attention-layer presentation of downstream comparison results (`REALLOCATION_CANDIDATE`) consistent with D12, given it only affects ordering? | Yes for presentation only; research content must never depend on it |
-| U8 | Restatement claim continuity: which filing form types may supersede one another for the same concept and period? (SAFX shows that S-1, S-4 and POS AM facts can describe a different entity.) | 10-K, 10-K/A, 10-Q and 10-Q/A only; everything else stays an independent claim |
-| U9 | Confirm that D13 supersedes the 2026-09-29 integration decision that excluded the `expectations-gap/*` lineage ("drop, don't reconstruct, don't touch `market_data.py`") | This revision assumes D13 supersedes it for the D13 scope, and lands fixes by re-review, never by merging the old branches |
+| # | Issue | Proposed correction | Status |
+|---|---|---|---|
+| K10 | **Basis mismatch: enterprise vs equity.** The reverse DCF is **enterprise-basis**: `equity = PV(revenue × fcf_margin) + PV(terminal) − net_debt`, which is only consistent if `fcf_margin` is an **unlevered** (pre-interest) margin and the discount rate is enterprise-level. D3's FCF (OCF − capex) is **post-interest (levered)**. Feeding a D3 margin into `fixed_fcf_margin`, or comparing the reverse DCF's implied margin with a D3 margin, double-counts debt. | 1. Document the reverse DCF's `fcf_margin` as unlevered (FCFF). 2. Never populate it from D3 FCF without an explicit, recorded conversion (adding back after-tax interest). 3. Restrict implied-vs-underwritten comparison to revenue growth unless such a conversion record exists. 4. Keep the forward model on an equity basis (P2). | Proposed |
+| K11 | **SBC treated differently.** The reverse DCF values per share on the current weighted-average diluted count and models no future SBC dilution. The forward model charges SBC through dilution (D3). For high-SBC companies, the reverse DCF's implied expectations therefore understate what the business must deliver per share. | Record the SBC-to-revenue ratio beside every implied-vs-underwritten comparison. Mark the comparison `NOT_COMPARABLE_SBC` when SBC is material and unmodelled on the reverse-DCF side, until a reverse-DCF SBC treatment is approved. | Proposed |
+| K12 | **Stale share denominator.** Both models use a *weighted-average* diluted count as the per-share denominator (U6 proxy). After large buybacks or issuance since the averaging period, the proxy misstates the current count, in opposite directions. | Disclose the proxy and its averaging period. Compare it with the latest cover-page basic count when available, used only as a diagnostic, never as a substitute (S0b-1). Above a disclosed divergence, return insufficient evidence; the divergence threshold is an owner decision for S2. | Proposed; threshold open |
+
+## Resolved decisions (owner)
+
+U1–U9 were resolved on 2026-10-08; the full text is in the owner decision record above.
+
+**Items still open** (none blocks S0):
+- K10–K12 confirmation (before S2);
+- the K12 divergence threshold (S2);
+- explicit underwriting eligibility requirements for `ORDINARY_NOT_QUALIFIED` (U4; any time);
+- the treatment of TTM-proxy unsuitability, where "materially unsuitable" needs a disclosed rule (U6; S0b-6 will propose one).
 
 ---
 
@@ -492,13 +528,15 @@ None. No hidden, lockbox or VALIDATION data was accessed.
 
 ## Decision
 
-Approved with amendments by the owner on 2026-10-08 (D1–D18, above).
+Approved with amendments by the owner on 2026-10-08: D1–D18 and U1–U9 (above).
 
-**Authorized now:** S0a and S0b.
+**Authorized now:**
+- S0a and S0b, in the owner's order;
+- the canonicalization PR (U5), drafted separately and never merged automatically.
 
-**Open:** U1–U9.
+**Open:** K10–K12 confirmation, before S2.
 
-**Not yet performed:** canonicalization into `ENGINE_SPEC.md` (U5).
+**Gated:** S1–S8.
 
 ---
 
@@ -526,8 +564,9 @@ FORWARD RETURN  <company_id>  price <p> (<trading_date>, age <d> days)  snapshot
 FOUR-WAY COMPARISON (P9)  as_of decision_time
   Lane A <id>      BASE <r>  L <l>   evidence: <cited>  risks: <...>  would change if: <...>
   Lane B <id>      BASE <r>  L <l>   hurdle <h> (alt <r_alt> + 0.04 + penalties)  requirements <met/missing>
-  Index            expected <y_h + 0.04 ± sens>   BEAR <U1>
-  Cash             current 3m <y>; horizon basis <U3>
+  Index            expected <rf_h + 0.04 ± sens>   BEAR 0.40 (3y) / 0.45 (5y); sensitivity 0.25-0.60
+  Cash             rolling 3m bills: current <y>; reinvestment assumption <path ± sens | UNCERTAIN>
+  Treasury note    (optional, separate) <h>-year yield <y_h>, mark-to-market risk disclosed
   recommendation   <ADVANTAGE_ESTABLISHED | ... | CASH_PREFERRED | ABSTAIN_INSUFFICIENT_EVIDENCE>
   rationale (templated): "<Lane A> BASE exceeds <Lane B> hurdle-adjusted comparison ... ; cash ... "
 ```

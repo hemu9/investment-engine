@@ -1,14 +1,15 @@
 # Quality-First Capital Allocation — Phase 0 Audit, Gap Analysis and Implementation Plan
 
-**Status:** Phase 0 deliverable, **Revision 2** (2026-10-08). It accompanies `docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md`, which the owner **approved with amendments** on 2026-10-08 (decisions D1–D18; Revision 2). This document is documentation only.
+**Status:** Phase 0 deliverable, **Revision 3** (2026-10-08). It accompanies `docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md`, which the owner **approved with amendments**: decisions D1–D18 and resolutions U1–U9 (RFC Revision 3). This document is documentation only.
 
 **Authorized now:**
-- **S0a:** status reconciliation.
-- **S0b:** financial-data normalization.
+- **S0a:** status reconciliation (PR #14).
+- **S0b:** financial-data normalization (part 1 is PR #15; the remaining slices follow as separate PRs, in the owner's order).
+- **Canonicalization:** `v2.5` into `ENGINE_SPEC.md` (U5), as a separate draft PR.
 
-**Not authorized:** S1–S8 must not begin until S0 data correctness is demonstrated and the amended specification is internally consistent, which includes resolving U1–U9 in the RFC. No new output may leave `SHADOW_ONLY`.
+**Not authorized:** S1–S8 must not begin until the foundational data defects are resolved, the specification is internally consistent (including RFC K10–K12), and the applicable stage authorization is confirmed. No new output may leave `SHADOW_ONLY`.
 
-**Base commit audited:** `origin/master` at `3b4777f` (methodology `methodology_v2.4`). `methodology_v2.5` is approved but not yet canonicalized (RFC U5). Branch: `methodology/quality-first-capital-allocation`.
+**Base commit audited:** `origin/master` at `3b4777f` (methodology `methodology_v2.4`). `methodology_v2.5` is approved; its canonicalization is authorized (U5) and prepared in a separate draft PR. Branch: `methodology/quality-first-capital-allocation`.
 
 **Why Phase 0 stopped before code.** Every substantive part of the redesign falls under `CLAUDE.md` change control and `docs/ENGINE_SPEC.md` §77: research-ranking and attention philosophy, the decision taxonomy, portfolio-risk methodology, scenario and expectations methodology, evaluation methodology, new persisted schemas, and the promotion of new outputs between influence states. Several items were also unauthorized under §82.10 (Opportunity Cost, portfolio optimization, the derived half of Portfolio Risk). The owner has since approved the methodology with amendments; this revision records that approval and the resulting plan.
 
@@ -243,8 +244,8 @@ These are binding today; the RFC is written to respect each one.
 ## 6. Dependency map
 
 ```text
-                    Owner: D1-D18 APPROVED WITH AMENDMENTS (2026-10-08)
-                    Open: U1-U9 (RFC)        Canonicalization of v2.5: U5
+                    Owner: D1-D18 + U1-U9 decided (2026-10-08)
+                    Open: K10-K12 (before S2)   Canonicalization: authorized (U5)
                                    │
           ┌────────────────────────┼─────────────────────────────┐
           ▼                        ▼                             ▼
@@ -253,9 +254,9 @@ These are binding today; the RFC is written to respect each one.
                               part 1: share semantics,        Treasury yields,
                                 coherent snapshot,            benchmark TR,
                                 staleness detection           liquidity (ADV)
-                              part 2+: claim continuity (U8),
-                                revenue concept families,
-                                net-debt mapping, TTM (U6)
+                              part 2+: revenue concept families,
+                                net-debt mapping, restatement
+                                continuity (U8), TTM (U6)
                                    │
                                    ▼
                         S0d Quality concept ingestion
@@ -263,8 +264,8 @@ These are binding today; the RFC is written to respect each one.
                          operating income, net income, equity,
                          interest, taxes, basic shares) — data only
                                    │
-             ═══════ gate: S0 data correctness demonstrated + spec internally ═══════
-             ═══════ consistent (U1–U9) + v2.5 canonicalized (U5)              ═══════
+             ═══════ gate: S0 data defects resolved + spec internally         ═══════
+             ═══════ consistent (K10–K12) + stage authorization confirmed     ═══════
                                    │
                 ┌──────────────────┴──────────────────┐
                 ▼                                     ▼
@@ -326,17 +327,18 @@ Each slice is a separate, reviewable PR with regression tests and documented acc
 
   Also: a coherent annual snapshot still solves when newer quarterly net debt exists; overrides are unaffected; the full suite passes; the change in each existing test is explained (fixtures made coherent where their purpose is unrelated).
 
-### 7.2 Next S0 slices (authorized by D13; separate PRs; in this order)
+### 7.2 Remaining S0 slices (authorized by D13 and U6–U9; separate stacked PRs, in the owner's order)
 
-| Slice | Scope | Prerequisite |
+| Slice | Scope | Governing decision |
 |---|---|---|
-| S0b-3 | Restatement claim continuity for XBRL facts: same concept, period and unit, across eligible periodic forms only. Intra-filing disagreement stays an independent claim. | U8 (eligible form types) |
-| S0b-4 | Revenue concept families (resolve across `Revenues` / `RevenueFromContract…` by period, not first-match). Un-skips the 2 SMG tests. | Re-review of `f1fd472`; disclose any changed conclusion |
-| S0b-5 | Expanded debt and net-debt mapping with explicit precedence and cross-validation (re-review of `f944a77` part 3 and `50a071c`) | — |
-| S0b-6 | Optional TTM revenue (a derived metric) with the K7 snapshot rule | U6 |
-| S0b-7 | Price staleness disclosure (age of the price used, as metadata; no refusal threshold without a decision) | — |
-| S0c | Treasury-yield and benchmark total-return PIT adapters; liquidity | D14; U3 |
-| S0d | Quality concept ingestion, including basic shares outstanding as its own metric | — |
+| S0b-4 | Revenue concept families: resolve across `Revenues` / `RevenueFromContract…` per period, not first-match; un-skip the 2 SMG tests | D13 item 4; U9 (re-review `f1fd472`, never resurrect it) |
+| S0b-5 | Expanded debt and net-debt mapping, with explicit precedence and cross-validation | D13 item 5; U9 (re-review `f944a77` part 3 and `50a071c`) |
+| S0b-3 | Restatement continuity: 10-K, 10-K/A, 10-Q and 10-Q/A only, with strict claim identity plus defensible evidence of amendment or restatement; conflicts preserved otherwise | U8 |
+| S0b-6 | Optional TTM for compatible flow metrics, with a labelled quarterly weighted-average diluted-share denominator proxy | U6; only after the non-TTM path is correct |
+| S0b-7 | Freshness disclosure: price age, and fundamentals' latest unused interim period-end, as metadata (no refusal threshold without a decision) | D13 item 3 |
+| S0c | Treasury yields (3-month; point-in-time forward curve if defensible), benchmark total return, liquidity | D14; U3 |
+| S0d | Quality concept ingestion, including the basic cover-page share count as its own metric (diagnostic only; RFC K12) | — |
+| Canon | `ENGINE_SPEC.md` `v2.5` addendum, §64, and the `methodology_versions` bootstrap row | U5 |
 
 ### 7.3 Gated (not authorized until the S0 gate passes)
 
@@ -384,19 +386,13 @@ All of these run on fixtures labelled `SYNTHETIC_OR_FIXTURE_DERIVED`, never pres
 
 ## 10. Decisions
 
-- **Decided:** D1–D18 (RFC "Owner decision record").
-- **Open:** U1–U9 (RFC "Unresolved decisions"):
-  - the index BEAR loss;
-  - the sizing floor;
-  - the multi-year cash and benchmark yield basis;
-  - treatment of ordinary businesses;
-  - the timing of canonicalization;
-  - the TTM snapshot rule;
-  - attention presentation under D12;
-  - form types eligible for restatement continuity;
-  - confirmation that D13 supersedes the 2026-09-29 lineage exclusion.
+**Decided:** D1–D18 and U1–U9 (RFC "Owner decision record").
 
-S0b part 1 depends on none of them.
+**Open** (none blocks S0):
+- RFC K10–K12, the accounting-basis contradictions between the reverse DCF and the forward equity model, to be confirmed before S2;
+- the K12 share-denominator divergence threshold;
+- underwriting eligibility requirements for `ORDINARY_NOT_QUALIFIED`;
+- the TTM-proxy "materially unsuitable" rule, which S0b-6 will propose.
 
 ---
 
@@ -411,4 +407,10 @@ S0b part 1 depends on none of them.
 7. **Overfitting.** Provisional thresholds are owner-set, versioned and recorded as trials, never tuned to backtests.
 8. **Complexity** must beat simple baselines (an index, cash, a simple quality-plus-FCF-yield screen).
 9. **Sizing** without factor or covariance data uses declared drivers only. Unknowns are disclosed.
-10. **Model simplifications** (recorded, not hidden): BEAR loss is horizon-end, not interim drawdown; the D7 coefficients are not horizon-scaled; the weighted-average diluted share count lags the current share count.
+10. **Model simplifications** (recorded, not hidden):
+    - BEAR loss is a horizon-end figure, not an interim drawdown (U1);
+    - the D7 coefficients are not horizon-scaled;
+    - the weighted-average diluted share count is a period average, not a period-end or current count (U6, K12).
+11. **Accounting basis** (RFC K10, K11). The reverse DCF is enterprise-basis and models no future SBC dilution. The forward model is equity-basis and charges SBC through dilution. Their implied-vs-underwritten comparison is valid only for revenue growth, or through an explicit conversion record.
+12. **Accounting period vs data freshness.** A coherent snapshot can still be old: for example, an annual snapshot when newer 10-Q periods exist, or a company that stopped filing. Coherence is enforced (S0b part 1). Freshness is disclosed (`valuation_date_gap_days`; the S0b-7 interim-period disclosure) but not refused, because no refusal threshold has been approved.
+13. **Reinvestment uncertainty for cash** (U3). Until S0c provides a defensible point-in-time forward curve, many multi-year cash comparisons will be marked uncertain.
