@@ -1,6 +1,6 @@
 # Quality-First Capital Allocation — Phase 0 Audit, Gap Analysis and Implementation Plan
 
-**Status:** Phase 0 deliverable, **Revision 3** (2026-10-08). It accompanies `docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md`, which the owner **approved with amendments**: decisions D1–D18 and resolutions U1–U9 (RFC Revision 3). This document is documentation only.
+**Status:** Phase 0 deliverable, **Revision 3** (2026-10-08; factual correction to §3.4 and §4 the same day: the live experiment's conflicts were not restatements). It accompanies `docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md`, which the owner **approved with amendments**: decisions D1–D18 and resolutions U1–U9 (RFC Revision 3). This document is documentation only.
 
 **Authorized now:**
 - **S0a:** status reconciliation (PR #14).
@@ -124,7 +124,9 @@ There is no business-quality representation. A search for ROIC, invested capital
 The live experiment (16 companies, unmerged doc) showed:
 - 2 of 16 solved;
 - both solved cases used stale net debt (C4);
-- 10 of 16 refused with `CONFLICTING_EVIDENCE` because of independent restated diluted-share (or revenue) claims with no claim continuity;
+- 10 of 16 refused with `CONFLICTING_EVIDENCE`. *Corrected 2026-10-08:* an earlier revision of this document attributed these to restated claims without claim continuity. The coherence review (unmerged commit `7c013c0`) found **none** were same-entity restatements:
+  - 9 were the quarter vs year-to-date diluted-share period collision (fixed by S0b-1, PR #15);
+  - 1 (SAFX) was a different entity's facts filed under the registrant's CIK through an S-4, a correctly detected conflict;
 - 4 of 16 refused for missing `NET_DEBT` triads;
 - 34 of 50 sampled companies were excluded before evaluation, per the experiment's own exclusion tables (financials, REITs, shells, pre-revenue biotech, revenue concepts not visible). Its summary text says 33; the tables list 34.
 
@@ -210,7 +212,7 @@ UT/UR/AE/SUP = `UNRESOLVED_TRIGGER` / `UNKNOWN_RELEVANCE` / `AMBIGUOUS_EVIDENCE`
 
 **The data gap is the critical path.** Phases 1 and 2 cannot produce honest output for real companies until:
 1. the quality concepts are ingested with point-in-time timestamps;
-2. restatement claim-continuity is fixed;
+2. restatement claim-continuity is decided. Its real incidence is unmeasured (see the correction in §3.4), and applying it needs a representation decision: `docs/METHOD_CHANGE_RFC_S0B3_RESTATEMENT_CONTINUITY_REPRESENTATION.md`, PR #18;
 3. inputs are taken from one coherent accounting-period snapshot;
 4. diluted-share semantics are corrected.
 
@@ -331,9 +333,9 @@ Each slice is a separate, reviewable PR with regression tests and documented acc
 
 | Slice | Scope | Governing decision |
 |---|---|---|
-| S0b-4 | Revenue concept families: resolve across `Revenues` / `RevenueFromContract…` per period, not first-match; un-skip the 2 SMG tests | D13 item 4; U9 (re-review `f1fd472`, never resurrect it) |
-| S0b-5 | Expanded debt and net-debt mapping, with explicit precedence and cross-validation | D13 item 5; U9 (re-review `f944a77` part 3 and `50a071c`) |
-| S0b-3 | Restatement continuity: 10-K, 10-K/A, 10-Q and 10-Q/A only, with strict claim identity plus defensible evidence of amendment or restatement; conflicts preserved otherwise | U8 |
+| S0b-4 | Revenue concept families: resolve across `Revenues` / `RevenueFromContract…` per period, not first-match; un-skip the 2 SMG tests. **Draft PR #16.** | D13 item 4; U9 (re-review `f1fd472`, never resurrect it) |
+| S0b-5 | Expanded debt and net-debt mapping, with explicit precedence and cross-validation. **Draft PR #17.** | D13 item 5; U9 (re-review `f944a77` part 3 and `50a071c`) |
+| S0b-3 | Restatement continuity: 10-K, 10-K/A, 10-Q and 10-Q/A only, with strict claim identity plus defensible evidence of amendment or restatement; conflicts preserved otherwise. **Blocked on an owner decision:** applying continuity with a shared `claim_id` makes `OPERATIONAL_REPLAY_AS_OF` raise on batch-recorded lineages (RFC, PR #18). | U8 |
 | S0b-6 | Optional TTM for compatible flow metrics, with a labelled quarterly weighted-average diluted-share denominator proxy | U6; only after the non-TTM path is correct |
 | S0b-7 | Freshness disclosure: price age, and fundamentals' latest unused interim period-end, as metadata (no refusal threshold without a decision) | D13 item 3 |
 | S0c | Treasury yields (3-month; point-in-time forward curve if defensible), benchmark total return, liquidity | D14; U3 |
