@@ -90,7 +90,7 @@ new persisted security-universe/identity model for it, per the task's
 own "do not invent... unless absolutely necessary"), every concept in
 `market_data.py`'s own disclosed concept families (`REVENUE_CONCEPTS`,
 `DILUTED_SHARES_CONCEPTS`, `LONG_TERM_DEBT_CONCEPTS`,
-`CURRENT_DEBT_CONCEPTS`, `CASH_CONCEPTS`) is
+`CURRENT_DEBT_CONCEPTS`, `TOTAL_DEBT_CONCEPTS`, `CASH_CONCEPTS`) is
 fetched, every accession number encountered has its filing-acceptance
 timestamp fetched, and the pure transform produces real, idempotent
 `MetricObservation`s. Exactly one `ChangeDiscoveryRequest` is proposed
@@ -209,6 +209,7 @@ from investment_engine.point_in_time.market_data import (
     DILUTED_SHARES_CONCEPTS,
     LONG_TERM_DEBT_CONCEPTS,
     REVENUE_CONCEPTS,
+    TOTAL_DEBT_CONCEPTS,
     fetch_filing_accepted_at,
     fetch_xbrl_concept,
     metric_observations_from_xbrl_facts,
@@ -253,7 +254,7 @@ __all__ = [
 # own members never appearing in another family here).
 _ALL_XBRL_CONCEPTS: tuple[tuple[str, str], ...] = tuple(dict.fromkeys((
     *REVENUE_CONCEPTS, *DILUTED_SHARES_CONCEPTS, *LONG_TERM_DEBT_CONCEPTS,
-    *CURRENT_DEBT_CONCEPTS, *CASH_CONCEPTS,
+    *CURRENT_DEBT_CONCEPTS, *TOTAL_DEBT_CONCEPTS, *CASH_CONCEPTS,
 )))
 
 
