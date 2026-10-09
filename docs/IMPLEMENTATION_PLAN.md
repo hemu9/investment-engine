@@ -374,6 +374,10 @@ Nothing above authorizes implementation by itself. Each item still requires its 
 3. **What this explicitly excludes.** Not the whole future Thesis Watch system. Explicitly does NOT pull in: Attention/Comparative-Cognition, `AnalysisTask`, any Research Queue/Specialist Routing, portfolio or position-sizing logic, any learned/LLM component, or a generic event bus. `AnalysisTask`, `methodology_trials`, Portfolio Risk's DERIVED half, Opportunity Cost, and Cross-Company Causal Graph all remain exactly as blocked as §10.2/§10.4 describe — none of this is a Thesis Watch implementation authorization for those.
 4. **Empirical concern noted, not a blocking ambiguity.** The RFC recorded a concern that triggering `TRIGGER_REEVALUATION` on every matching `OCCURRED` `ExpectedEvent` may eventually prove too noisy/frequent in practice. This is explicitly **not** a currently-blocking methodology ambiguity — it is to be measured empirically once real evaluations exist, and revisited only through the governance/RFC process if the evidence warrants it. This design slice must not preemptively change the approved rule to pre-empt that possibility.
 
+### Historical Phase 0 prerequisite note
+
+§79 required six documents before the original Phase 0.5/1 implementation: `current_system_audit.md`, `target_architecture.md`, `migration_plan.md`, `data_model.md`, `open_source_policy.md`, and `security.md`. They now exist and have been used as the design baseline. The original statement that all six remained outstanding is retained only as historical context and is no longer a current blocker.
+
 ### 10.6 S0b-7 freshness disclosure (owner authorization 2026-10-09)
 
 **Authorization, exactly as given.** On 2026-10-09 the owner approved S0b-7 freshness disclosure only. That approval includes exactly one schema addition: the optional field `ExpectationsGap.latest_unused_interim_period_end: Optional[datetime] = None`.
@@ -382,7 +386,7 @@ It is an explicit authorization for that one field. It is **not** a reading that
 
 It does **not** approve any other proposal in `docs/S0_DECISION_REQUEST.md` (Q1–Q7, draft PR #21). Those decisions remain open, TTM valuation remains disabled, and S1–S8 remain gated.
 
-**Repair authorization (owner, 2026-10-09, same day).** The owner approved one further optional, immutable field, `ExpectationsGap.interim_freshness_provenance`. Its sole purpose is to repair S0b-7's auditability. It is a narrow extension of the one-field authorization above. It authorizes no generic audit framework, no new tables, no investment threshold and no other Q1–Q7 proposal. The owner also authorized a narrow read-only repository query for candidate scoping, which must reuse the shared temporal resolver.
+**Repair authorization (owner, 2026-10-09, same day).** The owner approved one further optional, immutable field, `ExpectationsGap.interim_freshness_provenance`. Its sole purpose is to repair S0b-7's auditability. It is a narrow extension of the one-field authorization above. It authorizes no generic audit framework, no new tables, no investment threshold and no other Q1–Q7 proposal. The owner also authorized, *if necessary*, a narrow read-only repository query supporting candidate scoping, which must reuse the shared temporal resolver and must not inspect private storage, parse exception text into structured evidence, add a second supersession algorithm or change either point-in-time mode's rules. Two such read-only queries were implemented on `MetricObservationRepository`: `research_as_of_period_window` and `research_as_of_unusable_period_dates`. Both pass a key-field-only predicate to the store's existing `as_of_matching`, so revision resolution stays with the shared resolver.
 
 **What S0b-7 adds.** Metadata only, on `ExpectationsGap`, produced by `ReverseDCFEngine`, in draft PR #22 stacked on PR #15.
 
@@ -391,7 +395,7 @@ It does **not** approve any other proposal in `docs/S0_DECISION_REQUEST.md` (Q1�
   - **Scoping:** candidates are restricted to eligible lineages before revision resolution, by company, interim metric, FACT, and a timezone-aware date inside the window. This uses `MetricObservationRepository.research_as_of_period_window`, which reuses the shared resolver unchanged. A tied historical, future-period or DERIVED lineage therefore cannot erase the disclosure.
   - **`None`** means "not established", never "no newer filing exists".
 - **`interim_freshness_provenance`.** The evidence anchor for that disclosure, kept apart from `evidence`, `assumptions` and solver diagnostics. It records:
-  - **Outcome:** `ESTABLISHED`, `NO_QUALIFYING_EVIDENCE`, `NOT_EVALUATED`, `UNUSABLE_PERIOD_DATE` (an interim date that is not a timezone-aware datetime; no timezone is guessed) or `REVISION_AMBIGUITY` (a tie among eligible candidates; no winner is chosen).
+  - **Outcome:** `ESTABLISHED`, `NO_QUALIFYING_EVIDENCE`, `NOT_EVALUATED`, `UNUSABLE_PERIOD_DATE` (an interim date that is not a timezone-aware datetime, found with `research_as_of_unusable_period_dates`; no timezone is guessed) or `REVISION_AMBIGUITY` (a tie among eligible candidates; no winner is chosen).
   - **Context:** the reason, the derivation rule and version (`S0B7_LATEST_UNUSED_INTERIM_PERIOD_END`, v2), and the affected metrics. For an ambiguity it also keeps the resolver's message, verbatim and never parsed.
   - **Supporting observations:** all of them at the selected period. Their values are not compared, and they are not independent corroboration.
   - **Checks:** `validate_interim_freshness_provenance` checks every reference against the real observation (company, interim metric, FACT, exact period, public by `as_of_time`) before a gap is stored. Every gap the engine stores now carries provenance; early returns and overrides record `NOT_EVALUATED` with a reason.
@@ -409,11 +413,22 @@ It does **not** approve any other proposal in `docs/S0_DECISION_REQUEST.md` (Q1�
 - **Limited interim evidence.** It covers quarter-only figures only. Filers reporting only year-to-date figures, or quarters outside the approved 89–92-day window, yield `NO_QUALIFYING_EVIDENCE`. The year-to-date metrics of PR #19 are not used.
 - **Early returns record no price date.** Blocked (early-return) evaluations record no `market_price_effective_at`, as before, so they disclose no price age. Their interim provenance is `NOT_EVALUATED`.
 - **Precedence across metrics.** If any interim metric has an eligible revision tie, the date is unknown (`REVISION_AMBIGUITY`) even when another metric has a later period. An unusable interim date in a FACT lineage public by `as_of_time` likewise leaves the date unknown, whatever its period, because it cannot be compared.
-- **Reconciliation pending.** This subsection must be reconciled with PR #14's §10 reconciliation. A textually clean trial merge does not show semantic compatibility.
 
-### Historical Phase 0 prerequisite note
+**Semantic compatibility review (completed 2026-10-09; recorded, not re-run).** The owner-requested review was performed at these pinned heads:
+- PR #22 at `7d41419`, stacked on PR #15 at `5013515`;
+- PR #19 at `d0e68ba`, which contains its prerequisites PR #15 (`5013515`), PR #16 (`38fba9b`) and PR #17 (`e063106`);
+- PR #14 at `7cc315c` (documentation only, reviewed by reading).
 
-§79 required six documents before the original Phase 0.5/1 implementation: `current_system_audit.md`, `target_architecture.md`, `migration_plan.md`, `data_model.md`, `open_source_policy.md`, and `security.md`. They now exist and have been used as the design baseline. The original statement that all six remained outstanding is retained only as historical context and is no longer a current blocker.
+The combined code was PR #22 merged into PR #19 in a temporary worktree; relative to PR #19 it changed only PR #22's five files. No concrete defect was found:
+- annual valuations were identical apart from the two freshness fields;
+- a TTM valuation was still refused by PR #19's guard, with provenance `NOT_EVALUATED`;
+- PR #19's year-to-date, TTM, net-debt and debt-component observations were never counted as interim evidence;
+- the scoped lookups behaved as designed;
+- a stored record kept its original date and supporting ids after a later backfill.
+
+The test results belong to that completed run: the full suite on the combined code passed 2483 tests with 0 skipped, and the affected modules passed 124. PR #19 alone passed 2445 with 0 skipped; the difference is PR #22's 38 new tests. The 2 SMG tests skipped on PR #22's own base are un-skipped by PR #16. A textually clean merge was not treated as evidence of compatibility, and branch totals are not additive.
+
+**Documentation reconciliation (owner approval 2026-10-09).** The owner approved the factual, pre-merge subset of Q7: this subsection is carried with matching wording on PR #14 and PR #22, and PR #14's §10.2, §10.4 and §10.5 were corrected to record branch work, authorities and pending decisions accurately. The remaining Q7 items and Q1–Q6 remain open. The active-version paragraph is unchanged (Q6). PRs #14, #15, #16, #17, #19 and #22 remain draft and unmerged; nothing in this subsection describes shipped `master` behaviour.
 
 ---
 
