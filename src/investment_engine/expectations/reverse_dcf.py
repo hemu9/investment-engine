@@ -147,6 +147,9 @@ snapshot, never three independently-"latest" values.
     `ExpectationsGap.market_price_age_days` derives the price's age at
     as_of. Neither changes any input, the solve, sensitivities, conflict
     handling or gap_status, and neither is a threshold or refusal.
+    `interim_freshness_provenance` (S0b-7 repair) is the evidence anchor for
+    the date: the outcome, the reason, the rule version and the supporting
+    observation ids.
   - An input with no observation at the anchor yields
     `_ResolutionReason.INCOHERENT_SNAPSHOT` -> `GapStatus.INSUFFICIENT_EVIDENCE`,
     and the note names both dates. There is deliberately NO fallback to an
@@ -172,6 +175,8 @@ from investment_engine.expectations.errors import ReverseDCFConfigurationError
 from investment_engine.expectations.expectations_gap import (
     ExpectationsGap,
     ExpectationsGapRepository,
+    InterimFreshnessOutcome,
+    InterimFreshnessProvenance,
     SensitivityPoint,
     SolverDiagnostics,
 )
@@ -579,36 +584,136 @@ _DEFAULT_RESOLVABLE_CATEGORIES = frozenset({MetricValueCategory.FACT})
 _INTERIM_PERIOD_METRIC_IDS: tuple[str, ...] = ("REVENUE_QUARTERLY", "DILUTED_SHARES_OUTSTANDING_QUARTERLY")
 
 
+_INTERIM_DERIVATION_RULE = "S0B7_LATEST_UNUSED_INTERIM_PERIOD_END"
+# Version 2 (S0b-7 repair): candidates are scoped to eligible lineages before
+# revision resolution; unusable period dates and revision ties are recorded as
+# outcomes rather than lost.
+_INTERIM_DERIVATION_RULE_VERSION = "2"
+
+
+def _interim_provenance(outcome: InterimFreshnessOutcome, reason: str, **fields: Any) -> InterimFreshnessProvenance:
+    return InterimFreshnessProvenance(
+        outcome=outcome, reason=reason, derivation_rule=_INTERIM_DERIVATION_RULE,
+        derivation_rule_version=_INTERIM_DERIVATION_RULE_VERSION, **fields,
+    )
+
+
 def _latest_unused_interim_period_end(
     metric_observations: MetricObservationRepository, company_id: str, as_of: dt.datetime,
     snapshot_period_end: dt.datetime,
-) -> Optional[dt.datetime]:
-    """S0b-7 freshness disclosure: the latest period-end, strictly later than
-    `snapshot_period_end` and no later than `as_of`, of a FACT quarter-only
-    interim observation visible under RESEARCH_AS_OF(`as_of`).
+) -> tuple[Optional[dt.datetime], InterimFreshnessProvenance]:
+    """S0b-7 freshness disclosure (rule version 2): the latest period-end,
+    strictly later than `snapshot_period_end` and no later than `as_of`, of
+    a FACT quarter-only interim observation visible under
+    RESEARCH_AS_OF(`as_of`), together with its evidence anchor.
 
     Visibility rests only on each observation's own `publicly_available_at`
     (the latest plausible public time, per docs/data_model.md §2.1/§9.1),
-    never on `recorded_at`, `source_published_at` or `effective_at`: evidence
-    backfilled after `as_of` but public before it counts, and evidence
-    published after `as_of` does not. Metadata only -- the result never
-    feeds the valuation, and the observations it rests on are not valuation
-    inputs. `None` means not established: no qualifying observation, or an
-    ambiguous revision tie in an interim lineage. That tie is absorbed here,
-    never resolved, only so freshness metadata cannot add a new failure to
-    an evaluation that otherwise succeeds; ties in valuation inputs still
-    propagate."""
-    candidates: list[dt.datetime] = []
+    never on `recorded_at`, `source_published_at` or `effective_at`. The
+    candidates are scoped to eligible lineages (company, interim metric,
+    FACT, a usable date in the window) BEFORE revision resolution. A tied
+    historical, future-period or DERIVED lineage therefore cannot block the
+    disclosure. A future version cannot either, since resolution only
+    considers versions public by `as_of`.
+
+    Metadata only: the result never feeds the valuation. Outcomes, in
+    precedence order:
+    - REVISION_AMBIGUITY: a revision tie among eligible candidates. No
+      winner is chosen.
+    - UNUSABLE_PERIOD_DATE: a visible interim FACT whose `effective_at` is
+      not a timezone-aware datetime. It cannot be compared with the window,
+      and no timezone is guessed.
+    - ESTABLISHED.
+    - NO_QUALIFYING_EVIDENCE: which is not proof that no newer filing
+      exists.
+
+    Only AmbiguousRevisionError from these freshness queries is caught.
+    Ties in valuation inputs still propagate."""
+    eligible: list[MetricObservation] = []
+    ambiguous: list[str] = []
+    contexts: list[str] = []
+    unusable: list[str] = []
     for metric_id in _INTERIM_PERIOD_METRIC_IDS:
         try:
-            visible = metric_observations.research_as_of(metric_id, company_id, as_of)
+            eligible.extend(metric_observations.research_as_of_period_window(
+                metric_id, company_id, as_of, category=MetricValueCategory.FACT,
+                after=snapshot_period_end, not_after=as_of,
+            ))
+        except AmbiguousRevisionError as exc:
+            ambiguous.append(metric_id)
+            contexts.append(f"{metric_id}: {exc}")
+        try:
+            undated = metric_observations.research_as_of_unusable_period_dates(
+                metric_id, company_id, as_of, category=MetricValueCategory.FACT,
+            )
         except AmbiguousRevisionError:
-            return None
-        candidates.extend(
-            o.effective_at for o in visible
-            if o.category is MetricValueCategory.FACT and snapshot_period_end < o.effective_at <= as_of
+            # Every version in these lineages has the same unusable date, so the
+            # tie only hides which version is current. The date is unusable either way.
+            undated = (None,)
+        if undated:
+            unusable.append(metric_id)
+    if ambiguous:
+        return None, _interim_provenance(
+            InterimFreshnessOutcome.REVISION_AMBIGUITY,
+            "a revision tie among eligible interim candidates visible under RESEARCH_AS_OF prevents establishing "
+            "the latest unused interim period-end; no winner is chosen",
+            affected_metric_ids=tuple(ambiguous), error_context="; ".join(contexts),
         )
-    return max(candidates, default=None)
+    if unusable:
+        return None, _interim_provenance(
+            InterimFreshnessOutcome.UNUSABLE_PERIOD_DATE,
+            "a visible interim FACT observation has an effective_at that is not a timezone-aware datetime, so it "
+            "cannot be compared with the snapshot period-end; no timezone is guessed",
+            affected_metric_ids=tuple(unusable),
+        )
+    if not eligible:
+        return None, _interim_provenance(
+            InterimFreshnessOutcome.NO_QUALIFYING_EVIDENCE,
+            "no FACT quarter-only interim observation later than the snapshot period-end was public by as_of; "
+            "this does not show that no newer filing exists",
+        )
+    latest = max(o.effective_at for o in eligible)
+    supporting = tuple(sorted(o.observation_id for o in eligible if o.effective_at == latest))
+    return latest, _interim_provenance(
+        InterimFreshnessOutcome.ESTABLISHED,
+        f"latest interim period-end later than the snapshot, public by as_of, from {len(supporting)} supporting "
+        "observation(s); their values are not compared and they are not independent corroboration",
+        supporting_observation_ids=supporting,
+    )
+
+
+def validate_interim_freshness_provenance(
+    gap: ExpectationsGap, metric_observations: MetricObservationRepository,
+) -> None:
+    """Check a gap's freshness evidence anchor against the real observations.
+    Every supporting id must resolve to an observation of the gap's company,
+    of an approved interim metric, FACT, at exactly the disclosed period-end,
+    and public by `as_of_time`. Affected metric ids must be interim metrics.
+    Raises ValueError on any mismatch. A gap without provenance is not
+    checked: its provenance was not captured."""
+    provenance = gap.interim_freshness_provenance
+    if provenance is None:
+        return
+    if not set(provenance.affected_metric_ids) <= set(_INTERIM_PERIOD_METRIC_IDS):
+        raise ValueError(f"affected_metric_ids {provenance.affected_metric_ids!r} are not approved interim metrics")
+    for observation_id in provenance.supporting_observation_ids:
+        observation = metric_observations.get(observation_id)
+        problems = []
+        if observation is None:
+            problems.append("does not exist")
+        else:
+            if observation.company_id != gap.company_id:
+                problems.append(f"company {observation.company_id!r} != {gap.company_id!r}")
+            if observation.metric_id not in _INTERIM_PERIOD_METRIC_IDS:
+                problems.append(f"metric {observation.metric_id!r} is not an interim metric")
+            if observation.category is not MetricValueCategory.FACT:
+                problems.append(f"category {observation.category.value} is not FACT")
+            if observation.effective_at != gap.latest_unused_interim_period_end:
+                problems.append("period-end differs from the disclosed date")
+            if observation.publicly_available_at > gap.as_of_time:
+                problems.append("not public by as_of_time")
+        if problems:
+            raise ValueError(f"supporting observation {observation_id!r}: {'; '.join(problems)}")
 
 
 def _resolve_latest_metric_fact(
@@ -1008,13 +1113,21 @@ class ReverseDCFEngine:
         # interim evidence the valuation never reads, and only when the
         # snapshot's period-end was established from reported (not
         # overridden) revenue and diluted shares.
-        latest_unused_interim_period_end = (
-            _latest_unused_interim_period_end(self._metric_observations, company_id, as_of, snapshot_period_end)
-            if snapshot_period_end is not None
+        if (
+            snapshot_period_end is not None
             and assumptions.revenue_override is None
             and assumptions.diluted_shares_override is None
-            else None
-        )
+        ):
+            latest_unused_interim_period_end, interim_freshness_provenance = _latest_unused_interim_period_end(
+                self._metric_observations, company_id, as_of, snapshot_period_end,
+            )
+        else:
+            latest_unused_interim_period_end = None
+            interim_freshness_provenance = _interim_provenance(
+                InterimFreshnessOutcome.NOT_EVALUATED,
+                "not evaluated: the snapshot period-end was not established from reported revenue and diluted "
+                "shares (an override was used)",
+            )
 
         return self._store(
             company_id=company_id, security_id=security_id, as_of=as_of, detected_at=detected_at,
@@ -1027,6 +1140,7 @@ class ReverseDCFEngine:
             market_price_effective_at=market_price_effective_at,
             valuation_date_gap_days=valuation_date_gap_days,
             latest_unused_interim_period_end=latest_unused_interim_period_end,
+            interim_freshness_provenance=interim_freshness_provenance,
         )
 
     def _resolve_or_override(
@@ -1107,7 +1221,13 @@ class ReverseDCFEngine:
         market_price_effective_at: Optional[dt.datetime] = None,
         valuation_date_gap_days: Optional[int] = None,
         latest_unused_interim_period_end: Optional[dt.datetime] = None,
+        interim_freshness_provenance: Optional[InterimFreshnessProvenance] = None,
     ) -> ExpectationsGap:
+        if interim_freshness_provenance is None:
+            interim_freshness_provenance = _interim_provenance(
+                InterimFreshnessOutcome.NOT_EVALUATED,
+                f"not evaluated: the evaluation ended with gap_status {gap_status.value} before any interim lookup",
+            )
         self._seq += 1
         gap_id = f"{self._run_id}-gap-{self._seq}"
 
@@ -1194,7 +1314,9 @@ class ReverseDCFEngine:
             market_price_effective_at=market_price_effective_at,
             valuation_date_gap_days=valuation_date_gap_days,
             latest_unused_interim_period_end=latest_unused_interim_period_end,
+            interim_freshness_provenance=interim_freshness_provenance,
         )
+        validate_interim_freshness_provenance(gap, self._metric_observations)
         self._expectations_gaps.add(gap)
         return gap
 

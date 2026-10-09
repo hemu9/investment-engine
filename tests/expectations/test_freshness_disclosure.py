@@ -25,7 +25,11 @@ import unittest
 
 from investment_engine.expectations import GapStatus, ReverseDCFAssumptions, TargetVariable
 from investment_engine.expectations import reverse_dcf
-from investment_engine.expectations.expectations_gap import ExpectationsGap
+from investment_engine.expectations.expectations_gap import (
+    ExpectationsGap,
+    InterimFreshnessOutcome,
+    InterimFreshnessProvenance,
+)
 from investment_engine.point_in_time import market_data
 from investment_engine.point_in_time.data_health import (
     DataHealthCondition,
@@ -74,6 +78,12 @@ def _add_interim(bundle, *, q1=True, q2_shares=True):
     if q2_shares:
         add_metric(bundle, "SQ-2026Q2", "DILUTED_SHARES_OUTSTANDING_QUARTERLY", CO, 99_000_000.0,
                    effective_at=utc(2026, 6, 30), publicly_available_at=utc(2026, 8, 5, 21))
+
+
+def _valuation_view(gap: ExpectationsGap) -> ExpectationsGap:
+    """The gap with only the S0b-7 freshness disclosure blanked: everything the
+    valuation produced."""
+    return dataclasses.replace(gap, latest_unused_interim_period_end=None, interim_freshness_provenance=None)
 
 
 def _evaluate(bundle, *, as_of=CUTOFF, **assumption_overrides) -> ExpectationsGap:
@@ -279,7 +289,7 @@ class T8CompatibilityAndAppendOnlyTests(unittest.TestCase):
         gap = _evaluate(bundle)
         legacy_kwargs = {
             f.name: getattr(gap, f.name) for f in dataclasses.fields(ExpectationsGap)
-            if f.name != "latest_unused_interim_period_end"
+            if f.name not in ("latest_unused_interim_period_end", "interim_freshness_provenance")
         }
         legacy = ExpectationsGap(**legacy_kwargs)
         self.assertIsNone(legacy.latest_unused_interim_period_end)
@@ -289,6 +299,7 @@ class T8CompatibilityAndAppendOnlyTests(unittest.TestCase):
         bundle = _bundle()
         _add_interim(bundle)
         gap = _evaluate(bundle)
+        gap = dataclasses.replace(gap, interim_freshness_provenance=None)  # pre-repair shape: date only
         invalid = {
             "naive datetime": {"latest_unused_interim_period_end": dt.datetime(2026, 6, 30)},
             "no snapshot period-end": {"fundamentals_effective_at": None, "valuation_date_gap_days": None},
@@ -334,7 +345,7 @@ class T9IdenticalValuationTests(unittest.TestCase):
                 _add_interim(with_bundle)
                 with_interim = _evaluate(with_bundle, **assumption_kwargs)
                 self.assertIs(without.gap_status, expected_status)
-                self.assertEqual(dataclasses.replace(with_interim, latest_unused_interim_period_end=None), without)
+                self.assertEqual(_valuation_view(with_interim), _valuation_view(without))
                 if expected_status is GapStatus.SOLVED or expected_status is GapStatus.NO_SOLUTION_BELOW_LOWER_BOUND:
                     self.assertEqual(with_interim.latest_unused_interim_period_end, utc(2026, 6, 30))
 
@@ -344,7 +355,7 @@ class T9IdenticalValuationTests(unittest.TestCase):
         with_bundle = _bundle()
         _add_interim(with_bundle)
         _invalidate_data_health(with_bundle)
-        self.assertEqual(_evaluate(with_bundle), _evaluate(without_bundle))
+        self.assertEqual(_evaluate(with_bundle), _evaluate(without_bundle))  # both NOT_EVALUATED, identical
 
     def test_an_ambiguous_interim_lineage_discloses_unknown_and_changes_nothing_else(self) -> None:
         without = _evaluate(_bundle())
@@ -354,8 +365,210 @@ class T9IdenticalValuationTests(unittest.TestCase):
                        publicly_available_at=utc(2026, 5, 5, 21), claim_id="RQ-LINEAGE")
         with_tie = _evaluate(bundle)
         self.assertIsNone(with_tie.latest_unused_interim_period_end)
-        self.assertEqual(with_tie, without)
+        self.assertIs(with_tie.interim_freshness_provenance.outcome, InterimFreshnessOutcome.REVISION_AMBIGUITY)
+        self.assertEqual(_valuation_view(with_tie), _valuation_view(without))
 
+
+
+def _outcome(gap: ExpectationsGap) -> InterimFreshnessOutcome:
+    return gap.interim_freshness_provenance.outcome
+
+
+def _tie(bundle, prefix: str, metric_id: str, effective_at, publicly_available_at, values=(1.0, 2.0)) -> None:
+    """Two versions of ONE claim lineage with identical public times: a genuine revision tie."""
+    for i, value in enumerate(values):
+        add_metric(bundle, f"{prefix}-{i}", metric_id, CO, value, effective_at=effective_at,
+                   publicly_available_at=publicly_available_at, claim_id=f"{prefix}-LINEAGE")
+
+
+class R1UnusablePeriodDateTests(unittest.TestCase):
+    def test_a_naive_interim_date_records_a_reason_and_leaves_the_valuation_unchanged(self) -> None:
+        without = _evaluate(_bundle())
+        bundle = _bundle()
+        _add_interim(bundle, q1=False)
+        add_metric(bundle, "RQ-NAIVE", "REVENUE_QUARTERLY", CO, 260_000_000.0, effective_at=dt.datetime(2026, 3, 31),
+                   publicly_available_at=utc(2026, 5, 5, 21))
+        gap = _evaluate(bundle)  # previously: TypeError from comparing a naive and an aware datetime
+        self.assertEqual(_valuation_view(gap), _valuation_view(without))
+        self.assertIsNone(gap.latest_unused_interim_period_end)
+        self.assertIs(_outcome(gap), InterimFreshnessOutcome.UNUSABLE_PERIOD_DATE)
+        self.assertEqual(gap.interim_freshness_provenance.affected_metric_ids, ("REVENUE_QUARTERLY",))
+
+
+class R2ScopedCandidateTests(unittest.TestCase):
+    def test_tied_excluded_lineages_do_not_erase_a_valid_newer_interim_period(self) -> None:
+        bundle = _bundle()
+        _add_interim(bundle, q2_shares=False)                                                    # valid: 2026-03-31
+        _tie(bundle, "RQ-OLD", "REVENUE_QUARTERLY", utc(2025, 9, 30), utc(2025, 11, 5, 21))      # older than the snapshot
+        _tie(bundle, "RQ-SAME", "REVENUE_QUARTERLY", FY_END, TEN_K_PUBLIC)                       # same period as the snapshot
+        _tie(bundle, "RQ-FUT", "REVENUE_QUARTERLY", utc(2026, 9, 30), utc(2026, 8, 5, 21))       # period after the cutoff
+        for i in range(2):                                                                       # tied DERIVED lineage
+            bundle["metric_observations"].add(MetricObservation(
+                observation_id=f"RQ-DER-{i}", metric_id="REVENUE_QUARTERLY", company_id=CO,
+                category=MetricValueCategory.DERIVED, reported_value=float(i), effective_at=utc(2026, 3, 31),
+                publicly_available_at=utc(2026, 5, 5, 21), ingested_at=utc(2026, 5, 5, 21),
+                recorded_at=utc(2026, 5, 5, 21), claim_id="RQ-DER-LINEAGE",
+                derivation=DerivationInfo(input_observation_ids=("RQ-2026Q1",), methodology_version="m", formula="f"),
+            ))
+        gap = _evaluate(bundle)
+        self.assertIs(_outcome(gap), InterimFreshnessOutcome.ESTABLISHED)
+        self.assertEqual(gap.latest_unused_interim_period_end, utc(2026, 3, 31))
+        self.assertEqual(gap.interim_freshness_provenance.supporting_observation_ids, ("RQ-2026Q1",))
+
+
+class R3EligibleTieTests(unittest.TestCase):
+    def test_a_genuine_eligible_tie_is_distinguishable_from_missing_evidence(self) -> None:
+        missing = _evaluate(_bundle())
+        bundle = _bundle()
+        _tie(bundle, "RQ-T", "REVENUE_QUARTERLY", utc(2026, 3, 31), utc(2026, 5, 5, 21))
+        tied = _evaluate(bundle)
+        self.assertIs(_outcome(missing), InterimFreshnessOutcome.NO_QUALIFYING_EVIDENCE)
+        self.assertIs(_outcome(tied), InterimFreshnessOutcome.REVISION_AMBIGUITY)
+        self.assertIsNone(tied.latest_unused_interim_period_end)
+        self.assertEqual(tied.interim_freshness_provenance.affected_metric_ids, ("REVENUE_QUARTERLY",))
+        self.assertIn("REVENUE_QUARTERLY", tied.interim_freshness_provenance.error_context)
+        self.assertEqual(_valuation_view(tied), _valuation_view(missing))
+
+
+class R4SupportingIdTests(unittest.TestCase):
+    def test_supporting_ids_resolve_to_every_observation_used_at_the_selected_period(self) -> None:
+        bundle = _bundle()
+        # Two independent, DISAGREEING revenue claims and one share figure at one period:
+        # all are retained, and their agreement is never treated as established.
+        for oid, metric, value in (("RQ-A", "REVENUE_QUARTERLY", 270e6), ("RQ-B", "REVENUE_QUARTERLY", 280e6),
+                                   ("SQ-A", "DILUTED_SHARES_OUTSTANDING_QUARTERLY", 99e6)):
+            add_metric(bundle, oid, metric, CO, value, effective_at=utc(2026, 6, 30), publicly_available_at=utc(2026, 8, 5, 21))
+        _add_interim(bundle, q2_shares=False)  # an older 2026-03-31 figure, not supporting the selected date
+        gap = _evaluate(bundle)
+        provenance = gap.interim_freshness_provenance
+        self.assertEqual(provenance.supporting_observation_ids, ("RQ-A", "RQ-B", "SQ-A"))
+        self.assertEqual(provenance.derivation_rule, "S0B7_LATEST_UNUSED_INTERIM_PERIOD_END")
+        self.assertEqual(provenance.derivation_rule_version, "2")
+        repo = bundle["metric_observations"]
+        for oid in provenance.supporting_observation_ids:
+            self.assertEqual(repo.get(oid).effective_at, gap.latest_unused_interim_period_end)
+        reverse_dcf.validate_interim_freshness_provenance(gap, repo)
+        self.assertNotIn("RQ-A", gap.evidence)
+        self.assertNotIn("RQ-A", str(dict(gap.assumptions)))
+        self.assertNotIn("RQ-A", gap.uncertainty.notes)
+
+    def test_references_are_validated_against_the_real_observations(self) -> None:
+        bundle = _bundle()
+        _add_interim(bundle)
+        gap = _evaluate(bundle)
+        repo = bundle["metric_observations"]
+        add_metric(bundle, "OTHER-CO", "DILUTED_SHARES_OUTSTANDING_QUARTERLY", "OTHERCO", 1.0,
+                   effective_at=utc(2026, 6, 30), publicly_available_at=utc(2026, 8, 5, 21))
+        add_metric(bundle, "LATE", "DILUTED_SHARES_OUTSTANDING_QUARTERLY", CO, 1.0,
+                   effective_at=utc(2026, 6, 30), publicly_available_at=utc(2026, 9, 3))
+        repo.add(MetricObservation(
+            observation_id="SQ-DERIVED", metric_id="DILUTED_SHARES_OUTSTANDING_QUARTERLY", company_id=CO,
+            category=MetricValueCategory.DERIVED, reported_value=1.0, effective_at=utc(2026, 6, 30),
+            publicly_available_at=utc(2026, 8, 5, 21), ingested_at=utc(2026, 8, 5, 21), recorded_at=utc(2026, 8, 5, 21),
+            derivation=DerivationInfo(input_observation_ids=("SQ-2026Q2",), methodology_version="m", formula="f"),
+        ))
+        bad_refs = {"missing": "NOPE", "other company": "OTHER-CO", "not an interim metric": "SH", "DERIVED": "SQ-DERIVED",
+                    "other period": "RQ-2026Q1", "public after as_of": "LATE", "balance-sheet instant": "ND"}
+        for name, oid in bad_refs.items():
+            with self.subTest(name):
+                tampered = dataclasses.replace(gap, interim_freshness_provenance=dataclasses.replace(
+                    gap.interim_freshness_provenance, supporting_observation_ids=(oid,)))
+                with self.assertRaises(ValueError):
+                    reverse_dcf.validate_interim_freshness_provenance(tampered, repo)
+
+
+class R5ImmutableRecordTests(unittest.TestCase):
+    def test_a_later_backfill_changes_a_new_evaluation_but_never_the_recorded_one(self) -> None:
+        bundle = _bundle()
+        _add_interim(bundle, q2_shares=False)
+        first = _evaluate(bundle)
+        self.assertEqual(first.latest_unused_interim_period_end, utc(2026, 3, 31))
+        # Public before the cutoff, backfilled into the repository afterwards.
+        add_metric(bundle, "SQ-BACKFILL", "DILUTED_SHARES_OUTSTANDING_QUARTERLY", CO, 99e6, effective_at=utc(2026, 6, 30),
+                   publicly_available_at=utc(2026, 8, 5, 21), ingested_at=utc(2026, 12, 1), recorded_at=utc(2026, 12, 1))
+        second = _evaluate(bundle)
+        self.assertEqual(second.latest_unused_interim_period_end, utc(2026, 6, 30))
+        self.assertEqual(second.interim_freshness_provenance.supporting_observation_ids, ("SQ-BACKFILL",))
+        stored = bundle["expectations_gaps"].get(first.expectations_gap_id)
+        self.assertIs(stored, first)
+        self.assertEqual(stored.latest_unused_interim_period_end, utc(2026, 3, 31))
+        self.assertEqual(stored.interim_freshness_provenance.supporting_observation_ids, ("RQ-2026Q1",))
+        with self.assertRaises(dataclasses.FrozenInstanceError):
+            stored.interim_freshness_provenance.supporting_observation_ids = ()  # type: ignore[misc]
+
+
+class R6FutureEvidenceTests(unittest.TestCase):
+    def test_future_evidence_affects_neither_the_date_nor_the_diagnostic(self) -> None:
+        baseline_bundle = _bundle()
+        _add_interim(baseline_bundle, q2_shares=False)
+        baseline = _evaluate(baseline_bundle)
+        bundle = _bundle()
+        _add_interim(bundle, q2_shares=False)
+        after_cutoff = utc(2026, 9, 3, 21)
+        _tie(bundle, "RQ-FUTURE-TIE", "REVENUE_QUARTERLY", utc(2026, 6, 30), after_cutoff)                    # future tie
+        add_metric(bundle, "RQ-FUTURE-NAIVE", "REVENUE_QUARTERLY", CO, 1.0, effective_at=dt.datetime(2026, 6, 30),
+                   publicly_available_at=after_cutoff)                                                        # future unusable date
+        add_metric(bundle, "SQ-FUTURE", "DILUTED_SHARES_OUTSTANDING_QUARTERLY", CO, 1.0, effective_at=utc(2026, 6, 30),
+                   publicly_available_at=after_cutoff)                                                        # future newer period
+        # A later version of an eligible lineage, published after the cutoff, creating a tie only after it.
+        _tie(bundle, "RQ-LATER-REV", "REVENUE_QUARTERLY", utc(2026, 3, 31), after_cutoff)
+        gap = _evaluate(bundle)
+        self.assertEqual(gap.interim_freshness_provenance, baseline.interim_freshness_provenance)
+        self.assertEqual(gap.latest_unused_interim_period_end, utc(2026, 3, 31))
+
+
+class R7LegacyRecordTests(unittest.TestCase):
+    def test_legacy_records_stay_readable_without_invented_provenance(self) -> None:
+        bundle = _bundle()
+        _add_interim(bundle)
+        gap = _evaluate(bundle)
+        pre_s0b7 = ExpectationsGap(**{f.name: getattr(gap, f.name) for f in dataclasses.fields(ExpectationsGap)
+                                      if f.name not in ("latest_unused_interim_period_end", "interim_freshness_provenance")})
+        pre_repair = dataclasses.replace(gap, interim_freshness_provenance=None)  # date recorded, provenance not captured
+        for legacy in (pre_s0b7, pre_repair):
+            self.assertIsNone(legacy.interim_freshness_provenance)
+            reverse_dcf.validate_interim_freshness_provenance(legacy, bundle["metric_observations"])  # nothing to check
+        self.assertEqual(pre_repair.latest_unused_interim_period_end, utc(2026, 6, 30))
+
+
+class R8ValuationUnchangedTests(unittest.TestCase):
+    def test_existing_valuation_input_ambiguity_still_raises(self) -> None:
+        from investment_engine.point_in_time.errors import AmbiguousRevisionError
+        bundle = _bundle(revenue=())
+        _tie(bundle, "REV-T", "REVENUE", FY_END, TEN_K_PUBLIC, values=(1e9, 1.1e9))
+        with self.assertRaises(AmbiguousRevisionError):
+            _evaluate(bundle)
+
+    def test_every_gap_records_why_no_lookup_ran(self) -> None:
+        cases = {
+            "override": (_bundle(), dict(revenue_override=1e9)),
+            "blocked": (_bundle(net_debt=False), dict()),
+        }
+        for name, (bundle, overrides) in cases.items():
+            with self.subTest(name):
+                _add_interim(bundle)
+                gap = _evaluate(bundle, **overrides)
+                self.assertIs(_outcome(gap), InterimFreshnessOutcome.NOT_EVALUATED)
+                self.assertIsNone(gap.latest_unused_interim_period_end)
+
+    def test_provenance_invariants(self) -> None:
+        rule = dict(derivation_rule="R", derivation_rule_version="2")
+        invalid = [
+            dict(outcome=InterimFreshnessOutcome.ESTABLISHED, reason="r", **rule),
+            dict(outcome=InterimFreshnessOutcome.NO_QUALIFYING_EVIDENCE, reason="r", supporting_observation_ids=("X",), **rule),
+            dict(outcome=InterimFreshnessOutcome.REVISION_AMBIGUITY, reason="r", **rule),
+            dict(outcome=InterimFreshnessOutcome.UNUSABLE_PERIOD_DATE, reason="r", affected_metric_ids=("M",),
+                 error_context="x", **rule),
+            dict(outcome=InterimFreshnessOutcome.ESTABLISHED, reason="r", supporting_observation_ids=("X", "X"), **rule),
+            dict(outcome=InterimFreshnessOutcome.NOT_EVALUATED, reason=" ", **rule),
+        ]
+        for kwargs in invalid:
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    InterimFreshnessProvenance(**kwargs)
+        gap = _evaluate(_bundle())
+        with self.assertRaises(ValueError):  # a date with a non-ESTABLISHED provenance
+            dataclasses.replace(gap, latest_unused_interim_period_end=utc(2026, 6, 30))
 
 def _invalidate_data_health(bundle) -> None:
     bundle["data_health"].add(DataHealthRun(

@@ -382,24 +382,34 @@ It is an explicit authorization for that one field. It is **not** a reading that
 
 It does **not** approve any other proposal in `docs/S0_DECISION_REQUEST.md` (Q1–Q7, draft PR #21). Those decisions remain open, TTM valuation remains disabled, and S1–S8 remain gated.
 
-**What S0b-7 adds.** Metadata only. It sits on `ExpectationsGap`, produced by `ReverseDCFEngine`, in a draft PR stacked on PR #15.
+**Repair authorization (owner, 2026-10-09, same day).** The owner approved one further optional, immutable field, `ExpectationsGap.interim_freshness_provenance`. Its sole purpose is to repair S0b-7's auditability. It is a narrow extension of the one-field authorization above. It authorizes no generic audit framework, no new tables, no investment threshold and no other Q1–Q7 proposal. The owner also authorized a narrow read-only repository query for candidate scoping, which must reuse the shared temporal resolver.
 
-- **`latest_unused_interim_period_end`** is the latest period-end strictly later than the snapshot (`fundamentals_effective_at`) and no later than `as_of_time`. It comes from a FACT `REVENUE_QUARTERLY` or `DILUTED_SHARES_OUTSTANDING_QUARTERLY` observation (the approved quarter-only classification) that is public under `RESEARCH_AS_OF(as_of_time)`.
-  - It is populated only when every input resolved, and only when the snapshot period came from reported (not overridden) revenue and diluted shares.
-  - `None` means not established, never "no newer filing exists".
-- **`market_price_age_days`** is a derived, never-persisted property: whole UTC calendar days from the price's trading date (stored as 00:00 UTC) to `as_of_time`. It is distinct from `valuation_date_gap_days`.
-- **What does not change:** no threshold, eligibility rule, ranking, alert, refusal or influence-state change. Inputs, solves, sensitivities, conflict handling and `gap_status` are unchanged. Every non-S0b-7 field was verified identical against PR #15's code across 26 scenario evaluations.
+**What S0b-7 adds.** Metadata only, on `ExpectationsGap`, produced by `ReverseDCFEngine`, in draft PR #22 stacked on PR #15.
+
+- **`latest_unused_interim_period_end`.**
+  - **Meaning:** the latest period-end strictly later than the snapshot (`fundamentals_effective_at`) and no later than `as_of_time`. It comes from a FACT `REVENUE_QUARTERLY` or `DILUTED_SHARES_OUTSTANDING_QUARTERLY` observation, the approved quarter-only classification, that is public under `RESEARCH_AS_OF(as_of_time)`.
+  - **Scoping:** candidates are restricted to eligible lineages before revision resolution, by company, interim metric, FACT, and a timezone-aware date inside the window. This uses `MetricObservationRepository.research_as_of_period_window`, which reuses the shared resolver unchanged. A tied historical, future-period or DERIVED lineage therefore cannot erase the disclosure.
+  - **`None`** means "not established", never "no newer filing exists".
+- **`interim_freshness_provenance`.** The evidence anchor for that disclosure, kept apart from `evidence`, `assumptions` and solver diagnostics. It records:
+  - **Outcome:** `ESTABLISHED`, `NO_QUALIFYING_EVIDENCE`, `NOT_EVALUATED`, `UNUSABLE_PERIOD_DATE` (an interim date that is not a timezone-aware datetime; no timezone is guessed) or `REVISION_AMBIGUITY` (a tie among eligible candidates; no winner is chosen).
+  - **Context:** the reason, the derivation rule and version (`S0B7_LATEST_UNUSED_INTERIM_PERIOD_END`, v2), and the affected metrics. For an ambiguity it also keeps the resolver's message, verbatim and never parsed.
+  - **Supporting observations:** all of them at the selected period. Their values are not compared, and they are not independent corroboration.
+  - **Checks:** `validate_interim_freshness_provenance` checks every reference against the real observation (company, interim metric, FACT, exact period, public by `as_of_time`) before a gap is stored. Every gap the engine stores now carries provenance; early returns and overrides record `NOT_EVALUATED` with a reason.
+- **`market_price_age_days`.** A derived, never-persisted property: whole UTC calendar days from the trading date (stored as 00:00 UTC) to `as_of_time`. It is distinct from `valuation_date_gap_days`.
+- **What does not change:** no threshold, eligibility rule, ranking, alert, refusal or influence-state change. Inputs, valuation evidence, solves, sensitivities, conflict handling, `gap_status` and the existing valuation-input exceptions are unchanged. Every valuation field was verified byte-identical against PR #15's code and against the previous S0b-7 commit, across 26 scenario evaluations.
+
+**Reproducibility, stated accurately.** The provenance is an *evidence anchor* for the recorded disclosure, not a complete replay of the repository.
+- **What it lets you do:** resolve the exact observations behind an `ESTABLISHED` date with `get()`.
+- **What it does not do:** rerunning `research_as_of` later does **not** reconstruct the original evaluation. Evidence that was public before `as_of_time` but backfilled afterwards can change a new evaluation's result. The stored date and provenance are immutable and never rewritten.
+- **Records without provenance:** a record without `interim_freshness_provenance` was made before this repair. Its provenance was not captured, and it is never populated retrospectively from a fresh query.
 
 **Remaining limitations:**
-- **No supporting-observation ids are stored** (only one field was authorized).
-  - The supporting evidence is reproducible as `research_as_of(m, company_id, as_of_time)` for the two interim metrics at that period-end.
-  - A later re-derivation can differ if evidence public before `as_of_time` is backfilled after the evaluation. The stored value is never rewritten.
-- **No availability envelope.** Metric observations carry none (§81.4/§9.1 are not implemented for them). Conservatism therefore rests on producers setting `publicly_available_at` to the latest plausible time.
+- **No availability envelope.** Metric observations carry none (§81.4/§9.1 are not implemented for them). Conservatism rests on producers setting `publicly_available_at` to the latest plausible time.
 - **UTC convention for price age.** The convention follows the existing UTC-midnight trading-date representation. It can count one more day than the exchange-local date for evaluations between 00:00 UTC and local midnight.
-- **Limited interim evidence.** It covers quarter-only figures only. Filers reporting only year-to-date figures, or quarters outside the approved 89–92-day window, yield `None`. The year-to-date metrics of PR #19 are not used, since that PR is unmerged and not included here.
-- **An ambiguous revision tie in an interim lineage yields `None`.** This avoids adding a failure to an otherwise-successful evaluation, and the tie is never resolved. Ties in valuation inputs still propagate.
-- **No price age on blocked evaluations.** Blocked (early-return) evaluations do not record `market_price_effective_at`, as before, so they disclose no price age.
-- **Reconciliation pending.** This subsection must be reconciled with PR #14's §10 reconciliation when both merge.
+- **Limited interim evidence.** It covers quarter-only figures only. Filers reporting only year-to-date figures, or quarters outside the approved 89–92-day window, yield `NO_QUALIFYING_EVIDENCE`. The year-to-date metrics of PR #19 are not used.
+- **Early returns record no price date.** Blocked (early-return) evaluations record no `market_price_effective_at`, as before, so they disclose no price age. Their interim provenance is `NOT_EVALUATED`.
+- **Precedence across metrics.** If any interim metric has an eligible revision tie, the date is unknown (`REVISION_AMBIGUITY`) even when another metric has a later period. An unusable interim date in a FACT lineage public by `as_of_time` likewise leaves the date unknown, whatever its period, because it cannot be compared.
+- **Reconciliation pending.** This subsection must be reconciled with PR #14's §10 reconciliation. A textually clean trial merge does not show semantic compatibility.
 
 ### Historical Phase 0 prerequisite note
 

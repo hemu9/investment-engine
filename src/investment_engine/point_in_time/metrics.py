@@ -66,6 +66,7 @@ from investment_engine.point_in_time.temporal import (
     AppendOnlyStore,
     AsOfMode,
     require_dependent_not_before_dependency,
+    require_timezone_aware,
     validate_temporal_fields,
 )
 
@@ -274,6 +275,33 @@ class MetricObservationRepository(ABC):
         self, metric_id: str, company_id: str, as_of: dt.datetime
     ) -> tuple[MetricObservation, ...]: ...
 
+    @abstractmethod
+    def research_as_of_period_window(
+        self, metric_id: str, company_id: str, as_of: dt.datetime, *, category: "MetricValueCategory",
+        after: dt.datetime, not_after: dt.datetime,
+    ) -> tuple[MetricObservation, ...]:
+        """S0b-7 read-only scoped query: `research_as_of`, restricted BEFORE
+        revision resolution to whole lineages of (metric_id, company_id,
+        category) whose `effective_at` is a timezone-aware datetime with
+        `after < effective_at <= not_after`. Every scope field is part of the
+        lineage key, so whole lineages are selected or excluded, never single
+        versions; resolution is the shared temporal resolver under
+        RESEARCH_AS_OF, unchanged. A revision tie inside the scope still
+        raises AmbiguousRevisionError; one outside it cannot block this query."""
+
+    @abstractmethod
+    def research_as_of_unusable_period_dates(
+        self, metric_id: str, company_id: str, as_of: dt.datetime, *, category: "MetricValueCategory",
+    ) -> tuple[MetricObservation, ...]:
+        """S0b-7 read-only scoped query: the RESEARCH_AS_OF-visible lineages of
+        (metric_id, company_id, category) whose `effective_at` is not a
+        timezone-aware datetime, so cannot be compared with any period window.
+        Same whole-lineage scoping and shared resolver as above."""
+
+
+def _is_usable_period_date(value: Any) -> bool:
+    return isinstance(value, dt.datetime) and value.tzinfo is not None and value.utcoffset() is not None
+
 
 class InMemoryMetricObservationRepository(MetricObservationRepository):
     """Keyed by (metric_id, company_id, effective_at, category, claim_id):
@@ -410,3 +438,29 @@ class InMemoryMetricObservationRepository(MetricObservationRepository):
         self, metric_id: str, company_id: str, as_of: dt.datetime
     ) -> tuple[MetricObservation, ...]:
         return self._for(metric_id, company_id, as_of, AsOfMode.OPERATIONAL_REPLAY)
+
+    def research_as_of_period_window(
+        self, metric_id: str, company_id: str, as_of: dt.datetime, *, category: "MetricValueCategory",
+        after: dt.datetime, not_after: dt.datetime,
+    ) -> tuple[MetricObservation, ...]:
+        require_timezone_aware("after", after)
+        require_timezone_aware("not_after", not_after)
+        return tuple(self._store.as_of_matching(
+            as_of, AsOfMode.RESEARCH,
+            lambda o: (
+                o.metric_id == metric_id and o.company_id == company_id and o.category is category  # type: ignore[attr-defined]
+                and _is_usable_period_date(o.effective_at)  # type: ignore[attr-defined]
+                and after < o.effective_at <= not_after  # type: ignore[attr-defined]
+            ),
+        ))
+
+    def research_as_of_unusable_period_dates(
+        self, metric_id: str, company_id: str, as_of: dt.datetime, *, category: "MetricValueCategory",
+    ) -> tuple[MetricObservation, ...]:
+        return tuple(self._store.as_of_matching(
+            as_of, AsOfMode.RESEARCH,
+            lambda o: (
+                o.metric_id == metric_id and o.company_id == company_id and o.category is category  # type: ignore[attr-defined]
+                and not _is_usable_period_date(o.effective_at)  # type: ignore[attr-defined]
+            ),
+        ))
