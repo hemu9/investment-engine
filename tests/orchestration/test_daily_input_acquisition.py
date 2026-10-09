@@ -46,11 +46,9 @@ from tests.orchestration.fixtures import (
 from tests.point_in_time.test_market_data import (
     REAL_ACCEPTED_AT,
     REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE,
+    REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
+    REAL_SMG_REVENUES_STALE_RESPONSE,
 )
-# REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE/REAL_SMG_REVENUES_STALE_RESPONSE are
-# NOT imported at module level: they don't exist on this branch's test_market_data.py
-# (added by the excluded f1fd472c). Case5RestatementTests below is skipped and imports
-# them locally so this module still collects cleanly for everything else.
 
 _MERCK_CIK = 310158
 _SMG_CIK = 825542
@@ -247,26 +245,12 @@ class Case4DuplicateFilingTests(unittest.TestCase):
 
 
 class Case5RestatementTests(unittest.TestCase):
-    @unittest.skip(
-        "Depends on f1fd472c's family-based REVENUE_CONCEPTS resolution "
-        "(removing _pick_concept's first-match behavior), which is excluded "
-        "from this integration (unrelated valuation-lineage commit). "
-        "market_data.py::_pick_concept on this branch is still first-match, "
-        "so this test's own len(all_revenue) == 2 assertion cannot pass -- "
-        "confirmed empirically, not assumed. Pending a separate owner "
-        "decision (skip-and-defer vs. narrowly authorizing this one piece "
-        "of f1fd472c's logic vs. something else); tracked separately, not "
-        "resolved here."
-    )
     def test_a_fresher_concept_is_represented_without_rewriting_the_stale_one(self) -> None:
         """Scotts Miracle-Gro's real stale `Revenues` tag (nothing since
         FY2015) and real current `RevenueFromContractWithCustomerExcludingAssessedTax`
         tag (FY2025) -- both real, both stored with their own real
-        publicly_available_at, neither mutated to reflect the other."""
-        from tests.point_in_time.test_market_data import (
-            REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
-            REAL_SMG_REVENUES_STALE_RESPONSE,
-        )
+        publicly_available_at, neither mutated to reflect the other. Un-skipped
+        by S0b-4 (revenue concept families, owner decisions D13/U9)."""
         bundle = new_daily_engine_bundle()
         build_grounded_thesis_version(
             bundle, "TV-1", grounding_metric_id="REVENUE", grounding_change_family=ChangeFamily.DEMAND,
