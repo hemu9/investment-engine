@@ -5,8 +5,15 @@ future scheduled workflow can call once to get today's research agenda.
 assumed).** Re-read docs/ENGINE_SPEC.md §82.9/§82.10 (Attention
 architectural boundaries: "no new persisted schema, learned model, or
 scoring formula") and §31 (Research Queue: candidate/next_question/
-why_question_matters/evidence_needed/research_cost/decision_impact,
-unimplemented anywhere in this codebase -- confirmed by direct search).
+why_question_matters/evidence_needed/research_cost/decision_impact).
+At the time this was first verified, no §31 implementation existed. One
+now does, but only narrowly: `thesis_watch.research_queue` is a purely
+derived producer scoped to three already-approved structural sources (see
+"Relationship to §31 Research Queue" below). Broader §31 capabilities --
+persisted queue state, a closure policy of its own, priority weighting,
+and any research-cost or decision-impact vocabulary or scoring -- remain
+unimplemented; scoring and learned allocation are also unauthorized
+(§82.9-82.10).
 Conclusion: `attention_queue()`'s existing ordering (recency only within
 each unranked semantic section, with a stable, non-semantic `signal_id`
 tiebreak for identical timestamps; severity and decision linkage are never

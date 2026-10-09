@@ -340,11 +340,23 @@ This section was reconciled against the shipped code and `master`'s merge histor
   - there is no cross-input period coherence in `ReverseDCFEngine`;
   - revenue concept resolution is first-match.
 
-  Fixes from the `expectations-gap/*` lineage were deliberately excluded by PR #2 ("deferred for separate consideration"). The owner has now authorized re-review and small re-landing (`methodology_v2.5` RFC, D13; slice S0b). The 2 skipped tests on `master` (SMG) depend on the revenue concept-family part.
+  Fixes from the `expectations-gap/*` lineage were deliberately excluded by PR #2 ("deferred for separate consideration"). The owner has now authorized re-review and small re-landing (`methodology_v2.5` RFC, D13, within U9's limits; slice S0b). The 2 skipped tests on `master` (SMG) depend on the revenue concept-family part. Corrections now exist on draft branches (below), but none is merged, so every defect listed here is still `master` behaviour.
+
+**IMPLEMENTED ON DRAFT BRANCHES, NOT MERGED** — reviewable branch work only. None of it is `master` behaviour until its PR merges, and no PR is merged automatically:
+
+| Slice | Draft PR (head) | What the branch implements | Authority |
+|---|---|---|---|
+| S0b part 1 (S0b-1/2, with staleness and conflict detection) | #15 (`5013515`) | Diluted vs basic share semantics and period routing; one coherent accounting-period snapshot for `ReverseDCFEngine`'s fundamentals | D13, within U9 |
+| S0b-4 revenue concept families | #16 (`38fba9b`), on #15 | Revenue concept families; un-skips the 2 SMG tests | D13, within U9 |
+| S0b-5 debt and net-debt mapping | #17 (`e063106`), on #16 | Expanded debt-component and net-debt mapping | D13, within U9 |
+| S0b-6 TTM construction | #19 (`d0e68ba`), on #17 | **Construction only:** `REVENUE_TTM` as DERIVED (FY − prior comparable YTD + current YTD) with compatibility checks. TTM *valuation* is refused by a guard and remains disabled; enabling it requires the complete checklist in `docs/S0_DECISION_REQUEST.md` §3 (draft PR #21), not a threshold alone. | D13 and U6 (construction) |
+| S0b-7 freshness disclosure, and its repair | #22 (`7d41419`), on #15 | Freshness metadata on `ExpectationsGap` (two narrowly authorized optional fields and a derived price-age property); no threshold, refusal or influence change. See §10.6. | The two owner approvals of 2026-10-09 (§10.6) |
+
+**Not implemented — S0b-3 restatement continuity (U8).** Pending owner decision Q1 (`docs/S0_DECISION_REQUEST.md` §1, draft PR #21; the RFC proposal in draft PR #18). Until Q1 is decided, conflicting claims stay preserved, as the shared temporal resolver already does. No option, including Option D, has been adopted, and S0b-3 is not complete.
 
 **PLANNED / DEFERRED / GATED:**
 
-- **`methodology_v2.5` (quality-first capital allocation)** — approved with amendments 2026-10-08 (RFC Revision 3; D1–D18 and U1–U9; draft PR #13). Its new components are all **gated**, not implemented: `QualityAssessment`, `ForwardReturnUnderwriting`, lane assignment, `OpportunitySetSnapshot`/`AllocationComparison` (this authorizes §43 Opportunity Cost), the valuation-review attention channel, and `SizingGuidance` (a rule-based advisory envelope, explicitly not optimization). **Authorized now:** S0a (this reconciliation); S0b (data-layer correctness; part 1 is draft PR #15, and the remaining slices follow as separate PRs); and the `v2.5` canonicalization PR (U5). S1–S8 wait until the foundational data defects are resolved, the specification is internally consistent (including the RFC's K10–K12 accounting-basis items), and the applicable stage authorization is confirmed. No new output may leave `SHADOW_ONLY`.
+- **`methodology_v2.5` (quality-first capital allocation)** — approved with amendments 2026-10-08 (RFC Revision 3; D1–D18 and U1–U9; draft PR #13). Its new components are all **gated**, not implemented: `QualityAssessment`, `ForwardReturnUnderwriting`, lane assignment, `OpportunitySetSnapshot`/`AllocationComparison` (this authorizes §43 Opportunity Cost), the valuation-review attention channel, and `SizingGuidance` (a rule-based advisory envelope, explicitly not optimization). **Authorized now:** S0a (this reconciliation, D18); S0b (financial-data normalization under D13, within U9's limits; branch status in the table above); and the `v2.5` canonicalization PR (U5, draft PR #20). S0c and S0d are planned but not yet authorized (§10.4). S1–S8 wait until the foundational data defects are resolved, the specification is internally consistent (including the RFC's K10–K12 accounting-basis items), and the applicable stage authorization is confirmed. No new output may leave `SHADOW_ONLY`.
 - **Specialist Routing (§32)** — mechanism undecided (ambiguity #9).
 - **Portfolio Risk's DERIVED half (§44)** — `driver_clusters`/`risk_state`/loss estimates. `v2.5` approves only the advisory sizing envelope and lane diagnostics (gated); the rest remains unauthorized.
 - **Cross-Company Causal Graph (§45)** — blocked on the `company_relationships` category decision (ambiguity #18) plus its own methodology RFC.
@@ -374,17 +386,16 @@ The six-domain classification (Discovery & Attention → Evidence & Research →
 **CURRENT:** everything in §10.2's SHIPPED table.
 
 **NEXT (authorized):**
-- **S0b — financial-data normalization**, as small reviewable PRs:
-  - **Part 1 (draft PR #15):** diluted vs basic share semantics; coherent accounting-period snapshots; staleness and conflicting-evidence detection for the reverse DCF's inputs.
-  - **Remaining slices, in the owner's order:**
-    1. revenue concept families (un-skipping the 2 SMG tests);
-    2. expanded debt and net-debt mapping;
-    3. restatement continuity, under strict claim identity (U8);
-    4. optional TTM for compatible flow metrics, with a labelled share-denominator proxy (U6).
-- **S0c — data sources:** Treasury yields, benchmark total return, liquidity.
-- **S0d — quality-concept ingestion.**
+- **S0b — financial-data normalization**, as small reviewable PRs, in the owner's order. Branch work is draft and unmerged (§10.2):
+  - **Part 1 (draft PR #15):** diluted vs basic share semantics; coherent accounting-period snapshots; staleness and conflicting-evidence detection for the reverse DCF's inputs. Authority: D13, within U9.
+  - **Revenue concept families (draft PR #16)** and **expanded debt and net-debt mapping (draft PR #17).** Authority: D13, within U9.
+  - **Restatement continuity (S0b-3), under U8 — pending Q1.** U8's continuity rule is approved. What remains unresolved under Q1 is its representation, the temporal and schema consequences of that representation, and what counts as adequate evidence of amendment, restatement or comparative revision. Conflicts stay preserved meanwhile; no option is adopted and S0b-3 is not complete.
+  - **TTM for compatible flow metrics (draft PR #19): construction only.** Authority: D13 and U6. TTM valuation, including U6's labelled share-denominator proxy, is not implemented and stays disabled; enabling it requires the complete checklist in `docs/S0_DECISION_REQUEST.md` §3.
+  - **S0b-7 freshness disclosure and its repair (draft PR #22).** Authority: the two owner approvals of 2026-10-09 (§10.6). Metadata only.
 
-All of these are data-layer work. They introduce no investment methodology beyond what D13 approved.
+**PLANNED, IMPLEMENTATION NOT YET AUTHORIZED** (the RFC authorizes only S0a, S0b and canonicalization now; their approved requirements stand and are not changed here):
+- **S0c — data sources:** authoritative Treasury data; a documented point-in-time total-return benchmark; observed liquidity; Yahoo kept temporarily with its limitations recorded; no fabricated availability (D14).
+- **S0d — quality-concept ingestion**, needed before quality assessment runs on real companies.
 
 **GATED** (`methodology_v2.5` S1–S8; see the RFC's dependency map): quality assessment, forward-return underwriting, lanes, opportunity-cost comparison, the valuation-review channel, sizing guidance, the first four-way demonstration, evaluation and promotion. None may begin before the S0 gate.
 
@@ -409,11 +420,63 @@ The previous recommendation here — the `ThesisWatchEvaluation` schema/evaluato
 
 It reproduces the live-experiment failure modes as tests before fixing them.
 
-The recommended next step after it is the remaining S0b slices, in the order above, each as its own reviewable PR. All are authorized (D13, U6–U9), need no new investment methodology, and are prerequisites for every forward-return component in `methodology_v2.5`.
+The S0b work after it is drafted as separate reviewable PRs (§10.2, §10.4), all unmerged. The authorities are specific: D13 within U9 for the normalization slices, D13 and U6 for TTM construction, and the two owner approvals of 2026-10-09 for freshness metadata and its repair (§10.6). Restatement continuity awaits Q1, and TTM valuation awaits the §3 checklist of `docs/S0_DECISION_REQUEST.md`. Q1–Q7 remain open in that decision request, except the factual, pre-merge subset of Q7 the owner approved on 2026-10-09 (§10.6). These slices are prerequisites for every forward-return component in `methodology_v2.5`; S1–S8 remain gated.
 
 ### Historical Phase 0 prerequisite note
 
 §79 required six documents before the original Phase 0.5/1 implementation: `current_system_audit.md`, `target_architecture.md`, `migration_plan.md`, `data_model.md`, `open_source_policy.md`, and `security.md`. They now exist and have been used as the design baseline. The original statement that all six remained outstanding is retained only as historical context and is no longer a current blocker.
+
+### 10.6 S0b-7 freshness disclosure (owner authorization 2026-10-09)
+
+**Authorization, exactly as given.** On 2026-10-09 the owner approved S0b-7 freshness disclosure only. That approval includes exactly one schema addition: the optional field `ExpectationsGap.latest_unused_interim_period_end: Optional[datetime] = None`.
+
+It is an explicit authorization for that one field. It is **not** a reading that D13 generally authorizes new persisted fields.
+
+It does **not** approve any other proposal in `docs/S0_DECISION_REQUEST.md` (Q1–Q7, draft PR #21). Those decisions remain open, TTM valuation remains disabled, and S1–S8 remain gated.
+
+**Repair authorization (owner, 2026-10-09, same day).** The owner approved one further optional, immutable field, `ExpectationsGap.interim_freshness_provenance`. Its sole purpose is to repair S0b-7's auditability. It is a narrow extension of the one-field authorization above. It authorizes no generic audit framework, no new tables, no investment threshold and no other Q1–Q7 proposal. The owner also authorized, *if necessary*, a narrow read-only repository query supporting candidate scoping, which must reuse the shared temporal resolver and must not inspect private storage, parse exception text into structured evidence, add a second supersession algorithm or change either point-in-time mode's rules. Two such read-only queries were implemented on `MetricObservationRepository`: `research_as_of_period_window` and `research_as_of_unusable_period_dates`. Both pass a key-field-only predicate to the store's existing `as_of_matching`, so revision resolution stays with the shared resolver.
+
+**What S0b-7 adds.** Metadata only, on `ExpectationsGap`, produced by `ReverseDCFEngine`, in draft PR #22 stacked on PR #15.
+
+- **`latest_unused_interim_period_end`.**
+  - **Meaning:** the latest period-end strictly later than the snapshot (`fundamentals_effective_at`) and no later than `as_of_time`. It comes from a FACT `REVENUE_QUARTERLY` or `DILUTED_SHARES_OUTSTANDING_QUARTERLY` observation, the approved quarter-only classification, that is public under `RESEARCH_AS_OF(as_of_time)`.
+  - **Scoping:** candidates are restricted to eligible lineages before revision resolution, by company, interim metric, FACT, and a timezone-aware date inside the window. This uses `MetricObservationRepository.research_as_of_period_window`, which reuses the shared resolver unchanged. A tied historical, future-period or DERIVED lineage therefore cannot erase the disclosure.
+  - **`None`** means "not established", never "no newer filing exists".
+- **`interim_freshness_provenance`.** The evidence anchor for that disclosure, kept apart from `evidence`, `assumptions` and solver diagnostics. It records:
+  - **Outcome:** `ESTABLISHED`, `NO_QUALIFYING_EVIDENCE`, `NOT_EVALUATED`, `UNUSABLE_PERIOD_DATE` (an interim date that is not a timezone-aware datetime, found with `research_as_of_unusable_period_dates`; no timezone is guessed) or `REVISION_AMBIGUITY` (a tie among eligible candidates; no winner is chosen).
+  - **Context:** the reason, the derivation rule and version (`S0B7_LATEST_UNUSED_INTERIM_PERIOD_END`, v2), and the affected metrics. For an ambiguity it also keeps the resolver's message, verbatim and never parsed.
+  - **Supporting observations:** all of them at the selected period. Their values are not compared, and they are not independent corroboration.
+  - **Checks:** `validate_interim_freshness_provenance` checks every reference against the real observation (company, interim metric, FACT, exact period, public by `as_of_time`) before a gap is stored. Every gap the engine stores now carries provenance; early returns and overrides record `NOT_EVALUATED` with a reason.
+- **`market_price_age_days`.** A derived, never-persisted property: whole UTC calendar days from the trading date (stored as 00:00 UTC) to `as_of_time`. It is distinct from `valuation_date_gap_days`.
+- **What does not change:** no threshold, eligibility rule, ranking, alert, refusal or influence-state change. Inputs, valuation evidence, solves, sensitivities, conflict handling, `gap_status` and the existing valuation-input exceptions are unchanged. Every valuation field was verified byte-identical against PR #15's code and against the previous S0b-7 commit, across 26 scenario evaluations.
+
+**Reproducibility, stated accurately.** The provenance is an *evidence anchor* for the recorded disclosure, not a complete replay of the repository.
+- **What it lets you do:** resolve the exact observations behind an `ESTABLISHED` date with `get()`.
+- **What it does not do:** rerunning `research_as_of` later does **not** reconstruct the original evaluation. Evidence that was public before `as_of_time` but backfilled afterwards can change a new evaluation's result. The stored date and provenance are immutable and never rewritten.
+- **Records without provenance:** a record without `interim_freshness_provenance` was made before this repair. Its provenance was not captured, and it is never populated retrospectively from a fresh query.
+
+**Remaining limitations:**
+- **No availability envelope.** Metric observations carry none (§81.4/§9.1 are not implemented for them). Conservatism rests on producers setting `publicly_available_at` to the latest plausible time.
+- **UTC convention for price age.** The convention follows the existing UTC-midnight trading-date representation. It can count one more day than the exchange-local date for evaluations between 00:00 UTC and local midnight.
+- **Limited interim evidence.** It covers quarter-only figures only. Filers reporting only year-to-date figures, or quarters outside the approved 89–92-day window, yield `NO_QUALIFYING_EVIDENCE`. The year-to-date metrics of PR #19 are not used.
+- **Early returns record no price date.** Blocked (early-return) evaluations record no `market_price_effective_at`, as before, so they disclose no price age. Their interim provenance is `NOT_EVALUATED`.
+- **Precedence across metrics.** If any interim metric has an eligible revision tie, the date is unknown (`REVISION_AMBIGUITY`) even when another metric has a later period. An unusable interim date in a FACT lineage public by `as_of_time` likewise leaves the date unknown, whatever its period, because it cannot be compared.
+
+**Semantic compatibility review (completed 2026-10-09; recorded, not re-run).** The owner-requested review was performed at these pinned heads:
+- PR #22 at `7d41419`, stacked on PR #15 at `5013515`;
+- PR #19 at `d0e68ba`, which contains its prerequisites PR #15 (`5013515`), PR #16 (`38fba9b`) and PR #17 (`e063106`);
+- PR #14 at `7cc315c` (documentation only, reviewed by reading).
+
+The combined code was PR #22 merged into PR #19 in a temporary worktree; relative to PR #19 it changed only PR #22's five files. No concrete defect was found:
+- annual valuations were identical apart from the two freshness fields;
+- a TTM valuation was still refused by PR #19's guard, with provenance `NOT_EVALUATED`;
+- PR #19's year-to-date, TTM, net-debt and debt-component observations were never counted as interim evidence;
+- the scoped lookups behaved as designed;
+- a stored record kept its original date and supporting ids after a later backfill.
+
+The test results belong to that completed run: the full suite on the combined code passed 2483 tests with 0 skipped, and the affected modules passed 124. PR #19 alone passed 2445 with 0 skipped; the difference is PR #22's 38 new tests. The 2 SMG tests skipped on PR #22's own base are un-skipped by PR #16. A textually clean merge was not treated as evidence of compatibility, and branch totals are not additive.
+
+**Documentation reconciliation (owner approval 2026-10-09).** The owner approved the factual, pre-merge subset of Q7: this subsection is carried with matching wording on PR #14 and PR #22, and PR #14's §10.2, §10.4 and §10.5 were corrected to record branch work, authorities and pending decisions accurately. The remaining Q7 items and Q1–Q6 remain open. The active-version paragraph is unchanged (Q6). PRs #14, #15, #16, #17, #19 and #22 remain draft and unmerged; nothing in this subsection describes shipped `master` behaviour.
 
 ---
 
