@@ -42,11 +42,12 @@ fetch/parse split):
         ChangeDiscoveryEngine. NET_DEBT (DERIVED -- per
         docs/ENGINE_SPEC.md §3.2 a deterministic "Calculation" over Fact
         inputs is its own legitimate category, never itself relabeled
-        FACT merely to satisfy a consumer -- from real
-        LONG_TERM_DEBT_NONCURRENT + DEBT_CURRENT - CASH_AND_EQUIVALENTS
-        facts for the SAME filing and SAME balance-sheet date -- never
-        produced if any one component is missing; a missing tag is
-        never assumed to mean zero. `ReverseDCFEngine` (round-4 review)
+        FACT merely to satisfy a consumer -- from a COMPLETE,
+        cross-checked representation of total debt minus unrestricted
+        cash, all real facts for the SAME filing and SAME balance-sheet
+        date (S0b-5; see `_DEBT_REPRESENTATIONS`) -- never produced if a
+        member is missing or the representations disagree; a missing tag
+        is never assumed to mean zero. `ReverseDCFEngine` (round-4 review)
         was minimally adapted to resolve DERIVED net_debt rather than
         this producer mislabeling its category.).
 
@@ -108,6 +109,8 @@ __all__ = [
     "LONG_TERM_DEBT_CONCEPTS",
     "CURRENT_DEBT_CONCEPTS",
     "CASH_CONCEPTS",
+    "TOTAL_DEBT_CONCEPTS",
+    "DEBT_COMPONENT_METRIC_IDS",
     "REVENUE_QUARTERLY_METRIC_ID",
     "DILUTED_SHARES_QUARTERLY_METRIC_ID",
     "MetricIngestionResult",
@@ -159,13 +162,56 @@ LONG_TERM_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (
 CURRENT_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "DebtCurrent"),
     ("us-gaap", "ShortTermBorrowings"),
+    ("us-gaap", "LongTermDebtCurrent"),
+)
+# S0b-5: a single reported total of long- AND short-term debt.
+TOTAL_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (
+    ("us-gaap", "DebtLongtermAndShorttermCombinedAmount"),
 )
 CASH_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"),
     ("us-gaap", "CashAndCashEquivalentsAtCarryingValueIncludingDiscontinuedOperations"),
 )
 
-_NET_DEBT_FORMULA = "net_debt = long_term_debt_noncurrent + debt_current - cash_and_equivalents"
+# S0b-5: every debt/cash concept is stored under its OWN metric id. Before
+# S0b-5 a first-match pick stored `LongTermDebt` facts under
+# LONG_TERM_DEBT_NONCURRENT, `ShortTermBorrowings` under DEBT_CURRENT and
+# the discontinued-operations cash variant under CASH_AND_EQUIVALENTS --
+# different quantities under one name.
+DEBT_COMPONENT_METRIC_IDS: Mapping[tuple[str, str], str] = {
+    ("us-gaap", "LongTermDebtNoncurrent"): "LONG_TERM_DEBT_NONCURRENT",
+    ("us-gaap", "LongTermDebt"): "LONG_TERM_DEBT",
+    ("us-gaap", "DebtCurrent"): "DEBT_CURRENT",
+    ("us-gaap", "ShortTermBorrowings"): "SHORT_TERM_BORROWINGS",
+    ("us-gaap", "LongTermDebtCurrent"): "LONG_TERM_DEBT_CURRENT",
+    ("us-gaap", "DebtLongtermAndShorttermCombinedAmount"): "DEBT_TOTAL_LONGTERM_AND_SHORTTERM",
+    ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): "CASH_AND_EQUIVALENTS",
+    ("us-gaap", "CashAndCashEquivalentsAtCarryingValueIncludingDiscontinuedOperations"):
+        "CASH_AND_EQUIVALENTS_INCL_DISCONTINUED_OPERATIONS",
+}
+
+# S0b-5: the only COMPLETE representations of total debt this producer
+# accepts. Each needs every member reported for the same accession and
+# balance-sheet date; none assumes a missing member is zero; none adds
+# concepts that may contain one another. Tags overlap by their us-gaap
+# definitions: DebtCurrent covers short-term borrowings AND current
+# maturities of long-term debt; LongTermDebt usually covers current AND
+# noncurrent maturities. So each representation below names a disjoint,
+# complete set. "Complete" is relative to those us-gaap definitions only:
+# debt a filer reports under OTHER tags (convertible notes, finance leases,
+# commercial paper or credit lines as separate lines, filer extensions) is
+# invisible here, because the companyconcept API carries no calculation
+# relationships. Those concepts await an owner decision; they are never
+# added by assumption.
+_DEBT_REPRESENTATIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
+    ("R1_COMBINED_TOTAL", ("DEBT_TOTAL_LONGTERM_AND_SHORTTERM",)),
+    ("R2_NONCURRENT_PLUS_DEBT_CURRENT", ("LONG_TERM_DEBT_NONCURRENT", "DEBT_CURRENT")),
+    ("R3_NONCURRENT_PLUS_CURRENT_MATURITIES_PLUS_SHORT_TERM",
+     ("LONG_TERM_DEBT_NONCURRENT", "LONG_TERM_DEBT_CURRENT", "SHORT_TERM_BORROWINGS")),
+)
+# Cash: a priority, never a sum. Restricted-cash-inclusive concepts are
+# deliberately NOT used (restricted cash cannot service debt).
+_CASH_PRIORITY: tuple[str, ...] = ("CASH_AND_EQUIVALENTS", "CASH_AND_EQUIVALENTS_INCL_DISCONTINUED_OPERATIONS")
 
 
 # --------------------------------------------------------------------
@@ -345,19 +391,37 @@ def metric_observations_from_xbrl_facts(
     the cause of 9 of Live Expectations Experiment #001's 10 conflicts. A
     diluted-share fact without a `start` (an instant) is malformed for this
     family and skipped, never accepted as a substitute.
-    NET_DEBT is produced as a DERIVED observation
-    (per docs/ENGINE_SPEC.md §3.2's Fact/Calculation distinction -- this
-    is a deterministic combination of three separately reported facts,
-    never itself one reported figure, so it is never stored as FACT) only
-    for periods where a real LONG_TERM_DEBT_NONCURRENT, DEBT_CURRENT, and
-    CASH_AND_EQUIVALENTS fact all exist for the identical accession number
-    and identical instant date -- if any one component is missing for a
-    given period, NET_DEBT is simply not produced for that period; a
-    missing debt/cash tag is never assumed to mean zero.
+    NET_DEBT is produced as a DERIVED observation (per docs/ENGINE_SPEC.md
+    §3.2's Fact/Calculation distinction -- a deterministic combination of
+    separately reported facts, never itself one reported figure, so never
+    stored as FACT). S0b-5 (owner decision D13 item 5) replaced the old
+    first-match triad, which accepted `LongTermDebtNoncurrent +
+    ShortTermBorrowings` (current maturities silently omitted) and
+    `LongTermDebt + DebtCurrent` (current maturities counted twice
+    whenever `LongTermDebt` includes them). For one accession and
+    balance-sheet date, NET_DEBT is produced only from a COMPLETE
+    representation of total debt (`_DEBT_REPRESENTATIONS`: a combined
+    total; noncurrent + DebtCurrent; or noncurrent + current maturities +
+    short-term borrowings) minus cash (`_CASH_PRIORITY`: unrestricted
+    first, never summed, restricted-inclusive never used).
+
+    Every complete representation available for that accession and date
+    must AGREE EXACTLY, and so must a reported `LongTermDebt` against
+    noncurrent + current maturities when all three are present. Any
+    disagreement is a recorded conflict and produces no NET_DEBT (no
+    tolerance is invented). So is an inconsistent duplicate (the same
+    concept, accession and date reported with two values): it blocks that
+    date even when another representation is complete. A missing member, or
+    missing cash, means no NET_DEBT: a missing debt or cash tag is never
+    assumed to mean zero. Every concept is stored as its own FACT under its
+    own metric id (`DEBT_COMPONENT_METRIC_IDS`), whichever representation
+    is used, and a component recorded by an earlier run counts exactly like
+    one ingested now.
     """
     observations: list[MetricObservation] = []
     skipped: list[str] = []
     concepts_used: dict[str, str] = {}
+    inconsistent_ids: set[str] = set()
     seq = 0
 
     def _ensure_filing_document(accn: str) -> Optional[str]:
@@ -403,6 +467,16 @@ def metric_observations_from_xbrl_facts(
             facts.extend(unit_facts)
         return facts
 
+    def _fact_observation_id(
+        metric_id: str, concept_pair: tuple[str, str], fact: Mapping[str, Any], *, concept_in_id: bool = False,
+    ) -> str:
+        # `concept_in_id` (S0b-4): a metric sourced from a concept FAMILY must
+        # name the concept in its id, or two concepts reporting the same
+        # (accn, start, end) would collide and the second -- possibly a
+        # DIFFERENT value -- would be skipped as an idempotent replay.
+        concept_segment = f"-{concept_pair[1]}" if concept_in_id else ""
+        return f"XBRL-{cik}-{metric_id}{concept_segment}-{fact['accn']}-{fact.get('start') or 'INSTANT'}-{fact['end']}"
+
     def _make_fact_observation(
         metric_id: str, concept_pair: tuple[str, str], fact: Mapping[str, Any], *, concept_in_id: bool = False,
     ) -> Optional[MetricObservation]:
@@ -422,14 +496,20 @@ def metric_observations_from_xbrl_facts(
             return None
         document = documents.get_version(doc_id)
         seq += 1
-        # `concept_in_id` (S0b-4): a metric sourced from a concept FAMILY must
-        # name the concept in its id, or two concepts reporting the same
-        # (accn, start, end) would collide and the second -- possibly a
-        # DIFFERENT value -- would be skipped as an idempotent replay.
-        concept_segment = f"-{concept_pair[1]}" if concept_in_id else ""
-        obs_id = f"XBRL-{cik}-{metric_id}{concept_segment}-{accn}-{fact.get('start') or 'INSTANT'}-{end}"
-        if metric_observations.get(obs_id) is not None:
-            return None  # idempotent replay: already produced, safe no-op
+        obs_id = _fact_observation_id(metric_id, concept_pair, fact, concept_in_id=concept_in_id)
+        existing = metric_observations.get(obs_id)
+        if existing is not None:
+            if existing.reported_value != float(val):
+                # S0b-5: the same concept, accession and period with a DIFFERENT
+                # value is an inconsistent duplicate, not a replay. It is recorded,
+                # never silently dropped, and the id is marked unusable for
+                # derivations.
+                inconsistent_ids.add(obs_id)
+                skipped.append(
+                    f"{metric_id}: inconsistent duplicate fact for accession {accn!r}, period {end!r} -- "
+                    f"{existing.reported_value!r} already recorded vs {float(val)!r}; marked unusable for derivations"
+                )
+            return None  # idempotent replay (or recorded inconsistency): never a second write
         observation = MetricObservation(
             observation_id=obs_id,
             metric_id=metric_id,
@@ -529,94 +609,109 @@ def metric_observations_from_xbrl_facts(
             if obs is not None:
                 observations.append(obs)
 
-    # --- NET_DEBT: DERIVED, only when all three components co-occur ---
-    debt_picked = _pick_concept(LONG_TERM_DEBT_CONCEPTS)
-    current_debt_picked = _pick_concept(CURRENT_DEBT_CONCEPTS)
-    cash_picked = _pick_concept(CASH_CONCEPTS)
-    if debt_picked is None or current_debt_picked is None or cash_picked is None:
-        missing = [
-            name for name, picked in (
-                ("LONG_TERM_DEBT_NONCURRENT", debt_picked),
-                ("DEBT_CURRENT", current_debt_picked),
-                ("CASH_AND_EQUIVALENTS", cash_picked),
-            ) if picked is None
-        ]
-        skipped.append(f"NET_DEBT: no derivation attempted -- missing component concept(s) {missing}")
-    else:
-        debt_pair, _ = debt_picked
-        current_debt_pair, _ = current_debt_picked
-        cash_pair, _ = cash_picked
-
-        debt_by_key: dict[tuple[str, str], MetricObservation] = {}
-        for fact in _facts_for(debt_pair):
-            obs = _make_fact_observation("LONG_TERM_DEBT_NONCURRENT", debt_pair, fact)
-            if obs is not None and fact.get("accn"):
-                debt_by_key[(fact["accn"], fact["end"])] = obs
+    # --- NET_DEBT: DERIVED from a complete, cross-checked debt representation (S0b-5) ---
+    # A component recorded by an earlier run (same id, same value) counts
+    # too: the derivation depends on what is recorded, never on which run
+    # happened to see each component first.
+    by_key: dict[tuple[str, str], dict[str, MetricObservation]] = {}
+    for concept_pair, component_metric_id in DEBT_COMPONENT_METRIC_IDS.items():
+        for fact in _facts_for(concept_pair):
+            if fact.get("start") is not None:
+                skipped.append(f"{component_metric_id}: skipped duration fact; balance-sheet items are instants: {fact!r}")
+                continue
+            obs = _make_fact_observation(component_metric_id, concept_pair, fact)
+            if obs is not None:
                 observations.append(obs)
-
-        current_debt_by_key: dict[tuple[str, str], MetricObservation] = {}
-        for fact in _facts_for(current_debt_pair):
-            obs = _make_fact_observation("DEBT_CURRENT", current_debt_pair, fact)
-            if obs is not None and fact.get("accn"):
-                current_debt_by_key[(fact["accn"], fact["end"])] = obs
-                observations.append(obs)
-
-        cash_by_key: dict[tuple[str, str], MetricObservation] = {}
-        for fact in _facts_for(cash_pair):
-            obs = _make_fact_observation("CASH_AND_EQUIVALENTS", cash_pair, fact)
-            if obs is not None and fact.get("accn"):
-                cash_by_key[(fact["accn"], fact["end"])] = obs
-                observations.append(obs)
-
-        common_keys = set(debt_by_key) & set(current_debt_by_key) & set(cash_by_key)
-        if not common_keys:
+            elif all(fact.get(k) is not None for k in ("accn", "end", "val")):
+                obs = metric_observations.get(_fact_observation_id(component_metric_id, concept_pair, fact))
+            if obs is not None:
+                by_key.setdefault((fact["accn"], fact["end"]), {})[component_metric_id] = obs
+    if not by_key:
+        skipped.append(f"NET_DEBT: no derivation attempted -- no usable debt or cash instant fact for CIK {cik}")
+    cash_only: list[tuple[str, str]] = []
+    derived_formulas: list[str] = []
+    for key in sorted(by_key):
+        accn, end = key
+        reported = by_key[key]
+        debt_reported = sorted(m for m in reported if m not in _CASH_PRIORITY)
+        if not debt_reported:
+            cash_only.append(key)
+            continue
+        inconsistent = sorted(m for m, o in reported.items() if o.observation_id in inconsistent_ids)
+        if inconsistent:
             skipped.append(
-                "NET_DEBT: components were individually available but no single (accession, period-end) "
-                "reported all three for the same balance sheet date"
+                f"NET_DEBT: skipped period {end!r} (accn {accn!r}) -- inconsistent duplicate component(s) {inconsistent}; "
+                "the filing's debt and cash relationships cannot be established, so no net debt is derived"
             )
-        for key in sorted(common_keys):
-            accn, end = key
-            debt_obs, current_debt_obs, cash_obs = debt_by_key[key], current_debt_by_key[key], cash_by_key[key]
-            seq += 1
-            net_debt_id = f"XBRL-{cik}-NET_DEBT-{accn}-{end}"
-            if metric_observations.get(net_debt_id) is not None:
-                continue  # idempotent replay
-            net_debt_value = debt_obs.reported_value + current_debt_obs.reported_value - cash_obs.reported_value
-            # DERIVED, not FACT: per docs/ENGINE_SPEC.md §3.2, a
-            # deterministic, reproducible "Calculation" over Fact inputs
-            # (this module's own docstring example: "Funded backlog
-            # increased 46.3% YoY") is its own legitimate category,
-            # distinct from a directly reported Fact -- net_debt here is
-            # exactly that: a small, disclosed, deterministic combination
-            # of three separately reported line items, never itself one
-            # reported figure. Mislabeling it FACT merely to satisfy a
-            # consumer would violate CLAUDE.md's "Separate: raw facts /
-            # derived metrics" and ENGINE_SPEC.md's "these categories must
-            # never silently collapse into one another." `ReverseDCFEngine`
-            # (reverse_dcf.py, round-4 review) now explicitly widens its
-            # net_debt resolution to accept DERIVED for exactly this
-            # reason, rather than this producer relabeling its output.
-            net_debt_obs = MetricObservation(
-                observation_id=net_debt_id,
-                metric_id="NET_DEBT",
-                company_id=company_id,
-                category=MetricValueCategory.DERIVED,
-                reported_value=net_debt_value,
-                effective_at=_period_effective_at(end),
-                publicly_available_at=debt_obs.publicly_available_at,
-                ingested_at=ingested_at,
-                recorded_at=recorded_at,
-                derivation=DerivationInfo(
-                    input_observation_ids=(
-                        debt_obs.observation_id, current_debt_obs.observation_id, cash_obs.observation_id,
-                    ),
-                    methodology_version=methodology_version,
-                    formula=_NET_DEBT_FORMULA,
-                ),
+            continue
+        complete = [(name, members) for name, members in _DEBT_REPRESENTATIONS if all(m in reported for m in members)]
+        if not complete:
+            skipped.append(
+                f"NET_DEBT: skipped period {end!r} (accn {accn!r}) -- no complete debt representation "
+                f"(reported: {debt_reported}); a missing debt component is never assumed to be zero"
             )
-            metric_observations.add(net_debt_obs)
-            observations.append(net_debt_obs)
-            concepts_used["NET_DEBT"] = _NET_DEBT_FORMULA
+            continue
+        cash_metric = next((m for m in _CASH_PRIORITY if m in reported), None)
+        if cash_metric is None:
+            skipped.append(f"NET_DEBT: skipped period {end!r} (accn {accn!r}) -- no unrestricted cash concept reported")
+            continue
+        totals = {name: sum(reported[m].reported_value for m in members) for name, members in complete}
+        checks = []
+        if all(m in reported for m in ("LONG_TERM_DEBT", "LONG_TERM_DEBT_NONCURRENT", "LONG_TERM_DEBT_CURRENT")):
+            checks.append((
+                "LONG_TERM_DEBT == LONG_TERM_DEBT_NONCURRENT + LONG_TERM_DEBT_CURRENT",
+                reported["LONG_TERM_DEBT"].reported_value
+                == reported["LONG_TERM_DEBT_NONCURRENT"].reported_value + reported["LONG_TERM_DEBT_CURRENT"].reported_value,
+            ))
+        if len(set(totals.values())) > 1 or not all(ok for _, ok in checks):
+            skipped.append(
+                f"NET_DEBT: skipped period {end!r} (accn {accn!r}) -- conflicting debt representations "
+                f"{totals} / cross-checks {checks}; the relationship cannot be established, so no net debt is derived"
+            )
+            continue
+        chosen_name, chosen_members = complete[0]
+        net_debt_id = f"XBRL-{cik}-NET_DEBT-{accn}-{end}"
+        if metric_observations.get(net_debt_id) is not None:
+            continue  # idempotent replay
+        cash_obs = reported[cash_metric]
+        debt_obs = [reported[m] for m in chosen_members]
+        net_debt_value = sum(o.reported_value for o in debt_obs) - cash_obs.reported_value
+        base_formula = f"net_debt = {' + '.join(m.lower() for m in chosen_members)} - {cash_metric.lower()} [{chosen_name}]"
+        formula = (
+            base_formula
+            + (f"; agrees with {', '.join(n for n, _ in complete[1:])}" if len(complete) > 1 else "")
+            + (f"; cross-check passed: {'; '.join(c for c, _ in checks)}" if checks else "")
+        )
+        # DERIVED, not FACT: per docs/ENGINE_SPEC.md §3.2, a deterministic,
+        # reproducible "Calculation" over Fact inputs is its own category,
+        # never relabeled FACT to satisfy a consumer.
+        net_debt_obs = MetricObservation(
+            observation_id=net_debt_id,
+            metric_id="NET_DEBT",
+            company_id=company_id,
+            category=MetricValueCategory.DERIVED,
+            reported_value=net_debt_value,
+            effective_at=_period_effective_at(end),
+            publicly_available_at=max(o.publicly_available_at for o in (*debt_obs, cash_obs)),
+            ingested_at=ingested_at,
+            recorded_at=recorded_at,
+            derivation=DerivationInfo(
+                input_observation_ids=tuple(o.observation_id for o in (*debt_obs, cash_obs)),
+                methodology_version=methodology_version,
+                formula=formula,
+            ),
+        )
+        metric_observations.add(net_debt_obs)
+        observations.append(net_debt_obs)
+        if base_formula not in derived_formulas:
+            derived_formulas.append(base_formula)
+    if cash_only:
+        skipped.append(
+            f"NET_DEBT: {len(cash_only)} balance-sheet date(s) reported cash but no debt concept "
+            f"{[f'{end} (accn {accn})' for accn, end in cash_only]}; a missing debt concept is never assumed to be zero"
+        )
+    if derived_formulas:
+        concepts_used["NET_DEBT"] = " | ".join(derived_formulas)
 
     return MetricIngestionResult(observations=tuple(observations), skipped=tuple(skipped), concepts_used=concepts_used)
 

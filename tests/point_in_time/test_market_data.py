@@ -401,7 +401,10 @@ class XbrlMetricIngestionTests(unittest.TestCase):
         )
         net_debt_obs = [o for o in result.observations if o.metric_id == "NET_DEBT"]
         self.assertEqual(net_debt_obs, [])
-        self.assertTrue(any("missing component concept" in s for s in result.skipped))
+        # S0b-5: the explanatory skip now names the missing piece precisely -- no complete
+        # debt representation (noncurrent alone is not total debt), never assumed zero.
+        self.assertTrue(any("no complete debt representation" in s and "never assumed to be zero" in s
+                            for s in result.skipped), result.skipped)
 
 
 class PriceQuoteIngestionTests(unittest.TestCase):
