@@ -19,6 +19,7 @@ from __future__ import annotations
 import datetime as dt
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
+from enum import Enum
 from typing import TYPE_CHECKING, Any, Mapping, Optional
 
 from investment_engine.expectations.enums import GapStatus, TargetVariable
@@ -70,6 +71,59 @@ class SensitivityPoint:
     def __post_init__(self) -> None:
         if self.resulting_status is not GapStatus.SOLVED and self.resulting_solved_value is not None:
             raise ValueError("resulting_solved_value may only be set when resulting_status is SOLVED")
+
+
+class InterimFreshnessOutcome(Enum):
+    """S0b-7 repair: why `latest_unused_interim_period_end` is what it is."""
+
+    ESTABLISHED = "ESTABLISHED"
+    NO_QUALIFYING_EVIDENCE = "NO_QUALIFYING_EVIDENCE"
+    NOT_EVALUATED = "NOT_EVALUATED"
+    UNUSABLE_PERIOD_DATE = "UNUSABLE_PERIOD_DATE"
+    REVISION_AMBIGUITY = "REVISION_AMBIGUITY"
+
+
+@dataclass(frozen=True)
+class InterimFreshnessProvenance:
+    """S0b-7 repair (owner authorization 2026-10-09): the evidence anchor for
+    one recorded `latest_unused_interim_period_end` disclosure.
+
+    It records what the evaluation actually saw, not a complete replay of
+    the repository. It is kept apart from valuation `evidence`,
+    `assumptions` and solver diagnostics. `supporting_observation_ids` are
+    every eligible observation visible at the selected period, whatever
+    their values. Agreement between them is never established, and they
+    are never counted as independent corroboration. `error_context` is the
+    resolver's message, kept verbatim as text and never parsed."""
+
+    outcome: InterimFreshnessOutcome
+    reason: str
+    derivation_rule: str
+    derivation_rule_version: str
+    supporting_observation_ids: tuple[str, ...] = ()
+    affected_metric_ids: tuple[str, ...] = ()
+    error_context: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.outcome, InterimFreshnessOutcome):
+            raise ValueError(f"outcome must be an InterimFreshnessOutcome member, got {self.outcome!r}")
+        for name in ("reason", "derivation_rule", "derivation_rule_version"):
+            if not isinstance(getattr(self, name), str) or not getattr(self, name).strip():
+                raise ValueError(f"{name} must be a non-empty string")
+        object.__setattr__(self, "supporting_observation_ids", tuple(self.supporting_observation_ids))
+        object.__setattr__(self, "affected_metric_ids", tuple(self.affected_metric_ids))
+        established = self.outcome is InterimFreshnessOutcome.ESTABLISHED
+        if established != bool(self.supporting_observation_ids):
+            raise ValueError("supporting_observation_ids are required for ESTABLISHED and forbidden otherwise")
+        if len(set(self.supporting_observation_ids)) != len(self.supporting_observation_ids):
+            raise ValueError("supporting_observation_ids must not repeat")
+        needs_metric = self.outcome in (
+            InterimFreshnessOutcome.UNUSABLE_PERIOD_DATE, InterimFreshnessOutcome.REVISION_AMBIGUITY,
+        )
+        if needs_metric != bool(self.affected_metric_ids):
+            raise ValueError("affected_metric_ids are required for UNUSABLE_PERIOD_DATE / REVISION_AMBIGUITY only")
+        if self.error_context is not None and self.outcome is not InterimFreshnessOutcome.REVISION_AMBIGUITY:
+            raise ValueError("error_context is recorded only for REVISION_AMBIGUITY")
 
 
 @dataclass(frozen=True)
@@ -143,6 +197,40 @@ class ExpectationsGap:
     market_price_effective_at: Optional[dt.datetime] = None
     valuation_date_gap_days: Optional[int] = None
 
+    # S0b-7 freshness disclosure (owner authorization, 2026-10-09: this one
+    # optional field). The latest accounting period-end, strictly later than
+    # `fundamentals_effective_at`, for which a reported quarter-only interim
+    # figure was public under RESEARCH_AS_OF(`as_of_time`) -- a newer
+    # reported period this evaluation's snapshot does not use. Metadata
+    # only: never a valuation input, threshold or refusal. `None` means "not
+    # established", never "no newer filing exists". See reverse_dcf.py's
+    # `_latest_unused_interim_period_end` for the exact derivation, and
+    # `interim_freshness_provenance` below for why and from which observations.
+    latest_unused_interim_period_end: Optional[dt.datetime] = None
+
+    # S0b-7 repair: the evidence anchor for the disclosure above. `None` means
+    # provenance was not captured (a record made before this repair), never
+    # back-filled from a fresh query.
+    interim_freshness_provenance: Optional[InterimFreshnessProvenance] = None
+
+    @property
+    def market_price_age_days(self) -> Optional[int]:
+        """S0b-7: the market price's age at the evaluation time, derived on
+        demand from existing metadata and never persisted.
+
+        Whole UTC calendar days from `market_price_effective_at` -- the
+        price's trading date, stored as 00:00 UTC by the existing
+        convention -- to `as_of_time`; a trading date on the evaluation's own
+        UTC date has age 0. No market-close timestamp is assumed. Distinct
+        from `valuation_date_gap_days`, which measures price date (or as-of
+        time) against the fundamentals' period-end. `None` when no price
+        date was recorded (a price override, a blocked evaluation or no
+        resolved price) or when the recorded price date is later than
+        `as_of_time`, which cannot establish an age."""
+        if self.market_price_effective_at is None or self.market_price_effective_at > self.as_of_time:
+            return None
+        return (self.as_of_time - self.market_price_effective_at).days
+
     def __post_init__(self) -> None:
         require_timezone_aware("as_of_time", self.as_of_time)
         require_timezone_aware("detected_at", self.detected_at)
@@ -206,6 +294,33 @@ class ExpectationsGap:
                 "valuation_date_gap_days must be None when fundamentals_effective_at is None -- there is no "
                 "resolved accounting-period date to measure a gap against"
             )
+        if self.latest_unused_interim_period_end is not None:
+            require_timezone_aware("latest_unused_interim_period_end", self.latest_unused_interim_period_end)
+            if self.fundamentals_effective_at is None:
+                raise ValueError(
+                    "latest_unused_interim_period_end must be None when fundamentals_effective_at is None -- "
+                    "an unused interim period can only be later than an established snapshot period-end"
+                )
+            if self.latest_unused_interim_period_end <= self.fundamentals_effective_at:
+                raise ValueError(
+                    "latest_unused_interim_period_end must be strictly later than fundamentals_effective_at -- "
+                    "a same-period or older interim period is not a newer unused period"
+                )
+            if self.latest_unused_interim_period_end > self.as_of_time:
+                raise ValueError(
+                    "latest_unused_interim_period_end must not be later than as_of_time -- a period that had "
+                    "not ended by the evaluation time cannot have been reported by it"
+                )
+        provenance = self.interim_freshness_provenance
+        if provenance is not None:
+            if not isinstance(provenance, InterimFreshnessProvenance):
+                raise ValueError(f"interim_freshness_provenance must be an InterimFreshnessProvenance, got {provenance!r}")
+            established = provenance.outcome is InterimFreshnessOutcome.ESTABLISHED
+            if established != (self.latest_unused_interim_period_end is not None):
+                raise ValueError(
+                    "latest_unused_interim_period_end must be set exactly when interim_freshness_provenance is "
+                    "ESTABLISHED"
+                )
 
 
 class ExpectationsGapRepository(ABC):
