@@ -289,7 +289,7 @@ Following §73/§74/§79 as originally written, mapped onto the then-empty repo:
 
 Both of these historical steps happened and are not re-litigated: the repository proceeded well beyond this point, per §10.2 below.
 
-### 10.2 Current state (verified against the repository; reconciled 2026-10-08, S0a)
+### 10.2 Current state (verified against the repository; reconciled 2026-10-08, S0a; S0 merge status updated 2026-10-10)
 
 This section was reconciled against the shipped code and `master`'s merge history on 2026-10-08 (owner decision D18). The previous version of this section, last updated 2026-10-02, still described Thesis Watch and the Attention/Research Queue as unbuilt, although both had shipped. Every entry below names the package and the authorizing record or merge that shipped it. Where no separate authorization record exists in `docs/`, that is stated rather than inferred.
 
@@ -334,29 +334,39 @@ This section was reconciled against the shipped code and `master`'s merge histor
 - **Thesis Watch (§46)** — the V1 trigger gate, its persistence and its integrations are shipped. Automatic re-thesising is intentionally not done: `ThesisWatchEvaluation` is a terminal record (`OPERATIONAL_V1_FREEZE.md` §5).
 - **Attention / Research Queue (§30-31)** — the derived surfacing layer and the narrow §31 producer are shipped. `AnalysisTask`, scoring, learned allocation and any EV-of-information formula remain unauthorized (§82.9-82.10).
 - **Outcome & Learning** — `outcomes/` (human-constructed `DecisionOutcome`/`PostmortemAssessment`), `evaluation/` (partitions, benchmarks, selection) and `research_timing.rejected_idea_audit` exist. Human labels at scale, blind evaluation at scale, error-taxonomy tooling and research-system metrics are unbuilt.
-- **Live-data normalization** — known defects remain on `master`:
-  - basic cover-page shares are mixed into `DILUTED_SHARES_CONCEPTS`;
-  - diluted shares are not period-classified;
-  - there is no cross-input period coherence in `ReverseDCFEngine`;
-  - revenue concept resolution is first-match.
+- **Live-data normalization** — the four defects recorded here at the 2026-10-08 reconciliation were addressed by the S0b merges of 2026-10-10 (table below): PR #15 fixed the first three and PR #16 the fourth, also un-skipping the 2 SMG tests. The four were:
+  - basic cover-page shares mixed into `DILUTED_SHARES_CONCEPTS`;
+  - diluted shares not period-classified;
+  - no cross-input period coherence in `ReverseDCFEngine`;
+  - first-match revenue concept resolution.
 
-  Fixes from the `expectations-gap/*` lineage were deliberately excluded by PR #2 ("deferred for separate consideration"). The owner has now authorized re-review and small re-landing (`methodology_v2.5` RFC, D13, within U9's limits; slice S0b). The 2 skipped tests on `master` (SMG) depend on the revenue concept-family part. Corrections now exist on draft branches (below), but none is merged, so every defect listed here is still `master` behaviour.
+  Fixes from the `expectations-gap/*` lineage had been deliberately excluded by PR #2 ("deferred for separate consideration"); the owner authorized their re-review and small re-landing (`methodology_v2.5` RFC, D13, within U9's limits; slice S0b). Still incomplete:
+  - restatement continuity (S0b-3), pending Q1; conflicting claims stay preserved;
+  - TTM valuation: construction shipped in PR #19, but valuation is refused until a separately authorized, reviewed slice satisfies the complete checklist in `docs/S0_DECISION_REQUEST.md` §3;
+  - interim freshness evidence covers quarter-only figures only (§10.6).
 
-**IMPLEMENTED ON DRAFT BRANCHES, NOT MERGED** — reviewable branch work only. None of it is `master` behaviour until its PR merges, and no PR is merged automatically:
+**SHIPPED 2026-10-10 — S0 merge batch.** The owner authorized this batch on 2026-10-09. Each PR was merged on GitHub with a merge commit at its reviewed head, so every published commit and its ancestry is preserved. Merge times are 2026-10-10 00:21–00:23 UTC.
 
-| Slice | Draft PR (head) | What the branch implements | Authority |
+| Slice | PR: reviewed head → merge commit | What shipped | Authority |
 |---|---|---|---|
-| S0b part 1 (S0b-1/2, with staleness and conflict detection) | #15 (`5013515`) | Diluted vs basic share semantics and period routing; one coherent accounting-period snapshot for `ReverseDCFEngine`'s fundamentals | D13, within U9 |
-| S0b-4 revenue concept families | #16 (`38fba9b`), on #15 | Revenue concept families; un-skips the 2 SMG tests | D13, within U9 |
-| S0b-5 debt and net-debt mapping | #17 (`e063106`), on #16 | Expanded debt-component and net-debt mapping | D13, within U9 |
-| S0b-6 TTM construction | #19 (`d0e68ba`), on #17 | **Construction only:** `REVENUE_TTM` as DERIVED (FY − prior comparable YTD + current YTD) with compatibility checks. TTM *valuation* is refused by a guard and remains disabled; enabling it requires the complete checklist in `docs/S0_DECISION_REQUEST.md` §3 (draft PR #21), not a threshold alone. | D13 and U6 (construction) |
-| S0b-7 freshness disclosure, and its repair | #22 (`7d41419`), on #15 | Freshness metadata on `ExpectationsGap` (two narrowly authorized optional fields and a derived price-age property); no threshold, refusal or influence change. See §10.6. | The two owner approvals of 2026-10-09 (§10.6) |
+| S0b part 1 (S0b-1/2, with staleness and conflict detection) | #15: `5013515` → `57015ae` | Diluted vs basic share semantics and period routing; one coherent accounting-period snapshot for `ReverseDCFEngine`'s fundamentals | D13, within U9 |
+| S0b-4 revenue concept families | #16: `38fba9b` → `2ece441` | Revenue concept families; un-skips the 2 SMG tests | D13, within U9 |
+| S0b-5 debt and net-debt mapping | #17: `e063106` → `f3763a3` | Expanded debt-component and net-debt mapping | D13, within U9 |
+| S0b-6 TTM construction | #19: `e490689` → `0f382c5` | **Construction only:** `REVENUE_TTM` as DERIVED (FY − prior comparable YTD + current YTD) with compatibility checks. TTM *valuation* is refused by a guard and remains disabled; enabling it requires a separately authorized, reviewed slice satisfying the complete checklist in `docs/S0_DECISION_REQUEST.md` §3, not a threshold alone. | D13 and U6 (construction) |
+| S0b-7 freshness disclosure, and its repair | #22: `f04ab92` → `9307acf` | Freshness metadata on `ExpectationsGap` (two narrowly authorized optional fields and a derived price-age property); no threshold, refusal or influence change. See §10.6. | The two owner approvals of 2026-10-09 (§10.6) |
 
-**Not implemented — S0b-3 restatement continuity (U8).** Pending owner decision Q1 (`docs/S0_DECISION_REQUEST.md` §1, draft PR #21; the RFC proposal in draft PR #18). Until Q1 is decided, conflicting claims stay preserved, as the shared temporal resolver already does. No option, including Option D, has been adopted, and S0b-3 is not complete.
+Documentation and decision records merged in the same batch:
+- #13 (`e2e3d09` → `4b19203`): the dated RFC approval record. Merging it records the approved RFC; it does **not** accept the RFC's unresolved K10–K12 proposals.
+- #21 (`5be88d4` → `0f68483`): the dated decision request, `docs/S0_DECISION_REQUEST.md`.
+- #14 (`a118ef5` → `52bdc40`): the S0a status reconciliation.
+
+All new outputs remain `SHADOW_ONLY`. PR #18 (S0b-3 RFC) and PR #20 (`v2.5` canonicalization) remain draft and unmerged.
+
+**Not implemented — S0b-3 restatement continuity (U8).** Pending owner decision Q1 (`docs/S0_DECISION_REQUEST.md` §1, merged in PR #21; the RFC proposal in draft PR #18, unmerged). Until Q1 is decided, conflicting claims stay preserved, as the shared temporal resolver already does. No option, including Option D, has been adopted, and S0b-3 is not complete.
 
 **PLANNED / DEFERRED / GATED:**
 
-- **`methodology_v2.5` (quality-first capital allocation)** — approved with amendments 2026-10-08 (RFC Revision 3; D1–D18 and U1–U9; draft PR #13). Its new components are all **gated**, not implemented: `QualityAssessment`, `ForwardReturnUnderwriting`, lane assignment, `OpportunitySetSnapshot`/`AllocationComparison` (this authorizes §43 Opportunity Cost), the valuation-review attention channel, and `SizingGuidance` (a rule-based advisory envelope, explicitly not optimization). **Authorized now:** S0a (this reconciliation, D18); S0b (financial-data normalization under D13, within U9's limits; branch status in the table above); and the `v2.5` canonicalization PR (U5, draft PR #20). S0c and S0d are planned but not yet authorized (§10.4). S1–S8 wait until the foundational data defects are resolved, the specification is internally consistent (including the RFC's K10–K12 accounting-basis items), and the applicable stage authorization is confirmed. No new output may leave `SHADOW_ONLY`.
+- **`methodology_v2.5` (quality-first capital allocation)** — approved with amendments 2026-10-08 (RFC Revision 3; D1–D18 and U1–U9; merged in PR #13 on 2026-10-10 as the dated approval record, without accepting its unresolved K10–K12 proposals). Its new components are all **gated**, not implemented: `QualityAssessment`, `ForwardReturnUnderwriting`, lane assignment, `OpportunitySetSnapshot`/`AllocationComparison` (this authorizes §43 Opportunity Cost), the valuation-review attention channel, and `SizingGuidance` (a rule-based advisory envelope, explicitly not optimization). **Authorized now:** S0a (this reconciliation, D18); S0b (financial-data normalization under D13, within U9's limits; merged slices in the table above, S0b-3 pending Q1); and the `v2.5` canonicalization PR (U5, draft PR #20, unmerged; Q6 open). S0c and S0d are planned but not yet authorized (§10.4). S1–S8 wait until the foundational data defects are resolved, the specification is internally consistent (including the RFC's K10–K12 accounting-basis items), and the applicable stage authorization is confirmed. No new output may leave `SHADOW_ONLY`.
 - **Specialist Routing (§32)** — mechanism undecided (ambiguity #9).
 - **Portfolio Risk's DERIVED half (§44)** — `driver_clusters`/`risk_state`/loss estimates. `v2.5` approves only the advisory sizing envelope and lane diagnostics (gated); the rest remains unauthorized.
 - **Cross-Company Causal Graph (§45)** — blocked on the `company_relationships` category decision (ambiguity #18) plus its own methodology RFC.
@@ -386,12 +396,12 @@ The six-domain classification (Discovery & Attention → Evidence & Research →
 **CURRENT:** everything in §10.2's SHIPPED table.
 
 **NEXT (authorized):**
-- **S0b — financial-data normalization**, as small reviewable PRs, in the owner's order. Branch work is draft and unmerged (§10.2):
-  - **Part 1 (draft PR #15):** diluted vs basic share semantics; coherent accounting-period snapshots; staleness and conflicting-evidence detection for the reverse DCF's inputs. Authority: D13, within U9.
-  - **Revenue concept families (draft PR #16)** and **expanded debt and net-debt mapping (draft PR #17).** Authority: D13, within U9.
-  - **Restatement continuity (S0b-3), under U8 — pending Q1.** U8's continuity rule is approved. What remains unresolved under Q1 is its representation, the temporal and schema consequences of that representation, and what counts as adequate evidence of amendment, restatement or comparative revision. Conflicts stay preserved meanwhile; no option is adopted and S0b-3 is not complete.
-  - **TTM for compatible flow metrics (draft PR #19): construction only.** Authority: D13 and U6. TTM valuation, including U6's labelled share-denominator proxy, is not implemented and stays disabled; enabling it requires the complete checklist in `docs/S0_DECISION_REQUEST.md` §3.
-  - **S0b-7 freshness disclosure and its repair (draft PR #22).** Authority: the two owner approvals of 2026-10-09 (§10.6). Metadata only.
+- **S0b — financial-data normalization**, as small reviewable PRs, in the owner's order. Merge status as of 2026-10-10 (§10.2):
+  - **Part 1 (PR #15, merged):** diluted vs basic share semantics; coherent accounting-period snapshots; staleness and conflicting-evidence detection for the reverse DCF's inputs. Authority: D13, within U9.
+  - **Revenue concept families (PR #16, merged)** and **expanded debt and net-debt mapping (PR #17, merged).** Authority: D13, within U9.
+  - **Restatement continuity (S0b-3), under U8 — pending Q1; the remaining authorized S0b work.** U8's continuity rule is approved. What remains unresolved under Q1 is its representation, the temporal and schema consequences of that representation, and what counts as adequate evidence of amendment, restatement or comparative revision. Conflicts stay preserved meanwhile; no option is adopted and S0b-3 is not complete.
+  - **TTM for compatible flow metrics (PR #19, merged): construction only.** Authority: D13 and U6. TTM valuation, including U6's labelled share-denominator proxy, is not implemented and stays disabled; enabling it requires a separately authorized, reviewed slice satisfying the complete checklist in `docs/S0_DECISION_REQUEST.md` §3.
+  - **S0b-7 freshness disclosure and its repair (PR #22, merged).** Authority: the two owner approvals of 2026-10-09 (§10.6). Metadata only.
 
 **PLANNED, IMPLEMENTATION NOT YET AUTHORIZED** (the RFC authorizes only S0a, S0b and canonicalization now; their approved requirements stand and are not changed here):
 - **S0c — data sources:** authoritative Treasury data; a documented point-in-time total-return benchmark; observed liquidity; Yahoo kept temporarily with its limitations recorded; no fabricated availability (D14).
@@ -413,14 +423,14 @@ Nothing above authorizes implementation by itself. Each item still requires its 
 
 The previous recommendation here — the `ThesisWatchEvaluation` schema/evaluator design slice — is **done**: it shipped in `429a467`, and later Thesis Watch slices shipped in `8b1473e` and PR #2.
 
-**S0b part 1** (draft PR #15) does the following:
+**S0b part 1** (PR #15, merged 2026-10-10) does the following:
 - corrects diluted-vs-basic share semantics;
 - period-classifies diluted shares;
 - makes `ReverseDCFEngine`'s fundamentals a single coherent accounting-period snapshot, anchored at the latest reported period, with no fallback to an older "complete" period.
 
 It reproduces the live-experiment failure modes as tests before fixing them.
 
-The S0b work after it is drafted as separate reviewable PRs (§10.2, §10.4), all unmerged. The authorities are specific: D13 within U9 for the normalization slices, D13 and U6 for TTM construction, and the two owner approvals of 2026-10-09 for freshness metadata and its repair (§10.6). Restatement continuity awaits Q1, and TTM valuation awaits the §3 checklist of `docs/S0_DECISION_REQUEST.md`. Q1–Q7 remain open in that decision request, except the factual, pre-merge subset of Q7 the owner approved on 2026-10-09 (§10.6). These slices are prerequisites for every forward-return component in `methodology_v2.5`; S1–S8 remain gated.
+The S0b slices after it (PRs #16, #17, #19 and #22) were merged in the same 2026-10-10 batch (§10.2, §10.4). The authorities are specific: D13 within U9 for the normalization slices, D13 and U6 for TTM construction, and the two owner approvals of 2026-10-09 for freshness metadata and its repair (§10.6). Restatement continuity awaits Q1, and TTM valuation awaits the §3 checklist of `docs/S0_DECISION_REQUEST.md`. Q1–Q6 remain open in that decision request, as do the Q7 items beyond the factual subsets the owner approved on 2026-10-09 (the pre-merge reconciliation, §10.6; the PR #19 guard-comment correction; and this post-merge status update). These slices are prerequisites for every forward-return component in `methodology_v2.5`; S1–S8 remain gated.
 
 ### Historical Phase 0 prerequisite note
 
@@ -436,7 +446,7 @@ It does **not** approve any other proposal in `docs/S0_DECISION_REQUEST.md` (Q1�
 
 **Repair authorization (owner, 2026-10-09, same day).** The owner approved one further optional, immutable field, `ExpectationsGap.interim_freshness_provenance`. Its sole purpose is to repair S0b-7's auditability. It is a narrow extension of the one-field authorization above. It authorizes no generic audit framework, no new tables, no investment threshold and no other Q1–Q7 proposal. The owner also authorized, *if necessary*, a narrow read-only repository query supporting candidate scoping, which must reuse the shared temporal resolver and must not inspect private storage, parse exception text into structured evidence, add a second supersession algorithm or change either point-in-time mode's rules. Two such read-only queries were implemented on `MetricObservationRepository`: `research_as_of_period_window` and `research_as_of_unusable_period_dates`. Both pass a key-field-only predicate to the store's existing `as_of_matching`, so revision resolution stays with the shared resolver.
 
-**What S0b-7 adds.** Metadata only, on `ExpectationsGap`, produced by `ReverseDCFEngine`, in draft PR #22 stacked on PR #15.
+**What S0b-7 adds.** Metadata only, on `ExpectationsGap`, produced by `ReverseDCFEngine`. Shipped in PR #22 (originally stacked on PR #15; merged 2026-10-10, §10.2).
 
 - **`latest_unused_interim_period_end`.**
   - **Meaning:** the latest period-end strictly later than the snapshot (`fundamentals_effective_at`) and no later than `as_of_time`. It comes from a FACT `REVENUE_QUARTERLY` or `DILUTED_SHARES_OUTSTANDING_QUARTERLY` observation, the approved quarter-only classification, that is public under `RESEARCH_AS_OF(as_of_time)`.
@@ -476,7 +486,15 @@ The combined code was PR #22 merged into PR #19 in a temporary worktree; relativ
 
 The test results belong to that completed run: the full suite on the combined code passed 2483 tests with 0 skipped, and the affected modules passed 124. PR #19 alone passed 2445 with 0 skipped; the difference is PR #22's 38 new tests. The 2 SMG tests skipped on PR #22's own base are un-skipped by PR #16. A textually clean merge was not treated as evidence of compatibility, and branch totals are not additive.
 
-**Documentation reconciliation (owner approval 2026-10-09).** The owner approved the factual, pre-merge subset of Q7: this subsection is carried with matching wording on PR #14 and PR #22, and PR #14's §10.2, §10.4 and §10.5 were corrected to record branch work, authorities and pending decisions accurately. The remaining Q7 items and Q1–Q6 remain open. The active-version paragraph is unchanged (Q6). PRs #14, #15, #16, #17, #19 and #22 remain draft and unmerged; nothing in this subsection describes shipped `master` behaviour.
+**Documentation reconciliation (owner approval 2026-10-09).** The owner approved the factual, pre-merge subset of Q7: this subsection is carried with matching wording on PR #14 and PR #22, and PR #14's §10.2, §10.4 and §10.5 were corrected to record branch work, authorities and pending decisions accurately. The remaining Q7 items and Q1–Q6 remain open. The active-version paragraph is unchanged (Q6). At the time of that reconciliation, PRs #14, #15, #16, #17, #19 and #22 were draft and unmerged.
+
+**Merge record (2026-10-10).** Before the first merge, the complete combination was assembled in an isolated worktree on `origin/master` `3b4777f`, by merging #13, #21, #14, #15, #16, #17, #19 and #22 in that order at their reviewed heads (§10.2). Checks on that combination:
+- Its executable code matched the reviewed integration of #19 and #22. The only differences were PR #14's `daily_brief.py` docstring and PR #19's guard comment, and the module syntax trees were otherwise identical.
+- The full suite was run once: 2483 tests passed, 0 skipped.
+- A behaviour comparison against the reviewed integration was identical. It covered annual valuation; TTM construction with valuation refused (`INSUFFICIENT_EVIDENCE`, no evidence); and freshness provenance kept separate from valuation evidence, with stored anchors unchanged after a backfill.
+- `IMPLEMENTATION_PLAN.md` had one §10.6, and `ENGINE_SPEC.md`, the methodology bootstrap records, `AGENTS.md` and `CLAUDE.md` were unchanged.
+
+The final `master` after the batch (`9307acf`) has exactly the tested tree, so the suite was not repeated. The suite reads the untracked, git-ignored `data/` directory, which a fresh worktree does not contain. `methodology_v2.4` remains the recorded active version (Q6 open), TTM valuation remains disabled, S0b-3 remains pending Q1, and S0c, S0d and S1–S8 remain gated.
 
 ---
 
