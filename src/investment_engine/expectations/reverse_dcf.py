@@ -808,8 +808,14 @@ class ReverseDCFEngine:
         # weighted-average diluted shares -- a period average used as a
         # labelled proxy, never an instantaneous period-end count. U6 requires
         # INSUFFICIENT_EVIDENCE where that proxy is materially unsuitable, and
-        # no suitability rule is approved yet (quality-first RFC, K12). So no
-        # TTM snapshot is evaluated until one is.
+        # no suitability rule is approved yet (quality-first RFC, K12). A
+        # suitability rule alone would NOT enable TTM valuation: revenue
+        # resolution and the snapshot anchor are FACT-only, share pairing is
+        # unenforced, and same-date net debt and the denominator label are
+        # unresolved. Consumption may be enabled only by a separately
+        # authorized, reviewed slice that satisfies the complete checklist in
+        # docs/S0_DECISION_REQUEST.md §3 (draft PR #21). Until then every TTM
+        # snapshot is refused here, before any input is resolved.
         if assumptions.revenue_metric_id == _TTM_REVENUE_METRIC_ID:
             return self._store(
                 company_id=company_id, security_id=security_id, as_of=as_of, detected_at=detected_at,
