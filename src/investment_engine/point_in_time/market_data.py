@@ -19,8 +19,13 @@ fetch/parse split):
     SEC XBRL company-facts  -> metric_observations_from_xbrl_facts()
         REVENUE, DILUTED_SHARES_OUTSTANDING (FACT, single real XBRL
         concept each, from a fixed, disclosed concept-priority list --
-        never a cross-concept "best guess"). REVENUE is additionally
-        classified by its own real (start, end) span
+        never a cross-concept "best guess"; diluted shares come ONLY from
+        the diluted weighted-average concept, never from a basic or
+        cover-page count -- S0b-1). Both are classified by their own real
+        (start, end) span (DILUTED_SHARES_OUTSTANDING mirrors REVENUE
+        exactly: annual -> "DILUTED_SHARES_OUTSTANDING", quarter-only ->
+        "DILUTED_SHARES_OUTSTANDING_QUARTERLY"). REVENUE is classified
+        by its own real (start, end) span
         (docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md): an annual-duration
         fact (~364-366 days) is stored under metric_id "REVENUE"
         (ReverseDCFAssumptions's own existing default, unchanged); a
@@ -100,6 +105,7 @@ __all__ = [
     "CURRENT_DEBT_CONCEPTS",
     "CASH_CONCEPTS",
     "REVENUE_QUARTERLY_METRIC_ID",
+    "DILUTED_SHARES_QUARTERLY_METRIC_ID",
     "MetricIngestionResult",
     "fetch_xbrl_concept",
     "fetch_filing_accepted_at",
@@ -128,9 +134,19 @@ REVENUE_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "Revenues"),
     ("us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"),
 )
+# Deliberately a single-member family (S0b-1, owner decision D13 of
+# docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md). The
+# `dei:EntityCommonStockSharesOutstanding` cover-page fact that used to be
+# listed here is a BASIC share count at an INSTANT (the cover-page date,
+# often weeks after the fiscal period end) -- not a diluted, per-period
+# weighted average. Accepting it whenever the diluted tag was absent
+# silently changed the divisor of every per-share valuation built on this
+# metric. It is no substitute: a filer that does not report
+# `WeightedAverageNumberOfDilutedSharesOutstanding` now yields no
+# DILUTED_SHARES_OUTSTANDING observation at all (INSUFFICIENT_EVIDENCE
+# downstream), never a fabricated or substituted one.
 DILUTED_SHARES_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "WeightedAverageNumberOfDilutedSharesOutstanding"),
-    ("dei", "EntityCommonStockSharesOutstanding"),
 )
 LONG_TERM_DEBT_CONCEPTS: tuple[tuple[str, str], ...] = (
     ("us-gaap", "LongTermDebtNoncurrent"),
@@ -242,13 +258,15 @@ _YTD_THREE_QUARTER_DAYS = range(271, 276)  # 271-275 days inclusive
 _ANNUAL_DAYS = range(364, 367)  # 364-366 days inclusive
 
 REVENUE_QUARTERLY_METRIC_ID = "REVENUE_QUARTERLY"
+DILUTED_SHARES_QUARTERLY_METRIC_ID = "DILUTED_SHARES_OUTSTANDING_QUARTERLY"
 
 
-def _classify_revenue_duration(start_str: str, end_str: str) -> str:
+def _classify_duration_kind(start_str: str, end_str: str) -> str:
     """Returns one of "ANNUAL", "QUARTER", "YTD_HALF",
     "YTD_THREE_QUARTER", "OTHER" -- purely a function of the fact's own
     real `start`/`end` strings, per the exact day-count windows approved
-    in docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md §4. "OTHER" covers
+    in docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md §4, applied identically
+    to REVENUE and DILUTED_SHARES_OUTSTANDING (S0b-1). "OTHER" covers
     every span this module does not have an approved, disclosed rule for
     (YTD cumulative periods and genuine stub periods alike) -- callers
     must treat "OTHER" as "do not ingest this fact", never as a fourth
@@ -299,15 +317,18 @@ def metric_observations_from_xbrl_facts(
     REVENUE and DILUTED_SHARES_OUTSTANDING are both resolved from the
     first concept in their own priority list that both appears in
     `concept_responses` and has at least one usable unit array, and
-    produced as FACT observations. REVENUE is additionally routed by its
-    own real (start, end) span into "REVENUE" (annual-duration only) or
-    "REVENUE_QUARTERLY" (quarter-only duration); a YTD-cumulative or
-    unclassifiable span is skipped (see `_classify_revenue_duration`) --
-    per docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md, this prevents a
+    produced as FACT observations. Both are routed by their own real
+    (start, end) span (see `_classify_duration_kind`): REVENUE into
+    "REVENUE" (annual-duration only) or "REVENUE_QUARTERLY" (quarter-only
+    duration); DILUTED_SHARES_OUTSTANDING identically into
+    "DILUTED_SHARES_OUTSTANDING" or "DILUTED_SHARES_OUTSTANDING_QUARTERLY"
+    (S0b-1). A YTD-cumulative or unclassifiable span is skipped. Per
+    docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md, this prevents a
     quarter-only and a YTD-cumulative fact sharing one period `end` date
-    from colliding into a false VALUE_CONFLICT downstream.
-    DILUTED_SHARES_OUTSTANDING is unaffected by this classification (out
-    of this review's approved scope) and is stored exactly as before.
+    from colliding into a false VALUE_CONFLICT downstream -- for shares,
+    the cause of 9 of Live Expectations Experiment #001's 10 conflicts. A
+    diluted-share fact without a `start` (an instant) is malformed for this
+    family and skipped, never accepted as a substitute.
     NET_DEBT is produced as a DERIVED observation
     (per docs/ENGINE_SPEC.md §3.2's Fact/Calculation distinction -- this
     is a deterministic combination of three separately reported facts,
@@ -419,7 +440,7 @@ def metric_observations_from_xbrl_facts(
             if start is None or end is None:
                 skipped.append(f"REVENUE: malformed or non-duration fact (missing start/end): {fact!r}")
                 continue
-            period_kind = _classify_revenue_duration(start, end)
+            period_kind = _classify_duration_kind(start, end)
             if period_kind == "ANNUAL":
                 target_metric_id = "REVENUE"
             elif period_kind == "QUARTER":
@@ -435,14 +456,38 @@ def metric_observations_from_xbrl_facts(
             if obs is not None:
                 observations.append(obs)
 
-    # --- DILUTED_SHARES_OUTSTANDING: unchanged -- direct FACT concept ---
+    # --- DILUTED_SHARES_OUTSTANDING: period-kind classified exactly like
+    # REVENUE (S0b-1) -- ANNUAL routes to "DILUTED_SHARES_OUTSTANDING"
+    # (ReverseDCFAssumptions's own default `diluted_shares_metric_id`),
+    # QUARTER to "DILUTED_SHARES_OUTSTANDING_QUARTERLY", and YTD-cumulative,
+    # unclassifiable, or instant (no `start`) facts are skipped with a
+    # recorded reason, never guessed or substituted.
     shares_picked = _pick_concept(DILUTED_SHARES_CONCEPTS)
     if shares_picked is None:
         skipped.append(f"DILUTED_SHARES_OUTSTANDING: no concept in {DILUTED_SHARES_CONCEPTS!r} was present/populated for CIK {cik}")
     else:
         concept_pair, _response = shares_picked
         for fact in _facts_for(concept_pair):
-            obs = _make_fact_observation("DILUTED_SHARES_OUTSTANDING", concept_pair, fact)
+            start, end = fact.get("start"), fact.get("end")
+            if start is None or end is None:
+                skipped.append(
+                    f"DILUTED_SHARES_OUTSTANDING: malformed or non-duration fact (missing start/end) -- an instant "
+                    f"share count is not a diluted weighted average and is never ingested as one: {fact!r}"
+                )
+                continue
+            period_kind = _classify_duration_kind(start, end)
+            if period_kind == "ANNUAL":
+                target_metric_id = "DILUTED_SHARES_OUTSTANDING"
+            elif period_kind == "QUARTER":
+                target_metric_id = DILUTED_SHARES_QUARTERLY_METRIC_ID
+            else:
+                skipped.append(
+                    f"DILUTED_SHARES_OUTSTANDING: skipped fact for period {start!r}..{end!r} (accn {fact.get('accn')!r}) -- "
+                    f"classified as {period_kind}, not a supported annual or quarter-only duration; "
+                    "YTD-cumulative and unclassifiable stub periods are never ingested as diluted shares"
+                )
+                continue
+            obs = _make_fact_observation(target_metric_id, concept_pair, fact)
             if obs is not None:
                 observations.append(obs)
 

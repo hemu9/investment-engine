@@ -110,6 +110,44 @@ is usable here at all:
     `_ResolutionReason.UNSUITABLE_BASIS` -> `GapStatus.INSUFFICIENT_EVIDENCE`,
     exactly like any other unusable input: no substitution, no silent
     basis coercion, evidence preserved.
+
+S0b-2 (2026-10-08; docs/METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md,
+owner decision D13): the fundamentals are ONE coherent accounting-period
+snapshot, never three independently-"latest" values.
+
+  - Before this change each of revenue, net_debt and diluted_shares was
+    resolved independently as "latest as of `as_of`", and nothing compared
+    their period-ends. Live Expectations Experiment #001 (unmerged doc,
+    commit `4ba729f`) found that both of its "SOLVED" companies combined
+    2026 revenue and shares with net debt from 2013.
+  - The snapshot anchor is the latest reported period-end among the
+    repository-resolved DURATION inputs (revenue, diluted shares), under
+    this query's RESEARCH_AS_OF visibility. Every repository-resolved
+    fundamental must have an observation dated to EXACTLY that period-end.
+    That equality is a structural GAAP fact, not a tolerance: an annual
+    filing's income statement (revenue) and its diluted weighted-average
+    share figure both cover the fiscal period ENDING on that date, and its
+    balance sheet (net debt's components) is dated to it.
+  - DILUTED_SHARES_OUTSTANDING is a weighted AVERAGE over that fiscal
+    period, not a period-end or current share count. Dividing equity value
+    at the valuation date by it is a disclosed approximation of this model.
+    Any issuance or buybacks since the averaging period are not reflected.
+  - Accounting period is not data freshness. The snapshot is the latest
+    REPORTED period, so it is coherent; that does not make it recent. A
+    coherent annual snapshot can be many months old, and newer interim
+    (10-Q) periods may exist that this annual model does not use.
+    `fundamentals_effective_at` records the accounting period;
+    `valuation_date_gap_days` records how old it is at the price date. No
+    freshness threshold is applied; none is approved.
+  - An input with no observation at the anchor yields
+    `_ResolutionReason.INCOHERENT_SNAPSHOT` -> `GapStatus.INSUFFICIENT_EVIDENCE`,
+    and the note names both dates. There is deliberately NO fallback to an
+    older "complete" period: that would re-create the staleness defect
+    (the excluded commit `af73eac` did exactly that).
+  - A NEWER balance sheet (a later quarter-end NET_DEBT) does not
+    invalidate a coherent annual snapshot: net_debt is resolved AT the
+    anchor, not "latest".
+  - Overridden inputs remain exempt, exactly as before.
 """
 
 from __future__ import annotations
@@ -186,6 +224,9 @@ class _ResolutionReason(Enum):
     UNSUITABLE_BASIS = "UNSUITABLE_BASIS"
     NON_NUMERIC = "NON_NUMERIC"
     NON_POSITIVE = "NON_POSITIVE"
+    # S0b-2: the input exists, but not at the snapshot's exact period-end.
+    # An insufficiency, never a conflict (no two claims disagree).
+    INCOHERENT_SNAPSHOT = "INCOHERENT_SNAPSHOT"
 
 
 _CONFLICT_REASONS = {_ResolutionReason.VALUE_CONFLICT, _ResolutionReason.BASIS_CONFLICT}
@@ -551,11 +592,7 @@ def _resolve_latest_metric_fact(
     FACT's `source_id` gives. Widening this set is the caller's explicit,
     per-input decision -- this function itself never assumes DERIVED is
     interchangeable with FACT for every metric."""
-    facts = [
-        o
-        for o in metric_observations.research_as_of(metric_id, company_id, as_of)
-        if o.category in allowed_categories
-    ]
+    facts = _visible_facts(metric_observations, metric_id, company_id, as_of, allowed_categories)
     if not facts:
         category_names = "/".join(sorted(c.value for c in allowed_categories))
         return (
@@ -564,27 +601,103 @@ def _resolve_latest_metric_fact(
         )
     latest_effective_at = max(o.effective_at for o in facts)
     latest_group = [o for o in facts if o.effective_at == latest_effective_at]
-    candidate_ids = tuple(sorted(o.observation_id for o in latest_group))
-    if _values_conflict([o.reported_value for o in latest_group]):
+    return _resolve_group(
+        latest_group, metric_id, allowed_categories, require_positive=require_positive,
+        period_phrase="the latest period", value_phrase="latest value",
+    )
+
+
+def _visible_facts(
+    metric_observations: MetricObservationRepository, metric_id: str, company_id: str, as_of: dt.datetime,
+    allowed_categories: frozenset,
+) -> list[MetricObservation]:
+    return [
+        o
+        for o in metric_observations.research_as_of(metric_id, company_id, as_of)
+        if o.category in allowed_categories
+    ]
+
+
+def _resolve_group(
+    group: list[MetricObservation], metric_id: str, allowed_categories: frozenset, *, require_positive: bool,
+    period_phrase: str, value_phrase: str,
+) -> tuple[Optional[MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
+    """The shared single-period checks: disagreeing independent claims,
+    non-numeric values and (optionally) non-positive values. `group` is
+    every visible observation for ONE period-end."""
+    candidate_ids = tuple(sorted(o.observation_id for o in group))
+    if _values_conflict([o.reported_value for o in group]):
         category_names = "/".join(sorted(c.value for c in allowed_categories))
         return (
             None, _ResolutionReason.VALUE_CONFLICT,
-            f"independent {category_names} observations for metric_id={metric_id!r} disagree for the latest period",
+            f"independent {category_names} observations for metric_id={metric_id!r} disagree for {period_phrase}",
             candidate_ids,
         )
-    representative = sorted(latest_group, key=lambda o: o.observation_id)[0]
+    representative = sorted(group, key=lambda o: o.observation_id)[0]
     value = representative.reported_value
     if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value):
         return (
             None, _ResolutionReason.NON_NUMERIC,
-            f"metric_id={metric_id!r}'s latest value is not a finite number", candidate_ids,
+            f"metric_id={metric_id!r}'s {value_phrase} is not a finite number", candidate_ids,
         )
     if require_positive and value <= 0:
         return (
             None, _ResolutionReason.NON_POSITIVE,
-            f"metric_id={metric_id!r}'s latest value ({value!r}) must be positive", candidate_ids,
+            f"metric_id={metric_id!r}'s {value_phrase} ({value!r}) must be positive", candidate_ids,
         )
     return representative, None, "", candidate_ids
+
+
+def _latest_effective_at(
+    metric_observations: MetricObservationRepository, metric_id: str, company_id: str, as_of: dt.datetime,
+    allowed_categories: frozenset = _DEFAULT_RESOLVABLE_CATEGORIES,
+) -> Optional[dt.datetime]:
+    facts = _visible_facts(metric_observations, metric_id, company_id, as_of, allowed_categories)
+    return max((o.effective_at for o in facts), default=None)
+
+
+def _resolve_metric_fact_at(
+    metric_observations: MetricObservationRepository,
+    metric_id: str,
+    company_id: str,
+    as_of: dt.datetime,
+    period_end: dt.datetime,
+    *,
+    require_positive: bool = False,
+    allowed_categories: frozenset = _DEFAULT_RESOLVABLE_CATEGORIES,
+) -> tuple[Optional[MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
+    """S0b-2: the same (observation, reason, note, candidate_ids) contract
+    as `_resolve_latest_metric_fact`, but for the snapshot's exact
+    `period_end` instead of this metric's own latest period. An input that
+    exists only at OTHER period-ends is `INCOHERENT_SNAPSHOT` (never
+    resolved from a different period); its own latest group's ids are
+    returned so a blocked evaluation still preserves the evidence that was
+    considered."""
+    facts = _visible_facts(metric_observations, metric_id, company_id, as_of, allowed_categories)
+    if not facts:
+        category_names = "/".join(sorted(c.value for c in allowed_categories))
+        return (
+            None, _ResolutionReason.MISSING,
+            f"no {category_names} observation for metric_id={metric_id!r} is visible as of the query time", (),
+        )
+    group = [o for o in facts if o.effective_at == period_end]
+    if not group:
+        latest = max(o.effective_at for o in facts)
+        latest_ids = tuple(sorted(o.observation_id for o in facts if o.effective_at == latest))
+        return None, _ResolutionReason.INCOHERENT_SNAPSHOT, _incoherence_note(metric_id, period_end, latest), latest_ids
+    return _resolve_group(
+        group, metric_id, allowed_categories, require_positive=require_positive,
+        period_phrase=f"the snapshot period-end {period_end.date().isoformat()}",
+        value_phrase=f"value for the snapshot period-end {period_end.date().isoformat()}",
+    )
+
+
+def _incoherence_note(metric_id: str, period_end: dt.datetime, latest: dt.datetime) -> str:
+    return (
+        f"incoherent accounting-period snapshot: the latest reported period-end is {period_end.date().isoformat()}, "
+        f"but metric_id={metric_id!r} has no observation dated to it (latest visible: {latest.date().isoformat()}); "
+        "fundamentals are never combined across different period-ends, and no older snapshot is substituted"
+    )
 
 
 def _resolve_latest_price(
@@ -690,21 +803,54 @@ class ReverseDCFEngine:
             assumptions.revenue_override, self._metric_observations, assumptions.revenue_metric_id,
             company_id, as_of,
         )
-        net_debt_obs, net_debt_reason, net_debt_note, net_debt_ids = self._resolve_or_override(
-            assumptions.net_debt_override, self._metric_observations, assumptions.net_debt_metric_id,
-            company_id, as_of,
-            # net_debt is, per docs/ENGINE_SPEC.md §3.2, typically a
-            # "Calculation" over reported facts (e.g. long_term_debt +
-            # current_debt - cash) rather than itself a single reported
-            # line item -- unlike revenue/diluted_shares, which are always
-            # directly reported FACTs. DERIVED is therefore an equally
-            # legitimate, equally auditable source for this one input.
-            allowed_categories=frozenset({MetricValueCategory.FACT, MetricValueCategory.DERIVED}),
-        )
         shares_obs, shares_reason, shares_note, shares_ids = self._resolve_or_override(
             assumptions.diluted_shares_override, self._metric_observations, assumptions.diluted_shares_metric_id,
             company_id, as_of, require_positive=True,
         )
+
+        # S0b-2: one coherent accounting-period snapshot (module
+        # docstring). The anchor is the latest period-end among the
+        # repository-resolved DURATION inputs; an input whose own latest
+        # period differs from the anchor is incoherent, and net_debt (a
+        # balance-sheet instant) is resolved AT the anchor, never "latest".
+        duration_latest = {
+            name: _latest_effective_at(self._metric_observations, metric_id, company_id, as_of)
+            for name, metric_id, override in (
+                ("revenue", assumptions.revenue_metric_id, assumptions.revenue_override),
+                ("diluted_shares", assumptions.diluted_shares_metric_id, assumptions.diluted_shares_override),
+            )
+            if override is None
+        }
+        snapshot_period_end = max((d for d in duration_latest.values() if d is not None), default=None)
+        if snapshot_period_end is not None:
+            revenue_latest = duration_latest.get("revenue")
+            if revenue_latest is not None and revenue_latest != snapshot_period_end:
+                revenue_obs, revenue_reason = None, _ResolutionReason.INCOHERENT_SNAPSHOT
+                revenue_note = _incoherence_note(assumptions.revenue_metric_id, snapshot_period_end, revenue_latest)
+            shares_latest = duration_latest.get("diluted_shares")
+            if shares_latest is not None and shares_latest != snapshot_period_end:
+                shares_obs, shares_reason = None, _ResolutionReason.INCOHERENT_SNAPSHOT
+                shares_note = _incoherence_note(assumptions.diluted_shares_metric_id, snapshot_period_end, shares_latest)
+
+        # net_debt is, per docs/ENGINE_SPEC.md §3.2, typically a
+        # "Calculation" over reported facts (e.g. long_term_debt +
+        # current_debt - cash) rather than itself a single reported
+        # line item -- unlike revenue/diluted_shares, which are always
+        # directly reported FACTs. DERIVED is therefore an equally
+        # legitimate, equally auditable source for this one input.
+        net_debt_categories = frozenset({MetricValueCategory.FACT, MetricValueCategory.DERIVED})
+        if assumptions.net_debt_override is not None:
+            net_debt_obs, net_debt_reason, net_debt_note, net_debt_ids = None, None, "", ()
+        elif snapshot_period_end is not None:
+            net_debt_obs, net_debt_reason, net_debt_note, net_debt_ids = _resolve_metric_fact_at(
+                self._metric_observations, assumptions.net_debt_metric_id, company_id, as_of, snapshot_period_end,
+                allowed_categories=net_debt_categories,
+            )
+        else:
+            net_debt_obs, net_debt_reason, net_debt_note, net_debt_ids = _resolve_latest_metric_fact(
+                self._metric_observations, assumptions.net_debt_metric_id, company_id, as_of,
+                allowed_categories=net_debt_categories,
+            )
 
         price_obs: Optional[PriceObservation] = None
         price_reason: Optional[_ResolutionReason] = None
@@ -769,14 +915,19 @@ class ReverseDCFEngine:
 
         # Valuation-date freshness metadata: revenue_obs/net_debt_obs/shares_obs
         # share one effective_at by construction whenever they are real
-        # (non-overridden) observations, so any one of them anchors the
-        # accounting period this evaluation actually rests on; None only
-        # when every fundamental was overridden (a pure hypothetical
-        # evaluation with no real accounting period at all). Pure diagnostic
-        # metadata -- does not change gap_status or any solve behavior.
-        fundamentals_effective_at = next(
-            (obs.effective_at for obs in (revenue_obs, net_debt_obs, shares_obs) if obs is not None), None
-        )
+        # (non-overridden) observations -- enforced structurally by the
+        # S0b-2 snapshot rule above, so the snapshot's own period-end is the
+        # REPORTED accounting period this evaluation rests on (not a
+        # freshness measure: valuation_date_gap_days, below, is). When only net_debt was
+        # resolved from the repository (both duration inputs overridden),
+        # its own period-end is used; None only when every fundamental was
+        # overridden (a pure hypothetical evaluation with no real accounting
+        # period at all). Pure diagnostic metadata -- does not change
+        # gap_status or any solve behavior.
+        if snapshot_period_end is not None:
+            fundamentals_effective_at = snapshot_period_end
+        else:
+            fundamentals_effective_at = net_debt_obs.effective_at if net_debt_obs is not None else None
         market_price_effective_at = (
             dt.datetime.combine(price_obs.trading_date, dt.time.min, tzinfo=dt.timezone.utc)
             if price_obs is not None else None
