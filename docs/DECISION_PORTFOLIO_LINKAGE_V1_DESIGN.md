@@ -2,6 +2,8 @@
 
 **Status:** Design only. No production code, no methodology change. Per `docs/OPERATIONAL_V1_COMPLETION_REVIEW.md` Part 10, this is Gap 2 — the third and final `MUST_BUILD_BEFORE_V1` item. Gap 3 (Outcome/Postmortem) and Gap 1 (Discovery→Research bridge) are already designed and implemented (`investment_engine.outcomes`, `investment_engine.research.discovery_bridge`).
 
+**Implementation status (reconciled 2026-10-08, S0a):** implemented as `HumanDecision.portfolio_context: Optional[PortfolioContext]` in `src/investment_engine/decision/human_decision.py` (commit `e55c47c`), merged to `master` in `20c5a7f` (2026-09-25). Recorded as Gap 2, closed, in `docs/OPERATIONAL_V1_FREEZE.md`. The status sentence above is preserved unchanged as this document's state when it was written.
+
 ---
 
 ## 0. Inspection of existing implementation (what this design must not duplicate)

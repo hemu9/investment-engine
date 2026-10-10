@@ -2,6 +2,8 @@
 
 **Status:** Design only. No production code, no methodology change, no canonical-doc edit. Per `docs/OPERATIONAL_V1_COMPLETION_REVIEW.md` Part 10, this is Gap 3 (highest-priority `MUST_BUILD_BEFORE_V1` item) — the minimal Outcome & Learning capability, per `docs/ENGINE_SPEC.md` §56, §33.6, and the `methodology_v2.4` six-domain classification (§82.1), where Outcome & Learning is confirmed unbuilt except one non-operational partial exception (`research_timing.rejected_idea_audit`, §4098).
 
+**Implementation status (reconciled 2026-10-08, S0a):** implemented in `src/investment_engine/outcomes/` (`DecisionOutcome`, `PostmortemAssessment`; commit `b0f140d`), merged to `master` in `ba49915` (2026-09-25). Recorded as Gap 3, closed, in `docs/OPERATIONAL_V1_FREEZE.md`. The status sentence above is preserved unchanged as this document's state when it was written.
+
 ---
 
 ## 0. Category separation (binding throughout this document)
