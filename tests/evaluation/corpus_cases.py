@@ -22,8 +22,8 @@ previously, wrongly, labeled real; AAPL/SMG reference no thesis at all, so
 theirs is `NOT_APPLICABLE`). MERCK/DOW/WMT additionally seed
 synthetic or hand-derived MetricObservations. AAPL's filing-acceptance
 timestamps are fixture-authored round values that, unlike Merck's, were
-never documented as fetched; SMG runs on an empty fixture fallback because
-its real XBRL fixtures are absent on this branch. Every one of the 9 cases
+never documented as fetched; SMG's real trimmed XBRL fixtures were absent until S0b-4
+re-landed them (they now ingest both real revenue facts). Every one of the 9 cases
 is therefore `CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED` (the
 conservative label for anything not verified genuine): this corpus is a
 golden/pipeline-mechanics corpus (docs/ENGINE_SPEC.md §54), never evidence
@@ -63,15 +63,9 @@ from tests.point_in_time.test_market_data import (
     REAL_ACCEPTED_AT,
     REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE,
     REAL_REVENUE_UNCLASSIFIABLE_RESPONSE,
+    REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
+    REAL_SMG_REVENUES_STALE_RESPONSE,
 )
-# REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE/REAL_SMG_REVENUES_STALE_RESPONSE are
-# NOT imported at module level: they don't exist on this branch's test_market_data.py
-# (added by the excluded f1fd472c). Imported locally in build_corpus() below, which
-# still constructs CASE-SMG-CONCEPT-TRANSITION (unchanged corpus composition/case count)
-# -- market_data.py::_pick_concept is still first-match on this branch, so this case's
-# own revenue observations are known-incomplete pending a separate owner decision; any
-# unittest assertion that depends on the corrected behavior is skipped at its own call
-# site, not here.
 from tests.orchestration.test_daily_input_acquisition import FakeXbrlFetcher as _FakeXbrlFetcher
 
 _AAPL_CIK, _MERCK_CIK, _SMG_CIK = 320193, 310158, 825542
@@ -164,26 +158,13 @@ def _build_corpus() -> tuple:
 
     # --- Case 2: SMG -- real stale (2015) vs fresh (2025) revenue-concept transition ----------
     # (REVENUE MetricDefinition already added once, above, for the whole shared bundle.)
-    # REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE/REAL_SMG_REVENUES_STALE_RESPONSE don't
-    # exist on this branch's test_market_data.py (added by the excluded f1fd472c; same finding
-    # as tests/orchestration/test_daily_input_acquisition.py::Case5RestatementTests). Rather
-    # than fabricate replacement values for a case explicitly flagged
-    # no-thesis (thesis_provenance=NOT_APPLICABLE) case, this falls back to empty concept_responses -- an honest
-    # "no data available" rather than invented data -- so the OTHER 8 corpus cases still build
-    # and run correctly. Case2's own detection result is consequently empty here; any test
-    # asserting its real detection outcome is skipped separately, citing this same gap, pending
-    # the same owner decision as Case5RestatementTests.
-    try:
-        from tests.point_in_time.test_market_data import (
-            REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
-            REAL_SMG_REVENUES_STALE_RESPONSE,
-        )
-        smg_concept_responses = {
-            (_SMG_CIK, "us-gaap", "Revenues"): REAL_SMG_REVENUES_STALE_RESPONSE,
-            (_SMG_CIK, "us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
-        }
-    except ImportError:
-        smg_concept_responses = {}
+    # The real SMG fixtures exist again (re-landed as fixture data by S0b-4, owner decisions
+    # D13/U9), and ingestion now reads every revenue concept, so this case ingests both the
+    # real stale (2015) and the real current (2025) revenue facts.
+    smg_concept_responses = {
+        (_SMG_CIK, "us-gaap", "Revenues"): REAL_SMG_REVENUES_STALE_RESPONSE,
+        (_SMG_CIK, "us-gaap", "RevenueFromContractWithCustomerExcludingAssessedTax"): REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE,
+    }
     fetcher_smg = _FakeXbrlFetcher(
         concept_responses=smg_concept_responses,
         filing_accepted_at=REAL_ACCEPTED_AT,
@@ -194,7 +175,7 @@ def _build_corpus() -> tuple:
         thesis_version_id=None, human_decision_id=None,
         partition=EvaluationPartition.DEVELOPMENT,
         thesis_provenance=ThesisProvenance.NOT_APPLICABLE,
-        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # real SMG XBRL fixtures absent on this branch -- runs on an empty fixture fallback
+        evidence_provenance=CaseEvidenceProvenance.SYNTHETIC_OR_FIXTURE_DERIVED,  # conservative label kept: real trimmed fixtures, not re-verified genuine at evaluation time
     )
     results.append((case2, run_historical_case(
         case2, repos=repos_from_bundle(bundle), recorded_at=case2.evaluation_date,

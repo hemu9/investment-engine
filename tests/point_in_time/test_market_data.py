@@ -159,6 +159,27 @@ SYNTHETIC_CURRENT_DEBT_RESPONSE = {
     ]},
 }
 
+# Scotts Miracle-Gro Co (CIK 825542): a real, stale `Revenues` fact (the
+# filer reported nothing under that tag after FY2015) and a real, current
+# `RevenueFromContractWithCustomerExcludingAssessedTax` fact (FY2025) --
+# the motivating case for the S0b-4 revenue concept-family fix. Trimmed
+# real SEC XBRL companyconcept responses, as captured in commit f1fd472
+# (excluded lineage) and re-landed here as fixture data only, under owner
+# decisions D13/U9 (quality-first allocation RFC); the ingestion logic was
+# re-implemented, not cherry-picked.
+REAL_SMG_REVENUES_STALE_RESPONSE = {
+    "cik": 825542, "taxonomy": "us-gaap", "tag": "Revenues", "entityName": "Scotts Miracle-Gro Co",
+    "units": {"USD": [
+        {"start": "2014-10-01", "end": "2015-09-30", "val": 3016500000, "accn": "0001546380-15-000033", "fy": 2015, "fp": "FY", "form": "10-K", "filed": "2015-11-24"},
+    ]},
+}
+REAL_SMG_REVENUE_FROM_CONTRACT_CURRENT_RESPONSE = {
+    "cik": 825542, "taxonomy": "us-gaap", "tag": "RevenueFromContractWithCustomerExcludingAssessedTax", "entityName": "Scotts Miracle-Gro Co",
+    "units": {"USD": [
+        {"start": "2024-10-01", "end": "2025-09-30", "val": 3413100000, "accn": "0000825542-25-000022", "fy": 2025, "fp": "FY", "form": "10-K", "filed": "2025-11-25"},
+    ]},
+}
+
 REAL_ACCEPTED_AT = {
     "0000320193-18-000145": utc(2018, 11, 5, 21, 30, 0),
     "0001193125-09-214859": utc(2009, 10, 27, 21, 0, 0),
@@ -169,6 +190,10 @@ REAL_ACCEPTED_AT = {
     "0000310158-26-000063": utc(2026, 2, 24, 21, 15, 30),
     "0001628280-26-029802": utc(2026, 5, 4, 21, 10, 32),
     "0000310158-26-000212": utc(2026, 8, 7, 21, 11, 12),
+    # Real <ACCEPTANCE-DATETIME> values for SMG's FY2015 and FY2025 10-Ks
+    # (captured with the fixtures above, commit f1fd472).
+    "0001546380-15-000033": utc(2015, 11, 24, 21, 15, 21),
+    "0000825542-25-000022": utc(2025, 11, 25, 21, 57, 4),
 }
 
 

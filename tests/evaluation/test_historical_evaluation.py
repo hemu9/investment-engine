@@ -445,9 +445,17 @@ class MetricsCrossCheckTests(unittest.TestCase):
 
 class SmgLabelRevisionTests(unittest.TestCase):
     """Audit M4: CASE-SMG-CONCEPT-TRANSITION was labeled DETECTION=TRUE, but
-    the executable case on this branch ingests nothing (its real XBRL
-    fixtures are absent). The correction is a §49 LABEL_REVISED record --
-    the original label is never rewritten."""
+    the executable case at the time ingested nothing (its real XBRL fixtures
+    were absent). The correction is a §49 LABEL_REVISED record -- the
+    original label is never rewritten.
+
+    S0b-4 (revenue concept families; owner decisions D13/U9) re-landed the
+    real SMG fixtures, so the executable case now ingests both real revenue
+    facts. It still produces no Change Discovery outcome: there is no
+    comparable prior period. The label records below are human §49
+    judgments. They are deliberately left unchanged. Whether to issue a new
+    LABEL_REVISED record is an owner decision (learning labels / evaluation
+    methodology, ENGINE_SPEC §77), not something this data fix may decide."""
 
     @classmethod
     def setUpClass(cls) -> None:
@@ -455,9 +463,13 @@ class SmgLabelRevisionTests(unittest.TestCase):
         cls.judgments, cls.failures = label_corpus(cls.results)
         cls.metrics = compute_evaluation_metrics([r for _, r in cls.results], judgments=cls.judgments, failures=cls.failures)
 
-    def test_the_executable_smg_case_genuinely_detects_nothing(self) -> None:
+    def test_the_executable_smg_case_ingests_both_real_facts_but_detects_no_change(self) -> None:
         run = dict((c.case_id, r) for c, r in self.results)["CASE-SMG-CONCEPT-TRANSITION"]
-        self.assertEqual([o.new_observation_ids for o in run.input_bundle.structured_metric_outcomes], [()])
+        (outcome,) = run.input_bundle.structured_metric_outcomes
+        self.assertEqual(sorted(outcome.new_observation_ids), [
+            "XBRL-825542-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0000825542-25-000022-2024-10-01-2025-09-30",
+            "XBRL-825542-REVENUE-Revenues-0001546380-15-000033-2014-10-01-2015-09-30",
+        ])
         self.assertEqual(run.run_result.change_discovery_outcomes, ())
         self.assertEqual(run.engine_item_count, 0)
 
@@ -571,15 +583,8 @@ class RealCorpusTests(unittest.TestCase):
         run = [r for c, r in results if c.case_id == "CASE-AAPL-FISCAL-CALENDAR"][0]
         self.assertEqual(run.run_result.change_discovery_outcomes, ())
 
-    @unittest.skip(
-        "Depends on f1fd472c's family-based REVENUE_CONCEPTS resolution, excluded from this "
-        "integration, and on the real REAL_SMG_* fixtures that only exist alongside it -- "
-        "corpus_cases.py::build_corpus() falls back to empty concept_responses for this case "
-        "on this branch (no fabricated data), so it detects nothing here. Same finding as "
-        "tests/orchestration/test_daily_input_acquisition.py::Case5RestatementTests; pending "
-        "the same separate owner decision, not resolved here."
-    )
     def test_smg_real_concept_transition_is_detected(self) -> None:
+        # Un-skipped by S0b-4 (revenue concept families; owner decisions D13/U9).
         results = build_corpus()
         run = [r for c, r in results if c.case_id == "CASE-SMG-CONCEPT-TRANSITION"][0]
         outcome = run.input_bundle.structured_metric_outcomes[0]
