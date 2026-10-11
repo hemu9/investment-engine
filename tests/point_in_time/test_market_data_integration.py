@@ -72,7 +72,7 @@ def _ingest_liveco_metrics(bundle) -> None:
         company_id="LIVECO", cik=1111111,
         concept_responses=LIVECO_CONCEPT_RESPONSES,
         filing_accepted_at=LIVECO_FILING_ACCEPTED_AT,
-        documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+        documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
         run_id="integration-test", methodology_version="methodology_v2.4",
         ingested_at=utc(2025, 2, 11), recorded_at=utc(2025, 2, 11),
     )
@@ -171,7 +171,7 @@ class ReverseDCFResolvesOnlyAnnualRevenueTests(unittest.TestCase):
             company_id="LIVECO", cik=1111111,
             concept_responses=quarterly_concept_responses,
             filing_accepted_at={"0001111111-25-000002": utc(2025, 4, 10, 21, 30, 0)},
-            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="integration-test", methodology_version="methodology_v2.4",
             ingested_at=utc(2025, 4, 11), recorded_at=utc(2025, 4, 11),
         )
@@ -239,7 +239,7 @@ class ChangeDiscoveryConsumesProducedObservationsTests(unittest.TestCase):
             company_id="LIVECO", cik=1111111,
             concept_responses=concept_responses_fy2023,
             filing_accepted_at={"0001111111-24-000001": utc(2024, 2, 10, 21, 30, 0)},
-            documents=bundle["documents"], metric_observations=bundle["observations"],
+            documents=bundle["documents"], metric_observations=bundle["observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="integration-test", methodology_version="methodology_v2.4",
             ingested_at=utc(2024, 2, 11), recorded_at=utc(2024, 2, 11),
         )
@@ -247,7 +247,7 @@ class ChangeDiscoveryConsumesProducedObservationsTests(unittest.TestCase):
             company_id="LIVECO", cik=1111111,
             concept_responses=concept_responses_fy2024,
             filing_accepted_at=LIVECO_FILING_ACCEPTED_AT,
-            documents=bundle["documents"], metric_observations=bundle["observations"],
+            documents=bundle["documents"], metric_observations=bundle["observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="integration-test", methodology_version="methodology_v2.4",
             ingested_at=utc(2025, 2, 11), recorded_at=utc(2025, 2, 11),
         )
@@ -292,7 +292,7 @@ class ChangeDiscoveryConsumesProducedObservationsTests(unittest.TestCase):
             company_id="LIVECO", cik=1111111,
             concept_responses=concept_responses_q1,
             filing_accepted_at={"0001111111-25-000010": utc(2025, 4, 20, 21, 0, 0)},
-            documents=bundle["documents"], metric_observations=bundle["observations"],
+            documents=bundle["documents"], metric_observations=bundle["observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="integration-test", methodology_version="methodology_v2.4",
             ingested_at=utc(2025, 4, 21), recorded_at=utc(2025, 4, 21),
         )
@@ -300,7 +300,7 @@ class ChangeDiscoveryConsumesProducedObservationsTests(unittest.TestCase):
             company_id="LIVECO", cik=1111111,
             concept_responses=concept_responses_q2,
             filing_accepted_at={"0001111111-25-000011": utc(2025, 7, 20, 21, 0, 0)},
-            documents=bundle["documents"], metric_observations=bundle["observations"],
+            documents=bundle["documents"], metric_observations=bundle["observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="integration-test", methodology_version="methodology_v2.4",
             ingested_at=utc(2025, 7, 21), recorded_at=utc(2025, 7, 21),
         )

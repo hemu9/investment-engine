@@ -19,6 +19,7 @@ from investment_engine.expectations import (
 from investment_engine.point_in_time.data_health import InMemoryDataHealthRunRepository
 from investment_engine.point_in_time.documents import InMemorySourceChunkRepository, InMemorySourceDocumentRepository
 from investment_engine.point_in_time.metrics import InMemoryMetricObservationRepository
+from investment_engine.point_in_time.period_identity import InMemoryReportedPeriodIdentityRepository
 from investment_engine.repricing.enums import PriceAdjustmentBasis
 from investment_engine.repricing.prices import InMemoryPriceObservationRepository, PriceObservation
 
@@ -29,6 +30,12 @@ def new_engine_bundle(*, methodology_version: str = "phase4-methodology-v0", run
     documents = InMemorySourceDocumentRepository()
     chunks = InMemorySourceChunkRepository(documents)
     metric_observations = InMemoryMetricObservationRepository(documents, chunks)
+    # Annual-period RFC stage 1: a fresh period-identity store bound to the same
+    # documents, chunks and observations, and the documents the engine needs to
+    # tell governed (SEC XBRL) observations from all others.
+    period_identities = InMemoryReportedPeriodIdentityRepository(
+        documents=documents, chunks=chunks, metric_observations=metric_observations,
+    )
     prices = InMemoryPriceObservationRepository(documents, chunks)
     data_health = InMemoryDataHealthRunRepository()
     expectations_gaps = InMemoryExpectationsGapRepository()
@@ -39,10 +46,13 @@ def new_engine_bundle(*, methodology_version: str = "phase4-methodology-v0", run
         expectations_gaps=expectations_gaps,
         methodology_version=methodology_version,
         run_id=run_id,
+        documents=documents,
+        period_identities=period_identities,
     )
     return {
         "documents": documents,
         "chunks": chunks,
+        "period_identities": period_identities,
         "metric_observations": metric_observations,
         "prices": prices,
         "data_health": data_health,

@@ -159,6 +159,29 @@ snapshot, never three independently-"latest" values.
     invalidate a coherent annual snapshot: net_debt is resolved AT the
     anchor, not "latest".
   - Overridden inputs remain exempt, exactly as before.
+
+Annual-period RFC stage 1 (docs/METHOD_CHANGE_RFC_ANNUAL_PERIOD_RECOGNITION_
+52_53_WEEK.md, D4/D5; owner approval 2026-10-10). Revenue and diluted shares
+resolved from GOVERNED observations (SEC XBRL duration facts of the covered
+metrics, `period_identity.requires_period_identity`) need a verified
+`ReportedPeriodIdentity` that this engine resolves itself, under
+RESEARCH_AS_OF(as_of) -- the only mode this engine reads:
+  - missing identity (no `period_identities` repository, or no visible
+    verified record), or a group mixing governed and non-governed members:
+    `_ResolutionReason.MISSING_PERIOD_IDENTITY` -> INSUFFICIENT_EVIDENCE;
+  - differing values keep VALUE_CONFLICT; equal values whose verified
+    identities differ in period start, end, kind or unit:
+    `_ResolutionReason.REPORTED_IDENTITY_CONFLICT` -> CONFLICTING_EVIDENCE,
+    with every candidate id kept;
+  - revenue's (start, end) must equal diluted shares' when both are governed
+    and repository-resolved; a mismatch with the same end is
+    INCOHERENT_SNAPSHOT, naming the period start, with both groups' ids;
+  - the approved base policy: 364/365- and 366-day ANNUAL bases stay
+    consumable (366 keeps its treatment; 363 and 370 cannot occur in stage 1);
+  - an override carries no identity and never waives the other input's
+    checks; NET_DEBT is not governed; the TTM guard is unchanged.
+Without a `documents` repository a covered-metric FACT cannot be shown to be
+non-governed, so it is treated as governed (fail closed).
 """
 
 from __future__ import annotations
@@ -182,13 +205,23 @@ from investment_engine.expectations.expectations_gap import (
 )
 from investment_engine.expectations.identifiability import IdentifiabilityAssessment, assess_identifiability
 from investment_engine.point_in_time.data_health import DataHealthRunRepository, DataHealthStatus
+from investment_engine.point_in_time.documents import SourceDocumentRepository
 from investment_engine.point_in_time.errors import AmbiguousRevisionError
 from investment_engine.point_in_time.metrics import (
     MetricObservation,
     MetricObservationRepository,
     MetricValueCategory,
 )
-from investment_engine.point_in_time.temporal import require_timezone_aware
+from investment_engine.point_in_time.period_identity import (
+    AnnualBasePolicy,
+    GroupPeriodIdentityStatus,
+    ReportedPeriodIdentity,
+    ReportedPeriodIdentityRepository,
+    ReportedPeriodKind,
+    annual_base_policy,
+    assess_group_period_identity,
+)
+from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
 from investment_engine.repricing.enums import PriceAdjustmentBasis, ValuationConsensusStatus
 from investment_engine.repricing.prices import PriceObservation, PriceObservationRepository
 
@@ -247,9 +280,17 @@ class _ResolutionReason(Enum):
     # S0b-2: the input exists, but not at the snapshot's exact period-end.
     # An insufficiency, never a conflict (no two claims disagree).
     INCOHERENT_SNAPSHOT = "INCOHERENT_SNAPSHOT"
+    # Annual-period RFC stage 1 (D4): a governed input group without a usable,
+    # verified period identity -- an insufficiency.
+    MISSING_PERIOD_IDENTITY = "MISSING_PERIOD_IDENTITY"
+    # Annual-period RFC stage 1 (D4): equal values whose verified identities
+    # differ (period start, end, kind or unit) -- a conflict.
+    REPORTED_IDENTITY_CONFLICT = "REPORTED_IDENTITY_CONFLICT"
 
 
-_CONFLICT_REASONS = {_ResolutionReason.VALUE_CONFLICT, _ResolutionReason.BASIS_CONFLICT}
+_CONFLICT_REASONS = {
+    _ResolutionReason.VALUE_CONFLICT, _ResolutionReason.BASIS_CONFLICT, _ResolutionReason.REPORTED_IDENTITY_CONFLICT,
+}
 
 
 @dataclass(frozen=True)
@@ -853,6 +894,17 @@ def _resolve_metric_fact_at(
     )
 
 
+def _identity_incoherence_note(
+    revenue_metric_id: str, revenue: ReportedPeriodIdentity, shares_metric_id: str, shares: ReportedPeriodIdentity,
+) -> str:
+    return (
+        f"incoherent accounting-period snapshot: metric_id={revenue_metric_id!r} covers "
+        f"{revenue.period_start.isoformat()}..{revenue.period_end.isoformat()} but metric_id={shares_metric_id!r} covers "
+        f"{shares.period_start.isoformat()}..{shares.period_end.isoformat()} (verified period identities differ in "
+        "period start); the inputs are never combined, and no older snapshot or other representative is substituted"
+    )
+
+
 def _incoherence_note(metric_id: str, period_end: dt.datetime, latest: dt.datetime) -> str:
     return (
         f"incoherent accounting-period snapshot: the latest reported period-end is {period_end.date().isoformat()}, "
@@ -913,6 +965,11 @@ class ReverseDCFEngine:
     PriceObservationRepository (for market_price) directly, unmodified —
     the same "build on the frozen foundation" pattern every phase has
     used. Never imports investment_engine.change_discovery.
+
+    `documents` and `period_identities` (annual-period RFC stage 1, D4) are
+    optional. Without `period_identities` every governed revenue or
+    diluted-share input lacks identity and is refused; without `documents`
+    every covered-metric FACT is treated as governed (module docstring).
     """
 
     def __init__(
@@ -924,8 +981,12 @@ class ReverseDCFEngine:
         expectations_gaps: ExpectationsGapRepository,
         methodology_version: str,
         run_id: str,
+        documents: Optional[SourceDocumentRepository] = None,
+        period_identities: Optional[ReportedPeriodIdentityRepository] = None,
     ) -> None:
         self._metric_observations = metric_observations
+        self._documents = documents
+        self._period_identities = period_identities
         self._prices = prices
         self._data_health = data_health
         self._expectations_gaps = expectations_gaps
@@ -983,13 +1044,19 @@ class ReverseDCFEngine:
                 ),
             )
 
-        revenue_obs, revenue_reason, revenue_note, revenue_ids = self._resolve_or_override(
-            assumptions.revenue_override, self._metric_observations, assumptions.revenue_metric_id,
-            company_id, as_of,
+        (revenue_obs, revenue_reason, revenue_note, revenue_ids), revenue_identity = self._apply_period_identity(
+            self._resolve_or_override(
+                assumptions.revenue_override, self._metric_observations, assumptions.revenue_metric_id,
+                company_id, as_of,
+            ),
+            assumptions.revenue_override, as_of,
         )
-        shares_obs, shares_reason, shares_note, shares_ids = self._resolve_or_override(
-            assumptions.diluted_shares_override, self._metric_observations, assumptions.diluted_shares_metric_id,
-            company_id, as_of, require_positive=True,
+        (shares_obs, shares_reason, shares_note, shares_ids), shares_identity = self._apply_period_identity(
+            self._resolve_or_override(
+                assumptions.diluted_shares_override, self._metric_observations, assumptions.diluted_shares_metric_id,
+                company_id, as_of, require_positive=True,
+            ),
+            assumptions.diluted_shares_override, as_of,
         )
 
         # S0b-2: one coherent accounting-period snapshot (module
@@ -1015,6 +1082,22 @@ class ReverseDCFEngine:
             if shares_latest is not None and shares_latest != snapshot_period_end:
                 shares_obs, shares_reason = None, _ResolutionReason.INCOHERENT_SNAPSHOT
                 shares_note = _incoherence_note(assumptions.diluted_shares_metric_id, snapshot_period_end, shares_latest)
+
+        # Annual-period RFC stage 1 (D4): equal period-ends are not enough when
+        # both inputs are governed and repository-resolved -- their verified
+        # periods must be identical. A mismatch is never resolved by an older
+        # anchor or by choosing a favourable representative.
+        if (
+            revenue_obs is not None and shares_obs is not None
+            and revenue_identity is not None and shares_identity is not None
+            and (revenue_identity.period_start, revenue_identity.period_end)
+            != (shares_identity.period_start, shares_identity.period_end)
+        ):
+            identity_note = _identity_incoherence_note(
+                assumptions.revenue_metric_id, revenue_identity, assumptions.diluted_shares_metric_id, shares_identity,
+            )
+            revenue_obs, revenue_reason, revenue_note = None, _ResolutionReason.INCOHERENT_SNAPSHOT, identity_note
+            shares_obs, shares_reason, shares_note = None, _ResolutionReason.INCOHERENT_SNAPSHOT, identity_note
 
         # net_debt is, per docs/ENGINE_SPEC.md §3.2, typically a
         # "Calculation" over reported facts (e.g. long_term_debt +
@@ -1171,6 +1254,62 @@ class ReverseDCFEngine:
             latest_unused_interim_period_end=latest_unused_interim_period_end,
             interim_freshness_provenance=interim_freshness_provenance,
         )
+
+    def _apply_period_identity(
+        self,
+        resolution: tuple[Optional[MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]],
+        override: Optional[float],
+        as_of: dt.datetime,
+    ) -> tuple[
+        tuple[Optional[MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]],
+        Optional[ReportedPeriodIdentity],
+    ]:
+        """Annual-period RFC stage 1 (D4/D5) for one duration input's resolved
+        group: the same (observation, reason, note, candidate_ids) contract,
+        plus the group's verified identity when it is governed and consistent.
+        An override, a missing input or a VALUE_CONFLICT is returned unchanged
+        (a value conflict keeps its precedence). Never consulted for net debt."""
+        observation, reason, note, ids = resolution
+        if override is not None or not ids or reason is _ResolutionReason.VALUE_CONFLICT:
+            return resolution, None
+        group = [self._metric_observations.get(i) for i in ids]
+        assessment = assess_group_period_identity(
+            group, documents=self._documents, period_identities=self._period_identities, as_of=as_of,
+            mode=AsOfMode.RESEARCH,
+        )
+        metric_id = group[0].metric_id
+        status = assessment.status
+        if status is GroupPeriodIdentityStatus.NOT_GOVERNED:
+            return resolution, None
+        if status is GroupPeriodIdentityStatus.INCONSISTENT_PERIOD_IDENTITY_WITHIN_PERIOD:
+            return (
+                None, _ResolutionReason.REPORTED_IDENTITY_CONFLICT,
+                f"independent FACT observations for metric_id={metric_id!r} report the same value for one period-end "
+                f"but their verified period identities differ ({', '.join(assessment.differing_fields)}); agreement on "
+                "a value does not establish the same period or unit, so no figure is chosen",
+                ids,
+            ), None
+        if status is not GroupPeriodIdentityStatus.CONSISTENT:
+            detail = {
+                GroupPeriodIdentityStatus.MIXED_PERIOD_IDENTITY_GOVERNANCE:
+                    "the group mixes governed SEC XBRL observations with observations that carry no period identity",
+            }.get(status, f"observation(s) {list(assessment.affected_observation_ids)} have no verified period identity "
+                          "visible as of the query time")
+            return (
+                None, _ResolutionReason.MISSING_PERIOD_IDENTITY,
+                f"metric_id={metric_id!r}: {detail}; a governed input is never consumed without a verified record",
+                ids,
+            ), None
+        identity = assessment.identity
+        if reason is None and identity.period_kind is ReportedPeriodKind.ANNUAL and (
+                annual_base_policy(identity.annual_length_class) is AnnualBasePolicy.REFUSED):
+            return (
+                None, _ResolutionReason.UNSUITABLE_BASIS,
+                f"metric_id={metric_id!r}'s annual base has length class {identity.annual_length_class.value}, which "
+                "the approved base policy refuses",
+                ids,
+            ), identity
+        return resolution, identity
 
     def _resolve_or_override(
         self, override: Optional[float], metric_observations: MetricObservationRepository, metric_id: str,

@@ -23,7 +23,13 @@ from investment_engine.change_discovery import (
     MaterialityStatus,
 )
 from investment_engine.point_in_time.data_health import InMemoryDataHealthRunRepository
-from investment_engine.point_in_time.metrics import InMemoryMetricDefinitionRepository, InMemoryMetricObservationRepository
+from investment_engine.point_in_time.market_data import metric_observations_from_xbrl_facts
+from investment_engine.point_in_time.metrics import (
+    InMemoryMetricDefinitionRepository,
+    InMemoryMetricObservationRepository,
+    MetricObservation,
+)
+from investment_engine.point_in_time.period_identity import InMemoryReportedPeriodIdentityRepository
 from investment_engine.research.document_derived_facts import InMemoryDocumentDerivedMetricFactRepository
 from investment_engine.orchestration import DailyEngineRepositories
 
@@ -46,6 +52,7 @@ from tests.thesis_watch.attention_queue_fixtures import (
 
 __all__ = [
     "utc",
+    "seed_synthetic_xbrl_annual_revenue",
     "add_fact_claim",
     "build_grounded_thesis_version",
     "build_next_thesis_version",
@@ -79,6 +86,10 @@ def ten_percent_materiality_rule(inputs: MaterialityInputs) -> MaterialityStatus
 def new_daily_engine_bundle():
     bundle = new_attention_queue_bundle()
     bundle["observations"] = InMemoryMetricObservationRepository(bundle["documents"], bundle["chunks"])
+    # Annual-period RFC stage 1: a fresh period-identity store bound to the same stores.
+    bundle["period_identities"] = InMemoryReportedPeriodIdentityRepository(
+        documents=bundle["documents"], chunks=bundle["chunks"], metric_observations=bundle["observations"],
+    )
     bundle["definitions"] = InMemoryMetricDefinitionRepository()
     bundle["data_health"] = InMemoryDataHealthRunRepository()
     bundle["rejections"] = InMemoryRejectionMemoryRepository()
@@ -120,6 +131,33 @@ def seed_two_quarters(
     ))
 
 
+def seed_synthetic_xbrl_annual_revenue(
+    bundle, *, company_id: str, cik: int, start: str, end: str, value: int, accn: str,
+    accepted_at: dt.datetime, recorded_at: dt.datetime,
+) -> MetricObservation:
+    """A SYNTHETIC annual REVENUE baseline written through the real SEC XBRL
+    producer into the bundle's bound stores, so that it carries a verified
+    period identity like the real XBRL fact it is compared with.
+
+    Annual-period RFC stage 1 (D4): Change Discovery never compares a governed
+    (SEC XBRL) period with a hand-seeded, non-governed one -- that is a
+    one-sided identity, so the comparison is UNKNOWN. A synthetic baseline for a
+    real XBRL current period must therefore be governed too. The accession
+    number and its acceptance time are invented for the fixture; nothing here
+    is market evidence."""
+    result = metric_observations_from_xbrl_facts(
+        company_id=company_id, cik=cik,
+        concept_responses={("us-gaap", "Revenues"): {"units": {"USD": [
+            {"start": start, "end": end, "val": value, "accn": accn, "form": "10-K"},
+        ]}}},
+        filing_accepted_at={accn: accepted_at}, documents=bundle["documents"], metric_observations=bundle["observations"],
+        chunks=bundle["chunks"], period_identities=bundle["period_identities"], run_id="synthetic-xbrl-baseline",
+        methodology_version="methodology_v2.4", ingested_at=recorded_at, recorded_at=recorded_at,
+    )
+    (observation,) = [o for o in result.observations if o.metric_id == "REVENUE"]
+    return observation
+
+
 def repos_from_bundle(bundle) -> DailyEngineRepositories:
     return DailyEngineRepositories(
         observations=bundle["observations"], definitions=bundle["definitions"], documents=bundle["documents"],
@@ -131,4 +169,5 @@ def repos_from_bundle(bundle) -> DailyEngineRepositories:
         variant_perception_assessments=bundle["variant_perception_assessments"],
         document_derived_facts=bundle["document_derived_facts"],
         portfolio_snapshots=bundle.get("portfolio_snapshots"), positions=bundle.get("positions"),
+        chunks=bundle["chunks"], period_identities=bundle["period_identities"],
     )

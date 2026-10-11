@@ -48,8 +48,7 @@ from tests.evaluation.corpus_cases_bridge import build_bridge_variant_cases
 from tests.orchestration.fixtures import (
     add_definition,
     build_grounded_thesis_version,
-    make_document,
-    make_fact_observation,
+    seed_synthetic_xbrl_annual_revenue,
     new_daily_engine_bundle,
     repos_from_bundle,
     utc,
@@ -72,16 +71,13 @@ def _real_merck_run_result(evaluation_date):
         bundle, "TV-MERCK-PIT", grounding_metric_id="REVENUE", grounding_change_family=ChangeFamily.DEMAND,
         as_of=utc(2025, 1, 10), company_id="MERCK-PIT", security_id="MRK-PIT",
     )
-    baseline_doc = make_document(
-        "REVENUE-BASELINE-DOC-MERCK-PIT", "FY2024 baseline filing",
-        publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
+    # Annual-period RFC stage 1: the synthetic FY2024 baseline is written through the
+    # XBRL producer, so both periods carry verified period identity (Change Discovery
+    # never compares a governed XBRL period with a hand-seeded, non-governed one).
+    seed_synthetic_xbrl_annual_revenue(
+        bundle, company_id="MERCK-PIT", cik=_MERCK_CIK, start="2024-01-01", end="2024-12-31", value=55000000000,
+        accn="0000000000-25-000001", accepted_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
     )
-    bundle["documents"].add(baseline_doc)
-    bundle["observations"].add(make_fact_observation(
-        "REVENUE-BASELINE-OBS-MERCK-PIT", "REVENUE", "MERCK-PIT", 55000000000.0,
-        effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
-        source_id="REVENUE-BASELINE-DOC-MERCK-PIT",
-    ))
     fetcher = FakeXbrlFetcher(
         concept_responses={(_MERCK_CIK, "us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
         filing_accepted_at=REAL_ACCEPTED_AT,

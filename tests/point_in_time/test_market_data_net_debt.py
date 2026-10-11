@@ -61,7 +61,7 @@ def _run(concept_responses, bundle=None, recorded_at=utc(2026, 9, 1), accepted_a
     bundle = bundle or new_engine_bundle()
     result = metric_observations_from_xbrl_facts(
         company_id="DEBTCO", cik=8888, concept_responses=concept_responses, filing_accepted_at=accepted_at,
-        documents=bundle["documents"], metric_observations=bundle["metric_observations"], run_id="run-s0b5",
+        documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"], run_id="run-s0b5",
         methodology_version="phase4-methodology-v0", ingested_at=recorded_at, recorded_at=recorded_at,
     )
     net_debt = [o for o in result.observations if o.metric_id == "NET_DEBT"]

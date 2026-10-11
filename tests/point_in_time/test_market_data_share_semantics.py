@@ -83,7 +83,7 @@ def _bundle():
 def _ingest(bundle, concept_responses):
     return metric_observations_from_xbrl_facts(
         company_id="SHARECO", cik=CIK, concept_responses=concept_responses, filing_accepted_at=ACCEPTED_AT,
-        documents=bundle["documents"], metric_observations=bundle["metric_observations"], run_id="run-s0b1",
+        documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"], run_id="run-s0b1",
         methodology_version="phase4-methodology-v0", ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1),
     )
 
@@ -170,7 +170,7 @@ class InheritedPeriodWindowLimitationTests(unittest.TestCase):
         result = metric_observations_from_xbrl_facts(
             company_id="AAPL", cik=320193, concept_responses={DILUTED: REAL_DILUTED_SHARES_RESPONSE},
             filing_accepted_at=REAL_ACCEPTED_AT, documents=bundle["documents"],
-            metric_observations=bundle["metric_observations"], run_id="run-s0b1-aapl",
+            metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"], run_id="run-s0b1-aapl",
             methodology_version="phase4-methodology-v0", ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1),
         )
         self.assertEqual(bundle["metric_observations"].research_as_of("DILUTED_SHARES_OUTSTANDING", "AAPL", utc(2026, 9, 1)), ())

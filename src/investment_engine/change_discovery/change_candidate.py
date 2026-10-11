@@ -51,7 +51,14 @@ class ExcludedPriorPeriod:
     (both periods state their semantics, and they differ),
     "COMPARISON_SEMANTICS_UNKNOWN" (one period states them and the other
     does not, or a comparison basis is unstated -- compatibility was never
-    established), and "INCONSISTENT_COMPARISON_SEMANTICS_WITHIN_PERIOD"."""
+    established), and "INCONSISTENT_COMPARISON_SEMANTICS_WITHIN_PERIOD".
+    Annual-period RFC stage 1 adds the period-identity outcomes for governed
+    (SEC XBRL duration) observations: "PERIOD_IDENTITY_MISSING" (no verified
+    identity on one or both sides), "MIXED_PERIOD_IDENTITY_GOVERNANCE",
+    "INCONSISTENT_PERIOD_IDENTITY_WITHIN_PERIOD",
+    "GOVERNED_OBSERVATION_LOOKUP_SEMANTICS", "TTM_COMPARISON_NOT_APPROVED",
+    "PERIOD_KIND_MISMATCH", "UNIT_MISMATCH" and
+    "ANNUAL_LENGTH_CLASS_NOT_COMPARABLE"."""
 
     effective_at: dt.datetime
     observation_ids: tuple[str, ...]

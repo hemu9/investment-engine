@@ -260,8 +260,9 @@ from investment_engine.forecasts.expected_event_resolution import (
     effective_resolution,
 )
 from investment_engine.point_in_time.data_health import DataHealthRunRepository
-from investment_engine.point_in_time.documents import SourceDocumentRepository
+from investment_engine.point_in_time.documents import SourceChunkRepository, SourceDocumentRepository
 from investment_engine.point_in_time.metrics import MetricDefinitionRepository, MetricObservationRepository
+from investment_engine.point_in_time.period_identity import ReportedPeriodIdentityRepository
 from investment_engine.point_in_time.errors import AmbiguousRevisionError
 from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
 from investment_engine.research.causal import CausalAnalysisRepository
@@ -476,6 +477,16 @@ class DailyEngineRepositories:
     portfolio_snapshots: Optional[object] = None
     positions: Optional[object] = None
 
+    # Annual-period RFC stage 1 (D2-D4): the chunk store `observations`
+    # validates against, and the period-identity store bound to the same
+    # documents, chunks and observations. Without both, XBRL acquisition fails
+    # visibly for every requested company (nothing is ingested), and Change
+    # Discovery treats every governed observation's identity as missing
+    # (UNKNOWN). Optional so that a caller that never ingests SEC XBRL facts
+    # (e.g. Corpus V2's document-only cases) is unaffected.
+    chunks: Optional[SourceChunkRepository] = None
+    period_identities: Optional[ReportedPeriodIdentityRepository] = None
+
 
 @dataclass(frozen=True)
 class DailyEngineRunResult:
@@ -634,7 +645,7 @@ def _run_change_discovery(
         data_health=repos.data_health, candidates=repos.change_candidates, rejections=repos.rejections,
         methodology_version=methodology_version, run_id=run_id, comparison_semantics=comparison_semantics,
         materiality_rule=materiality_rule, max_baseline_periods=max_baseline_periods,
-        thesis_watch=thesis_watch_integration,
+        thesis_watch=thesis_watch_integration, period_identities=repos.period_identities,
     )
 
     outcomes = []

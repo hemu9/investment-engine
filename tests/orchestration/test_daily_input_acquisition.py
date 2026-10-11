@@ -18,7 +18,7 @@ from __future__ import annotations
 import dataclasses
 import unittest
 
-from investment_engine.change_discovery import ChangeFamily
+from investment_engine.change_discovery import ChangeFamily, ComparabilityStatus
 from investment_engine.forecasts import EventResolutionStatus
 from investment_engine.orchestration import (
     FailureCategory,
@@ -38,6 +38,7 @@ from tests.orchestration.fixtures import (
     build_ungrounded_thesis_version,
     make_document,
     make_fact_observation,
+    seed_synthetic_xbrl_annual_revenue,
     new_daily_engine_bundle,
     repos_from_bundle,
     ten_percent_materiality_rule,
@@ -424,13 +425,14 @@ class Case10EndToEndTests(unittest.TestCase):
             as_of=utc(2025, 1, 10), company_id="MERCK", security_id="MRK",
         )
         add_definition(bundle["definitions"], "REVENUE", publicly_available_at=utc(2025, 1, 1))
-        baseline_doc = make_document("REVENUE-BASELINE-DOC", "FY2024 baseline filing", publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1))
-        bundle["documents"].add(baseline_doc)
-        bundle["observations"].add(make_fact_observation(
-            "REVENUE-BASELINE-OBS", "REVENUE", "MERCK", 55000000000.0,
-            effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
-            source_id="REVENUE-BASELINE-DOC",
-        ))
+        # Annual-period RFC stage 1: the synthetic FY2024 baseline is written through
+        # the XBRL producer, so both periods carry verified period identity (a
+        # hand-seeded, non-governed baseline is not comparable with a governed XBRL
+        # period: see test_a_hand_seeded_baseline_is_not_compared_with_a_governed_xbrl_period).
+        seed_synthetic_xbrl_annual_revenue(
+            bundle, company_id="MERCK", cik=_MERCK_CIK, start="2024-01-01", end="2024-12-31", value=55000000000,
+            accn="0000000000-25-000001", accepted_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
+        )
 
         fetcher = FakeXbrlFetcher(
             concept_responses={(_MERCK_CIK, "us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
@@ -450,6 +452,75 @@ class Case10EndToEndTests(unittest.TestCase):
         self.assertEqual(outcome.outcome, RequestOutcomeStatus.CREATED)
         self.assertTrue(outcome.thesis_watch_evaluation_ids, "a >10% real revenue change over the synthetic baseline should promote and reach Thesis Watch")
         self.assertEqual(len(run_result.daily_attention_brief.unresolved_trigger_items), 1)
+
+
+    def test_a_hand_seeded_baseline_is_not_compared_with_a_governed_xbrl_period(self) -> None:
+        """Annual-period RFC stage 1 (D4), pinned: the shape this test class used before stage 1 -- a
+        hand-seeded, press-release-sourced FY2024 baseline against the real, governed XBRL FY2025 fact --
+        is a one-sided period identity. Change Discovery reports UNKNOWN, never a comparison, so nothing is
+        promoted and nothing reaches Thesis Watch."""
+        bundle = new_daily_engine_bundle()
+        build_grounded_thesis_version(
+            bundle, "TV-1", grounding_metric_id="REVENUE", grounding_change_family=ChangeFamily.DEMAND,
+            as_of=utc(2025, 1, 10), company_id="MERCK", security_id="MRK",
+        )
+        add_definition(bundle["definitions"], "REVENUE", publicly_available_at=utc(2025, 1, 1))
+        bundle["documents"].add(make_document(
+            "REVENUE-BASELINE-DOC", "FY2024 baseline filing", publicly_available_at=utc(2025, 2, 1),
+            ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
+        ))
+        bundle["observations"].add(make_fact_observation(
+            "REVENUE-BASELINE-OBS", "REVENUE", "MERCK", 55000000000.0,
+            effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1),
+            recorded_at=utc(2025, 2, 1), source_id="REVENUE-BASELINE-DOC",
+        ))
+        fetcher = FakeXbrlFetcher(
+            concept_responses={(_MERCK_CIK, "us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
+            filing_accepted_at=REAL_ACCEPTED_AT,
+        )
+        as_of = utc(2026, 3, 1)
+        bundle_inputs = _assemble(bundle, company_ciks={"MERCK": _MERCK_CIK}, fetcher=fetcher, as_of=as_of)
+        run_result = run_daily_engine(
+            repos=repos_from_bundle(bundle), run_id="ACQ-1", methodology_version="methodology_v2.4", as_of=as_of,
+            recorded_at=as_of, change_discovery_requests=bundle_inputs.change_discovery_requests,
+            materiality_rule=ten_percent_materiality_rule,
+        )
+        (outcome,) = run_result.change_discovery_outcomes
+        candidate = bundle["change_candidates"].get(outcome.candidate_id)
+        self.assertIs(candidate.comparability_status, ComparabilityStatus.UNKNOWN)
+        self.assertEqual([p.reason for p in candidate.excluded_prior_periods], ["PERIOD_IDENTITY_MISSING"])
+        self.assertEqual(outcome.thesis_watch_evaluation_ids, ())
+
+
+class MissingPeriodIdentityStoreTests(unittest.TestCase):
+    def test_xbrl_acquisition_without_bound_stores_fails_visibly_and_fetches_nothing(self) -> None:
+        """Annual-period RFC stage 1: without the chunk and period-identity stores the producer cannot
+        source-bind covered facts, so each company's attempt is FAILED before any fetch."""
+        bundle = new_daily_engine_bundle()
+        build_grounded_thesis_version(bundle, "TV-1", as_of=utc(2025, 1, 10), company_id="MERCK", security_id="MRK")
+        calls = []
+
+        class RecordingFetcher(FakeXbrlFetcher):
+            def fetch_concept(self, cik, taxonomy, concept):
+                calls.append((cik, taxonomy, concept))
+                return super().fetch_concept(cik, taxonomy, concept)
+
+        fetcher = RecordingFetcher(
+            concept_responses={(_MERCK_CIK, "us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
+            filing_accepted_at=REAL_ACCEPTED_AT,
+        )
+        repos = dataclasses.replace(repos_from_bundle(bundle), period_identities=None)
+        result = assemble_daily_engine_inputs(
+            repos=repos, run_id="ACQ-1", methodology_version="methodology_v2.4", as_of=utc(2026, 3, 1),
+            ingested_at=utc(2026, 3, 1), recorded_at=utc(2026, 3, 1), company_ciks={"MERCK": _MERCK_CIK},
+            metric_id_to_change_family=_METRIC_FAMILY, fetcher=fetcher,
+        )
+        (outcome,) = result.structured_metric_outcomes
+        self.assertIs(outcome.outcome, RequestOutcomeStatus.FAILED)
+        self.assertIs(outcome.failure_category, FailureCategory.INVALID_INPUT)
+        self.assertIn("period-identity repository", outcome.failure_message)
+        self.assertEqual(calls, [])
+        self.assertEqual(bundle["observations"].research_as_of("REVENUE", "MERCK", utc(2030, 1, 1)), ())
 
 
 class Case11HistoricalReplayTests(unittest.TestCase):
