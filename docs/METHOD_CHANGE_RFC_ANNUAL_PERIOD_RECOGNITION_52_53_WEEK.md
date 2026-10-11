@@ -1,45 +1,45 @@
 # METHOD CHANGE RFC — Annual-Period Recognition in 52/53-Week Fiscal Calendars
 
-**Status:** PROPOSED, Revision 3 (2026-10-10). This is a design and evidence proposal only. **D1–D10 are unapproved.** Implementation requires owner approval of the joint contract (§6), including a **schema authorization** for D3 and approval of the new persisted source data in D2. No production code, existing test, `ENGINE_SPEC.md`, historical checkpoint, persisted schema or frozen evaluation artifact changes in this PR.
+**Status:** PROPOSED, Revision 4 (2026-10-10). This is a design and evidence proposal only, and **D1–D10 are unapproved.** Implementation requires owner approval of the joint contract (§6), including a **schema authorization** for D3 and approval of the producer and persisted-data changes in D2. No production code, existing test, `ENGINE_SPEC.md`, production schema, historical record or frozen evaluation artifact changes in this PR.
 
 **Revision history.**
-- **Revision 1** (`1dc33e4`) and **Revision 2** (`5a4ed8a`) are preserved in git history.
+- **Revisions 1–3** (`1dc33e4`, `5a4ed8a`, `081b561`) are preserved in git history.
 - **Evidence is appended, never rewritten:**
-  - v1 `evidence.json`: census, representative years, filing text, counterfactual;
-  - v2 `followup_v2.json`: the Change Discovery reproduction (−1.8868%), the SMG-shaped agreement case, the weighted-average example, and the nine oversized TTMs;
-  - v3 `followup_v3.json`: current-behaviour reproductions of source binding, unit flattening, TTM provenance and revenue/share period mismatch.
-- **Revision 3 resolves five contract gaps:**
-  - missing identity and lookup bypass;
-  - source verification and backfill;
-  - TTM validation;
-  - revenue/share coherence;
-  - neutral length classes and the comparison matrix.
+  - v1 `evidence.json`;
+  - v2 `followup_v2.json`: the −1.8868% comparison and the nine oversized TTMs;
+  - v3 `followup_v3.json`: source binding, unit flattening, TTM provenance, and revenue/share mismatch;
+  - v4 `followup_v4.json`: first-fact bias, a 362-day TTM built today, and number-token loss.
+- **Revision 3** addressed five gaps but did **not** close the contract. Owner review found four more, which Revision 4 addresses:
+  - first-fact bias among colliding variants;
+  - incomplete derived-TTM validation and consumer semantics;
+  - staging inconsistencies for the TTM guard and the comparison matrix;
+  - an unachievable original-token promise.
 
-  §16 lists every correction.
+  Further gaps may remain; §16 lists every correction.
 
-**Scope.** This RFC covers the classification of annual duration facts in production's SEC XBRL ingestion, and the source-binding, provenance and consumer contract that recognizing them requires. It is a proposed **classification change**: today's 364–366-day window is an approved, tested contract, not a bug. Q1 stays closed. Q2–Q6 and the remaining Q7 items stay pending, #20 stays draft, TTM valuation stays disabled, and S0c, S0d and S1–S8 stay gated. Approval would not pass the S0 gate.
+**Scope.** This RFC covers the classification of annual duration facts in production's SEC XBRL ingestion, and the source-binding, provenance and consumer contract that recognizing them safely requires. It is a proposed **classification change**: today's 364–366-day window is an approved, tested contract, not a bug. Q1 stays closed. Q2–Q6 and the remaining Q7 items stay pending, #20 stays draft, TTM valuation stays disabled, and S0c, S0d and S1–S8 stay gated. Approval would not pass the S0 gate.
 
 **Labels.**
-- **Enforced today** marks current production behaviour; the diagnostics reproduce it.
-- **Today's consumers under D1** marks a reproduction of the existing consumers running with the candidate classifier (diagnostic only).
+- **Enforced today** marks current production behaviour, reproduced by the diagnostics.
+- **Today's consumers under D1** marks a diagnostic reproduction with the candidate classifier.
 - **Proposed** marks an outcome of this contract. Nothing proposed is implemented.
 
-## Decision table (Revision 3)
+## Decision table (Revision 4)
 
-One recommended contract: **D1–D8 together**, staged as D8 specifies. If D3's schema authorization or D2's source-data approval is withheld, the recommendation is the **status quo**. No recognition variant without verified period identity is safe (§5).
+One recommended contract: **D1–D8 together**, staged by D8 (§6.8). If D2 or D3 is not approved, the recommendation is the **status quo**.
 
-| # | Decision | Recommendation | Approval needed |
+| # | Decision | Stage | Approval needed |
 |---|---|---|---|
-| D1 | Annual-span set: ANNUAL if and only if `end − start` ∈ {363, 364, 365, 366, 370} | Candidate; only with D2–D8 | — |
-| D2 | **Source binding:** for each covered XBRL fact, persist one content-addressed `SourceChunk` holding the canonical fact text, and set the observation's existing `source_chunk_id`/`source_content_hash` (§6.2) | Adopt | **New persisted data in existing types** (no new type) |
-| D3 | **`ReportedPeriodIdentity`:** a typed, append-only record in two variants (FACT duration, DERIVED TTM), with exact coverage and separate structural, source and TTM validation (§6.3) | Adopt | **Schema authorization: a new record type and repository** |
-| D4 | **Engine-enforced consumer rules:** a governed-observation predicate on typed fields. Change Discovery and the reverse DCF enforce identity themselves, so no lookup or constructor default can bypass them. Revenue/share coherence; overrides (§6.4). | Adopt | Code-contract and methodology approval (this RFC) |
-| D5 | **Neutral annual length classes, comparison matrix and base policy** (§6.5) | Adopt; matrix pending approval | Methodology approval |
-| D6 | **TTM construction guard:** build only if derived elapsed days ∈ {363, 364, 365, 366}; TTM records validated against typed inputs (§6.3.3, §6.6) | Adopt | — |
-| D7 | **Write boundary, verified attach and legacy policy** (§6.7) | Adopt | — |
-| D8 | **Sequencing:** stage 1 = D2, D3, D4, D7 with today's classifier; stage 2 = D1, D5, D6. D1 never earlier. | Adopt | — |
-| D9 | Revise the two existing tests that pin 363 days as OTHER; add the §12 acceptance tests | Approve with D1 | — |
-| D10 | Keep accepting 366 days as ANNUAL for recognition; drop Revision 1's date-chain safeguard | Adopt | — |
+| D1 | Annual-span set: ANNUAL if and only if `end − start` ∈ {363, 364, 365, 366, 370} | 2 | Methodology (classification) |
+| D2 | **Source binding:** (a) a token-preserving fetch parse; (b) a canonical fact chunk per covered fact; (c) **variant-distinct observation identity**, so colliding variants are preserved as separate claims (§6.2) | 1 | Producer change and new persisted data (existing types) |
+| D3 | **`ReportedPeriodIdentity`:** FACT_DURATION and DERIVED_TTM variants, exact coverage, structural, source and TTM validation (§6.3) | 1 | **Schema authorization: a new record type and repository** |
+| D4 | **Engine-enforced consumer rules:** a governed predicate; missing identity refused on either side; no lookup or constructor bypass; variant, unit and identity conflicts visible; revenue/share coherence; overrides; TTM comparisons blocked (§6.4) | 1 | Methodology and code contract (this RFC) |
+| D5 | **Neutral length classes, the annual comparison matrix and the reverse-DCF base policy** (§6.5) | 1 (entries for 363 and 370 become reachable in stage 2) | Methodology; matrix pending |
+| D6 | **TTM construction guard:** derived elapsed days ∈ {363, 364, 365, 366}, plus unit uniformity. **A behaviour change in stage 1** (§6.6). | 1 | Methodology (changes S0b-6 construction) |
+| D7 | **Write boundary, verified attach and legacy policy** (§6.7) | 1 | — |
+| D8 | **Staging:** stage 1 = D2–D7 with today's classifier; stage 2 = D1 and D9. D1 never earlier. | — | — |
+| D9 | Revise the two tests that pin 363 days as OTHER; add the §12 acceptance tests | 2 (stage-1 tests with stage 1) | With D1 |
+| D10 | Keep 366 days ANNUAL for recognition; drop Revision 1's date-chain safeguard | — | — |
 
 ## 1. Reading and inspection
 
@@ -49,17 +49,17 @@ One recommended contract: **D1–D8 together**, staged as D8 specifies. If D3's 
   - `docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md` §4–§5 and §8;
   - `docs/S0B3_RESTATEMENT_INCIDENCE_MEASUREMENT.md` §11.7 and §13.
 - **Code:**
-  - `point_in_time/market_data.py`: classification, routing, unit flattening in `_facts_for`, the per-accession placeholder `SourceDocument`, inconsistent-duplicate handling, TTM construction and `NET_DEBT`;
-  - `point_in_time/documents.py`: `SourceDocument`, `SourceChunk` and `RawDocumentContent`;
-  - `point_in_time/metrics.py`: `MetricObservation`, `DerivationInfo`, and `_validate_provenance` (chunk link and hash checks);
-  - `expectations/reverse_dcf.py`: `_resolve_group`, the S0b-2 anchor, the overrides, and `_ResolutionReason` (including `UNSUITABLE_BASIS` and `INCOHERENT_SNAPSHOT`);
-  - `change_discovery/discovery_engine.py` and `comparison_semantics.py`;
+  - `market_data.py`: `fetch_xbrl_concept` (plain `json.loads`), `_facts_for` (unit flattening), `_fact_observation_id` (no unit or value), inconsistent-duplicate handling, TTM construction and `NET_DEBT`;
+  - `documents.py`;
+  - `metrics.py`: `MetricObservation`, `DerivationInfo` and `_validate_provenance`;
+  - `reverse_dcf.py`;
+  - `change_discovery/discovery_engine.py` (FACT-only history) and `comparison_semantics.py`;
   - `research/document_derived_facts.py`;
-  - `orchestration/daily_engine.py`.
+  - `orchestration/daily_engine.py` and `daily_input_acquisition.py`, which only pass fetched responses through. Every use of a fact's `val` goes through `float()`.
 
 ## 2. Problem: the current contract, as enforced today
 
-`_classify_duration_kind(start, end)` uses elapsed days (`end − start`):
+`_classify_duration_kind` uses elapsed days (`end − start`):
 
 | Kind | Elapsed days |
 |---|---|
@@ -67,9 +67,9 @@ One recommended contract: **D1–D8 together**, staged as D8 specifies. If D3's 
 | YTD_HALF | 180–183 |
 | YTD_THREE_QUARTER | 271–275 |
 | ANNUAL | **364–366** |
-| OTHER | everything else, skipped with a reason |
+| OTHER | everything else |
 
-52-week years (363 elapsed) and 53-week years (370) are deliberately OTHER, and two tests pin this. 52/53-week filers have no annual observations and no snapshot anchor: AAPL, HD and JNJ on all 57 issuer-dates in the S0b-3 measurement.
+52-week years (363 elapsed) and 53-week years (370) are deliberately OTHER, and two tests pin this. AAPL, HD and JNJ therefore had no snapshot anchor on any of the 57 issuer-dates in the S0b-3 measurement.
 
 ## 3. Evidence
 
@@ -86,280 +86,328 @@ All evidence is DEVELOPMENT only, read through RESEARCH_AS_OF with #24's conserv
 | JNJ | `0000200406-21-000008` | 2021-02-22 | 2021-02-22T21:36:14Z | 2019-12-30 → 2021-01-03 | 370 / 371 |
 | JNJ | `0000200406-25-000038` | 2025-02-13 | 2025-02-13T21:07:39Z | 2024-01-01 → 2024-12-29 | 363 / 364 |
 
-Bounds are 23:59:59 at −05:00 on the filing date.
-
 ### 3.2 Filing text (v1)
 
 - **AAPL:** "fiscal year is the 52- or 53-week period that ends on the last Saturday of September … fiscal year 2023 spanned 53 weeks".
-- **HD:** "fiscal 2024 Fiscal year ended February 2, 2025 (includes 53 weeks)"; "The 53rd week in fiscal 2024 added approximately $2.5 billion of net sales".
-- **JNJ:** "Normally each fiscal year consists of 52 weeks, but every five or six years the fiscal year consists of 53 weeks … as was the case in fiscal year 2020".
+- **HD:** "fiscal 2024 Fiscal year ended February 2, 2025 (includes 53 weeks)"; "The 53rd week … added approximately $2.5 billion of net sales".
+- **JNJ:** "Normally each fiscal year consists of 52 weeks, but every five or six years … 53 weeks … as was the case in fiscal year 2020".
 
 ### 3.3 Census (v1)
 
 - **AAPL, HD and JNJ:** only 363- and 370-day spans, in unbroken chains.
-- **SMG:** one FY2011 reported as 2010-10-01 → 2011-09-30 (364 days) in its 2011/2012 10-Ks, and as 2010-10-02 → 2011-09-30 (363 days) in its 2013 10-K, with equal diluted values.
-- **The others:** 364 and 365 days only.
+- **SMG:** FY2011 is reported as 2010-10-01 → 2011-09-30 (364 days) and later as 2010-10-02 → 2011-09-30 (363 days), with equal diluted values.
+- **The other nine:** 364 and 365 days only.
 
-### 3.4 Reproductions (v2, v3)
+### 3.4 Reproductions (v2–v4)
 
 | Case | Label | Result |
 |---|---|---|
-| A1 | Enforced today | 53-week 530 and 52-week 520 are both skipped; Change Discovery returns INSUFFICIENT_EVIDENCE |
-| A2 | Today's consumers under D1 | Change Discovery returns **COMPARABLE, −1.8868%** (constant revenue per week) under `definition_governed_only` and under production's `comparison_semantics_lookup` |
-| A3 / A4 | Simulation | Typed period semantics through the existing mechanism give NOT_COMPARABLE, and a one-sided absence gives UNKNOWN |
-| A5 | Today's consumers, 363 only | A silent two-year comparison, COMPARABLE +4.0% |
+| A1 | Enforced today | 53-week 530 and 52-week 520 are skipped; Change Discovery returns INSUFFICIENT_EVIDENCE |
+| A2 | Today's consumers under D1 | **COMPARABLE, −1.8868%** under `definition_governed_only` and under production's lookup |
+| A3 / A4 | Simulation | Typed period semantics give NOT_COMPARABLE; one-sided absence gives UNKNOWN |
+| A5 | Today's consumers, 363 only | A silent two-year comparison, +4.0% |
 | A6 | Enforced today | Calendar years: COMPARABLE |
-| B | Today's consumers under D1 | The SMG shape (same end, starts one day apart, equal values) resolves as one agreeing group |
+| B | Today's consumers under D1 | The SMG shape resolves as one agreeing group |
 | D | Today's producer under D1 | 9 TTMs derive 370 elapsed / 371 inclusive days |
-| E | Enforced today | The XBRL `SourceDocument` holds only a placeholder (`"SEC XBRL-tagged filing, accession …, CIK …"`). The observation has `source_chunk_id = None`. No start, concept or unit is stored anywhere. |
-| F | Enforced today | **Unit arrays are flattened.** USD and EUR facts for one concept and period get the same observation id. A differing EUR value is skipped as an "inconsistent duplicate", marked unusable only for derivations, while the reverse DCF resolves the stored value. An equal value collapses silently. Which unit is stored depends on array order. |
-| G | Today's producer under D1 | A TTM's `DerivationInfo` holds `input_observation_ids`, `methodology_version` and `formula` only, with **no typed roles**. Its derived span 2024-12-29 → 2025-12-27 (363 elapsed) **classifies as ANNUAL**. |
-| H | Today's consumers under D1 | 363-day revenue (start 2025-01-02) and 364-day shares (start 2025-01-01), both ending 2025-12-31, **both resolve at one anchor**; starts are never compared. |
+| E | Enforced today | The XBRL source document is a placeholder naming the accession; there is no chunk, start, concept or unit |
+| F | Enforced today | Unit arrays are flattened into one observation id |
+| G | Today's producer under D1 | TTM derivations carry no typed roles, and a 363-day derived span classifies ANNUAL |
+| H | Today's consumers under D1 | 363-day revenue and 364-day shares with the same end resolve at one anchor |
+| **I** | **Enforced today** | **First-fact bias.** USD and EUR arrays for one concept, period and accession: **USD-first resolves 1.0B, EUR-first resolves 0.9B**. Equal numbers in different units collapse silently. A differing variant in a **later run** is only logged as an "inconsistent duplicate", and the first value stays consumable. |
+| **J** | **Enforced today** | Your case: FY 2024-01-01 → 2024-12-31, prior quarter 2024-01-01 → 2024-04-02 (92 days, QUARTER), current quarter 2025-01-01 → 2025-03-31. **Today's producer builds a TTM over 2024-04-03 → 2025-03-31: 362 elapsed / 363 inclusive days.** |
+| **K** | **Enforced today** | `fetch_xbrl_concept` uses plain `json.loads`, so `1e3`, `1000.0` and `1000.00` all become one float. Re-parsing the #24 responses with token-preserving hooks leaves all **10,983** production observations identical in id, value and availability. The sample has 11,597 integer tokens and 29 decimal-point tokens. |
 
 ## 4. What dates establish, what needs filing evidence, and what stays unknown
 
 | Question | Dates alone | Filing evidence | Remains unknown |
 |---|---|---|---|
-| Exact period identity | **Yes** | — | — |
-| Elapsed length, and whether it is a whole number of weeks | **Yes** | — | — |
-| That the period is the filer's fiscal year, or the calendar it follows | No | Cover page, fiscal-calendar note | Per fact |
-| Where an extra week falls and how large it is | No | Text, sometimes | Usually |
+| Exact period identity; elapsed length; whether it is a whole number of weeks | **Yes** | — | — |
+| That the period is the fiscal year, or the calendar the filer follows | No | Cover page, fiscal-calendar note | Per fact |
+| Where an extra week falls and its size | No | Text, sometimes | Usually |
 | A transition period or mis-dated tag of a supported length | No | Text, and the 10-KT form for the report (not the fact) | Yes |
-| That equal values describe the same period, or are independent | No | — | Yes (§7) |
+| That equal values describe the same period or quantity, or are independent | No | — | Yes (§7) |
 
-The proposed **length classes are classifications of elapsed days only** (§6.5). They are not fiscal-calendar facts. The filing form, `fy`, `fp` and `frame` never substitute for fact-period identity.
+Length classes classify elapsed days only. The filing form, `fy`, `fp` and `frame` never substitute for fact-period identity.
 
 ## 5. Which uses can proceed together
 
-| Use | Enforced today | Without verified period identity (D1 alone) | Proposed joint contract |
+| Use | Enforced today | D1 without verified identity | Proposed contract |
 |---|---|---|---|
-| Recognition | 364–366 only | **Unsafe:** A2, B, H | Safe in stage 2, after stage 1 |
-| Reverse-DCF consumption | Calendar bases | B and H are accepted silently, and a 53-week base would be consumed | Governed inputs need verified identity. Within-group and cross-input identities must match. A 53-week base is refused. |
-| Annual comparison | 364/365/366 mutually comparable | **Unsafe:** A2, and A5 when recognizing 363 only | Engine-enforced matrix (§6.5). Missing identity is UNKNOWN for both sides. |
-| TTM construction | Calendar-length FY inputs | 371-day TTMs (D) | Guarded (D6); records validated against typed inputs |
+| Recognition | 364–366 | **Unsafe:** A2, B, H | Stage 2, after stage 1 |
+| Reverse-DCF consumption | Calendar bases. The value is **order-dependent** under colliding variants (I). | Unsafe | Governed inputs need verified identity. Variants, units and identities that differ become visible conflicts. Revenue and shares must cohere. A 53-week base is refused. |
+| Annual comparison | 364/365/366 mutually comparable | **Unsafe:** A2, A5 | Engine-enforced matrix (§6.5); missing identity is UNKNOWN on either side |
+| TTM construction | Builds 362-day TTMs (J) | Builds 370-day TTMs (D) | D6 guard from **stage 1**, with unit uniformity |
+| TTM comparison | No path (Change Discovery is FACT-only) | No path | **Explicitly blocked** (§6.4) |
 | TTM valuation | Refused | Refused | **Refused, unconditionally and unchanged** |
-
-**Blocked under every option:**
-- TTM valuation;
-- reverse-DCF use of a 53-week base;
-- cross-class annual comparisons;
-- consumption of any governed observation without verified identity;
-- annualization and share rescaling.
 
 ## 6. Proposed joint contract
 
 ### 6.1 D1: recognition rule (stage 2)
 
-> A duration fact is `ANNUAL` if and only if its elapsed days ∈ **{363, 364, 365, 366, 370}**. Quarter and YTD windows are unchanged. Every other span stays `OTHER`, skipped with a reason.
+> ANNUAL if and only if elapsed days ∈ **{363, 364, 365, 366, 370}**. Quarter and YTD windows are unchanged. Every other span stays OTHER.
 
-| Elapsed days | Enforced today | Proposed |
+| Elapsed days | Enforced today | Proposed (stage 2) |
 |---|---|---|
-| 363 | OTHER | ANNUAL, class `ELAPSED_363` |
-| 364, 365 | ANNUAL | ANNUAL, class `ELAPSED_364_365` |
-| 366 | ANNUAL | ANNUAL, class `ELAPSED_366` (D10) |
-| 370 | OTHER | ANNUAL, class `ELAPSED_370` |
-| 362 or fewer, 367–369, 371 or more | OTHER | OTHER |
-| 90, 181, 272 (13 / 26 / 39 weeks) | QUARTER / YTD | unchanged |
-| 97, 188, 279 (14 / 27 / 40 weeks) | OTHER | unchanged |
+| 363 | OTHER | ANNUAL `ELAPSED_363` |
+| 364, 365 | ANNUAL | ANNUAL `ELAPSED_364_365` |
+| 366 | ANNUAL | ANNUAL `ELAPSED_366` |
+| 370 | OTHER | ANNUAL `ELAPSED_370` |
+| ≤ 362, 367–369, ≥ 371 | OTHER | OTHER |
+| 90, 181, 272 | QUARTER / YTD | unchanged |
+| 97, 188, 279 | OTHER | unchanged |
 
-### 6.2 D2: source binding (new persisted data in existing types)
+### 6.2 D2: source binding (stage 1; producer change and new persisted data in existing types)
 
-**Problem (E, F).** The stored source is a per-accession placeholder, `MetricObservation` has no start, concept or unit, and units are flattened. Nothing persisted today can verify a period identity.
+**(a) Token-preserving fetch.** `fetch_xbrl_concept` parses the response bytes with `json.loads(raw, parse_float=str, parse_int=str)`, so every JSON number token reaches the transform as its exact lexical text.
+- **Bounded effect.** Every production use of `val` already calls `float()`, so reported values and observation arithmetic are unchanged. K2 shows identical observations across 10,983 cases. Other numeric fields (`fy`, top-level `cik`) arrive as strings, and no production code reads them from the response.
+- **Implementation obligations:**
+  - re-verify the orchestration path;
+  - for any caller that supplies already-parsed numbers (for example tests), record the token as **not original** (below).
 
-**Proposed binding.** For every covered FACT (§6.3.1), the producer persists one `SourceChunk`, an existing type:
+**(b) Canonical fact chunk.** For every covered FACT (§6.3.1), the producer persists one `SourceChunk` (an existing type):
 
 ```text
-chunk_id               "XBRL-FACT-" + sha256(canonical_fact_text)      (content-addressed)
-document_version_id    the observation's own source document (the filing's SEC_XBRL_FILING version)
-locator                informational only, never parsed:
-                       "SEC companyconcept {taxonomy}:{concept} units[{unit}]"
-raw_text               canonical_fact_text (below); content_hash per the existing SourceChunk rule
-publicly_available_at  = the filing's availability bound (the observation's own)
-ingested_at, recorded_at
+chunk_id               "XBRL-FACT-" + sha256(canonical_fact_text)
+document_version_id    the observation's own filing document (SEC_XBRL_FILING)
+locator                informational only, never parsed
+raw_text               canonical_fact_text; content_hash per the existing SourceChunk rule
+publicly_available_at  = the observation's (filing availability bound)
 ```
 
-**`canonical_fact_text`** is UTF-8 JSON with sorted keys and separators `(",", ":")`, containing exactly:
-- `taxonomy`, `concept`, `unit` (the units-array key the fact was read from);
-- `start` (null for instants), `end`;
-- `val` (the original JSON number token, as a string);
-- `accn`, `form`, `filed`, `fy`, `fp`, `frame` (null if absent).
+`canonical_fact_text` is UTF-8 JSON with sorted keys and separators `(",", ":")`. It holds exactly:
+- `taxonomy`, `concept`, `unit` (the units-array key), `start` (null for instants), `end`, `accn`, `form`, `filed`, `fy`, `fp`;
+- **`val_token`:** the exact lexical number token when (a) supplied it;
+- **`val_token_origin`:** `RAW_JSON_TOKEN`, or `PARSED_VALUE_CANONICALIZED` when only a parsed number was available. In that case `val_token` is the canonical decimal string of the parsed value, lexical distinctions are lost, and no original-token claim is made.
 
-The observation sets its existing `source_chunk_id` and `source_content_hash` to this chunk. `MetricObservationRepository.add()` already verifies that the chunk exists, belongs to the observation's `source_id` and matches the hash.
+`frame` is **excluded**. SEC reassigns frames to the latest-filed fact as later filings arrive (#24: the frame sat on the later value in 53 of 67 conflict groups), so including it would make a stable fact's chunk change between retrievals. `frame` is never used.
 
-**What this is not.** It is not a new record type. It is new persisted data and a producer change, and it needs approval. The chunk records the fact **as retrieved in that run**: a content-addressed source version for observations created from it. It is never presented as an earlier retrieval's version.
+The observation sets its existing `source_chunk_id` and `source_content_hash`.
 
-**Residual (stated, not hidden).** The filing `SourceDocument` has no typed accession field. The chunk-to-document link is verified, but that the document belongs to the chunk's `accn` rests on the producer's construction. Adding a typed accession to the document would be a further schema proposal and is not made here.
+**(c) Variant-distinct observation identity (first-fact bias, I).** Today's observation id has no unit or value, so a second variant collides and only the first is consumable. For covered facts, the producer instead uses:
 
-### 6.3 D3: `ReportedPeriodIdentity` (schema authorization required)
+```text
+variant_key     = sha256( canonical JSON of {taxonomy, concept, unit, start, end, accn,
+                                              value: canonical decimal of val_token} )
+observation_id  = "XBRL-" + cik + "-" + metric_id + "-V-" + variant_key
+```
+
+- **One claim per variant.** Each distinct variant (different unit, or a different numeric value) is its own observation, with the default `claim_id`, so it is an **independent claim**. Each gets its own chunk and identity record.
+- **Order-independent, append-only.** The set of observations after ingesting the USD and EUR arrays is **identical in either array order**. A variant arriving in a **later run** is appended as a new observation with its own record and timestamps. The earlier observation, its chunk and its record are never modified, invalidated or superseded.
+- **Visibility.** RESEARCH_AS_OF sees the later variant from its filing's availability, because it was public then. OPERATIONAL_REPLAY_AS_OF sees it only from its own `recorded_at`. Previously stored evaluations are never recomputed or rewritten.
+- **Consumer effect (D4).** Differing numbers give the existing VALUE_CONFLICT, and so CONFLICTING_EVIDENCE. Equal numbers in different units give a reported-identity conflict (unit), and so CONFLICTING_EVIDENCE in the reverse DCF and NOT_COMPARABLE in Change Discovery. Either way, the disagreement is visible to every consumer whichever variant came first.
+- **Not inferred.** No restatement continuity is inferred: variants are never linked as revisions. No currency conversion exists, and a unit mismatch is a refusal.
+- **Same variant, different metadata.** If `form`, `filed`, `fy`, `fp` or the lexical `val_token` differs, the variant key is unchanged, so the observation is the same. The new chunk is **not attached**, and the refusal is recorded. No consumer-relevant field differs.
+
+**Residuals.**
+- The filing document has no typed accession field, so the chunk-to-document link is verified but document ownership of an `accn` rests on producer construction.
+- Debt and cash **instants** keep today's flattening (they are outside coverage). For `NET_DEBT`, a differing duplicate already blocks that date, but equal numbers in different units still collapse. This is surfaced, not proposed (§14).
+
+### 6.3 D3: `ReportedPeriodIdentity` (stage 1; schema authorization required)
 
 #### 6.3.1 Exact coverage
 
 | Covered | Not covered |
 |---|---|
-| FACT observations from the XBRL producer with `metric_id` ∈ {`REVENUE`, `REVENUE_QUARTERLY`, `REVENUE_YTD_HALF`, `REVENUE_YTD_THREE_QUARTER`, `DILUTED_SHARES_OUTSTANDING`, `DILUTED_SHARES_OUTSTANDING_QUARTERLY`} | **Instants** (debt and cash components): `effective_at` fully identifies an instant's date, so no record is written, and a record submitted for one is rejected |
-| DERIVED `REVENUE_TTM` | `NET_DEBT` (DERIVED from instants) |
-| | Observations from any other producer (document-derived facts, fixtures) |
+| FACT observations from the XBRL producer with `metric_id` ∈ {`REVENUE`, `REVENUE_QUARTERLY`, `REVENUE_YTD_HALF`, `REVENUE_YTD_THREE_QUARTER`, `DILUTED_SHARES_OUTSTANDING`, `DILUTED_SHARES_OUTSTANDING_QUARTERLY`} | Instants (debt and cash components): `effective_at` fully identifies their date, so no record is written, and one submitted is rejected |
+| DERIVED `REVENUE_TTM` | `NET_DEBT` |
+| | Observations from any other producer |
 
 #### 6.3.2 Schema
 
 ```text
 ReportedPeriodIdentity                    append-only, immutable, at most one per observation_id
-  period_identity_id                      "PERIOD-" + observation_id (permanent)
-  observation_id                          exact get() must resolve
-  variant                                 closed: FACT_DURATION | DERIVED_TTM
+  period_identity_id                      "PERIOD-" + observation_id
+  observation_id
+  variant                                 FACT_DURATION | DERIVED_TTM
   period_kind                             FACT_DURATION: QUARTER | YTD_HALF | YTD_THREE_QUARTER | ANNUAL
                                           DERIVED_TTM: TTM
-  period_start, period_end                dates
-  elapsed_days                            period_end - period_start
-  annual_length_class                     closed: ELAPSED_363 | ELAPSED_364_365 | ELAPSED_366 | ELAPSED_370;
-                                          required if and only if period_kind in {ANNUAL, TTM}; a classification
-                                          of elapsed days, not a fiscal-calendar fact
-  classification_rule_id/version          e.g. "S0B_PERIOD_CLASSIFICATION" / "2"
-  -- FACT_DURATION only --
-  source_chunk_id, source_content_hash    must equal the observation's own
-  source_taxonomy, source_concept, source_unit, source_accession
-  -- DERIVED_TTM only --
-  ttm_fiscal_year_observation_id          typed roles (DerivationInfo carries no roles)
-  ttm_prior_comparable_observation_id
-  ttm_current_observation_id
-  publicly_available_at                   = the observation's own                -> RESEARCH_AS_OF
-  ingested_at, recorded_at                >= the observation's (and chunk's/inputs') -> OPERATIONAL_REPLAY_AS_OF
+  period_start, period_end, elapsed_days
+  annual_length_class                     ELAPSED_363 | ELAPSED_364_365 | ELAPSED_366 | ELAPSED_370
+                                          (required if and only if kind in {ANNUAL, TTM}; elapsed-day classification only)
+  classification_rule_id/version
+  -- FACT_DURATION --
+  source_chunk_id, source_content_hash, source_taxonomy, source_concept, source_unit, source_accession
+  -- DERIVED_TTM --
+  ttm_fiscal_year_observation_id, ttm_prior_comparable_observation_id, ttm_current_observation_id
+  publicly_available_at                   = the observation's                       -> RESEARCH_AS_OF
+  ingested_at, recorded_at                >= the observation's, chunk's and inputs' -> OPERATIONAL_REPLAY_AS_OF
 ```
 
-**Repository:**
-- `add(record)` runs the full validation below and writes nothing on any failure.
-- `get(observation_id, as_of, mode)` returns the record only if `timestamp_for_mode(record, mode) ≤ as_of`.
+A DERIVED_TTM record **carries no unit**. Its verified unit is obtained only through its typed inputs (§6.3.3, check T10).
 
-#### 6.3.3 Validation
+#### 6.3.3 Validation (each failure means no record is written, with the reason recorded)
 
-| | **FACT_DURATION: structural** (no source access) | **FACT_DURATION: source verification** | **DERIVED_TTM** (typed inputs only; formula text is never read) |
-|---|---|---|---|
-| 1 | The observation exists, is FACT, and its metric is covered | `source_chunk_id`/`source_content_hash` are non-null and equal the observation's | The observation exists, is DERIVED, has `metric_id = REVENUE_TTM`, and has a derivation |
-| 2 | `period_end` = the `effective_at` date; `period_start` < `period_end` | The chunk exists, its `document_version_id` = the observation's `source_id`, and that document's `source_type` = `SEC_XBRL_FILING` | The three role ids are distinct, and their set equals `derivation.input_observation_ids` (exactly three) |
-| 3 | `elapsed_days` = `period_end − period_start` | The canonical fact parsed from the chunk's **raw_text** (the bound source, not an identifier) has `start`, `end`, `taxonomy`, `concept`, `unit` and `accn` equal to the record's fields | Each role input has a FACT_DURATION record that passed full source verification, visible at the TTM's `publicly_available_at` (research), with `recorded_at` ≤ the TTM's `recorded_at` (operational) |
-| 4 | `period_kind` = the classifier's result for (start, end) under the named rule version, and ≠ OTHER | `float(val)` = the observation's `reported_value` | Roles: the fiscal year is ANNUAL. The prior and current inputs have the same kind ∈ {QUARTER, YTD_HALF, YTD_THREE_QUARTER}. |
-| 5 | Routing is consistent: `REVENUE`/`DILUTED_SHARES_OUTSTANDING` ↔ ANNUAL; `*_QUARTERLY` ↔ QUARTER; `REVENUE_YTD_*` ↔ its YTD kind | The metric family is consistent with the concept (revenue concepts ↔ revenue metrics; the diluted concept ↔ diluted metrics) | Chain closure: prior start = fiscal-year start, and current start = fiscal-year end + 1 day |
-| 6 | `annual_length_class` is consistent with `elapsed_days` (ANNUAL only) | — | Derived dates: `period_start` = prior end + 1 day; `period_end` = current end = the `effective_at` date; `elapsed_days` = end − start ∈ {363, 364, 365, 366} (D6); the class follows from elapsed days. The classifier is **not** applied: a 363–366-day TTM would classify ANNUAL (G), so its kind comes from the variant. |
-| 7 | Timestamps are aware; `publicly_available_at` = the observation's; `recorded_at` ≥ the observation's and the chunk's | — | All three inputs have the same concept and unit |
-| 8 | — | — | Arithmetic: `reported_value` = fiscal year − prior + current (production's float arithmetic) |
-| 9 | — | — | Visibility: the TTM's `publicly_available_at` = the maximum of the inputs' |
+**FACT_DURATION, structural checks** (no source access):
 
-Any failure means **no record is written**, and the reason is recorded. Re-adding identical content is an idempotent no-op. Different content for an existing `observation_id` is rejected and never overwrites.
+| # | Check |
+|---|---|
+| S1 | The observation exists, is FACT, and its metric is covered |
+| S2 | `period_end` = the `effective_at` date; start < end |
+| S3 | `elapsed_days` = end − start |
+| S4 | `period_kind` = the classifier's result for (start, end) under the named rule version, and ≠ OTHER |
+| S5 | Routing: `REVENUE`/`DILUTED_SHARES_OUTSTANDING` ↔ ANNUAL; `*_QUARTERLY` ↔ QUARTER; `REVENUE_YTD_*` ↔ its YTD kind |
+| S6 | The class is consistent with elapsed days (ANNUAL only) |
+| S7 | Timestamps: `publicly_available_at` = the observation's; `recorded_at` ≥ the observation's and the chunk's |
 
-**Current limitation.** The producer's in-run "inconsistent duplicate" marking is not persisted, so TTM validation cannot independently confirm that an input was not so marked. Under D2 an inconsistent duplicate has a different chunk and fails source check 1 against the stored observation, so it cannot be attached (§6.7).
+**FACT_DURATION, source verification:**
 
-### 6.4 D4: engine-enforced consumer rules (no bypass)
+| # | Check |
+|---|---|
+| V1 | The chunk id and hash are non-null and equal the observation's |
+| V2 | The chunk's document = the observation's `source_id`, and its `source_type` = `SEC_XBRL_FILING` |
+| V3 | The chunk's canonical fact has `start`, `end`, `taxonomy`, `concept`, `unit` and `accn` equal to the record's |
+| V4 | `float(val_token)` = `reported_value` |
+| V5 | The variant key recomputed from the chunk equals the observation's variant key (the observation-id component is compared by recomputation, never parsed for meaning) |
+| V6 | The metric family is consistent with the concept |
 
-**Governed predicate.** It uses typed fields only and lives in `point_in_time`:
+**DERIVED_TTM** (typed inputs only; formula text is never read):
+
+| # | Check |
+|---|---|
+| T1 | The observation exists, is DERIVED, has `metric_id = REVENUE_TTM`, and has a derivation |
+| T2 | The three role ids are distinct, and their set equals `derivation.input_observation_ids` (exactly three) |
+| T3 | **Company:** every input observation's `company_id` equals the TTM's `company_id` |
+| T4 | **Roles and metrics:** all inputs are FACT. The fiscal-year input has `metric_id = REVENUE` and an ANNUAL record. The prior and current inputs have the same `metric_id` ∈ {`REVENUE_QUARTERLY`, `REVENUE_YTD_HALF`, `REVENUE_YTD_THREE_QUARTER`} and records of the matching, equal kind. |
+| T5 | Each input has a FACT_DURATION record that passed full source verification, visible at the TTM's `publicly_available_at` (research), with `recorded_at` ≤ the TTM's (operational) |
+| T6 | Chain closure: prior start = fiscal-year start; current start = fiscal-year end + 1 day |
+| T7 | Derived dates: `period_start` = prior end + 1 day; `period_end` = current end = the `effective_at` date; `elapsed_days` = end − start ∈ {363, 364, 365, 366} (D6). The class follows from elapsed days. The kind comes from the variant; the classifier is never applied (G: it would say ANNUAL). |
+| T8 | Arithmetic: `reported_value` = fiscal year − prior + current |
+| T9 | Visibility: `publicly_available_at` = the maximum of the inputs' |
+| T10 | **Unit and concept:** all three inputs' records have equal `source_unit` and `source_concept`. **This common unit is the TTM's verified unit.** Consumers obtain it only by resolving the role ids to the input records. |
+
+Re-adding identical content is a no-op. Different content for an existing `observation_id` is rejected and never overwrites.
+
+### 6.4 D4: engine-enforced consumer rules (stage 1)
+
+**Governed predicate** (typed fields only):
 
 ```text
-requires_period_identity(observation, documents) =
-    (observation.category is FACT and observation.metric_id ∈ covered FACT metrics
-     and documents.get_version(observation.source_id).source_type == "SEC_XBRL_FILING")
- or (observation.category is DERIVED and observation.metric_id == "REVENUE_TTM")
+requires_period_identity(o, documents) =
+    (o.category is FACT and o.metric_id ∈ covered FACT metrics
+     and documents.get_version(o.source_id).source_type == "SEC_XBRL_FILING")
+ or (o.category is DERIVED and o.metric_id == "REVENUE_TTM")
 ```
 
-Unrelated definition-governed observations (other source types, other producers, test fixtures) are **not governed**, and their behaviour is unchanged.
+Non-governed observations behave exactly as today.
 
-**Enforcement lives in the engines, not in the lookup.**
-- `ChangeDiscoveryEngine` and `ReverseDCFEngine` each gain an optional `period_identities` repository.
-- For a governed observation, the engine resolves identity itself, at the evaluation's own `as_of` and mode.
-- If the repository is absent (`None`), or no visible verified record exists, **the identity is missing**. A constructor default therefore cannot bypass enforcement.
-- The caller's `ComparisonSemanticsLookup` (including `definition_governed_only`, or any lookup returning `None`) is consulted **only for non-governed observations**. A lookup that returns semantics for a governed observation does not override the engine; a mismatch with the engine-resolved identity is UNKNOWN.
-- Updating orchestration's lookup is therefore neither necessary nor sufficient: enforcement holds for every caller that can construct either engine.
+**No bypass.**
+- `ChangeDiscoveryEngine` and `ReverseDCFEngine` each take an optional `period_identities` repository, and resolve identity for governed observations themselves, at the evaluation's `as_of` and mode.
+- An absent repository, or no visible verified record, means **missing**.
+- The caller's lookup (including `definition_governed_only`) is consulted only for non-governed observations. A lookup returning semantics for a governed observation cannot override the engine; a mismatch is UNKNOWN.
 
-**Change Discovery (governed observations):**
-- **Current period:** every member needs a visible verified identity. A missing identity (one member or all) gives UNKNOWN (`PERIOD_IDENTITY_MISSING`): there is **no MATCH exception for two missing records**. Members must have identical `period_start`, `period_end`, `period_kind` and `source_unit`; differences give NOT_COMPARABLE (`INCONSISTENT_PERIOD_IDENTITY_WITHIN_PERIOD`). Agreeing values do not waive this. A group mixing governed and non-governed members gives UNKNOWN.
-- **Prior periods:** the same checks apply. The scan stops at the first unusable prior period, as today, so a 53-week year is never skipped over (A5). Across periods, kinds and units must be equal, and ANNUAL periods follow the §6.5 matrix.
+**Change Discovery (FACT history only, as enforced today):**
+- **Missing identity** on any member, or on both sides, gives UNKNOWN (`PERIOD_IDENTITY_MISSING`). There is no both-missing MATCH.
+- **Within a period:** governed members must share `period_start`, `period_end`, `period_kind` and `source_unit`; a difference gives NOT_COMPARABLE. Differing values give the existing CONFLICTING_EVIDENCE. A mixed governed/non-governed group gives UNKNOWN.
+- **Across periods:** kind and unit must be equal, and ANNUAL periods follow the §6.5 matrix. The scan stops at the first unusable prior period (no silent gap).
 
 **Reverse DCF** (revenue and diluted shares, when repository-resolved):
-- **Missing identity** for any candidate: INSUFFICIENT_EVIDENCE, new reason `MISSING_PERIOD_IDENTITY`.
-- **Differing identities within a group** (including the SMG shape with equal values): CONFLICTING_EVIDENCE, new reason `PERIOD_IDENTITY_CONFLICT`, with all candidate ids kept.
-- **Cross-input coherence.** If both groups are individually consistent but revenue's (start, end) ≠ shares' (start, end) with the same end (case H: 363-day revenue, 364-day shares), the result is INSUFFICIENT_EVIDENCE through the existing `INCOHERENT_SNAPSHOT`, with a period-start note. Both groups' ids are kept as evidence. No older anchor is chosen and no representative is preferred.
-- **Base policy** (§6.5): an `ELAPSED_370` revenue anchor gives `UNSUITABLE_BASIS`, and so INSUFFICIENT_EVIDENCE. `ELAPSED_363` and `ELAPSED_364_365` are consumable; `ELAPSED_366` is consumable pending D5.
-- **Overrides.** An overridden input is an assumption and carries no period identity. The cross-input check applies only among repository-resolved governed inputs. With one duration input overridden, the other input's own group checks (missing, conflict, base) still apply in full, and the override neither satisfies nor waives them. No identity is recorded or implied for an override. `NET_DEBT` is not governed and stays resolved at the anchor's end date, as today.
+- **Missing identity:** INSUFFICIENT_EVIDENCE (`MISSING_PERIOD_IDENTITY`).
+- **Within a group:**
+  - differing values: VALUE_CONFLICT (existing);
+  - equal values with differing `period_start`, `period_end` or `source_unit`: CONFLICTING_EVIDENCE (`REPORTED_IDENTITY_CONFLICT`).
 
-### 6.5 D5: neutral length classes, comparison matrix and base policy (pending approval)
+  All candidate ids are kept.
+- **Cross-input coherence:** revenue's (start, end) must equal shares'. A mismatch with the same end (H) gives INSUFFICIENT_EVIDENCE (`INCOHERENT_SNAPSHOT`, period start), with both groups' ids. No older anchor and no favourable representative.
+- **Base policy** (§6.5).
+- **Overrides:** an overridden input carries no identity. The cross-input check applies only among repository-resolved governed inputs, and the other input's group checks still apply in full. `NET_DEBT` is not governed.
 
-The classes classify elapsed days only: `ELAPSED_363` (exactly 52 whole weeks), `ELAPSED_364_365`, `ELAPSED_366` and `ELAPSED_370` (exactly 53 whole weeks). They assert no fiscal calendar.
+**TTMs:**
+- Governed DERIVED_TTM observations are **not comparable under this contract**. Change Discovery already reads FACT history only, so no TTM comparison path exists today, and this RFC opens none.
+- Any consumer that would compare governed TTMs must return UNKNOWN until a TTM comparison rule is separately approved. The §6.5 matrix applies to ANNUAL FACT records only.
+- TTM valuation stays refused by the existing guard, unconditionally.
 
-**Proposed annual comparison matrix** (Change Discovery, across periods):
+### 6.5 D5: neutral length classes, matrix and base policy (stage 1; pending approval)
+
+The classes classify elapsed days only: `ELAPSED_363` (52 whole weeks), `ELAPSED_364_365`, `ELAPSED_366` and `ELAPSED_370` (53 whole weeks).
+
+**Annual comparison matrix** (ANNUAL FACT records; Change Discovery, across periods):
 
 | current \ prior | 363 | 364/365 | 366 | 370 |
 |---|---|---|---|---|
 | **363** | COMPARABLE | NOT_COMPARABLE | NOT_COMPARABLE | NOT_COMPARABLE |
-| **364/365** | NOT_COMPARABLE | COMPARABLE (as today) | NOT_COMPARABLE (**change**: today MATCH) | NOT_COMPARABLE |
+| **364/365** | NOT_COMPARABLE | COMPARABLE (as today) | NOT_COMPARABLE (**change**) | NOT_COMPARABLE |
 | **366** | NOT_COMPARABLE | NOT_COMPARABLE (**change**) | NOT_COMPARABLE | NOT_COMPARABLE |
 | **370** | NOT_COMPARABLE | NOT_COMPARABLE | NOT_COMPARABLE | COMPARABLE |
 
-**Rationale.**
-- 364 vs 365 keeps today's accepted one-day calendar and leap variation.
-- 366 days is recognized but corresponds to no regular year, so it is compared with nothing; no case is observed.
-- 363 vs 364/365 occurs only at a fiscal-calendar change, where comparability is not established.
-- 370 is compared only with 370.
+- **Stage 1:** only 364/365 and 366 records can exist, so the effective entries are 364/365 ↔ 364/365 COMPARABLE (unchanged) and every 366 comparison NOT_COMPARABLE (a change, with no observed case).
+- **Stage 2:** the 363 and 370 rows become reachable.
+- **Alternative for 366:** keep today's MATCH with 364/365.
 
-**Alternative for 366:** keep today's MATCH with 364/365.
+**Reverse-DCF base policy:**
 
-**Base policy (reverse DCF):** 363 and 364/365 are consumable; 370 is refused; 366 is consumable as today, with refusal as the alternative.
+| Class | Stage 1 | Stage 2 |
+|---|---|---|
+| 364/365 | Consumable | Consumable |
+| 366 | Consumable (pending; alternative: refuse) | Consumable (pending; alternative: refuse) |
+| 363 | — | Consumable |
+| 370 | — | Refused (`UNSUITABLE_BASIS`) |
 
-### 6.6 D6: TTM construction guard (separate from the TTM-valuation refusal)
+### 6.6 D6: TTM construction guard (stage 1; a behaviour change)
 
 ```text
-derived_start   = prior_comparable_end + 1 day
-derived_end     = current_end
-derived_elapsed = derived_end - derived_start          (inclusive = derived_elapsed + 1)
-build if and only if derived_elapsed ∈ {363, 364, 365, 366}; otherwise no TTM, recording
-"derived TTM spans N elapsed days (N+1 inclusive)"
+derived_start   = prior_comparable_end + 1 day;   derived_end = current_end
+derived_elapsed = derived_end - derived_start      (inclusive = derived_elapsed + 1)
+build if and only if derived_elapsed ∈ {363, 364, 365, 366}
+            and every visible figure for each input period, and all three inputs, share one unit
+otherwise: no TTM, recording the reason
 ```
 
-**Boundaries:** 362 refuse; 363–366 build; 367–369 refuse; 370 refuse; 371 or more refuse. Existing TTM checks all remain. The nine oversized TTMs (v2 part D) all derive 370 elapsed / 371 inclusive days, for example HD 2024-04-29 → 2025-05-04; D6 refuses all nine.
+- **The stage-1 behaviour change.** Today's producer builds TTMs with derived 362 elapsed days (J), and with any value the 89–92-day quarter and YTD windows allow. From stage 1 those are no longer built. The DERIVED_TTM validation (T7) would reject their records anyway, so D6 and D3 take effect together. This changes the merged S0b-6 construction and needs approval with this RFC.
+- **Measured exposure.** In the #24 sample, every TTM built today derives 363–365 elapsed days (v1, current rule: SMG 12 at 363; the other issuers at 364/365). The guard is therefore expected to refuse **none of the observed** current TTMs; J shows the refused shape is reachable.
+- **Stage 2.** The guard additionally refuses the 370-day TTMs that recognizing 53-week years would otherwise produce (v2 part D: nine cases, for example HD 2024-04-29 → 2025-05-04).
+- **Boundaries:** 362 refuse; 363–366 build; 367–369 refuse; 370 refuse; 371 or more refuse.
+- **TTM valuation** stays refused by the existing guard, independent of D6.
 
-A built TTM gets a DERIVED_TTM record (§6.3.3). **TTM valuation stays refused** by the existing guard, which runs before any input is resolved, independent of D6.
-
-### 6.7 D7: write boundary, verified attach and legacy policy
+### 6.7 D7: write boundary, verified attach and legacy policy (stage 1)
 
 **Write sequence per covered fact:**
-1. The producer constructs the document (existing, per accession), the fact chunk, the observation and the record in memory.
-2. It runs the **same pure validators** that the repositories' `add()` will run: structural checks, source verification against the in-memory chunk, and TTM validation against the in-memory input records.
-3. Any failure: **nothing for that fact is written**, and the reason is recorded.
-4. Otherwise it writes in this order: document (idempotent), chunk, observation (`add()` verifies the chunk link and hash), record.
+1. Construct the document (existing, per accession), chunk, observation (with its variant-distinct id) and record in memory.
+2. Run the **same pure validators** that the repositories' `add()` will run.
+3. Any failure: nothing for that fact is written, with the reason recorded.
+4. Otherwise write in this order: document (idempotent), chunk, observation, record.
 
-**What "both written or neither" means.** There is no cross-repository transaction. A crash or failure between the observation write and the record write leaves an observation without a record. Every governed consumer refuses such an observation (§6.4). The guarantee is therefore: **no governed observation is ever consumed without a verified record**. That is a consumption guarantee, not storage atomicity. Repair is only through verified attach.
+There is no cross-repository transaction. An observation left without a record by an interruption is refused by every governed consumer. The guarantee is that **no governed observation is consumed without a verified record**: a consumption guarantee, not storage atomicity.
 
-**Verified attach** (re-ingestion of an existing observation) is permitted only if:
-- the existing observation already references a fact chunk (`source_chunk_id` and `source_content_hash`); and
-- the record passes full source verification **against that stored chunk**.
+**Verified attach** is permitted only for an existing observation that already references a chunk, and only if the record verifies against **that stored chunk**. A new retrieval never identifies an existing observation. A differing new retrieval of the same variant is refused and recorded; a different variant becomes its own observation (§6.2c).
 
-A newly retrieved fact is never used to identify an existing observation. If the new retrieval's canonical fact differs from the stored chunk, the attach is **refused** (recorded), and the observation stays without a record.
+**Legacy observations** (old id format, `source_chunk_id = None`, placeholder document) cannot be verified:
+- they are never attached and never inferred, and governed consumers refuse them;
+- the same store cannot be repaired, because legacy members would remain in their groups;
+- migration means ingesting under the bound producer into a **new repository instance**, while the legacy store is preserved;
+- not every legacy period is recoverable.
 
-**Legacy observations.** Every observation ingested before D2 has `source_chunk_id = None` and only the placeholder document. Its start, concept and unit **cannot be verified** from stored records. Therefore:
-- it is **never attached**; it stays without identity, and governed consumers refuse it;
-- re-ingestion into the **same** store cannot replace it: the observation ids are identical, and a parallel claim would leave the legacy member in the group, so the group is refused;
-- **migration** means ingesting under the bound producer into a **new repository instance**, explicitly bound to that retrieval. The legacy store is preserved and never mutated;
-- not every legacy observation is recoverable: periods SEC no longer serves, or now serves differently, have no verifiable original version.
+### 6.8 D8: staging (one consistent table)
 
-**Stage-1 cost.** Once D4 is in force, existing stores' governed XBRL observations, including calendar filers', are refused until a bound store exists. This is the fail-closed price of not inferring identity from code age.
+| Element | Enforced today | Stage 1 (today's classifier) | Stage 2 |
+|---|---|---|---|
+| Annual recognition | 364–366 | 364–366 (unchanged) | {363–366, 370} (D1) |
+| Fetch parsing | Plain `json.loads` | Token-preserving (D2a) | — |
+| Fact chunks, variant-distinct ids | Placeholder document; colliding ids (F, I) | In force (D2b, c) | — |
+| Identity records and validation | None | FACT_DURATION and DERIVED_TTM, including T3, T4, T7 and T10 (D3) | Records with classes 363 and 370 begin to occur |
+| Consumer enforcement | None | In force (D4): legacy refusals, variant/unit/identity conflicts, revenue/share coherence, TTM comparisons blocked | Unchanged |
+| Annual comparison matrix | 364/365/366 mutually comparable | In force (D5): 364/365 ↔ 364/365 COMPARABLE; 366 NOT_COMPARABLE | 363 and 370 entries reachable |
+| Reverse-DCF base policy | Calendar bases | 364/365 and 366 consumable | Plus 363 consumable; 370 refused |
+| TTM construction guard | None (362 possible, J) | **In force (D6): a behaviour change** | Also refuses the new 370 cases |
+| TTM comparison | No path | Blocked | Blocked |
+| TTM valuation | Refused | Refused | Refused |
 
-### 6.8 D8: sequencing
-
-- **Stage 1:** D2, D3, D4 and D7, with **today's classifier**. No new periods are recognized. Records exist only for 364–366-day annuals, quarters and YTDs, and calendar-length TTMs. The matrix's only stage-1 effect is on 366 days, of which there are no observed cases.
-- **Stage 2:** D1, D5 and D6.
-- D1 must never be in force without stage 1.
+D1 must never be in force without stage 1.
 
 ## 7. Agreement is not corroboration; identities stay visible
 
-- **What equal values establish.** Equal values only establish the absence of a value conflict. They do not establish identical periods or independent corroboration. Today's engines check values but not periods (B, H). Under D4, differing identities are CONFLICTING_EVIDENCE (reverse DCF) or NOT_COMPARABLE (Change Discovery) even when values agree. Every observation, record and chunk stays retrievable.
-- **Common origin.** An original filing and a later comparative column share one origin, the issuer (§81.5). Agreement between them is never independent corroboration. `source_accession` and the chunk keep the origin visible, and no consumer may count agreeing members as independent support. §81.5's lineage graph is not proposed here.
+- **What equal values establish.** Equal values only establish the absence of a value conflict. They do not establish identical periods, identical units, or independent corroboration. Under D2c and D4, colliding variants, differing units and differing period identities stay **separate, visible claims**, whatever the ingestion order or run.
+- **Common origin.** An original filing and a later comparative column share one origin, the issuer (§81.5). Agreement between them is never independent corroboration, and no consumer may count agreeing members as independent support. §81.5's lineage graph is not proposed here.
 
 ## 8. Values and meanings preserved
 
-- **Revenue:** the reported value for the reported fiscal year. It is never annualized.
-- **Diluted shares:** the reported **weighted average** over the reported period. It is never rescaled, and never treated as an instantaneous count.
-- **Weighted averages are not length-neutral.** With 100 shares outstanding in weeks 1–52 and 80 in week 53, the 53-week average is 99.6226, while the year-end count is 80. With 120 in week 53, the average is 100.3774. Only a constant count gives equal averages.
+- **Revenue:** the reported value for the reported fiscal year, never annualized.
+- **Diluted shares:** the reported **weighted average**, never rescaled, and never treated as an instantaneous count.
+- **Weighted averages are not length-neutral.** With 100 shares outstanding in weeks 1–52 and 80 in week 53, the 53-week average is 99.6226 and the year-end count is 80. With 120 in week 53, the average is 100.3774.
+- **Reported values** are `float(val_token)`, identical to today's (K2).
 
 ## 9. Run-rate effect
 
-One week's share of annual revenue depends on seasonality, growth and operations, so no universal adjustment follows from a 53rd week. HD's statement that its 53rd week added about $2.5B (≈1.6% of $159.5B) is an **issuer-specific example**. Hence the NOT_COMPARABLE and refusal rules, instead of an adjustment.
+One week's share of annual revenue depends on seasonality, growth and operations, so there is no universal adjustment. HD's 53rd week (about $2.5B, ≈1.6%) is an **issuer-specific example**.
 
 ## 10. Effects measured so far
 
@@ -368,151 +416,177 @@ These are from the v1 counterfactual: D1 with today's consumers, 13 issuers × 1
 | Effect | Enforced today | Today's consumers under D1 |
 |---|---|---|
 | Anchors | 190 | 247 |
-| Evaluation statuses | 198 INSUFFICIENT / 27 NOT_BLOCKED / 22 CONFLICTING | Unchanged |
-| AAPL, HD, JNJ | revenue MISSING | `NET_DEBT` blocks (MISSING or INCOHERENT_SNAPSHOT) |
+| Evaluation statuses | 198 / 27 / 22 | Unchanged |
+| AAPL, HD, JNJ | revenue MISSING | `NET_DEBT` blocks |
 | TTMs | 330 | 392 (9 at 370 elapsed) |
 
-**Recognition does not make these valuations usable.** The joint contract's effects (§6) are proposed outcomes and are not measured. Stage 1 would add refusals of legacy observations (§6.7).
+**Recognition does not make these valuations usable.** The contract's effects are proposed and unmeasured. Stage 1 adds legacy refusals and makes variant conflicts visible.
 
 ## 11. Alternatives
 
 | Alternative | Assessment |
 |---|---|
-| **Joint contract D1–D8, staged** (recommended) | Verified identity, enforcement that cannot be bypassed, explicit legacy refusal. Needs D2 approval and D3 schema authorization. |
+| **Joint contract, staged** (recommended) | Verified identity; variants preserved; enforcement that cannot be bypassed; explicit staging |
 | Status quo | Safe. Recommended if D2 or D3 is not approved. |
-| D1 without verified identity | **Unsafe:** A2, B, H. |
-| Recognize 363 only, or separate ids for 53-week years | **Unsafe:** A5, and stale anchors. |
-| Identity record without source binding | Structural checks only: the start, concept and unit could not be verified (E, F). Rejected. |
-| Enforcement only via orchestration's lookup | Bypassable by any caller passing `definition_governed_only`. Rejected. |
-| Period fields on `MetricObservation` | A schema change to the core entity behind every store and consumer. Heavier. |
-| Infer legacy identity from code version, observation ids or a fresh retrieval | Prohibited: identity is never inferred. |
-| Annualize or rescale | Unapproved. Excluded. |
+| D1 without verified identity | **Unsafe:** A2, B, H |
+| Recognize 363 only, or separate ids for 53-week years | **Unsafe:** A5 |
+| Refuse or log the second colliding variant | **Insufficient:** the first remains consumable and order decides the input (I) |
+| A separate "collision record" that consumers must consult | More machinery than variant-distinct ids, which reuse the existing independent-claims rules |
+| Identity record without source binding | Unverifiable (E, F). Rejected. |
+| Enforcement only via orchestration's lookup | Bypassable. Rejected. |
+| Claiming original tokens from parsed numbers | Not achievable (K1). Rejected in favour of D2a or an explicit `PARSED_VALUE_CANONICALIZED` origin. |
+| Annualize, rescale or convert currency | Unapproved. Excluded. |
 
 ## 12. Proposed acceptance cases (all are proposed outcomes)
 
 ### Recognition and records
 
-1. **52-week year** (AAPL FY2024, 2023-10-01 → 2024-09-28): ANNUAL, with a FACT_DURATION record of 363 elapsed days, class `ELAPSED_363`, and a verified chunk.
-2. **53-week year** (HD FY2024, 2024-01-29 → 2025-02-02): ANNUAL, `ELAPSED_370`.
-3. **Calendar years:** 364 and 365 days are `ELAPSED_364_365`; 366 days is ANNUAL `ELAPSED_366`.
+1. **52-week year** (AAPL FY2024): ANNUAL `ELAPSED_363`, with a verified FACT_DURATION record (stage 2).
+2. **53-week year** (HD FY2024): ANNUAL `ELAPSED_370` (stage 2).
+3. **Calendar years:** 364/365 days are `ELAPSED_364_365`, and 366 days `ELAPSED_366`.
 4. **Rejected spans:** 362, 367–369, 371 and 340 days are OTHER, with no observation, chunk or record.
 5. **Quarter and YTD unchanged:** 90, 181 and 272 days classify as today; 97, 188 and 279 stay OTHER.
-6. **Instants:** no record is written, and one submitted is rejected. `NET_DEBT` is unchanged.
-7. **Coverage:** a record for an uncovered observation (another producer's, or a fixture's) is rejected.
+6. **Instants and `NET_DEBT`:** no record; one submitted is rejected.
+7. **Coverage:** a record for another producer's observation is rejected.
 
-### Source verification
+### Source binding and tokens
 
-8. **Correct binding:** the canonical fact chunk exists, its hash equals the observation's `source_content_hash`, and the record verifies.
-9. **Incorrect source metadata:** each of these is rejected, and no record is written:
-   - a record whose start, end, concept, unit or accession differs from the chunk's canonical fact;
-   - a record whose `source_content_hash` differs from the observation's;
-   - a chunk that belongs to another document;
-   - a canonical `val` that does not equal `reported_value`.
-10. **Structural failures:** each of these is rejected: `period_end` ≠ `effective_at`; an elapsed mismatch; a kind not equal to the classifier's result; inconsistent routing; an inconsistent class; `recorded_at` before the observation's.
+8. **Correct binding:** the chunk exists, its hash matches, and the record verifies.
+9. **Incorrect metadata:** each of these is rejected, with no record written:
+   - start, end, concept, unit or accession differing from the chunk;
+   - a hash mismatch;
+   - a foreign document;
+   - `float(val_token)` ≠ `reported_value`;
+   - a recomputed variant key ≠ the observation's.
+10. **Structural failures:** each of these is rejected: end ≠ `effective_at`; an elapsed mismatch; a kind not equal to the classifier's result; inconsistent routing or class; early `recorded_at`.
+11. **Token preservation:** a response token `1e3` is stored as `val_token = "1e3"` with origin `RAW_JSON_TOKEN`, and `reported_value` is 1000.0, as today. Its variant key equals that of `1000`.
+12. **Parsed origin:** an already-parsed numeric response records `PARSED_VALUE_CANONICALIZED`, and no original-token claim is made.
+13. **Frame-only change:** a re-retrieval in which only `frame` differs yields the same chunk and observation.
+
+### Variants and first-fact bias
+
+14. **Differing numbers, both array orders:** USD-first and EUR-first ingestion produce the **same two observations**. The reverse DCF returns CONFLICTING_EVIDENCE (VALUE_CONFLICT) with both ids, and Change Discovery CONFLICTING_EVIDENCE, identically for both orders.
+15. **Equal numbers in different units, both orders:** two observations. The reverse DCF returns CONFLICTING_EVIDENCE (`REPORTED_IDENTITY_CONFLICT`, unit), and Change Discovery NOT_COMPARABLE, for both orders.
+16. **Same-unit differing values, same accession:** two observations, giving VALUE_CONFLICT.
+17. **A later-run conflicting variant:** after the first observation already has a valid record, the differing variant is appended with its own chunk and record, and the first is unchanged. New evaluations return conflict. A previously stored evaluation is unchanged. OPERATIONAL_REPLAY_AS_OF before the second's `recorded_at` sees only the first.
+18. **Same variant, different metadata:** the existing observation is kept, the new chunk is not attached, and the refusal is recorded.
+19. **No continuity and no conversion:** variants are never linked as revisions, and nothing converts between units.
 
 ### Write boundary and legacy
 
-11. **Pre-write validation:** a fact whose record would fail validation writes nothing, neither chunk, observation nor record.
-12. **Interrupted write:** an observation present without its record is refused by both engines (`PERIOD_IDENTITY_MISSING` / `MISSING_PERIOD_IDENTITY`).
-13. **Unverifiable backfill:**
-    - a legacy observation (`source_chunk_id = None`) cannot be attached and stays missing;
-    - a fresh retrieval whose canonical fact differs from a stored chunk is refused;
-    - an identical fresh retrieval of a chunk-bound observation attaches.
+20. **Pre-write validation failure:** nothing is written.
+21. **Interrupted write:** an observation without its record is refused by both engines.
+22. **Unverifiable backfill:** a legacy observation cannot be attached; a differing fresh retrieval of a bound variant is refused; an identical one attaches.
 
-### Missing records and lookup bypass
+### Missing records and bypass
 
-14. **Both records missing (Change Discovery):** two governed periods without records give UNKNOWN (`PERIOD_IDENTITY_MISSING`), never MATCH.
-15. **Both records missing (reverse DCF):** governed revenue and shares without records give INSUFFICIENT_EVIDENCE (`MISSING_PERIOD_IDENTITY`).
-16. **Lookup bypass:** with `definition_governed_only`, with a lookup returning `None` for everything, and with `period_identities=None`, governed observations are still enforced (UNKNOWN / INSUFFICIENT_EVIDENCE). A lookup supplying semantics for a governed observation cannot produce COMPARABLE without a matching verified record.
-17. **Unrelated observations:** non-governed definition-governed observations (other source types) behave exactly as today, including MATCH for both `None`.
+23. **Both missing (Change Discovery):** UNKNOWN (`PERIOD_IDENTITY_MISSING`), never MATCH.
+24. **Both missing (reverse DCF):** INSUFFICIENT_EVIDENCE (`MISSING_PERIOD_IDENTITY`).
+25. **Lookup bypass:** with `definition_governed_only`, with an all-`None` lookup, and with `period_identities=None`, enforcement still applies. A lookup cannot produce COMPARABLE for governed observations without matching verified records.
+26. **Unrelated observations** behave exactly as today.
 
 ### Comparisons
 
-18. **The reported defect (A2):** 53-week 530 vs 52-week 520 gives NOT_COMPARABLE, with magnitude `None`.
-19. **Matrix:** 363 vs 363 and 370 vs 370 COMPARABLE; 364 vs 365 COMPARABLE; 363 vs 364 NOT_COMPARABLE; 366 vs 365 NOT_COMPARABLE (as proposed, pending D5).
-20. **No silent gap (A5):** the nearest prior period is the 53-week year, giving NOT_COMPARABLE, never a comparison with the older year.
-21. **Period variants (SMG shape, equal values):** both records are stored. The reverse DCF returns CONFLICTING_EVIDENCE (`PERIOD_IDENTITY_CONFLICT`) with both ids; Change Discovery returns NOT_COMPARABLE. There is no corroboration claim, and both accessions stay visible.
-22. **Units:**
-    - two governed observations at one period whose verified `source_unit` differs (for example, two revenue-family concepts tagged in different units) give NOT_COMPARABLE in Change Discovery and CONFLICTING_EVIDENCE in the reverse DCF;
-    - in the case-F shape (two unit arrays producing one observation id), the second fact's chunk differs from the stored one, so it is never attached, and the refusal is recorded.
+27. **The reported defect (A2):** 53-week 530 vs 52-week 520 gives NOT_COMPARABLE, with magnitude `None` (stage 2).
+28. **Matrix:**
+    - stage 1: 364 vs 365 COMPARABLE, and 366 vs 365 NOT_COMPARABLE;
+    - stage 2: 363 vs 363 and 370 vs 370 COMPARABLE, 363 vs 364 NOT_COMPARABLE.
+29. **No silent gap (A5):** NOT_COMPARABLE, never a comparison with an older year.
+30. **SMG shape (equal values):** CONFLICTING_EVIDENCE in the reverse DCF and NOT_COMPARABLE in Change Discovery. There is no corroboration claim.
 
 ### Reverse DCF
 
-23. **Revenue/shares mismatch (H):** 363-day revenue and 364-day shares with the same end give INSUFFICIENT_EVIDENCE (`INCOHERENT_SNAPSHOT`, period start), with both groups' ids. No older anchor is used and no representative is chosen.
-24. **Override interaction:** with shares overridden, a revenue group with a conflicting identity is still CONFLICTING_EVIDENCE, and a revenue group without a record is still INSUFFICIENT_EVIDENCE. The override creates no identity.
-25. **53-week anchor:** INSUFFICIENT_EVIDENCE (`UNSUITABLE_BASIS`). A 52-week anchor is consumable.
-26. **Missing net debt:** a 52/53-week filer with verified annual inputs but no complete debt representation is still INSUFFICIENT_EVIDENCE. Recognition never makes a valuation usable by itself.
+31. **Revenue/shares mismatch (H):** INSUFFICIENT_EVIDENCE (`INCOHERENT_SNAPSHOT`), with both groups' ids; no older anchor and no favourable representative.
+32. **Override interaction:** with shares overridden, revenue's own missing, conflict and base checks still apply. The override creates no identity.
+33. **53-week anchor:** INSUFFICIENT_EVIDENCE (`UNSUITABLE_BASIS`) (stage 2). A 52-week anchor is consumable.
+34. **Missing net debt:** still INSUFFICIENT_EVIDENCE. Recognition never makes a valuation usable by itself.
 
 ### TTM
 
-27. **Valid TTM record** (G shape): roles = the fiscal year (2024-09-29 → 2025-09-27), prior Q1 (2024-09-29 → 2024-12-28) and current Q1 (2025-09-28 → 2025-12-27). Derived dates 2024-12-29 → 2025-12-27, 363 elapsed days, kind TTM, class `ELAPSED_363`. The record verifies, and the classifier's ANNUAL label is irrelevant.
-28. **Invalid TTM records:** each of these is rejected:
+35. **Valid record** (G shape): roles = the fiscal year 2024-09-29 → 2025-09-27 (`REVENUE`), prior Q1 2024-09-29 → 2024-12-28 and current Q1 2025-09-28 → 2025-12-27 (`REVENUE_QUARTERLY`), all for the TTM's company. Derived 2024-12-29 → 2025-12-27, 363 elapsed days, kind TTM, verified unit = the inputs' common unit.
+36. **Invalid records:** each of these is rejected:
+    - an input with **another company**;
+    - a fiscal-year input that is not `REVENUE`/ANNUAL;
+    - a prior input with `metric_id` ≠ the current input's, or not a quarter/YTD metric;
     - a role set ≠ the derivation inputs;
     - duplicate roles;
-    - a fiscal-year input that is not ANNUAL;
-    - prior and current inputs of different kinds;
-    - a prior start ≠ the fiscal-year start;
-    - a current start ≠ the fiscal-year end + 1 day;
+    - a broken chain;
     - a derived start ≠ the prior end + 1 day;
-    - derived elapsed of 370 days;
+    - derived elapsed of 362 or 370 days;
     - mixed units or concepts;
     - an arithmetic mismatch;
-    - an input record missing, unverified, or not visible at the TTM's timestamps;
+    - an input record missing, unverified or not visible;
     - `publicly_available_at` ≠ the maximum of the inputs'.
-29. **Construction guard:** HD-shaped inputs (derived 2024-04-29 → 2025-05-04, 370 elapsed / 371 inclusive) build no TTM, with the reason recorded. 363–366 days build; 362 and 367–369 do not.
-30. **TTM valuation:** `revenue_metric_id = "REVENUE_TTM"` gives INSUFFICIENT_EVIDENCE through the existing guard, unchanged.
+37. **Stage-1 guard (J):** FY 2024-01-01 → 2024-12-31, prior 2024-01-01 → 2024-04-02, current 2025-01-01 → 2025-03-31. The derived TTM 2024-04-03 → 2025-03-31 (362 elapsed / 363 inclusive) is **not built in stage 1**, with the reason recorded. It is built today.
+38. **Guard boundaries:** derived 363–366 days build; 362, 367–369 and 370 do not. Visible input figures in mixed units build nothing.
+39. **TTM comparison blocked:** any comparison consumer given governed TTMs returns UNKNOWN. Change Discovery's FACT-only history is unchanged.
+40. **TTM valuation:** `revenue_metric_id = "REVENUE_TTM"` gives INSUFFICIENT_EVIDENCE through the existing guard, unchanged.
 
 ### Cross-cutting
 
-31. **Point-in-time:** records follow their observation's public availability under research reads and their own `recorded_at` under operational replay. Classification does not depend on the query time.
-32. **No forbidden substitutes:** results are unchanged if `form`, `fy`, `fp` or `frame` is altered. No production consumer parses observation ids, formula text or chunk locators; source verification reads the chunk's canonical raw text only.
-33. **Immutability:** no observation, chunk, record, `ExpectationsGap` or `ChangeCandidate` is ever rewritten, and the legacy store is preserved.
-34. **Values:** stored values are exactly as reported; nothing is annualized and no weighted average is rescaled.
+41. **Point-in-time:** records and variants follow RESEARCH_AS_OF (observation availability) and OPERATIONAL_REPLAY_AS_OF (their own `recorded_at`).
+42. **No forbidden substitutes:** `form`, `fy`, `fp` and `frame` do not affect classification. No consumer parses ids, formula text or locators; variant keys are compared by recomputation from the chunk.
+43. **Immutability:** no observation, chunk, record, `ExpectationsGap` or `ChangeCandidate` is ever rewritten, and the legacy store is preserved.
+44. **Values:** stored values are exactly `float(val_token)`; nothing is annualized, rescaled or converted.
 
 ## 13. Historical cases affected
 
 - **Stage 1:**
-  - every existing store's governed XBRL observations become refused until a bound store exists;
-  - non-governed observations are unaffected;
-  - observations created after stage 1 carry chunks and records.
+  - legacy governed XBRL observations are refused until a bound store exists;
+  - colliding variants become visible conflicts;
+  - TTMs whose derived elapsed days fall outside 363–366 are no longer built (none observed in the #24 sample; J shows the shape);
+  - 366-day comparisons become NOT_COMPARABLE (none observed);
+  - the token-preserving fetch leaves observations identical (K2).
 - **Stage 2:** AAPL's, HD's and JNJ's annual facts, and SMG's FY2011 363-day fact, become ANNUAL.
-- **Tests to revise (D9):** `test_unclassifiable_real_duration_is_skipped_never_guessed` and `InheritedPeriodWindowLimitationTests`. Producer and consumer tests that exercise XBRL-sourced observations through the engines will need bound fixtures.
-- **Not affected:** the S0b-3 record, #24's outputs and frozen evaluation artifacts.
+- **Tests to revise (D9):** `test_unclassifiable_real_duration_is_skipped_never_guessed` and `InheritedPeriodWindowLimitationTests`. XBRL-sourced engine tests need bound fixtures.
+- **Not affected:** the S0b-3 record, #24's outputs and frozen artifacts.
 
 ## 14. Remaining uncertainties
 
-- **Currency and unit policy.** F shows that a non-USD array can become the stored governed observation today, depending on array order. D2 and D4 make the unit visible and enforce unit equality within groups and across periods. Whether the reverse DCF should require a particular unit (for example the price's currency) is **not proposed**; it is a separate decision.
-- **Accession binding.** The document carries no typed accession (§6.2 residual).
-- **Inconsistent-duplicate marking** is not persisted (§6.3.3 limitation).
-- **Migration cost** of stage 1 for existing stores, and the recoverability of legacy periods.
-- **The 366-day policy** (D5) and the matrix in general are pending approval.
-- **The evidence is narrow:** 13 large DEVELOPMENT issuers. Transition periods of exactly 52 or 53 weeks are not distinguishable by dates.
+- **Currency and unit policy.** Units are now visible and enforced for equality. Whether the reverse DCF should require a particular unit is **not proposed**.
+- **Instant flattening.** Debt and cash instants still flatten units; equal numbers in different units collapse for `NET_DEBT` inputs. This is not covered by this proposal.
+- **Accession binding.** The document has no typed accession field.
+- **Inconsistent-duplicate marking** is not persisted. Variant ids make same-filing duplicates visible as separate claims, but derivation-time marking is not independently checkable.
+- **Stage-1 migration cost** and the recoverability of legacy periods.
+- **The 366-day policy** and the matrix are pending approval.
+- **Narrow evidence.** Transition periods of a supported length cannot be distinguished by dates.
+- **Further review may find more gaps.** Revision 4 does not claim the contract is complete.
 
 ## 15. Benefit, failure modes, baseline, validation
 
-- **Benefit.** 52/53-week years become annual observations with **verified** period identity, and every incomparable or incoherent use is refused rather than masked.
+- **Benefit.** Verified, order-independent, variant-preserving period identity. Incomparable, incoherent or unverifiable uses are refused rather than masked.
 - **Failure modes:**
-  - stage-1 refusals of legacy data;
-  - a recognized transition or mis-dated period (its identity is recorded and conflicts become visible);
-  - D1 shipped early (forbidden by D8);
-  - mistaking recognition for usability (§10).
+  - stage-1 legacy refusals;
+  - an unexpected stage-1 TTM refusal;
+  - recognizing a transition or mis-dated period;
+  - D1 shipped early;
+  - mistaking recognition for usability.
 - **Baseline:** the status quo.
-- **Validation:** the v1–v3 diagnostics, all DEVELOPMENT and reproducible byte for byte. A3/A4 are simulations, not implementations.
+- **Validation:** the v1–v4 diagnostics (DEVELOPMENT, reproducible byte for byte). A3/A4 are simulations.
 - **Hidden-test result:** none.
 
-## 16. Corrections in Revision 3
+## 16. Corrections
 
-| Revision 2 statement | Correction |
+**In Revision 4:**
+
+| Revision 3 statement | Correction |
 |---|---|
-| §6.3 / case 11: "two legacy definition-governed observations (both `None`) stay MATCH" | Removed. For governed observations, missing identity on either or both sides is UNKNOWN (cases 14 and 15). Code age does not establish identity. |
-| Enforcement through the composed lookup | The lookup is bypassable. Enforcement moves into both engines, keyed on a typed governed predicate, with `period_identities=None` meaning missing (case 16). |
-| Validation of `source_accession` and other fields "against the observation" | Today's records cannot verify start, concept or unit (E, F). D2 adds source binding, and validation is split into structural and source verification (§6.3.3, cases 8–10). |
-| Backfill "writes the record now" | Replaced by verified attach (chunk-bound observations only). Legacy observations are never attached, and not every legacy observation is recoverable (§6.7, case 13). |
-| `period_kind` must equal the classifier's result, for every record | That holds only for FACT durations. DERIVED TTM records are validated against typed roles, chain closure, derived dates, arithmetic and visibility (§6.3.3; cases 27–28). |
-| "Every metric observation receives a record" | Exact coverage is stated; instants and `NET_DEBT` are excluded (§6.3.1). |
-| Identity checks within each metric group only | Cross-input revenue/share coherence is added, with override rules (§6.4; cases 23–24). |
-| `CALENDAR_MONTH_YEAR`, `WEEKS_52`, `WEEKS_53` | Replaced by neutral elapsed-day classes. A complete matrix is given, with the 366-day treatment pending (§6.5). |
-| "Both written or neither" | The concrete validation and write sequence are given, and the guarantee is stated as consumption-level, not storage atomicity (§6.7). |
+| Case 22: refusing to attach a different-unit fact suffices | Insufficient: the first variant stays consumable, and order decides the input (I). Replaced by variant-distinct ids (§6.2c) and cases 14–19. |
+| TTM validation without company or role/metric checks | T3 and T4 added |
+| D4 unit checks "for every governed observation" with `source_unit` on FACT records only | A TTM's verified unit is the common unit of its inputs, obtained through the typed roles (T10). TTM comparisons are explicitly blocked, and the matrix covers ANNUAL FACT records only. |
+| D6 assigned to stage 2 while D3's T-checks enforce it | The guard takes effect in **stage 1**, a documented behaviour change (J). One staging table (§6.8). |
+| §6.8: "the matrix's only stage-1 effect is 366" while D5 is in stage 2 | D5 moves to stage 1, with its stage-1 entries stated |
+| D2: "the original JSON number token" | Achievable only with the token-preserving fetch (D2a); otherwise `PARSED_VALUE_CANONICALIZED`, with no original-token claim (K) |
+| "Revision 3 resolves five contract gaps", and the earlier report that all gaps were resolved | Revision 3 addressed five gaps; review found four more. The contract is not claimed complete. |
+
+**In Revision 3** (retained):
+- the both-missing MATCH exception was removed;
+- engine-side enforcement;
+- source binding and verified attach;
+- separate TTM validation;
+- revenue/share coherence;
+- neutral classes;
+- the write boundary.
 
 ## 17. Decision
 
