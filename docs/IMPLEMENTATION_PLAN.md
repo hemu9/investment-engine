@@ -517,6 +517,12 @@ The final `master` after the batch (`9307acf`) has exactly the tested tree, so t
 
 **Not authorized:** a general provenance framework, currency conversion, instant normalization, restatement continuity, or any `ENGINE_SPEC.md` edit. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. TTM valuation stays disabled. S0c, S0d and S1–S8 stay gated.
 
+**Stage-1 implementation (branch work, not merged).** Stage 1 is implemented on `data/annual-period-stage1-period-identity`, in a draft PR stacked on #25. Until that PR merges, stage 1 is not implemented on `master`. `docs/ANNUAL_PERIOD_STAGE1_IMPLEMENTATION.md` records:
+- what was built;
+- the implementation readings left for owner review;
+- one interaction the RFC did not discuss (which agreeing claim the engines cite);
+- the comparison with the pinned baseline (`ebce582`) on #24's DEVELOPMENT data.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
