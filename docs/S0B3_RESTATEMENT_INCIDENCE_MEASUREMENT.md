@@ -1,6 +1,6 @@
 # S0b-3 Restatement-Incidence Measurement — Preregistration and Results
 
-**Status:** read-only diagnostic. §1–§10 are the preregistration, committed and pushed **before any filing evidence was fetched**. Results are appended in §11 after execution. Nothing here changes production code, a persisted schema, trusted observations, valuation behaviour or a frozen evaluation artifact.
+**Status:** read-only diagnostic. §1–§10 are the preregistration, committed and pushed **before any filing evidence was fetched**. Results are appended in §11 after execution. §12's conclusions are corrected by §13, and the owner's Q1 resolution is recorded in §14. Nothing here changes production code, a persisted schema, trusted observations, valuation behaviour or a frozen evaluation artifact.
 
 **Authorization.** On 2026-10-10 the owner authorized the read-only incidence measurement described in `docs/S0_DECISION_REQUEST.md` §1.3, as a diagnostic only. Q1 stays pending: this does not adopt Option D, authorize Option C, or change either temporal resolver. #18 and #20 stay draft, TTM valuation stays disabled, and S0c, S0d and S1–S8 stay gated.
 
@@ -339,6 +339,8 @@ U8 continuity is established for **0 of 67** groups, so under U8 every one stays
 
 ## 12. What this means for Q1 (recommendation; the decision is the owner's)
 
+*Corrected by §13 (2026-10-10). The text below is preserved as written.*
+
 **Recommendation:** close S0b-3 under **Option D**, with conflicts preserved and no code. Leave Option C unbuilt. Q1 stays pending until the owner decides.
 
 **Why, within the sampled evidence:**
@@ -357,3 +359,37 @@ U8 continuity is established for **0 of 67** groups, so under U8 every one stays
 - `NET_DEBT` representation coverage, within-filing representation disagreement (MRK), and representation differences across filings (UNH, FY2021);
 - WMT's cross-concept revenue conflict;
 - MCD's scale-inconsistent comparatives.
+
+## 13. Correction to the conclusions (owner review, 2026-10-10)
+
+These corrections supersede the corresponding statements in §12. The verified counts are unchanged: 1,596 in-scope groups, 1,050 reported across multiple filings, and 67 with differing values. The measurement was not resampled or recomputed. The preregistration, original outputs, hashes and disclosed deviations stand as recorded.
+
+- **No U8 relationship established ≠ no genuine revision.** The restricted sources (companyconcept facts and submissions metadata) established no U8 relationship for any of the 67 groups. That does not establish that no genuine revisions occurred; it establishes only that these sources cannot show one.
+- **The explanations are hypotheses.** The recast, split and tagging-error readings in §11.5 remain hypotheses until checked against filing text. They are not findings.
+- **Option C's possible reach.** Option C could potentially address established comparative revisions as well as amendments. The absence of amendment-form facts alone does not establish that Option C would be unnecessary. §12's statement that "the case Option C exists for did not occur" overstates this.
+- **Snapshot refusals in context.** Zero observed same-concept snapshot refusals must be read alongside two other figures. First, 198 of the 247 issuer-dates were already insufficient for unrelated reasons. Second, the post-hoc latent view found substantive anchor-period differences in 8 of the 190 anchored evaluations. Engine-level exposure was therefore only partly measurable.
+
+## 14. Q1 resolution (owner, 2026-10-10)
+
+For the current S0 scope, the owner adopted **Option D**:
+- conflicting claims are preserved;
+- no production change is made;
+- automated restatement continuity is deferred.
+
+The S0b-3 work item is closed with this explicit disposition. Continuity is **not** implemented, and U8 is **not** fully satisfied. U8's continuity rule remains approved but unapplied, because no relationship meeting U8 has been established.
+
+**Reopening condition:** a concrete continuity need, supported by adequate U8 evidence and a reviewed representation proposal. Any new schema or temporal invariant still requires separate authorization, and Option C remains unapproved.
+
+**Related PRs:**
+- PR #18 (the S0b-3 representation RFC) is closed unmerged as superseded by this resolution; its history is preserved.
+- The owner authorized merging this corrected diagnostic record and the Q1 disposition only.
+
+**Still pending:**
+- Q2–Q6 and the remaining Q7 items;
+- PR #20, which stays draft.
+
+**Still unchanged:**
+- TTM valuation stays disabled;
+- S0c, S0d and S1–S8 stay gated;
+- the measurement's other data blockers remain unresolved (§11.7, §12): the 52/53-week annual window, `NET_DEBT` representation coverage and disagreement, and cross-concept revenue conflicts;
+- the S0 gate is not passed.
