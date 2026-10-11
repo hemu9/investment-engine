@@ -1,8 +1,11 @@
 # METHOD CHANGE RFC — Annual-Period Recognition in 52/53-Week Fiscal Calendars
 
-**Status:** PROPOSED, Revision 6 (2026-10-10). This is a design and evidence proposal only, and **D1–D10 are unapproved.** Implementation requires owner approval of the joint contract (§6), including a **schema authorization** for D3 and approval of the producer and persisted-data changes in D2. No production code, existing test, `ENGINE_SPEC.md`, production schema, historical record or frozen evaluation artifact changes in this PR.
+**Status:** **APPROVED by the owner, 2026-10-10, at Revision 6 (`aa431bc`): the joint contract D1–D10, with the explicit decisions recorded in §17.** **Stage 1** (D2–D7, with today's 364–366-day classifier) **is authorized for implementation.** **Stage 2** (D1's annual-recognition expansion, and D9's revision of the two tests that pin 363 days as OTHER) **is approved in design only**: it is not implemented or activated under this authorization. The approval does not establish that any implementation is correct, and it does not pass the S0 gate. §1–§16 and the v1–v6 evidence are preserved exactly as approved; their "proposed" labels describe the contract as it was proposed. Implementation status is tracked in `docs/IMPLEMENTATION_PLAN.md` §10.7, not here.
+
+**Status at proposal (Revision 6, preserved):** PROPOSED, Revision 6 (2026-10-10). This is a design and evidence proposal only, and **D1–D10 are unapproved.** Implementation requires owner approval of the joint contract (§6), including a **schema authorization** for D3 and approval of the producer and persisted-data changes in D2. No production code, existing test, `ENGINE_SPEC.md`, production schema, historical record or frozen evaluation artifact changes in this PR.
 
 **Revision history.**
+- **Owner approval (2026-10-10):** Revision 6 at `aa431bc` approved as recorded in §17. Only the Status line, this entry and §17 were changed to record it.
 - **Revisions 1–5** (`1dc33e4`, `5a4ed8a`, `081b561`, `a050606`, `285c8b3`) are preserved in git history.
 - **Evidence is appended, never rewritten:**
   - v1 `evidence.json`;
@@ -727,4 +730,19 @@ These are from the v1 counterfactual: D1 with today's consumers, 13 issuers × 1
 
 ## 17. Decision
 
-Pending owner review. D1–D10 are unapproved.
+**At proposal (Revision 6, `aa431bc`; preserved):** Pending owner review. D1–D10 are unapproved.
+
+**Owner approval (2026-10-10).** The owner approved the joint contract D1–D10 in Revision 6 at `aa431bc`, with these explicit decisions:
+- **D2: approved.** The numeric-token wrapper, the covered-fact value refusals, canonical fact chunks and variant-distinct observation ids (§6.2).
+- **D3: schema authorization** for exactly the proposed append-only `ReportedPeriodIdentity` type and repository, with the FACT_DURATION and DERIVED_TTM variants (§6.3).
+- **D5: the proposed comparison matrix is adopted** (§6.5). Every comparison involving `ELAPSED_366` is NOT_COMPARABLE. 366-day reverse-DCF bases stay consumable, preserving their current treatment. The two alternatives listed in §6.5 (keeping today's 366 ↔ 364/365 MATCH; refusing 366-day bases) are therefore not adopted, and §6.5's and §14's "pending" notes are resolved by this decision.
+- **D6: approved.** The stage-1 length guard, agreement across all three input groups, fail-closed candidate discovery and input-derived TTM ids (§6.6).
+- **The remaining contract and the sequencing** are approved as written.
+
+The owner stated that this approval does not establish that the implementation is correct, and does not pass the S0 gate.
+
+**Implementation authorization.**
+- **Stage 1 only:** D2–D7 with today's annual classifier unchanged (364–366 elapsed days), as one coherent, reviewable slice on a dedicated branch stacked on this RFC's PR (#25).
+- **Stage 2:** D1's annual-recognition expansion (with D9's revision of the two tests that pin 363 days as OTHER) is approved in design, but must not be implemented or activated under this authorization.
+
+**Not authorized:** a general provenance framework, currency conversion, instant normalization, restatement continuity, or any `ENGINE_SPEC.md` edit. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. TTM valuation stays disabled. S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
