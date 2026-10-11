@@ -1,0 +1,182 @@
+{
+ "I_first_fact_bias_today": {
+  "EUR_first_differing": {
+   "candidate_ids": [
+    "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31"
+   ],
+   "resolved_value": 900000000.0,
+   "reverse_dcf": "RESOLVED",
+   "skips": [
+    "REVENUE: inconsistent duplicate fact for accession '0009999999-26-000030', period '2025-12-31' -- 900000000.0 already recorded vs 1000000000.0; marked unusable for derivations"
+   ],
+   "stored": [
+    {
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31",
+     "value": 900000000.0
+    }
+   ]
+  },
+  "EUR_first_equal_numbers": {
+   "candidate_ids": [
+    "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31"
+   ],
+   "resolved_value": 1000000000.0,
+   "reverse_dcf": "RESOLVED",
+   "skips": [],
+   "stored": [
+    {
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31",
+     "value": 1000000000.0
+    }
+   ]
+  },
+  "USD_first_differing": {
+   "candidate_ids": [
+    "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31"
+   ],
+   "resolved_value": 1000000000.0,
+   "reverse_dcf": "RESOLVED",
+   "skips": [
+    "REVENUE: inconsistent duplicate fact for accession '0009999999-26-000030', period '2025-12-31' -- 1000000000.0 already recorded vs 900000000.0; marked unusable for derivations"
+   ],
+   "stored": [
+    {
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31",
+     "value": 1000000000.0
+    }
+   ]
+  },
+  "USD_first_equal_numbers": {
+   "candidate_ids": [
+    "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31"
+   ],
+   "resolved_value": 1000000000.0,
+   "reverse_dcf": "RESOLVED",
+   "skips": [],
+   "stored": [
+    {
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31",
+     "value": 1000000000.0
+    }
+   ]
+  },
+  "later_run_first": {
+   "candidate_ids": [
+    "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31"
+   ],
+   "resolved_value": 1000000000.0,
+   "reverse_dcf": "RESOLVED",
+   "skips": [],
+   "stored": [
+    {
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31",
+     "value": 1000000000.0
+    }
+   ]
+  },
+  "later_run_second_differing_same_unit": {
+   "candidate_ids": [
+    "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31"
+   ],
+   "resolved_value": 1000000000.0,
+   "reverse_dcf": "RESOLVED",
+   "skips": [
+    "REVENUE: inconsistent duplicate fact for accession '0009999999-26-000030', period '2025-12-31' -- 1000000000.0 already recorded vs 1050000000.0; marked unusable for derivations"
+   ],
+   "stored": [
+    {
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000030-2025-01-01-2025-12-31",
+     "value": 1000000000.0
+    }
+   ]
+  }
+ },
+ "J_362_day_ttm_today": {
+  "derived_elapsed_days": 362,
+  "derived_end": "2025-03-31",
+  "derived_inclusive_days": 363,
+  "derived_start": "2024-04-03",
+  "input_kinds_today": [
+   "ANNUAL",
+   "QUARTER",
+   "QUARTER"
+  ],
+  "inputs": [
+   {
+    "accn": "0009999999-25-000040",
+    "end": "2024-12-31",
+    "filed": "2024-12-31",
+    "form": "10-K",
+    "fp": "FY",
+    "fy": null,
+    "start": "2024-01-01",
+    "val": 400000000
+   },
+   {
+    "accn": "0009999999-25-000041",
+    "end": "2024-04-02",
+    "filed": "2024-04-02",
+    "form": "10-Q",
+    "fp": "FY",
+    "fy": null,
+    "start": "2024-01-01",
+    "val": 100000000
+   },
+   {
+    "accn": "0009999999-25-000041",
+    "end": "2025-03-31",
+    "filed": "2025-03-31",
+    "form": "10-Q",
+    "fp": "FY",
+    "fy": null,
+    "start": "2025-01-01",
+    "val": 110000000
+   }
+  ],
+  "passes_proposed_guard_363_366": false,
+  "ttm_built_today": [
+   {
+    "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000041-2025-03-31",
+    "value": 410000000.0
+   }
+  ]
+ },
+ "K_number_tokens": {
+  "K1_lexical_examples": {
+   "{\"val\": 1000.00}": {
+    "float_of_token": 1000.0,
+    "json.loads": "1000.0",
+    "token_preserving": "1000.00"
+   },
+   "{\"val\": 1000.0}": {
+    "float_of_token": 1000.0,
+    "json.loads": "1000.0",
+    "token_preserving": "1000.0"
+   },
+   "{\"val\": 1000}": {
+    "float_of_token": 1000.0,
+    "json.loads": "1000",
+    "token_preserving": "1000"
+   },
+   "{\"val\": 1e3}": {
+    "float_of_token": 1000.0,
+    "json.loads": "1000.0",
+    "token_preserving": "1e3"
+   }
+  },
+  "K2_issuers_with_any_difference": [],
+  "K2_lexical_forms_in_sample": {
+   "decimal_point": 29,
+   "integer": 11597
+  },
+  "K2_observations_compared": 10983,
+  "fetch_xbrl_concept_uses_plain_json_loads": true
+ },
+ "label": "FOLLOW-UP V4 (appended). v1, v2 and v3 outputs unchanged.",
+ "prior_outputs_sha256": {
+  "evidence.json": "31eb83ebb82404be54ded64de909b70fe309ba835f0351c735c34c439ca44cda",
+  "followup_v2.json": "7a1d5521967700a3068f3d36fbdafdc3e38700abda89956bef04c4577a2be2a1",
+  "followup_v3.json": "b2eaa9863256fe1de2c630f609343acfd080e683e92c357465939e1d632b8047"
+ },
+ "script_sha256": "4d3ada2a80ecabc19c8d3b860f5938cdca249a58bd604b1b9877ae70c7228bb5"
+}
