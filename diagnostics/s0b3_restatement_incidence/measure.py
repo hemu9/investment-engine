@@ -205,10 +205,22 @@ def availability_bound(filing_date: Optional[str]) -> Optional[dt.datetime]:
 
 
 def production_acceptance_stamp(acceptance: Optional[str]) -> Optional[dt.datetime]:
-    """The acceptance digits read at a fixed -05:00, as production's fetch_filing_accepted_at does."""
+    """Latest plausible stamp production's fetch_filing_accepted_at would give (Deviation 1).
+
+    The submissions API's `acceptanceDateTime` is a true UTC instant (verified on this data: read as
+    Eastern digits, after-hours acceptances would fall after their own filing date). Production reads
+    the filing header's Eastern digits at a fixed -05:00, which equals the true instant if the header
+    is fixed EST, or the true instant + 1 hour if it follows daylight-saving time. The later of the two
+    is returned; `production_stamp_candidates` returns both."""
+    candidates = production_stamp_candidates(acceptance)
+    return candidates[-1] if candidates else None
+
+
+def production_stamp_candidates(acceptance: Optional[str]) -> tuple[dt.datetime, ...]:
     if not acceptance:
-        return None
-    return dt.datetime.strptime(acceptance[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=EST)
+        return ()
+    utc = dt.datetime.strptime(acceptance[:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=dt.timezone.utc)
+    return (utc, utc + dt.timedelta(hours=1))
 
 
 def precision_unit(x: Decimal) -> Optional[Decimal]:
@@ -384,7 +396,9 @@ def selftest() -> None:
     bound = availability_bound("2026-09-30")
     assert bound == dt.datetime(2026, 10, 1, 4, 59, 59, tzinfo=dt.timezone.utc) and not bound <= CUTOFF
     assert availability_bound("2026-09-29") <= CUTOFF
-    assert production_acceptance_stamp("2026-09-30T18:00:00.000Z") == dt.datetime(2026, 9, 30, 23, 0, tzinfo=dt.timezone.utc)
+    assert production_stamp_candidates("2026-09-30T18:00:00.000Z") == (
+        dt.datetime(2026, 9, 30, 18, 0, tzinfo=dt.timezone.utc), dt.datetime(2026, 9, 30, 19, 0, tzinfo=dt.timezone.utc))
+    assert production_acceptance_stamp("2026-09-30T18:00:00.000Z") == dt.datetime(2026, 9, 30, 19, 0, tzinfo=dt.timezone.utc)
     # Period classes are production's windows.
     assert period_class("revenue", "2025-01-01", "2025-03-31") == "QUARTER"
     assert period_class("revenue", "2025-01-01", "2025-12-31") == "ANNUAL"
@@ -526,12 +540,14 @@ def analyze() -> None:
     )
     straddles = []
     for (c, a), v in sorted(accession_info.items()):
-        if v["production_stamp"] is None or v["bound"] is None:
+        if v["bound"] is None:
             continue
-        for t in GRID:
-            if v["production_stamp"] <= t < v["bound"]:
-                straddles.append({"ticker": ticker_by_cik[c], "accn": a, "as_of": t.isoformat(),
-                                  "production_stamp": v["production_stamp"].isoformat(), "bound": v["bound"].isoformat()})
+        for stamp in production_stamp_candidates(v["acceptanceDateTime"]):
+            for t in GRID:
+                if stamp <= t < v["bound"]:
+                    straddles.append({"ticker": ticker_by_cik[c], "accn": a, "as_of": t.isoformat(),
+                                      "production_stamp_candidate": stamp.isoformat(), "bound": v["bound"].isoformat(),
+                                      "form": v["form_submissions"]})
 
     # --- Groups (all visible instances); incidence counts use in-scope groups only ---
     groups: dict[tuple, list[dict]] = defaultdict(list)
@@ -638,6 +654,7 @@ def analyze() -> None:
     ingested_at = max(retrieval_finished, CUTOFF) + dt.timedelta(seconds=1)
     snapshot_rows: list[dict] = []
     fidelity_mismatches: list[dict] = []
+    ingestion_skips: dict[str, tuple[str, ...]] = {}
     anchors_at_cutoff: dict[str, Optional[str]] = {}
     for ticker, cik in sorted(SAMPLE.items()):
         documents = InMemorySourceDocumentRepository()
@@ -645,11 +662,12 @@ def analyze() -> None:
         metrics = InMemoryMetricObservationRepository(documents, chunks)
         concept_responses = {pair: responses_for_engine[cik].get(pair) for pair in CONCEPTS}
         accepted = {accn: bound for (c, accn), bound in visible_bounds.items() if c == cik}
-        metric_observations_from_xbrl_facts(
+        ingestion = metric_observations_from_xbrl_facts(
             company_id=ticker, cik=cik, concept_responses=concept_responses, filing_accepted_at=accepted,
             documents=documents, metric_observations=metrics, run_id="S0B3-INCIDENCE-DIAGNOSTIC",
             methodology_version="methodology_v2.4", ingested_at=ingested_at, recorded_at=ingested_at,
         )
+        ingestion_skips[ticker] = ingestion.skipped
         for as_of in GRID:
             row = _replicate_snapshot(metrics, ticker, as_of)
             gap_status = _evaluate_status(documents, chunks, metrics, ticker, as_of)
@@ -687,6 +705,50 @@ def analyze() -> None:
     out_of_window_anchors = {
         t: snapshot_groups(t, a, in_scope_only=False) for t, a in sorted(anchors_at_cutoff.items())
         if a is not None and not (PERIOD_END_FIRST <= dt.date.fromisoformat(a) <= PERIOD_END_LAST)
+    }
+
+    # --- Supplementary, POST HOC (not preregistered; Deviation 2): explanatory only ---
+    net_debt_skips_at_anchor = {
+        t: [s for s in ingestion_skips[t] if s.startswith("NET_DEBT") and a is not None and f"'{a}'" in s]
+        for t, a in sorted(anchors_at_cutoff.items())
+    }
+    annual_like_spans_without_anchor = {}
+    for t, a in sorted(anchors_at_cutoff.items()):
+        if a is not None:
+            continue
+        spans: dict[str, int] = defaultdict(int)
+        for i in instances:
+            if i["ticker"] == t and i["visible"] and i["family"] in DURATION_FAMILIES and i["start"]:
+                days = (dt.date.fromisoformat(i["end"]) - dt.date.fromisoformat(i["start"])).days
+                if 350 <= days <= 380:
+                    spans[f"{i['family']}:{days}d:{period_class(i['family'], i['start'], i['end'])}"] += 1
+        annual_like_spans_without_anchor[t] = dict(sorted(spans.items()))
+    latent = []
+    for row in snapshot_rows:
+        anchor = row["anchor"]
+        if anchor is None:
+            continue
+        as_of = dt.datetime.fromisoformat(row["as_of"])
+        hits = []
+        for key, members in groups.items():
+            if members[0]["ticker"] != row["ticker"] or key[4] != anchor:
+                continue
+            family, klass = members[0]["family"], members[0]["class"]
+            if not ((family in DURATION_FAMILIES and klass == "ANNUAL") or klass == "INSTANT"):
+                continue
+            values = sorted({m["value"] for m in members if m["bound"] <= as_of})
+            if len(values) < 2:
+                continue
+            hits.append({"concept": key[1], "family": family,
+                         "substantive": any(not within_rounding(a, b) for a in values for b in values if a < b),
+                         "values": [str(v) for v in values]})
+        latent.append({"ticker": row["ticker"], "as_of": row["as_of"], "anchor": anchor,
+                       "engine_blocked": row["evaluate_gap_status"], "groups_with_differences": hits})
+    supplementary = {
+        "note": "POST HOC, not preregistered (Deviation 2). Explanatory only; no preregistered figure is changed.",
+        "net_debt_skip_reasons_at_anchor_at_cutoff": net_debt_skips_at_anchor,
+        "annual_like_spans_for_issuers_without_anchor": annual_like_spans_without_anchor,
+        "latent_anchor_group_differences_on_grid": latent,
     }
 
     # --- Canonical extract of in-scope visible instances ---
@@ -749,6 +811,7 @@ def analyze() -> None:
         "raw_snapshot_groups_at_cutoff": raw_snapshot,
         "out_of_window_anchor_groups_at_cutoff": out_of_window_anchors,
         "sensitivity": {"acceptance_vs_bound_straddles": straddles},
+        "supplementary_post_hoc": supplementary,
         "extract": {"path": str(EXTRACT_PATH.relative_to(REPO)), "sha256": extract_sha, "bytes": len(extract_bytes),
                     "rows": len(rows), "committed": extract_committed},
     }
