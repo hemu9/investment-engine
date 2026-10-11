@@ -475,6 +475,13 @@ U1–U9 were resolved on 2026-10-08; the full text is in the owner decision reco
 - the treatment of TTM-proxy unsuitability, where "materially unsuitable" needs a disclosed rule (U6). S0b-6 (PR #19) proposes that it be the K12 divergence rule. Until the threshold is set, the reverse DCF returns insufficient evidence for every TTM snapshot, and TTM revenue is constructed but not consumed;
 - the S0b-3 restatement-continuity representation (U8). This blocks applying continuity, i.e. S0b-3 itself. Until it is decided, conflicting claims stay preserved, which already complies with U8. Decision request: `docs/METHOD_CHANGE_RFC_S0B3_RESTATEMENT_CONTINUITY_REPRESENTATION.md` (PR #18).
 
+**Resolved since (owner, 2026-10-10):** the S0b-3 item above. Q1 adopted Option D for the current S0 scope:
+- conflicting claims are preserved;
+- no production change is made;
+- automated restatement continuity is deferred.
+
+S0b-3 is closed with that disposition. Continuity is not implemented, and U8's continuity rule remains approved but unapplied. It reopens only on a concrete continuity need, supported by adequate U8 evidence and a reviewed representation proposal. Any new schema or temporal invariant needs separate authorization, and Option C remains unapproved. PR #18 was closed unmerged as superseded. The record is `docs/S0_DECISION_REQUEST.md` §10 and `docs/S0B3_RESTATEMENT_INCIDENCE_MEASUREMENT.md` §13–§14.
+
 ---
 
 ## Alternatives considered

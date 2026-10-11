@@ -292,3 +292,22 @@ Nothing is changed now, and no historical row is rewritten. A literal reading of
   - computed under `RESEARCH_AS_OF(as_of)`, consistent with the reverse DCF.
 - **What already exists.** `fundamentals_effective_at`, `market_price_effective_at` and `valuation_date_gap_days` are on `ExpectationsGap`. (a) can be derived from `as_of_time` and `market_price_effective_at`.
 - **Pre-implementation check** (not a scope change). (b) needs one additive, optional field on `ExpectationsGap`, or must stay as unstructured text. Confirm whether an additive optional metadata field on an existing record is acceptable under D13/D17.
+
+## 10. Resolution record
+
+### Q1 — restatement continuity (U8): resolved by the owner, 2026-10-10
+
+For the current S0 scope, the owner adopted **Option D**:
+- conflicting claims are preserved;
+- no production change is made;
+- automated restatement continuity is deferred.
+
+The S0b-3 work item is closed with this explicit disposition. Continuity is **not** implemented, and U8 is **not** fully satisfied. U8's continuity rule remains approved but unapplied, because no relationship meeting U8 has been established.
+
+**Reopening condition:** a concrete continuity need, supported by adequate U8 evidence and a reviewed representation proposal. Any new schema or temporal invariant still requires separate authorization, and Option C (§1.4) remains unapproved.
+
+**Evidence.** The resolution rests on the read-only incidence measurement authorized in §1.3: `docs/S0B3_RESTATEMENT_INCIDENCE_MEASUREMENT.md`, including its §13 correction. In 13 DEVELOPMENT issuers, 67 of 1,050 multi-filing groups carry differing values. The restricted sources established no U8 relationship, which does not establish that no genuine revision occurred. Zero same-concept snapshot refusals were observed, but alongside 198 of 247 issuer-dates already insufficient for unrelated reasons and a post-hoc latent exposure in 8 of 190 anchored evaluations.
+
+**PR #18** is closed unmerged as superseded by this resolution; its history is preserved.
+
+§0–§9 above are preserved as the dated request. Q2–Q6 and the remaining Q7 items stay pending.
