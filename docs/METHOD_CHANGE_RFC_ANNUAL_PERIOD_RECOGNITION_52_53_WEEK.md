@@ -1,15 +1,16 @@
 # METHOD CHANGE RFC — Annual-Period Recognition in 52/53-Week Fiscal Calendars
 
-**Status:** PROPOSED, Revision 5 (2026-10-10). This is a design and evidence proposal only, and **D1–D10 are unapproved.** Implementation requires owner approval of the joint contract (§6), including a **schema authorization** for D3 and approval of the producer and persisted-data changes in D2. No production code, existing test, `ENGINE_SPEC.md`, production schema, historical record or frozen evaluation artifact changes in this PR.
+**Status:** PROPOSED, Revision 6 (2026-10-10). This is a design and evidence proposal only, and **D1–D10 are unapproved.** Implementation requires owner approval of the joint contract (§6), including a **schema authorization** for D3 and approval of the producer and persisted-data changes in D2. No production code, existing test, `ENGINE_SPEC.md`, production schema, historical record or frozen evaluation artifact changes in this PR.
 
 **Revision history.**
-- **Revisions 1–4** (`1dc33e4`, `5a4ed8a`, `081b561`, `a050606`) are preserved in git history.
+- **Revisions 1–5** (`1dc33e4`, `5a4ed8a`, `081b561`, `a050606`, `285c8b3`) are preserved in git history.
 - **Evidence is appended, never rewritten:**
   - v1 `evidence.json`;
   - v2 `followup_v2.json`: the −1.8868% comparison and the nine oversized TTMs;
   - v3 `followup_v3.json`: source binding, unit flattening, TTM provenance, and revenue/share mismatch;
   - v4 `followup_v4.json`: first-fact bias, a 362-day TTM built today, and number-token loss;
-  - v5 `followup_v5.json`: a TTM first-fact path under simulated variant ids, and number-token origin.
+  - v5 `followup_v5.json`: a TTM first-fact path under simulated variant ids, and number-token origin;
+  - v6 `followup_v6.json`: a proposed-contract counterexample, in which Revision 5's verified-record filter lets an unresolved candidate disappear.
 - **Revision 3** addressed five gaps but did **not** close the contract. Owner review found four more, which Revision 4 addresses:
   - first-fact bias among colliding variants;
   - incomplete derived-TTM validation and consumer semantics;
@@ -20,6 +21,8 @@
   - variant-distinct FACT ids expose a TTM first-fact path (D6 group agreement; TTM identity and replay);
   - plain strings do not establish numeric-token origin (a numeric-token wrapper).
 
+  Revision 6 is a narrow correction of one fail-open condition in T11: group members were only observations *with* verified records, so a visible candidate without usable identity (for example, one left by an interrupted write) could disappear from the agreement check.
+
   Further gaps may remain; §16 lists every correction.
 
 **Scope.** This RFC covers the classification of annual duration facts in production's SEC XBRL ingestion, and the source-binding, provenance and consumer contract that recognizing them safely requires. It is a proposed **classification change**: today's 364–366-day window is an approved, tested contract, not a bug. Q1 stays closed. Q2–Q6 and the remaining Q7 items stay pending, #20 stays draft, TTM valuation stays disabled, and S0c, S0d and S1–S8 stay gated. Approval would not pass the S0 gate.
@@ -29,7 +32,7 @@
 - **Today's consumers under D1** marks a diagnostic reproduction with the candidate classifier.
 - **Proposed** marks an outcome of this contract. Nothing proposed is implemented.
 
-## Decision table (Revision 4)
+## Decision table (Revision 6)
 
 One recommended contract: **D1–D8 together**, staged by D8 (§6.8). If D2 or D3 is not approved, the recommendation is the **status quo**.
 
@@ -40,7 +43,7 @@ One recommended contract: **D1–D8 together**, staged by D8 (§6.8). If D2 or D
 | D3 | **`ReportedPeriodIdentity`:** FACT_DURATION and DERIVED_TTM variants, exact coverage, structural, source and TTM validation (§6.3) | 1 | **Schema authorization: a new record type and repository** |
 | D4 | **Engine-enforced consumer rules:** a governed predicate; missing identity refused on either side; no lookup or constructor bypass; variant, unit and identity conflicts visible; revenue/share coherence; overrides; TTM comparisons blocked (§6.4) | 1 | Methodology and code contract (this RFC) |
 | D5 | **Neutral length classes, the annual comparison matrix and the reverse-DCF base policy** (§6.5) | 1 (entries for 363 and 370 become reachable in stage 2) | Methodology; matrix pending |
-| D6 | **TTM construction guard:** derived elapsed days ∈ {363, 364, 365, 366}; **agreement of value, unit and period identity across every eligible visible candidate in all three input groups**, including stored variants; TTM identity derived from the selected inputs. **A behaviour change in stage 1** (§6.6). | 1 | Methodology (changes S0b-6 construction) |
+| D6 | **TTM construction guard:** derived elapsed days ∈ {363, 364, 365, 366}; **agreement of value, unit and period identity across every eligible visible candidate in all three input groups**, including stored variants, with **fail-closed candidate discovery**: a scoped member without usable identity refuses construction; TTM identity derived from the selected inputs. **A behaviour change in stage 1** (§6.6). | 1 | Methodology (changes S0b-6 construction) |
 | D7 | **Write boundary, verified attach and legacy policy** (§6.7) | 1 | — |
 | D8 | **Staging:** stage 1 = D2–D7 with today's classifier; stage 2 = D1 and D9. D1 never earlier. | — | — |
 | D9 | Revise the two tests that pin 363 days as OTHER; add the §12 acceptance tests | 2 (stage-1 tests with stage 1) | With D1 |
@@ -122,6 +125,7 @@ All evidence is DEVELOPMENT only, read through RESEARCH_AS_OF with #24's conserv
 | **J** | **Enforced today** | Your case: FY 2024-01-01 → 2024-12-31, prior quarter 2024-01-01 → 2024-04-02 (92 days, QUARTER), current quarter 2025-01-01 → 2025-03-31. **Today's producer builds a TTM over 2024-04-03 → 2025-03-31: 362 elapsed / 363 inclusive days.** |
 | **K** | **Enforced today** | `fetch_xbrl_concept` uses plain `json.loads`, so `1e3`, `1000.0` and `1000.00` all become one float. Re-parsing the #24 responses with token-preserving hooks leaves all **10,983** production observations identical in id, value and availability. The sample has 11,597 integer tokens and 29 decimal-point tokens. |
 | **L** | **Simulation of the proposed identity change** (not enforced today) | Today's transform, with only the FACT id changed to name unit and value. FY 1000, prior Q 250, current Q 260 and 270 (same unit and accession): **260-first builds 1010, 270-first builds 1020**, and the derived span passes the length guard. Today the collision marks the id inconsistent and **no TTM is built**. Equal numbers in different units: a TTM is built **both today and simulated** (the builder ignores units). A conflicting 270 arriving after a stored TTM: the stored TTM is unchanged, and no rebuild occurs (the builder reads only the current response, never stored observations). |
+| **N** | **Proposed-contract counterexample** (simulated records; not implemented today) | FY 1000, prior 250 and current 260 have records. A same-company, same-metric, same-end current observation reporting 270, visible at the bound, has **no record**. Revision 5's rule (members = observations *with* verified records) **builds 1010**. The amended rule **refuses**, naming the 270 observation. The same holds in each of the three groups, including an equal-valued current variant without a record. After a verified repair, the conflict refuses on value. Other companies, metrics and period ends stay outside the scope, as does a member ruled out by its validated source concept. Today's producer builds 1010 in most of these cases. |
 | **M** | **Enforced today**, plus a feasibility check | `parse_float=str, parse_int=str` gives `'1e3'` for both numeric `1e3` and quoted `"1e3"`. Today's producer **ingests quoted `"1e3"` as 1000.0**, ingests `True` as 1.0, and **raises `ValueError`** on `"abc"`. A numeric-token wrapper type, constructed only by the parse hooks, distinguishes numeric from quoted, wraps all 11,626 values in #24's data, and leaves all 10,983 production observations identical. (The diagnostic's stand-in subclasses `str`; the proposed type does not, and relies only on `__float__`.) |
 
 ## 4. What dates establish, what needs filing evidence, and what stays unknown
@@ -302,7 +306,7 @@ A DERIVED_TTM record **carries no unit**. Its verified unit is obtained only thr
 | T8 | Arithmetic: `reported_value` = fiscal year − prior + current |
 | T9 | Visibility: `publicly_available_at` = the maximum of the inputs' |
 | T10 | **Unit and concept:** all three inputs' records have equal `source_unit` and `source_concept`. **This common unit is the TTM's verified unit.** Consumers obtain it only by resolving the role ids to the input records. |
-| T11 | **Input-group agreement (D6):** for each role, every eligible visible candidate in that role's group (§6.6) agrees with the selected input on `reported_value`, `source_unit`, `period_start` and `period_end`, evaluated against the repository at `add()` time under RESEARCH_AS_OF at the TTM's `publicly_available_at`. **Validating only the selected roles does not establish group agreement.** |
+| T11 | **Input-group agreement with fail-closed discovery (D6):** for each role, scope every visible governed FACT observation by company, role metric and period end through the shared resolver (§6.6 step 1). Rejected if any scoped observation is **unresolved**, meaning no usable identity and not ruled out by validated source concept. Rejected if any member disagrees with the selected input on `reported_value`, `source_unit`, `period_start` or `period_end`. Evaluated against the repository at `add()` time under RESEARCH_AS_OF at the TTM's `publicly_available_at`. **Validating only the selected roles, or only observations that have records, does not establish group agreement.** |
 | T12 | **TTM identity:** `observation_id` equals the input-derived TTM id (§6.6), recomputed from the three role ids and the rule version. It is never parsed for meaning. |
 
 Re-adding identical content is a no-op. Different content for an existing `observation_id` is rejected and never overwrites.
@@ -359,7 +363,7 @@ The classes classify elapsed days only: `ELAPSED_363` (52 whole weeks), `ELAPSED
 | **366** | NOT_COMPARABLE | NOT_COMPARABLE (**change**) | NOT_COMPARABLE | NOT_COMPARABLE |
 | **370** | NOT_COMPARABLE | NOT_COMPARABLE | NOT_COMPARABLE | COMPARABLE |
 
-- **Stage 1:** only 364/365 and 366 records can exist, so the effective entries are 364/365 ↔ 364/365 COMPARABLE (unchanged) and every 366 comparison NOT_COMPARABLE (a change, with no observed case).
+- **Stage 1:** only 364/365 and 366 **ANNUAL** records can exist (DERIVED_TTM records may already carry class 363, but TTMs are outside the matrix), so the effective entries are 364/365 ↔ 364/365 COMPARABLE (unchanged) and every 366 comparison NOT_COMPARABLE (a change, with no observed case).
 - **Stage 2:** the 363 and 370 rows become reachable.
 - **Alternative for 366:** keep today's MATCH with 364/365.
 
@@ -384,13 +388,23 @@ and for EACH of the three role groups (fiscal year, prior comparable, current):
 otherwise: no TTM, recording the reason (role, differing field, candidate ids)
 ```
 
-**Eligible candidates for a role group.** For a candidate TTM built from a filing whose availability bound is `B`:
-- **The group key:** same company, same concept (`source_taxonomy`:`source_concept`), the role's metric (`REVENUE` for the fiscal year; the quarter or YTD metric for prior and current), and the role's **period end**. Grouping by end, not exact start, is what exposes start mismatches.
-- **The members:** every governed FACT observation in that group with a verified FACT_DURATION record:
-  - from the **repository**, including variants stored by **earlier runs**, read with RESEARCH_AS_OF at `B` (publicly available, and its record visible, by `B`);
-  - plus the observations created in **this run** whose bound is ≤ `B`.
-- **The agreement requirement:** all members must have equal `reported_value`, equal `source_unit`, and equal `period_start` and `period_end`. A single disagreeing member blocks the TTM.
-- **Selected-role validation is not a substitute.** Today's builder checks agreement only for the fiscal-year and prior groups, and only among the facts in the current response. L shows the resulting first-fact path once ids are variant-distinct.
+**Candidate discovery for a role group (fail-closed).** For a candidate TTM built from a filing whose availability bound is `B`:
+1. **Scope from typed fields only, through the shared resolver.** Take every observation returned by the metric repository's existing point-in-time query for the role's metric and the company: `research_as_of(metric_id, company_id, B)` for construction and validation, or `operational_replay_as_of` under that mode. Keep those that are FACT, governed (§6.4 predicate), and have `effective_at` equal to the role's period end. The scope includes variants stored by **earlier runs** and observations written earlier in the **same run**. Nothing in this step depends on identity records, and **no observation is dropped for lacking one**.
+2. **Classify each scoped observation:**
+   - **Member:** it has a usable identity, meaning a FACT_DURATION record that passed full verification and is visible under the same mode at the same point in time, whose concept equals the TTM's concept.
+   - **Ruled out:** validated source information shows it belongs to a different concept, either its usable record or, without a record, its verified bound chunk (`source_chunk_id` and `source_content_hash`, verified by `add()`). Only concept can rule a scoped observation out: company, metric and period end were already fixed by the scope, and unit or start differences are disagreements, not non-membership.
+   - **Unresolved:** neither of the above. Examples are an observation left without its record by an interrupted write, a legacy observation, a record not yet visible in this mode, and an observation without a verified chunk.
+3. **Refuse construction** if the group has **any unresolved observation**, with reason `TTM_INPUT_MEMBER_WITHOUT_USABLE_IDENTITY`, the role, and the affected observation ids. Concept, unit and start are **never inferred** from identifiers.
+4. **Otherwise apply the agreement requirement** to the members: equal `reported_value`, `source_unit`, `period_start` and `period_end`. A single disagreeing member refuses, with reason, role and ids.
+
+**This rule applies identically:**
+- to the fiscal-year, prior and current groups;
+- at construction (RESEARCH_AS_OF at `B`);
+- at record validation (T11, against the repository at `add()` time, under RESEARCH_AS_OF at the TTM's `publicly_available_at`);
+- on replay (the replay's own repository state);
+- in any future consumer re-check (its own `as_of` and mode, including OPERATIONAL_REPLAY_AS_OF).
+
+The shared temporal resolver and both point-in-time semantics are unchanged. Selected-role validation is not a substitute for group agreement, and a verified-record filter is not a substitute for candidate discovery.
 
 **Role selection among agreeing members** (deterministic, unchanged in spirit):
 - **fiscal year:** the earliest `publicly_available_at`, ties broken by `observation_id`;
@@ -447,7 +461,7 @@ There is no cross-repository transaction. An observation left without a record b
 | Annual recognition | 364–366 | 364–366 (unchanged) | {363–366, 370} (D1) |
 | Fetch parsing and value types | Plain `json.loads`; quoted numeric strings and `bool` coerced; non-numeric text raises (M) | `JsonNumberToken` wrapper; strings, `bool` and non-finite values refused for covered facts (D2a) | — |
 | Fact chunks, variant-distinct ids | Placeholder document; colliding ids (F, I) | In force (D2b, c) | — |
-| Identity records and validation | None | FACT_DURATION and DERIVED_TTM, including T3, T4, T7 and T10 (D3) | Records with classes 363 and 370 begin to occur |
+| Identity records and validation | None | FACT_DURATION and DERIVED_TTM, including T3, T4, T7, T10 and fail-closed T11 (D3). DERIVED_TTM records with class `ELAPSED_363` can already exist: today's TTMs include 363-day derived spans (SMG). | **ANNUAL** FACT_DURATION records with classes `ELAPSED_363` and `ELAPSED_370` begin to occur |
 | Consumer enforcement | None | In force (D4): legacy refusals, variant/unit/identity conflicts, revenue/share coherence, TTM comparisons blocked | Unchanged |
 | Annual comparison matrix | 364/365/366 mutually comparable | In force (D5): 364/365 ↔ 364/365 COMPARABLE; 366 NOT_COMPARABLE | 363 and 370 entries reachable |
 | Reverse-DCF base policy | Calendar bases | 364/365 and 366 consumable | Plus 363 consumable; 370 refused |
@@ -622,6 +636,17 @@ These are from the v1 counterfactual: D1 with today's consumers, 13 issuers × 1
 55. **Identical replay:** the same inputs give the same TTM id, and the replay is a no-op.
 56. **T11 and T12 rejections:** a TTM record whose selected roles verify but whose group contains a disagreeing visible candidate is rejected. So is one whose `observation_id` is not the input-derived id.
 
+### TTM candidate discovery (Revision 6; proposed outcomes)
+
+57. **Interrupted current-variant write:** FY 1000, prior 250 and current 260 have verified records. A same-company, same-metric current-quarter observation for the same end, reporting 270 and visible at `B`, has no record (an interrupted write). Construction is **refused** (`TTM_INPUT_MEMBER_WITHOUT_USABLE_IDENTITY`, role current, with the 270 observation id), never 1010. A TTM record submitted for 1010 is rejected by T11.
+58. **Missing identity in the fiscal-year group:** an additional visible FY observation without usable identity refuses, naming it. This holds **even if its value equals 1000**.
+59. **Missing identity in the prior group:** the same, for the prior quarter.
+60. **Missing identity in the current group, equal value:** a second visible current observation reporting 260, without usable identity, refuses. Agreement of value does not establish identity.
+61. **Unusable identity:** a record not yet visible in the evaluation's mode (for example, under OPERATIONAL_REPLAY_AS_OF before the record's `recorded_at`) counts as unresolved. So does a legacy observation without a verified chunk. Each refuses in that mode.
+62. **Verified repair, then value conflict:** after verified attach gives the 270 observation a record, it becomes a member. Construction is **refused on value disagreement** (role current, both ids). The repair never leads to 1010 or 1020.
+63. **Outside the check:** observations for another company, another metric (for example `REVENUE_YTD_HALF`) or another period end never block, with or without records. A scoped observation without a record whose **verified chunk** shows a different concept is ruled out and does not block.
+64. **Replay and history:** replaying construction applies the same discovery rule. A TTM stored before the unresolved observation appeared, and any evaluation that read it, stay unchanged. No deletion, guessed supersession or continuity.
+
 ## 13. Historical cases affected
 
 - **Stage 1:**
@@ -631,7 +656,8 @@ These are from the v1 counterfactual: D1 with today's consumers, 13 issuers × 1
   - 366-day comparisons become NOT_COMPARABLE (none observed);
   - the numeric-token wrapper leaves valid observations identical (K2, M);
   - quoted strings, `bool` and non-finite values are refused for covered facts;
-  - TTMs with disagreeing input groups are no longer built, including equal numbers in different units.
+  - TTMs with disagreeing input groups are no longer built, including equal numbers in different units;
+  - TTMs whose input groups contain a visible governed observation without usable identity (for example, a legacy observation or an interrupted write) are no longer built.
 - **Stage 2:** AAPL's, HD's and JNJ's annual facts, and SMG's FY2011 363-day fact, become ANNUAL.
 - **Tests to revise (D9):** `test_unclassifiable_real_duration_is_skipped_never_guessed` and `InheritedPeriodWindowLimitationTests`. XBRL-sourced engine tests need bound fixtures.
 - **Not affected:** the S0b-3 record, #24's outputs and frozen artifacts.
@@ -645,7 +671,7 @@ These are from the v1 counterfactual: D1 with today's consumers, 13 issuers × 1
 - **Stage-1 migration cost** and the recoverability of legacy periods.
 - **The 366-day policy** and the matrix are pending approval.
 - **Narrow evidence.** Transition periods of a supported length cannot be distinguished by dates.
-- **Further review may find more gaps.** Revision 5 does not claim the contract is complete.
+- **Further review may find more gaps.** Revision 6 does not claim the contract is complete.
 - **Explicitly outside the Revision 5 correction:** currency policy, instant normalization and the accession-binding limitation.
 
 ## 15. Benefit, failure modes, baseline, validation
@@ -658,10 +684,18 @@ These are from the v1 counterfactual: D1 with today's consumers, 13 issuers × 1
   - D1 shipped early;
   - mistaking recognition for usability.
 - **Baseline:** the status quo.
-- **Validation:** the v1–v5 diagnostics (DEVELOPMENT, reproducible byte for byte). A3/A4 and L are simulations.
+- **Validation:** the v1–v6 diagnostics (DEVELOPMENT, reproducible byte for byte). A3/A4, L and N are simulations.
 - **Hidden-test result:** none.
 
 ## 16. Corrections
+
+**In Revision 6:**
+
+| Revision 5 statement | Correction |
+|---|---|
+| §6.6 / T11: group members are observations *with* verified FACT_DURATION records | Fail-open: an observation without usable identity disappears from the check (N). Discovery now starts from all scoped visible governed observations, and any member without usable identity that cannot be ruled out by validated source concept refuses construction, naming the ids (cases 57–64). |
+| "Decision table (Revision 4)" heading | Corrected to Revision 6 |
+| Stage 2: "records with classes 363 and 370 begin to occur" | Stage 2 introduces **ANNUAL** records with those classes. DERIVED_TTM records with class 363 can already exist in stage 1. |
 
 **In Revision 5:**
 
