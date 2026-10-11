@@ -1,0 +1,218 @@
+{
+ "construction_bound_B": "2025-05-01T23:59:59-05:00",
+ "label": "FOLLOW-UP V6 (appended). PROPOSED-CONTRACT COUNTEREXAMPLE with simulated records; not behaviour implemented today. v1-v5 outputs unchanged.",
+ "prior_outputs_sha256": {
+  "evidence.json": "31eb83ebb82404be54ded64de909b70fe309ba835f0351c735c34c439ca44cda",
+  "followup_v2.json": "7a1d5521967700a3068f3d36fbdafdc3e38700abda89956bef04c4577a2be2a1",
+  "followup_v3.json": "b2eaa9863256fe1de2c630f609343acfd080e683e92c357465939e1d632b8047",
+  "followup_v4.json": "e2e5daf2b9f6ce0999db5a1267d8ef8ab67a99f464105c16956ab49cb1e1f8b0",
+  "followup_v5.json": "68772e69c22ce9220a197571f0ad976c7c3a8dd48b977cb9373461dd36dc5648"
+ },
+ "scenarios": {
+  "interrupted_current_variant_write": {
+   "enforced_today_ttm": [
+    {
+     "company": "SYNTH",
+     "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-03-31",
+     "value": 1010.0
+    }
+   ],
+   "rev5_rule_as_written": {
+    "decision": "BUILD",
+    "value": 1010.0
+   },
+   "rev6_amended_rule": {
+    "affected_observation_ids": [
+     "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000072-2025-01-01-2025-03-31"
+    ],
+    "decision": "REFUSE",
+    "reason": "member without usable identity",
+    "role": "current"
+   },
+   "scoped_current_group": [
+    {
+     "has_simulated_record": true,
+     "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-01-01-2025-03-31",
+     "value": 260.0
+    },
+    {
+     "has_simulated_record": false,
+     "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000072-2025-01-01-2025-03-31",
+     "value": 270.0
+    }
+   ]
+  },
+  "missing_identity_current_group_equal_value": {
+   "enforced_today_ttm": [
+    {
+     "company": "SYNTH",
+     "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-03-31",
+     "value": 1010.0
+    }
+   ],
+   "rev5_rule_as_written": {
+    "decision": "BUILD",
+    "value": 1010.0
+   },
+   "rev6_amended_rule": {
+    "affected_observation_ids": [
+     "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000072-2025-01-01-2025-03-31"
+    ],
+    "decision": "REFUSE",
+    "reason": "member without usable identity",
+    "role": "current"
+   },
+   "scoped_current_group": [
+    {
+     "has_simulated_record": true,
+     "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-01-01-2025-03-31",
+     "value": 260.0
+    },
+    {
+     "has_simulated_record": false,
+     "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000072-2025-01-01-2025-03-31",
+     "value": 260.0
+    }
+   ]
+  },
+  "missing_identity_fiscal_year_group": {
+   "enforced_today_ttm": [
+    {
+     "company": "SYNTH",
+     "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-03-31",
+     "value": 1010.0
+    }
+   ],
+   "rev5_rule_as_written": {
+    "decision": "BUILD",
+    "value": 1010.0
+   },
+   "rev6_amended_rule": {
+    "affected_observation_ids": [
+     "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000073-2024-01-01-2024-12-31"
+    ],
+    "decision": "REFUSE",
+    "reason": "member without usable identity",
+    "role": "fiscal_year"
+   },
+   "scoped_current_group": [
+    {
+     "has_simulated_record": true,
+     "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-01-01-2025-03-31",
+     "value": 260.0
+    }
+   ]
+  },
+  "missing_identity_prior_group": {
+   "enforced_today_ttm": [],
+   "rev5_rule_as_written": {
+    "decision": "BUILD",
+    "value": 1010.0
+   },
+   "rev6_amended_rule": {
+    "affected_observation_ids": [
+     "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000073-2024-01-01-2024-03-31"
+    ],
+    "decision": "REFUSE",
+    "reason": "member without usable identity",
+    "role": "prior"
+   },
+   "scoped_current_group": [
+    {
+     "has_simulated_record": true,
+     "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-01-01-2025-03-31",
+     "value": 260.0
+    }
+   ]
+  },
+  "missing_record_ruled_out_by_validated_source_concept": {
+   "enforced_today_ttm": [
+    {
+     "company": "SYNTH",
+     "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-03-31",
+     "value": 1010.0
+    }
+   ],
+   "rev5_rule_as_written": {
+    "decision": "BUILD",
+    "value": 1010.0
+   },
+   "rev6_amended_rule": {
+    "decision": "BUILD",
+    "value": 1010.0
+   },
+   "scoped_current_group": [
+    {
+     "has_simulated_record": true,
+     "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-01-01-2025-03-31",
+     "value": 260.0
+    },
+    {
+     "has_simulated_record": false,
+     "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000072-2025-01-01-2025-03-31",
+     "value": 270.0
+    }
+   ]
+  },
+  "unrelated_company_metric_and_end_outside_scope": {
+   "enforced_today_ttm": [
+    {
+     "company": "SYNTH",
+     "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-03-31",
+     "value": 1010.0
+    }
+   ],
+   "rev5_rule_as_written": {
+    "decision": "BUILD",
+    "value": 1010.0
+   },
+   "rev6_amended_rule": {
+    "decision": "BUILD",
+    "value": 1010.0
+   },
+   "scoped_current_group": [
+    {
+     "has_simulated_record": true,
+     "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-01-01-2025-03-31",
+     "value": 260.0
+    }
+   ]
+  },
+  "verified_repair_then_value_conflict": {
+   "enforced_today_ttm": [
+    {
+     "company": "SYNTH",
+     "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-03-31",
+     "value": 1010.0
+    }
+   ],
+   "rev5_rule_as_written": {
+    "decision": "REFUSE",
+    "reason": "group disagreement",
+    "role": "current"
+   },
+   "rev6_amended_rule": {
+    "affected_observation_ids": [
+     "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-01-01-2025-03-31",
+     "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000072-2025-01-01-2025-03-31"
+    ],
+    "decision": "REFUSE",
+    "reason": "group disagreement on value/unit/identity",
+    "role": "current"
+   },
+   "scoped_current_group": [
+    {
+     "has_simulated_record": true,
+     "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000071-2025-01-01-2025-03-31",
+     "value": 260.0
+    },
+    {
+     "has_simulated_record": true,
+     "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000072-2025-01-01-2025-03-31",
+     "value": 270.0
+    }
+   ]
+  }
+ },
+ "script_sha256": "34bf025a1f4a62eaea54c87e76dae38cb5f2fc7df8abf679804d6cf649eb5095"
+}
