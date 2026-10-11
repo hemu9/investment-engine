@@ -1,19 +1,24 @@
 # METHOD CHANGE RFC — Annual-Period Recognition in 52/53-Week Fiscal Calendars
 
-**Status:** PROPOSED, Revision 4 (2026-10-10). This is a design and evidence proposal only, and **D1–D10 are unapproved.** Implementation requires owner approval of the joint contract (§6), including a **schema authorization** for D3 and approval of the producer and persisted-data changes in D2. No production code, existing test, `ENGINE_SPEC.md`, production schema, historical record or frozen evaluation artifact changes in this PR.
+**Status:** PROPOSED, Revision 5 (2026-10-10). This is a design and evidence proposal only, and **D1–D10 are unapproved.** Implementation requires owner approval of the joint contract (§6), including a **schema authorization** for D3 and approval of the producer and persisted-data changes in D2. No production code, existing test, `ENGINE_SPEC.md`, production schema, historical record or frozen evaluation artifact changes in this PR.
 
 **Revision history.**
-- **Revisions 1–3** (`1dc33e4`, `5a4ed8a`, `081b561`) are preserved in git history.
+- **Revisions 1–4** (`1dc33e4`, `5a4ed8a`, `081b561`, `a050606`) are preserved in git history.
 - **Evidence is appended, never rewritten:**
   - v1 `evidence.json`;
   - v2 `followup_v2.json`: the −1.8868% comparison and the nine oversized TTMs;
   - v3 `followup_v3.json`: source binding, unit flattening, TTM provenance, and revenue/share mismatch;
-  - v4 `followup_v4.json`: first-fact bias, a 362-day TTM built today, and number-token loss.
+  - v4 `followup_v4.json`: first-fact bias, a 362-day TTM built today, and number-token loss;
+  - v5 `followup_v5.json`: a TTM first-fact path under simulated variant ids, and number-token origin.
 - **Revision 3** addressed five gaps but did **not** close the contract. Owner review found four more, which Revision 4 addresses:
   - first-fact bias among colliding variants;
   - incomplete derived-TTM validation and consumer semantics;
   - staging inconsistencies for the TTM guard and the comparison matrix;
   - an unachievable original-token promise.
+
+  Revision 5 is a bounded correction of two further gaps:
+  - variant-distinct FACT ids expose a TTM first-fact path (D6 group agreement; TTM identity and replay);
+  - plain strings do not establish numeric-token origin (a numeric-token wrapper).
 
   Further gaps may remain; §16 lists every correction.
 
@@ -31,11 +36,11 @@ One recommended contract: **D1–D8 together**, staged by D8 (§6.8). If D2 or D
 | # | Decision | Stage | Approval needed |
 |---|---|---|---|
 | D1 | Annual-span set: ANNUAL if and only if `end − start` ∈ {363, 364, 365, 366, 370} | 2 | Methodology (classification) |
-| D2 | **Source binding:** (a) a token-preserving fetch parse; (b) a canonical fact chunk per covered fact; (c) **variant-distinct observation identity**, so colliding variants are preserved as separate claims (§6.2) | 1 | Producer change and new persisted data (existing types) |
+| D2 | **Source binding:** (a) a numeric-token wrapper through fetch and transform, with explicit value-type handling; (b) a canonical fact chunk per covered fact; (c) **variant-distinct observation identity**, so colliding variants are preserved as separate claims (§6.2) | 1 | Producer change and new persisted data (existing types) |
 | D3 | **`ReportedPeriodIdentity`:** FACT_DURATION and DERIVED_TTM variants, exact coverage, structural, source and TTM validation (§6.3) | 1 | **Schema authorization: a new record type and repository** |
 | D4 | **Engine-enforced consumer rules:** a governed predicate; missing identity refused on either side; no lookup or constructor bypass; variant, unit and identity conflicts visible; revenue/share coherence; overrides; TTM comparisons blocked (§6.4) | 1 | Methodology and code contract (this RFC) |
 | D5 | **Neutral length classes, the annual comparison matrix and the reverse-DCF base policy** (§6.5) | 1 (entries for 363 and 370 become reachable in stage 2) | Methodology; matrix pending |
-| D6 | **TTM construction guard:** derived elapsed days ∈ {363, 364, 365, 366}, plus unit uniformity. **A behaviour change in stage 1** (§6.6). | 1 | Methodology (changes S0b-6 construction) |
+| D6 | **TTM construction guard:** derived elapsed days ∈ {363, 364, 365, 366}; **agreement of value, unit and period identity across every eligible visible candidate in all three input groups**, including stored variants; TTM identity derived from the selected inputs. **A behaviour change in stage 1** (§6.6). | 1 | Methodology (changes S0b-6 construction) |
 | D7 | **Write boundary, verified attach and legacy policy** (§6.7) | 1 | — |
 | D8 | **Staging:** stage 1 = D2–D7 with today's classifier; stage 2 = D1 and D9. D1 never earlier. | — | — |
 | D9 | Revise the two tests that pin 363 days as OTHER; add the §12 acceptance tests | 2 (stage-1 tests with stage 1) | With D1 |
@@ -116,6 +121,8 @@ All evidence is DEVELOPMENT only, read through RESEARCH_AS_OF with #24's conserv
 | **I** | **Enforced today** | **First-fact bias.** USD and EUR arrays for one concept, period and accession: **USD-first resolves 1.0B, EUR-first resolves 0.9B**. Equal numbers in different units collapse silently. A differing variant in a **later run** is only logged as an "inconsistent duplicate", and the first value stays consumable. |
 | **J** | **Enforced today** | Your case: FY 2024-01-01 → 2024-12-31, prior quarter 2024-01-01 → 2024-04-02 (92 days, QUARTER), current quarter 2025-01-01 → 2025-03-31. **Today's producer builds a TTM over 2024-04-03 → 2025-03-31: 362 elapsed / 363 inclusive days.** |
 | **K** | **Enforced today** | `fetch_xbrl_concept` uses plain `json.loads`, so `1e3`, `1000.0` and `1000.00` all become one float. Re-parsing the #24 responses with token-preserving hooks leaves all **10,983** production observations identical in id, value and availability. The sample has 11,597 integer tokens and 29 decimal-point tokens. |
+| **L** | **Simulation of the proposed identity change** (not enforced today) | Today's transform, with only the FACT id changed to name unit and value. FY 1000, prior Q 250, current Q 260 and 270 (same unit and accession): **260-first builds 1010, 270-first builds 1020**, and the derived span passes the length guard. Today the collision marks the id inconsistent and **no TTM is built**. Equal numbers in different units: a TTM is built **both today and simulated** (the builder ignores units). A conflicting 270 arriving after a stored TTM: the stored TTM is unchanged, and no rebuild occurs (the builder reads only the current response, never stored observations). |
+| **M** | **Enforced today**, plus a feasibility check | `parse_float=str, parse_int=str` gives `'1e3'` for both numeric `1e3` and quoted `"1e3"`. Today's producer **ingests quoted `"1e3"` as 1000.0**, ingests `True` as 1.0, and **raises `ValueError`** on `"abc"`. A numeric-token wrapper type, constructed only by the parse hooks, distinguishes numeric from quoted, wraps all 11,626 values in #24's data, and leaves all 10,983 production observations identical. (The diagnostic's stand-in subclasses `str`; the proposed type does not, and relies only on `__float__`.) |
 
 ## 4. What dates establish, what needs filing evidence, and what stays unknown
 
@@ -136,7 +143,7 @@ Length classes classify elapsed days only. The filing form, `fy`, `fp` and `fram
 | Recognition | 364–366 | **Unsafe:** A2, B, H | Stage 2, after stage 1 |
 | Reverse-DCF consumption | Calendar bases. The value is **order-dependent** under colliding variants (I). | Unsafe | Governed inputs need verified identity. Variants, units and identities that differ become visible conflicts. Revenue and shares must cohere. A 53-week base is refused. |
 | Annual comparison | 364/365/366 mutually comparable | **Unsafe:** A2, A5 | Engine-enforced matrix (§6.5); missing identity is UNKNOWN on either side |
-| TTM construction | Builds 362-day TTMs (J) | Builds 370-day TTMs (D) | D6 guard from **stage 1**, with unit uniformity |
+| TTM construction | Builds 362-day TTMs (J); agreement checked only for the fiscal-year and prior groups | Builds 370-day TTMs (D); variant ids open a first-fact path (L) | D6 from **stage 1**: length guard, agreement across all three groups including stored variants, and input-derived TTM ids |
 | TTM comparison | No path (Change Discovery is FACT-only) | No path | **Explicitly blocked** (§6.4) |
 | TTM valuation | Refused | Refused | **Refused, unconditionally and unchanged** |
 
@@ -158,11 +165,30 @@ Length classes classify elapsed days only. The filing form, `fy`, `fp` and `fram
 
 ### 6.2 D2: source binding (stage 1; producer change and new persisted data in existing types)
 
-**(a) Token-preserving fetch.** `fetch_xbrl_concept` parses the response bytes with `json.loads(raw, parse_float=str, parse_int=str)`, so every JSON number token reaches the transform as its exact lexical text.
-- **Bounded effect.** Every production use of `val` already calls `float()`, so reported values and observation arithmetic are unchanged. K2 shows identical observations across 10,983 cases. Other numeric fields (`fy`, top-level `cik`) arrive as strings, and no production code reads them from the response.
+**(a) Numeric-token origin (wrapper through fetch and transform).** Plain strings cannot establish origin (M). `fetch_xbrl_concept` decodes the response bytes with
+
+```text
+json.loads(raw, parse_int=JsonNumberToken, parse_float=JsonNumberToken, parse_constant=<refuse>)
+```
+
+- **The wrapper.** `JsonNumberToken` is a small immutable type, **not** a `str` subclass. It holds `text` (the exact lexical token) and implements `__float__` as `float(text)`. Only the decoder's numeric hooks construct it, so it marks an **actual JSON numeric token**. A quoted string stays a plain `str` and is never a token.
+- **What it is not.** It is not a general parser framework: one type, three hooks.
+- **Value handling in the transform, for covered facts:**
+
+| `val` received | Outcome |
+|---|---|
+| `JsonNumberToken` with a finite `float(text)` | Accepted. Origin `RAW_JSON_TOKEN`, `val_token = text`, `reported_value = float(text)` (unchanged arithmetic) |
+| `int` or `float` (not `bool`), finite (already-parsed callers, such as tests) | Accepted. Origin `PARSED_VALUE_CANONICALIZED`, with `val_token` = the canonical decimal of the parsed value. No original-token claim. |
+| Any `str`, including numeric-looking or quoted numbers | **Refused**, reason `STRING_VALUE`: origin is never inferred from string type or numeric text. *Behaviour change:* today a quoted `"1e3"` is ingested as 1000.0, and `"abc"` raises. |
+| `bool` | **Refused** (`NON_NUMERIC_VALUE`). *Behaviour change:* today `True` is ingested as 1.0. |
+| A non-finite value (`NaN`/`Infinity` constants, or a token whose float is infinite) | **Refused** (`NON_FINITE_VALUE`) |
+| `None` or missing | The existing malformed-fact skip |
+
+- **Arithmetic and reported values** for valid values are unchanged (M: 10,983 observations identical).
 - **Implementation obligations:**
   - re-verify the orchestration path;
-  - for any caller that supplies already-parsed numbers (for example tests), record the token as **not original** (below).
+  - check whether any existing fixture supplies string values; those would now be refused rather than coerced, a change requiring approval with D2.
+- **Scope.** Instants keep today's value handling (outside coverage).
 
 **(b) Canonical fact chunk.** For every covered FACT (§6.3.1), the producer persists one `SourceChunk` (an existing type):
 
@@ -176,8 +202,7 @@ publicly_available_at  = the observation's (filing availability bound)
 
 `canonical_fact_text` is UTF-8 JSON with sorted keys and separators `(",", ":")`. It holds exactly:
 - `taxonomy`, `concept`, `unit` (the units-array key), `start` (null for instants), `end`, `accn`, `form`, `filed`, `fy`, `fp`;
-- **`val_token`:** the exact lexical number token when (a) supplied it;
-- **`val_token_origin`:** `RAW_JSON_TOKEN`, or `PARSED_VALUE_CANONICALIZED` when only a parsed number was available. In that case `val_token` is the canonical decimal string of the parsed value, lexical distinctions are lost, and no original-token claim is made.
+- **`val_token`** and **`val_token_origin`**, exactly as assigned by (a): `RAW_JSON_TOKEN` only for a `JsonNumberToken`, otherwise `PARSED_VALUE_CANONICALIZED` (lexical distinctions lost, and no original-token claim).
 
 `frame` is **excluded**. SEC reassigns frames to the latest-filed fact as later filings arrive (#24: the frame sat on the later value in 53 of 67 conflict groups), so including it would make a stable fact's chunk change between retrievals. `frame` is never used.
 
@@ -196,7 +221,10 @@ observation_id  = "XBRL-" + cik + "-" + metric_id + "-V-" + variant_key
 - **Visibility.** RESEARCH_AS_OF sees the later variant from its filing's availability, because it was public then. OPERATIONAL_REPLAY_AS_OF sees it only from its own `recorded_at`. Previously stored evaluations are never recomputed or rewritten.
 - **Consumer effect (D4).** Differing numbers give the existing VALUE_CONFLICT, and so CONFLICTING_EVIDENCE. Equal numbers in different units give a reported-identity conflict (unit), and so CONFLICTING_EVIDENCE in the reverse DCF and NOT_COMPARABLE in Change Discovery. Either way, the disagreement is visible to every consumer whichever variant came first.
 - **Not inferred.** No restatement continuity is inferred: variants are never linked as revisions. No currency conversion exists, and a unit mismatch is a refusal.
-- **Same variant, different metadata.** If `form`, `filed`, `fy`, `fp` or the lexical `val_token` differs, the variant key is unchanged, so the observation is the same. The new chunk is **not attached**, and the refusal is recorded. No consumer-relevant field differs.
+- **Same variant, different metadata.** If `form`, `filed`, `fy`, `fp`, the lexical `val_token` or `val_token_origin` differs, the variant key is unchanged, so the observation is the same. The new chunk is **not attached**, and the refusal is recorded. No consumer-relevant field differs.
+- **Replay across origins.**
+  - Replaying a raw-bound fact from an already-parsed caller gives the same observation; the parsed-origin chunk is not attached, and the refusal is recorded.
+  - A parsed-first observation keeps its `PARSED_VALUE_CANONICALIZED` binding. A later raw retrieval never upgrades it; the attach is refused and recorded.
 
 **Residuals.**
 - The filing document has no typed accession field, so the chunk-to-document link is verified but document ownership of an `accn` rests on producer construction.
@@ -274,6 +302,8 @@ A DERIVED_TTM record **carries no unit**. Its verified unit is obtained only thr
 | T8 | Arithmetic: `reported_value` = fiscal year − prior + current |
 | T9 | Visibility: `publicly_available_at` = the maximum of the inputs' |
 | T10 | **Unit and concept:** all three inputs' records have equal `source_unit` and `source_concept`. **This common unit is the TTM's verified unit.** Consumers obtain it only by resolving the role ids to the input records. |
+| T11 | **Input-group agreement (D6):** for each role, every eligible visible candidate in that role's group (§6.6) agrees with the selected input on `reported_value`, `source_unit`, `period_start` and `period_end`, evaluated against the repository at `add()` time under RESEARCH_AS_OF at the TTM's `publicly_available_at`. **Validating only the selected roles does not establish group agreement.** |
+| T12 | **TTM identity:** `observation_id` equals the input-derived TTM id (§6.6), recomputed from the three role ids and the rule version. It is never parsed for meaning. |
 
 Re-adding identical content is a no-op. Different content for an existing `observation_id` is rejected and never overwrites.
 
@@ -342,19 +372,53 @@ The classes classify elapsed days only: `ELAPSED_363` (52 whole weeks), `ELAPSED
 | 363 | — | Consumable |
 | 370 | — | Refused (`UNSUITABLE_BASIS`) |
 
-### 6.6 D6: TTM construction guard (stage 1; a behaviour change)
+### 6.6 D6: TTM construction guard, input-group agreement and TTM identity (stage 1; a behaviour change)
 
 ```text
 derived_start   = prior_comparable_end + 1 day;   derived_end = current_end
 derived_elapsed = derived_end - derived_start      (inclusive = derived_elapsed + 1)
-build if and only if derived_elapsed ∈ {363, 364, 365, 366}
-            and every visible figure for each input period, and all three inputs, share one unit
-otherwise: no TTM, recording the reason
+build if and only if
+    derived_elapsed ∈ {363, 364, 365, 366}
+and for EACH of the three role groups (fiscal year, prior comparable, current):
+    every eligible visible candidate agrees on value, unit and period identity
+otherwise: no TTM, recording the reason (role, differing field, candidate ids)
 ```
 
-- **The stage-1 behaviour change.** Today's producer builds TTMs with derived 362 elapsed days (J), and with any value the 89–92-day quarter and YTD windows allow. From stage 1 those are no longer built. The DERIVED_TTM validation (T7) would reject their records anyway, so D6 and D3 take effect together. This changes the merged S0b-6 construction and needs approval with this RFC.
-- **Measured exposure.** In the #24 sample, every TTM built today derives 363–365 elapsed days (v1, current rule: SMG 12 at 363; the other issuers at 364/365). The guard is therefore expected to refuse **none of the observed** current TTMs; J shows the refused shape is reachable.
-- **Stage 2.** The guard additionally refuses the 370-day TTMs that recognizing 53-week years would otherwise produce (v2 part D: nine cases, for example HD 2024-04-29 → 2025-05-04).
+**Eligible candidates for a role group.** For a candidate TTM built from a filing whose availability bound is `B`:
+- **The group key:** same company, same concept (`source_taxonomy`:`source_concept`), the role's metric (`REVENUE` for the fiscal year; the quarter or YTD metric for prior and current), and the role's **period end**. Grouping by end, not exact start, is what exposes start mismatches.
+- **The members:** every governed FACT observation in that group with a verified FACT_DURATION record:
+  - from the **repository**, including variants stored by **earlier runs**, read with RESEARCH_AS_OF at `B` (publicly available, and its record visible, by `B`);
+  - plus the observations created in **this run** whose bound is ≤ `B`.
+- **The agreement requirement:** all members must have equal `reported_value`, equal `source_unit`, and equal `period_start` and `period_end`. A single disagreeing member blocks the TTM.
+- **Selected-role validation is not a substitute.** Today's builder checks agreement only for the fiscal-year and prior groups, and only among the facts in the current response. L shows the resulting first-fact path once ids are variant-distinct.
+
+**Role selection among agreeing members** (deterministic, unchanged in spirit):
+- **fiscal year:** the earliest `publicly_available_at`, ties broken by `observation_id`;
+- **prior:** the current filing's own comparative if present, otherwise the earliest;
+- **current:** the current filing's own fact.
+
+**TTM identity and replay.**
+
+```text
+ttm_observation_id = "XBRL-" + cik + "-REVENUE_TTM-V-" +
+                     sha256(canonical JSON {fiscal_year: <id>, prior_comparable: <id>, current: <id>,
+                                            rule: "S0B_TTM_CONSTRUCTION/<version>"})
+```
+
+- **The same selected inputs** give the same id. If a TTM with that id and an identical record exists, the replay is a no-op.
+- **Different selected inputs** (for example, an agreeing earlier-public fiscal-year candidate stored later) give a **different id**. The new TTM is built only if the agreement requirement holds at its own `B`. The existing TTM is **never reused for a different calculation**, and never altered or deleted. Agreeing TTMs with different inputs stay visible as separate derived claims.
+- **A conflicting variant arriving after a TTM was stored:**
+  - **the historical record is unchanged:** the stored TTM, its record (validated at its own `add()` time) and any evaluation that read it stay exactly as recorded;
+  - **subsequent construction is not permitted:** the variant is public from its filing's bound, so RESEARCH_AS_OF at `B` sees the conflict. Any later construction for that group is refused, with the reason recorded;
+  - **no guessed supersession, continuity or deletion.**
+- **Consumer re-check.** Under this RFC no consumer compares or values TTMs (§6.4). Any future TTM consumer must re-evaluate T11 at its own `as_of` and mode, and must refuse if the group then disagrees. Under OPERATIONAL_REPLAY_AS_OF before the variant's `recorded_at`, the group agreed.
+
+- **The stage-1 behaviour change:**
+  - TTMs with derived elapsed days outside 363–366 (J: 362 is built today) are no longer built;
+  - TTMs whose groups contain disagreeing values, units or period identities are no longer built. Today, equal numbers in different units still build a TTM (L), and different values are blocked only when their ids happened to collide.
+
+  This changes the merged S0b-6 construction and needs approval with this RFC. In the #24 sample every current TTM derives 363–365 elapsed days, so the length rule refuses none observed. The agreement rule was not measured on that sample.
+- **Stage 2.** The guard also refuses the nine 370-day TTMs that 53-week recognition would produce (v2 part D).
 - **Boundaries:** 362 refuse; 363–366 build; 367–369 refuse; 370 refuse; 371 or more refuse.
 - **TTM valuation** stays refused by the existing guard, independent of D6.
 
@@ -381,13 +445,13 @@ There is no cross-repository transaction. An observation left without a record b
 | Element | Enforced today | Stage 1 (today's classifier) | Stage 2 |
 |---|---|---|---|
 | Annual recognition | 364–366 | 364–366 (unchanged) | {363–366, 370} (D1) |
-| Fetch parsing | Plain `json.loads` | Token-preserving (D2a) | — |
+| Fetch parsing and value types | Plain `json.loads`; quoted numeric strings and `bool` coerced; non-numeric text raises (M) | `JsonNumberToken` wrapper; strings, `bool` and non-finite values refused for covered facts (D2a) | — |
 | Fact chunks, variant-distinct ids | Placeholder document; colliding ids (F, I) | In force (D2b, c) | — |
 | Identity records and validation | None | FACT_DURATION and DERIVED_TTM, including T3, T4, T7 and T10 (D3) | Records with classes 363 and 370 begin to occur |
 | Consumer enforcement | None | In force (D4): legacy refusals, variant/unit/identity conflicts, revenue/share coherence, TTM comparisons blocked | Unchanged |
 | Annual comparison matrix | 364/365/366 mutually comparable | In force (D5): 364/365 ↔ 364/365 COMPARABLE; 366 NOT_COMPARABLE | 363 and 370 entries reachable |
 | Reverse-DCF base policy | Calendar bases | 364/365 and 366 consumable | Plus 363 consumable; 370 refused |
-| TTM construction guard | None (362 possible, J) | **In force (D6): a behaviour change** | Also refuses the new 370 cases |
+| TTM construction guard | None (362 possible, J); agreement checked only for the fiscal-year and prior groups, among response facts | **In force (D6): length guard; agreement across all three groups including stored variants; input-derived TTM ids. A behaviour change.** | Also refuses the new 370 cases |
 | TTM comparison | No path | Blocked | Blocked |
 | TTM valuation | Refused | Refused | Refused |
 
@@ -459,8 +523,8 @@ These are from the v1 counterfactual: D1 with today's consumers, 13 issuers × 1
    - `float(val_token)` ≠ `reported_value`;
    - a recomputed variant key ≠ the observation's.
 10. **Structural failures:** each of these is rejected: end ≠ `effective_at`; an elapsed mismatch; a kind not equal to the classifier's result; inconsistent routing or class; early `recorded_at`.
-11. **Token preservation:** a response token `1e3` is stored as `val_token = "1e3"` with origin `RAW_JSON_TOKEN`, and `reported_value` is 1000.0, as today. Its variant key equals that of `1000`.
-12. **Parsed origin:** an already-parsed numeric response records `PARSED_VALUE_CANONICALIZED`, and no original-token claim is made.
+11. **Raw numeric token:** a response `{"val": 1e3}` decodes to `JsonNumberToken("1e3")`. It is stored as `val_token = "1e3"` with origin `RAW_JSON_TOKEN`, and `reported_value` is 1000.0, as today. Its variant key equals that of `1000`.
+12. **Already-parsed number:** an `int` or `float` (not `bool`) records `PARSED_VALUE_CANONICALIZED`, and no original-token claim is made.
 13. **Frame-only change:** a re-retrieval in which only `frame` differs yields the same chunk and observation.
 
 ### Variants and first-fact bias
@@ -529,6 +593,35 @@ These are from the v1 counterfactual: D1 with today's consumers, 13 issuers × 1
 43. **Immutability:** no observation, chunk, record, `ExpectationsGap` or `ChangeCandidate` is ever rewritten, and the legacy store is preserved.
 44. **Values:** stored values are exactly `float(val_token)`; nothing is annualized, rescaled or converted.
 
+### Value types and replay (Revision 5)
+
+45. **Quoted numeric string:** a raw response `{"val": "1e3"}` decodes to a plain `str`. The covered fact is refused (`STRING_VALUE`), with no observation, chunk or record. This is not ingested as 1000.0, as it is today.
+46. **Caller-supplied string:** an already-parsed caller passing `"1e3"` or `"1000"` is refused (`STRING_VALUE`). It is never treated as a raw token.
+47. **Other malformed values:** `"abc"`, `True`, `NaN`, `Infinity` and a token whose float overflows are each refused with a recorded reason, never a raised exception and never coerced. `None` takes the existing malformed skip.
+48. **Replay across origins:**
+    - a raw replay of a raw-bound fact is a no-op;
+    - a parsed-caller replay of the same fact keeps the same observation, and its chunk is not attached (refusal recorded);
+    - a parsed-first observation is never upgraded by a later raw retrieval.
+
+### TTM input groups and identity (Revision 5)
+
+49. **Current-group disagreement, 260 first:** FY 1000, prior 250, current quarter variants 260 and 270 (same unit and accession). **No TTM** is built, with reason "current group disagrees on value" and both candidate ids.
+50. **Current-group disagreement, 270 first:** the same inputs in the other order produce the **identical outcome** (no TTM, same reason). No order produces 1010 or 1020.
+51. **Equal-valued variants:**
+    - the same value, unit and period from two filings agree. Each filing's TTM is built with its own current input, giving different input-derived ids, both visible;
+    - equal numbers in **different units** disagree on unit, so **no TTM**. Today one is built.
+52. **Conflicting variant after a stored TTM:**
+    - a TTM 1010 was stored from current 260;
+    - a later run stores a conflicting current 270 from the same filing;
+    - the stored TTM, its record and any evaluation that read it are **unchanged**;
+    - a subsequent construction for that current period is **not permitted** (group disagreement under RESEARCH_AS_OF at `B`), so no 1020 TTM is ever built;
+    - replaying the construction builds nothing;
+    - under OPERATIONAL_REPLAY_AS_OF before 270's `recorded_at`, the group agreed.
+53. **Stored variants count:** a disagreeing candidate stored by an earlier run, absent from the current response, still blocks construction.
+54. **Selected inputs differ:** when an agreeing, earlier-public fiscal-year candidate becomes available, a new TTM with a new input-derived id is built. The old TTM is never reused, altered or deleted.
+55. **Identical replay:** the same inputs give the same TTM id, and the replay is a no-op.
+56. **T11 and T12 rejections:** a TTM record whose selected roles verify but whose group contains a disagreeing visible candidate is rejected. So is one whose `observation_id` is not the input-derived id.
+
 ## 13. Historical cases affected
 
 - **Stage 1:**
@@ -536,7 +629,9 @@ These are from the v1 counterfactual: D1 with today's consumers, 13 issuers × 1
   - colliding variants become visible conflicts;
   - TTMs whose derived elapsed days fall outside 363–366 are no longer built (none observed in the #24 sample; J shows the shape);
   - 366-day comparisons become NOT_COMPARABLE (none observed);
-  - the token-preserving fetch leaves observations identical (K2).
+  - the numeric-token wrapper leaves valid observations identical (K2, M);
+  - quoted strings, `bool` and non-finite values are refused for covered facts;
+  - TTMs with disagreeing input groups are no longer built, including equal numbers in different units.
 - **Stage 2:** AAPL's, HD's and JNJ's annual facts, and SMG's FY2011 363-day fact, become ANNUAL.
 - **Tests to revise (D9):** `test_unclassifiable_real_duration_is_skipped_never_guessed` and `InheritedPeriodWindowLimitationTests`. XBRL-sourced engine tests need bound fixtures.
 - **Not affected:** the S0b-3 record, #24's outputs and frozen artifacts.
@@ -550,7 +645,8 @@ These are from the v1 counterfactual: D1 with today's consumers, 13 issuers × 1
 - **Stage-1 migration cost** and the recoverability of legacy periods.
 - **The 366-day policy** and the matrix are pending approval.
 - **Narrow evidence.** Transition periods of a supported length cannot be distinguished by dates.
-- **Further review may find more gaps.** Revision 4 does not claim the contract is complete.
+- **Further review may find more gaps.** Revision 5 does not claim the contract is complete.
+- **Explicitly outside the Revision 5 correction:** currency policy, instant normalization and the accession-binding limitation.
 
 ## 15. Benefit, failure modes, baseline, validation
 
@@ -562,10 +658,17 @@ These are from the v1 counterfactual: D1 with today's consumers, 13 issuers × 1
   - D1 shipped early;
   - mistaking recognition for usability.
 - **Baseline:** the status quo.
-- **Validation:** the v1–v4 diagnostics (DEVELOPMENT, reproducible byte for byte). A3/A4 are simulations.
+- **Validation:** the v1–v5 diagnostics (DEVELOPMENT, reproducible byte for byte). A3/A4 and L are simulations.
 - **Hidden-test result:** none.
 
 ## 16. Corrections
+
+**In Revision 5:**
+
+| Revision 4 statement | Correction |
+|---|---|
+| Variant-distinct ids and D6 together prevent first-fact selection | Not for TTMs: the builder checks only the fiscal-year and prior groups, among response facts, and the unchanged TTM id keeps the first calculation (L). D6 now requires agreement across **all three** groups, including stored variants (T11). TTM ids derive from the selected inputs (T12), with explicit replay rules (§6.6). |
+| D2a: `parse_float=str`, `parse_int=str` establishes the original token | Plain strings cannot distinguish numeric from quoted tokens, or from caller strings (M). Replaced by the `JsonNumberToken` wrapper, with explicit handling of strings, `bool` and non-finite values. |
 
 **In Revision 4:**
 
