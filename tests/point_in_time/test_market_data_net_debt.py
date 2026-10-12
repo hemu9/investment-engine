@@ -74,10 +74,17 @@ class CompleteRepresentationTests(unittest.TestCase):
         self.assertEqual([o.reported_value for o in net_debt], [600.0])
         self.assertIn("R2_NONCURRENT_PLUS_DEBT_CURRENT", net_debt[0].derivation.formula)
 
-    def test_r1_a_combined_total_is_used_alone(self) -> None:
-        _, net_debt, _ = _run(_concepts(DebtLongtermAndShorttermCombinedAmount=900, CashAndCashEquivalentsAtCarryingValue=150))
-        self.assertEqual([o.reported_value for o in net_debt], [750.0])
-        self.assertIn("R1_COMBINED_TOTAL", net_debt[0].derivation.formula)
+    def test_r1_a_combined_total_alone_is_never_the_sole_basis(self) -> None:
+        # N1′ (owner authorization 2026-10-12): this test previously pinned a
+        # standalone combined total as a complete representation (net debt 750).
+        # A combined total is now never the sole basis for net debt; the
+        # components stay stored as their own FACTs.
+        result, net_debt, bundle = _run(_concepts(DebtLongtermAndShorttermCombinedAmount=900, CashAndCashEquivalentsAtCarryingValue=150))
+        self.assertEqual(net_debt, [])
+        self.assertTrue(any("combined total uncorroborated" in s for s in result.skipped), result.skipped)
+        repo, as_of = bundle["metric_observations"], utc(2030, 1, 1)
+        self.assertEqual([o.reported_value for o in repo.research_as_of("DEBT_TOTAL_LONGTERM_AND_SHORTTERM", "DEBTCO", as_of)], [900.0])
+        self.assertEqual([o.reported_value for o in repo.research_as_of("CASH_AND_EQUIVALENTS", "DEBTCO", as_of)], [150.0])
 
     def test_r3_includes_current_maturities_alongside_short_term_borrowings(self) -> None:
         _, net_debt, _ = _run(_concepts(LongTermDebtNoncurrent=700, LongTermDebtCurrent=60, ShortTermBorrowings=40,
@@ -201,19 +208,31 @@ class RecordedStateTests(unittest.TestCase):
         self.assertEqual(len(bundle["metric_observations"].research_as_of("NET_DEBT", "DEBTCO", utc(2030, 1, 1))), 1)
 
     def test_concepts_used_names_every_representation_actually_derived(self) -> None:
+        # N1′: this test previously derived the 2024-12-31 figure from a
+        # standalone combined total. That period now carries a complete R3
+        # representation; the combined total agrees with it as a same-filing
+        # consistency check and is never named as a basis.
+        def two_dates(at_2024: float, at_end: float) -> dict:
+            return {"units": {"USD": [{"end": "2024-12-31", "val": at_2024, "accn": ACCN},
+                                      {"end": END, "val": at_end, "accn": ACCN}]}}
+
         responses = {
             ("us-gaap", "DebtLongtermAndShorttermCombinedAmount"): _instant(900, end="2024-12-31"),
-            ("us-gaap", "LongTermDebtNoncurrent"): _instant(700),
+            ("us-gaap", "LongTermDebtNoncurrent"): two_dates(760, 700),
+            ("us-gaap", "LongTermDebtCurrent"): _instant(60, end="2024-12-31"),
+            ("us-gaap", "ShortTermBorrowings"): _instant(80, end="2024-12-31"),
             ("us-gaap", "DebtCurrent"): _instant(100),
-            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): {"units": {"USD": [
-                {"end": "2024-12-31", "val": 150, "accn": ACCN}, {"end": END, "val": 200, "accn": ACCN},
-            ]}},
+            ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): two_dates(150, 200),
         }
         result, net_debt, _ = _run(responses)
         self.assertEqual(sorted(o.reported_value for o in net_debt), [600.0, 750.0])
         used = result.concepts_used["NET_DEBT"].split(" | ")
         self.assertEqual(len(used), 2)
-        self.assertTrue(any("R1_COMBINED_TOTAL" in u for u in used) and any("R2_NONCURRENT_PLUS_DEBT_CURRENT" in u for u in used))
+        self.assertTrue(any("R2_NONCURRENT_PLUS_DEBT_CURRENT" in u for u in used)
+                        and any("R3_NONCURRENT_PLUS_CURRENT_MATURITIES_PLUS_SHORT_TERM" in u for u in used))
+        self.assertFalse(any("[R1_COMBINED_TOTAL]" in u for u in used))
+        (r3,) = [o for o in net_debt if o.reported_value == 750.0]
+        self.assertIn("same-filing consistency check passed: R1_COMBINED_TOTAL", r3.derivation.formula)
 
 
 class ConceptFetchCoverageTests(unittest.TestCase):

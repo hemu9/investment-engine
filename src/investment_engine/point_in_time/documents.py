@@ -154,6 +154,21 @@ class SourceDocumentRepository(ABC):
     @abstractmethod
     def operational_replay_as_of(self, as_of: dt.datetime) -> tuple[SourceDocument, ...]: ...
 
+    @abstractmethod
+    def research_as_of_lineage(self, source_id: str, as_of: dt.datetime) -> Optional[SourceDocument]:
+        """Read-only scoped query (net-debt contract; owner review of #32,
+        2026-10-12): the version of the one logical document `source_id`
+        that is current as of `as_of` under RESEARCH_AS_OF, or None when no
+        version is knowable by then. The query is restricted to that whole
+        lineage BEFORE revision resolution, and resolution is the shared
+        temporal resolver, unchanged. A revision tie inside the lineage
+        still raises AmbiguousRevisionError; a tie in any other lineage
+        cannot block this query."""
+
+    @abstractmethod
+    def operational_replay_as_of_lineage(self, source_id: str, as_of: dt.datetime) -> Optional[SourceDocument]:
+        """`research_as_of_lineage`, under OPERATIONAL_REPLAY_AS_OF."""
+
 
 class InMemorySourceDocumentRepository(SourceDocumentRepository):
     def __init__(self) -> None:
@@ -177,6 +192,19 @@ class InMemorySourceDocumentRepository(SourceDocumentRepository):
 
     def operational_replay_as_of(self, as_of: dt.datetime) -> tuple[SourceDocument, ...]:
         return tuple(self._store.as_of(as_of, AsOfMode.OPERATIONAL_REPLAY))  # type: ignore[arg-type]
+
+    def _lineage(self, source_id: str, as_of: dt.datetime, mode: AsOfMode) -> Optional[SourceDocument]:
+        # `source_id` is the whole lineage key, so filtering on it never splits a lineage.
+        current = self._store.as_of_matching(
+            as_of, mode, lambda d: d.source_id == source_id,  # type: ignore[attr-defined]
+        )
+        return current[0] if current else None  # type: ignore[return-value]
+
+    def research_as_of_lineage(self, source_id: str, as_of: dt.datetime) -> Optional[SourceDocument]:
+        return self._lineage(source_id, as_of, AsOfMode.RESEARCH)
+
+    def operational_replay_as_of_lineage(self, source_id: str, as_of: dt.datetime) -> Optional[SourceDocument]:
+        return self._lineage(source_id, as_of, AsOfMode.OPERATIONAL_REPLAY)
 
 
 class SourceChunkRepository(ABC):

@@ -36,29 +36,30 @@ class DerivedNetDebtIsResolvedTests(unittest.TestCase):
 
         # Real, independently stored FACT components net_debt is derived
         # from, exactly mirroring what point_in_time.market_data's real
-        # XBRL producer stores.
-        debt_component = make_fact_observation(
-            "OBS-LTD", "LONG_TERM_DEBT_NONCURRENT", "COMPANY-1", 700.0,
-            effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1),
-            ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1), source_id="DOC-LTD",
-        )
-        cash_component = make_fact_observation(
-            "OBS-CASH", "CASH_AND_EQUIVALENTS", "COMPANY-1", 200.0,
-            effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1),
-            ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1), source_id="DOC-CASH",
-        )
+        # XBRL producer stores. Net-debt contract (owner authorization
+        # 2026-10-12, C1): a DERIVED net debt over S0b-5 components must be a
+        # complete component representation bound to one visible SEC filing
+        # document, so the fixture uses R2 (noncurrent + DebtCurrent) and one
+        # SEC_XBRL_FILING document. Its former shape (one debt component and
+        # cash on two non-SEC documents) is pinned as refused below.
         from tests.point_in_time.fixtures import make_document
-        bundle["documents"].add(make_document("DOC-LTD", "long-term debt filing excerpt", publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1)))
-        bundle["documents"].add(make_document("DOC-CASH", "cash filing excerpt", publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1)))
-        bundle["metric_observations"].add(debt_component)
-        bundle["metric_observations"].add(cash_component)
+        bundle["documents"].add(make_document(
+            "DOC-10K", "SEC XBRL-tagged filing", source_type="SEC_XBRL_FILING",
+            publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1)))
+        for observation_id, metric_id, value in (("OBS-LTD", "LONG_TERM_DEBT_NONCURRENT", 400.0),
+                                                 ("OBS-DC", "DEBT_CURRENT", 300.0), ("OBS-CASH", "CASH_AND_EQUIVALENTS", 200.0)):
+            bundle["metric_observations"].add(make_fact_observation(
+                observation_id, metric_id, "COMPANY-1", value,
+                effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1),
+                ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1), source_id="DOC-10K",
+            ))
 
         net_debt = make_derived_observation(
             "OBS-NET-DEBT-DERIVED", "NET_DEBT", "COMPANY-1", 500.0,
             effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1),
             ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
-            input_observation_ids=("OBS-LTD", "OBS-CASH"),
-            methodology_version="methodology_v2.4", formula="net_debt = long_term_debt_noncurrent - cash",
+            input_observation_ids=("OBS-LTD", "OBS-DC", "OBS-CASH"),
+            methodology_version="methodology_v2.4", formula="net_debt = long_term_debt_noncurrent + debt_current - cash",
         )
         bundle["metric_observations"].add(net_debt)
 
@@ -68,6 +69,40 @@ class DerivedNetDebtIsResolvedTests(unittest.TestCase):
 
         self.assertEqual(gap.gap_status, GapStatus.SOLVED)
         self.assertIn("OBS-NET-DEBT-DERIVED", gap.evidence)
+
+    def test_its_former_shape_is_now_a_comparison_only_claim(self) -> None:
+        # The fixture this test module used before the net-debt contract: one
+        # debt component and cash, on two non-SEC documents. C1 refuses it (no
+        # visible SEC filing binding; not a complete representation), and its
+        # finite value never supplies the input. It stays in the evidence with
+        # its exclusion reason.
+        bundle = new_engine_bundle()
+        add_metric(bundle, "OBS-REVENUE", "REVENUE", "COMPANY-1", 1000.0, effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1))
+        add_metric(bundle, "OBS-SHARES", "DILUTED_SHARES_OUTSTANDING", "COMPANY-1", 100.0, effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1))
+        add_price(bundle, "OBS-PRICE", "SEC-1", dt.date(2025, 3, 1), 34.42857142857142, publicly_available_at=utc(2025, 3, 1, 21))
+        from tests.point_in_time.fixtures import make_document
+        for doc_id, metric_id, value, observation_id in (("DOC-LTD", "LONG_TERM_DEBT_NONCURRENT", 700.0, "OBS-LTD"),
+                                                         ("DOC-CASH", "CASH_AND_EQUIVALENTS", 200.0, "OBS-CASH")):
+            bundle["documents"].add(make_document(doc_id, "filing excerpt", publicly_available_at=utc(2025, 2, 1),
+                                                  ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1)))
+            bundle["metric_observations"].add(make_fact_observation(
+                observation_id, metric_id, "COMPANY-1", value, effective_at=utc(2024, 12, 31),
+                publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
+                source_id=doc_id))
+        bundle["metric_observations"].add(make_derived_observation(
+            "OBS-NET-DEBT-DERIVED", "NET_DEBT", "COMPANY-1", 500.0, effective_at=utc(2024, 12, 31),
+            publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
+            input_observation_ids=("OBS-LTD", "OBS-CASH"),
+        ))
+
+        gap = bundle["engine"].evaluate(
+            company_id="COMPANY-1", security_id="SEC-1", as_of=utc(2025, 3, 2), assumptions=_assumptions(),
+        )
+
+        self.assertEqual(gap.gap_status, GapStatus.INSUFFICIENT_EVIDENCE)
+        self.assertIn("OBS-NET-DEBT-DERIVED", gap.evidence)
+        self.assertIn("INPUT_NOT_BOUND_TO_A_VISIBLE_SEC_FILING", gap.uncertainty.notes)
+        self.assertIn("NET_DEBT_NOT_REVALIDATED", gap.uncertainty.notes)
 
     def test_revenue_remains_fact_only_a_derived_revenue_is_not_resolved(self) -> None:
         # Confirms the widening is scoped to net_debt alone -- revenue is

@@ -155,6 +155,19 @@ class JsonlSourceDocumentRepository(SourceDocumentRepository):
             )
         )
 
+    def _lineage(self, source_id: str, as_of: dt.datetime, mode: AsOfMode) -> Optional[SourceDocument]:
+        # Scoped to the one whole lineage BEFORE the shared resolver runs, exactly as the in-memory backend does.
+        current = resolve_current_per_key(
+            [d for d in self._read_all() if d.source_id == source_id], lambda d: d.source_id, as_of, mode
+        )
+        return current[0] if current else None
+
+    def research_as_of_lineage(self, source_id: str, as_of: dt.datetime) -> Optional[SourceDocument]:
+        return self._lineage(source_id, as_of, AsOfMode.RESEARCH)
+
+    def operational_replay_as_of_lineage(self, source_id: str, as_of: dt.datetime) -> Optional[SourceDocument]:
+        return self._lineage(source_id, as_of, AsOfMode.OPERATIONAL_REPLAY)
+
 
 def _serialize_chunk(chunk: SourceChunk) -> dict[str, Any]:
     return {

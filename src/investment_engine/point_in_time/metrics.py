@@ -298,6 +298,26 @@ class MetricObservationRepository(ABC):
         timezone-aware datetime, so cannot be compared with any period window.
         Same whole-lineage scoping and shared resolver as above."""
 
+    @abstractmethod
+    def research_as_of_at_period(
+        self, metric_id: str, company_id: str, as_of: dt.datetime, *, effective_at: dt.datetime,
+    ) -> tuple[MetricObservation, ...]:
+        """Net-debt contract read-only scoped query (owner review of #32,
+        2026-10-12): `research_as_of`, restricted BEFORE revision resolution
+        to the whole lineages of (metric_id, company_id) whose `effective_at`
+        equals `effective_at`. Every scope field is part of the lineage key,
+        so whole lineages are selected or excluded, never single versions;
+        resolution is the shared temporal resolver under RESEARCH_AS_OF,
+        unchanged. A revision tie inside the scope still raises
+        AmbiguousRevisionError; one at another period cannot block this
+        query."""
+
+    @abstractmethod
+    def operational_replay_as_of_at_period(
+        self, metric_id: str, company_id: str, as_of: dt.datetime, *, effective_at: dt.datetime,
+    ) -> tuple[MetricObservation, ...]:
+        """`research_as_of_at_period`, under OPERATIONAL_REPLAY_AS_OF."""
+
 
 def _is_usable_period_date(value: Any) -> bool:
     return isinstance(value, dt.datetime) and value.tzinfo is not None and value.utcoffset() is not None
@@ -464,3 +484,25 @@ class InMemoryMetricObservationRepository(MetricObservationRepository):
                 and not _is_usable_period_date(o.effective_at)  # type: ignore[attr-defined]
             ),
         ))
+
+    def _at_period(
+        self, metric_id: str, company_id: str, as_of: dt.datetime, effective_at: dt.datetime, mode: AsOfMode,
+    ) -> tuple[MetricObservation, ...]:
+        # The same equality the callers previously applied AFTER resolution, now applied before it.
+        return tuple(self._store.as_of_matching(
+            as_of, mode,
+            lambda o: (
+                o.metric_id == metric_id and o.company_id == company_id  # type: ignore[attr-defined]
+                and o.effective_at == effective_at  # type: ignore[attr-defined]
+            ),
+        ))
+
+    def research_as_of_at_period(
+        self, metric_id: str, company_id: str, as_of: dt.datetime, *, effective_at: dt.datetime,
+    ) -> tuple[MetricObservation, ...]:
+        return self._at_period(metric_id, company_id, as_of, effective_at, AsOfMode.RESEARCH)
+
+    def operational_replay_as_of_at_period(
+        self, metric_id: str, company_id: str, as_of: dt.datetime, *, effective_at: dt.datetime,
+    ) -> tuple[MetricObservation, ...]:
+        return self._at_period(metric_id, company_id, as_of, effective_at, AsOfMode.OPERATIONAL_REPLAY)
