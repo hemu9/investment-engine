@@ -67,6 +67,7 @@ This note is written **before implementation** (AGENTS.md workflow, steps 1–5)
 - **A3. P0's point-in-time semantics.** The producer acts at system time. Stored components and filing documents are read under OPERATIONAL_REPLAY_AS_OF at the run's own `recorded_at`, using the shared resolver, which is inclusive.
   - **Eligible:** FACT, the company, `source_id` equal to the filing document this producer creates for the accession (reference identity; nothing is parsed), a document of the SEC type visible under that mode, the period end, and a finite value.
   - **Scope:** P0 evaluates only (filing, date) keys the current responses touch. It never creates a derivation for a key the current run does not touch.
+  - *Revised in §8.2 (owner review):* eligibility applies to the whole evidence set, current responses included, and every read is scoped to the relevant whole lineages.
 - **A4. P0 replay validation.** An existing observation with the producer's NET_DEBT id is a replay only if it is DERIVED, has the same set of input observation ids, and has the same value as the re-derivation. Anything else, including a refusal now, records a typed skip and writes nothing.
 - **A5. Inconsistency in P0.** More than one distinct value for one component in the evidence set means no derivation. That can arise only from observations with different ids, because today's ids are one per (component, filing, date). Today's within-run inconsistent-duplicate refusal is unchanged.
   - **C09 is unchanged:** a later differing value the producer never stores is invisible to P0 and C1 alike.
@@ -76,12 +77,14 @@ This note is written **before implementation** (AGENTS.md workflow, steps 1–5)
 
   There is never a fallback to another period. MISSING and INCOHERENT_SNAPSHOT keep today's meaning. Every visible candidate (permitted or comparison-only) counts as visible.
 - **A7. Document visibility in C1.** A document must be among `documents.research_as_of(as_of)`. If the engine has no documents repository, in-scope candidates fail closed: they become comparison-only claims (`INPUT_NOT_BOUND_TO_A_VISIBLE_SEC_FILING`).
+  - *Revised in §8.2 (owner review):* the same test, read through the document's own lineage only.
 - **A8. Internal reasons.**
   - New `_ResolutionReason` values: `NET_DEBT_NOT_REVALIDATED` and `UNRECONCILED_COMBINED_DEBT_TOTAL` (insufficiency), and `CASH_VALUE_CONFLICT` (a conflict).
   - These are internal. `GapStatus` and every persisted type are unchanged.
 - **A9. Evidence.**
   - **Blocked net-debt input:** the evidence holds every visible candidate at the period, plus the combined totals and cash involved in the guard or cash conflict. The note names every reason, every comparison-only claim and its exclusion reason, and every retained invalid candidate.
   - **SOLVED evaluation:** the comparison-only claim ids are added to `evidence`, and one sentence naming them and their exclusion reasons is appended to the existing `uncertainty.notes`. This happens only when such claims exist. No field is added.
+  - *Revised in §8.2 (owner review):* the sentence is also appended when another input blocks.
 - **A10. Test revisions.** Only as the approved change requires:
   - `test_r1_a_combined_total_is_used_alone` and `test_concepts_used_names_every_representation_actually_derived` (`test_market_data_net_debt.py`) pin standalone R1;
   - `test_case_6_…` (`test_period_identity.py`) uses a standalone combined total only to make a NET_DEBT exist;
@@ -281,3 +284,142 @@ Comparison-only claims preserve a disagreement **only where a derivation is actu
 - This is one 13-issuer DEVELOPMENT sample.
 - **Earlier diagnostics are pinned to master.** Parts A–G and their committed outputs reproduce byte for byte under the pinned `master` code (verified). They are not expected to reproduce under this branch's changed engine.
 - **Nothing is passed or activated:** TTM comparison and valuation stay disabled, outputs stay `SHADOW_ONLY`, and the S0 gate is not passed.
+
+## 8. Repair after the owner's review (appended 2026-10-12)
+
+The owner's review of draft PR #32 reproduced three implementation gaps.
+- **Regressions first.** Each gap is reproduced by a regression committed first as an expected failure (`271b067`).
+- **Repair.** New commits on the same branch: `3994860` (scoped read-only queries) and `3178e39` (the repair).
+- **Comparison.** `9bda545` appends the part I diagnostic.
+- History is not rewritten.
+
+The approved contract is unchanged. The repair changes no methodology, persisted schema, temporal-resolution rule, influence state or stage gate. N2 stays deferred, and C09 stays a known limitation.
+
+### 8.1 Gaps reproduced
+
+1. **P0 eligibility covered stored components only.** Observations from the current response entered the derivation unchecked, including an existing observation reused through the replay path.
+   - Cash recorded 09-01 and DebtCurrent recorded 09-03; a 09-02 run repeating DebtCurrent with new noncurrent debt. The 09-03 record entered the derivation and raised `TemporalIntegrityError`.
+   - A pre-existing `PRESS_RELEASE` document under the filing-document id, with every R2 component in the current response: NET_DEBT 600. A superseded filing-document version behaved the same.
+   - Current noncurrent debt of +inf (also -inf and NaN): a non-finite NET_DEBT.
+   - A reused observation of another company, another filing document or another balance-sheet date was used.
+2. **The net-debt evidence explanation was lost when another input blocked.** A valid 600 plus a comparison-only 600 (`INPUT_NOT_FACT`), with a revenue conflict blocking: the excluded id was in the evidence, but the notes held only the revenue conflict. It was also lost when net debt blocked through the engine's own comparison, without one of the contract's refusals.
+3. **Broad reads resolved revisions outside the relevant scope.**
+   - Both producer and consumer enumerated every document lineage. An unrelated document revision tie raised `AmbiguousRevisionError` and aborted ingestion (OPERATIONAL_REPLAY_AS_OF) or valuation (RESEARCH_AS_OF).
+   - Component reads resolved every period before filtering. A `DEBT_CURRENT` tie at another period aborted both.
+
+### 8.2 Repair (revised readings of A3, A7 and A9)
+
+- **A3′. Eligibility applies to the whole evidence set (producer).**
+  - **Which observations.** For each (filing, date), every observation the key touches:
+    - the current responses, new or reused through the replay path;
+    - the stored components bound to that filing document at that date.
+  - **Eligible** means the approved checks: FACT; this company; `source_id` equal to the accession's filing document; the balance-sheet date; a finite value; and visible at the run, that is, its lineage's current version under OPERATIONAL_REPLAY_AS_OF at the run's `recorded_at`.
+  - **Filing document.** It must be an `SEC_XBRL_FILING` document that is its lineage's current version at the run. Otherwise the date is refused with an explanatory skip: `FILING_DOCUMENT_MISSING`, `FILING_DOCUMENT_NOT_SEC` or `FILING_DOCUMENT_NOT_VISIBLE_AT_THIS_RUN`.
+  - **Exclusions.** Each excluded observation is named in one skip with its reason, and never used: `NOT_A_FACT`, `OTHER_COMPANY`, `NOT_BOUND_TO_THIS_FILING_DOCUMENT`, `OTHER_BALANCE_SHEET_DATE`, `NON_FINITE_VALUE` or `NOT_VISIBLE_AT_THIS_RUN`.
+  - **Unchanged:**
+    - instant FACT ingestion and every stored record;
+    - S0b-5's within-run inconsistent-duplicate refusal, which still applies to the current response even when the stored fact it contradicts is not eligible;
+    - every other message format.
+- **A7′. Reads are scoped to the relevant whole lineages before the shared resolver runs.** The new read-only queries (authorized in the review) select whole lineages only. Every scope field is part of the lineage key, and the shared resolver is unchanged.
+  - **Producer (OPERATIONAL_REPLAY_AS_OF):** the filing document's lineage, and the company's component lineages at the key's date.
+  - **Consumer (RESEARCH_AS_OF):** the company's component lineages at the evaluation period, and the lineage of each bound document.
+  - **Document visibility:** a document is visible when it is its own lineage's current version. That is equivalent to membership in the broad current set, and tests check it on both backends.
+  - **Ties:** a tie inside the scope still raises. Nothing is caught, suppressed or chosen.
+- **A9′. The net-debt evidence explanation is kept in every applicable stored outcome.**
+  - **What:** comparison-only claims and their exclusion reasons, retained candidates, guard findings and notes. It is appended as `| net debt evidence: …` wherever net debt examined candidates:
+    - when another input blocks;
+    - when net debt blocks through the engine's own comparison.
+  - **Not repeated:** a net-debt refusal whose note already carries it.
+  - **Unchanged:** primary-blocker selection and the gap status.
+  - **Scope:** only the authorized net-debt provenance. Other failing inputs are not reported.
+
+**Not changed, and noted:** the NET_DEBT input's own read (`_visible_facts`, shared with revenue and shares) is master's existing all-period read. A revision tie in a NET_DEBT lineage at another period therefore still aborts evaluation, exactly as on master (`f17c3fc`). It is outside the review's scope, and this repair does not change it.
+
+### 8.3 Tests
+
+**The full suite passes: 2,678 tests**, 33 more than the 2,645 at `ee8d6d9`:
+- 22 regressions and controls in `271b067`;
+- 9 scoped-query tests in `3994860`;
+- 2 controls in `3178e39`.
+
+**The 13 regressions**, expected failures at `271b067`, pass with the repair:
+- the future record repeated in the current response;
+- a non-SEC filing document;
+- a superseded filing-document version;
+- non-finite current components (+inf, -inf, NaN);
+- the company, binding and date checks on a reused observation (its FACT-check case was added with the repair);
+- a revenue conflict, a missing price and a non-primary net-debt refusal keeping the exclusion reason;
+- a net-debt conflict keeping its guard note;
+- an unrelated document tie, in both modes;
+- an irrelevant-period component tie, in producer and consumer.
+
+**Controls** (passing before and after):
+- an earlier reused record, and one at exactly the run's `recorded_at`, are evidence;
+- a reused observation that passes every check is evidence;
+- a tie inside the relevant component scope, or inside the filing document's lineage, still raises in both modes;
+- a net-debt refusal that is the primary blocker names its evidence once;
+- an other-input refusal without net-debt evidence is unchanged;
+- a non-finite stored component is named with its reason;
+- the inconsistent-duplicate refusal still blocks when the contradicted stored fact is not eligible.
+
+**Scoped queries** (`tests/point_in_time/test_scoped_lineage_queries.py`, both document backends):
+- with no tie, each query equals the broad query restricted to its scope;
+- each mode keeps its own timestamp;
+- ties outside the scope do not block, and ties inside it raise.
+
+**Revised:** P10's non-SEC test now expects the explicit document refusal instead of "no complete debt representation". The current responses on that document are no longer evidence either.
+
+**Mutation check:** 26 defects, planted one at a time in a scratch copy of `src`. All were detected:
+- each eligibility check removed, and current-response observations exempted;
+- each document check removed;
+- broad document and component reads restored, in producer and consumer;
+- a relevant tie suppressed, in producer and consumer;
+- every document version treated as visible;
+- the inconsistent-duplicate refusal limited to eligible evidence;
+- exclusions not named in a skip;
+- the gap-2 append removed or duplicated, or the contract refusals left without their evidence;
+- the queries filtering by version id, filtering after resolution, resolving every JSONL lineage, or swapping modes.
+
+### 8.4 Repaired comparison (part I, appended)
+
+The diagnostic is `diagnostics/s0_net_debt_blockers/repair_comparison.py` → `repair_comparison.json`. Parts A–H and their outputs are untouched.
+- **Initial side.** The initial implementation (`ee8d6d9`) is measured from a worktree. Its production sources are hash-checked against git.
+- **Repaired side.** The repaired branch is measured on the same inputs: #24's DEVELOPMENT data, 13 issuers × 19 dates, three layouts.
+- **Inputs.** Part H's master export is reused after its hashes are checked against part H's record.
+
+**Checks:** all pass.
+- Legacy reconstruction matches master's export exactly.
+- Each fresh store equals the one part H's builder produces.
+- The initial export reproduces part H's committed rows exactly: 1,482 rows, 0 mismatches.
+- Part H's own `compare`, rerun under the repaired code with its output redirected outside the repository, reproduces `implementation_comparison.json` byte for byte.
+- Part I's output reproduces byte for byte on a rerun.
+
+| Initial → repaired | Legacy stores | Fresh stores |
+|---|---|---|
+| Evaluations compared | 741 | 741 |
+| Status, blocker, net-debt value, net-debt input or evidence ids changed | **0** | **0** |
+| Notes changed | 42 | 42 |
+
+**The notes changes.** All 42 in each store type are the gap-2 append, and nothing else. They are all WMT rows (14 per layout), CONFLICTING because of a revenue value conflict.
+- **Legacy stores:** the comparison-only NET_DEBT claims (`R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING`) and the unreconciled combined totals.
+- **Fresh stores:**
+  - one run, and combined total first: the guard's unreconciled-total finding;
+  - components first: that finding plus the stale R2 derivation as a comparison-only claim (`REPRESENTATIONS_DISAGREE`).
+
+**Producer (fresh stores).** All 39 stores are identical between the two implementations: every observation, every NET_DEBT and component record, and every run's NET_DEBT skips. On this sample:
+- no observation is excluded by the newly uniform checks;
+- no document or component revision tie exists.
+
+**Producer (legacy stores):** not applicable. They hold master's own NET_DEBT records, rebuilt from the export, and the repaired producer never re-derives them.
+
+**Against the reference model and master:**
+- 0 mismatches with the reference model, for both store types in all three layouts;
+- status counts and usable sets equal part H's everywhere, so §7.3's table and the MCD-only usable set are unchanged.
+
+### 8.5 Limitations (added)
+
+- **Ties inside the scope.** The scoped reads remove aborts caused by unrelated ties only. A tie inside the relevant scope still raises `AmbiguousRevisionError` and stops the run or evaluation, by design.
+- **NET_DEBT's own read** is unchanged from master (§8.2).
+- **Exclusions are not persisted.** They are reported in the producer's `skipped` list, like every other producer skip.
+- **One sample.** The comparison exercises the repair's code paths on one DEVELOPMENT sample, where none of the reproduced conditions occurs. The regressions are what prove the gaps are closed.
+- **Unchanged:** C09 with N2 deferred, and every limitation in §7.7. Nothing is merged, passed or activated: outputs stay `SHADOW_ONLY`, and the S0 gate is not passed.
