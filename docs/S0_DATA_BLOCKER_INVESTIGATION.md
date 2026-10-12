@@ -1,6 +1,6 @@
 # S0 Data-Blocker Investigation: Net Debt and Revenue (DEVELOPMENT sample)
 
-**Status:** diagnostic investigation and proposal only (owner authorization of 2026-10-12 UTC). **Revision 3** (2026-10-12 UTC) corrects two defects the owner reproduced in Revision 2's reference model. Revision 1's text is at `4bd526d` and Revision 2's at `9d006a0`. §10 and §11 list every change, and all earlier evidence outputs are unchanged. Nothing here changes any of the following:
+**Status:** diagnostic investigation and proposal only (owner authorization of 2026-10-12 UTC). **Revision 4** (2026-10-12 UTC) corrects a mismatch between Revision 3's reference model and the real engine on invalid NET_DEBT values. Earlier text is preserved: Revision 1 at `4bd526d`, Revision 2 at `9d006a0`, Revision 3 at `ff40a99`. §10–§12 list every change, and all earlier evidence outputs are unchanged. Nothing here changes any of the following:
 - production code, production tests or schemas;
 - methodology or `ENGINE_SPEC.md`;
 - historical records, legacy stores, #24's raw files, or any earlier diagnostic output.
@@ -16,7 +16,8 @@ All outputs remain `SHADOW_ONLY`, and this investigation does not pass the S0 ga
 | `baseline.py` → `baseline_inventory.json` | Part A: baseline reproduction and the independent condition of every input on every row |
 | `fetch.py` → `fetch_manifest.json` | Part B: committed and pushed before any retrieval; every request with URL, retrieval time, status, bytes and SHA-256 |
 | `evidence.py` → `filing_evidence.json` | Part C: 74 filing quotes, each re-verified against its hash-checked page; cause assignment; coverage reach; one **unimplemented** counterfactual |
-| `contract_simulation_r3.py` → `contract_simulation_r3.json` | Part E (appended in Revision 3): the corrected reference model. It covers:<br>• both defects, before and after<br>• precedence and binding cases, with the engine's own net-debt resolution as control<br>• Revision 2's cases re-run<br>• the three layouts re-measured |
+| `contract_simulation_r4.py` → `contract_simulation_r4.json` | Part F (appended in Revision 4): the final resolution is the engine's own `_resolve_group`. It covers:<br>• invalid-value controls V01–V22<br>• all earlier cases<br>• an override control<br>• the three layouts, with an engine control on every real row |
+| `contract_simulation_r3.py` → `contract_simulation_r3.json` | Part E (appended in Revision 3; preserved): the corrected reference model. It covers:<br>• both defects, before and after<br>• precedence and binding cases, with the engine's own net-debt resolution as control<br>• Revision 2's cases re-run<br>• the three layouts re-measured |
 | `contract_simulation.py` → `contract_simulation.json` | Part D (appended in Revision 2; preserved unchanged): an **unimplemented** reference model of RFC Revision 2, covering three ingestion layouts of the real data, 17 synthetic cases, and the evidence basis of every assigned row |
 
 Reproduce (each output must match byte for byte):
@@ -26,6 +27,7 @@ PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/baseline.py
 PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/evidence.py
 PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/contract_simulation.py
 PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/contract_simulation_r3.py
+PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/contract_simulation_r4.py
 ```
 
 The retrieved pages live in the git-ignored `data/s0_net_debt_blockers/raw/`. A reviewer without them can re-fetch with `fetch.py`. Any page that changed since retrieval fails the SHA-256 check rather than producing a different result.
@@ -337,6 +339,28 @@ The 17 synthetic cases, covering both point-in-time modes, all behave as the RFC
 - **Controls.** CURRENT reproduces the real engine on all 247 rows per layout. Every synthetic RESEARCH_AS_OF state agrees with the engine's own net-debt resolution; operational states have no engine path.
 - Revision 2's 17 cases keep their outcomes.
 
+### 7.4 Revision 4: final resolution is the engine's own (part F; UNIMPLEMENTED)
+
+**The mismatch.** The owner reproduced it: the real engine refuses a visible FACT NET_DEBT of NaN as NON_NUMERIC, while Revision 3's CURRENT and FULL models reported it as RESOLVED. Revision 3 also:
+- reported RESOLVED for +inf, −inf, None, strings, bool and tuples;
+- crashed on a mapping value;
+- resolved two NaN claims that the engine treats as a VALUE_CONFLICT.
+
+**The correction:**
+- Surviving candidates go to the engine's own `_resolve_group` in the repository's read order, so conflict precedence, numeric validation and representative selection are the engine's. They are not re-modelled.
+- Out-of-scope producers stay exempt from C1 and N1b and keep every existing engine check.
+- A candidate whose value fails the engine's numeric check is never removed by C1. It is retained, with its C1 finding recorded, so no invalid claim is discarded while another value is substituted.
+- Reads keep the shared point-in-time revision resolver; no new preference among independent claims is introduced.
+- Explicit overrides keep their validation: a non-finite override is rejected.
+
+**Controls** (every mismatch fails the run; none occurred):
+- CURRENT equals the engine in reason and resolved value on V01–V22, on all earlier synthetic RESEARCH_AS_OF states, and on all 741 real rows.
+- FULL equals the engine whenever every candidate is out of scope.
+
+**Real data.** The counts and attribution are identical to Revision 3 in every layout: CURRENT 22/198/27, N1′ + C1 19/206/22, and the full contract 19/220/8 in one run. The real stores hold no non-numeric NET_DEBT.
+
+**One owner-visible consequence remains** (RFC §9 decision 6). C1 can exclude a candidate that has a finite value but fails the contract. That removes a disagreement the engine reports today: V21, and UNH's 3 rows under N1′ + C1 without the guard.
+
 ## 8. Decisions needed (none is taken here)
 
 1. **ND1:** the five decisions in RFC Revision 3 §9:
@@ -344,7 +368,8 @@ The 17 synthetic cases, covering both point-in-time modes, all behave as the RFC
    - C1's input contract, with the binding choice kept separate (the verified document reference, or a typed accession field);
    - the N1b guard with Revision 3's precedence, or no guard;
    - P0 as a repair (implementation pending), and whether N2 is authorized;
-   - confirming that out-of-scope producers and overrides stay unchanged.
+   - confirming that out-of-scope producers and overrides stay unchanged;
+   - whether a C1-excluded candidate with a finite value should still count toward value-conflict detection (decision 6).
 
    This is the recommended next slice. It unblocks nothing; it removes results that rest on R1-only figures and stale derivations.
 2. **Debt definition (ND2):**
@@ -391,3 +416,15 @@ Revision 2's text is at `9d006a0`. Its script and output (`contract_simulation.p
 4. **Layout independence** is claimed only for the tested evidence that is persisted. C09 is kept as an explicit limitation until N2.
 5. **Same-filing agreement** is described as a consistency check, not independent corroboration.
 6. **Real-data counts were re-measured, not assumed.** They are identical to Revision 2's (19/220/8 for the full contract in every layout).
+
+## 12. Revision 4 changes (owner review of Revision 3, 2026-10-12 UTC)
+
+Revision 3's text is at `ff40a99`. Its script and output (`contract_simulation_r3.py` / `.json`) are unchanged. Part F is appended.
+
+1. **Final resolution uses the engine's own `_resolve_group`.** This corrects the NaN mismatch, and the other invalid-value and representative cases, for both CURRENT and FULL.
+2. **Out-of-scope producers keep every existing engine check.** They remain exempt from C1 and N1b.
+3. **C1 never removes an invalid-valued candidate.** The engine's checks decide, so nothing is substituted.
+4. **Reads keep the shared point-in-time revision resolver.** No new preference among independent claims; explicit overrides keep their validation.
+5. **Engine controls now compare refusal reasons and resolved values.** They cover synthetic and real rows, and any mismatch fails the diagnostic.
+6. **Real-data counts re-measured:** unchanged.
+7. **New decision 6:** whether C1 exclusion of a finite-valued candidate may remove a disagreement.
