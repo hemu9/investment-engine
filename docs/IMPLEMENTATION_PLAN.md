@@ -523,6 +523,16 @@ The final `master` after the batch (`9307acf`) has exactly the tested tree, so t
 - one interaction the RFC did not discuss (which agreeing claim the engines cite);
 - the comparison with the pinned baseline (`ebce582`) on #24's DEVELOPMENT data.
 
+**Owner decisions and clarifications (2026-10-11; branch work on #26, not merged).** Recorded as given; the RFC's proposal and its approval record are not rewritten.
+- #25 and #26 stay draft and unmerged. Stage 2 remains unauthorized for implementation.
+- **Representative selection:** the existing id-based selector is retained for this stage-1, `SHADOW_ONLY` slice. The documented citation changes and three availability shifts are accepted as consequences of the approved id change. No earliest-public, latest-public or source-quality preference is introduced, and the limitation is retained.
+- **D6 clarification:** fail-closed discovery also governs selection of the prior comparable period's end. A potentially eligible candidate without usable identity cannot disappear before that end is chosen.
+- **T5 clarification:** input identities must have been recorded no later than the TTM observation's own `recorded_at`.
+- **D4 clarification:** governed observations use the engine-resolved period identity exclusively. The caller's lookup is never invoked for them.
+- **Correction:** the TTM refusal and the citation and timing changes are distinct observed effects. A 2026-10-10 summary had called the TTM refusal the only real behaviour change.
+
+The repairs, their regressions and the comparison after them are in `docs/ANNUAL_PERIOD_STAGE1_IMPLEMENTATION.md` §7–§8. No additional persisted schema, currency policy, instant normalization, restatement continuity or `ENGINE_SPEC.md` edit is authorized, and the S0 gate is not passed.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
