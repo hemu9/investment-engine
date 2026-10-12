@@ -430,7 +430,8 @@ class NoMutationTests(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Owner review of #32 (2026-10-12): regressions reproducing each reported gap, added before the repair.
+# Owner review of #32 (2026-10-12): regressions reproducing each reported gap. Added before the repair as
+# expected failures (271b067); they pass with it.
 # ---------------------------------------------------------------------------------------------------------------
 
 NET_DEBT_EVIDENCE = "net debt evidence: "
@@ -457,7 +458,6 @@ class ReviewGap2OtherInputRefusalTests(unittest.TestCase):
     """Gap 2: the net-debt evidence explanation is kept in every stored outcome, including a refusal another input
     causes. The primary blocker and the gap status are unchanged."""
 
-    @unittest.expectedFailure
     def test_g2_a_revenue_conflict_keeps_the_comparison_only_exclusion_reason(self) -> None:
         # Valid net debt 600 plus a comparison-only 600 (INPUT_NOT_FACT); a revenue conflict blocks the evaluation.
         store = Store()
@@ -471,7 +471,6 @@ class ReviewGap2OtherInputRefusalTests(unittest.TestCase):
         self.assertTrue(gap.uncertainty.notes.startswith("blocked: independent FACT observations for metric_id='REVENUE'"))
         self.assertIn(excluded.observation_id, gap.evidence)
 
-    @unittest.expectedFailure
     def test_g2_b_a_missing_price_keeps_the_comparison_only_exclusion_reason(self) -> None:
         store = Store()
         store.r2()
@@ -481,7 +480,6 @@ class ReviewGap2OtherInputRefusalTests(unittest.TestCase):
                  NET_DEBT_EVIDENCE, _exclusion(excluded, 600.0, "INPUT_NOT_FACT"))
         self.assertIn(excluded.observation_id, gap.evidence)
 
-    @unittest.expectedFailure
     def test_g2_c_a_blocked_net_debt_input_that_is_not_the_primary_blocker_keeps_its_exclusion_reason(self) -> None:
         # Net debt is itself refused (NET_DEBT_NOT_REVALIDATED), but the revenue conflict takes precedence.
         store = Store()
@@ -492,7 +490,6 @@ class ReviewGap2OtherInputRefusalTests(unittest.TestCase):
                  "blocked: independent FACT observations for metric_id='REVENUE' disagree",
                  NET_DEBT_EVIDENCE, _exclusion(excluded, 600.0, "INPUT_NOT_FACT"))
 
-    @unittest.expectedFailure
     def test_g2_d_a_net_debt_conflict_outside_the_contracts_refusals_keeps_the_guard_note(self) -> None:
         # Net debt is the primary blocker through the engine's own comparison (a validated 600 and an out-of-scope
         # FACT 650 disagree); the guard's numerical-equality note was lost.
@@ -523,7 +520,6 @@ class ReviewGap3ScopedReadConsumerTests(unittest.TestCase):
     """Gap 3 (consumer, RESEARCH_AS_OF): document and component reads are scoped to the relevant whole lineages
     before the shared resolver runs. An unrelated tie cannot abort valuation; a tie inside the scope still raises."""
 
-    @unittest.expectedFailure
     def test_g3_an_unrelated_document_revision_tie_does_not_abort_valuation(self) -> None:
         store = Store()
         store.r2()
@@ -533,7 +529,6 @@ class ReviewGap3ScopedReadConsumerTests(unittest.TestCase):
                 ingested_at=REC, recorded_at=REC))
         _resolved(self, store.evaluate(), 600.0)
 
-    @unittest.expectedFailure
     def test_g3_a_component_tie_at_another_period_does_not_abort_valuation(self) -> None:
         store = Store()
         store.r2()

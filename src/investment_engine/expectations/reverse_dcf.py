@@ -947,7 +947,9 @@ def _incoherence_note(metric_id: str, period_end: dt.datetime, latest: dt.dateti
 # Net debt: consumer validation (C1), comparison-only claims (decision 6) and the unreconciled-total guard (N1b).
 # Owner authorization 2026-10-12: docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md §3.0-§3.5 and §11. Every
 # read uses RESEARCH_AS_OF(as_of), the reverse DCF's semantics, through the repositories' shared point-in-time
-# resolver, for observations and documents alike. Nothing stored is modified, and no preference among independent
+# resolver, for observations and documents alike. Each component and document read is scoped to the relevant whole
+# lineages before that resolver runs (owner review of #32, 2026-10-12), so a revision tie outside the evaluation's
+# scope cannot abort it, and one inside it still raises. Nothing stored is modified, and no preference among independent
 # claims is added: disagreement is detected with `_values_conflict`, and the value is resolved with
 # `_resolve_group`, exactly as for every other input.
 # ---------------------------------------------------------------------------------------------------------------
@@ -986,7 +988,12 @@ class _NetDebtResolution:
     candidate_ids: tuple[str, ...]
     # Comparison-only claims, in every outcome: kept in the evaluation's evidence even when the value resolves.
     comparison_only_ids: tuple[str, ...] = ()
+    # The net-debt evidence explanation (comparison-only claims and their exclusion reasons, retained candidates,
+    # guard findings and notes), in every outcome that examined the period's candidates. The evaluation records it
+    # whichever input blocks (owner review of #32, 2026-10-12).
     evidence_note: str = ""
+    # True when `note` already includes `evidence_note`: a refusal decided by the net-debt contract.
+    note_carries_evidence: bool = False
 
     def as_tuple(self) -> tuple[Optional[MetricObservation], Optional[_ResolutionReason], str, tuple[str, ...]]:
         return self.observation, self.reason, self.note, self.candidate_ids
@@ -994,7 +1001,9 @@ class _NetDebtResolution:
 
 class _NetDebtView:
     """One evaluation's read-only view of a company's balance-sheet evidence at one period-end, under
-    RESEARCH_AS_OF(as_of) for observations and documents alike."""
+    RESEARCH_AS_OF(as_of) for observations and documents alike. Each read is scoped to the relevant whole lineages
+    before revision resolution: the company's component lineages at this period-end, and the lineage of each
+    document an input is bound to."""
 
     def __init__(
         self, metric_observations: MetricObservationRepository, documents: Optional[SourceDocumentRepository],
@@ -1006,16 +1015,15 @@ class _NetDebtView:
         self.as_of = as_of
         self.period_end = period_end
         self._by_metric: dict[str, tuple[MetricObservation, ...]] = {}
-        self._visible_document_ids: Optional[frozenset[str]] = None
+        self._current_document_version: dict[str, Optional[str]] = {}
 
     def get(self, observation_id: str) -> Optional[MetricObservation]:
         return self._metric_observations.get(observation_id)
 
     def visible(self, metric_id: str) -> tuple[MetricObservation, ...]:
         if metric_id not in self._by_metric:
-            self._by_metric[metric_id] = tuple(
-                o for o in self._metric_observations.research_as_of(metric_id, self.company_id, self.as_of)
-                if o.effective_at == self.period_end
+            self._by_metric[metric_id] = self._metric_observations.research_as_of_at_period(
+                metric_id, self.company_id, self.as_of, effective_at=self.period_end,
             )
         return self._by_metric[metric_id]
 
@@ -1029,9 +1037,12 @@ class _NetDebtView:
         document = self._documents.get_version(observation.source_id)
         if document is None or document.source_type != SEC_XBRL_FILING_SOURCE_TYPE:
             return None
-        if self._visible_document_ids is None:
-            self._visible_document_ids = frozenset(d.document_version_id for d in self._documents.research_as_of(self.as_of))
-        return observation.source_id if observation.source_id in self._visible_document_ids else None
+        # Visible means: this version is its own lineage's current version (only that lineage is resolved).
+        lineage = document.source_id
+        if lineage not in self._current_document_version:
+            current = self._documents.research_as_of_lineage(lineage, self.as_of)
+            self._current_document_version[lineage] = current.document_version_id if current is not None else None
+        return observation.source_id if self._current_document_version[lineage] == observation.source_id else None
 
     def eligible(self, observation: MetricObservation) -> bool:
         """Eligible component evidence (C1): a FACT of this company and period, finite, bound to a visible SEC
@@ -1237,7 +1248,8 @@ def _resolve_net_debt(
 
     def blocked(reason: _ResolutionReason, text: str) -> _NetDebtResolution:
         return _NetDebtResolution(None, reason, f"{text}{suffix} [{reason.value}]", all_ids,
-                                  comparison_only_ids=comparison_only_ids)
+                                  comparison_only_ids=comparison_only_ids, evidence_note=details,
+                                  note_carries_evidence=True)
 
     if _values_conflict([o.reported_value for o in group]):
         return blocked(
@@ -1522,8 +1534,14 @@ class ReverseDCFEngine:
         evidence_so_far = tuple(sorted(evidence_ids))
 
         if blocking_entry is not None:
-            _name, _reason, note, _ids = blocking_entry
+            blocking_name, _reason, note, _ids = blocking_entry
             gap_status = GapStatus.CONFLICTING_EVIDENCE if conflict_entry is not None else GapStatus.INSUFFICIENT_EVIDENCE
+            blocked_notes = f"blocked: {note}"
+            if (net_debt_resolution is not None and net_debt_resolution.evidence_note
+                    and not (blocking_name == "net_debt" and net_debt_resolution.note_carries_evidence)):
+                # The net-debt evidence explanation is kept whichever input blocks (owner review of #32,
+                # 2026-10-12); the primary blocker and the gap status are unchanged.
+                blocked_notes = f"{blocked_notes} | net debt evidence: {net_debt_resolution.evidence_note}"
             if assumptions.market_price_override is not None:
                 blocked_market_price = assumptions.market_price_override
             elif price_obs is not None:
@@ -1536,7 +1554,7 @@ class ReverseDCFEngine:
                 market_price=blocked_market_price,
                 market_price_source_id=price_obs.observation_id if price_obs else None,
                 evidence=evidence_so_far,
-                uncertainty=SolverDiagnostics(False, 0, None, None, None, f"blocked: {note}"),
+                uncertainty=SolverDiagnostics(False, 0, None, None, None, blocked_notes),
             )
 
         base_revenue = assumptions.revenue_override if assumptions.revenue_override is not None else revenue_obs.reported_value

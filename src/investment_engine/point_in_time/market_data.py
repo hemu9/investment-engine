@@ -557,11 +557,19 @@ def metric_observations_from_xbrl_facts(
     one ingested now.
 
     P0 (a repair of this documented contract, owner authorization
-    2026-10-12):
-    - Each accession and date this run touches is derived from the current
-      evidence plus the eligible components already stored for the same
-      company, filing document and date. They are read under
-      OPERATIONAL_REPLAY_AS_OF at this run's `recorded_at`.
+    2026-10-12; repaired after the owner's review of #32 the same day):
+    - Each accession and date this run touches is derived from the
+      eligible observations among the current responses (new, or reused
+      through the replay path) and the components already stored for the
+      same company, filing document and date. Stored components and filing
+      documents are read under OPERATIONAL_REPLAY_AS_OF at this run's
+      `recorded_at`, each read scoped to the relevant whole lineages before
+      revision resolution.
+    - Eligibility applies to every such observation alike: a FACT of this
+      company and date, with a finite value, bound to the accession's
+      filing document, and visible at this run. That document must be a
+      visible SEC filing document, or the date is refused. An excluded
+      observation is named in a skip with its reason and is never used.
     - An existing NET_DEBT id is a replay only if it is the same derivation:
       same inputs and same value. Otherwise nothing is written, a skip
       records it, and the stored observation is left unchanged; the reverse
@@ -1168,7 +1176,8 @@ def metric_observations_from_xbrl_facts(
     # --- NET_DEBT: DERIVED from a complete component representation (S0b-5; N1′ and P0, owner authorization
     # 2026-10-12, RFC docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md §11) ---
     # Current evidence: every component fact in this run's responses, by (accession, balance-sheet date). A
-    # component recorded by an earlier run under the same fact id counts exactly like one ingested now.
+    # component recorded by an earlier run under the same fact id is reused through the replay path. Like every
+    # other observation, a new or reused one is evidence only if it passes P0's eligibility checks below.
     by_key: dict[tuple[str, str], dict[str, MetricObservation]] = {}
     for concept_pair, component_metric_id in DEBT_COMPONENT_METRIC_IDS.items():
         for fact in _facts_for(concept_pair):
@@ -1186,25 +1195,61 @@ def metric_observations_from_xbrl_facts(
         skipped.append(f"NET_DEBT: no derivation attempted -- no usable debt or cash instant fact for CIK {cik}")
 
     # P0: the derivation depends on what is recorded, never on which run happened to see each component first.
-    # Each (accession, date) this run touches is evaluated on the current evidence PLUS the eligible components
-    # already stored for the same company, filing document and date. Stored components and filing documents are
-    # read under OPERATIONAL_REPLAY_AS_OF at this run's own `recorded_at`: the producer acts at system time, so it
-    # sees exactly what the system has recorded by then. Eligible means a FACT of this company and date, with a
-    # finite value, bound by `source_id` to the filing document this producer creates for the accession (reference
-    # identity; nothing is parsed), and that document must be a visible SEC filing document. Absence is never
-    # evidence: a component that is not stored can only prevent a derivation.
-    visible_document_ids = {d.document_version_id for d in documents.operational_replay_as_of(recorded_at)}
-    stored_components: dict[str, tuple[MetricObservation, ...]] = {}
+    # Each (accession, date) this run touches is evaluated on the eligible observations among:
+    # - the current responses, new or reused through the replay path;
+    # - the components already stored for the same company, filing document and date.
+    # The producer acts at system time, so it sees exactly what the system has recorded by then: stored components
+    # and filing documents are read under OPERATIONAL_REPLAY_AS_OF at this run's own `recorded_at`. Each read is
+    # scoped to the relevant whole lineages BEFORE the shared resolver runs (owner review of #32, 2026-10-12): one
+    # filing document's lineage, and this company's component lineages at one balance-sheet date. A revision tie
+    # elsewhere cannot block the run; a tie inside that scope still raises.
+    # Eligibility applies to current and stored observations alike: a FACT of this company and date, with a
+    # finite value, bound by `source_id` to the filing document this producer creates for the accession
+    # (reference identity; nothing is parsed), and visible at this run; that document must be a visible SEC
+    # filing document. An excluded observation is named with its reason in a skip and is never used. Absence is
+    # never evidence: a component that is not eligible can only prevent a derivation.
+    stored_components: dict[tuple[str, dt.datetime], tuple[MetricObservation, ...]] = {}
 
-    def _stored_component_observations(metric_id: str) -> tuple[MetricObservation, ...]:
-        if metric_id not in stored_components:
-            stored_components[metric_id] = metric_observations.operational_replay_as_of(metric_id, company_id, recorded_at)
-        return stored_components[metric_id]
+    def _stored_components_at(metric_id: str, effective_at: dt.datetime) -> tuple[MetricObservation, ...]:
+        if (metric_id, effective_at) not in stored_components:
+            stored_components[(metric_id, effective_at)] = metric_observations.operational_replay_as_of_at_period(
+                metric_id, company_id, recorded_at, effective_at=effective_at,
+            )
+        return stored_components[(metric_id, effective_at)]
+
+    def _filing_document_exclusion(filing_document_id: str) -> Optional[str]:
+        document = documents.get_version(filing_document_id)
+        if document is None:
+            return "FILING_DOCUMENT_MISSING"
+        if document.source_type != SEC_XBRL_FILING_SOURCE_TYPE:
+            return "FILING_DOCUMENT_NOT_SEC"
+        current = documents.operational_replay_as_of_lineage(document.source_id, recorded_at)
+        if current is None or current.document_version_id != filing_document_id:
+            return "FILING_DOCUMENT_NOT_VISIBLE_AT_THIS_RUN"
+        return None
+
+    def _component_exclusion(
+        metric_id: str, observation: MetricObservation, filing_document_id: str, effective_at: dt.datetime,
+    ) -> Optional[str]:
+        if observation.category is not MetricValueCategory.FACT:
+            return "NOT_A_FACT"
+        if observation.company_id != company_id:
+            return "OTHER_COMPANY"
+        if observation.source_id != filing_document_id:
+            return "NOT_BOUND_TO_THIS_FILING_DOCUMENT"
+        if observation.effective_at != effective_at:
+            return "OTHER_BALANCE_SHEET_DATE"
+        if not is_finite_number(observation.reported_value):
+            return "NON_FINITE_VALUE"
+        if all(o.observation_id != observation.observation_id for o in _stored_components_at(metric_id, effective_at)):
+            return "NOT_VISIBLE_AT_THIS_RUN"  # recorded after this run, or no longer its lineage's current version
+        return None
 
     cash_only: list[tuple[str, str]] = []
     derived_formulas: list[str] = []
     for key in sorted(by_key):
         accn, end = key
+        effective_at = _period_effective_at(end)
         net_debt_id = f"XBRL-{cik}-NET_DEBT-{accn}-{end}"
         existing = metric_observations.get(net_debt_id)
 
@@ -1216,29 +1261,46 @@ def metric_observations_from_xbrl_facts(
                     f"(accn {_accn!r}); it is left unchanged, and its use is governed by consumer validation (C1)"
                 )
 
-        evidence: dict[str, dict[str, MetricObservation]] = {}
-        for metric_id, obs in by_key[key].items():
-            evidence.setdefault(metric_id, {})[obs.observation_id] = obs
         filing_document_id = f"SEC-XBRL-FILING-{accn}"
-        filing_document = documents.get_version(filing_document_id)
-        if (filing_document is not None and filing_document.source_type == SEC_XBRL_FILING_SOURCE_TYPE
-                and filing_document_id in visible_document_ids):
-            effective_at = _period_effective_at(end)
-            for metric_id in sorted(COMPONENT_METRIC_IDS):
-                for stored in _stored_component_observations(metric_id):
-                    if (stored.category is MetricValueCategory.FACT and stored.company_id == company_id
-                            and stored.source_id == filing_document_id and stored.effective_at == effective_at
-                            and is_finite_number(stored.reported_value)):
-                        evidence.setdefault(metric_id, {})[stored.observation_id] = stored
+        document_exclusion = _filing_document_exclusion(filing_document_id)
+        if document_exclusion is not None:
+            _refuse(
+                f"{filing_document_id!r} is not a visible SEC filing document at this run ({document_exclusion}); no "
+                "component bound to it is evidence, so no net debt is derived"
+            )
+            continue
+        # Every observation this key touches: the current responses (new or reused) and the stored components bound
+        # to this filing document at this date. Each one is evidence only if it is eligible.
+        touched: dict[str, dict[str, MetricObservation]] = {}
+        for metric_id, obs in by_key[key].items():
+            touched.setdefault(metric_id, {})[obs.observation_id] = obs
+        for metric_id in sorted(COMPONENT_METRIC_IDS):
+            for stored in _stored_components_at(metric_id, effective_at):
+                if stored.source_id == filing_document_id:
+                    touched.setdefault(metric_id, {})[stored.observation_id] = stored
+        evidence: dict[str, dict[str, MetricObservation]] = {}
+        excluded: list[str] = []
+        for metric_id in sorted(touched):
+            for observation_id, obs in sorted(touched[metric_id].items()):
+                exclusion = _component_exclusion(metric_id, obs, filing_document_id, effective_at)
+                if exclusion is None:
+                    evidence.setdefault(metric_id, {})[observation_id] = obs
+                else:
+                    excluded.append(f"{observation_id} ({metric_id}: {exclusion})")
+        if excluded:
+            skipped.append(
+                f"NET_DEBT: period {end!r} (accn {accn!r}) -- excluded from the evidence set by P0 eligibility, never "
+                f"used and never assumed to be zero: {'; '.join(excluded)}"
+            )
 
-        debt_reported = sorted(m for m in evidence if m not in _CASH_PRIORITY)
-        if not debt_reported:
+        if all(m in _CASH_PRIORITY for m in touched):
             cash_only.append(key)
             if existing is not None:
                 _refuse("no debt concept in the evidence set")
             continue
-        inconsistent = sorted(m for m, observed in evidence.items()
-                              if any(o.observation_id in inconsistent_ids for o in observed.values()))
+        # S0b-5's within-run inconsistent-duplicate refusal is unchanged: the current response contradicts a stored
+        # fact of the same id, whether or not that stored fact is eligible.
+        inconsistent = sorted(m for m, obs in by_key[key].items() if obs.observation_id in inconsistent_ids)
         if inconsistent:
             _refuse(
                 f"inconsistent duplicate component(s) {inconsistent}; the filing's debt and cash relationships cannot "
@@ -1252,11 +1314,14 @@ def metric_observations_from_xbrl_facts(
                 "components); no value is chosen, so no net debt is derived"
             )
             continue
+        debt_reported = sorted(m for m in evidence if m not in _CASH_PRIORITY)
         chosen = {m: sorted(observed.values(), key=lambda o: o.observation_id)[0] for m, observed in evidence.items()}
         assessment = assess_component_values({m: o.reported_value for m, o in chosen.items()})
         totals = dict(assessment.complete)
         checks = list(assessment.cross_checks)
-        if assessment.outcome is RepresentationOutcome.NO_COMPLETE_REPRESENTATION:
+        if assessment.outcome in (
+            RepresentationOutcome.NO_DEBT_COMPONENT, RepresentationOutcome.NO_COMPLETE_REPRESENTATION,
+        ):
             _refuse(
                 f"no complete debt representation (reported: {debt_reported}); a missing debt component is never "
                 "assumed to be zero"

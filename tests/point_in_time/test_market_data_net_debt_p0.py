@@ -162,7 +162,8 @@ class P0EvidenceSetTests(unittest.TestCase):
 
     def test_p10_a_stored_component_on_a_document_that_is_not_an_sec_filing_is_never_evidence(self) -> None:
         # The filing document id this producer uses already exists, but as another source type. The producer
-        # binds its own facts to it as today, yet P0 never takes stored components from a non-SEC document.
+        # binds its own facts to it as today, yet P0 takes no evidence from a non-SEC document: neither the stored
+        # component nor the current responses (owner review of #32: eligibility applies to the whole evidence set).
         from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
         bundle = new_engine_bundle()
         bundle["documents"].add(make_document(
@@ -175,7 +176,8 @@ class P0EvidenceSetTests(unittest.TestCase):
         result, net_debt, _ = _run(_concepts(LongTermDebtNoncurrent=700, CashAndCashEquivalentsAtCarryingValue=200),
                                    bundle=bundle, recorded_at=utc(2026, 9, 2))
         self.assertEqual(net_debt, [])
-        self.assertTrue(any("no complete debt representation" in s for s in result.skipped), result.skipped)
+        self.assertTrue(any("not a visible SEC filing document" in s and "FILING_DOCUMENT_NOT_SEC" in s
+                            for s in result.skipped), result.skipped)
 
     def test_p11_c09_a_later_inconsistent_value_is_never_stored_and_remains_a_known_limitation(self) -> None:
         # C09 (N2 deferred and unapproved): the producer refuses the period in the run that sees 750, but never
@@ -203,7 +205,8 @@ class P0EvidenceSetTests(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------------------------------------------
-# Owner review of #32 (2026-10-12): regressions reproducing each reported gap, added before the repair.
+# Owner review of #32 (2026-10-12): regressions reproducing each reported gap. Added before the repair as
+# expected failures (271b067); they pass with it.
 # ---------------------------------------------------------------------------------------------------------------
 
 DEBT_CURRENT_FACT_ID = f"XBRL-8888-DEBT_CURRENT-{ACCN}-INSTANT-{END}"
@@ -241,7 +244,6 @@ class ReviewGap1EligibilityTests(unittest.TestCase):
     the replay path, pass the same company, filing-binding, source-type, period, finite-value and
     operational-visibility checks as stored components. Instant FACT ingestion and stored records are unchanged."""
 
-    @unittest.expectedFailure
     def test_g1_a_a_future_record_repeated_in_the_current_response_is_excluded(self) -> None:
         # Cash recorded 2026-09-01; DebtCurrent recorded 2026-09-03; a 2026-09-02 run REPEATS DebtCurrent alongside
         # new noncurrent debt. The repeated fact reuses the 09-03 record, which a 09-02 run cannot yet see.
@@ -268,7 +270,6 @@ class ReviewGap1EligibilityTests(unittest.TestCase):
         self.assertEqual(net_debt.reported_value, 600.0)
         self.assertIn(DEBT_CURRENT_FACT_ID, net_debt.derivation.input_observation_ids)
 
-    @unittest.expectedFailure
     def test_g1_b_current_components_on_a_non_sec_filing_document_derive_nothing(self) -> None:
         # A pre-existing PRESS_RELEASE document under the expected filing-document id; every R2 component is
         # supplied in the current response.
@@ -286,7 +287,6 @@ class ReviewGap1EligibilityTests(unittest.TestCase):
         # Instant FACT ingestion itself is unchanged: the components are stored as before.
         self.assertEqual([o.reported_value for o in _visible(bundle, "LONG_TERM_DEBT_NONCURRENT")], [700.0])
 
-    @unittest.expectedFailure
     def test_g1_b_current_components_on_a_superseded_filing_document_version_derive_nothing(self) -> None:
         # The filing-document version the producer binds to is no longer its lineage's current version at this run.
         from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
@@ -298,7 +298,6 @@ class ReviewGap1EligibilityTests(unittest.TestCase):
         self.assertEqual(net_debt, [])
         self.assertTrue(any("FILING_DOCUMENT_NOT_VISIBLE_AT_THIS_RUN" in s for s in result.skipped), result.skipped)
 
-    @unittest.expectedFailure
     def test_g1_c_non_finite_current_components_are_excluded(self) -> None:
         for value in (float("inf"), float("-inf"), float("nan")):
             with self.subTest(value=value):
@@ -310,7 +309,30 @@ class ReviewGap1EligibilityTests(unittest.TestCase):
                 self.assertTrue(any("no complete debt representation" in s for s in result.skipped), result.skipped)
                 self.assertEqual(len(_visible(bundle, "LONG_TERM_DEBT_NONCURRENT")), 1)  # still ingested, as before
 
-    @unittest.expectedFailure
+    def test_g1_c_a_non_finite_stored_component_of_the_filing_is_named_with_its_reason(self) -> None:
+        from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
+        bundle = new_engine_bundle()
+        _sec_document(bundle)
+        bundle["metric_observations"].add(make_fact_observation(
+            "DC-NAN", "DEBT_CURRENT", COMPANY, float("nan"), effective_at=utc(2025, 12, 31),
+            publicly_available_at=utc(2026, 2, 20, 21), ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1),
+            source_id=FILING_DOCUMENT_ID))
+        result, net_debt, _ = _run(_concepts(LongTermDebtNoncurrent=700, CashAndCashEquivalentsAtCarryingValue=200),
+                                   bundle=bundle, recorded_at=utc(2026, 9, 2))
+        self.assertEqual(net_debt, [])
+        self.assertTrue(any("DC-NAN (DEBT_CURRENT: NON_FINITE_VALUE)" in s for s in result.skipped), result.skipped)
+
+    def test_g1_control_an_inconsistent_duplicate_still_blocks_when_the_stored_fact_is_not_eligible(self) -> None:
+        # S0b-5's within-run refusal is unchanged: the 09-02 response's DebtCurrent (150) contradicts the stored fact
+        # of the same id (100, recorded 09-03). That stored fact is not visible at 09-02, but the contradiction still
+        # blocks the date although R3 is complete in the current response.
+        _, _, bundle = _run(_concepts(CashAndCashEquivalentsAtCarryingValue=200), recorded_at=utc(2026, 9, 1))
+        _run(_concepts(DebtCurrent=100), bundle=bundle, recorded_at=utc(2026, 9, 3))
+        late, net_debt, _ = _run(_concepts(DebtCurrent=150, LongTermDebtNoncurrent=700, LongTermDebtCurrent=60,
+                                           ShortTermBorrowings=40), bundle=bundle, recorded_at=utc(2026, 9, 2))
+        self.assertEqual(net_debt, [])
+        self.assertTrue(any("inconsistent duplicate component(s) ['DEBT_CURRENT']" in s for s in late.skipped), late.skipped)
+
     def test_g1_d_each_check_applies_to_an_observation_reused_through_the_replay_path(self) -> None:
         # An observation already stored under the producer's own fact id is reused when the current response repeats
         # the fact with the same value. It is evidence only if it passes the same checks as any stored component.
@@ -324,7 +346,20 @@ class ReviewGap1EligibilityTests(unittest.TestCase):
                     source_id=source_id))
             return add
 
+        def derived_under_the_producer_id(bundle) -> None:
+            bundle["documents"].add(make_document("MANUAL-DOC", "manual record", publicly_available_at=utc(2026, 2, 20, 21),
+                                                  ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1)))
+            bundle["metric_observations"].add(make_fact_observation(
+                "BASE", "SYNTH_BASE_INPUT", COMPANY, 1.0, effective_at=utc(2025, 12, 31),
+                publicly_available_at=utc(2026, 2, 20, 21), ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1),
+                source_id="MANUAL-DOC"))
+            bundle["metric_observations"].add(make_derived_observation(
+                DEBT_CURRENT_FACT_ID, "DEBT_CURRENT", COMPANY, 100.0, effective_at=utc(2025, 12, 31),
+                publicly_available_at=utc(2026, 2, 20, 21), ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1),
+                input_observation_ids=("BASE",)))
+
         cases = {
+            "NOT_A_FACT": derived_under_the_producer_id,
             "OTHER_COMPANY": stored_under_the_producer_id(company="OTHERCO"),
             "NOT_BOUND_TO_THIS_FILING_DOCUMENT": stored_under_the_producer_id(source_id=OTHER_FILING_DOCUMENT_ID),
             "OTHER_BALANCE_SHEET_DATE": stored_under_the_producer_id(end=utc(2024, 12, 31)),
@@ -359,7 +394,6 @@ class ReviewGap3ScopedReadProducerTests(unittest.TestCase):
     """Gap 3 (producer, OPERATIONAL_REPLAY_AS_OF): reads are scoped to the relevant whole lineages before the shared
     resolver runs. An unrelated tie cannot abort ingestion; a tie inside the relevant scope still raises."""
 
-    @unittest.expectedFailure
     def test_g3_an_unrelated_document_revision_tie_does_not_abort_ingestion(self) -> None:
         from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
         bundle = new_engine_bundle()
@@ -368,7 +402,6 @@ class ReviewGap3ScopedReadProducerTests(unittest.TestCase):
                                  bundle=bundle, recorded_at=utc(2026, 9, 1))
         self.assertEqual(net_debt.reported_value, 600.0)
 
-    @unittest.expectedFailure
     def test_g3_an_irrelevant_period_component_tie_does_not_abort_ingestion(self) -> None:
         from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
         bundle = new_engine_bundle()
