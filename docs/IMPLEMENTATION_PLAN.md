@@ -501,7 +501,7 @@ The test results belong to that completed run: the full suite on the combined co
 
 The final `master` after the batch (`9307acf`) has exactly the tested tree, so the suite was not repeated. The suite reads the untracked, git-ignored `data/` directory, which a fresh worktree does not contain. `methodology_v2.4` remains the recorded active version (Q6 open), TTM valuation remains disabled, S0b-3 remains pending Q1, and S0c, S0d and S1–S8 remain gated.
 
-### 10.7 Annual-period recognition in 52/53-week fiscal calendars (owner approval 2026-10-10)
+### 10.7 Annual-period recognition in 52/53-week fiscal calendars (owner approval 2026-10-10; stage 1 merged 2026-10-12)
 
 **Authorization, as given.** On 2026-10-10 the owner approved the joint contract D1–D10 of `docs/METHOD_CHANGE_RFC_ANNUAL_PERIOD_RECOGNITION_52_53_WEEK.md`, Revision 6 at `aa431bc` (draft PR #25). The explicit decisions are recorded in the RFC's §17:
 - **D2:** the numeric-token wrapper, the covered-fact value refusals, canonical fact chunks and variant-distinct observation ids.
@@ -511,20 +511,20 @@ The final `master` after the batch (`9307acf`) has exactly the tested tree, so t
 - **The remaining contract and its sequencing,** as written.
 
 **Status.**
-- **Stage 1** (D2–D7, with today's 364–366-day annual classifier unchanged): **authorized for implementation, not implemented.** It is to be built as one slice on a branch stacked on PR #25.
+- **Stage 1** (D2–D7, with today's 364–366-day annual classifier unchanged): authorized for implementation on 2026-10-10, and **merged to `master` on 2026-10-12** in PR #26 (merge record below). All its outputs remain `SHADOW_ONLY`.
 - **Stage 2** (D1's 363- and 370-day annual recognition, and D9's revision of the two tests that pin 363 days as OTHER): **approved in design only.** It is not implemented or activated, and this authorization does not cover it.
 - The approval does not establish that any implementation is correct, and **the S0 gate is not passed.**
 
 **Not authorized:** a general provenance framework, currency conversion, instant normalization, restatement continuity, or any `ENGINE_SPEC.md` edit. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. TTM valuation stays disabled. S0c, S0d and S1–S8 stay gated.
 
-**Stage-1 implementation (branch work, not merged).** Stage 1 is implemented on `data/annual-period-stage1-period-identity`, in a draft PR stacked on #25. Until that PR merges, stage 1 is not implemented on `master`. `docs/ANNUAL_PERIOD_STAGE1_IMPLEMENTATION.md` records:
+**Stage-1 implementation (merged 2026-10-12).** Stage 1 was built on `data/annual-period-stage1-period-identity` (PR #26, stacked on #25) and is now on `master`. `docs/ANNUAL_PERIOD_STAGE1_IMPLEMENTATION.md` records:
 - what was built;
 - the implementation readings left for owner review;
 - one interaction the RFC did not discuss (which agreeing claim the engines cite);
 - the comparison with the pinned baseline (`ebce582`) on #24's DEVELOPMENT data.
 
-**Owner decisions and clarifications (2026-10-11; branch work on #26, not merged).** Recorded as given; the RFC's proposal and its approval record are not rewritten.
-- #25 and #26 stay draft and unmerged. Stage 2 remains unauthorized for implementation.
+**Owner decisions and clarifications (2026-10-11; recorded on #26 before its merge).** Recorded as given; the RFC's proposal and its approval record are not rewritten.
+- At that date, #25 and #26 stayed draft and unmerged. Stage 2 remains unauthorized for implementation.
 - **Representative selection:** the existing id-based selector is retained for this stage-1, `SHADOW_ONLY` slice. The documented citation changes and three availability shifts are accepted as consequences of the approved id change. No earliest-public, latest-public or source-quality preference is introduced, and the limitation is retained.
 - **D6 clarification:** fail-closed discovery also governs selection of the prior comparable period's end. A potentially eligible candidate without usable identity cannot disappear before that end is chosen.
 - **T5 clarification:** input identities must have been recorded no later than the TTM observation's own `recorded_at`.
@@ -532,6 +532,26 @@ The final `master` after the batch (`9307acf`) has exactly the tested tree, so t
 - **Correction:** the TTM refusal and the citation and timing changes are distinct observed effects. A 2026-10-10 summary had called the TTM refusal the only real behaviour change.
 
 The repairs, their regressions and the comparison after them are in `docs/ANNUAL_PERIOD_STAGE1_IMPLEMENTATION.md` §7–§8. No additional persisted schema, currency policy, instant normalization, restatement continuity or `ENGINE_SPEC.md` edit is authorized, and the S0 gate is not passed.
+
+**Merge record (2026-10-12, owner-authorized).** Both PRs were merged on GitHub with merge commits at their pinned heads, after the live heads and `master` (`ebce582`) were rechecked against the owner's pins. Both branches and every original commit are preserved.
+
+| PR | Reviewed head → merge commit | Merged (UTC) |
+|---|---|---|
+| #25 (RFC Revision 6, approval record) | `55f8dec` → `19c3eb4` | 2026-10-12 04:51:45 |
+| #26 (stage 1, retargeted to `master` after #25 merged) | `447de2f` → `27b5175` | 2026-10-12 04:52:10 |
+
+- **Tree check:** `master` after #26 (`27b5175`) has tree `25ade03`, exactly the tested tree of #26. The functional suite was therefore not repeated.
+- **Tests:** 2,585 tests passed at that tree. The owner ran them independently.
+- **Accepted differences from the pinned baseline** (#24 DEVELOPMENT data; note §8). No reverse-DCF or Change Discovery row differs in status or value. The differences:
+  - the JPM Q1 2012 TTM refusal (D6);
+  - 174 Change Discovery rows citing a different agreeing prior-period claim;
+  - 3 HON Change Discovery rows citing a different current claim, which moves the candidate's `publicly_available_at` 69 days later;
+  - 3 HON reverse-DCF rows citing different revenue evidence.
+
+  The citation and timing differences follow from the retained id-based representative selector.
+- **Limitations retained** (note §6): legacy stores are refused, and none was migrated; no currency or unit policy; instant flattening unchanged; the accession-binding residual; no cross-repository transaction; an in-memory repository only; S0b-7 unchanged.
+- **Gates.** Stage 2 remains approved in design only; its implementation is unauthorized. TTM comparison and TTM valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
+- **Scope of this status update:** §10.7 only. The §10.2 line on the 52/53-week window and the §10.4 entry, which still describe stage 1 as not implemented, are left unchanged and are superseded by this entry.
 
 ---
 
