@@ -81,9 +81,16 @@ class RecognitionAndRecordsTests(unittest.TestCase):
     def test_case_5_quarter_and_ytd_windows_are_unchanged(self) -> None:
         self.assertEqual([classify_elapsed_days(d) for d in (90, 181, 272)], ["QUARTER", "YTD_HALF", "YTD_THREE_QUARTER"])
         self.assertEqual([classify_elapsed_days(d) for d in (97, 188, 279)], ["OTHER"] * 3)
-        # Stage 1: the annual window is still 364-366 elapsed days.
-        self.assertEqual([classify_elapsed_days(d) for d in (363, 364, 366, 367, 370)],
+        # Rule version 1 (stage 1) keeps its 364-366-day annual window; version 2 (stage 2, the current rule)
+        # adds exactly 363 and 370. Quarter and YTD windows are identical under both versions.
+        self.assertEqual([classify_elapsed_days(d, rule_version="1") for d in (363, 364, 366, 367, 370)],
                          ["OTHER", "ANNUAL", "ANNUAL", "OTHER", "OTHER"])
+        self.assertEqual([classify_elapsed_days(d) for d in (362, 363, 364, 365, 366, 367, 369, 370, 371)],
+                         ["OTHER", "ANNUAL", "ANNUAL", "ANNUAL", "ANNUAL", "OTHER", "OTHER", "ANNUAL", "OTHER"])
+        for version in ("1", "2"):
+            self.assertEqual([classify_elapsed_days(d, rule_version=version) for d in (89, 92, 180, 183, 271, 275, 97, 188, 279)],
+                             ["QUARTER", "QUARTER", "YTD_HALF", "YTD_HALF", "YTD_THREE_QUARTER", "YTD_THREE_QUARTER",
+                              "OTHER", "OTHER", "OTHER"])
 
     def test_case_6_instants_and_net_debt_carry_no_record_and_one_submitted_is_rejected(self) -> None:
         bundle = new_bundle()

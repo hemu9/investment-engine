@@ -274,10 +274,12 @@ class XbrlMetricIngestionTests(unittest.TestCase):
         same_period = bundle["metric_observations"].research_as_of("REVENUE", "MRK", utc(2030, 1, 1))
         self.assertEqual(same_period, ())
 
-    def test_unclassifiable_real_duration_is_skipped_never_guessed(self) -> None:
-        # Real Apple Inc. data whose real period lengths (363 and 97 days
-        # -- Apple's own 52/53-week fiscal calendar) fall outside every
-        # approved classification window -- a real, not synthetic, case.
+    def test_a_real_52_week_year_is_annual_and_an_unclassifiable_span_is_still_skipped(self) -> None:
+        # Real Apple Inc. data: FY2016 spans 363 elapsed days (a 52-week
+        # year) and fiscal Q1 2017 spans 97. D9 (annual-period RFC stage 2):
+        # rule version 2 recognizes the 363-day year as ANNUAL, never
+        # annualized or rescaled; the 97-day span is still outside every
+        # approved window and is skipped, never guessed.
         bundle = _new_bundle()
         result = metric_observations_from_xbrl_facts(
             company_id="AAPL", cik=320193,
@@ -287,12 +289,16 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
-        self.assertEqual(result.observations, ())
+        (annual,) = result.observations
+        self.assertEqual((annual.metric_id, annual.reported_value, annual.effective_at),
+                         ("REVENUE", 215639000000.0, utc(2016, 9, 24)))
+        record = bundle["period_identities"].get_exact(annual.observation_id)
+        self.assertEqual((record.elapsed_days, record.annual_length_class.value, record.classification_rule_version),
+                         (363, "ELAPSED_363", "2"))
         revenue_skips = [s for s in result.skipped if s.startswith("REVENUE:")]
-        self.assertEqual(len(revenue_skips), 2)
-        for s in revenue_skips:
-            self.assertIn("classified as OTHER", s)
-        self.assertEqual(bundle["metric_observations"].research_as_of("REVENUE", "AAPL", utc(2030, 1, 1)), ())
+        self.assertEqual(len(revenue_skips), 1)
+        self.assertIn("'2016-09-25'..'2016-12-31'", revenue_skips[0])
+        self.assertIn("classified as OTHER", revenue_skips[0])
         self.assertEqual(bundle["metric_observations"].research_as_of("REVENUE_QUARTERLY", "AAPL", utc(2030, 1, 1)), ())
 
     def test_pit_timestamps_and_provenance_are_real_and_correct(self) -> None:

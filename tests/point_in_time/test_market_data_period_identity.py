@@ -145,8 +145,10 @@ def _ingest_legacy(bundle, metric_id, *, end, value, id_start):
 
 
 class RejectedSpanTests(unittest.TestCase):
-    def test_case_4_spans_outside_todays_windows_write_no_observation_chunk_or_record(self) -> None:
-        for days in (362, 363, 367, 368, 369, 370, 371, 340):
+    def test_case_4_spans_outside_the_windows_write_no_observation_chunk_or_record(self) -> None:
+        # Stage 2 (rule version 2): 363 and 370 are now annual (see test_annual_period_stage2.py); their
+        # neighbours stay rejected.
+        for days in (362, 367, 368, 369, 371, 340):
             bundle = new_bundle()
             start = (dt.date(2024, 12, 31) - dt.timedelta(days=days)).isoformat()
             result = ingest(bundle, [(TOTAL, "USD", fact(start, "2024-12-31", 1000, K24))], recorded_at=T1)

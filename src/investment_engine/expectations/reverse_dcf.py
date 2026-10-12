@@ -176,8 +176,10 @@ RESEARCH_AS_OF(as_of) -- the only mode this engine reads:
   - revenue's (start, end) must equal diluted shares' when both are governed
     and repository-resolved; a mismatch with the same end is
     INCOHERENT_SNAPSHOT, naming the period start, with both groups' ids;
-  - the approved base policy: 364/365- and 366-day ANNUAL bases stay
-    consumable (366 keeps its treatment; 363 and 370 cannot occur in stage 1);
+  - the approved base policy: 363-, 364/365- and 366-day ANNUAL bases are
+    consumable (366 keeps its treatment); a 370-day (53-week) base is refused
+    as UNSUITABLE_BASIS, with no older anchor substituted (reachable since
+    classification rule version 2, stage 2);
   - an override carries no identity and never waives the other input's
     checks; NET_DEBT is not governed; the TTM guard is unchanged.
 Without a `documents` repository a covered-metric FACT cannot be shown to be
