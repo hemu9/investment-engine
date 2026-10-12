@@ -23,6 +23,7 @@ from investment_engine.expectations import GapStatus, ReverseDCFAssumptions, Tar
 from investment_engine.expectations.errors import ReverseDCFConfigurationError
 from investment_engine.expectations.reverse_dcf import _ResolutionReason, _resolve_net_debt
 from investment_engine.point_in_time.documents import RawDocumentContent, SourceDocument
+from investment_engine.point_in_time.errors import AmbiguousRevisionError
 from investment_engine.point_in_time.market_data import metric_observations_from_xbrl_facts
 from tests.expectations.fixtures import add_metric, new_engine_bundle, utc
 from tests.point_in_time.fixtures import make_derived_observation, make_document, make_fact_observation
@@ -425,6 +426,136 @@ class NoMutationTests(unittest.TestCase):
             store.evaluate(as_of=as_of)
         self.assertEqual({m: repository.research_as_of(m, COMPANY, utc(2030, 1, 1)) for m in metrics}, before)
         self.assertEqual(store.bundle["documents"].research_as_of(utc(2030, 1, 1)), documents_before)
+
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Owner review of #32 (2026-10-12): regressions reproducing each reported gap, added before the repair.
+# ---------------------------------------------------------------------------------------------------------------
+
+NET_DEBT_EVIDENCE = "net debt evidence: "
+
+
+def _conflicting_revenue(store: Store) -> None:
+    """A second, independent REVENUE claim at E that disagrees: revenue is then a VALUE_CONFLICT."""
+    add_metric(store.bundle, "REV-2", "REVENUE", COMPANY, 1100.0, effective_at=E, publicly_available_at=utc(2026, 2, 21))
+
+
+def _exclusion(observation, value: float, finding: str) -> str:
+    return f"{observation.observation_id} ({value!r}): {finding}"
+
+
+def _tied_versions(store: Store, metric_id: str, value: float, *, date: dt.datetime = E, claim_id: str = "TIED") -> None:
+    """Two versions of one observation lineage with identical timestamps: a revision tie in both modes."""
+    for suffix in ("A", "B"):
+        store.bundle["metric_observations"].add(make_fact_observation(
+            f"{claim_id}-{suffix}", metric_id, COMPANY, value, effective_at=date, publicly_available_at=PUB["K"],
+            ingested_at=REC, recorded_at=REC, source_id=store.document("K"), claim_id=claim_id))
+
+
+class ReviewGap2OtherInputRefusalTests(unittest.TestCase):
+    """Gap 2: the net-debt evidence explanation is kept in every stored outcome, including a refusal another input
+    causes. The primary blocker and the gap status are unchanged."""
+
+    @unittest.expectedFailure
+    def test_g2_a_revenue_conflict_keeps_the_comparison_only_exclusion_reason(self) -> None:
+        # Valid net debt 600 plus a comparison-only 600 (INPUT_NOT_FACT); a revenue conflict blocks the evaluation.
+        store = Store()
+        store.r2()
+        excluded = store.excluded(600.0, "Q")
+        _conflicting_revenue(store)
+        gap = store.evaluate()
+        _blocked(self, gap, GapStatus.CONFLICTING_EVIDENCE,
+                 "blocked: independent FACT observations for metric_id='REVENUE' disagree",
+                 NET_DEBT_EVIDENCE, _exclusion(excluded, 600.0, "INPUT_NOT_FACT"))
+        self.assertTrue(gap.uncertainty.notes.startswith("blocked: independent FACT observations for metric_id='REVENUE'"))
+        self.assertIn(excluded.observation_id, gap.evidence)
+
+    @unittest.expectedFailure
+    def test_g2_b_a_missing_price_keeps_the_comparison_only_exclusion_reason(self) -> None:
+        store = Store()
+        store.r2()
+        excluded = store.excluded(600.0, "Q")
+        gap = store.evaluate(market_price_override=None)
+        _blocked(self, gap, GapStatus.INSUFFICIENT_EVIDENCE, "blocked: no price observation is visible",
+                 NET_DEBT_EVIDENCE, _exclusion(excluded, 600.0, "INPUT_NOT_FACT"))
+        self.assertIn(excluded.observation_id, gap.evidence)
+
+    @unittest.expectedFailure
+    def test_g2_c_a_blocked_net_debt_input_that_is_not_the_primary_blocker_keeps_its_exclusion_reason(self) -> None:
+        # Net debt is itself refused (NET_DEBT_NOT_REVALIDATED), but the revenue conflict takes precedence.
+        store = Store()
+        excluded = store.excluded(600.0)
+        _conflicting_revenue(store)
+        gap = store.evaluate()
+        _blocked(self, gap, GapStatus.CONFLICTING_EVIDENCE,
+                 "blocked: independent FACT observations for metric_id='REVENUE' disagree",
+                 NET_DEBT_EVIDENCE, _exclusion(excluded, 600.0, "INPUT_NOT_FACT"))
+
+    @unittest.expectedFailure
+    def test_g2_d_a_net_debt_conflict_outside_the_contracts_refusals_keeps_the_guard_note(self) -> None:
+        # Net debt is the primary blocker through the engine's own comparison (a validated 600 and an out-of-scope
+        # FACT 650 disagree); the guard's numerical-equality note was lost.
+        store = Store()
+        store.r2()
+        store.fact("NET_DEBT", 650.0, "Q")
+        store.fact("DEBT_TOTAL_LONGTERM_AND_SHORTTERM", 800.0, "Q2")
+        gap = store.evaluate()
+        _blocked(self, gap, GapStatus.CONFLICTING_EVIDENCE, "disagree", NET_DEBT_EVIDENCE, "numerical equality only")
+
+    def test_g2_control_a_net_debt_refusal_that_is_the_primary_blocker_names_its_evidence_once(self) -> None:
+        store = Store()
+        excluded = store.excluded(600.0)
+        gap = store.evaluate()
+        _blocked(self, gap, GapStatus.INSUFFICIENT_EVIDENCE, "[NET_DEBT_NOT_REVALIDATED]")
+        self.assertEqual(gap.uncertainty.notes.count(_exclusion(excluded, 600.0, "INPUT_NOT_FACT")), 1, gap.uncertainty.notes)
+
+    def test_g2_control_an_other_input_refusal_with_no_net_debt_evidence_is_unchanged(self) -> None:
+        store = Store()
+        store.r2()
+        _conflicting_revenue(store)
+        gap = store.evaluate()
+        self.assertEqual(gap.uncertainty.notes, "blocked: independent FACT observations for metric_id='REVENUE' disagree "
+                                                "for the latest period")
+
+
+class ReviewGap3ScopedReadConsumerTests(unittest.TestCase):
+    """Gap 3 (consumer, RESEARCH_AS_OF): document and component reads are scoped to the relevant whole lineages
+    before the shared resolver runs. An unrelated tie cannot abort valuation; a tie inside the scope still raises."""
+
+    @unittest.expectedFailure
+    def test_g3_an_unrelated_document_revision_tie_does_not_abort_valuation(self) -> None:
+        store = Store()
+        store.r2()
+        for version_id in ("UNRELATED-v1", "UNRELATED-v2"):
+            store.bundle["documents"].add(make_document(
+                version_id, f"unrelated {version_id}", source_id="UNRELATED", publicly_available_at=utc(2026, 3, 1),
+                ingested_at=REC, recorded_at=REC))
+        _resolved(self, store.evaluate(), 600.0)
+
+    @unittest.expectedFailure
+    def test_g3_a_component_tie_at_another_period_does_not_abort_valuation(self) -> None:
+        store = Store()
+        store.r2()
+        _tied_versions(store, "DEBT_CURRENT", 90.0, date=utc(2024, 12, 31))
+        _resolved(self, store.evaluate(), 600.0)
+
+    def test_g3_control_a_component_tie_at_the_evaluation_period_still_raises(self) -> None:
+        store = Store()
+        store.r2()
+        _tied_versions(store, "DEBT_CURRENT", 100.0)
+        with self.assertRaisesRegex(AmbiguousRevisionError, r"'TIED'\) are tied for the latest RESEARCH_AS_OF"):
+            store.evaluate()
+
+    def test_g3_control_a_tie_in_the_bound_filing_documents_lineage_still_raises(self) -> None:
+        store = Store()
+        store.r2()
+        document_id = store.document("K")
+        store.bundle["documents"].add(make_document(
+            f"{document_id}-v2", "tied version", source_id=document_id, source_type="SEC_XBRL_FILING",
+            publicly_available_at=PUB["K"], ingested_at=REC, recorded_at=REC))
+        with self.assertRaisesRegex(AmbiguousRevisionError, rf"key '{document_id}' are tied for the latest RESEARCH_AS_OF"):
+            store.evaluate()
 
 
 if __name__ == "__main__":

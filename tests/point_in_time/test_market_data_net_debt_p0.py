@@ -202,5 +202,204 @@ class P0EvidenceSetTests(unittest.TestCase):
         )
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Owner review of #32 (2026-10-12): regressions reproducing each reported gap, added before the repair.
+# ---------------------------------------------------------------------------------------------------------------
+
+DEBT_CURRENT_FACT_ID = f"XBRL-8888-DEBT_CURRENT-{ACCN}-INSTANT-{END}"
+OTHER_FILING_DOCUMENT_ID = "SEC-XBRL-FILING-0008888-26-000099"
+
+
+def _sec_document(bundle, document_version_id: str = FILING_DOCUMENT_ID, *, recorded_at=utc(2026, 9, 1),
+                  source_id=None) -> None:
+    bundle["documents"].add(make_document(
+        document_version_id, f"SEC filing {document_version_id}", source_id=source_id, source_type="SEC_XBRL_FILING",
+        publicly_available_at=utc(2026, 2, 20, 21), ingested_at=recorded_at, recorded_at=recorded_at))
+
+
+def _tie(bundle, claim_id: str, metric_id: str, *, end, source_id: str, recorded_at, value: float = 100.0) -> None:
+    """Two versions of one observation lineage (same metric, company, period, category and claim id) with identical
+    timestamps: a genuine revision tie under the shared resolver, in both point-in-time modes."""
+    for suffix in ("A", "B"):
+        bundle["metric_observations"].add(make_fact_observation(
+            f"{claim_id}-{suffix}", metric_id, COMPANY, value, effective_at=end,
+            publicly_available_at=utc(2026, 2, 20, 21), ingested_at=recorded_at, recorded_at=recorded_at,
+            source_id=source_id, claim_id=claim_id))
+
+
+def _tied_documents(bundle, source_id: str, *, recorded_at, source_type: str = "PRESS_RELEASE",
+                    first_version_id=None) -> None:
+    """Two versions of one document lineage with identical timestamps: a genuine revision tie in both modes."""
+    for version_id in (first_version_id or f"{source_id}-v1", f"{source_id}-v2"):
+        bundle["documents"].add(make_document(
+            version_id, f"tied version {version_id}", source_id=source_id, source_type=source_type,
+            publicly_available_at=utc(2026, 2, 20, 21), ingested_at=recorded_at, recorded_at=recorded_at))
+
+
+class ReviewGap1EligibilityTests(unittest.TestCase):
+    """Gap 1: P0 eligibility applies to the ENTIRE evidence set. Current-response observations, new or reused through
+    the replay path, pass the same company, filing-binding, source-type, period, finite-value and
+    operational-visibility checks as stored components. Instant FACT ingestion and stored records are unchanged."""
+
+    @unittest.expectedFailure
+    def test_g1_a_a_future_record_repeated_in_the_current_response_is_excluded(self) -> None:
+        # Cash recorded 2026-09-01; DebtCurrent recorded 2026-09-03; a 2026-09-02 run REPEATS DebtCurrent alongside
+        # new noncurrent debt. The repeated fact reuses the 09-03 record, which a 09-02 run cannot yet see.
+        _, _, bundle = _run(_concepts(CashAndCashEquivalentsAtCarryingValue=200), recorded_at=utc(2026, 9, 1))
+        _run(_concepts(DebtCurrent=100), bundle=bundle, recorded_at=utc(2026, 9, 3))
+        late, net_debt, bundle = _run(_concepts(DebtCurrent=100, LongTermDebtNoncurrent=700), bundle=bundle,
+                                      recorded_at=utc(2026, 9, 2))
+        self.assertEqual(net_debt, [])
+        self.assertEqual(_visible(bundle, "NET_DEBT"), ())
+        self.assertTrue(any(DEBT_CURRENT_FACT_ID in s and "NOT_VISIBLE_AT_THIS_RUN" in s for s in late.skipped), late.skipped)
+        self.assertTrue(any("no complete debt representation" in s for s in late.skipped), late.skipped)
+
+    def test_g1_a_boundary_a_record_at_exactly_the_runs_recorded_at_is_visible(self) -> None:
+        # The shared resolver is inclusive: a reused record from the same system time is evidence.
+        _, _, bundle = _run(_concepts(CashAndCashEquivalentsAtCarryingValue=200, DebtCurrent=100), recorded_at=utc(2026, 9, 2))
+        _, (net_debt,), bundle = _run(_concepts(DebtCurrent=100, LongTermDebtNoncurrent=700), bundle=bundle,
+                                      recorded_at=utc(2026, 9, 2))
+        self.assertEqual(net_debt.reported_value, 600.0)
+
+    def test_g1_a_control_an_earlier_record_repeated_in_the_current_response_is_used(self) -> None:
+        _, _, bundle = _run(_concepts(CashAndCashEquivalentsAtCarryingValue=200, DebtCurrent=100), recorded_at=utc(2026, 9, 1))
+        _, (net_debt,), bundle = _run(_concepts(DebtCurrent=100, LongTermDebtNoncurrent=700), bundle=bundle,
+                                      recorded_at=utc(2026, 9, 2))
+        self.assertEqual(net_debt.reported_value, 600.0)
+        self.assertIn(DEBT_CURRENT_FACT_ID, net_debt.derivation.input_observation_ids)
+
+    @unittest.expectedFailure
+    def test_g1_b_current_components_on_a_non_sec_filing_document_derive_nothing(self) -> None:
+        # A pre-existing PRESS_RELEASE document under the expected filing-document id; every R2 component is
+        # supplied in the current response.
+        from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
+        bundle = new_engine_bundle()
+        bundle["documents"].add(make_document(
+            FILING_DOCUMENT_ID, "not an SEC filing", source_type="PRESS_RELEASE",
+            publicly_available_at=utc(2026, 2, 20, 21), ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1)))
+        result, net_debt, bundle = _run(_concepts(LongTermDebtNoncurrent=700, DebtCurrent=100, CashAndCashEquivalentsAtCarryingValue=200),
+                                        bundle=bundle, recorded_at=utc(2026, 9, 2))
+        self.assertEqual(net_debt, [])
+        self.assertEqual(_visible(bundle, "NET_DEBT"), ())
+        self.assertTrue(any("not a visible SEC filing document" in s and "FILING_DOCUMENT_NOT_SEC" in s
+                            for s in result.skipped), result.skipped)
+        # Instant FACT ingestion itself is unchanged: the components are stored as before.
+        self.assertEqual([o.reported_value for o in _visible(bundle, "LONG_TERM_DEBT_NONCURRENT")], [700.0])
+
+    @unittest.expectedFailure
+    def test_g1_b_current_components_on_a_superseded_filing_document_version_derive_nothing(self) -> None:
+        # The filing-document version the producer binds to is no longer its lineage's current version at this run.
+        from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
+        bundle = new_engine_bundle()
+        _sec_document(bundle)
+        _sec_document(bundle, f"{FILING_DOCUMENT_ID}-v2", source_id=FILING_DOCUMENT_ID, recorded_at=utc(2026, 9, 1, 12))
+        result, net_debt, bundle = _run(_concepts(LongTermDebtNoncurrent=700, DebtCurrent=100, CashAndCashEquivalentsAtCarryingValue=200),
+                                        bundle=bundle, recorded_at=utc(2026, 9, 2))
+        self.assertEqual(net_debt, [])
+        self.assertTrue(any("FILING_DOCUMENT_NOT_VISIBLE_AT_THIS_RUN" in s for s in result.skipped), result.skipped)
+
+    @unittest.expectedFailure
+    def test_g1_c_non_finite_current_components_are_excluded(self) -> None:
+        for value in (float("inf"), float("-inf"), float("nan")):
+            with self.subTest(value=value):
+                result, net_debt, bundle = _run(_concepts(LongTermDebtNoncurrent=value, DebtCurrent=100,
+                                                          CashAndCashEquivalentsAtCarryingValue=200))
+                self.assertEqual(net_debt, [])
+                self.assertEqual(_visible(bundle, "NET_DEBT"), ())
+                self.assertTrue(any("NON_FINITE_VALUE" in s for s in result.skipped), result.skipped)
+                self.assertTrue(any("no complete debt representation" in s for s in result.skipped), result.skipped)
+                self.assertEqual(len(_visible(bundle, "LONG_TERM_DEBT_NONCURRENT")), 1)  # still ingested, as before
+
+    @unittest.expectedFailure
+    def test_g1_d_each_check_applies_to_an_observation_reused_through_the_replay_path(self) -> None:
+        # An observation already stored under the producer's own fact id is reused when the current response repeats
+        # the fact with the same value. It is evidence only if it passes the same checks as any stored component.
+        from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
+
+        def stored_under_the_producer_id(*, company=COMPANY, source_id=FILING_DOCUMENT_ID, end=utc(2025, 12, 31)):
+            def add(bundle) -> None:
+                bundle["metric_observations"].add(make_fact_observation(
+                    DEBT_CURRENT_FACT_ID, "DEBT_CURRENT", company, 100.0, effective_at=end,
+                    publicly_available_at=utc(2026, 2, 20, 21), ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1),
+                    source_id=source_id))
+            return add
+
+        cases = {
+            "OTHER_COMPANY": stored_under_the_producer_id(company="OTHERCO"),
+            "NOT_BOUND_TO_THIS_FILING_DOCUMENT": stored_under_the_producer_id(source_id=OTHER_FILING_DOCUMENT_ID),
+            "OTHER_BALANCE_SHEET_DATE": stored_under_the_producer_id(end=utc(2024, 12, 31)),
+        }
+        for reason, add in cases.items():
+            with self.subTest(reason):
+                bundle = new_engine_bundle()
+                _sec_document(bundle)
+                _sec_document(bundle, OTHER_FILING_DOCUMENT_ID)
+                add(bundle)
+                result, net_debt, bundle = _run(_concepts(DebtCurrent=100, LongTermDebtNoncurrent=700,
+                                                          CashAndCashEquivalentsAtCarryingValue=200),
+                                                bundle=bundle, recorded_at=utc(2026, 9, 2))
+                self.assertEqual(net_debt, [])
+                self.assertTrue(any(DEBT_CURRENT_FACT_ID in s and reason in s for s in result.skipped), result.skipped)
+
+    def test_g1_d_control_a_reused_observation_that_passes_every_check_is_evidence(self) -> None:
+        from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
+        bundle = new_engine_bundle()
+        _sec_document(bundle)
+        bundle["metric_observations"].add(make_fact_observation(
+            DEBT_CURRENT_FACT_ID, "DEBT_CURRENT", COMPANY, 100.0, effective_at=utc(2025, 12, 31),
+            publicly_available_at=utc(2026, 2, 20, 21), ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1),
+            source_id=FILING_DOCUMENT_ID))
+        result, (net_debt,), _ = _run(_concepts(DebtCurrent=100, LongTermDebtNoncurrent=700, CashAndCashEquivalentsAtCarryingValue=200),
+                                      bundle=bundle, recorded_at=utc(2026, 9, 2))
+        self.assertEqual(net_debt.reported_value, 600.0)
+        self.assertFalse(any("excluded" in s for s in result.skipped), result.skipped)
+
+
+class ReviewGap3ScopedReadProducerTests(unittest.TestCase):
+    """Gap 3 (producer, OPERATIONAL_REPLAY_AS_OF): reads are scoped to the relevant whole lineages before the shared
+    resolver runs. An unrelated tie cannot abort ingestion; a tie inside the relevant scope still raises."""
+
+    @unittest.expectedFailure
+    def test_g3_an_unrelated_document_revision_tie_does_not_abort_ingestion(self) -> None:
+        from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
+        bundle = new_engine_bundle()
+        _tied_documents(bundle, "UNRELATED-PRESS-RELEASE", recorded_at=utc(2026, 8, 1))
+        _, (net_debt,), _ = _run(_concepts(LongTermDebtNoncurrent=700, DebtCurrent=100, CashAndCashEquivalentsAtCarryingValue=200),
+                                 bundle=bundle, recorded_at=utc(2026, 9, 1))
+        self.assertEqual(net_debt.reported_value, 600.0)
+
+    @unittest.expectedFailure
+    def test_g3_an_irrelevant_period_component_tie_does_not_abort_ingestion(self) -> None:
+        from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
+        bundle = new_engine_bundle()
+        bundle["documents"].add(make_document("MANUAL-DOC", "manual record", publicly_available_at=utc(2026, 2, 20, 21),
+                                              ingested_at=utc(2026, 8, 1), recorded_at=utc(2026, 8, 1)))
+        _tie(bundle, "DC-2024", "DEBT_CURRENT", end=utc(2024, 12, 31), source_id="MANUAL-DOC", recorded_at=utc(2026, 8, 1))
+        _, (net_debt,), _ = _run(_concepts(LongTermDebtNoncurrent=700, DebtCurrent=100, CashAndCashEquivalentsAtCarryingValue=200),
+                                 bundle=bundle, recorded_at=utc(2026, 9, 1))
+        self.assertEqual(net_debt.reported_value, 600.0)
+
+    def test_g3_control_a_tie_inside_the_relevant_component_scope_still_raises(self) -> None:
+        from investment_engine.point_in_time.errors import AmbiguousRevisionError
+        from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
+        bundle = new_engine_bundle()
+        _sec_document(bundle, recorded_at=utc(2026, 8, 1))
+        _tie(bundle, "DC-END", "DEBT_CURRENT", end=utc(2025, 12, 31), source_id=FILING_DOCUMENT_ID, recorded_at=utc(2026, 8, 1))
+        with self.assertRaisesRegex(AmbiguousRevisionError, r"'DC-END'\) are tied for the latest OPERATIONAL_REPLAY_AS_OF"):
+            _run(_concepts(LongTermDebtNoncurrent=700, CashAndCashEquivalentsAtCarryingValue=200), bundle=bundle,
+                 recorded_at=utc(2026, 9, 1))
+
+    def test_g3_control_a_tie_inside_the_filing_documents_own_lineage_still_raises(self) -> None:
+        from investment_engine.point_in_time.errors import AmbiguousRevisionError
+        from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
+        bundle = new_engine_bundle()
+        _tied_documents(bundle, FILING_DOCUMENT_ID, recorded_at=utc(2026, 8, 1), source_type="SEC_XBRL_FILING",
+                        first_version_id=FILING_DOCUMENT_ID)
+        with self.assertRaisesRegex(AmbiguousRevisionError,
+                                    rf"key '{FILING_DOCUMENT_ID}' are tied for the latest OPERATIONAL_REPLAY_AS_OF"):
+            _run(_concepts(LongTermDebtNoncurrent=700, DebtCurrent=100, CashAndCashEquivalentsAtCarryingValue=200),
+                 bundle=bundle, recorded_at=utc(2026, 9, 1))
+
+
 if __name__ == "__main__":
     unittest.main()
