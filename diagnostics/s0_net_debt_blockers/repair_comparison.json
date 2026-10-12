@@ -1,0 +1,1591 @@
+{
+ "changes_initial_to_repaired": {
+  "fresh_stores": {
+   "evaluations": {
+    "changed_rows": [
+     {
+      "as_of": "2022-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2022-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000083-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000132-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000178-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000191-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000154-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2022-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2022-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000083-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000132-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000178-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000191-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000154-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2022-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-22-000029-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2022-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-22-000029-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-22-000072-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-22-000029-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-22-000072-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-22-000083-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000083-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-23-000052-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-23-000052-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-23-000097-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-23-000052-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-23-000097-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-23-000132-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000132-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-24-000105-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-24-000105-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-24-000141-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-24-000105-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-24-000141-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-24-000178-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000178-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-25-000090-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-25-000090-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-25-000137-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-25-000090-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-25-000137-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-25-000191-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000191-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-26-000102-2026-01-31 (34035000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-26-000102-2026-01-31 (34035000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-26-000154-2026-01-31 (34035000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000154-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     }
+    ],
+    "changed_rows_by_field": {
+     "notes": 42
+    },
+    "changed_rows_by_layout_and_issuer": {
+     "COMBINED_FIRST|WMT": 14,
+     "COMPONENTS_FIRST|WMT": 14,
+     "SINGLE|WMT": 14
+    },
+    "notes_changes_by_kind": {
+     "GAP2_NET_DEBT_EVIDENCE_APPENDED": 42
+    },
+    "notes_changes_by_status_and_primary_blocker": {
+     "CONFLICTING_EVIDENCE:REVENUE_VALUE_CONFLICT": 42
+    },
+    "rows_changed": 42,
+    "rows_compared": 741
+   },
+   "producer": {
+    "changed_stores": [],
+    "stores_changed": 0,
+    "stores_compared": 39
+   }
+  },
+  "legacy_stores": {
+   "evaluations": {
+    "changed_rows": [
+     {
+      "as_of": "2022-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2022-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000083-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000132-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000178-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000191-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000154-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "SINGLE",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2022-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-22-000029-2022-01-31 (22907000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2022-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-22-000029-2022-01-31 (22907000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-22-000072-2022-01-31 (22907000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-22-000029-2022-01-31 (22907000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-22-000072-2022-01-31 (22907000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-22-000083-2022-01-31 (22907000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000083-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-23-000052-2023-01-31 (30215000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-23-000052-2023-01-31 (30215000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-23-000097-2023-01-31 (30215000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-23-000052-2023-01-31 (30215000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-23-000097-2023-01-31 (30215000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-23-000132-2023-01-31 (30215000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000132-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-24-000105-2024-01-31 (29712000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-24-000105-2024-01-31 (29712000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-24-000141-2024-01-31 (29712000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-24-000105-2024-01-31 (29712000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-24-000141-2024-01-31 (29712000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-24-000178-2024-01-31 (29712000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000178-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-25-000090-2025-01-31 (26962000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-25-000090-2025-01-31 (26962000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-25-000137-2025-01-31 (26962000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-25-000090-2025-01-31 (26962000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-25-000137-2025-01-31 (26962000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-25-000191-2025-01-31 (26962000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000191-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-26-000102-2026-01-31 (27439000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-26-000102-2026-01-31 (27439000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; XBRL-104169-NET_DEBT-0000104169-26-000154-2026-01-31 (27439000000.0): R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000154-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "COMBINED_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2022-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-22-000029-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2022-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-22-000029-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-22-000072-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-22-000029-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-22-000072-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-22-000083-2022-01-31 (23317000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000029-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000072-INSTANT-2022-01-31 (37667000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-22-000083-INSTANT-2022-01-31 (37667000000.0) vs validated debt sum(s) [38077000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-23-000052-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2023-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-23-000052-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-23-000097-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-23-000052-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-23-000097-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-23-000132-2023-01-31 (30587000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000052-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000097-INSTANT-2023-01-31 (38840000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-23-000132-INSTANT-2023-01-31 (38840000000.0) vs validated debt sum(s) [39212000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-24-000105-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2024-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-24-000105-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-24-000141-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-24-000105-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-24-000141-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-24-000178-2024-01-31 (30590000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000105-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000141-INSTANT-2024-01-31 (39579000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-24-000178-INSTANT-2024-01-31 (39579000000.0) vs validated debt sum(s) [40457000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-25-000090-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2025-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-25-000090-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-25-000137-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-01-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-25-000090-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-25-000137-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-25-000191-2025-01-31 (30030000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000090-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000137-INSTANT-2025-01-31 (35999000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-25-000191-INSTANT-2025-01-31 (35999000000.0) vs validated debt sum(s) [39067000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-07-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-26-000102-2026-01-31 (34035000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     },
+     {
+      "as_of": "2026-10-01",
+      "changes": {
+       "notes": {
+        "initial": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period",
+        "kind": "GAP2_NET_DEBT_EVIDENCE_APPENDED",
+        "repaired": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-104169-NET_DEBT-0000104169-26-000102-2026-01-31 (34035000000.0): REPRESENTATIONS_DISAGREE; XBRL-104169-NET_DEBT-0000104169-26-000154-2026-01-31 (34035000000.0): REPRESENTATIONS_DISAGREE; unreconciled combined debt total(s) (no claim that they are the same quantity): XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000102-INSTANT-2026-01-31 (38166000000.0); XBRL-104169-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000104169-26-000154-INSTANT-2026-01-31 (38166000000.0) vs validated debt sum(s) [44762000000.0]"
+       }
+      },
+      "layout": "COMPONENTS_FIRST",
+      "ticker": "WMT"
+     }
+    ],
+    "changed_rows_by_field": {
+     "notes": 42
+    },
+    "changed_rows_by_layout_and_issuer": {
+     "COMBINED_FIRST|WMT": 14,
+     "COMPONENTS_FIRST|WMT": 14,
+     "SINGLE|WMT": 14
+    },
+    "notes_changes_by_kind": {
+     "GAP2_NET_DEBT_EVIDENCE_APPENDED": 42
+    },
+    "notes_changes_by_status_and_primary_blocker": {
+     "CONFLICTING_EVIDENCE:REVENUE_VALUE_CONFLICT": 42
+    },
+    "rows_changed": 42,
+    "rows_compared": 741
+   },
+   "producer": "not applicable: legacy stores hold master's own NET_DEBT records, rebuilt from the export; the repaired producer never re-derives them"
+  }
+ },
+ "checks": {
+  "fresh_store_equals_part_h_builder": true,
+  "initial_export_ran_ee8d6d9_sources": true,
+  "legacy_reconstruction_fidelity": true
+ },
+ "initial_export_reproduces_part_h": {
+  "mismatches": [],
+  "rows_compared": 1482
+ },
+ "initial_implementation": "ee8d6d9",
+ "inputs_sha256": {
+  "baseline_inventory.json": "4c822802cfd6c69731e5da8920ba930ea38931257fb2c67a2b240d96bb16149e",
+  "contract_simulation.py": "b30be1923eba5e81e14e4bb40ed8183e22d8aa641c044b2cc45138fa1b821747",
+  "contract_simulation_r5.py": "c49efa74712a59cdc7e396485fa2e2a25365509f5c31e431760b565eec64b042",
+  "implementation_comparison.json": "a8e5eeeaf18ef1e6ae92f2cdf1684aafb76a08a912efff66cac4f6665e0aff3e",
+  "implementation_comparison.py": "50696f01f17c87a304f84ac46421ba5e92af42c81d62eb1283df083325cbd21a",
+  "initial_export": {
+   "COMBINED_FIRST": "a223cde85de67bc3c1779cc3fa651fa24424fcc5542fd8cadcc2d8468fc9e924",
+   "COMPONENTS_FIRST": "4a4c370b97fcfc01054682ba6f1013991b927c1476ec90cc8c4bc84eb1c2a1fd",
+   "SINGLE": "11256e2896657ce50e758cdeac19ec555481e547cdbbd0aa5c4c53de0bb23f5c"
+  },
+  "master_export": {
+   "COMBINED_FIRST": "09f47ca15b6e15f36fb080b482317813e02a002f65f955d4d1c34a9b16fd0217",
+   "COMPONENTS_FIRST": "ea73bda25629be1208da36d3ebc29b651b00162f179548a4ab06b77a581e19b1",
+   "SINGLE": "5c62ca25eaefe3b06fe1ca094ab73a3ca9e0fcaf386bc130e785732423d2bbbf"
+  }
+ },
+ "label": "S0 data-blocker investigation, part I (APPENDED): the repaired net-debt implementation (owner review of #32, 2026-10-12) compared with the initial implementation (ee8d6d9, part H), master and the RFC reference model. Read-only.",
+ "pinned_master": "f17c3fc3a491d30c48ac25ac0c5a89243cdc0624",
+ "production_sources_sha256": {
+  "initial (verified against git)": {
+   "investment_engine/expectations/reverse_dcf.py": "8c9e958f2993fcefb0e915fb23b3ab42ef4cf77d2a29a0d0460c548171ad0555",
+   "investment_engine/point_in_time/documents.py": "9c526e26d68adbca1572f5af82d304ae21a1773e8a863ab69084609362115cbd",
+   "investment_engine/point_in_time/market_data.py": "ed1af57d0fa317dbd90775767c96dd04e79bd91cb29416314fc4a4f203e5dbab",
+   "investment_engine/point_in_time/metrics.py": "72b757611488dfcbe05869ecaa0232d4d1f8aaa4295629dab5d254b9bd200192",
+   "investment_engine/point_in_time/net_debt_components.py": "f6b8497d5647709cad8f76a344cf864e99b91d1f432576ac0646f6f4cf25c683",
+   "investment_engine/point_in_time/storage_jsonl.py": "573ea565be352faeba199b6fc8b3839361be0b9044b2e885c3cb38e04f3b3ad0",
+   "investment_engine/point_in_time/temporal.py": "d88c14c0cf8f6937b3ae0dd8274085268c45f9572de424c547983041e8060b16"
+  },
+  "repaired": {
+   "investment_engine/expectations/reverse_dcf.py": "85fbf0765a5db0853fcaacfc020d331b322f1bbba8e2b745cfb75141361995d3",
+   "investment_engine/point_in_time/documents.py": "66ccc2bc2bb23e042665d6a5482d1b408d911e111f9ff4ca1279529966227762",
+   "investment_engine/point_in_time/market_data.py": "31de9dc009b7bee823f279717f01f04325f301953554dd9c22bce3dd9d64730c",
+   "investment_engine/point_in_time/metrics.py": "535e47e95f8e77599bc58ffe7971e57d98ff502e5425ec803f1a819ac75ba705",
+   "investment_engine/point_in_time/net_debt_components.py": "f6b8497d5647709cad8f76a344cf864e99b91d1f432576ac0646f6f4cf25c683",
+   "investment_engine/point_in_time/storage_jsonl.py": "b0a7b99c469518b5d93ffc7d4865717df0c0452288a3edf5443235c55d6297e5",
+   "investment_engine/point_in_time/temporal.py": "d88c14c0cf8f6937b3ae0dd8274085268c45f9572de424c547983041e8060b16"
+  }
+ },
+ "repaired_status_counts_equal_part_h": {
+  "COMBINED_FIRST|fresh": true,
+  "COMBINED_FIRST|legacy": true,
+  "COMBINED_FIRST|master": true,
+  "COMPONENTS_FIRST|fresh": true,
+  "COMPONENTS_FIRST|legacy": true,
+  "COMPONENTS_FIRST|master": true,
+  "SINGLE|fresh": true,
+  "SINGLE|legacy": true,
+  "SINGLE|master": true
+ },
+ "repaired_summary": {
+  "reference_model_mismatches": {
+   "COMBINED_FIRST|fresh": [],
+   "COMBINED_FIRST|legacy": [],
+   "COMPONENTS_FIRST|fresh": [],
+   "COMPONENTS_FIRST|legacy": [],
+   "SINGLE|fresh": [],
+   "SINGLE|legacy": []
+  },
+  "status_counts": {
+   "COMBINED_FIRST|fresh": {
+    "CONFLICTING_EVIDENCE": 19,
+    "INSUFFICIENT_EVIDENCE": 220,
+    "SOLVED": 8
+   },
+   "COMBINED_FIRST|legacy": {
+    "CONFLICTING_EVIDENCE": 33,
+    "INSUFFICIENT_EVIDENCE": 206,
+    "SOLVED": 8
+   },
+   "COMBINED_FIRST|master": {
+    "CONFLICTING_EVIDENCE": 33,
+    "INSUFFICIENT_EVIDENCE": 175,
+    "SOLVED": 39
+   },
+   "COMPONENTS_FIRST|fresh": {
+    "CONFLICTING_EVIDENCE": 19,
+    "INSUFFICIENT_EVIDENCE": 220,
+    "SOLVED": 8
+   },
+   "COMPONENTS_FIRST|legacy": {
+    "CONFLICTING_EVIDENCE": 22,
+    "INSUFFICIENT_EVIDENCE": 217,
+    "SOLVED": 8
+   },
+   "COMPONENTS_FIRST|master": {
+    "CONFLICTING_EVIDENCE": 22,
+    "INSUFFICIENT_EVIDENCE": 175,
+    "SOLVED": 50
+   },
+   "SINGLE|fresh": {
+    "CONFLICTING_EVIDENCE": 19,
+    "INSUFFICIENT_EVIDENCE": 220,
+    "SOLVED": 8
+   },
+   "SINGLE|legacy": {
+    "CONFLICTING_EVIDENCE": 22,
+    "INSUFFICIENT_EVIDENCE": 217,
+    "SOLVED": 8
+   },
+   "SINGLE|master": {
+    "CONFLICTING_EVIDENCE": 22,
+    "INSUFFICIENT_EVIDENCE": 198,
+    "SOLVED": 27
+   }
+  },
+  "usable_set": {
+   "COMBINED_FIRST|fresh": [
+    "MCD 2024-04-01",
+    "MCD 2024-07-01",
+    "MCD 2024-10-01",
+    "MCD 2025-01-01",
+    "MCD 2025-04-01",
+    "MCD 2025-07-01",
+    "MCD 2025-10-01",
+    "MCD 2026-01-01"
+   ],
+   "COMBINED_FIRST|legacy": [
+    "MCD 2024-04-01",
+    "MCD 2024-07-01",
+    "MCD 2024-10-01",
+    "MCD 2025-01-01",
+    "MCD 2025-04-01",
+    "MCD 2025-07-01",
+    "MCD 2025-10-01",
+    "MCD 2026-01-01"
+   ],
+   "COMBINED_FIRST|master": [
+    "HON 2025-04-01",
+    "HON 2025-07-01",
+    "HON 2025-10-01",
+    "HON 2026-01-01",
+    "HON 2026-04-01",
+    "HON 2026-07-01",
+    "HON 2026-10-01",
+    "MCD 2024-04-01",
+    "MCD 2024-07-01",
+    "MCD 2024-10-01",
+    "MCD 2025-01-01",
+    "MCD 2025-04-01",
+    "MCD 2025-07-01",
+    "MCD 2025-10-01",
+    "MCD 2026-01-01",
+    "MRK 2022-04-01",
+    "MRK 2022-07-01",
+    "MRK 2022-10-01",
+    "MRK 2023-01-01",
+    "MRK 2023-04-01",
+    "MRK 2023-07-01",
+    "MRK 2023-10-01",
+    "MRK 2024-01-01",
+    "MRK 2024-04-01",
+    "MRK 2024-07-01",
+    "MRK 2024-10-01",
+    "MRK 2025-01-01",
+    "MRK 2025-04-01",
+    "MRK 2025-07-01",
+    "MRK 2025-10-01",
+    "MRK 2026-01-01",
+    "MRK 2026-04-01",
+    "MRK 2026-07-01",
+    "MRK 2026-10-01",
+    "UNH 2022-04-01",
+    "UNH 2023-04-01",
+    "UNH 2024-04-01",
+    "UNH 2025-04-01",
+    "UNH 2026-04-01"
+   ],
+   "COMPONENTS_FIRST|fresh": [
+    "MCD 2024-04-01",
+    "MCD 2024-07-01",
+    "MCD 2024-10-01",
+    "MCD 2025-01-01",
+    "MCD 2025-04-01",
+    "MCD 2025-07-01",
+    "MCD 2025-10-01",
+    "MCD 2026-01-01"
+   ],
+   "COMPONENTS_FIRST|legacy": [
+    "MCD 2024-04-01",
+    "MCD 2024-07-01",
+    "MCD 2024-10-01",
+    "MCD 2025-01-01",
+    "MCD 2025-04-01",
+    "MCD 2025-07-01",
+    "MCD 2025-10-01",
+    "MCD 2026-01-01"
+   ],
+   "COMPONENTS_FIRST|master": [
+    "HON 2025-04-01",
+    "HON 2025-07-01",
+    "HON 2025-10-01",
+    "HON 2026-01-01",
+    "HON 2026-04-01",
+    "HON 2026-07-01",
+    "HON 2026-10-01",
+    "MCD 2024-04-01",
+    "MCD 2024-07-01",
+    "MCD 2024-10-01",
+    "MCD 2025-01-01",
+    "MCD 2025-04-01",
+    "MCD 2025-07-01",
+    "MCD 2025-10-01",
+    "MCD 2026-01-01",
+    "MRK 2022-04-01",
+    "MRK 2022-07-01",
+    "MRK 2022-10-01",
+    "MRK 2023-01-01",
+    "MRK 2023-04-01",
+    "MRK 2023-07-01",
+    "MRK 2023-10-01",
+    "MRK 2024-01-01",
+    "MRK 2024-04-01",
+    "MRK 2024-07-01",
+    "MRK 2024-10-01",
+    "MRK 2025-01-01",
+    "MRK 2025-04-01",
+    "MRK 2025-07-01",
+    "MRK 2025-10-01",
+    "MRK 2026-01-01",
+    "MRK 2026-04-01",
+    "MRK 2026-07-01",
+    "MRK 2026-10-01",
+    "UNH 2022-04-01",
+    "UNH 2023-04-01",
+    "UNH 2023-07-01",
+    "UNH 2023-10-01",
+    "UNH 2024-01-01",
+    "UNH 2024-04-01",
+    "UNH 2024-07-01",
+    "UNH 2024-10-01",
+    "UNH 2025-01-01",
+    "UNH 2025-04-01",
+    "UNH 2025-07-01",
+    "UNH 2025-10-01",
+    "UNH 2026-01-01",
+    "UNH 2026-04-01",
+    "UNH 2026-07-01",
+    "UNH 2026-10-01"
+   ],
+   "SINGLE|fresh": [
+    "MCD 2024-04-01",
+    "MCD 2024-07-01",
+    "MCD 2024-10-01",
+    "MCD 2025-01-01",
+    "MCD 2025-04-01",
+    "MCD 2025-07-01",
+    "MCD 2025-10-01",
+    "MCD 2026-01-01"
+   ],
+   "SINGLE|legacy": [
+    "MCD 2024-04-01",
+    "MCD 2024-07-01",
+    "MCD 2024-10-01",
+    "MCD 2025-01-01",
+    "MCD 2025-04-01",
+    "MCD 2025-07-01",
+    "MCD 2025-10-01",
+    "MCD 2026-01-01"
+   ],
+   "SINGLE|master": [
+    "HON 2025-04-01",
+    "HON 2025-07-01",
+    "HON 2025-10-01",
+    "HON 2026-01-01",
+    "HON 2026-04-01",
+    "HON 2026-07-01",
+    "HON 2026-10-01",
+    "MCD 2024-04-01",
+    "MCD 2024-07-01",
+    "MCD 2024-10-01",
+    "MCD 2025-01-01",
+    "MCD 2025-04-01",
+    "MCD 2025-07-01",
+    "MCD 2025-10-01",
+    "MCD 2026-01-01",
+    "UNH 2022-04-01",
+    "UNH 2023-07-01",
+    "UNH 2023-10-01",
+    "UNH 2024-01-01",
+    "UNH 2024-07-01",
+    "UNH 2024-10-01",
+    "UNH 2025-01-01",
+    "UNH 2025-07-01",
+    "UNH 2025-10-01",
+    "UNH 2026-01-01",
+    "UNH 2026-07-01",
+    "UNH 2026-10-01"
+   ]
+  },
+  "usable_set_changes_vs_master": {
+   "COMBINED_FIRST|fresh": {
+    "gained": [],
+    "lost": [
+     "HON 2025-04-01",
+     "HON 2025-07-01",
+     "HON 2025-10-01",
+     "HON 2026-01-01",
+     "HON 2026-04-01",
+     "HON 2026-07-01",
+     "HON 2026-10-01",
+     "MRK 2022-04-01",
+     "MRK 2022-07-01",
+     "MRK 2022-10-01",
+     "MRK 2023-01-01",
+     "MRK 2023-04-01",
+     "MRK 2023-07-01",
+     "MRK 2023-10-01",
+     "MRK 2024-01-01",
+     "MRK 2024-04-01",
+     "MRK 2024-07-01",
+     "MRK 2024-10-01",
+     "MRK 2025-01-01",
+     "MRK 2025-04-01",
+     "MRK 2025-07-01",
+     "MRK 2025-10-01",
+     "MRK 2026-01-01",
+     "MRK 2026-04-01",
+     "MRK 2026-07-01",
+     "MRK 2026-10-01",
+     "UNH 2022-04-01",
+     "UNH 2023-04-01",
+     "UNH 2024-04-01",
+     "UNH 2025-04-01",
+     "UNH 2026-04-01"
+    ]
+   },
+   "COMBINED_FIRST|legacy": {
+    "gained": [],
+    "lost": [
+     "HON 2025-04-01",
+     "HON 2025-07-01",
+     "HON 2025-10-01",
+     "HON 2026-01-01",
+     "HON 2026-04-01",
+     "HON 2026-07-01",
+     "HON 2026-10-01",
+     "MRK 2022-04-01",
+     "MRK 2022-07-01",
+     "MRK 2022-10-01",
+     "MRK 2023-01-01",
+     "MRK 2023-04-01",
+     "MRK 2023-07-01",
+     "MRK 2023-10-01",
+     "MRK 2024-01-01",
+     "MRK 2024-04-01",
+     "MRK 2024-07-01",
+     "MRK 2024-10-01",
+     "MRK 2025-01-01",
+     "MRK 2025-04-01",
+     "MRK 2025-07-01",
+     "MRK 2025-10-01",
+     "MRK 2026-01-01",
+     "MRK 2026-04-01",
+     "MRK 2026-07-01",
+     "MRK 2026-10-01",
+     "UNH 2022-04-01",
+     "UNH 2023-04-01",
+     "UNH 2024-04-01",
+     "UNH 2025-04-01",
+     "UNH 2026-04-01"
+    ]
+   },
+   "COMPONENTS_FIRST|fresh": {
+    "gained": [],
+    "lost": [
+     "HON 2025-04-01",
+     "HON 2025-07-01",
+     "HON 2025-10-01",
+     "HON 2026-01-01",
+     "HON 2026-04-01",
+     "HON 2026-07-01",
+     "HON 2026-10-01",
+     "MRK 2022-04-01",
+     "MRK 2022-07-01",
+     "MRK 2022-10-01",
+     "MRK 2023-01-01",
+     "MRK 2023-04-01",
+     "MRK 2023-07-01",
+     "MRK 2023-10-01",
+     "MRK 2024-01-01",
+     "MRK 2024-04-01",
+     "MRK 2024-07-01",
+     "MRK 2024-10-01",
+     "MRK 2025-01-01",
+     "MRK 2025-04-01",
+     "MRK 2025-07-01",
+     "MRK 2025-10-01",
+     "MRK 2026-01-01",
+     "MRK 2026-04-01",
+     "MRK 2026-07-01",
+     "MRK 2026-10-01",
+     "UNH 2022-04-01",
+     "UNH 2023-04-01",
+     "UNH 2023-07-01",
+     "UNH 2023-10-01",
+     "UNH 2024-01-01",
+     "UNH 2024-04-01",
+     "UNH 2024-07-01",
+     "UNH 2024-10-01",
+     "UNH 2025-01-01",
+     "UNH 2025-04-01",
+     "UNH 2025-07-01",
+     "UNH 2025-10-01",
+     "UNH 2026-01-01",
+     "UNH 2026-04-01",
+     "UNH 2026-07-01",
+     "UNH 2026-10-01"
+    ]
+   },
+   "COMPONENTS_FIRST|legacy": {
+    "gained": [],
+    "lost": [
+     "HON 2025-04-01",
+     "HON 2025-07-01",
+     "HON 2025-10-01",
+     "HON 2026-01-01",
+     "HON 2026-04-01",
+     "HON 2026-07-01",
+     "HON 2026-10-01",
+     "MRK 2022-04-01",
+     "MRK 2022-07-01",
+     "MRK 2022-10-01",
+     "MRK 2023-01-01",
+     "MRK 2023-04-01",
+     "MRK 2023-07-01",
+     "MRK 2023-10-01",
+     "MRK 2024-01-01",
+     "MRK 2024-04-01",
+     "MRK 2024-07-01",
+     "MRK 2024-10-01",
+     "MRK 2025-01-01",
+     "MRK 2025-04-01",
+     "MRK 2025-07-01",
+     "MRK 2025-10-01",
+     "MRK 2026-01-01",
+     "MRK 2026-04-01",
+     "MRK 2026-07-01",
+     "MRK 2026-10-01",
+     "UNH 2022-04-01",
+     "UNH 2023-04-01",
+     "UNH 2023-07-01",
+     "UNH 2023-10-01",
+     "UNH 2024-01-01",
+     "UNH 2024-04-01",
+     "UNH 2024-07-01",
+     "UNH 2024-10-01",
+     "UNH 2025-01-01",
+     "UNH 2025-04-01",
+     "UNH 2025-07-01",
+     "UNH 2025-10-01",
+     "UNH 2026-01-01",
+     "UNH 2026-04-01",
+     "UNH 2026-07-01",
+     "UNH 2026-10-01"
+    ]
+   },
+   "SINGLE|fresh": {
+    "gained": [],
+    "lost": [
+     "HON 2025-04-01",
+     "HON 2025-07-01",
+     "HON 2025-10-01",
+     "HON 2026-01-01",
+     "HON 2026-04-01",
+     "HON 2026-07-01",
+     "HON 2026-10-01",
+     "UNH 2022-04-01",
+     "UNH 2023-07-01",
+     "UNH 2023-10-01",
+     "UNH 2024-01-01",
+     "UNH 2024-07-01",
+     "UNH 2024-10-01",
+     "UNH 2025-01-01",
+     "UNH 2025-07-01",
+     "UNH 2025-10-01",
+     "UNH 2026-01-01",
+     "UNH 2026-07-01",
+     "UNH 2026-10-01"
+    ]
+   },
+   "SINGLE|legacy": {
+    "gained": [],
+    "lost": [
+     "HON 2025-04-01",
+     "HON 2025-07-01",
+     "HON 2025-10-01",
+     "HON 2026-01-01",
+     "HON 2026-04-01",
+     "HON 2026-07-01",
+     "HON 2026-10-01",
+     "UNH 2022-04-01",
+     "UNH 2023-07-01",
+     "UNH 2023-10-01",
+     "UNH 2024-01-01",
+     "UNH 2024-07-01",
+     "UNH 2024-10-01",
+     "UNH 2025-01-01",
+     "UNH 2025-07-01",
+     "UNH 2025-10-01",
+     "UNH 2026-01-01",
+     "UNH 2026-07-01",
+     "UNH 2026-10-01"
+    ]
+   }
+  }
+ },
+ "repaired_usable_set_equal_part_h": {
+  "COMBINED_FIRST|fresh": true,
+  "COMBINED_FIRST|legacy": true,
+  "COMBINED_FIRST|master": true,
+  "COMPONENTS_FIRST|fresh": true,
+  "COMPONENTS_FIRST|legacy": true,
+  "COMPONENTS_FIRST|master": true,
+  "SINGLE|fresh": true,
+  "SINGLE|legacy": true,
+  "SINGLE|master": true
+ },
+ "script_sha256": "b6ec430cceefc03108b25b50110386f46069a3671deb15b95160b32a1fce0a05"
+}
