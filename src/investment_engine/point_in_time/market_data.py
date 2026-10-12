@@ -84,6 +84,26 @@ producer over identical real input against a repository that already
 holds the resulting observation is a safe no-op (checked via `get()`
 before `add()`, mirroring `import_corpus()`'s own "already_present"
 handling), never a duplicate-id error and never a silent second write.
+
+Annual-period RFC stage 1 (docs/METHOD_CHANGE_RFC_ANNUAL_PERIOD_RECOGNITION_
+52_53_WEEK.md, owner approval 2026-10-10; D2-D7, annual classifier
+unchanged at 364-366 elapsed days). For every covered duration fact
+(`period_identity.COVERED_FACT_METRIC_IDS`):
+  - the response is decoded with numeric-token hooks, and a value that is
+    a string, `bool` or non-finite is refused, never coerced (D2a);
+  - one canonical fact chunk is written, `frame` excluded (D2b), and the
+    observation id names the variant (unit and value), so colliding
+    variants are separate claims whatever their order or run (D2c);
+  - a `ReportedPeriodIdentity` record is written last, after the same pure
+    validators the repositories run, and nothing for the fact is written
+    when any check fails (D3, D7). An observation that already references a
+    chunk can gain its missing record only from an identical retrieval
+    (verified attach); a legacy observation is never attached.
+REVENUE_TTM is built under D6: the derived span must be 363-366 elapsed
+days, and every visible governed candidate in each of the three input groups
+must have a usable identity and agree on value, unit and period identity;
+its id derives from the selected inputs. Instants (debt and cash) and
+NET_DEBT keep today's handling: they are outside coverage.
 """
 
 from __future__ import annotations
@@ -95,14 +115,56 @@ import urllib.request
 from dataclasses import dataclass
 from typing import Any, Mapping, Optional, Sequence
 
-from investment_engine.point_in_time.documents import RawDocumentContent, SourceDocument, SourceDocumentRepository
+from investment_engine.point_in_time.documents import (
+    RawDocumentContent,
+    SourceChunk,
+    SourceChunkRepository,
+    SourceDocument,
+    SourceDocumentRepository,
+)
+from investment_engine.point_in_time.errors import TemporalIntegrityError
 from investment_engine.point_in_time.metrics import (
     DerivationInfo,
     MetricObservation,
     MetricObservationRepository,
     MetricValueCategory,
 )
-from investment_engine.point_in_time.temporal import require_timezone_aware
+from investment_engine.point_in_time.period_identity import (
+    ANNUAL_ELAPSED_DAYS,
+    DURATION_CLASSIFICATION_RULE_ID,
+    DURATION_CLASSIFICATION_RULE_VERSION,
+    QUARTER_ELAPSED_DAYS,
+    TTM_CONSTRUCTION_RULE_ID,
+    TTM_CONSTRUCTION_RULE_VERSION,
+    TTM_DERIVED_ELAPSED_DAYS,
+    YTD_HALF_ELAPSED_DAYS,
+    YTD_THREE_QUARTER_ELAPSED_DAYS,
+    FactValueRefusal,
+    FactValueToken,
+    JsonNonNumericConstant,
+    JsonNumberToken,
+    PeriodIdentityVariant,
+    ReportedPeriodIdentity,
+    ReportedPeriodIdentityRepository,
+    ReportedPeriodKind,
+    TtmInputGroupDiscovery,
+    annual_length_class,
+    canonical_fact_text,
+    classify_elapsed_days,
+    discover_prior_comparable_periods,
+    discover_ttm_input_group,
+    fact_chunk_id,
+    fact_observation_id,
+    fact_value_token,
+    fact_variant_key,
+    group_disagreement_fields,
+    parse_canonical_fact,
+    ttm_input_digest,
+    ttm_observation_id,
+    validate_derived_ttm_record,
+    validate_fact_duration_record,
+)
+from investment_engine.point_in_time.temporal import AsOfMode, require_dependent_not_before_dependency, require_timezone_aware
 from investment_engine.repricing.prices import PriceObservation, PriceObservationRepository
 from investment_engine.repricing.enums import PriceAdjustmentBasis
 from investment_engine.repricing.trading_calendar import TradingCalendar
@@ -121,6 +183,7 @@ __all__ = [
     "REVENUE_TTM_METRIC_ID",
     "DILUTED_SHARES_QUARTERLY_METRIC_ID",
     "MetricIngestionResult",
+    "decode_sec_json",
     "fetch_xbrl_concept",
     "fetch_filing_accepted_at",
     "metric_observations_from_xbrl_facts",
@@ -226,6 +289,18 @@ _CASH_PRIORITY: tuple[str, ...] = ("CASH_AND_EQUIVALENTS", "CASH_AND_EQUIVALENTS
 # --------------------------------------------------------------------
 
 
+def decode_sec_json(raw: bytes | str) -> Any:
+    """Decodes an SEC JSON response keeping each number's origin (RFC D2a):
+    every JSON numeric token becomes a `JsonNumberToken` holding its exact
+    text, and `NaN`/`Infinity`/`-Infinity` become `JsonNonNumericConstant`
+    markers rather than floats. A quoted string stays a plain `str`, so it is
+    never mistaken for a number. One type, three hooks; no other parsing."""
+    text = raw.decode("utf-8") if isinstance(raw, bytes) else raw
+    return json.loads(
+        text, parse_int=JsonNumberToken, parse_float=JsonNumberToken, parse_constant=JsonNonNumericConstant,
+    )
+
+
 def fetch_xbrl_concept(cik: int, taxonomy: str, concept: str) -> Optional[dict]:
     """Thin, real network fetch of one SEC XBRL company-concept response
     (`data.sec.gov/api/xbrl/companyconcept/CIK{cik}/{taxonomy}/{concept}.json`).
@@ -234,12 +309,14 @@ def fetch_xbrl_concept(cik: int, taxonomy: str, concept: str) -> Optional[dict]:
     simply never reported that specific tag) -- any other HTTP failure
     propagates, since that is a genuine fetch problem, not an absent-
     concept signal. No transformation happens here; `metric_observations_
-    from_xbrl_facts()` is the only place real values are interpreted."""
+    from_xbrl_facts()` is the only place real values are interpreted. The
+    body is decoded by `decode_sec_json`, so numbers arrive as
+    `JsonNumberToken`s (annual-period RFC stage 1, D2a)."""
     url = f"https://data.sec.gov/api/xbrl/companyconcept/CIK{cik:010d}/{taxonomy}/{concept}.json"
     req = urllib.request.Request(url, headers={"User-Agent": SEC_USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+            return decode_sec_json(resp.read())
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return None
@@ -281,6 +358,22 @@ class MetricIngestionResult:
     observations: tuple[MetricObservation, ...]
     skipped: tuple[str, ...]
     concepts_used: Mapping[str, str]
+    # Existing chunk-bound observations that gained their missing period
+    # identity record in this call (verified attach, RFC D7). Not new
+    # observations, so not in `observations`.
+    attached_observation_ids: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class _CoveredFactBinding:
+    """One covered fact's value token, canonical fact text, chunk id and
+    variant-distinct observation id (annual-period RFC D2), computed from the
+    fact alone."""
+
+    token: FactValueToken
+    text: str
+    chunk_id: str
+    observation_id: str
 
 
 def _duration_key(fact: Mapping[str, Any]) -> tuple[Optional[str], str]:
@@ -309,10 +402,13 @@ def _parse_date(date_str: str) -> dt.date:
 # (a YTD half-year/three-quarter cumulative fact, or a genuine stub period
 # from a mid-year IPO/spin-off/fiscal-year change) is UNCLASSIFIABLE and
 # is skipped, never forced into the nearest bucket.
-_QUARTER_DAYS = range(89, 93)  # 89-92 days inclusive
-_YTD_HALF_DAYS = range(180, 184)  # 180-183 days inclusive
-_YTD_THREE_QUARTER_DAYS = range(271, 276)  # 271-275 days inclusive
-_ANNUAL_DAYS = range(364, 367)  # 364-366 days inclusive
+# The windows now live in `period_identity` (classification rule version 1),
+# so that a period-identity record's kind is checked against the same rule
+# the producer applied; these names are kept unchanged.
+_QUARTER_DAYS = QUARTER_ELAPSED_DAYS  # 89-92 days inclusive
+_YTD_HALF_DAYS = YTD_HALF_ELAPSED_DAYS  # 180-183 days inclusive
+_YTD_THREE_QUARTER_DAYS = YTD_THREE_QUARTER_ELAPSED_DAYS  # 271-275 days inclusive
+_ANNUAL_DAYS = ANNUAL_ELAPSED_DAYS  # 364-366 days inclusive
 
 REVENUE_QUARTERLY_METRIC_ID = "REVENUE_QUARTERLY"
 DILUTED_SHARES_QUARTERLY_METRIC_ID = "DILUTED_SHARES_OUTSTANDING_QUARTERLY"
@@ -337,17 +433,10 @@ def _classify_duration_kind(start_str: str, end_str: str) -> str:
     52/53-week years that fall outside them) -- callers must treat
     "OTHER" as "do not ingest this fact", never as a bucket to guess a
     meaning for. The two YTD kinds are ingested only as REVENUE TTM
-    inputs (S0b-6); diluted shares never use them."""
-    days = (_parse_date(end_str) - _parse_date(start_str)).days
-    if days in _QUARTER_DAYS:
-        return "QUARTER"
-    if days in _YTD_HALF_DAYS:
-        return "YTD_HALF"
-    if days in _YTD_THREE_QUARTER_DAYS:
-        return "YTD_THREE_QUARTER"
-    if days in _ANNUAL_DAYS:
-        return "ANNUAL"
-    return "OTHER"
+    inputs (S0b-6); diluted shares never use them. Delegates to
+    `period_identity.classify_elapsed_days` under classification rule
+    version 1 (unchanged by annual-period RFC stage 1)."""
+    return classify_elapsed_days((_parse_date(end_str) - _parse_date(start_str)).days)
 
 
 def metric_observations_from_xbrl_facts(
@@ -358,6 +447,8 @@ def metric_observations_from_xbrl_facts(
     filing_accepted_at: Mapping[str, dt.datetime],
     documents: SourceDocumentRepository,
     metric_observations: MetricObservationRepository,
+    chunks: SourceChunkRepository,
+    period_identities: ReportedPeriodIdentityRepository,
     run_id: str,
     methodology_version: str,
     ingested_at: dt.datetime,
@@ -365,6 +456,14 @@ def metric_observations_from_xbrl_facts(
 ) -> MetricIngestionResult:
     """Pure transformation (no network I/O): maps already-fetched SEC XBRL
     company-concept responses onto real `MetricObservation`s.
+
+    Annual-period RFC stage 1: `chunks` and `period_identities` are required
+    and must be the SAME stores `metric_observations` validates against (the
+    period-identity repository validates records against them). Every covered
+    duration fact is written as document, canonical chunk, variant-id
+    observation and period-identity record, in that order, only after every
+    check passes (see the module docstring); a refused value, an unencodable
+    fact or a failed check is recorded in `skipped` and writes nothing.
 
     `concept_responses` must map every `(taxonomy, concept)` pair named in
     `REVENUE_CONCEPTS`/`DILUTED_SHARES_CONCEPTS`/`LONG_TERM_DEBT_CONCEPTS`/
@@ -382,16 +481,22 @@ def metric_observations_from_xbrl_facts(
     verified filing-acceptance instant or the fact is not used at all.
 
     REVENUE is ingested from EVERY concept in `REVENUE_CONCEPTS` present
-    in `concept_responses` (S0b-4), each fact as its own FACT observation
-    whose `observation_id` names its XBRL concept, so two concepts reporting
-    the identical (accession, period) never collide into one id and get
-    silently dropped as an "idempotent replay". The family's members are
-    alternate tags for the SAME quantity (typically a pre-/post-ASC-606
-    tag change); they are never summed. Whether two concepts agree or
-    disagree for one period is decided downstream by the existing
-    independent-claims machinery (agreement corroborates; disagreement
-    becomes CONFLICTING_EVIDENCE), never by list order, concept name or
-    recency. A filer that reports BOTH a total (`Revenues`) and a differing
+    in `concept_responses` (S0b-4), each fact as its own FACT observation.
+    Annual-period RFC stage 1: a covered fact's `observation_id` is an
+    opaque, variant-distinct key (a hash over taxonomy, concept, unit,
+    start, end, accession and value, `period_identity.fact_variant_key`),
+    so two concepts, units or values reported for the identical (accession,
+    period) never collide into one id; nothing reads meaning back out of an
+    id -- the concept, unit and period are in the verified period-identity
+    record. The family's members are alternate tags for the SAME quantity
+    (typically a pre-/post-ASC-606 tag change); they are never summed.
+    Whether two claims agree or disagree for one period is decided
+    downstream, never by list order, concept name or recency: disagreement
+    becomes CONFLICTING_EVIDENCE, while agreement only establishes the
+    absence of a value conflict. It is not independent corroboration -- an
+    original filing and a later comparative column share one origin, the
+    issuer -- and it does not establish an identical period or unit. A
+    filer that reports BOTH a total (`Revenues`) and a differing
     contract-revenue subset for the same period therefore surfaces as a
     conflict rather than a guessed choice -- a disclosed, conservative
     consequence. DILUTED_SHARES_OUTSTANDING is resolved from the first
@@ -442,7 +547,23 @@ def metric_observations_from_xbrl_facts(
     skipped: list[str] = []
     concepts_used: dict[str, str] = {}
     inconsistent_ids: set[str] = set()
+    attached: list[str] = []
     seq = 0
+
+    def _filing_document(accn: str, accepted_at: dt.datetime) -> SourceDocument:
+        doc_id = f"SEC-XBRL-FILING-{accn}"
+        raw = RawDocumentContent(f"SEC XBRL-tagged filing, accession {accn}, CIK {cik}")
+        return SourceDocument(
+            document_version_id=doc_id,
+            source_id=doc_id,
+            source_type="SEC_XBRL_FILING",
+            document_location=f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={cik}&accession_number={accn}",
+            raw_content=raw,
+            content_hash=raw.content_hash(),
+            publicly_available_at=accepted_at,
+            ingested_at=ingested_at,
+            recorded_at=recorded_at,
+        )
 
     def _ensure_filing_document(accn: str) -> Optional[str]:
         accepted_at = filing_accepted_at.get(accn)
@@ -451,20 +572,7 @@ def metric_observations_from_xbrl_facts(
         require_timezone_aware("filing_accepted_at", accepted_at)
         doc_id = f"SEC-XBRL-FILING-{accn}"
         if documents.get_version(doc_id) is None:
-            raw = RawDocumentContent(f"SEC XBRL-tagged filing, accession {accn}, CIK {cik}")
-            documents.add(
-                SourceDocument(
-                    document_version_id=doc_id,
-                    source_id=doc_id,
-                    source_type="SEC_XBRL_FILING",
-                    document_location=f"https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK={cik}&accession_number={accn}",
-                    raw_content=raw,
-                    content_hash=raw.content_hash(),
-                    publicly_available_at=accepted_at,
-                    ingested_at=ingested_at,
-                    recorded_at=recorded_at,
-                )
-            )
+            documents.add(_filing_document(accn, accepted_at))
         return doc_id
 
     def _pick_concept(priority: Sequence[tuple[str, str]]) -> Optional[tuple[tuple[str, str], dict]]:
@@ -487,18 +595,204 @@ def metric_observations_from_xbrl_facts(
             facts.extend(unit_facts)
         return facts
 
-    def _fact_observation_id(
-        metric_id: str, concept_pair: tuple[str, str], fact: Mapping[str, Any], *, concept_in_id: bool = False,
-    ) -> str:
-        # `concept_in_id` (S0b-4): a metric sourced from a concept FAMILY must
-        # name the concept in its id, or two concepts reporting the same
-        # (accn, start, end) would collide and the second -- possibly a
-        # DIFFERENT value -- would be skipped as an idempotent replay.
-        concept_segment = f"-{concept_pair[1]}" if concept_in_id else ""
-        return f"XBRL-{cik}-{metric_id}{concept_segment}-{fact['accn']}-{fact.get('start') or 'INSTANT'}-{fact['end']}"
+    def _unit_facts_for(pair: tuple[str, str]) -> list[tuple[str, dict]]:
+        # Like `_facts_for`, but keeps each fact's units-array key: a covered
+        # fact's unit is part of its identity (RFC D2c), so covered metrics
+        # never flatten unit arrays.
+        response = concept_responses.get(pair)
+        if response is None:
+            return []
+        return [(unit, fact) for unit, unit_facts in response.get("units", {}).items() for fact in unit_facts]
+
+    def _covered_fact_binding(
+        metric_id: str, concept_pair: tuple[str, str], unit: str, fact: Mapping[str, Any],
+    ) -> tuple[Optional[_CoveredFactBinding], str]:
+        # Pure (nothing read or written): the value token, canonical fact text,
+        # chunk id and variant-distinct observation id of one covered fact, or
+        # the reason it is refused (RFC D2a-c).
+        token = fact_value_token(fact["val"])
+        if isinstance(token, FactValueRefusal):
+            return None, (
+                f"refused ({token.value}): value {fact['val']!r} is neither a JSON numeric token nor an "
+                "already-parsed finite number, and is never coerced"
+            )
+        try:
+            text = canonical_fact_text(
+                taxonomy=concept_pair[0], concept=concept_pair[1], unit=unit, start=fact.get("start"), end=fact["end"],
+                accn=fact["accn"], form=fact.get("form"), filed=fact.get("filed"), fy=fact.get("fy"), fp=fact.get("fp"),
+                val_token=token.text, val_token_origin=token.origin,
+            )
+            key = fact_variant_key(
+                taxonomy=concept_pair[0], concept=concept_pair[1], unit=unit, start=fact.get("start"), end=fact["end"],
+                accn=fact["accn"], val_token=token.text,
+            )
+        except (TypeError, ValueError) as exc:
+            return None, f"malformed XBRL fact (a field cannot be canonically encoded: {exc})"
+        return _CoveredFactBinding(
+            token=token, text=text, chunk_id=fact_chunk_id(text), observation_id=fact_observation_id(cik, metric_id, key),
+        ), ""
+
+    def _fact_record(
+        observation: MetricObservation, chunk: SourceChunk, *, taxonomy: str, concept: str, unit: str, accn: str,
+        start: str, end: str,
+    ) -> ReportedPeriodIdentity:
+        start_date, end_date = _parse_date(start), _parse_date(end)
+        elapsed = (end_date - start_date).days
+        kind = classify_elapsed_days(elapsed)
+        return ReportedPeriodIdentity(
+            period_identity_id="PERIOD-" + observation.observation_id, observation_id=observation.observation_id,
+            variant=PeriodIdentityVariant.FACT_DURATION, period_kind=ReportedPeriodKind(kind), period_start=start_date,
+            period_end=end_date, elapsed_days=elapsed,
+            annual_length_class=annual_length_class(elapsed) if kind == "ANNUAL" else None,
+            classification_rule_id=DURATION_CLASSIFICATION_RULE_ID,
+            classification_rule_version=DURATION_CLASSIFICATION_RULE_VERSION,
+            publicly_available_at=observation.publicly_available_at, ingested_at=ingested_at, recorded_at=recorded_at,
+            source_chunk_id=chunk.chunk_id, source_content_hash=chunk.content_hash, source_taxonomy=taxonomy,
+            source_concept=concept, source_unit=unit, source_accession=accn,
+        )
+
+    def _dependency_failures(dependent: Any, dependencies: Sequence[tuple[Any, str]], label: str) -> list[str]:
+        # The same evidence-chain timing checks the repositories' add() runs,
+        # applied before anything is written (RFC D7).
+        failures = []
+        for dependency, dependency_label in dependencies:
+            try:
+                require_dependent_not_before_dependency(
+                    dependent_publicly_available_at=dependent.publicly_available_at,
+                    dependent_recorded_at=dependent.recorded_at,
+                    dependency_publicly_available_at=dependency.publicly_available_at,
+                    dependency_recorded_at=dependency.recorded_at,
+                    dependent_label=label, dependency_label=dependency_label,
+                )
+            except TemporalIntegrityError as exc:
+                failures.append(f"evidence chain: {exc}")
+        return failures
+
+    def _record_concept_used(metric_id: str, used: str) -> None:
+        previous = concepts_used.get(metric_id)
+        if previous is None:
+            concepts_used[metric_id] = used
+        elif used not in previous.split(" + "):
+            concepts_used[metric_id] = f"{previous} + {used}"
+
+    def _replay_existing_variant(
+        existing: MetricObservation, binding: _CoveredFactBinding, label: str,
+    ) -> None:
+        # A retrieval never identifies an existing observation (RFC D7): only an
+        # identical retrieval of a chunk-bound observation may attach its
+        # missing record, verified against the STORED chunk.
+        record = period_identities.get_exact(existing.observation_id)
+        if existing.source_chunk_id is None:
+            skipped.append(f"{label}: an observation with this variant id exists without a source chunk; it is never "
+                           "attached (RFC D7)")
+            return
+        if existing.source_chunk_id != binding.chunk_id:
+            skipped.append(
+                f"{label}: the same variant was retrieved with different metadata (form, filed, fy, fp, token text or "
+                f"token origin); the new chunk is not attached, and the stored observation"
+                f"{' and its record are' if record is not None else ' is'} unchanged (RFC D2c)"
+            )
+            return
+        if record is not None:
+            return  # identical replay: a no-op
+        stored_chunk = chunks.get(existing.source_chunk_id)
+        fact = parse_canonical_fact(stored_chunk.raw_text.text) if stored_chunk is not None else None
+        if fact is None:
+            skipped.append(f"{label}: verified attach refused -- the stored chunk is missing or holds no canonical fact")
+            return
+        document = documents.get_version(existing.source_id) if existing.source_id is not None else None
+        try:
+            attach = _fact_record(
+                existing, stored_chunk, taxonomy=fact["taxonomy"], concept=fact["concept"], unit=fact["unit"],
+                accn=fact["accn"], start=fact["start"], end=fact["end"],
+            )
+        except (AttributeError, TypeError, ValueError) as exc:
+            skipped.append(f"{label}: verified attach refused -- {exc}")
+            return
+        failures = validate_fact_duration_record(attach, observation=existing, chunk=stored_chunk, document=document)
+        if failures:
+            skipped.append(f"{label}: verified attach refused -- {list(failures)}")
+            return
+        period_identities.add(attach)
+        attached.append(existing.observation_id)
+
+    def _ingest_covered_fact(
+        metric_id: str, concept_pair: tuple[str, str], unit: str, fact: Mapping[str, Any],
+    ) -> Optional[MetricObservation]:
+        # RFC D2/D7: build the document, chunk, observation and record in
+        # memory, run the same pure validators the repositories run, and write
+        # (document, chunk, observation, record) only if every check passes.
+        accn, start, end = fact.get("accn"), fact.get("start"), fact.get("end")
+        if accn is None or end is None or fact.get("val") is None:
+            skipped.append(f"{metric_id}: malformed XBRL fact (missing accn/end/val): {fact!r}")
+            return None
+        concept_label = f"{concept_pair[0]}:{concept_pair[1]}"
+        label = f"{metric_id}: fact {start!r}..{end!r} (accn {accn!r}, concept {concept_label}, unit {unit!r})"
+        binding, refusal = _covered_fact_binding(metric_id, concept_pair, unit, fact)
+        if binding is None:
+            skipped.append(f"{label} {refusal}")
+            return None
+        accepted_at = filing_accepted_at.get(accn)
+        if accepted_at is None:
+            skipped.append(
+                f"{metric_id}: skipped fact for accession {accn!r} (period end {end!r}) -- no real "
+                "filing_accepted_at timestamp was supplied for this accession"
+            )
+            return None
+        require_timezone_aware("filing_accepted_at", accepted_at)
+        existing = metric_observations.get(binding.observation_id)
+        if existing is not None:
+            _replay_existing_variant(existing, binding, label)
+            return None
+        doc_id = f"SEC-XBRL-FILING-{accn}"
+        stored_document = documents.get_version(doc_id)
+        document = stored_document if stored_document is not None else _filing_document(accn, accepted_at)
+        stored_chunk = chunks.get(binding.chunk_id)
+        raw_text = RawDocumentContent(binding.text)
+        chunk = stored_chunk if stored_chunk is not None else SourceChunk(
+            chunk_id=binding.chunk_id, document_version_id=doc_id,
+            locator=f"companyconcept {concept_label} units[{unit}] {start}..{end} accn {accn}",
+            raw_text=raw_text, content_hash=raw_text.content_hash(),
+            publicly_available_at=document.publicly_available_at, ingested_at=ingested_at, recorded_at=recorded_at,
+        )
+        observation = MetricObservation(
+            observation_id=binding.observation_id, metric_id=metric_id, company_id=company_id,
+            category=MetricValueCategory.FACT, reported_value=binding.token.value, effective_at=_period_effective_at(end),
+            publicly_available_at=document.publicly_available_at, ingested_at=ingested_at, recorded_at=recorded_at,
+            source_id=doc_id, source_chunk_id=chunk.chunk_id, source_content_hash=chunk.content_hash,
+        )
+        failures = _dependency_failures(chunk, ((document, "its document"),), "chunk") + _dependency_failures(
+            observation, ((document, "its document"), (chunk, "its chunk")), "observation",
+        )
+        try:
+            record = _fact_record(observation, chunk, taxonomy=concept_pair[0], concept=concept_pair[1], unit=unit,
+                                  accn=accn, start=start, end=end)
+        except (AttributeError, TypeError, ValueError) as exc:
+            failures.append(f"record: {exc}")
+        else:
+            failures.extend(validate_fact_duration_record(record, observation=observation, chunk=chunk, document=document))
+        if failures:
+            skipped.append(f"{label} not written -- {failures}")
+            return None
+        if stored_document is None:
+            documents.add(document)
+        if stored_chunk is None:
+            chunks.add(chunk)
+        metric_observations.add(observation)
+        period_identities.add(record)
+        _record_concept_used(metric_id, concept_label)
+        return observation
+
+    def _fact_observation_id(metric_id: str, fact: Mapping[str, Any]) -> str:
+        # Debt and cash INSTANTS only (outside period-identity coverage; RFC
+        # §6.3.1): their pre-stage-1 id format is unchanged. Each component
+        # concept already has its own metric id (S0b-5), so the id needs no
+        # concept segment. Covered duration facts use opaque variant ids
+        # (`_covered_fact_binding`), and no id is ever parsed for meaning.
+        return f"XBRL-{cik}-{metric_id}-{fact['accn']}-{fact.get('start') or 'INSTANT'}-{fact['end']}"
 
     def _make_fact_observation(
-        metric_id: str, concept_pair: tuple[str, str], fact: Mapping[str, Any], *, concept_in_id: bool = False,
+        metric_id: str, concept_pair: tuple[str, str], fact: Mapping[str, Any],
     ) -> Optional[MetricObservation]:
         nonlocal seq
         accn = fact.get("accn")
@@ -516,7 +810,7 @@ def metric_observations_from_xbrl_facts(
             return None
         document = documents.get_version(doc_id)
         seq += 1
-        obs_id = _fact_observation_id(metric_id, concept_pair, fact, concept_in_id=concept_in_id)
+        obs_id = _fact_observation_id(metric_id, fact)
         existing = metric_observations.get(obs_id)
         if existing is not None:
             if existing.reported_value != float(val):
@@ -564,12 +858,14 @@ def metric_observations_from_xbrl_facts(
     # (the removed first-match pick let SMG's legacy `Revenues` tag, stale
     # since FY2015, permanently hide its current
     # `RevenueFromContractWithCustomerExcludingAssessedTax` data).
+    # Annual-period RFC stage 1: each unit array is kept separate, and every
+    # fact is written through `_ingest_covered_fact` (D2/D7).
     any_revenue_concept_populated = False
     for concept_pair in REVENUE_CONCEPTS:
-        facts = _facts_for(concept_pair)
-        if facts:
+        unit_facts = _unit_facts_for(concept_pair)
+        if unit_facts:
             any_revenue_concept_populated = True
-        for fact in facts:
+        for unit, fact in unit_facts:
             start, end = fact.get("start"), fact.get("end")
             if start is None or end is None:
                 skipped.append(
@@ -591,94 +887,175 @@ def metric_observations_from_xbrl_facts(
                     "quarter-only or fiscal year-to-date duration; unclassifiable stub periods are never ingested"
                 )
                 continue
-            obs = _make_fact_observation(target_metric_id, concept_pair, fact, concept_in_id=True)
+            obs = _ingest_covered_fact(target_metric_id, concept_pair, unit, fact)
             if obs is not None:
                 observations.append(obs)
     if not any_revenue_concept_populated:
         skipped.append(f"REVENUE: no concept in {REVENUE_CONCEPTS!r} was present/populated for CIK {cik}")
 
-    # --- REVENUE_TTM: DERIVED, FY - prior comparable YTD + current YTD (S0b-6, U6) ---
+    # --- REVENUE_TTM: DERIVED, FY - prior comparable YTD + current YTD (S0b-6, U6;
+    # annual-period RFC stage 1, D6, rule S0B_TTM_CONSTRUCTION/2) ---
     # Built per concept (inputs never mix concepts) for each filing's own
     # current fiscal year-to-date period: a fiscal first quarter, a half-year
     # or a three-quarter cumulative figure. Comparative columns are not a
-    # filing's current period. Only facts public by that filing's acceptance
-    # are used (no look-ahead). Every visible figure for an input period must
-    # agree: no latest-filed-wins, so a disagreement means no TTM. The period
-    # chain must close exactly: the current period starts the day after the
-    # fiscal year ends, and the prior comparable period (same length) starts
-    # the day the fiscal year starts. Share counts are never TTM'd (U6).
+    # filing's current period. Each input group (fiscal year, prior comparable,
+    # current) is discovered from the repository under RESEARCH_AS_OF at the
+    # current filing's availability, including variants stored by earlier runs
+    # (`period_identity.discover_ttm_input_group`). A visible governed
+    # candidate without a usable identity refuses construction (fail closed);
+    # every member must agree on value, unit and period identity: no
+    # latest-filed-wins. The period chain must close exactly (the current
+    # period starts the day after the fiscal year ends; the prior comparable
+    # period of the same kind starts the day the fiscal year starts), and the
+    # derived span must be 363-366 elapsed days. Share counts are never TTM'd.
     def _metric_for(kind: str) -> str:
         if kind == "ANNUAL":
             return "REVENUE"
         return REVENUE_QUARTERLY_METRIC_ID if kind == "QUARTER" else REVENUE_YTD_METRIC_IDS[kind]
 
+    def _group_refusal(where: str, group: TtmInputGroupDiscovery) -> str:
+        label = {"fiscal_year": "fiscal year", "prior_comparable": "prior comparable period",
+                 "current": "current period"}[group.role]
+        candidates = [m[0].observation_id for m in group.members]
+        if group.unresolved_observation_ids:
+            return (
+                f"{where} -- TTM_INPUT_MEMBER_WITHOUT_USABLE_IDENTITY: role {group.role}, {group.metric_id} ending "
+                f"{group.period_end.isoformat()!r}: observation(s) {list(group.unresolved_observation_ids)} are visible "
+                "at this filing's acceptance without a usable period identity and are not ruled out by validated "
+                "source concept; no figure is chosen"
+            )
+        differing = group_disagreement_fields(group.members)
+        tail = f"; role {group.role}, candidates {candidates}"
+        if "period_start" in differing or "period_end" in differing:
+            periods = sorted({(m[1].period_start.isoformat(), m[1].period_end.isoformat()) for m in group.members})
+            head = (f"more than one annual period ends {group.period_end.isoformat()!r} {periods}"
+                    if group.role == "fiscal_year" else f"more than one {label} {periods}")
+            return f"{where} -- {head}; period coherence cannot be demonstrated{tail}"
+        if "reported_value" in differing:
+            values = sorted({m[0].reported_value for m in group.members})
+            units = (f"; units also differ {sorted({m[1].source_unit for m in group.members})}"
+                     if "source_unit" in differing else "")
+            return (f"{where} -- visible figures disagree [({label!r}, {values})]{units}; correct supersession cannot "
+                    f"be established, so no figure is chosen{tail}")
+        units = sorted({m[1].source_unit for m in group.members})
+        return (f"{where} -- visible figures disagree on unit [({label!r}, {units})]; no unit or currency conversion "
+                f"exists, so no figure is chosen{tail}")
+
     for concept_pair in REVENUE_CONCEPTS:
         concept_label = f"{concept_pair[0]}:{concept_pair[1]}"
-        dated: list[tuple[Mapping[str, Any], str, dt.datetime]] = []
-        for fact in _facts_for(concept_pair):
+        dated: list[tuple[str, Mapping[str, Any], str]] = []
+        for unit, fact in _unit_facts_for(concept_pair):
             if any(fact.get(k) is None for k in ("start", "end", "accn", "val")):
                 continue
-            accepted = filing_accepted_at.get(fact["accn"])
             kind = _classify_duration_kind(fact["start"], fact["end"])
-            if accepted is not None and kind != "OTHER":
-                dated.append((fact, kind, accepted))
+            if filing_accepted_at.get(fact["accn"]) is not None and kind != "OTHER":
+                dated.append((unit, fact, kind))
         latest_end_by_accn: dict[str, str] = {}
-        for fact, _, _ in dated:
+        for _, fact, _ in dated:
             latest_end_by_accn[fact["accn"]] = max(latest_end_by_accn.get(fact["accn"], fact["end"]), fact["end"])
-        for current, kind, accepted in dated:
+        for unit, current, kind in dated:
             if kind == "ANNUAL" or current["end"] != latest_end_by_accn[current["accn"]]:
                 continue
             accn, period = current["accn"], f"{current['start']}..{current['end']}"
             where = f"REVENUE_TTM: no TTM for current period {period} (accn {accn!r}, concept {concept_label})"
-            fy_end = (_parse_date(current["start"]) - dt.timedelta(days=1)).isoformat()
-            visible = [(f, k, a) for f, k, a in dated if a <= accepted]
-            fiscal_years = [(f, a) for f, k, a in visible if k == "ANNUAL" and f["end"] == fy_end]
-            if not fiscal_years:
+            filing = documents.get_version(f"SEC-XBRL-FILING-{accn}")
+            bound = filing.publicly_available_at if filing is not None else filing_accepted_at[accn]
+            current_start, current_end = _parse_date(current["start"]), _parse_date(current["end"])
+            fy_end = current_start - dt.timedelta(days=1)
+            interim_metric = _metric_for(kind)
+
+            def _group(role: str, metric_id: str, end: dt.date) -> TtmInputGroupDiscovery:
+                return discover_ttm_input_group(
+                    role=role, metric_id=metric_id, company_id=company_id, period_end=end, concept=concept_pair,
+                    as_of=bound, mode=AsOfMode.RESEARCH, metric_observations=metric_observations,
+                    period_identities=period_identities, documents=documents, chunks=chunks,
+                )
+
+            fy_group = _group("fiscal_year", "REVENUE", fy_end)
+            if not fy_group.members and not fy_group.unresolved_observation_ids:
                 if kind != "QUARTER":  # a quarter is a candidate only as a fiscal first quarter
-                    skipped.append(f"{where} -- no annual figure ending {fy_end!r} was public by this filing's acceptance")
+                    skipped.append(f"{where} -- no annual figure ending {fy_end.isoformat()!r} was public by this "
+                                   "filing's acceptance")
                 continue
-            fy_periods = {(f["start"], f["end"]) for f, _ in fiscal_years}
-            if len(fy_periods) > 1:
-                skipped.append(f"{where} -- more than one annual period ends {fy_end!r} {sorted(fy_periods)}; "
-                               "period coherence cannot be demonstrated")
+            binding, _ = _covered_fact_binding(interim_metric, concept_pair, unit, current)
+            current_obs = metric_observations.get(binding.observation_id) if binding is not None else None
+            if current_obs is None:
+                skipped.append(f"{where} -- the filing's own current figure has no stored observation (its value was "
+                               "refused or it was not written)")
                 continue
-            ((fy_start, _),) = fy_periods
-            priors = [(f, a) for f, k, a in visible if k == kind and f["start"] == fy_start]
-            prior_periods = {(f["start"], f["end"]) for f, _ in priors}
-            if not prior_periods:
-                skipped.append(f"{where} -- no prior comparable period starting {fy_start!r} was public by this "
-                               "filing's acceptance")
+            if fy_group.unresolved_observation_ids or group_disagreement_fields(fy_group.members):
+                skipped.append(_group_refusal(where, fy_group))
                 continue
-            if len(prior_periods) > 1:
-                skipped.append(f"{where} -- more than one prior comparable period {sorted(prior_periods)}; "
-                               "period coherence cannot be demonstrated")
+            fy_start = fy_group.members[0][1].period_start
+            # The prior comparable period: the same kind, starting when the fiscal
+            # year starts. Its end is chosen fail closed (owner clarification of
+            # D6, 2026-10-11): a candidate that could be the prior period but has
+            # no usable identity refuses before any end is chosen. Its group is
+            # then discovered, fail closed, at that period end.
+            prior_periods = discover_prior_comparable_periods(
+                metric_id=interim_metric, company_id=company_id, fiscal_year_start=fy_start, concept=concept_pair,
+                as_of=bound, mode=AsOfMode.RESEARCH, metric_observations=metric_observations,
+                period_identities=period_identities, documents=documents, chunks=chunks,
+            )
+            if prior_periods.incomplete_observation_ids:
+                skipped.append(
+                    f"{where} -- TTM_INPUT_MEMBER_WITHOUT_USABLE_IDENTITY: role prior_comparable, {interim_metric} "
+                    f"starting {fy_start.isoformat()!r}: observation(s) {list(prior_periods.incomplete_observation_ids)} "
+                    "are visible at this filing's acceptance without a usable period identity and could be the prior "
+                    "comparable period (not ruled out by validated source information or the approved duration "
+                    "window); no prior period end is chosen"
+                )
                 continue
-            disagreeing = [
-                (label, sorted({float(f["val"]) for f, _ in group}))
-                for label, group in (("fiscal year", fiscal_years), ("prior comparable period", priors))
-                if len({float(f["val"]) for f, _ in group}) > 1
-            ]
-            if disagreeing:
-                skipped.append(f"{where} -- visible figures disagree {disagreeing}; correct supersession cannot be "
-                               "established, so no figure is chosen")
+            if not prior_periods.period_ends:
+                skipped.append(f"{where} -- no prior comparable period starting {fy_start.isoformat()!r} was public by "
+                               "this filing's acceptance")
                 continue
-            # The figures agree, so the choice below only sets lineage: the
-            # earliest public annual figure, and the filing's own comparative
-            # column for the prior period when it has one.
-            fy_fact = min(fiscal_years, key=lambda fa: (fa[1], fa[0]["accn"]))[0]
-            own_column = [f for f, _ in priors if f["accn"] == accn]
-            prior_fact = own_column[0] if own_column else min(priors, key=lambda fa: (fa[1], fa[0]["accn"]))[0]
-            inputs = [
-                metric_observations.get(_fact_observation_id(_metric_for(k), concept_pair, f, concept_in_id=True))
-                for f, k in ((fy_fact, "ANNUAL"), (prior_fact, kind), (current, kind))
-            ]
-            if any(o is None or o.observation_id in inconsistent_ids for o in inputs):
-                skipped.append(f"{where} -- an input observation is missing or marked inconsistent")
+            if len(prior_periods.period_ends) > 1:
+                periods = [(fy_start.isoformat(), e.isoformat()) for e in prior_periods.period_ends]
+                skipped.append(f"{where} -- more than one prior comparable period {periods}; period coherence cannot "
+                               "be demonstrated")
                 continue
-            fy_obs, prior_obs, current_obs = inputs
-            ttm_id = f"XBRL-{cik}-{REVENUE_TTM_METRIC_ID}-{concept_pair[1]}-{accn}-{current['end']}"
+            (prior_end,) = prior_periods.period_ends
+            derived_start = prior_end + dt.timedelta(days=1)
+            elapsed = (current_end - derived_start).days
+            if elapsed not in TTM_DERIVED_ELAPSED_DAYS:
+                skipped.append(
+                    f"{where} -- the derived period {derived_start.isoformat()}..{current_end.isoformat()} spans "
+                    f"{elapsed} elapsed days ({elapsed + 1} inclusive), outside 363-366 (RFC D6 length guard)"
+                )
+                continue
+            prior_group = _group("prior_comparable", interim_metric, prior_end)
+            if prior_group.unresolved_observation_ids or group_disagreement_fields(prior_group.members):
+                skipped.append(_group_refusal(where, prior_group))
+                continue
+            current_group = _group("current", interim_metric, current_end)
+            if current_group.unresolved_observation_ids or group_disagreement_fields(current_group.members):
+                skipped.append(_group_refusal(where, current_group))
+                continue
+            current_record = next(
+                (r for o, r in current_group.members if o.observation_id == current_obs.observation_id), None,
+            )
+            if current_record is None:
+                skipped.append(f"{where} -- the filing's own current figure is not a member of its current group")
+                continue
+            # Every member agrees, so the choice only sets lineage: the earliest
+            # public annual figure, and the filing's own comparative column for
+            # the prior period when it has one.
+            fy_obs = min(fy_group.members, key=lambda m: (m[0].publicly_available_at, m[0].observation_id))[0]
+            own_column = [m for m in prior_group.members if m[1].source_accession == current_record.source_accession]
+            prior_obs = (own_column[0] if own_column else min(
+                prior_group.members, key=lambda m: (m[0].publicly_available_at, m[0].observation_id)))[0]
+            inputs = (fy_obs, prior_obs, current_obs)
+            ttm_id = ttm_observation_id(cik, ttm_input_digest(
+                fiscal_year=fy_obs.observation_id, prior_comparable=prior_obs.observation_id,
+                current=current_obs.observation_id, rule_version=TTM_CONSTRUCTION_RULE_VERSION,
+            ))
             if metric_observations.get(ttm_id) is not None:
-                continue  # idempotent replay
+                if period_identities.get_exact(ttm_id) is None:
+                    skipped.append(f"{where} -- a TTM observation with this input-derived id exists without a period "
+                                   "identity; a derived observation is never attached (RFC D7), so it stays unverified")
+                continue  # identical inputs: an idempotent replay
+            prior_record = next(r for o, r in prior_group.members if o.observation_id == prior_obs.observation_id)
             ttm_obs = MetricObservation(
                 observation_id=ttm_id,
                 metric_id=REVENUE_TTM_METRIC_ID,
@@ -693,33 +1070,52 @@ def metric_observations_from_xbrl_facts(
                     input_observation_ids=tuple(o.observation_id for o in inputs),
                     methodology_version=methodology_version,
                     formula=(
-                        f"revenue_ttm = annual[{fy_start}..{fy_end}] - prior {kind.lower()}"
-                        f"[{prior_fact['start']}..{prior_fact['end']}] + current {kind.lower()}[{period}] "
-                        f"({concept_label}; inputs public by accession {accn!r}'s acceptance; every visible figure "
-                        "for each input period agrees)"
+                        f"revenue_ttm = annual[{fy_start.isoformat()}..{fy_end.isoformat()}] - prior {kind.lower()}"
+                        f"[{prior_record.period_start.isoformat()}..{prior_end.isoformat()}] + current {kind.lower()}"
+                        f"[{period}] ({concept_label}; inputs public by accession {accn!r}'s acceptance; every visible "
+                        f"figure for each input period agrees; rule {TTM_CONSTRUCTION_RULE_ID}/"
+                        f"{TTM_CONSTRUCTION_RULE_VERSION})"
                     ),
                 ),
             )
+            ttm_record = ReportedPeriodIdentity(
+                period_identity_id="PERIOD-" + ttm_id, observation_id=ttm_id,
+                variant=PeriodIdentityVariant.DERIVED_TTM, period_kind=ReportedPeriodKind.TTM,
+                period_start=derived_start, period_end=current_end, elapsed_days=elapsed,
+                annual_length_class=annual_length_class(elapsed), classification_rule_id=TTM_CONSTRUCTION_RULE_ID,
+                classification_rule_version=TTM_CONSTRUCTION_RULE_VERSION,
+                publicly_available_at=ttm_obs.publicly_available_at, ingested_at=ingested_at, recorded_at=recorded_at,
+                ttm_fiscal_year_observation_id=fy_obs.observation_id,
+                ttm_prior_comparable_observation_id=prior_obs.observation_id,
+                ttm_current_observation_id=current_obs.observation_id,
+            )
+            failures = _dependency_failures(
+                ttm_obs, tuple((o, f"its input {o.observation_id!r}") for o in inputs), "TTM observation",
+            ) + list(validate_derived_ttm_record(
+                ttm_record, observation=ttm_obs, metric_observations=metric_observations,
+                period_identities=period_identities, documents=documents, chunks=chunks,
+            ))
+            if failures:
+                skipped.append(f"{where} -- the TTM failed validation and was not written: {failures}")
+                continue
             metric_observations.add(ttm_obs)
+            period_identities.add(ttm_record)
             observations.append(ttm_obs)
-            previous = concepts_used.get(REVENUE_TTM_METRIC_ID)
-            if previous is None:
-                concepts_used[REVENUE_TTM_METRIC_ID] = concept_label
-            elif concept_label not in previous.split(" + "):
-                concepts_used[REVENUE_TTM_METRIC_ID] = f"{previous} + {concept_label}"
+            _record_concept_used(REVENUE_TTM_METRIC_ID, concept_label)
 
     # --- DILUTED_SHARES_OUTSTANDING: period-kind classified exactly like
     # REVENUE (S0b-1) -- ANNUAL routes to "DILUTED_SHARES_OUTSTANDING"
     # (ReverseDCFAssumptions's own default `diluted_shares_metric_id`),
     # QUARTER to "DILUTED_SHARES_OUTSTANDING_QUARTERLY", and YTD-cumulative,
     # unclassifiable, or instant (no `start`) facts are skipped with a
-    # recorded reason, never guessed or substituted.
+    # recorded reason, never guessed or substituted. Annual-period RFC stage 1:
+    # written through `_ingest_covered_fact`, one unit array at a time.
     shares_picked = _pick_concept(DILUTED_SHARES_CONCEPTS)
     if shares_picked is None:
         skipped.append(f"DILUTED_SHARES_OUTSTANDING: no concept in {DILUTED_SHARES_CONCEPTS!r} was present/populated for CIK {cik}")
     else:
         concept_pair, _response = shares_picked
-        for fact in _facts_for(concept_pair):
+        for unit, fact in _unit_facts_for(concept_pair):
             start, end = fact.get("start"), fact.get("end")
             if start is None or end is None:
                 skipped.append(
@@ -739,7 +1135,7 @@ def metric_observations_from_xbrl_facts(
                     "YTD-cumulative and unclassifiable stub periods are never ingested as diluted shares"
                 )
                 continue
-            obs = _make_fact_observation(target_metric_id, concept_pair, fact)
+            obs = _ingest_covered_fact(target_metric_id, concept_pair, unit, fact)
             if obs is not None:
                 observations.append(obs)
 
@@ -757,7 +1153,7 @@ def metric_observations_from_xbrl_facts(
             if obs is not None:
                 observations.append(obs)
             elif all(fact.get(k) is not None for k in ("accn", "end", "val")):
-                obs = metric_observations.get(_fact_observation_id(component_metric_id, concept_pair, fact))
+                obs = metric_observations.get(_fact_observation_id(component_metric_id, fact))
             if obs is not None:
                 by_key.setdefault((fact["accn"], fact["end"]), {})[component_metric_id] = obs
     if not by_key:
@@ -847,7 +1243,10 @@ def metric_observations_from_xbrl_facts(
     if derived_formulas:
         concepts_used["NET_DEBT"] = " | ".join(derived_formulas)
 
-    return MetricIngestionResult(observations=tuple(observations), skipped=tuple(skipped), concepts_used=concepts_used)
+    return MetricIngestionResult(
+        observations=tuple(observations), skipped=tuple(skipped), concepts_used=concepts_used,
+        attached_observation_ids=tuple(attached),
+    )
 
 
 # --------------------------------------------------------------------

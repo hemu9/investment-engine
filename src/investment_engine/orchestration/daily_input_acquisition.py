@@ -202,7 +202,7 @@ from investment_engine.forecasts.expected_event_resolution import (
     effective_resolution,
 )
 from investment_engine.orchestration.daily_engine import ChangeDiscoveryRequest, FailureCategory, RequestOutcomeStatus
-from investment_engine.point_in_time.documents import SourceDocument, SourceDocumentRepository
+from investment_engine.point_in_time.documents import SourceChunkRepository, SourceDocument, SourceDocumentRepository
 from investment_engine.point_in_time.market_data import (
     CASH_CONCEPTS,
     CURRENT_DEBT_CONCEPTS,
@@ -215,6 +215,7 @@ from investment_engine.point_in_time.market_data import (
     metric_observations_from_xbrl_facts,
 )
 from investment_engine.point_in_time.metrics import MetricObservationRepository
+from investment_engine.point_in_time.period_identity import ReportedPeriodIdentityRepository
 from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
 from investment_engine.research.claims import ResearchClaim, ResearchClaimRepository
 from investment_engine.research.document_derived_facts import (
@@ -358,13 +359,31 @@ def acquire_structured_metrics(
     methodology_version: str,
     ingested_at: dt.datetime,
     recorded_at: dt.datetime,
+    chunks: Optional[SourceChunkRepository] = None,
+    period_identities: Optional[ReportedPeriodIdentityRepository] = None,
 ) -> tuple:
     """One real SEC XBRL acquisition attempt per `(company_id, cik)` in
     `company_ciks`, sorted for determinism. See module docstring for the
     concept-family union, the idempotent-replay guarantee, and the
-    honest "fetch is always current, PIT is enforced at read time" limit."""
+    honest "fetch is always current, PIT is enforced at read time" limit.
+
+    Annual-period RFC stage 1: the producer source-binds every covered fact,
+    so it needs the chunk store `metric_observations` validates against and a
+    period-identity store bound to the same repositories. Without either,
+    every company's attempt is FAILED (INVALID_INPUT) before any fetch:
+    nothing is ingested, and nothing unverifiable is written."""
     outcomes = []
     for company_id, cik in sorted(company_ciks.items()):
+        if chunks is None or period_identities is None:
+            outcomes.append(StructuredMetricAcquisitionOutcome(
+                company_id=company_id, cik=cik, outcome=RequestOutcomeStatus.FAILED,
+                new_observation_ids=(), skipped=(), failure_category=FailureCategory.INVALID_INPUT,
+                failure_message=(
+                    "no chunk or period-identity repository: covered SEC XBRL facts cannot be source-bound "
+                    "(annual-period RFC D2/D3), so nothing was fetched or ingested"
+                ),
+            ))
+            continue
         try:
             concept_responses: dict = {}
             accns: set = set()
@@ -386,8 +405,9 @@ def acquire_structured_metrics(
             result = metric_observations_from_xbrl_facts(
                 company_id=company_id, cik=cik, concept_responses=concept_responses,
                 filing_accepted_at=filing_accepted_at, documents=documents,
-                metric_observations=metric_observations, run_id=run_id,
-                methodology_version=methodology_version, ingested_at=ingested_at, recorded_at=recorded_at,
+                metric_observations=metric_observations, chunks=chunks, period_identities=period_identities,
+                run_id=run_id, methodology_version=methodology_version, ingested_at=ingested_at,
+                recorded_at=recorded_at,
             )
         except ValueError as exc:
             outcomes.append(StructuredMetricAcquisitionOutcome(
@@ -868,6 +888,7 @@ def assemble_daily_engine_inputs(
     structured_outcomes = acquire_structured_metrics(
         company_ciks=eligible_ciks, fetcher=fetcher, documents=repos.documents, metric_observations=repos.observations,
         run_id=run_id, methodology_version=methodology_version, ingested_at=ingested_at, recorded_at=recorded_at,
+        chunks=repos.chunks, period_identities=repos.period_identities,
     )
     document_derived_outcomes = acquire_document_derived_change_evidence(
         new_documents=new_documents, document_company_ids=document_company_ids, document_security_ids=document_security_ids,

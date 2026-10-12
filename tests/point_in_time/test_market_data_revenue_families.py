@@ -28,6 +28,7 @@ import unittest
 from investment_engine.expectations import GapStatus
 from investment_engine.expectations.enums import TargetVariable
 from investment_engine.expectations.reverse_dcf import ReverseDCFAssumptions
+from investment_engine.point_in_time.temporal import AsOfMode
 from investment_engine.point_in_time.market_data import REVENUE_CONCEPTS, metric_observations_from_xbrl_facts
 from tests.expectations.fixtures import add_metric, add_price, new_engine_bundle
 from tests.point_in_time.test_market_data import (
@@ -50,7 +51,7 @@ SYNTHETIC_ACCEPTED_AT = {ACCN: utc(2026, 2, 20, 21)}
 def _ingest(bundle, company_id, cik, concept_responses, accepted_at):
     return metric_observations_from_xbrl_facts(
         company_id=company_id, cik=cik, concept_responses=concept_responses, filing_accepted_at=accepted_at,
-        documents=bundle["documents"], metric_observations=bundle["metric_observations"], run_id="run-s0b4",
+        documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"], run_id="run-s0b4",
         methodology_version="phase4-methodology-v0", ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1),
     )
 
@@ -91,7 +92,10 @@ class RealConceptTransitionTests(unittest.TestCase):
         by_value = {o.reported_value: o for o in revenue}
         self.assertEqual(by_value[3016500000.0].publicly_available_at, utc(2015, 11, 24, 21, 15, 21))
         self.assertEqual(by_value[3413100000.0].publicly_available_at, utc(2025, 11, 25, 21, 57, 4))
-        self.assertIn("RevenueFromContractWithCustomerExcludingAssessedTax", by_value[3413100000.0].observation_id)
+        # Annual-period RFC stage 1: the concept is read from the verified period identity's typed
+        # source fields, never from the observation id (variant ids name no concept).
+        record = bundle["period_identities"].get(by_value[3413100000.0].observation_id, utc(2030, 1, 1), AsOfMode.RESEARCH)
+        self.assertEqual((record.source_taxonomy, record.source_concept), CONTRACT)
         self.assertEqual(set(result.concepts_used["REVENUE"].split(" + ")),
                          {"us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax"})
 

@@ -26,6 +26,7 @@ from investment_engine.expectations.reverse_dcf import ReverseDCFAssumptions
 from investment_engine.point_in_time import market_data
 from investment_engine.point_in_time.market_data import REVENUE_TTM_METRIC_ID, metric_observations_from_xbrl_facts
 from investment_engine.point_in_time.metrics import MetricValueCategory
+from investment_engine.point_in_time.temporal import AsOfMode
 from tests.expectations.fixtures import add_metric, add_price, new_engine_bundle
 
 
@@ -68,7 +69,7 @@ def _run(facts_by_concept, *, bundle=None, accepted_at=ACCEPTED_AT, recorded_at=
         company_id="TTMCO", cik=6666,
         concept_responses={pair: {"units": {"USD": facts}} for pair, facts in facts_by_concept.items()},
         filing_accepted_at=accepted_at, documents=bundle["documents"],
-        metric_observations=bundle["metric_observations"], run_id="run-s0b6",
+        metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"], run_id="run-s0b6",
         methodology_version="phase4-methodology-v0", ingested_at=recorded_at, recorded_at=recorded_at,
     )
     ttm = {o.effective_at: o for o in result.observations if o.metric_id == REVENUE_TTM_METRIC_ID}
@@ -77,6 +78,10 @@ def _run(facts_by_concept, *, bundle=None, accepted_at=ACCEPTED_AT, recorded_at=
 
 def _ttm_skips(result) -> list[str]:
     return [s for s in result.skipped if s.startswith("REVENUE_TTM:")]
+
+
+def _record(bundle, observation):
+    return bundle["period_identities"].get(observation.observation_id, utc(2030, 1, 1), AsOfMode.RESEARCH)
 
 
 class ConstructionTests(unittest.TestCase):
@@ -88,7 +93,9 @@ class ConstructionTests(unittest.TestCase):
         self.assertEqual(obs.publicly_available_at, ACCEPTED_AT[Q225])
         inputs = [bundle["metric_observations"].get(i) for i in obs.derivation.input_observation_ids]
         self.assertEqual([i.metric_id for i in inputs], ["REVENUE", "REVENUE_YTD_HALF", "REVENUE_YTD_HALF"])
-        self.assertIn(Q225, inputs[1].observation_id)  # the filing's own comparative column
+        # The filing's own comparative column, read from the input's verified record (annual-period RFC
+        # stage 1: variant ids name no accession).
+        self.assertEqual(_record(bundle, inputs[1]).source_accession, Q225)
 
     def test_first_quarter_and_three_quarter_ttms(self) -> None:
         _, ttm, _ = _run({TOTAL: _history()})
@@ -105,10 +112,17 @@ class ConstructionTests(unittest.TestCase):
         # complete a TTM. It must not: only Q2 2024's own current H1 2024 does.
         k23, q223 = "0006666-24-000001", "0006666-23-000020"
         facts = _history(_f("2023-01-01", "2023-12-31", 900, k23), _f("2023-01-01", "2023-06-30", 430, q223))
-        result, _, _ = _run({TOTAL: facts}, accepted_at={**ACCEPTED_AT, k23: utc(2024, 2, 20, 21), q223: utc(2023, 8, 7, 21)})
-        ttm_ids = sorted(o.observation_id for o in result.observations if o.metric_id == REVENUE_TTM_METRIC_ID)
-        self.assertEqual(ttm_ids, sorted(f"XBRL-6666-REVENUE_TTM-Revenues-{accn}-{end}" for accn, end in (
-            (Q224, "2024-06-30"), (Q125, "2025-03-31"), (Q225, "2025-06-30"), (Q325, "2025-09-30"))))
+        result, _, bundle = _run({TOTAL: facts}, accepted_at={**ACCEPTED_AT, k23: utc(2024, 2, 20, 21), q223: utc(2023, 8, 7, 21)})
+        # Annual-period RFC stage 1: TTM ids derive from their inputs, so each TTM's current filing is read
+        # from its current input's verified record, never parsed from an id.
+        ttms = [o for o in result.observations if o.metric_id == REVENUE_TTM_METRIC_ID]
+        current_periods = sorted(
+            (_record(bundle, bundle["metric_observations"].get(_record(bundle, o).ttm_current_observation_id)).source_accession,
+             o.effective_at.date().isoformat())
+            for o in ttms
+        )
+        self.assertEqual(current_periods, sorted(
+            ((Q224, "2024-06-30"), (Q125, "2025-03-31"), (Q225, "2025-06-30"), (Q325, "2025-09-30"))))
 
     def test_year_to_date_figures_are_stored_under_their_own_ids_never_as_revenue(self) -> None:
         _, _, bundle = _run({TOTAL: _history()})
@@ -156,9 +170,13 @@ class SupersessionTests(unittest.TestCase):
         self.assertTrue(any("prior comparable period" in s and "disagree" in s for s in _ttm_skips(result)), _ttm_skips(result))
 
     def test_an_inconsistent_current_figure_blocks_the_ttm(self) -> None:
+        # Annual-period RFC stage 1 (D2c, D6): the second value is no longer an "inconsistent duplicate" of
+        # one id but its own claim, so the current group disagrees and no TTM is built from either figure.
         result, ttm, _ = _run({TOTAL: _history(_f("2025-01-01", "2025-06-30", 999, Q225))})
         self.assertNotIn(utc(2025, 6, 30), ttm)
-        self.assertTrue(any("missing or marked inconsistent" in s for s in _ttm_skips(result)), _ttm_skips(result))
+        refusals = [s for s in _ttm_skips(result) if "current period 2025-01-01..2025-06-30" in s]
+        self.assertEqual(len(refusals), 2, _ttm_skips(result))  # one attempt per current figure, both refused
+        self.assertTrue(all("visible figures disagree [('current period', [520.0, 999.0])]" in s for s in refusals), refusals)
 
 
 class PeriodCompatibilityTests(unittest.TestCase):

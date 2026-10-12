@@ -112,6 +112,15 @@ from investment_engine.point_in_time.metrics import (
     MetricObservationRepository,
     MetricValueCategory,
 )
+from investment_engine.point_in_time.period_identity import (
+    GroupPeriodIdentity,
+    GroupPeriodIdentityStatus,
+    PeriodComparability,
+    ReportedPeriodIdentityRepository,
+    assess_group_period_identity,
+    compare_reported_periods,
+    requires_period_identity,
+)
 from investment_engine.point_in_time.temporal import AsOfMode, require_timezone_aware
 
 # Deferred to TYPE_CHECKING only: investment_engine.thesis_watch ->
@@ -237,6 +246,22 @@ def _observation_ids(group: list[MetricObservation]) -> tuple[str, ...]:
     return tuple(sorted(o.observation_id for o in group))
 
 
+# Annual-period RFC stage 1 (D4/D5): engine-enforced period identity for
+# governed observations (`period_identity.requires_period_identity`). Each
+# reason maps to the comparability status a blocked comparison reports. The RFC
+# names PERIOD_IDENTITY_MISSING and INCONSISTENT_PERIOD_IDENTITY_WITHIN_PERIOD;
+# the other names label outcomes the RFC states without naming.
+_PERIOD_IDENTITY_BLOCK_STATUS = {
+    "PERIOD_IDENTITY_MISSING": ComparabilityStatus.UNKNOWN,
+    "MIXED_PERIOD_IDENTITY_GOVERNANCE": ComparabilityStatus.UNKNOWN,
+    "INCONSISTENT_PERIOD_IDENTITY_WITHIN_PERIOD": ComparabilityStatus.NOT_COMPARABLE,
+    "TTM_COMPARISON_NOT_APPROVED": ComparabilityStatus.UNKNOWN,
+    "PERIOD_KIND_MISMATCH": ComparabilityStatus.NOT_COMPARABLE,
+    "UNIT_MISMATCH": ComparabilityStatus.NOT_COMPARABLE,
+    "ANNUAL_LENGTH_CLASS_NOT_COMPARABLE": ComparabilityStatus.NOT_COMPARABLE,
+}
+
+
 class ChangeDiscoveryEngine:
     """Orchestrates one deterministic Change Discovery evaluation.
 
@@ -247,6 +272,21 @@ class ChangeDiscoveryEngine:
     what is currently stored in the repositories as of the query's `as_of`
     and on other evaluations' own `evaluation_as_of` (never on the
     wall-clock order `evaluate()` was actually called in).
+
+    `period_identities` (annual-period RFC stage 1, D4): the engine resolves
+    period identity itself for every governed observation (SEC XBRL duration
+    facts of the covered metrics), at this evaluation's `as_of` under
+    RESEARCH_AS_OF, the only mode this engine reads. `None` -- or no visible
+    verified record -- means the identity is MISSING: a governed observation
+    is then never compared (UNKNOWN), and there is no both-missing match.
+    Governed observations use the engine-resolved period identity
+    exclusively: the caller's `comparison_semantics` lookup is never invoked
+    for them, only for non-governed observations (owner clarification of D4,
+    2026-10-11), so no lookup -- including one that raises or claims
+    semantics -- can affect a governed comparison. Within a period,
+    governed members must share period start, end, kind and unit; across
+    periods, kind and unit must match and ANNUAL periods follow the approved
+    length-class matrix. Non-governed observations behave exactly as before.
 
     `thesis_watch` (optional, `None` by default) is the narrowest correct
     Thesis Watch integration boundary (docs/THESIS_VERSION_SELECTION_DESIGN.md,
@@ -275,6 +315,7 @@ class ChangeDiscoveryEngine:
         materiality_rule: Optional[MaterialityRuleFn] = None,
         max_baseline_periods: int = 8,
         thesis_watch: Optional[ThesisWatchPromotionIntegration] = None,
+        period_identities: Optional[ReportedPeriodIdentityRepository] = None,
     ) -> None:
         self._observations = observations
         self._definitions = definitions
@@ -290,6 +331,7 @@ class ChangeDiscoveryEngine:
         self._materiality_rule = materiality_rule
         self._max_baseline_periods = max_baseline_periods
         self._thesis_watch = thesis_watch
+        self._period_identities = period_identities
         self._candidate_seq = 0
 
     def evaluate(
@@ -408,6 +450,43 @@ class ChangeDiscoveryEngine:
                 ),
             )
 
+        # Annual-period RFC stage 1 (D4): a governed current period must carry
+        # verified period identity, consistent across its members, before any
+        # comparison. Value conflicts above keep their precedence.
+        current_identity, current_identity_block = self._period_identity_block(current_group, as_of)
+        if current_identity_block is not None:
+            reason, affected_ids = current_identity_block
+            comparability_status = _PERIOD_IDENTITY_BLOCK_STATUS[reason]
+            return self._build_and_store(
+                company_id=company_id,
+                security_id=security_id,
+                metric_id=metric_id,
+                change_family=change_family,
+                as_of=as_of,
+                detected_at=detected_at,
+                current_state=None,
+                prior_state=None,
+                historical_baselines=(),
+                excluded_prior_periods=(),
+                comparability_status=comparability_status,
+                magnitude=None,
+                direction=None,
+                persistence_hypothesis=PersistenceHypothesis.UNKNOWN,
+                novelty=novelty,
+                primary_source_ids=_source_ids(current_group),
+                secondary_source_ids=(),
+                evidence_quality=weakest_evidence_quality(
+                    [self._evidence_quality_for(o) for o in current_group]
+                ),
+                materiality_status=MaterialityStatus(comparability_status.value),
+                data_health_status=data_health_status,
+                change_summary=(
+                    f"blocked: the current period's governed observations cannot be compared ({reason}; "
+                    f"observations {list(affected_ids)}): period identity is resolved by this engine from verified "
+                    "records only (annual-period RFC D4)"
+                ),
+            )
+
         # All members of current_group agree on reported_value (no value
         # conflict, checked above). But agreeing on a VALUE is not the same
         # as agreeing on the DEFINITION that value was reported under — if
@@ -454,7 +533,7 @@ class ChangeDiscoveryEngine:
         # whose corroborating members disagree on them has no single meaning to
         # compare against anything.
         current_semantics, current_semantics_consistent = _group_comparison_semantics(
-            self._comparison_semantics, current_group
+            self._lookup_semantics, current_group
         )
         if not current_semantics_consistent:
             return self._build_and_store(
@@ -525,6 +604,23 @@ class ChangeDiscoveryEngine:
                     )
                 )
                 break
+            # Annual-period RFC stage 1 (D4/D5): the prior period's own identity,
+            # then the comparison with the current period's identity.
+            candidate_identity, candidate_identity_block = self._period_identity_block(group, as_of)
+            identity_reason = candidate_identity_block[0] if candidate_identity_block is not None else None
+            if identity_reason is None and candidate_identity.status is not current_identity.status:
+                identity_reason = "PERIOD_IDENTITY_MISSING"  # one side governed and verified, the other not
+            elif identity_reason is None and candidate_identity.status is GroupPeriodIdentityStatus.CONSISTENT:
+                comparability, comparison_reason = compare_reported_periods(
+                    current_identity.identity, candidate_identity.identity,
+                )
+                if comparability is not PeriodComparability.COMPARABLE:
+                    identity_reason = comparison_reason
+            if identity_reason is not None:
+                excluded_prior_periods.append(
+                    ExcludedPriorPeriod(effective_at=key, observation_ids=_observation_ids(group), reason=identity_reason)
+                )
+                break
             candidate_definition, candidate_consistent = _group_definition(self._definitions, metric_id, group)
             if not candidate_consistent:
                 excluded_prior_periods.append(
@@ -547,7 +643,7 @@ class ChangeDiscoveryEngine:
             # (a document-derived fact) -- compatibility must be established on
             # those too, or no comparison is made (§19 "No fake comparison").
             candidate_semantics, candidate_semantics_consistent = _group_comparison_semantics(
-                self._comparison_semantics, group
+                self._lookup_semantics, group
             )
             if not candidate_semantics_consistent:
                 excluded_prior_periods.append(
@@ -595,6 +691,7 @@ class ChangeDiscoveryEngine:
                     "INCONSISTENT_COMPARISON_SEMANTICS_WITHIN_PERIOD": ComparabilityStatus.UNKNOWN,
                     "COMPARISON_SEMANTICS_UNKNOWN": ComparabilityStatus.UNKNOWN,
                     "COMPARISON_SEMANTICS_MISMATCH": ComparabilityStatus.NOT_COMPARABLE,
+                    **_PERIOD_IDENTITY_BLOCK_STATUS,
                 }[blocking.reason]
                 reason = (
                     f"the nearest prior period ({blocking.effective_at.isoformat()}) could not be used "
@@ -788,6 +885,29 @@ class ChangeDiscoveryEngine:
         if self._rejections.has_prior_rejection(company_id, metric_id, as_of, change_family):
             return NoveltyStatus.RECURRING
         return NoveltyStatus.NOVEL
+
+    def _period_identity_block(
+        self, group: list[MetricObservation], as_of: dt.datetime,
+    ) -> tuple[GroupPeriodIdentity, Optional[tuple[str, tuple[str, ...]]]]:
+        """The group's engine-resolved period identity (RESEARCH_AS_OF at
+        `as_of`), and `(reason, affected observation ids)` when the group
+        cannot be used: missing, mixed or inconsistent identity, or a governed
+        TTM. The caller's lookup is not consulted here."""
+        assessment = assess_group_period_identity(
+            group, documents=self._documents, period_identities=self._period_identities, as_of=as_of,
+            mode=AsOfMode.RESEARCH,
+        )
+        if assessment.status not in (GroupPeriodIdentityStatus.NOT_GOVERNED, GroupPeriodIdentityStatus.CONSISTENT):
+            return assessment, (assessment.status.value, assessment.affected_observation_ids)
+        return assessment, None
+
+    def _lookup_semantics(self, observation: MetricObservation) -> Optional[ObservationComparisonSemantics]:
+        """The caller's comparison-semantics lookup, for NON-governed observations only. A governed observation is
+        definition-governed and compared through its engine-resolved period identity alone; the lookup is never
+        invoked for it (owner clarification of D4, 2026-10-11)."""
+        if requires_period_identity(observation, self._documents):
+            return None
+        return self._comparison_semantics(observation)
 
     def _evidence_quality_for(self, observation: MetricObservation) -> EvidenceQuality:
         if observation.source_id is None:

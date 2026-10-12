@@ -53,6 +53,7 @@ from tests.orchestration.fixtures import (
     build_grounded_thesis_version,
     make_document,
     make_fact_observation,
+    seed_synthetic_xbrl_annual_revenue,
     make_human_decision,
     new_daily_engine_bundle,
     repos_from_bundle,
@@ -188,13 +189,16 @@ def _build_corpus() -> tuple:
         bundle, "TV-MERCK", grounding_metric_id="REVENUE", grounding_change_family=ChangeFamily.DEMAND,
         as_of=utc(2025, 1, 10), company_id="MERCK", security_id="MRK",
     )
-    baseline_doc = make_document("REVENUE-BASELINE-DOC-MERCK", "FY2024 baseline filing", publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1))
-    bundle["documents"].add(baseline_doc)
-    bundle["observations"].add(make_fact_observation(
-        "REVENUE-BASELINE-OBS-MERCK", "REVENUE", "MERCK", 55000000000.0,
-        effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1), ingested_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
-        source_id="REVENUE-BASELINE-DOC-MERCK",
-    ))
+    # Annual-period RFC stage 1: the synthetic FY2024 baseline is written through the
+    # XBRL producer, so both periods carry verified period identity. Change Discovery
+    # never compares a governed XBRL period with a hand-seeded, non-governed one
+    # (UNKNOWN), so the earlier press-release-sourced baseline would leave this
+    # pipeline-mechanics case with nothing to compare. The value, period and public
+    # availability of the baseline are unchanged.
+    seed_synthetic_xbrl_annual_revenue(
+        bundle, company_id="MERCK", cik=_MERCK_CIK, start="2024-01-01", end="2024-12-31", value=55000000000,
+        accn="0000000000-25-000001", accepted_at=utc(2025, 2, 1), recorded_at=utc(2025, 2, 1),
+    )
     fetcher_merck = _FakeXbrlFetcher(
         concept_responses={(_MERCK_CIK, "us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
         filing_accepted_at=REAL_ACCEPTED_AT,

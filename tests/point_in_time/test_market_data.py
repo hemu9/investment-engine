@@ -80,6 +80,7 @@ from investment_engine.point_in_time.market_data import (
     trading_sessions_from_historical_bars,
 )
 from investment_engine.point_in_time.metrics import InMemoryMetricObservationRepository, MetricValueCategory
+from investment_engine.point_in_time.period_identity import InMemoryReportedPeriodIdentityRepository
 from investment_engine.repricing.trading_calendar import ExplicitTradingCalendar
 from investment_engine.repricing.enums import PriceAdjustmentBasis
 from investment_engine.repricing.prices import InMemoryPriceObservationRepository, PriceObservation
@@ -207,7 +208,11 @@ def _new_bundle():
     chunks = InMemorySourceChunkRepository(documents)
     metric_observations = InMemoryMetricObservationRepository(documents, chunks)
     prices = InMemoryPriceObservationRepository(documents, chunks)
-    return {"documents": documents, "chunks": chunks, "metric_observations": metric_observations, "prices": prices}
+    period_identities = InMemoryReportedPeriodIdentityRepository(
+        documents=documents, chunks=chunks, metric_observations=metric_observations,
+    )
+    return {"documents": documents, "chunks": chunks, "metric_observations": metric_observations, "prices": prices,
+            "period_identities": period_identities}
 
 
 class XbrlMetricIngestionTests(unittest.TestCase):
@@ -217,7 +222,7 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             company_id="MRK", cik=310158,
             concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
             filing_accepted_at=REAL_ACCEPTED_AT,
-            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
@@ -243,7 +248,7 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             company_id="MRK", cik=310158,
             concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_QUARTER_AND_YTD_COLLISION_RESPONSE},
             filing_accepted_at=REAL_ACCEPTED_AT,
-            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
@@ -278,7 +283,7 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             company_id="AAPL", cik=320193,
             concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_UNCLASSIFIABLE_RESPONSE},
             filing_accepted_at=REAL_ACCEPTED_AT,
-            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
@@ -296,7 +301,7 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             company_id="MRK", cik=310158,
             concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
             filing_accepted_at=REAL_ACCEPTED_AT,
-            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
@@ -318,7 +323,7 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             company_id="MRK", cik=310158,
             concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
             filing_accepted_at={},  # no real accepted-at timestamps supplied at all
-            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
@@ -331,7 +336,7 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             company_id="AAPL", cik=320193,
             concept_responses={},  # nothing fetched/present at all
             filing_accepted_at=REAL_ACCEPTED_AT,
-            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
@@ -346,7 +351,7 @@ class XbrlMetricIngestionTests(unittest.TestCase):
             company_id="MRK", cik=310158,
             concept_responses={("us-gaap", "Revenues"): REAL_REVENUE_ANNUAL_AND_QUARTERLY_RESPONSE},
             filing_accepted_at=REAL_ACCEPTED_AT,
-            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
@@ -372,7 +377,7 @@ class XbrlMetricIngestionTests(unittest.TestCase):
                 ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): REAL_CASH_RESPONSE,
             },
             filing_accepted_at=REAL_ACCEPTED_AT,
-            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )
@@ -401,7 +406,7 @@ class XbrlMetricIngestionTests(unittest.TestCase):
                 # DebtCurrent deliberately omitted entirely.
             },
             filing_accepted_at=REAL_ACCEPTED_AT,
-            documents=bundle["documents"], metric_observations=bundle["metric_observations"],
+            documents=bundle["documents"], metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"],
             run_id="r", methodology_version="methodology_v2.4",
             ingested_at=utc(2026, 9, 27), recorded_at=utc(2026, 9, 27),
         )

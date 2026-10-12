@@ -20,6 +20,7 @@ from investment_engine.change_discovery import (
 )
 from investment_engine.point_in_time.data_health import InMemoryDataHealthRunRepository
 from investment_engine.point_in_time.metrics import InMemoryMetricDefinitionRepository, MetricDefinition
+from investment_engine.point_in_time.period_identity import InMemoryReportedPeriodIdentityRepository
 
 __all__ = [
     "make_document",
@@ -47,6 +48,10 @@ def new_engine_bundle(
     repository they need to set up a scenario.
     """
     documents, chunks, observations = new_repo_bundle()
+    # Annual-period RFC stage 1: a fresh period-identity store bound to the same stores.
+    period_identities = InMemoryReportedPeriodIdentityRepository(
+        documents=documents, chunks=chunks, metric_observations=observations,
+    )
     definitions = InMemoryMetricDefinitionRepository()
     data_health = InMemoryDataHealthRunRepository()
     candidates = InMemoryChangeCandidateRepository()
@@ -64,10 +69,12 @@ def new_engine_bundle(
         comparison_semantics=definition_governed_only,
         materiality_rule=materiality_rule,
         max_baseline_periods=max_baseline_periods,
+        period_identities=period_identities,
     )
     return {
         "documents": documents,
         "chunks": chunks,
+        "period_identities": period_identities,
         "observations": observations,
         "definitions": definitions,
         "data_health": data_health,

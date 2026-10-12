@@ -27,8 +27,9 @@ from investment_engine.evaluation import (
     run_historical_case,
 )
 from investment_engine.forecasts import EventResolutionStatus
+from investment_engine.point_in_time.temporal import AsOfMode
 
-from tests.evaluation.corpus_cases import build_corpus, label_corpus, reference_judgments_and_outcome_notes
+from tests.evaluation.corpus_cases import build_corpus, build_corpus_with_bundle, label_corpus, reference_judgments_and_outcome_notes
 from tests.orchestration.fixtures import (
     build_grounded_thesis_version,
     build_next_thesis_version,
@@ -459,16 +460,23 @@ class SmgLabelRevisionTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls) -> None:
-        cls.results = build_corpus()
+        cls.results, cls.bundle = build_corpus_with_bundle()
         cls.judgments, cls.failures = label_corpus(cls.results)
         cls.metrics = compute_evaluation_metrics([r for _, r in cls.results], judgments=cls.judgments, failures=cls.failures)
 
     def test_the_executable_smg_case_ingests_both_real_facts_but_detects_no_change(self) -> None:
         run = dict((c.case_id, r) for c, r in self.results)["CASE-SMG-CONCEPT-TRANSITION"]
         (outcome,) = run.input_bundle.structured_metric_outcomes
-        self.assertEqual(sorted(outcome.new_observation_ids), [
-            "XBRL-825542-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0000825542-25-000022-2024-10-01-2025-09-30",
-            "XBRL-825542-REVENUE-Revenues-0001546380-15-000033-2014-10-01-2015-09-30",
+        # Annual-period RFC stage 1: variant ids name no concept, accession or period, so the two facts are
+        # identified through their verified period identities.
+        identities = sorted(
+            (r.source_concept, r.source_accession, r.period_start.isoformat(), r.period_end.isoformat())
+            for r in (self.bundle["period_identities"].get(i, utc(2030, 1, 1), AsOfMode.RESEARCH)
+                      for i in outcome.new_observation_ids)
+        )
+        self.assertEqual(identities, [
+            ("RevenueFromContractWithCustomerExcludingAssessedTax", "0000825542-25-000022", "2024-10-01", "2025-09-30"),
+            ("Revenues", "0001546380-15-000033", "2014-10-01", "2015-09-30"),
         ])
         self.assertEqual(run.run_result.change_discovery_outcomes, ())
         self.assertEqual(run.engine_item_count, 0)
