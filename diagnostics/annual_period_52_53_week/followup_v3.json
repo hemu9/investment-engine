@@ -1,0 +1,122 @@
+{
+ "E_xbrl_source_binding_today": {
+  "observation_fields": {
+   "category": "MetricValueCategory.FACT",
+   "claim_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000001-2025-01-01-2025-12-31",
+   "company_id": "SYNTH",
+   "derivation": null,
+   "effective_at": "2025-12-31 00:00:00+00:00",
+   "extractor_model_version": null,
+   "ingested_at": "2026-10-01 00:00:00+00:00",
+   "metric_id": "REVENUE",
+   "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000001-2025-01-01-2025-12-31",
+   "publicly_available_at": "2026-02-20 23:59:59-05:00",
+   "recorded_at": "2026-10-01 00:00:00+00:00",
+   "reported_value": "1000000000.0",
+   "source_chunk_id": null,
+   "source_content_hash": null,
+   "source_id": "SEC-XBRL-FILING-0009999999-26-000001",
+   "source_published_at": null,
+   "superseded_in_system_at": null,
+   "superseded_publicly_at": null
+  },
+  "source_chunk_id": null,
+  "source_content_hash": null,
+  "source_document": {
+   "content_hash": "dc24114a681121185deb488e7b1dd43c89492e5d32832b54d2f6331979883dab",
+   "document_version_id": "SEC-XBRL-FILING-0009999999-26-000001",
+   "raw_content": "SEC XBRL-tagged filing, accession 0009999999-26-000001, CIK 9999999",
+   "source_type": "SEC_XBRL_FILING"
+  },
+  "stores_concept": false,
+  "stores_period_start": false,
+  "stores_unit": false
+ },
+ "F_unit_flattening_today": {
+  "different_values": {
+   "candidate_ids": [
+    "XBRL-9999999-REVENUE-Revenues-0009999999-26-000002-2025-01-01-2025-12-31"
+   ],
+   "reverse_dcf_resolution": "RESOLVED",
+   "skips": [
+    "REVENUE: inconsistent duplicate fact for accession '0009999999-26-000002', period '2025-12-31' -- 1000000000.0 already recorded vs 900000000.0; marked unusable for derivations"
+   ],
+   "stored": [
+    {
+     "observation_id": "XBRL-9999999-REVENUE-Revenues-0009999999-26-000002-2025-01-01-2025-12-31",
+     "value": 1000000000.0
+    }
+   ]
+  },
+  "equal_numbers": {
+   "candidate_ids": [
+    "XBRL-9999999-REVENUE-Revenues-0009999999-26-000002-2025-01-01-2025-12-31"
+   ],
+   "reverse_dcf_resolution": "RESOLVED",
+   "skips": [],
+   "stored": [
+    {
+     "observation_id": "XBRL-9999999-REVENUE-Revenues-0009999999-26-000002-2025-01-01-2025-12-31",
+     "value": 1000000000.0
+    }
+   ]
+  }
+ },
+ "G_ttm_provenance_today": {
+  "candidate_classifier_on_derived_span": "ANNUAL",
+  "derivation_has_typed_roles": false,
+  "derived_elapsed_days": 363,
+  "derived_period": [
+   "2024-12-29",
+   "2025-12-27"
+  ],
+  "ttm_observations": [
+   {
+    "derivation_fields": [
+     "input_observation_ids",
+     "methodology_version",
+     "formula"
+    ],
+    "input_observation_ids": [
+     "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000010-2024-09-29-2025-09-27",
+     "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000010-2024-09-29-2024-12-28",
+     "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000010-2025-09-28-2025-12-27"
+    ],
+    "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000010-2025-12-27",
+    "value": 530000000.0
+   }
+  ]
+ },
+ "H_revenue_shares_period_mismatch": {
+  "R0_CURRENT_364_366": {
+   "period_starts_compared_by_engine": false,
+   "revenue_candidate_ids": [],
+   "revenue_latest": null,
+   "revenue_resolution": "MISSING",
+   "same_anchor_period_end": false,
+   "shares_candidate_ids": [
+    "XBRL-9999999-DILUTED_SHARES_OUTSTANDING-0009999999-26-000020-2025-01-01-2025-12-31"
+   ],
+   "shares_latest": "2025-12-31",
+   "shares_resolution": "RESOLVED"
+  },
+  "R1_PROPOSED_ADD_363_AND_370": {
+   "period_starts_compared_by_engine": false,
+   "revenue_candidate_ids": [
+    "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000020-2025-01-02-2025-12-31"
+   ],
+   "revenue_latest": "2025-12-31",
+   "revenue_resolution": "RESOLVED",
+   "same_anchor_period_end": true,
+   "shares_candidate_ids": [
+    "XBRL-9999999-DILUTED_SHARES_OUTSTANDING-0009999999-26-000020-2025-01-01-2025-12-31"
+   ],
+   "shares_latest": "2025-12-31",
+   "shares_resolution": "RESOLVED"
+  }
+ },
+ "label": "FOLLOW-UP V3 (appended). Current-behaviour reproductions; v1 and v2 outputs unchanged.",
+ "script_sha256": "fa597ce0c617fa650332f908127729566294723ccdc2bb40ca9ab52a86b876c1",
+ "v1_evidence_sha256": "31eb83ebb82404be54ded64de909b70fe309ba835f0351c735c34c439ca44cda",
+ "v2_followup_sha256": "7a1d5521967700a3068f3d36fbdafdc3e38700abda89956bef04c4577a2be2a1"
+}

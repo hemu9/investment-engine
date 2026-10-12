@@ -1,0 +1,1731 @@
+{
+ "A_change_discovery": {
+  "A1_enforced_today_R0": {
+   "change_discovery": {
+    "change_summary": "blocked: no FACT observations are visible for this metric/company as of the query time",
+    "comparability_status": "INSUFFICIENT_EVIDENCE",
+    "current": null,
+    "excluded_prior_periods": [],
+    "magnitude_percent": null,
+    "prior": null
+   },
+   "revenue_observations": [],
+   "skips": [
+    "REVENUE: skipped fact for period '2024-01-29'..'2025-02-02' (accn '0009999999-25-000001', concept us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax) -- classified as OTHER, not a supported annual, quarter-only or fiscal year-to-date duration; unclassifiable stub periods are never ingested",
+    "REVENUE: skipped fact for period '2025-02-03'..'2026-02-01' (accn '0009999999-26-000001', concept us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax) -- classified as OTHER, not a supported annual, quarter-only or fiscal year-to-date duration; unclassifiable stub periods are never ingested"
+   ]
+  },
+  "A2_candidate_rule_existing_consumers": {
+   "change_discovery_definition_governed_only": {
+    "change_summary": "REVENUE DECREASE for SYNTH: 520000000.0 (vs. prior 530000000.0 at 2025-02-02T00:00:00+00:00)",
+    "comparability_status": "COMPARABLE",
+    "current": {
+     "effective_at": "2026-02-01T00:00:00+00:00",
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000001-2025-02-03-2026-02-01",
+     "value": 520000000.0
+    },
+    "excluded_prior_periods": [],
+    "magnitude_percent": -1.8868,
+    "prior": {
+     "effective_at": "2025-02-02T00:00:00+00:00",
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000001-2024-01-29-2025-02-02",
+     "value": 530000000.0
+    }
+   },
+   "change_discovery_production_lookup": {
+    "change_summary": "REVENUE DECREASE for SYNTH: 520000000.0 (vs. prior 530000000.0 at 2025-02-02T00:00:00+00:00)",
+    "comparability_status": "COMPARABLE",
+    "current": {
+     "effective_at": "2026-02-01T00:00:00+00:00",
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000001-2025-02-03-2026-02-01",
+     "value": 520000000.0
+    },
+    "excluded_prior_periods": [],
+    "magnitude_percent": -1.8868,
+    "prior": {
+     "effective_at": "2025-02-02T00:00:00+00:00",
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000001-2024-01-29-2025-02-02",
+     "value": 530000000.0
+    }
+   },
+   "stored": [
+    {
+     "effective_at": "2025-02-02T00:00:00+00:00",
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000001-2024-01-29-2025-02-02",
+     "value": 530000000.0
+    },
+    {
+     "effective_at": "2026-02-01T00:00:00+00:00",
+     "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000001-2025-02-03-2026-02-01",
+     "value": 520000000.0
+    }
+   ],
+   "stored_observation_fields": [
+    "category",
+    "claim_id",
+    "company_id",
+    "derivation",
+    "effective_at",
+    "extractor_model_version",
+    "ingested_at",
+    "metric_id",
+    "observation_id",
+    "publicly_available_at",
+    "recorded_at",
+    "reported_value",
+    "source_chunk_id",
+    "source_content_hash",
+    "source_id",
+    "source_published_at",
+    "superseded_in_system_at",
+    "superseded_publicly_at"
+   ]
+  },
+  "A3_simulated_typed_period_semantics": {
+   "change_summary": "blocked: the nearest prior period (2025-02-02T00:00:00+00:00) could not be used as a baseline (COMPARISON_SEMANTICS_MISMATCH); proceeding to an older period instead would be an undefined methodology substitution, so no comparison is made",
+   "comparability_status": "NOT_COMPARABLE",
+   "current": {
+    "effective_at": "2026-02-01T00:00:00+00:00",
+    "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000001-2025-02-03-2026-02-01",
+    "value": 520000000.0
+   },
+   "excluded_prior_periods": [
+    {
+     "effective_at": "2025-02-02T00:00:00+00:00",
+     "reason": "COMPARISON_SEMANTICS_MISMATCH"
+    }
+   ],
+   "magnitude_percent": null,
+   "prior": null
+  },
+  "A4_simulated_legacy_prior_without_period_record": {
+   "change_summary": "blocked: the nearest prior period (2025-02-02T00:00:00+00:00) could not be used as a baseline (COMPARISON_SEMANTICS_UNKNOWN); proceeding to an older period instead would be an undefined methodology substitution, so no comparison is made",
+   "comparability_status": "UNKNOWN",
+   "current": {
+    "effective_at": "2026-02-01T00:00:00+00:00",
+    "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000001-2025-02-03-2026-02-01",
+    "value": 520000000.0
+   },
+   "excluded_prior_periods": [
+    {
+     "effective_at": "2025-02-02T00:00:00+00:00",
+     "reason": "COMPARISON_SEMANTICS_UNKNOWN"
+    }
+   ],
+   "magnitude_percent": null,
+   "prior": null
+  },
+  "A5_363_only_two_year_gap": {
+   "change_summary": "REVENUE INCREASE for SYNTH: 520000000.0 (vs. prior 500000000.0 at 2024-01-28T00:00:00+00:00)",
+   "comparability_status": "COMPARABLE",
+   "current": {
+    "effective_at": "2026-02-01T00:00:00+00:00",
+    "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000001-2025-02-03-2026-02-01",
+    "value": 520000000.0
+   },
+   "excluded_prior_periods": [],
+   "magnitude_percent": 4.0,
+   "prior": {
+    "effective_at": "2024-01-28T00:00:00+00:00",
+    "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-24-000001-2023-01-30-2024-01-28",
+    "value": 500000000.0
+   }
+  },
+  "A6_control_calendar_years_today": {
+   "change_summary": "REVENUE DECREASE for SYNTH: 520000000.0 (vs. prior 530000000.0 at 2024-12-31T00:00:00+00:00)",
+   "comparability_status": "COMPARABLE",
+   "current": {
+    "effective_at": "2025-12-31T00:00:00+00:00",
+    "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-26-000101-2025-01-01-2025-12-31",
+    "value": 520000000.0
+   },
+   "excluded_prior_periods": [],
+   "magnitude_percent": -1.8868,
+   "prior": {
+    "effective_at": "2024-12-31T00:00:00+00:00",
+    "observation_id": "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000101-2024-01-01-2024-12-31",
+    "value": 530000000.0
+   }
+  },
+  "facts": [
+   {
+    "accn": "0009999999-25-000001",
+    "end": "2025-02-02",
+    "filed": "2025-02-02",
+    "form": "10-K",
+    "fp": "FY",
+    "fy": null,
+    "start": "2024-01-29",
+    "val": 530000000
+   },
+   {
+    "accn": "0009999999-26-000001",
+    "end": "2026-02-01",
+    "filed": "2026-02-01",
+    "form": "10-K",
+    "fp": "FY",
+    "fy": null,
+    "start": "2025-02-03",
+    "val": 520000000
+   }
+  ],
+  "revenue_per_week": [
+   10000000.0,
+   10000000.0
+  ]
+ },
+ "B_period_identity_variants": {
+  "R0_CURRENT_364_366": {
+   "period_identity_visible_in_stored_fields": false,
+   "reverse_dcf_candidate_ids": [
+    "XBRL-9999999-DILUTED_SHARES_OUTSTANDING-0009999999-11-000001-2010-10-01-2011-09-30"
+   ],
+   "reverse_dcf_resolution": "RESOLVED",
+   "stored": [
+    {
+     "effective_at": "2011-09-30T00:00:00+00:00",
+     "observation_id": "XBRL-9999999-DILUTED_SHARES_OUTSTANDING-0009999999-11-000001-2010-10-01-2011-09-30",
+     "source_id": "SEC-XBRL-FILING-0009999999-11-000001",
+     "value": 66200000.0
+    }
+   ]
+  },
+  "R1_PROPOSED_ADD_363_AND_370": {
+   "period_identity_visible_in_stored_fields": false,
+   "reverse_dcf_candidate_ids": [
+    "XBRL-9999999-DILUTED_SHARES_OUTSTANDING-0009999999-11-000001-2010-10-01-2011-09-30",
+    "XBRL-9999999-DILUTED_SHARES_OUTSTANDING-0009999999-13-000001-2010-10-02-2011-09-30"
+   ],
+   "reverse_dcf_resolution": "RESOLVED",
+   "stored": [
+    {
+     "effective_at": "2011-09-30T00:00:00+00:00",
+     "observation_id": "XBRL-9999999-DILUTED_SHARES_OUTSTANDING-0009999999-11-000001-2010-10-01-2011-09-30",
+     "source_id": "SEC-XBRL-FILING-0009999999-11-000001",
+     "value": 66200000.0
+    },
+    {
+     "effective_at": "2011-09-30T00:00:00+00:00",
+     "observation_id": "XBRL-9999999-DILUTED_SHARES_OUTSTANDING-0009999999-13-000001-2010-10-02-2011-09-30",
+     "source_id": "SEC-XBRL-FILING-0009999999-13-000001",
+     "value": 66200000.0
+    }
+   ]
+  }
+ },
+ "C_weighted_average_example": {
+  "constant_count_case": "If the count is constant, the 52- and 53-week averages are equal (100).",
+  "instantaneous_count_at_year_end_buyback": 80.0,
+  "scenario": "100 shares outstanding in weeks 1-52; week 53 at 80 (buyback) or 120 (issuance)",
+  "weighted_average_52_weeks": 100.0,
+  "weighted_average_53_weeks_buyback": 99.6226,
+  "weighted_average_53_weeks_issuance": 100.3774
+ },
+ "D_derived_ttm_periods": {
+  "derived_elapsed_counts": {
+   "AAPL:363": 16,
+   "HD:363": 20,
+   "HD:370": 6,
+   "JNJ:363": 17,
+   "JNJ:370": 3
+  },
+  "guarded_out_under_proposed_D3": [
+   {
+    "current": [
+     "2019-02-04",
+     "2019-05-05"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2019-05-05",
+    "derived_inclusive_days": 371,
+    "derived_start": "2018-04-30",
+    "fiscal_year": [
+     "2018-01-29",
+     "2019-02-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-19-000024-2019-05-05",
+    "prior_comparable": [
+     "2018-01-29",
+     "2018-04-29"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2019-02-04",
+     "2019-08-04"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2019-08-04",
+    "derived_inclusive_days": 371,
+    "derived_start": "2018-07-30",
+    "fiscal_year": [
+     "2018-01-29",
+     "2019-02-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-19-000057-2019-08-04",
+    "prior_comparable": [
+     "2018-01-29",
+     "2018-07-29"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2019-02-04",
+     "2019-11-03"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2019-11-03",
+    "derived_inclusive_days": 371,
+    "derived_start": "2018-10-29",
+    "fiscal_year": [
+     "2018-01-29",
+     "2019-02-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-19-000066-2019-11-03",
+    "prior_comparable": [
+     "2018-01-29",
+     "2018-10-28"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2025-02-03",
+     "2025-05-04"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2025-05-04",
+    "derived_inclusive_days": 371,
+    "derived_start": "2024-04-29",
+    "fiscal_year": [
+     "2024-01-29",
+     "2025-02-02"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-25-000165-2025-05-04",
+    "prior_comparable": [
+     "2024-01-29",
+     "2024-04-28"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2025-02-03",
+     "2025-08-03"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2025-08-03",
+    "derived_inclusive_days": 371,
+    "derived_start": "2024-07-29",
+    "fiscal_year": [
+     "2024-01-29",
+     "2025-02-02"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-25-000217-2025-08-03",
+    "prior_comparable": [
+     "2024-01-29",
+     "2024-07-28"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2025-02-03",
+     "2025-11-02"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2025-11-02",
+    "derived_inclusive_days": 371,
+    "derived_start": "2024-10-28",
+    "fiscal_year": [
+     "2024-01-29",
+     "2025-02-02"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0001628280-25-053868-2025-11-02",
+    "prior_comparable": [
+     "2024-01-29",
+     "2024-10-27"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2021-01-04",
+     "2021-04-04"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2021-04-04",
+    "derived_inclusive_days": 371,
+    "derived_start": "2020-03-30",
+    "fiscal_year": [
+     "2019-12-30",
+     "2021-01-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-21-000036-2021-04-04",
+    "prior_comparable": [
+     "2019-12-30",
+     "2020-03-29"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2021-01-04",
+     "2021-07-04"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2021-07-04",
+    "derived_inclusive_days": 371,
+    "derived_start": "2020-06-29",
+    "fiscal_year": [
+     "2019-12-30",
+     "2021-01-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-21-000057-2021-07-04",
+    "prior_comparable": [
+     "2019-12-30",
+     "2020-06-28"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2021-01-04",
+     "2021-10-03"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2021-10-03",
+    "derived_inclusive_days": 371,
+    "derived_start": "2020-09-28",
+    "fiscal_year": [
+     "2019-12-30",
+     "2021-01-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-21-000070-2021-10-03",
+    "prior_comparable": [
+     "2019-12-30",
+     "2020-09-27"
+    ],
+    "ticker": "JNJ"
+   }
+  ],
+  "ttm_rows": [
+   {
+    "current": [
+     "2019-09-29",
+     "2019-12-28"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2019-12-28",
+    "derived_inclusive_days": 364,
+    "derived_start": "2018-12-30",
+    "fiscal_year": [
+     "2018-09-30",
+     "2019-09-28"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-20-000010-2019-12-28",
+    "prior_comparable": [
+     "2018-09-30",
+     "2018-12-29"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2019-09-29",
+     "2020-03-28"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2020-03-28",
+    "derived_inclusive_days": 364,
+    "derived_start": "2019-03-31",
+    "fiscal_year": [
+     "2018-09-30",
+     "2019-09-28"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-20-000052-2020-03-28",
+    "prior_comparable": [
+     "2018-09-30",
+     "2019-03-30"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2019-09-29",
+     "2020-06-27"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2020-06-27",
+    "derived_inclusive_days": 364,
+    "derived_start": "2019-06-30",
+    "fiscal_year": [
+     "2018-09-30",
+     "2019-09-28"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-20-000062-2020-06-27",
+    "prior_comparable": [
+     "2018-09-30",
+     "2019-06-29"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2020-09-27",
+     "2020-12-26"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2020-12-26",
+    "derived_inclusive_days": 364,
+    "derived_start": "2019-12-29",
+    "fiscal_year": [
+     "2019-09-29",
+     "2020-09-26"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-21-000010-2020-12-26",
+    "prior_comparable": [
+     "2019-09-29",
+     "2019-12-28"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2020-09-27",
+     "2021-03-27"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2021-03-27",
+    "derived_inclusive_days": 364,
+    "derived_start": "2020-03-29",
+    "fiscal_year": [
+     "2019-09-29",
+     "2020-09-26"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-21-000056-2021-03-27",
+    "prior_comparable": [
+     "2019-09-29",
+     "2020-03-28"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2020-09-27",
+     "2021-06-26"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2021-06-26",
+    "derived_inclusive_days": 364,
+    "derived_start": "2020-06-28",
+    "fiscal_year": [
+     "2019-09-29",
+     "2020-09-26"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-21-000065-2021-06-26",
+    "prior_comparable": [
+     "2019-09-29",
+     "2020-06-27"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2021-09-26",
+     "2021-12-25"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2021-12-25",
+    "derived_inclusive_days": 364,
+    "derived_start": "2020-12-27",
+    "fiscal_year": [
+     "2020-09-27",
+     "2021-09-25"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-22-000007-2021-12-25",
+    "prior_comparable": [
+     "2020-09-27",
+     "2020-12-26"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2021-09-26",
+     "2021-12-25"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2021-12-25",
+    "derived_inclusive_days": 364,
+    "derived_start": "2020-12-27",
+    "fiscal_year": [
+     "2020-09-27",
+     "2021-09-25"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-23-000006-2021-12-25",
+    "prior_comparable": [
+     "2020-09-27",
+     "2020-12-26"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2021-09-26",
+     "2022-03-26"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2022-03-26",
+    "derived_inclusive_days": 364,
+    "derived_start": "2021-03-28",
+    "fiscal_year": [
+     "2020-09-27",
+     "2021-09-25"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-22-000059-2022-03-26",
+    "prior_comparable": [
+     "2020-09-27",
+     "2021-03-27"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2021-09-26",
+     "2022-06-25"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2022-06-25",
+    "derived_inclusive_days": 364,
+    "derived_start": "2021-06-27",
+    "fiscal_year": [
+     "2020-09-27",
+     "2021-09-25"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-22-000070-2022-06-25",
+    "prior_comparable": [
+     "2020-09-27",
+     "2021-06-26"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2024-09-29",
+     "2024-12-28"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2024-12-28",
+    "derived_inclusive_days": 364,
+    "derived_start": "2023-12-31",
+    "fiscal_year": [
+     "2023-10-01",
+     "2024-09-28"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-25-000008-2024-12-28",
+    "prior_comparable": [
+     "2023-10-01",
+     "2023-12-30"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2024-09-29",
+     "2025-03-29"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2025-03-29",
+    "derived_inclusive_days": 364,
+    "derived_start": "2024-03-31",
+    "fiscal_year": [
+     "2023-10-01",
+     "2024-09-28"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-25-000057-2025-03-29",
+    "prior_comparable": [
+     "2023-10-01",
+     "2024-03-30"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2024-09-29",
+     "2025-06-28"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2025-06-28",
+    "derived_inclusive_days": 364,
+    "derived_start": "2024-06-30",
+    "fiscal_year": [
+     "2023-10-01",
+     "2024-09-28"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-25-000073-2025-06-28",
+    "prior_comparable": [
+     "2023-10-01",
+     "2024-06-29"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2025-09-28",
+     "2025-12-27"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2025-12-27",
+    "derived_inclusive_days": 364,
+    "derived_start": "2024-12-29",
+    "fiscal_year": [
+     "2024-09-29",
+     "2025-09-27"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-26-000006-2025-12-27",
+    "prior_comparable": [
+     "2024-09-29",
+     "2024-12-28"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2025-09-28",
+     "2026-03-28"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2026-03-28",
+    "derived_inclusive_days": 364,
+    "derived_start": "2025-03-30",
+    "fiscal_year": [
+     "2024-09-29",
+     "2025-09-27"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-26-000013-2026-03-28",
+    "prior_comparable": [
+     "2024-09-29",
+     "2025-03-29"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2025-09-28",
+     "2026-06-27"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2026-06-27",
+    "derived_inclusive_days": 364,
+    "derived_start": "2025-06-29",
+    "fiscal_year": [
+     "2024-09-29",
+     "2025-09-27"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-320193-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000320193-26-000020-2026-06-27",
+    "prior_comparable": [
+     "2024-09-29",
+     "2025-06-28"
+    ],
+    "ticker": "AAPL"
+   },
+   {
+    "current": [
+     "2010-02-01",
+     "2010-05-02"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2010-05-02",
+    "derived_inclusive_days": 364,
+    "derived_start": "2009-05-04",
+    "fiscal_year": [
+     "2009-02-02",
+     "2010-01-31"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-Revenues-0001193125-10-132167-2010-05-02",
+    "prior_comparable": [
+     "2009-02-02",
+     "2009-05-03"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2010-02-01",
+     "2010-08-01"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2010-08-01",
+    "derived_inclusive_days": 364,
+    "derived_start": "2009-08-03",
+    "fiscal_year": [
+     "2009-02-02",
+     "2010-01-31"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-Revenues-0001193125-10-203898-2010-08-01",
+    "prior_comparable": [
+     "2009-02-02",
+     "2009-08-02"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2010-02-01",
+     "2010-10-31"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2010-10-31",
+    "derived_inclusive_days": 364,
+    "derived_start": "2009-11-02",
+    "fiscal_year": [
+     "2009-02-02",
+     "2010-01-31"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-Revenues-0001193125-10-272940-2010-10-31",
+    "prior_comparable": [
+     "2009-02-02",
+     "2009-11-01"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2019-02-04",
+     "2019-05-05"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2019-05-05",
+    "derived_inclusive_days": 371,
+    "derived_start": "2018-04-30",
+    "fiscal_year": [
+     "2018-01-29",
+     "2019-02-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-19-000024-2019-05-05",
+    "prior_comparable": [
+     "2018-01-29",
+     "2018-04-29"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2019-02-04",
+     "2019-08-04"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2019-08-04",
+    "derived_inclusive_days": 371,
+    "derived_start": "2018-07-30",
+    "fiscal_year": [
+     "2018-01-29",
+     "2019-02-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-19-000057-2019-08-04",
+    "prior_comparable": [
+     "2018-01-29",
+     "2018-07-29"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2019-02-04",
+     "2019-11-03"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2019-11-03",
+    "derived_inclusive_days": 371,
+    "derived_start": "2018-10-29",
+    "fiscal_year": [
+     "2018-01-29",
+     "2019-02-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-19-000066-2019-11-03",
+    "prior_comparable": [
+     "2018-01-29",
+     "2018-10-28"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2020-02-03",
+     "2020-05-03"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2020-05-03",
+    "derived_inclusive_days": 364,
+    "derived_start": "2019-05-06",
+    "fiscal_year": [
+     "2019-02-04",
+     "2020-02-02"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-20-000041-2020-05-03",
+    "prior_comparable": [
+     "2019-02-04",
+     "2019-05-05"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2020-02-03",
+     "2020-08-02"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2020-08-02",
+    "derived_inclusive_days": 364,
+    "derived_start": "2019-08-05",
+    "fiscal_year": [
+     "2019-02-04",
+     "2020-02-02"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-20-000068-2020-08-02",
+    "prior_comparable": [
+     "2019-02-04",
+     "2019-08-04"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2020-02-03",
+     "2020-11-01"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2020-11-01",
+    "derived_inclusive_days": 364,
+    "derived_start": "2019-11-04",
+    "fiscal_year": [
+     "2019-02-04",
+     "2020-02-02"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-20-000103-2020-11-01",
+    "prior_comparable": [
+     "2019-02-04",
+     "2019-11-03"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2021-02-01",
+     "2021-05-02"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2021-05-02",
+    "derived_inclusive_days": 364,
+    "derived_start": "2020-05-04",
+    "fiscal_year": [
+     "2020-02-03",
+     "2021-01-31"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-21-000147-2021-05-02",
+    "prior_comparable": [
+     "2020-02-03",
+     "2020-05-03"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2021-02-01",
+     "2021-08-01"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2021-08-01",
+    "derived_inclusive_days": 364,
+    "derived_start": "2020-08-03",
+    "fiscal_year": [
+     "2020-02-03",
+     "2021-01-31"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-21-000189-2021-08-01",
+    "prior_comparable": [
+     "2020-02-03",
+     "2020-08-02"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2021-02-01",
+     "2021-10-31"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2021-10-31",
+    "derived_inclusive_days": 364,
+    "derived_start": "2020-11-02",
+    "fiscal_year": [
+     "2020-02-03",
+     "2021-01-31"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-21-000234-2021-10-31",
+    "prior_comparable": [
+     "2020-02-03",
+     "2020-11-01"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2022-01-31",
+     "2022-05-01"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2022-05-01",
+    "derived_inclusive_days": 364,
+    "derived_start": "2021-05-03",
+    "fiscal_year": [
+     "2021-02-01",
+     "2022-01-30"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-22-000158-2022-05-01",
+    "prior_comparable": [
+     "2021-02-01",
+     "2021-05-02"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2022-01-31",
+     "2022-07-31"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2022-07-31",
+    "derived_inclusive_days": 364,
+    "derived_start": "2021-08-02",
+    "fiscal_year": [
+     "2021-02-01",
+     "2022-01-30"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-22-000193-2022-07-31",
+    "prior_comparable": [
+     "2021-02-01",
+     "2021-08-01"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2022-01-31",
+     "2022-10-30"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2022-10-30",
+    "derived_inclusive_days": 364,
+    "derived_start": "2021-11-01",
+    "fiscal_year": [
+     "2021-02-01",
+     "2022-01-30"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-22-000239-2022-10-30",
+    "prior_comparable": [
+     "2021-02-01",
+     "2021-10-31"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2023-01-30",
+     "2023-04-30"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2023-04-30",
+    "derived_inclusive_days": 364,
+    "derived_start": "2022-05-02",
+    "fiscal_year": [
+     "2022-01-31",
+     "2023-01-29"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-23-000144-2023-04-30",
+    "prior_comparable": [
+     "2022-01-31",
+     "2022-05-01"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2023-01-30",
+     "2023-07-30"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2023-07-30",
+    "derived_inclusive_days": 364,
+    "derived_start": "2022-08-01",
+    "fiscal_year": [
+     "2022-01-31",
+     "2023-01-29"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-23-000185-2023-07-30",
+    "prior_comparable": [
+     "2022-01-31",
+     "2022-07-31"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2023-01-30",
+     "2023-10-29"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2023-10-29",
+    "derived_inclusive_days": 364,
+    "derived_start": "2022-10-31",
+    "fiscal_year": [
+     "2022-01-31",
+     "2023-01-29"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-23-000240-2023-10-29",
+    "prior_comparable": [
+     "2022-01-31",
+     "2022-10-30"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2024-01-29",
+     "2024-04-28"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2024-04-28",
+    "derived_inclusive_days": 364,
+    "derived_start": "2023-05-01",
+    "fiscal_year": [
+     "2023-01-30",
+     "2024-01-28"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-24-000152-2024-04-28",
+    "prior_comparable": [
+     "2023-01-30",
+     "2023-04-30"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2024-01-29",
+     "2024-07-28"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2024-07-28",
+    "derived_inclusive_days": 364,
+    "derived_start": "2023-07-31",
+    "fiscal_year": [
+     "2023-01-30",
+     "2024-01-28"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-24-000201-2024-07-28",
+    "prior_comparable": [
+     "2023-01-30",
+     "2023-07-30"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2024-01-29",
+     "2024-10-27"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2024-10-27",
+    "derived_inclusive_days": 364,
+    "derived_start": "2023-10-30",
+    "fiscal_year": [
+     "2023-01-30",
+     "2024-01-28"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-24-000240-2024-10-27",
+    "prior_comparable": [
+     "2023-01-30",
+     "2023-10-29"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2025-02-03",
+     "2025-05-04"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2025-05-04",
+    "derived_inclusive_days": 371,
+    "derived_start": "2024-04-29",
+    "fiscal_year": [
+     "2024-01-29",
+     "2025-02-02"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-25-000165-2025-05-04",
+    "prior_comparable": [
+     "2024-01-29",
+     "2024-04-28"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2025-02-03",
+     "2025-08-03"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2025-08-03",
+    "derived_inclusive_days": 371,
+    "derived_start": "2024-07-29",
+    "fiscal_year": [
+     "2024-01-29",
+     "2025-02-02"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000354950-25-000217-2025-08-03",
+    "prior_comparable": [
+     "2024-01-29",
+     "2024-07-28"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2025-02-03",
+     "2025-11-02"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2025-11-02",
+    "derived_inclusive_days": 371,
+    "derived_start": "2024-10-28",
+    "fiscal_year": [
+     "2024-01-29",
+     "2025-02-02"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0001628280-25-053868-2025-11-02",
+    "prior_comparable": [
+     "2024-01-29",
+     "2024-10-27"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2026-02-02",
+     "2026-05-03"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2026-05-03",
+    "derived_inclusive_days": 364,
+    "derived_start": "2025-05-05",
+    "fiscal_year": [
+     "2025-02-03",
+     "2026-02-01"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0001628280-26-038247-2026-05-03",
+    "prior_comparable": [
+     "2025-02-03",
+     "2025-05-04"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2026-02-02",
+     "2026-08-02"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2026-08-02",
+    "derived_inclusive_days": 364,
+    "derived_start": "2025-08-04",
+    "fiscal_year": [
+     "2025-02-03",
+     "2026-02-01"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-354950-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0001628280-26-058715-2026-08-02",
+    "prior_comparable": [
+     "2025-02-03",
+     "2025-08-03"
+    ],
+    "ticker": "HD"
+   },
+   {
+    "current": [
+     "2018-12-31",
+     "2019-03-31"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2019-03-31",
+    "derived_inclusive_days": 364,
+    "derived_start": "2018-04-02",
+    "fiscal_year": [
+     "2018-01-01",
+     "2018-12-30"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-19-000033-2019-03-31",
+    "prior_comparable": [
+     "2018-01-01",
+     "2018-04-01"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2018-12-31",
+     "2019-06-30"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2019-06-30",
+    "derived_inclusive_days": 364,
+    "derived_start": "2018-07-02",
+    "fiscal_year": [
+     "2018-01-01",
+     "2018-12-30"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-19-000053-2019-06-30",
+    "prior_comparable": [
+     "2018-01-01",
+     "2018-07-01"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2018-12-31",
+     "2019-09-29"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2019-09-29",
+    "derived_inclusive_days": 364,
+    "derived_start": "2018-10-01",
+    "fiscal_year": [
+     "2018-01-01",
+     "2018-12-30"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-19-000066-2019-09-29",
+    "prior_comparable": [
+     "2018-01-01",
+     "2018-09-30"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2019-12-30",
+     "2020-03-29"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2020-03-29",
+    "derived_inclusive_days": 364,
+    "derived_start": "2019-04-01",
+    "fiscal_year": [
+     "2018-12-31",
+     "2019-12-29"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-20-000035-2020-03-29",
+    "prior_comparable": [
+     "2018-12-31",
+     "2019-03-31"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2019-12-30",
+     "2020-06-28"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2020-06-28",
+    "derived_inclusive_days": 364,
+    "derived_start": "2019-07-01",
+    "fiscal_year": [
+     "2018-12-31",
+     "2019-12-29"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-20-000050-2020-06-28",
+    "prior_comparable": [
+     "2018-12-31",
+     "2019-06-30"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2019-12-30",
+     "2020-09-27"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2020-09-27",
+    "derived_inclusive_days": 364,
+    "derived_start": "2019-09-30",
+    "fiscal_year": [
+     "2018-12-31",
+     "2019-12-29"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-20-000056-2020-09-27",
+    "prior_comparable": [
+     "2018-12-31",
+     "2019-09-29"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2021-01-04",
+     "2021-04-04"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2021-04-04",
+    "derived_inclusive_days": 371,
+    "derived_start": "2020-03-30",
+    "fiscal_year": [
+     "2019-12-30",
+     "2021-01-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-21-000036-2021-04-04",
+    "prior_comparable": [
+     "2019-12-30",
+     "2020-03-29"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2021-01-04",
+     "2021-07-04"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2021-07-04",
+    "derived_inclusive_days": 371,
+    "derived_start": "2020-06-29",
+    "fiscal_year": [
+     "2019-12-30",
+     "2021-01-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-21-000057-2021-07-04",
+    "prior_comparable": [
+     "2019-12-30",
+     "2020-06-28"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2021-01-04",
+     "2021-10-03"
+    ],
+    "derived_elapsed_days": 370,
+    "derived_end": "2021-10-03",
+    "derived_inclusive_days": 371,
+    "derived_start": "2020-09-28",
+    "fiscal_year": [
+     "2019-12-30",
+     "2021-01-03"
+    ],
+    "fiscal_year_elapsed": 370,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-21-000070-2021-10-03",
+    "prior_comparable": [
+     "2019-12-30",
+     "2020-09-27"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2022-01-03",
+     "2022-04-03"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2022-04-03",
+    "derived_inclusive_days": 364,
+    "derived_start": "2021-04-05",
+    "fiscal_year": [
+     "2021-01-04",
+     "2022-01-02"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-22-000048-2022-04-03",
+    "prior_comparable": [
+     "2021-01-04",
+     "2021-04-04"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2022-01-03",
+     "2022-07-03"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2022-07-03",
+    "derived_inclusive_days": 364,
+    "derived_start": "2021-07-05",
+    "fiscal_year": [
+     "2021-01-04",
+     "2022-01-02"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-22-000071-2022-07-03",
+    "prior_comparable": [
+     "2021-01-04",
+     "2021-07-04"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2022-01-03",
+     "2022-10-02"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2022-10-02",
+    "derived_inclusive_days": 364,
+    "derived_start": "2021-10-04",
+    "fiscal_year": [
+     "2021-01-04",
+     "2022-01-02"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-22-000086-2022-10-02",
+    "prior_comparable": [
+     "2021-01-04",
+     "2021-10-03"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2023-01-02",
+     "2023-04-02"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2023-04-02",
+    "derived_inclusive_days": 364,
+    "derived_start": "2022-04-04",
+    "fiscal_year": [
+     "2022-01-03",
+     "2023-01-01"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-23-000056-2023-04-02",
+    "prior_comparable": [
+     "2022-01-03",
+     "2022-04-03"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2023-01-02",
+     "2023-07-02"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2023-07-02",
+    "derived_inclusive_days": 364,
+    "derived_start": "2022-07-04",
+    "fiscal_year": [
+     "2022-01-03",
+     "2023-01-01"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-23-000082-2023-07-02",
+    "prior_comparable": [
+     "2022-01-03",
+     "2022-07-03"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2024-01-01",
+     "2024-09-29"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2024-09-29",
+    "derived_inclusive_days": 364,
+    "derived_start": "2023-10-02",
+    "fiscal_year": [
+     "2023-01-02",
+     "2023-12-31"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-24-000096-2024-09-29",
+    "prior_comparable": [
+     "2023-01-02",
+     "2023-10-01"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2024-12-30",
+     "2025-03-30"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2025-03-30",
+    "derived_inclusive_days": 364,
+    "derived_start": "2024-04-01",
+    "fiscal_year": [
+     "2024-01-01",
+     "2024-12-29"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-25-000119-2025-03-30",
+    "prior_comparable": [
+     "2024-01-01",
+     "2024-03-31"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2024-12-30",
+     "2025-06-29"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2025-06-29",
+    "derived_inclusive_days": 364,
+    "derived_start": "2024-07-01",
+    "fiscal_year": [
+     "2024-01-01",
+     "2024-12-29"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-25-000178-2025-06-29",
+    "prior_comparable": [
+     "2024-01-01",
+     "2024-06-30"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2024-12-30",
+     "2025-09-28"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2025-09-28",
+    "derived_inclusive_days": 364,
+    "derived_start": "2024-09-30",
+    "fiscal_year": [
+     "2024-01-01",
+     "2024-12-29"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-25-000209-2025-09-28",
+    "prior_comparable": [
+     "2024-01-01",
+     "2024-09-29"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2025-12-29",
+     "2026-03-29"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2026-03-29",
+    "derived_inclusive_days": 364,
+    "derived_start": "2025-03-31",
+    "fiscal_year": [
+     "2024-12-30",
+     "2025-12-28"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-26-000087-2026-03-29",
+    "prior_comparable": [
+     "2024-12-30",
+     "2025-03-30"
+    ],
+    "ticker": "JNJ"
+   },
+   {
+    "current": [
+     "2025-12-29",
+     "2026-06-28"
+    ],
+    "derived_elapsed_days": 363,
+    "derived_end": "2026-06-28",
+    "derived_inclusive_days": 364,
+    "derived_start": "2025-06-30",
+    "fiscal_year": [
+     "2024-12-30",
+     "2025-12-28"
+    ],
+    "fiscal_year_elapsed": 363,
+    "observation_id": "XBRL-200406-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0000200406-26-000153-2026-06-28",
+    "prior_comparable": [
+     "2024-12-30",
+     "2025-06-29"
+    ],
+    "ticker": "JNJ"
+   }
+  ]
+ },
+ "label": "FOLLOW-UP V2 (appended). evidence.json (v1) is preserved unchanged.",
+ "script_sha256": "51327242279266e224c36136dfa6a9f850db44cdd7cd152c00da534dcb38261d",
+ "v1_evidence_sha256": "31eb83ebb82404be54ded64de909b70fe309ba835f0351c735c34c439ca44cda"
+}

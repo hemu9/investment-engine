@@ -1,0 +1,71 @@
+{
+ "entries": [
+  {
+   "accn": "0000320193-23-000106",
+   "bytes": 1559035,
+   "cik": 320193,
+   "http_status": 200,
+   "local_path": "data/annual_period_52_53_week/raw/20261011T024430Z/AAPL_0000320193-23-000106_aapl-20230930.htm",
+   "retrieved_at": "2026-10-11T02:44:30+00:00",
+   "sha256": "fe94f3168156fcabe007f4b5e2b1b080b3804a7d36dc876a6b087eb4ad25bd8e",
+   "ticker": "AAPL",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019323000106/aapl-20230930.htm"
+  },
+  {
+   "accn": "0000320193-24-000123",
+   "bytes": 1503891,
+   "cik": 320193,
+   "http_status": 200,
+   "local_path": "data/annual_period_52_53_week/raw/20261011T024430Z/AAPL_0000320193-24-000123_aapl-20240928.htm",
+   "retrieved_at": "2026-10-11T02:44:31+00:00",
+   "sha256": "ad50b095baff0923b847f7ad859e97e0b863a9fbd8e27b868556c817ebd83361",
+   "ticker": "AAPL",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+  },
+  {
+   "accn": "0000354950-25-000085",
+   "bytes": 2199391,
+   "cik": 354950,
+   "http_status": 200,
+   "local_path": "data/annual_period_52_53_week/raw/20261011T024430Z/HD_0000354950-25-000085_hd-20250202.htm",
+   "retrieved_at": "2026-10-11T02:44:32+00:00",
+   "sha256": "0309ee44648ba4ad5dba5b31bae77daa55bf223ec4925eafb17c28e4e8bac60e",
+   "ticker": "HD",
+   "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495025000085/hd-20250202.htm"
+  },
+  {
+   "accn": "0000354950-24-000062",
+   "bytes": 2018858,
+   "cik": 354950,
+   "http_status": 200,
+   "local_path": "data/annual_period_52_53_week/raw/20261011T024430Z/HD_0000354950-24-000062_hd-20240128.htm",
+   "retrieved_at": "2026-10-11T02:44:33+00:00",
+   "sha256": "20a86626ffaec84b8f59129d4fb03f5f172c9591aa6afccdbe5384fd654d38da",
+   "ticker": "HD",
+   "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495024000062/hd-20240128.htm"
+  },
+  {
+   "accn": "0000200406-21-000008",
+   "bytes": 5402137,
+   "cik": 200406,
+   "http_status": 200,
+   "local_path": "data/annual_period_52_53_week/raw/20261011T024430Z/JNJ_0000200406-21-000008_jnj-20210103.htm",
+   "retrieved_at": "2026-10-11T02:44:34+00:00",
+   "sha256": "0fa3c07240de850a46a10fd84e0973fb4b1afd0f7b31c70950afdbf6ad408941",
+   "ticker": "JNJ",
+   "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040621000008/jnj-20210103.htm"
+  },
+  {
+   "accn": "0000200406-25-000038",
+   "bytes": 3662432,
+   "cik": 200406,
+   "http_status": 200,
+   "local_path": "data/annual_period_52_53_week/raw/20261011T024430Z/JNJ_0000200406-25-000038_jnj-20241229.htm",
+   "retrieved_at": "2026-10-11T02:44:35+00:00",
+   "sha256": "4b1d8d0d132426b9e4f43d4ae53cae5bc9bcd845d69db1de67f41cab988ea59b",
+   "ticker": "JNJ",
+   "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/jnj-20241229.htm"
+  }
+ ],
+ "user_agent": "investment-engine-research contact@example.com"
+}

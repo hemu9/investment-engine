@@ -1,0 +1,452 @@
+{
+ "L_ttm_first_fact_under_simulated_variant_ids": {
+  "conflicting_variant_after_stored_ttm": {
+   "enforced_today": {
+    "runs": [
+     {
+      "ttm_and_inconsistency_skips": [],
+      "ttm_built_this_run": [
+       {
+        "inputs": [
+         "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000050-2024-01-01-2024-12-31",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31"
+        ],
+        "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+        "value": 1010.0
+       }
+      ]
+     },
+     {
+      "ttm_and_inconsistency_skips": [
+       "REVENUE_QUARTERLY: inconsistent duplicate fact for accession '0009999999-25-000051', period '2025-03-31' -- 260.0 already recorded vs 270.0; marked unusable for derivations"
+      ],
+      "ttm_built_this_run": []
+     }
+    ],
+    "stored_quarterly": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31",
+      "value": 250.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31",
+      "value": 260.0
+     }
+    ],
+    "stored_ttm": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+      "value": 1010.0
+     }
+    ]
+   },
+   "simulated_variant_ids": {
+    "runs": [
+     {
+      "ttm_and_inconsistency_skips": [],
+      "ttm_built_this_run": [
+       {
+        "inputs": [
+         "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000050-2024-01-01-2024-12-31-UUSD-V1000",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31-UUSD-V250",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V260"
+        ],
+        "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+        "value": 1010.0
+       }
+      ]
+     },
+     {
+      "ttm_and_inconsistency_skips": [],
+      "ttm_built_this_run": []
+     }
+    ],
+    "stored_quarterly": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31-UUSD-V250",
+      "value": 250.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V260",
+      "value": 260.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V270",
+      "value": 270.0
+     }
+    ],
+    "stored_ttm": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+      "value": 1010.0
+     }
+    ]
+   }
+  },
+  "current_260_first": {
+   "enforced_today": {
+    "runs": [
+     {
+      "ttm_and_inconsistency_skips": [
+       "REVENUE_QUARTERLY: inconsistent duplicate fact for accession '0009999999-25-000051', period '2025-03-31' -- 260.0 already recorded vs 270.0; marked unusable for derivations",
+       "REVENUE_TTM: no TTM for current period 2025-01-01..2025-03-31 (accn '0009999999-25-000051', concept us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax) -- an input observation is missing or marked inconsistent",
+       "REVENUE_TTM: no TTM for current period 2025-01-01..2025-03-31 (accn '0009999999-25-000051', concept us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax) -- an input observation is missing or marked inconsistent"
+      ],
+      "ttm_built_this_run": []
+     }
+    ],
+    "stored_quarterly": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31",
+      "value": 250.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31",
+      "value": 260.0
+     }
+    ],
+    "stored_ttm": []
+   },
+   "simulated_variant_ids": {
+    "runs": [
+     {
+      "ttm_and_inconsistency_skips": [],
+      "ttm_built_this_run": [
+       {
+        "inputs": [
+         "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000050-2024-01-01-2024-12-31-UUSD-V1000",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31-UUSD-V250",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V260"
+        ],
+        "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+        "value": 1010.0
+       }
+      ]
+     }
+    ],
+    "stored_quarterly": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31-UUSD-V250",
+      "value": 250.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V260",
+      "value": 260.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V270",
+      "value": 270.0
+     }
+    ],
+    "stored_ttm": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+      "value": 1010.0
+     }
+    ]
+   }
+  },
+  "current_270_first": {
+   "enforced_today": {
+    "runs": [
+     {
+      "ttm_and_inconsistency_skips": [
+       "REVENUE_QUARTERLY: inconsistent duplicate fact for accession '0009999999-25-000051', period '2025-03-31' -- 270.0 already recorded vs 260.0; marked unusable for derivations",
+       "REVENUE_TTM: no TTM for current period 2025-01-01..2025-03-31 (accn '0009999999-25-000051', concept us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax) -- an input observation is missing or marked inconsistent",
+       "REVENUE_TTM: no TTM for current period 2025-01-01..2025-03-31 (accn '0009999999-25-000051', concept us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax) -- an input observation is missing or marked inconsistent"
+      ],
+      "ttm_built_this_run": []
+     }
+    ],
+    "stored_quarterly": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31",
+      "value": 250.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31",
+      "value": 270.0
+     }
+    ],
+    "stored_ttm": []
+   },
+   "simulated_variant_ids": {
+    "runs": [
+     {
+      "ttm_and_inconsistency_skips": [],
+      "ttm_built_this_run": [
+       {
+        "inputs": [
+         "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000050-2024-01-01-2024-12-31-UUSD-V1000",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31-UUSD-V250",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V270"
+        ],
+        "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+        "value": 1020.0
+       }
+      ]
+     }
+    ],
+    "stored_quarterly": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31-UUSD-V250",
+      "value": 250.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V270",
+      "value": 270.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V260",
+      "value": 260.0
+     }
+    ],
+    "stored_ttm": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+      "value": 1020.0
+     }
+    ]
+   }
+  },
+  "equal_numbers_different_units": {
+   "enforced_today": {
+    "runs": [
+     {
+      "ttm_and_inconsistency_skips": [],
+      "ttm_built_this_run": [
+       {
+        "inputs": [
+         "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000050-2024-01-01-2024-12-31",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31"
+        ],
+        "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+        "value": 1010.0
+       }
+      ]
+     }
+    ],
+    "stored_quarterly": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31",
+      "value": 250.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31",
+      "value": 260.0
+     }
+    ],
+    "stored_ttm": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+      "value": 1010.0
+     }
+    ]
+   },
+   "simulated_variant_ids": {
+    "runs": [
+     {
+      "ttm_and_inconsistency_skips": [],
+      "ttm_built_this_run": [
+       {
+        "inputs": [
+         "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000050-2024-01-01-2024-12-31-UUSD-V1000",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31-UUSD-V250",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V260"
+        ],
+        "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+        "value": 1010.0
+       }
+      ]
+     }
+    ],
+    "stored_quarterly": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31-UUSD-V250",
+      "value": 250.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V260",
+      "value": 260.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UEUR-V260",
+      "value": 260.0
+     }
+    ],
+    "stored_ttm": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+      "value": 1010.0
+     }
+    ]
+   }
+  },
+  "equal_valued_variants_same_unit_two_filings": {
+   "enforced_today": {
+    "runs": [
+     {
+      "ttm_and_inconsistency_skips": [],
+      "ttm_built_this_run": [
+       {
+        "inputs": [
+         "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000050-2024-01-01-2024-12-31",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31"
+        ],
+        "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+        "value": 1010.0
+       },
+       {
+        "inputs": [
+         "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000050-2024-01-01-2024-12-31",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000052-2025-01-01-2025-03-31"
+        ],
+        "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000052-2025-03-31",
+        "value": 1010.0
+       }
+      ]
+     }
+    ],
+    "stored_quarterly": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31",
+      "value": 250.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31",
+      "value": 260.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000052-2025-01-01-2025-03-31",
+      "value": 260.0
+     }
+    ],
+    "stored_ttm": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+      "value": 1010.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000052-2025-03-31",
+      "value": 1010.0
+     }
+    ]
+   },
+   "simulated_variant_ids": {
+    "runs": [
+     {
+      "ttm_and_inconsistency_skips": [],
+      "ttm_built_this_run": [
+       {
+        "inputs": [
+         "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000050-2024-01-01-2024-12-31-UUSD-V1000",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31-UUSD-V250",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V260"
+        ],
+        "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+        "value": 1010.0
+       },
+       {
+        "inputs": [
+         "XBRL-9999999-REVENUE-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000050-2024-01-01-2024-12-31-UUSD-V1000",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31-UUSD-V250",
+         "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000052-2025-01-01-2025-03-31-UUSD-V260"
+        ],
+        "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000052-2025-03-31",
+        "value": 1010.0
+       }
+      ]
+     }
+    ],
+    "stored_quarterly": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2024-01-01-2024-03-31-UUSD-V250",
+      "value": 250.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-01-01-2025-03-31-UUSD-V260",
+      "value": 260.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_QUARTERLY-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000052-2025-01-01-2025-03-31-UUSD-V260",
+      "value": 260.0
+     }
+    ],
+    "stored_ttm": [
+     {
+      "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000051-2025-03-31",
+      "value": 1010.0
+     },
+     {
+      "observation_id": "XBRL-9999999-REVENUE_TTM-RevenueFromContractWithCustomerExcludingAssessedTax-0009999999-25-000052-2025-03-31",
+      "value": 1010.0
+     }
+    ]
+   }
+  },
+  "label": "SIMULATION of variant-distinct FACT ids (id names unit and value); TTM logic unchanged. Not behaviour enforced today.",
+  "simulated_id_format": "return f\"XBRL-{cik}-{metric_id}{concept_segment}-{fact['accn']}-{fact.get('start') or 'INSTANT'}-{fact['end']}-U{fact.get('_unit')}-V{fact['val']}\"",
+  "today_id_format": "return f\"XBRL-{cik}-{metric_id}{concept_segment}-{fact['accn']}-{fact.get('start') or 'INSTANT'}-{fact['end']}\""
+ },
+ "M_number_token_origin": {
+  "numeric_token_wrapper": {
+   "numeric_1000": {
+    "text": "1000",
+    "type": "JsonNumberToken"
+   },
+   "numeric_1e3": {
+    "text": "1e3",
+    "type": "JsonNumberToken"
+   },
+   "quoted_1e3": {
+    "text": "1e3",
+    "type": "str"
+   },
+   "quoted_abc": {
+    "text": "abc",
+    "type": "str"
+   }
+  },
+  "plain_string_hooks": {
+   "numeric_1000": "'1000'",
+   "numeric_1e3": "'1e3'",
+   "quoted_1e3": "'1e3'",
+   "quoted_abc": "'abc'"
+  },
+  "producer_today": {
+   "bool_true": {
+    "outcome": "INGESTED",
+    "values": [
+     1.0
+    ]
+   },
+   "non_numeric_text": {
+    "outcome": "RAISED ValueError"
+   },
+   "quoted_numeric_string": {
+    "outcome": "INGESTED",
+    "values": [
+     1000.0
+    ]
+   }
+  },
+  "wrapper_on_24_raw_data": {
+   "issuers_with_any_difference": [],
+   "observations_compared": 10983,
+   "val_entries": 11626,
+   "val_entries_wrapped_as_numeric_tokens": 11626
+  }
+ },
+ "label": "FOLLOW-UP V5 (appended). v1-v4 outputs unchanged.",
+ "prior_outputs_sha256": {
+  "evidence.json": "31eb83ebb82404be54ded64de909b70fe309ba835f0351c735c34c439ca44cda",
+  "followup_v2.json": "7a1d5521967700a3068f3d36fbdafdc3e38700abda89956bef04c4577a2be2a1",
+  "followup_v3.json": "b2eaa9863256fe1de2c630f609343acfd080e683e92c357465939e1d632b8047",
+  "followup_v4.json": "e2e5daf2b9f6ce0999db5a1267d8ef8ab67a99f464105c16956ab49cb1e1f8b0"
+ },
+ "script_sha256": "ff9c9227c206db66ed5e2e6fcc2f2e0467c8b1a204d4a7e30f3cc42c75dc605f"
+}

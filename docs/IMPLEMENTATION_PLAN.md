@@ -362,7 +362,11 @@ Documentation and decision records merged in the same batch:
 
 All new outputs remain `SHADOW_ONLY`. PR #20 (`v2.5` canonicalization) remains draft and unmerged. PR #18 (S0b-3 RFC) was closed unmerged on 2026-10-10, superseded by the Q1 resolution.
 
-**Not implemented — S0b-3 restatement continuity (U8): closed for the current S0 scope (Q1 resolved, owner, 2026-10-10).** The owner adopted Option D: conflicting claims are preserved, as the shared temporal resolver already does; no production change is made; and automated restatement continuity is deferred. Continuity is not implemented, and U8 is not fully satisfied: its continuity rule remains approved but unapplied, because no relationship meeting U8 has been established. The evidence is the read-only measurement in `docs/S0B3_RESTATEMENT_INCIDENCE_MEASUREMENT.md` (with its §13 correction), and the resolution is recorded in `docs/S0_DECISION_REQUEST.md` §10. **Reopening condition:** a concrete continuity need supported by adequate U8 evidence and a reviewed representation proposal. Any new schema or temporal invariant still requires separate authorization, and Option C remains unapproved. PR #18 was closed unmerged as superseded. The measurement's other data blockers (the 52/53-week annual window; `NET_DEBT` representation coverage and disagreement; cross-concept revenue conflicts) remain unresolved and unauthorized, and the S0 gate is not passed.
+**Not implemented — S0b-3 restatement continuity (U8): closed for the current S0 scope (Q1 resolved, owner, 2026-10-10).** The owner adopted Option D: conflicting claims are preserved, as the shared temporal resolver already does; no production change is made; and automated restatement continuity is deferred. Continuity is not implemented, and U8 is not fully satisfied: its continuity rule remains approved but unapplied, because no relationship meeting U8 has been established. The evidence is the read-only measurement in `docs/S0B3_RESTATEMENT_INCIDENCE_MEASUREMENT.md` (with its §13 correction), and the resolution is recorded in `docs/S0_DECISION_REQUEST.md` §10. **Reopening condition:** a concrete continuity need supported by adequate U8 evidence and a reviewed representation proposal. Any new schema or temporal invariant still requires separate authorization, and Option C remains unapproved. PR #18 was closed unmerged as superseded. The measurement's other data blockers remain unresolved:
+- the 52/53-week annual window: its design was approved on 2026-10-10 and stage 1 is authorized, but nothing is implemented (§10.7);
+- `NET_DEBT` representation coverage and disagreement, and cross-concept revenue conflicts: still unauthorized.
+
+The S0 gate is not passed.
 
 **PLANNED / DEFERRED / GATED:**
 
@@ -402,6 +406,7 @@ The six-domain classification (Discovery & Attention → Evidence & Research →
   - **Restatement continuity (S0b-3), under U8 — closed for the current S0 scope (Q1 resolved, owner, 2026-10-10: Option D).** Conflicts stay preserved, there is no production change, and automated continuity is deferred, not implemented. U8's continuity rule is approved but unapplied. Its representation, the temporal and schema consequences, and what counts as adequate U8 evidence remain undecided, and are reopened only under the condition in §10.2. Option C remains unapproved.
   - **TTM for compatible flow metrics (PR #19, merged): construction only.** Authority: D13 and U6. TTM valuation, including U6's labelled share-denominator proxy, is not implemented and stays disabled; enabling it requires a separately authorized, reviewed slice satisfying the complete checklist in `docs/S0_DECISION_REQUEST.md` §3.
   - **S0b-7 freshness disclosure and its repair (PR #22, merged).** Authority: the two owner approvals of 2026-10-09 (§10.6). Metadata only.
+- **Annual-period recognition, stage 1 only** (owner approval of 2026-10-10; §10.7). Authorized, not implemented. Stage 2 is approved in design only.
 
 **PLANNED, IMPLEMENTATION NOT YET AUTHORIZED** (the RFC authorizes only S0a, S0b and canonicalization now; their approved requirements stand and are not changed here):
 - **S0c — data sources:** authoritative Treasury data; a documented point-in-time total-return benchmark; observed liquidity; Yahoo kept temporarily with its limitations recorded; no fabricated availability (D14).
@@ -495,6 +500,22 @@ The test results belong to that completed run: the full suite on the combined co
 - `IMPLEMENTATION_PLAN.md` had one §10.6, and `ENGINE_SPEC.md`, the methodology bootstrap records, `AGENTS.md` and `CLAUDE.md` were unchanged.
 
 The final `master` after the batch (`9307acf`) has exactly the tested tree, so the suite was not repeated. The suite reads the untracked, git-ignored `data/` directory, which a fresh worktree does not contain. `methodology_v2.4` remains the recorded active version (Q6 open), TTM valuation remains disabled, S0b-3 remains pending Q1, and S0c, S0d and S1–S8 remain gated.
+
+### 10.7 Annual-period recognition in 52/53-week fiscal calendars (owner approval 2026-10-10)
+
+**Authorization, as given.** On 2026-10-10 the owner approved the joint contract D1–D10 of `docs/METHOD_CHANGE_RFC_ANNUAL_PERIOD_RECOGNITION_52_53_WEEK.md`, Revision 6 at `aa431bc` (draft PR #25). The explicit decisions are recorded in the RFC's §17:
+- **D2:** the numeric-token wrapper, the covered-fact value refusals, canonical fact chunks and variant-distinct observation ids.
+- **D3:** a schema authorization for exactly the append-only `ReportedPeriodIdentity` type and repository, with the FACT_DURATION and DERIVED_TTM variants.
+- **D5:** the comparison matrix. Every comparison involving `ELAPSED_366` is NOT_COMPARABLE, and 366-day reverse-DCF bases stay consumable.
+- **D6:** the stage-1 length guard, agreement across all three input groups, fail-closed candidate discovery and input-derived TTM ids.
+- **The remaining contract and its sequencing,** as written.
+
+**Status.**
+- **Stage 1** (D2–D7, with today's 364–366-day annual classifier unchanged): **authorized for implementation, not implemented.** It is to be built as one slice on a branch stacked on PR #25.
+- **Stage 2** (D1's 363- and 370-day annual recognition, and D9's revision of the two tests that pin 363 days as OTHER): **approved in design only.** It is not implemented or activated, and this authorization does not cover it.
+- The approval does not establish that any implementation is correct, and **the S0 gate is not passed.**
+
+**Not authorized:** a general provenance framework, currency conversion, instant normalization, restatement continuity, or any `ENGINE_SPEC.md` edit. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. TTM valuation stays disabled. S0c, S0d and S1–S8 stay gated.
 
 ---
 
