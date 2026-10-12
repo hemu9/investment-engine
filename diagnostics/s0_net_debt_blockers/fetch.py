@@ -10,6 +10,7 @@ public availability is #24's conservative bound (23:59:59 UTC-05:00 on the EDGAR
 treated as available earlier.
 
     PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/fetch.py filings
+    PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/fetch.py supplement
     PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/fetch.py concepts
 
 Stage `filings` (fixed targets, below). For each accession:
@@ -21,6 +22,11 @@ Stage `filings` (fixed targets, below). For each accession:
     /operations|income|earnings/i and not /parenthetical|comprehensive/i;
   - DEBT_DETAILS (debt targets only): up to 4 reports in MenuCategory "Details" whose ShortName matches
     /debt|borrowing/i, in FilingSummary order.
+
+Stage `supplement` (Deviation 1, added after stage `filings` ran and before any later stage). The BALANCE_SHEET
+rule matched no report in UNH's FY2021 10-K (0000731766-22-000008), because that filing places
+"Consolidated Balance Sheets" (R3.htm) in MenuCategory "Uncategorized", not "Statements". The page that
+filing's own FilingSummary.xml names is fetched explicitly. The rule itself is not changed.
 
 Stage `concepts` (rule fixed now, applied to stage-1 output). For each issuer, the companyconcept response of
 every us-gaap element that:
@@ -169,12 +175,28 @@ def filings() -> None:
     _write_manifest("filings", started, root, entries)
 
 
+SUPPLEMENT = (("UNH", "0000731766-22-000008", "10-K", "R3.htm", "Consolidated Balance Sheets",
+               "Deviation 1: BALANCE_SHEET page filed under MenuCategory 'Uncategorized'"),)
+
+
+def supplement() -> None:
+    started = dt.datetime.now(dt.timezone.utc)
+    root = RAW_ROOT / started.strftime("%Y%m%dT%H%M%SZ")
+    entries: list = []
+    for ticker, accn, form, page, short_name, reason in SUPPLEMENT:
+        base = f"https://www.sec.gov/Archives/edgar/data/{CIK[ticker]}/{accn.replace('-', '')}"
+        _get(f"{base}/{page}", root / "filings" / accn / page, entries,
+             {"stage": "supplement", "ticker": ticker, "accession": accn, "form": form, "kind": "BALANCE_SHEET",
+              "short_name": short_name, "purpose": reason})
+    _write_manifest("supplement", started, root, entries)
+
+
 def concepts() -> None:
     sys.path.insert(0, str(HERE))
     from evidence import parse_statement  # noqa: E402  (the committed R-page parser)
     manifest = json.loads(MANIFEST.read_text())
     wanted: dict[str, set[str]] = {}
-    for e in manifest["stages"]["filings"]["entries"]:
+    for e in [*manifest["stages"]["filings"]["entries"], *manifest["stages"].get("supplement", {}).get("entries", [])]:
         if e["kind"] == "BALANCE_SHEET" and e["local_path"]:
             if hashlib.sha256((REPO / e["local_path"]).read_bytes()).hexdigest() != e["sha256"]:
                 raise SystemExit(f"raw file does not match manifest: {e['local_path']}")
@@ -208,4 +230,4 @@ def _write_manifest(stage: str, started: dt.datetime, root: Path, entries: list)
 
 
 if __name__ == "__main__":
-    {"filings": filings, "concepts": concepts}[sys.argv[1]]()
+    {"filings": filings, "supplement": supplement, "concepts": concepts}[sys.argv[1]]()
