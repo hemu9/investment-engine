@@ -591,6 +591,28 @@ The repairs, their regressions and the comparison after them are in `docs/ANNUAL
 - **Gates.** No further implementation or legacy-store migration is authorized. TTM comparison and TTM valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 - **Earlier entries:** statements above that stage 2 was unauthorized or unmerged describe their own dates and are preserved as historical records; this entry supersedes them as current status.
 
+### 10.8 Net-debt combined-total scope, consumer validation and guard (owner authorization 2026-10-12)
+
+**Authorization, as given (2026-10-12).** A bounded implementation of `docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md` Revision 5 is authorized. The decisions are recorded in its §11:
+- **N1′:** a combined total is never the sole basis for net debt.
+- **C1:** consumer validation through the existing, verified `SourceDocument` reference.
+- **N1b:** the unreconciled-total guard, with the corrected precedence.
+- **P0:** confirmed as a repair of the documented S0b-5 contract.
+- **Decision 6:** COMPARISON_ONLY.
+- **Other producers and explicit overrides:** unchanged.
+
+**Deferred and not authorized:**
+- **N2 is deferred and unapproved.** C09 remains a known limitation: a differing component value the producer never stores cannot be recovered by consumer validation.
+- No typed accession field or new persisted record type.
+- No debt-definition, currency, lease, rounding, revenue-family, financial-institution-scope or legacy-migration change.
+- No `ENGINE_SPEC.md` change, and v2.5 is not activated.
+
+**Status:**
+- The authorization record is on PR #31 (draft, unmerged).
+- Implementation is branch work on a separate draft PR stacked on #31, **not merged**. Neither PR may be merged.
+
+This entry covers only that slice. The §10.2 line on `NET_DEBT` representation coverage and disagreement remains accurate for the coverage findings (ND2–ND5), which stay unauthorized. TTM comparison and valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)

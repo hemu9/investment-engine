@@ -1,6 +1,8 @@
 # METHOD CHANGE RFC — Net Debt: Combined-Total Representation (R1), Consumer Validation and Guard
 
-**Status:** PROPOSED, **Revision 5** (2026-10-12 UTC). A design and evidence proposal only. **N1′, P0, N2, C1 and N1b are unapproved, and P0's implementation remains pending.** It changes no production code, test, schema, `ENGINE_SPEC.md`, historical record or legacy store. Outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
+**Status:** **APPROVED by the owner for a bounded implementation, 2026-10-12 (§11)**: decisions 1–6 of §9, with **COMPARISON_ONLY** chosen for decision 6. **N2 is deferred and remains unapproved**, and C09 remains a known limitation. The approval does not establish that any implementation is correct, does not complete the S0 gate, and authorizes nothing beyond §11. §1–§10 are preserved exactly as proposed in Revision 5; their "proposed" wording describes the contract as it was proposed.
+
+**Status at proposal (Revision 5, preserved):** PROPOSED, **Revision 5** (2026-10-12 UTC). A design and evidence proposal only. **N1′, P0, N2, C1 and N1b are unapproved, and P0's implementation remains pending.** It changes no production code, test, schema, `ENGINE_SPEC.md`, historical record or legacy store. Outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 
 **Revision history** (each revision is preserved in git; every evidence output is appended, never rewritten):
 - **Revision 1** (`4bd526d`): N1 (absence-based) and N1b as a conflict-only claim. Evidence: `baseline_inventory.json`, `filing_evidence.json`.
@@ -13,7 +15,8 @@
   - **The mismatch.** The owner reproduced it: the real engine refuses a visible FACT NET_DEBT of NaN as NON_NUMERIC, but Revision 3's CURRENT and FULL models reported it as RESOLVED.
   - **The cause.** Revision 3 re-modelled the final resolution instead of using the engine's. It also mishandled +inf, −inf, None, strings, bool, tuple and mapping values; it crashed on a mapping. And it lost conflicts between repeated NaN claims.
   - **The correction.** Revision 4's final resolution **is the engine's own `_resolve_group`**, applied to the surviving candidates (§3.4). A candidate whose value fails the engine's numeric check is never removed by C1 (§3.3).
-- **Revision 5** (this text). Evidence: `contract_simulation_r5.py` → `contract_simulation_r5.json`.
+- **Owner authorization (2026-10-12):** recorded in §11. Only the Status line, this entry and §11 were changed to record it.
+- **Revision 5** (`283d1ee`). Evidence: `contract_simulation_r5.py` → `contract_simulation_r5.json`.
   - **Decision 6 is measured.** It compares Revision 4's EXCLUDE treatment of finite C1-excluded candidates with the owner's conservative COMPARISON_ONLY alternative (§3.5, §6.1).
   - **Two ambiguities are corrected:**
     - the precedence table now separates VALUE_CONFLICT from NON_NUMERIC;
@@ -345,3 +348,39 @@ This is **not C09**. C09 is a value the producer never persisted, so no consumer
 **Not measured:** whether an implemented N1′ producer (which would never store R1-only derivations), together with P0, removes most of the history dependence in new stores. Existing stores built by today's producer would still contain those derivations.
 
 Nothing is implemented. The debt definition, presentation and precision sources, financial-institution scope and revenue definitions remain separate decisions (investigation report §8).
+
+## 11. Owner authorization (2026-10-12)
+
+Recorded as given. The owner approved a **bounded implementation** of the Revision 5 contract with these decisions:
+
+1. **N1′ approved.** A combined total is never the sole basis for net debt. A complete component representation is used, with a same-filing numerical consistency check where R1 is present. The coverage cost for standalone totals is accepted.
+2. **C1 approved,** using the existing `SourceDocument` reference, verified as specified in §3.3. **No typed accession field and no new persisted record type is authorized.**
+3. **N1b approved.** The unreconciled-total guard and the corrected conflict precedence (§3.4) are retained.
+4. **P0 confirmed** as a repair of the documented S0b-5 contract. Its implementation is authorized.
+5. **Other producers and explicit overrides** keep their existing behaviour and validation (§3.0).
+6. **COMPARISON_ONLY chosen** for decision 6. Finite C1-excluded claims remain available for disagreement detection. They cannot supply the value, establish agreement or become the representative (§3.5).
+
+**Deferred or limited:**
+- **N2 is deferred and remains unapproved.**
+- **C09 remains a known limitation.** A differing component value that today's producer never stores cannot be recovered by consumer validation.
+- The implementation must not claim to preserve unrecorded disagreements, and must not claim to complete the S0 gate.
+
+**Implementation scope:**
+- **P0:** derive from current evidence plus eligible already-stored components of the same company, filing and date. An existing derived id is validated before it is treated as a replay.
+- **C1:** validate component roles, filing references, visibility, company, period, finite values, representation agreement, the cross-check and cash priority.
+- **Point-in-time semantics:** applied consistently to observations and documents. The reverse DCF stays RESEARCH_AS_OF, and no new operational-replay engine is added.
+- **Evaluation evidence:** comparison-only claims and their exclusion reasons are preserved in it.
+- **Resolution:** the existing engine comparison and group resolution are used. The valuation input is resolved only from permitted candidates.
+- **Guard and cash comparison:** applied only to validated candidates.
+- **Records:** stored observations and historical evaluations are never modified.
+
+**Testing and measurement:**
+- **Tests:** fresh stores, existing stores, both partial-ingestion orders, later components, replay, temporal boundaries, invalid values, unsupported derivation shapes, and all conflict and guard combinations. C09 is explicitly retained as a limitation. Tests that pin standalone R1 are revised only as necessary for the approved change.
+- **Comparisons:** against this RFC's reference model and the pinned `master` baseline. Validation of legacy stores populated by today's producer is distinguished from fresh stores populated by the repaired producer. The usable set, evidence changes and ingestion-history dependence are measured, not assumed. Claims of preserved disagreement are limited to evidence actually stored.
+
+**Process:**
+- This record is pushed on PR #31.
+- The implementation goes on a dedicated branch stacked on it, with a separate draft PR.
+- Neither PR may be merged.
+
+**Not authorized:** debt-definition, currency, lease, rounding, revenue-family, financial-institution-scope or legacy-migration changes; any `ENGINE_SPEC.md` change; activating v2.5. TTM comparison and valuation remain disabled. All other pending decisions and stage gates are unchanged, and outputs stay `SHADOW_ONLY`.
