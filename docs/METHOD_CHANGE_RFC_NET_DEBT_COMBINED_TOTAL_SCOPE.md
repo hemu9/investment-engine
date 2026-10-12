@@ -1,6 +1,6 @@
 # METHOD CHANGE RFC — Net Debt: Combined-Total Representation (R1), Consumer Validation and Guard
 
-**Status:** PROPOSED, **Revision 4** (2026-10-12 UTC). A design and evidence proposal only. **N1′, P0, N2, C1 and N1b are unapproved, and P0's implementation remains pending.** It changes no production code, test, schema, `ENGINE_SPEC.md`, historical record or legacy store. Outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
+**Status:** PROPOSED, **Revision 5** (2026-10-12 UTC). A design and evidence proposal only. **N1′, P0, N2, C1 and N1b are unapproved, and P0's implementation remains pending.** It changes no production code, test, schema, `ENGINE_SPEC.md`, historical record or legacy store. Outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 
 **Revision history** (each revision is preserved in git; every evidence output is appended, never rewritten):
 - **Revision 1** (`4bd526d`): N1 (absence-based) and N1b as a conflict-only claim. Evidence: `baseline_inventory.json`, `filing_evidence.json`.
@@ -9,12 +9,17 @@
   1. **Precedence.** Revision 2's `assess()` applied the guard before checking surviving NET_DEBT values. Two valid R2 derivations of 600 and 700 (cash 200 each), plus a third filing's combined total of 850 without cash, returned INSUFFICIENT and so **erased a real value conflict**. Revision 3 never lets the guard replace a conflict (§3.4).
   2. **Binding and roles.** Revision 2 accepted a NET_DEBT derived from DERIVED components with `source_id=None`, treating `{None}` as one filing, and resolved 600. The repository's structural provenance checks accept those observations, so they do not establish C1's filing-bound contract. Revision 3 defines the supported derivation scope, and the eligibility of each input and of the surrounding evidence (§3.0, §3.3).
   3. **Other producers.** Revision 2 also restricted other producers implicitly: it guarded a FACT NET_DEBT, and rejected a DERIVED NET_DEBT built from non-component inputs. Revision 3 states their treatment explicitly and leaves them unchanged (§3.0).
-- **Revision 4** (this text). Evidence: `contract_simulation_r4.py` → `contract_simulation_r4.json`.
+- **Revision 4** (`8778d64`). Evidence: `contract_simulation_r4.py` → `contract_simulation_r4.json`, preserved. The owner's review closed its numeric finding (2026-10-12); that closure does not approve the RFC.
   - **The mismatch.** The owner reproduced it: the real engine refuses a visible FACT NET_DEBT of NaN as NON_NUMERIC, but Revision 3's CURRENT and FULL models reported it as RESOLVED.
   - **The cause.** Revision 3 re-modelled the final resolution instead of using the engine's. It also mishandled +inf, −inf, None, strings, bool, tuple and mapping values; it crashed on a mapping. And it lost conflicts between repeated NaN claims.
   - **The correction.** Revision 4's final resolution **is the engine's own `_resolve_group`**, applied to the surviving candidates (§3.4). A candidate whose value fails the engine's numeric check is never removed by C1 (§3.3).
+- **Revision 5** (this text). Evidence: `contract_simulation_r5.py` → `contract_simulation_r5.json`.
+  - **Decision 6 is measured.** It compares Revision 4's EXCLUDE treatment of finite C1-excluded candidates with the owner's conservative COMPARISON_ONLY alternative (§3.5, §6.1).
+  - **Two ambiguities are corrected:**
+    - the precedence table now separates VALUE_CONFLICT from NON_NUMERIC;
+    - "there is no revision resolution" is removed. Reads keep the shared point-in-time revision resolver, with no added preference among independent claims.
 
-## Decision table (Revision 3)
+## Decision table (Revision 5)
 
 | # | Proposal | Type |
 |---|---|---|
@@ -23,6 +28,7 @@
 | N2 | Persist each distinct value of a debt or cash instant (variant-distinct ids) | Producer change and persisted data in existing types |
 | C1 | Consumer validation of in-scope NET_DEBT candidates under the evaluation's point-in-time mode, with an explicit input contract | Methodology (reverse-DCF consumption rule); one internal reason code |
 | N1b | Unreconciled combined-total guard: adds INSUFFICIENT_EVIDENCE when no conflict exists; **never replaces a conflict** | Methodology (eligibility guard) |
+| D6 | Treatment of finite C1-excluded candidates: EXCLUDE (Revision 4), or COMPARISON_ONLY (recommended with N1b; §3.5, §10) | Methodology (consumer rule) |
 
 ## 1. Problem and evidence
 
@@ -110,7 +116,7 @@ Equal missing references never bind observations together. Nothing else is eligi
 
 **Inputs:**
 - the surviving candidates (in-scope ones that passed C1, plus out-of-scope ones);
-- the **eligible** FACT combined totals at E, from any filing visible under M at T. All are compared; there is no revision resolution. Ineligible combined totals are noted and not used.
+- the **eligible** FACT combined totals at E, from any filing visible under M at T. They are read through the repository's point-in-time query, which keeps the **shared revision resolver**. No preference among independent claims is added: no latest-wins, and no continuity. Every visible independent claim is compared. Ineligible combined totals are noted and not used.
 
 **Final resolution is the engine's own (Revision 4).**
 - The surviving candidates go to the engine's `_resolve_group`, the same function `_resolve_metric_fact_at` uses, in the repository's read order. Survivors are in-scope candidates that passed C1, in-scope candidates retained for an invalid value, and out-of-scope candidates.
@@ -118,19 +124,21 @@ Equal missing references never bind observations together. Nothing else is eligi
 - The model does not re-implement any of this.
 
 **Every condition is evaluated:**
-1. **`NET_DEBT_VALUE_CONFLICT` or `NON_NUMERIC`:** the engine's group result.
-2. **`CASH_VALUE_CONFLICT`:** a filing reporting an eligible combined total at E also reports eligible cash under the **same** concept as an in-scope candidate's cash input, with a different value. A different cash concept is noted and not compared.
-3. **`UNRECONCILED_COMBINED_DEBT_TOTAL`:** an eligible combined total differs from an in-scope candidate's debt sum. Debt totals only: missing cash does not matter.
+1. **`NET_DEBT_VALUE_CONFLICT`:** the engine's comparison finds differing values. Under COMPARISON_ONLY (§3.5), comparison-only claims are included.
+2. **`NON_NUMERIC`:** with no value conflict, the engine's representative fails its numeric check.
+3. **`CASH_VALUE_CONFLICT`:** a filing reporting an eligible combined total at E also reports eligible cash under the **same** concept as an in-scope candidate's cash input, with a different value. A different cash concept is noted and not compared.
+4. **`UNRECONCILED_COMBINED_DEBT_TOTAL`:** an eligible combined total differs from an in-scope candidate's debt sum. Debt totals only: missing cash does not matter.
 
 **Precedence:**
 
 | Conditions present | Outcome |
 |---|---|
-| 1 or 2, with or without 3 | **CONFLICTING_EVIDENCE.** Every present reason is reported; the guard is recorded as additional uncertainty and **never erases a conflict** |
-| NON_NUMERIC (from 1), no conflict | INSUFFICIENT_EVIDENCE (NON_NUMERIC), exactly as the engine does today |
-| 3 only | INSUFFICIENT_EVIDENCE (`UNRECONCILED_COMBINED_DEBT_TOTAL`) |
-| None, with one surviving value | Resolved |
-| No surviving candidate | INSUFFICIENT_EVIDENCE (C1) |
+| VALUE_CONFLICT (1), with or without 3 or 4 | **CONFLICTING_EVIDENCE.** Every present reason is reported. The guard (4) is additional uncertainty and **never erases the conflict**. NON_NUMERIC is not evaluated, because the engine checks for a conflict first |
+| CASH_VALUE_CONFLICT (3), no VALUE_CONFLICT, with or without 2 or 4 | **CONFLICTING_EVIDENCE**, with every present reason reported |
+| NON_NUMERIC (2), no conflict, with or without 4 | **INSUFFICIENT_EVIDENCE (NON_NUMERIC)**, exactly as the engine does today; the guard is reported additionally |
+| UNRECONCILED_COMBINED_DEBT_TOTAL (4) only | INSUFFICIENT_EVIDENCE (`UNRECONCILED_COMBINED_DEBT_TOTAL`) |
+| None, with a representative | Resolved, using the engine's representative from the permitted candidates |
+| No permitted candidate, and no conflict | INSUFFICIENT_EVIDENCE (`NET_DEBT_NOT_REVALIDATED`) |
 
 The guard and the cash check apply only to in-scope candidates that fully passed C1, because they are the only ones with a validated debt sum. Out-of-scope candidates are unchanged (§3.0).
 
@@ -143,6 +151,20 @@ The guard and the cash check apply only to in-scope candidates that fully passed
   - independence, since a later filing may repeat an earlier figure.
 - No currency conversion, lease policy, rounding tolerance or preferred claim is introduced.
 
+### 3.5 Decision 6: finite C1-excluded candidates (two measured treatments)
+
+Neither treatment changes Revision 4's retention rule: invalid-valued candidates are never excluded.
+
+**EXCLUDE (Revision 4).** A finite candidate that fails C1 is removed from the evaluation, and its exclusion reason is reported.
+
+**COMPARISON_ONLY (the owner's conservative alternative).** The excluded candidate stays a **comparison-only claim**:
+- **Disagreement detection.** The engine's own comparison (`_values_conflict`, the check `_resolve_group` performs first) runs over **every visible candidate** at E, in read order, including comparison-only claims. A difference yields CONFLICTING_EVIDENCE, recording both claims and the exclusion reason.
+- **The value.** Without a conflict, the input is resolved by the engine's `_resolve_group` over **permitted candidates only**. Permitted means validated in-scope candidates, out-of-scope candidates, and retained invalid-valued candidates. Representative selection and the numeric check therefore stay the engine's, within the permitted group.
+- **What a comparison-only claim never does:** supply the value, establish agreement, or become the representative. Equality with a permitted candidate does not validate it.
+- **Only comparison-only claims, and they agree:** INSUFFICIENT_EVIDENCE (`NET_DEBT_NOT_REVALIDATED`). Their value is never used.
+- **Two comparison-only claims that differ:** CONFLICTING_EVIDENCE, with both exclusions recorded. Neither value is established.
+- **Unchanged:** point-in-time visibility (same reads), the guard and cash check (validated candidates only, reported in addition to any conflict), and every stored record.
+
 ## 4. Alternatives (measured; §6)
 
 | Alternative | One run / combined first / components first | Assessment |
@@ -152,7 +174,7 @@ The guard and the cash check apply only to in-scope candidates that fully passed
 | N1′ + C1 | 19/206/22 in all three | UNH's 2021 cross-filing difference stops blocking |
 | N1′ + C1 + N1b (FULL) | 19/220/8 in all three | Conservative; UNH unusable on every row, and WMT's net debt unusable |
 
-## 5. Acceptance cases (proposed; all run in `contract_simulation_r3.json` and pass)
+## 5. Acceptance cases (proposed; all run in `contract_simulation_r3.json`, `_r4.json` and `_r5.json` and pass)
 
 **Precedence (A) and binding/role (B) cases.** The control is the engine's own net-debt resolution today, using the call `evaluate()` makes.
 
@@ -204,11 +226,28 @@ The guard and the cash check apply only to in-scope candidates that fully passed
 
 **Earlier cases.** Revision 3's A1–A7 and B1–B12, and Revision 2's C01–C17, keep their outcomes under Revision 4. CURRENT matches the engine on every RESEARCH_AS_OF state.
 
+**Revision 5: decision-6 cases** (`contract_simulation_r5.json`). The full contract is applied, every case is as stated, and CURRENT matches the engine on every RESEARCH_AS_OF state.
+
+| Case | EXCLUDE | COMPARISON_ONLY |
+|---|---|---|
+| D1 Usable 600 and excluded finite 650 | 600 | CONFLICTING (value); both claims recorded |
+| D2 Usable 600 and excluded finite 600 | 600 | 600 from the usable candidate only; the excluded one stays excluded |
+| D3 One excluded finite candidate only | none | INSUFFICIENT (`NET_DEBT_NOT_REVALIDATED`); value never used |
+| D4 Two excluded finite candidates, 600 and 650 | none | CONFLICTING; neither value established |
+| D5 Two excluded finite candidates, both 600 | none | INSUFFICIENT; value never used |
+| D6 Retained in-scope NaN and excluded 600 | NON_NUMERIC | CONFLICTING (the engine's comparison: NaN ≠ 600) |
+| D7 Out-of-scope "x" and excluded 600 | NON_NUMERIC | CONFLICTING |
+| D8 Out-of-scope NaN alone (control) | NON_NUMERIC | NON_NUMERIC |
+| D9 Usable 600 (debt 800), excluded 650, combined 850 | INSUFFICIENT (guard) | CONFLICTING [value, guard] |
+| D10 V21: excluded 600 beside out-of-scope 650 | 650 | CONFLICTING |
+| D11 Excluded 650 bound to a filing public 2026-05-01: RESEARCH 2026-04-01 / 2026-10-01 | 600 / 600 | 600 / CONFLICTING |
+| D12 Excluded 650 recorded 2026-09-15: OPERATIONAL 2026-09-10 / 2026-10-01, RESEARCH 2026-09-10 | 600 / 600 / 600 | 600 / CONFLICTING / CONFLICTING (public availability, not recording time) |
+
 **C09 is retained as an explicit limitation.** A later inconsistent value (750) is not persisted by today's producer, so no consumer rule can see it. It stays a limitation until N2 is authorized and implemented.
 
 Existing tests that pin standalone R1, such as `test_r1_a_combined_total_is_used_alone`, would need review under N1′ as part of any implementation authorization. None is changed here.
 
-## 6. Measured effects (#24 DEVELOPMENT data; UNIMPLEMENTED Revision 3 and Revision 4 models)
+## 6. Measured effects (#24 DEVELOPMENT data; UNIMPLEMENTED Revision 3, 4 and 5 models)
 
 The three ingestion layouts were rerun under Revision 3, and again under Revision 4, each time without assuming the previous results.
 
@@ -227,7 +266,32 @@ The three ingestion layouts were rerun under Revision 3, and again under Revisio
 - **From Revision 2:** **no row differs, in any layout or policy.** The real-data stores contain neither of Revision 3's defect shapes: no two surviving candidates disagree while a guard triggers, and no component lacks a filing binding.
 - **From Revision 3:** also no row differs. The real stores contain no non-numeric NET_DEBT.
 
-**Attribution (one run):**
+### 6.1 Decision 6 measured (Revision 5; UNIMPLEMENTED)
+
+CURRENT matches the engine's status and net-debt reason and value on all 741 rows.
+
+| Policy and treatment | One run | Combined first | Components first | Layout-independent |
+|---|---|---|---|---|
+| N1′ + C1, EXCLUDE | 19/206/22 | 19/206/22 | 19/206/22 | Yes |
+| N1′ + C1, COMPARISON_ONLY | 22/206/19 | **33/206/8** | 22/206/19 | **No** |
+| N1′ + C1 + N1b, EXCLUDE | 19/220/8 | 19/220/8 | 19/220/8 | Yes |
+| N1′ + C1 + N1b, COMPARISON_ONLY | 22/217/8 | **33/206/8** | 22/217/8 | **No** (refusal type only; the SOLVED rows, MCD's 8, are identical in every layout) |
+
+**UNH's three rows** (2022-07-01, 2022-10-01, 2023-01-01), in every layout:
+- EXCLUDE: SOLVED under N1′ + C1, INSUFFICIENT under the full contract.
+- COMPARISON_ONLY: CONFLICTING under both. The excluded 10-K R1 claim (23,257) disagrees with the 10-Q's 24,628.
+
+**V21:** EXCLUDE resolves 650; COMPARISON_ONLY reports CONFLICTING.
+
+**Dependence on stored derivations.** COMPARISON_ONLY's outcome depends on which derivations the producer previously stored:
+- **Combined first.** The producer stored R1-only derivations, for example UNH's 10-K combined totals for 2022–2025 and WMT's 10-Q totals, which the one-run producer never derived. They become comparison-only claims that disagree with the face-line derivations:
+  - UNH: 11 rows go from SOLVED to CONFLICTING under N1′ + C1, and from INSUFFICIENT to CONFLICTING under the full contract;
+  - WMT: 14 rows, whose status is unchanged because of revenue.
+- **Components first.** Stale R2 derivations (`REPRESENTATIONS_DISAGREE`) for MRK and UNH become comparison-only claims. They change only the INSUFFICIENT reason.
+
+This is **not C09**. C09 is a value the producer never persisted, so no consumer rule can see it. Here the derivations **are** persisted, and COMPARISON_ONLY surfaces them, so the outcome reflects ingestion history. EXCLUDE removes them and is layout-independent, at the cost of removing their disagreement (V21, UNH's three rows without the guard).
+
+**Attribution (one run, EXCLUDE):**
 - **N1′:**
   - HON: 7 rows SOLVED → INSUFFICIENT;
   - UNH: 1 row SOLVED → INSUFFICIENT;
@@ -253,19 +317,31 @@ The three ingestion layouts were rerun under Revision 3, and again under Revisio
 - **Units** cannot be verified for instants.
 - **Coverage cost.** N1b treats explained and unexplained differences alike, so UNH becomes unusable in this sample.
 - **Out-of-scope producers** are unvalidated by design, as today.
+- **Stored history.** Under COMPARISON_ONLY, the refusal type (and, without the guard, the usable set) depends on which derivations the producer previously stored. This is persisted history, distinct from C09's unpersisted values (§6.1).
 - **Sample size.** One 13-issuer DEVELOPMENT sample.
 
 ## 9. Owner decisions remaining
 
 1. **N1′:** R1 used only with a same-filing consistency check, accepting the coverage cost for standalone face-line totals.
 2. **C1:** the input contract in §3.3, plus the separate binding choice: the verified `SourceDocument` reference, or a typed accession field (schema).
-3. **N1b:** the guard with Revision 3's precedence (19/220/8), or no guard (19/206/22).
+3. **N1b:** the guard with the §3.4 precedence, or no guard. Counts depend on decision 6:
+   - EXCLUDE: 19/220/8 with the guard, 19/206/22 without;
+   - COMPARISON_ONLY: 22/217/8 with the guard in a one-run store.
 4. **P0 and N2:** confirm P0 as a repair of S0b-5's documented contract (its implementation pending), and decide whether N2 is authorized.
 5. **Out-of-scope producers and overrides:** confirm they stay unchanged, as stated in §3.0. They are exempt from C1 and N1b, keep every existing engine check, and overrides keep their validation.
-6. **C1 exclusion and disagreement:** whether a candidate with a finite value excluded by C1 should still count toward value-conflict detection. Today, exclusion can remove a disagreement:
-   - V21;
-   - UNH's 3 rows under N1′ + C1 without the guard, which become SOLVED. Under the full contract they are INSUFFICIENT instead.
+6. **Decision 6: EXCLUDE or COMPARISON_ONLY** for finite C1-excluded candidates (§3.5, §6.1). Both are measured.
 
-   The alternative ("exclusion removes a value, never a disagreement") is not simulated.
+## 10. Recommendation (Revision 5)
+
+**Adopt COMPARISON_ONLY, but only together with the N1b guard,** that is N1′ + C1 + N1b + COMPARISON_ONLY.
+- **Disagreement is never removed.** V21 and UNH's three rows stay CONFLICTING, and no excluded claim ever supplies a value.
+- **The usable set does not depend on ingestion history in this sample.** The SOLVED rows (MCD's 8) are identical in all three layouts.
+- **The cost.** The refusal type depends on which derivations the producer previously stored: in the combined-first layout, 11 UNH rows are CONFLICTING rather than INSUFFICIENT.
+
+**Do not adopt COMPARISON_ONLY without the guard.** The usable set then depends on ingestion history (19 SOLVED in one run, 8 with the combined total first).
+
+**If you prefer a refusal type that never depends on stored history,** EXCLUDE with the guard (19/220/8 in every layout) is the alternative. It records each exclusion and reason in the evidence, but does not let it block.
+
+**Not measured:** whether an implemented N1′ producer (which would never store R1-only derivations), together with P0, removes most of the history dependence in new stores. Existing stores built by today's producer would still contain those derivations.
 
 Nothing is implemented. The debt definition, presentation and precision sources, financial-institution scope and revenue definitions remain separate decisions (investigation report §8).

@@ -1,6 +1,6 @@
 # S0 Data-Blocker Investigation: Net Debt and Revenue (DEVELOPMENT sample)
 
-**Status:** diagnostic investigation and proposal only (owner authorization of 2026-10-12 UTC). **Revision 4** (2026-10-12 UTC) corrects a mismatch between Revision 3's reference model and the real engine on invalid NET_DEBT values. Earlier text is preserved: Revision 1 at `4bd526d`, Revision 2 at `9d006a0`, Revision 3 at `ff40a99`. §10–§12 list every change, and all earlier evidence outputs are unchanged. Nothing here changes any of the following:
+**Status:** diagnostic investigation and proposal only (owner authorization of 2026-10-12 UTC). **Revision 5** (2026-10-12 UTC) measures decision 6 and corrects two RFC ambiguities. Revision 4's numeric repair passed the owner's review, which closes that finding without approving anything. Earlier text is preserved: Revision 1 at `4bd526d`, Revision 2 at `9d006a0`, Revision 3 at `ff40a99`, Revision 4 at `8778d64`. §10–§13 list every change, and all earlier evidence outputs are unchanged. Nothing here changes any of the following:
 - production code, production tests or schemas;
 - methodology or `ENGINE_SPEC.md`;
 - historical records, legacy stores, #24's raw files, or any earlier diagnostic output.
@@ -16,7 +16,8 @@ All outputs remain `SHADOW_ONLY`, and this investigation does not pass the S0 ga
 | `baseline.py` → `baseline_inventory.json` | Part A: baseline reproduction and the independent condition of every input on every row |
 | `fetch.py` → `fetch_manifest.json` | Part B: committed and pushed before any retrieval; every request with URL, retrieval time, status, bytes and SHA-256 |
 | `evidence.py` → `filing_evidence.json` | Part C: 74 filing quotes, each re-verified against its hash-checked page; cause assignment; coverage reach; one **unimplemented** counterfactual |
-| `contract_simulation_r4.py` → `contract_simulation_r4.json` | Part F (appended in Revision 4): the final resolution is the engine's own `_resolve_group`. It covers:<br>• invalid-value controls V01–V22<br>• all earlier cases<br>• an override control<br>• the three layouts, with an engine control on every real row |
+| `contract_simulation_r5.py` → `contract_simulation_r5.json` | Part G (appended in Revision 5): decision 6. It compares EXCLUDE with COMPARISON_ONLY, covering:<br>• synthetic cases D1–D12, with engine controls<br>• all three layouts, with an engine control on every row<br>• UNH's three rows<br>• layout dependence, traced to stored derivations |
+| `contract_simulation_r4.py` → `contract_simulation_r4.json` | Part F (appended in Revision 4; preserved): the final resolution is the engine's own `_resolve_group`. It covers:<br>• invalid-value controls V01–V22<br>• all earlier cases<br>• an override control<br>• the three layouts, with an engine control on every real row |
 | `contract_simulation_r3.py` → `contract_simulation_r3.json` | Part E (appended in Revision 3; preserved): the corrected reference model. It covers:<br>• both defects, before and after<br>• precedence and binding cases, with the engine's own net-debt resolution as control<br>• Revision 2's cases re-run<br>• the three layouts re-measured |
 | `contract_simulation.py` → `contract_simulation.json` | Part D (appended in Revision 2; preserved unchanged): an **unimplemented** reference model of RFC Revision 2, covering three ingestion layouts of the real data, 17 synthetic cases, and the evidence basis of every assigned row |
 
@@ -28,6 +29,7 @@ PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/evidence.py
 PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/contract_simulation.py
 PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/contract_simulation_r3.py
 PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/contract_simulation_r4.py
+PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/contract_simulation_r5.py
 ```
 
 The retrieved pages live in the git-ignored `data/s0_net_debt_blockers/raw/`. A reviewer without them can re-fetch with `fetch.py`. Any page that changed since retrieval fails the SHA-256 check rather than producing a different result.
@@ -361,15 +363,51 @@ The 17 synthetic cases, covering both point-in-time modes, all behave as the RFC
 
 **One owner-visible consequence remains** (RFC §9 decision 6). C1 can exclude a candidate that has a finite value but fails the contract. That removes a disagreement the engine reports today: V21, and UNH's 3 rows under N1′ + C1 without the guard.
 
+### 7.5 Revision 5: decision 6 measured (part G; UNIMPLEMENTED)
+
+Two treatments of a candidate that C1 excludes while its value is finite (RFC §3.5):
+- **EXCLUDE (Revision 4):** the candidate is removed from the evaluation.
+- **COMPARISON_ONLY:** the candidate stays a comparison-only claim:
+  - the engine's own comparison runs over every visible candidate, so a disagreement is reported as CONFLICTING_EVIDENCE;
+  - the value comes only from permitted candidates, through the engine's `_resolve_group`;
+  - an excluded claim never supplies the value, establishes agreement, or becomes the representative;
+  - excluded claims alone give INSUFFICIENT_EVIDENCE.
+
+**Synthetic cases D1–D12** cover the owner's six outcomes, V21, invalid values, guard plus conflict, and both temporal boundaries. All are as stated, and CURRENT matches the engine on every RESEARCH_AS_OF state.
+
+**Real data (CONFLICTING / INSUFFICIENT / SOLVED).** CURRENT matches the engine on all 741 rows.
+
+| Policy and treatment | One run | Combined first | Components first |
+|---|---|---|---|
+| N1′ + C1 + N1b, EXCLUDE | 19/220/8 | 19/220/8 | 19/220/8 |
+| N1′ + C1 + N1b, COMPARISON_ONLY | 22/217/8 | 33/206/8 | 22/217/8 |
+| N1′ + C1, EXCLUDE | 19/206/22 | 19/206/22 | 19/206/22 |
+| N1′ + C1, COMPARISON_ONLY | 22/206/19 | 33/206/8 | 22/206/19 |
+
+**What the measurements show:**
+- **UNH's three rows** are CONFLICTING under COMPARISON_ONLY in every layout. Under EXCLUDE they are SOLVED without the guard and INSUFFICIENT with it.
+- **COMPARISON_ONLY is not layout-independent.** Its outcome depends on which derivations the producer previously stored:
+  - **Combined first:** stored R1-only derivations (UNH's 10-K totals for 2022–2025, WMT's 10-Q totals) become claims that conflict. That gives 11 UNH rows CONFLICTING instead of SOLVED (no guard) or INSUFFICIENT (guard), and 14 WMT rows whose status is unchanged.
+  - **Components first:** stale R2 derivations change only the INSUFFICIENT reason.
+- **With the guard,** the SOLVED rows (MCD's 8) are identical in every layout; only the refusal type differs.
+- **This is persisted history, not C09.** C09 is a value that is never persisted.
+
+**Recommendation (RFC §10).** COMPARISON_ONLY together with the guard:
+- no disagreement is removed;
+- the usable set is independent of ingestion history in this sample;
+- the refusal type depends on stored derivations.
+
+COMPARISON_ONLY without the guard is not recommended. EXCLUDE with the guard is the alternative if you prefer a refusal type that is independent of history.
+
 ## 8. Decisions needed (none is taken here)
 
-1. **ND1:** the five decisions in RFC Revision 3 §9:
+1. **ND1:** the six decisions in RFC Revision 5 §9:
    - N1′, R1 used only with a same-filing consistency check;
    - C1's input contract, with the binding choice kept separate (the verified document reference, or a typed accession field);
    - the N1b guard with Revision 3's precedence, or no guard;
    - P0 as a repair (implementation pending), and whether N2 is authorized;
    - confirming that out-of-scope producers and overrides stay unchanged;
-   - whether a C1-excluded candidate with a finite value should still count toward value-conflict detection (decision 6).
+   - decision 6: EXCLUDE or COMPARISON_ONLY. The recommendation is COMPARISON_ONLY with the guard (§7.5).
 
    This is the recommended next slice. It unblocks nothing; it removes results that rest on R1-only figures and stale derivations.
 2. **Debt definition (ND2):**
@@ -428,3 +466,12 @@ Revision 3's text is at `ff40a99`. Its script and output (`contract_simulation_r
 5. **Engine controls now compare refusal reasons and resolved values.** They cover synthetic and real rows, and any mismatch fails the diagnostic.
 6. **Real-data counts re-measured:** unchanged.
 7. **New decision 6:** whether C1 exclusion of a finite-valued candidate may remove a disagreement.
+
+## 13. Revision 5 changes (owner review of Revision 4, 2026-10-12 UTC)
+
+Revision 4's text is at `8778d64`. Its script and output are unchanged. Part G is appended.
+
+1. **Decision 6 is measured.** COMPARISON_ONLY is defined and compared with EXCLUDE across all three layouts, with engine controls (§7.5).
+2. **The RFC's precedence table** now distinguishes VALUE_CONFLICT from NON_NUMERIC explicitly.
+3. **The RFC's "there is no revision resolution" is removed.** Reads keep the shared point-in-time revision resolver, with no added preference among independent claims.
+4. **A recommendation is stated** (RFC §10). No implementation is requested or authorized.
