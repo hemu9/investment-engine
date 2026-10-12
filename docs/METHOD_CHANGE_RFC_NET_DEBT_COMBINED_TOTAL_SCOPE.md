@@ -1,256 +1,225 @@
 # METHOD CHANGE RFC — Net Debt: Combined-Total Representation (R1), Consumer Validation and Guard
 
-**Status:** PROPOSED, **Revision 2** (2026-10-12 UTC). A design and evidence proposal only; **nothing in it is approved.** It changes no production code, test, schema, `ENGINE_SPEC.md`, historical record or legacy store. Outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
+**Status:** PROPOSED, **Revision 3** (2026-10-12 UTC). A design and evidence proposal only. **N1′, P0, N2, C1 and N1b are unapproved, and P0's implementation remains pending.** It changes no production code, test, schema, `ENGINE_SPEC.md`, historical record or legacy store. Outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 
-**Revision history.**
-- **Revision 1** (`4bd526d`, PR #31) is preserved in git history. Its evidence outputs (`baseline_inventory.json`, `filing_evidence.json`) are unchanged.
-- **Revision 2** responds to the owner's review of Revision 1 (2026-10-12):
-  1. **N1 is withdrawn.** It made eligibility depend on "no other captured debt component", that is, on captured absence. The decision table and §3 also stated it inconsistently: "captured" in one place, "reports none" in the other. It is replaced by **N1′**, which never depends on absence (§3.1).
-  2. **A producer-only rule does not stop older records being used.** The owner reproduced this on current production: combined 900 and cash 200 give NET_DEBT 700; later components revealing 800 are refused, but 700 stays visible. Revision 2 adds a **consumer validation policy, C1** (§3.3), and measures fresh-store reconstruction separately from consumer validation (§6).
-  3. **N1b is redefined.** It is now a conservative eligibility guard that never treats differently scoped figures as conflicting claims (§3.4).
-  4. **Evidence conclusions are tightened** in `docs/S0_DATA_BLOCKER_INVESTIGATION.md` (Revision 2).
-  5. Revision 1's expected 22/206/19 was an expectation only. **Measured results are in §6**, from the appended diagnostic `diagnostics/s0_net_debt_blockers/contract_simulation.py` → `contract_simulation.json`.
+**Revision history** (each revision is preserved in git; every evidence output is appended, never rewritten):
+- **Revision 1** (`4bd526d`): N1 (absence-based) and N1b as a conflict-only claim. Evidence: `baseline_inventory.json`, `filing_evidence.json`.
+- **Revision 2** (`9d006a0`): N1 withdrawn in favour of N1′; P0, N2, C1 added; N1b redefined as a guard. Evidence: `contract_simulation.py` → `contract_simulation.json`.
+- **Revision 3** (this text). It corrects two defects the owner reproduced in Revision 2's reference model. Evidence: `contract_simulation_r3.py` → `contract_simulation_r3.json`.
+  1. **Precedence.** Revision 2's `assess()` applied the guard before checking surviving NET_DEBT values. Two valid R2 derivations of 600 and 700 (cash 200 each), plus a third filing's combined total of 850 without cash, returned INSUFFICIENT and so **erased a real value conflict**. Revision 3 never lets the guard replace a conflict (§3.4).
+  2. **Binding and roles.** Revision 2 accepted a NET_DEBT derived from DERIVED components with `source_id=None`, treating `{None}` as one filing, and resolved 600. The repository's structural provenance checks accept those observations, so they do not establish C1's filing-bound contract. Revision 3 defines the supported derivation scope, and the eligibility of each input and of the surrounding evidence (§3.0, §3.3).
+  3. **Other producers.** Revision 2 also restricted other producers implicitly: it guarded a FACT NET_DEBT, and rejected a DERIVED NET_DEBT built from non-component inputs. Revision 3 states their treatment explicitly and leaves them unchanged (§3.0).
 
-## Decision table (Revision 2)
+## Decision table (Revision 3)
 
-| # | Proposal | Type | Needed for |
-|---|---|---|---|
-| N1′ | R1 is never a sole basis. It counts as complete only when another representation for the same filing document and date is complete and agrees exactly | Normalization rule (changes approved S0b-5 R1) | Removing the HON/UNH R1-only results |
-| P0 | The producer derives from its evidence set: the current responses **plus** already-stored components bound to the same filing document and date. A stored NET_DEBT with the same id that would not be re-derived is never treated as a replay | Repair of a defect against S0b-5's documented contract (§2.2); owner to confirm that reading | Producer consistency; not needed for the measured consumer outcomes |
-| N2 | Persist each distinct value of a debt or cash instant (variant-distinct ids, as D2 does for covered facts), so a cross-run inconsistent duplicate is visible | Producer change and persisted data in existing types | Detecting case C09 |
-| C1 | Consumer validation: at evaluation time, each NET_DEBT candidate is re-validated against the components visible under the evaluation's point-in-time mode. Candidates that fail are excluded from that evaluation only | Methodology (reverse-DCF consumption rule); one new internal reason code | Existing stores, partial ingestion, later evidence |
-| N1b | Unreconciled combined-total guard: a visible combined total that differs from the candidate's debt sum makes net debt INSUFFICIENT_EVIDENCE (never CONFLICTING). A same-concept cash difference in that filing is a conflict | Methodology (eligibility guard) | Keeping unreconciled totals visible |
-
-## 1. Problem
-
-The approved S0b-5 producer treats `DebtLongtermAndShorttermCombinedAmount` (R1) as a complete standalone representation of total debt. The printed taxonomy definition reads: "the aggregate of total long-term debt, including current maturities and short-term debt". The investigation found that filers use the element for figures other than their balance-sheet debt lines:
-- **HON:** quoted (a label).
-- **UNH:** quoted (a note sentence).
-- **MRK:** figures quoted; rounding is a hypothesis.
-- **WMT:** captured facts only; its balance sheet was not retrieved.
-
-## 2. What current production does (reproduced; `contract_simulation.json`)
-
-### 2.1 Facts about provenance that constrain any rule
-
-- **Accession binding.** A debt or cash instant `MetricObservation` is bound to its filing only by `source_id`, a reference to that filing's `SourceDocument`.
-  - The document has no typed accession field.
-  - Instants carry no unit, no source chunk and no period-identity record.
-- **Retrieval status.** The producer receives `concept_responses` and cannot tell a 404, a failed retrieval, a malformed response or a concept that was never requested apart. All of them yield no facts.
-- **Derivation scope.** The derivation reads components only from the current responses. A component stored by an earlier run is reused only when the same fact is in the current response.
-- **Same id.** A NET_DEBT id (filing, date) that already exists is skipped as an "idempotent replay" without checking inputs or value.
-- **Inconsistent duplicates.** An inconsistent duplicate is detected only within one run. Its second value is not stored, and the mark is not persisted.
-
-### 2.2 Order dependence: a defect against S0b-5's documented contract
-
-The S0b-5 docstring says the derivation "depends on what is recorded, never on which run happened to see each component first". The synthetic cases contradict it. For one filing and date, with combined 900, noncurrent 700, `DebtCurrent` 100 and cash 200:
-
-| Ingestion | Visible NET_DEBT today | Case |
+| # | Proposal | Type |
 |---|---|---|
-| One run, all components | none (recorded conflict) | C04 |
-| Run 1 combined + cash; run 2 the full set | **700** (owner's case) | C05 |
-| Run 1 combined + cash; run 2 components + cash only | **700**; the R2 derivation is skipped silently under the existing id | C06 |
-| Run 1 components + cash; run 2 combined + cash only | **600**; the R1 derivation is skipped silently | C07 |
-| Run 2 repeats noncurrent as 750 | **600** stays visible; 750 is never stored | C09 |
+| N1′ | R1 is never a sole basis. It may be used only when the same filing has another complete component representation that agrees exactly: a **same-filing consistency check, not independent corroboration** | Normalization rule (changes approved S0b-5 R1) |
+| P0 | The producer derives from its evidence set (current responses plus stored eligible components of the same filing and date). A stored NET_DEBT with the same id is never assumed to be a replay | Proposed repair of a defect against S0b-5's documented contract; implementation pending |
+| N2 | Persist each distinct value of a debt or cash instant (variant-distinct ids) | Producer change and persisted data in existing types |
+| C1 | Consumer validation of in-scope NET_DEBT candidates under the evaluation's point-in-time mode, with an explicit input contract | Methodology (reverse-DCF consumption rule); one internal reason code |
+| N1b | Unreconciled combined-total guard: adds INSUFFICIENT_EVIDENCE when no conflict exists; **never replaces a conflict** | Methodology (eligibility guard) |
 
-**On #24's real data, the same dependence changes statuses:**
+## 1. Problem and evidence
 
-| Layout | CONFLICTING / INSUFFICIENT / SOLVED |
-|---|---|
-| One run | 22 / 198 / 27 |
-| Combined total ingested first | 33 / 175 / 39 |
-| Components ingested first | 22 / 175 / 50 (MRK's 19 rows SOLVED) |
+Unchanged from Revision 2; see `docs/S0_DATA_BLOCKER_INVESTIGATION.md` §3 (ND1) and §6. In summary:
+- **HON:** the combined total omits a face debt line that production counts as debt (quoted). HON's 7 SOLVED rows rest on it.
+- **UNH:** the combined total excludes "other financing obligations" whose treatment is unresolved (note quoted).
+- **MRK:** a rounding hypothesis.
+- **Order dependence:** the S0b-5 producer is order-dependent under split ingestion. Statuses on #24's data: one run 22/198/27, combined first 33/175/39, components first 22/175/50.
 
-These are implementation defects relative to the documented contract, recorded here and not fixed. **Any rule applied only in the producer inherits them.**
+## 2. Provenance facts that constrain the contract
+
+- **FACT and DERIVED shapes.** The repository requires a FACT's `source_id` to resolve to an existing `SourceDocument`, and requires a DERIVED observation's `source_id` to be `None`. Neither check establishes:
+  - that the document is an SEC filing;
+  - that it is visible at the evaluation time;
+  - that an input belongs to the derived observation's company or date;
+  - that a derivation's inputs have valid roles.
+- **Instants.** They carry no unit and no typed accession. Their only filing link is `source_id`.
+- **Retrieval status.** The producer cannot tell a 404, a failed retrieval or an unrequested concept apart.
 
 ## 3. Proposed contract (exact)
 
-**Definitions** (all typed fields; no id or formula text is parsed):
-- **Filing document of an observation:** its `source_id` reference.
-- **Debt components:** `LONG_TERM_DEBT_NONCURRENT`, `LONG_TERM_DEBT`, `DEBT_CURRENT`, `SHORT_TERM_BORROWINGS`, `LONG_TERM_DEBT_CURRENT` and `DEBT_TOTAL_LONGTERM_AND_SHORTTERM`.
-- **Cash:** `CASH_AND_EQUIVALENTS`, `CASH_AND_EQUIVALENTS_INCL_DISCONTINUED_OPERATIONS`, in production's priority order.
-- **Representations:** R1, R2 and R3, as in S0b-5.
-- **A derivation's basis:** the set of `metric_id`s of its debt inputs, through `derivation.input_observation_ids`.
-- **Debt sum:** the sum of its debt inputs.
+### 3.0 Supported derivation scope, and everything else
 
-### 3.1 N1′: R1 corroboration-only (producer)
+- **In scope (the SEC component path):** a DERIVED NET_DEBT with any input whose `metric_id` is one of S0b-5's component ids. That is:
+  - `LONG_TERM_DEBT_NONCURRENT`, `LONG_TERM_DEBT`, `DEBT_CURRENT`, `SHORT_TERM_BORROWINGS`, `LONG_TERM_DEBT_CURRENT` and `DEBT_TOTAL_LONGTERM_AND_SHORTTERM`;
+  - `CASH_AND_EQUIVALENTS` and `CASH_AND_EQUIVALENTS_INCL_DISCONTINUED_OPERATIONS`.
 
-For filing document D and date E:
-- **When R1 counts.** R1 counts as complete only if another representation is complete for (D, E) and agrees exactly. Even then the derivation's basis is that other representation. R1 is never the sole basis.
-- **R1 alone.** If R1 is the only complete representation, no NET_DEBT is derived, with the skip reason "combined total uncorroborated".
-- **Absence is never evidence.** A missing response, failed retrieval, malformed fact, missing filing timestamp or unstored component can only prevent a derivation, never enable one. No eligibility condition anywhere depends on a component being absent.
-- **Unchanged:** components and the combined total stay stored as FACTs; the agreement requirement among complete representations, the cross-check, cash priority, availability and RESEARCH_AS_OF semantics; no tolerance.
-- **Coverage cost.** A filer whose only representation is a correct face-line combined total (TRV's "Debt" line) gets no NET_DEBT. That is a refusal, never a wrong value.
+  It must satisfy the whole contract below. A candidate that uses component ids but fails the contract is **excluded**. It is never treated as out of scope.
+- **Out of scope:** a FACT NET_DEBT (for example, filer-disclosed) or a DERIVED NET_DEBT with no component-id input.
+  - **Treatment: unchanged from today.** It is not validated, not guarded and not refused.
+  - It still takes part in the engine's existing value-conflict rule with every surviving candidate (B10–B12).
+  - Extending validation or the guard to such producers would be a separate decision.
+- **Explicit `net_debt_override`:** unchanged. It bypasses resolution, so C1 and N1b do not apply.
 
-**Withdrawn alternative.** Allowing a standalone R1 when a filing "reports no other component" needs filing-level completeness evidence: an enumeration of the accession's instance document and a persisted record of what was checked. That means a **new source and a new persisted record type (schema authorization)**. It is not proposed.
+### 3.1 N1′: R1 used only with a same-filing consistency check (producer)
 
-### 3.2 P0: the producer's evidence set (repair; owner to confirm it is a repair)
+- **When R1 counts.** R1 counts as complete for filing document D and date E only if another representation is complete from **eligible** evidence (§3.3) of D at E, and agrees exactly. The derivation's basis is then that other representation.
+- **What the agreement is.** The same filer's two figures being consistent. It is not independent corroboration.
+- **R1 alone** yields no NET_DEBT.
+- **Absence is never evidence:** a missing response, failed retrieval, malformed fact or unstored component can only prevent a derivation.
+- **Coverage cost:** TRV-like standalone face-line totals get no NET_DEBT.
 
-- **Evidence set.** For (D, E), the derivation evaluates the union of:
-  - the components in the current responses;
-  - every stored component observation whose `source_id` is D, whose `effective_at` is E, and whose `recorded_at` is no later than this run's `recorded_at`.
-- **Same id.** If a NET_DEBT for (D, E) already exists and the evidence set would not reproduce it (different basis or value, or now refused), nothing is written. A typed skip records the difference, and consumption is governed by C1.
+### 3.2 P0: the producer's evidence set (proposed repair; implementation pending)
 
-P0 makes producer records consistent. It does **not** make consumption safe, because earlier observations stay visible (§6). C1 does.
+- **Evidence set.** For (D, E): the current responses, plus stored **eligible** component observations of D at E recorded no later than this run's `recorded_at`.
+- **Same id.** If a NET_DEBT with the same id exists and the evidence set would not reproduce it, nothing is written and a typed skip is recorded.
+- **Consumption** is governed by C1.
 
-### 3.3 C1: consumer validation (reverse DCF; methodology)
+### 3.3 C1: consumer validation (reverse DCF)
 
-**Applies at:** the snapshot anchor E of each evaluation, under the evaluation's point-in-time mode M. The reverse DCF uses RESEARCH_AS_OF(T); a replay uses OPERATIONAL_REPLAY_AS_OF(T). Every read below uses M.
+**Mode.** The evaluation's point-in-time mode M at T. The reverse DCF uses RESEARCH_AS_OF; a replay uses OPERATIONAL_REPLAY_AS_OF. Every observation **and every document** is read under M.
 
-A DERIVED NET_DEBT candidate c at E is consumable only if **all** of the following hold:
-1. Every input of c is visible under M at T.
-2. All its inputs share one filing document D.
-3. Its basis is R2 or R3. Or its basis is R1 and N1′'s corroboration holds in S, where S is the set of component observations with `source_id` D and date E visible under M at T.
-4. In S:
-   - every component has a single value (needs N2 to detect a cross-run duplicate);
-   - every complete representation agrees exactly;
-   - the cross-check `LONG_TERM_DEBT == LONG_TERM_DEBT_NONCURRENT + LONG_TERM_DEBT_CURRENT` holds where all three are present;
-   - c's cash input is the highest-priority cash concept present in S;
-   - c's value equals its debt sum minus that cash.
+**Eligible component evidence** for company X and date E is an observation that:
+- has category **FACT**;
+- has `company_id` X and `effective_at` E;
+- has a finite numeric `reported_value`;
+- has a non-null `source_id` that resolves to a `SourceDocument` with `source_type` `SEC_XBRL_FILING`, and that document is **visible under M at T**.
 
-**Other candidates.** A FACT NET_DEBT candidate has no derivation to re-validate. It is subject only to N1b.
+Equal missing references never bind observations together. Nothing else is eligible: DERIVED observations, unbound facts, other document types, other companies or dates, and non-finite values. **Ineligible observations never supply agreement and never become filing-bound.** When ineligible evidence is present in the same filing's set, it is noted.
 
-**Exclusion is per evaluation.**
-- Excluded candidates and their reasons are recorded in the gap's evidence and notes.
-- **Nothing stored is changed**: no observation is superseded, rewritten or deleted.
-- Historical `ExpectationsGap` records are never re-evaluated in place.
-- The engine's existing group rule then applies to the remaining candidates. Disagreeing values from different filings remain a VALUE_CONFLICT.
-- If nothing remains at E, the result is INSUFFICIENT_EVIDENCE with a new internal reason, `NET_DEBT_NOT_REVALIDATED`. `GapStatus` is unchanged.
+**An in-scope candidate c at E is consumable only if all of these hold:**
+1. Every input exists and is eligible component evidence for c's company and E.
+2. All inputs share one filing document D.
+3. Every input is visible under M at T.
+4. The debt inputs are **exactly** R1's, R2's or R3's member set, and there is **exactly one** cash input and no other input.
+5. If the basis is R1, N1′'s consistency check holds in S. S is the eligible component evidence of D at E.
+6. In S:
+   - each component has a single value (N2 is needed to see cross-run duplicates);
+   - all complete representations agree;
+   - the cross-check holds;
+   - c's cash input is the priority cash concept present;
+   - c's value is finite and equals its debt sum minus that cash.
 
-**Fresh-store-only operation versus C1.**
-- **Fresh-store-only** would mean applying N1′ (and P0) in the producer and rebuilding every store before use.
-- It is **not sufficient**: within a fresh store, a derivation made before a later component arrives stays visible (§6, the components-first layout).
-- It would also need a persisted store-level rule-version marker, plus an operational gate refusing unrebuilt stores. That is new persisted metadata, so a schema authorization, and it is not proposed.
-- C1 needs neither.
+**Exclusion and outcome:**
+- Each exclusion applies to that evaluation only and is reported with its typed reason.
+- **Stored observations and historical evaluations are never changed.**
+- If no candidate survives, the result is INSUFFICIENT_EVIDENCE (`NET_DEBT_NOT_REVALIDATED`).
 
-### 3.4 N1b: unreconciled combined-total guard (consumer; an eligibility guard)
+**Binding: a separate pending choice.** C1 binds a component to its filing through the verified `SourceDocument` reference. Whether that suffices, or a typed accession field is required (a schema change), remains the owner's decision. The corrections above do not depend on it.
 
-**What it is.** N1b does **not** claim that a combined total and a candidate's debt measure the same quantity. It says only that a visible total-debt claim at E is not reconciled with the debt basis about to be used, so the net-debt value is not established.
+### 3.4 N1b: guard and precedence
 
-**Candidates.** Every FACT observation of `DEBT_TOTAL_LONGTERM_AND_SHORTTERM` for the company at E that is visible under M at T, from any filing document.
-- There is no revision resolution among them: all visible ones are compared, with no latest-wins and no continuity, consistent with Q1's Option D.
+**Inputs:**
+- the surviving candidates (in-scope ones that passed C1, plus out-of-scope ones);
+- the **eligible** FACT combined totals at E, from any filing visible under M at T. All are compared; there is no revision resolution. Ineligible combined totals are noted and not used.
 
-**Comparison.**
-- The combined total's reported value is compared with each surviving C1 candidate's **debt sum**. Cash is not part of this comparison.
-- A FACT NET_DEBT candidate has no debt sum, so any visible combined total leaves it unreconciled.
+**Every condition is evaluated:**
+1. **`NET_DEBT_VALUE_CONFLICT`:** the surviving candidates have more than one value. This is the engine's existing rule.
+2. **`CASH_VALUE_CONFLICT`:** a filing reporting an eligible combined total at E also reports eligible cash under the **same** concept as an in-scope candidate's cash input, with a different value. A different cash concept is noted and not compared.
+3. **`UNRECONCILED_COMBINED_DEBT_TOTAL`:** an eligible combined total differs from an in-scope candidate's debt sum. Debt totals only: missing cash does not matter.
 
-**Outcomes:**
+**Precedence:**
 
-| Evidence at E | Outcome |
+| Conditions present | Outcome |
 |---|---|
-| No combined total visible | No effect |
-| Every combined total equals the debt sum | No effect. Recorded as numerical equality only |
-| A combined total differs from the debt sum | INSUFFICIENT_EVIDENCE, reason `UNRECONCILED_COMBINED_DEBT_TOTAL`; both cited |
-| A filing that reports a combined total at E also reports cash at E under the **same** cash concept as the candidate, with a different value | CONFLICTING_EVIDENCE (`CASH_VALUE_CONFLICT`): same concept, date and company, so a preserved conflict under Option D. Conflict takes precedence, as in the engine today |
-| That filing reports cash only under a **different** cash concept | Not compared (no equivalence inferred); noted |
-| A combined total visible, but no cash in its filing | The debt comparison applies; cash is not needed |
+| 1 or 2, with or without 3 | **CONFLICTING_EVIDENCE.** Every present reason is reported; the guard is recorded as additional uncertainty and **never erases a conflict** |
+| 3 only | INSUFFICIENT_EVIDENCE (`UNRECONCILED_COMBINED_DEBT_TOTAL`) |
+| None, with one surviving value | Resolved |
+| No surviving candidate | INSUFFICIENT_EVIDENCE (C1) |
 
-**What equality establishes.** Numerical equality of two reported debt totals at one date. It does **not** establish:
-- the same scope (components or lease treatment);
-- the same unit (instants carry none; C15);
-- the same cash basis;
-- independence (a 10-Q comparative may repeat the 10-K figure).
+The guard applies only to in-scope candidates, because they are the only ones with a debt sum. Out-of-scope candidates are unchanged (§3.0).
 
-Equality never upgrades a candidate.
+**What it is and is not.**
+- The guard is an eligibility guard. It never claims that a combined total and a candidate's debt are the same quantity.
+- Equality establishes only that two reported debt totals are numerically equal at one date. It does not establish:
+  - the same scope;
+  - the same unit, since instants carry none;
+  - the same cash basis;
+  - independence, since a later filing may repeat an earlier figure.
+- No currency conversion, lease policy, rounding tolerance or preferred claim is introduced.
 
-**What remains unknown.**
-- **Scope:** known-different-scope evidence, such as UNH's note text, is not machine-readable, so the guard treats it exactly like an unexplained difference. A typed scope annotation would need its own schema decision.
-- **Units:** no unit comparison or conversion is possible without unit binding for instants.
+## 4. Alternatives (measured; §6)
 
-**Not introduced:** currency conversion, lease policy, rounding tolerance, or an automatic preferred claim.
-
-## 4. Alternatives (measured where possible; §6)
-
-| Alternative | Result | Assessment |
+| Alternative | One run / combined first / components first | Assessment |
 |---|---|---|
-| A0: status quo | 22/198/27 in one run, and **order-dependent** (33/175/39 or 22/175/50) | Not acceptable as is |
-| N1′ in the producer only (fresh-store reconstruction) | One run 19/206/22; components-first **19/183/45** | Insufficient: stale derivations survive split ingestion |
-| N1′ + C1 | **19/206/22 in every layout** | Removes the R1-only results. UNH's 2021 cross-filing difference becomes SOLVED, so an unreconciled total stops blocking |
-| N1′ + C1 + N1b (FULL) | **19/220/8 in every layout** | Recommended conservative contract. UNH's net debt becomes INSUFFICIENT on all 19 rows (a difference the evidence explains but no rule can read), as does WMT's (status unchanged by revenue) |
-| Withdrawn N1 (absence-based) | Not re-measured | Requires completeness evidence; see §3.1 |
-| R1 removed entirely | Not measured | Ends R1's role as a guard; MRK/UNH differences would stop blocking |
+| A0: status quo | 22/198/27 / 33/175/39 / 22/175/50 | Order-dependent |
+| N1′ in the producer only | 19/206/22 / 19/206/22 / 19/183/45 | Stale derivations survive split ingestion |
+| N1′ + C1 | 19/206/22 in all three | UNH's 2021 cross-filing difference stops blocking |
+| N1′ + C1 + N1b (FULL) | 19/220/8 in all three | Conservative; UNH unusable on every row, and WMT's net debt unusable |
 
-## 5. Acceptance cases (proposed; each run as a synthetic case in `contract_simulation.json`, all as stated)
+## 5. Acceptance cases (proposed; all run in `contract_simulation_r3.json` and pass)
 
-| Case | Setup | Today | FULL |
+**Precedence (A) and binding/role (B) cases.** The control is the engine's own net-debt resolution today, using the call `evaluate()` makes.
+
+| Case | Engine today | Revision 2 FULL | Revision 3 FULL |
 |---|---|---|---|
-| C01 | R2 only | 600 | 600 |
-| C02 | R1 alone | 700 | none (`R1_UNCORROBORATED`) |
-| C03 | R1 = R2 (800) | 600 | 600; equality noted only |
-| C04 | R1 900 ≠ R2 800, one run | none | none |
-| C05 | Owner's case | 700 | none |
-| C06 | Partial ingestion, combined first | 700 | none |
-| C07 | Partial ingestion, components first, RESEARCH(2026-10-01) | 600 | none |
-| C07 | OPERATIONAL(2026-09-01T12:00), before the combined total was recorded | 600 | **600** |
-| C07 | OPERATIONAL(2026-10-01) | 600 | none |
-| C07 | RESEARCH(2026-04-01): the combined total was recorded late, but is public at the 10-K bound (backfill) | 600 | none |
-| C08 | Identical replay | 600; nothing written | 600 |
-| C09 | Later inconsistent component (750) | 600 | **600: a limitation; N2 needed** |
-| C10 | 10-Q combined 850 + cash: RESEARCH(04-01), before 10-Q availability | 600 | 600 |
-| C10 | As above, RESEARCH(06-01) | conflict {600, 650} | INSUFFICIENT (unreconciled) |
-| C11 | 10-Q combined 800 + cash 200 | 600 | 600 (equality noted only) |
-| C12 | 10-Q combined 850, no cash | **600** (the total is invisible today) | INSUFFICIENT |
-| C13 | 10-Q combined 800 + cash 250 | conflict {550, 600} | CONFLICTING (`CASH_VALUE_CONFLICT`) |
-| C14 | 10-K combined 800 (agrees) + 10-Q combined 850 | conflict | INSUFFICIENT |
-| C15 | 10-Q combined 800 tagged EUR | 600 | 600: unit unverifiable, a limitation |
-| C16 | 10-Q combined 850 + cash under the other cash concept | conflict | INSUFFICIENT; cash not compared |
-| C17 | Equal combined total in the 10-K and repeated in the 10-Q | 600 | 600 |
+| A1 Owner case: R2 600 (K), R2 700 (Q), cash 200 each; Q2 combined 850, no cash | VALUE_CONFLICT | **INSUFFICIENT (defect)** | **CONFLICT** [value, guard] |
+| A2 A1 + Q2 cash 250 | VALUE_CONFLICT | CONFLICT | CONFLICT [value, cash, guard] |
+| A3 K 600; Q2 combined 850 + cash 250 | 600 | CONFLICT | CONFLICT [cash, guard] |
+| A4 K 600 (debt 800), Q 700 (debt 900); Q2 combined 800 | VALUE_CONFLICT | **INSUFFICIENT (defect)** | **CONFLICT** [value, guard] |
+| A5 K 600; Q2 combined 850 | 600 | INSUFFICIENT | INSUFFICIENT [guard] |
+| A6 K 600, Q 700, no combined total | VALUE_CONFLICT | CONFLICT | CONFLICT [value] |
+| A7 K 600; Q2 combined 800 + cash 250 | 600 | CONFLICT | CONFLICT [cash] |
+| B1 Owner case: DERIVED components, `source_id` None → NET_DEBT 600 | 600 | **RESOLVED 600 (defect)** | excluded: `INPUT_NOT_FACT` |
+| B2 FACT components on a non-SEC document | 600 | **RESOLVED 600** | excluded: not bound to a visible SEC filing |
+| B3 Inputs from two filings | 600 | excluded | excluded: more than one filing |
+| B4 Input of another company | 600 | excluded | excluded: company mismatch |
+| B5 Input at another date | 600 | excluded | excluded: date mismatch |
+| B6 Non-finite input under a finite NET_DEBT | 600 | excluded | excluded: not finite |
+| B7 Two cash inputs | 600 | excluded | excluded: roles |
+| B8 Extra debt input beyond R2 | 640 | excluded | excluded: roles |
+| B9 DERIVED R2 parts beside an R1 basis | 600 | excluded | excluded: no consistent component representation (DERIVED parts are ineligible) |
+| B10 Out of scope: FACT NET_DEBT 650, with a different combined total visible | 650 | INSUFFICIENT (implicit restriction) | 650, passed through |
+| B11 Out of scope: DERIVED from non-component inputs | 500 | excluded (implicit restriction) | 500, passed through |
+| B12 Out-of-scope FACT 650 and in-scope R2 600 | VALUE_CONFLICT | CONFLICT | CONFLICT [value] |
 
-The existing tests in `test_market_data_net_debt.py` would need review under N1′: `test_r1_a_combined_total_is_used_alone` pins a standalone R1. Identifying those test changes is part of any implementation authorization; none is changed here.
+**Revision 2's cases C01–C17** keep their Revision 2 outcomes under Revision 3, and every RESEARCH_AS_OF state agrees with the engine control.
 
-## 6. Measured effects (#24 DEVELOPMENT data; UNIMPLEMENTED reference model)
+**C09 is retained as an explicit limitation.** A later inconsistent value (750) is not persisted by today's producer, so no consumer rule can see it. It stays a limitation until N2 is authorized and implemented.
 
-**Controls:**
-- CURRENT reproduces the real engine on all 247 rows in each of the three layouts.
-- Part C's N1-only counterfactual reproduces exactly (19/206/22).
+Existing tests that pin standalone R1, such as `test_r1_a_combined_total_is_used_alone`, would need review under N1′ as part of any implementation authorization. None is changed here.
 
-| Policy | One run | Combined first | Components first | Layout-independent |
-|---|---|---|---|---|
-| Real engine (today) | 22/198/27 | 33/175/39 | 22/175/50 | No |
-| N1′ (consumer exclusion of uncorroborated R1; equals a fresh N1′ producer in one run) | 19/206/22 | 19/206/22 | 19/183/45 | No |
-| N1′ + C1 | 19/206/22 | 19/206/22 | 19/206/22 | **Yes** |
-| N1′ + C1 + N1b (FULL) | 19/220/8 | 19/220/8 | 19/220/8 | **Yes** |
+## 6. Measured effects (#24 DEVELOPMENT data; UNIMPLEMENTED Revision 3 model)
 
-Statuses are CONFLICTING / INSUFFICIENT / SOLVED.
+The three ingestion layouts were rerun under Revision 3, without assuming Revision 2's results.
+
+**Controls:** CURRENT reproduces the real engine on all 247 rows in each layout.
+
+| Policy | One run | Combined first | Components first |
+|---|---|---|---|
+| Real engine | 22/198/27 | 33/175/39 | 22/175/50 |
+| N1′ only | 19/206/22 | 19/206/22 | 19/183/45 |
+| N1′ + C1 | 19/206/22 | 19/206/22 | 19/206/22 |
+| N1′ + C1 + N1b | 19/220/8 | 19/220/8 | 19/220/8 |
+
+**Difference from Revision 2:** **no row differs, in any layout or policy.** The real-data stores contain neither of the defect shapes: no two surviving candidates disagree while a guard triggers, and no component lacks a filing binding.
 
 **Attribution (one run):**
 - **N1′:**
-  - HON: 7 rows SOLVED → INSUFFICIENT (net debt missing);
-  - UNH 2022-04-01: SOLVED → INSUFFICIENT;
+  - HON: 7 rows SOLVED → INSUFFICIENT;
+  - UNH: 1 row SOLVED → INSUFFICIENT;
   - UNH: 3 rows CONFLICTING → SOLVED.
-- **N1b, on top of N1′ + C1:**
-  - UNH: those 3 rows and 11 rows resolved through 10-Q face lines → INSUFFICIENT (a 10-K combined total at the anchor differs);
-  - WMT: net debt INSUFFICIENT on 14 rows, with status unchanged (revenue conflict).
-- **What is left SOLVED:** MCD's 8 rows.
+- **N1b:**
+  - UNH: those 3 rows and 11 others → INSUFFICIENT;
+  - WMT: net debt INSUFFICIENT on 14 rows; status unchanged because of revenue.
 
-**Which mechanism matters where:**
-- In split layouts, C1's re-validation (`REPRESENTATIONS_DISAGREE`) is what removes the stale MRK and UNH derivations.
-- In one-run stores, C1 adds nothing beyond N1′.
+**Scope of the layout-independence claim.** Independence holds **for the tested evidence actually persisted** in these stores. All three layouts persist the same component observations; only the run order differs. It does not cover values a producer never persists (C09), retrievals that differ between runs, or evidence outside this sample.
 
 ## 7. Persisted data and records
 
-- **N1′, P0 and C1** add no record type.
-- **C1** adds one internal reason code.
-- **N2** adds observations of an existing type (variant-distinct instant ids).
-- **Rejected options:** a typed accession field or a completeness record would each need schema authorization; neither is proposed.
-- **Existing stores and evaluations:** stored observations and evaluations are never modified.
-- **#24's §11.7 record** that HON was NOT_BLOCKED is preserved, with the context noted in the investigation report.
+- N1′, P0 and C1 add no record type.
+- C1 adds an internal reason code.
+- N2 adds observations of an existing type.
+- A typed accession field, a completeness record or a store-level rule-version marker would each need schema authorization; none is proposed.
+- Stored observations and historical evaluations are never modified.
 
 ## 8. Remaining uncertainties
 
-- **Filing-document identity.** Binding by `source_id` assumes the producer's invariant of one `SourceDocument` per accession. A typed accession field would make that explicit (a schema decision).
-- **Cross-run inconsistent duplicates** stay invisible without N2 (C09).
-- **Units** cannot be verified for instants (C15).
-- **Coverage cost.** N1b treats explained and unexplained differences alike, so in this sample UNH's net debt becomes unusable.
+- **Binding.** Binding through `source_id` assumes the producer's one-document-per-accession invariant (the pending binding choice).
+- **C09** stays a limitation without N2.
+- **Units** cannot be verified for instants.
+- **Coverage cost.** N1b treats explained and unexplained differences alike, so UNH becomes unusable in this sample.
+- **Out-of-scope producers** are unvalidated by design, as today.
 - **Sample size.** One 13-issuer DEVELOPMENT sample.
 
-## 9. Owner decisions (the smallest remaining set)
+## 9. Owner decisions remaining
 
-1. **N1′:** approve corroboration-only R1, accepting that a standalone face-line combined total (TRV-like) yields no NET_DEBT.
-2. **C1:** approve consumer validation, and confirm that the filing-document reference (`source_id`) is an acceptable binding. Or require a typed accession binding, which needs schema authorization.
-3. **N1b:** choose between:
-   - **(a)** the guard, with the same-concept cash conflict (19/220/8); or
-   - **(b)** no guard (19/206/22), under which UNH's 2021 difference stops blocking.
-4. **P0 and N2:** confirm that P0 repairs a defect against S0b-5's documented contract, and decide whether N2 (persisting inconsistent instant duplicates) is authorized.
+1. **N1′:** R1 used only with a same-filing consistency check, accepting the coverage cost for standalone face-line totals.
+2. **C1:** the input contract in §3.3, plus the separate binding choice: the verified `SourceDocument` reference, or a typed accession field (schema).
+3. **N1b:** the guard with Revision 3's precedence (19/220/8), or no guard (19/206/22).
+4. **P0 and N2:** confirm P0 as a repair of S0b-5's documented contract (its implementation pending), and decide whether N2 is authorized.
+5. **Out-of-scope producers and overrides:** confirm they stay unchanged, as stated in §3.0.
 
-Nothing is implemented under this RFC. The debt definition (commercial paper, leases), presentation and precision sources, financial-institution scope and the revenue definitions remain the separate decisions listed in the investigation report.
+Nothing is implemented. The debt definition, presentation and precision sources, financial-institution scope and revenue definitions remain separate decisions (investigation report §8).

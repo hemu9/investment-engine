@@ -1,6 +1,6 @@
 # S0 Data-Blocker Investigation: Net Debt and Revenue (DEVELOPMENT sample)
 
-**Status:** diagnostic investigation and proposal only (owner authorization of 2026-10-12 UTC). **Revision 2** (2026-10-12 UTC) responds to the owner's review of Revision 1. Revision 1's text is at `4bd526d`; §10 lists every change, and Revision 1's evidence outputs are unchanged. Nothing here changes any of the following:
+**Status:** diagnostic investigation and proposal only (owner authorization of 2026-10-12 UTC). **Revision 3** (2026-10-12 UTC) corrects two defects the owner reproduced in Revision 2's reference model. Revision 1's text is at `4bd526d` and Revision 2's at `9d006a0`. §10 and §11 list every change, and all earlier evidence outputs are unchanged. Nothing here changes any of the following:
 - production code, production tests or schemas;
 - methodology or `ENGINE_SPEC.md`;
 - historical records, legacy stores, #24's raw files, or any earlier diagnostic output.
@@ -16,7 +16,8 @@ All outputs remain `SHADOW_ONLY`, and this investigation does not pass the S0 ga
 | `baseline.py` → `baseline_inventory.json` | Part A: baseline reproduction and the independent condition of every input on every row |
 | `fetch.py` → `fetch_manifest.json` | Part B: committed and pushed before any retrieval; every request with URL, retrieval time, status, bytes and SHA-256 |
 | `evidence.py` → `filing_evidence.json` | Part C: 74 filing quotes, each re-verified against its hash-checked page; cause assignment; coverage reach; one **unimplemented** counterfactual |
-| `contract_simulation.py` → `contract_simulation.json` | Part D (appended in Revision 2): an **unimplemented** reference model of RFC Revision 2, covering three ingestion layouts of the real data, 17 synthetic cases, and the evidence basis of every assigned row |
+| `contract_simulation_r3.py` → `contract_simulation_r3.json` | Part E (appended in Revision 3): the corrected reference model. It covers:<br>• both defects, before and after<br>• precedence and binding cases, with the engine's own net-debt resolution as control<br>• Revision 2's cases re-run<br>• the three layouts re-measured |
+| `contract_simulation.py` → `contract_simulation.json` | Part D (appended in Revision 2; preserved unchanged): an **unimplemented** reference model of RFC Revision 2, covering three ingestion layouts of the real data, 17 synthetic cases, and the evidence basis of every assigned row |
 
 Reproduce (each output must match byte for byte):
 
@@ -24,6 +25,7 @@ Reproduce (each output must match byte for byte):
 PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/baseline.py
 PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/evidence.py
 PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/contract_simulation.py
+PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/contract_simulation_r3.py
 ```
 
 The retrieved pages live in the git-ignored `data/s0_net_debt_blockers/raw/`. A reviewer without them can re-fetch with `fetch.py`. Any page that changed since retrieval fails the SHA-256 check rather than producing a different result.
@@ -302,19 +304,47 @@ Statuses are CONFLICTING / INSUFFICIENT / SOLVED.
 
 **What the measurements show:**
 - **Fresh-store reconstruction alone is not enough.** In the components-first layout, R2 derivations made before the combined total arrived survive (45 SOLVED).
-- **Consumer validation (C1)** makes the outcome independent of ingestion layout.
+- **Consumer validation (C1)** makes the outcome independent of ingestion layout, **for the evidence these stores actually persist**. All three layouts persist the same component observations. Values a producer never persists (C09) are outside the claim.
 - **The N1b guard** turns UNH's 3 cross-filing conflicts and its 11 rows resolved through 10-Q face lines into INSUFFICIENT, because a disagreeing 10-K combined total is visible at the anchor. It also turns WMT's net debt INSUFFICIENT on 14 rows; WMT's status is unchanged because of revenue.
 - **What remains SOLVED:** MCD's 8 rows.
 
 The 17 synthetic cases, covering both point-in-time modes, all behave as the RFC states. One is a limitation that needs N2: a cross-run inconsistent duplicate (C09) stays invisible to any consumer rule.
 
+### 7.3 Revision 3: two corrections to the reference model, measured (part E; UNIMPLEMENTED)
+
+**Defect 1: precedence.**
+- **What went wrong.** Revision 2 applied the guard before checking surviving values. Two valid R2 derivations, 600 and 700 (cash 200 each), plus a third filing's combined total of 850 without cash, returned INSUFFICIENT. The engine itself reports VALUE_CONFLICT.
+- **Correction.** Revision 3 evaluates every condition. A net-debt value conflict or a same-concept cash conflict yields CONFLICTING_EVIDENCE, and the guard is reported alongside it.
+- **Cases.** The owner case is A1. Coexistence cases cover:
+  - value + cash + guard (A2);
+  - cash + guard (A3);
+  - value + guard, with one candidate reconciled (A4);
+  - guard only (A5);
+  - value only (A6);
+  - cash only (A7).
+
+**Defect 2: binding and roles.**
+- **What went wrong.** Revision 2 resolved 600 from DERIVED components with `source_id=None`, and from FACT components on a non-SEC document.
+- **Correction.** Revision 3 requires FACT inputs, a verified, visible SEC filing document, the right company and date, finite values, exact representation roles with one cash input, and one filing. The surrounding evidence is restricted to the same eligibility.
+- **Cases:** B1–B9.
+
+**Other producers.**
+- A FACT NET_DEBT, or a DERIVED NET_DEBT with no component inputs, now passes through unchanged, as today (B10, B11). It still takes part in value conflicts (B12).
+- Revision 2 had restricted these implicitly.
+
+**Re-measured.**
+- The three layouts were rerun without assuming Revision 2's figures. Every policy gives the same counts as Revision 2, and **no row differs**, because neither defect shape occurs in the real stores.
+- **Controls.** CURRENT reproduces the real engine on all 247 rows per layout. Every synthetic RESEARCH_AS_OF state agrees with the engine's own net-debt resolution; operational states have no engine path.
+- Revision 2's 17 cases keep their outcomes.
+
 ## 8. Decisions needed (none is taken here)
 
-1. **ND1:** the four decisions in RFC Revision 2 §9:
-   - N1′;
-   - C1, and its binding through the filing-document reference;
-   - the N1b guard, or no guard;
-   - P0 as a repair, and whether N2 is authorized.
+1. **ND1:** the five decisions in RFC Revision 3 §9:
+   - N1′, R1 used only with a same-filing consistency check;
+   - C1's input contract, with the binding choice kept separate (the verified document reference, or a typed accession field);
+   - the N1b guard with Revision 3's precedence, or no guard;
+   - P0 as a repair (implementation pending), and whether N2 is authorized;
+   - confirming that out-of-scope producers and overrides stay unchanged.
 
    This is the recommended next slice. It unblocks nothing; it removes results that rest on R1-only figures and stale derivations.
 2. **Debt definition (ND2):**
@@ -347,3 +377,17 @@ Revision 1's text is at `4bd526d`. Its evidence outputs (`baseline_inventory.jso
 4. **Every assigned row carries its evidence basis** (quoted at this anchor, or captured-fact pattern only).
 5. **One ordinary implementation defect is recorded:** S0b-5's order dependence (§6). Revision 1 said none was found.
 6. **Revision 1's expected 22/206/19 is labelled as never measured.** The revised contract's measured results are added (§7.2).
+
+## 11. Revision 3 changes (owner review of Revision 2, 2026-10-12 UTC)
+
+Revision 2's text is at `9d006a0`. Its script and output (`contract_simulation.py` / `.json`) are unchanged. Part E is appended.
+
+1. **Guard precedence corrected.** A net-debt value conflict, or a same-concept cash conflict, is never downgraded by the guard (§7.3; RFC §3.4).
+2. **Supported derivation scope and eligibility defined.**
+   - Inputs must be FACT observations bound to a verified, visible SEC filing document, with the right company and date, finite values and exact roles.
+   - Ineligible observations cannot supply agreement.
+   - This is kept separate from the pending choice between the document reference and a typed accession field.
+3. **Other producers and overrides** are stated as unchanged, not implicitly restricted.
+4. **Layout independence** is claimed only for the tested evidence that is persisted. C09 is kept as an explicit limitation until N2.
+5. **Same-filing agreement** is described as a consistency check, not independent corroboration.
+6. **Real-data counts were re-measured, not assumed.** They are identical to Revision 2's (19/220/8 for the full contract in every layout).
