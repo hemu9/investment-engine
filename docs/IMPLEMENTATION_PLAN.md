@@ -363,7 +363,7 @@ Documentation and decision records merged in the same batch:
 All new outputs remain `SHADOW_ONLY`. PR #20 (`v2.5` canonicalization) remains draft and unmerged. PR #18 (S0b-3 RFC) was closed unmerged on 2026-10-10, superseded by the Q1 resolution.
 
 **Not implemented — S0b-3 restatement continuity (U8): closed for the current S0 scope (Q1 resolved, owner, 2026-10-10).** The owner adopted Option D: conflicting claims are preserved, as the shared temporal resolver already does; no production change is made; and automated restatement continuity is deferred. Continuity is not implemented, and U8 is not fully satisfied: its continuity rule remains approved but unapplied, because no relationship meeting U8 has been established. The evidence is the read-only measurement in `docs/S0B3_RESTATEMENT_INCIDENCE_MEASUREMENT.md` (with its §13 correction), and the resolution is recorded in `docs/S0_DECISION_REQUEST.md` §10. **Reopening condition:** a concrete continuity need supported by adequate U8 evidence and a reviewed representation proposal. Any new schema or temporal invariant still requires separate authorization, and Option C remains unapproved. PR #18 was closed unmerged as superseded. The measurement's other data blockers remain unresolved:
-- the 52/53-week annual window. Its design was approved on 2026-10-10. Stage 1's period identity, consumer guards and TTM construction changes are merged through #26 (§10.7). The recognition blocker itself remains unresolved: production still accepts only 364–366 elapsed days as annual, because stage 2 is approved in design only, with implementation unauthorized;
+- the 52/53-week annual window. Its design was approved on 2026-10-10. Stage 1's period identity, consumer guards and TTM construction changes are merged through #26 (§10.7). The recognition blocker itself remains unresolved on `master`: production still accepts only 364–366 elapsed days as annual. Stage 2 (D1/D9) was authorized for implementation on 2026-10-12 and is branch work, not merged (§10.7);
 - `NET_DEBT` representation coverage and disagreement, and cross-concept revenue conflicts: still unauthorized.
 
 The S0 gate is not passed.
@@ -406,7 +406,7 @@ The six-domain classification (Discovery & Attention → Evidence & Research →
   - **Restatement continuity (S0b-3), under U8 — closed for the current S0 scope (Q1 resolved, owner, 2026-10-10: Option D).** Conflicts stay preserved, there is no production change, and automated continuity is deferred, not implemented. U8's continuity rule is approved but unapplied. Its representation, the temporal and schema consequences, and what counts as adequate U8 evidence remain undecided, and are reopened only under the condition in §10.2. Option C remains unapproved.
   - **TTM for compatible flow metrics (PR #19, merged): construction only.** Authority: D13 and U6. TTM valuation, including U6's labelled share-denominator proxy, is not implemented and stays disabled; enabling it requires a separately authorized, reviewed slice satisfying the complete checklist in `docs/S0_DECISION_REQUEST.md` §3.
   - **S0b-7 freshness disclosure and its repair (PR #22, merged).** Authority: the two owner approvals of 2026-10-09 (§10.6). Metadata only.
-- **Annual-period recognition, stage 1 only** (owner approval of 2026-10-10). Stage 1 is merged through #26 (§10.7). Stage 2 remains approved in design only, with implementation unauthorized.
+- **Annual-period recognition** (owner approval of 2026-10-10). Stage 1 is merged through #26 (§10.7). Stage 2 (D1/D9) was authorized for implementation on 2026-10-12 and is branch work, not merged (§10.7).
 
 **PLANNED, IMPLEMENTATION NOT YET AUTHORIZED** (the RFC authorizes only S0a, S0b and canonicalization now; their approved requirements stand and are not changed here):
 - **S0c — data sources:** authoritative Treasury data; a documented point-in-time total-return benchmark; observed liquidity; Yahoo kept temporarily with its limitations recorded; no fabricated availability (D14).
@@ -512,7 +512,7 @@ The final `master` after the batch (`9307acf`) has exactly the tested tree, so t
 
 **Status.**
 - **Stage 1** (D2–D7, with today's 364–366-day annual classifier unchanged): authorized for implementation on 2026-10-10, and **merged to `master` on 2026-10-12** in PR #26 (merge record below). All its outputs remain `SHADOW_ONLY`.
-- **Stage 2** (D1's 363- and 370-day annual recognition, and D9's revision of the two tests that pin 363 days as OTHER): **approved in design only.** It is not implemented or activated, and this authorization does not cover it.
+- **Stage 2** (D1's 363- and 370-day annual recognition, and D9's revision of the two tests that pin 363 days as OTHER): approved in design only on 2026-10-10. **Authorized for implementation on 2026-10-12** (entry below); branch work, not merged.
 - The approval does not establish that any implementation is correct, and **the S0 gate is not passed.**
 
 **Not authorized:** a general provenance framework, currency conversion, instant normalization, restatement continuity, or any `ENGINE_SPEC.md` edit. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. TTM valuation stays disabled. S0c, S0d and S1–S8 stay gated.
@@ -552,6 +552,17 @@ The repairs, their regressions and the comparison after them are in `docs/ANNUAL
 - **Limitations retained** (note §6): legacy stores are refused, and none was migrated; no currency or unit policy; instant flattening unchanged; the accession-binding residual; no cross-repository transaction; an in-memory repository only; S0b-7 unchanged.
 - **Gates.** Stage 2 remains approved in design only; its implementation is unauthorized. TTM comparison and TTM valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 - **Scope of the #27 status update (historical):** that update changed §10.7 only. It left the §10.2 line on the 52/53-week window and the §10.4 entry describing stage 1 as not implemented, and recorded them as superseded by this entry. A later documentation follow-up has reconciled both current-status entries with this one.
+
+**Stage-2 implementation authorization (owner, 2026-10-12, after #28 merged).** Recorded as given. Implementation of **stage 2 only** is authorized, under the D1/D9 contract approved on 2026-10-10, on a dedicated branch from `master` at `da4d5f7`.
+- **Rule:** ANNUAL iff `end − start` ∈ {363, 364, 365, 366, 370} elapsed days. Quarter and year-to-date windows are unchanged. The rule applies identically to reported annual revenue and to diluted weighted-average shares, with no annualization, rescaling or calendar inference.
+- **New rule version:** a new duration-classification rule version is introduced. Version 1 keeps its original 364–366-day meaning and validation.
+- **Stage-1 data:** existing stage-1 observations, chunks, identities and outputs stay immutable. Identical re-ingestion must not rewrite their rule versions.
+- **Unchanged:** all stage-1 source validation, variant handling, consumer guards, fail-closed discovery and temporal semantics.
+  - The TTM construction rule is unchanged, and recognition does not relax its length or agreement guards.
+  - The comparison matrix and the reverse-DCF base policy are unchanged: 53-week bases are refused, incompatible annual classes are not compared, and no older anchor or prior year is substituted.
+  - TTM comparison and valuation stay disabled.
+- **Valuation:** recognition alone does not establish valuation usability.
+- **Not authorized:** additional schema or methodology, a currency policy, instant normalization, restatement continuity, or any `ENGINE_SPEC.md` change. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 
 ---
 
