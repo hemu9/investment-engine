@@ -20,7 +20,9 @@ from investment_engine.point_in_time.period_identity import (
     assess_group_period_identity,
     GroupPeriodIdentityStatus,
     annual_length_class,
+    classify_elapsed_days,
     discover_ttm_input_group,
+    parse_canonical_fact,
     ttm_input_digest,
     ttm_observation_id,
     validate_derived_ttm_record,
@@ -118,6 +120,12 @@ def _t_failures(bundle, observation, record):
 def _ingest_legacy_fiscal_year(bundle, value=1000):
     """An observation exactly as the pre-stage-1 producer wrote it: old id format, the placeholder XBRL filing
     document, no chunk. It is governed but can never be verified."""
+    return _ingest_legacy(bundle, "REVENUE", end="2024-12-31", value=value, id_start="2024-01-01")
+
+
+def _ingest_legacy(bundle, metric_id, *, end, value, id_start):
+    """A legacy-format observation for `metric_id` ending `end`. `id_start` only shapes the old-format id text;
+    nothing may read it back (ids are never parsed for meaning)."""
     doc_id = f"SEC-XBRL-FILING-{K24B}"
     if bundle["documents"].get_version(doc_id) is None:
         raw = RawDocumentContent(f"SEC XBRL-tagged filing, accession {K24B}, CIK {CIK}")
@@ -127,10 +135,10 @@ def _ingest_legacy_fiscal_year(bundle, value=1000):
             ingested_at=T1, recorded_at=T1,
         ))
     legacy = MetricObservation(
-        observation_id=f"XBRL-{CIK}-REVENUE-Revenues-{K24B}-2024-01-01-2024-12-31", metric_id="REVENUE",
+        observation_id=f"XBRL-{CIK}-{metric_id}-Revenues-{K24B}-{id_start}-{end}", metric_id=metric_id,
         company_id=COMPANY, category=MetricValueCategory.FACT, reported_value=float(value),
-        effective_at=utc(2024, 12, 31), publicly_available_at=ACCEPTED_AT[K24B], ingested_at=T1, recorded_at=T1,
-        source_id=doc_id,
+        effective_at=utc(*(int(p) for p in end.split("-"))), publicly_available_at=ACCEPTED_AT[K24B], ingested_at=T1,
+        recorded_at=T1, source_id=doc_id,
     )
     bundle["observations"].add(legacy)
     return legacy
@@ -568,6 +576,199 @@ class FailClosedDiscoveryTests(unittest.TestCase):
         self.assertEqual(_ttms(bundle), (stored,))
         self.assertIs(record_of(bundle, stored), stored_record)
 
+
+INCOMPLETE_PRIOR = q("2024-01-01", "2024-03-30", 250, accn=Q25Y)  # 89 days: an eligible-shaped prior quarter
+
+
+class PriorPeriodSelectionTests(unittest.TestCase):
+    """Owner clarification of D6 (2026-10-11): fail-closed discovery also governs the choice of the prior
+    comparable period's end. A potentially eligible candidate without usable identity cannot disappear before
+    that end is chosen; eligibility is established or ruled out from validated source information and the
+    approved duration windows, never from identifiers."""
+
+    def test_an_incomplete_prior_candidate_refuses_before_the_end_is_chosen(self) -> None:
+        bundle = new_bundle()
+        orphan = interrupted_ingest(bundle, [INCOMPLETE_PRIOR], recorded_at=T1, predicate=lambda o: True)
+        result = ingest(bundle, [fy(), PRIOR, CURRENT_260], recorded_at=T2)
+        self.assertEqual(_ttms(bundle), ())  # before the repair, the producer built 1010 here
+        refusals = [s for s in _ttm_skips(result)
+                    if "TTM_INPUT_MEMBER_WITHOUT_USABLE_IDENTITY" in s and "role prior_comparable," in s]
+        self.assertTrue(refusals and orphan.observation_id in refusals[0], _ttm_skips(result))
+
+    def test_after_a_verified_repair_the_two_prior_periods_still_refuse(self) -> None:
+        bundle = new_bundle()
+        orphan = interrupted_ingest(bundle, [INCOMPLETE_PRIOR], recorded_at=T1, predicate=lambda o: True)
+        ingest(bundle, [fy(), PRIOR, CURRENT_260], recorded_at=T2)
+        self.assertEqual(ingest(bundle, [INCOMPLETE_PRIOR], recorded_at=T3).attached_observation_ids, (orphan.observation_id,))
+        replay = ingest(bundle, [fy(), PRIOR, CURRENT_260], recorded_at=T3)
+        self.assertEqual(_ttms(bundle), ())
+        self.assertTrue(any("more than one prior comparable period [('2024-01-01', '2024-03-30'), ('2024-01-01', "
+                            "'2024-03-31')]" in s for s in _ttm_skips(replay)), _ttm_skips(replay))
+
+    def test_a_stored_ttm_is_unchanged_when_an_incomplete_prior_candidate_appears_later(self) -> None:
+        bundle = new_bundle()
+        ingest(bundle, [fy(), PRIOR, CURRENT_260], recorded_at=T1)
+        (stored,) = _ttms(bundle)
+        stored_record = record_of(bundle, stored)
+        orphan = interrupted_ingest(bundle, [INCOMPLETE_PRIOR], recorded_at=T2, predicate=lambda o: True)
+        replay = ingest(bundle, [fy(), PRIOR, CURRENT_260], recorded_at=T3)
+        self.assertEqual(replay.observations, ())
+        self.assertTrue(any(orphan.observation_id in s and "role prior_comparable," in s for s in _ttm_skips(replay)))
+        self.assertEqual(_ttms(bundle), (stored,))
+        self.assertIs(record_of(bundle, stored), stored_record)
+
+    def test_t11_rejects_a_record_whose_prior_end_skipped_an_incomplete_candidate(self) -> None:
+        bundle = new_bundle()
+        orphan = interrupted_ingest(bundle, [INCOMPLETE_PRIOR], recorded_at=T1, predicate=lambda o: True)
+        ingest(bundle, [fy(), PRIOR, CURRENT_260], recorded_at=T2)
+        prior = next(o for o in visible(bundle, "REVENUE_QUARTERLY") if o.effective_at == utc(2024, 3, 31))
+        observation, record = _manual_ttm(bundle, _value(bundle, "REVENUE", 1000), prior, _value(bundle, "REVENUE_QUARTERLY", 260))
+        bundle["observations"].add(observation)
+        with self.assertRaises(PeriodIdentityValidationError) as raised:
+            bundle["period_identities"].add(record)
+        self.assertTrue(any(f.startswith("T11:") and orphan.observation_id in f for f in raised.exception.failures),
+                        raised.exception.failures)
+        self.assertIsNone(bundle["period_identities"].get_exact(observation.observation_id))
+
+    def test_unrelated_periods_companies_metrics_and_concepts_stay_outside_the_check(self) -> None:
+        bundle = new_bundle()
+        for rows, kwargs in (
+            ([q("2024-04-01", "2024-06-30", 240, accn=Q25X)], {}),  # another period: its chunk shows another start
+            ([q("2024-01-01", "2024-03-30", 250, accn=Q25X, concept=CONTRACT)], {}),  # another concept, by its chunk
+            ([q("2024-01-01", "2024-03-30", 250, accn=Q25X)], {"company_id": "OTHERCO", "cik": 8080}),
+            ([q("2024-01-01", "2024-06-29", 480, accn=Q25X)], {}),  # another metric (REVENUE_YTD_HALF)
+        ):
+            interrupted_ingest(bundle, rows, recorded_at=T1, predicate=lambda o: True, **kwargs)
+        _ingest_legacy(bundle, "REVENUE_QUARTERLY", end="2024-06-30", value=240, id_start="2024-01-01")
+        result = ingest(bundle, [fy(), PRIOR, CURRENT_260], recorded_at=T2)
+        (ttm,) = _ttms(bundle)
+        self.assertEqual(ttm.reported_value, 1010.0)
+        self.assertFalse(any("TTM_INPUT_MEMBER_WITHOUT_USABLE_IDENTITY" in s for s in _ttm_skips(result)), _ttm_skips(result))
+
+    def test_a_legacy_candidate_is_ruled_in_only_by_the_approved_duration_window_never_by_its_id(self) -> None:
+        # The old-format id text claims a start of 2023-12-31; it is never read. The end, 2024-04-01, lies in
+        # the approved quarter window for a period starting 2024-01-01 (89-92 elapsed days), so the legacy
+        # observation could be the prior comparable period, and construction is refused.
+        bundle = new_bundle()
+        legacy = _ingest_legacy(bundle, "REVENUE_QUARTERLY", end="2024-04-01", value=250, id_start="2023-12-31")
+        result = ingest(bundle, [fy(), PRIOR, CURRENT_260], recorded_at=T2)
+        self.assertEqual(_ttms(bundle), ())
+        self.assertTrue(any(legacy.observation_id in s and "role prior_comparable," in s for s in _ttm_skips(result)))
+
+    def test_prior_period_discovery_in_both_point_in_time_modes(self) -> None:
+        from investment_engine.point_in_time.period_identity import discover_prior_comparable_periods
+
+        bundle = new_bundle()
+        orphan = interrupted_ingest(bundle, [INCOMPLETE_PRIOR], recorded_at=T1, predicate=lambda o: True)
+        arguments = dict(metric_id="REVENUE_QUARTERLY", company_id=COMPANY, fiscal_year_start=dt.date(2024, 1, 1),
+                         concept=TOTAL, metric_observations=bundle["observations"],
+                         period_identities=bundle["period_identities"], documents=bundle["documents"], chunks=bundle["chunks"])
+        before = discover_prior_comparable_periods(as_of=B, mode=AsOfMode.RESEARCH, **arguments)
+        self.assertEqual((before.period_ends, before.incomplete_observation_ids), ((), (orphan.observation_id,)))
+        ingest(bundle, [INCOMPLETE_PRIOR], recorded_at=T2)  # verified repair, recorded at T2
+        research = discover_prior_comparable_periods(as_of=B, mode=AsOfMode.RESEARCH, **arguments)
+        self.assertEqual((research.period_ends, research.incomplete_observation_ids), ((dt.date(2024, 3, 30),), ()))
+        replay_before = discover_prior_comparable_periods(as_of=utc(2026, 4, 1), mode=AsOfMode.OPERATIONAL_REPLAY, **arguments)
+        self.assertEqual(replay_before.incomplete_observation_ids, (orphan.observation_id,))
+        replay_after = discover_prior_comparable_periods(as_of=T2, mode=AsOfMode.OPERATIONAL_REPLAY, **arguments)
+        self.assertEqual((replay_after.period_ends, replay_after.incomplete_observation_ids), ((dt.date(2024, 3, 30),), ()))
+
+
+T0 = utc(2026, 1, 1)
+
+
+def _attach_identity(bundle, observation, *, recorded_at):
+    """A verified attach through the repository itself: the record is built from the observation's STORED chunk
+    and the repository runs the full S1-S7 / V1-V6 validation before writing it."""
+    chunk = bundle["chunks"].get(observation.source_chunk_id)
+    fact = parse_canonical_fact(chunk.raw_text.text)
+    start, end = dt.date.fromisoformat(fact["start"]), dt.date.fromisoformat(fact["end"])
+    elapsed = (end - start).days
+    kind = classify_elapsed_days(elapsed)
+    record = ReportedPeriodIdentity(
+        period_identity_id="PERIOD-" + observation.observation_id, observation_id=observation.observation_id,
+        variant=PeriodIdentityVariant.FACT_DURATION, period_kind=ReportedPeriodKind(kind), period_start=start,
+        period_end=end, elapsed_days=elapsed, annual_length_class=annual_length_class(elapsed) if kind == "ANNUAL" else None,
+        classification_rule_id="XBRL_ELAPSED_DAYS_PERIOD_KIND", classification_rule_version="1",
+        publicly_available_at=observation.publicly_available_at, ingested_at=recorded_at, recorded_at=recorded_at,
+        source_chunk_id=chunk.chunk_id, source_content_hash=chunk.content_hash, source_taxonomy=fact["taxonomy"],
+        source_concept=fact["concept"], source_unit=fact["unit"], source_accession=fact["accn"],
+    )
+    bundle["period_identities"].add(record)
+    return record
+
+
+def _standard_ttm_parts(bundle, *, observation_recorded_at, record_recorded_at):
+    """The standard FY 1000, prior 250, current 260 TTM, built by hand with explicit recording times (derived
+    2024-04-01 .. 2025-03-31, 364 elapsed days), without reading any input's record."""
+    fy_obs, prior_obs, current = (_value(bundle, "REVENUE", 1000), _value(bundle, "REVENUE_QUARTERLY", 250),
+                                  _value(bundle, "REVENUE_QUARTERLY", 260))
+    oid = ttm_observation_id(CIK, ttm_input_digest(fiscal_year=fy_obs.observation_id, prior_comparable=prior_obs.observation_id,
+                                                   current=current.observation_id, rule_version="2"))
+    observation = MetricObservation(
+        observation_id=oid, metric_id="REVENUE_TTM", company_id=COMPANY, category=MetricValueCategory.DERIVED,
+        reported_value=1010.0, effective_at=utc(2025, 3, 31), publicly_available_at=B,
+        ingested_at=observation_recorded_at, recorded_at=observation_recorded_at,
+        derivation=DerivationInfo((fy_obs.observation_id, prior_obs.observation_id, current.observation_id), "v", "f"),
+    )
+    record = ReportedPeriodIdentity(
+        period_identity_id="PERIOD-" + oid, observation_id=oid, variant=PeriodIdentityVariant.DERIVED_TTM,
+        period_kind=ReportedPeriodKind.TTM, period_start=dt.date(2024, 4, 1), period_end=dt.date(2025, 3, 31),
+        elapsed_days=364, annual_length_class=AnnualLengthClass.ELAPSED_364_365,
+        classification_rule_id="S0B_TTM_CONSTRUCTION", classification_rule_version="2", publicly_available_at=B,
+        ingested_at=record_recorded_at, recorded_at=record_recorded_at,
+        ttm_fiscal_year_observation_id=fy_obs.observation_id, ttm_prior_comparable_observation_id=prior_obs.observation_id,
+        ttm_current_observation_id=current.observation_id,
+    )
+    return observation, record
+
+
+class TtmRecordTimingTests(unittest.TestCase):
+    """Owner clarification of T5 (2026-10-11): every input identity must have been recorded no later than the TTM
+    OBSERVATION's own `recorded_at`. The companion record keeps its own timing checks, and may be written later."""
+
+    def test_an_input_identity_recorded_after_the_ttm_observation_is_rejected(self) -> None:
+        bundle = new_bundle()
+        interrupted_ingest(bundle, [fy(), PRIOR, CURRENT_260], recorded_at=T0,
+                           predicate=lambda o: o is not None and o.reported_value == 260.0)
+        observation, record = _standard_ttm_parts(bundle, observation_recorded_at=T1, record_recorded_at=T3)
+        bundle["observations"].add(observation)  # the TTM observation at T1, while the current input had no identity
+        repaired = ingest(bundle, [CURRENT_260], recorded_at=T2)  # verified repair of the current input at T2
+        current = _value(bundle, "REVENUE_QUARTERLY", 260)
+        self.assertEqual(repaired.attached_observation_ids, (current.observation_id,))
+        with self.assertRaises(PeriodIdentityValidationError) as raised:
+            bundle["period_identities"].add(record)  # companion record at T3
+        self.assertTrue(any(f.startswith("T5:") for f in raised.exception.failures), raised.exception.failures)
+        self.assertIsNone(bundle["period_identities"].get_exact(observation.observation_id))
+        # Both modes agree: at the TTM observation's own recording time the current input had no usable identity
+        # under OPERATIONAL_REPLAY_AS_OF; under RESEARCH_AS_OF at the TTM's availability it is now a member.
+        arguments = dict(role="current", metric_id="REVENUE_QUARTERLY", company_id=COMPANY, period_end=dt.date(2025, 3, 31),
+                         concept=TOTAL, metric_observations=bundle["observations"],
+                         period_identities=bundle["period_identities"], documents=bundle["documents"], chunks=bundle["chunks"])
+        self.assertEqual(discover_ttm_input_group(as_of=T1, mode=AsOfMode.OPERATIONAL_REPLAY, **arguments).unresolved_observation_ids,
+                         (current.observation_id,))
+        self.assertEqual([m[0].observation_id for m in discover_ttm_input_group(as_of=B, mode=AsOfMode.RESEARCH, **arguments).members],
+                         [current.observation_id])
+
+    def test_boundaries_and_legitimate_later_companion_records(self) -> None:
+        for repaired_at, accepted in (
+            (utc(2026, 2, 1), True),  # the input identity recorded before the TTM observation (T1)
+            (T1, True),  # recorded at exactly the TTM observation's recording time
+            (T1 + dt.timedelta(microseconds=1), False),  # recorded just after it
+        ):
+            bundle = new_bundle()
+            interrupted_ingest(bundle, [fy(), PRIOR, CURRENT_260], recorded_at=T0,
+                               predicate=lambda o: o is not None and o.reported_value == 260.0)
+            _attach_identity(bundle, _value(bundle, "REVENUE_QUARTERLY", 260), recorded_at=repaired_at)
+            observation, record = _standard_ttm_parts(bundle, observation_recorded_at=T1, record_recorded_at=T3)
+            bundle["observations"].add(observation)
+            if accepted:
+                bundle["period_identities"].add(record)  # the companion record, written later (T3), is accepted
+                self.assertEqual(bundle["period_identities"].get_exact(observation.observation_id).recorded_at, T3)
+            else:
+                with self.assertRaises(PeriodIdentityValidationError) as raised:
+                    bundle["period_identities"].add(record)
+                self.assertTrue(any(f.startswith("T5:") for f in raised.exception.failures), raised.exception.failures)
 
 if __name__ == "__main__":
     unittest.main()

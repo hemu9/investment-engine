@@ -55,8 +55,7 @@ class ExcludedPriorPeriod:
     Annual-period RFC stage 1 adds the period-identity outcomes for governed
     (SEC XBRL duration) observations: "PERIOD_IDENTITY_MISSING" (no verified
     identity on one or both sides), "MIXED_PERIOD_IDENTITY_GOVERNANCE",
-    "INCONSISTENT_PERIOD_IDENTITY_WITHIN_PERIOD",
-    "GOVERNED_OBSERVATION_LOOKUP_SEMANTICS", "TTM_COMPARISON_NOT_APPROVED",
+    "INCONSISTENT_PERIOD_IDENTITY_WITHIN_PERIOD", "TTM_COMPARISON_NOT_APPROVED",
     "PERIOD_KIND_MISMATCH", "UNIT_MISMATCH" and
     "ANNUAL_LENGTH_CLASS_NOT_COMPARABLE"."""
 

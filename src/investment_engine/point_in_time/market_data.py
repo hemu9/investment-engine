@@ -151,6 +151,7 @@ from investment_engine.point_in_time.period_identity import (
     annual_length_class,
     canonical_fact_text,
     classify_elapsed_days,
+    discover_prior_comparable_periods,
     discover_ttm_input_group,
     fact_chunk_id,
     fact_observation_id,
@@ -158,7 +159,6 @@ from investment_engine.point_in_time.period_identity import (
     fact_variant_key,
     group_disagreement_fields,
     parse_canonical_fact,
-    requires_period_identity,
     ttm_input_digest,
     ttm_observation_id,
     validate_derived_ttm_record,
@@ -481,16 +481,22 @@ def metric_observations_from_xbrl_facts(
     verified filing-acceptance instant or the fact is not used at all.
 
     REVENUE is ingested from EVERY concept in `REVENUE_CONCEPTS` present
-    in `concept_responses` (S0b-4), each fact as its own FACT observation
-    whose `observation_id` names its XBRL concept, so two concepts reporting
-    the identical (accession, period) never collide into one id and get
-    silently dropped as an "idempotent replay". The family's members are
-    alternate tags for the SAME quantity (typically a pre-/post-ASC-606
-    tag change); they are never summed. Whether two concepts agree or
-    disagree for one period is decided downstream by the existing
-    independent-claims machinery (agreement corroborates; disagreement
-    becomes CONFLICTING_EVIDENCE), never by list order, concept name or
-    recency. A filer that reports BOTH a total (`Revenues`) and a differing
+    in `concept_responses` (S0b-4), each fact as its own FACT observation.
+    Annual-period RFC stage 1: a covered fact's `observation_id` is an
+    opaque, variant-distinct key (a hash over taxonomy, concept, unit,
+    start, end, accession and value, `period_identity.fact_variant_key`),
+    so two concepts, units or values reported for the identical (accession,
+    period) never collide into one id; nothing reads meaning back out of an
+    id -- the concept, unit and period are in the verified period-identity
+    record. The family's members are alternate tags for the SAME quantity
+    (typically a pre-/post-ASC-606 tag change); they are never summed.
+    Whether two claims agree or disagree for one period is decided
+    downstream, never by list order, concept name or recency: disagreement
+    becomes CONFLICTING_EVIDENCE, while agreement only establishes the
+    absence of a value conflict. It is not independent corroboration -- an
+    original filing and a later comparative column share one origin, the
+    issuer -- and it does not establish an identical period or unit. A
+    filer that reports BOTH a total (`Revenues`) and a differing
     contract-revenue subset for the same period therefore surfaces as a
     conflict rather than a guessed choice -- a disclosed, conservative
     consequence. DILUTED_SHARES_OUTSTANDING is resolved from the first
@@ -777,18 +783,16 @@ def metric_observations_from_xbrl_facts(
         _record_concept_used(metric_id, concept_label)
         return observation
 
-    def _fact_observation_id(
-        metric_id: str, concept_pair: tuple[str, str], fact: Mapping[str, Any], *, concept_in_id: bool = False,
-    ) -> str:
-        # `concept_in_id` (S0b-4): a metric sourced from a concept FAMILY must
-        # name the concept in its id, or two concepts reporting the same
-        # (accn, start, end) would collide and the second -- possibly a
-        # DIFFERENT value -- would be skipped as an idempotent replay.
-        concept_segment = f"-{concept_pair[1]}" if concept_in_id else ""
-        return f"XBRL-{cik}-{metric_id}{concept_segment}-{fact['accn']}-{fact.get('start') or 'INSTANT'}-{fact['end']}"
+    def _fact_observation_id(metric_id: str, fact: Mapping[str, Any]) -> str:
+        # Debt and cash INSTANTS only (outside period-identity coverage; RFC
+        # §6.3.1): their pre-stage-1 id format is unchanged. Each component
+        # concept already has its own metric id (S0b-5), so the id needs no
+        # concept segment. Covered duration facts use opaque variant ids
+        # (`_covered_fact_binding`), and no id is ever parsed for meaning.
+        return f"XBRL-{cik}-{metric_id}-{fact['accn']}-{fact.get('start') or 'INSTANT'}-{fact['end']}"
 
     def _make_fact_observation(
-        metric_id: str, concept_pair: tuple[str, str], fact: Mapping[str, Any], *, concept_in_id: bool = False,
+        metric_id: str, concept_pair: tuple[str, str], fact: Mapping[str, Any],
     ) -> Optional[MetricObservation]:
         nonlocal seq
         accn = fact.get("accn")
@@ -806,7 +810,7 @@ def metric_observations_from_xbrl_facts(
             return None
         document = documents.get_version(doc_id)
         seq += 1
-        obs_id = _fact_observation_id(metric_id, concept_pair, fact, concept_in_id=concept_in_id)
+        obs_id = _fact_observation_id(metric_id, fact)
         existing = metric_observations.get(obs_id)
         if existing is not None:
             if existing.reported_value != float(val):
@@ -984,28 +988,34 @@ def metric_observations_from_xbrl_facts(
                 continue
             fy_start = fy_group.members[0][1].period_start
             # The prior comparable period: the same kind, starting when the fiscal
-            # year starts, read from usable identities only (an observation
-            # without one has no known start). Its group is then discovered,
-            # fail closed, at that period end.
-            prior_periods = set()
-            for candidate in metric_observations.research_as_of(interim_metric, company_id, bound):
-                if candidate.category is not MetricValueCategory.FACT or not requires_period_identity(candidate, documents):
-                    continue
-                record = period_identities.get(candidate.observation_id, bound, AsOfMode.RESEARCH)
-                if (record is not None and record.variant is PeriodIdentityVariant.FACT_DURATION
-                        and record.period_start == fy_start
-                        and (record.source_taxonomy, record.source_concept) == concept_pair):
-                    prior_periods.add((record.period_start, record.period_end))
-            if not prior_periods:
-                skipped.append(f"{where} -- no prior comparable period starting {fy_start.isoformat()!r} was public by "
-                               "this filing's acceptance (among observations with a usable period identity)")
+            # year starts. Its end is chosen fail closed (owner clarification of
+            # D6, 2026-10-11): a candidate that could be the prior period but has
+            # no usable identity refuses before any end is chosen. Its group is
+            # then discovered, fail closed, at that period end.
+            prior_periods = discover_prior_comparable_periods(
+                metric_id=interim_metric, company_id=company_id, fiscal_year_start=fy_start, concept=concept_pair,
+                as_of=bound, mode=AsOfMode.RESEARCH, metric_observations=metric_observations,
+                period_identities=period_identities, documents=documents, chunks=chunks,
+            )
+            if prior_periods.incomplete_observation_ids:
+                skipped.append(
+                    f"{where} -- TTM_INPUT_MEMBER_WITHOUT_USABLE_IDENTITY: role prior_comparable, {interim_metric} "
+                    f"starting {fy_start.isoformat()!r}: observation(s) {list(prior_periods.incomplete_observation_ids)} "
+                    "are visible at this filing's acceptance without a usable period identity and could be the prior "
+                    "comparable period (not ruled out by validated source information or the approved duration "
+                    "window); no prior period end is chosen"
+                )
                 continue
-            if len(prior_periods) > 1:
-                periods = sorted((s.isoformat(), e.isoformat()) for s, e in prior_periods)
+            if not prior_periods.period_ends:
+                skipped.append(f"{where} -- no prior comparable period starting {fy_start.isoformat()!r} was public by "
+                               "this filing's acceptance")
+                continue
+            if len(prior_periods.period_ends) > 1:
+                periods = [(fy_start.isoformat(), e.isoformat()) for e in prior_periods.period_ends]
                 skipped.append(f"{where} -- more than one prior comparable period {periods}; period coherence cannot "
                                "be demonstrated")
                 continue
-            ((_, prior_end),) = prior_periods
+            (prior_end,) = prior_periods.period_ends
             derived_start = prior_end + dt.timedelta(days=1)
             elapsed = (current_end - derived_start).days
             if elapsed not in TTM_DERIVED_ELAPSED_DAYS:
@@ -1143,7 +1153,7 @@ def metric_observations_from_xbrl_facts(
             if obs is not None:
                 observations.append(obs)
             elif all(fact.get(k) is not None for k in ("accn", "end", "val")):
-                obs = metric_observations.get(_fact_observation_id(component_metric_id, concept_pair, fact))
+                obs = metric_observations.get(_fact_observation_id(component_metric_id, fact))
             if obs is not None:
                 by_key.setdefault((fact["accn"], fact["end"]), {})[component_metric_id] = obs
     if not by_key:

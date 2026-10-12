@@ -256,7 +256,6 @@ _PERIOD_IDENTITY_BLOCK_STATUS = {
     "MIXED_PERIOD_IDENTITY_GOVERNANCE": ComparabilityStatus.UNKNOWN,
     "INCONSISTENT_PERIOD_IDENTITY_WITHIN_PERIOD": ComparabilityStatus.NOT_COMPARABLE,
     "TTM_COMPARISON_NOT_APPROVED": ComparabilityStatus.UNKNOWN,
-    "GOVERNED_OBSERVATION_LOOKUP_SEMANTICS": ComparabilityStatus.UNKNOWN,
     "PERIOD_KIND_MISMATCH": ComparabilityStatus.NOT_COMPARABLE,
     "UNIT_MISMATCH": ComparabilityStatus.NOT_COMPARABLE,
     "ANNUAL_LENGTH_CLASS_NOT_COMPARABLE": ComparabilityStatus.NOT_COMPARABLE,
@@ -279,10 +278,12 @@ class ChangeDiscoveryEngine:
     facts of the covered metrics), at this evaluation's `as_of` under
     RESEARCH_AS_OF, the only mode this engine reads. `None` -- or no visible
     verified record -- means the identity is MISSING: a governed observation
-    is then never compared (UNKNOWN), and there is no both-missing match. The
-    caller's `comparison_semantics` lookup is consulted only for non-governed
-    observations; a lookup that returns semantics for a governed observation
-    cannot override the engine, and the comparison is UNKNOWN. Within a period,
+    is then never compared (UNKNOWN), and there is no both-missing match.
+    Governed observations use the engine-resolved period identity
+    exclusively: the caller's `comparison_semantics` lookup is never invoked
+    for them, only for non-governed observations (owner clarification of D4,
+    2026-10-11), so no lookup -- including one that raises or claims
+    semantics -- can affect a governed comparison. Within a period,
     governed members must share period start, end, kind and unit; across
     periods, kind and unit must match and ANNUAL periods follow the approved
     length-class matrix. Non-governed observations behave exactly as before.
@@ -532,7 +533,7 @@ class ChangeDiscoveryEngine:
         # whose corroborating members disagree on them has no single meaning to
         # compare against anything.
         current_semantics, current_semantics_consistent = _group_comparison_semantics(
-            self._comparison_semantics, current_group
+            self._lookup_semantics, current_group
         )
         if not current_semantics_consistent:
             return self._build_and_store(
@@ -642,7 +643,7 @@ class ChangeDiscoveryEngine:
             # (a document-derived fact) -- compatibility must be established on
             # those too, or no comparison is made (§19 "No fake comparison").
             candidate_semantics, candidate_semantics_consistent = _group_comparison_semantics(
-                self._comparison_semantics, group
+                self._lookup_semantics, group
             )
             if not candidate_semantics_consistent:
                 excluded_prior_periods.append(
@@ -890,21 +891,23 @@ class ChangeDiscoveryEngine:
     ) -> tuple[GroupPeriodIdentity, Optional[tuple[str, tuple[str, ...]]]]:
         """The group's engine-resolved period identity (RESEARCH_AS_OF at
         `as_of`), and `(reason, affected observation ids)` when the group
-        cannot be used: missing, mixed or inconsistent identity, a governed
-        TTM, or a caller lookup claiming semantics for a governed observation."""
+        cannot be used: missing, mixed or inconsistent identity, or a governed
+        TTM. The caller's lookup is not consulted here."""
         assessment = assess_group_period_identity(
             group, documents=self._documents, period_identities=self._period_identities, as_of=as_of,
             mode=AsOfMode.RESEARCH,
         )
         if assessment.status not in (GroupPeriodIdentityStatus.NOT_GOVERNED, GroupPeriodIdentityStatus.CONSISTENT):
             return assessment, (assessment.status.value, assessment.affected_observation_ids)
-        overridden = tuple(sorted(
-            o.observation_id for o in group
-            if requires_period_identity(o, self._documents) and self._comparison_semantics(o) is not None
-        ))
-        if overridden:
-            return assessment, ("GOVERNED_OBSERVATION_LOOKUP_SEMANTICS", overridden)
         return assessment, None
+
+    def _lookup_semantics(self, observation: MetricObservation) -> Optional[ObservationComparisonSemantics]:
+        """The caller's comparison-semantics lookup, for NON-governed observations only. A governed observation is
+        definition-governed and compared through its engine-resolved period identity alone; the lookup is never
+        invoked for it (owner clarification of D4, 2026-10-11)."""
+        if requires_period_identity(observation, self._documents):
+            return None
+        return self._comparison_semantics(observation)
 
     def _evidence_quality_for(self, observation: MetricObservation) -> EvidenceQuality:
         if observation.source_id is None:

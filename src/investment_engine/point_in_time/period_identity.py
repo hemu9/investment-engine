@@ -91,6 +91,8 @@ __all__ = [
     "requires_period_identity",
     "TtmInputGroupDiscovery",
     "discover_ttm_input_group",
+    "PriorPeriodDiscovery",
+    "discover_prior_comparable_periods",
     "group_disagreement_fields",
     "GroupPeriodIdentityStatus",
     "GroupPeriodIdentity",
@@ -649,9 +651,10 @@ class TtmInputGroupDiscovery:
     ruled_out_observation_ids: tuple[str, ...]
 
 
-def _verified_chunk_concept(observation: MetricObservation, chunks: Optional[SourceChunkRepository]) -> Optional[tuple]:
-    """The (taxonomy, concept) of the observation's bound chunk, only when the chunk verifies against the
-    observation (same document, same hash) and holds one canonical fact."""
+def _verified_chunk_fact(observation: MetricObservation, chunks: Optional[SourceChunkRepository]) -> Optional[dict]:
+    """The canonical fact of the observation's bound chunk, only when the chunk verifies against the observation
+    (same document, same hash, id derived from its text) and holds exactly one canonical fact: validated source
+    information, never read from an identifier."""
     if chunks is None or observation.source_chunk_id is None or observation.source_content_hash is None:
         return None
     chunk = chunks.get(observation.source_chunk_id)
@@ -659,8 +662,17 @@ def _verified_chunk_concept(observation: MetricObservation, chunks: Optional[Sou
         return None
     if chunk.document_version_id != observation.source_id or chunk.chunk_id != fact_chunk_id(chunk.raw_text.text):
         return None
-    fact = parse_canonical_fact(chunk.raw_text.text)
-    return None if fact is None else (fact["taxonomy"], fact["concept"])
+    return parse_canonical_fact(chunk.raw_text.text)
+
+
+def _scoped_observations(metric_observations: MetricObservationRepository, metric_id: str, company_id: str,
+                         as_of: dt.datetime, mode: AsOfMode) -> tuple[MetricObservation, ...]:
+    """The metric repository's existing point-in-time query for `mode`: the shared resolver decides visibility."""
+    if mode is AsOfMode.RESEARCH:
+        return metric_observations.research_as_of(metric_id, company_id, as_of)
+    if mode is AsOfMode.OPERATIONAL_REPLAY:
+        return metric_observations.operational_replay_as_of(metric_id, company_id, as_of)
+    raise ValueError(f"unknown AsOfMode: {mode!r}")  # pragma: no cover - exhaustive enum
 
 
 def discover_ttm_input_group(
@@ -674,12 +686,7 @@ def discover_ttm_input_group(
     equal to the role's period end. Nothing in that step depends on identity records. Step 2 classifies each
     scoped observation as a member, ruled out (validated source information shows another concept) or
     unresolved. Concept, unit and start are never inferred from identifiers."""
-    if mode is AsOfMode.RESEARCH:
-        scoped = metric_observations.research_as_of(metric_id, company_id, as_of)
-    elif mode is AsOfMode.OPERATIONAL_REPLAY:
-        scoped = metric_observations.operational_replay_as_of(metric_id, company_id, as_of)
-    else:  # pragma: no cover - exhaustive enum
-        raise ValueError(f"unknown AsOfMode: {mode!r}")
+    scoped = _scoped_observations(metric_observations, metric_id, company_id, as_of, mode)
     members: list[tuple[MetricObservation, ReportedPeriodIdentity]] = []
     unresolved: list[str] = []
     ruled_out: list[str] = []
@@ -695,8 +702,8 @@ def discover_ttm_input_group(
             else:
                 ruled_out.append(observation.observation_id)
             continue
-        chunk_concept = _verified_chunk_concept(observation, chunks)
-        if chunk_concept is not None and chunk_concept != tuple(concept):
+        chunk_fact = _verified_chunk_fact(observation, chunks)
+        if chunk_fact is not None and (chunk_fact["taxonomy"], chunk_fact["concept"]) != tuple(concept):
             ruled_out.append(observation.observation_id)
         else:
             unresolved.append(observation.observation_id)
@@ -704,6 +711,71 @@ def discover_ttm_input_group(
         role=role, metric_id=metric_id, period_end=period_end,
         members=tuple(sorted(members, key=lambda m: m[0].observation_id)),
         unresolved_observation_ids=tuple(sorted(unresolved)), ruled_out_observation_ids=tuple(sorted(ruled_out)),
+    )
+
+
+@dataclass(frozen=True)
+class PriorPeriodDiscovery:
+    """The fail-closed choice of a TTM's prior comparable period end (owner clarification of D6, 2026-10-11).
+    `period_ends` are the distinct ends of eligible candidates with a usable identity; `incomplete_observation_ids`
+    are candidates that could be the prior comparable period but have no usable identity. Any incomplete candidate
+    refuses: it cannot disappear before the end is chosen."""
+
+    metric_id: str
+    fiscal_year_start: dt.date
+    period_ends: tuple[dt.date, ...]
+    incomplete_observation_ids: tuple[str, ...]
+    ruled_out_observation_ids: tuple[str, ...]
+
+
+def discover_prior_comparable_periods(
+    *, metric_id: str, company_id: str, fiscal_year_start: dt.date, concept: tuple[str, str], as_of: dt.datetime,
+    mode: AsOfMode, metric_observations: MetricObservationRepository,
+    period_identities: Optional["ReportedPeriodIdentityRepository"], documents: Optional[SourceDocumentRepository],
+    chunks: Optional[SourceChunkRepository], rule_version: str = DURATION_CLASSIFICATION_RULE_VERSION,
+) -> PriorPeriodDiscovery:
+    """Owner clarification of D6 (2026-10-11): the scope is the role metric's visible, governed FACT observations
+    for the company, read through the metric repository's existing point-in-time query for `mode`. Each one is:
+    - eligible, when its usable identity shows the TTM's concept and a start equal to the fiscal-year start (its
+      end is a candidate end);
+    - ruled out, when its usable identity, or else its verified bound chunk, shows another concept or another
+      start; or, with neither, when its period end lies outside every end an eligible period could have under the
+      approved duration window for the metric's kind (so it cannot start at the fiscal-year start);
+    - incomplete, otherwise.
+    Start and concept come only from verified records or chunks, never from identifiers."""
+    kind = _routing_kind(metric_id)
+    if kind not in ("QUARTER", "YTD_HALF", "YTD_THREE_QUARTER"):
+        raise ValueError(f"{metric_id!r} is not a TTM prior-period metric")
+    window = dict(_DURATION_RULES[rule_version])[kind]
+    possible_ends = {fiscal_year_start + dt.timedelta(days=days) for days in window}
+    ends: set[dt.date] = set()
+    incomplete: list[str] = []
+    ruled_out: list[str] = []
+    for observation in _scoped_observations(metric_observations, metric_id, company_id, as_of, mode):
+        if observation.category is not MetricValueCategory.FACT or not requires_period_identity(observation, documents):
+            continue
+        record = period_identities.get(observation.observation_id, as_of, mode) if period_identities is not None else None
+        if record is not None and record.variant is PeriodIdentityVariant.FACT_DURATION:
+            if (record.source_taxonomy, record.source_concept) != tuple(concept) or record.period_start != fiscal_year_start:
+                ruled_out.append(observation.observation_id)
+            else:
+                ends.add(record.period_end)
+            continue
+        chunk_fact = _verified_chunk_fact(observation, chunks)
+        if chunk_fact is not None:
+            if (chunk_fact["taxonomy"], chunk_fact["concept"]) != tuple(concept) or chunk_fact["start"] != fiscal_year_start.isoformat():
+                ruled_out.append(observation.observation_id)
+            else:
+                incomplete.append(observation.observation_id)
+            continue
+        end = _effective_at_date(observation.effective_at)
+        if end is not None and end not in possible_ends:
+            ruled_out.append(observation.observation_id)
+        else:
+            incomplete.append(observation.observation_id)
+    return PriorPeriodDiscovery(
+        metric_id=metric_id, fiscal_year_start=fiscal_year_start, period_ends=tuple(sorted(ends)),
+        incomplete_observation_ids=tuple(sorted(incomplete)), ruled_out_observation_ids=tuple(sorted(ruled_out)),
     )
 
 
@@ -764,14 +836,17 @@ def validate_derived_ttm_record(
     if prior.metric_id != current.metric_id or current.metric_id not in _TTM_INTERIM_METRIC_IDS:
         failures.append(f"T4: prior and current metrics ({prior.metric_id!r}, {current.metric_id!r}) are not one quarter "
                         "or year-to-date metric")
-    # T5
+    # T5: each input's verified record visible at the TTM's availability (RESEARCH_AS_OF) and recorded no later
+    # than the TTM OBSERVATION's own recorded_at (OPERATIONAL_REPLAY_AS_OF; owner clarification, 2026-10-11). The
+    # companion record's later writing time never makes an input identity count as earlier.
     records = {role: period_identities.get(o.observation_id, observation.publicly_available_at, AsOfMode.RESEARCH)
                for role, o in inputs.items()}
     not_usable = [role for role, r in records.items()
-                  if r is None or r.variant is not PeriodIdentityVariant.FACT_DURATION or r.recorded_at > record.recorded_at]
+                  if r is None or r.variant is not PeriodIdentityVariant.FACT_DURATION
+                  or r.recorded_at > observation.recorded_at]
     if not_usable:
         failures.append(f"T5: input(s) {not_usable} have no verified record visible at the TTM's availability and "
-                        "recorded by the TTM's own recording")
+                        "recorded no later than the TTM observation's own recorded_at")
         return tuple(failures)
     fy_r, prior_r, current_r = records["fiscal_year"], records["prior_comparable"], records["current"]
     if fy_r.period_kind is not ReportedPeriodKind.ANNUAL:
@@ -817,9 +892,23 @@ def validate_derived_ttm_record(
     concepts = {(r.source_taxonomy, r.source_concept) for r in records.values()}
     if len(concepts) != 1:
         failures.append("T10: the inputs' concepts differ")
-    # T11: fail-closed group agreement, under RESEARCH_AS_OF at the TTM's availability.
+    # T11: fail-closed group agreement, under RESEARCH_AS_OF at the TTM's availability. The prior comparable
+    # period's end must itself be established fail-closed (owner clarification of D6, 2026-10-11).
     if len(concepts) == 1:
         (concept,) = concepts
+        if prior.metric_id in _TTM_INTERIM_METRIC_IDS:
+            prior_periods = discover_prior_comparable_periods(
+                metric_id=prior.metric_id, company_id=observation.company_id, fiscal_year_start=fy_r.period_start,
+                concept=concept, as_of=observation.publicly_available_at, mode=AsOfMode.RESEARCH,
+                metric_observations=metric_observations, period_identities=period_identities, documents=documents,
+                chunks=chunks,
+            )
+            if prior_periods.incomplete_observation_ids:
+                failures.append(f"T11: the prior comparable period cannot be chosen: observation(s) "
+                                f"{list(prior_periods.incomplete_observation_ids)} could be it but have no usable identity")
+            if prior_periods.period_ends != (prior_r.period_end,):
+                failures.append(f"T11: the prior comparable period end is not uniquely {prior_r.period_end.isoformat()}: "
+                                f"{[e.isoformat() for e in prior_periods.period_ends]}")
         for role, (metric_id, end, selected) in {
             "fiscal_year": ("REVENUE", fy_r.period_end, fy),
             "prior_comparable": (prior.metric_id, prior_r.period_end, prior),

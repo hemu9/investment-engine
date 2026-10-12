@@ -134,11 +134,12 @@ class MissingIdentityAndBypassTests(unittest.TestCase):
             bundle = new_bundle(engine_period_identities=False, **kwargs)
             ingest(bundle, [FY23, FY24], recorded_at=T1)
             self.assertIs(_evaluate(bundle).comparability_status, ComparabilityStatus.UNKNOWN)
-        claiming = new_bundle(lookup=lambda observation: ObservationComparisonSemantics(unit="USD", comparison_basis="YOY"))
+        # A lookup claiming semantics cannot produce a comparison without verified records either (the lookup is
+        # never consulted for governed observations: owner clarification of D4, 2026-10-11).
+        claiming = new_bundle(engine_period_identities=False,
+                              lookup=lambda observation: ObservationComparisonSemantics(unit="USD", comparison_basis="YOY"))
         ingest(claiming, [FY23, FY24], recorded_at=T1)
-        candidate = _evaluate(claiming)
-        self.assertIs(candidate.comparability_status, ComparabilityStatus.UNKNOWN)
-        self.assertIn("GOVERNED_OBSERVATION_LOOKUP_SEMANTICS", candidate.change_summary)
+        self.assertIs(_evaluate(claiming).comparability_status, ComparabilityStatus.UNKNOWN)
 
     def test_case_26_non_governed_observations_behave_exactly_as_before(self) -> None:
         results = []
@@ -183,6 +184,59 @@ class MissingIdentityAndBypassTests(unittest.TestCase):
         self.assertIs(candidate.comparability_status, ComparabilityStatus.UNKNOWN)
         self.assertEqual([(p.effective_at, p.reason) for p in candidate.excluded_prior_periods],
                          [(utc(2023, 12, 31), "PERIOD_IDENTITY_MISSING")])  # never a silent comparison with 2022
+
+
+class LookupIsolationTests(unittest.TestCase):
+    """Owner clarification of D4 (2026-10-11): governed observations use the engine-resolved period identity
+    exclusively, and the caller's lookup is never invoked for them. Non-governed observations keep the lookup."""
+
+    def test_a_raising_lookup_is_never_invoked_for_governed_observations(self) -> None:
+        calls = []
+
+        def raising(observation):
+            calls.append(observation.observation_id)
+            raise RuntimeError("the caller lookup must not be consulted for a governed observation")
+
+        bundle = new_bundle(lookup=raising)
+        ingest(bundle, [FY23, FY24], recorded_at=T1)
+        candidate = _evaluate(bundle)  # before the repair this raised from _period_identity_block
+        self.assertIs(candidate.comparability_status, ComparabilityStatus.COMPARABLE)
+        self.assertEqual(calls, [])
+
+    def test_semantics_a_lookup_claims_for_governed_observations_are_never_read(self) -> None:
+        calls = []
+
+        def claiming(observation):
+            calls.append(observation.observation_id)
+            return ObservationComparisonSemantics(unit="EUR", comparison_basis="YOY")
+
+        bundle = new_bundle(lookup=claiming)
+        ingest(bundle, [FY23, FY24], recorded_at=T1)
+        candidate = _evaluate(bundle)
+        self.assertIs(candidate.comparability_status, ComparabilityStatus.COMPARABLE)  # engine identity alone decides
+        self.assertEqual(calls, [])
+        without_records = new_bundle(lookup=claiming, engine_period_identities=False)
+        ingest(without_records, [FY23, FY24], recorded_at=T1)
+        self.assertIs(_evaluate(without_records).comparability_status, ComparabilityStatus.UNKNOWN)  # still no bypass
+        self.assertEqual(calls, [])
+
+    def test_non_governed_observations_keep_the_lookup(self) -> None:
+        for semantics, expected in (
+            (lambda o: None, ComparabilityStatus.COMPARABLE),
+            (lambda o: ObservationComparisonSemantics(unit="USD" if o.observation_id == "PR-FY24" else "EUR",
+                                                      comparison_basis="LEVEL"), ComparabilityStatus.NOT_COMPARABLE),
+        ):
+            calls = []
+
+            def lookup(observation, semantics=semantics):
+                calls.append(observation.observation_id)
+                return semantics(observation)
+
+            bundle = new_bundle(lookup=lookup)
+            add_manual_fact(bundle, "PR-FY23", "REVENUE", 900.0, effective_at=utc(2023, 12, 31), publicly_available_at=utc(2024, 2, 1))
+            add_manual_fact(bundle, "PR-FY24", "REVENUE", 1000.0, effective_at=utc(2024, 12, 31), publicly_available_at=utc(2025, 2, 1))
+            self.assertIs(_evaluate(bundle).comparability_status, expected)
+            self.assertEqual(set(calls), {"PR-FY23", "PR-FY24"})
 
 
 class TtmComparisonTests(unittest.TestCase):
