@@ -13,6 +13,7 @@ treated as available earlier.
     PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/fetch.py supplement
     PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/fetch.py concepts
     PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/fetch.py supplement_2
+    PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/fetch.py supplement_3
 
 Stage `filings` (fixed targets, below). For each accession:
 - `FilingSummary.xml` from the EDGAR archive;
@@ -44,6 +45,13 @@ the passages that carry two disputed combined totals:
   2021-12-31). Its face balance-sheet lines sum to 78,389 and 46,003. The note text (R17) of each 10-K is
   fetched.
 Pages are named by each filing's own FilingSummary.xml. No other page is fetched.
+
+Stage `supplement_3` (Deviation 3, added after stage `supplement_2` ran). Seven HON rows are SOLVED with
+NET_DEBT from production's R1 representation, the 10-K's `DebtLongtermAndShorttermCombinedAmount`. At
+2025-12-31 that is 28,687, while the 10-Qs tag the same 28,687 as `LongTermDebt` and report short-term
+borrowings of 5,893 separately. The unchanged BALANCE_SHEET and DEBT_DETAILS rules are applied to the two
+HON 10-Ks behind those rows, to obtain the filer's own label for the combined figure. No other filing is
+added.
 
 HTTP 404 is recorded as "no companyconcept facts for this element". That does not show that the filer never
 reported the element.
@@ -169,13 +177,19 @@ def select_pages(reports: list[dict], pages: tuple[str, ...]) -> list[tuple[str,
     return chosen
 
 
-def filings() -> None:
+TARGETS_3: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
+    ("HON", "0000773840-26-000013", "10-K", "NET_DEBT: SOLVED rows via R1 at 2025-12-31 (Deviation 3)", ("BALANCE_SHEET", "DEBT_DETAILS")),
+    ("HON", "0000773840-25-000010", "10-K", "NET_DEBT: SOLVED rows via R1 at 2024-12-31 (Deviation 3)", ("BALANCE_SHEET", "DEBT_DETAILS")),
+)
+
+
+def filings(stage: str = "filings", targets: tuple = TARGETS) -> None:
     started = dt.datetime.now(dt.timezone.utc)
     root = RAW_ROOT / started.strftime("%Y%m%dT%H%M%SZ")
     entries: list = []
-    for ticker, accn, form, purpose, pages in TARGETS:
+    for ticker, accn, form, purpose, pages in targets:
         base = f"https://www.sec.gov/Archives/edgar/data/{CIK[ticker]}/{accn.replace('-', '')}"
-        meta = {"stage": "filings", "ticker": ticker, "accession": accn, "form": form, "purpose": purpose}
+        meta = {"stage": stage, "ticker": ticker, "accession": accn, "form": form, "purpose": purpose}
         summary = _get(f"{base}/FilingSummary.xml", root / "filings" / accn / "FilingSummary.xml", entries,
                        {**meta, "kind": "FilingSummary"})
         if summary is None:
@@ -183,7 +197,7 @@ def filings() -> None:
         for page, report in select_pages(_reports(summary), pages):
             _get(f"{base}/{report['HtmlFileName']}", root / "filings" / accn / report["HtmlFileName"], entries,
                  {**meta, "kind": page, "short_name": report["ShortName"], "long_name": report["LongName"]})
-    _write_manifest("filings", started, root, entries)
+    _write_manifest(stage, started, root, entries)
 
 
 SUPPLEMENT = (("UNH", "0000731766-22-000008", "10-K", "R3.htm", "Consolidated Balance Sheets",
@@ -255,4 +269,5 @@ def _write_manifest(stage: str, started: dt.datetime, root: Path, entries: list)
 
 if __name__ == "__main__":
     {"filings": filings, "supplement": supplement, "concepts": concepts,
-     "supplement_2": lambda: supplement("supplement_2", SUPPLEMENT_2)}[sys.argv[1]]()
+     "supplement_2": lambda: supplement("supplement_2", SUPPLEMENT_2),
+     "supplement_3": lambda: filings("supplement_3", TARGETS_3)}[sys.argv[1]]()

@@ -1713,6 +1713,79 @@
    "retrieval_started_at": "2026-10-12T05:44:19+00:00",
    "script_sha256": "51392b6df38856142e012d1fc396ccbafd386e66dc22ae73b6f01f6590204e6e",
    "user_agent": "investment-engine-research contact@example.com"
+  },
+  "supplement_2": {
+   "entries": [
+    {
+     "accession": "0000310158-26-000063",
+     "bytes": 74972,
+     "form": "10-K",
+     "http_status": 200,
+     "kind": "DEBT_NOTE_OR_NARRATIVE",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054649Z/filings/0000310158-26-000063/R66.htm",
+     "note": "attempt 1",
+     "purpose": "Deviation 2: locate MRK's combined debt total 49,300",
+     "retrieved_at": "2026-10-12T05:46:49+00:00",
+     "sha256": "3874d8502f1e032f04317248e29218c008f625222bff348fafcb6e2becc37490",
+     "short_name": "Financial Instruments - Narrative (Details)",
+     "stage": "supplement_2",
+     "ticker": "MRK",
+     "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/R66.htm"
+    },
+    {
+     "accession": "0000310158-26-000063",
+     "bytes": 195699,
+     "form": "10-K",
+     "http_status": 200,
+     "kind": "DEBT_NOTE_OR_NARRATIVE",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054649Z/filings/0000310158-26-000063/R19.htm",
+     "note": "attempt 1",
+     "purpose": "Deviation 2: MRK debt note text",
+     "retrieved_at": "2026-10-12T05:46:50+00:00",
+     "sha256": "3a08c1502c0dc92f23f6124df2d873d329b35942f0d0e1a911e28c183f5bdf1b",
+     "short_name": "Loans Payable, Long-Term Debt and Leases (Notes)",
+     "stage": "supplement_2",
+     "ticker": "MRK",
+     "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000063/R19.htm"
+    },
+    {
+     "accession": "0000731766-26-000062",
+     "bytes": 100894,
+     "form": "10-K",
+     "http_status": 200,
+     "kind": "DEBT_NOTE_OR_NARRATIVE",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054649Z/filings/0000731766-26-000062/R17.htm",
+     "note": "attempt 1",
+     "purpose": "Deviation 2: UNH debt note text, FY2025 (carrying value 77,681 vs face 78,389)",
+     "retrieved_at": "2026-10-12T05:46:50+00:00",
+     "sha256": "3ea7dc73e3164e8825b0b7a5fe81a2162a299eb9e30d4012585a0a356b45b7e9",
+     "short_name": "Short-Term Borrowings and Long-Term Debt (Notes)",
+     "stage": "supplement_2",
+     "ticker": "UNH",
+     "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000062/R17.htm"
+    },
+    {
+     "accession": "0000731766-22-000008",
+     "bytes": 81900,
+     "form": "10-K",
+     "http_status": 200,
+     "kind": "DEBT_NOTE_OR_NARRATIVE",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054649Z/filings/0000731766-22-000008/R17.htm",
+     "note": "attempt 1",
+     "purpose": "Deviation 2: UNH debt note text, FY2021 (carrying value 44,632 vs face 46,003)",
+     "retrieved_at": "2026-10-12T05:46:51+00:00",
+     "sha256": "8d59861dc6421ba1d67a0ea58c594dec93a52b6b59019da4eda0cd9cfa400546",
+     "short_name": "Short-Term Borrowings and Long-Term Debt (Notes)",
+     "stage": "supplement_2",
+     "ticker": "UNH",
+     "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176622000008/R17.htm"
+    }
+   ],
+   "raw_directory": "data/s0_net_debt_blockers/raw/20261012T054649Z",
+   "retrieval_finished_at": "2026-10-12T05:46:51+00:00",
+   "retrieval_started_at": "2026-10-12T05:46:49+00:00",
+   "script_sha256": "c830cd82c74877d558e8f356e00ebdaf35d6cbb362c6dd945c9e545d04e04dbf",
+   "user_agent": "investment-engine-research contact@example.com"
   }
  }
 }
