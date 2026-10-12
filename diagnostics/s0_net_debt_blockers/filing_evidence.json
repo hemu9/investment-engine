@@ -1,0 +1,6755 @@
+{
+ "UNIMPLEMENTED_COUNTERFACTUAL_P_D": {
+  "changed_rows": [
+   {
+    "P-D": [
+     "INSUFFICIENT_EVIDENCE",
+     "NET_DEBT_MISSING"
+    ],
+    "as_of": "2025-04-01",
+    "baseline": [
+     "SOLVED",
+     "NOT_BLOCKED"
+    ],
+    "ticker": "HON"
+   },
+   {
+    "P-D": [
+     "INSUFFICIENT_EVIDENCE",
+     "NET_DEBT_MISSING"
+    ],
+    "as_of": "2025-07-01",
+    "baseline": [
+     "SOLVED",
+     "NOT_BLOCKED"
+    ],
+    "ticker": "HON"
+   },
+   {
+    "P-D": [
+     "INSUFFICIENT_EVIDENCE",
+     "NET_DEBT_MISSING"
+    ],
+    "as_of": "2025-10-01",
+    "baseline": [
+     "SOLVED",
+     "NOT_BLOCKED"
+    ],
+    "ticker": "HON"
+   },
+   {
+    "P-D": [
+     "INSUFFICIENT_EVIDENCE",
+     "NET_DEBT_MISSING"
+    ],
+    "as_of": "2026-01-01",
+    "baseline": [
+     "SOLVED",
+     "NOT_BLOCKED"
+    ],
+    "ticker": "HON"
+   },
+   {
+    "P-D": [
+     "INSUFFICIENT_EVIDENCE",
+     "NET_DEBT_MISSING"
+    ],
+    "as_of": "2026-04-01",
+    "baseline": [
+     "SOLVED",
+     "NOT_BLOCKED"
+    ],
+    "ticker": "HON"
+   },
+   {
+    "P-D": [
+     "INSUFFICIENT_EVIDENCE",
+     "NET_DEBT_MISSING"
+    ],
+    "as_of": "2026-07-01",
+    "baseline": [
+     "SOLVED",
+     "NOT_BLOCKED"
+    ],
+    "ticker": "HON"
+   },
+   {
+    "P-D": [
+     "INSUFFICIENT_EVIDENCE",
+     "NET_DEBT_MISSING"
+    ],
+    "as_of": "2026-10-01",
+    "baseline": [
+     "SOLVED",
+     "NOT_BLOCKED"
+    ],
+    "ticker": "HON"
+   },
+   {
+    "P-D": [
+     "INSUFFICIENT_EVIDENCE",
+     "NET_DEBT_NOT_AT_ANCHOR"
+    ],
+    "as_of": "2022-04-01",
+    "baseline": [
+     "SOLVED",
+     "NOT_BLOCKED"
+    ],
+    "ticker": "UNH"
+   },
+   {
+    "P-D": [
+     "SOLVED",
+     "NOT_BLOCKED"
+    ],
+    "as_of": "2022-07-01",
+    "baseline": [
+     "CONFLICTING_EVIDENCE",
+     "NET_DEBT_VALUE_CONFLICT"
+    ],
+    "ticker": "UNH"
+   },
+   {
+    "P-D": [
+     "SOLVED",
+     "NOT_BLOCKED"
+    ],
+    "as_of": "2022-10-01",
+    "baseline": [
+     "CONFLICTING_EVIDENCE",
+     "NET_DEBT_VALUE_CONFLICT"
+    ],
+    "ticker": "UNH"
+   },
+   {
+    "P-D": [
+     "SOLVED",
+     "NOT_BLOCKED"
+    ],
+    "as_of": "2023-01-01",
+    "baseline": [
+     "CONFLICTING_EVIDENCE",
+     "NET_DEBT_VALUE_CONFLICT"
+    ],
+    "ticker": "UNH"
+   }
+  ],
+  "changes": {
+   "HON: SOLVED:NOT_BLOCKED -> INSUFFICIENT_EVIDENCE:NET_DEBT_MISSING": 7,
+   "UNH: CONFLICTING_EVIDENCE:NET_DEBT_VALUE_CONFLICT -> SOLVED:NOT_BLOCKED": 3,
+   "UNH: SOLVED:NOT_BLOCKED -> INSUFFICIENT_EVIDENCE:NET_DEBT_NOT_AT_ANCHOR": 1
+  },
+  "control_reproduces_baseline": true,
+  "hidden_net_debt_observations": {
+   "AAPL": {},
+   "AMGN": {},
+   "DOW": {},
+   "HD": {},
+   "HON": {
+    "XBRL-773840-NET_DEBT-0000773840-25-000010-2023-12-31": {
+     "accession": "0000773840-25-000010",
+     "end": "2023-12-31",
+     "other_components_in_same_filing": [
+      "ShortTermBorrowings"
+     ],
+     "value": 10433000000.0
+    },
+    "XBRL-773840-NET_DEBT-0000773840-25-000010-2024-12-31": {
+     "accession": "0000773840-25-000010",
+     "end": "2024-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebt",
+      "ShortTermBorrowings"
+     ],
+     "value": 16259000000.0
+    },
+    "XBRL-773840-NET_DEBT-0000773840-26-000013-2024-12-31": {
+     "accession": "0000773840-26-000013",
+     "end": "2024-12-31",
+     "other_components_in_same_filing": [
+      "ShortTermBorrowings"
+     ],
+     "value": 16859000000.0
+    },
+    "XBRL-773840-NET_DEBT-0000773840-26-000013-2025-12-31": {
+     "accession": "0000773840-26-000013",
+     "end": "2025-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebt",
+      "ShortTermBorrowings"
+     ],
+     "value": 16200000000.0
+    }
+   },
+   "JNJ": {},
+   "JPM": {},
+   "MCD": {},
+   "MRK": {},
+   "SMG": {},
+   "TRV": {},
+   "UNH": {
+    "XBRL-731766-NET_DEBT-0000731766-15-000049-2014-12-31": {
+     "accession": "0000731766-15-000049",
+     "end": "2014-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 9761000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-15-000049-2015-09-30": {
+     "accession": "0000731766-15-000049",
+     "end": "2015-09-30",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 23664000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-16-000058-2014-12-31": {
+     "accession": "0000731766-16-000058",
+     "end": "2014-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 9761000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-16-000058-2015-12-31": {
+     "accession": "0000731766-16-000058",
+     "end": "2015-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 21007000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-16-000068-2015-12-31": {
+     "accession": "0000731766-16-000068",
+     "end": "2015-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 20878000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-16-000068-2016-03-31": {
+     "accession": "0000731766-16-000068",
+     "end": "2016-03-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 22956000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-16-000081-2015-12-31": {
+     "accession": "0000731766-16-000081",
+     "end": "2015-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 20878000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-16-000081-2016-06-30": {
+     "accession": "0000731766-16-000081",
+     "end": "2016-06-30",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 24800000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-16-000088-2015-12-31": {
+     "accession": "0000731766-16-000088",
+     "end": "2015-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 20878000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-16-000088-2016-09-30": {
+     "accession": "0000731766-16-000088",
+     "end": "2016-09-30",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 20233000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-17-000009-2015-12-31": {
+     "accession": "0000731766-17-000009",
+     "end": "2015-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 20878000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-17-000009-2016-12-31": {
+     "accession": "0000731766-17-000009",
+     "end": "2016-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 22340000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-17-000016-2016-12-31": {
+     "accession": "0000731766-17-000016",
+     "end": "2016-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 22340000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-17-000016-2017-03-31": {
+     "accession": "0000731766-17-000016",
+     "end": "2017-03-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 17068000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-18-000005-2016-12-31": {
+     "accession": "0000731766-18-000005",
+     "end": "2016-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 22340000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-18-000005-2017-12-31": {
+     "accession": "0000731766-18-000005",
+     "end": "2017-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 19086000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-19-000005-2017-12-31": {
+     "accession": "0000731766-19-000005",
+     "end": "2017-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 19086000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-19-000005-2018-12-31": {
+     "accession": "0000731766-19-000005",
+     "end": "2018-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 24368000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-20-000006-2018-12-31": {
+     "accession": "0000731766-20-000006",
+     "end": "2018-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 24368000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-20-000006-2019-12-31": {
+     "accession": "0000731766-20-000006",
+     "end": "2019-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 28489000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-21-000013-2019-12-31": {
+     "accession": "0000731766-21-000013",
+     "end": "2019-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 28489000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-21-000013-2020-12-31": {
+     "accession": "0000731766-21-000013",
+     "end": "2020-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 25359000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-22-000008-2020-12-31": {
+     "accession": "0000731766-22-000008",
+     "end": "2020-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 25359000000.0
+    },
+    "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31": {
+     "accession": "0000731766-22-000008",
+     "end": "2021-12-31",
+     "other_components_in_same_filing": [
+      "LongTermDebtCurrent",
+      "LongTermDebtNoncurrent"
+     ],
+     "value": 23257000000.0
+    }
+   },
+   "WMT": {}
+  },
+  "label": "UNIMPLEMENTED counterfactual simulation of RFC candidate P-D. Not production behaviour; nothing persisted.",
+  "status_counts": {
+   "CONFLICTING_EVIDENCE": 19,
+   "INSUFFICIENT_EVIDENCE": 206,
+   "SOLVED": 22
+  }
+ },
+ "balance_sheet_liabilities_sections": {
+  "AAPL 0000320193-25-000079 10-K": {
+   "columns": [
+    "Sep. 27, 2025",
+    "Sep. 28, 2024"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities:"
+    },
+    {
+     "cells": [
+      "69,860",
+      "68,960"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "66,387",
+      "78,304"
+     ],
+     "element": "us-gaap_OtherLiabilitiesCurrent",
+     "label": "Other current liabilities"
+    },
+    {
+     "cells": [
+      "9,055",
+      "8,249"
+     ],
+     "element": "us-gaap_ContractWithCustomerLiabilityCurrent",
+     "label": "Deferred revenue"
+    },
+    {
+     "cells": [
+      "7,979",
+      "9,967"
+     ],
+     "element": "us-gaap_CommercialPaper",
+     "label": "Commercial paper"
+    },
+    {
+     "cells": [
+      "12,350",
+      "10,912"
+     ],
+     "element": "us-gaap_LongTermDebtCurrent",
+     "label": "Term debt"
+    },
+    {
+     "cells": [
+      "165,631",
+      "176,392"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesNoncurrentAbstract",
+     "label": "Non-current liabilities:"
+    },
+    {
+     "cells": [
+      "78,328",
+      "85,750"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Term debt"
+    },
+    {
+     "cells": [
+      "41,549",
+      "45,888"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other non-current liabilities"
+    },
+    {
+     "cells": [
+      "119,877",
+      "131,638"
+     ],
+     "element": "us-gaap_LiabilitiesNoncurrent",
+     "label": "Total non-current liabilities"
+    },
+    {
+     "cells": [
+      "285,508",
+      "308,030"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  },
+  "AMGN 0000318154-26-000010 10-K": {
+   "columns": [
+    "Dec. 31, 2025",
+    "Dec. 31, 2024"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities:"
+    },
+    {
+     "cells": [
+      "2,367",
+      "1,908"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "18,523",
+      "17,641"
+     ],
+     "element": "us-gaap_AccruedLiabilitiesCurrent",
+     "label": "Accrued liabilities"
+    },
+    {
+     "cells": [
+      "4,599",
+      "3,550"
+     ],
+     "element": "us-gaap_LongTermDebtCurrent",
+     "label": "Current portion of long-term debt"
+    },
+    {
+     "cells": [
+      "25,489",
+      "23,099"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "50,005",
+      "56,549"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Long-term debt"
+    },
+    {
+     "cells": [
+      "1,366",
+      "1,616"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Long-term deferred tax liabilities"
+    },
+    {
+     "cells": [
+      "2,690",
+      "2,349"
+     ],
+     "element": "us-gaap_LiabilityForUncertainTaxPositionsNoncurrent",
+     "label": "Long-term tax liabilities"
+    },
+    {
+     "cells": [
+      "2,378",
+      "2,349"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other noncurrent liabilities"
+    },
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_CommitmentsAndContingencies",
+     "label": "Contingencies and commitments (see Note 20)"
+    },
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_StockholdersEquityAbstract",
+     "label": "Stockholders\u2019 equity:"
+    },
+    {
+     "cells": [
+      "34,023",
+      "33,533"
+     ],
+     "element": "us-gaap_CommonStocksIncludingAdditionalPaidInCapital",
+     "label": "Common stock and additional paid-in capital; $0.0001 par value per share; 2,750.0 shares authorized; outstanding\u2014538.8 shares in 2025 and 536.9 shares in 2024"
+    },
+    {
+     "cells": [
+      "(25,107)",
+      "(27,590)"
+     ],
+     "element": "us-gaap_RetainedEarningsAccumulatedDeficit",
+     "label": "Accumulated deficit"
+    },
+    {
+     "cells": [
+      "(258)",
+      "(66)"
+     ],
+     "element": "us-gaap_AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+     "label": "Accumulated other comprehensive loss"
+    },
+    {
+     "cells": [
+      "8,658",
+      "5,877"
+     ],
+     "element": "us-gaap_StockholdersEquity",
+     "label": "Total stockholders\u2019 equity"
+    },
+    {
+     "cells": [
+      "$ 90,586",
+      "$ 91,839"
+     ],
+     "element": "us-gaap_LiabilitiesAndStockholdersEquity",
+     "label": "Total liabilities and stockholders\u2019 equity"
+    }
+   ]
+  },
+  "DOW 0001751788-26-000018 10-K": {
+   "columns": [
+    "Dec. 31, 2025",
+    "Dec. 31, 2024"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "340",
+      "318"
+     ],
+     "element": "us-gaap_OperatingLeaseLiabilityCurrent",
+     "label": "Operating lease liabilities - current"
+    },
+    {
+     "cells": [
+      "337",
+      "276"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesCurrent",
+     "label": "Income taxes payable"
+    },
+    {
+     "cells": [
+      "2,649",
+      "2,521"
+     ],
+     "element": "us-gaap_AccruedLiabilitiesCurrent",
+     "label": "Accrued and other current liabilities"
+    },
+    {
+     "cells": [
+      "9,183",
+      "10,288"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities (variable interest entities restricted - 2025: $438; 2024: $24)"
+    },
+    {
+     "cells": [
+      "17,849",
+      "15,711"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "label": "Long-Term Debt (variable interest entities restricted - 2025: $190; 2024: $\u2014)"
+    },
+    {
+     "cells": [
+      "364",
+      "392"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred income tax liabilities"
+    },
+    {
+     "cells": [
+      "4,694",
+      "4,736"
+     ],
+     "element": "us-gaap_PostemploymentBenefitsLiabilityNoncurrent",
+     "label": "Pension and other postretirement benefits - noncurrent"
+    },
+    {
+     "cells": [
+      "628",
+      "713"
+     ],
+     "element": "dow_AsbestosRelatedLiabilitiesNoncurrent",
+     "label": "Asbestos-related liabilities - noncurrent"
+    },
+    {
+     "cells": [
+      "1,097",
+      "984"
+     ],
+     "element": "us-gaap_OperatingLeaseLiabilityNoncurrent",
+     "label": "Operating lease liabilities - noncurrent"
+    },
+    {
+     "cells": [
+      "7,201",
+      "6,637"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other noncurrent obligations"
+    },
+    {
+     "cells": [
+      "13,984",
+      "13,462"
+     ],
+     "element": "us-gaap_LiabilitiesOtherThanLongtermDebtNoncurrent",
+     "label": "Total other noncurrent liabilities (variable interest entities restricted - 2025: $364; 2024: $13)"
+    },
+    {
+     "cells": [
+      "8",
+      "8"
+     ],
+     "element": "us-gaap_CommonStockValueOutstanding",
+     "label": "Common stock (authorized and issued 100 shares of $0.01 par value each)"
+    },
+    {
+     "cells": [
+      "11,112",
+      "9,203"
+     ],
+     "element": "us-gaap_AdditionalPaidInCapitalCommonStock",
+     "label": "Additional paid-in capital"
+    },
+    {
+     "cells": [
+      "16,781",
+      "20,909"
+     ],
+     "element": "us-gaap_RetainedEarningsAccumulatedDeficit",
+     "label": "Retained earnings"
+    },
+    {
+     "cells": [
+      "(7,660)",
+      "(8,110)"
+     ],
+     "element": "us-gaap_AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+     "label": "Accumulated other comprehensive loss"
+    },
+    {
+     "cells": [
+      "(4,233)",
+      "(4,655)"
+     ],
+     "element": "us-gaap_TreasuryStockValue",
+     "label": "Treasury stock at cost (2025: 73,065,152 shares; 2024: 80,859,145 shares)"
+    },
+    {
+     "cells": [
+      "16,008",
+      "17,355"
+     ],
+     "element": "us-gaap_StockholdersEquity",
+     "label": "Dow Inc.\u2019s stockholders\u2019 equity"
+    },
+    {
+     "cells": [
+      "1,514",
+      "496"
+     ],
+     "element": "us-gaap_MinorityInterest",
+     "label": "Noncontrolling interests"
+    },
+    {
+     "cells": [
+      "17,522",
+      "17,851"
+     ],
+     "element": "us-gaap_StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+     "label": "Total equity"
+    },
+    {
+     "cells": [
+      "$ 58,538",
+      "$ 57,312"
+     ],
+     "element": "us-gaap_LiabilitiesAndStockholdersEquity",
+     "label": "Total Liabilities and Equity"
+    }
+   ]
+  },
+  "HD 0001628280-26-019436 10-K": {
+   "columns": [
+    "Feb. 01, 2026",
+    "Feb. 02, 2025"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities:"
+    },
+    {
+     "cells": [
+      "4,464",
+      "316"
+     ],
+     "element": "us-gaap_CommercialPaper",
+     "label": "Short-term debt"
+    },
+    {
+     "cells": [
+      "11,491",
+      "11,938"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "2,529",
+      "2,315"
+     ],
+     "element": "us-gaap_EmployeeRelatedLiabilitiesCurrent",
+     "label": "Accrued salaries and related expenses"
+    },
+    {
+     "cells": [
+      "508",
+      "628"
+     ],
+     "element": "us-gaap_SalesAndExciseTaxPayableCurrent",
+     "label": "Sales taxes payable"
+    },
+    {
+     "cells": [
+      "2,575",
+      "2,610"
+     ],
+     "element": "us-gaap_DeferredRevenueCurrent",
+     "label": "Deferred revenue"
+    },
+    {
+     "cells": [
+      "114",
+      "832"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesCurrent",
+     "label": "Income taxes payable"
+    },
+    {
+     "cells": [
+      "4,967",
+      "4,582"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "label": "Current installments of long-term debt"
+    },
+    {
+     "cells": [
+      "1,418",
+      "1,274"
+     ],
+     "element": "us-gaap_OperatingLeaseLiabilityCurrent",
+     "label": "Current operating lease liabilities"
+    },
+    {
+     "cells": [
+      "4,358",
+      "4,166"
+     ],
+     "element": "us-gaap_OtherAccruedLiabilitiesCurrent",
+     "label": "Other accrued expenses"
+    },
+    {
+     "cells": [
+      "32,424",
+      "28,661"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "46,341",
+      "48,485"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "label": "Long-term debt, excluding current installments"
+    },
+    {
+     "cells": [
+      "8,160",
+      "7,633"
+     ],
+     "element": "us-gaap_OperatingLeaseLiabilityNoncurrent",
+     "label": "Long-term operating lease liabilities"
+    },
+    {
+     "cells": [
+      "2,845",
+      "1,962"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred income taxes"
+    },
+    {
+     "cells": [
+      "2,512",
+      "2,738"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other long-term liabilities"
+    },
+    {
+     "cells": [
+      "92,282",
+      "89,479"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  },
+  "HD 0001628280-26-038247 10-Q": {
+   "columns": [
+    "May 03, 2026",
+    "Feb. 01, 2026"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities:"
+    },
+    {
+     "cells": [
+      "3,503",
+      "4,464"
+     ],
+     "element": "us-gaap_CommercialPaper",
+     "label": "Short-term debt"
+    },
+    {
+     "cells": [
+      "14,373",
+      "11,491"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "2,237",
+      "2,529"
+     ],
+     "element": "us-gaap_EmployeeRelatedLiabilitiesCurrent",
+     "label": "Accrued salaries and related expenses"
+    },
+    {
+     "cells": [
+      "800",
+      "508"
+     ],
+     "element": "us-gaap_SalesAndExciseTaxPayableCurrent",
+     "label": "Sales taxes payable"
+    },
+    {
+     "cells": [
+      "2,682",
+      "2,575"
+     ],
+     "element": "us-gaap_DeferredRevenueCurrent",
+     "label": "Deferred revenue"
+    },
+    {
+     "cells": [
+      "851",
+      "114"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesCurrent",
+     "label": "Income taxes payable"
+    },
+    {
+     "cells": [
+      "5,178",
+      "4,967"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "label": "Current installments of long-term debt"
+    },
+    {
+     "cells": [
+      "1,484",
+      "1,418"
+     ],
+     "element": "us-gaap_OperatingLeaseLiabilityCurrent",
+     "label": "Current operating lease liabilities"
+    },
+    {
+     "cells": [
+      "4,472",
+      "4,358"
+     ],
+     "element": "us-gaap_OtherAccruedLiabilitiesCurrent",
+     "label": "Other accrued expenses"
+    },
+    {
+     "cells": [
+      "35,580",
+      "32,424"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "44,828",
+      "46,341"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "label": "Long-term debt, excluding current installments"
+    },
+    {
+     "cells": [
+      "8,164",
+      "8,160"
+     ],
+     "element": "us-gaap_OperatingLeaseLiabilityNoncurrent",
+     "label": "Long-term operating lease liabilities"
+    },
+    {
+     "cells": [
+      "2,898",
+      "2,845"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred income taxes"
+    },
+    {
+     "cells": [
+      "2,560",
+      "2,512"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other long-term liabilities"
+    },
+    {
+     "cells": [
+      "94,030",
+      "92,282"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  },
+  "HON 0000773840-24-000014 10-K": {
+   "columns": [
+    "Dec. 31, 2023",
+    "Dec. 31, 2022"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities"
+    },
+    {
+     "cells": [
+      "6,849",
+      "6,329"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "2,085",
+      "2,717"
+     ],
+     "element": "us-gaap_ShortTermBorrowings",
+     "label": "Commercial paper and other short-term borrowings"
+    },
+    {
+     "cells": [
+      "1,796",
+      "1,730"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "label": "Current maturities of long-term debt"
+    },
+    {
+     "cells": [
+      "7,809",
+      "9,162"
+     ],
+     "element": "us-gaap_AccruedLiabilitiesCurrent",
+     "label": "Accrued liabilities"
+    },
+    {
+     "cells": [
+      "18,539",
+      "19,938"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "16,562",
+      "15,123"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "label": "Long-term debt"
+    },
+    {
+     "cells": [
+      "2,094",
+      "2,093"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred income taxes"
+    },
+    {
+     "cells": [
+      "134",
+      "146"
+     ],
+     "element": "us-gaap_OtherPostretirementDefinedBenefitPlanLiabilitiesNoncurrent",
+     "label": "Postretirement benefit obligations other than pensions"
+    },
+    {
+     "cells": [
+      "1,490",
+      "1,180"
+     ],
+     "element": "us-gaap_LossContingencyAccrualCarryingValueNoncurrent",
+     "label": "Asbestos-related liabilities"
+    },
+    {
+     "cells": [
+      "6,265",
+      "6,469"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "7",
+      "7"
+     ],
+     "element": "us-gaap_RedeemableNoncontrollingInterestEquityCommonCarryingAmount",
+     "label": "Redeemable noncontrolling interest"
+    },
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_StockholdersEquityAbstract",
+     "label": "SHAREOWNERS\u2019 EQUITY"
+    },
+    {
+     "cells": [
+      "958",
+      "958"
+     ],
+     "element": "us-gaap_CommonStockValueOutstanding",
+     "label": "Capital\u2014common stock issued"
+    },
+    {
+     "cells": [
+      "9,062",
+      "8,564"
+     ],
+     "element": "us-gaap_AdditionalPaidInCapitalCommonStock",
+     "label": "Capital - additional paid in capital"
+    },
+    {
+     "cells": [
+      "(38,008)",
+      "(34,443)"
+     ],
+     "element": "us-gaap_TreasuryStockValue",
+     "label": "Common stock held in treasury, at cost"
+    },
+    {
+     "cells": [
+      "(4,135)",
+      "(3,475)"
+     ],
+     "element": "us-gaap_AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+     "label": "Accumulated other comprehensive income (loss)"
+    },
+    {
+     "cells": [
+      "47,979",
+      "45,093"
+     ],
+     "element": "us-gaap_RetainedEarningsAccumulatedDeficit",
+     "label": "Retained earnings"
+    },
+    {
+     "cells": [
+      "15,856",
+      "16,697"
+     ],
+     "element": "us-gaap_StockholdersEquity",
+     "label": "Total Honeywell shareowners\u2019 equity"
+    },
+    {
+     "cells": [
+      "578",
+      "622"
+     ],
+     "element": "us-gaap_MinorityInterest",
+     "label": "Noncontrolling interest"
+    },
+    {
+     "cells": [
+      "16,434",
+      "17,319"
+     ],
+     "element": "us-gaap_StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+     "label": "Total shareowners\u2019 equity"
+    },
+    {
+     "cells": [
+      "$ 61,525",
+      "$ 62,275"
+     ],
+     "element": "us-gaap_LiabilitiesAndStockholdersEquity",
+     "label": "Total liabilities, redeemable noncontrolling interest and shareowners\u2019 equity"
+    }
+   ]
+  },
+  "HON 0000773840-25-000010 10-K": {
+   "columns": [
+    "Dec. 31, 2024",
+    "Dec. 31, 2023"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities"
+    },
+    {
+     "cells": [
+      "6,880",
+      "6,849"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "4,273",
+      "2,085"
+     ],
+     "element": "us-gaap_ShortTermBorrowings",
+     "label": "Commercial paper and other short-term borrowings"
+    },
+    {
+     "cells": [
+      "1,347",
+      "1,796"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "label": "Current maturities of long-term debt"
+    },
+    {
+     "cells": [
+      "8,348",
+      "7,809"
+     ],
+     "element": "us-gaap_AccruedLiabilitiesCurrent",
+     "label": "Accrued liabilities"
+    },
+    {
+     "cells": [
+      "408",
+      "0"
+     ],
+     "element": "us-gaap_LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationCurrent",
+     "label": "Liabilities held for sale"
+    },
+    {
+     "cells": [
+      "21,256",
+      "18,539"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "25,479",
+      "16,562"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "label": "Long-term debt"
+    },
+    {
+     "cells": [
+      "1,787",
+      "2,094"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred income taxes"
+    },
+    {
+     "cells": [
+      "112",
+      "134"
+     ],
+     "element": "us-gaap_OtherPostretirementDefinedBenefitPlanLiabilitiesNoncurrent",
+     "label": "Postretirement benefit obligations other than pensions"
+    },
+    {
+     "cells": [
+      "1,325",
+      "1,490"
+     ],
+     "element": "us-gaap_LossContingencyAccrualCarryingValueNoncurrent",
+     "label": "Asbestos-related liabilities"
+    },
+    {
+     "cells": [
+      "6,076",
+      "6,265"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "7",
+      "7"
+     ],
+     "element": "us-gaap_RedeemableNoncontrollingInterestEquityCommonCarryingAmount",
+     "label": "Redeemable noncontrolling interest"
+    },
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_StockholdersEquityAbstract",
+     "label": "SHAREOWNERS\u2019 EQUITY"
+    },
+    {
+     "cells": [
+      "958",
+      "958"
+     ],
+     "element": "us-gaap_CommonStockValueOutstanding",
+     "label": "Capital\u2014common stock issued"
+    },
+    {
+     "cells": [
+      "9,695",
+      "9,062"
+     ],
+     "element": "us-gaap_AdditionalPaidInCapitalCommonStock",
+     "label": "Capital - additional paid in capital"
+    },
+    {
+     "cells": [
+      "(39,378)",
+      "(38,008)"
+     ],
+     "element": "us-gaap_TreasuryStockValue",
+     "label": "Common stock held in treasury, at cost"
+    },
+    {
+     "cells": [
+      "(3,491)",
+      "(4,135)"
+     ],
+     "element": "us-gaap_AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+     "label": "Accumulated other comprehensive loss"
+    },
+    {
+     "cells": [
+      "50,835",
+      "47,979"
+     ],
+     "element": "us-gaap_RetainedEarningsAccumulatedDeficit",
+     "label": "Retained earnings"
+    },
+    {
+     "cells": [
+      "18,619",
+      "15,856"
+     ],
+     "element": "us-gaap_StockholdersEquity",
+     "label": "Total Honeywell shareowners\u2019 equity"
+    },
+    {
+     "cells": [
+      "535",
+      "578"
+     ],
+     "element": "us-gaap_MinorityInterest",
+     "label": "Noncontrolling interest"
+    },
+    {
+     "cells": [
+      "19,154",
+      "16,434"
+     ],
+     "element": "us-gaap_StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+     "label": "Total shareowners\u2019 equity"
+    },
+    {
+     "cells": [
+      "$ 75,196",
+      "$ 61,525"
+     ],
+     "element": "us-gaap_LiabilitiesAndStockholdersEquity",
+     "label": "Total liabilities, redeemable noncontrolling interest and shareowners\u2019 equity"
+    }
+   ]
+  },
+  "HON 0000773840-26-000013 10-K": {
+   "columns": [
+    "Dec. 31, 2025",
+    "Dec. 31, 2024"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities"
+    },
+    {
+     "cells": [
+      "6,315",
+      "6,109"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "5,893",
+      "4,273"
+     ],
+     "element": "us-gaap_ShortTermBorrowings",
+     "label": "Commercial paper and other short-term borrowings"
+    },
+    {
+     "cells": [
+      "1,546",
+      "1,325"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "label": "Current maturities of long-term debt"
+    },
+    {
+     "cells": [
+      "8,462",
+      "8,055"
+     ],
+     "element": "us-gaap_AccruedLiabilitiesCurrent",
+     "label": "Accrued liabilities"
+    },
+    {
+     "cells": [
+      "23,414",
+      "21,256"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "27,141",
+      "25,440"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "label": "Long-term debt"
+    },
+    {
+     "cells": [
+      "1,577",
+      "1,581"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred income taxes"
+    },
+    {
+     "cells": [
+      "111",
+      "112"
+     ],
+     "element": "us-gaap_OtherPostretirementDefinedBenefitPlanLiabilitiesNoncurrent",
+     "label": "Postretirement benefit obligations other than pensions"
+    },
+    {
+     "cells": [
+      "0",
+      "1,325"
+     ],
+     "element": "us-gaap_LossContingencyAccrualCarryingValueNoncurrent",
+     "label": "Asbestos-related liabilities"
+    },
+    {
+     "cells": [
+      "6,408",
+      "5,581"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "0",
+      "740"
+     ],
+     "element": "us-gaap_LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationNoncurrent",
+     "label": "Liabilities of discontinued operations"
+    },
+    {
+     "cells": [
+      "0",
+      "7"
+     ],
+     "element": "us-gaap_RedeemableNoncontrollingInterestEquityCommonCarryingAmount",
+     "label": "Redeemable noncontrolling interest"
+    },
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_StockholdersEquityAbstract",
+     "label": "SHAREOWNERS\u2019 EQUITY"
+    },
+    {
+     "cells": [
+      "958",
+      "958"
+     ],
+     "element": "us-gaap_CommonStockValueOutstanding",
+     "label": "Capital\u2014common stock issued"
+    },
+    {
+     "cells": [
+      "10,157",
+      "9,695"
+     ],
+     "element": "us-gaap_AdditionalPaidInCapitalCommonStock",
+     "label": "Capital - additional paid in capital"
+    },
+    {
+     "cells": [
+      "(43,029)",
+      "(39,378)"
+     ],
+     "element": "us-gaap_TreasuryStockValue",
+     "label": "Common stock held in treasury, at cost"
+    },
+    {
+     "cells": [
+      "(5,146)",
+      "(3,491)"
+     ],
+     "element": "us-gaap_AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+     "label": "Accumulated other comprehensive loss"
+    },
+    {
+     "cells": [
+      "50,964",
+      "50,835"
+     ],
+     "element": "us-gaap_RetainedEarningsAccumulatedDeficit",
+     "label": "Retained earnings"
+    },
+    {
+     "cells": [
+      "13,904",
+      "18,619"
+     ],
+     "element": "us-gaap_StockholdersEquity",
+     "label": "Total Honeywell shareowners\u2019 equity"
+    },
+    {
+     "cells": [
+      "1,126",
+      "535"
+     ],
+     "element": "us-gaap_MinorityInterest",
+     "label": "Noncontrolling interest"
+    },
+    {
+     "cells": [
+      "15,030",
+      "19,154"
+     ],
+     "element": "us-gaap_StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+     "label": "Total shareowners\u2019 equity"
+    },
+    {
+     "cells": [
+      "73,681",
+      "75,196"
+     ],
+     "element": "us-gaap_LiabilitiesAndStockholdersEquity",
+     "label": "Total liabilities, redeemable noncontrolling interest and shareowners\u2019 equity"
+    }
+   ]
+  },
+  "HON 0000773840-26-000057 10-Q": {
+   "columns": [
+    "Mar. 31, 2026",
+    "Dec. 31, 2025"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities"
+    },
+    {
+     "cells": [
+      "6,026",
+      "6,315"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "4,630",
+      "5,893"
+     ],
+     "element": "us-gaap_ShortTermBorrowings",
+     "label": "Commercial paper and other short-term borrowings"
+    },
+    {
+     "cells": [
+      "3,099",
+      "1,546"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "label": "Current maturities of long-term debt"
+    },
+    {
+     "cells": [
+      "7,112",
+      "8,462"
+     ],
+     "element": "us-gaap_AccruedLiabilitiesCurrent",
+     "label": "Accrued liabilities"
+    },
+    {
+     "cells": [
+      "1,218",
+      "1,198"
+     ],
+     "element": "us-gaap_LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationCurrent",
+     "label": "Liabilities held for sale"
+    },
+    {
+     "cells": [
+      "22,085",
+      "23,414"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "29,010",
+      "27,141"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+     "label": "Long-term debt"
+    },
+    {
+     "cells": [
+      "1,581",
+      "1,577"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred income taxes"
+    },
+    {
+     "cells": [
+      "108",
+      "111"
+     ],
+     "element": "us-gaap_OtherPostretirementDefinedBenefitPlanLiabilitiesNoncurrent",
+     "label": "Postretirement benefit obligations other than pensions"
+    },
+    {
+     "cells": [
+      "6,537",
+      "6,408"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_StockholdersEquityAbstract",
+     "label": "SHAREOWNERS\u2019 EQUITY"
+    },
+    {
+     "cells": [
+      "958",
+      "958"
+     ],
+     "element": "us-gaap_CommonStockValueOutstanding",
+     "label": "Capital\u2014common stock issued"
+    },
+    {
+     "cells": [
+      "10,480",
+      "10,157"
+     ],
+     "element": "us-gaap_AdditionalPaidInCapitalCommonStock",
+     "label": "Capital - additional paid in capital"
+    },
+    {
+     "cells": [
+      "(43,904)",
+      "(43,029)"
+     ],
+     "element": "us-gaap_TreasuryStockValue",
+     "label": "Common stock held in treasury, at cost"
+    },
+    {
+     "cells": [
+      "(4,973)",
+      "(5,146)"
+     ],
+     "element": "us-gaap_AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+     "label": "Accumulated other comprehensive loss"
+    },
+    {
+     "cells": [
+      "51,029",
+      "50,964"
+     ],
+     "element": "us-gaap_RetainedEarningsAccumulatedDeficit",
+     "label": "Retained earnings"
+    },
+    {
+     "cells": [
+      "13,590",
+      "13,904"
+     ],
+     "element": "us-gaap_StockholdersEquity",
+     "label": "Total Honeywell shareowners\u2019 equity"
+    },
+    {
+     "cells": [
+      "1,077",
+      "1,126"
+     ],
+     "element": "us-gaap_MinorityInterest",
+     "label": "Noncontrolling interest"
+    },
+    {
+     "cells": [
+      "14,667",
+      "15,030"
+     ],
+     "element": "us-gaap_StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+     "label": "Total shareowners\u2019 equity"
+    },
+    {
+     "cells": [
+      "$ 73,988",
+      "$ 73,681"
+     ],
+     "element": "us-gaap_LiabilitiesAndStockholdersEquity",
+     "label": "Total liabilities and shareowners\u2019 equity"
+    }
+   ]
+  },
+  "JNJ 0000200406-26-000016 10-K": {
+   "columns": [
+    "Dec. 28, 2025",
+    "Dec. 29, 2024"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities"
+    },
+    {
+     "cells": [
+      "8,495",
+      "5,983"
+     ],
+     "element": "us-gaap_ShortTermBorrowings",
+     "label": "Loans and notes payable"
+    },
+    {
+     "cells": [
+      "11,991",
+      "10,311"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "8,594",
+      "8,549"
+     ],
+     "element": "us-gaap_AccruedLiabilitiesCurrent",
+     "label": "Accrued liabilities"
+    },
+    {
+     "cells": [
+      "19,124",
+      "17,580"
+     ],
+     "element": "jnj_AccruedRebatesReturnsAndPromotions",
+     "label": "Accrued rebates, returns and promotions"
+    },
+    {
+     "cells": [
+      "4,534",
+      "4,126"
+     ],
+     "element": "us-gaap_EmployeeRelatedLiabilitiesCurrent",
+     "label": "Accrued compensation and employee related obligations"
+    },
+    {
+     "cells": [
+      "1,388",
+      "3,772"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesCurrent",
+     "label": "Accrued taxes on income"
+    },
+    {
+     "cells": [
+      "54,126",
+      "50,321"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "39,438",
+      "30,651"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Long-term debt"
+    },
+    {
+     "cells": [
+      "6,791",
+      "2,448"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred taxes on income"
+    },
+    {
+     "cells": [
+      "6,957",
+      "7,255"
+     ],
+     "element": "us-gaap_PensionAndOtherPostretirementDefinedBenefitPlansLiabilitiesNoncurrent",
+     "label": "Employee related obligations"
+    },
+    {
+     "cells": [
+      "486",
+      "390"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesNoncurrent",
+     "label": "Long-term taxes payable"
+    },
+    {
+     "cells": [
+      "9,868",
+      "17,549"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "117,666",
+      "108,614"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  },
+  "JNJ 0000200406-26-000087 10-Q": {
+   "columns": [
+    "Mar. 29, 2026",
+    "Dec. 28, 2025"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities:"
+    },
+    {
+     "cells": [
+      "17,460",
+      "8,495"
+     ],
+     "element": "us-gaap_ShortTermBorrowings",
+     "label": "Loans and notes payable"
+    },
+    {
+     "cells": [
+      "10,460",
+      "11,991"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "7,399",
+      "8,594"
+     ],
+     "element": "us-gaap_AccruedLiabilitiesCurrent",
+     "label": "Accrued liabilities"
+    },
+    {
+     "cells": [
+      "18,399",
+      "19,124"
+     ],
+     "element": "jnj_AccruedRebatesReturnsAndPromotions",
+     "label": "Accrued rebates, returns and promotions"
+    },
+    {
+     "cells": [
+      "2,911",
+      "4,534"
+     ],
+     "element": "us-gaap_EmployeeRelatedLiabilitiesCurrent",
+     "label": "Accrued compensation and employee related obligations"
+    },
+    {
+     "cells": [
+      "1,087",
+      "1,388"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesCurrent",
+     "label": "Accrued taxes on income (Note 5)"
+    },
+    {
+     "cells": [
+      "57,716",
+      "54,126"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "37,527",
+      "39,438"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Long-term debt (Note 4)"
+    },
+    {
+     "cells": [
+      "7,011",
+      "6,791"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred taxes on income (Note 5)"
+    },
+    {
+     "cells": [
+      "6,760",
+      "6,957"
+     ],
+     "element": "us-gaap_EmployeeRelatedLiabilitiesCurrentAndNoncurrent",
+     "label": "Employee related obligations (Note 6)"
+    },
+    {
+     "cells": [
+      "486",
+      "486"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesNoncurrent",
+     "label": "Long-term taxes payable (Note 5)"
+    },
+    {
+     "cells": [
+      "10,208",
+      "9,868"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "119,708",
+      "117,666"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  },
+  "JPM 0001628280-26-008131 10-K": {
+   "columns": [
+    "Dec. 31, 2025",
+    "Dec. 31, 2024"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesAbstract",
+     "label": "Liabilities"
+    },
+    {
+     "cells": [
+      "2,559,320",
+      "2,406,032"
+     ],
+     "element": "us-gaap_Deposits",
+     "label": "Deposits (included $20,930 and $33,768 at fair value)"
+    },
+    {
+     "cells": [
+      "442,396",
+      "296,835"
+     ],
+     "element": "us-gaap_FederalFundsPurchasedAndSecuritiesSoldUnderAgreementsToRepurchase",
+     "label": "Federal funds purchased and securities loaned or sold under repurchase agreements (included $360,194 and $226,329 at fair value)"
+    },
+    {
+     "cells": [
+      "64,776",
+      "52,893"
+     ],
+     "element": "us-gaap_ShortTermBorrowings",
+     "label": "Short-term borrowings (included $32,460 and $26,521 at fair value)"
+    },
+    {
+     "cells": [
+      "216,019",
+      "192,883"
+     ],
+     "element": "us-gaap_TradingLiabilities",
+     "label": "Trading liabilities"
+    },
+    {
+     "cells": [
+      "316,794",
+      "280,672"
+     ],
+     "element": "us-gaap_AccountsPayableAndAccruedLiabilitiesCurrentAndNoncurrent",
+     "label": "Accounts payable and other liabilities (included $6,660 and $5,893 at fair value)"
+    },
+    {
+     "cells": [
+      "27,951",
+      "27,323"
+     ],
+     "element": "us-gaap_BeneficialInterest",
+     "label": "Beneficial interests issued by consolidated VIEs (included $5 and $1 at fair value)"
+    },
+    {
+     "cells": [
+      "435,206",
+      "401,418"
+     ],
+     "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
+     "label": "Long-term debt (included $134,559 and $100,780 at fair value)"
+    },
+    {
+     "cells": [
+      "4,062,462",
+      "3,658,056"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  },
+  "MCD 0000063908-26-000035 10-K": {
+   "columns": [
+    "Dec. 31, 2025",
+    "Dec. 31, 2024"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities"
+    },
+    {
+     "cells": [
+      "1,149.0",
+      "1,029.0"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "694.0",
+      "636.0"
+     ],
+     "element": "mcd_CurrentLeaseLiabilityNet",
+     "label": "Current lease liability"
+    },
+    {
+     "cells": [
+      "250.0",
+      "361.0"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesCurrent",
+     "label": "Income taxes"
+    },
+    {
+     "cells": [
+      "247.0",
+      "224.0"
+     ],
+     "element": "us-gaap_AccrualForTaxesOtherThanIncomeTaxesCurrent",
+     "label": "Other taxes"
+    },
+    {
+     "cells": [
+      "533.0",
+      "482.0"
+     ],
+     "element": "us-gaap_InterestPayableCurrent",
+     "label": "Accrued interest"
+    },
+    {
+     "cells": [
+      "1,488.0",
+      "1,129.0"
+     ],
+     "element": "mcd_AccruedExpensesAndOtherCurrentLiabilities",
+     "label": "Accrued payroll and other liabilities"
+    },
+    {
+     "cells": [
+      "4,361.0",
+      "3,861.0"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "39,973.0",
+      "38,424.0"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Long-term debt"
+    },
+    {
+     "cells": [
+      "14,147.0",
+      "12,888.0"
+     ],
+     "element": "mcd_LongTermLeaseLiabilityNoncurrentNet",
+     "label": "Long-term lease liability (noncurrent), net"
+    },
+    {
+     "cells": [
+      "139.0",
+      "344.0"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesNoncurrent",
+     "label": "Long-term income taxes"
+    },
+    {
+     "cells": [
+      "945.0",
+      "778.0"
+     ],
+     "element": "us-gaap_DeferredRevenueNoncurrent",
+     "label": "Deferred revenues - initial franchise fees"
+    },
+    {
+     "cells": [
+      "704.0",
+      "771.0"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other long-term liabilities"
+    },
+    {
+     "cells": [
+      "1,038.0",
+      "1,914.0"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred income taxes"
+    },
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_StockholdersEquityAbstract",
+     "label": "Shareholders' equity (deficit)"
+    },
+    {
+     "cells": [
+      "0.0",
+      "0.0"
+     ],
+     "element": "us-gaap_PreferredStockValue",
+     "label": "Preferred stock, no par value; authorized \u2013 165.0 million shares; issued \u2013 none"
+    },
+    {
+     "cells": [
+      "17.0",
+      "17.0"
+     ],
+     "element": "us-gaap_CommonStockValue",
+     "label": "Common stock, $.01 par value; authorized \u2013 3.5 billion shares; issued \u2013 1,660.6 million shares"
+    },
+    {
+     "cells": [
+      "9,641.0",
+      "9,281.0"
+     ],
+     "element": "us-gaap_AdditionalPaidInCapital",
+     "label": "Additional paid-in capital"
+    },
+    {
+     "cells": [
+      "70,282.0",
+      "66,834.0"
+     ],
+     "element": "us-gaap_RetainedEarningsAccumulatedDeficit",
+     "label": "Retained earnings"
+    },
+    {
+     "cells": [
+      "(2,414.0)",
+      "(2,553.0)"
+     ],
+     "element": "us-gaap_AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+     "label": "Accumulated other comprehensive income (loss)"
+    },
+    {
+     "cells": [
+      "(79,316.0)",
+      "(77,375.0)"
+     ],
+     "element": "us-gaap_TreasuryStockValue",
+     "label": "Common stock in treasury, at cost; 950.0 and 945.4 million shares"
+    },
+    {
+     "cells": [
+      "(1,791.0)",
+      "(3,797.0)"
+     ],
+     "element": "us-gaap_StockholdersEquity",
+     "label": "Total shareholders' equity (deficit)"
+    },
+    {
+     "cells": [
+      "$ 59,515.0",
+      "$ 55,182.0"
+     ],
+     "element": "us-gaap_LiabilitiesAndStockholdersEquity",
+     "label": "Total liabilities and shareholders' equity (deficit)"
+    }
+   ]
+  },
+  "MCD 0000063908-26-000051 10-Q": {
+   "columns": [
+    "Mar. 31, 2026",
+    "Dec. 31, 2025"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities"
+    },
+    {
+     "cells": [
+      "1,091",
+      "1,149"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "707",
+      "694"
+     ],
+     "element": "us-gaap_OperatingLeaseLiabilityCurrent",
+     "label": "Lease liability"
+    },
+    {
+     "cells": [
+      "391",
+      "250"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesCurrent",
+     "label": "Income taxes"
+    },
+    {
+     "cells": [
+      "253",
+      "247"
+     ],
+     "element": "us-gaap_AccrualForTaxesOtherThanIncomeTaxesCurrent",
+     "label": "Other taxes"
+    },
+    {
+     "cells": [
+      "448",
+      "533"
+     ],
+     "element": "us-gaap_InterestPayableCurrent",
+     "label": "Accrued interest"
+    },
+    {
+     "cells": [
+      "1,257",
+      "1,488"
+     ],
+     "element": "mcd_AccruedExpensesAndOtherCurrentLiabilities",
+     "label": "Accrued payroll and other liabilities"
+    },
+    {
+     "cells": [
+      "4,146",
+      "4,361"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "40,105",
+      "39,973"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Long-term debt"
+    },
+    {
+     "cells": [
+      "14,069",
+      "14,147"
+     ],
+     "element": "us-gaap_OperatingLeaseLiabilityNoncurrent",
+     "label": "Long-term lease liability"
+    },
+    {
+     "cells": [
+      "151",
+      "139"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesNoncurrent",
+     "label": "Long-term income taxes"
+    },
+    {
+     "cells": [
+      "946",
+      "945"
+     ],
+     "element": "us-gaap_DeferredRevenueNoncurrent",
+     "label": "Deferred revenues - initial franchise fees"
+    },
+    {
+     "cells": [
+      "686",
+      "704"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other long-term liabilities"
+    },
+    {
+     "cells": [
+      "1,220",
+      "1,038"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred income taxes"
+    },
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_StockholdersEquityAbstract",
+     "label": "Shareholders' equity (deficit)"
+    },
+    {
+     "cells": [
+      "0",
+      "0"
+     ],
+     "element": "us-gaap_PreferredStockValue",
+     "label": "Preferred stock, no par value; authorized\u2014165.0 million shares; issued\u2014none"
+    },
+    {
+     "cells": [
+      "17",
+      "17"
+     ],
+     "element": "us-gaap_CommonStockValue",
+     "label": "Common stock, $0.01 par value; authorized\u20143.5 billion shares; issued\u20141,660.6 million shares"
+    },
+    {
+     "cells": [
+      "9,792",
+      "9,641"
+     ],
+     "element": "us-gaap_AdditionalPaidInCapital",
+     "label": "Additional paid-in capital"
+    },
+    {
+     "cells": [
+      "70,942",
+      "70,282"
+     ],
+     "element": "us-gaap_RetainedEarningsAccumulatedDeficit",
+     "label": "Retained earnings"
+    },
+    {
+     "cells": [
+      "(2,363)",
+      "(2,414)"
+     ],
+     "element": "us-gaap_AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+     "label": "Accumulated other comprehensive income (loss)"
+    },
+    {
+     "cells": [
+      "(79,673)",
+      "(79,316)"
+     ],
+     "element": "us-gaap_TreasuryStockValue",
+     "label": "Common stock in treasury, at cost; 950.2 and 950.0 million shares"
+    },
+    {
+     "cells": [
+      "(1,286)",
+      "(1,791)"
+     ],
+     "element": "us-gaap_StockholdersEquity",
+     "label": "Total shareholders' equity (deficit)"
+    },
+    {
+     "cells": [
+      "$ 60,037",
+      "$ 59,515"
+     ],
+     "element": "us-gaap_LiabilitiesAndStockholdersEquity",
+     "label": "Total liabilities and shareholders' equity (deficit)"
+    }
+   ]
+  },
+  "MRK 0000310158-26-000063 10-K": {
+   "columns": [
+    "Dec. 31, 2025",
+    "Dec. 31, 2024"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current Liabilities"
+    },
+    {
+     "cells": [
+      "2,589",
+      "2,649"
+     ],
+     "element": "us-gaap_DebtCurrent",
+     "label": "Loans payable and current portion of long-term debt"
+    },
+    {
+     "cells": [
+      "4,404",
+      "4,079"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Trade accounts payable"
+    },
+    {
+     "cells": [
+      "14,468",
+      "15,694"
+     ],
+     "element": "us-gaap_OtherLiabilitiesCurrent",
+     "label": "Accrued and other current liabilities"
+    },
+    {
+     "cells": [
+      "4,726",
+      "3,914"
+     ],
+     "element": "us-gaap_AccruedIncomeTaxesCurrent",
+     "label": "Income taxes payable"
+    },
+    {
+     "cells": [
+      "2,140",
+      "2,084"
+     ],
+     "element": "us-gaap_DividendsPayableCurrent",
+     "label": "Dividends payable"
+    },
+    {
+     "cells": [
+      "28,327",
+      "28,420"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "46,750",
+      "34,462"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Long-Term Debt"
+    },
+    {
+     "cells": [
+      "1,439",
+      "1,387"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred Income Taxes"
+    },
+    {
+     "cells": [
+      "7,688",
+      "6,465"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other Noncurrent Liabilities"
+    },
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_StockholdersEquityAbstract",
+     "label": "Merck & Co., Inc. Stockholders\u2019 Equity"
+    },
+    {
+     "cells": [
+      "1,788",
+      "1,788"
+     ],
+     "element": "us-gaap_CommonStockValue",
+     "label": "Common stock, $0.50 par value Authorized - 6,500,000,000 shares Issued - 3,577,103,522 shares in 2025 and 2024"
+    },
+    {
+     "cells": [
+      "45,029",
+      "44,704"
+     ],
+     "element": "us-gaap_AdditionalPaidInCapitalCommonStock",
+     "label": "Other paid-in capital"
+    },
+    {
+     "cells": [
+      "73,075",
+      "63,069"
+     ],
+     "element": "us-gaap_RetainedEarningsAccumulatedDeficit",
+     "label": "Retained earnings"
+    },
+    {
+     "cells": [
+      "(4,287)",
+      "(4,945)"
+     ],
+     "element": "us-gaap_AccumulatedOtherComprehensiveIncomeLossNetOfTax",
+     "label": "Accumulated other comprehensive loss"
+    },
+    {
+     "cells": [
+      "115,605",
+      "104,616"
+     ],
+     "element": "us-gaap_StockholdersEquityBeforeTreasuryStock",
+     "label": "Stockholders' equity before deduction for treasury stock"
+    },
+    {
+     "cells": [
+      "62,999",
+      "58,303"
+     ],
+     "element": "us-gaap_TreasuryStockCommonValue",
+     "label": "Less treasury stock, at cost: 1,102,476,756 shares in 2025 and 1,049,466,187 shares in 2024"
+    },
+    {
+     "cells": [
+      "52,606",
+      "46,313"
+     ],
+     "element": "us-gaap_StockholdersEquity",
+     "label": "Total Merck & Co., Inc. stockholders\u2019 equity"
+    },
+    {
+     "cells": [
+      "56",
+      "59"
+     ],
+     "element": "us-gaap_MinorityInterest",
+     "label": "Noncontrolling Interests"
+    },
+    {
+     "cells": [
+      "52,662",
+      "46,372"
+     ],
+     "element": "us-gaap_StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
+     "label": "Total equity"
+    },
+    {
+     "cells": [
+      "$ 136,866",
+      "$ 117,106"
+     ],
+     "element": "us-gaap_LiabilitiesAndStockholdersEquity",
+     "label": "Total Liabilities and Equity"
+    }
+   ]
+  },
+  "SMG 0000825542-25-000022 10-K": {
+   "columns": [
+    "Sep. 30, 2025",
+    "Sep. 30, 2024"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities:"
+    },
+    {
+     "cells": [
+      "57.2",
+      "52.6"
+     ],
+     "element": "us-gaap_LongTermDebtCurrent",
+     "label": "Current portion of debt"
+    },
+    {
+     "cells": [
+      "229.2",
+      "254.7"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "453.3",
+      "443.0"
+     ],
+     "element": "us-gaap_OtherLiabilitiesCurrent",
+     "label": "Other current liabilities"
+    },
+    {
+     "cells": [
+      "739.7",
+      "750.3"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "2,049.2",
+      "2,174.2"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Long-term debt"
+    },
+    {
+     "cells": [
+      "310.6",
+      "338.0"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "3,099.5",
+      "3,262.5"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  },
+  "SMG 0000825542-26-000008 10-Q": {
+   "columns": [
+    "3 Months Ended / Dec. 27, 2025",
+    "3 Months Ended / Dec. 28, 2024",
+    "12 Months Ended / Sep. 30, 2025"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities:"
+    },
+    {
+     "cells": [
+      "278.3",
+      "54.6",
+      "57.2"
+     ],
+     "element": "us-gaap_LongTermDebtCurrent",
+     "label": "Current portion of debt"
+    },
+    {
+     "cells": [
+      "283.9",
+      "284.4",
+      "221.4"
+     ],
+     "element": "us-gaap_AccountsPayableCurrent",
+     "label": "Accounts payable"
+    },
+    {
+     "cells": [
+      "31.7",
+      "49.3",
+      "24.3"
+     ],
+     "element": "us-gaap_LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationCurrent",
+     "label": "Current liabilities held for sale"
+    },
+    {
+     "cells": [
+      "338.5",
+      "295.5",
+      "436.8"
+     ],
+     "element": "us-gaap_OtherLiabilitiesCurrent",
+     "label": "Other current liabilities"
+    },
+    {
+     "cells": [
+      "932.4",
+      "683.8",
+      "739.7"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "2,250.2",
+      "2,636.9",
+      "2,049.2"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Long-term debt"
+    },
+    {
+     "cells": [
+      "0.0",
+      "5.1",
+      "9.6"
+     ],
+     "element": "us-gaap_LiabilitiesOfDisposalGroupIncludingDiscontinuedOperationNoncurrent",
+     "label": "Noncurrent liabilities held for sale"
+    },
+    {
+     "cells": [
+      "352.0",
+      "323.9",
+      "301.0"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "3,534.6",
+      "3,649.7",
+      "3,099.5"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  },
+  "TRV 0000086312-26-000065 10-K": {
+   "columns": [
+    "Dec. 31, 2025",
+    "Dec. 31, 2024"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesAbstract",
+     "label": "Liabilities"
+    },
+    {
+     "cells": [
+      "65,737",
+      "64,093"
+     ],
+     "element": "us-gaap_LiabilityForClaimsAndClaimsAdjustmentExpense",
+     "label": "Claims and claim adjustment expense reserves"
+    },
+    {
+     "cells": [
+      "22,431",
+      "22,289"
+     ],
+     "element": "us-gaap_UnearnedPremiums",
+     "label": "Unearned premium reserves"
+    },
+    {
+     "cells": [
+      "3,026",
+      "3,189"
+     ],
+     "element": "trv_ContractholderPayables",
+     "label": "Contractholder payables"
+    },
+    {
+     "cells": [
+      "529",
+      "550"
+     ],
+     "element": "us-gaap_CededPremiumsPayable",
+     "label": "Payables for reinsurance premiums"
+    },
+    {
+     "cells": [
+      "9,267",
+      "8,033"
+     ],
+     "element": "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+     "label": "Debt"
+    },
+    {
+     "cells": [
+      "7,282",
+      "7,171"
+     ],
+     "element": "us-gaap_OtherLiabilities",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "2,542",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesOfDisposalGroupIncludingDiscontinuedOperation",
+     "label": "Liabilities held for sale"
+    },
+    {
+     "cells": [
+      "110,814",
+      "105,325"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  },
+  "UNH 0000731766-22-000008 10-K": {
+   "columns": [
+    "Dec. 31, 2021",
+    "Dec. 31, 2020"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities:"
+    },
+    {
+     "cells": [
+      "24,483",
+      "21,872"
+     ],
+     "element": "us-gaap_LiabilityForClaimsAndClaimsAdjustmentExpense",
+     "label": "Medical costs payable"
+    },
+    {
+     "cells": [
+      "24,643",
+      "22,495"
+     ],
+     "element": "us-gaap_AccountsPayableAndAccruedLiabilitiesCurrent",
+     "label": "Accounts payable and accrued liabilities"
+    },
+    {
+     "cells": [
+      "3,620",
+      "4,819"
+     ],
+     "element": "us-gaap_LongTermDebtCurrent",
+     "label": "Short-term borrowings and current maturities of long-term debt"
+    },
+    {
+     "cells": [
+      "2,571",
+      "2,842"
+     ],
+     "element": "us-gaap_DeferredRevenueCurrent",
+     "label": "Unearned revenues"
+    },
+    {
+     "cells": [
+      "22,975",
+      "20,392"
+     ],
+     "element": "us-gaap_OtherLiabilitiesCurrent",
+     "label": "Other current liabilities"
+    },
+    {
+     "cells": [
+      "78,292",
+      "72,420"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "42,383",
+      "38,648"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Long-term debt, less current maturities"
+    },
+    {
+     "cells": [
+      "3,265",
+      "3,367"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred Income Taxes"
+    },
+    {
+     "cells": [
+      "11,787",
+      "12,315"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "135,727",
+      "126,750"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  },
+  "UNH 0000731766-22-000019 10-Q": {
+   "columns": [
+    "Mar. 31, 2022",
+    "Dec. 31, 2021"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities:"
+    },
+    {
+     "cells": [
+      "28,676",
+      "24,483"
+     ],
+     "element": "us-gaap_LiabilityForClaimsAndClaimsAdjustmentExpense",
+     "label": "Medical costs payable"
+    },
+    {
+     "cells": [
+      "25,058",
+      "24,643"
+     ],
+     "element": "us-gaap_AccountsPayableAndAccruedLiabilitiesCurrent",
+     "label": "Accounts payable and accrued liabilities"
+    },
+    {
+     "cells": [
+      "6,697",
+      "3,620"
+     ],
+     "element": "us-gaap_DebtCurrent",
+     "label": "Short-term borrowings and current maturities of long-term debt"
+    },
+    {
+     "cells": [
+      "2,675",
+      "2,571"
+     ],
+     "element": "us-gaap_DeferredRevenueCurrent",
+     "label": "Unearned revenues"
+    },
+    {
+     "cells": [
+      "25,064",
+      "22,975"
+     ],
+     "element": "us-gaap_OtherLiabilitiesCurrent",
+     "label": "Other current liabilities"
+    },
+    {
+     "cells": [
+      "88,170",
+      "78,292"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "40,796",
+      "42,383"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Long-term debt, less current maturities"
+    },
+    {
+     "cells": [
+      "2,954",
+      "3,265"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred income taxes"
+    },
+    {
+     "cells": [
+      "11,671",
+      "11,787"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "143,591",
+      "135,727"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  },
+  "UNH 0000731766-26-000062 10-K": {
+   "columns": [
+    "Dec. 31, 2025",
+    "Dec. 31, 2024"
+   ],
+   "liabilities_section": [
+    {
+     "cells": [
+      "",
+      ""
+     ],
+     "element": "us-gaap_LiabilitiesCurrentAbstract",
+     "label": "Current liabilities:"
+    },
+    {
+     "cells": [
+      "39,337",
+      "34,224"
+     ],
+     "element": "us-gaap_LiabilityForClaimsAndClaimsAdjustmentExpense",
+     "label": "Medical costs payable"
+    },
+    {
+     "cells": [
+      "38,032",
+      "34,337"
+     ],
+     "element": "us-gaap_AccountsPayableAndAccruedLiabilitiesCurrent",
+     "label": "Accounts payable and accrued liabilities"
+    },
+    {
+     "cells": [
+      "6,069",
+      "4,545"
+     ],
+     "element": "us-gaap_DebtCurrent",
+     "label": "Short-term borrowings and current maturities of long-term debt"
+    },
+    {
+     "cells": [
+      "3,413",
+      "3,317"
+     ],
+     "element": "us-gaap_DeferredRevenueCurrent",
+     "label": "Unearned revenues"
+    },
+    {
+     "cells": [
+      "28,046",
+      "27,346"
+     ],
+     "element": "us-gaap_OtherLiabilitiesCurrent",
+     "label": "Other current liabilities"
+    },
+    {
+     "cells": [
+      "114,897",
+      "103,769"
+     ],
+     "element": "us-gaap_LiabilitiesCurrent",
+     "label": "Total current liabilities"
+    },
+    {
+     "cells": [
+      "72,320",
+      "72,359"
+     ],
+     "element": "us-gaap_LongTermDebtNoncurrent",
+     "label": "Long-term debt, less current maturities"
+    },
+    {
+     "cells": [
+      "2,421",
+      "3,620"
+     ],
+     "element": "us-gaap_DeferredIncomeTaxLiabilitiesNet",
+     "label": "Deferred income taxes"
+    },
+    {
+     "cells": [
+      "18,245",
+      "15,939"
+     ],
+     "element": "us-gaap_OtherLiabilitiesNoncurrent",
+     "label": "Other liabilities"
+    },
+    {
+     "cells": [
+      "207,883",
+      "195,687"
+     ],
+     "element": "us-gaap_Liabilities",
+     "label": "Total liabilities"
+    }
+   ]
+  }
+ },
+ "baseline_inventory_sha256": "4c822802cfd6c69731e5da8920ba930ea38931257fb2c67a2b240d96bb16149e",
+ "coverage_reach_of_uncaptured_face_line_concepts": {
+  "AAPL": {
+   "rows": [
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-09-25",
+     "as_of": "2022-04-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-21-000105",
+       "0000320193-22-000007"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-09-25",
+     "as_of": "2022-07-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-21-000105",
+       "0000320193-22-000007",
+       "0000320193-22-000059"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-09-25",
+     "as_of": "2022-10-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-21-000105",
+       "0000320193-22-000007",
+       "0000320193-22-000059",
+       "0000320193-22-000070"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-09-24",
+     "as_of": "2023-01-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-22-000108"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-09-24",
+     "as_of": "2023-04-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-22-000108",
+       "0000320193-23-000006"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-09-24",
+     "as_of": "2023-07-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-22-000108",
+       "0000320193-23-000006",
+       "0000320193-23-000064"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-09-24",
+     "as_of": "2023-10-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-22-000108",
+       "0000320193-23-000006",
+       "0000320193-23-000064",
+       "0000320193-23-000077"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-09-30",
+     "as_of": "2024-01-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-23-000106"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-09-30",
+     "as_of": "2024-04-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-23-000106",
+       "0000320193-24-000006"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-09-30",
+     "as_of": "2024-07-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-23-000106",
+       "0000320193-24-000006",
+       "0000320193-24-000069"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-09-30",
+     "as_of": "2024-10-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-23-000106",
+       "0000320193-24-000006",
+       "0000320193-24-000069",
+       "0000320193-24-000081"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-09-28",
+     "as_of": "2025-01-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-24-000123"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-09-28",
+     "as_of": "2025-04-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-24-000123",
+       "0000320193-25-000008"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-09-28",
+     "as_of": "2025-07-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-24-000123",
+       "0000320193-25-000008",
+       "0000320193-25-000057"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-09-28",
+     "as_of": "2025-10-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-24-000123",
+       "0000320193-25-000008",
+       "0000320193-25-000057",
+       "0000320193-25-000073"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-09-27",
+     "as_of": "2026-01-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-25-000079"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-09-27",
+     "as_of": "2026-04-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-25-000079",
+       "0000320193-26-000006"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-09-27",
+     "as_of": "2026-07-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-25-000079",
+       "0000320193-26-000006",
+       "0000320193-26-000013"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-09-27",
+     "as_of": "2026-10-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000320193-25-000079",
+       "0000320193-26-000006",
+       "0000320193-26-000013",
+       "0000320193-26-000020"
+      ]
+     }
+    }
+   ],
+   "rows_with_all_face_line_concepts_at_anchor": 19
+  },
+  "DOW": {
+   "rows": [
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-04-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-22-000011"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-22-000011"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-22-000011"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-07-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-22-000011",
+       "0001751788-22-000104"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-22-000011",
+       "0001751788-22-000104"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-22-000011",
+       "0001751788-22-000104"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-10-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-22-000011",
+       "0001751788-22-000104",
+       "0001751788-22-000123"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-22-000011",
+       "0001751788-22-000104",
+       "0001751788-22-000123"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-22-000011",
+       "0001751788-22-000104",
+       "0001751788-22-000123"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2023-01-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-22-000011",
+       "0001751788-22-000104",
+       "0001751788-22-000123",
+       "0001751788-22-000131"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-22-000011",
+       "0001751788-22-000104",
+       "0001751788-22-000123",
+       "0001751788-22-000131"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-22-000011",
+       "0001751788-22-000104",
+       "0001751788-22-000123",
+       "0001751788-22-000131"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-04-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-23-000014"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-23-000014"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-23-000014"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-07-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-23-000014",
+       "0001751788-23-000116"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-23-000014",
+       "0001751788-23-000116"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-23-000014",
+       "0001751788-23-000116"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-10-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-23-000014",
+       "0001751788-23-000116",
+       "0001751788-23-000128"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-23-000014",
+       "0001751788-23-000116",
+       "0001751788-23-000128"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-23-000014",
+       "0001751788-23-000116",
+       "0001751788-23-000128"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2024-01-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-23-000014",
+       "0001751788-23-000116",
+       "0001751788-23-000128",
+       "0001751788-23-000140"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-23-000014",
+       "0001751788-23-000116",
+       "0001751788-23-000128",
+       "0001751788-23-000140"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-23-000014",
+       "0001751788-23-000116",
+       "0001751788-23-000128",
+       "0001751788-23-000140"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-04-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-24-000010"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-24-000010"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-24-000010"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-07-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-24-000010",
+       "0001751788-24-000129"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-24-000010",
+       "0001751788-24-000129"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-24-000010",
+       "0001751788-24-000129"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-10-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-24-000010",
+       "0001751788-24-000129",
+       "0001751788-24-000138"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-24-000010",
+       "0001751788-24-000129",
+       "0001751788-24-000138"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-24-000010",
+       "0001751788-24-000129",
+       "0001751788-24-000138"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2025-01-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-24-000010",
+       "0001751788-24-000129",
+       "0001751788-24-000138",
+       "0001751788-24-000150"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-24-000010",
+       "0001751788-24-000129",
+       "0001751788-24-000138",
+       "0001751788-24-000150"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-24-000010",
+       "0001751788-24-000129",
+       "0001751788-24-000138",
+       "0001751788-24-000150"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-04-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-25-000012"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-25-000012"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-25-000012"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-07-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-25-000012",
+       "0001751788-25-000129"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-25-000012",
+       "0001751788-25-000129"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-25-000012",
+       "0001751788-25-000129"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-10-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-25-000012",
+       "0001751788-25-000129",
+       "0001751788-25-000145"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-25-000012",
+       "0001751788-25-000129",
+       "0001751788-25-000145"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-25-000012",
+       "0001751788-25-000129",
+       "0001751788-25-000145"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2026-01-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-25-000012",
+       "0001751788-25-000129",
+       "0001751788-25-000145",
+       "0001751788-25-000156"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-25-000012",
+       "0001751788-25-000129",
+       "0001751788-25-000145",
+       "0001751788-25-000156"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-25-000012",
+       "0001751788-25-000129",
+       "0001751788-25-000145",
+       "0001751788-25-000156"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-04-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-26-000018"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-26-000018"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-26-000018"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-07-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-26-000018",
+       "0001751788-26-000134"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-26-000018",
+       "0001751788-26-000134"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-26-000018",
+       "0001751788-26-000134"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-10-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001751788-26-000018",
+       "0001751788-26-000134"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001751788-26-000018",
+       "0001751788-26-000134"
+      ],
+      "us-gaap:ShortTermBankLoansAndNotesPayable": [
+       "0001751788-26-000018",
+       "0001751788-26-000134"
+      ]
+     }
+    }
+   ],
+   "rows_with_all_face_line_concepts_at_anchor": 19
+  },
+  "HD": {
+   "rows": [
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-01-30",
+     "as_of": "2022-04-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-22-000070"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-22-000070"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-22-000070"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-01-30",
+     "as_of": "2022-07-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-22-000070",
+       "0000354950-22-000158"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-22-000070",
+       "0000354950-22-000158"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-22-000070",
+       "0000354950-22-000158"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-01-30",
+     "as_of": "2022-10-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-22-000070",
+       "0000354950-22-000158",
+       "0000354950-22-000193"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-22-000070",
+       "0000354950-22-000158",
+       "0000354950-22-000193"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-22-000070",
+       "0000354950-22-000158",
+       "0000354950-22-000193"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-01-30",
+     "as_of": "2023-01-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-22-000070",
+       "0000354950-22-000158",
+       "0000354950-22-000193",
+       "0000354950-22-000239"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-22-000070",
+       "0000354950-22-000158",
+       "0000354950-22-000193",
+       "0000354950-22-000239"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-22-000070",
+       "0000354950-22-000158",
+       "0000354950-22-000193",
+       "0000354950-22-000239"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-01-29",
+     "as_of": "2023-04-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-23-000059"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-23-000059"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-23-000059"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-01-29",
+     "as_of": "2023-07-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-23-000059",
+       "0000354950-23-000144"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-23-000059",
+       "0000354950-23-000144"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-23-000059",
+       "0000354950-23-000144"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-01-29",
+     "as_of": "2023-10-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-23-000059",
+       "0000354950-23-000144",
+       "0000354950-23-000185"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-23-000059",
+       "0000354950-23-000144",
+       "0000354950-23-000185"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-23-000059",
+       "0000354950-23-000144",
+       "0000354950-23-000185"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-01-29",
+     "as_of": "2024-01-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-23-000059",
+       "0000354950-23-000144",
+       "0000354950-23-000185",
+       "0000354950-23-000240"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-23-000059",
+       "0000354950-23-000144",
+       "0000354950-23-000185",
+       "0000354950-23-000240"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-23-000059",
+       "0000354950-23-000144",
+       "0000354950-23-000185",
+       "0000354950-23-000240"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-01-28",
+     "as_of": "2024-04-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-24-000062"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-24-000062"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-24-000062"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-01-28",
+     "as_of": "2024-07-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-24-000062",
+       "0000354950-24-000152"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-24-000062",
+       "0000354950-24-000152"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-24-000062",
+       "0000354950-24-000152"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-01-28",
+     "as_of": "2024-10-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-24-000062",
+       "0000354950-24-000152",
+       "0000354950-24-000201"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-24-000062",
+       "0000354950-24-000152",
+       "0000354950-24-000201"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-24-000062",
+       "0000354950-24-000152",
+       "0000354950-24-000201"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-01-28",
+     "as_of": "2025-01-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-24-000062",
+       "0000354950-24-000152",
+       "0000354950-24-000201",
+       "0000354950-24-000240"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-24-000062",
+       "0000354950-24-000152",
+       "0000354950-24-000201",
+       "0000354950-24-000240"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-24-000062",
+       "0000354950-24-000152",
+       "0000354950-24-000201",
+       "0000354950-24-000240"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-02-02",
+     "as_of": "2025-04-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-25-000085"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-25-000085"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-25-000085"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-02-02",
+     "as_of": "2025-07-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-25-000085",
+       "0000354950-25-000165"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-25-000085",
+       "0000354950-25-000165"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-25-000085",
+       "0000354950-25-000165"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-02-02",
+     "as_of": "2025-10-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-25-000085",
+       "0000354950-25-000165",
+       "0000354950-25-000217"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-25-000085",
+       "0000354950-25-000165",
+       "0000354950-25-000217"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-25-000085",
+       "0000354950-25-000165",
+       "0000354950-25-000217"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-02-02",
+     "as_of": "2026-01-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0000354950-25-000085",
+       "0000354950-25-000165",
+       "0000354950-25-000217",
+       "0001628280-25-053868"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000354950-25-000085",
+       "0000354950-25-000165",
+       "0000354950-25-000217",
+       "0001628280-25-053868"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000354950-25-000085",
+       "0000354950-25-000165",
+       "0000354950-25-000217",
+       "0001628280-25-053868"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2026-02-01",
+     "as_of": "2026-04-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0001628280-26-019436"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001628280-26-019436"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001628280-26-019436"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2026-02-01",
+     "as_of": "2026-07-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0001628280-26-019436",
+       "0001628280-26-038247"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001628280-26-019436",
+       "0001628280-26-038247"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001628280-26-019436",
+       "0001628280-26-038247"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2026-02-01",
+     "as_of": "2026-10-01",
+     "visible_accessions": {
+      "us-gaap:CommercialPaper": [
+       "0001628280-26-019436",
+       "0001628280-26-038247",
+       "0001628280-26-058715"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0001628280-26-019436",
+       "0001628280-26-038247",
+       "0001628280-26-058715"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0001628280-26-019436",
+       "0001628280-26-038247",
+       "0001628280-26-058715"
+      ]
+     }
+    }
+   ],
+   "rows_with_all_face_line_concepts_at_anchor": 19
+  },
+  "HON": {
+   "rows": [
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-04-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-22-000018"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-22-000018"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-07-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-22-000018",
+       "0000773840-22-000037"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-22-000018",
+       "0000773840-22-000037"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-10-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-22-000018",
+       "0000773840-22-000037",
+       "0000773840-22-000054"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-22-000018",
+       "0000773840-22-000037",
+       "0000773840-22-000054"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2023-01-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-22-000018",
+       "0000773840-22-000037",
+       "0000773840-22-000054",
+       "0000773840-22-000071"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-22-000018",
+       "0000773840-22-000037",
+       "0000773840-22-000054",
+       "0000773840-22-000071"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-04-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-23-000013"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-23-000013"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-07-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-23-000013",
+       "0000773840-23-000038"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-23-000013",
+       "0000773840-23-000038"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-10-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-23-000013",
+       "0000773840-23-000038",
+       "0000773840-23-000073"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-23-000013",
+       "0000773840-23-000038",
+       "0000773840-23-000073"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2024-01-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-23-000013",
+       "0000773840-23-000038",
+       "0000773840-23-000073",
+       "0000773840-23-000085"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-23-000013",
+       "0000773840-23-000038",
+       "0000773840-23-000073",
+       "0000773840-23-000085"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-04-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-24-000014"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-24-000014"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-07-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-24-000014",
+       "0000773840-24-000051",
+       "0000773840-24-000054"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-24-000014",
+       "0000773840-24-000051",
+       "0000773840-24-000054"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-10-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-24-000014",
+       "0000773840-24-000051",
+       "0000773840-24-000054",
+       "0000773840-24-000082"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-24-000014",
+       "0000773840-24-000051",
+       "0000773840-24-000054",
+       "0000773840-24-000082"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2025-01-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-24-000014",
+       "0000773840-24-000051",
+       "0000773840-24-000054",
+       "0000773840-24-000082",
+       "0000773840-24-000099"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-24-000014",
+       "0000773840-24-000051",
+       "0000773840-24-000054",
+       "0000773840-24-000082",
+       "0000773840-24-000099"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-04-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-25-000010"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-25-000010"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-07-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-25-000010",
+       "0000773840-25-000037"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-25-000010",
+       "0000773840-25-000037"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-10-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-25-000010",
+       "0000773840-25-000037",
+       "0000773840-25-000064"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-25-000010",
+       "0000773840-25-000037",
+       "0000773840-25-000064"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2026-01-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-25-000010",
+       "0000773840-25-000037",
+       "0000773840-25-000064",
+       "0000773840-25-000105"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-25-000010",
+       "0000773840-25-000037",
+       "0000773840-25-000064",
+       "0000773840-25-000105"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-04-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-26-000013"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-26-000013"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-07-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-26-000013",
+       "0000773840-26-000057"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-26-000013",
+       "0000773840-26-000057"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-10-01",
+     "visible_accessions": {
+      "us-gaap:LongTermDebtAndCapitalLeaseObligations": [
+       "0000773840-26-000013",
+       "0000773840-26-000057",
+       "0000773840-26-000124"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent": [
+       "0000773840-26-000013",
+       "0000773840-26-000057",
+       "0000773840-26-000124"
+      ]
+     }
+    }
+   ],
+   "rows_with_all_face_line_concepts_at_anchor": 19
+  },
+  "JPM": {
+   "rows": [
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-04-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-22-000272"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-22-000272"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-07-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-22-000272",
+       "0000019617-22-000319"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-22-000272",
+       "0000019617-22-000319"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-10-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-22-000272",
+       "0000019617-22-000319",
+       "0000019617-22-000422"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-22-000272",
+       "0000019617-22-000319",
+       "0000019617-22-000422"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2023-01-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-22-000272",
+       "0000019617-22-000319",
+       "0000019617-22-000422",
+       "0000019617-22-000492"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-22-000272",
+       "0000019617-22-000319",
+       "0000019617-22-000422",
+       "0000019617-22-000492"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-04-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-23-000231"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-23-000231"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-07-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-23-000231",
+       "0000019617-23-000310"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-23-000231",
+       "0000019617-23-000310"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-10-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-23-000231",
+       "0000019617-23-000310",
+       "0000019617-23-000432"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-23-000231",
+       "0000019617-23-000310",
+       "0000019617-23-000432"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2024-01-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-23-000231",
+       "0000019617-23-000310",
+       "0000019617-23-000432",
+       "0000019617-23-000524"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-23-000231",
+       "0000019617-23-000310",
+       "0000019617-23-000432",
+       "0000019617-23-000524"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-04-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-24-000225"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-24-000225"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-07-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-24-000225",
+       "0000019617-24-000326"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-24-000225",
+       "0000019617-24-000326"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-10-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-24-000225",
+       "0000019617-24-000326",
+       "0000019617-24-000453"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-24-000225",
+       "0000019617-24-000326",
+       "0000019617-24-000453"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2025-01-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-24-000225",
+       "0000019617-24-000326",
+       "0000019617-24-000453",
+       "0000019617-24-000611"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-24-000225",
+       "0000019617-24-000326",
+       "0000019617-24-000453",
+       "0000019617-24-000611"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-04-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-25-000270"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-25-000270"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-07-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-25-000270",
+       "0000019617-25-000421"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-25-000270",
+       "0000019617-25-000421"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-10-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-25-000270",
+       "0000019617-25-000421",
+       "0000019617-25-000615"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-25-000270",
+       "0000019617-25-000421",
+       "0000019617-25-000615"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2026-01-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0000019617-25-000270",
+       "0000019617-25-000421",
+       "0000019617-25-000615",
+       "0001628280-25-048859"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0000019617-25-000270",
+       "0000019617-25-000421",
+       "0000019617-25-000615",
+       "0001628280-25-048859"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-04-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0001628280-26-008131"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0001628280-26-008131"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-07-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0001628280-26-008131",
+       "0001628280-26-029344"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0001628280-26-008131",
+       "0001628280-26-029344"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-10-01",
+     "visible_accessions": {
+      "us-gaap:CashAndDueFromBanks": [
+       "0001628280-26-008131",
+       "0001628280-26-029344",
+       "0001628280-26-054343"
+      ],
+      "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": [
+       "0001628280-26-008131",
+       "0001628280-26-029344",
+       "0001628280-26-054343"
+      ]
+     }
+    }
+   ],
+   "rows_with_all_face_line_concepts_at_anchor": 19
+  },
+  "TRV": {
+   "rows": [
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-04-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-22-000013"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-07-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-22-000013",
+       "0000086312-22-000029"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2022-10-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-22-000013",
+       "0000086312-22-000029",
+       "0000086312-22-000055"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2021-12-31",
+     "as_of": "2023-01-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-22-000013",
+       "0000086312-22-000029",
+       "0000086312-22-000055",
+       "0000086312-22-000065"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-04-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-23-000011"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-07-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-23-000011",
+       "0000086312-23-000037"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2023-10-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-23-000011",
+       "0000086312-23-000037",
+       "0000086312-23-000053"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2022-12-31",
+     "as_of": "2024-01-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-23-000011",
+       "0000086312-23-000037",
+       "0000086312-23-000053",
+       "0000086312-23-000063"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-04-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-24-000012"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-07-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-24-000012",
+       "0000086312-24-000032"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2024-10-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-24-000012",
+       "0000086312-24-000032",
+       "0000086312-24-000051"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2023-12-31",
+     "as_of": "2025-01-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-24-000012",
+       "0000086312-24-000032",
+       "0000086312-24-000051",
+       "0000086312-24-000059"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-04-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-25-000012"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-07-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-25-000012",
+       "0000086312-25-000029"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2025-10-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-25-000012",
+       "0000086312-25-000029",
+       "0000086312-25-000047"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2024-12-31",
+     "as_of": "2026-01-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-25-000012",
+       "0000086312-25-000029",
+       "0000086312-25-000047",
+       "0000086312-25-000069"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-04-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-26-000065"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-07-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-26-000065",
+       "0000086312-26-000111"
+      ]
+     }
+    },
+    {
+     "all_face_line_concepts_visible_at_anchor": true,
+     "anchor": "2025-12-31",
+     "as_of": "2026-10-01",
+     "visible_accessions": {
+      "us-gaap:Cash": [
+       "0000086312-26-000065",
+       "0000086312-26-000111",
+       "0000086312-26-000145"
+      ]
+     }
+    }
+   ],
+   "rows_with_all_face_line_concepts_at_anchor": 19
+  }
+ },
+ "fetch_manifest_sha256": "4aae91ab7de342f79df7e822056718e63f769e079b2eb0f577314cb8224e2c64",
+ "findings": {
+  "ND1": {
+   "change": "NORMALIZATION_RULE_CHANGE -> RFC (docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md)",
+   "class": "PRODUCTION_MAPPING_LIMITATION (approved S0b-5 rule R1 assumes the element's taxonomy scope)",
+   "evidence": [
+    "HON25-FN-COMB",
+    "HON25-BS-STB",
+    "HON25-BS-LTDC",
+    "HON25-BS-LTD",
+    "HON24-FN-COMB",
+    "HON24-BS-STB",
+    "UNH25-FN-TOTAL",
+    "UNH25-FN-OTHER",
+    "UNH25-BS-DC",
+    "UNH25-BS-LTDN",
+    "UNH21-FN-TOTAL",
+    "UNH21-FN-OTHER",
+    "UNH21-BS-LTDC",
+    "UNH21-BS-LTDN",
+    "UNH22Q-BS-DC",
+    "UNH22Q-BS-LTDN",
+    "MRK-FN-COMB",
+    "MRK-FN-COMB24",
+    "MRK-BS-DC",
+    "MRK-BS-LTDN",
+    "MRK-BS-DC24",
+    "MRK-BS-LTDN24",
+    "DEF-COMB"
+   ],
+   "evidence_status": "FILING_QUOTED (HON label; UNH note text). MRK: figures quoted; rounding is a HYPOTHESIS supported by both years",
+   "title": "Combined-total tag (production R1) measures a narrower scope than the balance-sheet debt lines, or a rounded figure"
+  },
+  "ND2": {
+   "change": "DEBT-DEFINITION DECISION (commercial paper, finance leases) + concept mapping -> owner decision / RFC",
+   "class": "LIMITED_SOURCE_COVERAGE + PRODUCTION_MAPPING_LIMITATION (commercial paper; lease-inclusive debt concepts)",
+   "evidence": [
+    "AAPL-BS-CP",
+    "AAPL-BS-LTDC",
+    "AAPL-BS-LTDN",
+    "HD-BS-CP",
+    "HD-BS-LTDC",
+    "HD-BS-LTD",
+    "HD-FN-LTD",
+    "HD-Q-CP",
+    "DOW-BS-NP",
+    "DOW-BS-LTDC",
+    "DOW-BS-LTD",
+    "HON23-BS-STB",
+    "HON23-BS-LTDC",
+    "HON23-BS-LTD",
+    "JPM-BS-STB",
+    "JPM-BS-LTD",
+    "DEF-LTD",
+    "DEF-LTDACLO",
+    "DEF-DC"
+   ],
+   "evidence_status": "FILING_QUOTED at the latest anchor (HON: FY2023); other anchors share the captured pattern",
+   "title": "Balance-sheet debt lines tagged with concepts production does not capture"
+  },
+  "ND3": {
+   "change": "NEW REPRESENTATION RULE needing evidence that the face has no other debt line -> RFC; companyconcept data cannot show absence of a line (presentation source needed)",
+   "class": "PRODUCTION_MAPPING_LIMITATION (no representation without a short-term member; a missing member is never zero)",
+   "evidence": [
+    "AMGN-BS-LTDC",
+    "AMGN-BS-LTDN",
+    "SMG-BS-LTDC",
+    "SMG-BS-LTDN",
+    "SMG-FN-TOTAL",
+    "SMG-FN-FL",
+    "SMG-FN-COSTS",
+    "SMG-FN-LTD",
+    "MCD-BS-LTDN",
+    "MCD-FN-TOTAL",
+    "MCD-FN-CP",
+    "MCD-FN-LTDC",
+    "MCD-FN-RECLASS"
+   ],
+   "evidence_status": "FILING_QUOTED at the latest anchor (face liabilities section recorded in full); other anchors share the captured pattern",
+   "title": "No separate short-term borrowing line: debt presented as current maturities + noncurrent (AMGN, SMG) or as one long-term line including reclassified short-term obligations (MCD)"
+  },
+  "ND4": {
+   "change": "NONE required for correctness; resolving needs a precision-aware source (decimals) and an overlap rule -> RFC",
+   "class": "TAG OVERLAP + PRECISION (production's refusal is correct fail-closed behaviour)",
+   "evidence": [
+    "JNJ-BS-STB",
+    "JNJ-BS-LTDN",
+    "JNJ-FN-LTD",
+    "JNJ-FN-LTDC",
+    "JNJ-FN-LTDN",
+    "JNJ-FN-DC",
+    "JNJ-FN-STB"
+   ],
+   "evidence_status": "FILING_QUOTED figures and labels; that 'Loans and notes payable' contains the 2,000 current portion is INFERRED from the quoted labels and sums (no explicit sentence retrieved)",
+   "title": "JNJ: short-term line already contains current maturities (R3 counts 2,000 twice); DebtCurrent is a narrative figure 5M from the face (R2)"
+  },
+  "ND5": {
+   "change": "OWNER SCOPE DECISION (whether net debt / the enterprise-basis reverse DCF applies to banks and insurers; K10) before any cash mapping",
+   "class": "PRODUCTION_MAPPING_LIMITATION (restricted-inclusive cash deliberately excluded) + MODEL APPLICABILITY (bank, insurer)",
+   "evidence": [
+    "TRV-BS-CASH",
+    "TRV-BS-DEBT",
+    "JPM-BS-CASH",
+    "JPM-BS-DEPB",
+    "JPM-BS-DEP",
+    "DEF-CASH"
+   ],
+   "evidence_status": "FILING_QUOTED",
+   "title": "Cash presented under a concept outside production's cash priority; financial institutions"
+  },
+  "RV1": {
+   "change": "OWNER DECISION on the revenue definition (D13 revenue concept families); not an equivalence and no preferred claim chosen",
+   "class": "DEFINITION (the REVENUE family maps two different line items to one metric)",
+   "evidence": [
+    "WMT-IS-NS",
+    "WMT-IS-OI",
+    "WMT-IS-TR"
+   ],
+   "evidence_status": "FILING_QUOTED",
+   "title": "WMT: 'Net sales' and 'Total revenues' are distinct face lines (Total = Net sales + Membership and other income)"
+  },
+  "RV2": {
+   "change": "OWNER DECISION (tax-inclusive revenue concept) -> RFC; not a timing defect",
+   "class": "LIMITED_SOURCE_COVERAGE (concept outside the approved revenue family)",
+   "evidence": [
+    "DOW-IS-NS"
+   ],
+   "evidence_status": "FILING_QUOTED",
+   "title": "DOW: FY2022 10-K tagged Net sales as RevenueFromContractWithCustomerIncludingAssessedTax (not captured); FY2022 revenue enters captured data only via the FY2023 10-K comparative (filed 2024-01-31)"
+  }
+ },
+ "label": "S0 data-blocker investigation, part C (filing evidence). Read-only. Filing passages and concept data are TODAY's retrieval (fetch_manifest.json), distinct from #24's capture; each passage is attributed to its accession and is never treated as available before that accession's #24 availability bound.",
+ "masked_blockers": {
+  "AAPL|diluted_shares:UNSUITABLE_BASIS masked by revenue:UNSUITABLE_BASIS": 4,
+  "AAPL|net_debt:MISSING masked by revenue:UNSUITABLE_BASIS": 4,
+  "DOW|net_debt:MISSING masked by revenue:INCOHERENT_SNAPSHOT": 4,
+  "HD|diluted_shares:UNSUITABLE_BASIS masked by revenue:UNSUITABLE_BASIS": 4,
+  "HD|net_debt:MISSING masked by revenue:UNSUITABLE_BASIS": 4
+ },
+ "quotes": {
+  "AAPL-BS-CP": {
+   "cell": "7,979",
+   "column": "Sep. 27, 2025",
+   "element": "us-gaap_CommercialPaper",
+   "label": "Commercial paper",
+   "spec": [
+    "ROW",
+    "0000320193-25-000079",
+    "R5.htm",
+    "us-gaap_CommercialPaper",
+    "Commercial paper",
+    "Sep. 27, 2025",
+    "7,979"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEETS - USD ($) shares in Thousands, $ in Millions",
+   "verified": true
+  },
+  "AAPL-BS-LTDC": {
+   "cell": "12,350",
+   "column": "Sep. 27, 2025",
+   "element": "us-gaap_LongTermDebtCurrent",
+   "label": "Term debt",
+   "spec": [
+    "ROW",
+    "0000320193-25-000079",
+    "R5.htm",
+    "us-gaap_LongTermDebtCurrent",
+    "Term debt",
+    "Sep. 27, 2025",
+    "12,350"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEETS - USD ($) shares in Thousands, $ in Millions",
+   "verified": true
+  },
+  "AAPL-BS-LTDN": {
+   "cell": "78,328",
+   "column": "Sep. 27, 2025",
+   "element": "us-gaap_LongTermDebtNoncurrent",
+   "label": "Term debt",
+   "spec": [
+    "ROW",
+    "0000320193-25-000079",
+    "R5.htm",
+    "us-gaap_LongTermDebtNoncurrent",
+    "Term debt",
+    "Sep. 27, 2025",
+    "78,328"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEETS - USD ($) shares in Thousands, $ in Millions",
+   "verified": true
+  },
+  "AMGN-BS-LTDC": {
+   "cell": "4,599",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebtCurrent",
+   "label": "Current portion of long-term debt",
+   "spec": [
+    "ROW",
+    "0000318154-26-000010",
+    "R5.htm",
+    "us-gaap_LongTermDebtCurrent",
+    "Current portion of long-term debt",
+    "Dec. 31, 2025",
+    "4,599"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEETS - USD ($) $ in Millions",
+   "verified": true
+  },
+  "AMGN-BS-LTDN": {
+   "cell": "50,005",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebtNoncurrent",
+   "label": "Long-term debt",
+   "spec": [
+    "ROW",
+    "0000318154-26-000010",
+    "R5.htm",
+    "us-gaap_LongTermDebtNoncurrent",
+    "Long-term debt",
+    "Dec. 31, 2025",
+    "50,005"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEETS - USD ($) $ in Millions",
+   "verified": true
+  },
+  "DEF-CASH": {
+   "definition": "Amount of currency on hand as well as demand deposits with banks or financial institutions. Includes other kinds of accounts that have the general characteristics of demand deposits. Excludes cash and cash equivalents within disposal group and discontinued operation.",
+   "element": "us-gaap_Cash",
+   "spec": [
+    "DEFINITION",
+    "0000086312-26-000065",
+    "R5.htm",
+    "us-gaap_Cash",
+    "Amount of currency on hand as well as demand deposits"
+   ],
+   "verified": true
+  },
+  "DEF-COMB": {
+   "definition": "Represents the aggregate of total long-term debt, including current maturities and short-term debt.",
+   "element": "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+   "spec": [
+    "DEFINITION",
+    "0000086312-26-000065",
+    "R5.htm",
+    "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+    "Represents the aggregate of total long-term debt, including current maturities and short-term debt."
+   ],
+   "verified": true
+  },
+  "DEF-DC": {
+   "definition": "Amount of debt and lease obligation, classified as current.",
+   "element": "us-gaap_DebtCurrent",
+   "spec": [
+    "DEFINITION",
+    "0000086312-26-000065",
+    "R89.htm",
+    "us-gaap_DebtCurrent",
+    "Amount of debt and lease obligation, classified as current."
+   ],
+   "verified": true
+  },
+  "DEF-LTD": {
+   "definition": "Amount, after deduction of unamortized premium (discount) and debt issuance cost, of long-term debt. Excludes lease obligation.",
+   "element": "us-gaap_LongTermDebt",
+   "spec": [
+    "DEFINITION",
+    "0000063908-26-000035",
+    "R72.htm",
+    "us-gaap_LongTermDebt",
+    "Excludes lease obligation."
+   ],
+   "verified": true
+  },
+  "DEF-LTDACLO": {
+   "definition": "Amount of long-term debt and lease obligation, classified as noncurrent.",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+   "spec": [
+    "DEFINITION",
+    "0000773840-24-000014",
+    "R78.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+    "Amount of long-term debt and lease obligation, classified as noncurrent."
+   ],
+   "verified": true
+  },
+  "DOW-BS-LTD": {
+   "cell": "17,849",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+   "label": "Long-Term Debt (variable interest entities restricted - 2025: $190; 2024: $\u2014)",
+   "spec": [
+    "ROW",
+    "0001751788-26-000018",
+    "R5.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+    "Long-Term Debt",
+    "Dec. 31, 2025",
+    "17,849"
+   ],
+   "statement": "Dow Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "DOW-BS-LTDC": {
+   "cell": "222",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+   "label": "Long-term debt due within one year",
+   "spec": [
+    "ROW",
+    "0001751788-26-000018",
+    "R5.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+    "Long-term debt due within one year",
+    "Dec. 31, 2025",
+    "222"
+   ],
+   "statement": "Dow Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "DOW-BS-NP": {
+   "cell": "90",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_ShortTermBankLoansAndNotesPayable",
+   "label": "Notes payable",
+   "spec": [
+    "ROW",
+    "0001751788-26-000018",
+    "R5.htm",
+    "us-gaap_ShortTermBankLoansAndNotesPayable",
+    "Notes payable",
+    "Dec. 31, 2025",
+    "90"
+   ],
+   "statement": "Dow Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "DOW-IS-NS": {
+   "cell": "$ 56,902",
+   "column": "12 Months Ended / Dec. 31, 2022",
+   "element": "us-gaap_RevenueFromContractWithCustomerIncludingAssessedTax",
+   "label": "Net sales",
+   "spec": [
+    "ROW",
+    "0001751788-23-000014",
+    "R3.htm",
+    "us-gaap_RevenueFromContractWithCustomerIncludingAssessedTax",
+    "Net sales",
+    "Dec. 31, 2022",
+    "$ 56,902"
+   ],
+   "statement": "Consolidated Statements of Income - USD ($) shares in Millions, $ in Millions",
+   "verified": true
+  },
+  "HD-BS-CP": {
+   "cell": "4,464",
+   "column": "Feb. 01, 2026",
+   "element": "us-gaap_CommercialPaper",
+   "label": "Short-term debt",
+   "spec": [
+    "ROW",
+    "0001628280-26-019436",
+    "R3.htm",
+    "us-gaap_CommercialPaper",
+    "Short-term debt",
+    "Feb. 01, 2026",
+    "4,464"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEETS - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HD-BS-LTD": {
+   "cell": "46,341",
+   "column": "Feb. 01, 2026",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+   "label": "Long-term debt, excluding current installments",
+   "spec": [
+    "ROW",
+    "0001628280-26-019436",
+    "R3.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+    "Long-term debt, excluding current installments",
+    "Feb. 01, 2026",
+    "46,341"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEETS - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HD-BS-LTDC": {
+   "cell": "4,967",
+   "column": "Feb. 01, 2026",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+   "label": "Current installments of long-term debt",
+   "spec": [
+    "ROW",
+    "0001628280-26-019436",
+    "R3.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+    "Current installments of long-term debt",
+    "Feb. 01, 2026",
+    "4,967"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEETS - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HD-FN-LTD": {
+   "cell": "$ 49,397",
+   "column": "Feb. 01, 2026 USD ($)",
+   "element": "us-gaap_LongTermDebt",
+   "label": "Total",
+   "spec": [
+    "ROW",
+    "0001628280-26-019436",
+    "R63.htm",
+    "us-gaap_LongTermDebt",
+    "Total",
+    "Feb. 01, 2026",
+    "$ 49,397"
+   ],
+   "statement": "DEBT AND DERIVATIVE INSTRUMENTS - Schedule of Maturities of Long-Term Debt (Details) $ in Millions",
+   "verified": true
+  },
+  "HD-Q-CP": {
+   "cell": "4,464",
+   "column": "Feb. 01, 2026",
+   "element": "us-gaap_CommercialPaper",
+   "label": "Short-term debt",
+   "spec": [
+    "ROW",
+    "0001628280-26-038247",
+    "R2.htm",
+    "us-gaap_CommercialPaper",
+    "Short-term debt",
+    "Feb. 01, 2026",
+    "4,464"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEETS - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HON23-BS-LTD": {
+   "cell": "16,562",
+   "column": "Dec. 31, 2023",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+   "label": "Long-term debt",
+   "spec": [
+    "ROW",
+    "0000773840-24-000014",
+    "R5.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+    "Long-term debt",
+    "Dec. 31, 2023",
+    "16,562"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEET - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HON23-BS-LTDC": {
+   "cell": "1,796",
+   "column": "Dec. 31, 2023",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+   "label": "Current maturities of long-term debt",
+   "spec": [
+    "ROW",
+    "0000773840-24-000014",
+    "R5.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+    "Current maturities of long-term debt",
+    "Dec. 31, 2023",
+    "1,796"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEET - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HON23-BS-STB": {
+   "cell": "2,085",
+   "column": "Dec. 31, 2023",
+   "element": "us-gaap_ShortTermBorrowings",
+   "label": "Commercial paper and other short-term borrowings",
+   "spec": [
+    "ROW",
+    "0000773840-24-000014",
+    "R5.htm",
+    "us-gaap_ShortTermBorrowings",
+    "Commercial paper and other short-term borrowings",
+    "Dec. 31, 2023",
+    "2,085"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEET - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HON24-BS-LTD": {
+   "cell": "25,479",
+   "column": "Dec. 31, 2024",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+   "label": "Long-term debt",
+   "spec": [
+    "ROW",
+    "0000773840-25-000010",
+    "R5.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+    "Long-term debt",
+    "Dec. 31, 2024",
+    "25,479"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEET - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HON24-BS-LTDC": {
+   "cell": "1,347",
+   "column": "Dec. 31, 2024",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+   "label": "Current maturities of long-term debt",
+   "spec": [
+    "ROW",
+    "0000773840-25-000010",
+    "R5.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+    "Current maturities of long-term debt",
+    "Dec. 31, 2024",
+    "1,347"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEET - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HON24-BS-STB": {
+   "cell": "4,273",
+   "column": "Dec. 31, 2024",
+   "element": "us-gaap_ShortTermBorrowings",
+   "label": "Commercial paper and other short-term borrowings",
+   "spec": [
+    "ROW",
+    "0000773840-25-000010",
+    "R5.htm",
+    "us-gaap_ShortTermBorrowings",
+    "Commercial paper and other short-term borrowings",
+    "Dec. 31, 2024",
+    "4,273"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEET - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HON24-FN-COMB": {
+   "cell": "26,826",
+   "column": "Dec. 31, 2024 USD ($)",
+   "element": "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+   "label": "Total Long-term debt and current related maturities",
+   "spec": [
+    "ROW",
+    "0000773840-25-000010",
+    "R89.htm",
+    "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+    "Total Long-term debt and current related maturities",
+    "Dec. 31, 2024",
+    "26,826"
+   ],
+   "statement": "LONG-TERM DEBT AND CREDIT AGREEMENTS - Schedule of Long-Term Debt and Credit Agreements (Details) \u20ac in Millions, $ in Millions",
+   "verified": true
+  },
+  "HON25-BS-LTD": {
+   "cell": "27,141",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+   "label": "Long-term debt",
+   "spec": [
+    "ROW",
+    "0000773840-26-000013",
+    "R5.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligations",
+    "Long-term debt",
+    "Dec. 31, 2025",
+    "27,141"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEET - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HON25-BS-LTDC": {
+   "cell": "1,546",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+   "label": "Current maturities of long-term debt",
+   "spec": [
+    "ROW",
+    "0000773840-26-000013",
+    "R5.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent",
+    "Current maturities of long-term debt",
+    "Dec. 31, 2025",
+    "1,546"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEET - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HON25-BS-STB": {
+   "cell": "5,893",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_ShortTermBorrowings",
+   "label": "Commercial paper and other short-term borrowings",
+   "spec": [
+    "ROW",
+    "0000773840-26-000013",
+    "R5.htm",
+    "us-gaap_ShortTermBorrowings",
+    "Commercial paper and other short-term borrowings",
+    "Dec. 31, 2025",
+    "5,893"
+   ],
+   "statement": "CONSOLIDATED BALANCE SHEET - USD ($) $ in Millions",
+   "verified": true
+  },
+  "HON25-FN-COMB": {
+   "cell": "28,687",
+   "column": "12 Months Ended / Dec. 31, 2025 USD ($)",
+   "element": "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+   "label": "Total Long-term debt and current related maturities",
+   "spec": [
+    "ROW",
+    "0000773840-26-000013",
+    "R93.htm",
+    "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+    "Total Long-term debt and current related maturities",
+    "Dec. 31, 2025",
+    "28,687"
+   ],
+   "statement": "DEBT AND CREDIT AGREEMENTS - Schedule of Long-Term Debt (Details) \u20ac in Millions, $ in Millions",
+   "verified": true
+  },
+  "JNJ-BS-LTDN": {
+   "cell": "39,438",
+   "column": "Dec. 28, 2025",
+   "element": "us-gaap_LongTermDebtNoncurrent",
+   "label": "Long-term debt",
+   "spec": [
+    "ROW",
+    "0000200406-26-000016",
+    "R3.htm",
+    "us-gaap_LongTermDebtNoncurrent",
+    "Long-term debt",
+    "Dec. 28, 2025",
+    "39,438"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "JNJ-BS-STB": {
+   "cell": "8,495",
+   "column": "Dec. 28, 2025",
+   "element": "us-gaap_ShortTermBorrowings",
+   "label": "Loans and notes payable",
+   "spec": [
+    "ROW",
+    "0000200406-26-000016",
+    "R3.htm",
+    "us-gaap_ShortTermBorrowings",
+    "Loans and notes payable",
+    "Dec. 28, 2025",
+    "8,495"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "JNJ-FN-DC": {
+   "cell": "$ 8,500",
+   "column": "12 Months Ended / Dec. 28, 2025",
+   "element": "us-gaap_DebtCurrent",
+   "label": "Short-term borrowings and the current portion of long-term debt",
+   "spec": [
+    "ROW",
+    "0000200406-26-000016",
+    "R75.htm",
+    "us-gaap_DebtCurrent",
+    "Short-term borrowings and the current portion of long-term debt",
+    "Dec. 28, 2025",
+    "$ 8,500"
+   ],
+   "statement": "Borrowings - Narrative (Details) - USD ($) $ in Millions",
+   "verified": true
+  },
+  "JNJ-FN-LTD": {
+   "cell": "$ 41,438",
+   "column": "12 Months Ended / Dec. 28, 2025 USD ($)",
+   "element": "us-gaap_LongTermDebt",
+   "label": "Long-term debt",
+   "spec": [
+    "ROW",
+    "0000200406-26-000016",
+    "R74.htm",
+    "us-gaap_LongTermDebt",
+    "Long-term debt",
+    "Dec. 28, 2025",
+    "$ 41,438"
+   ],
+   "statement": "Borrowings - Schedule of Long-term Debt Instruments (Details) \u20ac in Millions, $ in Millions",
+   "verified": true
+  },
+  "JNJ-FN-LTDC": {
+   "cell": "2,000",
+   "column": "12 Months Ended / Dec. 28, 2025 USD ($)",
+   "element": "us-gaap_LongTermDebtCurrent",
+   "label": "Less current portion",
+   "spec": [
+    "ROW",
+    "0000200406-26-000016",
+    "R74.htm",
+    "us-gaap_LongTermDebtCurrent",
+    "Less current portion",
+    "Dec. 28, 2025",
+    "2,000"
+   ],
+   "statement": "Borrowings - Schedule of Long-term Debt Instruments (Details) \u20ac in Millions, $ in Millions",
+   "verified": true
+  },
+  "JNJ-FN-LTDN": {
+   "cell": "39,438",
+   "column": "12 Months Ended / Dec. 28, 2025 USD ($)",
+   "element": "us-gaap_LongTermDebtNoncurrent",
+   "label": "Total long-term debt",
+   "spec": [
+    "ROW",
+    "0000200406-26-000016",
+    "R74.htm",
+    "us-gaap_LongTermDebtNoncurrent",
+    "Total long-term debt",
+    "Dec. 28, 2025",
+    "39,438"
+   ],
+   "statement": "Borrowings - Schedule of Long-term Debt Instruments (Details) \u20ac in Millions, $ in Millions",
+   "verified": true
+  },
+  "JNJ-FN-STB": {
+   "cell": "8,495",
+   "column": "12 Months Ended / Dec. 28, 2025",
+   "element": "us-gaap_ShortTermBorrowings",
+   "label": "Loans and notes payable",
+   "spec": [
+    "ROW",
+    "0000200406-26-000016",
+    "R75.htm",
+    "us-gaap_ShortTermBorrowings",
+    "Loans and notes payable",
+    "Dec. 28, 2025",
+    "8,495"
+   ],
+   "statement": "Borrowings - Narrative (Details) - USD ($) $ in Millions",
+   "verified": true
+  },
+  "JPM-BS-CASH": {
+   "cell": "$ 21,742",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_CashAndDueFromBanks",
+   "label": "Cash and due from banks",
+   "spec": [
+    "ROW",
+    "0001628280-26-008131",
+    "R5.htm",
+    "us-gaap_CashAndDueFromBanks",
+    "Cash and due from banks",
+    "Dec. 31, 2025",
+    "$ 21,742"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "JPM-BS-DEP": {
+   "cell": "2,559,320",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_Deposits",
+   "label": "Deposits (included $20,930 and $33,768 at fair value)",
+   "spec": [
+    "ROW",
+    "0001628280-26-008131",
+    "R5.htm",
+    "us-gaap_Deposits",
+    "Deposits",
+    "Dec. 31, 2025",
+    "2,559,320"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "JPM-BS-DEPB": {
+   "cell": "321,596",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_InterestBearingDepositsInBanks",
+   "label": "Deposits with banks",
+   "spec": [
+    "ROW",
+    "0001628280-26-008131",
+    "R5.htm",
+    "us-gaap_InterestBearingDepositsInBanks",
+    "Deposits with banks",
+    "Dec. 31, 2025",
+    "321,596"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "JPM-BS-LTD": {
+   "cell": "435,206",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
+   "label": "Long-term debt (included $134,559 and $100,780 at fair value)",
+   "spec": [
+    "ROW",
+    "0001628280-26-008131",
+    "R5.htm",
+    "us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
+    "Long-term debt",
+    "Dec. 31, 2025",
+    "435,206"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "JPM-BS-STB": {
+   "cell": "64,776",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_ShortTermBorrowings",
+   "label": "Short-term borrowings (included $32,460 and $26,521 at fair value)",
+   "spec": [
+    "ROW",
+    "0001628280-26-008131",
+    "R5.htm",
+    "us-gaap_ShortTermBorrowings",
+    "Short-term borrowings",
+    "Dec. 31, 2025",
+    "64,776"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "MCD-BS-LTDN": {
+   "cell": "39,973.0",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebtNoncurrent",
+   "label": "Long-term debt",
+   "spec": [
+    "ROW",
+    "0000063908-26-000035",
+    "R7.htm",
+    "us-gaap_LongTermDebtNoncurrent",
+    "Long-term debt",
+    "Dec. 31, 2025",
+    "39,973.0"
+   ],
+   "statement": "Consolidated Balance Sheet - USD ($) $ in Millions",
+   "verified": true
+  },
+  "MCD-FN-CP": {
+   "cell": "798",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_CommercialPaper",
+   "label": "Commercial Paper",
+   "spec": [
+    "ROW",
+    "0000063908-26-000035",
+    "R72.htm",
+    "us-gaap_CommercialPaper",
+    "Commercial Paper",
+    "Dec. 31, 2025",
+    "798"
+   ],
+   "statement": "Summary of Debt Obligations (Detail) - USD ($) $ in Millions",
+   "verified": true
+  },
+  "MCD-FN-LTDC": {
+   "cell": "725",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebtCurrent",
+   "label": "Current maturities of long term debt",
+   "spec": [
+    "ROW",
+    "0000063908-26-000035",
+    "R72.htm",
+    "us-gaap_LongTermDebtCurrent",
+    "Current maturities of long term debt",
+    "Dec. 31, 2025",
+    "725"
+   ],
+   "statement": "Summary of Debt Obligations (Detail) - USD ($) $ in Millions",
+   "verified": true
+  },
+  "MCD-FN-RECLASS": {
+   "cell": "$ 1,500",
+   "column": "Dec. 31, 2025 USD ($)",
+   "element": "mcd_ShortTermObligationsReclassificationToLongTermObligations",
+   "label": "Reclassification of short-term obligations to long-term obligations",
+   "spec": [
+    "ROW",
+    "0000063908-26-000035",
+    "R73.htm",
+    "mcd_ShortTermObligationsReclassificationToLongTermObligations",
+    "Reclassification of short-term obligations to long-term obligations",
+    "Dec. 31, 2025",
+    "$ 1,500"
+   ],
+   "statement": "Summary of Debt Obligations (Table Footnotes) (Detail) $ in Millions",
+   "verified": true
+  },
+  "MCD-FN-TOTAL": {
+   "cell": "39,973",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebt",
+   "label": "Total debt obligations",
+   "spec": [
+    "ROW",
+    "0000063908-26-000035",
+    "R72.htm",
+    "us-gaap_LongTermDebt",
+    "Total debt obligations",
+    "Dec. 31, 2025",
+    "39,973"
+   ],
+   "statement": "Summary of Debt Obligations (Detail) - USD ($) $ in Millions",
+   "verified": true
+  },
+  "MRK-BS-DC": {
+   "cell": "2,589",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_DebtCurrent",
+   "label": "Loans payable and current portion of long-term debt",
+   "spec": [
+    "ROW",
+    "0000310158-26-000063",
+    "R5.htm",
+    "us-gaap_DebtCurrent",
+    "Loans payable and current portion of long-term debt",
+    "Dec. 31, 2025",
+    "2,589"
+   ],
+   "statement": "Consolidated Balance Sheet - USD ($) $ in Millions",
+   "verified": true
+  },
+  "MRK-BS-DC24": {
+   "cell": "2,649",
+   "column": "Dec. 31, 2024",
+   "element": "us-gaap_DebtCurrent",
+   "label": "Loans payable and current portion of long-term debt",
+   "spec": [
+    "ROW",
+    "0000310158-26-000063",
+    "R5.htm",
+    "us-gaap_DebtCurrent",
+    "Loans payable and current portion of long-term debt",
+    "Dec. 31, 2024",
+    "2,649"
+   ],
+   "statement": "Consolidated Balance Sheet - USD ($) $ in Millions",
+   "verified": true
+  },
+  "MRK-BS-LTDN": {
+   "cell": "46,750",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebtNoncurrent",
+   "label": "Long-Term Debt",
+   "spec": [
+    "ROW",
+    "0000310158-26-000063",
+    "R5.htm",
+    "us-gaap_LongTermDebtNoncurrent",
+    "Long-Term Debt",
+    "Dec. 31, 2025",
+    "46,750"
+   ],
+   "statement": "Consolidated Balance Sheet - USD ($) $ in Millions",
+   "verified": true
+  },
+  "MRK-BS-LTDN24": {
+   "cell": "34,462",
+   "column": "Dec. 31, 2024",
+   "element": "us-gaap_LongTermDebtNoncurrent",
+   "label": "Long-Term Debt",
+   "spec": [
+    "ROW",
+    "0000310158-26-000063",
+    "R5.htm",
+    "us-gaap_LongTermDebtNoncurrent",
+    "Long-Term Debt",
+    "Dec. 31, 2024",
+    "34,462"
+   ],
+   "statement": "Consolidated Balance Sheet - USD ($) $ in Millions",
+   "verified": true
+  },
+  "MRK-FN-COMB": {
+   "cell": "49,300",
+   "column": "12 Months Ended / Dec. 31, 2025 USD ($) interest_rate_swap",
+   "element": "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+   "label": "Debt, carrying amount",
+   "spec": [
+    "ROW",
+    "0000310158-26-000063",
+    "R66.htm",
+    "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+    "Debt, carrying amount",
+    "Dec. 31, 2025",
+    "49,300"
+   ],
+   "statement": "Financial Instruments - Narrative (Details) $ in Millions",
+   "verified": true
+  },
+  "MRK-FN-COMB24": {
+   "cell": "37,100",
+   "column": "12 Months Ended / Dec. 31, 2024 USD ($)",
+   "element": "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+   "label": "Debt, carrying amount",
+   "spec": [
+    "ROW",
+    "0000310158-26-000063",
+    "R66.htm",
+    "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+    "Debt, carrying amount",
+    "Dec. 31, 2024",
+    "37,100"
+   ],
+   "statement": "Financial Instruments - Narrative (Details) $ in Millions",
+   "verified": true
+  },
+  "SMG-BS-LTDC": {
+   "cell": "57.2",
+   "column": "Sep. 30, 2025",
+   "element": "us-gaap_LongTermDebtCurrent",
+   "label": "Current portion of debt",
+   "spec": [
+    "ROW",
+    "0000825542-25-000022",
+    "R6.htm",
+    "us-gaap_LongTermDebtCurrent",
+    "Current portion of debt",
+    "Sep. 30, 2025",
+    "57.2"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "SMG-BS-LTDN": {
+   "cell": "2,049.2",
+   "column": "Sep. 30, 2025",
+   "element": "us-gaap_LongTermDebtNoncurrent",
+   "label": "Long-term debt",
+   "spec": [
+    "ROW",
+    "0000825542-25-000022",
+    "R6.htm",
+    "us-gaap_LongTermDebtNoncurrent",
+    "Long-term debt",
+    "Sep. 30, 2025",
+    "2,049.2"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "SMG-FN-COSTS": {
+   "cell": "$ 13.3",
+   "column": "Sep. 30, 2025",
+   "element": "us-gaap_UnamortizedDebtIssuanceExpense",
+   "label": "Less unamortized debt issuance costs",
+   "spec": [
+    "ROW",
+    "0000825542-25-000022",
+    "R72.htm",
+    "us-gaap_UnamortizedDebtIssuanceExpense",
+    "Less unamortized debt issuance costs",
+    "Sep. 30, 2025",
+    "$ 13.3"
+   ],
+   "statement": "DEBT - Components of Long-Term Debt (Details) - USD ($) $ in Millions",
+   "verified": true
+  },
+  "SMG-FN-FL": {
+   "cell": "14.5",
+   "column": "Sep. 30, 2025",
+   "element": "us-gaap_FinanceLeaseLiability",
+   "label": "Finance lease obligations",
+   "spec": [
+    "ROW",
+    "0000825542-25-000022",
+    "R72.htm",
+    "us-gaap_FinanceLeaseLiability",
+    "Finance lease obligations",
+    "Sep. 30, 2025",
+    "14.5"
+   ],
+   "statement": "DEBT - Components of Long-Term Debt (Details) - USD ($) $ in Millions",
+   "verified": true
+  },
+  "SMG-FN-LTD": {
+   "cell": "$ 2,105.2",
+   "column": "Sep. 30, 2025 USD ($)",
+   "element": "us-gaap_LongTermDebt",
+   "label": "Total debt",
+   "spec": [
+    "ROW",
+    "0000825542-25-000022",
+    "R73.htm",
+    "us-gaap_LongTermDebt",
+    "Total debt",
+    "Sep. 30, 2025",
+    "$ 2,105.2"
+   ],
+   "statement": "DEBT - Company's Debt Maturing in Next Fiscal Years (Details) $ in Millions",
+   "verified": true
+  },
+  "SMG-FN-TOTAL": {
+   "cell": "$ 2,119.7",
+   "column": "Sep. 30, 2025",
+   "element": "us-gaap_DebtInstrumentCarryingAmount",
+   "label": "Total debt",
+   "spec": [
+    "ROW",
+    "0000825542-25-000022",
+    "R72.htm",
+    "us-gaap_DebtInstrumentCarryingAmount",
+    "Total debt",
+    "Sep. 30, 2025",
+    "$ 2,119.7"
+   ],
+   "statement": "DEBT - Components of Long-Term Debt (Details) - USD ($) $ in Millions",
+   "verified": true
+  },
+  "TRV-BS-CASH": {
+   "cell": "842",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_Cash",
+   "label": "Cash (including restricted cash of $132 and $131)",
+   "spec": [
+    "ROW",
+    "0000086312-26-000065",
+    "R5.htm",
+    "us-gaap_Cash",
+    "Cash (including restricted cash of $132 and $131)",
+    "Dec. 31, 2025",
+    "842"
+   ],
+   "statement": "Consolidated Balance Sheet - USD ($) $ in Millions",
+   "verified": true
+  },
+  "TRV-BS-DEBT": {
+   "cell": "9,267",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+   "label": "Debt",
+   "spec": [
+    "ROW",
+    "0000086312-26-000065",
+    "R5.htm",
+    "us-gaap_DebtLongtermAndShorttermCombinedAmount",
+    "Debt",
+    "Dec. 31, 2025",
+    "9,267"
+   ],
+   "statement": "Consolidated Balance Sheet - USD ($) $ in Millions",
+   "verified": true
+  },
+  "UNH21-BS-LTDC": {
+   "cell": "3,620",
+   "column": "Dec. 31, 2021",
+   "element": "us-gaap_LongTermDebtCurrent",
+   "label": "Short-term borrowings and current maturities of long-term debt",
+   "spec": [
+    "ROW",
+    "0000731766-22-000008",
+    "R3.htm",
+    "us-gaap_LongTermDebtCurrent",
+    "Short-term borrowings and current maturities of long-term debt",
+    "Dec. 31, 2021",
+    "3,620"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) shares in Millions, $ in Millions",
+   "verified": true
+  },
+  "UNH21-BS-LTDN": {
+   "cell": "42,383",
+   "column": "Dec. 31, 2021",
+   "element": "us-gaap_LongTermDebtNoncurrent",
+   "label": "Long-term debt, less current maturities",
+   "spec": [
+    "ROW",
+    "0000731766-22-000008",
+    "R3.htm",
+    "us-gaap_LongTermDebtNoncurrent",
+    "Long-term debt, less current maturities",
+    "Dec. 31, 2021",
+    "42,383"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) shares in Millions, $ in Millions",
+   "verified": true
+  },
+  "UNH21-FN-OTHER": {
+   "spec": [
+    "TEXT",
+    "0000731766-22-000008",
+    "R17.htm",
+    "long-term debt obligations also included $1.4 billion and $1.2 billion of other financing obligations"
+   ],
+   "text": "long-term debt obligations also included $1.4 billion and $1.2 billion of other financing obligations",
+   "verified": true
+  },
+  "UNH21-FN-TOTAL": {
+   "spec": [
+    "TEXT",
+    "0000731766-22-000008",
+    "R17.htm",
+    "Total short-term borrowings and long-term debt $ 44,632 $ 42,280"
+   ],
+   "text": "Total short-term borrowings and long-term debt $ 44,632 $ 42,280",
+   "verified": true
+  },
+  "UNH22Q-BS-DC": {
+   "cell": "3,620",
+   "column": "Dec. 31, 2021",
+   "element": "us-gaap_DebtCurrent",
+   "label": "Short-term borrowings and current maturities of long-term debt",
+   "spec": [
+    "ROW",
+    "0000731766-22-000019",
+    "R2.htm",
+    "us-gaap_DebtCurrent",
+    "Short-term borrowings and current maturities of long-term debt",
+    "Dec. 31, 2021",
+    "3,620"
+   ],
+   "statement": "Condensed Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "UNH22Q-BS-LTDN": {
+   "cell": "42,383",
+   "column": "Dec. 31, 2021",
+   "element": "us-gaap_LongTermDebtNoncurrent",
+   "label": "Long-term debt, less current maturities",
+   "spec": [
+    "ROW",
+    "0000731766-22-000019",
+    "R2.htm",
+    "us-gaap_LongTermDebtNoncurrent",
+    "Long-term debt, less current maturities",
+    "Dec. 31, 2021",
+    "42,383"
+   ],
+   "statement": "Condensed Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "UNH25-BS-DC": {
+   "cell": "6,069",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_DebtCurrent",
+   "label": "Short-term borrowings and current maturities of long-term debt",
+   "spec": [
+    "ROW",
+    "0000731766-26-000062",
+    "R3.htm",
+    "us-gaap_DebtCurrent",
+    "Short-term borrowings and current maturities of long-term debt",
+    "Dec. 31, 2025",
+    "6,069"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "UNH25-BS-LTDN": {
+   "cell": "72,320",
+   "column": "Dec. 31, 2025",
+   "element": "us-gaap_LongTermDebtNoncurrent",
+   "label": "Long-term debt, less current maturities",
+   "spec": [
+    "ROW",
+    "0000731766-26-000062",
+    "R3.htm",
+    "us-gaap_LongTermDebtNoncurrent",
+    "Long-term debt, less current maturities",
+    "Dec. 31, 2025",
+    "72,320"
+   ],
+   "statement": "Consolidated Balance Sheets - USD ($) $ in Millions",
+   "verified": true
+  },
+  "UNH25-FN-OTHER": {
+   "spec": [
+    "TEXT",
+    "0000731766-26-000062",
+    "R17.htm",
+    "long-term debt obligations also included $708 million and $724 million of other financing obligations"
+   ],
+   "text": "long-term debt obligations also included $708 million and $724 million of other financing obligations",
+   "verified": true
+  },
+  "UNH25-FN-TOTAL": {
+   "spec": [
+    "TEXT",
+    "0000731766-26-000062",
+    "R17.htm",
+    "Total short-term borrowings and long-term debt $ 77,681 $ 76,180"
+   ],
+   "text": "Total short-term borrowings and long-term debt $ 77,681 $ 76,180",
+   "verified": true
+  },
+  "WMT-IS-NS": {
+   "cell": "$ 706,413",
+   "column": "12 Months Ended / Jan. 31, 2026",
+   "element": "us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax",
+   "label": "Net sales",
+   "spec": [
+    "ROW",
+    "0000104169-26-000055",
+    "R3.htm",
+    "us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax",
+    "Net sales",
+    "Jan. 31, 2026",
+    "$ 706,413"
+   ],
+   "statement": "Consolidated Statements of Income - USD ($) shares in Millions, $ in Millions",
+   "verified": true
+  },
+  "WMT-IS-OI": {
+   "cell": "6,750",
+   "column": "12 Months Ended / Jan. 31, 2026",
+   "element": "us-gaap_OtherIncome",
+   "label": "Membership and other income",
+   "spec": [
+    "ROW",
+    "0000104169-26-000055",
+    "R3.htm",
+    "us-gaap_OtherIncome",
+    "Membership and other income",
+    "Jan. 31, 2026",
+    "6,750"
+   ],
+   "statement": "Consolidated Statements of Income - USD ($) shares in Millions, $ in Millions",
+   "verified": true
+  },
+  "WMT-IS-TR": {
+   "cell": "713,163",
+   "column": "12 Months Ended / Jan. 31, 2026",
+   "element": "us-gaap_Revenues",
+   "label": "Total revenues",
+   "spec": [
+    "ROW",
+    "0000104169-26-000055",
+    "R3.htm",
+    "us-gaap_Revenues",
+    "Total revenues",
+    "Jan. 31, 2026",
+    "713,163"
+   ],
+   "statement": "Consolidated Statements of Income - USD ($) shares in Millions, $ in Millions",
+   "verified": true
+  }
+ },
+ "row_assignment_counts": {
+  "net_debt|AAPL|ND2:NO_NET_DEBT_VISIBLE": 19,
+  "net_debt|AMGN|ND3:NET_DEBT_ONLY_AT_OTHER_DATES": 19,
+  "net_debt|DOW|ND2:NO_NET_DEBT_VISIBLE": 19,
+  "net_debt|HD|ND2:NO_NET_DEBT_VISIBLE": 19,
+  "net_debt|HON|ND1:RESOLVED_FROM_STANDALONE_COMBINED_TOTAL": 7,
+  "net_debt|HON|ND2:NO_NET_DEBT_VISIBLE": 12,
+  "net_debt|JNJ|ND4:NET_DEBT_ONLY_AT_OTHER_DATES": 19,
+  "net_debt|JPM|ND2+ND5:NO_NET_DEBT_VISIBLE": 19,
+  "net_debt|MCD|ND3:NET_DEBT_ONLY_AT_OTHER_DATES": 11,
+  "net_debt|MRK|ND1:NET_DEBT_ONLY_AT_OTHER_DATES": 19,
+  "net_debt|SMG|ND3:NO_NET_DEBT_VISIBLE": 19,
+  "net_debt|TRV|ND5:NO_NET_DEBT_VISIBLE": 19,
+  "net_debt|UNH|ND1:NET_DEBT_ONLY_AT_OTHER_DATES": 4,
+  "net_debt|UNH|ND1:NET_DEBT_VALUES_DISAGREE_AT_ANCHOR": 3,
+  "net_debt|UNH|ND1:RESOLVED_FROM_STANDALONE_COMBINED_TOTAL": 1,
+  "revenue|AAPL|POLICY:53_WEEK_BASE_REFUSED": 4,
+  "revenue|DOW|RV2:INCOHERENT_SNAPSHOT": 4,
+  "revenue|HD|POLICY:53_WEEK_BASE_REFUSED": 4,
+  "revenue|WMT|RV1:VALUE_CONFLICT": 19
+ },
+ "row_assignment_dates": {
+  "net_debt|AAPL|ND2:NO_NET_DEBT_VISIBLE": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01",
+   "2025-01-01",
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  "net_debt|AMGN|ND3:NET_DEBT_ONLY_AT_OTHER_DATES": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01",
+   "2025-01-01",
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  "net_debt|DOW|ND2:NO_NET_DEBT_VISIBLE": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01",
+   "2025-01-01",
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  "net_debt|HD|ND2:NO_NET_DEBT_VISIBLE": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01",
+   "2025-01-01",
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  "net_debt|HON|ND1:RESOLVED_FROM_STANDALONE_COMBINED_TOTAL": [
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  "net_debt|HON|ND2:NO_NET_DEBT_VISIBLE": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01",
+   "2025-01-01"
+  ],
+  "net_debt|JNJ|ND4:NET_DEBT_ONLY_AT_OTHER_DATES": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01",
+   "2025-01-01",
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  "net_debt|JPM|ND2+ND5:NO_NET_DEBT_VISIBLE": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01",
+   "2025-01-01",
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  "net_debt|MCD|ND3:NET_DEBT_ONLY_AT_OTHER_DATES": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  "net_debt|MRK|ND1:NET_DEBT_ONLY_AT_OTHER_DATES": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01",
+   "2025-01-01",
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  "net_debt|SMG|ND3:NO_NET_DEBT_VISIBLE": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01",
+   "2025-01-01",
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  "net_debt|TRV|ND5:NO_NET_DEBT_VISIBLE": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01",
+   "2025-01-01",
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ],
+  "net_debt|UNH|ND1:NET_DEBT_ONLY_AT_OTHER_DATES": [
+   "2023-04-01",
+   "2024-04-01",
+   "2025-04-01",
+   "2026-04-01"
+  ],
+  "net_debt|UNH|ND1:NET_DEBT_VALUES_DISAGREE_AT_ANCHOR": [
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01"
+  ],
+  "net_debt|UNH|ND1:RESOLVED_FROM_STANDALONE_COMBINED_TOTAL": [
+   "2022-04-01"
+  ],
+  "revenue|AAPL|POLICY:53_WEEK_BASE_REFUSED": [
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01"
+  ],
+  "revenue|DOW|RV2:INCOHERENT_SNAPSHOT": [
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01"
+  ],
+  "revenue|HD|POLICY:53_WEEK_BASE_REFUSED": [
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01"
+  ],
+  "revenue|WMT|RV1:VALUE_CONFLICT": [
+   "2022-04-01",
+   "2022-07-01",
+   "2022-10-01",
+   "2023-01-01",
+   "2023-04-01",
+   "2023-07-01",
+   "2023-10-01",
+   "2024-01-01",
+   "2024-04-01",
+   "2024-07-01",
+   "2024-10-01",
+   "2025-01-01",
+   "2025-04-01",
+   "2025-07-01",
+   "2025-10-01",
+   "2026-01-01",
+   "2026-04-01",
+   "2026-07-01",
+   "2026-10-01"
+  ]
+ },
+ "script_sha256": "1b25a10d1ab1beff10c08cf529857a42eaeaef79a8caa1d6ff059d745a9b09ff"
+}

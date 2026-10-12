@@ -1,0 +1,280 @@
+# S0 Data-Blocker Investigation: Net Debt and Revenue (DEVELOPMENT sample)
+
+**Status:** diagnostic investigation and proposal only (owner authorization of 2026-10-12 UTC). Nothing here changes any of the following:
+- production code, production tests or schemas;
+- methodology or `ENGINE_SPEC.md`;
+- historical records, legacy stores, #24's raw files, or any earlier diagnostic output.
+
+All outputs remain `SHADOW_ONLY`, and this investigation does not pass the S0 gate. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. TTM comparison and valuation stay disabled; S0c, S0d and S1–S8 stay gated.
+
+**Scope.** The 13 DEVELOPMENT issuers and 19 evaluation dates of #24 and the stage-2 comparison, with RESEARCH_AS_OF throughout. Production code is `master` `f17c3fc`, unchanged; Python is 3.14.5.
+
+**Artifacts** (all in `diagnostics/s0_net_debt_blockers/`):
+
+| File | Content |
+|---|---|
+| `baseline.py` → `baseline_inventory.json` | Part A: baseline reproduction and the independent condition of every input on every row |
+| `fetch.py` → `fetch_manifest.json` | Part B: committed and pushed before any retrieval; every request with URL, retrieval time, status, bytes and SHA-256 |
+| `evidence.py` → `filing_evidence.json` | Part C: 74 filing quotes, each re-verified against its hash-checked page; cause assignment; coverage reach; one **unimplemented** counterfactual |
+
+Reproduce (each output must match byte for byte):
+
+```
+PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/baseline.py
+PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/evidence.py
+```
+
+The retrieved pages live in the git-ignored `data/s0_net_debt_blockers/raw/`. A reviewer without them can re-fetch with `fetch.py`. Any page that changed since retrieval fails the SHA-256 check rather than producing a different result.
+
+## 1. Baseline reproduced
+
+| Check | Result |
+|---|---|
+| Snapshot anchors | **247** (equal to the stage-2 comparison) |
+| Reverse-DCF statuses | **22 CONFLICTING_EVIDENCE / 198 INSUFFICIENT_EVIDENCE / 27 SOLVED** (equal) |
+| Per-issuer primary-blocker counts | Equal to `stage2_comparison.json` |
+| Replication fidelity | **247/247** |
+
+The replication fidelity check works as follows:
+- this diagnostic resolves revenue, diluted shares and net debt independently, with the engine's own functions and snapshot rule;
+- it then picks the primary blocker the way the engine does (first conflict, otherwise the first failure in the order revenue, net debt, shares);
+- on every row, that pick reproduces the engine's recorded note exactly.
+
+**The displayed refusal is not a complete inventory.** On 12 rows another blocker sits behind the displayed one:
+
+| Issuer | Rows | Displayed refusal | Hidden blocker(s) |
+|---|---|---|---|
+| AAPL | 4 | 53-week revenue base (`UNSUITABLE_BASIS`) | Diluted-shares 53-week base, and net debt MISSING |
+| HD | 4 | 53-week revenue base (`UNSUITABLE_BASIS`) | Diluted-shares 53-week base, and net debt MISSING |
+| DOW | 4 | Revenue INCOHERENT_SNAPSHOT | Net debt MISSING |
+
+So net debt actually fails on all 19 dates for AAPL, HD and DOW, not 15. The 8 AAPL/HD 53-week refusals are **policy outcomes** (D5) and are preserved as such.
+
+**Independent conditions, all 247 rows.**
+- **Net debt is unresolved on 201 rows:**
+  - AAPL, AMGN, DOW, HD, JNJ, JPM, MRK, SMG and TRV: 19 each;
+  - HON: 12;
+  - MCD: 11;
+  - UNH: 7.
+- **Net debt resolves on 46 rows:** HON 7, MCD 8, UNH 12 and WMT 19.
+  - WMT stays CONFLICTING because of revenue.
+  - **8 of the 46 rest on a figure the filings show to be narrower than balance-sheet debt** (§3, ND1).
+- **Revenue fails on 27 rows:**
+  - WMT: value conflict on 19 rows;
+  - DOW: timing on 4 rows;
+  - AAPL and HD: 4 rows each, the 53-week policy.
+- **Diluted shares fail only on those 8 policy rows.**
+
+## 2. Evidence base and its limits
+
+**Captured data** (#24, 2026-10-11T01:43Z) covers only production's 12 concepts. "Absent from the captured concepts" never means "absent from the filing".
+
+**New evidence** is today's retrieval (2026-10-12T05:42–05:48Z), kept in a separate cache. It consists of:
+- the EDGAR-rendered statement pages (R*.htm) of 23 anchor filings;
+- 18 companyconcept responses.
+
+Each passage is attributed to its accession. In any evaluation, it is treated as available no earlier than that accession's #24 bound (23:59:59 UTC−05:00 on the filing date). Retrieval is not the original capture: SEC's state at retrieval could differ from the state at an evaluation date.
+
+**Retrieval stages:**
+
+| Stage | Requests | Notes |
+|---|---|---|
+| `filings` | 87 | All HTTP 200 |
+| `supplement` | 1 | Deviation 1 |
+| `concepts` | 18 | Selected by the pre-committed rule |
+| `supplement_2` | 4 | Deviation 2 |
+| `supplement_3` | 10 | Deviation 3 |
+
+**Deviations** (each declared and pushed before it ran; no rule was changed):
+1. UNH's FY2021 10-K files its balance sheet under MenuCategory "Uncategorized", so the BALANCE_SHEET rule missed it. That one page was fetched by name.
+2. The DEBT_DETAILS rule did not reach the passages holding MRK's combined total, or the text of UNH's debt note. Four named pages were fetched.
+3. HON's SOLVED rows rest on its FY2024/FY2025 10-Ks, which were not targets. The unchanged rules were applied to those two filings.
+
+**Parser fix.** JPM's page has a footnote-marker column that shifted its cells. The parser was corrected after the `concepts` stage. The stage used only element names, which are unaffected.
+
+**Limits:**
+- **Filings quoted:** only the latest anchor's filing is quoted for most issuers; the exceptions are HON FY2023–FY2025 and UNH FY2021. Earlier anchors are assigned by the same captured-fact pattern and production outcome, not by quoted passages.
+- **No decimals attribute:** companyconcept data carries none, so rounding cannot be shown from it.
+
+## 3. Net-debt findings
+
+Each finding is backed by quotes re-verified in `filing_evidence.json` (`quotes`). The full face liabilities section of every retrieved balance sheet is in `balance_sheet_liabilities_sections`, so any "no other debt line" statement can be checked.
+
+### ND1: the combined-total tag (production's R1) is not total debt for these filers (HON, UNH, MRK; 34 rows)
+
+Production's S0b-5 rule treats `DebtLongtermAndShorttermCombinedAmount` as a complete standalone representation. The element's definition, as printed in the filings, is: "Represents the aggregate of total long-term debt, including current maturities and short-term debt." The filers use it otherwise.
+
+**HON (FILING_QUOTED).**
+- **The tag.** The FY2025 10-K's debt schedule labels the tagged 28,687 as "Total Long-term debt and current related maturities".
+- **The face.** The balance sheet separately shows:
+  - "Commercial paper and other short-term borrowings": 5,893;
+  - "Current maturities of long-term debt": 1,546;
+  - "Long-term debt": 27,141.
+- **FY2024** has the same structure: 26,826 against short-term borrowings of 4,273.
+- **Effect.** All **7 HON SOLVED rows** take net debt from this figure, so it omits short-term borrowings. At 2025-12-31 it is 16,200; on the face lines it would be 22,093.
+- These are **SOLVED results on an understated input, not refusals.**
+- §11.7 of the #24 measurement recorded HON as NOT_BLOCKED through this representation. That record is preserved unchanged; this is an observation about it.
+
+**UNH (FILING_QUOTED).**
+- **FY2025.** The debt note's "Total short-term borrowings and long-term debt $ 77,681" is the tagged combined amount. The note continues: "long-term debt obligations also included $708 million and $724 million of other financing obligations". 77,681 + 708 = 78,389, the face total (6,069 + 72,320).
+- **FY2021.** The note gives 44,632 and "$1.4 billion and $1.2 billion of other financing obligations". The face total is 3,620 + 42,383 = 46,003.
+- **Effects:**
+  - 1 SOLVED row (2022-04-01) uses 44,632, the narrower figure.
+  - The 3 CONFLICTING rows at the 2021-12-31 anchor are this scope difference seen across filings. The 10-K's figure (R1) is 23,257, while the 10-Q's components (DebtCurrent 3,620, LongTermDebtNoncurrent 42,383) give 24,628.
+  - This is **not a restatement, and not a disagreement about one quantity**.
+  - In the FY2022–FY2025 10-Ks the same pattern appears within one filing: 4 rows, NET_DEBT_ONLY_AT_OTHER_DATES. The cause is quoted for 2024–2025 (the FY2025 note's $724M and $708M); for FY2022–FY2023 it rests on the figures alone.
+
+**MRK (figures quoted; the rounding reading is a HYPOTHESIS).**
+- The tagged 49,300 is "Debt, carrying amount" on the financial-instruments narrative page.
+- The face gives 2,589 + 46,750 = 49,339.
+- For 2024 the tagged figure is 37,100, against 37,111 on the face.
+- Both tagged figures are multiples of 100M and within rounding of the face sums, which suggests a rounded narrative figure ("$49.3 billion"). The sentence itself was not retrieved, and companyconcept data has no `decimals`.
+- **Effect:** production's exact-agreement rule refuses all 19 MRK rows.
+
+**Why AMGN, JNJ and MRK have net debt away from their anchors.** In each case the derivable dates come from **earlier filings with a different tag set**, not from a period mismatch:
+- AMGN 2016–2017: its filings then also tagged `DebtCurrent`, completing R2.
+- JNJ 2012–2021: the representations agreed then.
+- MRK, through 2019-03-31: its filings then gave a single representation (R2). The combined-total tag first appears in the captured data at period end 2018-12-31, and every later anchor carries the R1/R2 disagreement.
+
+### ND2: debt lines tagged with concepts production does not capture (AAPL, HD, DOW, HON, JPM; 88 rows)
+
+FILING_QUOTED at the latest anchor (HON at FY2023).
+- **AAPL:**
+  - "Commercial paper" (`CommercialPaper`) 7,979;
+  - "Term debt" current 12,350 and noncurrent 78,328.
+- **HD:**
+  - "Short-term debt" (`CommercialPaper`) 4,464;
+  - "Current installments of long-term debt" (`LongTermDebtAndCapitalLeaseObligationsCurrent`) 4,967;
+  - "Long-term debt, excluding current installments" (`LongTermDebtAndCapitalLeaseObligations`) 46,341.
+- **DOW:**
+  - "Notes payable" (`ShortTermBankLoansAndNotesPayable`) 90;
+  - long-term debt due within one year 222 and long-term debt 17,849, both lease-inclusive concepts.
+- **HON FY2023:** short-term borrowings 2,085, plus lease-inclusive current maturities 1,796 and long-term debt 16,562.
+- **JPM:** "Long-term debt" (`LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities`) 435,206.
+
+**Coverage reach** (a measurement on today's retrieval, not a rule): the uncaptured face-line concepts have a fact at the anchor, from an accession visible at the evaluation date, on **19 of 19** rows for AAPL, HD, DOW, HON and JPM. For these issuers, missing net debt **reflects limited source coverage plus mapping**, not missing disclosure.
+
+Resolving it is not mechanical, though. The printed definitions differ in lease scope:
+- `LongTermDebt`, `LongTermDebtCurrent` and `LongTermDebtNoncurrent` each "Excludes lease obligation".
+- `LongTermDebtAndCapitalLeaseObligations` and its current counterpart include lease obligations.
+- `DebtCurrent`, which production's R2 already uses, is "Amount of debt and lease obligation, classified as current".
+
+Whether net debt includes finance leases, and how commercial paper enters a representation, are **debt-definition decisions**.
+
+### ND3: no separate short-term borrowing line (AMGN, SMG, MCD; 49 rows)
+
+FILING_QUOTED at the latest anchor; the full face liabilities sections are recorded.
+- **AMGN:** the face presents only "Current portion of long-term debt" (4,599) and "Long-term debt" (50,005).
+- **SMG:** only "Current portion of debt" (57.2) and "Long-term debt" (2,049.2). Its debt note shows "Total debt" 2,119.7, including "Finance lease obligations" 14.5, less issuance costs of 13.3. That equals the two face lines.
+- **MCD:** one "Long-term debt" line (39,973). Its debt table gives:
+  - "Total debt obligations" 39,973;
+  - "Commercial Paper" 798 and "Current maturities of long term debt" 725 within it;
+  - a "Reclassification of short-term obligations to long-term obligations" of 1,500.
+
+Production has no representation without a short-term member, and it never assumes a missing member is zero. **Absence of a face line cannot be established from companyconcept facts**, so a fix needs a presentation source as well as a rule.
+
+### ND4: JNJ, tag overlap and precision (19 rows)
+
+**FILING_QUOTED figures and labels:**
+
+| Source | Line | Figure |
+|---|---|---|
+| Face | "Loans and notes payable" (`ShortTermBorrowings`) | 8,495 |
+| Face | "Long-term debt" | 39,438 |
+| Debt note | "Long-term debt" | 41,438 |
+| Debt note | "Less current portion" | 2,000 |
+| Debt note | "Total long-term debt" | 39,438 |
+| Narrative | "Short-term borrowings and the current portion of long-term debt" (`DebtCurrent`) | 8,500 |
+
+**Effect on production's representations:**
+- **R3** adds the 2,000 current portion to "Loans and notes payable". The face has no other current debt line, so that **appears to count the 2,000 twice**. This is inferred from the quoted labels and sums; no explicit sentence was retrieved.
+- **R2** uses 8,500, a narrative figure 5M away from the face.
+
+Production's refusal is correct fail-closed behaviour.
+
+### ND5: cash concept, and financial institutions (TRV, JPM; 38 rows)
+
+- **TRV:** "Debt" 9,267 is the face line, a complete R1. Its only cash line is "Cash (including restricted cash of $132 and $131)" (`Cash`) 842. Production's cash priority deliberately excludes restricted-inclusive cash.
+- **JPM:** its cash lines are:
+  - "Cash and due from banks" 21,742;
+  - "Deposits with banks" 321,596.
+
+  Its liabilities include deposits of 2,559,320.
+
+Whether net debt, and the enterprise-basis reverse DCF (K10), apply to a bank or an insurer is a **model-applicability question**. It comes before any cash mapping.
+
+## 4. Revenue findings (separate blockers)
+
+**RV1: WMT, 19 rows (FILING_QUOTED).** "Net sales" (`RevenueFromContractWithCustomerExcludingAssessedTax`, 706,413) plus "Membership and other income" (6,750) equals "Total revenues" (`Revenues`, 713,163).
+- The two concepts are **different face lines**, not two claims of one quantity.
+- The REVENUE family maps both to one metric, which yields VALUE_CONFLICT.
+- No equivalence is inferred and no preferred claim is chosen. The revenue definition is an owner decision.
+
+**RV2: DOW, 4 rows (FILING_QUOTED).** The FY2022 10-K tags "Net sales" 56,902 as `RevenueFromContractWithCustomerIncludingAssessedTax`, outside production's two revenue concepts.
+- FY2022 revenue enters the captured data only as a comparative in the FY2023 10-K (filed 2024-01-31).
+- Until then the anchor (from diluted shares, 2022-12-31) has no revenue at its date.
+- This is a **coverage limitation of the approved concept family**, not a timing defect. Adding a tax-inclusive concept is a revenue-definition decision.
+
+## 5. What reflects limited source coverage, and what does not
+
+**Coverage (with a definition decision attached):**
+- ND2 (AAPL, HD, DOW, HON's 12 rows, JPM's debt);
+- ND5's TRV cash;
+- RV2 (DOW).
+
+**Not coverage:**
+- ND1: scope, and probably rounding;
+- ND3: representation and presentation;
+- ND4: overlap and precision;
+- RV1: definition;
+- JPM and TRV applicability.
+
+No finding is a genuine disagreement about a single quantity. No restatement is asserted anywhere.
+
+## 6. Ordinary defects versus proposed changes
+
+**No ordinary implementation defect was found.** Production implements its approved S0b-5 and D13 rules as written.
+
+The serious finding (ND1) is that an **approved rule's premise fails** for real filers, so the engine reports SOLVED on understated net debt (HON 7 rows, UNH 1 row). Changing that rule is a **normalization-rule change**. It is proposed in `docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md`, with the exact rule, alternatives, acceptance cases and the authorization still needed. Everything else is a definition, source or scope decision (§8).
+
+## 7. Unimplemented counterfactual (RFC candidate P-D)
+
+**UNIMPLEMENTED. Simulated in the diagnostic only.**
+
+**Rule simulated:** a combined total is a standalone representation only when the same filing reports no other captured debt component for that date.
+
+**Method:** the simulation hides exactly the NET_DEBT observations that P-D would not derive (HON 4, UNH 24), then reruns the unchanged engine. A control run with nothing hidden reproduces the baseline on all 247 rows.
+
+| | Baseline | P-D |
+|---|---|---|
+| CONFLICTING_EVIDENCE | 22 | 19 |
+| INSUFFICIENT_EVIDENCE | 198 | 206 |
+| SOLVED | 27 | 22 |
+
+**Row changes:**
+- HON: 7 rows SOLVED → INSUFFICIENT (net debt missing);
+- UNH 2022-04-01: SOLVED → INSUFFICIENT;
+- UNH 2022-07-01, 2022-10-01 and 2023-01-01: CONFLICTING → SOLVED.
+
+**P-D removes a cross-filing conflict.** The UNH note explains that conflict as a scope difference. However, a rule cannot know that for an arbitrary filer, so the RFC's recommended variant (N1 + N1b) keeps those 3 rows CONFLICTING. That variant was not simulated; its expected counts are 22 / 206 / 19.
+
+## 8. Decisions needed (none is taken here)
+
+1. **ND1:** approve, amend or reject the RFC (N1, and N1b or P-D). This is the recommended next slice. It removes SOLVED results on understated net debt without unblocking anything.
+2. **Debt definition (ND2):**
+   - whether commercial paper enters a representation, and as which member;
+   - whether net debt includes finance-lease obligations, given that R2's `DebtCurrent` already includes them by definition.
+3. **Representations without a short-term line (ND3):** whether to authorize a presentation-level source (statement or linkbase data) that can establish that the face has no other debt line. Without one, no rule can accept AMGN, SMG or MCD safely.
+4. **Precision (ND4, MRK):** whether to authorize a `decimals`-aware source, or keep exact agreement.
+5. **Financial institutions (ND5):** whether net debt and the reverse DCF apply to banks and insurers at all (K10/Q4).
+6. **Revenue (RV1, RV2):** which line is "revenue" when a filer presents net sales and total revenues, and whether tax-inclusive revenue concepts join the family.
+7. **Reporting:** whether the engine should record every failing input, not only the displayed one. This changes what a human sees, so it needs authorization.
+
+## 9. Unresolved questions
+
+- **UNH's "other financing obligations":** what they are, and whether they belong in net debt. The face includes them.
+- **MRK's rounding:** the narrative sentence was not retrieved.
+- **JNJ:** no explicit statement was retrieved that "Loans and notes payable" includes the current portion.
+- **MCD:** no explicit statement was retrieved that the long-term line includes all commercial paper and current maturities.
+- **Earlier anchors:** these are assigned by captured-fact pattern only.
+- **Resolved rows:** whether the net debt on currently resolved rows (MCD, UNH via R2, WMT via R3) has a consistent lease scope across filers.
