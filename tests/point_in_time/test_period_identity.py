@@ -94,12 +94,17 @@ class RecognitionAndRecordsTests(unittest.TestCase):
 
     def test_case_6_instants_and_net_debt_carry_no_record_and_one_submitted_is_rejected(self) -> None:
         bundle = new_bundle()
+        # N1′ (owner authorization 2026-10-12): a combined total is never the sole basis for net debt, so the
+        # fixture adds a complete component representation (400 + 100) that the combined total agrees with.
         result = ingest(bundle, [
             (("us-gaap", "DebtLongtermAndShorttermCombinedAmount"), "USD", fact(None, "2024-12-31", 500, K24)),
+            (("us-gaap", "LongTermDebtNoncurrent"), "USD", fact(None, "2024-12-31", 400, K24)),
+            (("us-gaap", "DebtCurrent"), "USD", fact(None, "2024-12-31", 100, K24)),
             (("us-gaap", "CashAndCashEquivalentsAtCarryingValue"), "USD", fact(None, "2024-12-31", 100, K24)),
         ], recorded_at=RECORDED)
         produced = {o.metric_id: o for o in result.observations}
-        self.assertEqual(set(produced), {"DEBT_TOTAL_LONGTERM_AND_SHORTTERM", "CASH_AND_EQUIVALENTS", "NET_DEBT"})
+        self.assertEqual(set(produced), {"DEBT_TOTAL_LONGTERM_AND_SHORTTERM", "LONG_TERM_DEBT_NONCURRENT", "DEBT_CURRENT",
+                                         "CASH_AND_EQUIVALENTS", "NET_DEBT"})
         for observation in produced.values():
             self.assertIsNone(bundle["period_identities"].get_exact(observation.observation_id))
         debt = produced["DEBT_TOTAL_LONGTERM_AND_SHORTTERM"]
