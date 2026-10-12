@@ -363,7 +363,7 @@ Documentation and decision records merged in the same batch:
 All new outputs remain `SHADOW_ONLY`. PR #20 (`v2.5` canonicalization) remains draft and unmerged. PR #18 (S0b-3 RFC) was closed unmerged on 2026-10-10, superseded by the Q1 resolution.
 
 **Not implemented — S0b-3 restatement continuity (U8): closed for the current S0 scope (Q1 resolved, owner, 2026-10-10).** The owner adopted Option D: conflicting claims are preserved, as the shared temporal resolver already does; no production change is made; and automated restatement continuity is deferred. Continuity is not implemented, and U8 is not fully satisfied: its continuity rule remains approved but unapplied, because no relationship meeting U8 has been established. The evidence is the read-only measurement in `docs/S0B3_RESTATEMENT_INCIDENCE_MEASUREMENT.md` (with its §13 correction), and the resolution is recorded in `docs/S0_DECISION_REQUEST.md` §10. **Reopening condition:** a concrete continuity need supported by adequate U8 evidence and a reviewed representation proposal. Any new schema or temporal invariant still requires separate authorization, and Option C remains unapproved. PR #18 was closed unmerged as superseded. The measurement's other data blockers remain unresolved:
-- the 52/53-week annual window. Its design was approved on 2026-10-10. Stage 1's period identity, consumer guards and TTM construction changes are merged through #26 (§10.7). The recognition blocker itself remains unresolved on `master`: production still accepts only 364–366 elapsed days as annual. Stage 2 (D1/D9) was authorized for implementation on 2026-10-12 and is branch work, not merged (§10.7);
+- the 52/53-week annual window: **the recognition blocker is resolved on `master`.** Its design was approved on 2026-10-10. Stage 1 (period identity, consumer guards and TTM construction) is merged through #26, and stage 2 (D1/D9) through #29 (§10.7). Duration-classification rule version 2 accepts exactly {363, 364, 365, 366, 370} elapsed days as annual; version 1 keeps its 364–366-day meaning for the records it classified. Recognition does not make any valuation usable in the measured sample: the `NET_DEBT` and revenue-conflict blockers below remain;
 - `NET_DEBT` representation coverage and disagreement, and cross-concept revenue conflicts: still unauthorized.
 
 The S0 gate is not passed.
@@ -406,7 +406,7 @@ The six-domain classification (Discovery & Attention → Evidence & Research →
   - **Restatement continuity (S0b-3), under U8 — closed for the current S0 scope (Q1 resolved, owner, 2026-10-10: Option D).** Conflicts stay preserved, there is no production change, and automated continuity is deferred, not implemented. U8's continuity rule is approved but unapplied. Its representation, the temporal and schema consequences, and what counts as adequate U8 evidence remain undecided, and are reopened only under the condition in §10.2. Option C remains unapproved.
   - **TTM for compatible flow metrics (PR #19, merged): construction only.** Authority: D13 and U6. TTM valuation, including U6's labelled share-denominator proxy, is not implemented and stays disabled; enabling it requires a separately authorized, reviewed slice satisfying the complete checklist in `docs/S0_DECISION_REQUEST.md` §3.
   - **S0b-7 freshness disclosure and its repair (PR #22, merged).** Authority: the two owner approvals of 2026-10-09 (§10.6). Metadata only.
-- **Annual-period recognition** (owner approval of 2026-10-10). Stage 1 is merged through #26 (§10.7). Stage 2 (D1/D9) was authorized for implementation on 2026-10-12 and is branch work, not merged (§10.7).
+- **Annual-period recognition** (owner approval of 2026-10-10). Stage 1 is merged through #26 and stage 2 (D1/D9) through #29 (§10.7). Rule version 2 accepts exactly {363, 364, 365, 366, 370} elapsed days as annual; version 1's 364–366-day meaning is preserved. TTM comparison and TTM valuation stay disabled.
 
 **PLANNED, IMPLEMENTATION NOT YET AUTHORIZED** (the RFC authorizes only S0a, S0b and canonicalization now; their approved requirements stand and are not changed here):
 - **S0c — data sources:** authoritative Treasury data; a documented point-in-time total-return benchmark; observed liquidity; Yahoo kept temporarily with its limitations recorded; no fabricated availability (D14).
@@ -501,7 +501,7 @@ The test results belong to that completed run: the full suite on the combined co
 
 The final `master` after the batch (`9307acf`) has exactly the tested tree, so the suite was not repeated. The suite reads the untracked, git-ignored `data/` directory, which a fresh worktree does not contain. `methodology_v2.4` remains the recorded active version (Q6 open), TTM valuation remains disabled, S0b-3 remains pending Q1, and S0c, S0d and S1–S8 remain gated.
 
-### 10.7 Annual-period recognition in 52/53-week fiscal calendars (owner approval 2026-10-10; stage 1 merged 2026-10-12)
+### 10.7 Annual-period recognition in 52/53-week fiscal calendars (owner approval 2026-10-10; stage 1 and stage 2 merged 2026-10-12 UTC)
 
 **Authorization, as given.** On 2026-10-10 the owner approved the joint contract D1–D10 of `docs/METHOD_CHANGE_RFC_ANNUAL_PERIOD_RECOGNITION_52_53_WEEK.md`, Revision 6 at `aa431bc` (draft PR #25). The explicit decisions are recorded in the RFC's §17:
 - **D2:** the numeric-token wrapper, the covered-fact value refusals, canonical fact chunks and variant-distinct observation ids.
@@ -512,7 +512,7 @@ The final `master` after the batch (`9307acf`) has exactly the tested tree, so t
 
 **Status.**
 - **Stage 1** (D2–D7, with today's 364–366-day annual classifier unchanged): authorized for implementation on 2026-10-10, and **merged to `master` on 2026-10-12** in PR #26 (merge record below). All its outputs remain `SHADOW_ONLY`.
-- **Stage 2** (D1's 363- and 370-day annual recognition, and D9's revision of the two tests that pin 363 days as OTHER): approved in design only on 2026-10-10. **Authorized for implementation on 2026-10-12** (entry below); branch work, not merged.
+- **Stage 2** (D1's 363- and 370-day annual recognition, and D9's revision of the two tests that pin 363 days as OTHER): approved in design only on 2026-10-10. **Authorized for implementation on 2026-10-12 UTC** (2026-10-11 America/Los_Angeles; entry below), and **merged to `master` on 2026-10-12 UTC** in PR #29 (stage-2 merge record below). All its outputs remain `SHADOW_ONLY`.
 - The approval does not establish that any implementation is correct, and **the S0 gate is not passed.**
 
 **Not authorized:** a general provenance framework, currency conversion, instant normalization, restatement continuity, or any `ENGINE_SPEC.md` edit. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. TTM valuation stays disabled. S0c, S0d and S1–S8 stay gated.
@@ -553,7 +553,7 @@ The repairs, their regressions and the comparison after them are in `docs/ANNUAL
 - **Gates.** Stage 2 remains approved in design only; its implementation is unauthorized. TTM comparison and TTM valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 - **Scope of the #27 status update (historical):** that update changed §10.7 only. It left the §10.2 line on the 52/53-week window and the §10.4 entry describing stage 1 as not implemented, and recorded them as superseded by this entry. A later documentation follow-up has reconciled both current-status entries with this one.
 
-**Stage-2 implementation authorization (owner, 2026-10-12, after #28 merged).** Recorded as given. Implementation of **stage 2 only** is authorized, under the D1/D9 contract approved on 2026-10-10, on a dedicated branch from `master` at `da4d5f7`.
+**Stage-2 implementation authorization (owner, 2026-10-12 UTC, corresponding to 2026-10-11 America/Los_Angeles; after #28 merged).** Recorded as given. Implementation of **stage 2 only** is authorized, under the D1/D9 contract approved on 2026-10-10, on a dedicated branch from `master` at `da4d5f7`.
 - **Rule:** ANNUAL iff `end − start` ∈ {363, 364, 365, 366, 370} elapsed days. Quarter and year-to-date windows are unchanged. The rule applies identically to reported annual revenue and to diluted weighted-average shares, with no annualization, rescaling or calendar inference.
 - **New rule version:** a new duration-classification rule version is introduced. Version 1 keeps its original 364–366-day meaning and validation.
 - **Stage-1 data:** existing stage-1 observations, chunks, identities and outputs stay immutable. Identical re-ingestion must not rewrite their rule versions.
@@ -563,6 +563,33 @@ The repairs, their regressions and the comparison after them are in `docs/ANNUAL
   - TTM comparison and valuation stay disabled.
 - **Valuation:** recognition alone does not establish valuation usability.
 - **Not authorized:** additional schema or methodology, a currency policy, instant normalization, restatement continuity, or any `ENGINE_SPEC.md` change. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
+
+**Stage-2 merge record (2026-10-12 UTC, owner-authorized).** PR #29 (`data/annual-period-stage2-recognition`) was merged on GitHub with a merge commit at its pinned head, after the live head and `master` (`da4d5f7`) were rechecked against the owner's pins. The branch and its original commits (`b3ae26e`, `51e903d`, `58819c5`) are preserved.
+
+| PR | Reviewed head → merge commit | Merged (UTC) |
+|---|---|---|
+| #29 (stage 2: rule version 2, D9 test revisions, appended comparison) | `58819c5` → `2f01df5` | 2026-10-12 05:25:10 |
+
+- **Tree check:** `master` after #29 (`2f01df5`) has tree `6dcec22`, exactly the tested tree of #29. The functional suite was therefore not repeated.
+- **Tests:** 2,604 tests passed at that tree. The owner ran them independently and reproduced the stage-2 comparison byte for byte.
+- **What changed:** duration-classification rule `XBRL_ELAPSED_DAYS_PERIOD_KIND` version 2 accepts exactly {363, 364, 365, 366, 370} elapsed days as annual, identically for reported annual revenue and diluted weighted-average shares. Quarter and year-to-date windows are unchanged. Version 1 remains registered with its 364–366-day meaning, and records classified under it stay valid and are not rewritten on identical re-ingestion. The TTM construction rule, the comparison matrix, the reverse-DCF base policy (370-day bases refused, no older anchor or prior year substituted), the consumer guards, fail-closed discovery and temporal semantics are unchanged.
+- **Measured changes against `da4d5f7`** (`diagnostics/annual_period_52_53_week/stage2_comparison.json`; #24's hash-verified DEVELOPMENT data, 13 issuers × 19 dates, `RESEARCH_AS_OF`; counts as measured, not fitted to the earlier counterfactual; earlier diagnostic outputs unchanged):
+  - **57 additional snapshot anchors** (190 → 247), all for AAPL, HD and JNJ.
+  - **242 additional covered observations**, none removed: 240 for AAPL, HD and JNJ (75 revenue, 165 diluted shares), and 2 for SMG (one revenue and one diluted-shares fact for a 363-day fiscal 2011 period ending 2011-09-30, first publicly available 2013-11-20). These are recorded as period variants; no filing evidence establishing them as restatements was examined.
+  - **53 additional TTMs** (329 → 382: AAPL 16, HD 20, JNJ 17), none removed. New TTM refusals: 9 at the 370-day derived-span guard, 3 (AAPL) with no prior comparable period, and 3 (JNJ) where visible prior-period figures disagree.
+  - **Reverse DCF:** status counts unchanged (22 CONFLICTING_EVIDENCE / 198 INSUFFICIENT_EVIDENCE / 27 SOLVED). **No valuation became usable in this sample.** The changed AAPL, HD and JNJ rows move from missing revenue to a refused 53-week base (8), missing `NET_DEBT` (30) or `NET_DEBT` not at the anchor (19).
+  - **Change Discovery:** 114 rows for AAPL, HD and JNJ move from INSUFFICIENT_EVIDENCE: 72 to COMPARABLE between same-class annual periods (58 noting an older excluded period of a different annual length class, 14 an older conflicting period), 38 to NOT_COMPARABLE between 53- and 52-week years, and 4 to CONFLICTING_EVIDENCE (JNJ fiscal 2023 revenue, whose nearest prior period, fiscal 2022 ending 2023-01-01, carries disagreeing claims; no older period is substituted). No prior year is skipped.
+- **Remaining valuation blockers** (stage-2 reverse-DCF rows):
+  - **`NET_DEBT` missing:** AAPL 15, HD 15, DOW 15, HON 12, JPM 19, SMG 19, TRV 19.
+  - **`NET_DEBT` not at the anchor:** AMGN 19, JNJ 19, MRK 19, MCD 11, UNH 4.
+  - **`NET_DEBT` representation conflict:** UNH 3.
+  - **Revenue conflicts:** WMT 19 (cross-concept value conflict); DOW 4 (revenue not at the anchor).
+  - **53-week base refused (by design):** AAPL 4, HD 4.
+
+  `NET_DEBT` representation coverage and disagreement, and cross-concept revenue conflicts, remain unauthorized for any change.
+- **Limitations retained:** those of stage 1 (legacy stores are refused, and none was migrated; no currency or unit policy; instant flattening unchanged; the accession-binding residual; no cross-repository transaction; an in-memory repository only; S0b-7 unchanged); the retained id-based representative selector; and recognition by dates alone, which cannot distinguish a transition period or a mis-dated tag of a supported length.
+- **Gates.** No further implementation or legacy-store migration is authorized. TTM comparison and TTM valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
+- **Earlier entries:** statements above that stage 2 was unauthorized or unmerged describe their own dates and are preserved as historical records; this entry supersedes them as current status.
 
 ---
 
