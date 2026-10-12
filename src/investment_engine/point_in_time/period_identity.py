@@ -1,6 +1,7 @@
 """Reported period identity for SEC XBRL duration facts and derived TTM revenue: stage 1 of
 docs/METHOD_CHANGE_RFC_ANNUAL_PERIOD_RECOGNITION_52_53_WEEK.md (owner approval 2026-10-10 of
-Revision 6; stage 1 = D2-D7 with today's annual classifier, 364-366 elapsed days).
+Revision 6; stage 1 = D2-D7, merged in #26). Stage 2 (D1, owner implementation authorization 2026-10-12) adds
+classification rule version 2: ANNUAL iff end - start is in {363, 364, 365, 366, 370} elapsed days.
 
 What this module provides, each mapped to the RFC:
 
@@ -60,6 +61,8 @@ __all__ = [
     "DERIVED_TTM_METRIC_ID",
     "DURATION_CLASSIFICATION_RULE_ID",
     "DURATION_CLASSIFICATION_RULE_VERSION",
+    "ANNUAL_ELAPSED_DAYS",
+    "ANNUAL_ELAPSED_DAYS_V2",
     "TTM_CONSTRUCTION_RULE_ID",
     "TTM_CONSTRUCTION_RULE_VERSION",
     "TTM_DERIVED_ELAPSED_DAYS",
@@ -125,19 +128,26 @@ _METRIC_FAMILY = {
     "DILUTED_SHARES_OUTSTANDING_QUARTERLY": _DILUTED_SHARES_FAMILY,
 }
 
-# The duration classifier (elapsed days = end - start). Version "1" is the rule enforced before and during
-# stage 1: the windows approved in docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md §4 plus S0b-6's YTD windows.
-# ANNUAL is 364-366 elapsed days; 363 and 370 stay OTHER (stage 2, D1, is approved in design only and is NOT
-# implemented here).
+# The duration classifier (elapsed days = end - start). Every record names the rule version it was classified
+# under, and S4 re-checks it under THAT version, so an older record keeps its original meaning.
+# - Version "1": the rule enforced before and during stage 1 -- the windows approved in
+#   docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md §4 plus S0b-6's YTD windows; ANNUAL is 364-366 elapsed days.
+# - Version "2" (stage 2, RFC D1; owner implementation authorization 2026-10-12): identical except that ANNUAL
+#   is exactly {363, 364, 365, 366, 370} elapsed days (52-week years, calendar years, 53-week years). Quarter and
+#   YTD windows are unchanged. No annualization, rescaling or calendar inference.
+# New records are classified under the current version, DURATION_CLASSIFICATION_RULE_VERSION.
 DURATION_CLASSIFICATION_RULE_ID = "XBRL_ELAPSED_DAYS_PERIOD_KIND"
-DURATION_CLASSIFICATION_RULE_VERSION = "1"
+DURATION_CLASSIFICATION_RULE_VERSION = "2"
 QUARTER_ELAPSED_DAYS = range(89, 93)
 YTD_HALF_ELAPSED_DAYS = range(180, 184)
 YTD_THREE_QUARTER_ELAPSED_DAYS = range(271, 276)
-ANNUAL_ELAPSED_DAYS = range(364, 367)
+ANNUAL_ELAPSED_DAYS = range(364, 367)  # version 1
+ANNUAL_ELAPSED_DAYS_V2 = frozenset({363, 364, 365, 366, 370})
 _DURATION_RULES = {
     "1": (("QUARTER", QUARTER_ELAPSED_DAYS), ("YTD_HALF", YTD_HALF_ELAPSED_DAYS),
           ("YTD_THREE_QUARTER", YTD_THREE_QUARTER_ELAPSED_DAYS), ("ANNUAL", ANNUAL_ELAPSED_DAYS)),
+    "2": (("QUARTER", QUARTER_ELAPSED_DAYS), ("YTD_HALF", YTD_HALF_ELAPSED_DAYS),
+          ("YTD_THREE_QUARTER", YTD_THREE_QUARTER_ELAPSED_DAYS), ("ANNUAL", ANNUAL_ELAPSED_DAYS_V2)),
 }
 
 # The TTM construction rule. Version "1" is S0b-6 as merged (PR #19, unversioned in its ids). Version "2" is
@@ -1111,9 +1121,9 @@ class AnnualBasePolicy(Enum):
 
 
 def annual_base_policy(length_class: AnnualLengthClass) -> AnnualBasePolicy:
-    """The reverse-DCF base policy (D5, owner-approved). 364/365 and 366 are consumable (366 keeps its current
-    treatment). The 363 and 370 entries are part of the approved policy but unreachable for ANNUAL records in
-    stage 1, whose classifier never produces those classes."""
+    """The reverse-DCF base policy (D5, owner-approved). 363, 364/365 and 366 are consumable (366 keeps its
+    treatment); a 370-day (53-week) base is refused. The 363 and 370 entries became reachable with
+    classification rule version 2 (stage 2)."""
     if length_class is AnnualLengthClass.ELAPSED_370:
         return AnnualBasePolicy.REFUSED
     return AnnualBasePolicy.CONSUMABLE

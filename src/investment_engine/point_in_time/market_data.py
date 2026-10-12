@@ -31,7 +31,8 @@ fetch/parse split):
         "DILUTED_SHARES_OUTSTANDING_QUARTERLY"). REVENUE is classified
         by its own real (start, end) span
         (docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md): an annual-duration
-        fact (~364-366 days) is stored under metric_id "REVENUE"
+        fact (363, 364, 365, 366 or 370 elapsed days under classification
+        rule version 2, annual-period RFC stage 2) is stored under metric_id "REVENUE"
         (ReverseDCFAssumptions's own existing default, unchanged); a
         quarter-only fact (~89-92 days) is stored under
         "REVENUE_QUARTERLY"; a fiscal year-to-date cumulative fact is
@@ -86,8 +87,9 @@ before `add()`, mirroring `import_corpus()`'s own "already_present"
 handling), never a duplicate-id error and never a silent second write.
 
 Annual-period RFC stage 1 (docs/METHOD_CHANGE_RFC_ANNUAL_PERIOD_RECOGNITION_
-52_53_WEEK.md, owner approval 2026-10-10; D2-D7, annual classifier
-unchanged at 364-366 elapsed days). For every covered duration fact
+52_53_WEEK.md, owner approval 2026-10-10; D2-D7, merged in #26; stage 2,
+D1, adds classification rule version 2: ANNUAL iff 363, 364, 365, 366 or 370
+elapsed days, for revenue and diluted shares alike). For every covered duration fact
 (`period_identity.COVERED_FACT_METRIC_IDS`):
   - the response is decoded with numeric-token hooks, and a value that is
     a string, `bool` or non-finite is refused, never coerced (D2a);
@@ -130,7 +132,7 @@ from investment_engine.point_in_time.metrics import (
     MetricValueCategory,
 )
 from investment_engine.point_in_time.period_identity import (
-    ANNUAL_ELAPSED_DAYS,
+    ANNUAL_ELAPSED_DAYS_V2,
     DURATION_CLASSIFICATION_RULE_ID,
     DURATION_CLASSIFICATION_RULE_VERSION,
     QUARTER_ELAPSED_DAYS,
@@ -402,13 +404,13 @@ def _parse_date(date_str: str) -> dt.date:
 # (a YTD half-year/three-quarter cumulative fact, or a genuine stub period
 # from a mid-year IPO/spin-off/fiscal-year change) is UNCLASSIFIABLE and
 # is skipped, never forced into the nearest bucket.
-# The windows now live in `period_identity` (classification rule version 1),
-# so that a period-identity record's kind is checked against the same rule
-# the producer applied; these names are kept unchanged.
+# The windows now live in `period_identity`, so that a period-identity
+# record's kind is checked against the same rule the producer applied; these
+# names are kept unchanged and follow the CURRENT rule version (2).
 _QUARTER_DAYS = QUARTER_ELAPSED_DAYS  # 89-92 days inclusive
 _YTD_HALF_DAYS = YTD_HALF_ELAPSED_DAYS  # 180-183 days inclusive
 _YTD_THREE_QUARTER_DAYS = YTD_THREE_QUARTER_ELAPSED_DAYS  # 271-275 days inclusive
-_ANNUAL_DAYS = ANNUAL_ELAPSED_DAYS  # 364-366 days inclusive
+_ANNUAL_DAYS = ANNUAL_ELAPSED_DAYS_V2  # {363, 364, 365, 366, 370} elapsed days (rule version 2)
 
 REVENUE_QUARTERLY_METRIC_ID = "REVENUE_QUARTERLY"
 DILUTED_SHARES_QUARTERLY_METRIC_ID = "DILUTED_SHARES_OUTSTANDING_QUARTERLY"
@@ -430,12 +432,13 @@ def _classify_duration_kind(start_str: str, end_str: str) -> str:
     in docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md §4, applied identically
     to REVENUE and DILUTED_SHARES_OUTSTANDING (S0b-1). "OTHER" covers
     every span outside the four windows (genuine stub periods, and
-    52/53-week years that fall outside them) -- callers must treat
+    annual-like spans other than 363-366 or 370 elapsed days) -- callers must treat
     "OTHER" as "do not ingest this fact", never as a bucket to guess a
     meaning for. The two YTD kinds are ingested only as REVENUE TTM
     inputs (S0b-6); diluted shares never use them. Delegates to
-    `period_identity.classify_elapsed_days` under classification rule
-    version 1 (unchanged by annual-period RFC stage 1)."""
+    `period_identity.classify_elapsed_days` under the current
+    classification rule version (2 since annual-period RFC stage 2; version 1
+    is kept so that earlier records keep validating under their own rule)."""
     return classify_elapsed_days((_parse_date(end_str) - _parse_date(start_str)).days)
 
 

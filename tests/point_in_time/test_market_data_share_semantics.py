@@ -154,16 +154,15 @@ class DilutedSharePeriodRoutingTests(unittest.TestCase):
 
 
 class InheritedPeriodWindowLimitationTests(unittest.TestCase):
-    """The approved REVENUE windows (docs/LIVE_METRIC_PERIOD_SEMANTICS_REVIEW.md
-    §4: annual = 364-366 days between `start` and `end`) now govern diluted
-    shares too. A 52-week fiscal year spans 363 days by that measure, so it
-    is skipped as unclassifiable for shares exactly as it already is for
-    revenue. That keeps such filers consistent (no annual revenue, so no
-    annual shares either) rather than half-classified. Widening the windows
-    for 52/53-week calendars would be a separate data-normalization
-    decision, not made here."""
+    """Diluted shares are classified by exactly the same windows as revenue
+    (S0b-1). D9 (annual-period RFC stage 2): under classification rule
+    version 2 a 52-week fiscal year (363 elapsed days) is ANNUAL for shares
+    exactly as for revenue, so such filers stay consistent rather than
+    half-classified. The reported weighted average is stored as reported,
+    never rescaled; a neighbouring span outside the windows is still skipped
+    for shares like revenue."""
 
-    def test_a_real_52_week_fiscal_year_diluted_share_fact_is_skipped_like_revenue(self) -> None:
+    def test_a_real_52_week_fiscal_year_diluted_share_fact_is_classified_like_revenue(self) -> None:
         from tests.point_in_time.test_market_data import REAL_ACCEPTED_AT, REAL_DILUTED_SHARES_RESPONSE
 
         bundle = _bundle()
@@ -173,8 +172,27 @@ class InheritedPeriodWindowLimitationTests(unittest.TestCase):
             metric_observations=bundle["metric_observations"], chunks=bundle["chunks"], period_identities=bundle["period_identities"], run_id="run-s0b1-aapl",
             methodology_version="phase4-methodology-v0", ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1),
         )
-        self.assertEqual(bundle["metric_observations"].research_as_of("DILUTED_SHARES_OUTSTANDING", "AAPL", utc(2026, 9, 1)), ())
-        self.assertTrue(any("classified as OTHER" in s for s in result.skipped), result.skipped)
+        (shares,) = bundle["metric_observations"].research_as_of("DILUTED_SHARES_OUTSTANDING", "AAPL", utc(2026, 9, 1))
+        self.assertEqual(shares.reported_value, 889292000.0)  # the weighted average as reported, never rescaled
+        record = bundle["period_identities"].get_exact(shares.observation_id)
+        self.assertEqual((record.elapsed_days, record.annual_length_class.value), (363, "ELAPSED_363"))
+        self.assertEqual(market_data._classify_duration_kind("2006-10-01", "2007-09-29"), "ANNUAL")  # the same rule as revenue
+        self.assertFalse(any(s.startswith("DILUTED_SHARES_OUTSTANDING") for s in result.skipped), result.skipped)
+
+    def test_a_span_outside_the_windows_is_still_skipped_for_shares_like_revenue(self) -> None:
+        bundle = _bundle()
+        result = metric_observations_from_xbrl_facts(
+            company_id="SYNTH", cik=777, concept_responses={DILUTED: {"units": {"shares": [
+                {"start": "2024-01-02", "end": "2024-12-31", "val": 100, "accn": ACCN_10K},  # 364: annual
+                {"start": "2024-01-04", "end": "2024-12-31", "val": 100, "accn": ACCN_10K},  # 362: outside
+                {"start": "2023-12-26", "end": "2024-12-31", "val": 100, "accn": ACCN_10K},  # 371: outside
+            ]}}}, filing_accepted_at=ACCEPTED_AT, documents=bundle["documents"],
+            metric_observations=bundle["metric_observations"], chunks=bundle["chunks"],
+            period_identities=bundle["period_identities"], run_id="run-s2", methodology_version="phase4-methodology-v0",
+            ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1),
+        )
+        self.assertEqual(len(bundle["metric_observations"].research_as_of("DILUTED_SHARES_OUTSTANDING", "SYNTH", utc(2030, 1, 1))), 1)
+        self.assertEqual(sum("classified as OTHER" in s for s in result.skipped), 2, result.skipped)
 
 
 if __name__ == "__main__":
