@@ -1,6 +1,6 @@
 # S0 Data-Blocker Investigation: Net Debt and Revenue (DEVELOPMENT sample)
 
-**Status:** diagnostic investigation and proposal only (owner authorization of 2026-10-12 UTC). Nothing here changes any of the following:
+**Status:** diagnostic investigation and proposal only (owner authorization of 2026-10-12 UTC). **Revision 2** (2026-10-12 UTC) responds to the owner's review of Revision 1. Revision 1's text is at `4bd526d`; §10 lists every change, and Revision 1's evidence outputs are unchanged. Nothing here changes any of the following:
 - production code, production tests or schemas;
 - methodology or `ENGINE_SPEC.md`;
 - historical records, legacy stores, #24's raw files, or any earlier diagnostic output.
@@ -16,12 +16,14 @@ All outputs remain `SHADOW_ONLY`, and this investigation does not pass the S0 ga
 | `baseline.py` → `baseline_inventory.json` | Part A: baseline reproduction and the independent condition of every input on every row |
 | `fetch.py` → `fetch_manifest.json` | Part B: committed and pushed before any retrieval; every request with URL, retrieval time, status, bytes and SHA-256 |
 | `evidence.py` → `filing_evidence.json` | Part C: 74 filing quotes, each re-verified against its hash-checked page; cause assignment; coverage reach; one **unimplemented** counterfactual |
+| `contract_simulation.py` → `contract_simulation.json` | Part D (appended in Revision 2): an **unimplemented** reference model of RFC Revision 2, covering three ingestion layouts of the real data, 17 synthetic cases, and the evidence basis of every assigned row |
 
 Reproduce (each output must match byte for byte):
 
 ```
 PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/baseline.py
 PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/evidence.py
+PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/contract_simulation.py
 ```
 
 The retrieved pages live in the git-ignored `data/s0_net_debt_blockers/raw/`. A reviewer without them can re-fetch with `fetch.py`. Any page that changed since retrieval fails the SHA-256 check rather than producing a different result.
@@ -58,7 +60,9 @@ So net debt actually fails on all 19 dates for AAPL, HD and DOW, not 15. The 8 A
   - UNH: 7.
 - **Net debt resolves on 46 rows:** HON 7, MCD 8, UNH 12 and WMT 19.
   - WMT stays CONFLICTING because of revenue.
-  - **8 of the 46 rest on a figure the filings show to be narrower than balance-sheet debt** (§3, ND1).
+  - **8 of the 46 rest on a combined-total figure that differs from the face balance-sheet debt lines** (§3, ND1):
+    - **HON (7 rows, quoted):** the figure omits a face line that production's own R3 counts as debt.
+    - **UNH (1 row):** the figure excludes "other financing obligations"; their nature and net-debt treatment are unresolved.
 - **Revenue fails on 27 rows:**
   - WMT: value conflict on 19 rows;
   - DOW: timing on 4 rows;
@@ -93,16 +97,20 @@ Each passage is attributed to its accession. In any evaluation, it is treated as
 **Parser fix.** JPM's page has a footnote-marker column that shifted its cells. The parser was corrected after the `concepts` stage. The stage used only element names, which are unaffected.
 
 **Limits:**
-- **Filings quoted:** only the latest anchor's filing is quoted for most issuers; the exceptions are HON FY2023–FY2025 and UNH FY2021. Earlier anchors are assigned by the same captured-fact pattern and production outcome, not by quoted passages.
+- **Filings quoted:** only the latest anchor's filing is quoted for most issuers; the exceptions are HON FY2023–FY2025 and UNH FY2021.
+- **Evidence basis per row.** Each assigned row is labelled in `contract_simulation.json` (`evidence_basis_of_assigned_rows`):
+  - FILING_QUOTED_AT_THIS_ANCHOR: a verified quote, from a filing visible at that row, in a column dated to the anchor;
+  - CAPTURED_FACT_PATTERN_ONLY: everything else.
+- **Pattern-only rows.** Most rows are pattern-only, for example AAPL 15 of 19, JNJ 16 of 19, WMT revenue 16 of 19. A matching pattern is **not** filing-text verification, and pattern-only rows are not characterised beyond their captured facts.
 - **No decimals attribute:** companyconcept data carries none, so rounding cannot be shown from it.
 
 ## 3. Net-debt findings
 
 Each finding is backed by quotes re-verified in `filing_evidence.json` (`quotes`). The full face liabilities section of every retrieved balance sheet is in `balance_sheet_liabilities_sections`, so any "no other debt line" statement can be checked.
 
-### ND1: the combined-total tag (production's R1) is not total debt for these filers (HON, UNH, MRK; 34 rows)
+### ND1: the combined-total tag (production's R1) differs from the face debt lines for these filers (HON, UNH, MRK; 34 rows)
 
-Production's S0b-5 rule treats `DebtLongtermAndShorttermCombinedAmount` as a complete standalone representation. The element's definition, as printed in the filings, is: "Represents the aggregate of total long-term debt, including current maturities and short-term debt." The filers use it otherwise.
+Production's S0b-5 rule treats `DebtLongtermAndShorttermCombinedAmount` as a complete standalone representation. The element's definition, as printed in the filings, is: "Represents the aggregate of total long-term debt, including current maturities and short-term debt." The filers use it otherwise. The three cases have **different evidential standing** and are kept apart below. None of them settles which components an approved net-debt definition should include (leases, other financing obligations); they show only differences from the face-statement debt lines.
 
 **HON (FILING_QUOTED).**
 - **The tag.** The FY2025 10-K's debt schedule labels the tagged 28,687 as "Total Long-term debt and current related maturities".
@@ -111,17 +119,26 @@ Production's S0b-5 rule treats `DebtLongtermAndShorttermCombinedAmount` as a com
   - "Current maturities of long-term debt": 1,546;
   - "Long-term debt": 27,141.
 - **FY2024** has the same structure: 26,826 against short-term borrowings of 4,273.
-- **Effect.** All **7 HON SOLVED rows** take net debt from this figure, so it omits short-term borrowings. At 2025-12-31 it is 16,200; on the face lines it would be 22,093.
-- These are **SOLVED results on an understated input, not refusals.**
+- **Effect.** All **7 HON SOLVED rows** take net debt from this figure, so the face line "Commercial paper and other short-term borrowings" is missing from it.
+  - Production's own R3 counts that line (`SHORT_TERM_BORROWINGS`) as debt.
+  - At 2025-12-31 the figure gives 16,200; all three face debt lines would give 22,093.
+  - That face total is **not** claimed to be the correct net-debt basis: its long-term lines use lease-inclusive concepts, and the lease policy is undecided (ND2).
+- These are SOLVED results on a figure that **omits a face debt line production itself counts as debt**. They are not refusals.
 - §11.7 of the #24 measurement recorded HON as NOT_BLOCKED through this representation. That record is preserved unchanged; this is an observation about it.
 
-**UNH (FILING_QUOTED).**
+**UNH (note text quoted; the significance of the difference is UNRESOLVED).**
 - **FY2025.** The debt note's "Total short-term borrowings and long-term debt $ 77,681" is the tagged combined amount. The note continues: "long-term debt obligations also included $708 million and $724 million of other financing obligations". 77,681 + 708 = 78,389, the face total (6,069 + 72,320).
 - **FY2021.** The note gives 44,632 and "$1.4 billion and $1.2 billion of other financing obligations". The face total is 3,620 + 42,383 = 46,003.
 - **Effects:**
   - 1 SOLVED row (2022-04-01) uses 44,632, the narrower figure.
-  - The 3 CONFLICTING rows at the 2021-12-31 anchor are this scope difference seen across filings. The 10-K's figure (R1) is 23,257, while the 10-Q's components (DebtCurrent 3,620, LongTermDebtNoncurrent 42,383) give 24,628.
-  - This is **not a restatement, and not a disagreement about one quantity**.
+  - The 3 CONFLICTING rows at the 2021-12-31 anchor arise from this difference seen across filings. The 10-K's figure (R1) is 23,257, while the 10-Q's components (DebtCurrent 3,620, LongTermDebtNoncurrent 42,383) give 24,628.
+  - **What the quotes establish:** the combined total excludes amounts the note calls "other financing obligations", and the face lines equal total plus those amounts (arithmetic).
+  - **What they do not establish:**
+    - what those obligations are;
+    - whether a net-debt definition should include them;
+    - whether the 2021 cross-filing difference has any other component.
+
+    So this is **not** shown to be a restatement. Equally, the retrieved evidence does not show the two figures to be the same quantity, nor does it show them to be fully reconciled.
   - In the FY2022–FY2025 10-Ks the same pattern appears within one filing: 4 rows, NET_DEBT_ONLY_AT_OTHER_DATES. The cause is quoted for 2024–2025 (the FY2025 note's $724M and $708M); for FY2022–FY2023 it rests on the figures alone.
 
 **MRK (figures quoted; the rounding reading is a HYPOTHESIS).**
@@ -229,15 +246,27 @@ Whether net debt, and the enterprise-basis reverse DCF (K10), apply to a bank or
 - RV1: definition;
 - JPM and TRV applicability.
 
-No finding is a genuine disagreement about a single quantity. No restatement is asserted anywhere.
+**Bounded conclusion.** Within the retrieved passages, each examined difference is explained as follows:
+- **different line items or scope:** HON and WMT revenue (quoted), and UNH (quoted in part, significance unresolved);
+- **a figure overlapping the face lines:** JNJ (inferred from labels and sums);
+- **a rounded narrative figure:** MRK (hypothesis).
+
+None of the retrieved passages describes a restatement or an error correction, but this investigation did not search for one. Differences at anchors whose filings were not retrieved (CAPTURED_FACT_PATTERN_ONLY rows) are **not characterised**. Genuine same-quantity disagreement there is neither found nor excluded.
 
 ## 6. Ordinary defects versus proposed changes
 
-**No ordinary implementation defect was found.** Production implements its approved S0b-5 and D13 rules as written.
+**One ordinary implementation defect was found in Revision 2** (`contract_simulation.json`, synthetic cases C05–C07 and C09, and the real-data layouts). The S0b-5 docstring says the net-debt derivation "depends on what is recorded, never on which run happened to see each component first". Production does otherwise:
+- it derives only from the current run's responses;
+- it treats any existing NET_DEBT id as an identical replay without checking inputs or value;
+- it does not persist an inconsistent duplicate.
 
-The serious finding (ND1) is that an **approved rule's premise fails** for real filers, so the engine reports SOLVED on understated net debt (HON 7 rows, UNH 1 row). Changing that rule is a **normalization-rule change**. It is proposed in `docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md`, with the exact rule, alternatives, acceptance cases and the authorization still needed. Everything else is a definition, source or scope decision (§8).
+The same evidence therefore yields 700, 600 or nothing depending on how ingestion was split. On #24's data, splitting ingestion changes statuses: 22/198/27 in one run, 33/175/39 with the combined total first, and 22/175/50 with components first. The defect is recorded, not fixed. Its proposed repair (P0) and the consumer rule that makes consumption order-independent (C1) are in RFC Revision 2.
 
-## 7. Unimplemented counterfactual (RFC candidate P-D)
+**The approved R1 rule is applied as written, but its premise fails for these filers** (ND1). The engine reports SOLVED on HON figures that omit a face debt line (7 rows), and on one UNH figure of unresolved scope. Changing that rule is a **normalization-rule change**. It is proposed in `docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md`, with the exact rule, alternatives, acceptance cases and the authorization still needed. Everything else is a definition, source or scope decision (§8).
+
+## 7. Unimplemented counterfactuals
+
+### 7.1 Revision 1: RFC candidate P-D (N1 alone; preserved as recorded)
 
 **UNIMPLEMENTED. Simulated in the diagnostic only.**
 
@@ -256,11 +285,38 @@ The serious finding (ND1) is that an **approved rule's premise fails** for real 
 - UNH 2022-04-01: SOLVED → INSUFFICIENT;
 - UNH 2022-07-01, 2022-10-01 and 2023-01-01: CONFLICTING → SOLVED.
 
-**P-D removes a cross-filing conflict.** The UNH note explains that conflict as a scope difference. However, a rule cannot know that for an arbitrary filer, so the RFC's recommended variant (N1 + N1b) keeps those 3 rows CONFLICTING. That variant was not simulated; its expected counts are 22 / 206 / 19.
+**P-D removes a cross-filing conflict.** Revision 1 expected 22/206/19 for "N1 + N1b". That figure was **an expectation only, never measured**, and Revision 2 withdraws N1 (it relied on captured absence).
+
+### 7.2 Revision 2: the revised contract, measured (part D; UNIMPLEMENTED reference model)
+
+**Controls:** part C's N1-only counterfactual reproduces exactly, and the CURRENT policy reproduces the real engine on all 247 rows in each layout.
+
+| Policy | One run | Combined first | Components first |
+|---|---|---|---|
+| Real engine (today) | 22/198/27 | 33/175/39 | 22/175/50 |
+| N1′ only (equals fresh-store reconstruction in a one-run store) | 19/206/22 | 19/206/22 | 19/183/45 |
+| N1′ + C1 (consumer validation) | 19/206/22 | 19/206/22 | 19/206/22 |
+| N1′ + C1 + N1b guard | **19/220/8** | **19/220/8** | **19/220/8** |
+
+Statuses are CONFLICTING / INSUFFICIENT / SOLVED.
+
+**What the measurements show:**
+- **Fresh-store reconstruction alone is not enough.** In the components-first layout, R2 derivations made before the combined total arrived survive (45 SOLVED).
+- **Consumer validation (C1)** makes the outcome independent of ingestion layout.
+- **The N1b guard** turns UNH's 3 cross-filing conflicts and its 11 rows resolved through 10-Q face lines into INSUFFICIENT, because a disagreeing 10-K combined total is visible at the anchor. It also turns WMT's net debt INSUFFICIENT on 14 rows; WMT's status is unchanged because of revenue.
+- **What remains SOLVED:** MCD's 8 rows.
+
+The 17 synthetic cases, covering both point-in-time modes, all behave as the RFC states. One is a limitation that needs N2: a cross-run inconsistent duplicate (C09) stays invisible to any consumer rule.
 
 ## 8. Decisions needed (none is taken here)
 
-1. **ND1:** approve, amend or reject the RFC (N1, and N1b or P-D). This is the recommended next slice. It removes SOLVED results on understated net debt without unblocking anything.
+1. **ND1:** the four decisions in RFC Revision 2 §9:
+   - N1′;
+   - C1, and its binding through the filing-document reference;
+   - the N1b guard, or no guard;
+   - P0 as a repair, and whether N2 is authorized.
+
+   This is the recommended next slice. It unblocks nothing; it removes results that rest on R1-only figures and stale derivations.
 2. **Debt definition (ND2):**
    - whether commercial paper enters a representation, and as which member;
    - whether net debt includes finance-lease obligations, given that R2's `DebtCurrent` already includes them by definition.
@@ -278,3 +334,16 @@ The serious finding (ND1) is that an **approved rule's premise fails** for real 
 - **MCD:** no explicit statement was retrieved that the long-term line includes all commercial paper and current maturities.
 - **Earlier anchors:** these are assigned by captured-fact pattern only.
 - **Resolved rows:** whether the net debt on currently resolved rows (MCD, UNH via R2, WMT via R3) has a consistent lease scope across filers.
+
+## 10. Revision 2 changes (owner review, 2026-10-12 UTC)
+
+Revision 1's text is at `4bd526d`. Its evidence outputs (`baseline_inventory.json`, `fetch_manifest.json`, `filing_evidence.json`) are unchanged. Part D is appended.
+
+1. **"Understated" is replaced.** The report now describes demonstrated differences from the face-statement debt lines, without claiming that an approved definition settles every component.
+2. **HON and UNH are separated.**
+   - HON's evidence is quoted.
+   - UNH's note is quoted, but the significance of its "other financing obligations" is unresolved.
+3. **The blanket statements are bounded.** "No finding is a genuine disagreement … No restatement is asserted" is replaced by a conclusion bounded by the retrieved passages (§5).
+4. **Every assigned row carries its evidence basis** (quoted at this anchor, or captured-fact pattern only).
+5. **One ordinary implementation defect is recorded:** S0b-5's order dependence (§6). Revision 1 said none was found.
+6. **Revision 1's expected 22/206/19 is labelled as never measured.** The revised contract's measured results are added (§7.2).
