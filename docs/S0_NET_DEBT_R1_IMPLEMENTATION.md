@@ -4,7 +4,9 @@
 - **N2 is deferred and unapproved.**
 - **C09 remains a known limitation.**
 
-**Branch.** `data/s0-net-debt-r1-consumer-validation`, stacked on #31 at `24faa3c`. It is a separate draft PR, and **neither PR may be merged**.
+**Branch (historical).** `data/s0-net-debt-r1-consumer-validation`, stacked on #31 at `24faa3c`. It is a separate draft PR, and **neither PR may be merged**.
+
+**Current status: MERGED 2026-10-12 UTC.** #31 merged as `2327331` and #32 (head `503dcf0`) as `feba2ff`. Master's tree equals the tested tree `73b16a7`. See §9.
 
 **Not authorized:**
 - debt-definition, currency, lease, rounding, revenue-family, financial-institution-scope or legacy-migration changes;
@@ -423,3 +425,26 @@ The diagnostic is `diagnostics/s0_net_debt_blockers/repair_comparison.py` → `r
 - **Exclusions are not persisted.** They are reported in the producer's `skipped` list, like every other producer skip.
 - **One sample.** The comparison exercises the repair's code paths on one DEVELOPMENT sample, where none of the reproduced conditions occurs. The regressions are what prove the gaps are closed.
 - **Unchanged:** C09 with N2 deferred, and every limitation in §7.7. Nothing is merged, passed or activated: outputs stay `SHADOW_ONLY`, and the S0 gate is not passed.
+
+## 9. Merge record (appended 2026-10-12)
+
+The owner completed an independent review, ran all 2,678 tests and rechecked the original defect probes. The owner then authorized merging at pinned heads. Each GitHub action was approved through a human permission prompt.
+
+| Step | Pin / result |
+|---|---|
+| Starting `master` | `f17c3fc3a491d30c48ac25ac0c5a89243cdc0624` |
+| #31 head (authorization record) | `24faa3c9fe542ff9efb28fdd51daf3554f751a00` → merge commit `2327331ee25ae740ff9d7fe0ada9c8ce88e1df02`, 2026-10-12T22:49:37Z |
+| #32 head (repaired implementation), retargeted to `master` | `503dcf0eafc1183bc745f2f3b167c1bf298a7f5f` → merge commit `feba2ff498d9c50ea44bffe1f70c0869b707b41c`, 2026-10-12T23:35:10Z |
+| Prospective tree of #32 (local and GitHub's test merge) | `73b16a7adae81357d378fdfd64667eae32a11e88` |
+| `master` tree after the merge | `73b16a7adae81357d378fdfd64667eae32a11e88`, equal to the tested tree |
+
+- **Merges:** GitHub merge commits with each exact head enforced. There was no squash, rebase or force-push, and both branches are preserved.
+- **Tests:** 2,678 pass on the tested tree.
+- **Comparison:** the repaired results are in §8.4, with legacy and fresh stores reported separately. The ingestion-history dependence of refusal reasons in §7.5 still holds.
+- **Remaining limitations:**
+  - N2 is deferred and unapproved; C09 remains.
+  - Units and typed accession binding are unresolved.
+  - Ambiguity inside the relevant scope still raises.
+  - NET_DEBT's pre-existing broad input query is unchanged.
+  - Legacy stores are validated when read, never migrated.
+- **Not authorized:** any further implementation. Q2–Q6 and the remaining Q7 items stay open. TTM comparison and valuation stay disabled, v2.5 is not activated, outputs stay `SHADOW_ONLY`, other stage gates remain, and the S0 gate is not passed.

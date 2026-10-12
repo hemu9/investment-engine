@@ -607,9 +607,22 @@ The repairs, their regressions and the comparison after them are in `docs/ANNUAL
 - No debt-definition, currency, lease, rounding, revenue-family, financial-institution-scope or legacy-migration change.
 - No `ENGINE_SPEC.md` change, and v2.5 is not activated.
 
-**Status:**
-- The authorization record is on PR #31 (draft, unmerged).
-- Implementation is branch work on a separate draft PR stacked on #31, **not merged**. Neither PR may be merged.
+**Status (MERGED 2026-10-12 UTC, owner-authorized at pinned heads, after an independent review and a review-gap repair):**
+- **PR #31** (authorization record), head `24faa3c`, merged as `2327331` at 2026-10-12T22:49:37Z (merge commit; parents `f17c3fc`, `24faa3c`).
+- **PR #32** (implementation, repaired after the owner's review), head `503dcf0`, retargeted to `master` and merged as `feba2ff` at 2026-10-12T23:35:10Z (merge commit; parents `2327331`, `503dcf0`).
+- **Tree verification:** `master` at `feba2ff` has tree `73b16a7`, exactly the tested tree. **2,678 tests pass** on it. Both branches and every original commit are preserved.
+- Earlier status, kept for history: the record was on draft PR #31 and the implementation on draft PR #32, and neither could be merged until this authorization.
+- **Repaired comparison** (part I, `diagnostics/s0_net_debt_blockers/repair_comparison.json`). Initial `ee8d6d9` vs repaired `503dcf0`, on #24's DEVELOPMENT data, reported separately by store type:
+  - **Legacy stores** (master's producer): 741 evaluations; 0 changes in status, value, net-debt input or evidence ids; 42 WMT notes gained the net-debt evidence explanation.
+  - **Fresh stores** (repaired producer): the same; the producer output is identical in all 39 stores.
+  - **Reference model:** 0 mismatches. Statuses are unchanged: fresh 19/220/8 in every layout; legacy 22/217/8, 33/206/8 and 22/217/8. The refusal reason still depends on ingestion history (`docs/S0_NET_DEBT_R1_IMPLEMENTATION.md` §7.5).
+- **Remaining limitations:**
+  - N2 is deferred and unapproved; C09 remains.
+  - Units and typed accession binding are unresolved.
+  - Ambiguity inside the relevant scope still raises.
+  - NET_DEBT's pre-existing broad input query is unchanged.
+  - Legacy stores are validated when read, never migrated.
+- No further implementation is authorized.
 
 This entry covers only that slice. The §10.2 line on `NET_DEBT` representation coverage and disagreement remains accurate for the coverage findings (ND2–ND5), which stay unauthorized. TTM comparison and valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 
