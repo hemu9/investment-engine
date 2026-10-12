@@ -12,6 +12,7 @@ treated as available earlier.
     PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/fetch.py filings
     PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/fetch.py supplement
     PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/fetch.py concepts
+    PYTHONPATH=src:. .venv/bin/python diagnostics/s0_net_debt_blockers/fetch.py supplement_2
 
 Stage `filings` (fixed targets, below). For each accession:
 - `FilingSummary.xml` from the EDGAR archive;
@@ -34,6 +35,16 @@ every us-gaap element that:
 - has a local name matching /Debt|Borrowing|CommercialPaper|NotesPayable|LoansPayable|LeaseObligation|
   FinanceLease|^Cash/;
 - is not one of production's 12 captured concepts.
+Stage `supplement_2` (Deviation 2, added after stage `concepts` ran). The DEBT_DETAILS rule did not reach
+the passages that carry two disputed combined totals:
+- MRK's `DebtLongtermAndShorttermCombinedAmount` (49,300 at 2025-12-31) appears on none of the four selected
+  pages. The filing's "Financial Instruments - Narrative (Details)" (R66) and its "Loans Payable, Long-Term
+  Debt and Leases" note (R19) are fetched.
+- UNH's combined total is the "Carrying Value" of its debt table (77,681 at 2025-12-31; 44,632 at
+  2021-12-31). Its face balance-sheet lines sum to 78,389 and 46,003. The note text (R17) of each 10-K is
+  fetched.
+Pages are named by each filing's own FilingSummary.xml. No other page is fetched.
+
 HTTP 404 is recorded as "no companyconcept facts for this element". That does not show that the filer never
 reported the element.
 
@@ -179,16 +190,29 @@ SUPPLEMENT = (("UNH", "0000731766-22-000008", "10-K", "R3.htm", "Consolidated Ba
                "Deviation 1: BALANCE_SHEET page filed under MenuCategory 'Uncategorized'"),)
 
 
-def supplement() -> None:
+SUPPLEMENT_2 = (
+    ("MRK", "0000310158-26-000063", "10-K", "R66.htm", "Financial Instruments - Narrative (Details)",
+     "Deviation 2: locate MRK's combined debt total 49,300"),
+    ("MRK", "0000310158-26-000063", "10-K", "R19.htm", "Loans Payable, Long-Term Debt and Leases (Notes)",
+     "Deviation 2: MRK debt note text"),
+    ("UNH", "0000731766-26-000062", "10-K", "R17.htm", "Short-Term Borrowings and Long-Term Debt (Notes)",
+     "Deviation 2: UNH debt note text, FY2025 (carrying value 77,681 vs face 78,389)"),
+    ("UNH", "0000731766-22-000008", "10-K", "R17.htm", "Short-Term Borrowings and Long-Term Debt (Notes)",
+     "Deviation 2: UNH debt note text, FY2021 (carrying value 44,632 vs face 46,003)"),
+)
+
+
+def supplement(stage: str = "supplement", pages: tuple = SUPPLEMENT) -> None:
     started = dt.datetime.now(dt.timezone.utc)
     root = RAW_ROOT / started.strftime("%Y%m%dT%H%M%SZ")
     entries: list = []
-    for ticker, accn, form, page, short_name, reason in SUPPLEMENT:
+    for ticker, accn, form, page, short_name, reason in pages:
         base = f"https://www.sec.gov/Archives/edgar/data/{CIK[ticker]}/{accn.replace('-', '')}"
         _get(f"{base}/{page}", root / "filings" / accn / page, entries,
-             {"stage": "supplement", "ticker": ticker, "accession": accn, "form": form, "kind": "BALANCE_SHEET",
+             {"stage": stage, "ticker": ticker, "accession": accn, "form": form,
+              "kind": "BALANCE_SHEET" if stage == "supplement" else "DEBT_NOTE_OR_NARRATIVE",
               "short_name": short_name, "purpose": reason})
-    _write_manifest("supplement", started, root, entries)
+    _write_manifest(stage, started, root, entries)
 
 
 def concepts() -> None:
@@ -230,4 +254,5 @@ def _write_manifest(stage: str, started: dt.datetime, root: Path, entries: list)
 
 
 if __name__ == "__main__":
-    {"filings": filings, "supplement": supplement, "concepts": concepts}[sys.argv[1]]()
+    {"filings": filings, "supplement": supplement, "concepts": concepts,
+     "supplement_2": lambda: supplement("supplement_2", SUPPLEMENT_2)}[sys.argv[1]]()

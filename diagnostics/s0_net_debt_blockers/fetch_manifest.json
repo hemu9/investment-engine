@@ -1,5 +1,248 @@
 {
  "stages": {
+  "concepts": {
+   "entries": [
+    {
+     "bytes": 13147,
+     "concept": "us-gaap:CommercialPaper",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000320193_us-gaap_CommercialPaper.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:20+00:00",
+     "sha256": "f29592058366f7a5d9f37ad0cfafe09febb30bb933276190c80314792ec3a981",
+     "stage": "concepts",
+     "ticker": "AAPL",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/CommercialPaper.json"
+    },
+    {
+     "bytes": 8571,
+     "concept": "us-gaap:LiabilitiesOtherThanLongtermDebtNoncurrent",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0001751788_us-gaap_LiabilitiesOtherThanLongtermDebtNoncurrent.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:21+00:00",
+     "sha256": "b9fdf1f63b4ca4558520f2419ddc15529a4f38fd9562674626d503c0ee92a289",
+     "stage": "concepts",
+     "ticker": "DOW",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0001751788/us-gaap/LiabilitiesOtherThanLongtermDebtNoncurrent.json"
+    },
+    {
+     "bytes": 8318,
+     "concept": "us-gaap:LongTermDebtAndCapitalLeaseObligations",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0001751788_us-gaap_LongTermDebtAndCapitalLeaseObligations.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:21+00:00",
+     "sha256": "ee30e395e83ec3d7ddd5e7dd2f76a52234bc07498099f8eb5f6d717ab4bc6097",
+     "stage": "concepts",
+     "ticker": "DOW",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0001751788/us-gaap/LongTermDebtAndCapitalLeaseObligations.json"
+    },
+    {
+     "bytes": 8212,
+     "concept": "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0001751788_us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:22+00:00",
+     "sha256": "aa00d99cc8ab0aa2375f10401c45f06f78e6099cff843337e88c61d0a152c23f",
+     "stage": "concepts",
+     "ticker": "DOW",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0001751788/us-gaap/LongTermDebtAndCapitalLeaseObligationsCurrent.json"
+    },
+    {
+     "bytes": 6114,
+     "concept": "us-gaap:ShortTermBankLoansAndNotesPayable",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0001751788_us-gaap_ShortTermBankLoansAndNotesPayable.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:22+00:00",
+     "sha256": "f659a074a4f252117b64c502f0ed650fe1cc83d28901b11076798cc041ad706a",
+     "stage": "concepts",
+     "ticker": "DOW",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0001751788/us-gaap/ShortTermBankLoansAndNotesPayable.json"
+    },
+    {
+     "bytes": 12798,
+     "concept": "us-gaap:CommercialPaper",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000354950_us-gaap_CommercialPaper.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:23+00:00",
+     "sha256": "0c8db3ad96b94275a057a28a6c284a237a4191c65a6d8f2737a4d872e6987fc4",
+     "stage": "concepts",
+     "ticker": "HD",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000354950/us-gaap/CommercialPaper.json"
+    },
+    {
+     "bytes": 19006,
+     "concept": "us-gaap:LongTermDebtAndCapitalLeaseObligations",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000354950_us-gaap_LongTermDebtAndCapitalLeaseObligations.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:23+00:00",
+     "sha256": "d12ad4a5a30a70eef784e109244e74c6fdcd175232fc1e30b140c9b4ae485d9a",
+     "stage": "concepts",
+     "ticker": "HD",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000354950/us-gaap/LongTermDebtAndCapitalLeaseObligations.json"
+    },
+    {
+     "bytes": 18827,
+     "concept": "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000354950_us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:24+00:00",
+     "sha256": "d7dd484713931006bb7e8104d7820523d30ee4282e6251f9b4b74ce256c98529",
+     "stage": "concepts",
+     "ticker": "HD",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000354950/us-gaap/LongTermDebtAndCapitalLeaseObligationsCurrent.json"
+    },
+    {
+     "bytes": 2756,
+     "concept": "us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000354950_us-gaap_PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:24+00:00",
+     "sha256": "a992c2ec62720f675c803c15186255e8e0cded96bf7d28a96d8c9447f7fbc0dd",
+     "stage": "concepts",
+     "ticker": "HD",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000354950/us-gaap/PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization.json"
+    },
+    {
+     "bytes": 18976,
+     "concept": "us-gaap:LongTermDebtAndCapitalLeaseObligations",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000773840_us-gaap_LongTermDebtAndCapitalLeaseObligations.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:25+00:00",
+     "sha256": "28da1d3244757e2e2e48971c86047f941d235df94f0421750c781990bc5ef825",
+     "stage": "concepts",
+     "ticker": "HON",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000773840/us-gaap/LongTermDebtAndCapitalLeaseObligations.json"
+    },
+    {
+     "bytes": 18843,
+     "concept": "us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000773840_us-gaap_LongTermDebtAndCapitalLeaseObligationsCurrent.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:25+00:00",
+     "sha256": "c06ec065bec0daa9a5ea512338ca2646bbc402e053d0efbe1b1bf3e60f54f577",
+     "stage": "concepts",
+     "ticker": "HON",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000773840/us-gaap/LongTermDebtAndCapitalLeaseObligationsCurrent.json"
+    },
+    {
+     "bytes": 5295,
+     "concept": "us-gaap:PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000773840_us-gaap_PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:26+00:00",
+     "sha256": "9d89dd851fa7fb105ad68f3946bc8b549d8807ee47d64ed98ca475ef18695083",
+     "stage": "concepts",
+     "ticker": "HON",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000773840/us-gaap/PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization.json"
+    },
+    {
+     "bytes": 29774,
+     "concept": "us-gaap:CashAndDueFromBanks",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000019617_us-gaap_CashAndDueFromBanks.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:26+00:00",
+     "sha256": "c67f3d63c80561790fb6368153631e681f38af8ef376483cb4780ced289fc335",
+     "stage": "concepts",
+     "ticker": "JPM",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000019617/us-gaap/CashAndDueFromBanks.json"
+    },
+    {
+     "bytes": 5598,
+     "concept": "us-gaap:DebtSecuritiesAvailableForSaleExcludingAccruedInterest",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000019617_us-gaap_DebtSecuritiesAvailableForSaleExcludingAccruedInterest.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:27+00:00",
+     "sha256": "421431550ebfc10628fb5e7db371c4854f3541ff61596863df9b4b46483f5aba",
+     "stage": "concepts",
+     "ticker": "JPM",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000019617/us-gaap/DebtSecuritiesAvailableForSaleExcludingAccruedInterest.json"
+    },
+    {
+     "bytes": 5623,
+     "concept": "us-gaap:DebtSecuritiesHeldToMaturityExcludingAccruedInterestAfterAllowanceForCreditLoss",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000019617_us-gaap_DebtSecuritiesHeldToMaturityExcludingAccruedInterestAfterAllowanceForCreditLoss.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:27+00:00",
+     "sha256": "07617388aa23da3e6af26f814a2813292fa65ba95b9abc2298d7884a5961d318",
+     "stage": "concepts",
+     "ticker": "JPM",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000019617/us-gaap/DebtSecuritiesHeldToMaturityExcludingAccruedInterestAfterAllowanceForCreditLoss.json"
+    },
+    {
+     "bytes": 13320,
+     "concept": "us-gaap:LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000019617_us-gaap_LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:28+00:00",
+     "sha256": "45e6ab1c4677d295f998e0554cba8128ff8f8dc975450e83ba32f7eff38aafce",
+     "stage": "concepts",
+     "ticker": "JPM",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000019617/us-gaap/LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities.json"
+    },
+    {
+     "bytes": 19834,
+     "concept": "us-gaap:AvailableForSaleSecuritiesDebtSecurities",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000086312_us-gaap_AvailableForSaleSecuritiesDebtSecurities.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:28+00:00",
+     "sha256": "ec2f8a9cec15aa6c8b62edf184d3fdc61f2d975dd08f4533217be3e0fe9db015",
+     "stage": "concepts",
+     "ticker": "TRV",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000086312/us-gaap/AvailableForSaleSecuritiesDebtSecurities.json"
+    },
+    {
+     "bytes": 30649,
+     "concept": "us-gaap:Cash",
+     "http_status": 200,
+     "kind": "companyconcept",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054420Z/companyconcept/CIK0000086312_us-gaap_Cash.json",
+     "note": "attempt 1",
+     "retrieved_at": "2026-10-12T05:44:29+00:00",
+     "sha256": "272d275f1709faea13a033f55dc528d451df78116b0b179465c36e3fccf7d5c5",
+     "stage": "concepts",
+     "ticker": "TRV",
+     "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000086312/us-gaap/Cash.json"
+    }
+   ],
+   "raw_directory": "data/s0_net_debt_blockers/raw/20261012T054420Z",
+   "retrieval_finished_at": "2026-10-12T05:44:29+00:00",
+   "retrieval_started_at": "2026-10-12T05:44:20+00:00",
+   "script_sha256": "51392b6df38856142e012d1fc396ccbafd386e66dc22ae73b6f01f6590204e6e",
+   "user_agent": "investment-engine-research contact@example.com"
+  },
   "filings": {
    "entries": [
     {
@@ -1444,6 +1687,31 @@
    "retrieval_finished_at": "2026-10-12T05:43:26+00:00",
    "retrieval_started_at": "2026-10-12T05:42:49+00:00",
    "script_sha256": "8c3228274e7934bb69e2e4bf42ce4eb9509d97a24b131503a1d6080a9d68946e",
+   "user_agent": "investment-engine-research contact@example.com"
+  },
+  "supplement": {
+   "entries": [
+    {
+     "accession": "0000731766-22-000008",
+     "bytes": 142236,
+     "form": "10-K",
+     "http_status": 200,
+     "kind": "BALANCE_SHEET",
+     "local_path": "data/s0_net_debt_blockers/raw/20261012T054419Z/filings/0000731766-22-000008/R3.htm",
+     "note": "attempt 1",
+     "purpose": "Deviation 1: BALANCE_SHEET page filed under MenuCategory 'Uncategorized'",
+     "retrieved_at": "2026-10-12T05:44:20+00:00",
+     "sha256": "b5862c5f87722fed45d2966baa6982adfa49f45b33efb77172d2d61cb6862221",
+     "short_name": "Consolidated Balance Sheets",
+     "stage": "supplement",
+     "ticker": "UNH",
+     "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176622000008/R3.htm"
+    }
+   ],
+   "raw_directory": "data/s0_net_debt_blockers/raw/20261012T054419Z",
+   "retrieval_finished_at": "2026-10-12T05:44:20+00:00",
+   "retrieval_started_at": "2026-10-12T05:44:19+00:00",
+   "script_sha256": "51392b6df38856142e012d1fc396ccbafd386e66dc22ae73b6f01f6590204e6e",
    "user_agent": "investment-engine-research contact@example.com"
   }
  }
