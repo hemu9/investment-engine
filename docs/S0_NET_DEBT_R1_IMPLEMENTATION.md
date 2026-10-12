@@ -176,6 +176,108 @@ This note is written **before implementation** (AGENTS.md workflow, steps 1–5)
 
 See §4 item 5. Counts and refusal reasons are **not** assumed to match the reference model or each other. Every difference between the implementation and the reference model is listed and explained, or reported as a defect.
 
-## 7. Results
+## 7. Results (appended after implementation)
 
-*(Appended after implementation.)*
+### 7.1 What changed
+
+- **`point_in_time/net_debt_components.py`** (new). The S0b-5 component ids, the three representations, the cash priority, `assess_component_values` (N1′: the first complete non-R1 representation is the basis) and `is_finite_number`. It has no network access and no I/O.
+- **`point_in_time/market_data.py`.**
+  - Its constants are now aliases of the shared definitions, and the filing document's source type is `SEC_XBRL_FILING_SOURCE_TYPE`.
+  - The NET_DEBT block implements N1′ and P0:
+    - the evidence set includes the eligible stored components, read under OPERATIONAL_REPLAY_AS_OF at the run's `recorded_at`;
+    - an existing id is a replay only for the same inputs and value;
+    - typed messages cover "combined total uncorroborated", inconsistent evidence-set values and "not reproduced".
+  - Today's message formats are kept, and the docstring is updated.
+- **`expectations/reverse_dcf.py`:**
+  - `_resolve_net_debt` (C1, the retention rule, COMPARISON_ONLY, N1b, precedence), used at the anchor and on the no-anchor latest-period path;
+  - three internal reasons;
+  - comparison-only ids and an evidence sentence carried into the stored evaluation;
+  - `_resolve_group`'s numeric check now calls the shared `is_finite_number`, an identical rule.
+
+  `GapStatus`, `ExpectationsGap` and every persisted type are unchanged.
+
+### 7.2 Tests
+
+**The full suite passes: 2,645 tests** (2,604 before, plus 41 new).
+- **New:** `tests/point_in_time/test_market_data_net_debt_p0.py` (P1–P12) and `tests/expectations/test_net_debt_consumer_validation.py` (E1–E15 and the end-to-end partial-ingestion orders).
+- **Revised (A10 only):**
+  - `test_r1_a_combined_total_is_used_alone`, now `…_alone_is_never_the_sole_basis`;
+  - `test_concepts_used_names_every_representation_actually_derived`, whose 2024-12-31 period now derives from R3 with R1 as the consistency check (values 600 and 750 unchanged);
+  - `test_case_6_…`, whose fixture adds a complete component representation so a NET_DEBT still exists;
+  - `test_a_derived_net_debt_over_real_fact_inputs_reaches_a_solved_gap`, whose fixture is now an R2 derivation on one SEC filing document.
+- **Pinned:** the former shape of the last fixture is now pinned as a comparison-only claim (`test_its_former_shape_is_now_a_comparison_only_claim`).
+
+**Mutation check.** Ten defects were planted, one at a time, in a scratch copy of `src`. Each was detected by the tests targeting it:
+- Revision 2's guard-before-conflict;
+- missing references binding;
+- the retention rule removed;
+- comparison-only claims dropped from disagreement detection;
+- document visibility skipped;
+- N1′ removed;
+- P0's stored evidence removed;
+- P0's recorded-time filter removed;
+- P0's replay validation removed;
+- P0's document-type check removed.
+
+### 7.3 Comparison with the pinned master and the reference model
+
+The diagnostic is `diagnostics/s0_net_debt_blockers/implementation_comparison.py` → `implementation_comparison.json`, on #24's DEVELOPMENT data, RESEARCH_AS_OF, 13 issuers × 19 dates, in three ingestion layouts.
+- **Legacy stores** are populated by the pinned `master` producer (`f17c3fc`) and rebuilt under this branch's code. The rebuilt stores match master's export exactly: all 34,163 observation fingerprints and every document.
+- **Fresh stores** are populated by this branch's repaired producer.
+
+| CONFLICTING / INSUFFICIENT / SOLVED | One run | Combined total first | Components first |
+|---|---|---|---|
+| Pinned `master` (today's producer and engine) | 22/198/27 | 33/175/39 | 22/175/50 |
+| Legacy store, this branch's engine | 22/217/8 | 33/206/8 | 22/217/8 |
+| Fresh store, this branch's producer and engine | **19/220/8** | **19/220/8** | **19/220/8** |
+
+- **Reference model:** the implementation and the reference model (RFC Revision 5's N1′ + C1 + N1b + COMPARISON_ONLY) **agree on every row**, in status, net-debt condition and resolved value, for both store types in all three layouts. There are 0 mismatches.
+- **The usable (SOLVED) set** is MCD's 8 rows in every layout and store type. Against master's one-run store, it loses:
+  - HON's 7 rows, whose figure omits a face debt line production counts as debt (investigation report, ND1);
+  - UNH's 12 rows: 1 from a combined total alone, and 11 refused by the guard because a 10-K combined total differs from the 10-Q face-line debt.
+
+  The split layouts lose more rows (39 and 50 SOLVED under master), whose results depended on ingestion order: HON, MRK and UNH.
+- **Producer.** Fresh stores hold fewer NET_DEBT observations, and no fresh id carries a value that differs from the legacy one:
+
+  | Layout | Legacy | Fresh | Difference |
+  |---|---|---|---|
+  | One run | 275 | 247 | the 28 combined-total-only derivations (HON 4, UNH 24) are not written |
+  | Combined total first | 441 | 247 | |
+  | Components first | 441 | 413 | stale R2 derivations from the first run remain stored, unchanged |
+
+### 7.4 Evidence changes (against master, same rows)
+
+The new engine adds to the stored evidence:
+- **the combined totals cited by the guard:** UNH 14 ids, WMT 27 ids, counted across rows;
+- **comparison-only and other net-debt candidates on blocked rows:** for example UNH 10 ids in the legacy one-run store, and MRK 27 in the legacy split stores.
+
+Fresh stores also **lack** the ids of derivations that were never written: HON 7, UNH 4. No SOLVED row holds a comparison-only claim in this sample.
+
+### 7.5 Ingestion-history dependence (reported, not assumed)
+
+- **Pinned `master`:** the usable set depends on the layout (27, 39 or 50 SOLVED).
+- **Legacy stores, new engine.** The usable set is identical in every layout. **The refusal type still depends on history:**
+  - with the combined total first, today's producer stored combined-total-only derivations, and they become comparison-only claims;
+  - that makes 11 UNH rows CONFLICTING instead of INSUFFICIENT;
+  - WMT's net-debt condition changes on 14 rows, with its status unchanged because of revenue.
+- **Fresh stores.** Status is identical in every layout. The net-debt reason differs on MRK's 19 rows and UNH's 4 when components arrive first: R2 derivations written before the combined total arrived are stored, and become comparison-only (`NET_DEBT_NOT_REVALIDATED`, not `INCOHERENT_SNAPSHOT`).
+- **Fresh compared with legacy:**
+  - UNH's 3 cross-filing rows are CONFLICTING in legacy stores but INSUFFICIENT (`UNRECONCILED_COMBINED_DEBT_TOTAL`) in fresh ones. A fresh store never holds the combined-total-only derivation, so the difference surfaces only through the guard, with the combined total in the evidence.
+  - HON's rows are `NET_DEBT_NOT_REVALIDATED` (legacy) rather than MISSING (fresh).
+
+### 7.6 Limits of the "preserved disagreement" claim
+
+Comparison-only claims preserve a disagreement **only where a derivation is actually stored**:
+- **Fresh stores** never store a combined-total-only derivation. There, an unreconciled combined total is surfaced by the guard as an insufficiency, never as a conflict.
+- **C09 remains a known limitation** (N2 is deferred and unapproved). A differing component value that the producer never stores cannot be recovered by any consumer rule (`test_p11_…`).
+
+### 7.7 Limitations
+
+- C09, with N2 deferred.
+- Instants carry no unit, so units cannot be verified.
+- The binding is the verified `SourceDocument` reference; there is no typed accession.
+- Out-of-scope producers are unvalidated by design.
+- Legacy stores are validated at consumption, never migrated.
+- This is one 13-issuer DEVELOPMENT sample.
+- **Earlier diagnostics are pinned to master.** Parts A–G and their committed outputs reproduce byte for byte under the pinned `master` code (verified). They are not expected to reproduce under this branch's changed engine.
+- **Nothing is passed or activated:** TTM comparison and valuation stay disabled, outputs stay `SHADOW_ONLY`, and the S0 gate is not passed.
