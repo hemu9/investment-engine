@@ -1,6 +1,6 @@
 # Annual-Period Recognition, Stage 1: Implementation Note
 
-**Status:** branch work in the draft stage-1 PR (#26), which is stacked on draft PR #25. **Not merged.** Repaired on 2026-10-11 under the owner's decisions and clarifications in §7; the comparison after the repairs is in §8. It implements stage 1 of `docs/METHOD_CHANGE_RFC_ANNUAL_PERIOD_RECOGNITION_52_53_WEEK.md`, approved by the owner on 2026-10-10 at Revision 6 (`aa431bc`): D2–D7, with today's annual classifier unchanged (364–366 elapsed days).
+**Status:** **merged to `master` on 2026-10-12** (PR #26, merge commit `27b5175`, after #25 merged as `19c3eb4`; §9). Before then it was branch work in draft PR #26, stacked on #25. Repaired on 2026-10-11 under the owner's decisions and clarifications in §7; the comparison after the repairs is in §8. It implements stage 1 of `docs/METHOD_CHANGE_RFC_ANNUAL_PERIOD_RECOGNITION_52_53_WEEK.md`, approved by the owner on 2026-10-10 at Revision 6 (`aa431bc`): D2–D7, with today's annual classifier unchanged (364–366 elapsed days).
 
 What this note does not do:
 - **Stage 2 is not implemented or activated.** That covers D1's 363- and 370-day recognition and D9's revision of the two 363-day tests.
@@ -132,7 +132,7 @@ As a one-off check (not committed), ten mutations of the critical rules were eac
 
 Recorded as given. The RFC's proposal and its approval record of 2026-10-10 are not rewritten.
 
-- **Status.** #25 and #26 stay draft and unmerged. Stage 2 remains unauthorized for implementation.
+- **Status.** At that date, #25 and #26 stayed draft and unmerged; both were merged on 2026-10-12 (§9). Stage 2 remains unauthorized for implementation.
 - **Representative selection (decision).** The existing id-based selector is retained for this stage-1, `SHADOW_ONLY` slice. The documented citation changes and the three availability shifts (§3, §8) are accepted as consequences of the approved id change. No earliest-public, latest-public or source-quality preference is introduced. The limitation is retained (§6).
 - **Correction.** A summary of this work given on 2026-10-10, outside this note, called the TTM refusal "the only real behaviour change". That was incorrect: the TTM refusal and the citation and timing changes are distinct observed effects (§8).
 - **D6 clarification: the prior comparable period's end is chosen fail-closed.** Fail-closed discovery also governs that choice: a potentially eligible candidate without usable identity cannot disappear before the end is chosen. It is implemented as `discover_prior_comparable_periods`, used by construction and by T11, and supersedes §2 item 10.
@@ -178,3 +178,22 @@ It is reproduced byte for byte.
 | Cited evidence | 3 reverse-DCF rows (HON, the same dates) | Which agreeing FY2023 revenue claim is cited as evidence, 69 days later. The status is INSUFFICIENT_EVIDENCE in both versions. | Representative order, accepted |
 
 AAPL, HD and JNJ show no difference. No difference is unexplained.
+
+## 9. Merge record (2026-10-12)
+
+The merges were owner-authorized. Both PRs were merged on GitHub with merge commits at their pinned heads, after the live heads and `master` (`ebce582`) were rechecked against the owner's pins. Both branches and every original commit are preserved.
+
+| PR | Reviewed head → merge commit | Merged (UTC) |
+|---|---|---|
+| #25 (RFC Revision 6, approval record) | `55f8dec` → `19c3eb4` | 2026-10-12 04:51:45 |
+| #26 (this implementation; retargeted to `master` after #25 merged) | `447de2f` → `27b5175` | 2026-10-12 04:52:10 |
+
+- **Tree check:** `master` after #26 has tree `25ade03`, exactly the tested tree of #26. The functional suite was therefore not repeated.
+- **Tests:** 2,585 tests passed at that tree. The owner ran them independently.
+- **Accepted differences:** the differences from the pinned baseline recorded in §8 stand as accepted:
+  - the JPM Q1 2012 TTM refusal;
+  - the 174 prior-claim and 3 current-claim citation changes in Change Discovery, including the three 69-day availability shifts for HON candidates;
+  - the 3 HON reverse-DCF evidence citations.
+
+  No row differs in status or value.
+- **Unchanged:** every limitation in §6 and every gate. Stage 2 remains approved in design only, with implementation unauthorized. TTM comparison and valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
