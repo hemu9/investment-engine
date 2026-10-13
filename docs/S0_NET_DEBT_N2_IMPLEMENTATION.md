@@ -1,0 +1,133 @@
+# Net-Debt N2: Implementation Note (component variants, exact comparison, valuation fidelity)
+
+**Authority.** The owner's approval of 2026-10-13, recorded in `docs/METHOD_CHANGE_RFC_NET_DEBT_N2_COMPONENT_VARIANTS.md` §11 and `docs/IMPLEMENTATION_PLAN.md` §10.9 (PR #34, `51b2481`). It covers a bounded implementation of RFC Revision 5 at `844315f`:
+- **N2-A and N2-B:** variant identity, the trusted instant-chunk format, strict parsing and provenance verification (V-N2), and the covered value rule.
+- **N2-C:** context-independent exact rational comparisons, including the R4 correction. Valuation arithmetic remains float.
+- **N2-D:** accession-attributed availability, and the documented conservative treatment of uncertain availability.
+- **N2-E and N2-G:** the unit matrix, candidate resolution, conflict precedence and deterministic representative selection.
+- **N2-H:** cash policy A.
+- **N2-I:** N2-ALT-8 at evaluation time only, with every performed check recorded in the stored evaluation (RFC §3.15).
+- **N2-F:** legacy compatibility, and unchanged NET_DEBT ids. **A2b is accepted as an explicit remaining limitation.**
+- **Also authorized:** the reverse DCF's read-only access to chunks, and the orchestration wiring this needs.
+
+**Branch.** `data/s0-net-debt-n2-variants-impl`, stacked on #34 at `51b2481`, with a separate draft PR. **Neither PR may be merged.**
+
+**Not authorized:**
+- N2-ALT-4, N2-ALT-6, optional schemas (N2-ALT-5), or any new persisted type or field;
+- a producer-time fidelity rule;
+- migrating or re-fetching legacy stores, or collapsing duplicate citations;
+- debt-definition, currency or unit-normalization changes;
+- any `ENGINE_SPEC.md` change, or activating v2.5.
+
+Q2–Q6 and the remaining Q7 decisions stay open. TTM comparison and valuation stay disabled, outputs stay `SHADOW_ONLY`, the other stage gates remain, and the S0 gate is not passed.
+
+This note is written **before implementation** (AGENTS.md workflow, steps 1–5). Results are appended in §7.
+
+## 1. Reading
+
+- **`docs/ENGINE_SPEC.md`:**
+  - §3.1 (point-in-time correctness) and §81.4 (uncertain availability: latest plausible bound, never a guessed exact time);
+  - §3.2 (facts and calculations stay separate; NET_DEBT stays a DERIVED calculation);
+  - §81.5 (repetition is not corroboration);
+  - §82.2–§82.5 (invariants, package boundaries, influence states).
+
+  Nothing here touches `decision`, `counterfactuals` or `portfolio`. The change stays inside `point_in_time` and `expectations`, which already depend on each other in this direction only (`expectations` imports `point_in_time`).
+- **`docs/IMPLEMENTATION_PLAN.md`:** §10.2, §10.7 (stage 1's covered-fact contract), §10.8 (the net-debt contract) and §10.9 (this approval).
+- **The RFC,** Revisions 1–5 and §11. The reference models are parts J–N in `diagnostics/s0_net_debt_blockers/` (`n2_component_variants.py`, `n2_revision2.py` … `n2_revision5.py`). The approved reference behaviour is part N's model: part K's Revision 2 producer under part L's exact arithmetic and part M's R4 comparison; part L's resolver and guard with cash policy A; part N's recorded N2-ALT-8 gate.
+- **Code:**
+  - `point_in_time/market_data.py`: the S0b-5 instant block, P0, and stage 1's covered-fact path (`_ingest_covered_fact`, D7 staged writes);
+  - `point_in_time/period_identity.py`: `canonical_fact_text`, `fact_value_token`, `canonical_decimal`, `fact_variant_key`, `fact_observation_id`, `fact_chunk_id`;
+  - `point_in_time/net_debt_components.py`: the shared S0b-5 definitions and `assess_component_values`;
+  - `point_in_time/metrics.py` and `documents.py`: provenance validation (a chunk must exist, belong to the document and match its hash);
+  - `expectations/reverse_dcf.py`: `_NetDebtView`, `_c1_finding`, `_net_debt_guard`, `_resolve_net_debt` and the evaluate path.
+
+## 2. Requirement (restated)
+
+**Producer** (`metric_observations_from_xbrl_facts`, OPERATIONAL_REPLAY_AS_OF at the run's `recorded_at`):
+1. **Identity (N2-A).** Each of the eight S0b-5 component concepts' **instant** facts is one observation per distinct variant: (taxonomy, concept, unit, end, accession, canonical decimal). The key is stage 1's `fact_variant_key` with `start = null`, and the id is `fact_observation_id(cik, metric, key)`. Equivalent spellings are one variant; different units or decimals are different variants. Durations of these concepts are still skipped.
+2. **Provenance (N2-A).** Each variant is bound to a canonical-fact chunk of its filing document: stage 1's `canonical_fact_text` with `start = null` (exactly twelve fields; `frame` excluded), `chunk_id = fact_chunk_id(text)`, locator `companyconcept {taxonomy}:{concept} units[{unit}] INSTANT {end} accn {accn}`.
+3. **Value rule (N2-B).** Stage 1's `fact_value_token`: JSON numeric tokens are kept as their exact text, already-parsed finite numbers are canonicalized, and strings, booleans and non-finite values are refused with a typed skip, never written.
+4. **Writes (RFC §3.5).** Prevalidated in memory, then document, chunk and observation are written as separate adds. There is no cross-repository transaction: a failure part-way can leave a document or chunk without its observation, and no orphan observation can exist. The same id with the same chunk writes nothing; the same id with a different chunk attaches nothing and records a skip. Within one response, facts are taken in canonical-text order.
+5. **Availability (N2-D).** A variant is public at its accession's acceptance, unless its own `filed` is missing or unparseable, or 00:00 UTC+14 on its `filed` date is after the acceptance. Then it is public at max(acceptance, this run's `ingested_at`), the latest plausible bound.
+6. **P0 additions (RFC §3.9).** Chunk-bound evidence must pass V-N2 (`UNVERIFIED_VARIANT_PROVENANCE:<reason>` otherwise). Every pair of eligible claims of each component is compared exactly, under the unit matrix. Refusals: inconsistent component values, `COMPONENT_UNITS_DIFFER`, `EXACT_COMPARISON_UNESTABLISHED`, `MIXED_UNITS`, `REPRESENTATIONS_DISAGREE` and failed cross-checks (exact), `EXACT_AGREEMENT_UNESTABLISHED`. The NET_DEBT value stays float arithmetic; its id, formula text and replay validation are unchanged.
+
+**Consumer** (reverse DCF, RESEARCH_AS_OF):
+7. **V-N2 (N2-A)** by recomputation only, with read-only chunk access. Chunk-bound evidence that fails it is ineligible everywhere: C1 inputs (`UNVERIFIED_VARIANT_PROVENANCE`), component claims, combined totals and cash in the guard.
+8. **Exact comparison (N2-C, R4).** A reported quantity is (exact rational from the verified canonical decimal, if any; stored float; recorded unit, if any). Sums and differences are exact rationals, independent of any `decimal` context. EQUAL / DIFFERENT for two exact amounts; float `!=` for two float-only values; a float-only value against an exact amount: EQUAL_AT_FLOAT_PRECISION when the float's exact binary value equals the amount, UNESTABLISHED when it equals only the amount's correctly rounded conversion, DIFFERENT otherwise. Known different units are NOT_COMPARABLE (N2-E). No tolerance.
+9. **C1 (RFC §3.9).** Structural checks unchanged; numeric steps in the same order with exact comparisons; new findings `UNVERIFIED_VARIANT_PROVENANCE`, `COMPONENT_UNITS_DIFFER`, `EXACT_COMPARISON_UNESTABLISHED`, `MIXED_UNITS`. `VALUE_NOT_REPRODUCED` stays float arithmetic.
+10. **Guard (N1b with N2-E and N2-H).** Combined total against a validated debt sum: DIFFERENT is unreconciled (approved); NOT_COMPARABLE is `COMBINED_TOTAL_NOT_COMPARABLE`; UNESTABLISHED is `EXACT_COMPARISON_UNESTABLISHED`. Same-concept cash: DIFFERENT is a cash conflict; NOT_COMPARABLE is `COMBINED_TOTAL_FILING_CASH_NOT_COMPARABLE` (policy A, an insufficiency); UNESTABLISHED is unestablished.
+11. **Candidate resolution (N2-G).** Exact amounts and units only for validated candidates whose every input is a verified variant; everyone else is float-only with an unrecorded unit. Every pair of visible candidates is compared. Precedence: VALUE_CONFLICT; CASH_VALUE_CONFLICT; `NET_DEBT_CANDIDATES_NOT_COMPARABLE`; `NET_DEBT_EXACT_COMPARISON_UNESTABLISHED`; NET_DEBT_NOT_REVALIDATED; NON_NUMERIC; the guard (unreconciled, not comparable, unestablished, cash not comparable); the fidelity gate; resolved. The representative is the permitted candidate with the lowest id.
+12. **Fidelity (N2-I, N2-ALT-8).** Only where a value would otherwise be supplied, every permitted candidate with verified exact provenance is checked, in id order: its stored float must equal the correctly rounded binary64 conversion of its exact net amount (IEEE equality). Every check is recorded in the evaluation's existing net-debt evidence note:
+    `valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: <id>: exact <decimal>, stored <float>, correctly rounded <float>, <RESULT>`.
+    Any unfaithful candidate refuses the evaluation (`NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL`, INSUFFICIENT).
+13. **Unchanged:** legacy (unit-unrecorded) evidence, out-of-scope producers, explicit overrides, stored observations and stored evaluations. A legacy-only store reproduces today's behaviour and texts exactly.
+
+## 3. Assumptions and readings (stated before implementation)
+
+- **R1. One shared pure module.** Identity, chunk text, the strict parser, V-N2, quantities, exact comparison, the exact component assessment, availability and fidelity live in a new module `point_in_time/net_debt_variants.py`, with no I/O. Both the producer and the reverse DCF import it; the reverse DCF still never imports the network-fetching `market_data`. The concept-to-metric map moves, unchanged, to `net_debt_components.py`; `market_data.DEBT_COMPONENT_METRIC_IDS` remains as the same object.
+- **R2. Strict parsing.** RFC §3.4 requires "exactly one canonical instant fact". The parser therefore requires the text to be exactly the canonical encoding of its own fields: twelve fields, `start` null, the seven identity and value fields as strings, a known token origin, and a byte-for-byte canonical round trip (numbers parsed as tokens, so a canonical text always round-trips). The value token must match the JSON number grammar. Part J's transcription checks a subset; the two agree on every text the producer writes, and this one also refuses duplicate keys, whitespace, non-canonical spellings and malformed tokens.
+- **R3. V-N2 reasons.** As in part J: `NO_CHUNK_REPOSITORY`, `CHUNK_MISSING`, `CHUNK_HASH_OR_ID_MISMATCH`, `CHUNK_OF_ANOTHER_DOCUMENT`, `NOT_ONE_CANONICAL_INSTANT_FACT`, `CONCEPT_NOT_THIS_COMPONENT`, `END_NOT_THE_OBSERVATION_DATE`, `NOT_THE_ACCESSIONS_FILING_DOCUMENT`, `VALUE_TOKEN_NOT_FINITE`, `VALUE_NOT_THE_OBSERVATIONS`, `VARIANT_ID_NOT_RECOMPUTED`. The id check is `XBRL-<digits>-<metric>-V-<recomputed key>`; the CIK value itself is not verifiable (RFC §8).
+- **R4. Producer prevalidation includes V-N2.** Before writing, the producer verifies the in-memory observation against the in-memory chunk with the same function consumers use, so it never writes a variant the consumer would refuse (for example a non-string accession). A fact whose `end` is not a date is a typed skip, never an exception.
+- **R5. Legacy-id instant handling is removed.** The pre-N2 instant id (`XBRL-<cik>-<metric>-<accn>-INSTANT-<end>`), its replay path and S0b-5's same-id "inconsistent duplicate" refusal no longer exist for new runs (part K's N2 model has neither). A differing value is now its own stored claim, and P0's exact comparison of the visible evidence refuses the date. Legacy observations stay where they are: P0 reads them as stored components of the filing, C1 reads them as unit-unrecorded claims, and they are never re-identified, annotated or migrated.
+- **R6. Without a chunk repository**, the reverse DCF fails closed on chunk-bound evidence (`NO_CHUNK_REPOSITORY`). Legacy evidence has no chunk and is unaffected.
+- **R7. Non-numeric claims never establish agreement.** Against an exact amount, a float-only value that is not a finite number (a string, a boolean, NaN or ±inf) compares DIFFERENT. Part M's transcription computes `Fraction(value)`, which would parse `"600"` or `True`; that corner never occurs in its cases or in the real data. Between two float-only values, today's `!=` comparison is kept unchanged.
+- **R8. One resolver.** `_resolve_net_debt` is rewritten once, natively, with part L's precedence and texts, and contains the fidelity gate. It never delegates to an older implementation. Where nothing compared carries an exact amount or a recorded unit, its comparisons reduce to today's float comparisons, so its outputs equal today's. On a resolved outcome the candidate ids stay today's (the permitted ids); a fidelity refusal lists every candidate at the period, as every other refusal does. The stored evaluation's evidence is the same either way.
+- **R9. Cash policy A is fixed.** No policy B switch exists.
+- **R10. Recorded text.** The exact decimal is built from digits with no decimal context, in the same notation part N wrote (plain, with scientific notation only below 1E-6; integers stay plain). Floats are written with `repr`; a missing conversion is written `None`.
+- **R11. Skip texts are run output, not persisted.** The refusal phrases are kept. Representation totals in skips show exact decimals where recorded. Skip texts are not part of the comparison.
+- **R12. The ingestion order within a response** is canonical-text order; a fact whose text cannot be built sorts last, in response order (as in part K).
+- **R13. `assess_component_values` is kept unchanged.** The producer uses the exact assessment, which gives the same outcome for float-only data.
+
+## 4. Implementation plan
+
+1. **`point_in_time/net_debt_components.py`:** add the concept map (moved), and two `RepresentationOutcome` members (`MIXED_UNITS`, `EXACT_AGREEMENT_UNESTABLISHED`).
+2. **`point_in_time/net_debt_variants.py` (new, pure):**
+   - instant text, strict parser, variant key, chunk locator;
+   - `verify_instant_variant_chunk(observation, chunk)` and `verify_instant_variant(observation, chunks)`;
+   - `instant_availability_is_uncertain(filed, acceptance)`;
+   - `ReportedQuantity`, `quantity_total`, `compare_quantities` (R4), `Comparison`;
+   - `component_quantity`, `assess_component_quantities`;
+   - `binary64`, `exact_decimal_text`, `FidelityResult`, `FidelityCheck`, `check_valuation_fidelity`.
+3. **Producer:** replace the instant block with variant ingestion (`_ingest_component_instant`), and extend P0 with V-N2, exact component comparison and the exact assessment. Remove the dead legacy-id instant code.
+4. **Reverse DCF:**
+   - `_NetDebtView` gains `chunks`, cached verification and quantities, and V-N2 in `eligible`;
+   - `_c1_finding` with exact numeric steps;
+   - `_net_debt_guard` returns a structured result with the matrix;
+   - `_resolve_net_debt(..., chunks=None)` with candidate quantities, the precedence of item 11 and the fidelity gate;
+   - `ReverseDCFEngine(chunks=...)`, passed to the resolver.
+5. **Wiring:** the engine fixtures in `tests/expectations/fixtures.py` and `tests/point_in_time/period_identity_fixtures.py`. No source module constructs the engine; the orchestration already passes the chunk store to the producer.
+6. **Tests** (§5). Existing tests change only where the approved change requires: legacy instant ids, the "still ingested" non-finite values (now refused), the legacy-id replay path (removed), and C09 (now closed for received values).
+7. **Comparison** (§6), appended as part O.
+
+## 5. Acceptance tests (defined before implementation)
+
+New test modules:
+- `tests/point_in_time/test_net_debt_variants.py` (pure module);
+- `tests/point_in_time/test_net_debt_n2_producer.py` (producer and P0);
+- `tests/expectations/test_net_debt_n2_consumer.py` (C1, guard, resolution, fidelity, stored evaluations).
+
+| Owner's acceptance item | Cases |
+|---|---|
+| Within-response and cross-run variants, canonical spelling replay, float-colliding decimals | Two values in one response stored as two variants and refused by P0; a later run's differing value stored (C09 closed) and refused; `100`, `100.0` and `1e2` are one variant whose first chunk stays, with a skip; 9007199254740992 and 9007199254740993 are two variants (J10) |
+| Strict chunk parsing, provenance binding, malformed evidence, staged-write failures | Parser: extra, missing and mistyped fields, non-null `start`, duplicate keys, whitespace, bad origin or token. V-N2: every reason, by tampering one binding at a time. Malformed facts (missing fields, non-string accession, non-date `end`). A repository raising on the observation write leaves a document and chunk, no observation, and a re-run completes |
+| Exact representation, cross-check, guard and candidate comparisons | X1, X2, X3, L1, L1b, L1d (at ambient precisions 5, 28 and 200), X7, X8, L2 |
+| Compatible, incompatible and unrecorded units | J6, J7, U1–U9 |
+| Comparison-only claims, invalid values, genuine conflict precedence, out-of-scope producers | X4, refused tokens (`Infinity`, strings, booleans), a string or boolean FACT beside an exact derivation (R7), L3, L3c, L5, L5b, F10, F10b, F11 |
+| Cancellation, ordinary decimal rounding, underflow, overflow, signed zero | F1, F5c, F7c, F3_single, F5b, F7, F7b, F8, F8b, F6, and the pure functions on the same amounts |
+| N2-ALT-8 independent of ingestion and representative-id order | F2a, F2a_rev, F2b, F2b_rev, F3, F3_id: all refused |
+| Checks read back from stored evaluations, including evaluations blocked by another input | N1–N9, read back from the engine's `ExpectationsGap` repository |
+| Availability boundaries, backfill, immutable earlier observations and evaluations | A1, A3, A4, L2b, L4d, F9, N6; every earlier observation and stored evaluation is fingerprinted and re-checked after each step |
+| Legacy compatibility, A2b, unchanged explicit overrides | X5, X6, A2 (`MIXED_UNITS`), A2b pinned as a limitation, legacy-only consumer tests unchanged, an override bypassing chunk-bound evidence |
+
+## 6. Comparison plan (part O, appended)
+
+`diagnostics/s0_net_debt_blockers/n2_implementation_comparison.py` → `n2_implementation_comparison.json`. Parts A–N and all earlier outputs are preserved.
+- **Step 1, `export-reference`,** runs in a git worktree of `51b2481`, whose `src` equals master `0338f5c`. It runs the approved reference model (part N's `N/STRONG`) and master's production, and writes a git-ignored export under `data/s0_net_debt_blockers/n2_reference_export/`:
+  - the synthetic cases of parts J (12), K (22), L (19), M (22) and N (9), with each step's evaluation and store fingerprint;
+  - the real data, 741 rows per store type: fresh (three layouts), legacy as is, and legacy plus one N2 run.
+- **Step 2, `compare`,** runs on this branch: production's producer and engine on the same steps. A legacy step (`PRODUCTION` in the cases) uses part K's verified transcription of master's producer (control K1); an `N2_R1` step uses part K's Revision 1 producer. Fingerprints confirm that every such step builds the same store as in the reference run.
+- **Reported separately** for fresh, unchanged legacy and re-ingested legacy stores: outcomes, net-debt conditions, selected values, evidence ids and stored explanations, plus store fingerprints. Every difference is listed. A before/after summary against master's production is reported for each store type.
+
+## 7. Results (appended after implementation)
+
+Pending.
