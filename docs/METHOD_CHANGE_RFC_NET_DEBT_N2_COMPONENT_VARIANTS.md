@@ -1,6 +1,8 @@
 # METHOD CHANGE RFC — Net Debt N2: Preserving Every Distinct Debt and Cash Component Value (C09)
 
-**Status:** PROPOSED, **Revision 5** (2026-10-13 UTC). A design and evidence proposal only.
+**Status:** **APPROVED by the owner for a bounded implementation, 2026-10-13 (§11)**, at head `844315f`: N2-A and N2-B; N2-C, including the R4 correction, with valuation arithmetic remaining float; N2-D; N2-E and N2-G; N2-H as cash policy A; N2-I as N2-ALT-8 at evaluation time only, with every performed check recorded in the stored evaluation; and N2-F, preserving legacy compatibility and unchanged NET_DEBT ids. **A2b is accepted as an explicit remaining limitation, and N2-ALT-4 and N2-ALT-6 are not authorized.** No new persisted type or field is authorized. This approval supersedes the earlier N2 deferral (`docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md` §11; `docs/IMPLEMENTATION_PLAN.md` §10.8) **only for this slice**. It does not establish that any implementation is correct, does not complete the S0 gate, and authorizes nothing beyond §11. The status below, the "Scope of this authorization" line, the decision table, §1–§10 and the appendix are preserved exactly as proposed in Revision 5; their "proposed", "unapproved" and "pending" wording describes the contract as it was proposed.
+
+**Status at proposal (Revision 5, preserved):** PROPOSED, **Revision 5** (2026-10-13 UTC). A design and evidence proposal only.
 - **N2 is unapproved.** The owner deferred it in `docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md` §11, and it stays unapproved until a separate decision.
 - **Nothing is changed:** no production code, test, schema, `ENGINE_SPEC.md`, historical record, earlier diagnostic or legacy store.
 - **Base:** master `0338f5c`, with the approved net-debt contract (N1′, P0, C1, N1b, COMPARISON_ONLY) merged and unchanged.
@@ -28,6 +30,7 @@
     - refusal when any permitted, exactly verified candidate is unfaithful (N2-ALT-8).
   - **Comparison correction (§3.12), found while preparing part M.** A comparison between a float-only claim and an exactly verified claim used the exact side's **stored float**, which can be unfaithful, giving spurious conflicts and refusals (F10, F10b, F11). Revision 4 compares the float-only claim with the exact **amount** instead, which keeps exact comparison separate from the stored valuation value.
 - **Revision 5** (this text). The owner stated a preference (2026-10-13) for cash policy A, the R4 comparison and N2-ALT-8 at evaluation time. **Implementation remains unapproved.** The owner then reproduced an audit gap: Revision 4 §3.15 promised that every applied fidelity check is recorded in the evaluation's evidence explanation, but part M's model kept passing checks only in a transient diagnostic record. Under R4 with N2-ALT-8, F7 (exact 1E-400, stored and correctly rounded 0.0) stored only "bisection converged", and refusals explained only their failing checks. **Corrected in §3.15** ("Recording"). Evidence: part N, `diagnostics/s0_net_debt_blockers/n2_revision5.py` → `n2_revision5.json`, appended. Parts J–M and their outputs are unchanged (control N1).
+- **Owner approval (2026-10-13):** recorded in §11. Only the Status line (with the Revision 5 status preserved beneath it), this entry and §11 were added or changed. Revision 5's text at `844315f` is otherwise preserved exactly.
 
 **Scope of this authorization:** diagnostic and design work only. Implementation needs a separate decision (§9).
 
@@ -695,3 +698,52 @@ On this sample, identities and provenance change and outcomes do not.
 | Validation results | Controls K1–K6, reproducibility |
 | Hidden-test result | Not run: no VALIDATION or reserve evidence was read |
 | Decision | Pending (§9) |
+
+## 11. Owner approval (2026-10-13)
+
+Recorded as given. The owner verified the stored-evaluation repair (Revision 5, part N) and approved a **bounded N2 implementation of Revision 5 at head `844315fd9b3b038f4096f5832a7db3321cf0c6e1`**, with these explicit decisions:
+
+1. **N2-A and N2-B:** variant identity, the trusted instant-chunk format, strict parsing and provenance verification (V-N2), and the covered value rule (§3.1–§3.6).
+2. **N2-C:** context-independent exact rational comparisons, including the R4 correction (§3.12). **Valuation arithmetic remains float.**
+3. **N2-D:** accession-attributed availability, and the documented conservative treatment of uncertain availability (§3.8).
+4. **N2-E and N2-G:** the unit matrix, candidate resolution, conflict precedence and deterministic representative selection (§3.13, §3.14).
+5. **N2-H:** cash policy A (§3.13).
+6. **N2-I:** N2-ALT-8 **at evaluation time only**, with every performed check recorded in the stored evaluation as specified in §3.15.
+7. **N2-F:** legacy compatibility is preserved, and NET_DEBT ids are unchanged (§3.10, §3.11). **A2b is accepted as an explicit remaining limitation. N2-ALT-4 and N2-ALT-6 are not authorized.**
+
+**Also authorized:** the reverse DCF's read-only access to chunks, and the orchestration wiring this needs.
+
+**Not authorized by this approval:** any new persisted type or field.
+
+**Relation to the earlier deferral.** `docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md` §11 and `docs/IMPLEMENTATION_PLAN.md` §10.8 record N2 as deferred and unapproved. This approval supersedes that deferral **only for this slice** (decisions 1–7 above). Both records are preserved unchanged as history.
+
+**Implementation requirements, as given:**
+- **Shared code.** Production-quality shared validation and comparison functions. Diagnostic monkey-patching is not copied, and no competing resolver implementations are kept.
+- **Boundaries.** Package boundaries are preserved, and the producer's OPERATIONAL_REPLAY_AS_OF stays distinct from the consumer's RESEARCH_AS_OF.
+- **Acceptance** must cover:
+  - within-response and cross-run variants, canonical spelling replay and float-colliding decimals;
+  - strict chunk parsing, provenance binding, malformed evidence and staged-write failures;
+  - exact representation, cross-check, guard and candidate comparisons;
+  - compatible, incompatible and unrecorded units;
+  - comparison-only claims, invalid values, genuine conflict precedence and out-of-scope producers;
+  - cancellation, ordinary decimal rounding, underflow, overflow and signed zero;
+  - N2-ALT-8's independence from ingestion order and representative-id order;
+  - successful and failed checks read back from stored evaluations, including evaluations blocked by another input;
+  - availability boundaries, backfill, and immutable earlier observations and evaluations;
+  - legacy compatibility, A2b and unchanged explicit overrides.
+- **Comparison.** Production is compared against the approved reference behaviour on the existing DEVELOPMENT evidence. Fresh, unchanged legacy and re-ingested legacy stores are measured separately across all 741 rows, and outcomes, values, evidence ids and explanations are reported separately. New comparison artifacts are appended; parts J–N and all earlier outputs are preserved.
+
+**Process:**
+- This record is pushed on PR #34.
+- The implementation goes on a dedicated branch stacked on #34, with a separate draft PR.
+- **Neither PR may be merged.**
+
+**Not authorized:**
+- merging either PR;
+- migrating or re-fetching legacy stores;
+- collapsing duplicate citations;
+- optional schemas (N2-ALT-5), or any producer-time fidelity rule;
+- changing debt definitions;
+- activating v2.5, or any `ENGINE_SPEC.md` change.
+
+Q2–Q6 and the remaining Q7 decisions stay open. TTM comparison and valuation remain disabled, outputs remain `SHADOW_ONLY`, the other stage gates remain, and the S0 gate is not passed.

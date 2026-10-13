@@ -626,6 +626,33 @@ The repairs, their regressions and the comparison after them are in `docs/ANNUAL
 
 This entry covers only that slice. The §10.2 line on `NET_DEBT` representation coverage and disagreement remains accurate for the coverage findings (ND2–ND5), which stay unauthorized. TTM comparison and valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 
+### 10.9 Net-debt N2: component variants, exact comparison and valuation fidelity (owner approval 2026-10-13)
+
+**Authorization, as given (2026-10-13).** A bounded implementation of `docs/METHOD_CHANGE_RFC_NET_DEBT_N2_COMPONENT_VARIANTS.md` Revision 5, at head `844315f`, is authorized. The decisions are recorded in its §11:
+- **N2-A and N2-B:** variant identity, the trusted instant-chunk format, strict parsing and provenance verification, and the covered value rule.
+- **N2-C:** context-independent exact rational comparisons, including the R4 correction. Valuation arithmetic remains float.
+- **N2-D:** accession-attributed availability, and the documented conservative treatment of uncertain availability.
+- **N2-E and N2-G:** the unit matrix, candidate resolution, conflict precedence and deterministic representative selection.
+- **N2-H:** cash policy A.
+- **N2-I:** N2-ALT-8 at evaluation time only, with every performed check recorded in the stored evaluation (RFC §3.15).
+- **N2-F:** legacy compatibility preserved and NET_DEBT ids unchanged. **A2b is accepted as an explicit remaining limitation.**
+- **Also authorized:** the reverse DCF's read-only access to chunks, and the orchestration wiring this needs.
+
+**Relation to §10.8.** This approval supersedes §10.8's "N2 is deferred and unapproved" **only for this slice**. §10.8 is preserved unchanged as history.
+
+**Deferred and not authorized:**
+- N2-ALT-4 and N2-ALT-6.
+- Any new persisted type or field, and optional schemas (N2-ALT-5).
+- A producer-time fidelity rule.
+- Migrating or re-fetching legacy stores, and collapsing duplicate citations.
+- Debt-definition changes, any `ENGINE_SPEC.md` change, and activating v2.5.
+
+**Status:**
+- The authorization record is on PR #34 (draft, unmerged).
+- Implementation is branch work on a separate draft PR stacked on #34, **not merged**. Neither PR may be merged.
+
+This entry covers only that slice. The §10.2 line on `NET_DEBT` representation coverage and disagreement remains accurate for the coverage findings (ND2–ND5), which stay unauthorized. TTM comparison and valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
