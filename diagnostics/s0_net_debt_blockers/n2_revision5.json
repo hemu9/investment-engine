@@ -1,0 +1,3204 @@
+{
+ "controls": {
+  "N1_parts_J_to_M_are_the_committed_b5d02e3_versions": true,
+  "N2_real_data_disclosure": true,
+  "N2_synthetic_stored_evaluations_disclose_every_check": true,
+  "N3_real_data_outcomes_values_evidence_equal_part_M": true,
+  "N3_synthetic_outcomes_values_evidence_equal_part_M": true,
+  "N4_earlier_evaluations_immutable": true,
+  "N5_inputs_hash_verified": true,
+  "precedence_no_check_after_a_higher_priority_refusal": true
+ },
+ "inputs_sha256": {
+  "implementation_comparison.json": "a8e5eeeaf18ef1e6ae92f2cdf1684aafb76a08a912efff66cac4f6665e0aff3e",
+  "master_export": {
+   "COMBINED_FIRST": "09f47ca15b6e15f36fb080b482317813e02a002f65f955d4d1c34a9b16fd0217",
+   "COMPONENTS_FIRST": "ea73bda25629be1208da36d3ebc29b651b00162f179548a4ab06b77a581e19b1",
+   "SINGLE": "5c62ca25eaefe3b06fe1ca094ab73a3ca9e0fcaf386bc130e785732423d2bbbf"
+  },
+  "n2_revision3.py": "7f7a98f698ae88c01ee067b071eb1ddf76ed55acfe0fc4ce84fba16980025b08",
+  "n2_revision4.json": "a521eba5880aa54079607f129b4b2396434c4c47a65940a3f55e5b1d296648d6",
+  "n2_revision4.py": "b8735586d42d1ad56c97de05c5f0f3cb70db74d92fef6d0a59518c1d14a95e8a"
+ },
+ "label": "S0 data-blocker investigation, part N (APPENDED): N2 Revision 5, recorded valuation-fidelity checks. The N2 behaviour is an UNIMPLEMENTED, UNAPPROVED REFERENCE MODEL. Read-only.",
+ "pinned_parts_J_to_M": "b5d02e3",
+ "real_data": {
+  "fresh": {
+   "COMBINED_FIRST": {
+    "N2-ALT-7": {
+     "check_results": {
+      "FAITHFUL": 13
+     },
+     "checks": 13,
+     "example_recorded_note": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {
+       "notes": 13
+      }
+     },
+     "rows": 247,
+     "rows_with_checks": 13,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 19,
+      "INSUFFICIENT_EVIDENCE": 220,
+      "SOLVED": 8
+     },
+     "usable": 8
+    },
+    "N2-ALT-8": {
+     "check_results": {
+      "FAITHFUL": 13
+     },
+     "checks": 13,
+     "example_recorded_note": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {
+       "notes": 13
+      }
+     },
+     "rows": 247,
+     "rows_with_checks": 13,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 19,
+      "INSUFFICIENT_EVIDENCE": 220,
+      "SOLVED": 8
+     },
+     "usable": 8
+    }
+   },
+   "COMPONENTS_FIRST": {
+    "N2-ALT-7": {
+     "check_results": {
+      "FAITHFUL": 13
+     },
+     "checks": 13,
+     "example_recorded_note": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {
+       "notes": 13
+      }
+     },
+     "rows": 247,
+     "rows_with_checks": 13,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 19,
+      "INSUFFICIENT_EVIDENCE": 220,
+      "SOLVED": 8
+     },
+     "usable": 8
+    },
+    "N2-ALT-8": {
+     "check_results": {
+      "FAITHFUL": 13
+     },
+     "checks": 13,
+     "example_recorded_note": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {
+       "notes": 13
+      }
+     },
+     "rows": 247,
+     "rows_with_checks": 13,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 19,
+      "INSUFFICIENT_EVIDENCE": 220,
+      "SOLVED": 8
+     },
+     "usable": 8
+    }
+   },
+   "SINGLE": {
+    "N2-ALT-7": {
+     "check_results": {
+      "FAITHFUL": 13
+     },
+     "checks": 13,
+     "example_recorded_note": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {
+       "notes": 13
+      }
+     },
+     "rows": 247,
+     "rows_with_checks": 13,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 19,
+      "INSUFFICIENT_EVIDENCE": 220,
+      "SOLVED": 8
+     },
+     "usable": 8
+    },
+    "N2-ALT-8": {
+     "check_results": {
+      "FAITHFUL": 13
+     },
+     "checks": 13,
+     "example_recorded_note": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {
+       "notes": 13
+      }
+     },
+     "rows": 247,
+     "rows_with_checks": 13,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 19,
+      "INSUFFICIENT_EVIDENCE": 220,
+      "SOLVED": 8
+     },
+     "usable": 8
+    }
+   }
+  },
+  "legacy_as_is": {
+   "COMBINED_FIRST": {
+    "N2-ALT-7": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 33,
+      "INSUFFICIENT_EVIDENCE": 206,
+      "SOLVED": 8
+     },
+     "usable": 8
+    },
+    "N2-ALT-8": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 33,
+      "INSUFFICIENT_EVIDENCE": 206,
+      "SOLVED": 8
+     },
+     "usable": 8
+    }
+   },
+   "COMPONENTS_FIRST": {
+    "N2-ALT-7": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 22,
+      "INSUFFICIENT_EVIDENCE": 217,
+      "SOLVED": 8
+     },
+     "usable": 8
+    },
+    "N2-ALT-8": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 22,
+      "INSUFFICIENT_EVIDENCE": 217,
+      "SOLVED": 8
+     },
+     "usable": 8
+    }
+   },
+   "SINGLE": {
+    "N2-ALT-7": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 22,
+      "INSUFFICIENT_EVIDENCE": 217,
+      "SOLVED": 8
+     },
+     "usable": 8
+    },
+    "N2-ALT-8": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 22,
+      "INSUFFICIENT_EVIDENCE": 217,
+      "SOLVED": 8
+     },
+     "usable": 8
+    }
+   }
+  },
+  "legacy_plus_one_run": {
+   "COMBINED_FIRST": {
+    "N2-ALT-7": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 33,
+      "INSUFFICIENT_EVIDENCE": 206,
+      "SOLVED": 8
+     },
+     "usable": 8
+    },
+    "N2-ALT-8": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 33,
+      "INSUFFICIENT_EVIDENCE": 206,
+      "SOLVED": 8
+     },
+     "usable": 8
+    }
+   },
+   "COMPONENTS_FIRST": {
+    "N2-ALT-7": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 22,
+      "INSUFFICIENT_EVIDENCE": 217,
+      "SOLVED": 8
+     },
+     "usable": 8
+    },
+    "N2-ALT-8": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 22,
+      "INSUFFICIENT_EVIDENCE": 217,
+      "SOLVED": 8
+     },
+     "usable": 8
+    }
+   },
+   "SINGLE": {
+    "N2-ALT-7": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 22,
+      "INSUFFICIENT_EVIDENCE": 217,
+      "SOLVED": 8
+     },
+     "usable": 8
+    },
+    "N2-ALT-8": {
+     "check_results": {},
+     "checks": 0,
+     "example_recorded_note": null,
+     "revision_5_vs_part_M": {
+      "every_notes_change_is_the_recorded_explanation_and_every_check_is_recorded": true,
+      "rows_changed_by_field": {}
+     },
+     "rows": 247,
+     "rows_with_checks": 0,
+     "status_counts": {
+      "CONFLICTING_EVIDENCE": 22,
+      "INSUFFICIENT_EVIDENCE": 217,
+      "SOLVED": 8
+     },
+     "usable": 8
+    }
+   }
+  }
+ },
+ "rule": "N2_VALUATION_FLOAT_FIDELITY/1",
+ "script_sha256": "9b241f8b1d0fa02309e2f578bc7bc387c40c16286d05c3a40648ac3660ffce49",
+ "synthetic_cases": {
+  "N1_ordinary_faithful_value": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "600.0",
+         "exact": "600",
+         "exact_decimal": "600",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "600.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 600.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 600, stored 600.0, correctly rounded 600.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "600.0",
+         "exact": "600",
+         "exact_decimal": "600",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "600.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 600.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 600, stored 600.0, correctly rounded 600.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "what": "R2 700 + 100 - 200: exact 600, stored 600.0."
+  },
+  "N2_faithful_underflow_to_zero": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.0",
+         "exact": "1/10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+         "exact_decimal": "1E-400",
+         "faithful": true,
+         "kind": "FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": true,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 0.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1E-400, stored 0.0, correctly rounded 0.0, FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO (the nonzero exact amount correctly rounds to zero; information below binary64 precision is not kept)"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.0",
+         "exact": "1/10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+         "exact_decimal": "1E-400",
+         "faithful": true,
+         "kind": "FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": true,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 0.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1E-400, stored 0.0, correctly rounded 0.0, FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO (the nonzero exact amount correctly rounds to zero; information below binary64 precision is not kept)"
+      }
+     }
+    ]
+   },
+   "what": "Noncurrent 1E-400 (part M's F7): exact 1E-400, stored and correctly rounded 0.0."
+  },
+  "N3_fidelity_refusal": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: the selected representative's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "Cancellation (part M's F1): exact 1, stored 0.0."
+  },
+  "N4_faithful_lower_id_beside_unfaithful": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        },
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "Part M's F2b: accurate exact 1 (lower id), cancelling exact 1 stored 0.0 (higher id)."
+  },
+  "N4_rev_ingestion_reversed": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        },
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "N4 with the higher-id filing ingested first."
+  },
+  "N5_rev_ingestion_reversed": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: the selected representative's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        },
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "N5 with the higher-id filing ingested first."
+  },
+  "N5_unfaithful_lower_id_beside_faithful": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: the selected representative's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        },
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "Part M's F2a: the cancelling candidate has the lower id."
+  },
+  "N6_backfill_keeps_earlier_evaluations": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL"
+      }
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-20T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL"
+      }
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-20T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        },
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "An accurate filing is evaluated (stored with its check). A later run records an unfaithful filing public 2026-05-01 (backfill); the same date is evaluated again. The first stored evaluation must be unchanged."
+  },
+  "N7_another_input_blocks": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "manual_fact": "SYN-REV-2"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "600.0",
+         "exact": "600",
+         "exact_decimal": "600",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "600.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-REV-2",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "CONFLICTING_EVIDENCE",
+       "stored_notes": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 600, stored 600.0, correctly rounded 600.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "manual_fact": "SYN-REV-2"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "600.0",
+         "exact": "600",
+         "exact_decimal": "600",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "600.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-REV-2",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "CONFLICTING_EVIDENCE",
+       "stored_notes": "blocked: independent FACT observations for metric_id='REVENUE' disagree for the latest period | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 600, stored 600.0, correctly rounded 600.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "what": "A faithful net debt with a revenue conflict: the net-debt explanation, including the check, is kept in the blocked evaluation."
+  },
+  "N8_higher_priority_conflict_runs_no_check": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "CONFLICTING_EVIDENCE",
+       "stored_notes": "blocked: independent DERIVED/FACT observations for metric_id='NET_DEBT' disagree for the snapshot period-end 2025-12-31"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "CONFLICTING_EVIDENCE",
+       "stored_notes": "blocked: independent DERIVED/FACT observations for metric_id='NET_DEBT' disagree for the snapshot period-end 2025-12-31"
+      }
+     }
+    ]
+   },
+   "what": "Part M's F4: a genuine conflict; no check is performed."
+  },
+  "N9_out_of_scope_FACT_is_never_checked": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "manual_fact": "LEGACY-ND-FACT"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "LEGACY-ND-FACT",
+        "SYN-REV",
+        "SYN-SHARES"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "manual_fact": "LEGACY-ND-FACT"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "LEGACY-ND-FACT",
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "Part M's F10: an out-of-scope FACT 1.0 (lower id) beside the cancelling derivation."
+  },
+  "part M F10_out_of_scope_FACT_1_beside_unfaithful_derivation": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "manual_fact": "LEGACY-ND-FACT"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "LEGACY-ND-FACT",
+        "SYN-REV",
+        "SYN-SHARES"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "manual_fact": "LEGACY-ND-FACT"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "LEGACY-ND-FACT",
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "An out-of-scope NET_DEBT FACT 1.0 (unit unrecorded, never given an exact amount) beside the cancelling derivation (exact 1, stored 0.0). The FACT has the lower id."
+  },
+  "part M F10b_out_of_scope_FACT_0_beside_unfaithful_derivation": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "manual_fact": "LEGACY-ND-FACT"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "LEGACY-ND-FACT",
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "CONFLICTING_EVIDENCE",
+       "stored_notes": "blocked: independent DERIVED/FACT observations for metric_id='NET_DEBT' disagree for the snapshot period-end 2025-12-31"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "manual_fact": "LEGACY-ND-FACT"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "LEGACY-ND-FACT",
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "CONFLICTING_EVIDENCE",
+       "stored_notes": "blocked: independent DERIVED/FACT observations for metric_id='NET_DEBT' disagree for the snapshot period-end 2025-12-31"
+      }
+     }
+    ]
+   },
+   "what": "As F10, with the FACT at 0.0: its amount genuinely differs from the exact 1."
+  },
+  "part M F11_guard_legacy_combined_total_vs_inexact_float_sum": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0009999-26-000002-INSTANT-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a visible combined-total figure for the snapshot period-end 2025-12-31 coincides with the validated basis only as floats; EXACT_COMPARISON_UNESTABLISHED: XBRL-9999-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0009999-26-000002-INSTANT-2025-12-31 coincide with the validated figure only as floats [EXACT_COMPARISON_UNESTABLISHED]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0009999-26-000002-INSTANT-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a visible combined-total figure for the snapshot period-end 2025-12-31 coincides with the validated basis only as floats; EXACT_COMPARISON_UNESTABLISHED: XBRL-9999-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0009999-26-000002-INSTANT-2025-12-31 coincide with the validated figure only as floats [EXACT_COMPARISON_UNESTABLISHED]"
+      }
+     }
+    ]
+   },
+   "what": "A validated 0.1 + 0.2 - 0 (debt sum exact 0.3, float sum 0.30000000000000004); another filing's combined total 0.3 ingested by current production (float-only)."
+  },
+  "part M F1_L1c_cancellation_single_candidate": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: the selected representative's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "One filing: (1E30 + 1) - 1E30, exact net 1, stored float 0.0."
+  },
+  "part M F2a_cancellation_lower_id_beside_accurate": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: the selected representative's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        },
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "Filing 1 (lower id): the cancelling derivation (stored 0.0); filing 2: exact 1 stored 1.0."
+  },
+  "part M F2a_rev_ingestion_order_reversed": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: the selected representative's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        },
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "F2a with filing 2 ingested first."
+  },
+  "part M F2b_accurate_lower_id_beside_cancellation": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        },
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "Filing 1 (lower id): exact 1 stored 1.0; filing 2: the cancelling derivation (stored 0.0)."
+  },
+  "part M F2b_rev_ingestion_order_reversed": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        },
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "F2b with filing 2 ingested first."
+  },
+  "part M F3_L2_unfaithful_lower_id": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.3",
+         "exact": "3/10",
+         "exact_decimal": "0.3",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.30000000000000004"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: the selected representative's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 0.3, stored 0.30000000000000004, correctly rounded 0.3, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.3",
+         "exact": "3/10",
+         "exact_decimal": "0.3",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.30000000000000004"
+        },
+        {
+         "conversion": "0.3",
+         "exact": "3/10",
+         "exact_decimal": "0.3",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "0.3"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 0.3, stored 0.30000000000000004, correctly rounded 0.3, UNFAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 0.3, stored 0.3, correctly rounded 0.3, FAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "L2: filing 1 (lower id) 0.1 + 0.2 stored 0.30000000000000004; filing 2: 0.3 stored 0.3."
+  },
+  "part M F3_id_faithful_lower_id_beside_unfaithful_higher_id": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.3",
+         "exact": "3/10",
+         "exact_decimal": "0.3",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.3"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 0.3,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 0.3, stored 0.3, correctly rounded 0.3, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.3",
+         "exact": "3/10",
+         "exact_decimal": "0.3",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.3"
+        },
+        {
+         "conversion": "0.3",
+         "exact": "3/10",
+         "exact_decimal": "0.3",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "0.30000000000000004"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 0.3, stored 0.3, correctly rounded 0.3, FAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 0.3, stored 0.30000000000000004, correctly rounded 0.3, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "Contents swapped: filing 1 (lower id) 0.3 stored 0.3; filing 2: 0.1 + 0.2 stored 0.30000000000000004."
+  },
+  "part M F3_single_0.1_plus_0.2": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.3",
+         "exact": "3/10",
+         "exact_decimal": "0.3",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.30000000000000004"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: the selected representative's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 0.3, stored 0.30000000000000004, correctly rounded 0.3, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.3",
+         "exact": "3/10",
+         "exact_decimal": "0.3",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.30000000000000004"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 0.3, stored 0.30000000000000004, correctly rounded 0.3, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "One filing: 0.1 + 0.2, stored 0.30000000000000004 (part K's X3 without a combined total)."
+  },
+  "part M F4_genuine_conflict_beside_fidelity_failure": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "CONFLICTING_EVIDENCE",
+       "stored_notes": "blocked: independent DERIVED/FACT observations for metric_id='NET_DEBT' disagree for the snapshot period-end 2025-12-31"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "CONFLICTING_EVIDENCE",
+       "stored_notes": "blocked: independent DERIVED/FACT observations for metric_id='NET_DEBT' disagree for the snapshot period-end 2025-12-31"
+      }
+     }
+    ]
+   },
+   "what": "Filing 1: the cancelling derivation (exact 1, stored 0.0); filing 2: exact 2."
+  },
+  "part M F5_negative_amount": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "-200.0",
+         "exact": "-200",
+         "exact_decimal": "-200",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "-200.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": -200.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact -200, stored -200.0, correctly rounded -200.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "-200.0",
+         "exact": "-200",
+         "exact_decimal": "-200",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "-200.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": -200.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact -200, stored -200.0, correctly rounded -200.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "what": "Debt 100, cash 300: exact -200."
+  },
+  "part M F5b_negative_with_absorbed_intermediate_error": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "-0.7",
+         "exact": "-7/10",
+         "exact_decimal": "-0.7",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "-0.7"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": -0.7,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact -0.7, stored -0.7, correctly rounded -0.7, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "-0.7",
+         "exact": "-7/10",
+         "exact_decimal": "-0.7",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "-0.7"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": -0.7,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact -0.7, stored -0.7, correctly rounded -0.7, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "what": "0.1 + 0.2 - 1: the intermediate float error is absorbed (stored -0.7 equals the conversion of -7/10)."
+  },
+  "part M F5c_negative_cancellation": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "-1.0",
+         "exact": "-1",
+         "exact_decimal": "-1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: the selected representative's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact -1, stored 0.0, correctly rounded -1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "-1.0",
+         "exact": "-1",
+         "exact_decimal": "-1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact -1, stored 0.0, correctly rounded -1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "(1E30 + 1) - (1E30 + 2): exact -1; both floats round to 1E30, so the stored amount is 0.0."
+  },
+  "part M F6_signed_zero": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.0",
+         "exact": "0",
+         "exact_decimal": "0",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 0.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 0, stored 0.0, correctly rounded 0.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.0",
+         "exact": "0",
+         "exact_decimal": "0",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 0.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 0, stored 0.0, correctly rounded 0.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "what": "Noncurrent -0, current -0, cash 0: each component's float is -0.0 and its canonical decimal is 0. The producer's float sum starts at +0, so the stored NET_DEBT is +0.0; a stored -0.0 would also pass, being IEEE-equal to the conversion 0.0."
+  },
+  "part M F7_underflow_correct_rounding_to_zero": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.0",
+         "exact": "1/10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+         "exact_decimal": "1E-400",
+         "faithful": true,
+         "kind": "FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": true,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 0.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1E-400, stored 0.0, correctly rounded 0.0, FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO (the nonzero exact amount correctly rounds to zero; information below binary64 precision is not kept)"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "0.0",
+         "exact": "1/10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+         "exact_decimal": "1E-400",
+         "faithful": true,
+         "kind": "FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": true,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 0.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1E-400, stored 0.0, correctly rounded 0.0, FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO (the nonzero exact amount correctly rounds to zero; information below binary64 precision is not kept)"
+      }
+     }
+    ]
+   },
+   "what": "Noncurrent 1E-400, current 0, cash 0: exact 1E-400, whose correctly rounded conversion is 0.0. Information is lost by correct rounding, not by cancellation; the check passes."
+  },
+  "part M F7b_subnormal_kept": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "5e-324",
+         "exact": "1/200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+         "exact_decimal": "5E-324",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "5e-324"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 5e-324,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 5E-324, stored 5e-324, correctly rounded 5e-324, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "5e-324",
+         "exact": "1/200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+         "exact_decimal": "5E-324",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "5e-324"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 5e-324,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 5E-324, stored 5e-324, correctly rounded 5e-324, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "what": "Noncurrent 5E-324 (the least subnormal): faithful."
+  },
+  "part M F7c_cancellation_of_a_small_amount": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1e-300",
+         "exact": "1/1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+         "exact_decimal": "1E-300",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: the selected representative's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1E-300, stored 0.0, correctly rounded 1e-300, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1e-300",
+         "exact": "1/1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+         "exact_decimal": "1E-300",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1E-300, stored 0.0, correctly rounded 1e-300, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "Noncurrent 1E-300 + current 1E30 - cash 1E30: exact 1E-300, stored 0.0, conversion 1E-300. Erroneous cancellation, unlike F7."
+  },
+  "part M F8_overflow_stored_infinite": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: metric_id='NET_DEBT''s value for the snapshot period-end 2025-12-31 is not a finite number; candidate(s) retained for the engine's numeric check despite a C1 finding: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: VALUE_NOT_REPRODUCED [NON_NUMERIC]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: metric_id='NET_DEBT''s value for the snapshot period-end 2025-12-31 is not a finite number; candidate(s) retained for the engine's numeric check despite a C1 finding: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: VALUE_NOT_REPRODUCED [NON_NUMERIC]"
+      }
+     }
+    ]
+   },
+   "what": "1.7E308 + 1.7E308 - 0: the stored float is inf and the exact amount has no binary64 conversion. The engine's existing invalid-value handling (NON_NUMERIC) precedes."
+  },
+  "part M F8b_overflow_in_the_float_sum_only": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: metric_id='NET_DEBT''s value for the snapshot period-end 2025-12-31 is not a finite number; candidate(s) retained for the engine's numeric check despite a C1 finding: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: VALUE_NOT_REPRODUCED [NON_NUMERIC]"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: metric_id='NET_DEBT''s value for the snapshot period-end 2025-12-31 is not a finite number; candidate(s) retained for the engine's numeric check despite a C1 finding: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: VALUE_NOT_REPRODUCED [NON_NUMERIC]"
+      }
+     }
+    ]
+   },
+   "what": "1.7E308 + 1.7E308 - 1.7E308: exact 1.7E308 (representable); the float sum overflows to inf."
+  },
+  "part M F9_public_availability_boundary": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-04-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-7]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL"
+      }
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-04-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "selected_value": 1.0,
+       "status": "SOLVED",
+       "stored_notes": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "checks_performed": [
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": true,
+         "kind": "FAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+         "representative": true,
+         "rounded_to_zero": false,
+         "stored": "1.0"
+        },
+        {
+         "conversion": "1.0",
+         "exact": "1",
+         "exact_decimal": "1",
+         "faithful": false,
+         "kind": "UNFAITHFUL",
+         "observation_id": "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31",
+         "representative": false,
+         "rounded_to_zero": false,
+         "stored": "0.0"
+        }
+       ],
+       "disclosure_failures": [],
+       "evidence_ids": [
+        "SYN-REV",
+        "SYN-SHARES",
+        "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31",
+        "XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "selected_value": null,
+       "status": "INSUFFICIENT_EVIDENCE",
+       "stored_notes": "blocked: a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 value of its verified exact net amount, so no value is supplied; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31: exact 1, stored 1.0, correctly rounded 1.0, FAITHFUL; valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-9999-NET_DEBT-0009999-26-000002-2025-12-31: exact 1, stored 0.0, correctly rounded 1.0, UNFAITHFUL [NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]"
+      }
+     }
+    ]
+   },
+   "what": "F2b: filing 1 accurate (public 2026-02-20), filing 2 cancelling (public 2026-05-01). RESEARCH_AS_OF 2026-04-15 and 2026-10-15."
+  },
+  "part M F9b_recorded_time_boundary": {
+   "Revision 5, N2-ALT-7": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     }
+    ]
+   },
+   "Revision 5, N2-ALT-8": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00"
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00"
+     }
+    ]
+   },
+   "what": "F2b: OPERATIONAL_REPLAY_AS_OF reads of NET_DEBT before and after filing 2 was recorded."
+  }
+ }
+}
