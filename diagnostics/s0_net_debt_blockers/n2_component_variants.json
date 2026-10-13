@@ -1,0 +1,5817 @@
+{
+ "base_master": "0338f5c64bfcfb72ffd81a4baa42f08a0d7a8018",
+ "controls": {
+  "K1_reference_CURRENT_equals_production": true,
+  "K2_overlay_without_variants_equals_engine": true,
+  "K3_inputs_hash_verified": true,
+  "K4_legacy_rows_equal_part_I": true
+ },
+ "inputs_sha256": {
+  "contract_simulation.py": "b30be1923eba5e81e14e4bb40ed8183e22d8aa641c044b2cc45138fa1b821747",
+  "implementation_comparison.json": "a8e5eeeaf18ef1e6ae92f2cdf1684aafb76a08a912efff66cac4f6665e0aff3e",
+  "implementation_comparison.py": "50696f01f17c87a304f84ac46421ba5e92af42c81d62eb1283df083325cbd21a",
+  "master_export": {
+   "COMBINED_FIRST": "09f47ca15b6e15f36fb080b482317813e02a002f65f955d4d1c34a9b16fd0217",
+   "COMPONENTS_FIRST": "ea73bda25629be1208da36d3ebc29b651b00162f179548a4ab06b77a581e19b1",
+   "SINGLE": "5c62ca25eaefe3b06fe1ca094ab73a3ca9e0fcaf386bc130e785732423d2bbbf"
+  },
+  "repair_comparison.json": "51939b6dd40a52652a41189b018ff13615a3ebb08f37f48acfd957a8625b27ed"
+ },
+ "label": "S0 data-blocker investigation, part J (APPENDED): N2 component value variants. The N2 behaviour is an UNIMPLEMENTED REFERENCE MODEL; the baseline is current production (master 0338f5c). Read-only.",
+ "real_data": {
+  "fresh_stores": {
+   "COMBINED_FIRST": {
+    "changes_vs_production": {
+     "CURRENT": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {}
+     },
+     "N2": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {
+       "evidence_ids": 28,
+       "notes": 28
+      }
+     },
+     "N2+N2_UNIT_REQUIRED": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {
+       "evidence_ids": 28,
+       "notes": 28
+      }
+     },
+     "N2_DIGEST": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {
+       "evidence_ids": 114,
+       "notes": 28
+      }
+     }
+    },
+    "stored_claims": {
+     "CURRENT": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 247,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "N2": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 247,
+      "unit_unrecorded_component_observations": 0
+     },
+     "N2+N2_UNIT_REQUIRED": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 247,
+      "unit_unrecorded_component_observations": 0
+     },
+     "N2_DIGEST": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 247,
+      "unit_unrecorded_component_observations": 0
+     },
+     "PRODUCTION": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 247,
+      "unit_unrecorded_component_observations": 6020
+     }
+    },
+    "summary": {
+     "CURRENT": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "N2": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "N2+N2_UNIT_REQUIRED": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "N2_DIGEST": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "PRODUCTION": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     }
+    }
+   },
+   "COMPONENTS_FIRST": {
+    "changes_vs_production": {
+     "CURRENT": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {}
+     },
+     "N2": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {
+       "evidence_ids": 28,
+       "notes": 28
+      }
+     },
+     "N2+N2_UNIT_REQUIRED": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {
+       "evidence_ids": 28,
+       "notes": 28
+      }
+     },
+     "N2_DIGEST": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {
+       "evidence_ids": 114,
+       "notes": 51
+      }
+     }
+    },
+    "stored_claims": {
+     "CURRENT": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 413,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "N2": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 413,
+      "unit_unrecorded_component_observations": 0
+     },
+     "N2+N2_UNIT_REQUIRED": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 413,
+      "unit_unrecorded_component_observations": 0
+     },
+     "N2_DIGEST": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 413,
+      "unit_unrecorded_component_observations": 0
+     },
+     "PRODUCTION": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 413,
+      "unit_unrecorded_component_observations": 6020
+     }
+    },
+    "summary": {
+     "CURRENT": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 1,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 4,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "N2": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 1,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 4,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "N2+N2_UNIT_REQUIRED": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 1,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 4,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "N2_DIGEST": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 1,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 4,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "PRODUCTION": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 1,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 4,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     }
+    }
+   },
+   "SINGLE": {
+    "changes_vs_production": {
+     "CURRENT": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {}
+     },
+     "N2": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {
+       "evidence_ids": 28,
+       "notes": 28
+      }
+     },
+     "N2+N2_UNIT_REQUIRED": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {
+       "evidence_ids": 28,
+       "notes": 28
+      }
+     },
+     "N2_DIGEST": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {
+       "evidence_ids": 114,
+       "notes": 28
+      }
+     }
+    },
+    "stored_claims": {
+     "CURRENT": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 247,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "N2": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 247,
+      "unit_unrecorded_component_observations": 0
+     },
+     "N2+N2_UNIT_REQUIRED": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 247,
+      "unit_unrecorded_component_observations": 0
+     },
+     "N2_DIGEST": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 247,
+      "unit_unrecorded_component_observations": 0
+     },
+     "PRODUCTION": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 247,
+      "unit_unrecorded_component_observations": 6020
+     }
+    },
+    "summary": {
+     "CURRENT": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "N2": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "N2+N2_UNIT_REQUIRED": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "N2_DIGEST": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "PRODUCTION": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:MISSING": 19,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:INCOHERENT_SNAPSHOT": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     }
+    }
+   },
+   "layout_dependence": {
+    "CURRENT": {
+     "COMBINED_FIRST": {
+      "issuers_differing": {},
+      "rows_with_different_net_debt_condition": 0,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     },
+     "COMPONENTS_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 4
+      },
+      "rows_with_different_net_debt_condition": 23,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     }
+    },
+    "N2": {
+     "COMBINED_FIRST": {
+      "issuers_differing": {},
+      "rows_with_different_net_debt_condition": 0,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     },
+     "COMPONENTS_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 4
+      },
+      "rows_with_different_net_debt_condition": 23,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     }
+    },
+    "N2+N2_UNIT_REQUIRED": {
+     "COMBINED_FIRST": {
+      "issuers_differing": {},
+      "rows_with_different_net_debt_condition": 0,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     },
+     "COMPONENTS_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 4
+      },
+      "rows_with_different_net_debt_condition": 23,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     }
+    },
+    "N2_DIGEST": {
+     "COMBINED_FIRST": {
+      "issuers_differing": {},
+      "rows_with_different_net_debt_condition": 0,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     },
+     "COMPONENTS_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 4
+      },
+      "rows_with_different_net_debt_condition": 23,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     }
+    },
+    "PRODUCTION": {
+     "COMBINED_FIRST": {
+      "issuers_differing": {},
+      "rows_with_different_net_debt_condition": 0,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     },
+     "COMPONENTS_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 4
+      },
+      "rows_with_different_net_debt_condition": 23,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     }
+    }
+   }
+  },
+  "legacy_stores": {
+   "COMBINED_FIRST": {
+    "changes": {
+     "as_is: N2 consumer requiring units (N2-ALT-4) vs current engine": {
+      "examples_beyond_ids_and_notes": [
+       {
+        "as_of": "2024-04-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2024-07-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2024-10-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2025-01-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2025-04-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 37339000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2025-07-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 37339000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       }
+      ],
+      "rows_changed_by_field": {
+       "category": 8,
+       "evidence_descriptors": 28,
+       "evidence_ids": 28,
+       "net_debt": 8,
+       "net_debt_input": 13,
+       "notes": 41,
+       "status": 8
+      }
+     },
+     "as_is: N2 consumer vs current engine": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {}
+     },
+     "plus one run: N2 vs current producer and engine": {
+      "examples_beyond_ids_and_notes": [
+       {
+        "as_of": "2022-07-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2022-10-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2023-01-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2023-07-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2023-10-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2024-01-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       }
+      ],
+      "rows_changed_by_field": {
+       "evidence_descriptors": 28,
+       "evidence_ids": 28,
+       "notes": 28
+      }
+     },
+     "plus one run: current producer and engine vs as is": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {}
+     }
+    },
+    "stored_claims": {
+     "legacy_as_is|CURRENT": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 441,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_as_is|N2": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 441,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_as_is|N2_UNIT_REQUIRED": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 441,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_plus_one_run|CURRENT": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 441,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_plus_one_run|N2": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 12040,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 6020,
+      "net_debt_observations": 441,
+      "unit_unrecorded_component_observations": 6020
+     }
+    },
+    "summary": {
+     "legacy_as_is|CURRENT": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 14,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 5,
+       "WMT:CONFLICT": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 33,
+       "INSUFFICIENT_EVIDENCE": 206,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "legacy_as_is|N2": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 14,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 5,
+       "WMT:CONFLICT": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 33,
+       "INSUFFICIENT_EVIDENCE": 206,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "legacy_as_is|N2_UNIT_REQUIRED": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 14,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 5,
+       "WMT:CONFLICT": 14,
+       "WMT:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 33,
+       "INSUFFICIENT_EVIDENCE": 214
+      },
+      "usable_set": []
+     },
+     "legacy_plus_one_run|CURRENT": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 14,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 5,
+       "WMT:CONFLICT": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 33,
+       "INSUFFICIENT_EVIDENCE": 206,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "legacy_plus_one_run|N2": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 14,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 5,
+       "WMT:CONFLICT": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 33,
+       "INSUFFICIENT_EVIDENCE": 206,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     }
+    }
+   },
+   "COMPONENTS_FIRST": {
+    "changes": {
+     "as_is: N2 consumer requiring units (N2-ALT-4) vs current engine": {
+      "examples_beyond_ids_and_notes": [
+       {
+        "as_of": "2024-04-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2024-07-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2024-10-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2025-01-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2025-04-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 37339000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2025-07-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 37339000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       }
+      ],
+      "rows_changed_by_field": {
+       "category": 19,
+       "evidence_descriptors": 28,
+       "evidence_ids": 28,
+       "net_debt": 8,
+       "net_debt_input": 38,
+       "notes": 41,
+       "status": 8
+      }
+     },
+     "as_is: N2 consumer vs current engine": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {}
+     },
+     "plus one run: N2 vs current producer and engine": {
+      "examples_beyond_ids_and_notes": [
+       {
+        "as_of": "2022-07-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2022-10-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2023-01-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2023-07-01",
+        "base": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2023-10-01",
+        "base": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2024-01-01",
+        "base": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+          ],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       }
+      ],
+      "rows_changed_by_field": {
+       "evidence_descriptors": 28,
+       "evidence_ids": 28,
+       "notes": 28
+      }
+     },
+     "plus one run: current producer and engine vs as is": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {}
+     }
+    },
+    "stored_claims": {
+     "legacy_as_is|CURRENT": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 441,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_as_is|N2": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 441,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_as_is|N2_UNIT_REQUIRED": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 441,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_plus_one_run|CURRENT": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 441,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_plus_one_run|N2": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 12040,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 6020,
+      "net_debt_observations": 441,
+      "unit_unrecorded_component_observations": 6020
+     }
+    },
+    "summary": {
+     "legacy_as_is|CURRENT": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 3,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 11,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "legacy_as_is|N2": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 3,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 11,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "legacy_as_is|N2_UNIT_REQUIRED": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 3,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 16,
+       "WMT:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 225
+      },
+      "usable_set": []
+     },
+     "legacy_plus_one_run|CURRENT": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 3,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 11,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "legacy_plus_one_run|N2": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 3,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 5,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 11,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     }
+    }
+   },
+   "SINGLE": {
+    "changes": {
+     "as_is: N2 consumer requiring units (N2-ALT-4) vs current engine": {
+      "examples_beyond_ids_and_notes": [
+       {
+        "as_of": "2024-04-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2024-07-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2024-10-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2025-01-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 34766000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2025-04-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 37339000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       },
+       {
+        "as_of": "2025-07-01",
+        "base": [
+         "SOLVED",
+         {
+          "comparison_only": [],
+          "condition": "RESOLVED",
+          "reason": null,
+          "value": 37339000000.0
+         }
+        ],
+        "fields": [
+         "status",
+         "category",
+         "net_debt",
+         "net_debt_input",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31"
+          ],
+          "condition": "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED",
+          "reason": "NET_DEBT_NOT_REVALIDATED",
+          "value": null
+         }
+        ],
+        "ticker": "MCD"
+       }
+      ],
+      "rows_changed_by_field": {
+       "category": 19,
+       "evidence_descriptors": 28,
+       "evidence_ids": 28,
+       "net_debt": 8,
+       "net_debt_input": 38,
+       "notes": 41,
+       "status": 8
+      }
+     },
+     "as_is: N2 consumer vs current engine": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {}
+     },
+     "plus one run: N2 vs current producer and engine": {
+      "examples_beyond_ids_and_notes": [
+       {
+        "as_of": "2022-07-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2022-10-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2023-01-01",
+        "base": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "CONFLICTING_EVIDENCE",
+         {
+          "comparison_only": [
+           "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+          ],
+          "condition": "CONFLICT",
+          "reason": "VALUE_CONFLICT",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2023-07-01",
+        "base": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2023-10-01",
+        "base": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       },
+       {
+        "as_of": "2024-01-01",
+        "base": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "fields": [
+         "evidence_ids",
+         "evidence_descriptors",
+         "notes"
+        ],
+        "other": [
+         "INSUFFICIENT_EVIDENCE",
+         {
+          "comparison_only": [],
+          "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+          "value": null
+         }
+        ],
+        "ticker": "UNH"
+       }
+      ],
+      "rows_changed_by_field": {
+       "evidence_descriptors": 28,
+       "evidence_ids": 28,
+       "notes": 28
+      }
+     },
+     "plus one run: current producer and engine vs as is": {
+      "examples_beyond_ids_and_notes": [],
+      "rows_changed_by_field": {}
+     }
+    },
+    "stored_claims": {
+     "legacy_as_is|CURRENT": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 275,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_as_is|N2": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 275,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_as_is|N2_UNIT_REQUIRED": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 275,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_plus_one_run|CURRENT": {
+      "chunk_bound_component_observations": 0,
+      "chunks": 4600,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 6020,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 0,
+      "net_debt_observations": 275,
+      "unit_unrecorded_component_observations": 6020
+     },
+     "legacy_plus_one_run|N2": {
+      "chunk_bound_component_observations": 6020,
+      "chunks": 10620,
+      "component_groups_(metric,filing,date)": 6020,
+      "component_observations": 12040,
+      "component_observations_public_later_than_their_filing": 0,
+      "groups_with_more_than_one_distinct_value": 0,
+      "groups_with_repeated_equal_value_claims": 6020,
+      "net_debt_observations": 275,
+      "unit_unrecorded_component_observations": 6020
+     }
+    },
+    "summary": {
+     "legacy_as_is|CURRENT": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 3,
+       "UNH:INCOHERENT_SNAPSHOT": 4,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 1,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 11,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "legacy_as_is|N2": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 3,
+       "UNH:INCOHERENT_SNAPSHOT": 4,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 1,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 11,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "legacy_as_is|N2_UNIT_REQUIRED": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 3,
+       "UNH:INCOHERENT_SNAPSHOT": 4,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 12,
+       "WMT:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 19
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 225
+      },
+      "usable_set": []
+     },
+     "legacy_plus_one_run|CURRENT": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 3,
+       "UNH:INCOHERENT_SNAPSHOT": 4,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 1,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 11,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     },
+     "legacy_plus_one_run|N2": {
+      "net_debt_conditions": {
+       "AAPL:MISSING": 19,
+       "AMGN:INCOHERENT_SNAPSHOT": 19,
+       "DOW:MISSING": 19,
+       "HD:MISSING": 19,
+       "HON:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 7,
+       "HON:MISSING": 12,
+       "JNJ:INCOHERENT_SNAPSHOT": 19,
+       "JPM:MISSING": 19,
+       "MCD:INCOHERENT_SNAPSHOT": 11,
+       "MCD:RESOLVED": 8,
+       "MRK:INCOHERENT_SNAPSHOT": 19,
+       "SMG:MISSING": 19,
+       "TRV:MISSING": 19,
+       "UNH:CONFLICT": 3,
+       "UNH:INCOHERENT_SNAPSHOT": 4,
+       "UNH:INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 1,
+       "UNH:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 11,
+       "WMT:INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 14,
+       "WMT:RESOLVED": 5
+      },
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable_set": [
+       "MCD 2024-04-01",
+       "MCD 2024-07-01",
+       "MCD 2024-10-01",
+       "MCD 2025-01-01",
+       "MCD 2025-04-01",
+       "MCD 2025-07-01",
+       "MCD 2025-10-01",
+       "MCD 2026-01-01"
+      ]
+     }
+    }
+   },
+   "layout_dependence": {
+    "legacy_as_is|CURRENT": {
+     "COMBINED_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 15,
+       "WMT": 14
+      },
+      "rows_with_different_net_debt_condition": 48,
+      "rows_with_different_status": 11,
+      "usable_set_identical": true
+     },
+     "COMPONENTS_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 4
+      },
+      "rows_with_different_net_debt_condition": 23,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     }
+    },
+    "legacy_as_is|N2": {
+     "COMBINED_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 15,
+       "WMT": 14
+      },
+      "rows_with_different_net_debt_condition": 48,
+      "rows_with_different_status": 11,
+      "usable_set_identical": true
+     },
+     "COMPONENTS_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 4
+      },
+      "rows_with_different_net_debt_condition": 23,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     }
+    },
+    "legacy_as_is|N2_UNIT_REQUIRED": {
+     "COMBINED_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 15,
+       "WMT": 14
+      },
+      "rows_with_different_net_debt_condition": 48,
+      "rows_with_different_status": 11,
+      "usable_set_identical": true
+     },
+     "COMPONENTS_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 4
+      },
+      "rows_with_different_net_debt_condition": 23,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     }
+    },
+    "legacy_plus_one_run|CURRENT": {
+     "COMBINED_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 15,
+       "WMT": 14
+      },
+      "rows_with_different_net_debt_condition": 48,
+      "rows_with_different_status": 11,
+      "usable_set_identical": true
+     },
+     "COMPONENTS_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 4
+      },
+      "rows_with_different_net_debt_condition": 23,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     }
+    },
+    "legacy_plus_one_run|N2": {
+     "COMBINED_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 15,
+       "WMT": 14
+      },
+      "rows_with_different_net_debt_condition": 48,
+      "rows_with_different_status": 11,
+      "usable_set_identical": true
+     },
+     "COMPONENTS_FIRST": {
+      "issuers_differing": {
+       "MRK": 19,
+       "UNH": 4
+      },
+      "rows_with_different_net_debt_condition": 23,
+      "rows_with_different_status": 0,
+      "usable_set_identical": true
+     }
+    }
+   }
+  }
+ },
+ "real_data_incidence": {
+  "counts": {
+   "concept_responses": 62,
+   "facts": 6020
+  },
+  "unit_arrays": {
+   "USD": 62
+  }
+ },
+ "script_sha256": "e32f2adc33ef9d3e1109226e274ac6ee8f04dab630fbb77db1a8f624b87bdfff",
+ "synthetic_cases": {
+  "J10_distinct_decimals_with_equal_floats": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=9007199254740992.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=9007199254741492.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|9007199254741492.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 9007199254741492.0,
+       "net_debt_reason": null,
+       "notes": "the valuation function does not bracket the market price within the supplied bounds",
+       "status": "NO_SOLUTION_ABOVE_UPPER_BOUND"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 3
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=9007199254740992.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=9007199254741492.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": [
+       "DEBT_CURRENT=9007199254740992.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|9007199254741492.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (9007199254741492.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 1,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 1,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=9007199254740992.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=9007199254741492.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": [
+       "DEBT_CURRENT=9007199254740992.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|9007199254741492.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (9007199254741492.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 1,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=9007199254740992.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=9007199254741492.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": [
+       "DEBT_CURRENT=9007199254740992.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|9007199254741492.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-V-19c3b51a1dc2ee334d02a95bf9333c4da3a7598a3b3ccb5a215a7d63511bfb16 (9007199254741492.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 1,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 1,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "DebtCurrent 9007199254740993 and 9007199254740992: different reported decimals, one float."
+  },
+  "J11_a_later_component_makes_an_existing_derivation_unusable_then_reverts": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: inconsistent duplicate fact for accession '0009999-26-000001', period '2025-12-31' -- 100.0 already recorded vs 150.0; marked unusable for derivations",
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent duplicate component(s) ['DEBT_CURRENT']; the filing's debt and cash relationships cannot be established, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": []
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-11-01T00:00:00+00:00",
+      "skips": [],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-11-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 3
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": [
+       "DEBT_CURRENT=150.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-11-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-11-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 1,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": [
+       "DEBT_CURRENT=150.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-11-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-11-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": [
+       "DEBT_CURRENT=150.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-11-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-11-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-V-b810a608144fbe0bb0a1aa9312fd1b2eb7e6d95fea2876dfa295bf580757e776 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 1,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "J1, followed by a third run whose response again reports only 100: the 150 claim stays stored."
+  },
+  "J12_same_value_other_filing_is_not_corroboration": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 6,
+     "component_observations": 6,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 2,
+     "unit_unrecorded_component_observations": 6
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 6,
+     "chunks": 6,
+     "component_groups_(metric,filing,date)": 6,
+     "component_observations": 6,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 2,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 6,
+     "chunks": 6,
+     "component_groups_(metric,filing,date)": 6,
+     "component_observations": 6,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 2,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000002",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 6,
+     "chunks": 6,
+     "component_groups_(metric,filing,date)": 6,
+     "component_observations": 6,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 2,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "Two filings repeat DebtCurrent 100 for the same date: two claims of the same issuer, never counted as corroboration (the derivation uses one filing's components only)."
+  },
+  "J1_C09_differing_value_after_net_debt_and_an_evaluation": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: inconsistent duplicate fact for accession '0009999-26-000001', period '2025-12-31' -- 100.0 already recorded vs 150.0; marked unusable for derivations",
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent duplicate component(s) ['DEBT_CURRENT']; the filing's debt and cash relationships cannot be established, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-3",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 3
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": [
+       "DEBT_CURRENT=150.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-3",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 1,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": [
+       "DEBT_CURRENT=150.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-3",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": [
+       "DEBT_CURRENT=150.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-V-b810a608144fbe0bb0a1aa9312fd1b2eb7e6d95fea2876dfa295bf580757e776 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-3",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 1,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "Run 1 stores R2 and NET_DEBT 600; an evaluation is stored; run 2's response reports DebtCurrent 150 for the same filing, date and unit; evaluations after run 2, including a re-evaluation at the first evaluation's own as-of (RESEARCH_AS_OF)."
+  },
+  "J2_C09_reversed_order": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=150.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=650.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|650.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 650.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: inconsistent duplicate fact for accession '0009999-26-000001', period '2025-12-31' -- 150.0 already recorded vs 100.0; marked unusable for derivations",
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent duplicate component(s) ['DEBT_CURRENT']; the filing's debt and cash relationships cannot be established, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|650.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": 650.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 3
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=150.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=650.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|650.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 650.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": [
+       "DEBT_CURRENT=100.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|650.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (650.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 1,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=150.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=650.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|650.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 650.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": [
+       "DEBT_CURRENT=100.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|650.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (650.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=150.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=650.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|650.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 650.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": [
+       "DEBT_CURRENT=100.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|650.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-V-f644c1e045c1c6f1b30dfff31eca3a1d51a18f0b30a06399917788b9c78dc3e1 (650.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 1,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "J1 with the values arriving in the opposite order (150 first, 100 second)."
+  },
+  "J3_two_values_within_one_response": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: inconsistent duplicate fact for accession '0009999-26-000001', period '2025-12-31' -- 100.0 already recorded vs 150.0; marked unusable for derivations",
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent duplicate component(s) ['DEBT_CURRENT']; the filing's debt and cash relationships cannot be established, so no net debt is derived"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: inconsistent duplicate fact for accession '0009999-26-000001', period '2025-12-31' -- 100.0 already recorded vs 150.0; marked unusable for derivations",
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent duplicate component(s) ['DEBT_CURRENT']; the filing's debt and cash relationships cannot be established, so no net debt is derived"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 3
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "DEBT_CURRENT=150.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "DEBT_CURRENT=150.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "DEBT_CURRENT=150.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "One response reports DebtCurrent 100 and 150 (same filing, date and unit); a later identical run."
+  },
+  "J4_identical_replay": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 3
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 3,
+     "chunks": 3,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 3,
+     "chunks": 3,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 3,
+     "chunks": 3,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "The same response twice: no new claim may be written."
+  },
+  "J5_equivalent_numeric_spellings": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 3
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: instant '2025-12-31' (accn '0009999-26-000001', concept us-gaap:DebtCurrent, unit 'USD'): the same variant was retrieved with a different spelling or metadata; the new chunk is not attached and the stored observation is unchanged"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: instant '2025-12-31' (accn '0009999-26-000001', concept us-gaap:DebtCurrent, unit 'USD'): the same variant was retrieved with a different spelling or metadata; the new chunk is not attached and the stored observation is unchanged"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 3,
+     "chunks": 3,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: instant '2025-12-31' (accn '0009999-26-000001', concept us-gaap:DebtCurrent, unit 'USD'): the same variant was retrieved with a different spelling or metadata; the new chunk is not attached and the stored observation is unchanged"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: instant '2025-12-31' (accn '0009999-26-000001', concept us-gaap:DebtCurrent, unit 'USD'): the same variant was retrieved with a different spelling or metadata; the new chunk is not attached and the stored observation is unchanged"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 3,
+     "chunks": 3,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: instant '2025-12-31' (accn '0009999-26-000001', concept us-gaap:DebtCurrent, unit 'USD'): the same variant was retrieved with a different spelling or metadata; the new chunk is not attached and the stored observation is unchanged"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: instant '2025-12-31' (accn '0009999-26-000001', concept us-gaap:DebtCurrent, unit 'USD'): the same variant was retrieved with a different spelling or metadata; the new chunk is not attached and the stored observation is unchanged"
+      ],
+      "written": []
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 3,
+     "chunks": 3,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "DebtCurrent spelled 100, 100.0 and 1e2: one value, so one variant; the later spellings are recorded as skips, never as new claims."
+  },
+  "J6_equal_numbers_in_different_units": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 3
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- COMPONENT_UNITS_DIFFER: ['DEBT_CURRENT'] carry values in more than one recorded unit; no unit is converted or preferred, so no net debt is derived"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 1,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- COMPONENT_UNITS_DIFFER: ['DEBT_CURRENT'] carry values in more than one recorded unit; no unit is converted or preferred, so no net debt is derived"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 1,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- COMPONENT_UNITS_DIFFER: ['DEBT_CURRENT'] carry values in more than one recorded unit; no unit is converted or preferred, so no net debt is derived"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 1,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "DebtCurrent 100 USD and 100 EUR in one response. Equal numbers in different units are not agreement; nothing is converted."
+  },
+  "J7_mixed_units_across_components": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 3
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- MIXED_UNITS: the filing's components at this date carry recorded units ['EUR', 'USD']; no unit is converted or preferred, so no net debt is derived"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 3,
+     "chunks": 3,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- MIXED_UNITS: the filing's components at this date carry recorded units ['EUR', 'USD']; no unit is converted or preferred, so no net debt is derived"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 3,
+     "chunks": 3,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- MIXED_UNITS: the filing's components at this date carry recorded units ['EUR', 'USD']; no unit is converted or preferred, so no net debt is derived"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 3,
+     "chunks": 3,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "Debt in USD, cash only in EUR."
+  },
+  "J8_research_and_operational_boundaries": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: inconsistent duplicate fact for accession '0009999-26-000001', period '2025-12-31' -- 100.0 already recorded vs 150.0; marked unusable for derivations",
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent duplicate component(s) ['DEBT_CURRENT']; the filing's debt and cash relationships cannot be established, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": []
+     },
+     {
+      "DEBT_CURRENT_values": [
+       100.0
+      ],
+      "operational_read": "2026-09-20T00:00:00+00:00"
+     },
+     {
+      "DEBT_CURRENT_values": [
+       100.0
+      ],
+      "operational_read": "2026-10-15T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-02-01T00:00:00+00:00",
+       "evidence": [],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no FACT observation for metric_id='REVENUE' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-03-01T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-20T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-3",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-4",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 3
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": [
+       "DEBT_CURRENT=150.0"
+      ]
+     },
+     {
+      "DEBT_CURRENT_values": [
+       100.0
+      ],
+      "operational_read": "2026-09-20T00:00:00+00:00"
+     },
+     {
+      "DEBT_CURRENT_values": [
+       100.0,
+       150.0
+      ],
+      "operational_read": "2026-10-15T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-02-01T00:00:00+00:00",
+       "evidence": [],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no FACT observation for metric_id='REVENUE' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-03-01T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-20T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-3",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-4",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 1,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived",
+       "NET_DEBT: stored 'XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31' is not reproduced by the current evidence set for period '2025-12-31' (accn '0009999-26-000001'); it is left unchanged, and its use is governed by consumer validation (C1)"
+      ],
+      "written": [
+       "DEBT_CURRENT=150.0"
+      ]
+     },
+     {
+      "DEBT_CURRENT_values": [
+       100.0
+      ],
+      "operational_read": "2026-09-20T00:00:00+00:00"
+     },
+     {
+      "DEBT_CURRENT_values": [
+       100.0,
+       150.0
+      ],
+      "operational_read": "2026-10-15T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-02-01T00:00:00+00:00",
+       "evidence": [],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no FACT observation for metric_id='REVENUE' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-03-01T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-20T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-3",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-4",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=100.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0",
+       "NET_DEBT=600.0"
+      ]
+     },
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-10-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- inconsistent component values ['DEBT_CURRENT'] in the evidence set (current responses plus stored components); no value is chosen, so no net debt is derived"
+      ],
+      "written": [
+       "DEBT_CURRENT=150.0"
+      ]
+     },
+     {
+      "DEBT_CURRENT_values": [
+       100.0
+      ],
+      "operational_read": "2026-09-20T00:00:00+00:00"
+     },
+     {
+      "DEBT_CURRENT_values": [
+       100.0,
+       150.0
+      ],
+      "operational_read": "2026-10-15T00:00:00+00:00"
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-02-01T00:00:00+00:00",
+       "evidence": [],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no FACT observation for metric_id='REVENUE' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-03-01T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-2",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-09-20T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-3",
+       "net_debt": 600.0,
+       "net_debt_reason": null,
+       "notes": "bisection converged",
+       "status": "SOLVED"
+      }
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT",
+        "NET_DEBT|None|2025-12-31|600.0|DERIVED"
+       ],
+       "gap_id": "J-SYN-gap-4",
+       "net_debt": null,
+       "net_debt_reason": "NET_DEBT_NOT_REVALIDATED",
+       "notes": "blocked: every visible DERIVED/FACT observation for metric_id='NET_DEBT' at the snapshot period-end 2025-12-31 failed consumer validation, so none may supply the value and no other period is substituted; comparison-only claim(s) excluded by consumer validation (C1), which never supply the value: XBRL-9999-NET_DEBT-V-b810a608144fbe0bb0a1aa9312fd1b2eb7e6d95fea2876dfa295bf580757e776 (600.0): INCONSISTENT_COMPONENT_VISIBLE [NET_DEBT_NOT_REVALIDATED]",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 4,
+     "chunks": 4,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 4,
+     "component_observations_public_later_than_their_filing": 1,
+     "groups_with_more_than_one_distinct_value": 1,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 1,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "J1's store read at system times before and after run 2 (OPERATIONAL_REPLAY_AS_OF), and evaluated before the filing was public (RESEARCH_AS_OF)."
+  },
+  "J9_non_finite_token": {
+   "baseline (current production)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "NET_DEBT: period '2025-12-31' (accn '0009999-26-000001') -- excluded from the evidence set by P0 eligibility, never used and never assumed to be zero: XBRL-9999-DEBT_CURRENT-0009999-26-000001-INSTANT-2025-12-31 (DEBT_CURRENT: NON_FINITE_VALUE)",
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- no complete debt representation (reported: ['LONG_TERM_DEBT_NONCURRENT']); a missing debt component is never assumed to be zero"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "DEBT_CURRENT=inf",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 0,
+     "chunks": 0,
+     "component_groups_(metric,filing,date)": 3,
+     "component_observations": 3,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 3
+    }
+   },
+   "reference model N2": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: instant '2025-12-31' (accn '0009999-26-000001', concept us-gaap:DebtCurrent, unit 'USD') refused (NON_FINITE_VALUE): value JsonNonNumericConstant('Infinity') is never coerced",
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- no complete debt representation (reported: ['LONG_TERM_DEBT_NONCURRENT']); a missing debt component is never assumed to be zero"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 2,
+     "chunks": 2,
+     "component_groups_(metric,filing,date)": 2,
+     "component_observations": 2,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with filing-time availability for every variant (N2-ALT-3)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: instant '2025-12-31' (accn '0009999-26-000001', concept us-gaap:DebtCurrent, unit 'USD') refused (NON_FINITE_VALUE): value JsonNonNumericConstant('Infinity') is never coerced",
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- no complete debt representation (reported: ['LONG_TERM_DEBT_NONCURRENT']); a missing debt component is never assumed to be zero"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 2,
+     "chunks": 2,
+     "component_groups_(metric,filing,date)": 2,
+     "component_observations": 2,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "reference model N2 with input-digest NET_DEBT ids (N2-ALT-2)": {
+    "immutability_violations": [],
+    "steps": [
+     {
+      "accession": "0009999-26-000001",
+      "ingest": "2026-09-01T00:00:00+00:00",
+      "skips": [
+       "DEBT_CURRENT: instant '2025-12-31' (accn '0009999-26-000001', concept us-gaap:DebtCurrent, unit 'USD') refused (NON_FINITE_VALUE): value JsonNonNumericConstant('Infinity') is never coerced",
+       "NET_DEBT: skipped period '2025-12-31' (accn '0009999-26-000001') -- no complete debt representation (reported: ['LONG_TERM_DEBT_NONCURRENT']); a missing debt component is never assumed to be zero"
+      ],
+      "written": [
+       "CASH_AND_EQUIVALENTS=200.0",
+       "LONG_TERM_DEBT_NONCURRENT=700.0"
+      ]
+     },
+     {
+      "evaluate": {
+       "as_of": "2026-10-15T00:00:00+00:00",
+       "evidence": [
+        "REVENUE|MANUAL-SYN|2025-12-31|1000.0|FACT",
+        "DILUTED_SHARES_OUTSTANDING|MANUAL-SYN|2025-12-31|100.0|FACT"
+       ],
+       "gap_id": "J-SYN-gap-1",
+       "net_debt": null,
+       "net_debt_reason": "MISSING",
+       "notes": "blocked: no DERIVED/FACT observation for metric_id='NET_DEBT' is visible as of the query time",
+       "status": "INSUFFICIENT_EVIDENCE"
+      }
+     }
+    ],
+    "stored_claims": {
+     "chunk_bound_component_observations": 2,
+     "chunks": 2,
+     "component_groups_(metric,filing,date)": 2,
+     "component_observations": 2,
+     "component_observations_public_later_than_their_filing": 0,
+     "groups_with_more_than_one_distinct_value": 0,
+     "groups_with_repeated_equal_value_claims": 0,
+     "net_debt_observations": 0,
+     "unit_unrecorded_component_observations": 0
+    }
+   },
+   "what": "DebtCurrent read as the JSON constant Infinity."
+  }
+ }
+}
