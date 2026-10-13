@@ -1,6 +1,6 @@
 # METHOD CHANGE RFC — Net Debt N2: Preserving Every Distinct Debt and Cash Component Value (C09)
 
-**Status:** PROPOSED, **Revision 2** (2026-10-12 UTC). A design and evidence proposal only.
+**Status:** PROPOSED, **Revision 3** (2026-10-12 UTC). A design and evidence proposal only.
 - **N2 is unapproved.** The owner deferred it in `docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md` §11, and it stays unapproved until a separate decision.
 - **Nothing is changed:** no production code, test, schema, `ENGINE_SPEC.md`, historical record, earlier diagnostic or legacy store.
 - **Base:** master `0338f5c`, with the approved net-debt contract (N1′, P0, C1, N1b, COMPARISON_ONLY) merged and unchanged.
@@ -8,7 +8,7 @@
 
 **Revision history** (each revision is preserved in git; every evidence output is appended, never rewritten):
 - **Revision 1** (`ccc9d1d`). Evidence: part J, `diagnostics/s0_net_debt_blockers/n2_component_variants.py` → `.json`, preserved unchanged.
-- **Revision 2** (this text). The owner independently reproduced three gaps in Revision 1's contract and reference model. Evidence: part K, `diagnostics/s0_net_debt_blockers/n2_revision2.py` → `n2_revision2.json`, appended. Part K reproduces each gap under a transcription of Revision 1's model (control K5: identical to part J's model), then measures Revision 2.
+- **Revision 2** (`34c26c9`). The owner independently reproduced three gaps in Revision 1's contract and reference model. Evidence: part K, `diagnostics/s0_net_debt_blockers/n2_revision2.py` → `n2_revision2.json`, appended. Part K reproduces each gap under a transcription of Revision 1's model (control K5: identical to part J's model), then measures Revision 2.
   1. **Exact decimals did not survive representation checks.** Take noncurrent debt 9007199254740992, current debt 0 and cash 0, with a combined total of 9007199254740993. Revision 1 wrote NET_DEBT and recorded that R1 agrees with R2, and its C1 accepted it. Distinct identities preserve distinct claims, but every later comparison was a float comparison. **Corrected in §3.12.**
   2. **Known different units became a same-quantity cash conflict.** A validated USD derivation (debt 800, cash 200) sat beside another filing's EUR combined total of 800 and EUR cash of 250. Revision 1 returned CASH_VALUE_CONFLICT, and its notes called unit identity unknown although the chunks record both units. **Corrected by the comparison matrix in §3.13.**
   3. **Legacy float equality was used as evidence of earlier visibility.** In Revision 1's late-variant rule (its N2-D), a new EUR claim matching a legacy float took the filing's February availability on the strength of that match. The rule also treated an earlier stored claim as proof that an earlier retrieval lacked a value, which partial or failed ingestion breaks. **Corrected in §3.8**, which also withdraws Revision 1's blanket claim that a research re-evaluation reproduces an earlier evaluation.
@@ -16,6 +16,11 @@
   Revision 2 also corrects two descriptions in Revision 1's §3.5:
   - The write is **not atomic**: D7 has no cross-repository transaction.
   - "No new record type or field" is not the same as "nothing new to authorize": the instant canonical-chunk format and its parser are a new trusted contract.
+- **Revision 3** (this text). The owner reproduced four further gaps in Revision 2's reference model. Evidence: part L, `diagnostics/s0_net_debt_blockers/n2_revision3.py` → `n2_revision3.json`, appended. Part L reproduces each gap with part K's model as pinned at `34c26c9` (control L1 checks part K's source against that commit). Parts J and K and their outputs are unchanged.
+  1. **Decimal arithmetic still rounded.** Revision 2 summed `decimal.Decimal` values in the ambient 28-digit context, so noncurrent 1E28 + current 1 "agreed" with a combined total of 1E28, and candidate differences had the same exposure. Part K's answers even change with the ambient precision: L1 resolves at precision 5 and 28 and is refused at 200, and L1d is falsely unreconciled at 5. **Corrected in §3.12:** exact rational arithmetic, independent of any context.
+  2. **Exactly equal candidates still conflicted.** Revision 2 kept float conflict detection for NET_DEBT candidates, so exact 0.3 against exact 0.3 conflicted (stored as 0.30000000000000004 and 0.3). **Corrected in §3.14:** candidates are compared with the matrix in both directions, with deterministic representative selection.
+  3. **Candidate-level UNESTABLISHED was ignored.** A float-only NET_DEBT FACT of 9007199254740992.0 beside an exact derivation of 9007199254740993 still resolved, because Revision 2 relabelled only some outcomes. **Corrected in §3.14:** a single coherent resolution path replaces the relabelling.
+  4. **The cash matrix assumed total incompatibility.** A USD combined total that reconciles, with same-concept cash in EUR, only added a note, so the evaluation stayed SOLVED 600. **Corrected in §3.13:** the assumption is removed, and the outcome is proposed explicitly as a **further policy change** (cash policy A) beside the unchanged alternative (B).
 
 **Scope of this authorization:** diagnostic and design work only. Implementation needs a separate decision (§9).
 
@@ -25,10 +30,12 @@
 |---|---|---|
 | N2-A | Variant-distinct identity for the eight S0b-5 component instants, bound to canonical-fact chunks (§3.1–§3.6) | Producer change. Data in **existing** types, with a new observation-id form **and a new trusted chunk format and parser contract** (§3.4) |
 | N2-B | Value rule: stage 1's covered-fact rule for these instants (§3.2) | Producer change: non-finite, string and boolean values are refused, where today they are written |
-| N2-C | Exact-decimal comparison wherever reported values are compared; valuation arithmetic unchanged (§3.12) | **Change to approved comparisons** in P0, C1 and N1b: stricter, with new refusal reasons |
+| N2-C | Exact comparison, in exact rational arithmetic independent of any decimal context, wherever reported values are compared; valuation arithmetic unchanged (§3.12) | **Change to approved comparisons** in P0, C1 and N1b: stricter, with new refusal reasons |
 | N2-D | Public availability from the variant's own accession attribution; uncertain availability only from the variant's own contradicting evidence (§3.8) | Point-in-time rule |
 | N2-E | Unit comparability matrix for components, representations, the guard, cash and NET_DEBT candidates (§3.13) | **Change to the approved guard and conflict detection:** known-incompatible units give NOT_COMPARABLE, never a value conflict or agreement |
-| N2-F | Legacy stores never migrated; unit-unrecorded instants evaluated as today and labelled; NET_DEBT ids unchanged (§3.10, §3.11) | Consumer rule (today's legacy behaviour kept) |
+| N2-F | Legacy stores never migrated; unit-unrecorded instants evaluated as today and labelled; NET_DEBT ids unchanged (§3.10, §3.11). A2b and N2-ALT-6 stay pending legacy-policy choices | Consumer rule (today's legacy behaviour kept) |
+| N2-G | NET_DEBT candidate resolution under the matrix, with precedence and representative selection (§3.14) | **Change to approved conflict detection and resolution:** an exact disagreement survives float equality; an established exact equality no longer conflicts on float arithmetic alone; candidate UNESTABLISHED and NOT_COMPARABLE are insufficiencies |
+| N2-H | Cash policy A: same-concept cash in a different recorded unit, in a filing whose combined total is compared, makes the evaluation INSUFFICIENT (§3.13) | **A further policy change to the approved cash check**, requiring its own approval. Policy B (note only, no change) is the alternative |
 
 ## 1. Problem and evidence
 
@@ -204,7 +211,12 @@ NET_DEBT ids stay one per (filing, date).
 4. the guard's combined total against a validated debt sum, and the same-concept cash comparison (N1b);
 5. NET_DEBT candidates against each other (group conflict detection).
 
-**How:** a reported quantity is (recorded decimal, if any; float; recorded unit, if any). A sum's exact value exists only when every member's decimal is recorded. Two quantities compare as:
+**How:** a reported quantity is (recorded decimal, if any; float; recorded unit, if any).
+- **Exact arithmetic.** Every exact sum and difference (representation totals, debt sums, a candidate's debt minus cash) is computed in **exact rational arithmetic** from the recorded canonical decimals: each decimal becomes a rational number with no rounding. The result is therefore mathematically exact and **independent of any ambient `decimal` context, precision or rounding mode**.
+- **Tested** (part L, L1–L1d, under ambient precisions 5, 28 and 200, with identical results): long coefficients (1E28 + 1), widely separated exponents (1E30 + 1E-30), cancellation (1E30 + 1 − 1E30) and agreement only exact arithmetic establishes (…789.5 + 0.5 = …790).
+- **A sum's exact value** exists only when every member's decimal is recorded.
+
+Two quantities compare as:
 - **EQUAL:** both exact decimals are recorded and equal.
 - **DIFFERENT:** both are recorded and differ, or the floats differ.
 - **EQUAL_AT_FLOAT_PRECISION:** the floats are equal, and either neither has a recorded decimal, or the float-only side's exact binary value equals the other side's recorded decimal. No disagreement is established; exactness is unknown.
@@ -214,6 +226,7 @@ NET_DEBT ids stay one per (filing, date).
 - NET_DEBT's `reported_value` (debt sum minus cash) and every valuation input remain the engine's float arithmetic.
 - C1's `VALUE_NOT_REPRODUCED` compares that arithmetic as today.
 - X3 resolves on exact agreement with value 0.30000000000000004.
+- **The float can depart from the exact amount** that the comparisons established. L1c resolves on an exact equality (both candidates exactly 1) with the representative's stored float 0.0, because float arithmetic cancelled 1E30 + 1 − 1E30. This proposal does not change valuation arithmetic. It reports the departure as a limitation (§8), and offers a fidelity requirement as a separate decision (N2-ALT-7).
 
 **No rounding tolerance is introduced.** Equality is exact or not established.
 
@@ -234,8 +247,14 @@ NET_DEBT ids stay one per (filing, date).
 | Component claims (P0, C1) | refuse: inconsistent values / `INCONSISTENT_COMPONENT_VISIBLE` | refuse: `COMPONENT_UNITS_DIFFER` | refuse |
 | Representations, cross-check | `REPRESENTATIONS_DISAGREE` / `LONG_TERM_DEBT_CROSS_CHECK_FAILED` | `MIXED_UNITS` | `EXACT_AGREEMENT_UNESTABLISHED` |
 | Guard: combined total vs validated debt sum | `UNRECONCILED_COMBINED_DEBT_TOTAL` (approved) | **new** `COMBINED_TOTAL_NOT_COMPARABLE`, INSUFFICIENT | **new** `EXACT_COMPARISON_UNESTABLISHED`, INSUFFICIENT |
-| Same-concept cash in a combined-total filing | `CASH_VALUE_CONFLICT` (approved) | **no conflict**, noted; the total's NOT_COMPARABLE already makes it INSUFFICIENT | INSUFFICIENT |
-| NET_DEBT candidates | VALUE_CONFLICT (also when only the exact values differ, X8) | **new** `NET_DEBT_CANDIDATES_NOT_COMPARABLE`, INSUFFICIENT, unless comparable candidates conflict, which stays CONFLICTING | INSUFFICIENT |
+| Same-concept cash in a combined-total filing | `CASH_VALUE_CONFLICT` (approved) | **Never a conflict.** Policy A (proposed; a further policy change): **new** `COMBINED_TOTAL_FILING_CASH_NOT_COMPARABLE`, INSUFFICIENT. Policy B: a note only (Revision 2's behaviour) | INSUFFICIENT |
+| NET_DEBT candidates (§3.14) | VALUE_CONFLICT, also when only the exact values differ (X8) | **new** `NET_DEBT_CANDIDATES_NOT_COMPARABLE`, INSUFFICIENT, unless comparable candidates conflict, which stays CONFLICTING | **new** `NET_DEBT_EXACT_COMPARISON_UNESTABLISHED`, INSUFFICIENT |
+
+**Cash is assessed independently of the total.** Revision 2 assumed that cash in an incompatible unit always came with a combined total in an incompatible unit, whose NOT_COMPARABLE already made the evaluation insufficient. That assumption is removed. In L4, the total reconciles in USD (EQUAL) while the same-concept cash is in EUR:
+- **Policy A:** the cash check the approved guard requires cannot be performed, so the evaluation is INSUFFICIENT (`COMBINED_TOTAL_FILING_CASH_NOT_COMPARABLE`). Incompatible cash never becomes a value conflict.
+- **Policy B:** keeps Revision 2's note, and the evaluation stays SOLVED 600.
+
+Policy A is **a further policy change requiring approval**. Nothing in the approved contract or earlier revisions authorizes it.
 
 A candidate's unit is known only when all its inputs are verified variants in one unit. FACT NET_DEBT and other producers are unit-unrecorded.
 
@@ -244,12 +263,44 @@ A candidate's unit is known only when all its inputs are verified variants in on
 - Inability to establish comparability is an insufficiency, never a conflict and never agreement.
 
 **Explicit changes to the approved guard and conflict detection:**
-- the two new insufficiency reasons;
-- cash in a known-different unit is no longer a conflict;
+- the new insufficiency reasons;
+- cash in a known-different unit is no longer a conflict, and under policy A it is an insufficiency;
 - an equal number in a known-different unit no longer reconciles (U2, U7);
-- exact comparison (§3.12).
+- exact comparison (§3.12);
+- candidate resolution (§3.14).
 
 The approved outcomes for same-unit and unit-unrecorded evidence are unchanged (U4, U5, U6, U9).
+
+### 3.14 NET_DEBT candidate resolution (N2-G, new in Revision 3)
+
+**One resolution path.** It transcribes the approved `_resolve_net_debt`:
+- MISSING and INCOHERENT_SNAPSHOT keep their meaning;
+- C1 classification is unchanged in structure (§3.9);
+- COMPARISON_ONLY is unchanged.
+
+Where no candidate and no guard comparison involves a recorded unit or a recorded exact decimal, it **is** the approved resolver, unchanged (control L3: production reproduced row for row).
+
+**Candidate quantities come only from validated provenance:**
+- **A validated in-scope candidate whose every input is a verified variant** has an exact amount (exact debt sum minus exact cash) and a unit (its inputs' single recorded unit).
+- **Comparison-only, retained-invalid and out-of-scope candidates** (FACT NET_DEBT, other producers, legacy derivations) are float-only with an unrecorded unit, exactly as the engine sees them today. Their exactness and unit are never inferred.
+
+**Comparison.** Every pair of visible candidates, comparison-only claims included, is compared with the matrix (§3.12, §3.13). This works in both directions:
+- an exact disagreement is a conflict even when the floats coincide (X8);
+- an established exact equality is **not** a conflict, even when the stored floats differ only through float arithmetic (L2).
+
+**Precedence** (approved order kept; new reasons inserted where stated):
+1. **VALUE_CONFLICT:** any DIFFERENT pair. This includes comparable claims that disagree beside incompatible or unestablished ones (L3c, L5).
+2. **CASH_VALUE_CONFLICT** (guard, same-unit cash).
+3. **New** `NET_DEBT_CANDIDATES_NOT_COMPARABLE`: any NOT_COMPARABLE pair.
+4. **New** `NET_DEBT_EXACT_COMPARISON_UNESTABLISHED`: any UNESTABLISHED pair (L3).
+5. **NET_DEBT_NOT_REVALIDATED:** no permitted candidate.
+6. **NON_NUMERIC:** on the representative.
+7. **Guard insufficiencies:** UNRECONCILED (approved), then `COMBINED_TOTAL_NOT_COMPARABLE`, `EXACT_COMPARISON_UNESTABLISHED`, and under policy A `COMBINED_TOTAL_FILING_CASH_NOT_COMPARABLE`.
+8. **Resolved.**
+
+**Representative selection is deterministic and unchanged:** the permitted candidate with the lowest observation id (the engine's existing selector). Its **recorded float** is the valuation input, and every candidate stays in the evidence.
+- With exactly equal candidates, the resolved float therefore depends on which candidate has the lower id. L2 resolves 0.30000000000000004; with the contents swapped between accessions (L2id), 0.3.
+- Ingestion order does not matter (L2r).
 
 ## 4. Alternatives
 
@@ -262,6 +313,8 @@ The approved outcomes for same-unit and unit-unrecorded evidence are unchanged (
 | N2-ALT-4: the consumer requires a recorded unit on every input | Fresh N2 stores unchanged; legacy stores lose all 8 usable rows (part J). Not recommended |
 | N2-ALT-5: schema for an availability envelope, a retrieval-completeness record, or a typed CIK/unit binding | Would record availability precision and allow evidence of absence. Separate schema decision; not proposed |
 | N2-ALT-6: a component holding both a unit-unrecorded (legacy) claim and a unit-bearing claim cannot establish compatibility | Would refuse A2b. After one N2 re-ingestion it would refuse every legacy derivation (6,020 such pairs; the 8 usable rows lost), because stored legacy NET_DEBT ids cannot be re-derived. Not recommended; the gap is listed in §8 |
+| Cash policy B (Revision 2's note only) | L4 and L4b stay SOLVED 600 although the required same-concept cash check could not be performed. The alternative to policy A (§3.13); no change to the approved guard |
+| N2-ALT-7: require the representative's recorded float to equal the float nearest its exact amount | Would refuse L1c (exact 1, stored float 0.0) and L2 (exact 0.3, stored 0.30000000000000004). Not measured on real data, where no decimal needs more than float precision. A valuation-fidelity policy, separate from comparison; listed for the owner, not proposed |
 | Rounding tolerance | Excluded by the constraints; not proposed |
 
 ## 5. Acceptance cases
@@ -325,7 +378,50 @@ Part K runs every case under five models. Immutability of every earlier observat
 
 The part K output reproduces byte for byte.
 
+**Revision 3 (part L).** Every case runs three ways: under part K's Revision 2 model as pinned at `34c26c9`, under Revision 3 with cash policy A, and under Revision 3 with policy B. Immutability of every earlier observation and stored evaluation is checked after every step, with 0 violations. Evaluated 2026-10-15 unless stated.
+
+| Case | Revision 2 (pinned) | Revision 3 |
+|---|---|---|
+| L1 **Owner's case:** noncurrent 1E28 + current 1 vs combined 1E28, cash 0 | NET_DEBT written; resolved (at ambient precision 5 or 28); refused at 200 | Refused `REPRESENTATIONS_DISAGREE` at every precision; MISSING |
+| L1b 1E30 + 1E-30 vs 1E30 | Resolved (precision 5 or 28); refused at 200 | Refused at every precision |
+| L1c Cancellation: filing 1 net (1E30 + 1) − 1E30 = 1 (float 0.0); filing 2 net 1 (float 1.0) | CONFLICTING | Exact equality: resolved; the representative's float is **0.0** (§3.12, N2-ALT-7) |
+| L1d …789.5 + 0.5 vs combined …790 | Resolved at 28; falsely unreconciled at 5 | Resolved at every precision |
+| L2 **Owner's case:** 0.1 + 0.2 (filing 1) and 0.3 (filing 2) | CONFLICTING | Resolved; representative filing 1 (lower id), value 0.30000000000000004 |
+| L2r Reversed ingestion order | CONFLICTING | Same as L2 |
+| L2id Contents swapped between accessions | CONFLICTING | Resolved; representative 0.3 (now the lower id) |
+| L2b Filing 2 public 2026-05-01: RESEARCH 2026-04-15 / 2026-10-15 | Resolved 0.30000000000000004 / CONFLICTING | Resolved 0.30000000000000004 / resolved 0.30000000000000004 |
+| L2c OPERATIONAL reads before and after filing 2 was recorded | [0.30000000000000004] / both | Same |
+| L3 **Owner's case:** NET_DEBT FACT 9007199254740992.0 beside an exact derivation of 9007199254740993 | Resolved | INSUFFICIENT `NET_DEBT_EXACT_COMPARISON_UNESTABLISHED` |
+| L3c L3 plus a comparable USD derivation of 9007199254741000 | CONFLICTING | CONFLICTING (the genuine conflict takes precedence) |
+| L3o FACT 600.0 beside an exact derivation of 600 (control) | Resolved 600 | Resolved 600 |
+| L3b FACT public from 2026-06-01: RESEARCH 2026-04-15 / 2026-10-15 | Resolved / resolved | Resolved / INSUFFICIENT (unestablished) |
+| L4 **Owner's case:** USD derivation 600; other filing combined 800 USD, cash 250 EUR | SOLVED 600 | Policy A: INSUFFICIENT `COMBINED_TOTAL_FILING_CASH_NOT_COMPARABLE`. Policy B: SOLVED 600 |
+| L4b As L4, cash 200 EUR | SOLVED 600 | A: INSUFFICIENT; B: SOLVED 600 |
+| L4c Combined 850 USD, cash 250 EUR | INSUFFICIENT (unreconciled) | Same (UNRECONCILED precedes) |
+| L4d L4's other filing public 2026-05-01: RESEARCH 2026-04-15 / 2026-10-15 | SOLVED / SOLVED | A: SOLVED / INSUFFICIENT; B: SOLVED / SOLVED |
+| L5 Candidates USD 600, USD 650, EUR 600 | CONFLICTING | CONFLICTING (comparable conflict beside an incompatible candidate) |
+| L5b USD 600; one filing combined 800 + USD cash 250; another combined 800 + EUR cash 250 | CONFLICTING | CONFLICTING (`CASH_VALUE_CONFLICT` beside incompatible cash) |
+
+**Rechecks:** all 34 earlier synthetic cases (part K's 22, mixed-policy legacy cases included, and part J's 12) give the **same** net-debt outcomes under Revision 3 as under Revision 2, with 0 immutability violations.
+
+**Controls** (any failure stops the run; all pass):
+- **L1:** part K's source is the pinned `34c26c9`.
+- **L2:** the Revision 3 producer's real-data stores equal part K's.
+- **L3:** with no chunk-bound instant, the Revision 3 resolver reproduces production row for row.
+- **L4:** Revision 3 outcomes are identical under ambient precisions 5, 28 and 200.
+- **L5:** inputs and part K's recorded controls are hash-checked and rechecked.
+
+Part L's output reproduces byte for byte.
+
 ## 6. Measured effects (#24 DEVELOPMENT data, 13 issuers × 19 dates; UNIMPLEMENTED reference model)
+
+**Revision 3 (part L), on the 741 rows of each store type:**
+- **Fresh stores:** Revision 3 equals part K's Revision 2 on every row (status, blocker, net-debt condition, value, evidence), under both cash policies; policy A and policy B do not differ. Against production, only the known id renames differ (28 rows per layout cite renamed component ids, in evidence and notes).
+- **Legacy stores as is:** identical to production (delegation).
+- **Legacy stores after one Revision 3 run:** statuses and conditions are unchanged; on 28 rows per layout, the evidence cites the legacy/new twin combined totals, as in part K.
+- **Why nothing changes:** none of the four gaps' conditions occurs in this sample.
+
+The Revision 2 results below remain as measured.
 
 **Fresh stores** (CONFLICTING / INSUFFICIENT / SOLVED):
 
@@ -361,7 +457,9 @@ The part K output reproduces byte for byte.
 - **N2 itself** (§9).
 - **The new trusted instant canonical-chunk format and its parser and verification contract** (§3.4).
 - **Exact-decimal comparison** in P0, C1 and N1b (§3.12).
-- **The unit matrix's changes to the approved guard and conflict detection,** and the new reasons `COMBINED_TOTAL_NOT_COMPARABLE`, `NET_DEBT_CANDIDATES_NOT_COMPARABLE` and `EXACT_COMPARISON_UNESTABLISHED`/`EXACT_AGREEMENT_UNESTABLISHED` (§3.13).
+- **The unit matrix's changes to the approved guard and conflict detection,** and the new reasons `COMBINED_TOTAL_NOT_COMPARABLE`, `NET_DEBT_CANDIDATES_NOT_COMPARABLE`, `NET_DEBT_EXACT_COMPARISON_UNESTABLISHED` and `EXACT_COMPARISON_UNESTABLISHED`/`EXACT_AGREEMENT_UNESTABLISHED` (§3.13).
+- **Candidate resolution under the matrix** (§3.14).
+- **Cash policy A** (`COMBINED_TOTAL_FILING_CASH_NOT_COMPARABLE`): a further change to the approved cash check, decided separately from the rest of the matrix.
 - **Reverse-DCF read access to chunks.**
 - **Separately, only if wanted:** schema for an availability envelope, a retrieval-completeness record or a typed CIK/unit binding (N2-ALT-5), and any surfacing rule that collapses legacy/new pairs in evidence.
 
@@ -376,7 +474,9 @@ The part K output reproduces byte for byte.
 ## 8. Limitations
 
 - **No real-data benefit can be shown** on this sample (§1). Repeated retrievals over time would be needed to measure incidence.
-- **Legacy unit-unrecorded evidence cannot be checked** against unit-bearing claims (A2b). A legacy derivation beside a claim in another recorded unit stays usable unless the recorded units themselves conflict. N2-ALT-6 would close this at the cost of every re-ingested legacy derivation.
+- **Legacy unit-unrecorded evidence cannot be checked** against unit-bearing claims (A2b). A legacy derivation beside a claim in another recorded unit stays usable unless the recorded units themselves conflict. N2-ALT-6 would close this at the cost of every re-ingested legacy derivation. **A2b and N2-ALT-6 remain explicit pending legacy-policy choices:** this proposal does not require units for legacy records.
+- **Valuation arithmetic is float.** The representative's stored float can depart from the exact amount the comparisons established: tiny in L2, total in L1c, where 0.0 stands for an exact 1. The comparisons are exact; the valuation input is not. N2-ALT-7 is the separate fidelity decision.
+- **Representative choice:** among exactly equal candidates, the resolved float depends on observation-id order (L2 vs L2id). It is deterministic, but not value-neutral at float precision.
 - **Legacy floats carry no exact decimal.** Exactness is established only where both sides record decimals; precision loss is detected (X5), and equality is never verified.
 - **A late-retrieved, filing-attributed variant changes research re-evaluations of earlier dates** (backfill). Operational replay, not research, reproduces what the system knew. Exact reproduction of an earlier evaluation needs an operational-replay evaluation, which the reverse DCF does not provide (approved scope).
 - **Availability:** its precision and earliest bound are not recorded, and evidence of absence is impossible without a retrieval-completeness record.
@@ -389,18 +489,23 @@ The part K output reproduces byte for byte.
 
 1. **N2-A:** variant identity and chunk binding (§3.1–§3.6), **including** the instant canonical-chunk format, parser and V-N2 as a trusted contract (§3.4).
 2. **N2-B:** the value rule (§3.2).
-3. **N2-C:** exact-decimal comparison wherever reported values are compared; valuation arithmetic unchanged; no tolerance (§3.12).
-4. **N2-E:** the unit matrix and its explicit changes to the approved guard and conflict detection (§3.13).
+3. **N2-C:** exact comparison, in exact rational arithmetic independent of any context, wherever reported values are compared; valuation arithmetic unchanged; no tolerance (§3.12).
+4. **N2-E and N2-G:** the unit matrix, and candidate resolution with its precedence and representative selection, with their explicit changes to the approved guard and conflict detection (§3.13, §3.14).
+4a. **N2-H:** cash policy A (insufficiency) or B (note only) for same-concept cash in an incompatible unit. Policy A is a further policy change (§3.13).
 5. **N2-D:** availability from accession attribution, uncertain only on the variant's own contradicting evidence (§3.8). Revision 1's late bound (N2-ALT-3) is withdrawn.
-6. **N2-F:** legacy stores unchanged and labelled; NET_DEBT ids unchanged (§3.10, §3.11). The alternatives are N2-ALT-4 and N2-ALT-6.
-7. **Separately, only if wanted:** schema decisions (N2-ALT-5), and a surfacing rule for legacy/new pairs.
+6. **N2-F:** legacy stores unchanged and labelled; NET_DEBT ids unchanged (§3.10, §3.11). **Pending legacy-policy choices:** A2b against N2-ALT-6, and N2-ALT-4.
+7. **Separately, only if wanted:**
+   - schema decisions (N2-ALT-5);
+   - a surfacing rule for legacy/new pairs;
+   - a valuation-fidelity rule (N2-ALT-7).
 
 ## 10. Recommendation
 
-Approve decisions 1–6 as stated, if C09 is to be closed for values the system receives:
+Approve decisions 1–6 as stated, with cash policy A for decision 4a, if C09 is to be closed for values the system receives. Policy A is recommended because the approved cash check cannot be performed when units differ; policy B is the no-change alternative.
 - every distinct reported component value is preserved;
 - comparisons of reported values become exact where decimals are recorded;
 - known-incompatible units are never agreement or conflict;
+- candidates are resolved on exact amounts, in both directions;
 - availability rests only on each variant's own evidence.
 
 On this sample, identities and provenance change and outcomes do not.
