@@ -305,11 +305,14 @@ class NumericTokenTests(unittest.TestCase):
         self.assertTrue(any("malformed XBRL fact (missing accn/end/val)" in s for s in result.skipped))
 
     def test_instants_keep_todays_value_handling(self) -> None:
+        # Revised for net-debt N2-B (owner approval 2026-10-13): the S0b-5 component instants now follow this value
+        # rule too. Before N2 the string "100" was coerced to 100.0 (instants were outside stage 1's coverage); it is
+        # now refused with a typed skip and never written. Instants remain outside period-identity coverage.
         bundle = new_bundle()
-        ingest(bundle, [(("us-gaap", "CashAndCashEquivalentsAtCarryingValue"), "USD",
-                         fact(None, "2024-12-31", "100", K24))], recorded_at=RECORDED)
-        (cash,) = bundle["observations"].research_as_of("CASH_AND_EQUIVALENTS", COMPANY, utc(2030, 1, 1))
-        self.assertEqual(cash.reported_value, 100.0)  # coerced exactly as before stage 1 (outside coverage)
+        result = ingest(bundle, [(("us-gaap", "CashAndCashEquivalentsAtCarryingValue"), "USD",
+                                  fact(None, "2024-12-31", "100", K24))], recorded_at=RECORDED)
+        self.assertEqual(bundle["observations"].research_as_of("CASH_AND_EQUIVALENTS", COMPANY, utc(2030, 1, 1)), ())
+        self.assertTrue(any("refused (STRING_VALUE)" in s for s in result.skipped), result.skipped)
 
     def test_case_48_replay_across_origins_never_upgrades_or_replaces_a_binding(self) -> None:
         raw_row = decode_sec_json(b'{"start": "2024-01-01", "end": "2024-12-31", "val": 1000, "accn": "0007070-25-000001"}')

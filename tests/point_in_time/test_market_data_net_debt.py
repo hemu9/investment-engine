@@ -19,6 +19,12 @@ as written. Its additive union of overlapping concepts carried a
 double-count risk that the companyconcept API (no calculation
 relationships) cannot rule out.
 
+N2 (owner approval 2026-10-13): each fixture fact carries its SEC `filed`
+date, so a variant's availability is its accession's acceptance (N2-D).
+Without one, availability takes the latest plausible bound
+(`test_net_debt_n2_producer.py`). Two values reported for one concept,
+filing and date are two stored variants that P0 refuses to derive from.
+
 All facts are SYNTHETIC, SEC-response-shaped fixtures for one invented
 filer. They are not market evidence.
 """
@@ -47,10 +53,11 @@ def utc(year: int, month: int, day: int, hour: int = 0) -> dt.datetime:
 ACCN = "0008888-26-000003"
 ACCEPTED_AT = {ACCN: utc(2026, 2, 20, 21)}
 END = "2025-12-31"
+FILED = "2026-02-20"  # the filing date SEC reports with each fact; not after any acceptance used here
 
 
 def _instant(value: float, accn: str = ACCN, end: str = END) -> dict:
-    return {"units": {"USD": [{"end": end, "val": value, "accn": accn}]}}
+    return {"units": {"USD": [{"end": end, "val": value, "accn": accn, "filed": FILED}]}}
 
 
 def _concepts(**values) -> dict:
@@ -138,23 +145,26 @@ class ConflictTests(unittest.TestCase):
         self.assertTrue(any("conflicting debt representations" in s for s in result.skipped), result.skipped)
 
     def test_an_inconsistent_duplicate_within_one_filing_is_recorded_and_unusable(self) -> None:
+        # N2: the two values are two variants, each stored as its own claim; P0 refuses to choose between them.
         responses = _concepts(LongTermDebtNoncurrent=700, CashAndCashEquivalentsAtCarryingValue=200)
         responses[("us-gaap", "DebtCurrent")] = {"units": {"USD": [
-            {"end": END, "val": 100, "accn": ACCN}, {"end": END, "val": 999, "accn": ACCN},
+            {"end": END, "val": 100, "accn": ACCN, "filed": FILED}, {"end": END, "val": 999, "accn": ACCN, "filed": FILED},
         ]}}
-        result, net_debt, _ = _run(responses)
+        result, net_debt, bundle = _run(responses)
         self.assertEqual(net_debt, [])
-        self.assertTrue(any("inconsistent duplicate" in s for s in result.skipped), result.skipped)
+        self.assertTrue(any("inconsistent component values ['DEBT_CURRENT']" in s for s in result.skipped), result.skipped)
+        stored = bundle["metric_observations"].research_as_of("DEBT_CURRENT", "DEBTCO", utc(2030, 1, 1))
+        self.assertEqual(sorted(o.reported_value for o in stored), [100.0, 999.0])
 
     def test_an_inconsistent_component_blocks_the_period_even_when_another_representation_is_complete(self) -> None:
         responses = _concepts(LongTermDebtNoncurrent=700, LongTermDebtCurrent=60, ShortTermBorrowings=40,
                               CashAndCashEquivalentsAtCarryingValue=200)
         responses[("us-gaap", "DebtCurrent")] = {"units": {"USD": [
-            {"end": END, "val": 100, "accn": ACCN}, {"end": END, "val": 999, "accn": ACCN},
+            {"end": END, "val": 100, "accn": ACCN, "filed": FILED}, {"end": END, "val": 999, "accn": ACCN, "filed": FILED},
         ]}}
         result, net_debt, _ = _run(responses)
         self.assertEqual(net_debt, [])
-        self.assertTrue(any(s.startswith("NET_DEBT:") and "inconsistent duplicate component(s) ['DEBT_CURRENT']" in s
+        self.assertTrue(any(s.startswith("NET_DEBT:") and "inconsistent component values ['DEBT_CURRENT']" in s
                             for s in result.skipped), result.skipped)
 
 
@@ -213,8 +223,8 @@ class RecordedStateTests(unittest.TestCase):
         # representation; the combined total agrees with it as a same-filing
         # consistency check and is never named as a basis.
         def two_dates(at_2024: float, at_end: float) -> dict:
-            return {"units": {"USD": [{"end": "2024-12-31", "val": at_2024, "accn": ACCN},
-                                      {"end": END, "val": at_end, "accn": ACCN}]}}
+            return {"units": {"USD": [{"end": "2024-12-31", "val": at_2024, "accn": ACCN, "filed": FILED},
+                                      {"end": END, "val": at_end, "accn": ACCN, "filed": FILED}]}}
 
         responses = {
             ("us-gaap", "DebtLongtermAndShorttermCombinedAmount"): _instant(900, end="2024-12-31"),

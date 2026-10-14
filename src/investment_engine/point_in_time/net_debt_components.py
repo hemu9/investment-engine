@@ -14,6 +14,11 @@ engine independent of the network-fetching acquisition module. The definitions a
 **component** representation: R2, otherwise R3, in S0b-5's existing order. Where R1 is also complete for the
 same filing and date, it must agree exactly. That agreement is a same-filing **consistency check**, never
 independent corroboration.
+
+N2 (owner approval 2026-10-13, `docs/METHOD_CHANGE_RFC_NET_DEBT_N2_COMPONENT_VARIANTS.md` §11): the concept map
+lives here as well, so that the reverse DCF can verify a component variant's concept without importing the
+acquisition module. The exact counterpart of `assess_component_values` is
+`net_debt_variants.assess_component_quantities`; the float version below is unchanged.
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ __all__ = [
     "CASH_AND_EQUIVALENTS",
     "CASH_AND_EQUIVALENTS_INCL_DISCONTINUED_OPERATIONS",
     "CASH_PRIORITY",
+    "COMPONENT_CONCEPT_METRIC_IDS",
     "COMPONENT_METRIC_IDS",
     "DEBT_COMPONENT_IDS",
     "DEBT_CURRENT",
@@ -34,6 +40,7 @@ __all__ = [
     "DEBT_TOTAL_LONGTERM_AND_SHORTTERM",
     "LONG_TERM_DEBT",
     "LONG_TERM_DEBT_CROSS_CHECK",
+    "LONG_TERM_DEBT_CROSS_CHECK_LABEL",
     "LONG_TERM_DEBT_CURRENT",
     "LONG_TERM_DEBT_NONCURRENT",
     "R1_COMBINED_TOTAL",
@@ -74,6 +81,24 @@ DEBT_COMPONENT_IDS: frozenset[str] = frozenset({
 COMPONENT_METRIC_IDS: frozenset[str] = DEBT_COMPONENT_IDS | frozenset(CASH_PRIORITY)
 # A reported `LongTermDebt` must equal noncurrent + current maturities whenever all three are present.
 LONG_TERM_DEBT_CROSS_CHECK: tuple[str, str, str] = (LONG_TERM_DEBT, LONG_TERM_DEBT_NONCURRENT, LONG_TERM_DEBT_CURRENT)
+LONG_TERM_DEBT_CROSS_CHECK_LABEL = "LONG_TERM_DEBT == LONG_TERM_DEBT_NONCURRENT + LONG_TERM_DEBT_CURRENT"
+
+# S0b-5: every debt/cash concept is stored under its OWN metric id. Before S0b-5 a first-match pick stored
+# `LongTermDebt` facts under LONG_TERM_DEBT_NONCURRENT, `ShortTermBorrowings` under DEBT_CURRENT and the
+# discontinued-operations cash variant under CASH_AND_EQUIVALENTS -- different quantities under one name.
+# `point_in_time.market_data.DEBT_COMPONENT_METRIC_IDS` is this same mapping.
+COMPONENT_CONCEPT_METRIC_IDS: Mapping[tuple[str, str], str] = {
+    ("us-gaap", "LongTermDebtNoncurrent"): LONG_TERM_DEBT_NONCURRENT,
+    ("us-gaap", "LongTermDebt"): LONG_TERM_DEBT,
+    ("us-gaap", "DebtCurrent"): DEBT_CURRENT,
+    ("us-gaap", "ShortTermBorrowings"): SHORT_TERM_BORROWINGS,
+    ("us-gaap", "LongTermDebtCurrent"): LONG_TERM_DEBT_CURRENT,
+    ("us-gaap", "DebtLongtermAndShorttermCombinedAmount"): DEBT_TOTAL_LONGTERM_AND_SHORTTERM,
+    ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): CASH_AND_EQUIVALENTS,
+    ("us-gaap", "CashAndCashEquivalentsAtCarryingValueIncludingDiscontinuedOperations"):
+        CASH_AND_EQUIVALENTS_INCL_DISCONTINUED_OPERATIONS,
+}
+assert set(COMPONENT_CONCEPT_METRIC_IDS.values()) == COMPONENT_METRIC_IDS
 
 
 def is_finite_number(value: Any) -> bool:
@@ -89,6 +114,10 @@ class RepresentationOutcome(Enum):
     COMBINED_TOTAL_WITHOUT_COMPONENT_REPRESENTATION = "COMBINED_TOTAL_WITHOUT_COMPONENT_REPRESENTATION"
     NO_UNRESTRICTED_CASH = "NO_UNRESTRICTED_CASH"
     REPRESENTATIONS_DISAGREE = "REPRESENTATIONS_DISAGREE"
+    # N2 (exact assessment only; `assess_component_values` never returns them): representations or the cross-check
+    # in different recorded units (N2-E), or agreement that only float precision establishes (N2-C).
+    MIXED_UNITS = "MIXED_UNITS"
+    EXACT_AGREEMENT_UNESTABLISHED = "EXACT_AGREEMENT_UNESTABLISHED"
 
 
 @dataclass(frozen=True)
@@ -113,7 +142,7 @@ def assess_component_values(values: Mapping[str, Any]) -> RepresentationAssessme
     cross_checks: tuple[tuple[str, bool], ...] = ()
     if all(m in values for m in LONG_TERM_DEBT_CROSS_CHECK):
         ltd, noncurrent, current = (values[m] for m in LONG_TERM_DEBT_CROSS_CHECK)
-        cross_checks = (("LONG_TERM_DEBT == LONG_TERM_DEBT_NONCURRENT + LONG_TERM_DEBT_CURRENT", ltd == noncurrent + current),)
+        cross_checks = ((LONG_TERM_DEBT_CROSS_CHECK_LABEL, ltd == noncurrent + current),)
     basis = next((name for name, _total in complete if name != R1_COMBINED_TOTAL), None)
     members = dict(DEBT_REPRESENTATIONS)[basis] if basis is not None else ()
 

@@ -184,6 +184,13 @@ RESEARCH_AS_OF(as_of) -- the only mode this engine reads:
     checks; NET_DEBT is not governed; the TTM guard is unchanged.
 Without a `documents` repository a covered-metric FACT cannot be shown to be
 non-governed, so it is treated as governed (fail closed).
+
+Net-debt N2 (docs/METHOD_CHANGE_RFC_NET_DEBT_N2_COMPONENT_VARIANTS.md, owner
+approval 2026-10-13, §11; see the net-debt section below). Chunk-bound debt
+and cash component evidence is verified through a read-only chunk store,
+reported values are compared exactly under a unit matrix, and every
+valuation-fidelity check performed (N2-ALT-8) is recorded in the stored
+evaluation's notes. Valuation arithmetic stays float.
 """
 
 from __future__ import annotations
@@ -192,7 +199,7 @@ import datetime as dt
 import math
 from dataclasses import dataclass, field, replace
 from enum import Enum
-from typing import Any, Mapping, Optional
+from typing import Any, Mapping, Optional, Union
 
 from investment_engine._immutable import deep_freeze
 from investment_engine.expectations.enums import GapStatus, TargetVariable
@@ -207,7 +214,7 @@ from investment_engine.expectations.expectations_gap import (
 )
 from investment_engine.expectations.identifiability import IdentifiabilityAssessment, assess_identifiability
 from investment_engine.point_in_time.data_health import DataHealthRunRepository, DataHealthStatus
-from investment_engine.point_in_time.documents import SourceDocumentRepository
+from investment_engine.point_in_time.documents import SourceChunkRepository, SourceDocumentRepository
 from investment_engine.point_in_time.errors import AmbiguousRevisionError
 from investment_engine.point_in_time.metrics import (
     MetricObservation,
@@ -223,6 +230,20 @@ from investment_engine.point_in_time.net_debt_components import (
     LONG_TERM_DEBT_CROSS_CHECK,
     R1_COMBINED_TOTAL,
     is_finite_number,
+)
+from investment_engine.point_in_time.net_debt_variants import (
+    Comparison,
+    FidelityCheck,
+    InstantVariantFailure,
+    ReportedQuantity,
+    VerifiedInstantVariant,
+    check_valuation_fidelity,
+    compare_component_claims,
+    compare_quantities,
+    component_quantity,
+    observation_quantity,
+    quantity_total,
+    verify_instant_variant,
 )
 from investment_engine.point_in_time.period_identity import (
     SEC_XBRL_FILING_SOURCE_TYPE,
@@ -312,6 +333,27 @@ class _ResolutionReason(Enum):
     # same concept as a validated candidate, with a different value -- a
     # conflict (same concept, date and company).
     CASH_VALUE_CONFLICT = "CASH_VALUE_CONFLICT"
+    # N2 (owner approval 2026-10-13; RFC
+    # docs/METHOD_CHANGE_RFC_NET_DEBT_N2_COMPONENT_VARIANTS.md §3.13-§3.15, §11).
+    # Each is an insufficiency, never a conflict: comparability or exactness
+    # could not be established, or the value cannot be supplied faithfully.
+    # Net-debt candidates in different recorded units.
+    NET_DEBT_CANDIDATES_NOT_COMPARABLE = "NET_DEBT_CANDIDATES_NOT_COMPARABLE"
+    # Net-debt candidates equal only to a correctly rounded conversion of a
+    # recorded exact amount.
+    NET_DEBT_EXACT_COMPARISON_UNESTABLISHED = "NET_DEBT_EXACT_COMPARISON_UNESTABLISHED"
+    # A visible combined total in a recorded unit different from the validated
+    # debt sum's.
+    COMBINED_TOTAL_NOT_COMPARABLE = "COMBINED_TOTAL_NOT_COMPARABLE"
+    # A combined total or same-concept cash equal to the validated figure only
+    # as floats.
+    EXACT_COMPARISON_UNESTABLISHED = "EXACT_COMPARISON_UNESTABLISHED"
+    # Cash policy A: same-concept cash in a different recorded unit, in a
+    # filing whose combined total is compared.
+    COMBINED_TOTAL_FILING_CASH_NOT_COMPARABLE = "COMBINED_TOTAL_FILING_CASH_NOT_COMPARABLE"
+    # N2-ALT-8: a permitted candidate with verified exact provenance whose
+    # stored float is not the correctly rounded value of its exact amount.
+    NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL = "NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL"
 
 
 _CONFLICT_REASONS = {
@@ -949,9 +991,19 @@ def _incoherence_note(metric_id: str, period_end: dt.datetime, latest: dt.dateti
 # read uses RESEARCH_AS_OF(as_of), the reverse DCF's semantics, through the repositories' shared point-in-time
 # resolver, for observations and documents alike. Each component and document read is scoped to the relevant whole
 # lineages before that resolver runs (owner review of #32, 2026-10-12), so a revision tie outside the evaluation's
-# scope cannot abort it, and one inside it still raises. Nothing stored is modified, and no preference among independent
-# claims is added: disagreement is detected with `_values_conflict`, and the value is resolved with
-# `_resolve_group`, exactly as for every other input.
+# scope cannot abort it, and one inside it still raises. Nothing stored is modified, and no preference among
+# independent claims is added.
+#
+# N2 (owner approval 2026-10-13: docs/METHOD_CHANGE_RFC_NET_DEBT_N2_COMPONENT_VARIANTS.md §3.9-§3.15 and §11):
+# - chunk-bound component evidence must pass V-N2, read through the chunk store (read only), or it is ineligible
+#   everywhere: C1 inputs, component claims, combined totals and cash;
+# - every comparison of reported values is exact where verified decimals are recorded (N2-C, with the R4
+#   correction), under the unit matrix (N2-E): known-incompatible units are never agreement and never a conflict;
+# - candidates are resolved on exact amounts, in both directions (N2-G); valuation arithmetic stays float;
+# - cash policy A (N2-H), and N2-ALT-8 at evaluation time, with every performed check recorded in the stored
+#   evaluation's existing notes (N2-I).
+# Where nothing compared carries a recorded exact amount or unit, every comparison is today's float comparison, so
+# such evidence resolves exactly as before.
 # ---------------------------------------------------------------------------------------------------------------
 
 _NET_DEBT_CATEGORIES = frozenset({MetricValueCategory.FACT, MetricValueCategory.DERIVED})
@@ -989,8 +1041,8 @@ class _NetDebtResolution:
     # Comparison-only claims, in every outcome: kept in the evaluation's evidence even when the value resolves.
     comparison_only_ids: tuple[str, ...] = ()
     # The net-debt evidence explanation (comparison-only claims and their exclusion reasons, retained candidates,
-    # guard findings and notes), in every outcome that examined the period's candidates. The evaluation records it
-    # whichever input blocks (owner review of #32, 2026-10-12).
+    # guard findings and notes, and every valuation-fidelity check performed), in every outcome that examined the
+    # period's candidates. The evaluation records it whichever input blocks (owner review of #32, 2026-10-12).
     evidence_note: str = ""
     # True when `note` already includes `evidence_note`: a refusal decided by the net-debt contract.
     note_carries_evidence: bool = False
@@ -1003,19 +1055,26 @@ class _NetDebtView:
     """One evaluation's read-only view of a company's balance-sheet evidence at one period-end, under
     RESEARCH_AS_OF(as_of) for observations and documents alike. Each read is scoped to the relevant whole lineages
     before revision resolution: the company's component lineages at this period-end, and the lineage of each
-    document an input is bound to."""
+    document an input is bound to.
+
+    N2: the chunk store is read (never written) to verify chunk-bound component evidence (V-N2) and to give it its
+    exact amount and recorded unit. Without a chunk store, chunk-bound evidence fails closed; evidence with no chunk
+    (legacy records, other producers) has nothing to verify and is float-only with an unrecorded unit."""
 
     def __init__(
         self, metric_observations: MetricObservationRepository, documents: Optional[SourceDocumentRepository],
         company_id: str, as_of: dt.datetime, period_end: dt.datetime,
+        chunks: Optional[SourceChunkRepository] = None,
     ) -> None:
         self._metric_observations = metric_observations
         self._documents = documents
+        self._chunks = chunks
         self.company_id = company_id
         self.as_of = as_of
         self.period_end = period_end
         self._by_metric: dict[str, tuple[MetricObservation, ...]] = {}
         self._current_document_version: dict[str, Optional[str]] = {}
+        self._verifications: dict[str, Union[VerifiedInstantVariant, InstantVariantFailure]] = {}
 
     def get(self, observation_id: str) -> Optional[MetricObservation]:
         return self._metric_observations.get(observation_id)
@@ -1044,19 +1103,44 @@ class _NetDebtView:
             self._current_document_version[lineage] = current.document_version_id if current is not None else None
         return observation.source_id if self._current_document_version[lineage] == observation.source_id else None
 
+    def verification(self, observation: MetricObservation) -> Union[VerifiedInstantVariant, InstantVariantFailure]:
+        """V-N2 for a chunk-bound observation, by recomputation from its chunk (read only; cached by id, since
+        observations are immutable)."""
+        if observation.observation_id not in self._verifications:
+            self._verifications[observation.observation_id] = verify_instant_variant(observation, self._chunks)
+        return self._verifications[observation.observation_id]
+
+    def provenance_verified(self, observation: MetricObservation) -> bool:
+        """True for evidence with no chunk (nothing to verify) and for chunk-bound evidence that passes V-N2."""
+        return observation.source_chunk_id is None or isinstance(self.verification(observation), VerifiedInstantVariant)
+
+    def quantity(self, observation: MetricObservation) -> ReportedQuantity:
+        """The observation as a reported quantity: exact amount and unit only from a verified chunk."""
+        return observation_quantity(
+            observation, self.verification(observation) if observation.source_chunk_id is not None else None,
+        )
+
     def eligible(self, observation: MetricObservation) -> bool:
         """Eligible component evidence (C1): a FACT of this company and period, finite, bound to a visible SEC
-        filing document."""
+        filing document, and (N2) passing V-N2 when it is chunk-bound."""
         return (observation.category is MetricValueCategory.FACT and observation.company_id == self.company_id
                 and observation.effective_at == self.period_end and is_finite_number(observation.reported_value)
-                and self.bound_filing(observation) is not None)
+                and self.bound_filing(observation) is not None and self.provenance_verified(observation))
 
 
 def _c1_finding(
     candidate: MetricObservation, inputs: list[Optional[MetricObservation]], view: _NetDebtView,
 ) -> tuple[Optional[str], Optional[float], Optional[str], Optional[float]]:
     """C1 for one in-scope candidate: (finding, debt_sum, cash_metric, cash_value). `finding` is None when the
-    candidate is consumable. The checks run in a fixed order, and the most specific failure is reported first."""
+    candidate is consumable. The checks run in a fixed order, and the most specific failure is reported first.
+
+    N2 (RFC §3.9): a chunk-bound input that fails V-N2 is reported first (UNVERIFIED_VARIANT_PROVENANCE). The
+    structural checks are unchanged. The numeric steps run in the same order with exact comparisons under the unit
+    matrix: R1-basis consistency, component consistency (INCONSISTENT_COMPONENT_VISIBLE, COMPONENT_UNITS_DIFFER,
+    EXACT_COMPARISON_UNESTABLISHED), recorded units (MIXED_UNITS), representation agreement, the cross-check and
+    cash priority. VALUE_NOT_REPRODUCED stays valuation (float) arithmetic, and `debt_sum` is the float debt sum."""
+    if any(i is not None and not view.provenance_verified(i) for i in inputs):
+        return "UNVERIFIED_VARIANT_PROVENANCE", None, None, None
     if any(i is None for i in inputs):
         return "INPUT_MISSING", None, None, None
     if any(i.category is not MetricValueCategory.FACT for i in inputs):
@@ -1080,29 +1164,48 @@ def _c1_finding(
     if basis is None or len(cash_in) != 1 or any(i.metric_id not in COMPONENT_METRIC_IDS for i in inputs):
         return "NOT_EXACTLY_ONE_REPRESENTATION_AND_ONE_CASH_INPUT", None, None, None
     filing = inputs[0].source_id
-    values = {m: {o.reported_value for o in view.visible(m) if view.eligible(o) and o.source_id == filing}
+    claims = {m: [view.quantity(o) for o in view.visible(m) if view.eligible(o) and o.source_id == filing]
               for m in COMPONENT_METRIC_IDS}
-    values = {m: v for m, v in values.items() if v}
-    single = {m: next(iter(v)) for m, v in values.items() if len(v) == 1}
-    complete = {name: sum(single[m] for m in members) for name, members in DEBT_REPRESENTATIONS
-                if all(m in single for m in members)}
-    debt_sum = sum(i.reported_value for i in inputs if i.metric_id in DEBT_COMPONENT_IDS)
+    claims = {m: quantities for m, quantities in claims.items() if quantities}
+    different, not_comparable, unestablished = compare_component_claims(claims)
+    inconsistent = set(different) | set(not_comparable) | set(unestablished)
+    consistent = {m: component_quantity(quantities) for m, quantities in claims.items() if m not in inconsistent}
+    complete = {name: quantity_total(consistent[m] for m in members) for name, members in DEBT_REPRESENTATIONS
+                if all(m in consistent for m in members)}
+    debt_sum = quantity_total(view.quantity(i) for i in inputs if i.metric_id in DEBT_COMPONENT_IDS)
     if basis == R1_COMBINED_TOTAL and not any(
-            name != R1_COMBINED_TOTAL and total == debt_sum for name, total in complete.items()):
+            name != R1_COMBINED_TOTAL
+            and compare_quantities(total, debt_sum) in (Comparison.EQUAL, Comparison.EQUAL_AT_FLOAT_PRECISION)
+            for name, total in complete.items()):
         return "R1_WITHOUT_A_CONSISTENT_COMPONENT_REPRESENTATION_IN_THE_SAME_FILING", None, None, None
-    if any(len(v) > 1 for v in values.values()):
+    if different:
         return "INCONSISTENT_COMPONENT_VISIBLE", None, None, None
-    if len(set(complete.values())) > 1:
+    if not_comparable:
+        return "COMPONENT_UNITS_DIFFER", None, None, None
+    if unestablished:
+        return "EXACT_COMPARISON_UNESTABLISHED", None, None, None
+    if len({q.unit for quantities in claims.values() for q in quantities if q.unit is not None}) > 1:
+        return "MIXED_UNITS", None, None, None
+    totals = list(complete.values())
+    pairs = [compare_quantities(a, b) for i, a in enumerate(totals) for b in totals[i + 1:]]
+    if Comparison.DIFFERENT in pairs:
         return "REPRESENTATIONS_DISAGREE", None, None, None
     ltd, noncurrent, current = LONG_TERM_DEBT_CROSS_CHECK
-    if all(m in single for m in LONG_TERM_DEBT_CROSS_CHECK) and single[ltd] != single[noncurrent] + single[current]:
+    cross = (compare_quantities(consistent[ltd], quantity_total([consistent[noncurrent], consistent[current]]))
+             if all(m in consistent for m in LONG_TERM_DEBT_CROSS_CHECK) else None)
+    if cross is Comparison.DIFFERENT:
         return "LONG_TERM_DEBT_CROSS_CHECK_FAILED", None, None, None
-    if cash_in[0].metric_id != next((m for m in CASH_PRIORITY if m in values), None):
+    if Comparison.UNESTABLISHED in pairs or cross is Comparison.UNESTABLISHED:
+        return "EXACT_COMPARISON_UNESTABLISHED", None, None, None
+    if Comparison.NOT_COMPARABLE in pairs or cross is Comparison.NOT_COMPARABLE:
+        return "MIXED_UNITS", None, None, None
+    if cash_in[0].metric_id != next((m for m in CASH_PRIORITY if m in claims), None):
         return "CASH_NOT_PRIORITY", None, None, None
+    float_debt_sum = sum(i.reported_value for i in inputs if i.metric_id in DEBT_COMPONENT_IDS)
     cash_value = cash_in[0].reported_value
-    if not is_finite_number(candidate.reported_value) or candidate.reported_value != debt_sum - cash_value:
+    if not is_finite_number(candidate.reported_value) or candidate.reported_value != float_debt_sum - cash_value:
         return "VALUE_NOT_REPRODUCED", None, None, None
-    return None, debt_sum, cash_in[0].metric_id, cash_value
+    return None, float_debt_sum, cash_in[0].metric_id, cash_value
 
 
 def _classify_net_debt_candidate(candidate: MetricObservation, view: _NetDebtView) -> _NetDebtCandidate:
@@ -1119,36 +1222,115 @@ def _classify_net_debt_candidate(candidate: MetricObservation, view: _NetDebtVie
     return _NetDebtCandidate(candidate, _NetDebtRole.COMPARISON_ONLY, finding)
 
 
-def _net_debt_guard(
-    view: _NetDebtView, validated: list[_NetDebtCandidate],
-) -> tuple[list[tuple[MetricObservation, MetricObservation, _NetDebtCandidate]], list[MetricObservation], list[str]]:
-    """N1b, for validated candidates only. It returns three lists:
-    - same-concept cash conflicts in filings that report a combined total;
-    - combined totals that differ from a validated debt sum;
-    - notes.
+def _candidate_parts(view: _NetDebtView, candidate: _NetDebtCandidate) -> tuple[ReportedQuantity, ReportedQuantity]:
+    """A validated candidate's debt sum and cash, as reported quantities (its inputs passed C1)."""
+    inputs = [view.get(i) for i in candidate.observation.derivation.input_observation_ids]
+    debt = quantity_total(view.quantity(i) for i in inputs if i.metric_id in DEBT_COMPONENT_IDS)
+    cash = next(view.quantity(i) for i in inputs if i.metric_id in CASH_PRIORITY)
+    return debt, cash
 
-    Only eligible combined totals are used. Every visible one is compared; there is no latest-wins and no continuity."""
+
+def _candidate_quantity(view: _NetDebtView, candidate: _NetDebtCandidate) -> ReportedQuantity:
+    """N2-G (RFC §3.14): an exact amount and a unit come only from validated provenance, a validated candidate whose
+    every input is a verified variant (exact debt sum minus exact cash; the inputs' single recorded unit). Every other
+    candidate (comparison-only, retained-invalid, out-of-scope, legacy) is float-only with an unrecorded unit, exactly
+    as the engine sees it otherwise; its exactness and unit are never inferred."""
+    value = candidate.observation.reported_value
+    if candidate.role is not _NetDebtRole.VALIDATED:
+        return ReportedQuantity(None, value, None)
+    inputs = [view.get(i) for i in candidate.observation.derivation.input_observation_ids]
+    quantities = [view.quantity(i) for i in inputs]
+    if any(q.exact is None for q in quantities):
+        return ReportedQuantity(None, value, None)
+    debt = quantity_total(q for q, i in zip(quantities, inputs) if i.metric_id in DEBT_COMPONENT_IDS)
+    cash = next(q for q, i in zip(quantities, inputs) if i.metric_id in CASH_PRIORITY)
+    units = {debt.unit, cash.unit}
+    unit = next(iter(units)) if len(units) == 1 and None not in units else None
+    return ReportedQuantity(debt.exact - cash.exact, value, unit)
+
+
+@dataclass(frozen=True)
+class _NetDebtGuard:
+    """N1b's findings, under N2's comparison matrix (RFC §3.13)."""
+
+    # Same-concept cash with a different value, in a filing that reports a combined total: (cash, total, candidate).
+    cash_conflicts: tuple[tuple[MetricObservation, MetricObservation, _NetDebtCandidate], ...] = ()
+    # Combined totals that differ from a validated debt sum (approved: UNRECONCILED_COMBINED_DEBT_TOTAL).
+    unreconciled: tuple[MetricObservation, ...] = ()
+    # Combined totals in a recorded unit different from the validated debt sum's (COMBINED_TOTAL_NOT_COMPARABLE).
+    not_comparable_totals: tuple[MetricObservation, ...] = ()
+    # Combined totals or same-concept cash equal to the validated figure only as floats.
+    unestablished: tuple[MetricObservation, ...] = ()
+    # Cash policy A: same-concept cash in a different recorded unit: (cash, total, candidate).
+    cash_not_comparable: tuple[tuple[MetricObservation, MetricObservation, _NetDebtCandidate], ...] = ()
+    notes: tuple[str, ...] = ()
+
+    def observation_ids(self) -> set[str]:
+        return ({o.observation_id for o in (*self.unreconciled, *self.not_comparable_totals, *self.unestablished)}
+                | {x.observation_id for triple in (*self.cash_conflicts, *self.cash_not_comparable) for x in triple[:2]})
+
+
+def _net_debt_guard(view: _NetDebtView, validated: list[_NetDebtCandidate]) -> _NetDebtGuard:
+    """N1b, for validated candidates only. Only eligible combined totals are used. Every visible one is compared with
+    every validated debt sum, and the candidate's cash concept in each such filing with the cash the candidate used;
+    there is no latest-wins and no continuity.
+
+    N2 (RFC §3.13): the comparisons are exact under the unit matrix. A combined total that differs stays unreconciled
+    (approved); one in another recorded unit is not comparable; one equal only as floats is unestablished. Cash that
+    differs stays a conflict (approved); cash in another recorded unit is never a conflict and, under policy A, an
+    insufficiency; cash equal only as floats is unestablished. Equality is noted as numerical equality only."""
     if not validated:
-        return [], [], []
+        return _NetDebtGuard()
     combined_all = [o for o in view.visible(DEBT_TOTAL_LONGTERM_AND_SHORTTERM) if o.category is MetricValueCategory.FACT]
     combined = [o for o in combined_all if view.eligible(o)]
     notes = []
     if len(combined) != len(combined_all):
         notes.append("ineligible combined-total evidence is present and is not used by the guard")
-    cash_conflicts = []
+    cash_conflicts: list = []
+    unreconciled: list[MetricObservation] = []
+    not_comparable: list[MetricObservation] = []
+    unestablished: list[MetricObservation] = []
+    cash_not_comparable: list = []
+    units_recorded_for_equality = True
     for total in combined:
+        total_quantity = view.quantity(total)
         for candidate in validated:
+            debt, cash_used = _candidate_parts(view, candidate)
+            if total_quantity.unit is None or debt.unit is None:
+                units_recorded_for_equality = False
+            target = {Comparison.DIFFERENT: unreconciled, Comparison.NOT_COMPARABLE: not_comparable,
+                      Comparison.UNESTABLISHED: unestablished}.get(compare_quantities(total_quantity, debt))
+            if target is not None and total not in target:
+                target.append(total)
             for cash in view.visible(candidate.cash_metric):
-                if view.eligible(cash) and cash.source_id == total.source_id and cash.reported_value != candidate.cash_value:
-                    cash_conflicts.append((cash, total, candidate))
+                if view.eligible(cash) and cash.source_id == total.source_id:
+                    cash_result = compare_quantities(view.quantity(cash), cash_used)
+                    if cash_result is Comparison.DIFFERENT:
+                        cash_conflicts.append((cash, total, candidate))
+                    elif cash_result is Comparison.NOT_COMPARABLE:
+                        cash_not_comparable.append((cash, total, candidate))
+                    elif cash_result is Comparison.UNESTABLISHED and cash not in unestablished:
+                        unestablished.append(cash)
             other_cash = [m for m in CASH_PRIORITY if m != candidate.cash_metric]
             if any(view.eligible(x) and x.source_id == total.source_id for m in other_cash for x in view.visible(m)):
                 notes.append("a combined-total filing reports cash under a different cash concept, which is not compared")
-    unreconciled = [total for total in combined if any(total.reported_value != c.debt_sum for c in validated)]
-    if combined and not unreconciled:
-        notes.append("visible combined total(s) equal the validated debt sum: numerical equality only (scope, unit and "
-                     "independence unknown); not corroboration")
-    return cash_conflicts, unreconciled, sorted(set(notes))
+    if not_comparable:
+        notes.append("COMBINED_TOTAL_NOT_COMPARABLE: " + ", ".join(o.observation_id for o in not_comparable)
+                     + " carry a recorded unit different from the validated debt sum's; neither agreement nor a value "
+                       "difference")
+    if unestablished:
+        notes.append("EXACT_COMPARISON_UNESTABLISHED: " + ", ".join(o.observation_id for o in unestablished)
+                     + " coincide with the validated figure only as floats")
+    if cash_not_comparable:
+        notes.append("COMBINED_TOTAL_FILING_CASH_NOT_COMPARABLE: " + ", ".join(
+            f"{cash.observation_id} (filing of {total.observation_id})" for cash, total, _candidate in cash_not_comparable)
+                     + " report the candidate's cash concept in a different recorded unit; never a value conflict")
+    if combined and not (unreconciled or not_comparable or unestablished):
+        notes.append("visible combined total(s) equal the validated debt sum: numerical equality only "
+                     + ("in one recorded unit (scope and independence unknown)" if units_recorded_for_equality
+                        else "(scope, unit and independence unknown)") + "; not corroboration")
+    return _NetDebtGuard(tuple(cash_conflicts), tuple(unreconciled), tuple(not_comparable), tuple(unestablished),
+                         tuple(cash_not_comparable), tuple(sorted(set(notes))))
 
 
 def _net_debt_details(
@@ -1174,6 +1356,35 @@ def _net_debt_details(
     return "; ".join(parts)
 
 
+def _with_valuation_fidelity(
+    resolution: _NetDebtResolution, candidates: list[_NetDebtCandidate], quantities: list[ReportedQuantity],
+    refusal_ids: tuple[str, ...],
+) -> _NetDebtResolution:
+    """N2-I as N2-ALT-8, at evaluation time only (RFC §3.15): the last gate before a value is supplied. Every
+    permitted candidate with verified exact provenance is checked, in observation-id order: its stored float must be
+    the correctly rounded binary64 value of its verified exact net amount (IEEE equality, no tolerance). Legacy,
+    out-of-scope, unverified and comparison-only candidates are never checked and never given inferred exactness.
+    Every performed check is appended to the evidence note, which the stored evaluation records whichever input
+    blocks (rule N2_VALUATION_FLOAT_FIDELITY/1). Any unfaithful candidate refuses the value; nothing is discarded,
+    preferred or re-selected, so the outcome depends on neither ingestion order nor representative-id order."""
+    checks: list[FidelityCheck] = [
+        check_valuation_fidelity(candidate.observation.observation_id, candidate.observation.reported_value, quantity.exact)
+        for candidate, quantity in sorted(zip(candidates, quantities), key=lambda pair: pair[0].observation.observation_id)
+        if candidate.role is not _NetDebtRole.COMPARISON_ONLY and quantity.exact is not None
+    ]
+    if not checks:
+        return resolution
+    explanation = "; ".join(check.text() for check in checks)
+    evidence_note = f"{resolution.evidence_note}; {explanation}" if resolution.evidence_note else explanation
+    if all(check.faithful for check in checks):
+        return replace(resolution, evidence_note=evidence_note)
+    reason = _ResolutionReason.NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL
+    note = ("a permitted candidate with verified exact provenance's stored float is not the correctly rounded binary64 "
+            f"value of its verified exact net amount, so no value is supplied; {evidence_note} [{reason.value}]")
+    return _NetDebtResolution(None, reason, note, refusal_ids, comparison_only_ids=resolution.comparison_only_ids,
+                              evidence_note=evidence_note, note_carries_evidence=True)
+
+
 def _resolve_net_debt(
     metric_observations: MetricObservationRepository,
     documents: Optional[SourceDocumentRepository],
@@ -1181,24 +1392,34 @@ def _resolve_net_debt(
     company_id: str,
     as_of: dt.datetime,
     period_end: Optional[dt.datetime],
+    *,
+    chunks: Optional[SourceChunkRepository] = None,
 ) -> _NetDebtResolution:
     """The net-debt input at the snapshot `period_end`, or at the latest visible period when there is no snapshot
     (both duration inputs overridden or absent). The same contract applies to both, with no fallback to another
-    period.
+    period. `chunks` is read only, to verify chunk-bound component evidence (N2); without it such evidence fails
+    closed.
 
     MISSING and INCOHERENT_SNAPSHOT keep their existing meaning. At the period:
     - each visible candidate is classified (C1);
-    - disagreement is detected over every visible candidate, including comparison-only claims;
-    - the value is resolved only from permitted candidates;
+    - every pair of visible candidates, comparison-only claims included, is compared under the matrix (N2-G): a
+      validated candidate whose every input is a verified variant has an exact amount and a unit, and every other
+      candidate is float-only with an unrecorded unit;
+    - the value is resolved only from permitted candidates; the representative is the one with the lowest id, and
+      its stored float is the valuation input;
     - N1b applies to validated candidates.
 
-    Precedence follows RFC §3.4:
-    1. VALUE_CONFLICT;
+    Precedence (RFC §3.4, extended by the N2 RFC §3.13-§3.15):
+    1. VALUE_CONFLICT (any DIFFERENT pair, also beside incomparable or unestablished ones);
     2. CASH_VALUE_CONFLICT;
-    3. no permitted candidate (NET_DEBT_NOT_REVALIDATED);
-    4. NON_NUMERIC;
-    5. UNRECONCILED_COMBINED_DEBT_TOTAL;
-    6. resolved.
+    3. NET_DEBT_CANDIDATES_NOT_COMPARABLE;
+    4. NET_DEBT_EXACT_COMPARISON_UNESTABLISHED;
+    5. no permitted candidate (NET_DEBT_NOT_REVALIDATED);
+    6. NON_NUMERIC;
+    7. UNRECONCILED_COMBINED_DEBT_TOTAL, then COMBINED_TOTAL_NOT_COMPARABLE, EXACT_COMPARISON_UNESTABLISHED and
+       COMBINED_TOTAL_FILING_CASH_NOT_COMPARABLE (cash policy A);
+    8. NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL (N2-ALT-8);
+    9. resolved.
 
     Every reason present is named in the note. A group none of this affects resolves exactly as before."""
     facts = _visible_facts(metric_observations, metric_id, company_id, as_of, _NET_DEBT_CATEGORIES)
@@ -1222,27 +1443,46 @@ def _resolve_net_debt(
         period_phrase = f"the snapshot period-end {period.date().isoformat()}"
         value_phrase = f"value for the snapshot period-end {period.date().isoformat()}"
     group = [o for o in facts if o.effective_at == period]  # repository read order
-    view = _NetDebtView(metric_observations, documents, company_id, as_of, period)
+    view = _NetDebtView(metric_observations, documents, company_id, as_of, period, chunks=chunks)
     candidates = [_classify_net_debt_candidate(o, view) for o in group]
     validated = [c for c in candidates if c.role is _NetDebtRole.VALIDATED]
     comparison_only = [c for c in candidates if c.role is _NetDebtRole.COMPARISON_ONLY]
     retained = [c for c in candidates if c.role is _NetDebtRole.RETAINED_INVALID]
     permitted = [c.observation for c in candidates if c.role is not _NetDebtRole.COMPARISON_ONLY]
-    cash_conflicts, unreconciled, guard_notes = _net_debt_guard(view, validated)
-    details = _net_debt_details(comparison_only, retained, cash_conflicts, unreconciled, validated, guard_notes)
-
-    if not comparison_only and not retained and not cash_conflicts and not unreconciled:
-        observation, reason, note, ids = _resolve_group(
-            group, metric_id, _NET_DEBT_CATEGORIES, require_positive=False,
-            period_phrase=period_phrase, value_phrase=value_phrase,
-        )
-        return _NetDebtResolution(observation, reason, note, ids, evidence_note=details)
-
+    quantities = [_candidate_quantity(view, c) for c in candidates]
+    guard = _net_debt_guard(view, validated)
+    details = _net_debt_details(comparison_only, retained, list(guard.cash_conflicts), list(guard.unreconciled),
+                                validated, list(guard.notes))
+    pairs = {compare_quantities(a, b) for i, a in enumerate(quantities) for b in quantities[i + 1:]}
+    value_conflict = Comparison.DIFFERENT in pairs
+    candidates_not_comparable = Comparison.NOT_COMPARABLE in pairs
+    candidates_unestablished = Comparison.UNESTABLISHED in pairs
+    guard_insufficient = bool(guard.unreconciled or guard.not_comparable_totals or guard.unestablished
+                              or guard.cash_not_comparable)
     category_names = "/".join(sorted(c.value for c in _NET_DEBT_CATEGORIES))
-    group_ids = {o.observation_id for o in group}
-    guard_ids = {o.observation_id for o in unreconciled} | {
-        x.observation_id for pair in cash_conflicts for x in pair[:2]}
-    all_ids = tuple(sorted(group_ids | guard_ids))
+    group_ids = tuple(sorted(o.observation_id for o in group))
+
+    if not (comparison_only or retained or guard.cash_conflicts or guard_insufficient or candidates_not_comparable
+            or candidates_unestablished):
+        # The engine's group resolution (`_resolve_group`, unchanged texts), with the matrix in place of float `!=`.
+        if value_conflict:
+            return _NetDebtResolution(
+                None, _ResolutionReason.VALUE_CONFLICT,
+                f"independent {category_names} observations for metric_id={metric_id!r} disagree for {period_phrase}",
+                group_ids, evidence_note=details,
+            )
+        representative = sorted(group, key=lambda o: o.observation_id)[0]
+        if not is_finite_number(representative.reported_value):
+            return _NetDebtResolution(
+                None, _ResolutionReason.NON_NUMERIC, f"metric_id={metric_id!r}'s {value_phrase} is not a finite number",
+                group_ids, evidence_note=details,
+            )
+        return _with_valuation_fidelity(
+            _NetDebtResolution(representative, None, "", group_ids, evidence_note=details), candidates, quantities,
+            group_ids,
+        )
+
+    all_ids = tuple(sorted(set(group_ids) | guard.observation_ids()))
     comparison_only_ids = tuple(sorted(c.observation.observation_id for c in comparison_only))
     suffix = f"; {details}" if details else ""
 
@@ -1251,17 +1491,29 @@ def _resolve_net_debt(
                                   comparison_only_ids=comparison_only_ids, evidence_note=details,
                                   note_carries_evidence=True)
 
-    if _values_conflict([o.reported_value for o in group]):
+    if value_conflict:
         return blocked(
             _ResolutionReason.VALUE_CONFLICT,
             f"independent {category_names} observations for metric_id={metric_id!r} disagree for {period_phrase}, "
             "including claims that consumer validation excluded from supplying the value",
         )
-    if cash_conflicts:
+    if guard.cash_conflicts:
         return blocked(
             _ResolutionReason.CASH_VALUE_CONFLICT,
             f"a filing that reports a combined debt total for {period_phrase} reports cash under the same concept "
             "as the validated net-debt candidate with a different value",
+        )
+    if candidates_not_comparable:
+        return blocked(
+            _ResolutionReason.NET_DEBT_CANDIDATES_NOT_COMPARABLE,
+            f"visible {category_names} candidates for {period_phrase} carry different recorded units; they are neither "
+            "in agreement nor in conflict, and no unit is converted or preferred",
+        )
+    if candidates_unestablished:
+        return blocked(
+            _ResolutionReason.NET_DEBT_EXACT_COMPARISON_UNESTABLISHED,
+            f"visible {category_names} candidates for {period_phrase} coincide only as floats while a recorded exact "
+            "amount cannot be compared exactly with a float-only candidate",
         )
     if not permitted:
         return blocked(
@@ -1269,18 +1521,36 @@ def _resolve_net_debt(
             f"every visible {category_names} observation for metric_id={metric_id!r} at {period_phrase} failed "
             "consumer validation, so none may supply the value and no other period is substituted",
         )
-    observation, reason, note, ids = _resolve_group(
-        permitted, metric_id, _NET_DEBT_CATEGORIES, require_positive=False,
-        period_phrase=period_phrase, value_phrase=value_phrase,
-    )
-    if reason is not None:
-        return blocked(reason, note)
-    if unreconciled:
+    representative = sorted(permitted, key=lambda o: o.observation_id)[0]
+    if not is_finite_number(representative.reported_value):
+        return blocked(_ResolutionReason.NON_NUMERIC, f"metric_id={metric_id!r}'s {value_phrase} is not a finite number")
+    if guard.unreconciled:
         return blocked(
             _ResolutionReason.UNRECONCILED_COMBINED_DEBT_TOTAL,
             f"a visible combined debt total for {period_phrase} is not reconciled with the validated net-debt basis",
         )
-    return _NetDebtResolution(observation, None, "", ids, comparison_only_ids=comparison_only_ids, evidence_note=details)
+    if guard.not_comparable_totals:
+        return blocked(
+            _ResolutionReason.COMBINED_TOTAL_NOT_COMPARABLE,
+            f"a visible combined debt total for {period_phrase} carries a recorded unit different from the validated "
+            "net-debt basis, so reconciliation cannot be established",
+        )
+    if guard.unestablished:
+        return blocked(
+            _ResolutionReason.EXACT_COMPARISON_UNESTABLISHED,
+            f"a visible combined-total figure for {period_phrase} coincides with the validated basis only as floats",
+        )
+    if guard.cash_not_comparable:
+        return blocked(
+            _ResolutionReason.COMBINED_TOTAL_FILING_CASH_NOT_COMPARABLE,
+            f"a filing that reports a combined debt total for {period_phrase} reports the candidate's cash concept in "
+            "a different recorded unit, so the cash check cannot be performed",
+        )
+    resolution = _NetDebtResolution(
+        representative, None, "", tuple(sorted(o.observation_id for o in permitted)),
+        comparison_only_ids=comparison_only_ids, evidence_note=details,
+    )
+    return _with_valuation_fidelity(resolution, candidates, quantities, all_ids)
 
 def _resolve_latest_price(
     prices: PriceObservationRepository, security_id: str, as_of: dt.datetime
@@ -1339,6 +1609,11 @@ class ReverseDCFEngine:
     optional. Without `period_identities` every governed revenue or
     diluted-share input lacks identity and is refused; without `documents`
     every covered-metric FACT is treated as governed (module docstring).
+
+    `chunks` (net-debt N2, owner approval 2026-10-13) is optional and read
+    only: it verifies chunk-bound debt and cash component evidence (V-N2) and
+    gives it its exact amount and recorded unit. Without it, chunk-bound
+    component evidence fails closed; evidence with no chunk is unaffected.
     """
 
     def __init__(
@@ -1352,9 +1627,11 @@ class ReverseDCFEngine:
         run_id: str,
         documents: Optional[SourceDocumentRepository] = None,
         period_identities: Optional[ReportedPeriodIdentityRepository] = None,
+        chunks: Optional[SourceChunkRepository] = None,
     ) -> None:
         self._metric_observations = metric_observations
         self._documents = documents
+        self._chunks = chunks
         self._period_identities = period_identities
         self._prices = prices
         self._data_health = data_health
@@ -1481,14 +1758,18 @@ class ReverseDCFEngine:
         # claim, and the unreconciled-total guard (N1b) applies. The value is
         # resolved at the snapshot period-end, or at the latest period when no
         # snapshot exists; FACT net debt, other producers and an explicit
-        # override keep their existing behaviour.
+        # override keep their existing behaviour. N2 (owner approval
+        # 2026-10-13): chunk-bound component evidence is verified through the
+        # chunk store (read only), comparisons are exact where verified decimals
+        # are recorded, and every valuation-fidelity check performed is recorded
+        # in the evidence note.
         net_debt_resolution: Optional[_NetDebtResolution] = None
         if assumptions.net_debt_override is not None:
             net_debt_obs, net_debt_reason, net_debt_note, net_debt_ids = None, None, "", ()
         else:
             net_debt_resolution = _resolve_net_debt(
                 self._metric_observations, self._documents, assumptions.net_debt_metric_id, company_id, as_of,
-                snapshot_period_end,
+                snapshot_period_end, chunks=self._chunks,
             )
             net_debt_obs, net_debt_reason, net_debt_note, net_debt_ids = net_debt_resolution.as_tuple()
 
