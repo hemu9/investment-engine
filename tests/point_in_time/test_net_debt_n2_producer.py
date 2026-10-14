@@ -507,7 +507,6 @@ class LongExactAmountProducerTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.assertEqual(self._settings(), self._before)  # no process-wide numeric setting is changed
 
-    @unittest.expectedFailure  # at 64095e0: verification of the 1e-5000 variant raised the integer-string error
     def test_owner_case_1_an_accepted_tiny_value_is_ingested_and_derived(self) -> None:
         bundle = new_engine_bundle()
         result, (net_debt,) = run(bundle, {"LongTermDebtNoncurrent": [("USD", "1e-5000")], "DebtCurrent": [("USD", "0")],
@@ -516,7 +515,6 @@ class LongExactAmountProducerTests(unittest.TestCase):
         self.assertEqual(_exact_of(bundle, "LONG_TERM_DEBT_NONCURRENT"), _tenth_power(-5000))
         self.assertFalse(any_skip(result, "not written"), result.skipped)
 
-    @unittest.expectedFailure  # at 64095e0: rendering the exact representation total raised the integer-string error
     def test_owner_case_2_a_sum_whose_coefficient_exceeds_the_limit_is_derived_and_rendered(self) -> None:
         spec = {"LongTermDebtNoncurrent": [("USD", "1e200")], "DebtCurrent": [("USD", "1e-4200")],
                 "CashAndCashEquivalentsAtCarryingValue": [("USD", "0")]}
@@ -532,7 +530,6 @@ class LongExactAmountProducerTests(unittest.TestCase):
         self.assertTrue(any_skip(result, "conflicting debt representations",
                                  f"'R2_NONCURRENT_PLUS_DEBT_CURRENT': '{total}'"), [s[:200] for s in result.skipped])
 
-    @unittest.expectedFailure  # at 64095e0: 1e-4301 and the 4,301- and 4,302-digit sums raised
     def test_values_around_the_integer_string_boundary(self) -> None:
         for token in ("1e-4299", "1e-4300", "1e-4301", "1e-4302", "-1e-4301"):
             with self.subTest(token=token):
@@ -552,7 +549,6 @@ class LongExactAmountProducerTests(unittest.TestCase):
                 total = "1" + "0" * 200 + "." + "0" * (places - 1) + "1"
                 self.assertTrue(any_skip(result, f"'R2_NONCURRENT_PLUS_DEBT_CURRENT': '{total}'"), places)
 
-    @unittest.expectedFailure  # at 64095e0: the interrupted run's retry raised the integer-string error
     def test_a_retry_after_partial_ingestion_completes_and_preserves_every_stored_record(self) -> None:
         cases = {
             "interrupted before NET_DEBT (owner case 2)": (

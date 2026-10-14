@@ -21,6 +21,12 @@ therefore mathematically exact and independent of any ambient `decimal` context,
 no tolerance exists. Valuation arithmetic is not here: a stored NET_DEBT value stays the engine's float arithmetic,
 and fidelity only judges whether that float is the correctly rounded binary64 value of the exact amount.
 
+**Digit strings of any length** (owner review of #35, 2026-10-14). The value rule accepts tokens such as `1e-5000`,
+whose exact digits are longer than CPython's integer-string conversion limit (4,300 digits by default). Exact values
+are therefore parsed from, and rendered to, decimal digits in bounded chunks (`exact_decimal_value`,
+`exact_decimal_text`). No process-wide setting (the integer-string limit or any `decimal` context) is read or
+changed, and no amount is truncated, approximated or cut off at any magnitude.
+
 Nothing here reads meaning from an identifier: an observation id is only compared with the id recomputed from its
 chunk, and the CIK segment is not verifiable. No unit is converted, normalized or preferred.
 """
@@ -80,6 +86,7 @@ __all__ = [
     "QuantityAssessment",
     "assess_component_quantities",
     "binary64",
+    "exact_decimal_value",
     "exact_decimal_text",
     "VALUATION_FIDELITY_RULE",
     "VALUATION_FIDELITY_POLICY",
@@ -87,6 +94,76 @@ __all__ = [
     "FidelityCheck",
     "check_valuation_fidelity",
 ]
+
+# ---------------------------------------------------------------------------------------------------------------
+# Decimal digits of any length (owner review of #35, 2026-10-14)
+# ---------------------------------------------------------------------------------------------------------------
+
+# CPython limits each conversion between an int and a decimal string: 4,300 digits by default, and a process may set
+# any limit of at least 640 digits (or none). Every such conversion here handles at most this many digits, below the
+# smallest limit a process can set, so the results never depend on the limit in force and nothing global is changed.
+_DIGIT_CHUNK = 512
+_DIGIT_CHUNK_BOUND = 10 ** _DIGIT_CHUNK
+
+
+def _int_from_digits(digits: str) -> int:
+    """The integer a string of ASCII decimal digits denotes, at any length (the caller has validated the digits)."""
+    if len(digits) <= _DIGIT_CHUNK:
+        return int(digits)
+    low = len(digits) // 2
+    return _int_from_digits(digits[:-low]) * 10 ** low + _int_from_digits(digits[-low:])
+
+
+def _digits_from_int(value: int) -> str:
+    """The decimal digits of a non-negative integer, at any length."""
+    if value < _DIGIT_CHUNK_BOUND:
+        return str(value)
+    low = (value.bit_length() * 1233 >> 12) // 2  # about half its digits (1233 / 4096 is just below log10(2))
+    high, rest = divmod(value, 10 ** low)
+    return _digits_from_int(high) + _digits_from_int(rest).rjust(low, "0")
+
+
+_PLAIN_DECIMAL = re.compile(r"(-?)(0|[1-9][0-9]*)(?:\.([0-9]+))?")
+
+
+def exact_decimal_value(text: str) -> Fraction:
+    """The exact value of a decimal written in plain notation, as `canonical_decimal` writes it, built from its digits:
+    no decimal context, no float, and no conversion that CPython's integer-string limit applies to. Raises ValueError
+    for any other text."""
+    match = _PLAIN_DECIMAL.fullmatch(text) if type(text) is str else None
+    if match is None:
+        raise ValueError("not a decimal in plain notation")
+    sign, whole, fraction = match.groups()
+    fraction = fraction or ""
+    value = Fraction(_int_from_digits(whole + fraction), 10 ** len(fraction))
+    return -value if sign else value
+
+
+def _multiplicity(value: int, prime: int) -> tuple[int, int]:
+    """(e, value // prime**e) for the largest e such that prime**e divides the positive integer `value`, found by
+    repeated squaring, so the number of divisions grows with log(e) rather than e."""
+    if value % prime:
+        return 0, value
+    powers = [prime]  # prime ** (2 ** i)
+    while value % (powers[-1] * powers[-1]) == 0:
+        powers.append(powers[-1] * powers[-1])
+    exponent = 0
+    for i in range(len(powers) - 1, -1, -1):
+        if value % powers[i] == 0:
+            value //= powers[i]
+            exponent += 1 << i
+    return exponent, value
+
+
+def _rational_text(value: Fraction) -> str:
+    """An exact text for any rational, for representations: its exact decimal, or numerator/denominator when it has
+    no terminating decimal. Never limited by CPython's integer-string conversion limit."""
+    try:
+        return exact_decimal_text(value)
+    except ValueError:
+        sign = "-" if value < 0 else ""
+        return f"{sign}{_digits_from_int(abs(value.numerator))}/{_digits_from_int(value.denominator)}"
+
 
 # ---------------------------------------------------------------------------------------------------------------
 # Identity and the trusted instant chunk format (RFC §3.3-§3.4)
@@ -185,6 +262,10 @@ class VerifiedInstantVariant:
     canonical_decimal: str
     exact: Fraction
 
+    def __repr__(self) -> str:
+        return (f"VerifiedInstantVariant(taxonomy={self.taxonomy!r}, concept={self.concept!r}, unit={self.unit!r}, "
+                f"accn={self.accn!r}, canonical_decimal={self.canonical_decimal!r})")
+
 
 def verify_instant_variant_chunk(
     observation: MetricObservation, chunk: Optional[SourceChunk],
@@ -226,7 +307,7 @@ def verify_instant_variant_chunk(
         return InstantVariantFailure.VARIANT_ID_NOT_RECOMPUTED
     return VerifiedInstantVariant(
         taxonomy=fact["taxonomy"], concept=fact["concept"], unit=fact["unit"], accn=fact["accn"],
-        canonical_decimal=decimal_text, exact=Fraction(decimal_text),
+        canonical_decimal=decimal_text, exact=exact_decimal_value(decimal_text),
     )
 
 
@@ -276,6 +357,10 @@ class ReportedQuantity:
     exact: Optional[Fraction]
     value: Any
     unit: Optional[str]
+
+    def __repr__(self) -> str:
+        exact = "None" if self.exact is None else _rational_text(self.exact)
+        return f"ReportedQuantity(exact={exact}, value={self.value!r}, unit={self.unit!r})"
 
 
 def observation_quantity(
@@ -430,20 +515,18 @@ VALUATION_FIDELITY_POLICY = "N2-ALT-8"
 def exact_decimal_text(amount: Fraction) -> str:
     """The exact decimal of a terminating rational, built from its digits with no decimal context. Plain notation
     (integers stay plain), with scientific notation only when the adjusted exponent is below -6 (`1E-400`,
-    `1.5E-7`): the notation Python's `decimal` uses, without depending on any context setting. Raises ValueError for
-    a rational that has no terminating decimal."""
+    `1.5E-7`): the notation Python's `decimal` uses, without depending on any context setting. Digits of any length
+    are rendered in bounded chunks, so CPython's integer-string conversion limit never applies and the amount is
+    never truncated. Raises ValueError for a rational that has no terminating decimal."""
     if amount == 0:
         return "0"
-    rest, twos, fives = amount.denominator, 0, 0
-    while rest % 2 == 0:
-        rest, twos = rest // 2, twos + 1
-    while rest % 5 == 0:
-        rest, fives = rest // 5, fives + 1
+    twos, rest = _multiplicity(amount.denominator, 2)
+    fives, rest = _multiplicity(rest, 5)
     if rest != 1:
-        raise ValueError(f"{amount} has no terminating decimal")
+        raise ValueError("the amount has no terminating decimal")
     places = max(twos, fives)  # the fewest decimal places that hold the amount exactly
-    scaled = amount.numerator * 10 ** places // amount.denominator
-    sign, digits, exponent = ("-" if scaled < 0 else ""), str(abs(scaled)), -places
+    digits = _digits_from_int(abs(amount.numerator) * 10 ** places // amount.denominator)
+    sign, exponent = ("-" if amount < 0 else ""), -places
     adjusted = exponent + len(digits) - 1
     if adjusted >= -6:
         if exponent == 0:
@@ -470,6 +553,10 @@ class FidelityCheck:
     stored: Any
     correctly_rounded: Optional[float]
     result: FidelityResult
+
+    def __repr__(self) -> str:
+        return (f"FidelityCheck(observation_id={self.observation_id!r}, exact={_rational_text(self.exact)}, "
+                f"stored={self.stored!r}, correctly_rounded={self.correctly_rounded!r}, result={self.result})")
 
     @property
     def faithful(self) -> bool:

@@ -594,7 +594,6 @@ class LongExactAmountConsumerTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.assertEqual(self._settings(), self._before)  # no process-wide numeric setting is changed
 
-    @unittest.expectedFailure  # at 64095e0: ingestion raised the integer-string error
     def test_owner_case_1_resolves_and_discloses_faithful_rounding_to_zero(self) -> None:
         store = Store()
         store.ingest(r2("1e-5000", "0", "0"))
@@ -602,7 +601,6 @@ class LongExactAmountConsumerTests(unittest.TestCase):
         self.assertEqual((resolution.reason, resolution.observation.reported_value), (None, 0.0))
         solved(self, store.evaluate(), 0.0, check_line(K, "1E-5000", "0.0", "0.0", ZERO_DISCLOSURE))
 
-    @unittest.expectedFailure  # at 64095e0: ingestion raised the integer-string error
     def test_faithful_rounding_to_zero_is_distinguished_from_erroneous_cancellation(self) -> None:
         cases = {
             # The supplied 0.0 is the correctly rounded value of the exact amount: faithful, and the loss is disclosed.
@@ -622,7 +620,6 @@ class LongExactAmountConsumerTests(unittest.TestCase):
                 else:
                     solved(self, gap, value, check_line(K, *check))
 
-    @unittest.expectedFailure  # at 64095e0: ingestion and the recorded check raised the integer-string error
     def test_owner_case_2_resolves_and_its_check_is_read_back_from_the_stored_evaluation(self) -> None:
         store = Store()
         store.ingest(r2("1e200", "1e-4200", "0"))
@@ -632,7 +629,6 @@ class LongExactAmountConsumerTests(unittest.TestCase):
         self.assertIn(line, resolution.evidence_note)
         solved(self, store.evaluate(), 1e200, line)
 
-    @unittest.expectedFailure  # at 64095e0: recording the check (FidelityCheck.text) raised the integer-string error
     def test_the_consumer_records_the_check_of_a_valid_derivation_without_the_producer_rendering_it(self) -> None:
         # Isolates the consumer path. The filing document is recorded first; the second run is recorded at an earlier
         # system time than the first, so neither run's P0 sees a complete representation and none renders the long
@@ -653,7 +649,6 @@ class LongExactAmountConsumerTests(unittest.TestCase):
             formula="net_debt = long_term_debt_noncurrent + debt_current - cash_and_equivalents [R2_NONCURRENT_PLUS_DEBT_CURRENT]"))
         solved(self, store.evaluate(), 1e200, check_line(K, LONG_SUM_TEXT, "1e+200", "1e+200", "FAITHFUL"))
 
-    @unittest.expectedFailure  # at 64095e0: ingestion raised the integer-string error
     def test_negative_exact_amounts(self) -> None:
         cases = {
             "a negative tiny amount: correct rounding gives -0.0": (r2("0", "0", "1e-5000"), 0.0,
@@ -668,7 +663,6 @@ class LongExactAmountConsumerTests(unittest.TestCase):
                 store.ingest(spec)
                 solved(self, store.evaluate(), value, check_line(K, *check))
 
-    @unittest.expectedFailure  # at 64095e0: coefficients above 4,300 digits raised
     def test_checks_around_the_integer_string_boundary(self) -> None:
         for places in (4098, 4099, 4100, 4101):  # exact net amounts with coefficients of 4,299 to 4,302 digits
             with self.subTest(places=places):

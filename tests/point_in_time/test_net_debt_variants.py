@@ -45,6 +45,7 @@ from investment_engine.point_in_time.net_debt_variants import (
     compare_quantities,
     component_quantity,
     exact_decimal_text,
+    exact_decimal_value,
     instant_availability_is_uncertain,
     instant_chunk_locator,
     instant_fact_text,
@@ -502,7 +503,6 @@ LONG_SUM_TEXT = "1" + "0" * 200 + "." + "0" * 4199 + "1"
 
 
 class LongExactAmountTests(unittest.TestCase):
-    @unittest.expectedFailure  # at 64095e0: Fraction(canonical decimal) exceeds the integer-string limit
     def test_verification_gives_the_exact_value_of_every_accepted_token(self) -> None:
         cases = {
             "1e-5000": tenth_power(-5000),
@@ -524,7 +524,6 @@ class LongExactAmountTests(unittest.TestCase):
                 self.assertEqual(verified.exact, Fraction(decimal.Decimal(verified.canonical_decimal)))
         self.assertEqual(numeric_settings(), before)
 
-    @unittest.expectedFailure  # at 64095e0: str() of a coefficient longer than the integer-string limit
     def test_exact_amounts_of_any_length_render_exactly(self) -> None:
         cases = {
             LONG_SUM: LONG_SUM_TEXT,
@@ -546,7 +545,6 @@ class LongExactAmountTests(unittest.TestCase):
                 self.assertEqual(Fraction(decimal.Decimal(text)), amount)
         self.assertEqual(numeric_settings(), before)
 
-    @unittest.expectedFailure  # at 64095e0: the recorded check reaches the same formatter
     def test_the_recorded_check_of_a_long_exact_amount(self) -> None:
         prefix = "valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: ND-1: "
         self.assertEqual(check_valuation_fidelity("ND-1", 1e200, LONG_SUM).text(),
@@ -560,7 +558,6 @@ class LongExactAmountTests(unittest.TestCase):
                                   "(the nonzero exact amount correctly rounds to zero; information below binary64 "
                                   "precision is not kept)")
 
-    @unittest.expectedFailure  # at 64095e0: conversions longer than the lowered limit
     def test_parsing_and_rendering_hold_under_the_lowest_limit_cpython_allows(self) -> None:
         # The repair must not depend on the default limit. The limit is lowered here, never raised or disabled, to the
         # smallest value CPython accepts, and restored afterwards.
@@ -570,6 +567,35 @@ class LongExactAmountTests(unittest.TestCase):
         observation, chunk = binding("1e-700")
         self.assertEqual(verify_instant_variant_chunk(observation, chunk).exact, tenth_power(-700))
         self.assertEqual(exact_decimal_text(tenth_power(200) + tenth_power(-500)), "1" + "0" * 200 + "." + "0" * 499 + "1")
+
+    def test_long_digit_strings_round_trip_exactly_against_an_independent_oracle(self) -> None:
+        # libmpdec (`decimal`) converts between integers and digit strings without CPython's integer-string limit, so
+        # it is an independent oracle around the chunk size (512 digits), the lowest settable limit (640) and the
+        # default limit (4,300).
+        from investment_engine.point_in_time.period_identity import canonical_decimal
+        rng = random.Random(20261014)
+        for size in (1, 511, 512, 513, 640, 641, 1024, 4299, 4300, 4301, 9000):
+            for _ in range(4):
+                integer = rng.randrange(10 ** (size - 1), 10 ** size) if size > 1 else rng.randrange(1, 10)
+                digits = str(decimal.Decimal(integer))
+                for places in (0, 1, 4301):
+                    with self.subTest(size=size, places=places):
+                        tail = "".join(rng.choice("0123456789") for _ in range(places))
+                        text = canonical_decimal(f"-{digits}.{tail}" if places else f"-{digits}")
+                        value = exact_decimal_value(text)
+                        self.assertEqual(value, Fraction(decimal.Decimal(text)))
+                        sign, coefficient, exponent = decimal.Decimal(text).as_tuple()
+                        self.assertEqual(exact_decimal_text(value), str(decimal.Decimal((sign, coefficient, exponent))))
+
+    def test_representations_of_long_exact_amounts_are_exact_and_never_reach_the_limit(self) -> None:
+        self.assertEqual(repr(ReportedQuantity(LONG_SUM, 1e200, "USD")),
+                         f"ReportedQuantity(exact={LONG_SUM_TEXT}, value=1e+200, unit='USD')")
+        self.assertIn(f"exact={LONG_SUM_TEXT}", repr(check_valuation_fidelity("ND-1", 1e200, LONG_SUM)))
+        third = Fraction(1, 3) * tenth_power(-4400)  # no terminating decimal: written as numerator/denominator
+        self.assertEqual(repr(ReportedQuantity(-third, 0.0, None)),
+                         f"ReportedQuantity(exact=-1/3{'0' * 4400}, value=0.0, unit=None)")
+        observation, chunk = binding("1e-5000")
+        self.assertIn("canonical_decimal='0." + "0" * 4999 + "1'", repr(verify_instant_variant_chunk(observation, chunk)))
 
     def test_ordinary_amounts_render_exactly_as_before(self) -> None:
         rng = random.Random(20261014)
