@@ -574,5 +574,109 @@ class OverrideAndLegacyTests(unittest.TestCase):
         self.assertIn(expected, net_debt.derivation.input_observation_ids)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Owner review of #35 (2026-10-14): accepted values whose exact digits exceed CPython's integer-string conversion
+# limit. Added before the repair as expected failures at 64095e0; the repair removes the markers. Checks are read
+# back from the stored evaluation; the expected exact decimals are written out by hand.
+# ---------------------------------------------------------------------------------------------------------------
+
+ZERO_DISCLOSURE = ("FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO (the nonzero exact amount correctly rounds to zero; "
+                   "information below binary64 precision is not kept)")
+LONG_SUM_TEXT = "1" + "0" * 200 + "." + "0" * 4199 + "1"  # 1E200 + 1E-4200
+
+
+class LongExactAmountConsumerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        from tests.point_in_time.test_net_debt_variants import numeric_settings
+        self._settings = numeric_settings
+        self._before = numeric_settings()
+
+    def tearDown(self) -> None:
+        self.assertEqual(self._settings(), self._before)  # no process-wide numeric setting is changed
+
+    @unittest.expectedFailure  # at 64095e0: ingestion raised the integer-string error
+    def test_owner_case_1_resolves_and_discloses_faithful_rounding_to_zero(self) -> None:
+        store = Store()
+        store.ingest(r2("1e-5000", "0", "0"))
+        resolution = store.resolution()
+        self.assertEqual((resolution.reason, resolution.observation.reported_value), (None, 0.0))
+        solved(self, store.evaluate(), 0.0, check_line(K, "1E-5000", "0.0", "0.0", ZERO_DISCLOSURE))
+
+    @unittest.expectedFailure  # at 64095e0: ingestion raised the integer-string error
+    def test_faithful_rounding_to_zero_is_distinguished_from_erroneous_cancellation(self) -> None:
+        cases = {
+            # The supplied 0.0 is the correctly rounded value of the exact amount: faithful, and the loss is disclosed.
+            "1E-5000 alone": (r2("1e-5000", "0", "0"), 0.0, ("1E-5000", "0.0", "0.0", ZERO_DISCLOSURE)),
+            "1E-5000 beside a cancelled 1E30": (r2("1e-5000", "1e30", "1e30"), 0.0, ("1E-5000", "0.0", "0.0", ZERO_DISCLOSURE)),
+            "1E-5000 beside a cancelled 1": (r2("1e-5000", "1", "1"), 0.0, ("1E-5000", "0.0", "0.0", ZERO_DISCLOSURE)),
+            # Float arithmetic lost an amount whose correctly rounded value is not zero: erroneous cancellation.
+            "1E-300 beside a cancelled 1E30": (r2("1e-300", "1e30", "1e30"), None, ("1E-300", "0.0", "1e-300", "UNFAITHFUL")),
+        }
+        for label, (spec, value, check) in cases.items():
+            with self.subTest(label):
+                store = Store()
+                store.ingest(spec)
+                gap = store.evaluate()
+                if value is None:
+                    blocked(self, gap, INSUFFICIENT, "[NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL]", checks=(check_line(K, *check),))
+                else:
+                    solved(self, gap, value, check_line(K, *check))
+
+    @unittest.expectedFailure  # at 64095e0: ingestion and the recorded check raised the integer-string error
+    def test_owner_case_2_resolves_and_its_check_is_read_back_from_the_stored_evaluation(self) -> None:
+        store = Store()
+        store.ingest(r2("1e200", "1e-4200", "0"))
+        resolution = store.resolution()
+        self.assertEqual((resolution.reason, resolution.observation.reported_value), (None, 1e200))
+        line = check_line(K, LONG_SUM_TEXT, "1e+200", "1e+200", "FAITHFUL")
+        self.assertIn(line, resolution.evidence_note)
+        solved(self, store.evaluate(), 1e200, line)
+
+    @unittest.expectedFailure  # at 64095e0: recording the check (FidelityCheck.text) raised the integer-string error
+    def test_the_consumer_records_the_check_of_a_valid_derivation_without_the_producer_rendering_it(self) -> None:
+        # Isolates the consumer path. The filing document is recorded first; the second run is recorded at an earlier
+        # system time than the first, so neither run's P0 sees a complete representation and none renders the long
+        # total. The valid derivation is then added directly.
+        store = Store()
+        store.sec_document(K)
+        store.ingest({"LongTermDebtNoncurrent": [("USD", "1e200")], "CashAndCashEquivalentsAtCarryingValue": [("USD", "0")]},
+                     recorded_at=R2)
+        store.ingest({"DebtCurrent": [("USD", "1e-4200")]}, recorded_at=R1)
+        metrics = store.bundle["metric_observations"]
+        self.assertEqual(metrics.research_as_of("NET_DEBT", COMPANY, OCT), ())
+        self.assertEqual(len(metrics.research_as_of("DEBT_CURRENT", COMPANY, OCT)), 1)
+        inputs = tuple(o.observation_id for m in ("LONG_TERM_DEBT_NONCURRENT", "DEBT_CURRENT", "CASH_AND_EQUIVALENTS")
+                       for o in metrics.research_as_of(m, COMPANY, OCT))
+        metrics.add(make_derived_observation(
+            nd_id(), "NET_DEBT", COMPANY, 1e200, effective_at=E, publicly_available_at=ACCEPTED[K], ingested_at=R3,
+            recorded_at=R3, input_observation_ids=inputs,
+            formula="net_debt = long_term_debt_noncurrent + debt_current - cash_and_equivalents [R2_NONCURRENT_PLUS_DEBT_CURRENT]"))
+        solved(self, store.evaluate(), 1e200, check_line(K, LONG_SUM_TEXT, "1e+200", "1e+200", "FAITHFUL"))
+
+    @unittest.expectedFailure  # at 64095e0: ingestion raised the integer-string error
+    def test_negative_exact_amounts(self) -> None:
+        cases = {
+            "a negative tiny amount: correct rounding gives -0.0": (r2("0", "0", "1e-5000"), 0.0,
+                                                                   ("-1E-5000", "0.0", "-0.0", ZERO_DISCLOSURE)),
+            "a negative amount with a 4,401-digit coefficient": (r2("1e-4200", "0", "1e200"), -1e200,
+                                                                 ("-" + "9" * 200 + "." + "9" * 4200, "-1e+200", "-1e+200",
+                                                                  "FAITHFUL")),
+        }
+        for label, (spec, value, check) in cases.items():
+            with self.subTest(label):
+                store = Store()
+                store.ingest(spec)
+                solved(self, store.evaluate(), value, check_line(K, *check))
+
+    @unittest.expectedFailure  # at 64095e0: coefficients above 4,300 digits raised
+    def test_checks_around_the_integer_string_boundary(self) -> None:
+        for places in (4098, 4099, 4100, 4101):  # exact net amounts with coefficients of 4,299 to 4,302 digits
+            with self.subTest(places=places):
+                store = Store()
+                store.ingest(r2("1e200", f"1e-{places}", "0"))
+                exact = "1" + "0" * 200 + "." + "0" * (places - 1) + "1"
+                solved(self, store.evaluate(), 1e200, check_line(K, exact, "1e+200", "1e+200", "FAITHFUL"))
+
+
 if __name__ == "__main__":
     unittest.main()

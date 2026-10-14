@@ -16,6 +16,7 @@ import datetime as dt
 import decimal
 import json
 import random
+import sys
 import unittest
 from fractions import Fraction
 
@@ -455,6 +456,129 @@ class FidelityTests(unittest.TestCase):
                     self.assertEqual(exact_decimal_text(amount), text)
         with self.assertRaises(ValueError):
             exact_decimal_text(Fraction(1, 3))
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Owner review of #35 (2026-10-14): accepted values whose exact digits exceed CPython's integer-string conversion
+# limit (4,300 digits by default; never below 640 once set). Added before the repair as expected failures at
+# 64095e0; the repair removes the markers. The expected texts are written out by hand, and `Fraction(Decimal(text))`
+# (libmpdec, which has no integer-string limit) is an independent oracle for exactness.
+# ---------------------------------------------------------------------------------------------------------------
+
+def numeric_settings() -> tuple:
+    """Every process-wide numeric setting the repair must leave untouched."""
+    context = decimal.getcontext()
+    return (sys.get_int_max_str_digits(), context.prec, context.rounding, context.Emin, context.Emax, context.capitals,
+            context.clamp, tuple(sorted(signal.__name__ for signal, on in context.traps.items() if on)))
+
+
+def previous_rendering(amount: Fraction) -> str:
+    """The formatter as it was at 64095e0, kept to pin that ordinary amounts render exactly as before."""
+    if amount == 0:
+        return "0"
+    rest, twos, fives = amount.denominator, 0, 0
+    while rest % 2 == 0:
+        rest, twos = rest // 2, twos + 1
+    while rest % 5 == 0:
+        rest, fives = rest // 5, fives + 1
+    places = max(twos, fives)
+    scaled = amount.numerator * 10 ** places // amount.denominator
+    sign, digits, exponent = ("-" if scaled < 0 else ""), str(abs(scaled)), -places
+    adjusted = exponent + len(digits) - 1
+    if adjusted >= -6:
+        if exponent == 0:
+            return sign + digits
+        point = len(digits) + exponent
+        return sign + (digits[:point] + "." + digits[point:] if point > 0 else "0." + "0" * -point + digits)
+    return sign + digits[0] + ("." + digits[1:] if len(digits) > 1 else "") + "E" + "%+d" % adjusted
+
+
+def tenth_power(exponent: int) -> Fraction:
+    return Fraction(10) ** exponent
+
+
+LONG_SUM = tenth_power(200) + tenth_power(-4200)  # each member fits in 4,300 digits; the sum's coefficient has 4,401
+LONG_SUM_TEXT = "1" + "0" * 200 + "." + "0" * 4199 + "1"
+
+
+class LongExactAmountTests(unittest.TestCase):
+    @unittest.expectedFailure  # at 64095e0: Fraction(canonical decimal) exceeds the integer-string limit
+    def test_verification_gives_the_exact_value_of_every_accepted_token(self) -> None:
+        cases = {
+            "1e-5000": tenth_power(-5000),
+            "-1e-5000": -tenth_power(-5000),
+            "1e-4299": tenth_power(-4299),
+            "1e-4300": tenth_power(-4300),
+            "1e-4301": tenth_power(-4301),
+            "1e-4302": tenth_power(-4302),
+            "0." + "3" * 4301: (tenth_power(4301) - 1) / (3 * tenth_power(4301)),
+            "-12.5e-4400": -Fraction(125, 10) * tenth_power(-4400),
+        }
+        before = numeric_settings()
+        for token, value in cases.items():
+            with self.subTest(token=token[:24]):
+                observation, chunk = binding(token)
+                verified = verify_instant_variant_chunk(observation, chunk)
+                self.assertIsInstance(verified, VerifiedInstantVariant)
+                self.assertEqual(verified.exact, value)
+                self.assertEqual(verified.exact, Fraction(decimal.Decimal(verified.canonical_decimal)))
+        self.assertEqual(numeric_settings(), before)
+
+    @unittest.expectedFailure  # at 64095e0: str() of a coefficient longer than the integer-string limit
+    def test_exact_amounts_of_any_length_render_exactly(self) -> None:
+        cases = {
+            LONG_SUM: LONG_SUM_TEXT,
+            -LONG_SUM: "-" + LONG_SUM_TEXT,
+            tenth_power(-4200) - tenth_power(200): "-" + "9" * 200 + "." + "9" * 4200,
+            tenth_power(-5000): "1E-5000",
+            -tenth_power(-5000): "-1E-5000",
+            Fraction(7) * tenth_power(-4301): "7E-4301",
+            tenth_power(4400): "1" + "0" * 4400,
+            (tenth_power(4301) - 1) / tenth_power(4301): "0." + "9" * 4301,
+        }
+        # Around the limit: coefficients of 4,299 to 4,302 digits, each from members that fit.
+        for places in (4098, 4099, 4100, 4101):
+            cases[tenth_power(200) + tenth_power(-places)] = "1" + "0" * 200 + "." + "0" * (places - 1) + "1"
+        before = numeric_settings()
+        for amount, text in cases.items():
+            with self.subTest(digits=len(text)):
+                self.assertEqual(exact_decimal_text(amount), text)
+                self.assertEqual(Fraction(decimal.Decimal(text)), amount)
+        self.assertEqual(numeric_settings(), before)
+
+    @unittest.expectedFailure  # at 64095e0: the recorded check reaches the same formatter
+    def test_the_recorded_check_of_a_long_exact_amount(self) -> None:
+        prefix = "valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: ND-1: "
+        self.assertEqual(check_valuation_fidelity("ND-1", 1e200, LONG_SUM).text(),
+                         prefix + f"exact {LONG_SUM_TEXT}, stored 1e+200, correctly rounded 1e+200, FAITHFUL")
+        self.assertEqual(check_valuation_fidelity("ND-1", 0.0, tenth_power(-5000)).text(),
+                         prefix + "exact 1E-5000, stored 0.0, correctly rounded 0.0, FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO "
+                                  "(the nonzero exact amount correctly rounds to zero; information below binary64 "
+                                  "precision is not kept)")
+        self.assertEqual(check_valuation_fidelity("ND-1", 0.0, -tenth_power(-5000)).text(),
+                         prefix + "exact -1E-5000, stored 0.0, correctly rounded -0.0, FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO "
+                                  "(the nonzero exact amount correctly rounds to zero; information below binary64 "
+                                  "precision is not kept)")
+
+    @unittest.expectedFailure  # at 64095e0: conversions longer than the lowered limit
+    def test_parsing_and_rendering_hold_under_the_lowest_limit_cpython_allows(self) -> None:
+        # The repair must not depend on the default limit. The limit is lowered here, never raised or disabled, to the
+        # smallest value CPython accepts, and restored afterwards.
+        previous = sys.get_int_max_str_digits()
+        sys.set_int_max_str_digits(sys.int_info.str_digits_check_threshold)
+        self.addCleanup(sys.set_int_max_str_digits, previous)
+        observation, chunk = binding("1e-700")
+        self.assertEqual(verify_instant_variant_chunk(observation, chunk).exact, tenth_power(-700))
+        self.assertEqual(exact_decimal_text(tenth_power(200) + tenth_power(-500)), "1" + "0" * 200 + "." + "0" * 499 + "1")
+
+    def test_ordinary_amounts_render_exactly_as_before(self) -> None:
+        rng = random.Random(20261014)
+        amounts = [Fraction(rng.randint(-10 ** rng.randint(0, 30), 10 ** rng.randint(0, 30)),
+                            2 ** rng.randint(0, 25) * 5 ** rng.randint(0, 25)) for _ in range(5000)]
+        amounts += [Fraction(text) for text in ("600", "-200", "0.3", "-0.7", "1E-400", "5E-324", "0.000001", "1E-7",
+                                                "1.5E-7", "12345678901234567890123456789.5", "1e300", "1e-300")]
+        for amount in amounts:
+            self.assertEqual(exact_decimal_text(amount), previous_rendering(amount), amount)
 
 
 if __name__ == "__main__":

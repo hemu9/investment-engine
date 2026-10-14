@@ -468,5 +468,118 @@ class LegacyStoreTests(unittest.TestCase):
         self.assertFalse(any_skip(result, "MIXED_UNITS"), result.skipped)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Owner review of #35 (2026-10-14): accepted values whose exact digits exceed CPython's integer-string conversion
+# limit. Added before the repair as expected failures at 64095e0; the repair removes the markers.
+# ---------------------------------------------------------------------------------------------------------------
+
+def _tenth_power(exponent: int):
+    from fractions import Fraction
+    return Fraction(10) ** exponent
+
+
+def _exact_of(bundle, metric_id: str):
+    (observation,) = visible(bundle, metric_id)
+    return verify_instant_variant(observation, bundle["chunks"]).exact
+
+
+class _FailingAdds:
+    """A metric repository whose `add` raises for one metric while `fail` is set (a run interrupted part-way)."""
+
+    def __init__(self, inner, metric_id: str) -> None:
+        self._inner, self._metric_id, self.fail = inner, metric_id, True
+
+    def add(self, observation) -> None:
+        if self.fail and observation.metric_id == self._metric_id:
+            raise RuntimeError(f"simulated interruption before {self._metric_id} is written")
+        self._inner.add(observation)
+
+    def __getattr__(self, name: str):
+        return getattr(self._inner, name)
+
+
+class LongExactAmountProducerTests(unittest.TestCase):
+    def setUp(self) -> None:
+        from tests.point_in_time.test_net_debt_variants import numeric_settings
+        self._settings = numeric_settings
+        self._before = numeric_settings()
+
+    def tearDown(self) -> None:
+        self.assertEqual(self._settings(), self._before)  # no process-wide numeric setting is changed
+
+    @unittest.expectedFailure  # at 64095e0: verification of the 1e-5000 variant raised the integer-string error
+    def test_owner_case_1_an_accepted_tiny_value_is_ingested_and_derived(self) -> None:
+        bundle = new_engine_bundle()
+        result, (net_debt,) = run(bundle, {"LongTermDebtNoncurrent": [("USD", "1e-5000")], "DebtCurrent": [("USD", "0")],
+                                           "CashAndCashEquivalentsAtCarryingValue": [("USD", "0")]})
+        self.assertEqual(net_debt.reported_value, 0.0)  # master's producer also derives 0.0
+        self.assertEqual(_exact_of(bundle, "LONG_TERM_DEBT_NONCURRENT"), _tenth_power(-5000))
+        self.assertFalse(any_skip(result, "not written"), result.skipped)
+
+    @unittest.expectedFailure  # at 64095e0: rendering the exact representation total raised the integer-string error
+    def test_owner_case_2_a_sum_whose_coefficient_exceeds_the_limit_is_derived_and_rendered(self) -> None:
+        spec = {"LongTermDebtNoncurrent": [("USD", "1e200")], "DebtCurrent": [("USD", "1e-4200")],
+                "CashAndCashEquivalentsAtCarryingValue": [("USD", "0")]}
+        bundle = new_engine_bundle()
+        _, (net_debt,) = run(bundle, spec)
+        self.assertEqual(net_debt.reported_value, 1e200)
+        self.assertEqual(_exact_of(bundle, "DEBT_CURRENT"), _tenth_power(-4200))
+        # A refusal renders the long exact total in full, never truncated.
+        bundle = new_engine_bundle()
+        result, net_debt = run(bundle, {**spec, "DebtLongtermAndShorttermCombinedAmount": [("USD", "1e200")]})
+        self.assertEqual(net_debt, [])
+        total = "1" + "0" * 200 + "." + "0" * 4199 + "1"
+        self.assertTrue(any_skip(result, "conflicting debt representations",
+                                 f"'R2_NONCURRENT_PLUS_DEBT_CURRENT': '{total}'"), [s[:200] for s in result.skipped])
+
+    @unittest.expectedFailure  # at 64095e0: 1e-4301 and the 4,301- and 4,302-digit sums raised
+    def test_values_around_the_integer_string_boundary(self) -> None:
+        for token in ("1e-4299", "1e-4300", "1e-4301", "1e-4302", "-1e-4301"):
+            with self.subTest(token=token):
+                bundle = new_engine_bundle()
+                _, (net_debt,) = run(bundle, with_(DebtCurrent=[("USD", token)]))
+                self.assertEqual(net_debt.reported_value, 500.0)
+                expected = _tenth_power(-int(token.split("e-")[1]))
+                self.assertEqual(_exact_of(bundle, "DEBT_CURRENT"), -expected if token[0] == "-" else expected)
+        for places in (4098, 4099, 4100, 4101):  # coefficients of 4,299 to 4,302 digits; every member fits
+            with self.subTest(places=places):
+                bundle = new_engine_bundle()
+                result, net_debt = run(bundle, {"LongTermDebtNoncurrent": [("USD", "1e200")],
+                                                "DebtCurrent": [("USD", f"1e-{places}")],
+                                                "CashAndCashEquivalentsAtCarryingValue": [("USD", "0")],
+                                                "DebtLongtermAndShorttermCombinedAmount": [("USD", "1e200")]})
+                self.assertEqual(net_debt, [])
+                total = "1" + "0" * 200 + "." + "0" * (places - 1) + "1"
+                self.assertTrue(any_skip(result, f"'R2_NONCURRENT_PLUS_DEBT_CURRENT': '{total}'"), places)
+
+    @unittest.expectedFailure  # at 64095e0: the interrupted run's retry raised the integer-string error
+    def test_a_retry_after_partial_ingestion_completes_and_preserves_every_stored_record(self) -> None:
+        cases = {
+            "interrupted before NET_DEBT (owner case 2)": (
+                {"LongTermDebtNoncurrent": [("USD", "1e200")], "DebtCurrent": [("USD", "1e-4200")],
+                 "CashAndCashEquivalentsAtCarryingValue": [("USD", "0")]}, "NET_DEBT", 1e200),
+            "interrupted before cash (a negative exact net amount)": (
+                {"LongTermDebtNoncurrent": [("USD", "0")], "DebtCurrent": [("USD", "0")],
+                 "CashAndCashEquivalentsAtCarryingValue": [("USD", "1e-5000")]}, "CASH_AND_EQUIVALENTS", 0.0),
+        }
+        for label, (spec, interrupted, value) in cases.items():
+            with self.subTest(label):
+                bundle = new_engine_bundle()
+                failing = _FailingAdds(bundle["metric_observations"], interrupted)
+                with self.assertRaisesRegex(RuntimeError, "simulated interruption"):
+                    run(bundle, spec, metric_observations=failing)
+                stored = ({o.observation_id: o for o in bundle["metric_observations"]._by_id.values()},
+                          dict(bundle["documents"]._by_version), dict(bundle["chunks"]._chunks))
+                self.assertEqual(visible(bundle, "NET_DEBT"), ())
+                _, (net_debt,) = run(bundle, spec, recorded_at=R2)
+                self.assertEqual(net_debt.reported_value, value)
+                for observation_id, observation in stored[0].items():
+                    self.assertIs(bundle["metric_observations"].get(observation_id), observation)
+                for version_id, document in stored[1].items():
+                    self.assertIs(bundle["documents"].get_version(version_id), document)
+                for chunk_id, chunk in stored[2].items():
+                    self.assertIs(bundle["chunks"].get(chunk_id), chunk)
+
+
 if __name__ == "__main__":
     unittest.main()
