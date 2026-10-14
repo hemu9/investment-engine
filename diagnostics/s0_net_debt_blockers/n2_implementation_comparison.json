@@ -1,0 +1,1996 @@
+{
+ "approval_commit": "51b24811c31c3e69dd6ca9976ec16864c2739487",
+ "controls": {
+  "O1_pinned_diagnostics_equal_the_approval_commit_and_the_export": true,
+  "O2_export_files_hash_verified": true,
+  "O2_export_from_a_clean_worktree_of_the_approval_commit": true,
+  "O2_inputs_hash_verified": true,
+  "O3_pinned_legacy_and_revision_1_steps_build_identical_stores": true,
+  "O4_legacy_stores_identical_on_both_sides": true,
+  "O5_the_comparison_detects_every_deliberate_perturbation": true,
+  "O5_the_unperturbed_comparison_differs_nowhere": true
+ },
+ "export_manifest_sha256": "4120fe6dd4b961947f4dcb334bfbf67065d4b8a132496b32ee24a5176ee49118",
+ "label": "S0 data-blocker investigation, part O (APPENDED): the implemented N2 (owner approval 2026-10-13) against the approved reference model (part N, N/STRONG) and master's production. Read-only.",
+ "negative_controls": {
+  "R4 correction undone in the consumer": {
+   "differing_steps": 3,
+   "examples": [
+    [
+     "F10_out_of_scope_FACT_1_beside_unfaithful_derivation",
+     2,
+     [
+      "outcomes",
+      "net_debt_conditions",
+      "explanations"
+     ]
+    ],
+    [
+     "F10b_out_of_scope_FACT_0_beside_unfaithful_derivation",
+     2,
+     [
+      "outcomes",
+      "net_debt_conditions",
+      "explanations"
+     ]
+    ],
+    [
+     "F11_guard_legacy_combined_total_vs_inexact_float_sum",
+     2,
+     [
+      "net_debt_conditions",
+      "explanations"
+     ]
+    ]
+   ],
+   "suite": "M"
+  },
+  "chunk locator changed": {
+   "differing_steps": 43,
+   "examples": [
+    [
+     "J1_C09_differing_value_after_net_debt_and_an_evaluation",
+     0,
+     [
+      "store"
+     ]
+    ],
+    [
+     "J1_C09_differing_value_after_net_debt_and_an_evaluation",
+     1,
+     [
+      "store"
+     ]
+    ],
+    [
+     "J1_C09_differing_value_after_net_debt_and_an_evaluation",
+     2,
+     [
+      "store"
+     ]
+    ]
+   ],
+   "suite": "J"
+  },
+  "recorded policy name changed": {
+   "differing_steps": 11,
+   "examples": [
+    [
+     "N1_ordinary_faithful_value",
+     1,
+     [
+      "explanations"
+     ]
+    ],
+    [
+     "N2_faithful_underflow_to_zero",
+     1,
+     [
+      "explanations"
+     ]
+    ],
+    [
+     "N3_fidelity_refusal",
+     1,
+     [
+      "explanations"
+     ]
+    ]
+   ],
+   "suite": "N"
+  },
+  "unperturbed": {
+   "differing_steps": 0,
+   "examples": [],
+   "suite": "N"
+  }
+ },
+ "pinned_files_sha256": {
+  "contract_simulation.py": "b30be1923eba5e81e14e4bb40ed8183e22d8aa641c044b2cc45138fa1b821747",
+  "implementation_comparison.py": "50696f01f17c87a304f84ac46421ba5e92af42c81d62eb1283df083325cbd21a",
+  "n2_component_variants.py": "e32f2adc33ef9d3e1109226e274ac6ee8f04dab630fbb77db1a8f624b87bdfff",
+  "n2_revision2.py": "e072ac01cb0df8b16225d8dc56cf7ce3bff3e9210cb648f61e0bc606e6f6a1ad",
+  "n2_revision3.py": "7f7a98f698ae88c01ee067b071eb1ddf76ed55acfe0fc4ce84fba16980025b08",
+  "n2_revision4.py": "b8735586d42d1ad56c97de05c5f0f3cb70db74d92fef6d0a59518c1d14a95e8a",
+  "n2_revision5.py": "9b241f8b1d0fa02309e2f578bc7bc387c40c16286d05c3a40648ac3660ffce49"
+ },
+ "real_data": {
+  "fresh": {
+   "COMBINED_FIRST": {
+    "production_vs_master": {
+     "changed_rows_by_issuer": {
+      "MCD": 8,
+      "UNH": 14,
+      "WMT": 19
+     },
+     "changes_by_kind": {
+      "fidelity check appended only": 13,
+      "ids renamed only (identical id-free descriptors and explanations)": 28
+     },
+     "examples": [
+      {
+       "as_of": "2024-04-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2024-07-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2024-10-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2025-01-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2025-04-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31: exact 37339000000, stored 37339000000.0, correctly rounded 37339000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2025-07-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31: exact 37339000000, stored 37339000000.0, correctly rounded 37339000000.0, FAITHFUL",
+       "ticker": "MCD"
+      }
+     ],
+     "rows_changed_by_field": {
+      "evidence_ids": 28,
+      "explanations": 41
+     }
+    },
+    "production_vs_reference": {
+     "examples": [],
+     "rows_differing_by_field": {},
+     "stores_differing": {}
+    },
+    "summary": {
+     "master": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "INCOHERENT_SNAPSHOT": 73,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 28,
+       "MISSING": 133,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "production": {
+      "fidelity_checks": 13,
+      "fidelity_results": {
+       "FAITHFUL": 13
+      },
+      "net_debt_conditions": {
+       "INCOHERENT_SNAPSHOT": 73,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 28,
+       "MISSING": 133,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 13,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "reference": {
+      "fidelity_checks": 13,
+      "fidelity_results": {
+       "FAITHFUL": 13
+      },
+      "net_debt_conditions": {
+       "INCOHERENT_SNAPSHOT": 73,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 28,
+       "MISSING": 133,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 13,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable": 8
+     }
+    }
+   },
+   "COMPONENTS_FIRST": {
+    "production_vs_master": {
+     "changed_rows_by_issuer": {
+      "MCD": 8,
+      "UNH": 14,
+      "WMT": 19
+     },
+     "changes_by_kind": {
+      "fidelity check appended only": 13,
+      "ids renamed only (identical id-free descriptors and explanations)": 28
+     },
+     "examples": [
+      {
+       "as_of": "2024-04-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2024-07-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2024-10-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2025-01-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2025-04-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31: exact 37339000000, stored 37339000000.0, correctly rounded 37339000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2025-07-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31: exact 37339000000, stored 37339000000.0, correctly rounded 37339000000.0, FAITHFUL",
+       "ticker": "MCD"
+      }
+     ],
+     "rows_changed_by_field": {
+      "evidence_ids": 28,
+      "explanations": 41
+     }
+    },
+    "production_vs_reference": {
+     "examples": [],
+     "rows_differing_by_field": {},
+     "stores_differing": {}
+    },
+    "summary": {
+     "master": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "INCOHERENT_SNAPSHOT": 50,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 23,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 28,
+       "MISSING": 133,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "production": {
+      "fidelity_checks": 13,
+      "fidelity_results": {
+       "FAITHFUL": 13
+      },
+      "net_debt_conditions": {
+       "INCOHERENT_SNAPSHOT": 50,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 23,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 28,
+       "MISSING": 133,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 13,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "reference": {
+      "fidelity_checks": 13,
+      "fidelity_results": {
+       "FAITHFUL": 13
+      },
+      "net_debt_conditions": {
+       "INCOHERENT_SNAPSHOT": 50,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 23,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 28,
+       "MISSING": 133,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 13,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable": 8
+     }
+    }
+   },
+   "SINGLE": {
+    "production_vs_master": {
+     "changed_rows_by_issuer": {
+      "MCD": 8,
+      "UNH": 14,
+      "WMT": 19
+     },
+     "changes_by_kind": {
+      "fidelity check appended only": 13,
+      "ids renamed only (identical id-free descriptors and explanations)": 28
+     },
+     "examples": [
+      {
+       "as_of": "2024-04-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2024-07-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2024-10-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2025-01-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 34766000000.0
+        },
+        "selected_value": 34766000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-24-000072-2023-12-31: exact 34766000000, stored 34766000000.0, correctly rounded 34766000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2025-04-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31: exact 37339000000, stored 37339000000.0, correctly rounded 37339000000.0, FAITHFUL",
+       "ticker": "MCD"
+      },
+      {
+       "as_of": "2025-07-01T00:00:00+00:00",
+       "fields": [
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "RESOLVED",
+         "reason": null,
+         "value": 37339000000.0
+        },
+        "selected_value": 37339000000.0,
+        "status": "SOLVED"
+       },
+       "production_notes_tail": "bisection converged | net debt evidence: valuation fidelity [rule N2_VALUATION_FLOAT_FIDELITY/1; policy N2-ALT-8]: XBRL-63908-NET_DEBT-0000063908-25-000012-2024-12-31: exact 37339000000, stored 37339000000.0, correctly rounded 37339000000.0, FAITHFUL",
+       "ticker": "MCD"
+      }
+     ],
+     "rows_changed_by_field": {
+      "evidence_ids": 28,
+      "explanations": 41
+     }
+    },
+    "production_vs_reference": {
+     "examples": [],
+     "rows_differing_by_field": {},
+     "stores_differing": {}
+    },
+    "summary": {
+     "master": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "INCOHERENT_SNAPSHOT": 73,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 28,
+       "MISSING": 133,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "production": {
+      "fidelity_checks": 13,
+      "fidelity_results": {
+       "FAITHFUL": 13
+      },
+      "net_debt_conditions": {
+       "INCOHERENT_SNAPSHOT": 73,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 28,
+       "MISSING": 133,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 13,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "reference": {
+      "fidelity_checks": 13,
+      "fidelity_results": {
+       "FAITHFUL": 13
+      },
+      "net_debt_conditions": {
+       "INCOHERENT_SNAPSHOT": 73,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 28,
+       "MISSING": 133,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 13,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 19,
+       "INSUFFICIENT_EVIDENCE": 220,
+       "SOLVED": 8
+      },
+      "usable": 8
+     }
+    }
+   }
+  },
+  "legacy_as_is": {
+   "COMBINED_FIRST": {
+    "production_vs_master": {
+     "changed_rows_by_issuer": {},
+     "changes_by_kind": {},
+     "examples": [],
+     "rows_changed_by_field": {}
+    },
+    "production_vs_reference": {
+     "examples": [],
+     "rows_differing_by_field": {},
+     "stores_differing": {}
+    },
+    "summary": {
+     "master": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 28,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 33,
+       "INSUFFICIENT_EVIDENCE": 206,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "production": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 28,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 33,
+       "INSUFFICIENT_EVIDENCE": 206,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "reference": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 28,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 33,
+       "INSUFFICIENT_EVIDENCE": 206,
+       "SOLVED": 8
+      },
+      "usable": 8
+     }
+    }
+   },
+   "COMPONENTS_FIRST": {
+    "production_vs_master": {
+     "changed_rows_by_issuer": {},
+     "changes_by_kind": {},
+     "examples": [],
+     "rows_changed_by_field": {}
+    },
+    "production_vs_reference": {
+     "examples": [],
+     "rows_differing_by_field": {},
+     "stores_differing": {}
+    },
+    "summary": {
+     "master": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "production": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "reference": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     }
+    }
+   },
+   "SINGLE": {
+    "production_vs_master": {
+     "changed_rows_by_issuer": {},
+     "changes_by_kind": {},
+     "examples": [],
+     "rows_changed_by_field": {}
+    },
+    "production_vs_reference": {
+     "examples": [],
+     "rows_differing_by_field": {},
+     "stores_differing": {}
+    },
+    "summary": {
+     "master": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 72,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 8,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "production": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 72,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 8,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "reference": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 72,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 8,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     }
+    }
+   }
+  },
+  "legacy_plus_one_run": {
+   "COMBINED_FIRST": {
+    "production_vs_master": {
+     "changed_rows_by_issuer": {
+      "UNH": 14,
+      "WMT": 14
+     },
+     "changes_by_kind": {
+      "additional or different evidence (id-free descriptors differ)": 28
+     },
+     "examples": [
+      {
+       "as_of": "2022-07-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-22-000008-INSTANT-2021-12-31 (44632000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-f83528ab164f591260c31198782b791369efcda0c54b3f4e039cb8f040622739 (44632000000.0) vs validated debt sum(s) [46003000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2022-10-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-22-000008-INSTANT-2021-12-31 (44632000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-f83528ab164f591260c31198782b791369efcda0c54b3f4e039cb8f040622739 (44632000000.0) vs validated debt sum(s) [46003000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2023-01-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-22-000008-INSTANT-2021-12-31 (44632000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-f83528ab164f591260c31198782b791369efcda0c54b3f4e039cb8f040622739 (44632000000.0) vs validated debt sum(s) [46003000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2023-07-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-23-000008-INSTANT-2022-12-31 (56756000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-26ba20f6e5a93f28a5a58809caaafa8a6560d08ebb0e4663b69214a50d84ce71 (56756000000.0) vs validated debt sum(s) [57623000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2023-10-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-23-000008-INSTANT-2022-12-31 (56756000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-26ba20f6e5a93f28a5a58809caaafa8a6560d08ebb0e4663b69214a50d84ce71 (56756000000.0) vs validated debt sum(s) [57623000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2024-01-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-23-000008-INSTANT-2022-12-31 (56756000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-26ba20f6e5a93f28a5a58809caaafa8a6560d08ebb0e4663b69214a50d84ce71 (56756000000.0) vs validated debt sum(s) [57623000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      }
+     ],
+     "rows_changed_by_field": {
+      "evidence_descriptors": 28,
+      "evidence_ids": 28,
+      "explanations": 28
+     }
+    },
+    "production_vs_reference": {
+     "examples": [],
+     "rows_differing_by_field": {},
+     "stores_differing": {}
+    },
+    "summary": {
+     "master": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 28,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 33,
+       "INSUFFICIENT_EVIDENCE": 206,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "production": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 28,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 33,
+       "INSUFFICIENT_EVIDENCE": 206,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "reference": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 28,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 33,
+       "INSUFFICIENT_EVIDENCE": 206,
+       "SOLVED": 8
+      },
+      "usable": 8
+     }
+    }
+   },
+   "COMPONENTS_FIRST": {
+    "production_vs_master": {
+     "changed_rows_by_issuer": {
+      "UNH": 14,
+      "WMT": 14
+     },
+     "changes_by_kind": {
+      "additional or different evidence (id-free descriptors differ)": 28
+     },
+     "examples": [
+      {
+       "as_of": "2022-07-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-22-000008-INSTANT-2021-12-31 (44632000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-f83528ab164f591260c31198782b791369efcda0c54b3f4e039cb8f040622739 (44632000000.0) vs validated debt sum(s) [46003000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2022-10-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-22-000008-INSTANT-2021-12-31 (44632000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-f83528ab164f591260c31198782b791369efcda0c54b3f4e039cb8f040622739 (44632000000.0) vs validated debt sum(s) [46003000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2023-01-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-22-000008-INSTANT-2021-12-31 (44632000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-f83528ab164f591260c31198782b791369efcda0c54b3f4e039cb8f040622739 (44632000000.0) vs validated debt sum(s) [46003000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2023-07-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production_notes_tail": "1766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-23-000008-INSTANT-2022-12-31 (56756000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-26ba20f6e5a93f28a5a58809caaafa8a6560d08ebb0e4663b69214a50d84ce71 (56756000000.0) vs validated debt sum(s) [57623000000.0] [UNRECONCILED_COMBINED_DEBT_TOTAL]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2023-10-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production_notes_tail": "1766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-23-000008-INSTANT-2022-12-31 (56756000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-26ba20f6e5a93f28a5a58809caaafa8a6560d08ebb0e4663b69214a50d84ce71 (56756000000.0) vs validated debt sum(s) [57623000000.0] [UNRECONCILED_COMBINED_DEBT_TOTAL]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2024-01-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-23-000008-2022-12-31"
+         ],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production_notes_tail": "1766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-23-000008-INSTANT-2022-12-31 (56756000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-26ba20f6e5a93f28a5a58809caaafa8a6560d08ebb0e4663b69214a50d84ce71 (56756000000.0) vs validated debt sum(s) [57623000000.0] [UNRECONCILED_COMBINED_DEBT_TOTAL]",
+       "ticker": "UNH"
+      }
+     ],
+     "rows_changed_by_field": {
+      "evidence_descriptors": 28,
+      "evidence_ids": 28,
+      "explanations": 28
+     }
+    },
+    "production_vs_reference": {
+     "examples": [],
+     "rows_differing_by_field": {},
+     "stores_differing": {}
+    },
+    "summary": {
+     "master": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "production": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "reference": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 49,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 31,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     }
+    }
+   },
+   "SINGLE": {
+    "production_vs_master": {
+     "changed_rows_by_issuer": {
+      "UNH": 14,
+      "WMT": 14
+     },
+     "changes_by_kind": {
+      "additional or different evidence (id-free descriptors differ)": 28
+     },
+     "examples": [
+      {
+       "as_of": "2022-07-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-22-000008-INSTANT-2021-12-31 (44632000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-f83528ab164f591260c31198782b791369efcda0c54b3f4e039cb8f040622739 (44632000000.0) vs validated debt sum(s) [46003000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2022-10-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-22-000008-INSTANT-2021-12-31 (44632000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-f83528ab164f591260c31198782b791369efcda0c54b3f4e039cb8f040622739 (44632000000.0) vs validated debt sum(s) [46003000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2023-01-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [
+          "XBRL-731766-NET_DEBT-0000731766-22-000008-2021-12-31"
+         ],
+         "condition": "CONFLICT",
+         "reason": "VALUE_CONFLICT",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "CONFLICTING_EVIDENCE"
+       },
+       "production_notes_tail": "quantity): XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-22-000008-INSTANT-2021-12-31 (44632000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-f83528ab164f591260c31198782b791369efcda0c54b3f4e039cb8f040622739 (44632000000.0) vs validated debt sum(s) [46003000000.0] [VALUE_CONFLICT]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2023-07-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production_notes_tail": "1766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-23-000008-INSTANT-2022-12-31 (56756000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-26ba20f6e5a93f28a5a58809caaafa8a6560d08ebb0e4663b69214a50d84ce71 (56756000000.0) vs validated debt sum(s) [57623000000.0] [UNRECONCILED_COMBINED_DEBT_TOTAL]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2023-10-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production_notes_tail": "1766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-23-000008-INSTANT-2022-12-31 (56756000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-26ba20f6e5a93f28a5a58809caaafa8a6560d08ebb0e4663b69214a50d84ce71 (56756000000.0) vs validated debt sum(s) [57623000000.0] [UNRECONCILED_COMBINED_DEBT_TOTAL]",
+       "ticker": "UNH"
+      },
+      {
+       "as_of": "2024-01-01T00:00:00+00:00",
+       "fields": [
+        "evidence_ids",
+        "evidence_descriptors",
+        "explanations"
+       ],
+       "master": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production": {
+        "net_debt": {
+         "comparison_only": [],
+         "condition": "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "reason": "UNRECONCILED_COMBINED_DEBT_TOTAL",
+         "value": null
+        },
+        "selected_value": null,
+        "status": "INSUFFICIENT_EVIDENCE"
+       },
+       "production_notes_tail": "1766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-0000731766-23-000008-INSTANT-2022-12-31 (56756000000.0); XBRL-731766-DEBT_TOTAL_LONGTERM_AND_SHORTTERM-V-26ba20f6e5a93f28a5a58809caaafa8a6560d08ebb0e4663b69214a50d84ce71 (56756000000.0) vs validated debt sum(s) [57623000000.0] [UNRECONCILED_COMBINED_DEBT_TOTAL]",
+       "ticker": "UNH"
+      }
+     ],
+     "rows_changed_by_field": {
+      "evidence_descriptors": 28,
+      "evidence_ids": 28,
+      "explanations": 28
+     }
+    },
+    "production_vs_reference": {
+     "examples": [],
+     "rows_differing_by_field": {},
+     "stores_differing": {}
+    },
+    "summary": {
+     "master": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 72,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 8,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "production": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 72,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 8,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     },
+     "reference": {
+      "fidelity_checks": 0,
+      "fidelity_results": {},
+      "net_debt_conditions": {
+       "CONFLICT": 3,
+       "INCOHERENT_SNAPSHOT": 72,
+       "INSUFFICIENT:NET_DEBT_NOT_REVALIDATED": 8,
+       "INSUFFICIENT:UNRECONCILED_COMBINED_DEBT_TOTAL": 25,
+       "MISSING": 126,
+       "RESOLVED": 13
+      },
+      "rows": 247,
+      "rows_with_fidelity_checks": 0,
+      "status_counts": {
+       "CONFLICTING_EVIDENCE": 22,
+       "INSUFFICIENT_EVIDENCE": 217,
+       "SOLVED": 8
+      },
+      "usable": 8
+     }
+    }
+   }
+  }
+ },
+ "script_sha256": "f77a65cf4895e585e7db6bfbf4a9093ae3c868bdda167d99b52a0643f33d83fb",
+ "synthetic_cases": {
+  "J": {
+   "cases": 12,
+   "differences": [],
+   "evaluations": 19,
+   "immutability_violations": 0,
+   "steps": 43
+  },
+  "K": {
+   "cases": 22,
+   "differences": [],
+   "evaluations": 29,
+   "immutability_violations": 0,
+   "steps": 72
+  },
+  "L": {
+   "cases": 19,
+   "differences": [],
+   "evaluations": 21,
+   "immutability_violations": 0,
+   "steps": 61
+  },
+  "M": {
+   "cases": 23,
+   "differences": [],
+   "evaluations": 23,
+   "immutability_violations": 0,
+   "steps": 60
+  },
+  "N": {
+   "cases": 11,
+   "differences": [],
+   "evaluations": 12,
+   "immutability_violations": 0,
+   "steps": 31
+  }
+ }
+}

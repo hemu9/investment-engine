@@ -97,7 +97,7 @@ def new_bundle(*, engine_period_identities: bool = True, engine_documents: bool 
     reverse_dcf = ReverseDCFEngine(
         metric_observations=observations, prices=prices, data_health=data_health, expectations_gaps=gaps,
         methodology_version="stage1-test", run_id="rdcf", documents=documents if engine_documents else None,
-        period_identities=period_identities if engine_period_identities else None,
+        period_identities=period_identities if engine_period_identities else None, chunks=chunks,
     )
     return {
         "documents": documents, "chunks": chunks, "observations": observations, "metric_observations": observations,

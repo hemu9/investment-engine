@@ -105,7 +105,15 @@ REVENUE_TTM is built under D6: the derived span must be 363-366 elapsed
 days, and every visible governed candidate in each of the three input groups
 must have a usable identity and agree on value, unit and period identity;
 its id derives from the selected inputs. Instants (debt and cash) and
-NET_DEBT keep today's handling: they are outside coverage.
+NET_DEBT are outside period-identity coverage.
+
+Net-debt N2 (docs/METHOD_CHANGE_RFC_NET_DEBT_N2_COMPONENT_VARIANTS.md,
+owner approval 2026-10-13, §11). Each of the eight S0b-5 component
+instants is written as one observation per distinct variant (taxonomy,
+concept, unit, end, accession, canonical decimal), bound to a canonical
+instant-fact chunk, under stage 1's value rule; its availability rests on
+its own accession attribution. P0 compares the claims it uses exactly
+(`point_in_time.net_debt_variants`). Valuation arithmetic stays float.
 """
 
 from __future__ import annotations
@@ -115,7 +123,7 @@ import json
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
-from typing import Any, Mapping, Optional, Sequence
+from typing import Any, Mapping, Optional, Sequence, Union
 
 from investment_engine.point_in_time.documents import (
     RawDocumentContent,
@@ -133,12 +141,29 @@ from investment_engine.point_in_time.metrics import (
 )
 from investment_engine.point_in_time.net_debt_components import (
     CASH_PRIORITY,
+    COMPONENT_CONCEPT_METRIC_IDS,
     COMPONENT_METRIC_IDS,
     DEBT_REPRESENTATIONS,
+    LONG_TERM_DEBT_CROSS_CHECK_LABEL,
     R1_COMBINED_TOTAL,
     RepresentationOutcome,
-    assess_component_values,
     is_finite_number,
+)
+from investment_engine.point_in_time.net_debt_variants import (
+    InstantVariantFailure,
+    ReportedQuantity,
+    VerifiedInstantVariant,
+    assess_component_quantities,
+    compare_component_claims,
+    component_quantity,
+    exact_decimal_text,
+    instant_availability_is_uncertain,
+    instant_chunk_locator,
+    instant_fact_text,
+    instant_variant_key,
+    observation_quantity,
+    verify_instant_variant,
+    verify_instant_variant_chunk,
 )
 from investment_engine.point_in_time.period_identity import (
     ANNUAL_ELAPSED_DAYS_V2,
@@ -259,18 +284,11 @@ CASH_CONCEPTS: tuple[tuple[str, str], ...] = (
 # S0b-5 a first-match pick stored `LongTermDebt` facts under
 # LONG_TERM_DEBT_NONCURRENT, `ShortTermBorrowings` under DEBT_CURRENT and
 # the discontinued-operations cash variant under CASH_AND_EQUIVALENTS --
-# different quantities under one name.
-DEBT_COMPONENT_METRIC_IDS: Mapping[tuple[str, str], str] = {
-    ("us-gaap", "LongTermDebtNoncurrent"): "LONG_TERM_DEBT_NONCURRENT",
-    ("us-gaap", "LongTermDebt"): "LONG_TERM_DEBT",
-    ("us-gaap", "DebtCurrent"): "DEBT_CURRENT",
-    ("us-gaap", "ShortTermBorrowings"): "SHORT_TERM_BORROWINGS",
-    ("us-gaap", "LongTermDebtCurrent"): "LONG_TERM_DEBT_CURRENT",
-    ("us-gaap", "DebtLongtermAndShorttermCombinedAmount"): "DEBT_TOTAL_LONGTERM_AND_SHORTTERM",
-    ("us-gaap", "CashAndCashEquivalentsAtCarryingValue"): "CASH_AND_EQUIVALENTS",
-    ("us-gaap", "CashAndCashEquivalentsAtCarryingValueIncludingDiscontinuedOperations"):
-        "CASH_AND_EQUIVALENTS_INCL_DISCONTINUED_OPERATIONS",
-}
+# different quantities under one name. N2: the mapping is defined once in
+# `point_in_time.net_debt_components`, so the reverse DCF can verify a
+# component variant's concept without importing this module. This name is
+# the same object, unchanged.
+DEBT_COMPONENT_METRIC_IDS: Mapping[tuple[str, str], str] = COMPONENT_CONCEPT_METRIC_IDS
 
 # S0b-5: the only COMPLETE representations of total debt, and the cash
 # priority. They are defined once in `point_in_time.net_debt_components`, so
@@ -547,42 +565,71 @@ def metric_observations_from_xbrl_facts(
     must AGREE EXACTLY, and so must a reported `LongTermDebt` against
     noncurrent + current maturities when all three are present. Any
     disagreement is a recorded conflict and produces no NET_DEBT (no
-    tolerance is invented). So is an inconsistent duplicate (the same
-    concept, accession and date reported with two values): it blocks that
-    date even when another representation is complete. A missing member, or
-    missing cash, means no NET_DEBT: a missing debt or cash tag is never
-    assumed to mean zero. Every concept is stored as its own FACT under its
-    own metric id (`DEBT_COMPONENT_METRIC_IDS`), whichever representation
-    is used, and a component recorded by an earlier run counts exactly like
-    one ingested now.
+    tolerance is invented). So are two differing claims of one component
+    (the same concept, accession and date reported with two values): they
+    block that date even when another representation is complete. A missing
+    member, or missing cash, means no NET_DEBT: a missing debt or cash tag
+    is never assumed to mean zero. Every concept is stored as its own FACT
+    under its own metric id (`DEBT_COMPONENT_METRIC_IDS`), whichever
+    representation is used, and a component recorded by an earlier run
+    counts exactly like one ingested now.
+
+    N2 (owner approval 2026-10-13): the component instants.
+    - Each distinct variant (taxonomy, concept, unit, end, accession,
+      canonical decimal) is its own observation, bound to its canonical
+      instant chunk in the filing document. Its id is
+      `fact_observation_id(cik, metric, instant_variant_key(...))`. A value
+      that is a string, a boolean or non-finite is refused and never
+      written (N2-B).
+    - Writes are prevalidated (the repositories' timing checks, and V-N2 on
+      the pair about to be written) and then staged: document, chunk,
+      observation. There is no cross-repository transaction, so a failure
+      part-way can leave a document or chunk without its observation, never
+      an observation without them.
+    - The same variant with the same chunk is a replay. With a different
+      chunk (another spelling or other metadata), nothing is attached and a
+      skip records it. Within one response, facts are taken in
+      canonical-text order.
+    - Availability (N2-D) is the accession's acceptance, unless the
+      variant's own `filed` is missing, unparseable, or later than the
+      acceptance anywhere in the world (00:00 at UTC+14). Then it is the
+      latest plausible bound: max(acceptance, this run's `ingested_at`).
+    - Legacy (pre-N2) instants are never re-identified, annotated or
+      migrated. P0 reads them as stored components of their filing, with no
+      recorded unit or exact value.
 
     P0 (a repair of this documented contract, owner authorization
-    2026-10-12; repaired after the owner's review of #32 the same day):
+    2026-10-12; repaired after the owner's review of #32 the same day;
+    extended by N2):
     - Each accession and date this run touches is derived from the
-      eligible observations among the current responses (new, or reused
-      through the replay path) and the components already stored for the
+      eligible observations among the current responses (new, or the
+      variant already stored) and the components already stored for the
       same company, filing document and date. Stored components and filing
       documents are read under OPERATIONAL_REPLAY_AS_OF at this run's
       `recorded_at`, each read scoped to the relevant whole lineages before
       revision resolution.
     - Eligibility applies to every such observation alike: a FACT of this
       company and date, with a finite value, bound to the accession's
-      filing document, and visible at this run. That document must be a
-      visible SEC filing document, or the date is refused. An excluded
-      observation is named in a skip with its reason and is never used.
+      filing document, and visible at this run; a chunk-bound one must also
+      pass V-N2. That document must be a visible SEC filing document, or the
+      date is refused. An excluded observation is named in a skip with its
+      reason and is never used.
+    - N2: every pair of eligible claims of each component is compared
+      exactly, under the unit matrix, and so are the representations and
+      the cross-check. A difference, incomparable units or an exact
+      comparison that cannot be established refuses the date. NET_DEBT's
+      value stays float arithmetic, and its id and formula are unchanged.
     - An existing NET_DEBT id is a replay only if it is the same derivation:
       same inputs and same value. Otherwise nothing is written, a skip
       records it, and the stored observation is left unchanged; the reverse
       DCF's consumer validation governs its use.
-    - A component value this producer never stores, such as a later
-      inconsistent duplicate (C09), cannot be recovered.
+    - C09 is closed for values some run received: a differing value is
+      stored as its own claim. A value no run received cannot be recovered.
     """
     observations: list[MetricObservation] = []
     skipped: list[str] = []
     concepts_used: dict[str, str] = {}
-    inconsistent_ids: set[str] = set()
     attached: list[str] = []
-    seq = 0
 
     def _filing_document(accn: str, accepted_at: dt.datetime) -> SourceDocument:
         doc_id = f"SEC-XBRL-FILING-{accn}"
@@ -599,16 +646,6 @@ def metric_observations_from_xbrl_facts(
             recorded_at=recorded_at,
         )
 
-    def _ensure_filing_document(accn: str) -> Optional[str]:
-        accepted_at = filing_accepted_at.get(accn)
-        if accepted_at is None:
-            return None
-        require_timezone_aware("filing_accepted_at", accepted_at)
-        doc_id = f"SEC-XBRL-FILING-{accn}"
-        if documents.get_version(doc_id) is None:
-            documents.add(_filing_document(accn, accepted_at))
-        return doc_id
-
     def _pick_concept(priority: Sequence[tuple[str, str]]) -> Optional[tuple[tuple[str, str], dict]]:
         for pair in priority:
             response = concept_responses.get(pair)
@@ -620,19 +657,10 @@ def metric_observations_from_xbrl_facts(
                     return pair, response
         return None
 
-    def _facts_for(pair: tuple[str, str]) -> list[dict]:
-        response = concept_responses.get(pair)
-        if response is None:
-            return []
-        facts: list[dict] = []
-        for unit_facts in response.get("units", {}).values():
-            facts.extend(unit_facts)
-        return facts
-
     def _unit_facts_for(pair: tuple[str, str]) -> list[tuple[str, dict]]:
-        # Like `_facts_for`, but keeps each fact's units-array key: a covered
-        # fact's unit is part of its identity (RFC D2c), so covered metrics
-        # never flatten unit arrays.
+        # Every fact with its units-array key: a covered fact's or component
+        # variant's unit is part of its identity (annual-period RFC D2c; N2),
+        # so unit arrays are never flattened.
         response = concept_responses.get(pair)
         if response is None:
             return []
@@ -817,67 +845,114 @@ def metric_observations_from_xbrl_facts(
         _record_concept_used(metric_id, concept_label)
         return observation
 
-    def _fact_observation_id(metric_id: str, fact: Mapping[str, Any]) -> str:
-        # Debt and cash INSTANTS only (outside period-identity coverage; RFC
-        # §6.3.1): their pre-stage-1 id format is unchanged. Each component
-        # concept already has its own metric id (S0b-5), so the id needs no
-        # concept segment. Covered duration facts use opaque variant ids
-        # (`_covered_fact_binding`), and no id is ever parsed for meaning.
-        return f"XBRL-{cik}-{metric_id}-{fact['accn']}-{fact.get('start') or 'INSTANT'}-{fact['end']}"
-
-    def _make_fact_observation(
-        metric_id: str, concept_pair: tuple[str, str], fact: Mapping[str, Any],
-    ) -> Optional[MetricObservation]:
-        nonlocal seq
-        accn = fact.get("accn")
-        end = fact.get("end")
+    def _instant_text(concept_pair: tuple[str, str], unit: str, fact: Mapping[str, Any]) -> Optional[str]:
+        # A component instant's canonical text, or None when its value is refused or a field cannot be encoded.
         val = fact.get("val")
+        token = fact_value_token(val) if val is not None else None
+        if not isinstance(token, FactValueToken):
+            return None
+        try:
+            return instant_fact_text(
+                taxonomy=concept_pair[0], concept=concept_pair[1], unit=unit, end=fact.get("end"), accn=fact.get("accn"),
+                form=fact.get("form"), filed=fact.get("filed"), fy=fact.get("fy"), fp=fact.get("fp"), token=token,
+            )
+        except ValueError:
+            return None
+
+    def _ingest_component_instant(
+        metric_id: str, concept_pair: tuple[str, str], unit: str, fact: Mapping[str, Any],
+    ) -> tuple[Optional[MetricObservation], Optional[MetricObservation]]:
+        # N2 (RFC §3.2-§3.8): one observation per distinct variant, bound to its canonical instant chunk. Returns the
+        # observation written now (or None) and the variant's observation for this run's evidence (or None).
+        accn, end, val = fact.get("accn"), fact.get("end"), fact.get("val")
+        concept_label = f"{concept_pair[0]}:{concept_pair[1]}"
+        label = f"{metric_id}: instant {end!r} (accn {accn!r}, concept {concept_label}, unit {unit!r})"
         if accn is None or end is None or val is None:
             skipped.append(f"{metric_id}: malformed XBRL fact (missing accn/end/val): {fact!r}")
-            return None
-        doc_id = _ensure_filing_document(accn)
-        if doc_id is None:
+            return None, None
+        token = fact_value_token(val)
+        if isinstance(token, FactValueRefusal):
+            skipped.append(
+                f"{label} refused ({token.value}): value {val!r} is neither a JSON numeric token nor an already-parsed "
+                "finite number, and is never coerced (N2-B)"
+            )
+            return None, None
+        accepted_at = filing_accepted_at.get(accn)
+        if accepted_at is None:
             skipped.append(
                 f"{metric_id}: skipped fact for accession {accn!r} (period end {end!r}) -- no real "
                 "filing_accepted_at timestamp was supplied for this accession"
             )
-            return None
-        document = documents.get_version(doc_id)
-        seq += 1
-        obs_id = _fact_observation_id(metric_id, fact)
-        existing = metric_observations.get(obs_id)
+            return None, None
+        require_timezone_aware("filing_accepted_at", accepted_at)
+        try:
+            if type(accn) is not str or type(end) is not str:
+                raise ValueError("the accession and the period end must be strings")
+            effective_at = _period_effective_at(end)
+            text = instant_fact_text(
+                taxonomy=concept_pair[0], concept=concept_pair[1], unit=unit, end=end, accn=accn, form=fact.get("form"),
+                filed=fact.get("filed"), fy=fact.get("fy"), fp=fact.get("fp"), token=token,
+            )
+            chunk_id = fact_chunk_id(text)
+            key = instant_variant_key(taxonomy=concept_pair[0], concept=concept_pair[1], unit=unit, end=end, accn=accn,
+                                      val_token=token.text)
+        except (TypeError, ValueError) as exc:
+            skipped.append(f"{label}: malformed XBRL fact (a field cannot be canonically encoded: {exc})")
+            return None, None
+        observation_id = fact_observation_id(cik, metric_id, key)
+        existing = metric_observations.get(observation_id)
         if existing is not None:
-            if existing.reported_value != float(val):
-                # S0b-5: the same concept, accession and period with a DIFFERENT
-                # value is an inconsistent duplicate, not a replay. It is recorded,
-                # never silently dropped, and the id is marked unusable for
-                # derivations.
-                inconsistent_ids.add(obs_id)
-                skipped.append(
-                    f"{metric_id}: inconsistent duplicate fact for accession {accn!r}, period {end!r} -- "
-                    f"{existing.reported_value!r} already recorded vs {float(val)!r}; marked unusable for derivations"
-                )
-            return None  # idempotent replay (or recorded inconsistency): never a second write
-        observation = MetricObservation(
-            observation_id=obs_id,
-            metric_id=metric_id,
-            company_id=company_id,
-            category=MetricValueCategory.FACT,
-            reported_value=float(val),
-            effective_at=_period_effective_at(end),
-            publicly_available_at=document.publicly_available_at,
-            ingested_at=ingested_at,
-            recorded_at=recorded_at,
-            source_id=doc_id,
+            # Replay (RFC §3.5): the same variant with the same chunk writes nothing. With another chunk (a different
+            # spelling or other metadata) nothing is attached; the stored observation stays as recorded either way.
+            if existing.source_chunk_id is None:
+                skipped.append(f"{label}: an observation with this variant id exists without a source chunk; nothing is "
+                               "attached, and the stored observation is unchanged")
+            elif existing.source_chunk_id != chunk_id:
+                skipped.append(f"{label}: the same variant was retrieved with a different spelling or metadata; the new "
+                               "chunk is not attached, and the stored observation is unchanged (RFC §3.5)")
+            return None, existing
+        doc_id = f"SEC-XBRL-FILING-{accn}"
+        stored_document = documents.get_version(doc_id)
+        document = stored_document if stored_document is not None else _filing_document(accn, accepted_at)
+        # N2-D (RFC §3.8): public at the accession's acceptance, unless the variant's own `filed` contradicts it; then
+        # the latest plausible bound. Retrieval order, earlier claims and legacy floats are never evidence either way.
+        public_at = document.publicly_available_at
+        if instant_availability_is_uncertain(fact.get("filed"), public_at):
+            public_at = max(public_at, ingested_at)
+        stored_chunk = chunks.get(chunk_id)
+        raw_text = RawDocumentContent(text)
+        chunk = stored_chunk if stored_chunk is not None else SourceChunk(
+            chunk_id=chunk_id, document_version_id=doc_id,
+            locator=instant_chunk_locator(taxonomy=concept_pair[0], concept=concept_pair[1], unit=unit, end=end,
+                                          accn=accn),
+            raw_text=raw_text, content_hash=raw_text.content_hash(), publicly_available_at=public_at,
+            ingested_at=ingested_at, recorded_at=recorded_at,
         )
+        observation = MetricObservation(
+            observation_id=observation_id, metric_id=metric_id, company_id=company_id,
+            category=MetricValueCategory.FACT, reported_value=token.value, effective_at=effective_at,
+            publicly_available_at=public_at, ingested_at=ingested_at, recorded_at=recorded_at, source_id=doc_id,
+            source_chunk_id=chunk.chunk_id, source_content_hash=chunk.content_hash,
+        )
+        # Prevalidation: the repositories' own evidence-chain timing checks, and V-N2 on the pair about to be written,
+        # so nothing is written that a consumer would refuse. Then staged writes, with no cross-repository
+        # transaction: a failure part-way can leave a document or chunk without its observation, never the reverse.
+        failures = _dependency_failures(chunk, ((document, "its document"),), "chunk") + _dependency_failures(
+            observation, ((document, "its document"), (chunk, "its chunk")), "observation",
+        )
+        verification = verify_instant_variant_chunk(observation, chunk)
+        if isinstance(verification, InstantVariantFailure):
+            failures.append(f"V-N2: {verification.value}")
+        if failures:
+            skipped.append(f"{label} not written -- {failures}")
+            return None, None
+        if stored_document is None:
+            documents.add(document)
+        if stored_chunk is None:
+            chunks.add(chunk)
         metric_observations.add(observation)
-        used = f"{concept_pair[0]}:{concept_pair[1]}"
-        previous = concepts_used.get(metric_id)
-        if previous is None:
-            concepts_used[metric_id] = used
-        elif used not in previous.split(" + "):
-            concepts_used[metric_id] = f"{previous} + {used}"
-        return observation
+        _record_concept_used(metric_id, concept_label)
+        return observation, observation
 
     # --- REVENUE: period-kind classified from the fact's own real
     # (start, end) -- ANNUAL routes to "REVENUE" (ReverseDCFAssumptions's
@@ -1174,23 +1249,28 @@ def metric_observations_from_xbrl_facts(
                 observations.append(obs)
 
     # --- NET_DEBT: DERIVED from a complete component representation (S0b-5; N1′ and P0, owner authorization
-    # 2026-10-12, RFC docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md §11) ---
-    # Current evidence: every component fact in this run's responses, by (accession, balance-sheet date). A
-    # component recorded by an earlier run under the same fact id is reused through the replay path. Like every
-    # other observation, a new or reused one is evidence only if it passes P0's eligibility checks below.
-    by_key: dict[tuple[str, str], dict[str, MetricObservation]] = {}
+    # 2026-10-12, RFC docs/METHOD_CHANGE_RFC_NET_DEBT_COMBINED_TOTAL_SCOPE.md §11; N2, owner approval 2026-10-13,
+    # RFC docs/METHOD_CHANGE_RFC_NET_DEBT_N2_COMPONENT_VARIANTS.md §11) ---
+    # Current evidence: every component variant in this run's responses, by (accession, balance-sheet date), each
+    # written now or already stored under its variant id. Within one response, facts are taken in canonical-text
+    # order (RFC §3.5), so the first recorded chunk of a variant does not depend on response order. Like every
+    # other observation, each is evidence only if it passes P0's eligibility checks below.
+    by_key: dict[tuple[str, str], dict[str, dict[str, MetricObservation]]] = {}
     for concept_pair, component_metric_id in DEBT_COMPONENT_METRIC_IDS.items():
-        for fact in _facts_for(concept_pair):
+        def _canonical_order(item: tuple[str, dict], _pair: tuple[str, str] = concept_pair) -> tuple[int, str]:
+            text = _instant_text(_pair, item[0], item[1])
+            return (0, text) if text is not None else (1, "")
+
+        for unit, fact in sorted(_unit_facts_for(concept_pair), key=_canonical_order):
             if fact.get("start") is not None:
                 skipped.append(f"{component_metric_id}: skipped duration fact; balance-sheet items are instants: {fact!r}")
                 continue
-            obs = _make_fact_observation(component_metric_id, concept_pair, fact)
-            if obs is not None:
-                observations.append(obs)
-            elif all(fact.get(k) is not None for k in ("accn", "end", "val")):
-                obs = metric_observations.get(_fact_observation_id(component_metric_id, fact))
-            if obs is not None:
-                by_key.setdefault((fact["accn"], fact["end"]), {})[component_metric_id] = obs
+            written, variant = _ingest_component_instant(component_metric_id, concept_pair, unit, fact)
+            if written is not None:
+                observations.append(written)
+            if variant is not None:
+                by_key.setdefault((fact["accn"], fact["end"]), {}).setdefault(component_metric_id, {})[
+                    variant.observation_id] = variant
     if not by_key:
         skipped.append(f"NET_DEBT: no derivation attempted -- no usable debt or cash instant fact for CIK {cik}")
 
@@ -1206,9 +1286,22 @@ def metric_observations_from_xbrl_facts(
     # Eligibility applies to current and stored observations alike: a FACT of this company and date, with a
     # finite value, bound by `source_id` to the filing document this producer creates for the accession
     # (reference identity; nothing is parsed), and visible at this run; that document must be a visible SEC
-    # filing document. An excluded observation is named with its reason in a skip and is never used. Absence is
-    # never evidence: a component that is not eligible can only prevent a derivation.
+    # filing document. N2: a chunk-bound component must also pass V-N2, by recomputation from its chunk. An
+    # excluded observation is named with its reason in a skip and is never used. Absence is never evidence: a
+    # component that is not eligible can only prevent a derivation.
     stored_components: dict[tuple[str, dt.datetime], tuple[MetricObservation, ...]] = {}
+    verifications: dict[str, Union[VerifiedInstantVariant, InstantVariantFailure]] = {}
+
+    def _verification(observation: MetricObservation) -> Union[VerifiedInstantVariant, InstantVariantFailure]:
+        if observation.observation_id not in verifications:
+            verifications[observation.observation_id] = verify_instant_variant(observation, chunks)
+        return verifications[observation.observation_id]
+
+    def _quantity(observation: MetricObservation) -> ReportedQuantity:
+        # Exactness and unit only from a verified chunk; a legacy observation is float-only, unit unrecorded.
+        return observation_quantity(
+            observation, _verification(observation) if observation.source_chunk_id is not None else None,
+        )
 
     def _stored_components_at(metric_id: str, effective_at: dt.datetime) -> tuple[MetricObservation, ...]:
         if (metric_id, effective_at) not in stored_components:
@@ -1243,7 +1336,14 @@ def metric_observations_from_xbrl_facts(
             return "NON_FINITE_VALUE"
         if all(o.observation_id != observation.observation_id for o in _stored_components_at(metric_id, effective_at)):
             return "NOT_VISIBLE_AT_THIS_RUN"  # recorded after this run, or no longer its lineage's current version
+        if observation.source_chunk_id is not None:
+            verification = _verification(observation)
+            if isinstance(verification, InstantVariantFailure):
+                return f"UNVERIFIED_VARIANT_PROVENANCE:{verification.value}"
         return None
+
+    def _quantity_text(quantity: ReportedQuantity) -> Any:
+        return exact_decimal_text(quantity.exact) if quantity.exact is not None else quantity.value
 
     cash_only: list[tuple[str, str]] = []
     derived_formulas: list[str] = []
@@ -1272,8 +1372,8 @@ def metric_observations_from_xbrl_facts(
         # Every observation this key touches: the current responses (new or reused) and the stored components bound
         # to this filing document at this date. Each one is evidence only if it is eligible.
         touched: dict[str, dict[str, MetricObservation]] = {}
-        for metric_id, obs in by_key[key].items():
-            touched.setdefault(metric_id, {})[obs.observation_id] = obs
+        for metric_id, variants in by_key[key].items():
+            touched.setdefault(metric_id, {}).update(variants)
         for metric_id in sorted(COMPONENT_METRIC_IDS):
             for stored in _stored_components_at(metric_id, effective_at):
                 if stored.source_id == filing_document_id:
@@ -1298,27 +1398,42 @@ def metric_observations_from_xbrl_facts(
             if existing is not None:
                 _refuse("no debt concept in the evidence set")
             continue
-        # S0b-5's within-run inconsistent-duplicate refusal is unchanged: the current response contradicts a stored
-        # fact of the same id, whether or not that stored fact is eligible.
-        inconsistent = sorted(m for m, obs in by_key[key].items() if obs.observation_id in inconsistent_ids)
-        if inconsistent:
+        # N2 (RFC §3.9, §3.12-§3.13): every pair of eligible claims of each component is compared exactly, under the
+        # unit matrix. A difference, incomparable units or an exact comparison that cannot be established refuses
+        # the date: no value is chosen, and no unit is converted or preferred.
+        claims = {m: [_quantity(o) for o in observed.values()] for m, observed in evidence.items()}
+        different, not_comparable, unestablished = compare_component_claims(claims)
+        if different:
             _refuse(
-                f"inconsistent duplicate component(s) {inconsistent}; the filing's debt and cash relationships cannot "
-                "be established, so no net debt is derived"
-            )
-            continue
-        multiple = sorted(m for m, observed in evidence.items() if len({o.reported_value for o in observed.values()}) > 1)
-        if multiple:
-            _refuse(
-                f"inconsistent component values {multiple} in the evidence set (current responses plus stored "
+                f"inconsistent component values {list(different)} in the evidence set (current responses plus stored "
                 "components); no value is chosen, so no net debt is derived"
             )
             continue
+        if not_comparable:
+            _refuse(
+                f"COMPONENT_UNITS_DIFFER: {list(not_comparable)} carry values in more than one recorded unit; no unit "
+                "is converted or preferred, so no net debt is derived"
+            )
+            continue
+        if unestablished:
+            _refuse(
+                f"EXACT_COMPARISON_UNESTABLISHED: {list(unestablished)} hold an exact claim and a float-only claim that "
+                "agree only as floats; no value is chosen, so no net debt is derived"
+            )
+            continue
+        recorded_units = sorted({q.unit for quantities in claims.values() for q in quantities if q.unit is not None})
+        if len(recorded_units) > 1:
+            _refuse(
+                f"MIXED_UNITS: the filing's components at this date carry recorded units {recorded_units}; no unit is "
+                "converted or preferred, so no net debt is derived"
+            )
+            continue
         debt_reported = sorted(m for m in evidence if m not in _CASH_PRIORITY)
+        # Citation stays the lowest observation id; the assessment uses what is known exactly about each component.
         chosen = {m: sorted(observed.values(), key=lambda o: o.observation_id)[0] for m, observed in evidence.items()}
-        assessment = assess_component_values({m: o.reported_value for m, o in chosen.items()})
-        totals = dict(assessment.complete)
-        checks = list(assessment.cross_checks)
+        assessment = assess_component_quantities({m: component_quantity(claims[m]) for m in chosen})
+        totals = {name: _quantity_text(total) for name, total in assessment.complete}
+        checks = [(label, result.value) for label, result in assessment.findings]
         if assessment.outcome in (
             RepresentationOutcome.NO_DEBT_COMPONENT, RepresentationOutcome.NO_COMPLETE_REPRESENTATION,
         ):
@@ -1343,6 +1458,12 @@ def metric_observations_from_xbrl_facts(
                 "established, so no net debt is derived"
             )
             continue
+        if assessment.outcome in (RepresentationOutcome.MIXED_UNITS, RepresentationOutcome.EXACT_AGREEMENT_UNESTABLISHED):
+            _refuse(
+                f"{assessment.outcome.value}: representations {totals} / cross-checks {checks}; agreement cannot be "
+                "established exactly, so no net debt is derived"
+            )
+            continue
         basis = assessment.basis
         cash_obs = chosen[assessment.cash_metric]
         debt_obs = [chosen[m] for m in assessment.basis_members]
@@ -1365,12 +1486,13 @@ def metric_observations_from_xbrl_facts(
             f"{assessment.cash_metric.lower()} [{basis}]"
         )
         agreeing = [name for name, _total in assessment.complete if name not in (basis, R1_COMBINED_TOTAL)]
+        cross = [label for label, _result in assessment.findings if label == LONG_TERM_DEBT_CROSS_CHECK_LABEL]
         formula = (
             base_formula
             + (f"; agrees with {', '.join(agreeing)}" if agreeing else "")
             + (f"; same-filing consistency check passed: {R1_COMBINED_TOTAL} agrees (not corroboration)"
                if R1_COMBINED_TOTAL in totals else "")
-            + (f"; cross-check passed: {'; '.join(c for c, _ in checks)}" if checks else "")
+            + (f"; cross-check passed: {'; '.join(cross)}" if cross else "")
         )
         # DERIVED, not FACT: per docs/ENGINE_SPEC.md §3.2, a deterministic,
         # reproducible "Calculation" over Fact inputs is its own category,

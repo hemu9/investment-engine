@@ -48,6 +48,7 @@ def new_engine_bundle(*, methodology_version: str = "phase4-methodology-v0", run
         run_id=run_id,
         documents=documents,
         period_identities=period_identities,
+        chunks=chunks,  # net-debt N2: read only, to verify chunk-bound component evidence
     )
     return {
         "documents": documents,

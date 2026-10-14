@@ -649,7 +649,21 @@ This entry covers only that slice. The §10.2 line on `NET_DEBT` representation 
 
 **Status:**
 - The authorization record is on PR #34 (draft, unmerged).
-- Implementation is branch work on a separate draft PR stacked on #34, **not merged**. Neither PR may be merged.
+- The implementation is on draft PR #35 (`data/s0-net-debt-n2-variants-impl`), stacked on #34, **not merged**. Neither PR may be merged.
+- **Comparison** (part O, `diagnostics/s0_net_debt_blockers/n2_implementation_comparison.json`). Production equals the approved reference model (part N, `N/STRONG`):
+  - on every synthetic case of parts J–N;
+  - on all 741 rows of each store type: fresh, legacy as is, and legacy plus one run;
+  - in outcomes, net-debt conditions, values, evidence ids, explanations and stored records.
+- **Against master's production:** statuses, values and net-debt conditions are unchanged.
+  - Fresh stores gain 13 recorded FAITHFUL checks and 28 id renames per layout.
+  - Re-ingested legacy stores gain 28 twin combined-total citations per layout.
+  - Details: `docs/S0_NET_DEBT_N2_IMPLEMENTATION.md` §7.
+- **2,758 tests pass** at `64095e0`.
+- **Repair after the owner's review (2026-10-14):**
+  - Accepted values whose exact digits exceed CPython's integer-string limit (for example `1e-5000`, and `1e200 + 1e-4200`) are now parsed and rendered exactly, in bounded chunks.
+  - Regressions first (`9c567df`), then the repair (`27be586`). The value policy and process-wide settings are unchanged.
+  - **2,775 tests pass.** Part P (`n2_repair_long_exact_amounts.json`) verifies the repair against the mathematical contract with an independent oracle, and reports that the reference model shares the rendering failure. Part O's re-run is byte-identical.
+  - Details: `docs/S0_NET_DEBT_N2_IMPLEMENTATION.md` §8.
 
 This entry covers only that slice. The §10.2 line on `NET_DEBT` representation coverage and disagreement remains accurate for the coverage findings (ND2–ND5), which stay unauthorized. TTM comparison and valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 

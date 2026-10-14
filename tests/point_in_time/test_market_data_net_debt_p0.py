@@ -7,8 +7,10 @@ docs/S0_NET_DEBT_R1_IMPLEMENTATION.md §5).
 - P0: each (filing, date) a run touches is derived from the current evidence plus the eligible components
   already stored for the same company, filing document and date, read under OPERATIONAL_REPLAY_AS_OF at the
   run's own `recorded_at`. An existing derived id is a replay only if it is the same derivation.
-- C09 is a known limitation (N2 deferred): a later differing component value that the producer never stores
-  cannot be recovered.
+- C09 was a known limitation while N2 was deferred. N2 (owner approval 2026-10-13) closes it for values some run
+  received: a later differing value is stored as its own variant (P11, revised). Tests whose premise was the
+  pre-N2 instant id (one shared id per concept, filing and date, its replay path and its same-id "inconsistent
+  duplicate" refusal) are revised to N2's variant identity; their eligibility checks are unchanged.
 
 All facts are SYNTHETIC, SEC-response-shaped fixtures for one invented filer. They are not market evidence.
 """
@@ -18,6 +20,8 @@ from __future__ import annotations
 import unittest
 
 from investment_engine.point_in_time.metrics import MetricValueCategory
+from investment_engine.point_in_time.net_debt_variants import instant_variant_key
+from investment_engine.point_in_time.period_identity import fact_observation_id
 from tests.point_in_time.fixtures import make_derived_observation, make_document, make_fact_observation
 from tests.point_in_time.test_market_data_net_debt import ACCN, END, _concepts, _instant, _run, utc
 
@@ -179,15 +183,19 @@ class P0EvidenceSetTests(unittest.TestCase):
         self.assertTrue(any("not a visible SEC filing document" in s and "FILING_DOCUMENT_NOT_SEC" in s
                             for s in result.skipped), result.skipped)
 
-    def test_p11_c09_a_later_inconsistent_value_is_never_stored_and_remains_a_known_limitation(self) -> None:
-        # C09 (N2 deferred and unapproved): the producer refuses the period in the run that sees 750, but never
-        # stores 750. The earlier NET_DEBT therefore stays, and no consumer rule can see the disagreement.
+    def test_p11_c09_a_later_differing_value_is_stored_and_refuses_the_date(self) -> None:
+        # Revised for N2 (owner approval 2026-10-13). Before N2 this pinned C09: the run that saw 750 refused the
+        # period but never stored 750, so no consumer rule could see the disagreement. N2 stores 750 as its own
+        # variant, so C09 is closed for values some run received. The earlier NET_DEBT is left unchanged, and its use
+        # is governed by consumer validation (C1), which now sees both claims.
         _, (stored,), bundle = _run(_concepts(LongTermDebtNoncurrent=700, DebtCurrent=100, CashAndCashEquivalentsAtCarryingValue=200))
         second, net_debt, bundle = _run(_concepts(LongTermDebtNoncurrent=750, DebtCurrent=100, CashAndCashEquivalentsAtCarryingValue=200),
                                         bundle=bundle, recorded_at=utc(2026, 9, 2))
         self.assertEqual(net_debt, [])
-        self.assertTrue(any("inconsistent duplicate component(s)" in s for s in second.skipped), second.skipped)
-        self.assertEqual([o.reported_value for o in _visible(bundle, "LONG_TERM_DEBT_NONCURRENT")], [700.0])
+        self.assertTrue(any("inconsistent component values ['LONG_TERM_DEBT_NONCURRENT']" in s for s in second.skipped),
+                        second.skipped)
+        self.assertTrue(any(f"stored {NET_DEBT_ID!r} is not reproduced" in s for s in second.skipped), second.skipped)
+        self.assertEqual(sorted(o.reported_value for o in _visible(bundle, "LONG_TERM_DEBT_NONCURRENT")), [700.0, 750.0])
         (still,) = _visible(bundle, "NET_DEBT")
         self.assertIs(still, stored)
 
@@ -209,7 +217,12 @@ class P0EvidenceSetTests(unittest.TestCase):
 # expected failures (271b067); they pass with it.
 # ---------------------------------------------------------------------------------------------------------------
 
+# The pre-N2 instant id of DebtCurrent at this filing and date: one id per concept, filing and date, whatever the
+# value. N2 never writes it; a store may still hold it (a legacy record).
 DEBT_CURRENT_FACT_ID = f"XBRL-8888-DEBT_CURRENT-{ACCN}-INSTANT-{END}"
+# N2's variant id of DebtCurrent 100 USD at this filing and date.
+DEBT_CURRENT_100_VARIANT_ID = fact_observation_id(8888, "DEBT_CURRENT", instant_variant_key(
+    taxonomy="us-gaap", concept="DebtCurrent", unit="USD", end=END, accn=ACCN, val_token="100"))
 OTHER_FILING_DOCUMENT_ID = "SEC-XBRL-FILING-0008888-26-000099"
 
 
@@ -253,7 +266,8 @@ class ReviewGap1EligibilityTests(unittest.TestCase):
                                       recorded_at=utc(2026, 9, 2))
         self.assertEqual(net_debt, [])
         self.assertEqual(_visible(bundle, "NET_DEBT"), ())
-        self.assertTrue(any(DEBT_CURRENT_FACT_ID in s and "NOT_VISIBLE_AT_THIS_RUN" in s for s in late.skipped), late.skipped)
+        self.assertTrue(any(DEBT_CURRENT_100_VARIANT_ID in s and "NOT_VISIBLE_AT_THIS_RUN" in s for s in late.skipped),
+                        late.skipped)
         self.assertTrue(any("no complete debt representation" in s for s in late.skipped), late.skipped)
 
     def test_g1_a_boundary_a_record_at_exactly_the_runs_recorded_at_is_visible(self) -> None:
@@ -268,7 +282,7 @@ class ReviewGap1EligibilityTests(unittest.TestCase):
         _, (net_debt,), bundle = _run(_concepts(DebtCurrent=100, LongTermDebtNoncurrent=700), bundle=bundle,
                                       recorded_at=utc(2026, 9, 2))
         self.assertEqual(net_debt.reported_value, 600.0)
-        self.assertIn(DEBT_CURRENT_FACT_ID, net_debt.derivation.input_observation_ids)
+        self.assertIn(DEBT_CURRENT_100_VARIANT_ID, net_debt.derivation.input_observation_ids)
 
     def test_g1_b_current_components_on_a_non_sec_filing_document_derive_nothing(self) -> None:
         # A pre-existing PRESS_RELEASE document under the expected filing-document id; every R2 component is
@@ -299,15 +313,17 @@ class ReviewGap1EligibilityTests(unittest.TestCase):
         self.assertTrue(any("FILING_DOCUMENT_NOT_VISIBLE_AT_THIS_RUN" in s for s in result.skipped), result.skipped)
 
     def test_g1_c_non_finite_current_components_are_excluded(self) -> None:
+        # Revised for N2-B (owner approval 2026-10-13): stage 1's value rule now covers these instants, so a
+        # non-finite value is refused with a typed skip and never written. Before N2 it was stored and excluded here.
         for value in (float("inf"), float("-inf"), float("nan")):
             with self.subTest(value=value):
                 result, net_debt, bundle = _run(_concepts(LongTermDebtNoncurrent=value, DebtCurrent=100,
                                                           CashAndCashEquivalentsAtCarryingValue=200))
                 self.assertEqual(net_debt, [])
                 self.assertEqual(_visible(bundle, "NET_DEBT"), ())
-                self.assertTrue(any("NON_FINITE_VALUE" in s for s in result.skipped), result.skipped)
+                self.assertTrue(any("refused (NON_FINITE_VALUE)" in s for s in result.skipped), result.skipped)
                 self.assertTrue(any("no complete debt representation" in s for s in result.skipped), result.skipped)
-                self.assertEqual(len(_visible(bundle, "LONG_TERM_DEBT_NONCURRENT")), 1)  # still ingested, as before
+                self.assertEqual(_visible(bundle, "LONG_TERM_DEBT_NONCURRENT"), ())  # never written
 
     def test_g1_c_a_non_finite_stored_component_of_the_filing_is_named_with_its_reason(self) -> None:
         from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
@@ -323,19 +339,28 @@ class ReviewGap1EligibilityTests(unittest.TestCase):
         self.assertTrue(any("DC-NAN (DEBT_CURRENT: NON_FINITE_VALUE)" in s for s in result.skipped), result.skipped)
 
     def test_g1_control_an_inconsistent_duplicate_still_blocks_when_the_stored_fact_is_not_eligible(self) -> None:
-        # S0b-5's within-run refusal is unchanged: the 09-02 response's DebtCurrent (150) contradicts the stored fact
-        # of the same id (100, recorded 09-03). That stored fact is not visible at 09-02, but the contradiction still
-        # blocks the date although R3 is complete in the current response.
+        # Revised for N2 (owner approval 2026-10-13). Before N2 the 09-02 response's DebtCurrent (150) and the fact
+        # recorded on 09-03 (100) shared one id, a same-id "inconsistent duplicate" that blocked the date. Under N2
+        # they are two variants. The 09-02 run stores 150 as its own claim; the 100 recorded later is not visible to
+        # it and is never its evidence. The date is still refused: with 150, R2 (850) and R3 (800) disagree. A run
+        # after both were recorded sees both claims and refuses them as inconsistent component values.
         _, _, bundle = _run(_concepts(CashAndCashEquivalentsAtCarryingValue=200), recorded_at=utc(2026, 9, 1))
         _run(_concepts(DebtCurrent=100), bundle=bundle, recorded_at=utc(2026, 9, 3))
-        late, net_debt, _ = _run(_concepts(DebtCurrent=150, LongTermDebtNoncurrent=700, LongTermDebtCurrent=60,
-                                           ShortTermBorrowings=40), bundle=bundle, recorded_at=utc(2026, 9, 2))
+        late, net_debt, bundle = _run(_concepts(DebtCurrent=150, LongTermDebtNoncurrent=700, LongTermDebtCurrent=60,
+                                                ShortTermBorrowings=40), bundle=bundle, recorded_at=utc(2026, 9, 2))
         self.assertEqual(net_debt, [])
-        self.assertTrue(any("inconsistent duplicate component(s) ['DEBT_CURRENT']" in s for s in late.skipped), late.skipped)
+        self.assertTrue(any("conflicting debt representations" in s for s in late.skipped), late.skipped)
+        self.assertEqual(sorted(o.reported_value for o in _visible(bundle, "DEBT_CURRENT")), [100.0, 150.0])
+        after, net_debt, _ = _run(_concepts(DebtCurrent=150), bundle=bundle, recorded_at=utc(2026, 9, 4))
+        self.assertEqual(net_debt, [])
+        self.assertTrue(any("inconsistent component values ['DEBT_CURRENT']" in s for s in after.skipped), after.skipped)
 
     def test_g1_d_each_check_applies_to_an_observation_reused_through_the_replay_path(self) -> None:
-        # An observation already stored under the producer's own fact id is reused when the current response repeats
-        # the fact with the same value. It is evidence only if it passes the same checks as any stored component.
+        # Revised for N2 (owner approval 2026-10-13). Before N2 an observation stored under the producer's own
+        # (pre-N2) fact id was reused through a replay path whenever the current response repeated the fact. N2
+        # writes the current fact as its own variant and has no such path, so a record under the old id is evidence
+        # only through the stored-components read (this company, filing document and date) and only if eligible.
+        # None of these defective records is evidence, and the current variants derive the date.
         from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
 
         def stored_under_the_producer_id(*, company=COMPANY, source_id=FILING_DOCUMENT_ID, end=utc(2025, 12, 31)):
@@ -370,11 +395,27 @@ class ReviewGap1EligibilityTests(unittest.TestCase):
                 _sec_document(bundle)
                 _sec_document(bundle, OTHER_FILING_DOCUMENT_ID)
                 add(bundle)
-                result, net_debt, bundle = _run(_concepts(DebtCurrent=100, LongTermDebtNoncurrent=700,
-                                                          CashAndCashEquivalentsAtCarryingValue=200),
-                                                bundle=bundle, recorded_at=utc(2026, 9, 2))
-                self.assertEqual(net_debt, [])
-                self.assertTrue(any(DEBT_CURRENT_FACT_ID in s and reason in s for s in result.skipped), result.skipped)
+                result, (net_debt,), bundle = _run(_concepts(DebtCurrent=100, LongTermDebtNoncurrent=700,
+                                                             CashAndCashEquivalentsAtCarryingValue=200),
+                                                   bundle=bundle, recorded_at=utc(2026, 9, 2))
+                self.assertEqual(net_debt.reported_value, 600.0)
+                self.assertIn(DEBT_CURRENT_100_VARIANT_ID, net_debt.derivation.input_observation_ids)
+                self.assertNotIn(DEBT_CURRENT_FACT_ID, net_debt.derivation.input_observation_ids)
+
+    def test_g1_d_a_pre_n2_record_of_the_filing_that_differs_refuses_the_date(self) -> None:
+        # N2: an eligible record under the pre-N2 id (unit unrecorded, float only) is still evidence, compared with
+        # the current variant under today's float comparison.
+        from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
+        bundle = new_engine_bundle()
+        _sec_document(bundle)
+        bundle["metric_observations"].add(make_fact_observation(
+            DEBT_CURRENT_FACT_ID, "DEBT_CURRENT", COMPANY, 150.0, effective_at=utc(2025, 12, 31),
+            publicly_available_at=utc(2026, 2, 20, 21), ingested_at=utc(2026, 9, 1), recorded_at=utc(2026, 9, 1),
+            source_id=FILING_DOCUMENT_ID))
+        result, net_debt, _ = _run(_concepts(DebtCurrent=100, LongTermDebtNoncurrent=700, CashAndCashEquivalentsAtCarryingValue=200),
+                                   bundle=bundle, recorded_at=utc(2026, 9, 2))
+        self.assertEqual(net_debt, [])
+        self.assertTrue(any("inconsistent component values ['DEBT_CURRENT']" in s for s in result.skipped), result.skipped)
 
     def test_g1_d_control_a_reused_observation_that_passes_every_check_is_evidence(self) -> None:
         from tests.point_in_time.test_market_data_net_debt import new_engine_bundle
