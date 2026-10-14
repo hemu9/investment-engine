@@ -10,7 +10,9 @@
 - **N2-F:** legacy compatibility, and unchanged NET_DEBT ids. **A2b is accepted as an explicit remaining limitation.**
 - **Also authorized:** the reverse DCF's read-only access to chunks, and the orchestration wiring this needs.
 
-**Branch.** `data/s0-net-debt-n2-variants-impl`, stacked on #34 at `51b2481`, with a separate draft PR (#35). **Neither PR may be merged.**
+**Branch (historical).** `data/s0-net-debt-n2-variants-impl`, stacked on #34 at `51b2481`, with a separate draft PR (#35). Neither PR could be merged until the owner's authorization of 2026-10-14.
+
+**Current status: MERGED 2026-10-14 UTC.** #34 merged as `f92f09e` and #35 (head `84a22f7`) as `a665e85`. Master's tree equals the tested tree `3016bfb`. See §9.
 
 **Not authorized:**
 - N2-ALT-4, N2-ALT-6, optional schemas (N2-ALT-5), or any new persisted type or field;
@@ -333,3 +335,28 @@ Part O records **87 synthetic cases** (J 12, K 22, L 19, M 23, N 11), 267 steps 
 - Draft PRs #34 and #35. **Neither may be merged.**
 - No migration, optional schema, methodology expansion or gate advancement.
 - Q2–Q6 and the remaining Q7 decisions stay open. TTM comparison and valuation stay disabled, outputs stay `SHADOW_ONLY`, and the S0 gate is not passed.
+
+## 9. Merge record (appended 2026-10-14)
+
+The owner reviewed the repair (2,775 tests pass independently; part P passes every control), kept the test that temporarily lowers the integer-string limit and restores it, and authorized merging #34 and #35, in that order, at pinned heads. Each step ran as a separate action with its own permission prompt.
+
+| Item | Value |
+|---|---|
+| Master before | `0338f5c64bfcfb72ffd81a4baa42f08a0d7a8018` |
+| #34 head (authorization record) | `51b24811c31c3e69dd6ca9976ec16864c2739487` → merge commit `f92f09e5bf1552b2eac890a0b8ea3eab4be6704a`, 2026-10-14T20:10:26Z |
+| #35 head (implementation and repair), retargeted to `master` | `84a22f75f4de09cd406a08b4ecd6643c46afb7ba` → merge commit `a665e85f1610b1abd6999c6089d8ff3d21d77221`, 2026-10-14T20:10:54Z |
+| Tested tree | `3016bfbc13df10955cc3da920b6697158710e38e` |
+
+**Checks before acting:** the live pins, bases and mergeability matched; merge commits were allowed, and branch deletion on merge was off.
+
+**Checks after:**
+- #35's head was unchanged after #34's merge.
+- The prospective merge tree equalled the tested tree before #35 was merged, and `master` at `a665e85` has exactly that tree.
+- **2,775 tests pass** on it.
+- Both branches and every original commit are preserved. There was no squash, rebase, force-push or direct push.
+
+**Reproducibility clarification (part P).** The owner's rerun of part P produced identical results and controls. Its bytes differed solely at `/code/repaired/head`, which changed from `27be5866efccc981e421ebc3d37d3a78178b9a60` to `84a22f75f4de09cd406a08b4ecd6643c46afb7ba`: that field records the checkout the verification ran from. Literal byte reproduction therefore depends on the recorded checkout metadata. The frozen output (`n2_repair_long_exact_amounts.json`) is preserved unchanged.
+
+**Retained limitations:** those in §7.5 and §8.6, including A2b and the inherited canonical-text growth. Legacy stores remain unmigrated; optional schemas and citation collapsing remain unauthorized.
+
+No further implementation or methodology change is authorized. Q2–Q6 and the remaining Q7 decisions stay open, v2.5 stays inactive, TTM comparison and valuation stay disabled, outputs remain `SHADOW_ONLY`, the other stage gates remain, and the S0 gate is not passed.
