@@ -10,7 +10,7 @@
 - **N2-F:** legacy compatibility, and unchanged NET_DEBT ids. **A2b is accepted as an explicit remaining limitation.**
 - **Also authorized:** the reverse DCF's read-only access to chunks, and the orchestration wiring this needs.
 
-**Branch.** `data/s0-net-debt-n2-variants-impl`, stacked on #34 at `51b2481`, with a separate draft PR. **Neither PR may be merged.**
+**Branch.** `data/s0-net-debt-n2-variants-impl`, stacked on #34 at `51b2481`, with a separate draft PR (#35). **Neither PR may be merged.**
 
 **Not authorized:**
 - N2-ALT-4, N2-ALT-6, optional schemas (N2-ALT-5), or any new persisted type or field;
@@ -130,4 +130,89 @@ New test modules:
 
 ## 7. Results (appended after implementation)
 
-Pending.
+### 7.1 What changed
+
+| Commit | Content |
+|---|---|
+| `4e54b75` | This note, before any code (§1–§6) |
+| `63aa58f` | Implementation and tests |
+| (this commit) | Part O comparison (`diagnostics/s0_net_debt_blockers/n2_implementation_comparison.py` → `.json`) and these results |
+
+- **`point_in_time/net_debt_variants.py` (new, pure):** the trusted instant format with its strict parser (R2), V-N2 (R3), N2-D, reported quantities with exact rational arithmetic, the comparison matrix with the R4 correction (and R7), the exact component assessment, binary64 conversion, `exact_decimal_text` and the recorded fidelity check.
+- **`point_in_time/net_debt_components.py`:** the concept map (moved unchanged; `market_data.DEBT_COMPONENT_METRIC_IDS` is the same object), the cross-check label, and two outcomes of the exact assessment.
+- **Producer (`market_data.py`):** variant ingestion (`_ingest_component_instant`) and P0's V-N2 eligibility and exact checks. The pre-N2 instant id, its replay path and the same-id duplicate refusal are removed (R5). NET_DEBT ids, formula text and float arithmetic are unchanged.
+- **Reverse DCF (`reverse_dcf.py`):** read-only `chunks` on the engine and the view; C1, the guard and the resolver as one native implementation; N2-ALT-8 with recorded checks; six new insufficiency reasons, none of them conflicts.
+- **Wiring:** the two engine fixtures pass the chunk store. No source module constructs the engine, and the orchestration already passes the chunk store to the producer.
+- **No new persisted type or field.** The stored evaluation records checks in its existing notes.
+
+### 7.2 Tests
+
+`PYTHONPATH=src:. .venv/bin/python -m unittest discover -s tests -t .`: **2,758 tests pass** (2,678 before).
+- **New (80):**
+  - `tests/point_in_time/test_net_debt_variants.py` (23): identity, the strict parser, each V-N2 reason, availability, exact arithmetic under ambient precisions 5, 28 and 200, every cell of the matrix, the exact assessment (equal to the float assessment on 3,000 random float-only inputs), binary64, fidelity results and their recorded text;
+  - `tests/point_in_time/test_net_debt_n2_producer.py` (23): within-response and cross-run variants, spelling replay in either response order, float-colliding decimals, the value rule, malformed evidence, producer self-verification, a staged-write failure and its re-run, availability (attributed, uncertain, partial ingestion), P0's exact and unit checks, and legacy stores (X5, X6, A2, A2b);
+  - `tests/expectations/test_net_debt_n2_consumer.py` (33): C1's findings, fail-closed without chunks, the guard matrix with cash policy A, candidate resolution (U7–U9, X8, L2, L3, L3c, L3o, L5, L5b), N2-ALT-8's independence from ingestion and id order, F1–F10, N6–N8 read back from the stored evaluation, availability boundaries and backfill with immutable earlier evaluations, invalid values (R7), out-of-scope producers, overrides and a legacy-only store;
+  - `test_market_data_net_debt_p0.py`: one added case, a differing pre-N2 record of the filing refusing the date.
+- **Revised, only where the approved change requires:**
+  - `test_market_data_net_debt.py`: fixtures carry SEC `filed` dates (N2-D); two within-response duplicate tests now expect two stored variants and "inconsistent component values".
+  - `test_market_data_net_debt_p0.py`: P11 (C09 now closed for received values); g1_a (variant ids); g1_c (non-finite values refused, never written); g1_control and g1_d (their premise, the pre-N2 shared id and replay path, no longer exists).
+  - `test_period_identity.py`: a string instant value is now refused (N2-B), where it was coerced.
+
+### 7.3 Comparison with the approved reference behaviour (part O)
+
+**Method.** Step 1 ran in a clean worktree of `51b2481` (src identical to master `0338f5c`). It exported part N's model `N/STRONG`, which is the approved reference, and master's production. Step 2 ran production on this branch. Both steps reproduce byte for byte.
+
+**Controls (all pass):**
+- **O1:** the pinned diagnostics are the approval commit's.
+- **O2:** the export came from a clean worktree of that commit; its inputs are hash-verified.
+- **O3:** synthetic steps pinned to master's producer or to Revision 1 build identical stores on both sides.
+- **O4:** the legacy stores are identical on both sides.
+- **O5:** the comparison is not vacuous. Three deliberate in-memory perturbations of production were detected (a changed recorded policy name: 11 steps; a changed chunk locator: 43 steps; the R4 correction undone: exactly F10, F10b and F11), and the unperturbed run differs nowhere.
+
+**Synthetic cases:** parts J (12 cases), K (22), L (19), M (23) and N (11): 267 steps, including 104 evaluations.
+- 0 differences in outcomes, net-debt conditions, values, evidence ids, explanations, operational reads or stores.
+- 0 immutability violations.
+
+**Real data:** #24 DEVELOPMENT evidence, 741 rows per store type.
+
+| Store type | Production vs reference | Status counts (CONFLICTING / INSUFFICIENT / SOLVED) | Recorded checks |
+|---|---|---|---|
+| Fresh (each of 3 layouts) | 0 differences; stores identical | 19 / 220 / 8 | 13 rows, 13 checks, all FAITHFUL |
+| Legacy as is | 0 differences; stores identical | 22 / 217 / 8; 33 / 206 / 8; 22 / 217 / 8 | none |
+| Legacy plus one N2 run | 0 differences; stores identical | as legacy | none (re-ingested derivations cite legacy inputs) |
+
+Outcomes, net-debt conditions, selected values, evidence ids and explanations were compared separately; each has 0 differences. The usable set is MCD's 8 rows in every store type.
+
+**Before and after (production against master's production, same inputs):**
+- **Statuses, values and net-debt conditions:** unchanged in every store type.
+- **Fresh stores, per layout:** 41 rows change, in two ways only.
+  - 13 rows (MCD 8, WMT 5) gain the recorded check, and nothing else changes.
+  - 28 rows (UNH 14, WMT 14) cite the same evidence under variant ids instead of pre-N2 ids. The id-free evidence descriptors and explanations are otherwise identical.
+- **Legacy stores as is:** no change.
+- **Legacy stores plus one run:** 28 rows per layout (UNH 14, WMT 14) also cite the variant twin of the same filing's combined total (twin citations). Collapsing them is not authorized.
+
+### 7.4 Readings confirmed by the comparison
+
+R2 (strict parsing), R4 (producer self-verification) and R7 (non-numeric claims) are stricter than the reference transcriptions only for evidence the producer never writes. No difference arose on any synthetic case or real-data row.
+
+### 7.5 Remaining limitations
+
+- **A2b** (accepted): legacy unit-unrecorded evidence cannot be checked against a claim in another recorded unit. N2-ALT-6 is not authorized.
+- **Valuation arithmetic stays float.**
+  - Correct rounding can still lose an amount; F7 is disclosed as `FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO`.
+  - Re-ingested legacy derivations are never checked.
+- **History dependence remains.** Stored stale derivations keep refusal reasons history-dependent, and the first recorded chunk of a variant stays.
+- **Backfill.** A later-retrieved, filing-attributed variant changes research re-evaluations of earlier dates. Stored evaluations are unchanged, and the reverse DCF has no operational-replay evaluation (approved scope).
+- **Availability.** Its precision and earliest bound are not recorded (no envelope field), and evidence of absence is impossible.
+- **Writes are staged, not atomic.** A failure part-way can leave an orphan document or chunk; it is never a claim.
+- **The CIK segment of an id is not verifiable.**
+- **No value that no run received can be recovered.**
+- **Twin citations** in re-ingested legacy stores (above).
+- **One 13-issuer DEVELOPMENT sample.**
+- **Observation, not changed (stage 1's approved value rule, also on master):** a numeric token's canonical decimal is written in plain notation, so its length grows with the exponent. For example, `1e-100000` (float 0.0) is accepted and its canonical decimal has 100,002 characters. Changing the rule is outside this authorization.
+
+### 7.6 Status
+
+- Draft PR #35, stacked on #34. **Neither PR may be merged.**
+- No `ENGINE_SPEC.md` change, and v2.5 is not activated.
+- Q2–Q6 and the remaining Q7 decisions stay open. TTM comparison and valuation stay disabled, outputs stay `SHADOW_ONLY`, the other stage gates remain, and the S0 gate is not passed.

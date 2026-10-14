@@ -649,7 +649,16 @@ This entry covers only that slice. The §10.2 line on `NET_DEBT` representation 
 
 **Status:**
 - The authorization record is on PR #34 (draft, unmerged).
-- Implementation is branch work on a separate draft PR stacked on #34, **not merged**. Neither PR may be merged.
+- The implementation is on draft PR #35 (`data/s0-net-debt-n2-variants-impl`), stacked on #34, **not merged**. Neither PR may be merged.
+- **Comparison** (part O, `diagnostics/s0_net_debt_blockers/n2_implementation_comparison.json`). Production equals the approved reference model (part N, `N/STRONG`):
+  - on every synthetic case of parts J–N;
+  - on all 741 rows of each store type: fresh, legacy as is, and legacy plus one run;
+  - in outcomes, net-debt conditions, values, evidence ids, explanations and stored records.
+- **Against master's production:** statuses, values and net-debt conditions are unchanged.
+  - Fresh stores gain 13 recorded FAITHFUL checks and 28 id renames per layout.
+  - Re-ingested legacy stores gain 28 twin combined-total citations per layout.
+  - Details: `docs/S0_NET_DEBT_N2_IMPLEMENTATION.md` §7.
+- **2,758 tests pass.**
 
 This entry covers only that slice. The §10.2 line on `NET_DEBT` representation coverage and disagreement remains accurate for the coverage findings (ND2–ND5), which stay unauthorized. TTM comparison and valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 
