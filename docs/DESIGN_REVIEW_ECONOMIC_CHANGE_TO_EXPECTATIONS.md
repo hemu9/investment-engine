@@ -748,3 +748,29 @@ Nothing here is proposed for implementation now.
 This review was produced by reading documents and code, running the existing test suite once, and running one scratch computation of the production reverse DCF on synthetic inputs, outside the repository.
 
 It did not edit `ENGINE_SPEC.md`, production code, tests, schemas, historical records or frozen evaluation artifacts. It did not read held-out VALIDATION or reserve evidence. It did not merge, migrate, promote an influence state, change a gate, or reopen S0 or N2. TTM restrictions, `SHADOW_ONLY` status and every unresolved decision remain in force.
+
+---
+
+## 15. Owner response (2026-10-14): disposition of OD-1 to OD-3
+
+Recorded as given. Sections 0–14 above are preserved unchanged, with their evidence. OD-4 to OD-10 and every existing open decision (Q2–Q6 and the remaining Q7 items) remain pending.
+
+**OD-1 — accepted as the working diagnosis, with these qualifications:**
+- Issuer-reported changes can be economic changes. The missing capability is an operational path from *broader* economic developments to candidate beneficiaries and financial consequences.
+- The default universe is thesis-covered companies, but callers can supply other companies. The review's findings describe a narrow default, not an absolute inability to evaluate uncovered companies.
+- Reverse-DCF calculations are callable. A numerical solve must be distinguished from a demonstrated, basis-consistent comparison against actual market expectations.
+- A missing artifact does not by itself establish that a new persisted schema is necessary.
+
+**OD-2 — authorized: Slice 0's protocol design and preregistration, documentation only.** The exercise is not to be executed yet.
+- Permitted case pool: existing DEVELOPMENT material and this review's synthetic Examples A–C.
+- The set must include an unmodeled economic development with initially unknown beneficiaries; a plausible second-order beneficiary; increased activity without durable shareholder value; a genuine improvement already priced in; and insufficient or contradictory evidence.
+- Cases must not be only successful or easily quantified ones. Unavailable source packets and replacement rules are identified in advance.
+- No new data collection, held-out evidence or corpus expansion is authorized.
+- Delivered as `docs/SLICE0_CHANGE_TO_CONSEQUENCE_DOSSIER_PROTOCOL.md`. Its case pool excludes the Live Discovery 001 nominations that §11 above had named, because that material is not DEVELOPMENT-exposed and its corpus is not committed.
+
+**OD-3 — implied-versus-underwritten comparisons are refused in this exercise whenever the accounting basis or comparability requirements are unresolved.**
+- "Basis unknown" may describe missing information. It must not serve as a completed comparison or support a mispricing conclusion.
+- Existing conditional numerical solves may be recorded separately as diagnostics, with explicit assumptions and limitations.
+- Synthetic prices must never be represented as observed market prices.
+- No growth-only workaround may bypass the refusal.
+- This is a conservative restriction for this exercise only. It does not resolve K-5, adopt the Q4 recommendation globally, or amend the approved v2.5 text.
