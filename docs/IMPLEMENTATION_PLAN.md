@@ -647,9 +647,16 @@ This entry covers only that slice. The §10.2 line on `NET_DEBT` representation 
 - Migrating or re-fetching legacy stores, and collapsing duplicate citations.
 - Debt-definition changes, any `ENGINE_SPEC.md` change, and activating v2.5.
 
-**Status:**
-- The authorization record is on PR #34 (draft, unmerged).
-- The implementation is on draft PR #35 (`data/s0-net-debt-n2-variants-impl`), stacked on #34, **not merged**. Neither PR may be merged.
+**Status: MERGED 2026-10-14 UTC** (owner-authorized at pinned heads, after an independent review and a repair):
+- **PR #34** (authorization record), head `51b2481`, merged as `f92f09e` at 2026-10-14T20:10:26Z (merge commit; parents `0338f5c`, `51b2481`).
+- **PR #35** (implementation and repair), head `84a22f7`, retargeted to `master` and merged as `a665e85` at 2026-10-14T20:10:54Z (merge commit; parents `f92f09e`, `84a22f7`).
+- **Tree verification:** `master` at `a665e85` has tree `3016bfb`, exactly the tested tree; the prospective merge tree was checked before merging. **2,775 tests pass** on it. Both branches and every original commit are preserved.
+- **Remaining limitations:** A2b; float valuation arithmetic (correct rounding can still yield zero, which is disclosed); history dependence of stored derivations; research backfill; unrecorded availability precision; staged, non-atomic writes; the unverifiable CIK segment; values never received; twin citations in re-ingested legacy stores; inherited canonical-text growth with a token's exponent; one 13-issuer DEVELOPMENT sample. Legacy stores stay unmigrated; optional schemas and citation collapsing stay unauthorized.
+- No further implementation or methodology change is authorized.
+
+Earlier status, kept for history:
+- The authorization record was on PR #34 (draft, unmerged).
+- The implementation was on draft PR #35 (`data/s0-net-debt-n2-variants-impl`), stacked on #34, **not merged**; neither PR could be merged until the owner's authorization of 2026-10-14.
 - **Comparison** (part O, `diagnostics/s0_net_debt_blockers/n2_implementation_comparison.json`). Production equals the approved reference model (part N, `N/STRONG`):
   - on every synthetic case of parts J–N;
   - on all 741 rows of each store type: fresh, legacy as is, and legacy plus one run;
