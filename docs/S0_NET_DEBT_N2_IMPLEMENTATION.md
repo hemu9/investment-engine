@@ -169,7 +169,7 @@ New test modules:
 - **O4:** the legacy stores are identical on both sides.
 - **O5:** the comparison is not vacuous. Three deliberate in-memory perturbations of production were detected (a changed recorded policy name: 11 steps; a changed chunk locator: 43 steps; the R4 correction undone: exactly F10, F10b and F11), and the unperturbed run differs nowhere.
 
-**Synthetic cases:** parts J (12 cases), K (22), L (19), M (23) and N (11): 267 steps, including 104 evaluations.
+**Synthetic cases:** parts J (12 cases), K (22), L (19), M (23) and N (11), 87 cases in all: 267 steps, including 104 evaluations.
 - 0 differences in outcomes, net-debt conditions, values, evidence ids, explanations, operational reads or stores.
 - 0 immutability violations.
 
@@ -216,3 +216,120 @@ R2 (strict parsing), R4 (producer self-verification) and R7 (non-numeric claims)
 - Draft PR #35, stacked on #34. **Neither PR may be merged.**
 - No `ENGINE_SPEC.md` change, and v2.5 is not activated.
 - Q2–Q6 and the remaining Q7 decisions stay open. TTM comparison and valuation stay disabled, outputs stay `SHADOW_ONLY`, the other stage gates remain, and the S0 gate is not passed.
+
+## 8. Repair after the owner's review (appended 2026-10-14)
+
+**The review.** The owner independently confirmed that the 2,758 tests pass and that part O reproduces byte for byte, then found two failures outside those cases. Both arise on values the approved value rule accepts. #34 and #35 stay draft and unmerged. This is a repair within the existing N2 authorization, and the approved value policy is unchanged.
+
+### 8.1 The failures, reproduced at the pinned head `64095e0`
+
+1. **Case 1:** USD noncurrent `1e-5000`, current `0`, cash `0`.
+   - **Where it fails:** V-N2 (`verify_instant_variant_chunk`) built `Fraction(canonical decimal)` from a 5,002-character string. CPython's integer-string conversion limit (4,300 digits by default) refused it, so ingestion raised.
+   - **Master:** its producer completes the case, with NET_DEBT 0.0 and SOLVED 0.0.
+2. **Case 2:** USD noncurrent `1e200`, current `1e-4200`, cash `0`.
+   - **Producer:** every component verifies, but `exact_decimal_text` rendered the exact representation total with `str(int)` and raised. That total has a 4,401-digit coefficient, although each member fits within the limit. The producer prepares this refusal text for every derivable date, so even a successful derivation raised.
+   - **Consumer:** with the derivation present, it raised the same way through `FidelityCheck.text()` while recording its faithful check.
+
+**Also measured:**
+- **The boundary is exact.** 4,300 fraction digits pass and 4,301 fail. A 4,300-digit sum passes and a 4,301-digit sum fails.
+- **The consumer's own V-N2** fails on a `1e-5000` variant in the same way as the producer's (case 1's cause, on the consumer path).
+- **A wider reach.** At `64095e0` the producer also failed on an ordinary-looking date such as noncurrent 700 plus current `1e-4299`: its total's coefficient has 4,302 digits.
+
+### 8.2 The repair (`27be586`; regressions first in `9c567df`)
+
+- **`exact_decimal_value` (new):** the exact `Fraction` of a decimal in plain notation, as `canonical_decimal` writes it. It is built from chunks of at most 512 digits, below 640, the smallest limit a process can set. V-N2 uses it in place of `Fraction(canonical decimal)`.
+- **`exact_decimal_text`:** renders digits in the same bounded chunks, and finds the powers of 2 and 5 in the denominator by repeated squaring. The notation is unchanged.
+- **Representations** of `ReportedQuantity`, `VerifiedInstantVariant` and `FidelityCheck` stay exact and never reach the limit.
+- **Unchanged:**
+  - the value rule: no exponent or magnitude cutoff;
+  - process-wide settings: the integer-string limit and the `decimal` context are never read for these conversions, and never changed;
+  - the recorded text: byte-identical for every value that rendered before (pinned against the pre-repair formatter on 5,000 ordinary amounts, and by part O's byte-identical re-run);
+  - every other part of the producer and the consumer.
+- **Reading R14:** the 512-digit chunk makes the results independent of the configured limit. A test lowers the limit temporarily to 640, the smallest CPython allows (never raising or disabling it), and restores it.
+
+### 8.3 Tests
+
+`PYTHONPATH=src:. .venv/bin/python -m unittest discover -s tests -t .`: **2,775 tests pass** (2,758 before the repair).
+
+**17 new tests:**
+- **Regressions (15).** Committed first in `9c567df`. 14 were marked as expected failures at `64095e0`, each confirmed to fail on the integer-string limit; the repair removed the markers and all pass. They cover:
+  - both end-to-end producer failures;
+  - consumer resolution with the check read back from the stored evaluation, including a case that isolates the consumer path (no producer run renders the long total);
+  - positive and negative amounts;
+  - values around the limit: 4,299 to 4,302 digits, and the lowest settable limit;
+  - a sum whose coefficient exceeds the limit while its members do not;
+  - a retry after partial ingestion that preserves every stored record (interrupted before NET_DEBT, and before cash);
+  - unchanged process-wide numeric settings, asserted around every new producer and consumer test;
+  - faithful rounding to zero (`1e-5000`, alone and beside a cancelled `1e30` or `1`) distinguished from erroneous cancellation (`1e-300` beside a cancelled `1e30`, UNFAITHFUL).
+  - The fifteenth guards the formatting of ordinary amounts; it passed before the repair and still does.
+- **Added with the repair (2):** a round trip against libmpdec at 1 to 9,000 digits, around 512, 640 and 4,300; and the representations.
+
+### 8.4 Repair diagnostic (part P, appended)
+
+`diagnostics/s0_net_debt_blockers/n2_repair_long_exact_amounts.py` → `n2_repair_long_exact_amounts.json`. Parts A–O and their outputs are unchanged (control P7).
+
+**Four steps:**
+1. The stores the repaired producer writes (this branch).
+2. The failing head (a clean worktree of `64095e0`): its producer from scratch, with the partial store it leaves; and its consumer on the repaired stores.
+3. Master's production and the approved reference model (a clean worktree of `51b2481`, src identical to master `0338f5c`).
+4. Verification on this branch.
+
+The output reproduces byte for byte.
+
+**The approved mathematical contract** is checked with an oracle independent of the repaired code:
+- exact values in libmpdec, which has no integer-string limit, inside a thread-local context with Inexact trapped;
+- correct rounding by Python's `float()` parser;
+- the check line, built from those values.
+
+**Controls (all pass):**
+- **P1:** the failing head reproduces both failures at the reported functions.
+- **P2:** master completes case 1 with NET_DEBT 0.0.
+- **P3:** the repaired production matches the contract on every case.
+- **P4:** the repaired stores are deterministic, and every record the failing head wrote before it stopped equals the repaired producer's record.
+- **P5:** a retry from each crashed partial store completes and preserves every record.
+- **P6:** no process-wide numeric setting changes in any step.
+- **P7:** parts A–O are unchanged.
+
+Two deliberate in-memory perturbations of production were each detected by P3 and wrote nothing: an exact text truncated to 4,300 characters, and a changed recorded policy name.
+
+| Case | Failing head (producer / consumer) | Repaired outcome and recorded check |
+|---|---|---|
+| P01 owner case 1: `1e-5000` | stops / stops | SOLVED 0.0; `exact 1E-5000, stored 0.0, correctly rounded 0.0, FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO (…)` |
+| P02 owner case 2: `1e200 + 1e-4200` | stops / stops | Resolved 1e+200 (the solve is NON_CONVERGENT); the full 4,402-character exact decimal, FAITHFUL |
+| P03 negative tiny: cash `1e-5000` | stops / stops | SOLVED 0.0; `exact -1E-5000 … correctly rounded -0.0, FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO (…)` |
+| P04 negative long: `1e-4200 - 1e200` | completes / stops | Resolved -1e+200; FAITHFUL |
+| P05 `1e-5000` beside a cancelled `1e30` | stops / stops | SOLVED 0.0; FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO (the supplied 0.0 is the correctly rounded value) |
+| P06 control: `1e-300` beside a cancelled `1e30` | completes / completes | INSUFFICIENT; `exact 1E-300, stored 0.0, correctly rounded 1e-300, UNFAITHFUL` (erroneous cancellation) |
+| P07 / P08: 4,300 / 4,301 fraction digits | P07 completes in both; P08 stops in both | SOLVED 0.0; FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO |
+| P09–P12: sums of 4,299–4,302 digits | 4,299 and 4,300 complete; 4,301 and 4,302 stop | Resolved 1e+200; full exact decimals, FAITHFUL |
+| P13: refusal naming the long total | stops / completes | Refused (exact R1 vs R2 disagreement); the refusal names the full 4,402-character total; INSUFFICIENT |
+
+**Retry after partial ingestion,** from the real crashed states of `64095e0`:
+- P02 had written its document, three chunks and three observations;
+- P03 had written its document and two components;
+- P11 and P12 had written their three components.
+
+Each retry completes, and every earlier record is preserved.
+
+**The approved reference model shares the rendering failure.** It is reported here and not modified.
+- **Producer:** part K's refusal text calls `str(Fraction)`. It stops on P01, P02, P05, P07, P08, P11, P12 and P13, already at 4,300 fraction digits, because the denominator 10^4300 has 4,301 digits.
+- **Consumer:** it stops in part M's `fidelity` record (`str(amount)`) on P01, P03, P05, P07 and P08, and in part N's `exact_decimal` on P02, P04, P11 and P12.
+
+The repair is therefore verified against the mathematical contract, not against the reference's output.
+
+**Part O, re-run after the repair:** its output is byte-identical (0 differences; controls O1–O5 pass).
+
+### 8.5 Count correction
+
+Part O records **87 synthetic cases** (J 12, K 22, L 19, M 23, N 11), 267 steps and 104 evaluations. The commit message of `64095e0`, the first description of #35 and my report said 67 cases. A progress message also gave wrong figures (186 evaluations across 327 steps). The PR description is corrected; the commit message is not rewritten.
+
+### 8.6 Limitations (added)
+
+- **Inherited from stage 1, unchanged:** a token's canonical decimal, and so its exact text, grows linearly with its exponent. `1e-100000` gives 100,002 characters and takes about 0.3 s to parse and render here. Memory is the only bound, and no cutoff is authorized.
+- **P13 differs from master by design.** Master's float comparison writes NET_DEBT 1e+200 there, while N2 refuses it: R1 and R2 differ exactly by 1E-4200. This is approved N2 behaviour, as in X1, not an effect of the repair.
+
+### 8.7 Status
+
+- Draft PRs #34 and #35. **Neither may be merged.**
+- No migration, optional schema, methodology expansion or gate advancement.
+- Q2–Q6 and the remaining Q7 decisions stay open. TTM comparison and valuation stay disabled, outputs stay `SHADOW_ONLY`, and the S0 gate is not passed.

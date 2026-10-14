@@ -1,0 +1,2106 @@
+{
+ "cases": {
+  "P01_owner_case_1": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:verification",
+      "net_debt_variants.py:verify_instant_variant",
+      "net_debt_variants.py:verify_instant_variant_chunk",
+      "fractions.py:__new__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "market_data.py:metric_observations_from_xbrl_facts",
+      "market_data.py:_ingest_component_instant",
+      "net_debt_variants.py:verify_instant_variant_chunk",
+      "fractions.py:__new__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "records_written_before_stopping": {
+     "chunks": 0,
+     "documents": 0,
+     "observations": 0
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 19,
+     "notes_sha256": "2e384177a1e8a02b8f2eddeaa96e893f14c0cf0aedd31abc214a1cd2eb15d117",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "3392ae8f8cd9a7911bd82d73e8aded199f840d0a946e4b37b8155e3cd88429de",
+    "correctly_rounded": "0.0",
+    "exact_net_amount": "1E-5000",
+    "result": "FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO",
+    "stored_net_debt": "0.0"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_revision3.py:resolver",
+      "n2_revision5.py:resolver",
+      "n2_revision4.py:fidelity",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "n2_revision2.py:ingest",
+      "n2_revision2.py:run",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 357,
+     "notes_sha256": "df41ef7ada34c1597e3e896674acb6f5d0e31d6e9d99aca0cad9a004b7ee162c",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 357,
+     "notes_sha256": "df41ef7ada34c1597e3e896674acb6f5d0e31d6e9d99aca0cad9a004b7ee162c",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "0",
+    "DebtCurrent": "0",
+    "LongTermDebtNoncurrent": "1e-5000"
+   },
+   "what": "Noncurrent 1e-5000, current 0, cash 0 (the owner's case 1)."
+  },
+  "P02_owner_case_2": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:_with_valuation_fidelity",
+      "reverse_dcf.py:<genexpr>",
+      "net_debt_variants.py:text",
+      "net_debt_variants.py:exact_decimal_text"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "market_data.py:metric_observations_from_xbrl_facts",
+      "market_data.py:_quantity_text",
+      "net_debt_variants.py:exact_decimal_text"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "records_written_before_stopping": {
+     "chunks": 3,
+     "documents": 1,
+     "observations": 3
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 87,
+     "notes_sha256": "ac1aa68788782efce57e3055c93a46557230ab14561602a976e9e77199065753",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "6334b055a8cdfe5b37fcf01ce2c759ed28709676d8ba018c0a9b9f1cc37853b3",
+    "correctly_rounded": "1e+200",
+    "exact_net_amount": {
+     "head": "100000000000000000000000000000000000000000000000000000000000",
+     "length": 4402,
+     "sha256": "dd506488a6829deaaf0cd0c57096ec795f0ad39a1c74234315cfe8eb20ef76d8",
+     "tail": "000000000000000000000000000000000000000000000000000000000001"
+    },
+    "result": "FAITHFUL",
+    "stored_net_debt": "1e+200"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:evaluate",
+      "n2_revision3.py:resolver",
+      "n2_revision5.py:resolver",
+      "n2_revision5.py:exact_decimal"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "n2_revision2.py:ingest",
+      "n2_revision2.py:run",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4691,
+     "notes_sha256": "668f15e84f5c11e7eaa698beaaefcb4fc5987ea25234fc07f8a5b9718be3d39b",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4691,
+     "notes_sha256": "668f15e84f5c11e7eaa698beaaefcb4fc5987ea25234fc07f8a5b9718be3d39b",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "0",
+    "DebtCurrent": "1e-4200",
+    "LongTermDebtNoncurrent": "1e200"
+   },
+   "what": "Noncurrent 1e200, current 1e-4200, cash 0 (the owner's case 2): a 4,401-digit exact sum from members that each fit."
+  },
+  "P03_negative_tiny_amount": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:verification",
+      "net_debt_variants.py:verify_instant_variant",
+      "net_debt_variants.py:verify_instant_variant_chunk",
+      "fractions.py:__new__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "market_data.py:metric_observations_from_xbrl_facts",
+      "market_data.py:_ingest_component_instant",
+      "net_debt_variants.py:verify_instant_variant_chunk",
+      "fractions.py:__new__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "records_written_before_stopping": {
+     "chunks": 2,
+     "documents": 1,
+     "observations": 2
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 19,
+     "notes_sha256": "2e384177a1e8a02b8f2eddeaa96e893f14c0cf0aedd31abc214a1cd2eb15d117",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "e97ee10c84e991cf74aaec8d2d1367031d97f49b8d5fbfb81134050946fc42d8",
+    "correctly_rounded": "-0.0",
+    "exact_net_amount": "-1E-5000",
+    "result": "FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO",
+    "stored_net_debt": "0.0"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_revision3.py:resolver",
+      "n2_revision5.py:resolver",
+      "n2_revision4.py:fidelity",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 359,
+     "notes_sha256": "5af68c7135b61f8b88db69ac21a265e3bfdace28da9ac8be5701235f336c6e2a",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 359,
+     "notes_sha256": "5af68c7135b61f8b88db69ac21a265e3bfdace28da9ac8be5701235f336c6e2a",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "1e-5000",
+    "DebtCurrent": "0",
+    "LongTermDebtNoncurrent": "0"
+   },
+   "what": "Cash 1e-5000, no debt: exact net -1E-5000, correctly rounded -0.0."
+  },
+  "P04_negative_long_amount": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:_with_valuation_fidelity",
+      "reverse_dcf.py:<genexpr>",
+      "net_debt_variants.py:text",
+      "net_debt_variants.py:exact_decimal_text"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "-1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_written_before_stopping": {
+     "chunks": 3,
+     "documents": 1,
+     "observations": 4
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 87,
+     "notes_sha256": "ac1aa68788782efce57e3055c93a46557230ab14561602a976e9e77199065753",
+     "selected_value": -1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "-1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "3b8b8cb8ba3e2817d6219066d90ca45026a117e270ac74d2523b118e5ca60fa3",
+    "correctly_rounded": "-1e+200",
+    "exact_net_amount": {
+     "head": "-99999999999999999999999999999999999999999999999999999999999",
+     "length": 4402,
+     "sha256": "649542da3f328a6f968f608147ceb65a597d429fd047be183939d38a70d0ddb0",
+     "tail": "999999999999999999999999999999999999999999999999999999999999"
+    },
+    "result": "FAITHFUL",
+    "stored_net_debt": "-1e+200"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:evaluate",
+      "n2_revision3.py:resolver",
+      "n2_revision5.py:resolver",
+      "n2_revision5.py:exact_decimal"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "-1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4693,
+     "notes_sha256": "34738698482034d5acda096f6c63b660cdbb9fd097c708053b78028b232a8ac0",
+     "selected_value": -1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "-1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4693,
+     "notes_sha256": "34738698482034d5acda096f6c63b660cdbb9fd097c708053b78028b232a8ac0",
+     "selected_value": -1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "-1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "1e200",
+    "DebtCurrent": "0",
+    "LongTermDebtNoncurrent": "1e-4200"
+   },
+   "what": "Noncurrent 1e-4200, cash 1e200: a negative exact net amount with a 4,401-digit coefficient."
+  },
+  "P05_faithful_zero_beside_cancellation": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:verification",
+      "net_debt_variants.py:verify_instant_variant",
+      "net_debt_variants.py:verify_instant_variant_chunk",
+      "fractions.py:__new__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "market_data.py:metric_observations_from_xbrl_facts",
+      "market_data.py:_ingest_component_instant",
+      "net_debt_variants.py:verify_instant_variant_chunk",
+      "fractions.py:__new__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "records_written_before_stopping": {
+     "chunks": 0,
+     "documents": 0,
+     "observations": 0
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 19,
+     "notes_sha256": "2e384177a1e8a02b8f2eddeaa96e893f14c0cf0aedd31abc214a1cd2eb15d117",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "3392ae8f8cd9a7911bd82d73e8aded199f840d0a946e4b37b8155e3cd88429de",
+    "correctly_rounded": "0.0",
+    "exact_net_amount": "1E-5000",
+    "result": "FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO",
+    "stored_net_debt": "0.0"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_revision3.py:resolver",
+      "n2_revision5.py:resolver",
+      "n2_revision4.py:fidelity",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "n2_revision2.py:ingest",
+      "n2_revision2.py:run",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 357,
+     "notes_sha256": "df41ef7ada34c1597e3e896674acb6f5d0e31d6e9d99aca0cad9a004b7ee162c",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 357,
+     "notes_sha256": "df41ef7ada34c1597e3e896674acb6f5d0e31d6e9d99aca0cad9a004b7ee162c",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "1e30",
+    "DebtCurrent": "1e30",
+    "LongTermDebtNoncurrent": "1e-5000"
+   },
+   "what": "1e-5000 + 1e30 - 1e30: float arithmetic cancels, and the stored 0.0 is still the correctly rounded value of the exact 1E-5000."
+  },
+  "P06_erroneous_cancellation_control": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": "NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL",
+     "notes_length": 405,
+     "notes_sha256": "fc2c5aaf4509c8a1e55976d29bc4b194da82f2ad7cdda526e4e8b0aae9700fb1",
+     "selected_value": null,
+     "status": "INSUFFICIENT_EVIDENCE"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_written_before_stopping": {
+     "chunks": 3,
+     "documents": 1,
+     "observations": 4
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 19,
+     "notes_sha256": "2e384177a1e8a02b8f2eddeaa96e893f14c0cf0aedd31abc214a1cd2eb15d117",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "fdaaebe7905cffc4034c51160aefc7f98a106f117b6c426e142772ce11773dd3",
+    "correctly_rounded": "1e-300",
+    "exact_net_amount": "1E-300",
+    "result": "UNFAITHFUL",
+    "stored_net_debt": "0.0"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": "NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL",
+     "notes_length": 405,
+     "notes_sha256": "fc2c5aaf4509c8a1e55976d29bc4b194da82f2ad7cdda526e4e8b0aae9700fb1",
+     "selected_value": null,
+     "status": "INSUFFICIENT_EVIDENCE"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": "NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL",
+     "notes_length": 405,
+     "notes_sha256": "fc2c5aaf4509c8a1e55976d29bc4b194da82f2ad7cdda526e4e8b0aae9700fb1",
+     "selected_value": null,
+     "status": "INSUFFICIENT_EVIDENCE"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": "NET_DEBT_VALUATION_FLOAT_NOT_FAITHFUL",
+     "notes_length": 405,
+     "notes_sha256": "fc2c5aaf4509c8a1e55976d29bc4b194da82f2ad7cdda526e4e8b0aae9700fb1",
+     "selected_value": null,
+     "status": "INSUFFICIENT_EVIDENCE"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "1e30",
+    "DebtCurrent": "1e30",
+    "LongTermDebtNoncurrent": "1e-300"
+   },
+   "what": "1e-300 + 1e30 - 1e30: float arithmetic loses an amount whose correctly rounded value is not zero."
+  },
+  "P07_boundary_4300_fraction_digits": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 357,
+     "notes_sha256": "01e8fb704475599ca5c0da2c43a44c9f61da750d2ca688c89d02c91d4cc96bb6",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_written_before_stopping": {
+     "chunks": 3,
+     "documents": 1,
+     "observations": 4
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 19,
+     "notes_sha256": "2e384177a1e8a02b8f2eddeaa96e893f14c0cf0aedd31abc214a1cd2eb15d117",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "cc82ad4eed806487473ab88010c29418ae858467e5afdf66fd219a5a33a16258",
+    "correctly_rounded": "0.0",
+    "exact_net_amount": "1E-4300",
+    "result": "FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO",
+    "stored_net_debt": "0.0"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_revision3.py:resolver",
+      "n2_revision5.py:resolver",
+      "n2_revision4.py:fidelity",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "n2_revision2.py:ingest",
+      "n2_revision2.py:run",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 357,
+     "notes_sha256": "01e8fb704475599ca5c0da2c43a44c9f61da750d2ca688c89d02c91d4cc96bb6",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 357,
+     "notes_sha256": "01e8fb704475599ca5c0da2c43a44c9f61da750d2ca688c89d02c91d4cc96bb6",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "0",
+    "DebtCurrent": "0",
+    "LongTermDebtNoncurrent": "1e-4300"
+   },
+   "what": "Noncurrent 1e-4300 (4,300 fraction digits)."
+  },
+  "P08_boundary_4301_fraction_digits": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:verification",
+      "net_debt_variants.py:verify_instant_variant",
+      "net_debt_variants.py:verify_instant_variant_chunk",
+      "fractions.py:__new__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "market_data.py:metric_observations_from_xbrl_facts",
+      "market_data.py:_ingest_component_instant",
+      "net_debt_variants.py:verify_instant_variant_chunk",
+      "fractions.py:__new__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "records_written_before_stopping": {
+     "chunks": 0,
+     "documents": 0,
+     "observations": 0
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 19,
+     "notes_sha256": "2e384177a1e8a02b8f2eddeaa96e893f14c0cf0aedd31abc214a1cd2eb15d117",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "b447319541f4cec2beadb75aba8c85486ec647fb96b93e2a7fd87852417b05d5",
+    "correctly_rounded": "0.0",
+    "exact_net_amount": "1E-4301",
+    "result": "FAITHFUL_BUT_CORRECT_ROUNDING_YIELDS_ZERO",
+    "stored_net_debt": "0.0"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_revision3.py:resolver",
+      "n2_revision5.py:resolver",
+      "n2_revision4.py:fidelity",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "n2_revision2.py:ingest",
+      "n2_revision2.py:run",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 357,
+     "notes_sha256": "5f4fa791afbae9f95596e36c424b27be4554de1715842462416fd1d4d87ecd1a",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 357,
+     "notes_sha256": "5f4fa791afbae9f95596e36c424b27be4554de1715842462416fd1d4d87ecd1a",
+     "selected_value": 0.0,
+     "status": "SOLVED"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "0.0"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "0",
+    "DebtCurrent": "0",
+    "LongTermDebtNoncurrent": "1e-4301"
+   },
+   "what": "Noncurrent 1e-4301 (4,301 fraction digits)."
+  },
+  "P09_sum_with_4299_digits": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4589,
+     "notes_sha256": "262e69b6c4064ee022131d1b9f04f647c7e05b675a495109e2345d28384ae2b9",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_written_before_stopping": {
+     "chunks": 3,
+     "documents": 1,
+     "observations": 4
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 87,
+     "notes_sha256": "ac1aa68788782efce57e3055c93a46557230ab14561602a976e9e77199065753",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "d3ee79384ad8de71856bfb92d29789897183ae0c2e917950a9cf5091422b62bd",
+    "correctly_rounded": "1e+200",
+    "exact_net_amount": {
+     "head": "100000000000000000000000000000000000000000000000000000000000",
+     "length": 4300,
+     "sha256": "9488fd9685b63c21a182a351e0bd849db1c819991b70adc86140caf93e11ca7f",
+     "tail": "000000000000000000000000000000000000000000000000000000000001"
+    },
+    "result": "FAITHFUL",
+    "stored_net_debt": "1e+200"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4589,
+     "notes_sha256": "262e69b6c4064ee022131d1b9f04f647c7e05b675a495109e2345d28384ae2b9",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4589,
+     "notes_sha256": "262e69b6c4064ee022131d1b9f04f647c7e05b675a495109e2345d28384ae2b9",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4589,
+     "notes_sha256": "262e69b6c4064ee022131d1b9f04f647c7e05b675a495109e2345d28384ae2b9",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "0",
+    "DebtCurrent": "1e-4098",
+    "LongTermDebtNoncurrent": "1e200"
+   },
+   "what": "1e200 + 1e-4098: a 4,299-digit exact sum."
+  },
+  "P10_sum_with_4300_digits": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4590,
+     "notes_sha256": "03744193a321ef52cf0393012aa3058237c6d78d97995fb3758acf622bfc96a8",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_written_before_stopping": {
+     "chunks": 3,
+     "documents": 1,
+     "observations": 4
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 87,
+     "notes_sha256": "ac1aa68788782efce57e3055c93a46557230ab14561602a976e9e77199065753",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "78e4d3306c3a85b8fe9dd6b444759bc7512c1b879a7920adf1e1035cf3d4e4e4",
+    "correctly_rounded": "1e+200",
+    "exact_net_amount": {
+     "head": "100000000000000000000000000000000000000000000000000000000000",
+     "length": 4301,
+     "sha256": "df8db226601cfd005e8a58bb6955de542059666f6a1ce9df564cc99ab69fbb5a",
+     "tail": "000000000000000000000000000000000000000000000000000000000001"
+    },
+    "result": "FAITHFUL",
+    "stored_net_debt": "1e+200"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4590,
+     "notes_sha256": "03744193a321ef52cf0393012aa3058237c6d78d97995fb3758acf622bfc96a8",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4590,
+     "notes_sha256": "03744193a321ef52cf0393012aa3058237c6d78d97995fb3758acf622bfc96a8",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4590,
+     "notes_sha256": "03744193a321ef52cf0393012aa3058237c6d78d97995fb3758acf622bfc96a8",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "0",
+    "DebtCurrent": "1e-4099",
+    "LongTermDebtNoncurrent": "1e200"
+   },
+   "what": "1e200 + 1e-4099: a 4,300-digit exact sum."
+  },
+  "P11_sum_with_4301_digits": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:_with_valuation_fidelity",
+      "reverse_dcf.py:<genexpr>",
+      "net_debt_variants.py:text",
+      "net_debt_variants.py:exact_decimal_text"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "market_data.py:metric_observations_from_xbrl_facts",
+      "market_data.py:_quantity_text",
+      "net_debt_variants.py:exact_decimal_text"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "records_written_before_stopping": {
+     "chunks": 3,
+     "documents": 1,
+     "observations": 3
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 87,
+     "notes_sha256": "ac1aa68788782efce57e3055c93a46557230ab14561602a976e9e77199065753",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "4087e4ae1180abb0badfb4a0368cb3765d504988984152b4b2908d4a181c6d10",
+    "correctly_rounded": "1e+200",
+    "exact_net_amount": {
+     "head": "100000000000000000000000000000000000000000000000000000000000",
+     "length": 4302,
+     "sha256": "5d3d16e1ff2810123a042a73b400f568e6b5dad7dd2155a514cbf6c8de1f7924",
+     "tail": "000000000000000000000000000000000000000000000000000000000001"
+    },
+    "result": "FAITHFUL",
+    "stored_net_debt": "1e+200"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:evaluate",
+      "n2_revision3.py:resolver",
+      "n2_revision5.py:resolver",
+      "n2_revision5.py:exact_decimal"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "n2_revision2.py:ingest",
+      "n2_revision2.py:run",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4591,
+     "notes_sha256": "6e1eaf53fab380f8bded017feefb49867e2c6bc214fb7bd0ae9a4a67ee2a114a",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4591,
+     "notes_sha256": "6e1eaf53fab380f8bded017feefb49867e2c6bc214fb7bd0ae9a4a67ee2a114a",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "0",
+    "DebtCurrent": "1e-4100",
+    "LongTermDebtNoncurrent": "1e200"
+   },
+   "what": "1e200 + 1e-4100: a 4,301-digit exact sum."
+  },
+  "P12_sum_with_4302_digits": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:_with_valuation_fidelity",
+      "reverse_dcf.py:<genexpr>",
+      "net_debt_variants.py:text",
+      "net_debt_variants.py:exact_decimal_text"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "market_data.py:metric_observations_from_xbrl_facts",
+      "market_data.py:_quantity_text",
+      "net_debt_variants.py:exact_decimal_text"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "records_written_before_stopping": {
+     "chunks": 3,
+     "documents": 1,
+     "observations": 3
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 87,
+     "notes_sha256": "ac1aa68788782efce57e3055c93a46557230ab14561602a976e9e77199065753",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": "3fdcb2172931b9f794bc1d2db43908df1b1f0519f8e688db32467272c07441fa",
+    "correctly_rounded": "1e+200",
+    "exact_net_amount": {
+     "head": "100000000000000000000000000000000000000000000000000000000000",
+     "length": 4303,
+     "sha256": "687248626cf54f798a33e1ae6c8b82ee5296da30bea0cfccfd86821f1cfcf795",
+     "tail": "000000000000000000000000000000000000000000000000000000000001"
+    },
+    "result": "FAITHFUL",
+    "stored_net_debt": "1e+200"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "reverse_dcf.py:evaluate",
+      "n2_revision3.py:resolver",
+      "n2_revision5.py:resolver",
+      "n2_revision5.py:exact_decimal"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "n2_revision2.py:ingest",
+      "n2_revision2.py:run",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4592,
+     "notes_sha256": "69f164eb88c78c47a24cf51f5450785a9b1850f0f66cde4e5a395d7d228ebc30",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 4592,
+     "notes_sha256": "69f164eb88c78c47a24cf51f5450785a9b1850f0f66cde4e5a395d7d228ebc30",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "0",
+    "DebtCurrent": "1e-4101",
+    "LongTermDebtNoncurrent": "1e200"
+   },
+   "what": "1e200 + 1e-4101: a 4,302-digit exact sum."
+  },
+  "P13_refusal_text_with_a_long_total": {
+   "failing_head_64095e0": {
+    "consumer_on_repaired_store": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES"
+     ],
+     "net_debt_reason": "MISSING",
+     "notes_length": 93,
+     "notes_sha256": "e96f20fb2f49a1df8329becff7ba203266a32a4dd7f962901dc3b6d64a4dcace",
+     "selected_value": null,
+     "status": "INSUFFICIENT_EVIDENCE"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "market_data.py:metric_observations_from_xbrl_facts",
+      "market_data.py:_quantity_text",
+      "net_debt_variants.py:exact_decimal_text"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    },
+    "records_written_before_stopping": {
+     "chunks": 4,
+     "documents": 1,
+     "observations": 4
+    }
+   },
+   "master_0338f5c": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES",
+      "XBRL-9999-NET_DEBT-0009999-26-000001-2025-12-31"
+     ],
+     "net_debt_reason": null,
+     "notes_length": 246,
+     "notes_sha256": "ed65a2d692c5961f6bd7280df8670486b80d5036b901e074a574ae9ba1401c1c",
+     "selected_value": 1e+200,
+     "status": "NON_CONVERGENT"
+    },
+    "producer": {
+     "completed": true,
+     "net_debt": [
+      "1e+200"
+     ],
+     "net_debt_skips_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+   },
+   "oracle": {
+    "check_line_sha256": null,
+    "correctly_rounded": "1e+200",
+    "exact_net_amount": {
+     "head": "100000000000000000000000000000000000000000000000000000000000",
+     "length": 4402,
+     "sha256": "dd506488a6829deaaf0cd0c57096ec795f0ad39a1c74234315cfe8eb20ef76d8",
+     "tail": "000000000000000000000000000000000000000000000000000000000001"
+    },
+    "result": null,
+    "stored_net_debt": "1e+200"
+   },
+   "reference_model": {
+    "consumer_on_repaired_store": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES"
+     ],
+     "net_debt_reason": "MISSING",
+     "notes_length": 93,
+     "notes_sha256": "e96f20fb2f49a1df8329becff7ba203266a32a4dd7f962901dc3b6d64a4dcace",
+     "selected_value": null,
+     "status": "INSUFFICIENT_EVIDENCE"
+    },
+    "producer": {
+     "completed": false,
+     "error": "ValueError",
+     "frames": [
+      "n2_repair_long_exact_amounts.py:produce",
+      "n2_revision2.py:ingest",
+      "n2_revision2.py:run",
+      "fractions.py:__str__"
+     ],
+     "message": "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"
+    }
+   },
+   "repaired": {
+    "consumer": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES"
+     ],
+     "net_debt_reason": "MISSING",
+     "notes_length": 93,
+     "notes_sha256": "e96f20fb2f49a1df8329becff7ba203266a32a4dd7f962901dc3b6d64a4dcace",
+     "selected_value": null,
+     "status": "INSUFFICIENT_EVIDENCE"
+    },
+    "exact_components_equal_the_oracle": true,
+    "matches_the_contract": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [],
+     "net_debt_skips_sha256": "ad9839be9289718c455bd9562ba749310eef12c1de7acdab65b0fa773f2cc722"
+    }
+   },
+   "retry_after_partial_ingestion": {
+    "evaluation": {
+     "completed": true,
+     "evidence_ids": [
+      "SYN-REV",
+      "SYN-SHARES"
+     ],
+     "net_debt_reason": "MISSING",
+     "notes_length": 93,
+     "notes_sha256": "e96f20fb2f49a1df8329becff7ba203266a32a4dd7f962901dc3b6d64a4dcace",
+     "selected_value": null,
+     "status": "INSUFFICIENT_EVIDENCE"
+    },
+    "ok": true,
+    "producer": {
+     "completed": true,
+     "net_debt": [],
+     "net_debt_skips_sha256": "ad9839be9289718c455bd9562ba749310eef12c1de7acdab65b0fa773f2cc722"
+    },
+    "records_preserved": true
+   },
+   "tokens": {
+    "CashAndCashEquivalentsAtCarryingValue": "0",
+    "DebtCurrent": "1e-4200",
+    "DebtLongtermAndShorttermCombinedAmount": "1e200",
+    "LongTermDebtNoncurrent": "1e200"
+   },
+   "what": "Case 2 with a combined total of 1e200 in the same filing: the refusal names the 4,401-digit exact total."
+  }
+ },
+ "code": {
+  "export_stores": {
+   "head": "27be5866efccc981e421ebc3d37d3a78178b9a60",
+   "src": "/Users/sam/investment-engine",
+   "src_clean": true
+  },
+  "failing_head": {
+   "head": "64095e0c3c571ab46f256c1f994e2e5fb44c9704",
+   "src": "/private/tmp/claude-501/-Users-sam-investment-engine/f54f2504-ed41-42b4-be44-3c33a245400a/scratchpad/failing-64095e0",
+   "src_clean": true
+  },
+  "master_and_reference": {
+   "head": "51b24811c31c3e69dd6ca9976ec16864c2739487",
+   "src": "/private/tmp/claude-501/-Users-sam-investment-engine/f54f2504-ed41-42b4-be44-3c33a245400a/scratchpad/ref-51b2481",
+   "src_clean": true
+  },
+  "repaired": {
+   "head": "27be5866efccc981e421ebc3d37d3a78178b9a60",
+   "src": "/Users/sam/investment-engine",
+   "src_clean": true
+  }
+ },
+ "controls": {
+  "P1_failing_head_reproduces_case_1_in_V-N2s_Fraction": true,
+  "P1_failing_head_reproduces_case_2_in_the_consumers_recorded_check": true,
+  "P1_failing_head_reproduces_case_2_in_the_producers_rendering": true,
+  "P2_master_completes_case_1_with_net_debt_0.0": true,
+  "P3_repaired_production_matches_the_contract_on_every_case": true,
+  "P4_records_written_before_the_failing_head_stopped_equal_the_repaired_records": true,
+  "P4_repaired_stores_are_deterministic": true,
+  "P5_retry_after_partial_ingestion_completes_and_preserves_every_record": true,
+  "P6_no_process_wide_numeric_setting_changes": true,
+  "P7_parts_A_to_O_unchanged_since_the_failing_head": true
+ },
+ "export_sha256": {
+  "failing_head.json": "8e0a09b07d5a14f995a94becd5c7269063b3d7b7b9df8d5e194d7bb006258074",
+  "master_and_reference.json": "3ccf7627ebe1a8d857abd1edfa16457e27b48b283b36cec4658649c63aca9b39",
+  "repaired_stores.json": "bbde5986b3b35ff451c8608f85608709778ac42a340ee858af695a07e361aefb"
+ },
+ "label": "S0 data-blocker investigation, part P (APPENDED): N2's exact values and their text at any digit length. Failing head 64095e0 against the repair, master's production and the approved reference model; the repair is verified against the approved mathematical contract with an independent oracle. Read-only.",
+ "process_wide_numeric_settings": {
+  "export_stores": [
+   [
+    4300,
+    28,
+    "ROUND_HALF_EVEN",
+    -999999,
+    999999,
+    1,
+    0,
+    [
+     "DivisionByZero",
+     "InvalidOperation",
+     "Overflow"
+    ]
+   ],
+   [
+    4300,
+    28,
+    "ROUND_HALF_EVEN",
+    -999999,
+    999999,
+    1,
+    0,
+    [
+     "DivisionByZero",
+     "InvalidOperation",
+     "Overflow"
+    ]
+   ]
+  ],
+  "failing_head": [
+   [
+    4300,
+    28,
+    "ROUND_HALF_EVEN",
+    -999999,
+    999999,
+    1,
+    0,
+    [
+     "DivisionByZero",
+     "InvalidOperation",
+     "Overflow"
+    ]
+   ],
+   [
+    4300,
+    28,
+    "ROUND_HALF_EVEN",
+    -999999,
+    999999,
+    1,
+    0,
+    [
+     "DivisionByZero",
+     "InvalidOperation",
+     "Overflow"
+    ]
+   ]
+  ],
+  "master_and_reference": [
+   [
+    4300,
+    28,
+    "ROUND_HALF_EVEN",
+    -999999,
+    999999,
+    1,
+    0,
+    [
+     "DivisionByZero",
+     "InvalidOperation",
+     "Overflow"
+    ]
+   ],
+   [
+    4300,
+    28,
+    "ROUND_HALF_EVEN",
+    -999999,
+    999999,
+    1,
+    0,
+    [
+     "DivisionByZero",
+     "InvalidOperation",
+     "Overflow"
+    ]
+   ]
+  ],
+  "verify": [
+   [
+    4300,
+    28,
+    "ROUND_HALF_EVEN",
+    -999999,
+    999999,
+    1,
+    0,
+    [
+     "DivisionByZero",
+     "InvalidOperation",
+     "Overflow"
+    ]
+   ],
+   [
+    4300,
+    28,
+    "ROUND_HALF_EVEN",
+    -999999,
+    999999,
+    1,
+    0,
+    [
+     "DivisionByZero",
+     "InvalidOperation",
+     "Overflow"
+    ]
+   ]
+  ]
+ },
+ "reference_model_stops": {
+  "P01_owner_case_1": {
+   "consumer_on_repaired_store": [
+    "n2_revision3.py:resolver",
+    "n2_revision5.py:resolver",
+    "n2_revision4.py:fidelity",
+    "fractions.py:__str__"
+   ],
+   "producer": [
+    "n2_repair_long_exact_amounts.py:produce",
+    "n2_revision2.py:ingest",
+    "n2_revision2.py:run",
+    "fractions.py:__str__"
+   ]
+  },
+  "P02_owner_case_2": {
+   "consumer_on_repaired_store": [
+    "reverse_dcf.py:evaluate",
+    "n2_revision3.py:resolver",
+    "n2_revision5.py:resolver",
+    "n2_revision5.py:exact_decimal"
+   ],
+   "producer": [
+    "n2_repair_long_exact_amounts.py:produce",
+    "n2_revision2.py:ingest",
+    "n2_revision2.py:run",
+    "fractions.py:__str__"
+   ]
+  },
+  "P03_negative_tiny_amount": {
+   "consumer_on_repaired_store": [
+    "n2_revision3.py:resolver",
+    "n2_revision5.py:resolver",
+    "n2_revision4.py:fidelity",
+    "fractions.py:__str__"
+   ],
+   "producer": "completed"
+  },
+  "P04_negative_long_amount": {
+   "consumer_on_repaired_store": [
+    "reverse_dcf.py:evaluate",
+    "n2_revision3.py:resolver",
+    "n2_revision5.py:resolver",
+    "n2_revision5.py:exact_decimal"
+   ],
+   "producer": "completed"
+  },
+  "P05_faithful_zero_beside_cancellation": {
+   "consumer_on_repaired_store": [
+    "n2_revision3.py:resolver",
+    "n2_revision5.py:resolver",
+    "n2_revision4.py:fidelity",
+    "fractions.py:__str__"
+   ],
+   "producer": [
+    "n2_repair_long_exact_amounts.py:produce",
+    "n2_revision2.py:ingest",
+    "n2_revision2.py:run",
+    "fractions.py:__str__"
+   ]
+  },
+  "P06_erroneous_cancellation_control": {
+   "consumer_on_repaired_store": "completed",
+   "producer": "completed"
+  },
+  "P07_boundary_4300_fraction_digits": {
+   "consumer_on_repaired_store": [
+    "n2_revision3.py:resolver",
+    "n2_revision5.py:resolver",
+    "n2_revision4.py:fidelity",
+    "fractions.py:__str__"
+   ],
+   "producer": [
+    "n2_repair_long_exact_amounts.py:produce",
+    "n2_revision2.py:ingest",
+    "n2_revision2.py:run",
+    "fractions.py:__str__"
+   ]
+  },
+  "P08_boundary_4301_fraction_digits": {
+   "consumer_on_repaired_store": [
+    "n2_revision3.py:resolver",
+    "n2_revision5.py:resolver",
+    "n2_revision4.py:fidelity",
+    "fractions.py:__str__"
+   ],
+   "producer": [
+    "n2_repair_long_exact_amounts.py:produce",
+    "n2_revision2.py:ingest",
+    "n2_revision2.py:run",
+    "fractions.py:__str__"
+   ]
+  },
+  "P09_sum_with_4299_digits": {
+   "consumer_on_repaired_store": "completed",
+   "producer": "completed"
+  },
+  "P10_sum_with_4300_digits": {
+   "consumer_on_repaired_store": "completed",
+   "producer": "completed"
+  },
+  "P11_sum_with_4301_digits": {
+   "consumer_on_repaired_store": [
+    "reverse_dcf.py:evaluate",
+    "n2_revision3.py:resolver",
+    "n2_revision5.py:resolver",
+    "n2_revision5.py:exact_decimal"
+   ],
+   "producer": [
+    "n2_repair_long_exact_amounts.py:produce",
+    "n2_revision2.py:ingest",
+    "n2_revision2.py:run",
+    "fractions.py:__str__"
+   ]
+  },
+  "P12_sum_with_4302_digits": {
+   "consumer_on_repaired_store": [
+    "reverse_dcf.py:evaluate",
+    "n2_revision3.py:resolver",
+    "n2_revision5.py:resolver",
+    "n2_revision5.py:exact_decimal"
+   ],
+   "producer": [
+    "n2_repair_long_exact_amounts.py:produce",
+    "n2_revision2.py:ingest",
+    "n2_revision2.py:run",
+    "fractions.py:__str__"
+   ]
+  },
+  "P13_refusal_text_with_a_long_total": {
+   "consumer_on_repaired_store": "completed",
+   "producer": [
+    "n2_repair_long_exact_amounts.py:produce",
+    "n2_revision2.py:ingest",
+    "n2_revision2.py:run",
+    "fractions.py:__str__"
+   ]
+  }
+ },
+ "script_sha256": "0648d9d6bce7418c89eae4fb8b5ea6ecf8b92c6a0e8fc8881028009a0a1844bf"
+}
