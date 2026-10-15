@@ -522,3 +522,24 @@ The case selection is otherwise unchanged: the same pool, seeds, rank orders and
 > | `OUTSIDE_PACKET` | Relies on information not in the packet |
 > | `CONTRADICTED_BY_PACKET` | The packet contradicts it |
 > | `STEP4_REFUSED` / `STEP4_DIAGNOSTIC_ONLY` | Step-4 rows, with the reason |
+
+## Appendix D — Pilot authorization (owner, 2026-10-14 America/Los_Angeles; 2026-10-15 UTC)
+
+Recorded as given. Revision 2 above, including the full eight-case design and its selection history, is unchanged.
+
+- **Accepted for a bounded pilot:** protocol Revision 2.
+- **Authorized:** execution of **R-1 and S-A only**, using existing artifacts in isolated scratch repositories. The other cases, including R-5's eligibility check, remain unexecuted.
+- **Configuration:**
+  - D and E: separate fresh instances of the same configured Claude model.
+  - T: may reuse operator E, after both arms freeze.
+  - V: a separate operator for verification and permitted diagnostics.
+  - J1 and J2: separate fresh instances, neither D nor E; both independently classify every pilot unit.
+- **Budget:** at most 30 semantic-model invocations, using existing Claude Code access only; no new paid APIs, services, packages or data subscriptions. Model identifiers, prompt hashes, calls and usage are recorded where available; unavailable cost figures are not invented. Work stops at the budget limit and incomplete work is reported.
+- **Contexts:** fresh, packet-only. D and E never receive the conversation, the review's conclusions, case categories or another operator's output. If the available tools cannot provide that separation, the limitation is reported before models are called.
+- **S-A packet:** prepared from the synthetic situation and source descriptions only, excluding the worked beneficiary table, engine walkthrough, conclusions and valuation answers; Revision 2's time mapping applied and every synthetic source and date labelled; no facts added; derivation and hash documented before either arm starts.
+- **Storage:** a dedicated git-ignored scratch directory, verified outside every canonical store, with every repository explicitly configured to use scratch storage. Canonical stores and frozen corpora are read-only. Scratch artifacts and their manifest are preserved, not deleted.
+- **Order:** verification (step 1); independent D and E freezes, recording every company nomination and typed-validation refusal (step 2); V only after both arms freeze, keeping R-1's refusal for the missing observed price and treating any S-A numerical work as synthetic and diagnostic (step 3); T's transcription without altering frozen outputs (step 4); J1 and J2 frozen before either sees the other (step 5); a descriptive pilot report (step 6).
+- **Integrity:** existing schemas and validators unchanged; when an artifact cannot be constructed honestly, the missing fields or the rejection are recorded and nothing is fabricated; genuine recording timestamps kept; hypothesis, unknown and contradiction states preserved; management assertions are not treated as verified, and repeated statements are not corroboration.
+- **Not authorized:** production implementation, new methodology, source expansion, execution of the remaining cases, schemas, merges or gate changes. OD-4 to OD-10, Q2–Q6 and the remaining Q7 items stay open; `SHADOW_ONLY`, TTM restrictions and every stage gate remain.
+
+The execution manifest, frozen before any pilot model call, is `docs/SLICE0_PILOT_EXECUTION_MANIFEST.md`.
