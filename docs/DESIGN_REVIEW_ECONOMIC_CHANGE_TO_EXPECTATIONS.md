@@ -774,3 +774,5 @@ Recorded as given. Sections 0–14 above are preserved unchanged, with their evi
 - Synthetic prices must never be represented as observed market prices.
 - No growth-only workaround may bypass the refusal.
 - This is a conservative restriction for this exercise only. It does not resolve K-5, adopt the Q4 recommendation globally, or amend the approved v2.5 text.
+
+**Protocol revision (owner direction, 2026-10-14).** The Slice 0 protocol is now at Revision 2. It separates evidence status from representation status over predefined atomic information units, makes R-5's contradictory-evidence category case-specific, time-qualified and provisional, and maps synthetic times before the exercise's recording time. Execution remains unauthorized. See the protocol's Appendix C.
