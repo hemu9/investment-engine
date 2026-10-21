@@ -1,6 +1,6 @@
 # Slice 0 Protocol — Proposed Revision 3
 
-**Status: proposed on 2026-10-21 at the owner's direction; not approved.** Revision 2, with its Appendix D pilot authorization, remains the operative protocol: `docs/SLICE0_CHANGE_TO_CONSEQUENCE_DOSSIER_PROTOCOL.md`. This document authorizes nothing:
+**Status: proposed on 2026-10-21; approved later that day as an exercise instrument, with the owner's clarifications (protocol Appendix E). The clarifications are being incorporated in this document before the authorized placeholder dry run.** The file keeps its original name so that earlier references stay valid. The rest of this paragraph and the next record the proposal as first written. Revision 2, with its Appendix D pilot authorization, remains the operative protocol: `docs/SLICE0_CHANGE_TO_CONSEQUENCE_DOSSIER_PROTOCOL.md`. This document authorizes nothing:
 - no case, model participant or invocation, and none of the eight unused pilot invocations;
 - no schema, graph, value-capture or other RFC;
 - no production change and no canonical-store write.

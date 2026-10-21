@@ -7,9 +7,10 @@
 **Current status (2026-10-21).** The status line above records Revision 2 as written. Since then:
 - the owner authorized a bounded pilot of R-1 and S-A (Appendix D), and it was executed and reported (`docs/SLICE0_PILOT_REPORT.md`);
 - on 2026-10-21 the owner paused further execution and directed a dated correction to that report (its §10);
-- a Revision 3 of this protocol is proposed in `docs/SLICE0_PROTOCOL_REVISION_3_PROPOSAL.md`. It is not approved.
+- a Revision 3 of this protocol was proposed in `docs/SLICE0_PROTOCOL_REVISION_3_PROPOSAL.md`;
+- later on 2026-10-21 the owner accepted the correction, approved Revision 3 as an exercise instrument with clarifications, and authorized one deterministic placeholder dry run (Appendix E).
 
-Revision 2 remains the operative text, and no further execution is authorized.
+Revision 2's text is preserved unchanged below. Revision 3, as clarified, amends it for any future execution. No semantic execution is authorized.
 
 **Parent review:** `docs/DESIGN_REVIEW_ECONOMIC_CHANGE_TO_EXPECTATIONS.md` (§11 defines Slice 0; §15 records the owner's disposition of OD-1 to OD-3).
 
@@ -550,3 +551,32 @@ Recorded as given. Revision 2 above, including the full eight-case design and it
 - **Not authorized:** production implementation, new methodology, source expansion, execution of the remaining cases, schemas, merges or gate changes. OD-4 to OD-10, Q2–Q6 and the remaining Q7 items stay open; `SHADOW_ONLY`, TTM restrictions and every stage gate remain.
 
 The execution manifest, frozen before any pilot model call, is `docs/SLICE0_PILOT_EXECUTION_MANIFEST.md`.
+
+## Appendix E — Disposition of 2026-10-21: correction accepted, Revision 3 approved, placeholder dry run authorized
+
+Recorded as given, before the dry run started. The pilot's frozen artifacts, its original classifications and every earlier protocol version (Revisions 1 and 2 in git, Revision 2 in this file, Appendices C and D) are preserved.
+
+- **Accepted:** the dated pilot correction, `docs/SLICE0_PILOT_REPORT.md` §10.
+- **Approved:** Revision 3 as an exercise instrument, with these clarifications, to be incorporated before the dry run:
+  - **Trigger neutrality** means adding no beneficiary, direction or conclusion beyond the source. A verbatim source passage may already name parties or describe a direction; that wording and its attribution are retained. The contradiction between requiring a verbatim quotation and prohibiting any named party or direction is to be fixed.
+  - **Selection-bias wording** must distinguish the earlier Corpus V1 adjudications from the later Slice 0 pilot adjudications, and must not imply that case selection used pilot results that did not yet exist.
+  - **P2's rubric purpose is approved for this exercise:** a source-grounded FACT, or an explicitly labelled INFERENCE, about a named or described subject, with `company_id=None`. This is not approval of a general value-capture schema or a production workflow.
+  - **P2 eligibility** must not depend on whether the same lead also produced a nomination; one development can concern both nominated and unnamed or non-nominated parties. Nomination is preserved separately, and nomination judgments are not encoded as source claims.
+  - **T operator:** a fresh instance, if a future semantic run is authorized. No T operator is invoked now.
+  - **T replay is an honest validation check.** It may use only explicitly supplied content and mechanical reference substitutions. It must not invent required values, evidence, assumptions or supporting records to make a placement pass. It keeps separate: proposed placement; sufficient information to construct the record; production validation and successful storage; semantic faithfulness; and retrieval through existing interfaces. Absent required information is recorded as `NOT_REPLAYABLE` with the missing requirement. Passing validation does not establish semantic faithfulness or an adequate operational home. Frozen E records are not rewritten.
+  - **Resource controls are corrected:** historical per-role maxima are planning reserves, not guaranteed bounds; API-call and token limits checked only between invocations are soft thresholds unless a verified runtime mechanism can interrupt work. Revision 3 states which limits are hard and which may overshoot, when another invocation is prohibited, how missing usage is conservatively counted, and what happens at the warning threshold, without an open-ended instruction to finish a step. No model is launched to test cancellation; that capability stays unverified if it cannot be checked without semantic execution. No future semantic run is authorized until its budget and any possible overshoot are explicitly accepted.
+- **Authorized: one bounded, deterministic placeholder dry run.**
+  - A new, isolated scratch directory and clearly synthetic fixtures. Deterministic extraction fixtures replace model calls.
+  - Not authorized: any real case, the remaining-case eligibility checks, source fetches, model participants and canonical-store writes.
+  - Scope:
+    - nullable-company FACT and INFERENCE creation through the existing extractor, with source provenance and retrieval by id;
+    - an existing company-scoped consumer citing a relevant nullable-company claim, reporting the behaviour actually observed without generalizing it to every consumer;
+    - preservation of unknown subject identity without inventing a company;
+    - complete, refused and incomplete T placements;
+    - every proposed missing-value state, shared references and lossless group expansion;
+    - malformed evidence fields, duplicate and missing ids, inconsistent applicability, cross-case metadata, multipart merging and the corrected disagreement contract;
+    - aggregation and reporting, including disagreements and unfinished units.
+  - Each check records what it proves and what remains untested. A storable synthetic record does not demonstrate useful economic reasoning.
+  - Harness changes stay in the new scratch area. Production code and tests are not modified to accommodate the instrument. Only this authorization, the revised protocol and a concise dry-run report with reproducibility references are committed.
+- **After the dry run:** report whether the instrument is mechanically ready, and identify the smallest unresolved question that would justify further work. No case is scheduled and no RFC is commissioned automatically.
+- **Unchanged:** this is not authorization of another semantic exercise. The eight unused pilot invocations remain unused. Every production, methodology, `SHADOW_ONLY`, TTM and stage-gate restriction remains. Draft PR #37 stays unmerged.
