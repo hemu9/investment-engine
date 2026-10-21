@@ -1,15 +1,17 @@
-# Slice 0 Protocol — Proposed Revision 3
+# Slice 0 Protocol — Revision 3
 
-**Status: proposed on 2026-10-21; approved later that day as an exercise instrument, with the owner's clarifications (protocol Appendix E). The clarifications are being incorporated in this document before the authorized placeholder dry run.** The file keeps its original name so that earlier references stay valid. The rest of this paragraph and the next record the proposal as first written. Revision 2, with its Appendix D pilot authorization, remains the operative protocol: `docs/SLICE0_CHANGE_TO_CONSEQUENCE_DOSSIER_PROTOCOL.md`. This document authorizes nothing:
-- no case, model participant or invocation, and none of the eight unused pilot invocations;
-- no schema, graph, value-capture or other RFC;
+**Status: approved on 2026-10-21 as an exercise instrument, with the owner's clarifications (protocol Appendix E).** The file keeps the name it had as a proposal, so that earlier references stay valid. The proposal as first written is preserved at commit `b3bfa7c`; the clarifications are listed in §0.1 and incorporated in the sections they affect.
+
+**Relation to Revision 2.** Revision 2's text stays unchanged in `docs/SLICE0_CHANGE_TO_CONSEQUENCE_DOSSIER_PROTOCOL.md`, as does its Appendix D pilot authorization. For any future execution, this document amends Revision 2 where they differ. Revision 2's case pool, slots, seeds, rank orders, rubric axes and step-4 rules are unchanged (§4.3).
+
+**What is authorized.** One deterministic placeholder dry run (§5.7), reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`. Nothing else:
+- no semantic exercise, case, model participant or invocation, and none of the eight unused pilot invocations;
+- no schema, graph, value-capture or other RFC, and no production workflow;
 - no production change and no canonical-store write.
 
 Every existing methodology decision, the `SHADOW_ONLY` restriction, the TTM restrictions and every stage gate are unchanged. OD-4 to OD-10, Q2–Q6 and the remaining Q7 items stay open.
 
-**Basis.** The pilot report and its correction of 2026-10-21 (`docs/SLICE0_PILOT_REPORT.md`, §10). The pilot's manifest, raw outputs, adjudications, scripts and historical findings are preserved unchanged.
-
-**If approved**, the protocol file would be revised in place, and a new appendix would quote every Revision 2 passage that changes, as Revision 2 did for Revision 1.
+**Basis.** The pilot report and its accepted correction of 2026-10-21 (`docs/SLICE0_PILOT_REPORT.md`, §10). The pilot's manifest, raw outputs, original classifications, scripts and historical findings are preserved unchanged.
 
 ---
 
@@ -29,13 +31,25 @@ Every existing methodology decision, the `SHADOW_ONLY` restriction, the TTM rest
 | R3-10 | Separate ceilings for invocations, API calls, generated tokens and elapsed work, with checkpoints, stop rules and a statement of which ceilings the runtime can enforce | The pilot stayed within 30 invocations but used 202 API calls and at least 3.06 million output tokens | §6 |
 | R3-11 | Every element of ambient context is declared and recorded per instance, and its limits are stated | Ambient context exceeded the manifest's declaration (report §4) | §6.6 |
 
+### 0.1 Clarifications on approval (owner, 2026-10-21)
+
+| # | Clarification | Section |
+|---|---|---|
+| C-1 | Trigger neutrality means adding nothing beyond the source. A verbatim passage keeps any party or direction it already states, with its attribution. This removes the conflict between quoting verbatim and naming no party or direction. | §4.1 |
+| C-2 | Selection-bias wording distinguishes the earlier Corpus V1 adjudications, which case selection could see, from the later Slice 0 pilot adjudications, which did not yet exist at selection | §1 |
+| C-3 | P2's rubric purpose is approved for this exercise only. It is not approval of a general value-capture schema or production workflow. | §3.1 |
+| C-4 | P2 eligibility does not depend on whether the same lead also produced a nomination. Nomination is preserved separately and never encoded as a source claim. | §3.1 |
+| C-5 | A future semantic run uses a fresh T operator. No T operator is invoked now. | §3.2 |
+| C-6 | T replay is an honest validation check: supplied content and mechanical reference substitution only, five outcomes kept separate, and `NOT_REPLAYABLE` with the missing requirement | §3.2 |
+| C-7 | Resource controls: hard and soft limits stated separately; maxima are planning reserves, not bounds; when another invocation is prohibited; conservative accounting of missing usage; a fixed warning-threshold rule; cancellation unverified; no semantic run until its budget and possible overshoot are accepted | §6.2–§6.4 |
+
 ---
 
 ## 1. Two questions, kept apart
 
 | Question | What it asks | What the pilot shows |
 |---|---|---|
-| **Discovery** | Given a whole document, which change does an operator treat as the economic change? | One observation: in R-1, both arms chose Honeywell's portfolio transformation, not the Middle East effect the slot was selected for. This is not a performance measure. The exercise is retrospective, and the slot was chosen by readers who knew the later adjudications (Revision 2, §2.7). |
+| **Discovery** | Given a whole document, which change does an operator treat as the economic change? | One observation: in R-1, both arms chose Honeywell's portfolio transformation, not the Middle East effect the slot was selected for. This is not a performance measure. The exercise is retrospective. Eligibility for the slot was assigned by readers who already knew the earlier Corpus V1 adjudications of these items (Revision 2, §2.7). The Slice 0 pilot's own adjudications came later and played no part in selection. |
 | **Consequence tracing** | Given a specified change, what information about exposed parties, value capture and transmission do existing artifacts preserve, lose or fail to hold? | S-A's packet effectively describes one change, so S-A is closer to this question. R-1 answers it only for the change the arms chose. |
 
 Revision 2's research question (§1) is a consequence-tracing question. The pilot tried to answer it through a discovery-shaped task. Revision 3 separates the two. A consequence-tracing result is never reported as discovery performance, and a discovery observation is never reported as evidence about representation.
@@ -84,24 +98,43 @@ This table is the pre-run statement Revision 3 requires. It is updated only by a
 
 | Path | Content | Status |
 |---|---|---|
-| **P1 (tested)** | `extract_state_inception_leads`, then a nomination through `bridge_open_world_lead_to_evidence`, then the company-scoped roles. Unchanged from the pilot. | Usable under an authorization |
-| **P2 (proposed; untested)** | For a lead the operator does not nominate, `EvidenceExtractor.extract` called directly with `company_id=None` and the lead's id, in scratch storage. Validators admit null-company claims as citations by nominated companies' records; where they do, those records may cite them. | **Requires the owner's approval of the path and of a rubric purpose before any execution** |
+| **P1 (tested in the pilot)** | `extract_state_inception_leads`, then a nomination through `bridge_open_world_lead_to_evidence`, then the company-scoped roles. Unchanged from the pilot. | Usable under an authorization |
+| **P2 (approved for this exercise, C-3)** | `EvidenceExtractor.extract`, called directly in scratch storage with `company_id=None`, `change_candidate_id=None` and the lead's id | Exercised only by the placeholder dry run. No general schema or workflow is approved. |
 
-Conditions on P2, if approved:
-- **The rubric purpose must be fixed first.** Proposed text for the owner to accept, amend or reject: "one fact stated in the cited document (FACT), or one interpretation (INFERENCE), about a subject that the claim text names or describes, stating whether that subject is named or unidentified; never a guessed company".
-- **No field is repurposed.** `claim_type` stays free text and is not used as a role or nomination code. A nomination decision is a judgment, so it is not recorded as a claim.
-- **No company is inferred.** P2 leaves `company_id` null, consistent with the bridge design's rule that identity is never guessed.
+- **Approved rubric purpose (owner, 2026-10-21; this exercise only).** A null-company claim may hold "a source-grounded FACT, or an explicitly labelled INFERENCE, about a named or described subject, with `company_id=None`".
+  - A FACT cites packet evidence that locates the statement.
+  - An INFERENCE has category INFERENCE and says in its text that it is an inference.
+  - The subject is named as the source names it, or described; it is never a guessed company.
+  - This is not approval of a general value-capture schema or a production workflow.
+- **Eligibility does not depend on nomination (C-4).** One development can concern nominated parties and unnamed or non-nominated parties. The operator may record P2 claims from any lead, including a lead that also produced a P1 nomination.
+- **Nomination is preserved separately.** E's output lists every nomination decision, YES or NO, with its reason, in `nomination_decisions`. The harness logs this list as exercise data. It is not an engine record, and a nomination judgment is never encoded as a source claim.
+- **Production validators decide where null-company claims may be cited.** Where a company-scoped record cites one, the observed behaviour is reported for that consumer only.
+- **No field is repurposed.** `claim_type` stays free text and is not used as a role or nomination code.
 - **Results are reported per path.** A unit preserved only through P2 is reported as such.
-- **Known limits are restated with every result.** No documented query returns null-company claims except by id or citation; claims have no typed party or role field; claims can only be FACT or INFERENCE (report §10.1). A P2 result could show that text can be written. It could not, by itself, show that the information has an adequate home.
+- **Known limits are restated with every result.** No documented query returns null-company claims except by id or citation. Claims have no typed party or role field. Claims can only be FACT or INFERENCE (report §10.1). A P2 result can show that text can be written and stored. By itself it cannot show that the information has an adequate operational home.
 
-### 3.2 Arm T
+### 3.2 Arm T and transcription replay
 
-- **Deterministic replay.** T writes its proposed placements in E's output-contract format. The harness replays them through the production roles and validators in a separate scratch run, with no model call. Each placement is reported as `VALIDATED_STORED`, `REFUSED` (with the validator's reason) or `NOT_REPLAYABLE`.
-- **Reporting.** The adjudicators classify placements as before. Reports show proposed placements and demonstrated valid storage separately.
-- **Operator choice, made explicitly by the owner:**
-  - T reuses E's operator (the pilot design), which costs no extra spawn.
-  - T is a fresh instance. This removes the operator overlap at the cost of one spawn per case.
-  - Either way, the E/T comparison is reported as measured under that choice.
+- **Operator (C-5).** If a future semantic run is authorized, T is a fresh instance, neither D nor E. No T operator is invoked under the current authorization.
+- **Placement format.** For each unit, T either records no placement, giving the obstacle, or proposes one. A proposal names:
+  - the target, either a new record or an augmentation of a named frozen E record;
+  - the artifact type and the field;
+  - every value the production role needs, in E's output-contract format.
+- **Replay rules (C-6).** The harness replays each proposal through the production roles and validators, in a scratch store separate from the frozen E run.
+  - It uses only content T supplied explicitly, plus mechanical reference substitution: local keys become engine ids. For an augmentation, the frozen E record's own raw content, unchanged, is combined with the proposed content.
+  - It never invents a required value, evidence, an assumption or a supporting record to make a proposal pass. It does not rely on a production fallback that would supply content the proposal lacks. For example, the extractor attaches the source document to a FACT that cites no evidence; replay instead requires a FACT proposal to cite its evidence.
+  - Frozen E records are never rewritten. Their hashes are checked before and after replay.
+- **Five outcomes, kept separate:**
+
+| # | Question | Outcomes | Decided by |
+|---|---|---|---|
+| 1 | Was a placement proposed? | `PLACEMENT_PROPOSED` / `NO_PLACEMENT_PROPOSED` (with T's obstacle) | T's log |
+| 2 | Does the proposal supply enough to construct the record? | `CONSTRUCTIBLE` / `NOT_REPLAYABLE`, with each missing requirement named | Deterministic pre-check against the role's required inputs |
+| 3 | Did production validation accept and store it? | `VALIDATED_STORED` / `REFUSED`, with the validator's reason | Production roles and repositories |
+| 4 | Is it semantically faithful? | Axis 2 classes | Adjudicators only. It is never inferred from outcome 3. |
+| 5 | Which existing interfaces retrieve it? | For each interface: `RETURNED` / `NOT_RETURNED` (by id; by company query as of the cutoff) | Deterministic queries |
+
+- **Validation is not faithfulness.** Passing validation does not establish semantic faithfulness, or that the information has an adequate operational home.
 
 ---
 
@@ -109,11 +142,14 @@ Conditions on P2, if approved:
 
 ### 4.1 Consequence exercise (`CONDITIONED_ANALYSIS`)
 
-- Both arms receive the whole packet and the same trigger instruction, byte for byte. The instruction names the change under study by locator and verbatim packet text only. It names no party, beneficiary, direction, slot, category or conclusion.
+- Both arms receive the whole packet and the same trigger instruction, byte for byte. The instruction names the change under study by locator and verbatim packet text only.
+- **Neutrality (C-1)** means the instruction adds no beneficiary, direction or conclusion beyond the source, and names no slot or category.
+  - The quoted passage is the source's own wording. If it names parties or describes a direction, that wording is retained, together with its attribution: document, chunk, and the source as the packet states it (for example, a management statement).
+  - The instruction's own words name no party and state no direction.
 - **Trigger span rule.** The span is the sentence or sentences of the committed observation's anchor chunk that contain the quoted text of its committed description. At F0 of any authorized run, the span is verified by exact substring match against the packet, then fixed and hashed. If no exact match exists, the case is not run in this mode, and that is recorded. For R-1, the anchor is `HON-Q1FY2026-EARNINGS_RELEASE-chunk-1` (RF-14). The span is not extracted or displayed by this proposal.
 - **Proposed instruction, identical for both arms:**
 
-> The packet contains the passage quoted below (document `<document id>`, chunk `<chunk id>`). Treat the development it describes as the change under study. Using only the packet, identify every party that may be exposed to this development (including parties you cannot name, parties that may lose, and parties you consider but would not investigate), how each might benefit or lose, whether any benefit would plausibly persist as shareholder value, and which financial assumptions would move. Mark anything the packet does not establish as unknown or missing, and label hypotheses as hypotheses. Do not use outside knowledge, prices or later events.
+> The packet contains the passage quoted below (document `<document id>`, chunk `<chunk id>`; source as stated in the packet: `<attribution>`). Treat the development it describes as the change under study. Using only the packet, identify every party that may be exposed to this development (including parties you cannot name, parties that may lose, and parties you consider but would not investigate), how each might benefit or lose, whether any benefit would plausibly persist as shareholder value, and which financial assumptions would move. Mark anything the packet does not establish as unknown or missing, and label hypotheses as hypotheses. Do not use outside knowledge, prices or later events.
 >
 > Passage: "<verbatim span>"
 
@@ -203,10 +239,11 @@ These run at each freeze point. A failure blocks the next step for that case and
 
 ### 5.7 End-to-end placeholder dry run
 
-- **Before any semantic execution**, the full pipeline runs on clearly labelled placeholder content for every case the authorization covers. That includes packet setup, prompt building, the harness, P2 if approved, the enumerator, V, the T replay, part merging and filtering, the J merge, aggregation and the report tables. It uses no model invocation.
-- **Seeded defects.** The placeholders include, deliberately, each defect class in §5.6, plus multi-part outputs, a repair round and every state in §5.3.
-- **Pass criterion.** Every check fires on its seeded defect and passes on clean placeholders.
-- **Record.** A short record of the dry run (inputs, hashes and results) is committed before any semantic run is requested. It measures pipeline correctness only, not semantic cost.
+- **Authorized on 2026-10-21 (protocol Appendix E) and reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`.** It runs in a new, isolated scratch directory on clearly synthetic fixtures. Deterministic fixtures replace every model output. No real case, source fetch, model participant or canonical-store write is involved.
+- **Scope.** The pipeline from packet setup to the report tables, including P2, the deterministic checks of §5.6, the T replay of §3.2, part merging, and aggregation with disagreements and unfinished units.
+- **Seeded defects.** The fixtures deliberately include each defect class in §5.6, multi-part outputs, and every state in §5.3.
+- **Pass criterion.** Every check fires on its seeded defect and passes on clean fixtures.
+- **What a pass means.** A pass shows pipeline correctness only. It does not show semantic cost or useful economic reasoning, and a storable synthetic record does not demonstrate either.
 
 ---
 
@@ -228,41 +265,54 @@ Figures from `data/slice0_pilot/report/effort.json` and report §5.7.
 - **Usage is a lower bound** for invocations 3, 14, 17 and 21, whose transcripts omit a capped response's usage.
 - **Bytes are not tokens.** Saved-output size is reported to keep the two distinct. Most output tokens were reasoning and do not appear in saved files.
 
-### 6.2 Separate ceilings
+### 6.2 Separate ceilings: which are hard, and which can overshoot
 
-An execution authorization sets four ceilings, each with its own value:
+An execution authorization sets each ceiling separately, and it also accepts the possible overshoot (§6.4). Until the owner explicitly accepts both a budget and its possible overshoot, no semantic run is authorized.
 
-| Ceiling | Counts |
-|---|---|
-| Invocations | Every spawn, every continuation message, every resume after an interruption, every repair round and every re-run after a failure |
-| API calls | Every model call in a transcript: automatic continuations, calls inside failed or interrupted invocations, and calls of resumed participants |
-| Generated output tokens | API-reported output tokens, reasoning included. For stop-rule arithmetic only, a capped response with missing usage counts at the per-response cap of 128,000; the report still gives the recorded figure as a lower bound. |
-| Elapsed work | Instance-minutes, and a calendar deadline for the authorization |
+| Ceiling | What counts | Kind | Can it be exceeded? |
+|---|---|---|---|
+| Invocations | Every spawn, continuation message, resume after an interruption, repair round and re-run after a failure | **Hard.** It is checked before each call, which the orchestrating session alone makes. | No |
+| Calendar deadline | Wall-clock time by which no new invocation may start | **Hard for starting invocations** | An invocation already running when the deadline passes can finish after it |
+| API calls | Every model call in a transcript: automatic continuations, calls inside failed or interrupted invocations, and calls of resumed participants | **Soft.** It is read from transcripts only between invocations. | Yes, by everything the in-flight invocation does |
+| Generated output tokens | API-reported output tokens, reasoning included, counted conservatively (below) | **Soft**, as above | Yes, as above |
+| Instance-minutes | First to last call of each invocation | **Soft**, as above | Yes, as above |
 
-- **Sizing.** Values are sized from the per-case figures in §6.1, scaled to the cases and roles authorized. Revision 3's grouping, conditioned task and T replay may change semantic cost in either direction. The dry run cannot estimate it.
+- **Maxima are not bounds.** The pilot's largest single invocation used 35 API calls, 318,838 output tokens and 36.2 minutes. These figures are planning reserves. A future invocation can exceed them, and nothing in the runtime prevents that.
+- **Missing usage is counted conservatively, for stop rules only:**
+  - a response whose usage is missing counts as 128,000 output tokens, the per-response cap;
+  - an invocation whose API-call count cannot be read counts as the largest per-invocation count seen so far;
+  - if an invocation's transcript cannot be read at all, no further invocation starts until the owner decides.
+
+  Reports still give recorded figures, marked as lower bounds where usage is missing.
+- **Sizing.** Ceilings are sized from the per-case figures in §6.1, scaled to the authorized cases and roles. Revision 3's grouping, conditioned task and T replay may change semantic cost in either direction, and the dry run cannot estimate it.
 - **Cost.** No currency figure is set or reported. The existing access exposes no per-call price, and none is invented.
 
 ### 6.3 What the runtime can enforce
 
-| Control | Enforceable in the available runtime? | Consequence |
+| Control | In the available runtime | Treatment |
 |---|---|---|
-| Invocation ceiling | **Yes, before each call.** The orchestrating session decides whether to spawn or message. | Hard ceiling |
-| API calls and output tokens inside one invocation | **No.** The only per-response limit is the fixed 128,000-token output cap, and no per-invocation cap is exposed. Usage is visible only in transcripts, after or between invocations. | Checked at checkpoints with a reserve (§6.4). One invocation can overshoot by its own consumption: in the pilot, up to 35 calls and 318,838 output tokens. |
-| Elapsed time | **Measurable.** The runtime lists a tool for stopping background tasks. Its effect on a running subagent, and on partly written outputs, was not tested in the pilot. | Checked between invocations. A mid-invocation stop is relied on only if the dry run shows it works. |
-| Account usage limits | **No.** They are set by the account and observed only as interruptions. | Each resume counts as an invocation; each interruption is logged. |
-| Reasoning effort | **A setting exists** for subagents. The pilot's call ledger records no effort parameter. | Changing it would change the instrument. It is the owner's explicit choice, identical across arms and declared, never a silent cost lever. |
+| Starting an invocation | **Enforceable.** The orchestrating session decides whether to spawn or send a message. | Hard limits apply here |
+| API calls and output tokens inside one invocation | **Not enforceable.** The only per-response limit is the fixed 128,000-token output cap. No per-invocation cap is exposed, and usage is visible only afterwards, in transcripts. | Soft limits |
+| Interrupting a running invocation | **Unverified.** The runtime lists a tool for stopping background tasks. It was not tested, and no model is launched merely to test it. | Not assumed. No rule relies on interruption. |
+| Account usage limits | **Not controllable.** They are observed only as interruptions. | Each resume counts as an invocation; each interruption is logged. |
+| Reasoning effort | **A setting exists** for subagents. The pilot's call ledger records no effort parameter. | Changing it would change the instrument. Only the owner may change it, identically across arms and declared, never as a silent cost lever. |
 | Cost in currency | **Not exposed** | Not reported |
 
-### 6.4 Checkpoints and stop rules
+### 6.4 When another invocation is prohibited
 
-- **Before every invocation:**
-  - the invocation count plus one must not exceed its ceiling;
-  - cumulative API calls and output tokens, plus a reserve equal to the largest single invocation observed so far for that role, must not exceed their ceilings. The pilot maxima are the initial reserves.
-- **After every invocation:** usage is read from the transcript and recorded in the ledger, with lower-bound flags where usage is missing.
-- **At 75% of any ceiling:** the current step of the current role is finished, no new role or case starts, and the incomplete work is reported.
-- **Resumes:** each resume after an interruption counts as an invocation. The authorization sets a maximum number of resumes per role; once it is reached, that role stops and its work is reported as incomplete.
-- **Failures:** a deterministic check failure (§5.6) stops that case. A re-run is a logged, counted invocation, never a silent replacement.
-- **Completeness:** hard units are never dropped and denominators are never changed to fit a ceiling. Unfinished units are reported as unclassified, with their counts.
+- **Run instances one at a time.** At most one invocation is in flight, so a soft limit can be exceeded by at most that one invocation's usage. That amount has no verified bound. The authorization's acceptance of overshoot refers to it.
+- **Before every invocation**, the orchestrating session checks the ledger. No invocation of any kind starts, including continuations, resumes and repair rounds, if any of the following holds:
+  1. the invocation count plus one would exceed the invocation ceiling;
+  2. the calendar deadline has passed;
+  3. for any soft ceiling, the conservative cumulative figure plus the planning reserve (the largest single invocation seen so far, initially the pilot maxima) would exceed the ceiling;
+  4. any ceiling's warning threshold, 75%, has been reached;
+  5. a deterministic check (§5.6) has failed for that case;
+  6. an earlier invocation's usage cannot be accounted for (§6.2);
+  7. the role has used its maximum number of resumes, set by the authorization.
+- **At the warning threshold**, the in-flight invocation is not interrupted, because no verified mechanism exists. Its usage is recorded when it returns, and nothing further starts. There is no instruction to "finish the step": whatever is unfinished stays unfinished and is reported with its unit counts. Continuing requires the owner's explicit new budget.
+- **After every invocation**, usage is read from the transcript and recorded in the ledger, with lower-bound flags where it is missing.
+- **Failures.** A re-run is a logged, counted invocation, never a silent replacement.
+- **Completeness.** Hard units are never dropped and denominators are never changed to fit a ceiling. Unfinished units are reported as unclassified, with their counts.
 
 ### 6.5 Interruptions
 
@@ -285,14 +335,8 @@ Each instance's context besides its frozen prompt is declared before execution a
 
 ---
 
-## 7. Recommended next decision
+## 7. Next decision
 
-**The smallest decision this corrected analysis supports is about the instrument, not another run:**
+The decision this section originally recommended was taken on 2026-10-21 (protocol Appendix E): Revision 3 was approved with clarifications, and the placeholder dry run was authorized. The dry-run report states whether the instrument is mechanically ready and identifies the smallest unresolved question. No case is scheduled and no RFC is commissioned automatically.
 
-> Accept, amend or reject Revision 3 as the instrument. As part of that decision, say whether path P2 is in scope; if it is, approve, amend or reject its rubric purpose (§3.1).
-
-- **Nothing executes on that decision alone.**
-- **Next step if Revision 3 is accepted:** the placeholder dry run (§5.7), which uses no model invocation and needs its own authorization.
-- **Any semantic run needs a further authorization** with the §6 ceilings. One example would be a single R-1 consequence exercise.
-- **Another multi-case exercise is not the default.** The corrected pilot does not show that more cases would answer a question the instrument decision leaves open.
 - **No schema, graph or value-capture RFC is proposed.** A missing artifact alone does not establish that a persisted schema is needed (OD-1).
