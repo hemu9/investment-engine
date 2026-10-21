@@ -9,7 +9,8 @@
 - on 2026-10-21 the owner paused further execution and directed a dated correction to that report (its §10);
 - a Revision 3 of this protocol was proposed in `docs/SLICE0_PROTOCOL_REVISION_3_PROPOSAL.md`;
 - later on 2026-10-21 the owner accepted the correction, approved Revision 3 as an exercise instrument with clarifications, and authorized one deterministic placeholder dry run (Appendix E);
-- the dry run was executed on synthetic fixtures with no model invocation and is reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`.
+- the dry run was executed on synthetic fixtures with no model invocation and is reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`;
+- the owner then authorized completing the placeholder dry run, repairing four instrument defects, and resolving `NONE_FOUND` as an Axis-1 status for this exercise (Appendix F).
 
 Revision 2's text is preserved unchanged below. Revision 3, as clarified, amends it for any future execution. No semantic execution is authorized.
 
@@ -581,3 +582,31 @@ Recorded as given, before the dry run started. The pilot's frozen artifacts, its
   - Harness changes stay in the new scratch area. Production code and tests are not modified to accommodate the instrument. Only this authorization, the revised protocol and a concise dry-run report with reproducibility references are committed.
 - **After the dry run:** report whether the instrument is mechanically ready, and identify the smallest unresolved question that would justify further work. No case is scheduled and no RFC is commissioned automatically.
 - **Unchanged:** this is not authorization of another semantic exercise. The eight unused pilot invocations remain unused. Every production, methodology, `SHADOW_ONLY`, TTM and stage-gate restriction remains. Draft PR #37 stays unmerged.
+
+## Appendix F — Authorization of 2026-10-21: complete the placeholder dry run; `REPORTED_NONE_FOUND`
+
+Recorded as given, before the work started. Semantic execution stays paused. No model participant, real case or unused pilot invocation is authorized.
+
+- **`NONE_FOUND` is resolved for this exercise only**, by a new Axis-1 status, `REPORTED_NONE_FOUND`: the operator reports finding no matching evidence within a declared search scope.
+  - The question searched, the packet or source scope, and the operator's own description of the search are recorded. No search log is invented and no completeness is claimed.
+  - It is neither a supported fact that evidence does not exist, nor affirmative evidence against an economic hypothesis. It does not establish independent corroboration.
+  - It stays in the applicable-unit denominator. A missing search scope remains an explicit deficiency and is never treated as a completed search.
+  - Adjudicator disagreements and cited counterexamples are preserved. The pilot's frozen labels are not rewritten.
+  - This changes the exercise rubric only, not production categories or investment methodology.
+- **Defects to reproduce with focused regressions, then repair, in the scratch instrument only:**
+  1. `check_dossier` reports nothing when `case_id`, `cutoff_applied` and `exercise_label` are deleted. The declared output structure and required metadata are to be validated before enumeration or replay, distinguishing missing required fields from permitted unknown values.
+  2. An empty quotation passes. Quotations are to be non-empty and correctly typed.
+  3. With two documents in a packet, a locator can name one document and cite the other's chunk. Document–chunk ownership is to be verified against the packet's records, not inferred from identifier prefixes.
+  4. Causal replay defaults to the first cause when `cause_id` is omitted. Edge additions are to require an explicit target that resolves to exactly one existing cause; a missing or ambiguous target is `NOT_REPLAYABLE`, with the requirement stated. Analysis-level unknowns need no cause target.
+
+  Replay must also verify that the intended content survives in the intended location after production processing; an increase in edge count is not enough.
+- **Pipeline pieces to complete with synthetic fixtures:**
+  - D, E, fresh-T and adjudicator prompts, checked for trigger substring matching, attribution, case isolation and permitted inputs, including a verbatim trigger that already names a party and a direction;
+  - V's step-4 path, for synthetic missing-price, unresolved-basis and input-status cases, preserving every applicable refusal reason. No placeholder price is supplied as an observed price, and no valuation comparison is run.
+  - report tables rendered from the synthetic adjudications and replay results, reconciled against the underlying outputs: totals, both applicability denominators, disagreements, unfinished units, and proposed versus stored placements.
+- **Fixtures** include clean and defective cases for `REPORTED_NONE_FOUND` and its scope requirements. Nomination judgments stay separate from source claims. Valid storage, semantic faithfulness and practical retrieval stay distinct.
+- **Limits:**
+  - Repairs are limited to the scratch harness and documentation. No production code, schema, validator or canonical store is changed to make a check pass.
+  - Earlier scripts and results are preserved.
+  - "No false alarms" is reported only for the clean fixtures actually exercised.
+- **Deliverables:** a concise updated dry-run report with reproducibility references, remaining limitations and a precise readiness verdict; the design review's §15 status line corrected. No semantic run is scheduled and no RFC is commissioned. Draft PR #37 stays unmerged. The eight unused invocations, `SHADOW_ONLY`, TTM restrictions and every stage gate are preserved.
