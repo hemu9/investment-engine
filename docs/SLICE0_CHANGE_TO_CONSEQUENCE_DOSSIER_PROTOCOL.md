@@ -4,6 +4,13 @@
 
 **Status:** protocol design and preregistration only, authorized by the owner's OD-2 decision of 2026-10-14 (recorded in `docs/DESIGN_REVIEW_ECONOMIC_CHANGE_TO_EXPECTATIONS.md` §15). **Execution is not authorized.** Nothing in this document has been run: no case has been worked, no research model has been called, and no engine record has been created.
 
+**Current status (2026-10-21).** The status line above records Revision 2 as written. Since then:
+- the owner authorized a bounded pilot of R-1 and S-A (Appendix D), and it was executed and reported (`docs/SLICE0_PILOT_REPORT.md`);
+- on 2026-10-21 the owner paused further execution and directed a dated correction to that report (its §10);
+- a Revision 3 of this protocol is proposed in `docs/SLICE0_PROTOCOL_REVISION_3_PROPOSAL.md`. It is not approved.
+
+Revision 2 remains the operative text, and no further execution is authorized.
+
 **Parent review:** `docs/DESIGN_REVIEW_ECONOMIC_CHANGE_TO_EXPECTATIONS.md` (§11 defines Slice 0; §15 records the owner's disposition of OD-1 to OD-3).
 
 **What this protocol may not change:** code, schemas, tests, `ENGINE_SPEC.md`, historical records, frozen evaluation artifacts, influence states (`SHADOW_ONLY`), TTM restrictions or stage gates. The worksheet and rubric vocabularies below are **exercise instruments**. They are not adopted methodology, not a schema, and not a materiality, ranking or surfacing rule.
