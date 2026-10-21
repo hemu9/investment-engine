@@ -43,6 +43,16 @@ Every existing methodology decision, the `SHADOW_ONLY` restriction, the TTM rest
 | C-6 | T replay is an honest validation check: supplied content and mechanical reference substitution only, five outcomes kept separate, and `NOT_REPLAYABLE` with the missing requirement | §3.2 |
 | C-7 | Resource controls: hard and soft limits stated separately; maxima are planning reserves, not bounds; when another invocation is prohibited; conservative accounting of missing usage; a fixed warning-threshold rule; cancellation unverified; no semantic run until its budget and possible overshoot are accepted | §6.2–§6.4 |
 
+### 0.2 Corrections after the placeholder dry run (2026-10-21)
+
+These record what the dry run found (`docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`, §4). None is a methodology change.
+
+| # | Correction | Section |
+|---|---|---|
+| D-1 | The counterevidence cell of the coverage table is corrected: causal edges distinguish "none found" from "not assessed" | §2 |
+| D-2 | Axis 1 has no evidence status for `NONE_FOUND`. This is recorded as an open question for the owner, not resolved. | §5.3 |
+| D-3 | The output contracts as exercised are written down | Appendix A |
+
 ---
 
 ## 1. Two questions, kept apart
@@ -80,7 +90,7 @@ The column "Selected producer path" refers to the pilot's Arm E path: lead, then
 | Third party's exposure or mechanism | Yes: no third-party record | Yes | Yes: rule 2, except as a step in a company's own chain | — | Untested: null-company claim | Mostly no home; the chain-step exception was used |
 | Retained-value determinants, nominated company | — | — | — | — | — | Free-text homes; most losses were operator omissions |
 | Retained-value determinants, third party | Partly: `ValidatorRelationship` economics fields cover only that validator relationship | Yes | Yes: rule 2 | — | Untested: null-company claim | Mostly no home |
-| Counterevidence and "none found" | Partly: in the claim and edge fields the pilot used, an empty counterevidence list does not say whether anyone looked | — | — | Open: "N/A: none found" (report §10.4) | — | Home for nominated companies |
+| Counterevidence and "none found" | Partly: on a claim, an empty counterevidence list does not say whether anyone looked. A causal edge must supply `contradictory_evidence_ids` explicitly, and an empty list there means none was found (`causal_analyst.py:309-315`; corrected after the dry run, §0.2). | — | — | Open: "N/A: none found" (report §10.4) | — | Home for nominated companies |
 | Falsifier | — | — | — | — | — | Typed text fields for nominated companies |
 | Transmission: target, direction, timing, persistence | Partly: `ScenarioBranch` numbers carry no unit, period, basis or citation, and scenario sets were declined honestly | — | — | Open: typed field versus free text | — | Mostly free text |
 | Transmission: unit and accounting basis when unknown | — | — | — | Open: home versus omission (S-A, 22 units per arm) | — | Split |
@@ -209,6 +219,7 @@ D's output contract replaces "N/A: <reason>" strings with a typed state object, 
 
 - **Both denominators when they differ.** Where an adjudicator disputes an operator's `NOT_APPLICABLE`, the disagreement is recorded. The report then gives both denominators: by the operator's state and by the adjudicator's classification. Neither is chosen silently.
 - **Axis 2 gains `N/A`** for units both the operator and the adjudicator treat as not applicable, so that a representation status is never forced onto them.
+- **Open (D-2):** Axis 1 has no evidence status for `NONE_FOUND`, a search that found nothing. The dry run's fixtures deliberately seeded a split on such units, and the rubric gives no rule to settle it. The owner must decide before any adjudication; until then, no status is assigned by rule.
 
 ### 5.4 First-class rows
 
@@ -340,3 +351,54 @@ Each instance's context besides its frozen prompt is declared before execution a
 The decision this section originally recommended was taken on 2026-10-21 (protocol Appendix E): Revision 3 was approved with clarifications, and the placeholder dry run was authorized. The dry-run report states whether the instrument is mechanically ready and identifies the smallest unresolved question. No case is scheduled and no RFC is commissioned automatically.
 
 - **No schema, graph or value-capture RFC is proposed.** A missing artifact alone does not establish that a persisted schema is needed (OD-1).
+
+---
+
+## Appendix A — Output contracts as exercised by the placeholder dry run (2026-10-21)
+
+The contracts the dry run exercised (D-3). Fixtures: `data/slice0_rev3_dryrun/fixtures/PH-1/`.
+
+**Dossier (Arm D).**
+- **Top-level keys:** `case_id`, `exercise_label`, `cutoff_applied`, `locators`, `change`, `parties`, `transmission` and `prior_exposure_declaration`.
+- **Locator:** `id`, `document`, `chunk`, `quote`, `description`, `independence_family` and `management_statement`. The quote must be an exact substring of its chunk.
+- **Evidence fields** (change, party, transmission, determinant and counterevidence): a list of locator ids, or a state object.
+- **State object:** `{"state": UNKNOWN | UNAVAILABLE | NONE_FOUND | NOT_APPLICABLE, "reason": <non-empty>}`, with no other keys.
+  - Any field that takes content may take a state object instead.
+  - An empty field is blank.
+  - No "N/A" text is allowed anywhere.
+- **Party:**
+  - `row`;
+  - `identity`: `{"kind": "NAMED", "name"}` or `{"kind": "UNIDENTIFIED", "description"}`;
+  - `nominated`: `{value, reason}`;
+  - `role_hypothesis`, `exposure`, `potential_benefit_or_loss`, `falsifier` and `evidence`;
+  - `retained_value`: `{<determinant>: {status, text, evidence, category} | state}`;
+  - `retained_value_groups`: `[{determinants: [...], state}]`. Each determinant appears exactly once, either individually or in one group.
+  - `counterevidence`: `{text, evidence}` or a state;
+  - `categories`.
+- **Transmission row:** as Revision 2 §5, with state objects allowed.
+
+**Enumeration.**
+- **Source evidence:** `SRC-<locator id>`.
+- **Interpretation:**
+  - case level: `C-CUT`, `C-CHG` and `C-REF-<locator id>`;
+  - each party row: `-ID`, `-NOM`, `-ROLE`, `-EXP`, `-MECH`, `-CTR`, `-FAL`, `-RV1` to `-RV7`, and `-REF-<locator id>`, or `-EV` when the row's evidence is a state;
+  - each transmission row: `-TGT` to `-MISS`, and `-REF-<locator id>`.
+- **Grouping:** units expanded from a group keep the group's id. Collapsing them must reproduce the group exactly.
+- **Exercise metadata:** `M-*`, never classified.
+
+**Engine arm (Arm E).** The pilot's contract (`data/slice0_pilot/prompts/templates/E_output.txt`), plus:
+- `nomination_decisions`: `[{party, value, reason, lead_key}]`, logged as exercise data;
+- `unnominated_extractions`: `[{key, lead_key, extraction}]`, for P2;
+- a synthesis disagreement requires a `challenge_key` whose challenge targets the disagreement's `causal_edge_key`.
+
+**Transcription (Arm T).**
+- **Log format:** `transcription: [{unit, placement | null, obstacle}]`.
+- **Placement kinds** with a replay handler:
+  - `P2_CLAIM`: `{lead_key, extraction}`, with exactly one fact or inference;
+  - `AUGMENT_CAUSAL`: `{company_id, cause_id?, add_unknowns?, add_edges?}`;
+  - `AUGMENT_SYNTHESIS_DISAGREEMENT`: `{company_id, disagreement: {description, causal_edge_key, challenge_key}}`.
+- **Other kinds** are `NOT_REPLAYABLE` until a handler exists.
+
+**Adjudication parts (J).**
+- **Part format:** `{part, first_unit, last_unit, rows: [{unit, evidence, representation_E, representation_T, engine_items}]}`.
+- **Units after the last declared part** are unfinished. They are reported, not dropped.

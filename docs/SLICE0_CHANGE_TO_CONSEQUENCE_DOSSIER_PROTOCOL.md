@@ -8,7 +8,8 @@
 - the owner authorized a bounded pilot of R-1 and S-A (Appendix D), and it was executed and reported (`docs/SLICE0_PILOT_REPORT.md`);
 - on 2026-10-21 the owner paused further execution and directed a dated correction to that report (its §10);
 - a Revision 3 of this protocol was proposed in `docs/SLICE0_PROTOCOL_REVISION_3_PROPOSAL.md`;
-- later on 2026-10-21 the owner accepted the correction, approved Revision 3 as an exercise instrument with clarifications, and authorized one deterministic placeholder dry run (Appendix E).
+- later on 2026-10-21 the owner accepted the correction, approved Revision 3 as an exercise instrument with clarifications, and authorized one deterministic placeholder dry run (Appendix E);
+- the dry run was executed on synthetic fixtures with no model invocation and is reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`.
 
 Revision 2's text is preserved unchanged below. Revision 3, as clarified, amends it for any future execution. No semantic execution is authorized.
 
