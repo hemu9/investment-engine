@@ -1,6 +1,15 @@
 # METHOD CHANGE RFC — Accounting Contract for Implied-vs-Underwritten Comparisons (K10, K11; K12 dependency)
 
-**Status:** **PROPOSED — UNAPPROVED.** Revision 1, 2026-10-22 UTC (author's clock). A documentation proposal only.
+**Status:** **PROPOSED — UNAPPROVED.** Revision 2, 2026-10-22 UTC (author's clock). A documentation proposal only.
+- **Revision history.**
+  - **Revision 1** (`97ee785`, draft PR #39) is preserved in git.
+  - **Revision 2** addresses four owner findings on Revision 1. Each now has a deterministic check (Appendix A12):
+    1. Grants after year N were omitted from P2's terminal value (§9.6).
+    2. Cash issuance in P2-S had no source in the unchanged cash identity (§9.7).
+    3. Future grants were unrestricted (§9.8).
+    4. Acquired revenue was tied to the year of acquisition spending (§6.4).
+
+    It also qualifies the §9.4 "closed form", separates accounting-basis checks from return-model assumptions (§5.2), and lists the changed conclusions in §17. Every Revision 1 numerical example is retained unchanged.
 - **Nothing in this RFC is approved.** The owner authorized the documentation work. They did not approve the methodology, data, schema, implementation or activation it describes.
 - **Nothing is changed by this document:**
   - no adopted methodology;
@@ -24,14 +33,18 @@
 | # | Proposal | Type |
 |---|---|---|
 | AC-1 | Reverse DCF on an enterprise basis: FCFF after the economic cost of future SBC, an enterprise-level rate, `NET_DEBT` plus separately evidenced bridge lines (§5 C2, C6) | Expectations methodology (§77), requires approval |
-| AC-2 | Cash-flow measures and the conditional reconciliation, with acquisition spending kept separate from ordinary reinvestment (§6) under initial-scope conditions IS-1 to IS-15 (§4) | Methodology, requires approval |
+| AC-2 | Cash-flow measures and the conditional reconciliation, with acquisition spending kept separate from ordinary reinvestment. Payment timing is kept separate from inclusion of the acquired operations (§6), under initial-scope conditions IS-1 to IS-18 (§4) | Methodology, requires approval |
 | AC-3 | Claims rule: no economic entitlement or obligation counted twice, none omitted without being recorded (§7) | Methodology, requires approval |
 | AC-4 | Cash eligibility is separate from N2 validation. `NET_DEBT` is used unchanged only when an authorized source-grounded record establishes eligibility (§7.2) | Methodology, requires approval. **Does not** change `NET_DEBT` or N2 |
 | AC-5 | Existing awards that are not resolved are excluded from the initial comparable scope (§8) | Methodology (scope), requires approval |
 | AC-6 | SBC: one economic-cost primitive `SBC_c`; alternative SBC-2 (cost in the reverse DCF, derived dilution in P2) recommended over SBC-1 (§9) | Methodology; amends adopted P2 text (§12), requires approval |
 | AC-7 | P2 grant-share and buyback price assumptions (§9.4) | **Open.** No convention is recommended for approval in this revision |
 | AC-8 | K5 replacement wording; growth-only is never a substitute for basis consistency (§11) | Amends adopted P2/K5 text, requires approval |
-| AC-9 | Unresolved comparison elements give `NOT_COMPARABLE` with the unmet conditions recorded (§5 C8); alternative in §7.3 | Methodology (affects what a human sees), requires approval |
+| AC-9 | Unresolved comparison elements give `NOT_COMPARABLE` with the unmet conditions recorded (§5.1); alternative in §7.3 | Methodology (affects what a human sees), requires approval |
+| AC-10 | P2 terminal value: T1, `(FCF_{N+1} − SBC_c,N+1) / y_post`, with no share issuance after N (§9.6, IS-18) | Amends adopted P2 terminal text (§12), requires approval |
+| AC-11 | Cash issuance excluded from this RFC's scope: `E_t = 0` (IS-17). No financing-identity amendment is proposed (§9.7) | Methodology (scope), requires approval |
+| AC-12 | Future grants restricted to fully vested, unrestricted common shares issued at grant (IS-16). Any other or unknown terms fail IS-16 (§9.8) | Methodology (scope), requires approval |
+| AC-13 | Return-model assumptions R-1 to R-6 are named and kept separate from accounting-basis checks (§5.2). R-2 to R-6 have no recommended value | **Open.** Naming them is proposed; choosing them is not |
 
 ## 1. Problem and current behavior
 
@@ -98,14 +111,19 @@ Div, BB   dividends; buyback cash
 S_t       shares at the end of year t, after that year's transactions
 P^g_t     grant conversion price: the per-share price at which a grant's value becomes a number of shares
 P^bb_t    buyback execution price
-P^e_t     issue price of other share issuance for cash
+P^e_t     issue price of other share issuance for cash (unused: E_t = 0 under IS-17)
+E_t       shares issued for cash; required to be 0 in this RFC (IS-17)
+B_t, G_t  shares retired by buybacks; shares issued for future grants
 V_t       model valuation of one share at t under a stated discount rate k (a valuation convention, not a transaction price)
-k         the discount rate used only to compute V_t
+W_t       model value of all shares outstanding after the year-t grant (§9.4)
+k         the discount rate used only to compute V_t and W_t
+TV_N      P2 terminal equity value at N for the S_N shares outstanding after the year-N grant
+y_post    exit equity FCF yield, declared on FCF after the economic cost of future grants (§9.6)
 ```
 
 ## 4. Initial-scope conditions
 
-A comparison is basis-consistent only if **every** condition holds. Each condition is identified so that a record can name the ones that failed.
+Each output is in scope only if every condition that governs it holds (§5.1). Each condition is identified so that a record can name the ones that failed. These are **accounting-basis checks**; the return-model assumptions are listed separately (§5.2).
 
 - **IS-1.** US GAAP filer. Interest paid and interest received are classified in operating cash flow.
 - **IS-2.** One rate τ applies to operating taxes and to the interest tax shield, and taxes are paid in cash in the year incurred.
@@ -113,7 +131,11 @@ A comparison is basis-consistent only if **every** condition holds. Each conditi
 - **IS-4.** Interest paid equals interest expense. There is no capitalized interest, PIK interest or amortization difference.
 - **IS-5.** Operating cash flow contains no lease, factoring, supplier-finance or other financing-like items. No debt-like claim exists outside `NET_DEBT`'s debt representation.
 - **IS-6.** Investing cash flows consist only of capex and Acq. There are no divestiture proceeds, purchases or sales of investments, or other investing items.
-- **IS-7.** Acq is stated for every forecast year in which the revenue path includes acquired revenue (zero otherwise). After acquisition, the acquired business's flows are inside OCF.
+- **IS-7.** For each forecast acquisition, the branch states two things:
+  - the closing year, from which the acquired business's revenue and operating flows are included in R and in OCF, in **every** later year;
+  - the year or years and amounts in which the purchase price is paid, which enter only as `Acq_t` in those years.
+
+  Payment timing and operating inclusion are stated separately (§6.4). A missing closing year or payment schedule fails IS-7.
 - **IS-8.** Forecast `SBC_x = SBC_c` in every year, and its tax deduction is τ·SBC_c in the same year (consistent with IS-3). `SBC_c` covers future grants only.
 - **IS-9.** `NET_DEBT` is SOLVED under the N2 contract at the snapshot date, and the stored evidence identifies the cash member as `CASH_AND_EQUIVALENTS`. Debt is at carrying value, labelled as such.
 - **IS-10.** Cash eligibility (§7.2) is established by an authorized, source-grounded record, and I_r on bridge cash is excluded from FCFF.
@@ -122,8 +144,24 @@ A comparison is basis-consistent only if **every** condition holds. Each conditi
 - **IS-13.** Both sides use the same adopted U6 denominator proxy, and the share element is resolved only as §10.4 allows.
 - **IS-14.** The issuer is non-financial. For banks, insurers and brokers, debt and cash are operating items.
 - **IS-15.** Every input on both sides is read under `RESEARCH_AS_OF(T)`. Every manual record cites sources publicly available by T, with conservative availability bounds.
+- **IS-16.** Every future grant with `SBC_c,t > 0` meets all of the following:
+  - it is fully vested at grant, unrestricted common stock;
+  - it is settled by issuing new common shares at grant;
+  - it has no exercise price;
+  - it has no service, performance or market condition;
+  - it carries no forfeiture;
+  - it has no cash or choice settlement;
+  - it is granted at year end, after the dividend record date (§9.8).
 
-**What current automated inputs can establish.** This follows from the definitions in §1.1.4 and was not measured: no input the engine ingests can establish IS-1 to IS-8 or IS-10 to IS-12 for any issuer. Under this RFC, a basis-consistent comparison therefore needs one of two things:
+  Options, deferred-vesting awards, cash-settled awards, any other instrument, and undeclared terms all fail IS-16. No award-valuation model is introduced.
+- **IS-17.** No shares are issued for cash in any projected year (`E_t = 0`), including from option exercise (§9.7).
+- **IS-18.** P2's terminal value uses T1: the numerator is `FCF_{N+1} − SBC_c,N+1`, `y_post` is declared on that post-SBC basis, and no shares are issued after N (§9.6).
+
+**Which outcome each condition governs:**
+- **Comparison (§5.1):** IS-1 to IS-16.
+- **P2 per-share return (§5.1):** IS-1 to IS-18 together.
+
+**What current automated inputs can establish.** This follows from the definitions in §1.1.4 and was not measured: no input the engine ingests can establish IS-1 to IS-8, IS-10 to IS-12 or IS-16 for any issuer. Under this RFC, a basis-consistent comparison therefore needs one of two things:
 - authorized data acquisition, for the flow items;
 - authorized, source-grounded manual records, for cash eligibility, awards and share classes.
 
@@ -143,15 +181,41 @@ Neither is authorized by this document.
 - **C2. Reverse DCF.**
   - **Margin:** `m` is the FCFF margin M5/R (after acquisitions, after `SBC_c`, before financing).
   - **Rate:** `r` is an enterprise-level rate in which the interest tax shield is counted once.
-  - **Revenue:** the revenue path includes acquired revenue exactly when Acq is deducted.
+  - **Revenue:** the revenue path includes an acquired business's revenue in every year from its closing year. The purchase price enters only as `Acq_t`, in the year or years it is paid (IS-7, §6.4).
   - **Denominator:** existing claims only (§8, §10). No future-grant dilution.
-- **C3. Underwriting.** P2's cash identity is unchanged (§6, M2). SBC follows §9.
+- **C3. Underwriting.** P2's cash identity is unchanged (§6, M2), with no cash issuance (IS-17). SBC follows §9, and the terminal value follows T1 (§9.6).
 - **C4. Conversion.** The underwriting branch's M5 is computed from its own projected M1, Acq, `SBC_c`, I_p, I_r and τ, under IS-1 to IS-8 (§6.3). The same equation, with `SBC_x` standing in for `SBC_c` as a labelled proxy, is the only permitted conversion of filing data.
 - **C5. Claims rule.** No economic entitlement or obligation is counted twice, and none is omitted without being recorded as unresolved. A balance and the flows it generates are treated together (§7.1).
 - **C6. Bridge.** Equity value = EV − `NET_DEBT` ± separately evidenced adjustment lines. An adjustment line never edits `NET_DEBT`.
 - **C7. Point in time.** IS-15.
-- **C8. Outcomes.** If every IS condition holds, the comparison is basis-consistent. Otherwise it is `NOT_COMPARABLE`, and the record lists the failed IS identifiers and the unresolved bridge or claim elements (AC-9).
+- **C8. Outcomes.** Per §5.1 (AC-9).
 - **C9. Comparison variable.** Per §11.
+
+### 5.1 Outcomes
+
+**O-1. Comparison basis-consistent.** IS-1 to IS-16 hold, and R-1 and R-6 are stated. R-6 has no approved definition yet, so no comparison can reach O-1 until it is decided.
+
+**O-2. Comparison `NOT_COMPARABLE`.** Any of IS-1 to IS-16 fails. The record lists the failed identifiers and the unresolved bridge or claim elements. A missing R-1 or R-6 is recorded as an unstated assumption, not as an accounting failure.
+
+**O-3. P2 per-share return in scope (SBC-2).** IS-1 to IS-18 hold, and R-2 (where the convention needs it) and R-3 to R-5 are stated.
+
+**O-4. P2 per-share return `INSUFFICIENT_EVIDENCE`.** Any condition or assumption that O-3 requires is missing. The record names it, and no substitute value is used.
+
+**Independence of the two outputs.** The comparison and the per-share return are never combined into one figure. An O-4 per-share return leaves an O-1 comparison unaffected, because the comparison does not use R-2 to R-5.
+
+### 5.2 Accounting-basis checks versus return-model assumptions
+
+**Accounting-basis checks** (IS-1 to IS-18) decide whether the two sides measure the same thing without omission or double counting. Each is pass or fail on declared facts and records.
+
+**Return-model assumptions** are required inputs whose *values* are judgments. Stating one is checkable. Its correctness is not an accounting check, and none is ever stored as a fact:
+- **R-1.** The reverse DCF discount rate `r`: an enterprise-level rate, labelled and with sensitivity, as today.
+- **R-2.** The valuation rate `k` used for `V_t` and `W_t`, where the price convention needs model value (§9.4).
+- **R-3.** The exit yield `y_post` and how it is calibrated on the post-SBC basis (§9.6).
+- **R-4.** The grant conversion price `P^g_t` (AC-7).
+- **R-5.** The buyback execution price `P^bb_t` (AC-7).
+- **R-6.** How an underwriting margin or growth *path* is mapped to the scalar compared with the reverse DCF's single implied value. This is unresolved: a lumpy path, for example after an acquisition (§6.4), has no defined scalar yet.
+
+None of R-2 to R-6 has a recommended value in this revision.
 
 ## 6. Cash-flow measures and reconciliation
 
@@ -173,6 +237,8 @@ M1_t = OCF_t − capex_t
 M1_t = Div_t + BB_t + (Repay_t − Borrow_t) + Acq_t + ΔXC_t
      = Div_t + BB_t − NB_t + Acq_t + ΔXC_t
 ```
+
+M2 has no source term for equity proceeds. That is why IS-17 requires `E_t = 0`; equity proceeds are never placed in NB or ΔXC (§9.7).
 
 **M3. Cash available for shareholder distributions.** After acquisitions and after net borrowing.
 
@@ -202,7 +268,7 @@ FCFF_t = (EBIT_pre,t − SBC_c,t)(1 − τ) − Reinv_t − Acq_t
 | M4 | once, deducted | after |
 | M5 | once, deducted | after |
 
-`Reinv` never contains Acq. The reverse DCF's implied margin is an after-acquisition margin, and its revenue path includes acquired revenue (C2).
+`Reinv` never contains Acq. "After acquisitions" means after deducting the `Acq_t` paid in that year. The reverse DCF's implied margin is an after-acquisition margin, and its revenue path includes acquired revenue from closing (C2).
 
 ### 6.3 Conditional reconciliation (IS-1 to IS-8)
 
@@ -240,6 +306,29 @@ FCFF_t = M1_t − Acq_t − SBC_c,t + (I_p,t − I_r,t)(1 − τ)
 - leases, factoring and supplier finance;
 - divestitures and other investing flows;
 - SBC tax deductions measured at vesting or exercise.
+
+### 6.4 Acquisition timing
+
+Payment and operating inclusion are separate events (IS-7):
+
+```text
+R_t   = R_base,t  + Σ_{acquisitions closed in or before t} R_acquired,t
+M1_t  = M1_base,t + Σ_{acquisitions closed in or before t} M1_acquired,t
+Acq_t = purchase price paid in year t (zero in years with no payment)
+FCFF_t (M5) = M1_t − Acq_t − SBC_c,t + (I_p,t − I_r,t)(1 − τ)
+```
+
+**Example (Appendix A10).** An acquisition closes at the start of year 1, and its price of 100 is paid once in year 1. The acquired operations contribute revenue of 200 and M1 of 20 in years 1 and 2.
+
+**Correct treatment:**
+- R = 1,200 in both years;
+- FCFF = 20 in year 1 and 120 in year 2.
+
+**Revision 1's wording, "acquired revenue exactly when Acq is deducted":**
+- year-2 acquired revenue and flows are erased: R = 1,000 and FCFF = 100;
+- or, to keep that revenue, the price must be charged again: FCFF = 20 in year 2.
+
+**Reverse DCF.** The reverse DCF's constant margin cannot represent this path. How a lumpy path is compared with a single implied value is R-6 (unresolved).
 
 ## 7. Claims bridge
 
@@ -288,7 +377,7 @@ The accounting rule is C5. **Blocking** a comparison when an element is unresolv
 
 **8.1 Three distinct economic items, each counted once:**
 - **Existing awards** (granted on or before the snapshot date) are claims on today's equity. They are counted in the share-claim measure only, never as a future cost.
-- **Future grants** are a cost of future service. They are counted as `SBC_c` only (§9), never in today's claims.
+- **Future grants** are a cost of future service. They are counted as `SBC_c` only (§9), never in today's claims. Grants up to N enter P2-S, and grants after N enter T1's numerator (§9.6). They are limited to the IS-16 instrument (§9.8).
 - **Remaining unrecognized expense on existing awards** is the accounting amortization of claims already counted in the first bullet. It is counted nowhere: neither as a cost nor as a claim.
 
 **8.2 Using SBC_x as a proxy.** When historical `SBC_x` stands in for `SBC_c` (C4), the record states that `SBC_x` mixes amortization of past grants with current grants, and is a proxy rather than the economic transfer.
@@ -327,40 +416,70 @@ No rule is proposed for them. **Unresolved existing awards are excluded from the
 
 **Recommendation: SBC-2.** It changes the earlier working recommendation, which deducted the cost in both models without future-grant dilution (SBC-1). SBC-2 needs no counterfactual cash allocation and leaves P2's identity and D7 untouched. Its cost is the price-assumption dependency in §9.4.
 
+**Both alternatives need the terminal amendment.** Under SBC-1 as well as SBC-2, grants after N must enter the terminal value. T1 (§9.6, AC-10) is therefore required whichever alternative is chosen, so it does not change the recommendation between them.
+
 ### 9.3 Share recurrence under SBC-2 (P2-S)
 
-Each projected year t, the transactions occur at year end in this order:
+**Preconditions.** P2-S applies only under IS-16 (every future grant is fully vested, unrestricted common shares issued at grant) and IS-17 (no cash issuance).
+
+Each projected year t = 1..N, the transactions occur at year end in this order:
 
 ```text
 1. dividends paid to the S_{t−1} shares of record:      d_t = Div_t / S_{t−1}
 2. buyback executed:                                     B_t = BB_t / P^bb_t
-3. future grants converted into shares:                  G_t = SBC_c,t / P^g_t
-4. other issuance for cash:                              E_t = proceeds_t / P^e_t
+3. future grants issued as new common shares:            G_t = SBC_c,t / P^g_t
+   (E_t = 0 under IS-17; no shares are issued for cash)
 
-S_t = S_{t−1} − B_t + G_t + E_t
+S_t = S_{t−1} − B_t + G_t
 ```
+
+No shares are issued after N. Grants after N enter only through T1's numerator (§9.6).
 
 The continuing holder's return is the IRR of:
 
 ```text
 P_0 = Σ_{t=1..N} d_t/(1 + IRR)^t + (TV_N / S_N)/(1 + IRR)^N
+TV_N = (FCF_{N+1} − SBC_c,N+1) / y_post                                   (T1, §9.6)
 ```
 
-Here TV_N is P2's terminal equity value (exit equity FCF yield, K5). The buyback cash goes to selling holders, not to continuing holders (P2: "A continuing holder receives dividends only").
+The buyback cash goes to selling holders, not to continuing holders (P2: "A continuing holder receives dividends only").
 
 ### 9.4 Price assumptions, valuation convention and the model's own value (AC-7, open)
 
-1. **Transaction prices are separate assumptions.** `P^g_t` (grant conversion), `P^bb_t` (buyback execution) and `P^e_t` (issuance) are stated separately. Setting them equal is itself an assumption that must be recorded.
+1. **Transaction prices are separate assumptions.** `P^g_t` (grant conversion, R-4) and `P^bb_t` (buyback execution, R-5) are stated separately (`P^e_t` is unused under IS-17). Setting them equal is itself an assumption that must be recorded.
 2. **The valuation convention is a different thing.** `V_t` measures the value transferred: the value received by employees is `G_t · V_t`. Measuring every transfer at `V_t` is a valuation convention, not an assumption that any transaction executes at `V_t`.
 3. **Equivalence condition.** The cost treatment (deduct `SBC_c`) and derived dilution give the same per-share value only when `G_t·V_t = SBC_c,t`, that is, when `P^g_t = V_t`. Appendix A4 shows equality for one zero-growth, zero-tax, fully vested example. Appendix A5 shows divergence (15.00 against 13.75) when `P^g_t = 0.8·V_t`. **This is not a general conversion rule.**
-4. **Dependency on the model's own value.** Choosing `P^g_t = V_t` requires `V_t`, which depends on the share path that the grants change. Let `W_t` be the model value of all shares after the year-t grant, computed at a stated rate k from the branch's remaining distributions, terminal value and future `SBC_c`. Then:
+4. **Dependency on the model's own value.** Choosing `P^g_t = V_t` requires `V_t`, which depends on the share path that the grants change. With `W_t` the model value of all shares after the year-t grant:
 
    ```text
    V_t = W_t / S_t ,   G_t = SBC_c,t / V_t
    ⇒ V_t = (W_t − SBC_c,t) / (S_t − G_t)
    ```
 
-   With an exogenous k, this has a closed form. If k is the branch's own IRR, it becomes a fixed-point problem in the IRR.
+   **This rearrangement is not a closed form.** It isolates `V_t` but does not show that `W_t` is independent of the unknown share and price paths. In general, `W_t` depends on how much value each future buyback and grant transfers, and that depends on the prices at which they execute relative to model value. So `V_t` is a fixed point of the joint share and price recurrence. This RFC establishes neither existence nor uniqueness.
+
+   **One case where `W_t` is path-independent.** This holds when:
+   - (i) k is exogenous (R-2);
+   - (ii) every buyback and grant executes at model value: `P^bb_t = P^g_t = V_t`;
+   - (iii) IS-16, IS-17 and IS-18 hold.
+
+   Then each transaction transfers exactly its stated value, and `W_t` follows from a backward pass that never uses the share path:
+
+   ```text
+   W_N = TV_N                                                     (T1)
+   W_t = (Div_{t+1} + BB_{t+1} + W_{t+1} − SBC_c,t+1) / (1 + k)       t = N−1 .. 0
+   ```
+
+   A forward pass then gives the shares:
+
+   ```text
+   p^bb_t = (W_t − SBC_c,t + BB_t)/S_{t−1};   B_t = BB_t/p^bb_t
+   V_t    = (W_t − SBC_c,t)/(S_{t−1} − B_t);   G_t = SBC_c,t/V_t
+   ```
+
+   Appendix A11 verifies this for two synthetic paths only.
+
+   **If k is the branch's own IRR,** or any execution price differs from model value, the problem stays a fixed point.
 5. **Failure.** If any of the following holds, that branch's per-share return is `INSUFFICIENT_EVIDENCE` with the reason recorded:
    - a required price assumption is not stated;
    - the chosen convention needs `V_t` and it cannot be established (k not stated, terminal value undefined, `W_t ≤ SBC_c,t`, no convergence, more than one solution).
@@ -377,6 +496,72 @@ M1 − SBC_c = Div^hyp + BB^hyp + …
 ```
 
 This is never a transaction, a funding assumption, a model input or a stored value.
+
+### 9.6 Terminal value: grants after N (AC-10, IS-18)
+
+**The gap in the adopted text.** P2's adopted terminal is `terminal equity value = FCF_{N+1} / exit equity FCF yield`, divided by the shares at N. FCF here is D3's OCF − capex, which adds `SBC_x` back. Shares are frozen at `S_N`, and the formula has no SBC term. So grants after N are **omitted**: they neither reduce the numerator nor increase the share count.
+
+**Reproduction (Appendix A4b; N = 5; k = 10%; `S_5` = 118.47215385154682):**
+- The adopted form with a 10% yield gives a terminal of 2,000 and a value of 17.620536990646794 per share. At a price of 15.00, the IRR is 14.47%.
+- The value consistent with the A4 perpetuity is 15.00, at an IRR of 10%.
+
+**Derivation.** The holders of the `S_N` shares at N receive all distributions after N, less the value transferred to holders of grants made after N. Under IS-16 and fair-value conversion (`P^g = V`), each such grant transfers exactly `SBC_c`:
+
+```text
+TV_N = Σ_{j≥1} (Div_{N+j} + BB_{N+j} − SBC_c,N+j) / (1 + k)^j
+```
+
+With distributions equal to FCF (no acquisitions, net borrowing or ΔXC after N) and a constant growth rate `g_T` of post-SBC FCF:
+
+```text
+TV_N = (FCF_{N+1} − SBC_c,N+1) / (k − g_T)
+```
+
+**Proposed T1** applies P2's exit-yield form to that same numerator:
+
+```text
+TV_N = (FCF_{N+1} − SBC_c,N+1) / y_post          shares stay at S_N after N
+```
+
+- **Counted once:** grants after N reduce the numerator only. No shares are added after N, so they are not also counted through dilution.
+- **Not omitted:** they appear in the numerator.
+- **Not double-counted with the derivation:** `y_post = k − g_T` reproduces the derivation exactly. A different `y_post` is a market-calibration judgment (R-3), not an accounting check.
+
+**T2 is not proposed.** A per-share yield that keeps the pre-SBC numerator and adds post-N dilution, `(FCF_{N+1}/S_N)/(k − g_ps)`, gives the same 15.00 in A4. But its post-N dilution rate is `SBC_c/(W − SBC_c)`, which needs model value (§9.4) in every year after N.
+
+**What T1 amends and leaves open:**
+- It amends P2's terminal formula (§12, item 6), but not D3's FCF definition: the numerator is written `FCF_{N+1} − SBC_c,N+1`.
+- K5's equity basis is unchanged.
+- **Unresolved (R-3):** how `y_post` is calibrated. A yield taken from comparables must be measured on the same post-SBC basis.
+
+### 9.7 Cash issuance (AC-11, IS-17)
+
+**The gap.** Revision 1's P2-S allowed `E_t = proceeds_t / P^e_t`, but M2 has no equity-proceeds source.
+
+**Example (Appendix A8).** M1 = 100, equity proceeds = 50, and no distributions, acquisitions or net borrowing, so cash rises by 150. M2 then reads 100 = 150.
+
+**Proposed handling for this bounded RFC:**
+- `E_t = 0` is required (IS-17), and a branch with cash issuance fails it (O-4).
+- Equity proceeds are never placed in NB or ΔXC to force the identity to balance.
+- **No financing-identity amendment is proposed.**
+
+**Explicit implications:**
+- **Adopted P2's "INCONSISTENT" outcome.** Adopted P2 flags any assumption set that violates M2 as `INCONSISTENT`. A branch with cash issuance is incomplete for M2 rather than economically inconsistent. This RFC proposes O-4, outside scope, for such branches. The difference from adopted P2 is an open point for the owner.
+- **D7's funding stress test.** D7 requires a test of "the shares issued at a stressed price", which implies cash issuance that adopted M2 cannot represent. This RFC does not amend D7 and does not resolve that gap. It remains pending under D7.
+
+### 9.8 Future-grant terms (AC-12, IS-16)
+
+**The gap.** IS-11 restricts awards outstanding at the snapshot, but Revision 1 placed no restriction on future grants. P2-S converts any `SBC_c` into full common shares, which is not a treatment of:
+- options, which carry an exercise price and time value;
+- deferred-vesting awards, with service, performance or market conditions and forfeiture;
+- cash-settled or choice-settled awards.
+
+**The permitted instrument** is only the case demonstrated in Appendix A4: fully vested, unrestricted common stock with no exercise price, no conditions and no forfeiture, settled by issuing new shares at grant, at year end after the dividend record date (IS-16).
+
+**What happens otherwise:**
+- Any other instrument, or any undeclared term, fails IS-16, and both the comparison (O-2) and the per-share return (O-4) are out of scope.
+- **Why the comparison fails too:** `SBC_c`'s meaning as the grant-date value of the economic transfer is established here only for the permitted instrument.
+- No award-valuation model is introduced. With `SBC_c,t = 0`, no terms are needed.
 
 ## 10. Shares and the Q2 attribution
 
@@ -435,13 +620,15 @@ These are proposals only. No file is edited.
    - K10 item 3 is withdrawn.
    - K11's "SBC-to-revenue ratio" disclosure and its "`NOT_COMPARABLE_SBC` when SBC is material" are superseded by IS-8 and C8; no materiality test is proposed.
    - K12 is unchanged pending Q2.
+6. **P2 "Terminal value on a consistent basis"** "terminal equity value = FCF_{N+1} / exit equity FCF yield" → "terminal equity value = (FCF_{N+1} − SBC_c,N+1) / y_post, where y_post is an exit equity FCF yield declared on FCF after the economic cost of future grants; no shares are issued after N" (T1, AC-10).
+7. **P2's "Any assumption set that violates the identity … is flagged `INCONSISTENT`"** → for a branch with cash issuance, O-4 (outside scope, failing IS-17) instead (§9.7). This needs the owner's decision.
 
 **Not amended:**
-- D3 and the FCF metric definition;
+- D3 and the FCF metric definition (T1 writes its numerator explicitly);
 - the SBC metric definition (SBC-2 is "through dilution", consistently with the reverse DCF's cost);
-- P2's cash identity (M2);
-- K5's equity-basis terminal value;
-- D7 (left pending; no reconciliation is needed for this decision);
+- P2's cash identity (M2): no financing-identity amendment is proposed, and cash issuance is excluded instead (IS-17);
+- K5's equity basis for the terminal value (only its numerator changes, item 6);
+- D7: left pending, including the gap that its funding stress test implies cash issuance that M2 cannot represent (§9.7);
 - U6;
 - `NET_DEBT`;
 - N2 and cash policy A;
@@ -453,6 +640,9 @@ These are proposals only. No file is edited.
 - **Growth-only comparison as an alternative to basis consistency** (adopted K5 wording). Rejected (§11). Implied growth inherits every basis error.
 - **SBC-0 and SBC-1.** See §9.2.
 - **Labelled cash-availability assumption.** See §7.3.
+- **T2 terminal (pre-SBC numerator plus post-N dilution).** Not proposed (§9.6). It needs model value in every year after N.
+- **A financing-identity amendment adding equity proceeds to M2.** Not proposed in this bounded RFC. Cash issuance is excluded instead (§9.7).
+- **A general future-award treatment (options, deferred vesting, cash settlement).** Not proposed. It would need an award-valuation model (§9.8).
 - **Period-end basic shares plus treasury-stock dilution as a general denominator.** Not proposed. It ignores option time value, drops out-of-the-money awards and vesting, recycles exercise proceeds at the very price being solved, needs a convertible treatment coordinated with the bridge, and needs data that is not ingested.
 
 ## 14. Limitations
@@ -460,27 +650,36 @@ These are proposals only. No file is edited.
 - **The initial scope is deliberately narrow.** By definition (§4), no comparison is basis-consistent from current automated inputs.
 - **Equivalence is shown for one example only.** The SBC-2 equivalence holds only under the Appendix A4 assumptions.
 - **No ASC text was read.** Award treatments are therefore excluded rather than resolved.
-- **The discount rate is not resolved here.** Its choice (WACC weights, cost of debt) remains a labelled caller assumption, as today.
+- **The discount rate is not resolved here.** Its choice (WACC weights, cost of debt) remains a labelled caller assumption, as today (R-1).
+- **Future grants are restricted to one instrument.** Few real issuers' grants are likely to meet IS-16 (this was not measured). For any other grant type, both outputs are out of scope.
+- **The two-pass derivation (§9.4) is verified only on synthetic paths** (A4, A11). Its general validity is not established, and it is not proposed as a conversion rule.
+- **Path-to-scalar comparison is undefined.** Comparing an underwriting path with the reverse DCF's single implied value (R-6) has no definition, so a lumpy path such as A10 has no comparison scalar yet.
 
 ## 15. Smallest owner decisions
 
 **Methodology** (each needs explicit approval; none is approved by this document):
 1. **AC-1:** enterprise-basis reverse DCF (C2).
-2. **AC-2:** measures M1–M5, the §6.3 conversion, and IS-1 to IS-15.
+2. **AC-2:** measures M1–M5, the §6.3 conversion, acquisition timing (§6.4), and IS-1 to IS-18.
 3. **AC-3 and AC-4:** the claims rule, and `NET_DEBT` unchanged plus evidenced adjustment lines, with cash eligibility separate from N2.
 4. **AC-5:** exclusion of unresolved existing awards from the initial scope.
 5. **AC-6:** the `SBC_c` primitive plus SBC-2 (recommended), and the P2 amendments in §12 items 1–3. Alternative: SBC-1, with an explicit D7 proposal.
 6. **AC-8:** the K5 replacement and the consequential edits in §11.
-7. **AC-9:** unresolved elements give `NOT_COMPARABLE` (recommended), or the §7.3 alternative.
+7. **AC-9:** the outcomes O-1 to O-4 (§5.1), with unresolved elements giving `NOT_COMPARABLE` (recommended), or the §7.3 alternative.
+8. **AC-10:** the T1 terminal amendment (§12, item 6).
+9. **AC-11:** exclusion of cash issuance (IS-17), and O-4 rather than adopted P2's `INCONSISTENT` for such branches (§12, item 7).
+10. **AC-12:** future grants restricted to the IS-16 instrument.
+11. **AC-13:** naming R-1 to R-6 as return-model assumptions, separate from the accounting checks.
 
 **Left open:**
-- AC-7 price assumptions (before S2);
-- D7;
+- AC-7 and R-2 to R-6: price conventions, the valuation rate k, `y_post` calibration, and path-to-scalar comparison (before S2);
+- D7, including its funding-stress issuance that M2 cannot represent;
+- any financing-identity amendment for cash issuance;
+- treatments for other future-award instruments;
 - the Q2 rules, acceptance criteria and threshold;
 - any U6 replacement;
 - award-class treatments;
 - materiality;
-- scope extensions beyond IS-1 to IS-15.
+- scope extensions beyond IS-1 to IS-18.
 
 **Data** (separate authorization; none given):
 - automated ingestion of OCF, capex, acquisition spending, interest paid and received, income taxes paid and SBC expense;
@@ -491,6 +690,7 @@ These are proposals only. No file is edited.
 - bridge adjustment lines;
 - a conversion record;
 - per-branch `SBC_c`, interest and τ fields;
+- declared future-grant terms (IS-16), acquisition closing and payment schedules (IS-7), and the `y_post` basis label (IS-18);
 - a list of failed IS identifiers on `NOT_COMPARABLE` outcomes.
 
 **Implementation:** separate slices, only after the decisions above.
@@ -499,9 +699,19 @@ These are proposals only. No file is edited.
 
 ## 16. Recommendation
 
-1. Approve AC-1 to AC-6, AC-8 and AC-9 as methodology.
-2. Keep AC-7, D7, Q2 and award treatments open.
+1. Approve AC-1 to AC-6 and AC-8 to AC-13 as methodology.
+2. Keep AC-7, R-2 to R-6, D7, Q2, the financing identity and award treatments open.
 3. Authorize nothing in data, schema, implementation or activation until separately requested.
+
+## 17. Revision 2: changed conclusions
+
+1. **Terminal value.** Revision 1 established SBC-2's equivalence through a perpetuity (A4) and left P2's terminal value unchanged. Under the adopted terminal, finite-horizon SBC-2 gives 17.62 rather than 15.00 (IRR 14.47%, not 10%, at a price of 15.00). The claim that no terminal amendment is needed is **withdrawn**. AC-10 (T1) is now required under both SBC-1 and SBC-2. The SBC-2 recommendation stands.
+2. **The §9.4 "closed form" is withdrawn.** `W_t` is path-independent only under the stated conditions (§9.4, item 4).
+3. **P2-S's cash-issuance term is removed.** IS-17 requires `E_t = 0`.
+4. **Future grants are now restricted** to the IS-16 instrument. Revision 1 restricted only existing awards.
+5. **The acquisition wording in C2 is corrected.** Acquired operations are included from closing; the price is deducted only when paid (§6.4).
+6. **The scope grows from IS-1–IS-15 to IS-1–IS-18.** O-1 to O-4 and R-1 to R-6 are added. AC-10 to AC-13 are added to the decision table, and §12 adds items 6 and 7.
+7. **Unchanged:** every Revision 1 figure in A1 to A6 still reproduces (A7, A12). None of the Revision 1 numerical conclusions changes, other than item 1.
 
 ## Appendix A: synthetic arithmetic
 
@@ -511,7 +721,11 @@ None of these are engine evaluations, market evidence or recommendations.
 - **[ENGINE]** results use the master formula (§1.1.1) with a fixed `S` and N = 5. Terminal growth is stated as g_T = 0 in every run. With g = g_T = 0 the formula reduces exactly to `P = (R·m/r − ND)/S`, since `Σ_{t=1..5} F/(1+r)^t + (F/r)/(1+r)^5 = F/r`.
 - **[SCHEDULE]** results are hand-built per-share flows.
 
-In every case, flows fall at year end and t = 0 is just after the year-0 flows. The script in A7 reproduces every figure.
+In every case, flows fall at year end and t = 0 is just after the year-0 flows.
+
+**Scripts:**
+- **A7** (unchanged from Revision 1) reproduces A1–A6.
+- **A12** (Revision 2) asserts the key Revision 1 figures, reproduces each Revision 1 gap, and verifies each Revision 2 correction. It prints `ALL CHECKS PASSED`.
 
 ### A1. Acquisitions
 
@@ -626,6 +840,27 @@ The last two both count SBC twice; how large the error is depends on how the sec
 
   against 0% underwritten.
 
+### A4b. The same case over P2's finite horizon (Revision 2)
+
+**Assumptions.** As A4, computed with P2-S and P2's terminal: N = 5, k = 10%, `d_t = 200/S_{t−1}`, and `S_t = S_{t−1} × (1 + 50/1,450)`.
+
+```text
+S_5 = 100 × (1 + 50/1,450)^5 = 118.47215385154682
+P_0 = Σ_{t=1..5} (200/S_{t−1})/1.10^t + (TV_5/S_5)/1.10^5
+```
+
+**Adopted terminal (gap).** `TV_5 = FCF_6/y = 200/0.10 = 2,000`:
+- P_0 = **17.620536990646794**;
+- at a price of 15.00, the IRR is **14.47%**.
+
+Grants after year 5 are omitted.
+
+**T1 (derived, not hard-coded).** `TV_5 = (FCF_6 − SBC_c,6)/y_post = (200 − 50)/0.10 = 1,500`, with `y_post = k − g_T = 10%` stated:
+- P_0 = **15.00**, equal to the perpetuity in A4;
+- the IRR at a price of 15.00 is **10%**.
+
+**T2 check.** `(200/S_5)/(0.10 + 0.033333) × S_5 = 1,500`. This is the same terminal, but it uses the post-N dilution rate taken from model value.
+
 ### A5. Grant conversion price below model value
 
 **Assumptions.** As A4, except `P^g_t = 0.8·V_t`. The grant's recognized value at the conversion price is still 50, but `G_t·V_t = 50/0.8 = 62.5`.
@@ -692,6 +927,174 @@ P = 1500 / 95
 print("A6", P, 10 * P, px(1000, 0, 0.15, 0.10, 0, N, 0, 100), solve(lambda m: px(1000, 0, m, 0.10, 0, N, 0, 100), 0, 1, P))
 ```
 
+### A8. Cash issuance against the unchanged identity (Revision 2)
+
+**Assumptions.** M1 = 100; equity proceeds = 50; Div = BB = Acq = NB = 0; cash rises by 150.
+
+```text
+M2: 100 = Div + BB − NB + Acq + ΔXC = 0 + 0 − 0 + 0 + 150   ⇒   100 ≠ 150   (gap: no equity-proceeds source)
+```
+
+**Revision 2.** The branch fails IS-17, so its per-share return is O-4. The proceeds are not moved into NB or ΔXC.
+
+**Control.** No issuance and cash rising by 100: 100 = 0 + 0 − 0 + 0 + 100. The identity holds.
+
+### A9. Future-grant terms (Revision 2)
+
+**Revision 1 (gap).** P2-S converts any `SBC_c` into full shares. An at-the-money option grant with `SBC_c` = 50 and `P^g` = 14.50 becomes 3.448 full common shares.
+
+**Revision 2.** Four declared-term sets fail IS-16:
+- options (an exercise price);
+- deferred-vesting RSUs (a four-year service condition, settlement at vesting, forfeiture on separation);
+- cash-settled awards;
+- a declaration with the settlement term missing.
+
+The fully vested, unrestricted common-share grant passes. A branch with `SBC_c` = 0 needs no terms.
+
+### A10. Acquisition timing over two years (Revision 2)
+
+**Assumptions.**
+- Base business: R = 1,000 and M1 = 100 a year.
+- One acquisition closes at the start of year 1, and its price of 100 is paid once, in year 1.
+- The acquired operations contribute R = 200 and M1 = 20 in years 1 and 2.
+- I = SBC = NB = 0; τ = 0.
+
+```text
+correct:                  R = [1,200, 1,200]   M1 = [120, 120]   Acq = [100, 0]   FCFF = [20, 120]   Σ = 140
+Revision 1 wording:       R = [1,200, 1,000]   FCFF = [20, 100]   Σ = 120   (year-2 acquired revenue and flows erased)
+keep revenue by recharge: FCFF = [20, 20]                          Σ = 40    (price counted twice)
+```
+
+M2 in the correct case: year 1, 120 = Div 20 + Acq 100; year 2, 120 = Div 120.
+
+### A11. Two-pass derivation on a path with growth and buybacks (Revision 2; synthetic only)
+
+**Assumptions.**
+- Div = [50, 60, 70, 80, 90]; BB = 30 a year; `SBC_c` = [20, 22, 24, 26, 28].
+- `TV_5 = (200 − 30)/0.08`, with `y_post` = 8% stated.
+- k = 10%; S_0 = 100.
+- Every buyback and grant executes at model value (§9.4, item 4).
+
+**Result.** The cost-treatment value `W_0/S_0` = 16.0180 equals the P2-S per-share value computed from actual dividends and the derived share path (16.0180). This verifies the derivation for these paths only. It is not a general conversion rule.
+
+### A12. Revision 2 deterministic checks
+
+```python
+# Revision 2 deterministic checks. "GAP" checks reproduce a Revision 1 defect; "FIX" checks verify Revision 2.
+# Synthetic only. px() reproduces reverse_dcf._implied_price_per_share (master 018a971, line 503).
+def px(R, g, m, r, gT, N, nd, sh):
+    pv = f = 0.0
+    for t in range(1, N + 1):
+        f = R * (1 + g) ** t * m
+        pv += f / (1 + r) ** t
+    return (pv + f * (1 + gT) / (r - gT) / (1 + r) ** N - nd) / sh
+
+def solve(fn, lo, hi, target):
+    for _ in range(300):
+        mid = (lo + hi) / 2
+        if (fn(mid) - target) * (fn(lo) - target) > 0: lo = mid
+        else: hi = mid
+    return mid
+
+def close(a, b, tol=1e-9):
+    return abs(a - b) < tol
+
+# --- Original figures (Revision 1, unchanged) ---
+w = (112.5 + 37.5) / 2125
+assert close(px(1000, 0, 0.08, 0.10, 0, 5, 0, 100), 8.0)
+assert close(px(1000, 0, 0.15, w, 0, 5, 1000, 100), 11.25)
+assert close(solve(lambda g: px(1000, g, 0.1125, w, 0, 5, 1000, 100), -0.5, 0.5, 11.25), 0.0671022363, 1e-8)
+assert close(px(1000, 0, 0.159, w, 0, 5, 600, 100), 16.525)
+assert close(px(1000, 0, 0.15, 0.10, 0, 5, 0, 100), 15.0)
+assert close(solve(lambda g: px(1000, g, 0.20, 0.10, 0, 5, 0, 100), -0.9, 0.5, 15.0), -0.0677430288, 1e-8)
+assert close(2.0 / (0.10 + (1 - 1 / (1 + 62.5 / 1312.5))), 13.75)
+assert close(solve(lambda m: px(1000, 0, m, 0.10, 0, 5, 0, 100), 0, 1, 1500 / 95), 1500 / 95 / 100)
+
+# --- Finding 1: terminal treatment of grants after N (A4b) ---
+d = 50 / 1450
+S = [100.0]
+for t in range(1, 6):
+    S.append(S[-1] * (1 + d))
+assert close(S[5], 118.47215385154682)
+
+def p2_per_share(tv, r=0.10):
+    return sum((200 / S[t - 1]) / (1 + r) ** t for t in range(1, 6)) + (tv / S[5]) / (1 + r) ** 5
+
+FCF_next, SBC_next, y_post = 200.0, 50.0, 0.10
+gap1 = p2_per_share(FCF_next / y_post)                 # adopted terminal: FCF_{N+1} / yield, shares frozen at S_N
+assert close(gap1, 17.620536990646794)
+tv_T1 = (FCF_next - SBC_next) / y_post                  # T1: (FCF_{N+1} - SBC_c,N+1) / y_post, derived, not hard-coded
+assert close(tv_T1, 1500.0) and close(p2_per_share(tv_T1), 15.0)
+tv_T2_per_share = (FCF_next / S[5]) / (0.10 + (1 - 1 / (1 + d)))  # T2: per-share yield with post-N dilution d (needs model value)
+assert close(tv_T2_per_share * S[5], tv_T1)
+
+def irr(tv, price=15.0):
+    lo, hi = 0.0, 0.5
+    for _ in range(200):
+        m = (lo + hi) / 2
+        if p2_per_share(tv, m) > price: lo = m
+        else: hi = m
+    return m
+assert close(irr(FCF_next / y_post), 0.1446730006, 1e-8) and close(irr(tv_T1), 0.10, 1e-9)
+
+def two_pass(div, bb, sbc, tv, k, s0):
+    """Backward pass for W_t (all shares after the year-t grant), forward pass for shares; every
+    buyback and grant executes at the model value (R-4, R-5 fair-value case only)."""
+    n = len(div)
+    W = [0.0] * (n + 1)
+    W[n] = tv
+    for t in range(n - 1, -1, -1):
+        W[t] = (div[t] + bb[t] + W[t + 1] - sbc[t]) / (1 + k)
+    s, val = s0, 0.0
+    for t in range(n):
+        val += (div[t] / s) / (1 + k) ** (t + 1)
+        p_bb = (W[t + 1] - sbc[t] + bb[t]) / s
+        s -= bb[t] / p_bb
+        v = (W[t + 1] - sbc[t]) / s
+        s += sbc[t] / v
+    val += (tv / s) / (1 + k) ** n
+    return W[0] / s0, val
+
+cost, shares = two_pass([200] * 5, [0] * 5, [50] * 5, tv_T1, 0.10, 100.0)
+assert close(cost, 15.0) and close(shares, 15.0)
+cost, shares = two_pass([50, 60, 70, 80, 90], [30] * 5, [20, 22, 24, 26, 28], (200 - 30) / 0.08, 0.10, 100.0)
+assert close(cost, shares)                              # A11: synthetic paths only; not a general rule
+
+# --- Finding 2: cash issuance against the unchanged P2 identity (A8) ---
+M1, proceeds, div_, bb_, nb_, acq_, dxc = 100, 50, 0, 0, 0, 0, 150
+assert M1 != div_ + bb_ - nb_ + acq_ + dxc               # GAP: 100 = 150, equity proceeds have no source in M2
+def is17(issuance): return all(e == 0 for e in issuance)
+assert not is17([proceeds])                             # FIX: the branch fails IS-17; its per-share return is O-4
+assert is17([0]) and 100 == 0 + 0 - 0 + 0 + 100         # control: no issuance, cash rises by 100, identity holds
+
+# --- Finding 3: future-grant terms (A9) ---
+PERMITTED = {"instrument": "COMMON_SHARES", "vesting": "VESTED_AT_GRANT", "restriction": "NONE",
+             "settlement": "NEW_SHARES_AT_GRANT", "exercise_price": "NONE", "conditions": "NONE",
+             "forfeiture": "NONE", "timing": "YEAR_END_AFTER_DIVIDEND_RECORD_DATE"}
+def rev1_grant_shares(sbc_c, p_g, terms): return sbc_c / p_g          # Revision 1: no term check
+def is16(sbc_c, terms): return sbc_c == 0 or terms == PERMITTED
+option = dict(PERMITTED, instrument="OPTIONS", exercise_price="AT_MONEY")
+rsu = dict(PERMITTED, vesting="FOUR_YEAR_SERVICE", settlement="NEW_SHARES_AT_VESTING", forfeiture="ON_SEPARATION")
+cash_settled = dict(PERMITTED, settlement="CASH")
+unknown = {k: v for k, v in PERMITTED.items() if k != "settlement"}
+assert close(rev1_grant_shares(50, 14.5, option), 50 / 14.5)            # GAP: an option grant becomes full shares
+assert is16(50, PERMITTED) and is16(0, None)
+assert not any(is16(50, t) for t in (option, rsu, cash_settled, unknown))  # FIX: each fails IS-16
+
+# --- Finding 4: acquisition timing (A10) ---
+base_R, base_M1, acq_R, acq_M1, Acq = 1000, 100, 200, 20, [100, 0]
+R = [base_R + acq_R, base_R + acq_R]
+M1y = [base_M1 + acq_M1, base_M1 + acq_M1]
+fcff = [M1y[i] - Acq[i] for i in range(2)]
+assert R == [1200, 1200] and fcff == [20, 120] and sum(fcff) == 140      # FIX
+rev1_R = [base_R + (acq_R if Acq[i] else 0) for i in range(2)]          # "acquired revenue exactly when Acq is deducted"
+rev1_fcff = [base_M1 + (acq_M1 if Acq[i] else 0) - Acq[i] for i in range(2)]
+assert rev1_R == [1200, 1000] and rev1_fcff == [20, 100]                 # GAP: year-2 acquired revenue and flows erased
+recharge = [M1y[i] - Acq[0] for i in range(2)]                          # keeping revenue by charging the price again
+assert recharge == [20, 20] and sum(recharge) == 40                      # GAP: purchase price counted twice
+print("ALL CHECKS PASSED")
+```
+
 ## Appendix B: §65 Method Change RFC fields
 
 | Field | Where |
@@ -704,6 +1107,6 @@ print("A6", P, 10 * P, px(1000, 0, 0.15, 0.10, 0, N, 0, 100), solve(lambda m: px
 | Expected benefit | Comparisons that do not mix bases or count a cost twice (Appendix A); no measured real-data benefit |
 | Potential failure mode | §7.3 coverage cost; §9.4 price-assumption dependency; §14 |
 | Simple baseline comparison | Current behavior, §1.1 |
-| Validation results | Appendix A reproduces with the A7 script |
+| Validation results | A7 reproduces A1–A6. A12 asserts the Revision 1 figures, reproduces each Revision 1 gap, and verifies each Revision 2 correction |
 | Hidden-test result | Not run: no VALIDATION or reserve evidence was read |
 | Decision | Pending (§15) |
