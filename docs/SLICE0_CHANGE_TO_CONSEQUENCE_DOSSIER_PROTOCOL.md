@@ -11,6 +11,7 @@
 - later on 2026-10-21 the owner accepted the correction, approved Revision 3 as an exercise instrument with clarifications, and authorized one deterministic placeholder dry run (Appendix E);
 - the dry run was executed on synthetic fixtures with no model invocation and is reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`;
 - the owner then authorized completing the placeholder dry run, repairing four instrument defects, and resolving `NONE_FOUND` as an Axis-1 status for this exercise (Appendix F). That second round was completed on synthetic fixtures, with no model invocation, and is reported in the same dry-run report.
+- on 2026-10-22 the owner authorized one P2 transcription diagnostic on R-1 rows P4 and P9 (Appendix G). It ran with a single invocation and is reported in `docs/SLICE0_P2_DIAGNOSTIC_REPORT.md`.
 
 Revision 2's text is preserved unchanged below. Revision 3, as clarified, amends it for any future execution. No semantic execution is authorized.
 
