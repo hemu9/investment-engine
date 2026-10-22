@@ -2,6 +2,13 @@
 
 **Status:** documentation-only design review, requested by the owner on 2026-10-14. It is not an approval. It adopts no methodology and changes no code, test, schema, specification, historical record or frozen evaluation artifact. Every change described below is a **proposal** that needs separate authorization (a Method Change RFC or the owner's explicit approval, per `CLAUDE.md` "Change control").
 
+**Current status (2026-10-22).** The status line above is preserved as written.
+- **Approved since:** the owner approved Option A of §16 as an interim, `SHADOW_ONLY` manual research practice (§17).
+- **Not established:** that the chain below works. A new engine schema, interface, source collection or automated workflow is not authorized.
+- **Deferred:** Options B and C.
+- **First dossier:** `docs/research_dossiers/hon-wws-aip-sale-2026-04-23/v001.md`.
+- **Unchanged:** TTM restrictions, the open accounting decisions (Q2–Q6) and every stage gate.
+
 **Objective under review:**
 
 > Find economically meaningful changes → trace who captures the value → estimate the financial consequences → compare those consequences against market expectations.
@@ -832,3 +839,41 @@ Three points carry the decision:
 3. **Deferral.** Option B and Option C are deferred.
 
 No implementation, RFC or further execution follows from this brief without that decision.
+
+---
+
+## 17. Owner decision (2026-10-22): Option A approved as an interim practice
+
+Recorded as given, before the first dossier was created. §16 is preserved unchanged.
+
+- **Approved:** Option A, as an interim `SHADOW_ONLY` research practice: existing claims plus a versioned, human-readable dossier, with explicit manual handoffs. Options B and C remain deferred.
+- **Not established or authorized:** that the full chain from economic change to market expectations works; any new engine schema, interface, source collection or automated workflow.
+- **Location and versioning.**
+  - Dossiers live at `docs/research_dossiers/<dossier>/vNNN.md`, outside canonical engine stores.
+  - A published version is preserved. A substantive update creates the next version, which identifies its predecessor, its changes, its author and its genuine recording time.
+  - Historical decision times are never reconstructed.
+  - Relevant Revision 3 dossier sections are used. The experimental roles, adjudication machinery and evaluation metrics are not copied in.
+- **First dossier.** It covers the announced WWS sale to AIP, using only the verified packet and the reviewed diagnostic material.
+  - Only the existing P4 (American Industrial Partners) and P9 (unidentified WWS customers) rows are worked.
+  - It is marked partial: these are two previously selected parties, not an exhaustive search. References to the original rows and their selection history are kept.
+  - Not authorized: any additional participant, source fetch, new case, claim creation or canonical-store write. The unused pilot invocations remain unused.
+- **Attribution and decision ownership.**
+  - The pilot's YES/NO nominations were model-generated proposals. Adopting Option A does not make them human judgments.
+  - Their original reasons and provenance are kept, labelled as prior model proposals.
+  - The current human disposition is pending owner review, unless an explicit owner decision exists.
+  - A proposal's recording time is kept apart from any later human decision time.
+  - Role labels, unknowns and search outcomes are not source facts.
+- **Claims and search outcomes.**
+  - Nullable-company P2 claims are approved beyond Slice 0, for explicitly scoped `SHADOW_ONLY` research tasks, using the existing producers, validators and provenance requirements. This approval does not commission ingestion or a production rollout.
+  - Reported search outcomes stay in the dossier, with their scope, question, reporter and limitations.
+  - A source's explicit statement of non-disclosure may be recorded as an attributed source statement.
+  - A transcriber's conclusion that the packet contains nothing is not a FACT of absence.
+  - The diagnostic's misclassified claims are not silently repaired, replaced or relied on as valid factual support. C9 remains an unstored proposal.
+- **Traceability and time.**
+  - The dossier gives exact source references, existing claim ids, artifact locations and hashes, and what a researcher must possess to retrieve each claim. It implies no company, subject or lead query.
+  - It records separately: the evidence cutoff and the sources' public availability; the dossier's creation time; the claims' recording times; and proposal and human-decision times where genuinely known.
+  - It is a manual audit trail, not a point-in-time query.
+- **Financial consequence and expectations handoff.**
+  - The dossier records qualitative transmission hypotheses, naming target, entity, period, units, basis and assumptions where established. Unsupported quantities and missing links are left unknown.
+  - The expectations comparison is recorded as refused, with its actual missing prerequisites. No placeholder price and no growth-only workaround.
+- **Unchanged:** frozen artifacts, production code, schemas, validators and canonical stores; TTM restrictions; the open accounting decisions; and every stage gate. No RFC or further experiment is commissioned.
