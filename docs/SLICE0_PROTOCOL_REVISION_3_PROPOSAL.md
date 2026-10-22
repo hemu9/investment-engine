@@ -4,10 +4,18 @@
 
 **Relation to Revision 2.** Revision 2's text stays unchanged in `docs/SLICE0_CHANGE_TO_CONSEQUENCE_DOSSIER_PROTOCOL.md`, as does its Appendix D pilot authorization. For any future execution, this document amends Revision 2 where they differ. Revision 2's case pool, slots, seeds, rank orders, rubric axes and step-4 rules are unchanged (§4.3).
 
-**What is authorized.** One deterministic placeholder dry run (§5.7), reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`. Nothing else:
-- no semantic exercise, case, model participant or invocation, and none of the eight unused pilot invocations;
-- no schema, graph, value-capture or other RFC, and no production workflow;
-- no production change and no canonical-store write.
+**What is authorized.**
+- **Original authorization, on approval (2026-10-21, Appendix E).** One deterministic placeholder dry run (§5.7), reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`. Nothing else:
+  - no semantic exercise, case, model participant or invocation, and none of the eight unused pilot invocations;
+  - no schema, graph, value-capture or other RFC, and no production workflow;
+  - no production change and no canonical-store write.
+- **Authorized separately afterwards, and completed:**
+  - round 2 of the placeholder dry run (2026-10-21, Appendix F), with no model invocation; reported in the same dry-run report;
+  - one P2 transcription diagnostic (2026-10-22, Appendix G), with exactly one semantic invocation; reported in `docs/SLICE0_P2_DIAGNOSTIC_REPORT.md`.
+- **Approved separately afterwards, outside this protocol:** Option A, an interim `SHADOW_ONLY` manual research practice (2026-10-22, design review §17). It is a manual practice, not an exercise run under this revision, and it authorizes no schema, interface, source collection or automated workflow. Options B and C remain deferred.
+- **Current position (2026-10-22, UTC; see the protocol's date convention):**
+  - no further semantic invocation is authorized, including by this status cleanup;
+  - the pilot's eight unused invocations remain unused.
 
 Every existing methodology decision, the `SHADOW_ONLY` restriction, the TTM restrictions and every stage gate are unchanged. OD-4 to OD-10, Q2–Q6 and the remaining Q7 items stay open.
 

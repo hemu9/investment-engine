@@ -4,7 +4,11 @@
 
 **Status:** protocol design and preregistration only, authorized by the owner's OD-2 decision of 2026-10-14 (recorded in `docs/DESIGN_REVIEW_ECONOMIC_CHANGE_TO_EXPECTATIONS.md` §15). **Execution is not authorized.** Nothing in this document has been run: no case has been worked, no research model has been called, and no engine record has been created.
 
-**Current status (2026-10-21).** The status line above records Revision 2 as written. Since then:
+**Current status (updated 2026-10-22).** The status line above records Revision 2 as written.
+
+**Date convention.** Dates in this note are UTC calendar dates of the recording commits. The repository host's local time zone is America/Los_Angeles (UTC−7 at these dates), so entries recorded after 00:00 UTC on 2026-10-22 fall on 2026-10-21 in local time. Appendix D's pilot authorization gives both zones.
+
+Since Revision 2:
 - the owner authorized a bounded pilot of R-1 and S-A (Appendix D), and it was executed and reported (`docs/SLICE0_PILOT_REPORT.md`);
 - on 2026-10-21 the owner paused further execution and directed a dated correction to that report (its §10);
 - a Revision 3 of this protocol was proposed in `docs/SLICE0_PROTOCOL_REVISION_3_PROPOSAL.md`;
@@ -12,8 +16,11 @@
 - the dry run was executed on synthetic fixtures with no model invocation and is reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`;
 - the owner then authorized completing the placeholder dry run, repairing four instrument defects, and resolving `NONE_FOUND` as an Axis-1 status for this exercise (Appendix F). That second round was completed on synthetic fixtures, with no model invocation, and is reported in the same dry-run report.
 - on 2026-10-22 the owner authorized one P2 transcription diagnostic on R-1 rows P4 and P9 (Appendix G). It ran with a single invocation and is reported in `docs/SLICE0_P2_DIAGNOSTIC_REPORT.md`.
+- on 2026-10-22 the owner stopped semantic testing. Outside this protocol, the owner then approved Option A as an interim `SHADOW_ONLY` manual research practice (design review §17), with Options B and C deferred. Its dossier is under `docs/research_dossiers/`.
 
-Revision 2's text is preserved unchanged below. Revision 3, as clarified, amends it for any future execution. No semantic execution is authorized.
+Revision 2's text is preserved unchanged below. Revision 3, as clarified, amends it for any future execution.
+
+**No semantic execution is authorized.** This status cleanup authorizes no further semantic invocation, and the pilot's eight unused invocations remain unused.
 
 **Parent review:** `docs/DESIGN_REVIEW_ECONOMIC_CHANGE_TO_EXPECTATIONS.md` (§11 defines Slice 0; §15 records the owner's disposition of OD-1 to OD-3).
 
