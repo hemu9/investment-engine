@@ -730,7 +730,13 @@ This entry covers only that slice. The §10.2 line on `NET_DEBT` representation 
 
 **What it does not establish:** general equivalence, real-data coverage or operational readiness.
 
-**Undecided:** AC-7 and R-2 to R-6. Because R-6 is undefined, every implied-vs-underwritten comparison remains `NOT_COMPARABLE`.
+**Undecided at the first decision:** AC-7 and R-2 to R-6. Because R-6 was then undefined, every implied-vs-underwritten comparison remained `NOT_COMPARABLE`.
+
+**R-6 approved later on 2026-10-22: Alternative 1, the constant-parameter form** ([RFC §21](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#21-owner-decision-on-r-6-2026-10-22)).
+- **The rule:** a comparison is defined only when the branch explicitly supplies the same R_0 and N, a constant g, a constant FCFF margin m on M5, and g_T under the enterprise-terminal convention, and the reverse DCF uses the branch's values for the two fixed parameters.
+- **No transformation:** a varying path is never transformed to qualify. It, or a mismatched fixed parameter, gives `NOT_COMPARABLE` with R-6 named.
+- **Still needed for any comparison:** IS-1 to IS-16 and R-1 must also be satisfied. Real comparisons remain blocked by unmet prerequisites.
+- **Still undecided:** AC-7 and R-2 to R-5.
 
 **Not authorized:**
 - D7 reconciliation, and broader financing or award treatments;

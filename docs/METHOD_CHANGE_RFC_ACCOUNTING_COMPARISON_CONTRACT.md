@@ -1,18 +1,20 @@
 # METHOD CHANGE RFC — Accounting Contract for Implied-vs-Underwritten Comparisons (K10, K11; K12 dependency)
 
-**Status:** **APPROVED IN PART, bounded, by the owner on 2026-10-22 (§20)**, at reviewed head `ad46778bdfd540aeddbbfad077e947e0654c1c79`.
+**Status:** **APPROVED IN PART, bounded, by the owner on 2026-10-22 (§20), with R-6 approved later the same day (§21)**. Reviewed heads: `ad46778bdfd540aeddbbfad077e947e0654c1c79` for §20, and `be7df8bccfadc9e06e74b12cbb72847ddc25ac26` for §21.
 - **Approved:**
   - AC-1 to AC-6, including SBC-2;
   - AC-8;
   - AC-9;
   - AC-10, strictly within IS-18a to IS-18f;
   - AC-11 and AC-12;
-  - AC-13.
-- **Undecided:** AC-7 and R-2 to R-6.
+  - AC-13;
+  - **R-6, Alternative 1**: the constant-parameter form, with no fitting or transformation of a varying path (§21).
+- **Undecided:** AC-7 and R-2 to R-5. R-6 was undecided at the first decision (§20.3) and is now approved (§21).
+- **Comparisons:** an approved R-6 definition now exists, but a branch must actually satisfy it, along with IS-1 to IS-16 and R-1 (§21.3). Real comparisons remain blocked by their unmet prerequisites.
 - **What the approval does not establish:** general equivalence, real-data coverage or operational readiness.
 - **What it does not authorize:** D7 reconciliation, broader financing or award treatments, Q2 or U6 changes, data acquisition, schemas, implementation or activation.
 - **Q4 and Q5** are resolved only to the extent of these bounded decisions.
-- **Comparisons:** R-6 is undefined, so every comparison remains `NOT_COMPARABLE` until R-6 and every other prerequisite are satisfied.
+- **Comparisons at the first decision (§20, preserved):** R-6 was undefined, so every comparison remained `NOT_COMPARABLE` until R-6 and every other prerequisite were satisfied.
 - **Preserved as proposed at Revision 4:** the status at proposal, the revision history, the decision table, §1 to §19 and Appendices A and B. Their "proposed", "unapproved" and "requires approval" wording describes the contract as it was proposed.
 
 **Status at proposal (Revision 4, preserved):** **PROPOSED — UNAPPROVED.** Revision 4, 2026-10-22 UTC (author's clock). A documentation proposal only.
@@ -243,6 +245,8 @@ Neither is authorized by this document.
 3. **R-6 undefined:** R-6 has no approved definition. This is a methodology gap, not a branch omission, so it is recorded separately and does not also appear as a missing assumption.
 
 **Current state.** R-6 is undefined, so every comparison is O-2 and carries at least the R-6-undefined reason.
+
+*Superseded on 2026-10-22 by §21.3:* an approved R-6 definition now exists. This paragraph is preserved as written at proposal.
 
 **Identifiability pass-through.** The `ExpectationsGap`'s identifiability state, including `UNDERIDENTIFIED` and `MODEL_INAPPLICABLE`, passes through unchanged under O-1 and O-2 (§81.6; §11). The comparison outcome never overrides or converts it, and it never changes the comparison outcome.
 
@@ -1517,3 +1521,165 @@ R-1 remains a labelled caller assumption, as today. Because R-6 is undefined, ev
 - The S0 gate is not passed.
 - Production code and historical evaluations are unchanged.
 - Draft PR #39 stays unmerged; this decision does not authorize merging it.
+
+## 21. Owner decision on R-6 (2026-10-22)
+
+**Recorded** 2026-10-22 UTC, after the read-only R-6 decision brief, at head `be7df8bccfadc9e06e74b12cbb72847ddc25ac26`. §20, including its statement that R-6 was undecided (§20.3), is preserved. The embedded scripts A7, A12, A16 and A18 are unchanged, and the check for this decision is appended as A19.
+
+### 21.1 Approved scope: R-6 Alternative 1, the constant-parameter form
+
+The owner's decision, as given:
+
+> A comparison is defined only when the underwriting branch explicitly supplies:
+> - the same snapshot base revenue R_0 and horizon N as the reverse DCF;
+> - one constant revenue growth rate g over that horizon;
+> - one constant FCFF margin m, on approved measure M5, in every forecast year;
+> - one terminal growth rate g_T under the same enterprise-terminal convention used for the comparison.
+>
+> The reverse-DCF evaluation must use the branch's values for the two parameters held fixed. Compare the branch's stated value of the solved parameter with the implied value.
+>
+> Do not fit, average, smooth or otherwise transform a varying path to qualify. Do not alter its acquisition spending, SBC, financing or terminal assumptions to make it fit. A varying path or mismatched fixed parameter produces NOT_COMPARABLE, with R-6 named under the assumption reasons.
+>
+> This defines the comparison under the declared reverse-DCF assumptions. It does not reconcile or validate the separate P2 exit-yield return model, select any rate or price convention, establish identifiability, or turn a gap into an investment conclusion.
+
+**The enterprise-terminal convention** is the reverse DCF's terminal on master: `F_N (1 + g_T)/(r − g_T)`, discounted to t = 0 (§1.1.1).
+
+### 21.2 Alternative 2, corrected, and the rationale for Alternative 1
+
+The read-only brief illustrated an equivalent-scalar approach (Alternative 2) with two synthetic paths:
+- **Path A:** R_0 = 1,000, g = 5%, m = 10%.
+- **Path B:** path A plus an acquisition closing at the start of year 1, with its price of 300 paid in year 1 and acquired revenue of 200 growing 5% at a 10% FCFF margin.
+
+Both use N = 5, g_T = 2% and the enterprise Gordon terminal.
+
+**The brief's error, corrected here.** The brief compared path B's two equivalent margins with an unchanged 10% and claimed the direction of the gap reversed. **That claim is withdrawn.** The same market price must be translated into an implied margin on each revenue path:
+
+```text
+R_B,t = 1,000·1.05^t + 200·1.05^(t−1) = 1,250·1.05^(t−1) = (25/21)·R_A,t     every forecast year
+terminal scales by the same factor, so PV_unit(B) = (25/21)·PV_unit(A) at any r
+a price implying m* = 10% on A's path  ⇒  m* = 10% × 21/25 = 8.4% on B's path   (same enterprise value)
+```
+
+| r (illustrative) | Implied, A's path | Implied, B's path | B's equivalent, on A's path | B's equivalent, on B's path | B value / market EV |
+|---|---|---|---|---|---|
+| 7% | 10.000% | 8.400% | 10.701% | 8.989% | 1.0701 |
+| 8% | 10.000% | 8.400% | 10.470% | 8.795% | 1.0470 |
+| 9% | 10.000% | 8.400% | 10.243% | 8.604% | 1.0243 |
+
+After consistent conversion, the direction of the gap agrees on both paths, and both ratios equal B's value divided by the market's enterprise value. The rates are synthetic sensitivities, not a choice of R-1.
+
+**Limitations of equivalent scalars that remain valid:**
+- they depend on the discount rate and on the terminal assumptions;
+- they lose timing and funding information: a constant-margin path with the same present value as B has the same scalar, but year-1 FCFF of about +110 rather than −175 at r = 8%, and a lower share of value in the terminal;
+- they need a separately approved definition of the revenue path and terminal form.
+
+**Rationale for Alternative 1.** It requires no equivalent-scalar definition and transforms nothing. It refuses, rather than compresses, paths whose timing, funding or terminal concentration differ from the constant-parameter form.
+
+### 21.3 Outcome rules under the approved R-6
+
+**Comparison (O-1 or O-2).**
+- **O-1** requires all of the following:
+  - IS-1 to IS-16 all `PASS`;
+  - R-1 stated;
+  - **R-6 satisfied**: the branch explicitly supplies R_0, N, a constant g, a constant m on M5 and g_T under the enterprise-terminal convention, and the reverse DCF evaluation uses the branch's values for the two fixed parameters.
+- **O-2 `NOT_COMPARABLE`** otherwise. The reasons stay in separate categories:
+  - **Accounting:** each IS-1 to IS-16 condition that is `FAIL` or `UNKNOWN`.
+  - **Assumption:** R-1 not stated, or R-6 not satisfied, with R-6 named and the specific failure given: an item not supplied, a path not in constant-parameter form, a different R_0 or N, a different measure or terminal convention, or a mismatched fixed parameter.
+- **The R-6-undefined category** of §5.1 no longer arises for new comparisons. It is kept for the historical record.
+
+**Per-share return (O-3 or O-4).** IS-17, IS-18a to IS-18f and R-2 to R-5 govern only the per-share return. They do not enter the comparison outcome, and the comparison does not enter them.
+
+**Identifiability.** It passes through unchanged under every outcome (§81.6). Satisfying R-6 does not establish identifiability.
+
+**Real comparisons.** No current automated input can establish IS-1 to IS-8, IS-10 to IS-12 or IS-16 (§4), and R-1 is a caller assumption. Real comparisons therefore remain blocked by unmet prerequisites.
+
+### 21.4 Still open, and unchanged
+
+- **Open:**
+  - AC-7 and R-2 to R-5;
+  - D7 reconciliation, and broader financing and award treatments;
+  - the Q2 rules and threshold, and any U6 question;
+  - incorporating these decisions into the quality-first RFC, `S0_DECISION_REQUEST.md` or `ENGINE_SPEC.md`.
+- **Not authorized:** data acquisition, schemas, implementation, activation and merging #39.
+- **Unchanged:** every gate in §20.5.
+
+### A19. R-6 decision checks (appended with §21)
+
+```python
+# R-6 decision checks, appended. A7, A12, A16 and A18 are unchanged. Synthetic only.
+from fractions import Fraction as Fr
+
+def close(a, b, tol=1e-9):
+    return abs(a - b) < tol
+
+# --- Consistent benchmark (§21.2): paths A and B of the R-6 brief; N = 5, g_T = 2% ---
+N, gT = 5, 0.02
+RA = [1000 * 1.05 ** t for t in range(1, N + 1)]
+RB = [1000 * 1.05 ** t + 200 * 1.05 ** (t - 1) for t in range(1, N + 1)]
+assert all(close(b / a, 25 / 21) for a, b in zip(RA, RB))      # B's revenue is 25/21 of A's in every year
+assert Fr(1250, 1050) == Fr(25, 21)
+FB = [0.10 * x - acq for x, acq in zip(RB, [300, 0, 0, 0, 0])]
+
+def pv(flows, r):
+    v = sum(f / (1 + r) ** t for t, f in enumerate(flows, 1))
+    return v + flows[-1] * (1 + gT) / (r - gT) / (1 + r) ** N   # enterprise Gordon terminal on year N
+
+for r in (0.07, 0.08, 0.09):                                   # illustrative sensitivities, not a choice of R-1
+    unitA, unitB = pv(RA, r), pv(RB, r)
+    assert close(unitB / unitA, 25 / 21)                         # same terminal scaling
+    EV = 0.10 * unitA                                            # a market price implying m* = 10% on A's path
+    implied_B = EV / unitB
+    assert close(implied_B, 0.084)                               # the same price implies 8.4% on B's path
+    eq_on_A, eq_on_B = pv(FB, r) / unitA, pv(FB, r) / unitB      # B's equivalent underwriting margins
+    gap_A, gap_B = eq_on_A - 0.10, eq_on_B - implied_B
+    assert (gap_A > 0) == (gap_B > 0)                            # direction agrees after consistent conversion
+    assert close(eq_on_A / 0.10, eq_on_B / implied_B)            # both equal B's value / market EV
+    print(f"r={r:.2f}: implied A 10.000%  implied B {implied_B:.3%}  eq A {eq_on_A:.3%}  eq B {eq_on_B:.3%}  "
+          f"value/EV {eq_on_A / 0.10:.4f}")
+
+# --- R-6 as approved (§21.1): explicit constant-parameter form; no fitting or transformation ---
+def r6_reasons(branch, rdcf):
+    reasons = []
+    for key in ("R_0", "N", "g", "m", "g_T", "terminal_convention", "measure"):
+        if key not in branch:
+            reasons.append(f"R-6: {key} not supplied")
+    if reasons:
+        return reasons
+    if not all(isinstance(branch[x], float) for x in ("g", "m", "g_T")):
+        return ["R-6: path not in constant-parameter form"]        # never fitted, averaged or transformed
+    if branch["measure"] != "M5" or branch["terminal_convention"] != rdcf["terminal_convention"]:
+        reasons.append("R-6: measure or terminal convention differs")
+    if branch["R_0"] != rdcf["R_0"] or branch["N"] != rdcf["N"]:
+        reasons.append("R-6: R_0 or N differs")
+    for key in ("g", "m", "g_T"):
+        if key != rdcf["solved"] and branch[key] != rdcf["fixed"].get(key):
+            reasons.append(f"R-6: fixed parameter {key} differs")
+    return reasons
+
+rdcf = {"R_0": 1000.0, "N": 5, "terminal_convention": "ENTERPRISE_GORDON_ON_FCFF_N", "solved": "m",
+        "fixed": {"g": 0.05, "g_T": 0.02}}
+branch_A = {"R_0": 1000.0, "N": 5, "g": 0.05, "m": 0.10, "g_T": 0.02,
+            "terminal_convention": "ENTERPRISE_GORDON_ON_FCFF_N", "measure": "M5"}
+branch_B = dict(branch_A, g=[0.25, 0.05, 0.05, 0.05, 0.05], m=[-0.14, 0.10, 0.10, 0.10, 0.10])
+assert r6_reasons(branch_A, rdcf) == []
+assert r6_reasons(branch_B, rdcf) == ["R-6: path not in constant-parameter form"]
+assert r6_reasons(dict(branch_A, g_T=0.03), rdcf) == ["R-6: fixed parameter g_T differs"]
+assert r6_reasons(dict(branch_A, N=7), rdcf) == ["R-6: R_0 or N differs"]
+assert r6_reasons({k: v for k, v in branch_A.items() if k != "g_T"}, rdcf) == ["R-6: g_T not supplied"]
+
+COMPARISON_CONDITIONS = tuple(f"IS-{i}" for i in range(1, 17))      # IS-17 and IS-18a-f govern only the per-share return
+
+def comparison_outcome_r6(status, r1_stated, branch, rdcf, identifiability):
+    accounting = [(c, status.get(c, "UNKNOWN")) for c in COMPARISON_CONDITIONS if status.get(c, "UNKNOWN") != "PASS"]
+    assumptions = ([] if r1_stated else ["R-1 not stated"]) + r6_reasons(branch, rdcf)
+    return ("O-1" if not (accounting or assumptions) else "O-2"), accounting, assumptions, identifiability
+
+PASS = {c: "PASS" for c in COMPARISON_CONDITIONS}
+assert comparison_outcome_r6(PASS, True, branch_A, rdcf, "IDENTIFIED") == ("O-1", [], [], "IDENTIFIED")
+assert comparison_outcome_r6(PASS, True, branch_B, rdcf, "IDENTIFIED")[0] == "O-2"
+assert comparison_outcome_r6(dict(PASS, **{"IS-10": "UNKNOWN"}), False, branch_A, rdcf, "UNDERIDENTIFIED") == \
+    ("O-2", [("IS-10", "UNKNOWN")], ["R-1 not stated"], "UNDERIDENTIFIED")
+assert comparison_outcome_r6(PASS, True, branch_A, rdcf, "MODEL_INAPPLICABLE")[3] == "MODEL_INAPPLICABLE"
+assert comparison_outcome_r6({**PASS, "IS-17": "FAIL", "IS-18f": "FAIL"}, True, branch_A, rdcf, "IDENTIFIED")[0] == "O-1"
+print("ALL R-6 CHECKS PASSED")
+```
