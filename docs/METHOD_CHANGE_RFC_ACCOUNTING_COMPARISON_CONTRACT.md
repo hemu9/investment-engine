@@ -1,6 +1,7 @@
 # METHOD CHANGE RFC — Accounting Contract for Implied-vs-Underwritten Comparisons (K10, K11; K12 dependency)
 
 **Status:** **APPROVED IN PART, bounded, by the owner on 2026-10-22 (§20), with R-6 approved later the same day (§21)**. Reviewed heads: `ad46778bdfd540aeddbbfad077e947e0654c1c79` for §20, and `be7df8bccfadc9e06e74b12cbb72847ddc25ac26` for §21.
+- **Merged as documentation, with the owner's authorization:** PR #39, head `ed2e7c6`, merged into `master` as `7a3caf8` on 2026-10-22 UTC (§22). Merging records the approvals. It does not make the accounting contract operational and does not close Q4 or Q5.
 - **Approved:**
   - AC-1 to AC-6, including SBC-2;
   - AC-8;
@@ -1683,3 +1684,28 @@ assert comparison_outcome_r6(PASS, True, branch_A, rdcf, "MODEL_INAPPLICABLE")[3
 assert comparison_outcome_r6({**PASS, "IS-17": "FAIL", "IS-18f": "FAIL"}, True, branch_A, rdcf, "IDENTIFIED")[0] == "O-1"
 print("ALL R-6 CHECKS PASSED")
 ```
+
+## 22. Merge record (2026-10-22)
+
+**Authorization.** The owner authorized merging the reviewed approval record. §20 and §21, the proposal history and every earlier numerical result are preserved unchanged.
+
+**Merge:**
+- **Pull request:** PR #39 (`docs/rfc-accounting-comparison-contract`).
+- **Head:** `ed2e7c6f3717ce4fca83a7425beed0b52ade5cbf`. The merge was pinned to this head and the branch is preserved.
+- **Merge commit:** `7a3caf89021791f35ce71abd29b3abf320fde9cb`, at 2026-10-22T22:08:32Z, with parents `018a971f3ffc84184deb244ab2184dcda04f882c` and `ed2e7c6`.
+- **Tree:** `5368abe85c93fea236e66442346b4ae73823b8d9`, identical to the prospective merge tree computed before merging.
+
+**Checks performed before merging:**
+- The working tree was clean.
+- PR #39's head matched `ed2e7c6` and `master` matched `018a971`.
+- The PR changed only this RFC and `IMPLEMENTATION_PLAN.md` §10.11, as additions only.
+- The five embedded scripts (A7, A12, A16, A18, A19) had passed at the reviewed head, and their contents are unchanged by the merge.
+- No production test run was needed, because no code changed.
+
+**Status after the merge:**
+- **Approved:** the bounded methodology of §20 and the R-6 constant-parameter comparison of §21.
+- **Real comparisons remain blocked** by unmet prerequisites (§21.3).
+- **Undecided:** AC-7 and R-2 to R-5.
+- **Q4 and Q5** are resolved only to the extent of these bounded decisions, and the accounting contract is not operational.
+- **Not authorized:** D7, the Q2 and U6 questions, financing and award treatments, data acquisition, schemas, implementation and activation.
+- **Gates:** every gate stands. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, `methodology_v2.5` is inactive, and the S0 gate is not passed.
