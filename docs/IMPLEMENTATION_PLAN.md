@@ -746,7 +746,7 @@ This entry covers only that slice. The §10.2 line on `NET_DEBT` representation 
 
 **Q4 and Q5:** resolved only to the extent of these bounded decisions. Their integration work is not complete, and Q2, Q3 and Q6 stay open.
 
-**Status of the record:** the approval is recorded on draft PR #39, which is unmerged.
+**Status of the record:** the approvals were recorded on PR #39, which was a draft until it was merged. With the owner's authorization, head `ed2e7c6` was merged into `master` as `7a3caf8` (parents `018a971`, `ed2e7c6`) at 2026-10-22T22:08:32Z. The resulting tree is `5368abe`, identical to the prospective merge tree checked before merging. The bounded methodology and the R-6 constant-parameter comparison are approved. Real comparisons remain blocked by unmet prerequisites, and the contract is not operational ([RFC §22](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#22-merge-record-2026-10-22)).
 
 **Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
 
