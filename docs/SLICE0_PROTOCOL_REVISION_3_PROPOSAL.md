@@ -50,8 +50,19 @@ These record what the dry run found (`docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`,
 | # | Correction | Section |
 |---|---|---|
 | D-1 | The counterevidence cell of the coverage table is corrected: causal edges distinguish "none found" from "not assessed" | §2 |
-| D-2 | Axis 1 has no evidence status for `NONE_FOUND`. This is recorded as an open question for the owner, not resolved. | §5.3 |
+| D-2 | Axis 1 had no evidence status for `NONE_FOUND`. It was recorded as open, and then resolved by the owner (§0.3, R2-1). | §5.3 |
 | D-3 | The output contracts as exercised are written down | Appendix A |
+
+### 0.3 Changes under the owner's authorization of 2026-10-21 (protocol Appendix F)
+
+| # | Change | Section |
+|---|---|---|
+| R2-1 | New Axis-1 status `REPORTED_NONE_FOUND`, for this exercise only. A `NONE_FOUND` state must declare its search; a missing scope is a recorded deficiency. | §5.3 |
+| R2-2 | Every output's structure and required metadata are validated before enumeration or replay. A missing required field is distinguished from a permitted unknown. | §5.6 |
+| R2-3 | Quotations must be non-empty strings. Document–chunk ownership is checked against the packet's chunk records. | §5.6 |
+| R2-4 | An edge addition needs an explicit cause target resolving to exactly one existing cause. A placement counts as stored only if its content is found in the intended location. | §3.2 |
+| R2-5 | Findings are BLOCKING or DEFICIENCY. Only search-record gaps are deficiencies. | §5.6 |
+| R2-6 | Contracts updated: search object, counterexample, required cause target | Appendix A |
 
 ---
 
@@ -144,6 +155,8 @@ This table is the pre-run statement Revision 3 requires. It is updated only by a
 | 4 | Is it semantically faithful? | Axis 2 classes | Adjudicators only. It is never inferred from outcome 3. |
 | 5 | Which existing interfaces retrieve it? | For each interface: `RETURNED` / `NOT_RETURNED` (by id; by company query as of the cutoff) | Deterministic queries |
 
+- **Targets are explicit (R2-4).** Adding an edge requires a `cause_id`. It must resolve to exactly one cause in the frozen raw output and exactly one cause in the stored analysis. A missing, unresolvable or ambiguous target is `NOT_REPLAYABLE`, with the requirement stated; no default target is ever chosen. Analysis-level unknowns need no cause target.
+- **Storage means the content is where it was aimed (R2-4).** After production processing, the placed content must be found field by field in the intended location of the stored record: an edge in its cause, an unknown in the analysis's unknowns, a disagreement with its edge and challenge, a claim with its text, type, category, null company, lead and evidence. The only allowance is production's documented whitespace stripping. A change in record or edge counts is never evidence of placement. Content that production rejected or moved is `REFUSED`, even if the record itself was stored.
 - **Validation is not faithfulness.** Passing validation does not establish semantic faithfulness, or that the information has an adequate operational home.
 
 ---
@@ -213,13 +226,19 @@ D's output contract replaces "N/A: <reason>" strings with a typed state object, 
 |---|---|---|
 | `UNKNOWN` | The field applies, and the packet does not establish it | `LABELLED_UNKNOWN`; in the denominator |
 | `UNAVAILABLE` | The field applies, and it needs a source type the protocol fixed in advance as not supplied (for example prices or non-issuer sources, Revision 2 §2.5) | `LABELLED_UNKNOWN`, sub-reason "source not supplied"; feeds exit E3; in the denominator |
-| `NONE_FOUND` | The operator looked and found nothing, for example counterevidence | A negative-evidence unit; in the denominator, never N/A |
+| `NONE_FOUND` | The operator reports finding no matching evidence within a declared search scope, for example counterevidence | Axis 1 `REPORTED_NONE_FOUND` (below); in the denominator, never N/A |
 | `NOT_APPLICABLE` | The field does not apply to this party or row; a reason is required | Excluded from the denominator and reported separately |
 | Blank | Required content is absent | `BLANK`; reported separately |
 
 - **Both denominators when they differ.** Where an adjudicator disputes an operator's `NOT_APPLICABLE`, the disagreement is recorded. The report then gives both denominators: by the operator's state and by the adjudicator's classification. Neither is chosen silently.
 - **Axis 2 gains `N/A`** for units both the operator and the adjudicator treat as not applicable, so that a representation status is never forced onto them.
-- **Open (D-2):** Axis 1 has no evidence status for `NONE_FOUND`, a search that found nothing. The dry run's fixtures deliberately seeded a split on such units, and the rubric gives no rule to settle it. The owner must decide before any adjudication; until then, no status is assigned by rule.
+- **`REPORTED_NONE_FOUND` (owner, 2026-10-21; this exercise only; R2-1).** This Axis-1 status means the operator reports finding no matching evidence within a declared search scope.
+  - **The search is declared.** A `NONE_FOUND` state carries `search: {question, scope, description}`. `scope` lists packet `documents` and/or `chunks`, and `description` is the operator's own account of the search. Nothing else is recorded. No search log is invented, and no completeness may be claimed: any other key is a BLOCKING finding.
+  - **A missing search is a deficiency, never a completed search.** A missing search, an empty scope, or a missing question or description is a recorded DEFICIENCY. The unit carries `SCOPE_MISSING` or `FIELDS_MISSING` into aggregation and the report. A scope outside the packet is BLOCKING.
+  - **What it is not.** It is not a supported fact that evidence does not exist. It is not affirmative evidence against an economic hypothesis. It does not establish independent corroboration.
+  - **It stays in the applicable-unit denominator.**
+  - **Adjudicators may disagree.** An adjudicator may classify the unit otherwise, for example `CONTRADICTED`, and cite a counterexample (`chunk` and `quote`). The disagreement and the counterexample are both preserved, and neither is resolved.
+  - **Scope of the change.** The pilot's frozen labels are not rewritten. This changes the exercise rubric only, not production categories or investment methodology.
 
 ### 5.4 First-class rows
 
@@ -235,12 +254,17 @@ D's output contract replaces "N/A: <reason>" strings with a typed state object, 
 
 ### 5.6 Deterministic checks
 
-These run at each freeze point. A failure blocks the next step for that case and is logged. Nothing is silently repaired.
+These run at each freeze point, and nothing is silently repaired.
+- **Severity (R2-5).** A BLOCKING finding stops the next step for that case and is logged. A DEFICIENCY is recorded on the unit and reported. Only gaps in a `NONE_FOUND` search record are deficiencies.
+- **Structure first (R2-2).** Every D, E, T and J output's declared structure and required metadata are validated before enumeration or replay.
+  - A dossier requires `case_id`, `exercise_label` and `cutoff_applied`, and these must match the case.
+  - It also requires every party and transmission field and all seven determinants.
+  - An absent key is a missing required field. An explicit blank or a state object is a permitted unknown.
 
 | Check | Catches (pilot instance in brackets) |
 |---|---|
 | **Output schema.** Each D, E, T and J output validates against a JSON schema on arrival, including list-typed evidence fields and state objects. | A string where a locator list is required [the enumerator defect, report §3, item 7] |
-| **Locators.** Document and chunk ids exist in the packet, and each quotation is an exact substring of its chunk. | Malformed or invented locators |
+| **Locators (R2-3).** Each quotation is a non-empty string and an exact substring of its chunk. The chunk belongs to the named document according to the packet's chunk records, never by identifier prefix. | Malformed or invented locators; a document named with another document's chunk |
 | **Unit ids.** No duplicates, and none missing. T and J outputs cover exactly the unit set. Part files merge with no gap or overlap. | The five S-A units without a T entry [report §10.3] |
 | **Applicability.** A text beginning "N/A" without a `NOT_APPLICABLE` state fails, and so does a `NOT_APPLICABLE` state carrying content. | The 8 S-A units [report §10.4] |
 | **Case-specific metadata.** Every case-specific string in a prompt or record (issuer names, tickers, document ids, cutoffs) belongs to that case. | R-1's issuer rule in S-A's units [report §3, item 9] |
@@ -250,7 +274,7 @@ These run at each freeze point. A failure blocks the next step for that case and
 
 ### 5.7 End-to-end placeholder dry run
 
-- **Authorized on 2026-10-21 (protocol Appendix E) and reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`.** It runs in a new, isolated scratch directory on clearly synthetic fixtures. Deterministic fixtures replace every model output. No real case, source fetch, model participant or canonical-store write is involved.
+- **Authorized on 2026-10-21 (protocol Appendices E and F) and reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`.** It runs in a new, isolated scratch directory on clearly synthetic fixtures. Deterministic fixtures replace every model output. No real case, source fetch, model participant or canonical-store write is involved.
 - **Scope.** The pipeline from packet setup to the report tables, including P2, the deterministic checks of §5.6, the T replay of §3.2, part merging, and aggregation with disagreements and unfinished units.
 - **Seeded defects.** The fixtures deliberately include each defect class in §5.6, multi-part outputs, and every state in §5.3.
 - **Pass criterion.** Every check fires on its seeded defect and passes on clean fixtures.
@@ -356,13 +380,13 @@ The decision this section originally recommended was taken on 2026-10-21 (protoc
 
 ## Appendix A — Output contracts as exercised by the placeholder dry run (2026-10-21)
 
-The contracts the dry run exercised (D-3). Fixtures: `data/slice0_rev3_dryrun/fixtures/PH-1/`.
+The contracts the dry run exercised (D-3), as amended in round 2 (R2-6). Fixtures: `data/slice0_rev3_dryrun/fixtures/PH-1/` and `PH-3/`.
 
 **Dossier (Arm D).**
 - **Top-level keys:** `case_id`, `exercise_label`, `cutoff_applied`, `locators`, `change`, `parties`, `transmission` and `prior_exposure_declaration`.
-- **Locator:** `id`, `document`, `chunk`, `quote`, `description`, `independence_family` and `management_statement`. The quote must be an exact substring of its chunk.
+- **Locator:** `id`, `document`, `chunk`, `quote`, `description`, `independence_family` and `management_statement`. The quote must be a non-empty string and an exact substring of its chunk, and the chunk must belong to the named document in the packet records.
 - **Evidence fields** (change, party, transmission, determinant and counterevidence): a list of locator ids, or a state object.
-- **State object:** `{"state": UNKNOWN | UNAVAILABLE | NONE_FOUND | NOT_APPLICABLE, "reason": <non-empty>}`, with no other keys.
+- **State object:** `{"state": UNKNOWN | UNAVAILABLE | NONE_FOUND | NOT_APPLICABLE, "reason": <non-empty>}`. `NONE_FOUND` also carries `"search": {"question", "scope": {"documents"?: [...], "chunks"?: [...]}, "description"}`. No other keys are allowed.
   - Any field that takes content may take a state object instead.
   - An empty field is blank.
   - No "N/A" text is allowed anywhere.
@@ -395,10 +419,12 @@ The contracts the dry run exercised (D-3). Fixtures: `data/slice0_rev3_dryrun/fi
 - **Log format:** `transcription: [{unit, placement | null, obstacle}]`.
 - **Placement kinds** with a replay handler:
   - `P2_CLAIM`: `{lead_key, extraction}`, with exactly one fact or inference;
-  - `AUGMENT_CAUSAL`: `{company_id, cause_id?, add_unknowns?, add_edges?}`;
+  - `AUGMENT_CAUSAL`: `{company_id, cause_id, add_edges}` and/or `{company_id, add_unknowns}`. `cause_id` is required whenever edges are added;
   - `AUGMENT_SYNTHESIS_DISAGREEMENT`: `{company_id, disagreement: {description, causal_edge_key, challenge_key}}`.
 - **Other kinds** are `NOT_REPLAYABLE` until a handler exists.
 
 **Adjudication parts (J).**
-- **Part format:** `{part, first_unit, last_unit, rows: [{unit, evidence, representation_E, representation_T, engine_items}]}`.
+- **Part format:** `{part, first_unit, last_unit, rows: [{unit, evidence, representation_E, representation_T, engine_items, counterexample?}]}`.
+- **`evidence`** takes an Axis-1 status, including `REPORTED_NONE_FOUND`. That status is allowed only where the operator reported `NONE_FOUND`.
+- **`counterexample`** is `{chunk, quote, note?}`.
 - **Units after the last declared part** are unfinished. They are reported, not dropped.

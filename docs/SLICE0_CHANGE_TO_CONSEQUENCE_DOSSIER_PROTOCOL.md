@@ -10,7 +10,7 @@
 - a Revision 3 of this protocol was proposed in `docs/SLICE0_PROTOCOL_REVISION_3_PROPOSAL.md`;
 - later on 2026-10-21 the owner accepted the correction, approved Revision 3 as an exercise instrument with clarifications, and authorized one deterministic placeholder dry run (Appendix E);
 - the dry run was executed on synthetic fixtures with no model invocation and is reported in `docs/SLICE0_REVISION_3_DRY_RUN_REPORT.md`;
-- the owner then authorized completing the placeholder dry run, repairing four instrument defects, and resolving `NONE_FOUND` as an Axis-1 status for this exercise (Appendix F).
+- the owner then authorized completing the placeholder dry run, repairing four instrument defects, and resolving `NONE_FOUND` as an Axis-1 status for this exercise (Appendix F). That second round was completed on synthetic fixtures, with no model invocation, and is reported in the same dry-run report.
 
 Revision 2's text is preserved unchanged below. Revision 3, as clarified, amends it for any future execution. No semantic execution is authorized.
 
