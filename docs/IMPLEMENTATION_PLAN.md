@@ -716,6 +716,40 @@ This entry covers only that slice. The §10.2 line on `NET_DEBT` representation 
 
 **Unchanged:** OD-4 to OD-10 remain open. Every existing methodology decision and gate stands: outputs remain `SHADOW_ONLY`; TTM restrictions remain; v2.5 remains inactive; Q2–Q6 and the remaining Q7 items stay open; S0c, S0d and S1–S8 stay gated; and the S0 gate is not passed.
 
+### 10.11 Accounting contract for implied-vs-underwritten comparisons (owner approval 2026-10-22, bounded)
+
+**The source of authority** is the owner's decision recorded in [`METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md` §20](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#20-owner-decision-2026-10-22), reviewed at head `ad46778`. This entry records status only and is not itself an authorization.
+
+**Approved, as bounded methodology:**
+- AC-1 to AC-6, including SBC-2;
+- AC-8, the K5 replacement;
+- AC-9, the outcome rules;
+- AC-10, T1 strictly within IS-18a to IS-18f;
+- AC-11 and AC-12, the issuance and future-award restrictions;
+- AC-13, separating the required model assumptions.
+
+**What it does not establish:** general equivalence, real-data coverage or operational readiness.
+
+**Undecided at the first decision:** AC-7 and R-2 to R-6. Because R-6 was then undefined, every implied-vs-underwritten comparison remained `NOT_COMPARABLE`.
+
+**R-6 approved later on 2026-10-22: Alternative 1, the constant-parameter form** ([RFC §21](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#21-owner-decision-on-r-6-2026-10-22)).
+- **The rule:** a comparison is defined only when the branch explicitly supplies the same R_0 and N, a constant g, a constant FCFF margin m on M5, and g_T under the enterprise-terminal convention, and the reverse DCF uses the branch's values for the two fixed parameters.
+- **No transformation:** a varying path is never transformed to qualify. It, or a mismatched fixed parameter, gives `NOT_COMPARABLE` with R-6 named.
+- **Still needed for any comparison:** IS-1 to IS-16 and R-1 must also be satisfied. Real comparisons remain blocked by unmet prerequisites.
+- **Still undecided:** AC-7 and R-2 to R-5.
+
+**Not authorized:**
+- D7 reconciliation, and broader financing or award treatments;
+- Q2 rules or thresholds, and any U6 change;
+- data acquisition, schemas, implementation and activation;
+- incorporating the decisions into the quality-first RFC, `S0_DECISION_REQUEST.md` or `ENGINE_SPEC.md`.
+
+**Q4 and Q5:** resolved only to the extent of these bounded decisions. Their integration work is not complete, and Q2, Q3 and Q6 stay open.
+
+**Status of the record:** the approval is recorded on draft PR #39, which is unmerged.
+
+**Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
