@@ -4,6 +4,8 @@
 
 Raw records stay in git-ignored scratch storage, `data/slice0_p2_diagnostic/`: the prompt, the frozen output, the transcript, the stored records and the logs.
 
+**Review findings of 2026-10-22 (owner direction)** are appended in §8. They correct the interpretation of §1 to §5 without rewriting them; the stored records and original labels are unchanged.
+
 **Question:** can P2 preserve concrete information from the existing pilot without inventing identity, changing epistemic status or hiding retrieval limitations?
 
 **What this report does not do:**
@@ -246,3 +248,97 @@ python3 data/slice0_p2_diagnostic/harness/build_report_tables.py run-1
 | `logs/transcripts/T_P2.jsonl` (read-only copy) | `b7cd6bff9422a0d6` |
 | `logs/usage_audit.json`, `logs/freeze_log.jsonl`, `logs/call_ledger.jsonl` | `88fb8ef89581e9bf`, `2a446b8c9bda8898`, `644203624fce68fe` |
 | `engine/run-1/diagnostic_results.json`, `engine/run-1/report_tables.md` | `473a02facdeb5f68`, `f289ece2432615d7` |
+
+---
+
+## 8. Review findings (appended 2026-10-22, owner direction)
+
+These are transparent review observations by the orchestrating session, made on the owner's direction. They are not independent, blinded adjudication. Nothing above is rewritten: no stored record, transcriber label or frozen classification was changed. No preservation rate is calculated. Semantic testing stops here. No further participant, repair run or pilot invocation is authorized.
+
+**The diagnostic's result, as the owner framed it.** Nullable-company claims can store some named and unidentified parties' hypotheses, with uncertainty expressed in text. The diagnostic does not establish a complete value-capture workflow.
+
+### 8.1 Corrected interpretation: the instrument's own choices
+
+- **The status vocabulary was the diagnostic's choice.** The prompt imposed a closed list (`STATED IN PACKET`, `MANAGEMENT ASSERTION`, `PACKET SILENT`, `INFERENCE`, `HYPOTHESIS (INFERENCE)`) and expressly allowed `PACKET SILENT` as a FACT.
+  - These were choices of this diagnostic's instrument.
+  - They are not requirements of `ResearchClaim`, which has only FACT or INFERENCE plus free text.
+  - They are not decisions established by P2's approved purpose.
+- **That mapping is not an authorized way to preserve an operator's search result.**
+  - `REPORTED_NONE_FOUND` (Revision 3 §5.3) is expressly distinguished from a supported fact of absence.
+  - A source that explicitly states that something was not disclosed differs from a transcriber concluding that the packet contains nothing about it.
+  - The first can be a source-grounded FACT; the second is a reported search outcome.
+- **C3, C8, C13, C16 and C20, on that distinction:**
+
+| Claim | Source statement of non-disclosure | Transcriber's search outcome stored as FACT | Other content |
+|---|---|---|---|
+| C3 | None | All of it: no ticker, listing, identifier, ownership or financials for AIP; "the only exchange identifiers in the packet are" Honeywell's and HONA's | Restates the factual premise of P4's nomination reason ("no listed security"). The nomination judgment itself (NO) is not encoded. |
+| C8 | Partly: "Terms of the transaction were not disclosed" is quoted. Reading "sale price" as covered by "terms" is the transcriber's reading. | No allocation of the impairment between PSS and WWS; no carrying value for WWS | **Also a deduction:** "the WWS portion of the charge is therefore not determinable from the packet and could be any amount, including zero". That is an inference, stored under category FACT. |
+| C13 | None | All of it: no AIP- or WWS-specific statement on bottlenecks, pricing, substitution or reinvestment; Trew not described | "Its pricing statements concern Honeywell as a whole" is the transcriber's characterization |
+| C16 | None | No WWS customer named; no count, concentration or breakdown; and "none that would counter such an effect" | That last clause is P9's counterevidence search (the dossier's "none found"), stored as FACT inside a claim that also carries identity content |
+| C20 | None | All of it: nothing on any of P9's seven determinants | The dossier recorded these as the operator's UNKNOWN/JUDGMENT units ("The packet says nothing about …"). The claim records them as FACT. |
+
+- **C1, for contrast,** carries an explicit source statement: "Terms of the transaction were not disclosed". It also ends with a search outcome, "and gives no price", inside a `STATED IN PACKET` claim.
+- **P9-ROLE's obstacle** was partly induced by the closed vocabulary.
+  - It does not show that existing text fields cannot express uncertainty: C19 itself keeps unknown direction and unknown size.
+  - Conversely, the fact that text can express it does not establish a faithful, retrievable home for a role classification or a nomination judgment. A `ResearchClaim` cannot be a JUDGMENT, and no interface finds such text by party or role.
+
+### 8.2 Concrete successes, with qualifications
+
+| Claim | What it preserves | Qualification |
+|---|---|---|
+| C11 (AIP; `HYPOTHESIS (INFERENCE)`) | P4-RV4's hypothesis, nearly verbatim: combining WWS with Trew may strengthen AIP's position, resting on Honeywell's unverified characterization. Also P4-MECH's "gains scale and scope", and "magnitude unknown". | Its falsifier ("fails to close") is the first clause of the row's overall falsifier, not one specific to the competition hypothesis |
+| C14 (WWS; `HYPOTHESIS (INFERENCE)`) | P4-RV7's hypothesis (standalone systems and services, reinvestment) and the dossier's statement that the packet gives no evidence | The subject is WWS, but the link to AIP is explicit ("under AIP ownership"). No falsifier, because the dossier gives none. |
+| C17 (WWS customers, unidentified; `INFERENCE`) | P9-EXP: the supplier passes to AIP; service and aftermarket relationships pass "inferred, not stated" | It qualifies the dossier's "moves" as contingent ("if the sale closes"). Its falsifier is the transcriber's own addition, absent from the dossier. |
+| C19 (WWS customers, unidentified; `HYPOTHESIS (INFERENCE)`) | P9-MECH's two-sided hypothesis (gain from the platform, or loss from disruption or price changes), "no evidence either way", unknown direction and size. P9-FAL's falsifier, verbatim. | The gain side's only support is Honeywell's assertion, which the claim says |
+
+### 8.3 Losses and qualified preservation
+
+- **C9 is not stored,** because of the exact-quotation rule. Its inference (the price may be below Honeywell's carrying value for WWS) and its falsifier (refuted if the impairment is entirely PSS's, or if a later price is at or above carrying value) are not counted as preserved through other claims mapped to the same units.
+- **P4-RV1 (bargaining power, HYPOTHESIS) is not preserved.**
+  - C6, C7 and C8 keep its supporting facts: the strategic review concluded, the joint impairment, the unallocated split.
+  - No stored claim states the bargaining-power hypothesis, or the inference from the impairment to AIP's position.
+- **P4-MECH's below-carrying-value inference** and **P4-FAL's second clause** are missing for the same reason.
+- **Subject and relationship.** Different subjects are not errors in themselves, but the relationship to AIP must stay explicit.
+  - **Explicit:** C14 ("under AIP ownership") and C1 (the sale to AIP).
+  - **Not explicit:** C7 (Honeywell's impairment) and C8 (allocation and price) never mention AIP. With C9 unstored, nothing stored connects them to an AIP hypothesis.
+  - **Joined only by the shared name "WWS":** C4 (WWS revenue, brands, offerings) and C12 (Solutions growth). Neither states a relationship to AIP; the connection depends on a reader joining claims by that name.
+- **Attribution.** `STATED IN PACKET` is not automatically an epistemic upgrade.
+  - **Not upgrades:** C1, C6 and C7 assert that "the packet" (C1: "Honeywell's Q1 2026 earnings release") states something. The proposition asserted is what the issuer's document says, and the evidence references name that document.
+  - **C4** attributes its content to "the packet" without naming Honeywell in the text. The issuer is identifiable from the evidence reference.
+  - **Two exceptions** are not source statements: C1's closing "gives no price" and the search outcomes in §8.1.
+- **Shared claims.**
+  - **Recoverable:** C20 (seven units) and C13 (four units) name each determinant, so each unit's meaning is recoverable, subject to the status issue in §8.1.
+  - **Not recoverable:** C1 is mapped to six units, including P9-EXP, but its text says nothing about customers. It preserves only the sale fact for that unit.
+  - **Merged:** C16 merges P9-ID content with P9-CTR's search outcome in one clause.
+
+**Unit by unit,** separating four kinds of content. "Status" refers to §8.1.
+
+| Unit | Retained dossier content | Added source-grounded context | Dossier wording qualified or rejected | Missing (not stored) |
+|---|---|---|---|---|
+| P4-ID | Name (C1–C3) | AIP description, as Honeywell's (C2); identifier search outcome (C3, status) | — | — |
+| P4-ROLE | EXPOSED, in text (C10) | Contingent on closing | — | No typed role field |
+| P4-EXP | All-cash; ~$935M; 2H 2026; Trew (C1, C4, C5) | Brands and offerings (C4); forward-looking caveat (C5) | "Acquires" becomes "agreed to sell", not completed (C1) | — |
+| P4-MECH | Scale and scope hypothesis; Honeywell's wording; magnitude unknown (C11, C5) | Impairment amounts (C7); Solutions 7%, including measurement (C12) | "lumpy" dropped; "WWS growth" corrected to Solutions (C12) | Below-carrying-value inference (C9) |
+| P4-RV1 | Supporting facts only (C6, C7, C8) | Impairment amounts | — | The bargaining-power hypothesis and inference (C9) |
+| P4-RV2, P4-RV3, P4-RV5 | "Packet says nothing" (C13) | — | Status: operator UNKNOWN stored as FACT | — |
+| P4-RV4 | Hypothesis and attribution (C11) | — | — | — |
+| P4-RV6 | All-cash; terms not disclosed; closing conditions, as source statements (C1) | — | — | — |
+| P4-RV7 | Hypothesis; no packet evidence (C14) | Search outcome (C13, status) | — | — |
+| P4-CTR | Joint impairment (C7); approximate revenue (C4); "may be zero" (C8) | "not reconciled in the packet" (C4) | "may be zero" stored as a FACT deduction (C8) | The counter-relation to the hypothesis (C9) |
+| P4-FAL | "Fails to close", as the falsifier of C10 and C11 | — | — | The impairment clause (C9) |
+| P4-EV1 | The chunk-6 sale reference, re-quoted verbatim (C1) | — | The dossier's paraphrased note replaced by verbatim quotations | — |
+| P9-ID | Unidentified customers and description (C15) | No customer named (C16, status) | — | — |
+| P9-ROLE | — | — | — | UNKNOWN role (obstacle) |
+| P9-EXP | Ownership passes; relationships pass, as inference (C17) | Falsifier (added, C17) | Made contingent on closing | — |
+| P9-MECH | Two-sided hypothesis (C19); Honeywell's assertion (C18) | — | — | — |
+| P9-RV1 to P9-RV7 | "Packet says nothing" (C20) | — | Status: operator UNKNOWN stored as FACT | — |
+| P9-CTR | "None found" (C16, final clause) | — | Status: operator's search stored as FACT | — |
+| P9-FAL | Verbatim falsifier (C19) | — | — | — |
+| P9-EV1 | "Better serve customers", verbatim (C18) | — | — | — |
+
+### 8.4 Interpretation versus discovery
+
+- **Interpretation.** Once a reader has a claim, its text, labels, attribution and evidence references can be interpreted.
+- **Discovery.** Starting from AIP, from WWS customers, or from the WWS divestiture, no existing interface discovers these claims. Only `get(claim_id)` returns them. The lead id stored on each claim is not queryable, and no record cites them.
+
+Interpretability after retrieval is therefore not evidence of a practical home.

@@ -778,3 +778,57 @@ Recorded as given. Sections 0–14 above are preserved unchanged, with their evi
 **Protocol revision (owner direction, 2026-10-14).** The Slice 0 protocol is now at Revision 2. It separates evidence status from representation status over predefined atomic information units, makes R-5's contradictory-evidence category case-specific, time-qualified and provisional, and maps synthetic times before the exercise's recording time. Execution remains unauthorized. See the protocol's Appendix C.
 
 **Status (2026-10-21).** The owner authorized a bounded pilot of R-1 and S-A (protocol Appendix D). It was executed and reported in `docs/SLICE0_PILOT_REPORT.md`. On 2026-10-21 the owner paused further execution and directed a dated correction to that report (§10). The correction narrows the main finding to the entry path the pilot tested: the nullable-company claim path was not tested. A protocol Revision 3 was proposed in `docs/SLICE0_PROTOCOL_REVISION_3_PROPOSAL.md`. Later that day the owner approved it for the exercise, as an exercise instrument (protocol Appendix E), and authorized deterministic placeholder checks. Those checks are being completed (protocol Appendix F). Semantic execution remains unauthorized. Every decision recorded above is unchanged.
+
+---
+
+## 16. Decision brief (2026-10-22): holding considered parties and dispositions
+
+This is a brief at the owner's direction. It contains no RFC and no implementation, does not broaden the case set, and does not reopen the accounting decisions (Q2–Q6 stay open). The full chain from economic change to market expectations remains incomplete. Option C below corresponds to Proposal A of §12. Question 5 touches Proposal B, which this brief does not decide.
+
+**Evidence used:**
+- the pilot report and its correction (`docs/SLICE0_PILOT_REPORT.md` §10);
+- Revision 3 and the dry-run report;
+- the P2 diagnostic and its review findings (`docs/SLICE0_P2_DIAGNOSTIC_REPORT.md` §8).
+
+Three points carry the decision:
+- **Null-company (P2) claims can store some named and unidentified parties' hypotheses,** with uncertainty in text. But:
+  - their only typed statuses are FACT and INFERENCE;
+  - they cannot hold a judgment, such as a nomination or a role;
+  - they are found only by id.
+- **A reported search outcome is not a fact of absence** (`REPORTED_NONE_FOUND`). The diagnostic's "packet silent as FACT" mapping was an instrument choice, not an authorized practice.
+- **The pilot's no-home labels are not enough to justify a new record.** They are bounded by the tested path and the rubric (pilot report §10.1). An index alone would not settle epistemic or nomination semantics either.
+
+**Options:**
+- **A.** Existing claims plus a versioned, human-readable dossier, with explicit manual handoffs.
+- **B.** Existing claims plus a minimal mechanism for locating and linking the change, the parties considered and the research dispositions.
+- **C.** A dedicated value-capture record, only if A or B cannot reasonably meet the requirements.
+
+| Question | Today, existing artifacts only | A | B | C |
+|---|---|---|---|---|
+| 1. Starting from a known change, can a researcher recover every party considered, including unnamed and non-nominated ones? | No. Company queries return only nominated companies' claims. P2 claims are returned only by id. | Yes, from the dossier, once the researcher has located it. The dossier lists every party row and the ids of any claims written. | Yes, mechanically, from the change to its party entries and claims | Yes |
+| 2. Can they distinguish source statements, hypotheses, unknowns, reported search outcomes and nomination judgments? | Only FACT and INFERENCE are typed; the rest is in text. A judgment cannot be a claim. A search outcome has no state. | Yes. The Revision 3 dossier contract types unknown, unavailable, `NONE_FOUND` with its declared search, not-applicable, and nomination decision with reason. Claims carry source statements and inferences. | Yes, if the disposition entries are typed | Yes |
+| 3. Can they follow supporting and opposing evidence without counting a common origin twice? | Partly. Claims cite documents and chunks. Document-level lineage (`point_in_time/evidence_lineage.py`) resolves independence where a lineage record exists, and otherwise reports UNKNOWN. | Same, plus the dossier's per-locator independence family (manual) | Same as today | Same as today, unless new rules are added |
+| 4. Can they tell what was public at the research cutoff and what the system had recorded at the replay cutoff? | For claims, yes: `publicly_available_at` and `recorded_at`. But both point-in-time queries are company-scoped, so null-company claims are not reachable through them. | Public availability comes from the cited documents. The version history records when the dossier was recorded, not when each decision was made. Historical nomination times remain unknown and are never reconstructed. | Link records would carry their own `recorded_at`, prospectively only | As B |
+| 5. Can they trace a proposed financial consequence to an assumption, or see that no quantitative link exists? | No. `financial_consequences` is free text; scenario numbers carry no unit, period or basis. | The dossier's transmission rows record target, direction, range or `INCOMPLETE`, and missing inputs. The absence of a link is explicit, but nothing is machine-linked to underwriting. | Not addressed unless Proposal B is in scope | Only together with Proposal B and v2.5 P2 (gated) |
+
+| | What already works | What remains manual | What needs implementation | What needs methodology or schema authorization |
+|---|---|---|---|---|
+| **A** | Claim storage and read-back. The dossier contract and its deterministic checks, as scratch tooling. `REPORTED_NONE_FOUND`, for the exercise only. | Locating a change's dossier. Recording claim ids in it. Keeping dossier and claims consistent. Independence-family judgments. | None for a manual practice. Promoting the scratch checks into maintained tooling would be implementation. | The owner's decision to use P2 and `REPORTED_NONE_FOUND` outside the Slice 0 exercise (both are approved for the exercise only). A convention for where dossiers live and how they are retained. |
+| **B** | As A | Interpreting the links | A query from a change or lead to claims, and a persisted link and disposition record | A new persisted schema. Disposition semantics, which change what a human sees about a change, need an RFC or explicit approval. |
+| **C** | As A | Less | A new record type, its producers and its validators | A value-capture methodology and a new schema (Proposal A). Not justified by the no-home labels alone. |
+
+**Recommendation: Option A.** It is the smallest coherent option.
+- **What it answers.** For a researcher who holds a change's dossier, it answers questions 1, 2 and 5 and partly answers 3 and 4.
+- **What it keeps.** Nomination remains a recorded human judgment. It needs no new interface and invents no time.
+- **Its known limits:**
+  - discovery depends on locating the dossier;
+  - no point-in-time query runs over dossier content;
+  - consistency between the dossier and its claims is manual.
+- **When to revisit B.** Only when those limits are shown to fail in practice. C is not justified now.
+
+**The owner decision needed** is to approve, amend or reject Option A as an interim, `SHADOW_ONLY` research practice, specifically:
+1. **The dossier.** One versioned dossier per economic change, following the Revision 3 contract, at a location the owner names. It lists every party considered, each nomination decision with its reason, every `REPORTED_NONE_FOUND` search with its declared scope, and the ids of any claims written.
+2. **P2 beyond the exercise.** Null-company (P2) claims may be used outside the Slice 0 exercise under their approved purpose text. Search outcomes stay as `REPORTED_NONE_FOUND` in the dossier and are not written as FACT claims; a source's explicit statement of non-disclosure may be a FACT claim.
+3. **Deferral.** Option B and Option C are deferred.
+
+No implementation, RFC or further execution follows from this brief without that decision.
