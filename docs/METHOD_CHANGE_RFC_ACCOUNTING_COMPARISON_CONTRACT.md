@@ -1,15 +1,21 @@
 # METHOD CHANGE RFC — Accounting Contract for Implied-vs-Underwritten Comparisons (K10, K11; K12 dependency)
 
-**Status:** **PROPOSED — UNAPPROVED.** Revision 2, 2026-10-22 UTC (author's clock). A documentation proposal only.
+**Status:** **PROPOSED — UNAPPROVED.** Revision 3, 2026-10-22 UTC (author's clock). A documentation proposal only.
 - **Revision history.**
   - **Revision 1** (`97ee785`, draft PR #39) is preserved in git.
-  - **Revision 2** addresses four owner findings on Revision 1. Each now has a deterministic check (Appendix A12):
-    1. Grants after year N were omitted from P2's terminal value (§9.6).
+  - **Revision 2** (`bd5b49f`) addresses four owner findings on Revision 1. Each now has a deterministic check (Appendix A12):
+    1. Grants after year N were omitted from P2's terminal value (§9.6). *Interpretation corrected in Revision 3:* the adopted formula lacks an explicit SBC/yield reconciliation, and A4b shows one inconsistent calibration rather than a necessary omission (§18).
     2. Cash issuance in P2-S had no source in the unchanged cash identity (§9.7).
     3. Future grants were unrestricted (§9.8).
     4. Acquired revenue was tied to the year of acquisition spending (§6.4).
 
     It also qualifies the §9.4 "closed form", separates accounting-basis checks from return-model assumptions (§5.2), and lists the changed conclusions in §17. Every Revision 1 numerical example is retained unchanged.
+  - **Revision 3** makes three bounded corrections. Its checks are appended in Appendix A16; A7 and A12 are unchanged.
+    1. T1's derivation conditions become enforceable sub-conditions IS-18a to IS-18e. A counterexample and a control are added (§9.6, A13).
+    2. The claim that the adopted terminal necessarily omits SBC is corrected. T1 is now presented as a proposed explicit convention (§9.6, A14).
+    3. The comparison outcome rules are completed, including a deterministic decision table (§5.1, A15).
+
+    AC-7, Q2 and R-6 are not resolved. Changed conclusions are listed in §18.
 - **Nothing in this RFC is approved.** The owner authorized the documentation work. They did not approve the methodology, data, schema, implementation or activation it describes.
 - **Nothing is changed by this document:**
   - no adopted methodology;
@@ -40,8 +46,8 @@
 | AC-6 | SBC: one economic-cost primitive `SBC_c`; alternative SBC-2 (cost in the reverse DCF, derived dilution in P2) recommended over SBC-1 (§9) | Methodology; amends adopted P2 text (§12), requires approval |
 | AC-7 | P2 grant-share and buyback price assumptions (§9.4) | **Open.** No convention is recommended for approval in this revision |
 | AC-8 | K5 replacement wording; growth-only is never a substitute for basis consistency (§11) | Amends adopted P2/K5 text, requires approval |
-| AC-9 | Unresolved comparison elements give `NOT_COMPARABLE` with the unmet conditions recorded (§5.1); alternative in §7.3 | Methodology (affects what a human sees), requires approval |
-| AC-10 | P2 terminal value: T1, `(FCF_{N+1} − SBC_c,N+1) / y_post`, with no share issuance after N (§9.6, IS-18) | Amends adopted P2 terminal text (§12), requires approval |
+| AC-9 | Outcome rules O-1 to O-4 (§5.1). Every non-success comparison is `NOT_COMPARABLE`, recording its accounting, assumption and R-6 reasons separately; the identifiability state passes through unchanged. Alternative in §7.3 | Methodology (affects what a human sees), requires approval |
+| AC-10 | P2 terminal value: T1, `(FCF_{N+1} − SBC_c,N+1) / y_post`, as a proposed explicit convention. The model projects no additional shares after N, and T1 is restricted to its derivation conditions IS-18a to IS-18e (§9.6) | Amends adopted P2 terminal text (§12), requires approval |
 | AC-11 | Cash issuance excluded from this RFC's scope: `E_t = 0` (IS-17). No financing-identity amendment is proposed (§9.7) | Methodology (scope), requires approval |
 | AC-12 | Future grants restricted to fully vested, unrestricted common shares issued at grant (IS-16). Any other or unknown terms fail IS-16 (§9.8) | Methodology (scope), requires approval |
 | AC-13 | Return-model assumptions R-1 to R-6 are named and kept separate from accounting-basis checks (§5.2). R-2 to R-6 have no recommended value | **Open.** Naming them is proposed; choosing them is not |
@@ -155,7 +161,12 @@ Each output is in scope only if every condition that governs it holds (§5.1). E
 
   Options, deferred-vesting awards, cash-settled awards, any other instrument, and undeclared terms all fail IS-16. No award-valuation model is introduced.
 - **IS-17.** No shares are issued for cash in any projected year (`E_t = 0`), including from option exercise (§9.7).
-- **IS-18.** P2's terminal value uses T1: the numerator is `FCF_{N+1} − SBC_c,N+1`, `y_post` is declared on that post-SBC basis, and no shares are issued after N (§9.6).
+- **IS-18.** P2's terminal value uses T1, and only within its derivation conditions (§9.6). Each sub-condition is named separately in a return outcome; an undeclared item fails its sub-condition.
+  - **IS-18a.** The numerator is `FCF_{N+1} − SBC_c,N+1`, and `y_post` is declared on that post-SBC basis.
+  - **IS-18b.** After N, the projection has no acquisition spending, net borrowing, change in excess cash or cash issuance. Distributions therefore equal FCF under M2. A branch whose post-N flows need any of these fails IS-18b; no general terminal cash-flow reconciliation is proposed.
+  - **IS-18c.** One constant growth rate `g_T` of post-SBC FCF after N is declared.
+  - **IS-18d.** Post-N grants are IS-16 instruments whose `SBC_c` equals the value transferred, the fair-value conversion used in the derivation.
+  - **IS-18e.** The model projects no additional shares after N, and post-N grant costs are aggregated in the numerator. This is a modelling convention. It does not assert that the issuer stops granting awards or issuing shares.
 
 **Which outcome each condition governs:**
 - **Comparison (§5.1):** IS-1 to IS-16.
@@ -193,13 +204,27 @@ Neither is authorized by this document.
 
 ### 5.1 Outcomes
 
-**O-1. Comparison basis-consistent.** IS-1 to IS-16 hold, and R-1 and R-6 are stated. R-6 has no approved definition yet, so no comparison can reach O-1 until it is decided.
+**Condition status.** Each condition is `PASS`, `FAIL` or `UNKNOWN`. A condition that was not assessed, or has no establishing record, is `UNKNOWN`. Only `PASS` satisfies a condition.
 
-**O-2. Comparison `NOT_COMPARABLE`.** Any of IS-1 to IS-16 fails. The record lists the failed identifiers and the unresolved bridge or claim elements. A missing R-1 or R-6 is recorded as an unstated assumption, not as an accounting failure.
+**O-1. Comparison basis-consistent.** All of the following hold:
+- every condition IS-1 to IS-16 is `PASS`;
+- R-6 has an approved definition;
+- R-1 and R-6 are stated.
 
-**O-3. P2 per-share return in scope (SBC-2).** IS-1 to IS-18 hold, and R-2 (where the convention needs it) and R-3 to R-5 are stated.
+**O-2. Comparison `NOT_COMPARABLE`.** This is the only non-success comparison outcome; no new status is introduced. It applies whenever O-1 does not. The record keeps three reason categories separate, and records every category that applies:
+1. **Accounting:** each IS-1 to IS-16 condition that is `FAIL` or `UNKNOWN`, with its status. Unresolved bridge or claim elements are listed under the condition they fail.
+2. **Assumption:** each required assumption that is not stated. That is R-1, and R-6 when an approved R-6 definition exists.
+3. **R-6 undefined:** R-6 has no approved definition. This is a methodology gap, not a branch omission, so it is recorded separately and does not also appear as a missing assumption.
 
-**O-4. P2 per-share return `INSUFFICIENT_EVIDENCE`.** Any condition or assumption that O-3 requires is missing. The record names it, and no substitute value is used.
+**Current state.** R-6 is undefined, so every comparison is O-2 and carries at least the R-6-undefined reason.
+
+**Identifiability pass-through.** The `ExpectationsGap`'s identifiability state, including `UNDERIDENTIFIED` and `MODEL_INAPPLICABLE`, passes through unchanged under O-1 and O-2 (§81.6; §11). The comparison outcome never overrides or converts it, and it never changes the comparison outcome.
+
+**O-3. P2 per-share return in scope (SBC-2).** IS-1 to IS-17 and IS-18a to IS-18e are all `PASS`, and R-2 (where the convention needs it) and R-3 to R-5 are stated.
+
+**O-4. P2 per-share return `INSUFFICIENT_EVIDENCE`.** Any condition O-3 requires is `FAIL` or `UNKNOWN`, or any assumption it requires is unstated. The record names each one, using IS-18a to IS-18e individually for the terminal. No substitute value is used.
+
+**Appendix A15** verifies these rules with a deterministic decision table.
 
 **Independence of the two outputs.** The comparison and the per-share return are never combined into one figure. An O-4 per-share return leaves an O-1 comparison unaffected, because the comparison does not use R-2 to R-5.
 
@@ -416,7 +441,7 @@ No rule is proposed for them. **Unresolved existing awards are excluded from the
 
 **Recommendation: SBC-2.** It changes the earlier working recommendation, which deducted the cost in both models without future-grant dilution (SBC-1). SBC-2 needs no counterfactual cash allocation and leaves P2's identity and D7 untouched. Its cost is the price-assumption dependency in §9.4.
 
-**Both alternatives need the terminal amendment.** Under SBC-1 as well as SBC-2, grants after N must enter the terminal value. T1 (§9.6, AC-10) is therefore required whichever alternative is chosen, so it does not change the recommendation between them.
+**Both alternatives need an explicit terminal reconciliation.** Under SBC-1 as well as SBC-2, grants after N must be explicitly reconciled in the terminal value. T1 (§9.6, AC-10) is the proposed convention whichever alternative is chosen, so it does not change the recommendation between them.
 
 ### 9.3 Share recurrence under SBC-2 (P2-S)
 
@@ -433,7 +458,7 @@ Each projected year t = 1..N, the transactions occur at year end in this order:
 S_t = S_{t−1} − B_t + G_t
 ```
 
-No shares are issued after N. Grants after N enter only through T1's numerator (§9.6).
+The model projects no additional shares after N (IS-18e). Grants after N enter only through T1's aggregated cost in the numerator (§9.6). This is a modelling convention, not an assertion that the issuer stops granting.
 
 The continuing holder's return is the IRR of:
 
@@ -499,11 +524,16 @@ This is never a transaction, a funding assumption, a model input or a stored val
 
 ### 9.6 Terminal value: grants after N (AC-10, IS-18)
 
-**The gap in the adopted text.** P2's adopted terminal is `terminal equity value = FCF_{N+1} / exit equity FCF yield`, divided by the shares at N. FCF here is D3's OCF − capex, which adds `SBC_x` back. Shares are frozen at `S_N`, and the formula has no SBC term. So grants after N are **omitted**: they neither reduce the numerator nor increase the share count.
+**What the adopted text leaves unreconciled (corrected in Revision 3).**
+- **The adopted formula.** P2's terminal is `terminal equity value = FCF_{N+1} / exit equity FCF yield`, divided by the shares at N. FCF is D3's OCF − capex, which adds `SBC_x` back, and no shares are projected after N.
+- **What it does not state.** Nothing says whether or how the exit yield reflects grants after N. A pre-SBC yield *can* reflect them. In A4, 200 / 13.333…% = 1,500 = (200 − 50) / 10% (Appendix A14).
+- **What it allows instead.** It also permits a calibration that does not reflect them.
+- **The gap.** The adopted contract has no explicit reconciliation between the exit yield, future SBC and the share count. It is not that every pre-SBC exit-yield formulation must omit SBC. Revision 2's statement that grants after N are "omitted" is withdrawn as a general claim (§18).
 
-**Reproduction (Appendix A4b; N = 5; k = 10%; `S_5` = 118.47215385154682):**
-- The adopted form with a 10% yield gives a terminal of 2,000 and a value of 17.620536990646794 per share. At a price of 15.00, the IRR is 14.47%.
+**Reproduction of one inconsistent calibration** (Appendix A4b; N = 5; k = 10%; `S_5` = 118.47215385154682):
+- A 10% yield on the pre-SBC numerator gives a terminal of 2,000 and a value of 17.620536990646794 per share. At a price of 15.00, the IRR is 14.47%.
 - The value consistent with the A4 perpetuity is 15.00, at an IRR of 10%.
+- This shows an inconsistent calibration in that example, not a property of the adopted formula.
 
 **Derivation.** The holders of the `S_N` shares at N receive all distributions after N, less the value transferred to holders of grants made after N. Under IS-16 and fair-value conversion (`P^g = V`), each such grant transfers exactly `SBC_c`:
 
@@ -511,7 +541,7 @@ This is never a transaction, a funding assumption, a model input or a stored val
 TV_N = Σ_{j≥1} (Div_{N+j} + BB_{N+j} − SBC_c,N+j) / (1 + k)^j
 ```
 
-With distributions equal to FCF (no acquisitions, net borrowing or ΔXC after N) and a constant growth rate `g_T` of post-SBC FCF:
+With distributions equal to FCF (IS-18b: no acquisition spending, net borrowing, change in excess cash or cash issuance after N) and one constant growth rate `g_T` of post-SBC FCF (IS-18c):
 
 ```text
 TV_N = (FCF_{N+1} − SBC_c,N+1) / (k − g_T)
@@ -520,12 +550,27 @@ TV_N = (FCF_{N+1} − SBC_c,N+1) / (k − g_T)
 **Proposed T1** applies P2's exit-yield form to that same numerator:
 
 ```text
-TV_N = (FCF_{N+1} − SBC_c,N+1) / y_post          shares stay at S_N after N
+TV_N = (FCF_{N+1} − SBC_c,N+1) / y_post          the model projects no additional shares after N (IS-18e)
 ```
 
-- **Counted once:** grants after N reduce the numerator only. No shares are added after N, so they are not also counted through dilution.
+- **Counted once:** grants after N reduce the numerator only. The model adds no shares after N, so they are not also counted through dilution. This does not assert that the issuer stops granting; T1 aggregates the cost of those grants.
 - **Not omitted:** they appear in the numerator.
 - **Not double-counted with the derivation:** `y_post = k − g_T` reproduces the derivation exactly. A different `y_post` is a market-calibration judgment (R-3), not an accounting check.
+
+**T1 is valid only within its derivation conditions** (IS-18a to IS-18e).
+
+**Counterexample** (Appendix A13): perpetual FCF of 200, acquisition spending of 20 a year needed to sustain those flows, `SBC_c` = 50, no net borrowing or cash accumulation, k = 10%, g = 0.
+- P2's identity gives distributions of 200 − 20 = 180.
+- After the grant cost, the distributable economic flow is 130, worth 1,300.
+- T1 with `y_post` = k gives 1,500, overstating by 20/0.10 = 200.
+
+The branch fails IS-18b, so its per-share return is O-4 with IS-18b named. **Control:** with zero acquisition spending, both give 1,500 and IS-18b passes. A general terminal cash-flow reconciliation (subtracting post-N Acq, adding NB, and so on) is **not proposed** in this RFC.
+
+**T1 is a proposed explicit convention, not the only possible treatment.** Two alternatives are mathematically possible:
+- **T0:** keep the pre-SBC numerator, with a pre-SBC yield explicitly reconciled to SBC, `y_pre = y_post · FCF/(FCF − SBC_c)`. In A4 that is 13.333…%, giving 1,500.
+- **T2:** a per-share yield with post-N dilution.
+
+T1 is preferred because the SBC cost is explicit and auditable in the numerator, and the yield is on the same post-SBC basis as M5. T0 hides the adjustment inside a calibrated yield, which must be re-derived whenever the ratio of SBC to FCF changes.
 
 **T2 is not proposed.** A per-share yield that keeps the pre-SBC numerator and adds post-N dilution, `(FCF_{N+1}/S_N)/(k − g_ps)`, gives the same 15.00 in A4. But its post-N dilution rate is `SBC_c/(W − SBC_c)`, which needs model value (§9.4) in every year after N.
 
@@ -620,7 +665,9 @@ These are proposals only. No file is edited.
    - K10 item 3 is withdrawn.
    - K11's "SBC-to-revenue ratio" disclosure and its "`NOT_COMPARABLE_SBC` when SBC is material" are superseded by IS-8 and C8; no materiality test is proposed.
    - K12 is unchanged pending Q2.
-6. **P2 "Terminal value on a consistent basis"** "terminal equity value = FCF_{N+1} / exit equity FCF yield" → "terminal equity value = (FCF_{N+1} − SBC_c,N+1) / y_post, where y_post is an exit equity FCF yield declared on FCF after the economic cost of future grants; no shares are issued after N" (T1, AC-10).
+6. **P2 "Terminal value on a consistent basis"** "terminal equity value = FCF_{N+1} / exit equity FCF yield" → "terminal equity value = (FCF_{N+1} − SBC_c,N+1) / y_post, where y_post is an exit equity FCF yield declared on FCF after the economic cost of future grants. The model projects no additional shares after N, and the cost of post-N grants is aggregated in the numerator. T1 applies only under IS-18a to IS-18e" (T1, AC-10).
+   - **The reason is an explicit SBC/yield reconciliation.** The adopted formula does not necessarily omit SBC.
+   - **This is not the only possible treatment.** T0 and T2 are also mathematically possible (§9.6).
 7. **P2's "Any assumption set that violates the identity … is flagged `INCONSISTENT`"** → for a branch with cash issuance, O-4 (outside scope, failing IS-17) instead (§9.7). This needs the owner's decision.
 
 **Not amended:**
@@ -640,6 +687,8 @@ These are proposals only. No file is edited.
 - **Growth-only comparison as an alternative to basis consistency** (adopted K5 wording). Rejected (§11). Implied growth inherits every basis error.
 - **SBC-0 and SBC-1.** See §9.2.
 - **Labelled cash-availability assumption.** See §7.3.
+- **T0 terminal (pre-SBC numerator with an explicitly reconciled pre-SBC yield).** Mathematically possible, but not proposed: the SBC adjustment would be hidden in a calibrated yield (§9.6).
+- **A general terminal cash-flow reconciliation** (post-N acquisitions, borrowing or cash accumulation). Not proposed; such branches fail IS-18b (§9.6).
 - **T2 terminal (pre-SBC numerator plus post-N dilution).** Not proposed (§9.6). It needs model value in every year after N.
 - **A financing-identity amendment adding equity proceeds to M2.** Not proposed in this bounded RFC. Cash issuance is excluded instead (§9.7).
 - **A general future-award treatment (options, deferred vesting, cash settlement).** Not proposed. It would need an award-valuation model (§9.8).
@@ -664,14 +713,15 @@ These are proposals only. No file is edited.
 4. **AC-5:** exclusion of unresolved existing awards from the initial scope.
 5. **AC-6:** the `SBC_c` primitive plus SBC-2 (recommended), and the P2 amendments in §12 items 1–3. Alternative: SBC-1, with an explicit D7 proposal.
 6. **AC-8:** the K5 replacement and the consequential edits in §11.
-7. **AC-9:** the outcomes O-1 to O-4 (§5.1), with unresolved elements giving `NOT_COMPARABLE` (recommended), or the §7.3 alternative.
-8. **AC-10:** the T1 terminal amendment (§12, item 6).
+7. **AC-9:** the outcome rules O-1 to O-4 (§5.1), with every non-success comparison `NOT_COMPARABLE` and its three reason categories kept separate (recommended), or the §7.3 alternative.
+8. **AC-10:** T1 as the proposed explicit terminal convention, restricted to IS-18a to IS-18e (§12, item 6).
 9. **AC-11:** exclusion of cash issuance (IS-17), and O-4 rather than adopted P2's `INCONSISTENT` for such branches (§12, item 7).
 10. **AC-12:** future grants restricted to the IS-16 instrument.
 11. **AC-13:** naming R-1 to R-6 as return-model assumptions, separate from the accounting checks.
 
 **Left open:**
-- AC-7 and R-2 to R-6: price conventions, the valuation rate k, `y_post` calibration, and path-to-scalar comparison (before S2);
+- AC-7 and R-2 to R-6: price conventions, the valuation rate k, `y_post` calibration, and path-to-scalar comparison (before S2). Until R-6 is defined, every comparison is O-2;
+- any general terminal cash-flow reconciliation beyond IS-18b;
 - D7, including its funding-stress issuance that M2 cannot represent;
 - any financing-identity amendment for cash issuance;
 - treatments for other future-award instruments;
@@ -699,19 +749,26 @@ These are proposals only. No file is edited.
 
 ## 16. Recommendation
 
-1. Approve AC-1 to AC-6 and AC-8 to AC-13 as methodology.
-2. Keep AC-7, R-2 to R-6, D7, Q2, the financing identity and award treatments open.
+1. Review AC-1 to AC-6 and AC-8 to AC-13 as methodology. AC-10 is recommended as an explicit convention within IS-18a to IS-18e, not as the only possible terminal treatment.
+2. Keep AC-7, R-2 to R-6, D7, Q2, the financing identity, any general terminal reconciliation and award treatments open.
 3. Authorize nothing in data, schema, implementation or activation until separately requested.
 
 ## 17. Revision 2: changed conclusions
 
-1. **Terminal value.** Revision 1 established SBC-2's equivalence through a perpetuity (A4) and left P2's terminal value unchanged. Under the adopted terminal, finite-horizon SBC-2 gives 17.62 rather than 15.00 (IRR 14.47%, not 10%, at a price of 15.00). The claim that no terminal amendment is needed is **withdrawn**. AC-10 (T1) is now required under both SBC-1 and SBC-2. The SBC-2 recommendation stands.
+1. **Terminal value** *(interpretation corrected in §18, item 2)*. Revision 1 established SBC-2's equivalence through a perpetuity (A4) and left P2's terminal value unchanged. Under the adopted terminal, finite-horizon SBC-2 gives 17.62 rather than 15.00 (IRR 14.47%, not 10%, at a price of 15.00). The claim that no terminal amendment is needed is **withdrawn**. AC-10 (T1) is now required under both SBC-1 and SBC-2. The SBC-2 recommendation stands.
 2. **The §9.4 "closed form" is withdrawn.** `W_t` is path-independent only under the stated conditions (§9.4, item 4).
 3. **P2-S's cash-issuance term is removed.** IS-17 requires `E_t = 0`.
 4. **Future grants are now restricted** to the IS-16 instrument. Revision 1 restricted only existing awards.
 5. **The acquisition wording in C2 is corrected.** Acquired operations are included from closing; the price is deducted only when paid (§6.4).
 6. **The scope grows from IS-1–IS-15 to IS-1–IS-18.** O-1 to O-4 and R-1 to R-6 are added. AC-10 to AC-13 are added to the decision table, and §12 adds items 6 and 7.
 7. **Unchanged:** every Revision 1 figure in A1 to A6 still reproduces (A7, A12). None of the Revision 1 numerical conclusions changes, other than item 1.
+
+## 18. Revision 3: corrected interpretations and changed conclusions
+
+1. **T1 is valid only within its derivation conditions.** Revision 2's IS-18 required only the formula, the numerator basis and the frozen share count. It now has five named sub-conditions, IS-18a to IS-18e. A branch with post-N acquisition spending, borrowing, cash accumulation or cash issuance fails IS-18b: A13's counterexample is 1,300, against T1's 1,500. "No shares after N" is restated as a modelling convention that does not assert that the issuer stops granting (IS-18e).
+2. **"The adopted terminal omits SBC" is corrected.** A4b's 17.6205 shows an inconsistent calibration in that example: a 10% yield on the pre-SBC numerator. A pre-SBC yield of 13.333…% gives the same 1,500 as T1 (A14). The adopted contract's gap is the missing explicit SBC/yield reconciliation. T1 is a proposed explicit convention, not the only possible treatment. §17 item 1's conclusion that a terminal amendment is needed still stands, now for this reason. The SBC-2 recommendation is unchanged. A12's comment labelling that result "adopted terminal" is preserved as written and is read as "the adopted form with a 10% pre-SBC calibration".
+3. **The comparison outcomes are complete.** O-2 is now the single non-success outcome for every failure. It records accounting (`FAIL` or `UNKNOWN`), missing-assumption and R-6-undefined reasons separately. Revision 2 assigned no outcome when every IS condition held but R-1 or R-6 was missing. The identifiability pass-through is stated explicitly. A15 is the decision table.
+4. **Unchanged:** A1 to A6, A4b's figures, A8 to A11, and the A7 and A12 scripts. Both scripts still pass. AC-7, Q2 and R-6 remain unresolved.
 
 ## Appendix A: synthetic arithmetic
 
@@ -726,6 +783,7 @@ In every case, flows fall at year end and t = 0 is just after the year-0 flows.
 **Scripts:**
 - **A7** (unchanged from Revision 1) reproduces A1–A6.
 - **A12** (Revision 2) asserts the key Revision 1 figures, reproduces each Revision 1 gap, and verifies each Revision 2 correction. It prints `ALL CHECKS PASSED`.
+- **A16** (Revision 3, appended) checks the T1 counterexample and control, the pre-SBC yield calibration, and the outcome decision table. It prints `ALL REVISION 3 CHECKS PASSED`.
 
 ### A1. Acquisitions
 
@@ -849,11 +907,11 @@ S_5 = 100 × (1 + 50/1,450)^5 = 118.47215385154682
 P_0 = Σ_{t=1..5} (200/S_{t−1})/1.10^t + (TV_5/S_5)/1.10^5
 ```
 
-**Adopted terminal (gap).** `TV_5 = FCF_6/y = 200/0.10 = 2,000`:
+**Adopted form with a 10% yield on the pre-SBC numerator.** `TV_5 = FCF_6/y = 200/0.10 = 2,000`:
 - P_0 = **17.620536990646794**;
 - at a price of 15.00, the IRR is **14.47%**.
 
-Grants after year 5 are omitted.
+With this calibration, grants after year 5 are not reflected. *Interpretation corrected in Revision 3:* this is an inconsistent calibration in this example, not a necessary property of the adopted formula. A pre-SBC yield of 13.333…% gives 1,500 (A14).
 
 **T1 (derived, not hard-coded).** `TV_5 = (FCF_6 − SBC_c,6)/y_post = (200 − 50)/0.10 = 1,500`, with `y_post = k − g_T = 10%` stated:
 - P_0 = **15.00**, equal to the perpetuity in A4;
@@ -1095,6 +1153,148 @@ assert recharge == [20, 20] and sum(recharge) == 40                      # GAP: 
 print("ALL CHECKS PASSED")
 ```
 
+### A13. T1's derivation conditions: counterexample and control (Revision 3)
+
+**Assumptions.** Perpetual FCF = 200 and `SBC_c` = 50 after N; NB = 0; ΔXC = 0; k = 10%; g = 0; IS-16 grants.
+
+```text
+counterexample, Acq = 20 a year needed to sustain FCF:
+  P2 identity:        200 = Div + BB + 20            ⇒  distributions = 180
+  economic terminal:  (180 − 50)/0.10 = 1,300
+  T1 (y_post = k):    (200 − 50)/0.10 = 1,500         overstated by 20/0.10 = 200   ⇒  IS-18b fails (O-4, IS-18b named)
+control, Acq = 0:
+  economic terminal:  (200 − 50)/0.10 = 1,500 = T1                                 ⇒  IS-18a to IS-18e pass
+```
+
+### A14. A pre-SBC yield can embed SBC (Revision 3)
+
+**Assumptions.** As A4 and A4b.
+
+```text
+y_pre = 200/1,500 = 13.333…%:   200/0.13333… = 1,500 = (200 − 50)/0.10     ⇒  P_0 = 15.00 over P2's horizon
+y_pre = 10% (A4b):               200/0.10 = 2,000                          ⇒  P_0 = 17.620536990646794
+```
+
+The adopted formula therefore admits both results. What it lacks is a stated reconciliation of the yield with future SBC.
+
+### A15. Comparison and return outcome decision table (Revision 3)
+
+**Comparison outcomes.** Conditions IS-1 to IS-16 are all `PASS` unless shown. "Stated" lists the assumptions the branch declares.
+
+| Case | Conditions | Stated | R-6 approved | Identifiability in | Outcome | Accounting reasons | Missing assumptions | R-6 undefined | Identifiability out |
+|---|---|---|---|---|---|---|---|---|---|
+| All met (hypothetical) | all `PASS` | R-1, R-6 | yes | IDENTIFIED | O-1 | — | — | no | IDENTIFIED |
+| Accounting fails | IS-10 `FAIL` | R-1, R-6 | yes | IDENTIFIED | O-2 | IS-10 `FAIL` | — | no | IDENTIFIED |
+| Accounting unknown | IS-11 `UNKNOWN` | R-1, R-6 | yes | IDENTIFIED | O-2 | IS-11 `UNKNOWN` | — | no | IDENTIFIED |
+| Not assessed | IS-12 absent | R-1, R-6 | yes | IDENTIFIED | O-2 | IS-12 `UNKNOWN` | — | no | IDENTIFIED |
+| Assumption missing | all `PASS` | R-6 | yes | IDENTIFIED | O-2 | — | R-1 | no | IDENTIFIED |
+| R-6 approved, unstated | all `PASS` | R-1 | yes | IDENTIFIED | O-2 | — | R-6 | no | IDENTIFIED |
+| R-6 undefined (current state) | all `PASS` | R-1 | no | IDENTIFIED | O-2 | — | — | yes | IDENTIFIED |
+| Both | IS-16 `FAIL` | none | no | UNDERIDENTIFIED | O-2 | IS-16 `FAIL` | R-1 | yes | UNDERIDENTIFIED |
+| Pass-through on success | all `PASS` | R-1, R-6 | yes | MODEL_INAPPLICABLE | O-1 | — | — | no | MODEL_INAPPLICABLE |
+
+**Return outcomes.**
+- IS-18b `FAIL`, with R-3 to R-5 stated: **O-4**, IS-18b named.
+- All `PASS`, with R-3 to R-5 stated: **O-3**.
+- All `PASS`, with R-2 needed but unstated: **O-4**, R-2 named.
+
+### A16. Revision 3 deterministic checks
+
+```python
+# Revision 3 checks, appended. A7 and A12 are unchanged. Synthetic only.
+def close(a, b, tol=1e-9):
+    return abs(a - b) < tol
+
+# --- Correction 1: T1's derivation conditions (A13) ---
+k, g_T, FCF, SBC = 0.10, 0.0, 200.0, 50.0
+
+def economic_terminal(fcf, acq, nb, dxc, sbc):
+    """Post-N P2 identity gives distributions = FCF - Acq + NB - dXC; less the grant cost; zero-growth perpetuity at k."""
+    return (fcf - acq + nb - dxc - sbc) / (k - g_T)
+
+def t1(fcf, sbc, y_post):
+    return (fcf - sbc) / y_post
+
+assert FCF - 20 == 180                                             # counterexample: P2 distributions
+assert close(economic_terminal(FCF, 20, 0, 0, SBC), 1300.0)        # distributable economic flow 130, worth 1,300
+assert close(t1(FCF, SBC, k - g_T), 1500.0)                        # T1 overstates by 20 / 0.10 = 200
+assert close(economic_terminal(FCF, 0, 0, 0, SBC), t1(FCF, SBC, k - g_T))   # zero-acquisition control: 1,500 both
+
+def terminal_failures(decl):
+    """IS-18a-IS-18e; an undeclared item fails its condition."""
+    failed = []
+    if decl.get("numerator") != "FCF_MINUS_SBC_C" or decl.get("y_post_basis") != "POST_SBC":
+        failed.append("IS-18a")
+    if any(decl.get(x) != 0 for x in ("post_N_acq", "post_N_nb", "post_N_dxc", "post_N_cash_issuance")):
+        failed.append("IS-18b")
+    if decl.get("g_T") is None:
+        failed.append("IS-18c")
+    if decl.get("post_N_grants") != "IS-16_COST_EQUALS_TRANSFER":
+        failed.append("IS-18d")
+    if decl.get("post_N_shares_projected") != 0:
+        failed.append("IS-18e")
+    return failed
+
+valid = dict(numerator="FCF_MINUS_SBC_C", y_post_basis="POST_SBC", post_N_acq=0, post_N_nb=0, post_N_dxc=0,
+             post_N_cash_issuance=0, g_T=0.0, post_N_grants="IS-16_COST_EQUALS_TRANSFER", post_N_shares_projected=0)
+assert terminal_failures(valid) == []                                         # control
+assert terminal_failures(dict(valid, post_N_acq=20)) == ["IS-18b"]            # counterexample is named
+assert terminal_failures({x: v for x, v in valid.items() if x != "g_T"}) == ["IS-18c"]   # missing is named
+
+# --- Correction 2: a pre-SBC yield can embed SBC (A14) ---
+y_pre = FCF / 1500.0
+assert close(y_pre, 0.13333333333333333, 1e-15)
+assert close(FCF / y_pre, 1500.0) and close((FCF - SBC) / 0.10, 1500.0)       # two calibrations, same terminal
+assert close(FCF / 0.10, 2000.0)                                              # A4b's 17.62 used 10% on the pre-SBC numerator
+d = 50 / 1450
+S = [100.0]
+for t in range(1, 6):
+    S.append(S[-1] * (1 + d))
+p0 = lambda tv: sum((200 / S[t - 1]) / 1.1 ** t for t in range(1, 6)) + (tv / S[5]) / 1.1 ** 5
+assert close(p0(FCF / y_pre), 15.0) and close(p0(FCF / 0.10), 17.620536990646794)
+
+# --- Correction 3: comparison and return outcome rules (A15) ---
+COMPARISON_CONDITIONS = tuple(f"IS-{i}" for i in range(1, 17))
+TERMINAL_CONDITIONS = ("IS-18a", "IS-18b", "IS-18c", "IS-18d", "IS-18e")
+RETURN_CONDITIONS = COMPARISON_CONDITIONS + ("IS-17",) + TERMINAL_CONDITIONS
+
+def comparison_outcome(status, stated, r6_approved, identifiability):
+    accounting = [(c, status.get(c, "UNKNOWN")) for c in COMPARISON_CONDITIONS if status.get(c, "UNKNOWN") != "PASS"]
+    missing = [r for r in ("R-1", "R-6") if r not in stated and (r != "R-6" or r6_approved)]
+    r6_undefined = not r6_approved
+    outcome = "O-1" if not (accounting or missing or r6_undefined) else "O-2"
+    return outcome, accounting, missing, r6_undefined, identifiability   # identifiability passes through unchanged
+
+def return_outcome(status, stated, needs_r2):
+    failed = [(c, status.get(c, "UNKNOWN")) for c in RETURN_CONDITIONS if status.get(c, "UNKNOWN") != "PASS"]
+    missing = [r for r in (["R-2"] if needs_r2 else []) + ["R-3", "R-4", "R-5"] if r not in stated]
+    return ("O-3" if not (failed or missing) else "O-4"), failed, missing
+
+PASS = {c: "PASS" for c in RETURN_CONDITIONS}
+R16 = {"R-1", "R-6"}
+table = [
+    # (case, status, stated, R-6 approved, identifiability) -> (outcome, accounting reasons, missing assumptions, R-6 undefined)
+    ("all met; R-6 hypothetically approved", PASS, R16, True, "IDENTIFIED", ("O-1", [], [], False)),
+    ("accounting condition fails", dict(PASS, **{"IS-10": "FAIL"}), R16, True, "IDENTIFIED", ("O-2", [("IS-10", "FAIL")], [], False)),
+    ("accounting condition unknown", dict(PASS, **{"IS-11": "UNKNOWN"}), R16, True, "IDENTIFIED", ("O-2", [("IS-11", "UNKNOWN")], [], False)),
+    ("condition never assessed", {c: s for c, s in PASS.items() if c != "IS-12"}, R16, True, "IDENTIFIED", ("O-2", [("IS-12", "UNKNOWN")], [], False)),
+    ("R-1 missing", PASS, {"R-6"}, True, "IDENTIFIED", ("O-2", [], ["R-1"], False)),
+    ("R-6 approved but not stated", PASS, {"R-1"}, True, "IDENTIFIED", ("O-2", [], ["R-6"], False)),
+    ("R-6 undefined (current state)", PASS, {"R-1"}, False, "IDENTIFIED", ("O-2", [], [], True)),
+    ("accounting and assumption failures", dict(PASS, **{"IS-16": "FAIL"}), set(), False, "UNDERIDENTIFIED", ("O-2", [("IS-16", "FAIL")], ["R-1"], True)),
+    ("pass-through on success", PASS, R16, True, "MODEL_INAPPLICABLE", ("O-1", [], [], False)),
+]
+for case, status, stated, approved, ident, expected in table:
+    got = comparison_outcome(status, stated, approved, ident)
+    assert got[:4] == expected, (case, got)
+    assert got[4] == ident, case                                       # never overridden or converted
+
+assert return_outcome(dict(PASS, **{"IS-18b": "FAIL"}), {"R-3", "R-4", "R-5"}, False) == ("O-4", [("IS-18b", "FAIL")], [])
+assert return_outcome(PASS, {"R-3", "R-4", "R-5"}, False) == ("O-3", [], [])
+assert return_outcome(PASS, {"R-3", "R-4", "R-5"}, True) == ("O-4", [], ["R-2"])
+print("ALL REVISION 3 CHECKS PASSED")
+```
+
 ## Appendix B: §65 Method Change RFC fields
 
 | Field | Where |
@@ -1107,6 +1307,6 @@ print("ALL CHECKS PASSED")
 | Expected benefit | Comparisons that do not mix bases or count a cost twice (Appendix A); no measured real-data benefit |
 | Potential failure mode | §7.3 coverage cost; §9.4 price-assumption dependency; §14 |
 | Simple baseline comparison | Current behavior, §1.1 |
-| Validation results | A7 reproduces A1–A6. A12 asserts the Revision 1 figures, reproduces each Revision 1 gap, and verifies each Revision 2 correction |
+| Validation results | A7 reproduces A1–A6. A12 asserts the Revision 1 figures, reproduces each Revision 1 gap, and verifies each Revision 2 correction. A16 verifies the Revision 3 corrections and the outcome decision table |
 | Hidden-test result | Not run: no VALIDATION or reserve evidence was read |
 | Decision | Pending (§15) |
