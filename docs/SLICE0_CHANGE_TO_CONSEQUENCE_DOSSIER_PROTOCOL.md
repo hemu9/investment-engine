@@ -610,3 +610,50 @@ Recorded as given, before the work started. Semantic execution stays paused. No 
   - Earlier scripts and results are preserved.
   - "No false alarms" is reported only for the clean fixtures actually exercised.
 - **Deliverables:** a concise updated dry-run report with reproducibility references, remaining limitations and a precise readiness verdict; the design review's §15 status line corrected. No semantic run is scheduled and no RFC is commissioned. Draft PR #37 stays unmerged. The eight unused invocations, `SHADOW_ONLY`, TTM restrictions and every stage gate are preserved.
+
+## Appendix G — Authorization of 2026-10-22: one P2 transcription diagnostic
+
+Recorded as given, before the diagnostic manifest was frozen and before any invocation.
+
+- **Accepted:** the round-2 readiness verdict, within its stated scope.
+- **Authorized:** one small semantic transcription diagnostic. It is not another full Slice 0 run.
+- **Question:** can P2 preserve concrete information from the existing pilot without inventing identity, changing epistemic status or hiding retrieval limitations?
+- **Scope:**
+  - R-1's frozen dossier rows P4 (American Industrial Partners, named, not nominated) and P9 (unidentified WWS customers);
+  - every constituent unit, their evidence references, and relevant context from the original verified packet.
+
+  This is purposive, covering two contrasting subject types. It is not a representative sample or a discovery exercise.
+- **Exercise data and metadata.** Nomination decisions and reasons are preserved as exercise data, and dossier recording times as metadata. Neither becomes a source claim.
+- **Not authorized:** rerunning D or E, any other case, source collection and step 4.
+- **Participant.** Exactly one fresh transcriber, on the same configured model, with the actual model and configuration recorded.
+  - **Supplied:** the verified source packet, the two frozen rows, P2's approved purpose and the necessary output contract.
+  - **Not supplied:** adjudicator labels, no-home counts, review conclusions or a desired result.
+  - **Declared:** ambient context and prior-exposure limitations.
+- **Output asked for:** compact P2 claims, supporting references, a unit-to-claim mapping, and a specific obstacle for each unit that cannot honestly be represented.
+  - No company identifier, evidence, precision or supporting fact is invented.
+  - Hypotheses, unknowns and management assertions stay distinguished.
+  - A statement's presence in the dossier does not establish its truth.
+- **Resources:**
+  - at most one new semantic invocation, with no repair, continuation, restart or resume;
+  - existing Claude Code access only;
+  - soft thresholds of 40 API calls, 350,000 generated output tokens and 45 instance-minutes;
+  - a start within 24 hours of the manifest freeze.
+
+  The owner accepts that the single in-flight invocation may exceed the soft thresholds, because interruption is unverified; they are not upper bounds. Automatic continuations and missing usage are accounted under Revision 3. Incomplete work is reported, never followed by another invocation. This authorization is separate from the pilot's eight unused invocations, which remain unused.
+- **Afterwards, all deterministic:**
+  1. freeze the original output before any validation;
+  2. apply the approved structure, provenance and replay checks in a new scratch directory, using only supplied content and mechanical reference substitutions, and preserve any failure without repairing semantic content;
+  3. verify stored placements by reading them back;
+  4. report retrieval precisely: what identifier or existing citation a reader must already have, and which current interfaces return the claim. No index, new query, dossier-assisted lookup or fabricated citing record is added.
+
+  Every original pilot and dry-run artifact is preserved.
+- **Deliverable:** a compact table linking each original unit to its proposed representation or obstacle, its validation and storage outcome, the stored content and evidence references, its retrieval route and prerequisites, and any apparent change in meaning or epistemic status requiring review.
+- **Not in scope:**
+  - independent adjudication;
+  - any award of semantic faithfulness, or any claim that P2 is an adequate operational home;
+  - preservation rates estimated from the transcriber's own judgment.
+
+  No fresh dossier, full engine arm, adjudicator panel or valuation work is required. No schema, production workflow, retrieval feature or RFC is authorized.
+- **Unchanged:** every methodology decision, `SHADOW_ONLY`, TTM restrictions and stage gates. Draft PR #37 stays unmerged.
+
+The diagnostic manifest, frozen before the invocation, is `docs/SLICE0_P2_DIAGNOSTIC_MANIFEST.md`.
