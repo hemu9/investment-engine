@@ -6,7 +6,7 @@
 - **Approved since:** the owner approved Option A of §16 as an interim, `SHADOW_ONLY` manual research practice (§17).
 - **Not established:** that the chain below works. A new engine schema, interface, source collection or automated workflow is not authorized.
 - **Deferred:** Options B and C.
-- **First dossier:** `docs/research_dossiers/hon-wws-aip-sale-2026-04-23/v001.md`.
+- **First dossier:** `docs/research_dossiers/hon-wws-aip-sale-2026-04-23/v001.md`, preserved unchanged. The current version is `v002.md`, a scoped correction of 2026-10-22. Research dispositions remain pending.
 - **Unchanged:** TTM restrictions, the open accounting decisions (Q2–Q6) and every stage gate.
 
 **Objective under review:**
