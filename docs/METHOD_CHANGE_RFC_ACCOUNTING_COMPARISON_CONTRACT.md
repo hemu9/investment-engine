@@ -1,6 +1,6 @@
 # METHOD CHANGE RFC — Accounting Contract for Implied-vs-Underwritten Comparisons (K10, K11; K12 dependency)
 
-**Status:** **PROPOSED — UNAPPROVED.** Revision 3, 2026-10-22 UTC (author's clock). A documentation proposal only.
+**Status:** **PROPOSED — UNAPPROVED.** Revision 4, 2026-10-22 UTC (author's clock). A documentation proposal only.
 - **Revision history.**
   - **Revision 1** (`97ee785`, draft PR #39) is preserved in git.
   - **Revision 2** (`bd5b49f`) addresses four owner findings on Revision 1. Each now has a deterministic check (Appendix A12):
@@ -10,12 +10,17 @@
     4. Acquired revenue was tied to the year of acquisition spending (§6.4).
 
     It also qualifies the §9.4 "closed form", separates accounting-basis checks from return-model assumptions (§5.2), and lists the changed conclusions in §17. Every Revision 1 numerical example is retained unchanged.
-  - **Revision 3** makes three bounded corrections. Its checks are appended in Appendix A16; A7 and A12 are unchanged.
+  - **Revision 3** (`bee6847`) makes three bounded corrections. Its checks are appended in Appendix A16; A7 and A12 are unchanged.
     1. T1's derivation conditions become enforceable sub-conditions IS-18a to IS-18e. A counterexample and a control are added (§9.6, A13).
     2. The claim that the adopted terminal necessarily omits SBC is corrected. T1 is now presented as a proposed explicit convention (§9.6, A14).
     3. The comparison outcome rules are completed, including a deterministic decision table (§5.1, A15).
 
     AC-7, Q2 and R-6 are not resolved. Changed conclusions are listed in §18.
+  - **Revision 4** makes one narrow correction: post-N buyback prices.
+    - T1's derivation `y_post = k − g_T` also needs post-N buybacks to be zero or to execute at model value under the declared valuation convention. This is new sub-condition IS-18f (§9.6).
+    - The counterexample and the fair-value control are in A17, and the checks are appended in A18.
+    - A7, A12 and A16 are unchanged.
+    - No general buyback model is introduced, and R-6 and the other price conventions are not resolved. See §19.
 - **Nothing in this RFC is approved.** The owner authorized the documentation work. They did not approve the methodology, data, schema, implementation or activation it describes.
 - **Nothing is changed by this document:**
   - no adopted methodology;
@@ -47,7 +52,7 @@
 | AC-7 | P2 grant-share and buyback price assumptions (§9.4) | **Open.** No convention is recommended for approval in this revision |
 | AC-8 | K5 replacement wording; growth-only is never a substitute for basis consistency (§11) | Amends adopted P2/K5 text, requires approval |
 | AC-9 | Outcome rules O-1 to O-4 (§5.1). Every non-success comparison is `NOT_COMPARABLE`, recording its accounting, assumption and R-6 reasons separately; the identifiability state passes through unchanged. Alternative in §7.3 | Methodology (affects what a human sees), requires approval |
-| AC-10 | P2 terminal value: T1, `(FCF_{N+1} − SBC_c,N+1) / y_post`, as a proposed explicit convention. The model projects no additional shares after N, and T1 is restricted to its derivation conditions IS-18a to IS-18e (§9.6) | Amends adopted P2 terminal text (§12), requires approval |
+| AC-10 | P2 terminal value: T1, `(FCF_{N+1} − SBC_c,N+1) / y_post`, as a proposed explicit convention. The model projects no additional shares after N, and T1 is restricted to its derivation conditions IS-18a to IS-18f (§9.6) | Amends adopted P2 terminal text (§12), requires approval |
 | AC-11 | Cash issuance excluded from this RFC's scope: `E_t = 0` (IS-17). No financing-identity amendment is proposed (§9.7) | Methodology (scope), requires approval |
 | AC-12 | Future grants restricted to fully vested, unrestricted common shares issued at grant (IS-16). Any other or unknown terms fail IS-16 (§9.8) | Methodology (scope), requires approval |
 | AC-13 | Return-model assumptions R-1 to R-6 are named and kept separate from accounting-basis checks (§5.2). R-2 to R-6 have no recommended value | **Open.** Naming them is proposed; choosing them is not |
@@ -165,8 +170,14 @@ Each output is in scope only if every condition that governs it holds (§5.1). E
   - **IS-18a.** The numerator is `FCF_{N+1} − SBC_c,N+1`, and `y_post` is declared on that post-SBC basis.
   - **IS-18b.** After N, the projection has no acquisition spending, net borrowing, change in excess cash or cash issuance. Distributions therefore equal FCF under M2. A branch whose post-N flows need any of these fails IS-18b; no general terminal cash-flow reconciliation is proposed.
   - **IS-18c.** One constant growth rate `g_T` of post-SBC FCF after N is declared.
-  - **IS-18d.** Post-N grants are IS-16 instruments whose `SBC_c` equals the value transferred, the fair-value conversion used in the derivation.
+  - **IS-18d.** Post-N grants are IS-16 instruments whose `SBC_c` equals the value transferred, the fair-value conversion used in the derivation. The branch declares that valuation convention: model value per share at the declared rate k (R-2). An undeclared convention is `UNKNOWN`.
   - **IS-18e.** The model projects no additional shares after N, and post-N grant costs are aggregated in the numerator. This is a modelling convention. It does not assert that the issuer stops granting awards or issuing shares.
+  - **IS-18f.** Post-N buybacks are either zero, or assumed to execute at model value per share under the same declared valuation convention as IS-18d.
+    - **This is a model assumption, never an observed fact.**
+    - **`UNKNOWN`:** post-N buybacks are non-zero and their price convention is undeclared, or IS-18d's convention is undeclared.
+    - **`FAIL`:** a different price convention is declared, for example a buyback price other than model value or a different valuation convention.
+
+    Either way, the T1 derivation cannot be relied on, and the return is O-4 naming IS-18f (§9.6, A17). This does not invalidate an exit yield calibrated by other means (R-3); it removes this RFC's derivation as support for one.
 
 **Which outcome each condition governs:**
 - **Comparison (§5.1):** IS-1 to IS-16.
@@ -220,9 +231,9 @@ Neither is authorized by this document.
 
 **Identifiability pass-through.** The `ExpectationsGap`'s identifiability state, including `UNDERIDENTIFIED` and `MODEL_INAPPLICABLE`, passes through unchanged under O-1 and O-2 (§81.6; §11). The comparison outcome never overrides or converts it, and it never changes the comparison outcome.
 
-**O-3. P2 per-share return in scope (SBC-2).** IS-1 to IS-17 and IS-18a to IS-18e are all `PASS`, and R-2 (where the convention needs it) and R-3 to R-5 are stated.
+**O-3. P2 per-share return in scope (SBC-2).** IS-1 to IS-17 and IS-18a to IS-18f are all `PASS`, and R-2 (where the convention needs it, including IS-18d and IS-18f) and R-3 to R-5 are stated.
 
-**O-4. P2 per-share return `INSUFFICIENT_EVIDENCE`.** Any condition O-3 requires is `FAIL` or `UNKNOWN`, or any assumption it requires is unstated. The record names each one, using IS-18a to IS-18e individually for the terminal. No substitute value is used.
+**O-4. P2 per-share return `INSUFFICIENT_EVIDENCE`.** Any condition O-3 requires is `FAIL` or `UNKNOWN`, or any assumption it requires is unstated. The record names each one, using IS-18a to IS-18f individually for the terminal. No substitute value is used.
 
 **Appendix A15** verifies these rules with a deterministic decision table.
 
@@ -535,7 +546,11 @@ This is never a transaction, a funding assumption, a model input or a stored val
 - The value consistent with the A4 perpetuity is 15.00, at an IRR of 10%.
 - This shows an inconsistent calibration in that example, not a property of the adopted formula.
 
-**Derivation.** The holders of the `S_N` shares at N receive all distributions after N, less the value transferred to holders of grants made after N. Under IS-16 and fair-value conversion (`P^g = V`), each such grant transfers exactly `SBC_c`:
+**Derivation.** The holders of the `S_N` shares at N receive all distributions after N, less the value transferred to holders of grants made after N. The derivation needs two conditions:
+- IS-16 grants with fair-value conversion (`P^g = V`, IS-18d), so that each grant transfers exactly `SBC_c`;
+- post-N buybacks that are zero or execute at model value (IS-18f), so that buybacks transfer no value between selling and continuing holders.
+
+Then:
 
 ```text
 TV_N = Σ_{j≥1} (Div_{N+j} + BB_{N+j} − SBC_c,N+j) / (1 + k)^j
@@ -557,7 +572,17 @@ TV_N = (FCF_{N+1} − SBC_c,N+1) / y_post          the model projects no additio
 - **Not omitted:** they appear in the numerator.
 - **Not double-counted with the derivation:** `y_post = k − g_T` reproduces the derivation exactly. A different `y_post` is a market-calibration judgment (R-3), not an accounting check.
 
-**T1 is valid only within its derivation conditions** (IS-18a to IS-18e).
+**T1 is valid only within its derivation conditions** (IS-18a to IS-18f).
+
+**Buyback-price counterexample** (Revision 4; Appendix A17). FCF = 200 a year, dividends = 100 and buybacks = 100. `SBC_c` = 50, converted at model value. k = 10%, g = 0, and there are no acquisitions, borrowing, cash accumulation or cash issuance. S = 100, with transactions in the order dividend → buyback → grant. Let α be the buyback price divided by the post-transaction model value per share:
+
+```text
+W = (Div + BB/α − SBC_c)/k;   V = (W − SBC_c + BB/α)/S_prev;   B = BB/(αV);   G = SBC_c/V;   S_next = S_prev − B + G
+α = 1   (fair-value control):   W = 1,500 = T1 with y_post = 10%
+α = 0.8 (counterexample):        W = 1,750 ≠ 1,500
+```
+
+In both cases, V × S_next = W, the grants transfer exactly 50, and the continuing holder's one-year return is 10%. With buybacks below model value, value moves from selling holders to continuing holders, so `y_post = k − g_T` no longer follows. Such a branch fails IS-18f, and its return is O-4. Buybacks are not modelled generally; only the zero and model-value cases are in scope.
 
 **Counterexample** (Appendix A13): perpetual FCF of 200, acquisition spending of 20 a year needed to sustain those flows, `SBC_c` = 50, no net borrowing or cash accumulation, k = 10%, g = 0.
 - P2's identity gives distributions of 200 − 20 = 180.
@@ -665,7 +690,7 @@ These are proposals only. No file is edited.
    - K10 item 3 is withdrawn.
    - K11's "SBC-to-revenue ratio" disclosure and its "`NOT_COMPARABLE_SBC` when SBC is material" are superseded by IS-8 and C8; no materiality test is proposed.
    - K12 is unchanged pending Q2.
-6. **P2 "Terminal value on a consistent basis"** "terminal equity value = FCF_{N+1} / exit equity FCF yield" → "terminal equity value = (FCF_{N+1} − SBC_c,N+1) / y_post, where y_post is an exit equity FCF yield declared on FCF after the economic cost of future grants. The model projects no additional shares after N, and the cost of post-N grants is aggregated in the numerator. T1 applies only under IS-18a to IS-18e" (T1, AC-10).
+6. **P2 "Terminal value on a consistent basis"** "terminal equity value = FCF_{N+1} / exit equity FCF yield" → "terminal equity value = (FCF_{N+1} − SBC_c,N+1) / y_post, where y_post is an exit equity FCF yield declared on FCF after the economic cost of future grants. The model projects no additional shares after N, and the cost of post-N grants is aggregated in the numerator. T1 applies only under IS-18a to IS-18f" (T1, AC-10).
    - **The reason is an explicit SBC/yield reconciliation.** The adopted formula does not necessarily omit SBC.
    - **This is not the only possible treatment.** T0 and T2 are also mathematically possible (§9.6).
 7. **P2's "Any assumption set that violates the identity … is flagged `INCONSISTENT`"** → for a branch with cash issuance, O-4 (outside scope, failing IS-17) instead (§9.7). This needs the owner's decision.
@@ -714,7 +739,7 @@ These are proposals only. No file is edited.
 5. **AC-6:** the `SBC_c` primitive plus SBC-2 (recommended), and the P2 amendments in §12 items 1–3. Alternative: SBC-1, with an explicit D7 proposal.
 6. **AC-8:** the K5 replacement and the consequential edits in §11.
 7. **AC-9:** the outcome rules O-1 to O-4 (§5.1), with every non-success comparison `NOT_COMPARABLE` and its three reason categories kept separate (recommended), or the §7.3 alternative.
-8. **AC-10:** T1 as the proposed explicit terminal convention, restricted to IS-18a to IS-18e (§12, item 6).
+8. **AC-10:** T1 as the proposed explicit terminal convention, restricted to IS-18a to IS-18f (§12, item 6).
 9. **AC-11:** exclusion of cash issuance (IS-17), and O-4 rather than adopted P2's `INCONSISTENT` for such branches (§12, item 7).
 10. **AC-12:** future grants restricted to the IS-16 instrument.
 11. **AC-13:** naming R-1 to R-6 as return-model assumptions, separate from the accounting checks.
@@ -749,7 +774,7 @@ These are proposals only. No file is edited.
 
 ## 16. Recommendation
 
-1. Review AC-1 to AC-6 and AC-8 to AC-13 as methodology. AC-10 is recommended as an explicit convention within IS-18a to IS-18e, not as the only possible terminal treatment.
+1. Review AC-1 to AC-6 and AC-8 to AC-13 as methodology. AC-10 is recommended as an explicit convention within IS-18a to IS-18f, not as the only possible terminal treatment.
 2. Keep AC-7, R-2 to R-6, D7, Q2, the financing identity, any general terminal reconciliation and award treatments open.
 3. Authorize nothing in data, schema, implementation or activation until separately requested.
 
@@ -770,6 +795,14 @@ These are proposals only. No file is edited.
 3. **The comparison outcomes are complete.** O-2 is now the single non-success outcome for every failure. It records accounting (`FAIL` or `UNKNOWN`), missing-assumption and R-6-undefined reasons separately. Revision 2 assigned no outcome when every IS condition held but R-1 or R-6 was missing. The identifiability pass-through is stated explicitly. A15 is the decision table.
 4. **Unchanged:** A1 to A6, A4b's figures, A8 to A11, and the A7 and A12 scripts. Both scripts still pass. AC-7, Q2 and R-6 remain unresolved.
 
+## 19. Revision 4: post-N buyback prices
+
+1. **The gap.** Revision 3's T1 derivation, and IS-18, restricted the conversion price of post-N grants (IS-18d) but not the price of post-N buybacks. §9.4's path-independence already required buybacks at model value within N. The terminal derivation used the same reasoning about aggregate distributions without stating the condition.
+2. **The counterexample (A17).** Buybacks at 0.8 × model value give W = 1,750 against T1's 1,500 at `y_post` = k. The continuing holder still earns 10%. A buyback price at model value reproduces 1,500.
+3. **The repair.** IS-18f requires post-N buybacks to be zero, or to execute at model value under IS-18d's declared convention. This is a model assumption, not an observed fact. An undeclared or incompatible convention gives `UNKNOWN` or `FAIL`, and the return is O-4 with IS-18f named.
+4. **Not changed:** an exit yield calibrated by other means is not invalidated (R-3). No general buyback model is introduced. AC-7, R-2 to R-6 and the in-horizon buyback price (R-5) remain unresolved. A13's statement that its control passes IS-18a to IS-18e still holds; that control has no buybacks, so it also passes IS-18f.
+5. **Unchanged:** A1 to A6, A4b, A8 to A11, A13 to A15, and the A7, A12 and A16 scripts. All three scripts still pass.
+
 ## Appendix A: synthetic arithmetic
 
 None of these are engine evaluations, market evidence or recommendations.
@@ -784,6 +817,7 @@ In every case, flows fall at year end and t = 0 is just after the year-0 flows.
 - **A7** (unchanged from Revision 1) reproduces A1–A6.
 - **A12** (Revision 2) asserts the key Revision 1 figures, reproduces each Revision 1 gap, and verifies each Revision 2 correction. It prints `ALL CHECKS PASSED`.
 - **A16** (Revision 3, appended) checks the T1 counterexample and control, the pre-SBC yield calibration, and the outcome decision table. It prints `ALL REVISION 3 CHECKS PASSED`.
+- **A18** (Revision 4, appended) checks the post-N buyback-price counterexample and fair-value control, and IS-18f in the terminal conditions and return outcomes. It prints `ALL REVISION 4 CHECKS PASSED`.
 
 ### A1. Acquisitions
 
@@ -1295,6 +1329,104 @@ assert return_outcome(PASS, {"R-3", "R-4", "R-5"}, True) == ("O-4", [], ["R-2"])
 print("ALL REVISION 3 CHECKS PASSED")
 ```
 
+### A17. Post-N buyback price: counterexample and fair-value control (Revision 4)
+
+**Assumptions.**
+- A stationary state after N, with zero growth.
+- FCF = 200 a year: dividends = 100 and buybacks = 100.
+- `SBC_c` = 50, converted at model value (IS-18d).
+- k = 10%. No acquisitions, borrowing, cash accumulation or cash issuance (IS-18b).
+- S_prev = 100. Transactions run dividend → buyback → grant.
+- α is the buyback price divided by the post-transaction model value per share V.
+
+```text
+W = (Div + BB/α − SBC_c)/k;   V = (W − SBC_c + BB/α)/S_prev;   B = BB/(αV);   G = SBC_c/V;   S_next = S_prev − B + G
+
+α = 1:    W = 1,500   V = 15.50   B = 6.4516   G = 3.2258   S_next = 96.7742   V·S_next = 1,500   G·V = 50
+          one-year return = (100/100 + 15.50)/(1,500/100) = 1.10;   T1 = (200 − 50)/0.10 = 1,500   ⇒  IS-18f passes
+α = 0.8:  W = 1,750   V = 18.25   B = 6.8493   G = 2.7397   S_next = 95.8904   V·S_next = 1,750   G·V = 50
+          one-year return = (100/100 + 18.25)/(1,750/100) = 1.10;   T1 = 1,500 ≠ 1,750   ⇒  IS-18f fails (O-4)
+```
+
+### A18. Revision 4 deterministic checks
+
+```python
+# Revision 4 checks, appended. A7, A12 and A16 are unchanged. Synthetic only.
+def close(a, b, tol=1e-9):
+    return abs(a - b) < tol
+
+# --- Post-N buyback price (A17): stationary, zero growth, dividend -> buyback -> grant ---
+k, FCF, DIV, BB, SBC, S_prev = 0.10, 200.0, 100.0, 100.0, 50.0, 100.0
+assert DIV + BB == FCF                                   # no Acq, NB, dXC or cash issuance after N
+
+def stationary(alpha):
+    """alpha = buyback price / post-transaction model value per share; grants convert at model value."""
+    W = (DIV + BB / alpha - SBC) / k
+    V = (W - SBC + BB / alpha) / S_prev
+    B = BB / (alpha * V)
+    G = SBC / V
+    S_next = S_prev - B + G
+    return W, V, B, G, S_next
+
+t1 = (FCF - SBC) / k                                     # T1 with y_post = k - g_T = 10%
+for alpha, W_expected in ((1.0, 1500.0), (0.8, 1750.0)):
+    W, V, B, G, S_next = stationary(alpha)
+    assert close(W, W_expected)
+    assert close(V * S_next, W)                          # post-transaction value of all shares
+    assert close(G * V, SBC)                             # grants transfer exactly 50
+    assert close((DIV / S_prev + V) / (W / S_prev), 1 + k)   # continuing holder's one-year return is 10%
+assert close(stationary(1.0)[0], t1)                     # fair-value control: T1's derivation holds
+assert not close(stationary(0.8)[0], t1)                 # counterexample: 1,750 vs T1's 1,500
+
+def terminal_failures_v4(decl):
+    """IS-18a-IS-18f; an undeclared item fails or is unknown."""
+    failed = []
+    if decl.get("numerator") != "FCF_MINUS_SBC_C" or decl.get("y_post_basis") != "POST_SBC":
+        failed.append(("IS-18a", "FAIL"))
+    if any(decl.get(x) != 0 for x in ("post_N_acq", "post_N_nb", "post_N_dxc", "post_N_cash_issuance")):
+        failed.append(("IS-18b", "FAIL"))
+    if decl.get("g_T") is None:
+        failed.append(("IS-18c", "UNKNOWN"))
+    convention = decl.get("valuation_convention")
+    if decl.get("post_N_grants") != "IS-16_COST_EQUALS_TRANSFER" or convention is None:
+        failed.append(("IS-18d", "FAIL" if convention else "UNKNOWN"))
+    if decl.get("post_N_shares_projected") != 0:
+        failed.append(("IS-18e", "FAIL"))
+    bb_price = decl.get("post_N_buyback_price")
+    if decl.get("post_N_bb") != 0:
+        if bb_price is None or convention is None:
+            failed.append(("IS-18f", "UNKNOWN"))
+        elif bb_price != ("MODEL_VALUE", convention):
+            failed.append(("IS-18f", "FAIL"))
+    return failed
+
+CONV = "MODEL_VALUE_AT_DECLARED_K"
+valid = dict(numerator="FCF_MINUS_SBC_C", y_post_basis="POST_SBC", post_N_acq=0, post_N_nb=0, post_N_dxc=0,
+             post_N_cash_issuance=0, g_T=0.0, post_N_grants="IS-16_COST_EQUALS_TRANSFER", post_N_shares_projected=0,
+             valuation_convention=CONV, post_N_bb=100.0, post_N_buyback_price=("MODEL_VALUE", CONV))
+assert terminal_failures_v4(valid) == []                                               # fair-value control
+assert terminal_failures_v4(dict(valid, post_N_bb=0, post_N_buyback_price=None)) == []  # zero buybacks
+assert terminal_failures_v4(dict(valid, post_N_buyback_price=("RATIO_TO_MODEL_VALUE", 0.8))) == [("IS-18f", "FAIL")]
+assert terminal_failures_v4(dict(valid, post_N_buyback_price=("MODEL_VALUE", "OTHER_CONVENTION"))) == [("IS-18f", "FAIL")]
+assert terminal_failures_v4(dict(valid, post_N_buyback_price=None)) == [("IS-18f", "UNKNOWN")]
+
+COMPARISON_CONDITIONS = tuple(f"IS-{i}" for i in range(1, 17))
+RETURN_CONDITIONS_V4 = COMPARISON_CONDITIONS + ("IS-17", "IS-18a", "IS-18b", "IS-18c", "IS-18d", "IS-18e", "IS-18f")
+
+def return_outcome_v4(status, stated, needs_r2):
+    failed = [(c, status.get(c, "UNKNOWN")) for c in RETURN_CONDITIONS_V4 if status.get(c, "UNKNOWN") != "PASS"]
+    missing = [r for r in (["R-2"] if needs_r2 else []) + ["R-3", "R-4", "R-5"] if r not in stated]
+    return ("O-3" if not (failed or missing) else "O-4"), failed, missing
+
+PASS = {c: "PASS" for c in RETURN_CONDITIONS_V4}
+R = {"R-2", "R-3", "R-4", "R-5"}
+assert return_outcome_v4(PASS, R, True) == ("O-3", [], [])
+assert return_outcome_v4(dict(PASS, **{"IS-18f": "FAIL"}), R, True) == ("O-4", [("IS-18f", "FAIL")], [])
+assert return_outcome_v4(dict(PASS, **{"IS-18f": "UNKNOWN"}), R, True) == ("O-4", [("IS-18f", "UNKNOWN")], [])
+assert return_outcome_v4({c: s for c, s in PASS.items() if c != "IS-18f"}, R, True) == ("O-4", [("IS-18f", "UNKNOWN")], [])
+print("ALL REVISION 4 CHECKS PASSED")
+```
+
 ## Appendix B: §65 Method Change RFC fields
 
 | Field | Where |
@@ -1307,6 +1439,6 @@ print("ALL REVISION 3 CHECKS PASSED")
 | Expected benefit | Comparisons that do not mix bases or count a cost twice (Appendix A); no measured real-data benefit |
 | Potential failure mode | §7.3 coverage cost; §9.4 price-assumption dependency; §14 |
 | Simple baseline comparison | Current behavior, §1.1 |
-| Validation results | A7 reproduces A1–A6. A12 asserts the Revision 1 figures, reproduces each Revision 1 gap, and verifies each Revision 2 correction. A16 verifies the Revision 3 corrections and the outcome decision table |
+| Validation results | A7 reproduces A1–A6. A12 asserts the Revision 1 figures, reproduces each Revision 1 gap, and verifies each Revision 2 correction. A16 verifies the Revision 3 corrections and the outcome decision table. A18 verifies the Revision 4 buyback-price condition |
 | Hidden-test result | Not run: no VALIDATION or reserve evidence was read |
 | Decision | Pending (§15) |
