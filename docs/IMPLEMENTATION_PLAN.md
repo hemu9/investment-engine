@@ -674,6 +674,48 @@ Earlier status, kept for history:
 
 This entry covers only that slice. The §10.2 line on `NET_DEBT` representation coverage and disagreement remains accurate for the coverage findings (ND2–ND5), which stay unauthorized. TTM comparison and valuation remain disabled. Q1 stays closed; Q2–Q6 and the remaining Q7 items stay open. S0c, S0d and S1–S8 stay gated, outputs remain `SHADOW_ONLY`, and the S0 gate is not passed.
 
+### 10.10 Economic-change chain: design review, Slice 0 documentation and the Option A practice (documentation merged 2026-10-22 UTC)
+
+**This records documentation completion only.** The chain from economic change to market expectations (find the change, trace value capture, estimate financial consequences, compare with market expectations) is **not implemented**. Nothing below changes code, schemas, validators or canonical stores.
+
+**What merged.** PR #37 (`docs/design-review-economic-change-chain`), documentation only:
+- the design review, `docs/DESIGN_REVIEW_ECONOMIC_CHANGE_TO_EXPECTATIONS.md`, including the decision brief (§16) and the owner's decision (§17);
+- the Slice 0 protocol, Revisions 2 and 3, with Appendices D to G;
+- the pilot's execution manifest, and its report with the correction of 2026-10-21;
+- the placeholder dry-run report, rounds 1 and 2;
+- the P2 transcription diagnostic: manifest, report and review findings;
+- the first research dossier, versions v001 to v003.
+
+**Merge record:**
+- **Merge.** Head `c5aca1c4d0788c842a349ec27b9155486cc01e36`, merged as `a7344fb4e057248ae50c77adae0dfc7cbc9a222d` at 2026-10-22T05:01:36Z: a merge commit with parents `539274f`, `c5aca1c`.
+- **Tree verification.** `master` at `a7344fb` has tree `8892cc07049e33219271238a2bc514138f282d60`, exactly the prospective merge tree checked before merging.
+- **Scope.** 11 files, all added under `docs/`. No code, test, schema, validator, canonical store or tracked frozen artifact changed. The branch and every original commit are preserved.
+- **Checks.** Documentation checks only: dossier quotations against the verified packet and frozen sources, tables, relative links and code fences. No functional suite was rerun.
+
+**Approved practice** (owner, 2026-10-22; design review §17):
+- **Option A,** as an interim `SHADOW_ONLY` research practice: existing claims plus a versioned, human-readable dossier under `docs/research_dossiers/`, with manual handoffs. A published version is preserved; a substantive update creates the next version, and historical decision times are never reconstructed.
+- **Nullable-company (P2) claims** are approved for explicitly scoped `SHADOW_ONLY` research tasks, using the existing producers, validators and provenance requirements. This commissions no ingestion or production rollout.
+- **Reported search outcomes** stay in the dossier and are never recorded as facts of absence.
+- **Deferred:** Option B (a locating and linking mechanism) and Option C (a dedicated value-capture record).
+
+**Latest dossier:** `docs/research_dossiers/hon-wws-aip-sale-2026-04-23/v003.md`. v001 and v002 are preserved unchanged.
+- It is partial, covering American Industrial Partners and the unidentified WWS customers only.
+- The pilot's nominations are kept as prior model proposals. **Both human research dispositions are pending the owner's review.**
+- The expectations comparison is refused, for missing observed prices, unresolved basis and missing inputs.
+
+**Limitations:**
+- **Manual work:** locating a dossier, and keeping it consistent with its claims.
+- **The diagnostic's claims have no live home.** They exist only as an exported record in git-ignored storage, from an in-memory store. No live repository holds them, and no company, subject or lead query finds them.
+- **Local artifacts are needed** for record-level and exact-quotation checks.
+- **No observed times** exist for the pilot's proposals.
+- **Thin evidence:** the pilot covered one real and one synthetic case; the diagnostic used one transcriber, without adjudication of P2's semantic faithfulness.
+
+**Not authorized:**
+- any schema, interface, source collection, automated workflow or RFC for this chain;
+- any further semantic invocation. The pilot's eight unused invocations remain unused.
+
+**Unchanged:** OD-4 to OD-10 remain open. Every existing methodology decision and gate stands: outputs remain `SHADOW_ONLY`; TTM restrictions remain; v2.5 remains inactive; Q2–Q6 and the remaining Q7 items stay open; S0c, S0d and S1–S8 stay gated; and the S0 gate is not passed.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
