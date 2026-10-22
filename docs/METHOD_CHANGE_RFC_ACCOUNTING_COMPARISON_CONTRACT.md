@@ -1,6 +1,21 @@
 # METHOD CHANGE RFC — Accounting Contract for Implied-vs-Underwritten Comparisons (K10, K11; K12 dependency)
 
-**Status:** **PROPOSED — UNAPPROVED.** Revision 4, 2026-10-22 UTC (author's clock). A documentation proposal only.
+**Status:** **APPROVED IN PART, bounded, by the owner on 2026-10-22 (§20)**, at reviewed head `ad46778bdfd540aeddbbfad077e947e0654c1c79`.
+- **Approved:**
+  - AC-1 to AC-6, including SBC-2;
+  - AC-8;
+  - AC-9;
+  - AC-10, strictly within IS-18a to IS-18f;
+  - AC-11 and AC-12;
+  - AC-13.
+- **Undecided:** AC-7 and R-2 to R-6.
+- **What the approval does not establish:** general equivalence, real-data coverage or operational readiness.
+- **What it does not authorize:** D7 reconciliation, broader financing or award treatments, Q2 or U6 changes, data acquisition, schemas, implementation or activation.
+- **Q4 and Q5** are resolved only to the extent of these bounded decisions.
+- **Comparisons:** R-6 is undefined, so every comparison remains `NOT_COMPARABLE` until R-6 and every other prerequisite are satisfied.
+- **Preserved as proposed at Revision 4:** the status at proposal, the revision history, the decision table, §1 to §19 and Appendices A and B. Their "proposed", "unapproved" and "requires approval" wording describes the contract as it was proposed.
+
+**Status at proposal (Revision 4, preserved):** **PROPOSED — UNAPPROVED.** Revision 4, 2026-10-22 UTC (author's clock). A documentation proposal only.
 - **Revision history.**
   - **Revision 1** (`97ee785`, draft PR #39) is preserved in git.
   - **Revision 2** (`bd5b49f`) addresses four owner findings on Revision 1. Each now has a deterministic check (Appendix A12):
@@ -1441,4 +1456,64 @@ print("ALL REVISION 4 CHECKS PASSED")
 | Simple baseline comparison | Current behavior, §1.1 |
 | Validation results | A7 reproduces A1–A6. A12 asserts the Revision 1 figures, reproduces each Revision 1 gap, and verifies each Revision 2 correction. A16 verifies the Revision 3 corrections and the outcome decision table. A18 verifies the Revision 4 buyback-price condition |
 | Hidden-test result | Not run: no VALIDATION or reserve evidence was read |
-| Decision | Pending (§15) |
+| Decision | Pending (§15) at proposal. Approved in part, bounded, on 2026-10-22 (§20) |
+
+## 20. Owner decision (2026-10-22)
+
+**Recorded** 2026-10-22 UTC, against reviewed head `ad46778bdfd540aeddbbfad077e947e0654c1c79` (Revision 4). Everything above this section is preserved as proposed. The embedded scripts A7, A12, A16 and A18 are unchanged.
+
+### 20.1 Approved, as bounded methodology
+
+- **AC-1 to AC-6:**
+  - the enterprise-basis reverse DCF;
+  - the measures M1 to M5, the §6.3 conversion and acquisition timing (§6.4), under IS-1 to IS-18;
+  - the claims rule;
+  - cash eligibility separate from N2, with `NET_DEBT` unchanged plus evidenced adjustment lines;
+  - the exclusion of unresolved existing awards;
+  - the `SBC_c` primitive with **SBC-2**, including the P2 amendments in §12 items 1 to 3.
+- **AC-8:** the K5 replacement text and its consequential edits (§11).
+- **AC-9:** the outcome rules O-1 to O-4, including the three separately recorded reason categories and the unchanged identifiability pass-through (§5.1).
+- **AC-10:** T1 as the explicit terminal convention, **strictly within IS-18a to IS-18f** (§9.6; §12 item 6).
+- **AC-11:** the exclusion of cash issuance (IS-17), with O-4 for such branches (§9.7; §12 item 7).
+- **AC-12:** the restriction of future grants to the IS-16 instrument (§9.8).
+- **AC-13:** naming the return-model assumptions R-1 to R-6 and keeping them separate from the accounting-basis checks (§5.2).
+
+### 20.2 Limits of the approval
+
+- It applies only to the stated scope.
+- It does **not** establish:
+  - general equivalence between the cost treatment and derived dilution;
+  - real-data coverage;
+  - operational readiness.
+- Every equivalence shown in Appendix A holds only for its synthetic assumptions.
+- The amendments approved here are recorded in this RFC. The quality-first RFC, `S0_DECISION_REQUEST.md`, `ENGINE_SPEC.md` and earlier approval records are **not** edited. Incorporating these decisions into them is separate, unauthorized work.
+- **Q4 (K10) and Q5 (K11)** are resolved only to the extent of these bounded decisions. Their integration work is **not** complete.
+
+### 20.3 Undecided
+
+AC-7 and R-2 to R-6. These are:
+- the grant and buyback price conventions;
+- the valuation rate k;
+- the exit-yield calibration;
+- the path-to-scalar comparison.
+
+R-1 remains a labelled caller assumption, as today. Because R-6 is undefined, every comparison remains `NOT_COMPARABLE` (O-2) until R-6 and every other prerequisite are satisfied.
+
+### 20.4 Outside this approval
+
+- D7 reconciliation, including the cash issuance its funding stress test implies.
+- Broader financing treatments: a financing-identity amendment for issuance, or a general terminal or buyback reconciliation.
+- Treatments for other award types.
+- The Q2 rules, acceptance criteria and threshold, and any U6 question.
+- Data acquisition and source-grounded manual records.
+- Schemas (D17), implementation and activation.
+
+### 20.5 Unchanged
+
+- Outputs remain `SHADOW_ONLY`.
+- TTM valuation stays disabled.
+- `methodology_v2.5` stays inactive.
+- S0c, S0d and S1 to S8 stay gated.
+- The S0 gate is not passed.
+- Production code and historical evaluations are unchanged.
+- Draft PR #39 stays unmerged; this decision does not authorize merging it.
