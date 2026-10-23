@@ -1,22 +1,25 @@
 # METHOD CHANGE RFC — Q2 Share Denominator for Implied-vs-Underwritten Comparisons
 
-**Status: PROPOSED — UNAPPROVED.** Revision 1, 2026-10-23 UTC. This is a documentation proposal only.
+**Status: PROPOSED — UNAPPROVED.** Revision 2, 2026-10-23 UTC. This is a documentation proposal only.
 
-**What it is.** A decision-ready proposal for one part of Q2: the share-claim measure of the **approved implied-vs-underwritten comparison**. It evaluates, and recommends, the owner's proposed direction:
+**What it is.** A proposal for one part of Q2: the share-claim measure of the **approved implied-vs-underwritten comparison**. The direction under consideration is the owner's:
 
 > For the approved implied-versus-underwritten comparison, use a verified common-share count at the snapshot date, on the correct entity, class and split basis. If that count or the necessary coherence cannot be established, refuse the comparison. Do not silently fall back to the weighted-average proxy.
 
-**What it is not.** It is not an approved U6 amendment, and it approves nothing.
+**What it is not.** It is not an approved U6 amendment, and it does not approve the direction's operational rules. It approves nothing.
 
 **What it changes:** nothing. No authority document, code, schema, data, stored record or frozen research artifact is edited. Every "would amend" below is a proposal; the text it names stays in force until a separate owner decision.
 
 **What it does not cover:**
-- the standalone reverse DCF (`ExpectationsGap`);
+- the standalone reverse DCF (`ExpectationsGap`), including its snapshot rule;
 - U6's "materially unsuitable" test for standalone valuations;
 - P2's per-share return (O-3/O-4);
 - TTM (Q3).
 
-These keep their current text and status (§3).
+**Revision history:**
+- **Revision 1** (`81e00de`, draft PR #43) is preserved in git.
+- **Revision 2** (this text) corrects Revision 1 after the owner's review. The corrections are listed in §0.
+- The numerical examples of Revision 1 (Appendix A.1 to A.3, §6.1 H1–H12) are unchanged. Their output is reproduced byte for byte as the first part of the Revision 2 output.
 
 **Base:** `master` at `5c9bac045f4e152bcc83596cef82d8ead0394d46`. All line references are to that commit.
 
@@ -32,28 +35,59 @@ No source was collected, no model was invoked, and no research queue was created
 
 **Primary-source disclosure.** FASB ASC and SEC staff guidance were not read in this session. No rule here is presented as established by an accounting standard.
 
+## 0. Revision 2 corrections
+
+| # | Revision 1 | Correction |
+|---|---|---|
+| R2-1 | An event disclosed after T made a classification at T `UNKNOWN` (§3.5, H13) | **Withdrawn.** A disclosure after T is invisible at T and cannot affect a classification at T. Classification uses only eligible evidence. Where that evidence cannot meet an approved absence-of-event standard, the result is `UNKNOWN` for that reason. A later research evaluation with a later cutoff may classify differently; it does not rewrite the earlier one (§3.5) |
+| R2-2 | IS-13Ce examined only events "after the presentation basis and on or before d" | **Defective.** When a later filing presents the count at E on a basis later than d, that interval is empty or reversed, and the rule passed vacuously. Compatibility is now required in both temporal directions, without rescaling (§3.1; counterexample in A.4) |
+| R2-3 | The ordering of E, d and T was implicit | **Stated:** E ≤ d ≤ T (§3.0) |
+| R2-4 | `OPERATIONAL_REPLAY_AS_OF` was described as reproducing a recorded classification | **Corrected.** Retrieving an immutable stored evaluation is distinct from `OPERATIONAL_REPLAY_AS_OF`, which selects records by recorded-time visibility and system supersession. The comparison stays research-only under IS-15 (§3.5) |
+| R2-5 | P-1 required declared precision for admission, while IS-13Cb treated absent precision as a failure to establish the count. Values, precision declarations and the entity were not validated explicitly | **Reconciled.** The candidate set is defined first, then each candidate is validated, so invalid evidence is never filtered away silently. Counts must be finite and strictly positive, precision declarations must be valid, and the context entity must be bound to the issuer (§3.1) |
+| R2-6 | "The declared `decimals`" implied one value | **Corrected.** Every precision declaration is kept with its provenance. None is selected, and the result does not depend on document order (§3.1) |
+| R2-7 | EV = P·S + `NET_DEBT` omitted C6's adjustment lines | **Corrected.** The general approved relationship is shown with explicit signs. The simpler formula is labelled as the zero-adjustment special case, which the unchanged A.1 examples assume (§1) |
+| R2-8 | E was implicitly established by the standalone snapshot rule, which needs the weighted-average proxy | **Corrected.** A comparison snapshot anchored without the proxy is proposed (SN-C, §3.0). The unchanged standalone rule is stated separately |
+| R2-9 | IS-11 was described as making the count "every equity claim" | **Corrected.** That conclusion needs IS-11 together with IS-12C, IS-5, IS-9, IS-10 and C5/C6 (§3.1) |
+| R2-10 | "B's coverage cannot be lower than A's" | **Made conditional.** It holds only if both alternatives use the same admissibility, validation, scale, class, split and event policies, which this RFC does not establish (§2.3) |
+| R2-11 | Choosing a proxy-accuracy criterion was linked to choosing for coverage | **Withdrawn.** A criterion is an owner policy choice that the study does not determine (§2.1) |
+| R2-12 | Alternative A's reconciliation was tied to increment-concept semantics | **Corrected.** Diluted minus basic is computable from the two weighted-average facts without interpreting a separately tagged increment concept (§2.1) |
+| R2-13 | "5 of 13 have no admissible count" | **Limited** to the collected evidence at the study's cutoffs. Later admissible evidence could change it. The prediction about IS-11 exclusions is **withdrawn** (§2.4, §7) |
+| R2-14 | A.3 was described as checking the acceptance table | **Relabelled.** A.3 checks only the aggregation of supplied statuses. A new A.4 adds illustrative checks of the evidence and temporal predicates, which are not a proof (Appendix A) |
+| R2-15 | Borrowing and repayment were said to change the claims priced on date d | **Corrected.** Borrowing whose proceeds are held as cash, or repayment from cash, leaves `NET_DEBT` unchanged by itself. The cash movement matters. Non-share financing remains an explicit unresolved owner tradeoff (§3.4, QD-7) |
+
 ## 1. Problem
 
-**What an approved comparison needs.** The approved comparison (accounting RFC §20, §21) converts the market price on date d into a market-implied enterprise value:
+**The approved bridge.** In the approved comparison (accounting RFC §20, §21), C6 states:
 
 ```text
-EV = P_d · S + NET_DEBT_E
+equity value = EV − NET_DEBT_E + Σ_j a_j
 ```
 
-It then solves the parameter held free under R-6. S must measure the claims of the priced common security.
+- **Each a_j is a separately evidenced adjustment line with a sign.** It is positive if it increases the value available to the common shares, and negative if it decreases it, for example a quantified ineligible cash portion (accounting RFC §7.2, item 5).
+- **An adjustment line never edits `NET_DEBT`.**
+
+**The market-implied relationship.** The price on date d sets the market equity value at `P_d · S`, which gives:
+
+```text
+EV = P_d · S + NET_DEBT_E − Σ_j a_j
+```
+
+The comparison then solves the parameter held free under R-6.
+
+**The zero-adjustment special case.** When there are no adjustment lines, `EV = P_d · S + NET_DEBT_E`. The Appendix A.1 examples assume that case; A.4 adds one with an adjustment.
 
 **What S is today.** IS-13 says that "both sides use the same adopted U6 denominator proxy" ([accounting RFC](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md) line 173). That proxy is the fiscal-period weighted-average diluted count (quality-first RFC P2, lines 194–198). §10.4 resolves the share element only when "the Q2 rules have been approved" and "the diagnostic positively satisfies every rule" (line 675).
 
-**Why that leaves the share element blocked:**
+**Why the share element is blocked:**
 - no Q2 rule is approved;
 - the owner approved analytical principles only (brief §8.1);
-- the brief's own analysis showed that no rule depending on data or on an undecided criterion can reach `PASS` (brief §6).
+- the brief's analysis showed that rules depending on data or on undecided criteria cannot reach `PASS` (brief §6).
 
-The share element of every comparison is therefore unresolved. Real comparisons are already blocked by other prerequisites as well (§21.3).
+The share element of every comparison is therefore unresolved. Real comparisons are already blocked by other prerequisites as well (accounting RFC §21.3).
 
 **The decision.** Should the comparison keep the weighted-average proxy and seek a suitability criterion for it? Or should it use a verified count at the snapshot date and refuse whenever that count cannot be established?
 
-## 2. Two bounded alternatives and the recommendation
+## 2. Two bounded alternatives
 
 ### 2.1 Alternative A: retain the U6 proxy and require an explicit suitability criterion
 
@@ -61,212 +95,252 @@ The share element of every comparison is therefore unresolved. Real comparisons 
 
 **What it would need:**
 - approval of rules equivalent to the brief's S-1 to S-8;
-- an **accuracy criterion at E** (brief D-2: how far the proxy may differ from the count at E);
+- an **accuracy criterion at E** (brief D-2);
 - a scale method (D-5);
 - a change criterion for (E, d] (D-4);
 - an evidentiary standard for "no event" (D-8);
-- the reference count at E itself (brief S-2) and the components that reconcile the proxy to it: the basic weighted average and the dilutive increment (§4.3 of the brief).
+- the reference count at E (brief S-2);
+- the reconciliation components (brief §4.3).
+
+**Computing the reconciliation does not require concept semantics.** Historical dilution is diluted minus basic, which is computable from the two weighted-average facts alone. That arithmetic does **not** require interpreting any separately tagged increment concept. Only a variant of A that relies on a tagged increment concept would inherit the qualification the owner attached to JNJ's increment tag (D-5).
 
 **For:**
 - one denominator everywhere: the standalone reverse DCF, P2's per-share return and the comparison;
 - no amendment of IS-13, U6 or P2.
 
 **Against:**
-- **It needs a tolerance.** Some accuracy criterion must say how much proxy error is acceptable. No value can be derived from the evidence without choosing it for coverage, which the owner has excluded (brief §6).
-- **Its data needs include B's.** Judging the proxy against the count at E requires that count. A's data needs are therefore a superset of B's (§2.3).
-- **The proxy's error is a known error for comparisons.** IS-11 requires that no potentially dilutive instrument is outstanding at E. Under IS-11:
-  - the claims at E are the common shares outstanding at E;
-  - the proxy's historical-dilution component (instruments that existed during the averaging period but not at E) is pure error relative to those claims;
-  - so is its timing drift.
-
-  Appendix A, S4, shows 15.3000% under the proxy against 15.0000% on the claims at E.
-- **The reconciliation needs concept semantics that remain unresolved.** The owner accepted that JNJ's increment concept carries a displayed gross row, without adopting any general concept interpretation (D-5). A's reconciliation would rely on increment concepts whose meaning the evidence leaves qualified.
+- **It needs an accuracy criterion.** The criterion is an owner policy choice. The completed study describes observed differences; it does not determine a criterion, and this RFC proposes none.
+- **It needs a reference count at E.** Judging the proxy against the count at E (brief S-2, S-6) requires that count, so A carries B's data needs for the reference count.
+- **The proxy's error is a known error for the claims at E.** Where IS-11, IS-12C and the bridge conditions hold (§3.1), the claims valued are the common shares outstanding at E. The proxy's timing drift and historical dilution are then error relative to those claims. Appendix A, S2–S4, shows 16.8333%, 13.1667% and 15.3000% under the proxy against 15.0000%.
 
 ### 2.2 Alternative B: a verified count at the snapshot date, with explicit refusal conditions
 
 **The rule.** For comparisons only, the share-claim measure is a **verified count of common shares outstanding at the snapshot date E**, `S_E^v`, under the contract in §3.
 
 **Refusal without fallback:**
-- if the count, its coherence with E, or its split basis through d cannot be established, the comparison is `NOT_COMPARABLE` (O-2), with each unmet condition named;
-- the weighted-average proxy is **never** used in a comparison, labelled or not;
-- there is no fallback path.
+- if the count, the comparison snapshot, or the count's split-basis compatibility with the price cannot be established, the comparison is `NOT_COMPARABLE` (O-2), with each unmet condition named;
+- the weighted-average proxy is **never** used in a comparison, labelled or not, and it is not needed to establish E (SN-C, §3.0).
 
 **For:**
-- **No accuracy tolerance.** The comparison no longer depends on how close the proxy is to the claims.
-- **Coherence at E.** The count and `NET_DEBT` refer to the same instant E. Under IS-11 the count is all equity claims at E.
-- **Fewer concepts.** It depends on one concept, not on the reconciliation's increment concepts.
-- **Coverage at least as high as A's.** Under the same treatment of (E, d], B's requirements are a strict subset of A's (§2.3).
+- no accuracy criterion is needed;
+- the count, revenue and `NET_DEBT` refer to the same instant E;
+- it depends on one share concept.
 
 **Against:**
 - **Two share bases.** Comparisons and standalone valuations then use different share bases, which must be labelled (§3.2).
-- **Problems it does not fix.** A count at E does not fix stale financing, dilution or splits after E. The contract must refuse those cases explicitly (§3.1, §3.4; Appendix A, S5 and S6).
-- **Coverage is zero today.** Coverage stays zero until data acquisition, authorized records and two criteria exist (§7).
+- **Problems it does not fix.** A count at E does not fix stale financing, dilution or splits after E. The contract must refuse those cases or state them as limitations (§3.4; Appendix A, S5 and S6).
+- **Coverage is zero today.** It stays zero until data acquisition, authorized records and two criteria exist (§7).
 
-### 2.3 Why B's coverage cannot be lower than A's
+### 2.3 The coverage relationship is conditional
 
-Under A, the share element reaches `PASS` only if each of the following holds:
-- a reference count at E passes (brief S-2);
-- class (S-1) passes;
-- scale (S-3) passes;
-- split basis (S-5) passes;
-- (E, d] events (S-7) pass;
-- IS-11 (S-8) passes;
-- **in addition**, the accuracy criterion (S-6) passes.
+**If** A and B adopted identical policies for each of the following:
+- reference-count admissibility and validation (entity binding, values, precision);
+- scale;
+- class;
+- split basis;
+- events in (E, d];
 
-B requires the same evidence about the count, class, scale, split basis, (E, d] and IS-11, **without** the accuracy criterion. Where both alternatives treat (E, d] events the same way, every case that passes A also passes B.
+**then** B's requirements would be A's minus the accuracy criterion, and every case passing A would pass B.
 
-**The exception.** A could accept a known event in (E, d] under an approved change criterion (D-4), while B as proposed refuses every known event. That difference is a policy choice, not an evidential one (§3.4).
+**This RFC does not establish that the policies are identical.**
+- **S-1 to S-8 are unapproved** and differ in detail from §3. For example, the brief's S-7b would admit a known event under a change criterion, while IS-13Cf refuses every known event.
+- **The relationship is a conditional statement,** not a finding.
 
-### 2.4 Recommendation: Alternative B
+### 2.4 Recommendation: Alternative B, as the direction under consideration
 
-**What the completed evidence supports.** These are descriptive findings about the DEVELOPMENT set of 13 issuers. The set was not randomly selected and supports no frequency estimate:
-- **The proxy is not the count at E.** In all 8 cases where both exist, the proxy differs from the count. The relative difference runs from −0.100% (HD, within reported precision) to +4.644% (TRV). In 3 of the 8 (AMGN, HD, SMG), the components offset (Appendix A.2). Equality would not show precision (brief §8.1, item 4).
-- **The count at E is often not available as an admissible fact.** The non-dimensional `us-gaap:CommonStockSharesOutstanding` at E is present in 8 of the 13 original 10-Ks. It is absent in 4 (DOW, JNJ, MCD, MRK) and dimensional only in 1 (WMT). No visible 10-Q comparative supplied a missing one, and no visible claim conflicted with an available one at the study's cutoffs (Appendix A.2).
-- **Tagged share values can be unscaled.** In MCD, the displayed millions are tagged as unscaled values (D-1). Any count needs scale verification, and the presentation must not be assumed from the tag or the tag from the presentation.
-- **The count at E may exist only on a dimension,** and a coarser count may exist under another concept and axis (WMT, D-3 and D-4). Admitting either would need dimensional or concept rules that are not approved.
-- **Retroactive share-count changes appear as competing claims.** WMT's ×3 restated value coexists with a tagged split-ratio fact of 3 (Stage 1 §4; cause not assigned). The split basis must be established, not inferred.
+**What the completed evidence supports.** These are descriptive findings about the DEVELOPMENT set of 13 issuers. The set was not randomly selected, and the findings hold for the collected evidence at the study's cutoffs d₁ and d₂.
+- **The proxy is not the count at E.** In all 8 cases with both figures, the proxy differs from the count, by −0.100% (HD, within reported precision) to +4.644% (TRV). In 3 of the 8 (AMGN, HD, SMG), the components offset (Appendix A.2). Equality would not show precision (brief §8.1, item 4).
+- **An entity-level count at E was available in 8 of the 13 original 10-Ks.** It was absent in 4 (DOW, JNJ, MCD, MRK) and dimensional only in 1 (WMT). No in-scope 10-Q visible at d₁ or d₂ supplied one, and no visible claim conflicted with an available one (Appendix A.2). Later admissible evidence, such as a later filing reporting the count at E as a comparative, could change this.
+- **Tagged share values can be unscaled** (MCD, D-1), so scale needs verification.
+- **The count at E may exist only on a dimension,** and a coarser count may exist under another concept and axis (WMT, D-3 and D-4).
+- **Retroactive share-count changes appear as competing claims** (WMT's ×3 with a tagged split-ratio fact of 3; Stage 1 §4; cause not assigned). This is why IS-13Ce requires compatibility in both directions.
 
-**What remains a policy judgment.** The evidence cannot settle these:
-- whether to refuse rather than accept a measured proxy error. B refuses; A would need a tolerance;
-- how strictly to treat events in (E, d] (§3.4);
-- the evidentiary criterion for "no event" (QD-6);
-- the scale-verification method (QD-5);
-- whether undeclared precision disqualifies a count (QD-4);
-- whether a comparison-only scope is acceptable while the standalone question remains open (§3.2).
+**What remains a policy judgment:**
+- refusing rather than accepting proxy error under a criterion;
+- the strictness of IS-13Cf;
+- the absence-of-event standard (QD-6);
+- the scale method (QD-5);
+- the precision rule (QD-4);
+- the non-share financing tradeoff (QD-7);
+- comparison-only scope (§3.2).
 
-**No tolerance is proposed or derived.** The observed range of −0.100% to +4.644% is descriptive and plays no part in any rule.
+**No tolerance is proposed or derived.** The observed range is descriptive and enters no rule.
 
-## 3. Proposed contract
+## 3. Proposed contract (comparisons only)
 
-### 3.1 The share element of a comparison: IS-12C and IS-13C
+### 3.0 Ordering and the comparison snapshot
 
-**Proposed scope.** For comparison outcomes (O-1/O-2) **only**, two conditions would change:
-- **IS-12** would be read as **IS-12C**;
-- **IS-13** would be replaced by **IS-13C**.
+**Ordering.** A comparison is defined only when **E ≤ d ≤ T**, where:
+- E is the snapshot instant;
+- d is the date of the unadjusted price;
+- T is the research cutoff.
 
-IS-12 and IS-13 as approved continue to govern P2's per-share return (O-3/O-4) unchanged (§3.2).
+`d = E` is permitted. A price date after T, or a snapshot after d, is outside the comparison.
 
-**Statuses.** These use the approved condition vocabulary only (accounting RFC line 236): each sub-condition is `PASS`, `FAIL` or `UNKNOWN`, and only `PASS` satisfies it.
+**SN-C, the proposed comparison snapshot.**
+- **E** is the period end of the latest annual revenue period visible under `RESEARCH_AS_OF(T)` that passes the existing approved revenue rules (period identity and base policy, unchanged).
+- **`NET_DEBT`** is resolved at E (IS-9).
+- **`S_E^v`** is the count at E (§3.1).
+- **R_0** is that revenue (R-6).
+- **The weighted-average proxy is neither needed nor consulted.**
+
+If E, revenue at E or `NET_DEBT` at E cannot be established:
+- every IS-13C sub-condition is `UNKNOWN`, with the reason `SNAPSHOT_NOT_ESTABLISHED`;
+- the existing accounting reasons, such as IS-9, record their own failures.
+
+**The standalone snapshot is unchanged.** The standalone reverse DCF keeps its approved S0b-2 rule: the anchor is "the latest reported period-end among the repository-resolved DURATION inputs (revenue, diluted shares)", and every input must exist at that anchor (`reverse_dcf.py:123-126`). A missing proxy is therefore `INCOHERENT_SNAPSHOT` for a standalone valuation, but does not block a comparison (A.4).
+
+### 3.1 The share element: IS-12C and IS-13C
+
+**Proposed scope.** For comparison outcomes (O-1/O-2) **only**, IS-12 would be read as **IS-12C**, and IS-13 would be replaced by **IS-13C**. IS-12 and IS-13 as approved continue to govern P2's per-share return (O-3/O-4) unchanged (§3.2).
+
+**Statuses.** These use the approved condition vocabulary only (accounting RFC line 236): `PASS`, `FAIL` or `UNKNOWN`, and only `PASS` satisfies a condition.
 
 **Combination rule.** IS-13C is:
 - `FAIL` if any sub-condition is `FAIL`;
 - otherwise `UNKNOWN` if any is `UNKNOWN`;
 - otherwise `PASS`.
 
-O-2 names every sub-condition that is not `PASS`. The approved IS-18a–IS-18f set the precedent for naming sub-conditions individually.
-
-**Record detail.** Conflict detail is kept in the reason record, and no new status is introduced.
+O-2 names every sub-condition that is not `PASS`, with its reasons. No new status is introduced.
 
 **IS-12C. Class.** There is a single class of common stock, established by an authorized, source-grounded record.
-- IS-12's clause on split consistency "across the averaging period and the snapshot" does not apply to comparisons, because no averaging period enters them.
-- Split consistency is governed by IS-13Ce instead.
+- IS-12's averaging-period split clause does not apply to comparisons.
+- IS-13Ce governs split compatibility instead.
 
-**IS-13C. The verified snapshot-date count `S_E^v`.**
+**The candidate set, defined before any validation.** `K(E, T)` is every fact visible under `RESEARCH_AS_OF(T)` that:
+- is tagged `us-gaap:CommonStockSharesOutstanding`;
+- has context instant E;
+- has no dimension of any kind;
+- appears in a 10-K, 10-K/A, 10-Q or 10-Q/A for which the issuer is a registrant.
 
-| Sub-condition | Requirement | `PASS` | `FAIL` | `UNKNOWN` |
-|---|---|---|---|---|
-| **IS-13Ca** Admissible count at E | At least one claim on the admissible path (§4, P-1): `us-gaap:CommonStockSharesOutstanding`; no dimension of any kind; reported by the filer; context instant **exactly E**, the instant of the snapshot's `NET_DEBT` and the period end of its revenue; in a 10-K, 10-K/A, 10-Q or 10-Q/A; publicly available by T | Such a claim exists | — | None exists. A count at another date, a dimensional fact, another concept or a derived count is **never** substituted. If the comparison's reverse-DCF snapshot cannot establish E (an existing snapshot refusal), this is `UNKNOWN`, and that refusal is recorded beside it |
-| **IS-13Cb** Unit and precision | Every admissible claim declares the unit `shares` and a `decimals` value (or `INF`) | All declared | A unit other than a share count is declared | `decimals` is absent (QD-4) |
-| **IS-13Cc** Agreement | All admissible claims visible under `RESEARCH_AS_OF(T)` are numerically equal on exact comparison ("100" equals "100.0"). Declared precisions are recorded and never resolved | One numeric value | — | Values differ (conflict detail kept). There is never a latest-filed-wins rule (Option D, U8) |
-| **IS-13Cd** Scale | The count's scale is verified by the approved method (QD-5) | Verified | A scale contradiction is established | No approved method, or its inputs are absent |
-| **IS-13Ce** Split basis through d | The count and the **unadjusted** price on date d are on one split basis. **Both** are needed: (i) the presentation basis of the count is established (as of E, or retroactively adjusted by the presenting filing, stated); and (ii) no split, reverse split or stock dividend took effect after that presentation basis and on or before d, established under the approved evidentiary criterion (QD-6) | (i) and (ii) hold | A known basis-changing event took effect between the presentation basis and d. **No rescaling:** a split factor is diagnostic only (brief §8.1, item 6) | Anything else, including conflicting evidence and a search with no approved criterion |
-| **IS-13Cf** No intervening change in claims | No event changing the share count (issuance, including award settlement, option exercise and conversion; buyback; other) **and** no new potentially dilutive instrument (award grant, option, warrant, convertible) took effect in (E, d], established under the approved criterion (QD-6) | Established | A known event of either kind. **No roll-forward and no assessment of its size** | Anything else, including an event effective by d whose evidence became public after T |
+Nothing outside K is a candidate. A count at another date, a dimensional fact, another concept or a derived count is never substituted. Nothing inside K is dropped silently.
+
+**Validation of each candidate.** Every defect is recorded as a reason, with the candidate's accession and context.
+
+| Check | Valid when | Defect reason |
+|---|---|---|
+| **Entity binding** | The context's entity identifier, under the SEC CIK scheme, equals the issuer's CIK, **and** the priced security is mapped to that issuer. A dimensionless fact in a filing for which the issuer is a registrant is **not**, by itself, that binding (combined filings carry several registrants) | `ENTITY_NOT_BOUND`: recorded and kept visible; not counted as the issuer's claim. `SECURITY_MAPPING_UNESTABLISHED` if the priced security is not mapped to the issuer |
+| **Value** | A finite, strictly positive decimal number; not nil | `VALUE_NOT_FINITE_POSITIVE` (zero, negative, NaN or infinite) or `VALUE_MALFORMED` (non-numeric, or nil) |
+| **Unit** | A pure share count (`xbrli:shares`) | `UNIT_NOT_SHARES` |
+| **Precision** | A `decimals` attribute whose value is an integer or `INF` | `PRECISION_MISSING` if absent; `PRECISION_MALFORMED` for any other form, including a `precision` attribute alone |
+
+**IS-13C sub-conditions:**
+
+| Sub-condition | `PASS` | `FAIL` | `UNKNOWN` |
+|---|---|---|---|
+| **IS-13Ca** Bound candidate | At least one candidate passes entity binding | — | No candidate, only unbound candidates, or an unestablished security mapping; each reason recorded |
+| **IS-13Cb** Valid evidence | Every bound candidate passes the value, unit and precision checks | — | Any bound candidate has a defect. Every defect stays visible, and other valid candidates do not override it. Defective evidence is not an established wrong count, so it is never `FAIL` |
+| **IS-13Cc** Agreement | IS-13Cb is `PASS`, and every valid bound candidate has one numeric value on exact comparison ("100" equals "100.0") | — | Values differ. The conflict detail is kept, and no latest-filed-wins rule applies (Option D, U8) |
+| **IS-13Cd** Scale | Verified by the approved method (QD-5) | A scale contradiction is established | No approved method, or its inputs are absent |
+| **IS-13Ce** Split basis | (i) The presentation basis date b of every agreeing candidate is established from its presenting filing, **and** (ii) no basis-changing event (split, reverse split, stock dividend) took effect in **(min(b, d), max(b, d)]**. That holds trivially when b = d, and otherwise is established from eligible evidence under an approved absence-of-event standard (QD-6) | A basis-changing event that took effect in that interval is visible at T, **in either direction**: b < d (a count on an older basis than the price) or b > d (a count presented retroactively on a basis later than the price). **No rescaling** (brief §8.1, item 6) | b is not established; candidates have incompatible bases; or the eligible evidence does not meet an approved absence standard (reason: `ABSENCE_STANDARD_NOT_MET`) |
+| **IS-13Cf** No intervening change in claims | No event changing the share count (issuance, including award settlement, option exercise and conversion; buyback; other) and no new potentially dilutive instrument took effect in (E, d], established from eligible evidence under an approved absence-of-event standard (QD-6) | Such an event, effective in (E, d], is visible at T. **No roll-forward and no assessment of its size** | The eligible evidence does not meet an approved absence standard (`ABSENCE_STANDARD_NOT_MET`). This is never because of evidence that became public after T, which is invisible at T |
+
+**The presentation basis date b.** This is the latest date whose basis-changing events the presented count reflects:
+- **b = E** for a count presented as of E;
+- **b > E** when the presenting filing retroactively adjusts the count for a later event. Such a b may also be later than d.
 
 **What `S_E^v` is.** When IS-13C is `PASS`:
 - its value is the agreed numeric value;
-- its precision is the declared `decimals`, recorded with the result;
-- no tolerance is applied to it.
+- its precision is the **set** of declarations of the agreeing candidates, each with its accession and context. None is selected, and the set does not depend on document order;
+- equal values with different declarations are recorded as `DIFFERING_PRECISION_DECLARATIONS`, a note that is not resolved;
+- no tolerance is applied.
 
-**How the comparison uses it.** The comparison's reverse-DCF evaluation uses `S_E^v` as S, with:
+**How the comparison uses it.** Its reverse-DCF evaluation uses `S_E^v` as S, with:
 - the branch's fixed parameters (R-6);
-- the snapshot's revenue and `NET_DEBT` at E;
-- the unadjusted price on date d.
+- revenue and `NET_DEBT` at E (SN-C);
+- the C6 adjustment lines;
+- the unadjusted price on date d. The existing price-basis rule, which refuses split-adjusted or unknown-basis prices, is unchanged.
 
-**Relationship to the approved conditions:**
-- **IS-11 (unchanged, at E):** this is what makes the basic count the complete measure of existing claims. With IS-11 `PASS`, no potentially dilutive instrument is outstanding at E, so `S_E^v` counts every equity claim at E (C2, "existing claims only"). If IS-11 is not `PASS`, the comparison is already O-2.
-- **IS-15 (unchanged):** governs availability (§3.5).
+**What makes `S_E^v` the common-equity claim being valued.** IS-11 alone does not. All of the following are needed together:
+- **IS-11:** no potentially dilutive instruments outstanding at E;
+- **IS-12C:** a single class;
+- **IS-5:** no debt-like claim outside `NET_DEBT`'s debt representation;
+- **the scope exclusions** of preferred stock, non-controlling interests and similar claims (accounting RFC §7.1: "outside the initial scope (IS-5, IS-11)");
+- **IS-9 and IS-10:** `NET_DEBT` solved, and cash eligibility established;
+- **C5 and C6:** no claim counted twice or omitted, with evidenced adjustment lines.
+
+If any of these is not `PASS`, the comparison is already O-2 under the approved rules.
 
 ### 3.2 What stays as it is: standalone valuation, P2's per-share return, U6
 
-**The standalone reverse DCF** keeps the U6/P2 weighted-average proxy and its existing refusals. The standalone meaning of U6's "materially unsuitable", and the standalone treatment of missing evidence (brief D-3), **remain open**. This RFC does not resolve them.
+**The standalone reverse DCF** keeps the U6/P2 weighted-average proxy, its snapshot rule (§3.0) and its existing refusals. The standalone meaning of U6's "materially unsuitable", and the standalone treatment of missing evidence (brief D-3), **remain open**.
 
-**P2's per-share return (O-3/O-4) and its initial share basis.** P2's starting state (quality-first RFC lines 194–198) gives the per-share return its initial share count. It also relies on IS-12 and IS-13 as approved (accounting RFC line 202). All of that is unchanged:
-- the per-share return still needs Q2's proxy rules;
-- it therefore stays blocked on its share element.
+**P2's per-share return (O-3/O-4) and its initial share basis.** P2's starting state and share denominator (quality-first RFC lines 183–198) and IS-12/IS-13 as approved (accounting RFC line 202) are unchanged. The per-share return still needs Q2's proxy rules.
 
-**Is comparison-only adoption coherent?** Yes, under three facts, and at one stated cost.
-- **The comparison runs its own evaluation.** It already makes its own reverse-DCF evaluation: R-6 requires the reverse DCF to use the branch's fixed parameters (accounting RFC §21.1). It is therefore a separate evaluation from the standalone `ExpectationsGap`.
-- **The two outputs are independent by approved rule.** The comparison and the per-share return are "never combined into one figure" (accounting RFC line 260).
-- **Shares enter only the market side of an R-6 comparison.** The branch supplies R_0, N, g, m and g_T, which are enterprise-level parameters. The share-claim measure enters only through P_d · S.
-
-  C1 still requires both sides to *declare* the same share-claim measure. Under this proposal, both declare `S_E^v` for the comparison.
+**Is comparison-only adoption coherent?** Yes, for three reasons:
+- **The comparison runs its own evaluation.** It already makes its own reverse-DCF evaluation with the branch's fixed parameters (R-6, accounting RFC §21.1).
+- **The two outputs are independent by approved rule.** The comparison and the per-share return are "never combined into one figure" (line 260).
+- **Shares enter only the market side of an R-6 comparison.** The branch's parameters are enterprise-level, and shares enter through `P_d · S`. C1's declared share-claim measure would be `S_E^v` for the comparison.
 
 **The cost of comparison-only adoption:**
-- **Two implied values.** For the same issuer and snapshot, the standalone gap (on the proxy) and the comparison (on `S_E^v`) can give different implied values. They must be **separately labelled and never merged or substituted** for each other.
-- **Two share bases within one branch.** The comparison uses `S_E^v`, while the branch's per-share return uses the proxy. That is labelled too.
-- **A possible later alignment.** Aligning P2's per-share return with `S_E^v` is a possible future proposal. It is not made here.
+- **Two implied values.** For one issuer and snapshot, the standalone gap and the comparison can give different implied values. They must be separately labelled and never merged or substituted for each other.
+- **Two share bases within one branch,** also labelled.
+- **Possible later alignments.** Aligning P2's per-share return, or the standalone snapshot, with this contract would be a separate proposal.
 
-### 3.3 The exact contract, by attribute
+### 3.3 The contract, by attribute
 
 | Attribute | Rule |
 |---|---|
-| **Entity** | The filer's consolidated entity: a non-dimensional fact reported by the filer (IS-13Ca). Dimensional facts, including the legal-entity, class and equity-component axes, are not admissible (§4) |
-| **Class** | A single class of common stock, by authorized record (IS-12C). A multiclass issuer is outside the comparison scope |
-| **Date** | Exactly E, the snapshot instant shared with `NET_DEBT` and the revenue period end. A count at any other date is never used: not the cover-page date, not d, not a later quarter-end |
-| **Units** | A declared share count (IS-13Cb). The `scale` attribute, presentation units and declared unit are never inferred from one another (D-1); scale needs the approved verification (IS-13Cd) |
-| **Precision** | The declared `decimals` value is recorded with the result. No tolerance and no precision threshold apply. Undeclared precision is `UNKNOWN` if QD-4 is approved as recommended |
-| **Split basis** | Established presentation basis, plus approved evidence of no basis-changing event through d (IS-13Ce). No rescaling |
-| **Conflicting evidence** | Differing admissible values → `UNKNOWN` with conflict detail (IS-13Cc). Conflicting split or event evidence → `UNKNOWN`. A conflict is never resolved by recency, precision or source rank |
-| **Missing evidence** | `UNKNOWN`, never `PASS`. A search log is not evidence of absence (brief §8.1, item 5) |
-| **Events in (E, d]** | A known share-count change, or a new potentially dilutive instrument → `FAIL`. Otherwise `PASS` only under the approved criterion (IS-13Cf) |
-| **Potentially dilutive instruments** | Outstanding at E: IS-11, unchanged (O-2 if not `PASS`). New in (E, d]: IS-13Cf |
-| **Point in time** | §3.5 |
+| **Entity** | Context entity identifier equals the issuer's CIK, and the priced security is mapped to the issuer. Non-dimensional only |
+| **Class** | A single class, by authorized record (IS-12C) |
+| **Date** | Exactly E under SN-C. Never another date |
+| **Ordering** | E ≤ d ≤ T |
+| **Value** | Finite and strictly positive |
+| **Units** | `xbrli:shares`. Scale is verified separately (IS-13Cd); the scale attribute, presentation units and declared unit are never inferred from one another (D-1) |
+| **Precision** | Every declaration is kept with its provenance. A missing or malformed declaration is a visible `UNKNOWN` reason. No threshold applies |
+| **Split basis** | Compatibility in both directions between b and d, without rescaling (IS-13Ce) |
+| **Malformed evidence** | Recorded and blocking: IS-13Cb `UNKNOWN`. Never filtered silently |
+| **Missing evidence** | `UNKNOWN`, with a reason |
+| **Contradictory evidence** | Differing values → IS-13Cc `UNKNOWN`. Conflicting split or event evidence → `UNKNOWN`. A conflict is never resolved by recency, precision, document order or source rank |
+| **Events in (E, d]** | A known event → `FAIL`. Otherwise `PASS` only under an approved absence standard applied to eligible evidence |
+| **Potentially dilutive instruments** | At E: IS-11 (unchanged). New in (E, d]: IS-13Cf |
+| **Bridge** | C6 adjustment lines with explicit signs (§1) |
+| **Point in time** | `RESEARCH_AS_OF(T)` only (§3.5) |
 
 ### 3.4 What a count at the snapshot date does not solve
 
-| Limitation | Why it remains | How the contract handles it |
+| Limitation | Why it remains | Handling |
 |---|---|---|
-| **Stale share count** | The price on date d reflects claims at d, but `S_E^v` reflects claims at E (Appendix A, S6: 15.0000% on `S_E^v` against 14.6000% on the claims at d) | IS-13Cf refuses on any known change. Without an approved criterion, `UNKNOWN`. No roll-forward |
-| **Stale financing** | `NET_DEBT` is also at E. Financing in (E, d] that does not change the share count (borrowing, repayment, distributions, acquisitions paid in cash) changes the claims priced on date d | **Not solved by this RFC.** Share-count changes are refused through IS-13Cf. Other financing in (E, d] remains a known limitation of the snapshot approach and a `NET_DEBT`/bridge question (QD-7). The comparison must not be described as free of such bias |
-| **Dilution** | Instruments granted after E create claims at d that are absent from `S_E^v` | IS-13Cf refuses on known new instruments. Instruments at E are excluded by IS-11 |
-| **Split consistency** | A count at E can be on a different basis from the unadjusted price on date d (Appendix A, S5: 10.0000% on `S_E^v` against 15.0000%) | IS-13Ce. A known event → `FAIL`. Otherwise `UNKNOWN` until the criterion exists. A recorded factor is diagnostic only |
-| **Scale and tagging** | A tagged count can be mis-scaled (D-1) | IS-13Cd |
+| **Stale share count** | The price on date d reflects claims at d; `S_E^v` reflects claims at E (A.1, S6: 15.0000% against 14.6000%) | IS-13Cf refuses on any visible event. Without an approved absence standard, `UNKNOWN`. No roll-forward |
+| **Non-share financing in (E, d]** | `NET_DEBT` is at E. Borrowing whose proceeds are held as cash, or repayment from cash, changes debt and cash by equal amounts and **leaves `NET_DEBT` unchanged by itself**. What changes the claims priced at d is cash leaving the entity, or claims changing without an offsetting cash balance. Examples: distributions, acquisitions or other uses of cash (including debt-funded ones), and non-cash claims | **Unresolved owner tradeoff (QD-7).** This RFC adds no rule. The comparison must not be described as free of this bias |
+| **Dilution after E** | Instruments granted after E create claims at d that are absent from `S_E^v` | IS-13Cf |
+| **Split basis** | A count can be on a different basis from the unadjusted price, in either direction (A.1, S5; A.4) | IS-13Ce |
+| **Scale and tagging** | A tag can be mis-scaled (D-1) | IS-13Cd |
 | **Precision** | Declared precision limits what equality shows | Recorded, not thresholded |
 
-**IS-13Cf is deliberately strict.** It refuses every known event, however small. Accepting small events would need a change criterion, which is a tolerance. That is the brief's D-4, which remains undecided, and this RFC does not propose one.
+**IS-13Cf is deliberately strict.** Accepting small events would need a change criterion (brief D-4), which remains undecided.
 
-### 3.5 The two point-in-time semantics
+### 3.5 Point-in-time semantics
 
-**`RESEARCH_AS_OF(T)` governs every comparison input** (IS-15, unchanged):
-- **Visibility:** a count, a class record, split evidence or event evidence is used only if its conservative `publicly_available_at` (the latest plausible bound) is ≤ T.
-- **Dates:** the price date d must satisfy d ≤ T.
-- **Restatements:** a restated count public by T coexists with the original as a competing claim (Option D) and gives IS-13Cc `UNKNOWN`.
-- **Late evidence:** evidence that became public after T is never used, even if it concerns an event before d. An event effective on or before d but disclosed after T is unknowable at T, so IS-13Ce or IS-13Cf is `UNKNOWN`, never `PASS`.
-- **Backfill:** evidence backfilled after T but public before T is admissible.
+**The comparison is research-only.** IS-15 requires every comparison input to be read under `RESEARCH_AS_OF(T)`. This RFC keeps that requirement and redefines neither mode ([`data_model.md`](data_model.md) §2.1).
 
-**`OPERATIONAL_REPLAY_AS_OF(T)` reproduces what was recorded:**
-- it reproduces the share-element classification the system recorded by T, ranked by `recorded_at`;
-- backfill never changes a replayed classification, and stored outcomes are append-only;
-- the comparison's inputs are still *selected* under `RESEARCH_AS_OF`, as IS-15 requires. Replay reproduces the recorded selection; it does not re-select.
+**Under `RESEARCH_AS_OF(T)`:**
+- **Visibility:** an item is visible only if its conservative public availability (the latest plausible bound) is ≤ T.
+- **Ineligible evidence:** evidence that became public after T is ineligible. It cannot make a classification at T `PASS`, `FAIL` or `UNKNOWN`.
+- **Absence standard:** the standard applies only to eligible evidence. Where that evidence cannot meet an approved standard, the result is `UNKNOWN` for that reason.
+- **Backfill:** evidence public before T but recorded by this system after T is eligible, whenever the evaluation is run (A.4).
+- **Restatements:** a restated count public by T is a competing claim (IS-13Cc).
 
-**The two modes are never mixed** within one classification.
+**A later cutoff is a separate evaluation.** A research evaluation with a later cutoff T′ can see disclosures made in (T, T′] and may classify differently. That is a separate evaluation, stored append-only. It does not rewrite or invalidate the classification at T.
+
+**Retrieval is not replay.** Retrieving an immutable stored comparison returns exactly what was stored. `OPERATIONAL_REPLAY_AS_OF(T)` is a different query: it selects records by `recorded_at` ≤ T and system supersession. It would exclude evidence backfilled after T, and could therefore give a different classification from the research evaluation (A.4).
+
+**No replay-mode comparison is proposed.** Using `OPERATIONAL_REPLAY_AS_OF` for comparisons would need a separate, explicit proposal.
 
 ## 4. Source admissibility
 
-**The accepted observations authorize nothing beyond documentation.** The owner accepted the MCD, WMT and JNJ observations (D-1 to D-5) as narrow, cited documentation only. They do **not** authorize general rescaling, dimensional aggregation, concept substitution or normalization. They illustrate why the paths below are excluded or need their own proposals.
+**The accepted observations authorize nothing beyond documentation.** The owner accepted the MCD, WMT and JNJ observations (D-1 to D-5) as narrow, cited documentation only. They do **not** authorize general rescaling, dimensional aggregation, concept substitution or normalization.
 
-| Path | Description | Status under this RFC |
+| Path | Description | Status |
 |---|---|---|
-| **P-1** | Non-dimensional `us-gaap:CommonStockSharesOutstanding` at instant E, reported by the filer, in a 10-K, 10-K/A, 10-Q or 10-Q/A, public by T, with a declared unit and `decimals` | **The only admissible path** (IS-13Ca). **Acquiring it needs separate authorization.** Production does not ingest this concept (`market_data.py:263` ingests only the weighted-average diluted concept). The companyconcept API also carries no `decimals` ([`S0_DECISION_REQUEST.md`](S0_DECISION_REQUEST.md) §1.1), so P-1 through that API cannot pass IS-13Cb if QD-4 is approved as recommended. The study's XBRL instances did carry `decimals` |
-| **P-2** | Dimensional facts on any axis, for example WMT's count on `StatementEquityComponentsAxis=CommonStockMember` (D-3) | **Not admissible.** Needs a proposal resolving member semantics from the taxonomy and a no-aggregation rule |
-| **P-3** | Concept substitution: `us-gaap:SharesOutstanding` on a class axis (WMT narrative, D-4); `dei:EntityCommonStockSharesOutstanding` (the cover page, at another date); `CommonStockSharesIssued` minus `TreasuryStockCommonShares` (tagged in DOW, JNJ, MCD and MRK, Appendix A.2) | **Not admissible.** Each needs its own proposal. The cover-page count is also at another date (S0b-1) |
-| **P-4** | Rescaling: correcting a tag's scale, inferring scale from presentation units, applying a split factor | **Not admissible** (brief §8.1, item 6; D-1) |
-| **P-5** | A count derived from EPS | **Not admissible.** It shares its origin with the weighted average and bounds only that average (brief §4.4) |
-| **P-6** | Counts read from narrative text or by a model, including the pilot readings | **Not admissible.** The pilot readings are accepted only as documentation (D-1 to D-5) |
-| **P-7** | Rolling a count forward to d from repurchase, issuance or award disclosures | **Not admissible.** A roll-forward changes U6, P2 and IS-13 (brief §1.2) |
-| **P-8** | Authorized, source-grounded manual records: class (IS-12C), awards (IS-11), split and event evidence (IS-13Ce, IS-13Cf) | **Required for `PASS`, not authorized here.** Such records need authorization, as the approved RFC already states (accounting RFC §4) |
-
-**No normalization of any kind** is admissible under this RFC.
+| **P-1** | The §3.1 candidate path: non-dimensional `us-gaap:CommonStockSharesOutstanding` at instant E, in a 10-K, 10-K/A, 10-Q or 10-Q/A for which the issuer is a registrant, public by T. Validation (entity, value, unit, precision) follows admission | **The only candidate path.** **Acquiring it needs separate authorization.** Production does not ingest the concept (`market_data.py:263`). The companyconcept API carries no `decimals` ([`S0_DECISION_REQUEST.md`](S0_DECISION_REQUEST.md) §1.1), so its candidates would carry `PRECISION_MISSING` (IS-13Cb `UNKNOWN`, visible). The study's XBRL instances carried `decimals` and the context entity |
+| **P-2** | Dimensional facts on any axis (for example WMT, D-3) | **Not admissible** without a proposal resolving member semantics and a no-aggregation rule |
+| **P-3** | Concept substitution: `us-gaap:SharesOutstanding` on a class axis (D-4); `dei:EntityCommonStockSharesOutstanding` (another date); issued minus treasury (tagged in DOW, JNJ, MCD and MRK, A.2) | **Not admissible**; each needs its own proposal |
+| **P-4** | Rescaling: correcting a tag's scale, inferring scale from presentation, applying a split factor | **Not admissible** (brief §8.1, item 6; D-1) |
+| **P-5** | A count derived from EPS | **Not admissible** (brief §4.4) |
+| **P-6** | Counts read from narrative text or by a model, including the pilot readings | **Not admissible** |
+| **P-7** | Roll-forward to d | **Not admissible** (brief §1.2) |
+| **P-8** | Authorized, source-grounded manual records: class, awards at E, presentation basis b, split and event evidence, and the security mapping | **Required for `PASS`; not authorized here** (accounting RFC §4) |
 
 ## 5. Every authority change required
 
@@ -274,126 +348,140 @@ O-2 names every sub-condition that is not `PASS`. The approved IS-18a–IS-18f s
 
 | # | Text | Where | Current status | Proposed change |
 |---|---|---|---|---|
-| AM-1 | IS-13 | Accounting RFC line 173 | Approved (AC-2) | For **comparisons (O-1/O-2) only**, replace IS-13 with IS-13C (§3.1). IS-13 stays, unchanged, for P2's per-share return |
-| AM-2 | §10.4 | Accounting RFC line 675 | Approved by reference in IS-13 | Keep for the per-share return. For comparisons, the share element is resolved only by IS-11, IS-12C and IS-13C |
-| AM-3 | IS-12 | Accounting RFC line 172 | Approved | For comparisons only, read as IS-12C (single class). Its averaging-period split clause does not apply to comparisons, which IS-13Ce covers instead. Unchanged for the per-share return |
-| AM-4 | "Which outcome each condition governs" | Accounting RFC lines 200–202 | Approved | Comparison: IS-1 to IS-11, IS-12C, IS-13C and IS-14 to IS-16. Per-share return: IS-1 to IS-18, unchanged |
-| AM-5 | P2 "Share denominator" | Quality-first RFC lines 194–198 | Approved; v2.5 inactive | Add one cross-reference sentence: "An implied-vs-underwritten comparison does not use this proxy; its share-claim measure is the verified snapshot-date count under the comparison's IS-13C." The proxy's role in standalone valuation and in the per-share return is unchanged |
+| AM-1 | IS-13 | Accounting RFC line 173 | Approved (AC-2) | For **comparisons only**, replace with IS-13C (§3.1). Unchanged for the per-share return |
+| AM-2 | §10.4 | Accounting RFC line 675 | Approved by reference in IS-13 | Kept for the per-share return. For comparisons, the share element is resolved only by SN-C, IS-11, IS-12C and IS-13C |
+| AM-3 | IS-12 | Accounting RFC line 172 | Approved | For comparisons only, read as IS-12C. Unchanged for the per-share return |
+| AM-4 | "Which outcome each condition governs" | Accounting RFC lines 200–202 | Approved | Comparison: IS-1 to IS-11, IS-12C, IS-13C and IS-14 to IS-16, with the comparison snapshot SN-C and the ordering E ≤ d ≤ T. Per-share return: IS-1 to IS-18, unchanged |
+| AM-5 | P2 "Starting state" and "Share denominator" | Quality-first RFC lines 183–198 | Approved; v2.5 inactive | Add two cross-reference sentences: "An implied-vs-underwritten comparison anchors its snapshot without the weighted-average proxy (SN-C)" and "its share-claim measure is the verified snapshot-date count under the comparison's IS-13C". The standalone snapshot rule and the proxy's role in standalone valuation and in the per-share return are unchanged |
 
 **Unchanged by this RFC, with the consequence noted:**
 
 | Text | Where | Consequence |
 |---|---|---|
-| U6 | Quality-first RFC line 60 | No change. U6 permits the proxy for TTM snapshots and refuses on material unsuitability. It does not require comparisons to use it; IS-13 did. The standalone "materially unsuitable" test stays undefined, so Q2 stays open for standalone use |
-| K12 | Quality-first RFC line 465 | A proposal that was never accepted. Superseded for comparisons by this RFC if approved; unchanged for standalone use |
-| S0 §2.2 Q2 rules | [`S0_DECISION_REQUEST.md`](S0_DECISION_REQUEST.md) lines 147–158 | Still pending for standalone use and the per-share return. For comparisons, IS-13C makes the proxy-suitability rules unnecessary. Their "missing data → never suitable" and point-in-time principles carry into IS-13C |
-| Brief §8.1 principles | Q2 brief lines 606–619 | All preserved. **D-6** (reconcile timing drift and historical dilution in both scopes) still governs the proxy wherever it is used. Under B the comparison uses no proxy, so D-6 does not bear on its denominator (QD-9) |
-| C2 "Denominator: existing claims only" | Accounting RFC line 221 | Consistent: under IS-11, `S_E^v` is the existing claims at E |
-| AC-9 outcome rules | Accounting RFC §5.1, §21.3 | Unchanged. IS-13C's sub-conditions are named under the accounting reasons |
-| Identifiability pass-through | ENGINE_SPEC §81.6 | Unchanged |
-| ENGINE_SPEC §81.2 split factors | ENGINE_SPEC line 3663 | Still unimplemented (`CorporateActionType`, `identity.py:78`). IS-13Ce needs evidence, not factors, so the gap blocks no rule but leaves split evidence to manual records (P-8) |
-| Standalone reverse DCF code | `reverse_dcf.py` (`:386` metric id, `:503` formula) | Unchanged. It keeps the proxy |
-| `IMPLEMENTATION_PLAN.md`, `ENGINE_SPEC.md`, the quality-first RFC, `S0_DECISION_REQUEST.md` | — | Not edited. Incorporating any approved change is separate work |
+| U6 | Quality-first RFC line 60 | Unchanged. The standalone "materially unsuitable" test stays undefined, so Q2 stays open for standalone use |
+| Standalone S0b-2 snapshot rule | `reverse_dcf.py:123-126`; quality-first D13 | Unchanged |
+| K12 (never accepted) | Quality-first RFC line 465 | Superseded for comparisons if this RFC is approved; unchanged otherwise |
+| S0 §2.2 Q2 rules | [`S0_DECISION_REQUEST.md`](S0_DECISION_REQUEST.md) lines 147–158 | Pending for standalone use and the per-share return. Their "missing data → never suitable" and point-in-time principles carry into IS-13C |
+| Brief §8.1 principles | Q2 brief lines 606–619 | Preserved. D-6 governs the proxy wherever it is used, and does not bear on the comparison's denominator under B (QD-9) |
+| C2, C5, C6 | Accounting RFC lines 221–232 | Unchanged. §1 shows C6's signs explicitly |
+| IS-5, IS-9, IS-10, IS-11, IS-15 | Accounting RFC §4 | Unchanged. §3.1 relies on them |
+| AC-9 outcome rules; identifiability pass-through | Accounting RFC §5.1, §21.3; ENGINE_SPEC §81.6 | Unchanged |
+| ENGINE_SPEC §81.2 split factors | ENGINE_SPEC line 3663; `identity.py:78` | Still unimplemented. IS-13Ce needs evidence (P-8), not factors |
+| `data_model.md` §2.1 point-in-time modes | — | Not redefined |
+| `IMPLEMENTATION_PLAN.md`, `ENGINE_SPEC.md`, the quality-first RFC, `S0_DECISION_REQUEST.md` | — | Not edited |
 
 ## 6. Acceptance cases
 
-### 6.1 Hypothetical expected outcomes (synthetic; checked in Appendix A.3)
+### 6.1 Hypothetical expected outcomes (synthetic)
 
-Each row states the inputs that differ from H1. In every row, the other comparison conditions, R-1 and R-6 are assumed satisfied.
+**What A.3 checks.** A.3 checks only that the combination rule aggregates **supplied** sub-condition statuses as tabled. It does not verify that raw evidence earns those statuses.
+
+**What A.4 checks.** A.4 illustrates, on synthetic evidence, the predicates that would assign the statuses. It is not a proof that the rules are complete or correct.
+
+**Rows H1 to H12** are unchanged from Revision 1. In each row, the other comparison conditions, R-1 and R-6 are assumed satisfied.
 
 | # | Case | Inputs | IS-13C | Share element |
 |---|---|---|---|---|
-| H1 | Verified stable count | One admissible count at E, declared shares and `decimals`, scale verified, presentation basis established, approved no-event evidence through d, IS-11 and IS-12C `PASS` | `PASS` | Satisfied |
-| H2 | Missing count | No admissible count at E (only a cover-page count at a later date, or none) | `UNKNOWN` (Ca) | O-2. The proxy is not used and the other-date count is not substituted |
-| H3 | Competing counts | Two admissible claims at E differ (for example an original and a later restated comparative, both public by T) | `UNKNOWN` (Cc, conflict detail) | O-2. No latest-filed-wins |
-| H4 | Split | A 2-for-1 split effective in (E, d], with a factor recorded | `FAIL` (Ce) | O-2. No rescaling |
-| H5 | Intervening buyback | A known buyback in (E, d] | `FAIL` (Cf) | O-2. No roll-forward and no size assessment |
-| H6 | Intervening issuance | A known issuance in (E, d] | `FAIL` (Cf) | O-2 |
+| H1 | Verified stable count | One bound, valid count at E; scale verified; b established; compatibility and no-event established under an approved standard; IS-11 and IS-12C `PASS` | `PASS` | Satisfied |
+| H2 | Missing count | No bound candidate at E | `UNKNOWN` (Ca) | O-2. The proxy is not used and no other-date count is substituted |
+| H3 | Competing counts | Two valid bound counts at E differ | `UNKNOWN` (Cc) | O-2. No latest-filed-wins |
+| H4 | Split, count older than price | A 2-for-1 split effective in (E, d]; the count presented as of E (b = E) | `FAIL` (Ce) | O-2. No rescaling |
+| H5 | Intervening buyback | Visible at T, effective in (E, d] | `FAIL` (Cf) | O-2 |
+| H6 | Intervening issuance | Visible at T, effective in (E, d] | `FAIL` (Cf) | O-2 |
 | H7 | Unresolved class | No class record | `PASS` | O-2 (IS-12C `UNKNOWN`) |
 | H8 | Unresolved awards | No award record at E | `PASS` | O-2 (IS-11 `UNKNOWN`) |
-| H9 | Scale contradiction | The approved method establishes a contradiction | `FAIL` (Cd) | O-2 |
-| H10 | Undeclared precision | The count's `decimals` is not declared | `UNKNOWN` (Cb) | O-2, under QD-4 as recommended |
+| H9 | Scale contradiction | The approved method establishes one | `FAIL` (Cd) | O-2 |
+| H10 | Missing precision | A bound candidate has no `decimals` | `UNKNOWN` (Cb, `PRECISION_MISSING` visible) | O-2 |
 | H11 | Simultaneous | H4 and H7 together | `FAIL` (Ce) | O-2, naming both |
-| H12 | Current state | The count exists, but no scale method, no (E, d] criterion, and no class or award records | `UNKNOWN` (Cd, Ce, Cf) | O-2, naming all five |
+| H12 | Current state | No scale method, no absence standard, no class or award records | `UNKNOWN` (Cd, Ce, Cf) | O-2, naming all five |
 
-**Two variants, not separately scripted:**
-- **H4b:** the count is presented retroactively on the post-split basis, and approved no-event evidence covers the period from the presentation basis to d. IS-13Ce is `PASS`.
-- **H13:** an event took effect on or before d but was disclosed after T. IS-13Cf is `UNKNOWN`, never `PASS`.
+**Further cases, illustrated in A.4.** Statuses are on synthetic evidence. Where a "standard met" appears, it assumes an approved absence standard, and no such standard exists.
+- **Count newer than price:** a later filing, public by T, presents the count at E on the post-split basis of a split that took effect after d (E < d < split ≤ b). Revision 1's rule passes vacuously. Revision 2 gives `FAIL` (Ce).
+- **Late-public event:** an event effective in (E, d] but public after T is invisible at T. The result is `PASS` if eligible evidence meets a standard, and `UNKNOWN` (`ABSENCE_STANDARD_NOT_MET`) otherwise. A later cutoff gives `FAIL` as a separate evaluation.
+- **Late-recorded backfill:** public before T, recorded after T. Visible under `RESEARCH_AS_OF(T)`, so `FAIL`. Shown not visible under `OPERATIONAL_REPLAY_AS_OF(T)`, for illustration only.
+- **Invalid counts:** zero, negative, NaN, infinite or non-numeric values give IS-13Cb `UNKNOWN`, with the defect visible.
+- **Entity mismatch:** an unbound candidate is recorded. IS-13Ca is `UNKNOWN` if it is the only candidate.
+- **Equal values, different precision declarations:** both are kept with provenance, the result is identical in both orders, and Cc is `PASS`.
+- **No proxy:** the comparison snapshot and count are established; the unchanged standalone rule is incoherent.
+- **A C6 adjustment of −50:** the implied EV rises from 1,500 to 1,550, and the implied margin from 15.0000% to 15.5000%.
 
 ### 6.2 Observed study results (descriptive; not expected outcomes)
 
-This applies the proposed contract to what the completed study observed. It is not a result of any run.
+This applies the proposed contract to what the completed study observed, at its cutoffs. It is not a result of any run.
 
 | Observed | Source | What the contract would record from this evidence |
 |---|---|---|
-| MCD: no non-dimensional count at E. Issued and common treasury counts are tagged. The weighted averages are tagged unscaled (D-1) | Stage 1 §3, §5; D-1 | IS-13Ca `UNKNOWN`. The issued − treasury derivation is not admissible (P-3) |
-| WMT: the count at E exists only on the equity-component axis (D-3). The narrative 8.0 billion is tagged on a class axis under another concept (D-4) | Stage 1 §3; D-3, D-4 | IS-13Ca `UNKNOWN`. P-2 and P-3 are not admissible |
-| JNJ: no non-dimensional count at E. The increment concept carries the gross row (D-5) | Stage 1 §3; D-5 | IS-13Ca `UNKNOWN`. D-5 bears on Alternative A's reconciliation, not on B's count |
-| DOW, MRK: no non-dimensional count at E | Stage 1 §3 | IS-13Ca `UNKNOWN` |
-| AAPL, AMGN, HD, HON, JPM, SMG, TRV, UNH: a non-dimensional count at E, `decimals` declared, no competing value at the study's cutoffs | Appendix A.2 | IS-13Ca to IS-13Cc could be `PASS` on instance-document evidence. IS-13Cd to IS-13Cf, IS-11 and IS-12C stay `UNKNOWN`: no approved method, criterion or records exist |
+| MCD, DOW, JNJ, MRK: no entity-level count at E in the collected filings | Stage 1 §3; A.2 | IS-13Ca `UNKNOWN`. Issued minus treasury is not a candidate (P-3) |
+| WMT: the count at E is only dimensional (D-3); the narrative count is on a class axis under another concept (D-4) | D-3, D-4 | IS-13Ca `UNKNOWN` (P-2, P-3) |
+| AAPL, AMGN, HD, HON, JPM, SMG, TRV, UNH: an entity-level count at E (non-dimensional, context entity matching the CIK under the study's rule), `decimals` declared, no competing value | A.2; `study.py` entity rule | IS-13Ca to IS-13Cc could be `PASS` on instance evidence, if the security mapping is established. IS-13Cd to IS-13Cf, IS-11 and IS-12C stay `UNKNOWN` |
 
-**The consequence:** on the completed evidence, **none of the 13** would satisfy the share element. That matches the current state (H12) and the already-blocked status of real comparisons.
+**On the collected evidence, none of the 13 would satisfy the share element.** That matches H12 and the already-blocked status of real comparisons.
 
 ## 7. Coverage cost
 
 **Now:** zero comparisons under either alternative. Real comparisons are already blocked by IS-1 to IS-8, IS-10 to IS-12, IS-16 and R-1 (accounting RFC §21.3).
 
-**The structural ceiling in the DEVELOPMENT set.** Descriptive, not an estimate for any population:
-- **5 of 13** have no admissible count at E, so B refuses them regardless of any later record or criterion.
-- **8 of 13** have a candidate count on P-1 via instance documents.
-- **IS-11 would likely exclude many of these issuers.** The diluted-minus-basic difference was non-zero in 12 of the 13 (Appendix A.2). That is consistent with dilutive instruments existing during the averaging period, but it does not establish IS-11's status at E, which was not measured.
+**In the DEVELOPMENT set, at the study's cutoffs:**
+- 5 of 13 had no candidate count at E in the collected evidence;
+- 8 of 13 had one.
+
+This is descriptive, not an estimate for any population. Later admissible evidence could change it.
 
 **After approval:** coverage stays zero until all of the following exist:
-1. P-1 data acquisition with declared precision;
-2. a scale method (QD-5) and its extraction rules;
-3. an evidentiary criterion for (E, d] (QD-6);
-4. authorized records for class, awards and events (P-8).
+1. P-1 acquisition with declared precision;
+2. the QD-5 scale method and its extraction rules;
+3. the QD-6 absence standard;
+4. the P-8 records.
 
-**Relative cost.** Under the same treatment of (E, d], B's coverage is never below A's (§2.3).
+**Relative cost:** see the conditional statement in §2.3.
 
 ## 8. Owner decision
 
-### 8.1 Methodology decisions requested now
+### 8.1 Methodology decisions requested
 
 | # | Decision | Recommendation |
 |---|---|---|
-| **QD-1** | Direction: Alternative B for comparisons; Alternative A rejected for comparison scope | Approve |
-| **QD-2** | The contract: IS-12C and IS-13C (IS-13Ca to IS-13Cf), the combination rule, no fallback to the proxy, and amendments AM-1 to AM-4 | Approve |
-| **QD-3** | Comparison-only scope: AM-5's cross-reference; the standalone reverse DCF, U6 and P2's per-share return (with its initial share basis) unchanged; the two implied values labelled and never merged | Approve |
-| **QD-4** | Precision: an undeclared `decimals` makes IS-13Cb `UNKNOWN` | Approve. Conflicts and scale checks depend on precision. The consequence: P-1 needs an acquisition path that carries `decimals` |
-| **QD-5** | Scale method: the presentation-consistency check, `SV-A` (below) | Approve in principle, with its extraction rules as a separate proposal. Until then, IS-13Cd is `UNKNOWN`. Reject `SV-B` |
-| **QD-6** | Evidentiary criterion for "no event" through d (IS-13Ce, IS-13Cf) | **Leave unapproved** (as brief D-8). Known events still `FAIL`. The cost: no comparison can pass until a criterion is approved separately |
-| **QD-7** | Financing in (E, d] that does not change the share count | Record as a stated limitation. No refusal rule here; a separate `NET_DEBT`/bridge proposal if wanted |
-| **QD-8** | Source admissibility (§4): P-1 only; P-2 to P-7 excluded pending their own proposals; P-8 required but not authorized | Approve |
-| **QD-9** | D-6 continues to govern the proxy wherever it is used, and does not bear on the comparison's denominator under B | Confirm |
+| **QD-1** | Direction: Alternative B for comparisons, as the direction to adopt. Alternative A rejected for comparison scope | Approve the direction |
+| **QD-2** | The contract: ordering E ≤ d ≤ T; SN-C; the K(E, T) candidate set and validation; IS-12C; IS-13Ca–IS-13Cf, including bidirectional split compatibility; the combination rule; no fallback; AM-1 to AM-4 | Approve |
+| **QD-3** | Comparison-only scope: AM-5. The standalone snapshot and proxy, U6, and P2's per-share return are unchanged. The two implied values are labelled and never merged | Approve |
+| **QD-4** | Precision: missing or malformed `decimals` makes IS-13Cb `UNKNOWN`, with the reason visible. Differing declarations on equal values are kept, not resolved | Approve. Consequence: P-1 needs an acquisition path that carries `decimals` |
+| **QD-5** | Scale method: presentation consistency, `SV-A` | Approve in principle, with extraction rules as a separate proposal. Until then, IS-13Cd is `UNKNOWN`. Reject `SV-B` |
+| **QD-6** | The absence-of-event standard for IS-13Ce and IS-13Cf, applied to eligible evidence only | **Leave unapproved.** Visible events still `FAIL`, and everything else is `UNKNOWN` (`ABSENCE_STANDARD_NOT_MET`). No comparison can pass until a standard is approved separately |
+| **QD-7** | Non-share financing in (E, d], where cash leaves the entity or claims change without an offsetting cash balance | **An unresolved owner tradeoff; no recommendation.** The options are below |
+| **QD-8** | Source admissibility (§4): P-1 is the only candidate path; P-2 to P-7 are excluded pending their own proposals; P-8 is required but not authorized | Approve |
+| **QD-9** | D-6 governs the proxy wherever it is used, and does not bear on the comparison's denominator | Confirm |
 
 **The two scale methods in QD-5:**
-- **`SV-A`, presentation consistency.** The count's inline `scale` attribute agrees with the stated presentation unit of the statement in which it is displayed, and displayed value × 10^scale equals the tagged value.
-  - It is deterministic and has no tolerance.
-  - It verifies consistency of declaration, not truth.
-  - It needs inline documents and presentation-unit extraction.
-  - MCD's weighted averages illustrate the kind of contradiction it would detect (D-1).
+- **`SV-A`, presentation consistency.** The count's inline `scale` attribute agrees with the stated presentation unit of the statement in which it is displayed, and displayed value × 10^scale equals the tagged value. It is deterministic, has no tolerance, and verifies declarations, not truth.
 - **`SV-B`, a magnitude bound** against other share quantities in the same filing. Its bound would be a judgment, which this RFC does not propose.
+
+**The QD-7 options:**
+
+| Option | What it does | Cost |
+|---|---|---|
+| (a) | Leave it as a stated limitation | Keeps coverage, but the comparison can carry bias from such events |
+| (b) | Add a refusal for visible events of defined kinds | Needs event definitions and the QD-6 standard, and reduces coverage further |
+| (c) | Roll `NET_DEBT` forward | Not admissible without its own proposal |
 
 ### 8.2 Separate, later, each needing its own authorization
 
-- **Data acquisition:** P-1 with declared precision, from instance documents or an equivalent; the inline documents for `SV-A`; event and split evidence.
-- **Authorized manual records (P-8):** class, awards at E, and events in (E, d].
-- **Criteria:** the QD-6 criterion and the `SV-A` extraction rules.
-- **Schema (D17):** persisted IS-13C sub-condition statuses and the `S_E^v` record.
+- **Data acquisition:** P-1 with declared precision and context entity; the inline documents for `SV-A`; split and event evidence.
+- **P-8 records:** class, awards at E, presentation basis, events, and the security mapping.
+- **Criteria:** the QD-6 standard and the `SV-A` extraction rules.
+- **Schema (D17).**
 - **Implementation and activation.**
 - **Incorporation** of approved amendments into the quality-first RFC, `S0_DECISION_REQUEST.md` and `ENGINE_SPEC.md`.
-- **Any standalone Q2 policy** (U6 "materially unsuitable", brief D-3), any proposal on the per-share return's share basis, and any proposal for P-2 to P-7.
+- **Any standalone Q2 policy,** any per-share-return or standalone-snapshot alignment, and any proposal for P-2 to P-7 or for a replay-mode comparison.
 
 ### 8.3 The smallest coherent implementation slice after approval (not begun)
 
-**What it would be.** A pure, deterministic IS-13C evaluator:
-- **Input:** an in-memory typed record of candidate count claims (concept, dimensions, instant, unit, `decimals`, value token, accession, availability), plus optional authorized class, award and event records.
-- **Output:** IS-12C and IS-13Ca–IS-13Cf statuses, and the O-2 reasons.
-- **Tests:** synthetic cases covering §6.1.
+**What it would be.** A pure, deterministic evaluator of SN-C, IS-12C and IS-13Ca–IS-13Cf:
+- **Input:** in-memory typed records of candidate facts, events with effective, public and recorded dates, presentation bases, and optional authorized records.
+- **Output:** the statuses and reasons.
+- **Tests:** synthetic tests covering §6.1 and the A.4 cases.
 
 **What it would not include:**
-- no ingestion, persistence or schema change;
+- no ingestion, persistence or schema;
 - no wiring into `ExpectationsGap` or into any comparison;
 - shadow use only.
 
@@ -403,10 +491,10 @@ This applies the proposed contract to what the completed study observed. It is n
 
 ### 8.4 What approving this RFC would mean, and would not
 
-**It would mean:** comparisons stop depending on the weighted-average proxy. They have a defined share element that refuses rather than approximates.
+**It would mean:** comparisons stop depending on the weighted-average proxy, even to anchor their snapshot. They gain a defined share element that refuses rather than approximates.
 
 **It would not authorize:**
-- any change to the standalone reverse DCF, U6's standalone test, P2's per-share return or TTM;
+- any change to the standalone reverse DCF or its snapshot, U6's standalone test, P2's per-share return or TTM;
 - any tolerance, threshold, normalization, rescaling, roll-forward, dimensional aggregation or concept substitution;
 - any data acquisition, record, schema, implementation, activation or merge;
 - resolution of any of the 153 Stage 1 review items or of PILOT-POST-1;
@@ -420,8 +508,10 @@ This applies the proposed contract to what the completed study observed. It is n
 
 **Run from the repository root:** `python3 -I <script>`.
 - It reads only committed files: `diagnostics/q2_share_count_study/corrected/arm_a_measurements.json`.
-- A.1 uses the brief's synthetic engine formula and parameters (brief Appendix A: g = g_T = 0, N = 5, r = 10%, R_0 = 1,000).
-- A.3 asserts the §6.1 table.
+- **A.1 to A.3** are unchanged from Revision 1, and their output is reproduced unchanged.
+  - A.1 uses the brief's synthetic engine formula (g = g_T = 0, N = 5, r = 10%, R_0 = 1,000) in the zero-adjustment special case.
+  - A.3 checks aggregation of supplied statuses only.
+- **A.4**, added in Revision 2, illustrates the evidence and temporal predicates on synthetic data. It is a diagnostic sketch, not production implementation and not a proof of completeness or correctness.
 
 ```python
 # Appendix A of the Q2 share-denominator RFC. Synthetic arithmetic plus counts read from committed study artifacts.
@@ -514,9 +604,188 @@ for name, sub, is11, is12c, expected in cases:
     assert got == expected, (name, got, expected)
     print(f"{name:50s} {is13c(sub):7s} | {got[0]:9s} {sorted(got[1].items())}")
 print("all acceptance-case expectations hold")
+
+# A.4 Illustrative evidence and temporal predicates (Revision 2). Synthetic data only. This is a diagnostic
+# sketch of the proposed rules, not production code and not a proof that the rules are complete or correct.
+import re
+from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
+
+CONCEPT = "us-gaap:CommonStockSharesOutstanding"
+ISSUER = "0000000001"
+
+@dataclass(frozen=True)
+class Fact:                 # one candidate claim; dates are ISO strings, compared lexically
+    accession: str
+    registrants: tuple      # CIKs of the filing's registrants
+    context_cik: str        # the context's entity identifier (SEC CIK scheme)
+    concept: str
+    instant: str
+    dims: tuple
+    unit: str
+    value: str
+    decimals: object        # None = absent
+    public_at: str          # conservative latest public-availability bound
+    recorded_at: str
+
+@dataclass(frozen=True)
+class Event:
+    kind: str               # "SPLIT" (basis-changing) or "BUYBACK"/"ISSUANCE"/"GRANT" (claims-changing)
+    effective: str
+    public_at: str
+    recorded_at: str
+
+def research_visible(items, T):         # RESEARCH_AS_OF(T): public availability only
+    return [x for x in items if x.public_at <= T]
+
+def replay_visible(items, T):           # OPERATIONAL_REPLAY_AS_OF(T): recorded time only (not used by the comparison)
+    return [x for x in items if x.recorded_at <= T]
+
+def candidate_set(facts, E, T):         # step 1: every eligible fact of the concept at E, before any validation
+    return [f for f in research_visible(facts, T)
+            if f.concept == CONCEPT and f.instant == E and not f.dims and ISSUER in f.registrants]
+
+def validation_reasons(f):              # step 2: every defect is recorded; nothing is silently dropped
+    r = []
+    if f.context_cik != ISSUER:
+        r.append("ENTITY_NOT_BOUND")
+    if f.unit != "shares":
+        r.append("UNIT_NOT_SHARES")
+    try:
+        v = Decimal(f.value)
+        if not v.is_finite() or v <= 0:
+            r.append("VALUE_NOT_FINITE_POSITIVE")
+    except InvalidOperation:
+        r.append("VALUE_MALFORMED")
+    if f.decimals is None:
+        r.append("PRECISION_MISSING")
+    elif not (f.decimals == "INF" or re.fullmatch(r"-?[0-9]+", str(f.decimals))):
+        r.append("PRECISION_MALFORMED")
+    return r
+
+def count_conditions(facts, E, T):
+    checked = [(f, validation_reasons(f)) for f in candidate_set(facts, E, T)]
+    unbound = sorted(f.accession for f, r in checked if "ENTITY_NOT_BOUND" in r)
+    bound = [(f, r) for f, r in checked if "ENTITY_NOT_BOUND" not in r]
+    defects = {f.accession: r for f, r in bound if r}
+    valid = [f for f, r in bound if not r]
+    ca = "PASS" if bound else "UNKNOWN"
+    cb = "PASS" if bound and not defects else "UNKNOWN"
+    cc = "PASS" if cb == "PASS" and len({Decimal(f.value) for f in valid}) == 1 else "UNKNOWN"
+    return {"IS-13Ca": ca, "IS-13Cb": cb, "IS-13Cc": cc, "defects": defects, "unbound_recorded": unbound,
+            "precision_declarations": sorted((str(f.decimals), f.accession) for f in valid)}
+
+def basis_compatible(b, d, events, T, standard_met):     # Revision 2 IS-13Ce, part (ii)
+    lo, hi = sorted((b, d))
+    known = [e for e in research_visible(events, T) if e.kind == "SPLIT" and lo < e.effective <= hi]
+    if known:
+        return "FAIL"
+    if lo == hi:
+        return "PASS"
+    return "PASS" if standard_met else "UNKNOWN"
+
+def basis_rule_revision1(b, d, events, T, standard_met):  # Revision 1 wording: only (b, d] was examined
+    if b >= d:
+        return "PASS"                                     # empty interval passes vacuously: the defect
+    known = [e for e in research_visible(events, T) if e.kind == "SPLIT" and b < e.effective <= d]
+    return "FAIL" if known else ("PASS" if standard_met else "UNKNOWN")
+
+def no_intervening_change(E, d, events, T, standard_met, visible=research_visible):  # IS-13Cf
+    known = [e for e in visible(events, T) if e.kind != "SPLIT" and E < e.effective <= d]
+    return "FAIL" if known else ("PASS" if standard_met else "UNKNOWN")
+
+def ordering_ok(E, d, T):
+    return E <= d <= T
+
+def comparison_anchor(revenue_ends, net_debt_instants, T):   # proposed comparison snapshot: no proxy involved
+    visible = [e for e, pub in revenue_ends if pub <= T]
+    if not visible:
+        return None
+    E = max(visible)
+    return E if any(i == E and pub <= T for i, pub in net_debt_instants) else None
+
+def standalone_anchor(revenue_ends, share_ends, T):          # unchanged standalone rule, simplified: proxy required at E
+    ends = [e for e, pub in revenue_ends + share_ends if pub <= T]
+    if not ends:
+        return None, "INSUFFICIENT"
+    E = max(ends)
+    has_shares = any(e == E and pub <= T for e, pub in share_ends)
+    return E, ("COHERENT" if has_shares else "INCOHERENT_SNAPSHOT")
+
+def implied_ev(P, S, net_debt, adjustments):   # C6: equity = EV - NET_DEBT + sum(a), so EV = P*S + NET_DEBT - sum(a)
+    return P * S + net_debt - sum(adjustments)
+
+E, d, T = "2025-12-31", "2026-02-15", "2026-04-15"
+good = Fact("acc-10K", (ISSUER,), ISSUER, CONCEPT, E, (), "shares", "100000000", "-6", "2026-02-10", "2026-02-10")
+checks = []
+
+def check(name, got, expected):
+    assert got == expected, (name, got, expected)
+    checks.append(name)
+    print(f"{name:66s} {got}")
+
+print("\nA.4 illustrative predicate checks")
+check("ordering E <= d <= T", ordering_ok(E, d, T), True)
+check("ordering rejects d after T", ordering_ok(E, "2026-05-01", T), False)
+check("valid count: Ca, Cb, Cc", tuple(count_conditions([good], E, T)[k] for k in ("IS-13Ca", "IS-13Cb", "IS-13Cc")),
+      ("PASS", "PASS", "PASS"))
+for label, bad in [("zero", "0"), ("negative", "-5"), ("NaN", "NaN"), ("infinite", "Infinity"), ("non-numeric", "1e6x")]:
+    f = Fact("acc-bad", (ISSUER,), ISSUER, CONCEPT, E, (), "shares", bad, "-6", "2026-02-10", "2026-02-10")
+    res = count_conditions([good, f], E, T)
+    check(f"invalid value ({label}) stays visible and blocks Cb", (res["IS-13Cb"], res["defects"]["acc-bad"]),
+          ("UNKNOWN", ["VALUE_MALFORMED"] if label == "non-numeric" else ["VALUE_NOT_FINITE_POSITIVE"]))
+sub = Fact("acc-combined", (ISSUER, "0000000002"), "0000000002", CONCEPT, E, (), "shares", "5000", "0", "2026-02-10", "2026-02-10")
+res = count_conditions([sub], E, T)
+check("entity mismatch: recorded, not bound, Ca UNKNOWN", (res["IS-13Ca"], res["unbound_recorded"]), ("UNKNOWN", ["acc-combined"]))
+res = count_conditions([good, sub], E, T)
+check("entity mismatch beside a bound count: recorded, Ca PASS", (res["IS-13Ca"], res["unbound_recorded"]), ("PASS", ["acc-combined"]))
+nod = Fact("acc-nodec", (ISSUER,), ISSUER, CONCEPT, E, (), "shares", "100000000", None, "2026-02-10", "2026-02-10")
+res = count_conditions([good, nod], E, T)
+check("missing precision visible as a reason", (res["IS-13Cb"], res["defects"]), ("UNKNOWN", {"acc-nodec": ["PRECISION_MISSING"]}))
+q10 = Fact("acc-10Q", (ISSUER,), ISSUER, CONCEPT, E, (), "shares", "100000000.0", "-3", "2026-04-30", "2026-04-30")
+T2 = "2026-05-15"
+a, b_ = count_conditions([good, q10], E, T2), count_conditions([q10, good], E, T2)
+check("equal values, different precision: both kept, order 1", (a["IS-13Cc"], a["precision_declarations"]),
+      ("PASS", [("-3", "acc-10Q"), ("-6", "acc-10K")]))
+check("equal values, different precision: same result in order 2", b_ == a, True)
+q10x = Fact("acc-10Qx", (ISSUER,), ISSUER, CONCEPT, E, (), "shares", "100400000", "-3", "2026-04-30", "2026-04-30")
+check("differing values: Cc UNKNOWN (conflict)", count_conditions([good, q10x], E, T2)["IS-13Cc"], "UNKNOWN")
+check("a later filing invisible at T does not enter the candidate set", count_conditions([good, q10x], E, T)["IS-13Cc"], "PASS")
+
+split_after_d = Event("SPLIT", "2026-03-01", "2026-02-20", "2026-02-20")
+b_post = "2026-03-01"           # a later filing, public by T, presents the count at E on the post-split basis
+check("retroactive post-split count vs earlier unadjusted price: Revision 1 rule", basis_rule_revision1(b_post, d, [split_after_d], T, True), "PASS")
+check("retroactive post-split count vs earlier unadjusted price: Revision 2 rule", basis_compatible(b_post, d, [split_after_d], T, True), "FAIL")
+split_before_d = Event("SPLIT", "2026-01-20", "2026-01-05", "2026-01-05")
+check("pre-split count at E vs post-split price at d", basis_compatible(E, d, [split_before_d], T, True), "FAIL")
+check("count basis equals price date: compatible without any standard", basis_compatible(d, d, [], T, False), "PASS")
+check("no visible event, no approved standard: UNKNOWN for that reason", basis_compatible(E, d, [], T, False), "UNKNOWN")
+
+late_public = Event("BUYBACK", "2026-02-01", "2026-05-01", "2026-05-01")      # disclosed after T
+check("late-public event: invisible at T; with an approved standard met", no_intervening_change(E, d, [late_public], T, True), "PASS")
+check("late-public event: invisible at T; no approved standard", no_intervening_change(E, d, [late_public], T, False), "UNKNOWN")
+check("late-public event: a later research cutoff sees it", no_intervening_change(E, d, [late_public], "2026-06-01", True), "FAIL")
+backfill = Event("BUYBACK", "2026-02-01", "2026-03-01", "2026-09-01")         # public before T, recorded after T
+check("late-recorded backfill: RESEARCH_AS_OF(T) sees it", no_intervening_change(E, d, [backfill], T, True), "FAIL")
+check("late-recorded backfill: OPERATIONAL_REPLAY_AS_OF(T) would not (illustration only)",
+      no_intervening_change(E, d, [backfill], T, True, visible=replay_visible), "PASS")
+
+rev = [(E, "2026-02-10")]
+nd = [(E, "2026-02-10")]
+check("comparison snapshot with no weighted-average proxy: E established", comparison_anchor(rev, nd, T), E)
+check("unchanged standalone rule with no proxy: incoherent", standalone_anchor(rev, [], T), (E, "INCOHERENT_SNAPSHOT"))
+check("valid comparison count with no proxy anywhere", count_conditions([good], E, T)["IS-13Cc"], "PASS")
+
+ev0, ev1 = implied_ev(10.0, 100.0, 500.0, []), implied_ev(10.0, 100.0, 500.0, [-50.0])
+check("C6 zero-adjustment special case: EV", ev0, 1500.0)
+check("C6 adjustment of -50 (lowers equity value): EV", ev1, 1550.0)
+# m_star subtracts its third argument from EV, so the C6 case passes NET_DEBT - sum(a) = 500 - (-50) = 550.
+check("implied margins (zero vs -50 adjustment)", (f"{m_star(10.0, 100.0, 500.0):.4%}", f"{m_star(10.0, 100.0, 500.0 - (-50.0)):.4%}"),
+      ("15.0000%", "15.5000%"))
+print(f"{len(checks)} illustrative checks hold")
 ```
 
-### A.1–A.3 Output
+### A.1–A.4 Output
 
 ```text
 A.1 implied margin m*: proxy | verified count at E | true claims at d
@@ -552,28 +821,62 @@ H10 precision not declared                         UNKNOWN | O-2       [('IS-13C
 H11 split known and class missing together         FAIL    | O-2       [('IS-12C', 'UNKNOWN'), ('IS-13Ce', 'FAIL')]
 H12 no criterion for (E, d] yet (current state)    UNKNOWN | O-2       [('IS-11', 'UNKNOWN'), ('IS-12C', 'UNKNOWN'), ('IS-13Cd', 'UNKNOWN'), ('IS-13Ce', 'UNKNOWN'), ('IS-13Cf', 'UNKNOWN')]
 all acceptance-case expectations hold
+
+A.4 illustrative predicate checks
+ordering E <= d <= T                                               True
+ordering rejects d after T                                         False
+valid count: Ca, Cb, Cc                                            ('PASS', 'PASS', 'PASS')
+invalid value (zero) stays visible and blocks Cb                   ('UNKNOWN', ['VALUE_NOT_FINITE_POSITIVE'])
+invalid value (negative) stays visible and blocks Cb               ('UNKNOWN', ['VALUE_NOT_FINITE_POSITIVE'])
+invalid value (NaN) stays visible and blocks Cb                    ('UNKNOWN', ['VALUE_NOT_FINITE_POSITIVE'])
+invalid value (infinite) stays visible and blocks Cb               ('UNKNOWN', ['VALUE_NOT_FINITE_POSITIVE'])
+invalid value (non-numeric) stays visible and blocks Cb            ('UNKNOWN', ['VALUE_MALFORMED'])
+entity mismatch: recorded, not bound, Ca UNKNOWN                   ('UNKNOWN', ['acc-combined'])
+entity mismatch beside a bound count: recorded, Ca PASS            ('PASS', ['acc-combined'])
+missing precision visible as a reason                              ('UNKNOWN', {'acc-nodec': ['PRECISION_MISSING']})
+equal values, different precision: both kept, order 1              ('PASS', [('-3', 'acc-10Q'), ('-6', 'acc-10K')])
+equal values, different precision: same result in order 2          True
+differing values: Cc UNKNOWN (conflict)                            UNKNOWN
+a later filing invisible at T does not enter the candidate set     PASS
+retroactive post-split count vs earlier unadjusted price: Revision 1 rule PASS
+retroactive post-split count vs earlier unadjusted price: Revision 2 rule FAIL
+pre-split count at E vs post-split price at d                      FAIL
+count basis equals price date: compatible without any standard     PASS
+no visible event, no approved standard: UNKNOWN for that reason    UNKNOWN
+late-public event: invisible at T; with an approved standard met   PASS
+late-public event: invisible at T; no approved standard            UNKNOWN
+late-public event: a later research cutoff sees it                 FAIL
+late-recorded backfill: RESEARCH_AS_OF(T) sees it                  FAIL
+late-recorded backfill: OPERATIONAL_REPLAY_AS_OF(T) would not (illustration only) PASS
+comparison snapshot with no weighted-average proxy: E established  2025-12-31
+unchanged standalone rule with no proxy: incoherent                ('2025-12-31', 'INCOHERENT_SNAPSHOT')
+valid comparison count with no proxy anywhere                      PASS
+C6 zero-adjustment special case: EV                                1500.0
+C6 adjustment of -50 (lowers equity value): EV                     1550.0
+implied margins (zero vs -50 adjustment)                           ('15.0000%', '15.5000%')
+31 illustrative checks hold
 ```
 
-### What A.1 shows (synthetic)
+### What A.1 shows (synthetic; unchanged, zero adjustments)
 
 | Case | What happens | Covered by |
 |---|---|---|
-| **S2–S4: errors inside the averaging period** | A late buyback, a late issuance, or options that expire before E make the proxy wrong: 16.8333%, 13.1667% and 15.3000% against 15.0000%. The verified count at E removes the error | Under IS-11, the count at E is all claims at E |
-| **S5: a split after E** | The count at E does **not** remove the error: 10.0000% against 15.0000% | IS-13Ce |
-| **S6: a buyback after E at a price other than the price on date d** | The count at E does **not** remove the error: 15.0000% against 14.6000% | IS-13Cf |
+| **S2–S4: errors inside the averaging period** | A late buyback, a late issuance, or options that expire before E make the proxy wrong: 16.8333%, 13.1667% and 15.3000% against 15.0000%. The count at E is correct when IS-11, IS-12C and the bridge conditions hold | §3.1 |
+| **S5: a split after E** | The count at E does not remove the error: 10.0000% against 15.0000% | IS-13Ce |
+| **S6: a buyback after E at a price other than the price on date d** | The count at E does not remove the error: 15.0000% against 14.6000% | IS-13Cf |
 
 ## Appendix B: §65 Method Change RFC fields
 
 | Field | Where |
 |---|---|
 | Problem | §1 |
-| Evidence | §2.4, §6.2, Appendix A.2 (committed study artifacts); the accepted observations D-1 to D-5; Appendix A.1 (synthetic) |
+| Evidence | §2.4, §6.2, A.2 (committed study artifacts); D-1 to D-5; A.1 and A.4 (synthetic) |
 | Proposed change | §3 to §5 |
-| Alternative explanations | §2.1 (Alternative A). Other options considered and not proposed: a count at d (needs a roll-forward, P-7); the cover-page count (another date, P-3); pricing at E instead of d (changes the price convention, outside this RFC); dimensional or derived counts (P-2, P-3) |
-| Historical cases affected | None. No stored `ExpectationsGap` or comparison exists (`internal_base_case` is always `None`, `reverse_dcf.py:2139`), and nothing is rewritten |
-| Expected benefit | Comparisons whose share element does not depend on an untested proxy tolerance; refusal instead of approximation. No measured real-data benefit |
-| Potential failure mode | Coverage (§7); two labelled implied values (§3.2); financing in (E, d] not addressed (§3.4, QD-7); IS-13Cf's strictness; the scale method verifies declarations, not truth |
+| Alternative explanations | §2.1 (Alternative A). Also considered and not proposed: a count at d (P-7); the cover-page count (P-3); pricing at E instead of d (changes the price convention); dimensional or derived counts (P-2, P-3); a replay-mode comparison (§3.5) |
+| Historical cases affected | None. No stored comparison exists (`internal_base_case` is always `None`, `reverse_dcf.py:2139`), and nothing is rewritten |
+| Expected benefit | A comparison share element that does not depend on the proxy, or on a proxy-accuracy criterion. No measured real-data benefit |
+| Potential failure mode | Coverage (§7); two labelled implied values (§3.2); QD-7 bias; IS-13Cf's strictness; the scale method verifies declarations, not truth; the predicates are illustrated, not proven (A.4) |
 | Simple baseline comparison | Alternative A and the current state (§1, §2.3) |
-| Validation results | Appendix A reproduces every number and asserts the acceptance table |
+| Validation results | A.1 to A.3 reproduce the Revision 1 numbers unchanged. A.4 illustrates the Revision 2 predicates (31 checks) |
 | Hidden-test result | Not run. No VALIDATION or reserve evidence was read |
 | Decision | Pending (§8) |
