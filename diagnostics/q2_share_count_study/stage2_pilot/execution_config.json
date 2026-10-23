@@ -1,0 +1,90 @@
+{
+  "harness_version": "stage2-pilot-exec-1",
+  "authorization": {
+    "date": "2026-10-23",
+    "protocol": "docs/Q2_STAGE2_PILOT_PROTOCOL.md Revision 2",
+    "at_commit": "e56b067764a5c0f009211876ee95c7f8cc1fe602",
+    "record": "diagnostics/q2_share_count_study/stage2_pilot/execution/AUTHORIZATION.md",
+    "human_reviewer": "the owner only; no automatic adoption"
+  },
+  "order": [
+    [
+      "MCD",
+      "INITIAL_READER"
+    ],
+    [
+      "MCD",
+      "BLINDED_VERIFIER"
+    ],
+    [
+      "WMT",
+      "INITIAL_READER"
+    ],
+    [
+      "WMT",
+      "BLINDED_VERIFIER"
+    ],
+    [
+      "JNJ",
+      "INITIAL_READER"
+    ],
+    [
+      "JNJ",
+      "BLINDED_VERIFIER"
+    ]
+  ],
+  "limits": {
+    "max_message_attempts": 6,
+    "max_count_attempts": 6,
+    "input_gate_tokens": 120000,
+    "max_tokens": 16000,
+    "estimate_margin": "0.10",
+    "injected_prompt_allowance_tokens": 5000,
+    "input_usd_per_mtok": "4",
+    "output_usd_per_mtok": "20",
+    "multiplier": "1",
+    "stop_threshold_usd": "5.25",
+    "client_timeout_seconds": 600,
+    "client_max_retries": 0,
+    "start_window_seconds": 3600,
+    "start_window_begins": "at the reservation of the first Messages API attempt"
+  },
+  "endpoint": "https://api.anthropic.com",
+  "credential": "an already configured ANTHROPIC_API_KEY environment variable, read only by the SDK; never displayed or recorded",
+  "execution_notice": "EXECUTION NOTICE (conditions of this run; not part of the filing):\n1. LABEL and PRESENTATION excerpts were associated with the tagged concepts only by the naming convention prefix_LocalName. That association has not been verified, and quoting such an excerpt faithfully does not verify it. If an answer depends on such an association, say so in its interpretation. If the answer cannot stand without that association, answer UNRESOLVED.\n2. A text block that is absent from the packet is not evidence that the filing lacks the disclosure.\n3. Excerpts with the same evidence family or the same origin repeat one source. They are not independent evidence.",
+  "notice_placement": "prepended to the frozen user message and separated from it by one blank line; the frozen user message follows unchanged",
+  "stop_rules": [
+    "an exhausted attempt limit, the ledger stop threshold, the 60-minute start window, or reported input above its upper estimate stops the run before any further call",
+    "an HTTP 4xx other than 429 from either endpoint stops the run (configuration or access problem); nothing is substituted",
+    "a 429, 5xx, timeout or connection error on a token-count attempt leaves that request not run; on a Messages attempt it is recorded as NO_RESPONSE and charged at its upper estimate",
+    "a reservation without a completion record (interrupted or uncertain attempt) counts against its limit, is charged at its upper estimate if it is a Messages attempt, and is never repeated",
+    "a request whose content hash differs from the freeze record is not sent and stops the run"
+  ],
+  "post_check_annotations": {
+    "mapping": "a SUBSTANTIVE checked answer with any surviving supporting statement from a CL or CP excerpt is reported as QUALIFIED_UNVERIFIED_MAPPING, never as plainly supported; whether it also has surviving support from other parts is reported alongside",
+    "single_origin": "a SUBSTANTIVE checked answer whose surviving support comes from a single evidence family or a single fact origin is reported as SINGLE_SOURCE_SUPPORT",
+    "effect": "annotations only; the frozen checks and checked values are unchanged"
+  },
+  "pre_execution_verification": {
+    "retrieved": "2026-10-23 UTC, before the freeze",
+    "sources": {
+      "pricing": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "token_counting": "https://platform.claude.com/docs/en/build-with-claude/token-counting",
+      "count_tokens_reference": "https://platform.claude.com/docs/en/api/messages/count_tokens",
+      "structured_outputs": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "thinking": "https://platform.claude.com/docs/en/build-with-claude/thinking",
+      "thinking_cost": "https://platform.claude.com/docs/en/build-with-claude/thinking-steering-and-cost",
+      "effort": "https://platform.claude.com/docs/en/build-with-claude/effort"
+    },
+    "findings": [
+      "Claude Opus 5.5: $4 / MTok base input, $20 / MTok output; full context at standard pricing; inference_geo global (default) uses standard pricing",
+      "token counting is an estimate, free, rate-limited; system-added tokens are not billed; the endpoint accepts system, messages, thinking and output_config",
+      "structured outputs list claude-opus-5-5; the injected format prompt costs tokens like any system prompt; refusal and max_tokens outputs might not match the schema",
+      "adaptive thinking is always on for Claude Opus 5.5; display defaults to omitted (empty thinking field); billing is the same for every display value",
+      "max_tokens is a hard cap on total output, thinking included",
+      "effort high is available on Claude Opus 5.5 (default medium)",
+      "SDK anthropic 1.11.0 (pre-existing in .venv; the project's corpus_v2 provider imports it) accepts thinking, output_config and count_tokens with output_config; an explicit client timeout disables its non-streaming duration guard"
+    ],
+    "conclusion": "no finding invalidates the frozen configuration or the accounting"
+  }
+}
