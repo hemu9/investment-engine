@@ -527,4 +527,123 @@ There is no adjudication, majority or tie-break.
 
 ## 12. Preparation record
 
-**Status: not yet executed.** The rules freeze commit precedes any fetch. The collection usage, packet sizes and hashes, and extraction limitations will be recorded here in the next commit, without excerpt text.
+**Sequence:**
+1. The rules, tooling and Revision 2 were committed and pushed as `2796219` **before** any fetch.
+2. The nine documents were collected under those rules.
+3. The packets were then built without changing any rule.
+
+No excerpt text is recorded here. The filing narratives were not interpreted, and no pilot question was answered.
+
+### 12.1 Collection
+
+**Run:** 2026-10-23T05:28:24Z–05:28:29Z UTC. Rules sha256 `d7e96b29…7753f`. See [`collection_manifest.json`](../diagnostics/q2_share_count_study/stage2_pilot/collection_manifest.json).
+
+| Limit | Used | Allowed |
+|---|---|---|
+| HTTP requests, including retries | **9** (no retries) | 12 |
+| Downloaded bytes | **13,859,061** | 20,000,000 |
+| Elapsed | **4.9 s** | 15 min |
+
+**Outcome:** no stop, no HTTP 403, no missing document and no substitution. All nine files returned HTTP 200 on the first attempt.
+
+| File | Bytes | sha256 | Matches index size |
+|---|---|---|---|
+| `mcd-20251231.htm` | 2,182,382 | `204f5c6d1b107a3d…` | no (+117) |
+| `mcd-20251231_lab.xml` | 841,966 | `41bc4d4733309f9e…` | yes |
+| `mcd-20251231_pre.xml` | 599,475 | `da82b8b86faca7b3…` | yes |
+| `wmt-20260131.htm` | 2,324,098 | `d7b8c30d97d196db…` | no (+117) |
+| `wmt-20260131_lab.xml` | 884,588 | `9e30361e8a035e1b…` | yes |
+| `wmt-20260131_pre.xml` | 637,441 | `cce7c7b262a036f5…` | yes |
+| `jnj-20251228.htm` | 3,701,704 | `934f56d396c7831f…` | no (+117) |
+| `jnj-20251228_lab.xml` | 1,537,914 | `e6d0b0e6ec9bdea2…` | yes |
+| `jnj-20251228_pre.xml` | 1,149,493 | `152be2ab745d57a6…` | yes |
+
+Full hashes are in the manifest.
+
+**Served content differs from the filed document.** Each served `.htm` contains exactly one `<script type="text/javascript" src="/-snhDb/…">` element of 117 bytes, which is the whole size difference. It is the only `<script>` in each file and ends 15 bytes before end of file, just before `</body></html>`. Its offsets:
+
+| File | Offset |
+|---|---|
+| MCD | 2,182,250 |
+| WMT | 2,323,966 |
+| JNJ | 3,701,572 |
+
+This is a mechanical observation about the delivered bytes, with no interpretation of its purpose. It has these consequences:
+- the recorded sha256 is of the **served** bytes, not of the document as filed;
+- nothing was stripped or altered;
+- the renderer skips `script` subtrees;
+- no excerpt's contributing range overlaps those 117 bytes (checked against the packet manifest).
+
+### 12.2 Packets
+
+**Build:** [`packet_manifest.json`](../diagnostics/q2_share_count_study/stage2_pilot/packet_manifest.json); rules version `stage2-pilot-prep-1`.
+- Every excerpt passed the D3 re-render self-check during the build.
+- A second build produced a byte-identical manifest.
+- Packets are git-ignored under `data/q2_share_count_study/stage2_packets/`.
+
+| Case | Packet sha256 | Characters | UTF-8 bytes | Excerpts (A/B1F/B1T/B2/B3/B4/CL/CP) | Repeated evidence families | Largest excerpt (chars) |
+|---|---|---|---|---|---|---|
+| MCD | `83b206c9a36f935f263be6011afd4ff2598f890941eeedb58a71e593a179db07` | 41,638 | 41,706 | 60 (9/9/4/4/0/1/21/12) | 0 | 1,902 |
+| WMT | `7c39c416513d9fc3287420717539e4dc057a88ffc03a6781e79a6b8692f89138` | 59,914 | 60,116 | 69 (12/12/4/4/3/0/20/14) | 6 | 10,493 |
+| JNJ | `7c5e76c59660883abfd5f687dc845195557ad4a7e721dee69851937ece7335f8` | 54,082 | 54,194 | 75 (13/13/5/5/2/1/21/15) | 9 | 1,970 |
+
+**Every Part A fact has at least one inline occurrence.** No fact was hidden, and no excerpt exceeded its cap.
+
+**Complete request content** (`packets.build_request`; JSON with sorted keys; no transport, no credentials):
+
+| Case | `INITIAL_READER` | `BLINDED_VERIFIER` |
+|---|---|---|
+| MCD | 47,456 bytes, `34f2955d…bb8bd99` | 47,626 bytes, `5d75a51a…3f21a08` |
+| WMT | 66,091 bytes, `56cb90a4…f6f6d3d83` | 66,261 bytes, `3aedbef6…f412eaddc` |
+| JNJ | 59,987 bytes, `bf14fe27…fde1fd6` | 60,157 bytes, `1016f7c6…fec17eea` |
+
+Full hashes are in the manifest. **Token counts are not measured.** Counting is not authorized, so whether each request is under the 120,000-token gate is unknown until preflight.
+
+### 12.3 Extraction limitations
+
+| Case | Limitation |
+|---|---|
+| MCD | `TEXT_BLOCK_ABSENT` for all three text blocks (`EarningsPerShareTextBlock`, `ScheduleOfEarningsPerShareBasicAndDilutedTableTextBlock`, `StockholdersEquityNoteDisclosureTextBlock`). The MCD packet therefore contains **no B3 text-block excerpt**; its presented text comes only from B1T tables, B2 preceding text and one B4 block. |
+| JNJ | `TEXT_BLOCK_ABSENT` for `StockholdersEquityNoteDisclosureTextBlock`. |
+| All three | `ROLE_TITLE_UNAVAILABLE`: presentation roles are shown by URI only. |
+| All three | **Concept matching by convention:** concepts are matched to linkbase locators by the conventional `prefix_LocalName` id, because the schemas are not collected. |
+| All three | **Served bytes:** the hashes are of the served bytes (§12.1). |
+
+**What the limitations do not show.** An absent tagged text block means only that no element with that name occurs in the inline document. It does not mean the filing lacks such a disclosure in untagged form.
+
+### 12.4 Checks run
+
+- **Pilot synthetic checks:** 41, all passing. They cover:
+  - rendering;
+  - selection;
+  - nested tables, hidden facts, facts outside tables, continuation chains, absent blocks and oversize excerpts;
+  - multi-range label and presentation bindings, evidence families and origin keys;
+  - determinism;
+  - binding failures (re-render mismatch, hash mismatch, out-of-file range, missing source, unknown excerpt);
+  - contradictory free text under matching categorical answers;
+  - `UNRESOLVED` and `NOT_FOUND_IN_PACKET` answers without quotations, and their violations;
+  - duplicate and missing answers, duplicate statement ids and invalid references;
+  - mixed-context evidence with per-statement D5;
+  - truncated, refused, timed-out, non-JSON, schema-invalid, wrong-role and unexpected-stop responses;
+  - the ledger (gate, missing usage, threshold, input-estimate overrun, invocation cap);
+  - the collector (exact nine URLs, 403 stop, 404 without substitution, retries counted, byte, time and request limits, no overwrite);
+  - the frozen rules (Stage 1 element list, schemas within structured-output limits, the WMT-2 values, no Stage 1 material in prompts).
+- **Stage 1 checks** (`test_study.py`): 26, all passing.
+
+### 12.5 Revised execution budget (for approval; not approved)
+
+As in §7.4, with a ledger stop threshold of **US$5.25**:
+
+| Item | Value |
+|---|---|
+| Planning figure at the gate | **$5.208** (6 × $0.868, global) |
+| Revision 1 figure | $4.80 (withdrawn) |
+| US inference geography | $5.729 (not proposed) |
+
+**Assumptions:**
+- each call is admitted at the full 120,000-token gate;
+- each uses its full 16,000-token output cap or returns no usage;
+- input carries a 10% margin plus a 5,000-token allowance;
+- prices are those published on 2026-10-23.
+
+**This is not a guaranteed ceiling.** The API does not cap billed input, and the ledger stops further calls if reported input exceeds its estimate.

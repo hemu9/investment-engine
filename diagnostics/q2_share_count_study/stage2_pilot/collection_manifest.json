@@ -1,0 +1,171 @@
+{
+  "documents": [
+    {
+      "attempts": [
+        {
+          "started_at": "2026-10-23T05:28:24.913448+00:00",
+          "status": 200
+        }
+      ],
+      "bytes": 2182382,
+      "case": "MCD",
+      "file": "mcd-20251231.htm",
+      "index_bytes": 2182265,
+      "kind": "inline",
+      "matches_index_size": false,
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "status": "COLLECTED",
+      "url": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000035/mcd-20251231.htm"
+    },
+    {
+      "attempts": [
+        {
+          "started_at": "2026-10-23T05:28:25.801474+00:00",
+          "status": 200
+        }
+      ],
+      "bytes": 841966,
+      "case": "MCD",
+      "file": "mcd-20251231_lab.xml",
+      "index_bytes": 841966,
+      "kind": "labels",
+      "matches_index_size": true,
+      "sha256": "41bc4d4733309f9e5db529405e82a388980dcfad713c932353b836fed1deb378",
+      "status": "COLLECTED",
+      "url": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000035/mcd-20251231_lab.xml"
+    },
+    {
+      "attempts": [
+        {
+          "started_at": "2026-10-23T05:28:26.113694+00:00",
+          "status": 200
+        }
+      ],
+      "bytes": 599475,
+      "case": "MCD",
+      "file": "mcd-20251231_pre.xml",
+      "index_bytes": 599475,
+      "kind": "presentation",
+      "matches_index_size": true,
+      "sha256": "da82b8b86faca7b3cf02cb84e7a172fd093b4c6231d1d2ba6455596c25cbce73",
+      "status": "COLLECTED",
+      "url": "https://www.sec.gov/Archives/edgar/data/63908/000006390826000035/mcd-20251231_pre.xml"
+    },
+    {
+      "attempts": [
+        {
+          "started_at": "2026-10-23T05:28:26.389493+00:00",
+          "status": 200
+        }
+      ],
+      "bytes": 2324098,
+      "case": "WMT",
+      "file": "wmt-20260131.htm",
+      "index_bytes": 2323981,
+      "kind": "inline",
+      "matches_index_size": false,
+      "sha256": "d7b8c30d97d196dbcabaaa57f745aa1010172cb517ba33bfff4f2047b5ad0589",
+      "status": "COLLECTED",
+      "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131.htm"
+    },
+    {
+      "attempts": [
+        {
+          "started_at": "2026-10-23T05:28:26.915094+00:00",
+          "status": 200
+        }
+      ],
+      "bytes": 884588,
+      "case": "WMT",
+      "file": "wmt-20260131_lab.xml",
+      "index_bytes": 884588,
+      "kind": "labels",
+      "matches_index_size": true,
+      "sha256": "9e30361e8a035e1b868b24a22e56259ddfd819b3bbcab72547991a12b9b9109c",
+      "status": "COLLECTED",
+      "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131_lab.xml"
+    },
+    {
+      "attempts": [
+        {
+          "started_at": "2026-10-23T05:28:27.234166+00:00",
+          "status": 200
+        }
+      ],
+      "bytes": 637441,
+      "case": "WMT",
+      "file": "wmt-20260131_pre.xml",
+      "index_bytes": 637441,
+      "kind": "presentation",
+      "matches_index_size": true,
+      "sha256": "cce7c7b262a036f53c0e2f016dbff549289263813761b0d06080e93de090026f",
+      "status": "COLLECTED",
+      "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000055/wmt-20260131_pre.xml"
+    },
+    {
+      "attempts": [
+        {
+          "started_at": "2026-10-23T05:28:27.583498+00:00",
+          "status": 200
+        }
+      ],
+      "bytes": 3701704,
+      "case": "JNJ",
+      "file": "jnj-20251228.htm",
+      "index_bytes": 3701587,
+      "kind": "inline",
+      "matches_index_size": false,
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "status": "COLLECTED",
+      "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228.htm"
+    },
+    {
+      "attempts": [
+        {
+          "started_at": "2026-10-23T05:28:28.887352+00:00",
+          "status": 200
+        }
+      ],
+      "bytes": 1537914,
+      "case": "JNJ",
+      "file": "jnj-20251228_lab.xml",
+      "index_bytes": 1537914,
+      "kind": "labels",
+      "matches_index_size": true,
+      "sha256": "e6d0b0e6ec9bdea23d1c59cec98eba816d88bae4d3ca4558098cd75a539c718e",
+      "status": "COLLECTED",
+      "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228_lab.xml"
+    },
+    {
+      "attempts": [
+        {
+          "started_at": "2026-10-23T05:28:29.387309+00:00",
+          "status": 200
+        }
+      ],
+      "bytes": 1149493,
+      "case": "JNJ",
+      "file": "jnj-20251228_pre.xml",
+      "index_bytes": 1149493,
+      "kind": "presentation",
+      "matches_index_size": true,
+      "sha256": "152be2ab745d57a6566750db8de5e4b531f57d40ff4342c0d782e2323305a7ff",
+      "status": "COLLECTED",
+      "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040626000016/jnj-20251228_pre.xml"
+    }
+  ],
+  "finished_at": "2026-10-23T05:28:29.861284+00:00",
+  "limits": {
+    "max_bytes": 20000000,
+    "max_elapsed_seconds": 900,
+    "max_requests": 12
+  },
+  "rules_sha256": "d7e96b294fb4a64f5f94d6c9521fb88b6aea3794bd0ae771d6c1a7ee76b7753f",
+  "started_at": "2026-10-23T05:28:24.913069+00:00",
+  "stop": null,
+  "usage": {
+    "bytes": 13859061,
+    "elapsed_seconds": 4.948,
+    "requests": 9
+  }
+}
