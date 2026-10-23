@@ -13,6 +13,8 @@
 
 **What it changes:** nothing. No authority document, code, schema, data, record or research artifact is edited, and every rule below is a proposal.
 
+**Pending the timing decision (2026-10-23):** further expansion of BC is paused. The event-screen proposal below remains pending the valuation-time decision in the companion [comparison valuation-time RFC](METHOD_CHANGE_RFC_COMPARISON_VALUATION_TIME.md), which is itself proposed and unapproved. Nothing else in this brief, and none of its diagnostics, was changed.
+
 **Base:** `origin/master` at `8597ec1028c4cddd4b38b75989fd05d256dfc46a`.
 
 **Sources:** repository material and synthetic arithmetic only. No source or price was fetched, no research model was invoked, and no record was created.
