@@ -1,6 +1,6 @@
 # METHOD CHANGE RFC — Q2 Share Denominator for Implied-vs-Underwritten Comparisons
 
-**Status: PROPOSED — UNAPPROVED.** Revision 2, 2026-10-23 UTC. This is a documentation proposal only.
+**Status: PROPOSED — UNAPPROVED.** Revision 3, 2026-10-23 UTC. This is a documentation proposal only.
 
 **What it is.** A proposal for one part of Q2: the share-claim measure of the **approved implied-vs-underwritten comparison**. The direction under consideration is the owner's:
 
@@ -18,8 +18,9 @@
 
 **Revision history:**
 - **Revision 1** (`81e00de`, draft PR #43) is preserved in git.
-- **Revision 2** (this text) corrects Revision 1 after the owner's review. The corrections are listed in §0.
-- The numerical examples of Revision 1 (Appendix A.1 to A.3, §6.1 H1–H12) are unchanged. Their output is reproduced byte for byte as the first part of the Revision 2 output.
+- **Revision 2** (`c26bc02`) corrects Revision 1 after the owner's review. Its corrections are listed in §0.
+- **Revision 3** (this text) makes three bounded corrections after a further owner review. They are listed in §0.1.
+- **Numerical examples:** those of Revision 1 (Appendix A.1 to A.3, §6.1 H1–H12) and Revision 2 (A.4) are unchanged. Their output is reproduced byte for byte as the first part of the Revision 3 output.
 
 **Base:** `master` at `5c9bac045f4e152bcc83596cef82d8ead0394d46`. All line references are to that commit.
 
@@ -54,6 +55,14 @@ No source was collected, no model was invoked, and no research queue was created
 | R2-13 | "5 of 13 have no admissible count" | **Limited** to the collected evidence at the study's cutoffs. Later admissible evidence could change it. The prediction about IS-11 exclusions is **withdrawn** (§2.4, §7) |
 | R2-14 | A.3 was described as checking the acceptance table | **Relabelled.** A.3 checks only the aggregation of supplied statuses. A new A.4 adds illustrative checks of the evidence and temporal predicates, which are not a proof (Appendix A) |
 | R2-15 | Borrowing and repayment were said to change the claims priced on date d | **Corrected.** Borrowing whose proceeds are held as cash, or repayment from cash, leaves `NET_DEBT` unchanged by itself. The cash movement matters. Non-share financing remains an explicit unresolved owner tradeoff (§3.4, QD-7) |
+
+### 0.1 Revision 3 corrections
+
+| # | Revision 2 | Correction |
+|---|---|---|
+| R3-1 | SN-C chose "the latest annual revenue period … that passes the existing approved revenue rules". That could skip a newer refused period and select an older usable one, contrary to the approved no-fallback behaviour | **Select, then validate.** E is the latest period end of the snapshot revenue metric visible at T, chosen before any check. The existing refusals then apply at that E, and none of them moves E backwards (§3.0; A.5) |
+| R3-2 | The IS-13Cf text refused "every event changing the share count", while the A.4 sketch excluded `SPLIT`. A split in (E, d] with the count presented on the post-split basis passed both Ce and Cf with no stated rule | **One proposed contract (QD-10):** pure basis changes are handled by Ce only, and changes in economic claims by Cf. A basis event with other consideration, such as cash in lieu, is both. This is a proposed methodology choice, not an implementation detail. The consequence for a compatible retroactive presentation is stated in §3.1, with combined Ce/Cf examples in A.5 |
+| R3-3 | A.4's `count_conditions` keyed defects by accession only, so two defective facts in one filing overwrote each other, and the reported defect depended on input order | **Per-candidate records.** Every candidate keeps its own diagnostic identity (accession, context id, fact id) and all of its reasons. The complete report is order-independent, and repeated facts within one filing remain one filing, not corroboration (§3.1; A.5). A.4 is preserved unchanged; A.5 supersedes this part of its sketch. This is diagnostic bookkeeping, not a schema |
 
 ## 1. Problem
 
@@ -143,7 +152,7 @@ The share element of every comparison is therefore unresolved. Real comparisons 
 **then** B's requirements would be A's minus the accuracy criterion, and every case passing A would pass B.
 
 **This RFC does not establish that the policies are identical.**
-- **S-1 to S-8 are unapproved** and differ in detail from §3. For example, the brief's S-7b would admit a known event under a change criterion, while IS-13Cf refuses every known event.
+- **S-1 to S-8 are unapproved** and differ in detail from §3. For example, the brief's S-7b would admit a known event under a change criterion, while IS-13Cf refuses every visible change in economic claims (QD-10).
 - **The relationship is a conditional statement,** not a finding.
 
 ### 2.4 Recommendation: Alternative B, as the direction under consideration
@@ -177,16 +186,33 @@ The share element of every comparison is therefore unresolved. Real comparisons 
 
 `d = E` is permitted. A price date after T, or a snapshot after d, is outside the comparison.
 
-**SN-C, the proposed comparison snapshot.**
-- **E** is the period end of the latest annual revenue period visible under `RESEARCH_AS_OF(T)` that passes the existing approved revenue rules (period identity and base policy, unchanged).
-- **`NET_DEBT`** is resolved at E (IS-9).
-- **`S_E^v`** is the count at E (§3.1).
-- **R_0** is that revenue (R-6).
-- **The weighted-average proxy is neither needed nor consulted.**
+**SN-C, the proposed comparison snapshot (Revision 3).** E is selected first and validated second.
 
-If E, revenue at E or `NET_DEBT` at E cannot be established:
-- every IS-13C sub-condition is `UNKNOWN`, with the reason `SNAPSHOT_NOT_ESTABLISHED`;
+**1. Select.** E is the latest period end among the observations of the snapshot revenue metric that are visible under `RESEARCH_AS_OF(T)`. This is the annual `REVENUE` metric that the standalone rule uses, not a quarterly or TTM metric.
+- The selection is made **before** any check.
+- Observations whose identity is unresolved, whose values conflict, or whose base is unsuitable still count toward the selection.
+
+**2. Validate at that E**, using the existing approved refusals unchanged:
+
+| At E | Existing refusal | Status |
+|---|---|---|
+| Revenue identity missing, or a group mixing governed and non-governed members | `MISSING_PERIOD_IDENTITY` (`reverse_dcf.py:169-171`) | `INSUFFICIENT_EVIDENCE` |
+| Differing revenue values | `VALUE_CONFLICT` (`:172`) | `CONFLICTING_EVIDENCE` |
+| Equal values with differing verified identities | `REPORTED_IDENTITY_CONFLICT` (`:172-175`) | `CONFLICTING_EVIDENCE` |
+| A base outside the approved policy, including a 370-day base | `UNSUITABLE_BASIS` (`:179-182`), "with no older anchor substituted" | `INSUFFICIENT_EVIDENCE` |
+| No `NET_DEBT` at E | `INCOHERENT_SNAPSHOT` (`:152-156`), with "NO fallback to an older 'complete' period" | `INSUFFICIENT_EVIDENCE` |
+
+**3. Use.** If validation passes:
+- `NET_DEBT` is resolved at E (IS-9);
+- `S_E^v` is the count at E (§3.1);
+- R_0 is that revenue (R-6);
+- **the weighted-average proxy is neither needed nor consulted.**
+
+**No fallback.** None of the refusals moves E backwards. Removing the proxy from comparison anchoring introduces no fallback to an older period. If validation fails:
+- every IS-13C sub-condition is `UNKNOWN`, with the reason `SNAPSHOT_NOT_ESTABLISHED` and the existing refusal named;
 - the existing accounting reasons, such as IS-9, record their own failures.
+
+**The only difference from the standalone rule** is that diluted-share period ends take no part in selecting E.
 
 **The standalone snapshot is unchanged.** The standalone reverse DCF keeps its approved S0b-2 rule: the anchor is "the latest reported period-end among the repository-resolved DURATION inputs (revenue, diluted shares)", and every input must exist at that anchor (`reverse_dcf.py:123-126`). A missing proxy is therefore `INCOHERENT_SNAPSHOT` for a standalone valuation, but does not block a comparison (A.4).
 
@@ -215,7 +241,11 @@ O-2 names every sub-condition that is not `PASS`, with its reasons. No new statu
 
 Nothing outside K is a candidate. A count at another date, a dimensional fact, another concept or a derived count is never substituted. Nothing inside K is dropped silently.
 
-**Validation of each candidate.** Every defect is recorded as a reason, with the candidate's accession and context.
+**Validation of each candidate.** Every candidate keeps its own record:
+- **its diagnostic identity:** accession, context id, and fact id or document location;
+- **all of its reasons.**
+
+Records are never keyed by accession alone. Two facts in one filing, defective or not, stay as two records, and one candidate can carry several reasons. The complete report does not depend on input order. Repeated facts within one filing are recorded individually but count as one filing. They are not corroboration (A.5). This is diagnostic bookkeeping, not a schema.
 
 | Check | Valid when | Defect reason |
 |---|---|---|
@@ -232,8 +262,19 @@ Nothing outside K is a candidate. A count at another date, a dimensional fact, a
 | **IS-13Cb** Valid evidence | Every bound candidate passes the value, unit and precision checks | — | Any bound candidate has a defect. Every defect stays visible, and other valid candidates do not override it. Defective evidence is not an established wrong count, so it is never `FAIL` |
 | **IS-13Cc** Agreement | IS-13Cb is `PASS`, and every valid bound candidate has one numeric value on exact comparison ("100" equals "100.0") | — | Values differ. The conflict detail is kept, and no latest-filed-wins rule applies (Option D, U8) |
 | **IS-13Cd** Scale | Verified by the approved method (QD-5) | A scale contradiction is established | No approved method, or its inputs are absent |
-| **IS-13Ce** Split basis | (i) The presentation basis date b of every agreeing candidate is established from its presenting filing, **and** (ii) no basis-changing event (split, reverse split, stock dividend) took effect in **(min(b, d), max(b, d)]**. That holds trivially when b = d, and otherwise is established from eligible evidence under an approved absence-of-event standard (QD-6) | A basis-changing event that took effect in that interval is visible at T, **in either direction**: b < d (a count on an older basis than the price) or b > d (a count presented retroactively on a basis later than the price). **No rescaling** (brief §8.1, item 6) | b is not established; candidates have incompatible bases; or the eligible evidence does not meet an approved absence standard (reason: `ABSENCE_STANDARD_NOT_MET`) |
-| **IS-13Cf** No intervening change in claims | No event changing the share count (issuance, including award settlement, option exercise and conversion; buyback; other) and no new potentially dilutive instrument took effect in (E, d], established from eligible evidence under an approved absence-of-event standard (QD-6) | Such an event, effective in (E, d], is visible at T. **No roll-forward and no assessment of its size** | The eligible evidence does not meet an approved absence standard (`ABSENCE_STANDARD_NOT_MET`). This is never because of evidence that became public after T, which is invisible at T |
+| **IS-13Ce** Split basis | (i) The presentation basis date b of every agreeing candidate is established from its presenting filing, **and** (ii) no basis-changing event (split, reverse split, stock dividend, including one with other consideration such as cash in lieu) took effect in **(min(b, d), max(b, d)]**. That holds trivially when b = d, and otherwise is established from eligible evidence under an approved absence-of-event standard (QD-6) | A basis-changing event that took effect in that interval is visible at T, **in either direction**: b < d (a count on an older basis than the price) or b > d (a count presented retroactively on a basis later than the price). **No rescaling** (brief §8.1, item 6) | b is not established; candidates have incompatible bases; or the eligible evidence does not meet an approved absence standard (reason: `ABSENCE_STANDARD_NOT_MET`) |
+| **IS-13Cf** No intervening change in economic claims | No event changing the holders' economic claims took effect in (E, d], established from eligible evidence under an approved absence-of-event standard (QD-6). Such events are: issuance, including award settlement, option exercise and conversion; a buyback; any other change in shares outstanding that is not a **pure basis change**; a basis event with other consideration, such as cash in lieu; and any new potentially dilutive instrument. A pure basis change is governed by IS-13Ce only (QD-10) | Such an event, effective in (E, d], is visible at T. **No roll-forward and no assessment of its size** | The eligible evidence does not meet an approved absence standard (`ABSENCE_STANDARD_NOT_MET`). This is never because of evidence that became public after T, which is invisible at T |
+
+**Pure basis changes and claims changes (QD-10, proposed).**
+- **What a pure basis change is:** a split, reverse split or stock dividend of the single class (IS-12C) that changes every holder's shares by the same factor, with no cash or other consideration. It changes the unit in which claims are counted, not the claims themselves.
+- **Where each kind is handled:** pure basis changes are handled only by IS-13Ce, which tests basis compatibility. Changes in economic claims are handled only by IS-13Cf. An event that is both, for example a reverse split with cash paid in lieu of fractional shares, is tested by both.
+- **The consequence.** Suppose a split took effect in (E, d], and the presenting filing shows the count at E on the post-split basis (b ≥ the split date), with no basis-changing event in (min(b, d), max(b, d)]. Then:
+  - the count is already on the price's basis, so IS-13Ce can `PASS`;
+  - IS-13Cf does not refuse, because the split changed no claim.
+
+  The filer's own presentation supplies the basis. The engine rescales nothing, and nothing is rolled forward. The same split with the count presented as of E (b = E) still fails IS-13Ce. A.5 shows both cases, and their combinations with buybacks and cash in lieu.
+- **The alternative, not proposed:** refusing every share-count change in IS-13Cf, splits included. It would also refuse the compatible retroactive presentation, although that count measures the claims priced on date d. The cost is coverage, with no gain in correctness, because IS-13Ce already refuses incompatible bases.
+- **Restrictions that stay:** no rescaling and no roll-forward, under both alternatives.
 
 **The presentation basis date b.** This is the latest date whose basis-changing events the presented count reflects:
 - **b = E** for a count presented as of E;
@@ -241,7 +282,7 @@ Nothing outside K is a candidate. A count at another date, a dimensional fact, a
 
 **What `S_E^v` is.** When IS-13C is `PASS`:
 - its value is the agreed numeric value;
-- its precision is the **set** of declarations of the agreeing candidates, each with its accession and context. None is selected, and the set does not depend on document order;
+- its precision is the **set** of declarations of the agreeing candidates, each with its candidate's diagnostic identity. None is selected, and the set does not depend on document order;
 - equal values with different declarations are recorded as `DIFFERING_PRECISION_DECLARATIONS`, a note that is not resolved;
 - no tolerance is applied.
 
@@ -288,11 +329,13 @@ If any of these is not `PASS`, the comparison is already O-2 under the approved 
 | **Value** | Finite and strictly positive |
 | **Units** | `xbrli:shares`. Scale is verified separately (IS-13Cd); the scale attribute, presentation units and declared unit are never inferred from one another (D-1) |
 | **Precision** | Every declaration is kept with its provenance. A missing or malformed declaration is a visible `UNKNOWN` reason. No threshold applies |
-| **Split basis** | Compatibility in both directions between b and d, without rescaling (IS-13Ce) |
+| **Split basis** | Compatibility in both directions between b and d, without rescaling (IS-13Ce). Pure basis changes are handled only here (QD-10) |
 | **Malformed evidence** | Recorded and blocking: IS-13Cb `UNKNOWN`. Never filtered silently |
 | **Missing evidence** | `UNKNOWN`, with a reason |
 | **Contradictory evidence** | Differing values → IS-13Cc `UNKNOWN`. Conflicting split or event evidence → `UNKNOWN`. A conflict is never resolved by recency, precision, document order or source rank |
-| **Events in (E, d]** | A known event → `FAIL`. Otherwise `PASS` only under an approved absence standard applied to eligible evidence |
+| **Events in (E, d]** | A visible change in economic claims → `FAIL` (IS-13Cf). Otherwise `PASS` only under an approved absence standard applied to eligible evidence |
+| **Snapshot** | Select the latest revenue period end at T, then validate it with the existing refusals. No fallback (SN-C) |
+| **Diagnostic records** | One per candidate, with identity and all reasons. Order-independent (§3.1) |
 | **Potentially dilutive instruments** | At E: IS-11 (unchanged). New in (E, d]: IS-13Cf |
 | **Bridge** | C6 adjustment lines with explicit signs (§1) |
 | **Point in time** | `RESEARCH_AS_OF(T)` only (§3.5) |
@@ -301,7 +344,7 @@ If any of these is not `PASS`, the comparison is already O-2 under the approved 
 
 | Limitation | Why it remains | Handling |
 |---|---|---|
-| **Stale share count** | The price on date d reflects claims at d; `S_E^v` reflects claims at E (A.1, S6: 15.0000% against 14.6000%) | IS-13Cf refuses on any visible event. Without an approved absence standard, `UNKNOWN`. No roll-forward |
+| **Stale share count** | The price on date d reflects claims at d; `S_E^v` reflects claims at E (A.1, S6: 15.0000% against 14.6000%) | IS-13Cf refuses on any visible change in economic claims (QD-10). Without an approved absence standard, `UNKNOWN`. No roll-forward |
 | **Non-share financing in (E, d]** | `NET_DEBT` is at E. Borrowing whose proceeds are held as cash, or repayment from cash, changes debt and cash by equal amounts and **leaves `NET_DEBT` unchanged by itself**. What changes the claims priced at d is cash leaving the entity, or claims changing without an offsetting cash balance. Examples: distributions, acquisitions or other uses of cash (including debt-funded ones), and non-cash claims | **Unresolved owner tradeoff (QD-7).** This RFC adds no rule. The comparison must not be described as free of this bias |
 | **Dilution after E** | Instruments granted after E create claims at d that are absent from `S_E^v` | IS-13Cf |
 | **Split basis** | A count can be on a different basis from the unadjusted price, in either direction (A.1, S5; A.4) | IS-13Ce |
@@ -405,6 +448,31 @@ If any of these is not `PASS`, the comparison is already O-2 under the approved 
 - **No proxy:** the comparison snapshot and count are established; the unchanged standalone rule is incoherent.
 - **A C6 adjustment of −50:** the implied EV rises from 1,500 to 1,550, and the implied margin from 15.0000% to 15.5000%.
 
+**Revision 3 cases, illustrated in A.5:**
+- **Snapshot anchor:** a newer period that is refused stays the anchor, and the snapshot is refused with the existing reason:
+  - a 370-day base beside an older usable year → `UNSUITABLE_BASIS`;
+  - an unresolved identity → `MISSING_PERIOD_IDENTITY`;
+  - conflicting values → `VALUE_CONFLICT`;
+  - equal values with differing identities → `REPORTED_IDENTITY_CONFLICT`;
+  - missing `NET_DEBT` at the latest anchor → `INCOHERENT_SNAPSHOT`.
+
+  In every case E stays at the newer period end. Revision 2's wording would have fallen back to the older year.
+- **Ce and Cf combined,** with an approved standard assumed:
+
+  | Case | Ce | Cf | Combined |
+  |---|---|---|---|
+  | A split in (E, d], count presented post-split, b ≥ d | `PASS` | `PASS` | `PASS` |
+  | The same split, count as of E | `FAIL` | `PASS` | `FAIL` |
+  | A reverse split with cash in lieu, count post-split | `PASS` | `FAIL` | `FAIL` |
+  | A split plus a buyback | `PASS` | `FAIL` | `FAIL` |
+  | Without an approved standard | `UNKNOWN` | `UNKNOWN` | `UNKNOWN` |
+
+  The non-proposed literal alternative would give `FAIL` for the first case.
+- **Defect records:**
+  - a zero value and a missing precision on two facts in one filing are both kept, in either order;
+  - three defects on one candidate are all kept;
+  - repeated facts in one filing give identical reports in all six orders, and count as one filing.
+
 ### 6.2 Observed study results (descriptive; not expected outcomes)
 
 This applies the proposed contract to what the completed study observed, at its cutoffs. It is not a result of any run.
@@ -442,7 +510,7 @@ This is descriptive, not an estimate for any population. Later admissible eviden
 | # | Decision | Recommendation |
 |---|---|---|
 | **QD-1** | Direction: Alternative B for comparisons, as the direction to adopt. Alternative A rejected for comparison scope | Approve the direction |
-| **QD-2** | The contract: ordering E ≤ d ≤ T; SN-C; the K(E, T) candidate set and validation; IS-12C; IS-13Ca–IS-13Cf, including bidirectional split compatibility; the combination rule; no fallback; AM-1 to AM-4 | Approve |
+| **QD-2** | The contract: ordering E ≤ d ≤ T; SN-C as select-then-validate, with the existing refusals and no fallback to an older period; the K(E, T) candidate set; per-candidate validation records; IS-12C; IS-13Ca–IS-13Cf, including bidirectional split compatibility; the combination rule; no fallback to the proxy; AM-1 to AM-4 | Approve |
 | **QD-3** | Comparison-only scope: AM-5. The standalone snapshot and proxy, U6, and P2's per-share return are unchanged. The two implied values are labelled and never merged | Approve |
 | **QD-4** | Precision: missing or malformed `decimals` makes IS-13Cb `UNKNOWN`, with the reason visible. Differing declarations on equal values are kept, not resolved | Approve. Consequence: P-1 needs an acquisition path that carries `decimals` |
 | **QD-5** | Scale method: presentation consistency, `SV-A` | Approve in principle, with extraction rules as a separate proposal. Until then, IS-13Cd is `UNKNOWN`. Reject `SV-B` |
@@ -450,6 +518,7 @@ This is descriptive, not an estimate for any population. Later admissible eviden
 | **QD-7** | Non-share financing in (E, d], where cash leaves the entity or claims change without an offsetting cash balance | **An unresolved owner tradeoff; no recommendation.** The options are below |
 | **QD-8** | Source admissibility (§4): P-1 is the only candidate path; P-2 to P-7 are excluded pending their own proposals; P-8 is required but not authorized | Approve |
 | **QD-9** | D-6 governs the proxy wherever it is used, and does not bear on the comparison's denominator | Confirm |
+| **QD-10** | Splits across Ce and Cf: pure basis changes are handled only by IS-13Ce, changes in economic claims only by IS-13Cf, and mixed events by both. The alternative is refusing every share-count change, splits included, in IS-13Cf | Approve the separation. Consequence: a count that the filer presents retroactively on the price's basis can pass without rescaling. The literal alternative refuses it, at a cost in coverage and with no gain in correctness. No rescaling and no roll-forward under either |
 
 **The two scale methods in QD-5:**
 - **`SV-A`, presentation consistency.** The count's inline `scale` attribute agrees with the stated presentation unit of the statement in which it is displayed, and displayed value × 10^scale equals the tagged value. It is deterministic, has no tolerance, and verifies declarations, not truth.
@@ -475,10 +544,10 @@ This is descriptive, not an estimate for any population. Later admissible eviden
 
 ### 8.3 The smallest coherent implementation slice after approval (not begun)
 
-**What it would be.** A pure, deterministic evaluator of SN-C, IS-12C and IS-13Ca–IS-13Cf:
-- **Input:** in-memory typed records of candidate facts, events with effective, public and recorded dates, presentation bases, and optional authorized records.
+**What it would be.** A pure, deterministic evaluator of SN-C (select, then validate), IS-12C and IS-13Ca–IS-13Cf:
+- **Input:** in-memory typed records of candidate facts, each with its diagnostic identity; events with their kind (pure basis change or claims change), effective, public and recorded dates; presentation bases; and optional authorized records.
 - **Output:** the statuses and reasons.
-- **Tests:** synthetic tests covering §6.1 and the A.4 cases.
+- **Tests:** synthetic tests covering §6.1 and the A.4 and A.5 cases.
 
 **What it would not include:**
 - no ingestion, persistence or schema;
@@ -511,7 +580,9 @@ This is descriptive, not an estimate for any population. Later admissible eviden
 - **A.1 to A.3** are unchanged from Revision 1, and their output is reproduced unchanged.
   - A.1 uses the brief's synthetic engine formula (g = g_T = 0, N = 5, r = 10%, R_0 = 1,000) in the zero-adjustment special case.
   - A.3 checks aggregation of supplied statuses only.
-- **A.4**, added in Revision 2, illustrates the evidence and temporal predicates on synthetic data. It is a diagnostic sketch, not production implementation and not a proof of completeness or correctness.
+- **A.4**, added in Revision 2, illustrates the evidence and temporal predicates on synthetic data. It is preserved unchanged.
+- **A.5**, added in Revision 3, adds the snapshot-anchor, combined Ce/Cf and per-candidate defect-record checks. It supersedes A.4's sketch for those three points; A.4's printed results remain correct for its own cases.
+- **A.4 and A.5 are diagnostic sketches.** They are not production implementation, not a schema, and not a proof of completeness or correctness.
 
 ```python
 # Appendix A of the Q2 share-denominator RFC. Synthetic arithmetic plus counts read from committed study artifacts.
@@ -783,9 +854,174 @@ check("C6 adjustment of -50 (lowers equity value): EV", ev1, 1550.0)
 check("implied margins (zero vs -50 adjustment)", (f"{m_star(10.0, 100.0, 500.0):.4%}", f"{m_star(10.0, 100.0, 500.0 - (-50.0)):.4%}"),
       ("15.0000%", "15.5000%"))
 print(f"{len(checks)} illustrative checks hold")
+
+# A.5 Revision 3 illustrative checks (synthetic). A.4 above is preserved unchanged; where A.5 defines a corrected
+# predicate (anchor selection, split/claims separation, per-candidate defect records) it supersedes A.4's sketch.
+# Diagnostic bookkeeping only: not production code, not a schema, not a proof.
+from itertools import permutations
+
+@dataclass(frozen=True)
+class RevenueObs:          # one visible observation of the snapshot revenue metric (annual REVENUE, not quarterly)
+    obs_id: str
+    start: str
+    end: str
+    days: int              # verified base length; None when the identity is unresolved
+    identity: str          # "VERIFIED", "MISSING" or a verified identity label
+    value: str
+    public_at: str
+
+def comparison_snapshot_r3(revenue, net_debt_instants, T):
+    """SN-C, Revision 3: select the latest anchor first, then validate it. Validation never moves E backwards."""
+    visible = [o for o in revenue if o.public_at <= T]
+    if not visible:
+        return None, "MISSING"
+    E = max(o.end for o in visible)                     # selection: the latest period end, before any validation
+    group = [o for o in visible if o.end == E]
+    if any(o.identity == "MISSING" for o in group):
+        return E, "MISSING_PERIOD_IDENTITY"             # existing refusal -> INSUFFICIENT_EVIDENCE
+    if len({Decimal(o.value) for o in group}) > 1:
+        return E, "VALUE_CONFLICT"                      # existing refusal -> CONFLICTING_EVIDENCE
+    if len({(o.start, o.identity) for o in group}) > 1:
+        return E, "REPORTED_IDENTITY_CONFLICT"          # existing refusal -> CONFLICTING_EVIDENCE
+    if group[0].days == 370:
+        return E, "UNSUITABLE_BASIS"                    # existing refusal; no older anchor substituted
+    if group[0].days not in (363, 364, 365, 366):
+        return E, "UNSUITABLE_BASIS"
+    if not any(i == E and pub <= T for i, pub in net_debt_instants):
+        return E, "INCOHERENT_SNAPSHOT"                 # existing refusal -> INSUFFICIENT_EVIDENCE; no fallback
+    return E, "ESTABLISHED"
+
+def latest_that_passes_r2_text(revenue, net_debt_instants, T):   # the Revision 2 wording, shown as the hazard
+    for E in sorted({o.end for o in revenue if o.public_at <= T}, reverse=True):
+        older = [o for o in revenue if o.end <= E]
+        e, status = comparison_snapshot_r3(older, net_debt_instants, T)
+        if status == "ESTABLISHED":
+            return e, status
+    return None, "MISSING"
+
+BASIS_KINDS = {"SPLIT", "REVERSE_SPLIT", "STOCK_DIVIDEND", "SPLIT_WITH_CASH_IN_LIEU"}
+PURE_BASIS_KINDS = {"SPLIT", "REVERSE_SPLIT", "STOCK_DIVIDEND"}    # pro rata to every holder, shares only
+
+def ce_r3(b, d, events, T, standard_met):           # IS-13Ce: basis compatibility only (unchanged rule, kinds named)
+    lo, hi = sorted((b, d))
+    known = [e for e in research_visible(events, T) if e.kind in BASIS_KINDS and lo < e.effective <= hi]
+    return "FAIL" if known else ("PASS" if lo == hi or standard_met else "UNKNOWN")
+
+def cf_r3(E, d, events, T, standard_met):           # IS-13Cf: changes in economic claims; pure basis changes excluded
+    known = [e for e in research_visible(events, T) if e.kind not in PURE_BASIS_KINDS and E < e.effective <= d]
+    return "FAIL" if known else ("PASS" if standard_met else "UNKNOWN")
+
+def cf_literal_alternative(E, d, events, T, standard_met):   # the alternative not proposed: every share-count change
+    known = [e for e in research_visible(events, T) if E < e.effective <= d]
+    return "FAIL" if known else ("PASS" if standard_met else "UNKNOWN")
+
+def ce_cf_combined(E, b, d, events, T, standard_met, cf=cf_r3):
+    s = {"IS-13Ce": ce_r3(b, d, events, T, standard_met), "IS-13Cf": cf(E, d, events, T, standard_met)}
+    return s, ("FAIL" if "FAIL" in s.values() else "UNKNOWN" if "UNKNOWN" in s.values() else "PASS")
+
+@dataclass(frozen=True)
+class CandidateFact:       # Fact plus a per-candidate diagnostic identity (accession, context id, fact id)
+    accession: str
+    context_id: str
+    fact_id: str
+    registrants: tuple
+    context_cik: str
+    concept: str
+    instant: str
+    dims: tuple
+    unit: str
+    value: str
+    decimals: object
+    public_at: str
+    recorded_at: str
+
+def count_conditions_r3(facts, E, T):
+    """Every candidate keeps its own record with all its reasons; nothing is keyed by accession alone."""
+    cands = [f for f in research_visible(facts, T)
+             if f.concept == CONCEPT and f.instant == E and not f.dims and ISSUER in f.registrants]
+    records = sorted((f.accession, f.context_id, f.fact_id, tuple(sorted(validation_reasons(f)))) for f in cands)
+    bound = [(f, validation_reasons(f)) for f in cands if f.context_cik == ISSUER]
+    valid = [f for f, r in bound if not r]
+    ca = "PASS" if bound else "UNKNOWN"
+    cb = "PASS" if bound and all(not r for _, r in bound) else "UNKNOWN"
+    cc = "PASS" if cb == "PASS" and len({Decimal(f.value) for f in valid}) == 1 else "UNKNOWN"
+    return {"IS-13Ca": ca, "IS-13Cb": cb, "IS-13Cc": cc, "records": records,
+            "filings": sorted({f.accession for f in cands}),          # repeated facts in one filing: one filing
+            "precision_declarations": sorted((str(f.decimals), f.accession, f.context_id, f.fact_id) for f in valid)}
+
+print("\nA.5 Revision 3 illustrative checks")
+def rev(obs_id, start, end, days, identity="VERIFIED", value="1000", public="2026-03-01"):
+    return RevenueObs(obs_id, start, end, days, identity, value, public)
+fy24 = rev("r24", "2024-01-01", "2024-12-31", 365, public="2025-02-20")
+nd_both = [("2024-12-31", "2025-02-20"), ("2025-12-31", "2026-03-01")]
+T3 = "2026-04-15"
+cases_anchor = [
+    ("newer 370-day period beside an older usable one", [fy24, rev("r25", "2024-12-27", "2025-12-31", 370)], nd_both,
+     ("2025-12-31", "UNSUITABLE_BASIS")),
+    ("newer period with unresolved identity", [fy24, rev("r25", "2025-01-01", "2025-12-31", None, identity="MISSING")], nd_both,
+     ("2025-12-31", "MISSING_PERIOD_IDENTITY")),
+    ("newer period with conflicting revenue values", [fy24, rev("r25a", "2025-01-01", "2025-12-31", 365),
+     rev("r25b", "2025-01-01", "2025-12-31", 365, value="1010")], nd_both, ("2025-12-31", "VALUE_CONFLICT")),
+    ("newer period, equal values, differing verified identities", [fy24, rev("r25a", "2025-01-01", "2025-12-31", 365),
+     rev("r25b", "2025-01-02", "2025-12-31", 364, identity="VERIFIED-ALT")], nd_both, ("2025-12-31", "REPORTED_IDENTITY_CONFLICT")),
+    ("missing NET_DEBT at the latest anchor (older NET_DEBT exists)", [fy24, rev("r25", "2025-01-01", "2025-12-31", 365)],
+     [("2024-12-31", "2025-02-20")], ("2025-12-31", "INCOHERENT_SNAPSHOT")),
+    ("latest anchor usable", [fy24, rev("r25", "2025-01-01", "2025-12-31", 365)], nd_both, ("2025-12-31", "ESTABLISHED")),
+]
+for name, revenue, ndi, expected in cases_anchor:
+    check(f"SN-C r3: {name}", comparison_snapshot_r3(revenue, ndi, T3), expected)
+check("Revision 2 wording would fall back to the older period (hazard)",
+      latest_that_passes_r2_text(cases_anchor[0][1], nd_both, T3), ("2024-12-31", "ESTABLISHED"))
+
+E3, d3 = "2025-12-31", "2026-02-15"
+split_in = Event("SPLIT", "2026-01-20", "2026-01-10", "2026-01-10")
+check("Revision 2 A.4 Cf code excluded SPLIT although its text did not (the reported case)", no_intervening_change(E3, d3, [split_in], T3, True), "PASS")
+combined = [
+    ("split in (E, d]; count presented post-split, b >= d", "2026-03-01", [split_in], True,
+     ({"IS-13Ce": "PASS", "IS-13Cf": "PASS"}, "PASS")),
+    ("split in (E, d]; count presented as of E (b = E)", E3, [split_in], True,
+     ({"IS-13Ce": "FAIL", "IS-13Cf": "PASS"}, "FAIL")),
+    ("reverse split with cash in lieu; count post-split", "2026-03-01",
+     [Event("SPLIT_WITH_CASH_IN_LIEU", "2026-01-20", "2026-01-10", "2026-01-10")], True,
+     ({"IS-13Ce": "PASS", "IS-13Cf": "FAIL"}, "FAIL")),
+    ("split plus buyback in (E, d]; count post-split", "2026-03-01",
+     [split_in, Event("BUYBACK", "2026-02-01", "2026-02-05", "2026-02-05")], True,
+     ({"IS-13Ce": "PASS", "IS-13Cf": "FAIL"}, "FAIL")),
+    ("split in (E, d]; count post-split; no approved standard", "2026-03-01", [split_in], False,
+     ({"IS-13Ce": "UNKNOWN", "IS-13Cf": "UNKNOWN"}, "UNKNOWN")),
+]
+for name, b3, evs, std, expected in combined:
+    check(f"Ce+Cf r3: {name}", ce_cf_combined(E3, b3, d3, evs, T3, std), expected)
+check("Ce+Cf literal alternative on the compatible retroactive case (not proposed)",
+      ce_cf_combined(E3, "2026-03-01", d3, [split_in], T3, True, cf=cf_literal_alternative),
+      ({"IS-13Ce": "PASS", "IS-13Cf": "FAIL"}, "FAIL"))
+
+def cf_(acc, ctx, fid, value="100000000", decimals="-6", unit="shares", cik=ISSUER):
+    return CandidateFact(acc, ctx, fid, (ISSUER,), cik, CONCEPT, E3, (), unit, value, decimals, "2026-02-10", "2026-02-10")
+zero = cf_("acc-1", "c-1", "f-1", value="0")
+nodec = cf_("acc-1", "c-1", "f-2", decimals=None)
+r_a, r_b = count_conditions_r3([zero, nodec], E3, T3), count_conditions_r3([nodec, zero], E3, T3)
+check("two defective facts in one accession: both reasons kept", r_a["records"],
+      [("acc-1", "c-1", "f-1", ("VALUE_NOT_FINITE_POSITIVE",)), ("acc-1", "c-1", "f-2", ("PRECISION_MISSING",))])
+check("two defective facts in one accession: reverse order identical", r_a == r_b, True)
+check("Revision 2 A.4 bookkeeping lost one defect (the reported case)",
+      (count_conditions([Fact("acc-1", (ISSUER,), ISSUER, CONCEPT, E3, (), "shares", "0", "-6", "2026-02-10", "2026-02-10"),
+                         Fact("acc-1", (ISSUER,), ISSUER, CONCEPT, E3, (), "shares", "100000000", None, "2026-02-10", "2026-02-10")],
+                        E3, T3)["defects"]), {"acc-1": ["PRECISION_MISSING"]})
+multi = cf_("acc-2", "c-9", "f-7", value="-1", decimals="x", unit="usd")
+check("multiple defects on one candidate: all kept", count_conditions_r3([multi], E3, T3)["records"],
+      [("acc-2", "c-9", "f-7", ("PRECISION_MALFORMED", "UNIT_NOT_SHARES", "VALUE_NOT_FINITE_POSITIVE"))])
+rep1, rep2, other = cf_("acc-3", "c-1", "f-10"), cf_("acc-3", "c-1", "f-11"), cf_("acc-4", "c-2", "f-3", decimals="-3")
+reports = [count_conditions_r3(list(p), E3, T3) for p in permutations([rep1, rep2, other])]
+check("repeated facts in one filing: every record kept, all 6 orders identical", all(r == reports[0] for r in reports), True)
+check("repeated facts in one filing: two records, one filing (not corroboration)",
+      (len([x for x in reports[0]["records"] if x[0] == "acc-3"]), reports[0]["filings"]), (2, ["acc-3", "acc-4"]))
+check("repeated facts agree: Cc PASS with every precision declaration kept", (reports[0]["IS-13Cc"], reports[0]["precision_declarations"]),
+      ("PASS", [("-3", "acc-4", "c-2", "f-3"), ("-6", "acc-3", "c-1", "f-10"), ("-6", "acc-3", "c-1", "f-11")]))
+print(f"{len(checks)} illustrative checks hold in total")
 ```
 
-### A.1–A.4 Output
+### A.1–A.5 Output
 
 ```text
 A.1 implied margin m*: proxy | verified count at E | true claims at d
@@ -855,6 +1091,30 @@ C6 zero-adjustment special case: EV                                1500.0
 C6 adjustment of -50 (lowers equity value): EV                     1550.0
 implied margins (zero vs -50 adjustment)                           ('15.0000%', '15.5000%')
 31 illustrative checks hold
+
+A.5 Revision 3 illustrative checks
+SN-C r3: newer 370-day period beside an older usable one           ('2025-12-31', 'UNSUITABLE_BASIS')
+SN-C r3: newer period with unresolved identity                     ('2025-12-31', 'MISSING_PERIOD_IDENTITY')
+SN-C r3: newer period with conflicting revenue values              ('2025-12-31', 'VALUE_CONFLICT')
+SN-C r3: newer period, equal values, differing verified identities ('2025-12-31', 'REPORTED_IDENTITY_CONFLICT')
+SN-C r3: missing NET_DEBT at the latest anchor (older NET_DEBT exists) ('2025-12-31', 'INCOHERENT_SNAPSHOT')
+SN-C r3: latest anchor usable                                      ('2025-12-31', 'ESTABLISHED')
+Revision 2 wording would fall back to the older period (hazard)    ('2024-12-31', 'ESTABLISHED')
+Revision 2 A.4 Cf code excluded SPLIT although its text did not (the reported case) PASS
+Ce+Cf r3: split in (E, d]; count presented post-split, b >= d      ({'IS-13Ce': 'PASS', 'IS-13Cf': 'PASS'}, 'PASS')
+Ce+Cf r3: split in (E, d]; count presented as of E (b = E)         ({'IS-13Ce': 'FAIL', 'IS-13Cf': 'PASS'}, 'FAIL')
+Ce+Cf r3: reverse split with cash in lieu; count post-split        ({'IS-13Ce': 'PASS', 'IS-13Cf': 'FAIL'}, 'FAIL')
+Ce+Cf r3: split plus buyback in (E, d]; count post-split           ({'IS-13Ce': 'PASS', 'IS-13Cf': 'FAIL'}, 'FAIL')
+Ce+Cf r3: split in (E, d]; count post-split; no approved standard  ({'IS-13Ce': 'UNKNOWN', 'IS-13Cf': 'UNKNOWN'}, 'UNKNOWN')
+Ce+Cf literal alternative on the compatible retroactive case (not proposed) ({'IS-13Ce': 'PASS', 'IS-13Cf': 'FAIL'}, 'FAIL')
+two defective facts in one accession: both reasons kept            [('acc-1', 'c-1', 'f-1', ('VALUE_NOT_FINITE_POSITIVE',)), ('acc-1', 'c-1', 'f-2', ('PRECISION_MISSING',))]
+two defective facts in one accession: reverse order identical      True
+Revision 2 A.4 bookkeeping lost one defect (the reported case)     {'acc-1': ['PRECISION_MISSING']}
+multiple defects on one candidate: all kept                        [('acc-2', 'c-9', 'f-7', ('PRECISION_MALFORMED', 'UNIT_NOT_SHARES', 'VALUE_NOT_FINITE_POSITIVE'))]
+repeated facts in one filing: every record kept, all 6 orders identical True
+repeated facts in one filing: two records, one filing (not corroboration) (2, ['acc-3', 'acc-4'])
+repeated facts agree: Cc PASS with every precision declaration kept ('PASS', [('-3', 'acc-4', 'c-2', 'f-3'), ('-6', 'acc-3', 'c-1', 'f-10'), ('-6', 'acc-3', 'c-1', 'f-11')])
+52 illustrative checks hold in total
 ```
 
 ### What A.1 shows (synthetic; unchanged, zero adjustments)
@@ -877,6 +1137,6 @@ implied margins (zero vs -50 adjustment)                           ('15.0000%', 
 | Expected benefit | A comparison share element that does not depend on the proxy, or on a proxy-accuracy criterion. No measured real-data benefit |
 | Potential failure mode | Coverage (§7); two labelled implied values (§3.2); QD-7 bias; IS-13Cf's strictness; the scale method verifies declarations, not truth; the predicates are illustrated, not proven (A.4) |
 | Simple baseline comparison | Alternative A and the current state (§1, §2.3) |
-| Validation results | A.1 to A.3 reproduce the Revision 1 numbers unchanged. A.4 illustrates the Revision 2 predicates (31 checks) |
+| Validation results | A.1 to A.3 reproduce the Revision 1 numbers unchanged. A.4 illustrates the Revision 2 predicates (31 checks, unchanged). A.5 adds 21 Revision 3 checks, 52 in total |
 | Hidden-test result | Not run. No VALIDATION or reserve evidence was read |
 | Decision | Pending (§8) |
