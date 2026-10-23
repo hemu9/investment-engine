@@ -1,6 +1,10 @@
 # METHOD CHANGE RFC — Valuation Time for Implied-vs-Underwritten Comparisons
 
-**Status: PROPOSED — UNAPPROVED.** Revision 1, 2026-10-23 UTC. A companion to the [QD-7 decision brief](QD7_FINANCING_COHERENCE_DECISION_BRIEF.md) in draft PR #45.
+**Status: PROPOSED — UNAPPROVED.** Revision 2, 2026-10-23 UTC. A companion to the [QD-7 decision brief](QD7_FINANCING_COHERENCE_DECISION_BRIEF.md) in draft PR #45. No methodology is approved by this document, or by the requests that produced it.
+
+**Two parts, decidable separately:**
+- **§3, the narrow contract NC-E (d = E),** is proposed for decision. It can be approved on its own.
+- **§4, the design for d > E (VD),** is exploratory. It is not recommended, and it is not proposed for decision.
 
 **What this RFC is:**
 - **Authorized:** design and synthetic verification only.
@@ -8,10 +12,26 @@
 - **Base:** `master` at `8597ec1028c4cddd4b38b75989fd05d256dfc46a`. Line references are to that commit.
 - **Sources:** repository text and synthetic arithmetic only. No source or price was fetched, no research model was invoked, and no record was created.
 - **Gates: all unchanged.** Outputs remain `SHADOW_ONLY`, TTM valuation stays disabled, `methodology_v2.5` is inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
-- **The QD-7 brief:** its decisions FD-0 to FD-4 remain unapproved, and its BC event screen is paused pending this timing decision.
+- **The QD-7 brief:** its decisions FD-0 to FD-4 remain unapproved, and its BC event screen stays paused. No event rules are added here.
 - **Out of scope:** standalone valuation, P2's per-share return and TTM.
 
+**Revision history:**
+- **Revision 1** (`ad77afb`) is preserved in git.
+- **History kept in place:** its checks A.0 to A.5 and their output are unchanged byte for byte at the start of Appendix A, and its decision table is in §9.3.
+- **Revision 2** (this text) corrects Revision 1 after the owner's review. The corrections are listed in §0.1.
+
 **What the arithmetic shows.** Appendix A's identities hold by construction under declared synthetic assumptions. They check that the mechanics are internally consistent. They do not validate the assumptions, including that a market price reflects the true remaining flows.
+
+### 0.1 Revision 2 corrections
+
+| # | Revision 1 | Correction |
+|---|---|---|
+| R2-1 | "The smallest operational contract is VD at d = E"; VD and ER "operational with authorized evidence … at d = E only" | **Withdrawn.** The d = E contract is now separate (§3), and can be decided on its own. It needs no new interim-evidence category, but it is **not operationally usable**: existing evidence, schema, implementation and activation prerequisites remain unmet (§3.7) |
+| R2-2 | "At d = E, VD is the engine formula unchanged: X = 0, the intervals are t" | **Not established for actual calendar dates** while the day count is open. Fiscal year ends 2025-01-25 and 2026-01-24 are 364 days apart, and ACT/365F gives 364/365, not 1. NC-E **explicitly retains** the engine's ordinal annual exponents. That is a retention, not a resolution of calendar time (§3.2). A.0's exact equivalence holds under its supplied convention τ_t = t, and A.6 shows an irregular calendar |
+| R2-3 | Matching dates were treated as matching instants ("the closing price at d … every balance … at the close of d") | **A date label does not prove simultaneous measurement.** NC-E states a labelled same-instant assumption (§3.3). For d > E the question is open (§4.6) |
+| R2-4 | `bridge_at_d` treated `REALIZED_M5` as an instant balance and checked only `measured_at = d`. The owner's record starting at 0.25, for a year beginning at 0, passed | **Balances and duration flows are kept separate.** X_k is checked for its period start and end, its declared measure, the C4 conversion, provenance, public availability, and missing or conflicting evidence. An end date alone is not enough (A.7, X1–X11; Revision 1's result is reproduced there) |
+| R2-5 | "Realized M5 cash"; "X_k is the M5 flow, not the change in cash"; "the realized amount is counted once, in the bridge" | **Reworded.** M5 is the approved derived enterprise flow measure, not necessarily a cash receipt or the change in cash. Subtracting X_k rests on a full-year-parameter convention. It does not claim that every unit of M5 sits in the cash balance at d (§4.2) |
+| R2-6 | VD recommended "as the contract"; VQ-1, VQ-3 and VQ-5 asked to "adopt" or "approve as design" | **Withdrawn.** The d > E design is exploratory, and no recommendation is made. §4.6 lists the questions that must be resolved before one could be (§9.2) |
 
 ## 0. The direction under evaluation
 
@@ -19,7 +39,7 @@ The owner's direction, evaluated here and not treated as approved:
 
 > Value the remaining operating cash flows at the market-price date d, using their actual declared calendar dates and a claims bridge established at d. Refuse a basis-consistent comparison when the required timing or bridge cannot be established.
 
-It is called **VD** below.
+It is called **VD** below. At d = E it narrows to the contract NC-E in §3.
 
 ## 1. Problem
 
@@ -38,180 +58,312 @@ It is called **VD** below.
 | **E** | The **revenue reference period end**: the end of the fiscal year whose revenue is R_0, selected by SN-C | Share-denominator RFC §3.0 |
 | **d** | The **valuation date**: the date of the unadjusted market price | Approved ordering E ≤ d ≤ T |
 | **T** | The **research cutoff**: every input is read under `RESEARCH_AS_OF(T)` | IS-15 |
-| **τ_t** | The **declared calendar date** of fiscal year t's flow F_t: that fiscal year's end date, t = 1..N | Accounting RFC §3 (year-end flows) |
-| **τ_N** | The **terminal date.** The terminal value `F_N(1 + g_T)/(r − g_T)` is a value at τ_N | Accounting RFC §21.1 |
+| **t** | The engine's **ordinal** fiscal-year index, t = 1..N. It is used as the discount exponent | `reverse_dcf.py:503`; accounting RFC §1.1 |
+| **τ_t** | The **declared calendar date** of fiscal year t's flow: that fiscal year's end date. Used only in the exploratory §4 | Accounting RFC §3 (year-end flows) |
+| **τ_N** | The **terminal date.** The terminal value `F_N(1 + g_T)/(r − g_T)` is a value there | Accounting RFC §21.1 |
 | **k** | The fiscal year in progress at d: τ_{k−1} ≤ d < τ_k, with τ_0 = E | — |
-| **X_k** | The **realized operating cash** of year k in (τ_{k−1}, d], on the approved measure M5 | Accounting RFC C2, C4 |
+| **X_k** | The **realized M5 flow** of year k over the period (τ_{k−1}, d]. It is a duration flow, not a balance | Accounting RFC C2, C4 |
 | **B, p** | The **measurement date** of a balance, and its **publication date**. They are different facts | — |
 
-**E and d are separate dates.** E fixes the revenue reference period and the forecast's year count. d fixes the valuation origin, the price and, under VD, the bridge.
+**E and d are separate dates.** E fixes the revenue reference period and the forecast's year count. d fixes the price and, under VD, the valuation origin and the bridge.
 
-## 3. The proposed contract VD (design only)
+## 3. The narrow contract NC-E (d = E): proposed for decision
 
-### 3.1 Calendar dates versus valuation origin
+### 3.1 What it defines
 
-**Four operations, of which VD performs only two:**
+| Element | NC-E |
+|---|---|
+| **Revenue reference date** | E, selected and validated by SN-C, unchanged |
+| **Valuation date** | E |
+| **Price date** | d = E: the unadjusted closing price of the priced security on E (§3.4) |
+| **Discount exponents** | The engine's **annual ordinal exponents**: F_t/(1 + r)^t for t = 1..N (accounting RFC §1.1; `reverse_dcf.py:503`). One period per fiscal year, whatever its length in days (§3.2) |
+| **Terminal** | `F_N(1 + g_T)/(r − g_T)` discounted by (1 + r)^N: R-6's approved enterprise-terminal convention (line 1546), with t = 0 read as E |
+| **Bridge** | IS-5, IS-9, IS-10, IS-11, C5 and C6 **as approved, at the snapshot date, which is E = d**. No text change is needed. `NET_DEBT` is resolved at E (SN-C) |
+| **Shares** | IS-12C, IS-13C and `S_E^v` as approved. IS-13Ce passes trivially when b = d = E, and is otherwise as approved. IS-13Cd is as approved, and its QD-5 extraction rules remain unapproved |
+| **IS-13Cf** | Proposed: `PASS` with the reason `EMPTY_WINDOW`, without invoking an absence standard (§3.5, NC-2) |
+| **Instant** | A labelled same-instant assumption (§3.3, NC-3) |
+| **Interpretation** | Ex-post (§3.6) |
+| **Everything else** | IS-1 to IS-16 (with IS-12C and IS-13C), R-1, R-6, and the AC-9 outcomes, all unchanged. A comparison that fails any of them is O-2 `NOT_COMPARABLE`, as now |
+| **d > E** | Outside NC-E. NC-4 proposes refusing it explicitly, pending a valuation-time decision |
+
+### 3.2 Time coordinates (R2-2)
+
+**Three different coordinates exist. NC-E uses the first, and chooses nothing else:**
+
+| Coordinate | What it does | On A.6's 52/53-week calendar (364, 371, 364, 364 and 364 days) |
+|---|---|---|
+| **Ordinal exponents t** (the existing engine) | One discount period per fiscal year, whatever its length | Exponents 1 to 5. EV at m = 15% is 1,500.0000 |
+| **Elapsed calendar-year fractions** | Exponents measured in days under a day-count convention | ACT/365F: 0.9973, 2.0137, … 5.0055; EV 1,499.1411, m* 15.0086%. ACT/365.25: m* 15.0045%. Both are illustrations; neither is proposed |
+| **A fiscal-period coordinate** (considered) | Fiscal year ends at integers; a date inside a year is placed by its share of that year's days | Equals the ordinal exponents at year ends. An intra-year date such as 2025-07-26 is 0.5000, against 0.4986 under ACT/365F |
+
+**What NC-E does and does not say about time:**
+- **It retains** the ordinal exponents because they are the existing approved engine form. That is a declared retention.
+- **It does not claim** that each period equals one elapsed calendar year.
+- **It chooses no day count** and no intra-year coordinate. At d = E, no intra-year position is needed.
+- **A.0's equivalence** with the engine holds under its supplied convention τ_t = t. On an irregular calendar the ordinal exponents and elapsed calendar fractions differ (A.6).
+
+### 3.3 Same date versus same instant (R2-3)
+
+**A closing price dated E and a balance sheet dated E do not, by themselves, prove they measure the same state.**
+- The close ends the trading session; the balance sheet is "as of" the fiscal period end.
+- Transactions after the close on E, cut-off conventions and time zones can separate the two.
+
+**Proposed for NC-E (NC-3): a labelled assumption.**
+- **The assumption:** `SAME_INSTANT_ASSUMED`. The closing price on E and the balances and count as of E are treated as describing the same state.
+- **How it is used:** it is recorded with every result as an assumption, not as an established fact.
+- **The alternative, not proposed:** an evidence requirement, for example establishing that no claims-changing transaction took effect on E after the close. That would be an event rule needing absence evidence of the QD-6 kind. If NC-3 is rejected, NC-E cannot pass without such evidence.
+
+### 3.4 Refusal when no admissible price exists on E
+
+**NC-E refuses with `NO_ADMISSIBLE_PRICE_AT_E`** (O-2 `NOT_COMPARABLE`) when any of these holds:
+- **E is not a trading day** for the priced security. For example, 52/53-week years often end on a Saturday (A.6, A.8 N2).
+- **No unadjusted closing price on E is visible at T** (A.8 N5).
+- **Only a price on a non-admissible basis** exists, such as split-adjusted or unknown. This is the existing price-basis rule (A.8 N3).
+- **Visible unadjusted closes conflict** (A.8 N6).
+
+**No adjacent trading day is substituted, and no tolerance is applied.** Either would be a separate decision. How many comparisons this refuses was not measured.
+
+### 3.5 The empty IS-13Cf window
+
+**The proposed treatment (NC-2).** At d = E the window (E, d] contains no instant, so no event can take effect in it. IS-13Cf is then `PASS`, with the reason `EMPTY_WINDOW`, and no absence standard is invoked (A.8 N1).
+- **Why it needs a decision.** The approved IS-13Cf text is silent on an empty window, unlike IS-13Ce ("holds trivially when b = d"). This is a proposed clarification, not a reading of existing text.
+- **Events effective on E itself are not in the window.** Whether the count at E reflects them is a question for the count's own evidence (IS-13Cc, IS-13Ce). The price side is covered by NC-3.
+- **If NC-2 is rejected,** IS-13Cf stays `UNKNOWN` (`ABSENCE_STANDARD_NOT_MET`) at d = E as well, and NC-E is also blocked by QD-6.
+
+### 3.6 Ex-post interpretation
+
+**R_0, the balances at E and `S_E^v` are published after E** (a 10-K follows its fiscal year end), and by T.
+- **What the result is:** the parameter that the closing price on E implies when combined with values later reported by T.
+- **What it is not:** a reconstruction from the market's information on E. The market on E priced its own expectation of those values. Any difference between that expectation and the later report is attributed to the implied parameter.
+- **The branch may use information public in (E, T].** That asymmetry is stated with every result.
+
+### 3.7 What NC-E is not
+
+**It is not operationally usable.** It needs no new interim-evidence category, but all of these remain unmet:
+- the authorized records for IS-10, IS-11 and IS-12C (P-8, not authorized);
+- the QD-5 extraction rules (IS-13Cd);
+- the flow conditions IS-1 to IS-8 and IS-16 (no ingested input establishes them);
+- an R-6 branch;
+- schema (D17), implementation and activation.
+
+Real comparisons remain blocked (accounting RFC §21.3).
+
+**What approving it would change, relative to approved text:**
+1. It requires d = E for the comparison it defines. The approved ordering permits d = E but does not require it.
+2. The IS-13Cf empty-window clarification (NC-2).
+3. The price refusal reason (§3.4).
+4. The same-instant label (NC-3).
+5. The ex-post label (§3.6).
+
+It changes no text of IS-9, IS-10, C6, SN-C or R-6. It does revisit "pricing at E instead of d", which the share-denominator RFC considered and did not propose (line 1152).
+
+**Approving it approves none of these:**
+- the partial-year realized-flow rule;
+- interim bridge sources;
+- a day count or time coordinate for d > E;
+- the convention for a flow dated d;
+- VA-1 to VA-7;
+- roll-forward;
+- a general valuation-time model;
+- the QD-7 event screen.
+
+## 4. Exploratory: the d > E design (VD) — unapproved, no recommendation
+
+Revision 1 proposed this as the contract. It is kept here, corrected, as exploratory design. Nothing in §4 is proposed for decision.
+
+### 4.1 Calendar dates versus valuation origin
+
+**Four operations, of which VD would perform only two:**
 
 | Operation | What it does | Under VD |
 |---|---|---|
-| **Shifting the discount origin** | Measures each remaining flow's discount interval from d instead of from E | **Done.** F_t is discounted over (τ_t − d), and the terminal value over (τ_N − d) |
-| **Changing a forecast payment date** | Moves F_t to another calendar date, such as d + t | **Never done.** A fiscal-year-end flow is not moved to one year after d, and the terminal date stays τ_N = E + N fiscal years |
-| **Removing cash already realized** | Takes flows dated on or before d out of the forecast, because their cash is in the bridge at d (§3.2) | **Done**, by the rule in §3.2, using established realized cash only |
+| **Shifting the discount origin** | Measures each remaining flow's discount interval from d instead of from E | Done. F_t is discounted over (τ_t − d), and the terminal value over (τ_N − d) |
+| **Changing a forecast payment date** | Moves F_t to another calendar date, such as d + t | **Never done.** A fiscal-year-end flow is not moved to one year after d, and the terminal date stays τ_N (A.1: 15.7144% if moved) |
+| **Removing flows already realized** | Takes flows dated on or before d out of the forecast, and reduces the year in progress by an established X_k (§4.2) | Done, using established X_k only |
 | **Revising the forecast** | Changes R_0, g, m, g_T or any flow because of new information | **Never done.** The branch's parameters are used as declared (R-6) |
 
-**The valuation at d:**
-
 ```text
-V_d(m) = Σ_{t : τ_t > d} F_t'/(1 + r)^(τ_t − d)  +  [F_N(1 + g_T)/(r − g_T)]/(1 + r)^(τ_N − d)
+V_d(m) = Σ_{t : τ_t > d} F_t'/(1 + r)^Δ(d, τ_t)  +  [F_N(1 + g_T)/(r − g_T)]/(1 + r)^Δ(d, τ_N)
 F_t'   = F_t − X_k  for t = k (the year in progress at d);   F_t' = F_t otherwise
-EV_d   = P_d·S + NET_DEBT_d − Σ a_j,d                              (C6 at d)
+EV_d   = P_d·S + NET_DEBT_d − Σ a_j,d                                       (C6 at d)
 ```
 
-**At d = E, VD is the engine formula unchanged:** X = 0, the intervals are t, and the bridge at d is the bridge at E (A.0). The terminal interval is τ_N − d, which is shorter than N years whenever d > E (A.1: 4.50 years at d = 0.50).
+**Δ(d, τ) needs a time coordinate,** and none is chosen (§3.2, §4.6). A.1 to A.5 supply τ_t = t and year fractions directly.
 
-**The day-count convention is open.** Measuring (τ_t − d) in years needs one. No approved text supplies it, and none is proposed here (VQ-6). The synthetic checks state year fractions directly.
+### 4.2 Realized flow versus remaining forecast (R2-5)
 
-### 3.2 Realized cash versus remaining forecast cash
+**What M5 is.** M5 is the approved derived enterprise flow measure: FCFF after acquisitions and after `SBC_c`, before financing (C2). It is computed through C4's conversion. It is not necessarily a cash receipt, and not the change in cash. For example, `SBC_c` is deducted although it is not paid in cash, and interest on bridge cash is outside it (IS-10).
 
-**The difficulty.** A branch declares full fiscal-year flows. The year-end lump-sum convention says when the model *dates* F_k, not how much of year k's cash the firm *has realized* by d. A bridge at d is a real balance, and it already contains whatever was realized. So counting the whole of F_k after d counts the realized part twice (A.1: 14.6364% instead of 15.0000%), and guessing an intra-year split would invent a forecast the branch never made.
+**The full-year-parameter convention behind subtracting X_k:**
+- The branch's parameters describe each fiscal year's whole M5 flow, F_k. The implied parameter is read the same way.
+- The part of F_k that falls in (τ_{k−1}, d] has already occurred. Its consequences are whatever they were: cash retained, debt repaid, distributions, or new claims. They are reflected in the state at d, meaning the bridge, the share element and the price.
+- The model's year-end lump sum for year k is therefore reduced by X_k, and the remainder stays dated τ_k.
+- **This does not claim that every unit of M5 sits in the cash balance at d.** It claims only that the realized part is not a remaining flow. Whether its consequences are measured coherently at d depends on the bridge and the share conditions (§4.3, §5.2).
 
-**The proposed rule.**
-- **Flows dated on or before d are realized.** They leave the forecast, and their cash, whatever it actually was, is in the bridge at d. Neither the forecast nor the realized amount is adjusted.
-- **For the year in progress,** the remaining flow is F_k − X_k at τ_k, where X_k is the **established** realized M5 cash for exactly (τ_{k−1}, d]. The branch's parameters describe the full fiscal year, realized part included, and so does the implied parameter. The realized amount is counted once, in the bridge, and the forecast keeps the rest (A.1).
-- **No intra-year allocation is assumed.** Without established X_k, the remaining amount is unknown, and the condition is `UNKNOWN`.
-- **No forecast surprise for (E, d] is measured.** The branch never forecast an intra-year amount, so realized cash that differs from some expected amount cannot be identified. The realized amount enters the full-year implied parameter (A.3: realized 25 gives 14.8636%).
-- **X_k is the M5 flow, not the change in cash.** Interest earned on bridge cash belongs to the bridge (IS-10 excludes I_r from FCFF). Deducting the change in cash instead gives 15.0036% when the cash earns 4% (A.2). Cash already received needs **no accumulation rate**: the bridge at d measures it as it actually stands (A.2: 15.0000% at 0%, 4% and 10%).
+**What the synthetic checks show, under their declared assumptions:**
+- Counting all of F_k after d counts the realized part twice (A.1: 14.6364%).
+- No intra-year allocation is guessed. Without an established X_k the result is `UNKNOWN`.
+- No surprise for (E, d] is measured, because the branch never forecast an intra-year amount (A.3: 14.8636%).
+- Using the change in cash instead of M5 differs when the cash earns a return (A.2: 15.0036%).
 
-**When X_k can be established, and when it stays `UNKNOWN`:**
+**The evidence boundary (R2-4).** X_k is established only by a visible, source-grounded record that meets all of these:
+- its period is **exactly** (τ_{k−1}, d], with both the start and the end established;
+- its measure is M5, or a reported flow with C4's conversion to M5 established for that period, including IS-1 to IS-8;
+- its value is the only one among the qualifying records.
 
-| Situation | X_k |
-|---|---|
-| d = E, or d is exactly a fiscal-year end under the stated convention (§3.4) | 0 for the year in progress. Established by the dates alone |
-| A cash-flow statement covers exactly (τ_{k−1}, d], for example a 10-Q year-to-date period ending on d, and C4's conversion to M5 holds for that period, with IS-1 to IS-8 established for it | Established from that statement |
-| Any other d: the period does not end at d, it is covered only partly, or M5 cannot be computed for it | `UNKNOWN` (`REALIZED_CASH_NOT_ESTABLISHED`) |
+Otherwise X_k is `UNKNOWN` (`REALIZED_FLOW_NOT_ESTABLISHED`). That covers a wrong start, a wrong end, another measure, an unestablished conversion, missing provenance, a record public after T, conflicting values, and a source stating conflicting periods (A.7). At d = E, or at d exactly on a fiscal year end under §4.4's convention, X_k is 0 by the dates alone.
 
-**R-6 is not worked around.** The branch's R_0, N, g, m and g_T are used as declared. Deducting X_k is a rule of the evaluation, applied the same way whatever the branch's parameters. No varying path is fitted or transformed so that it qualifies. A branch that fails R-6 still fails it.
+**R-6 is not worked around.** No varying path is fitted or transformed. **The approximation that remains:** the remainder of year k is placed at τ_k, as the year-end convention already does at E.
 
-**The approximation that remains.** The lump-sum convention places the remaining part of year k at τ_k. Real cash arrives during the year, so this is a model approximation at d, exactly as it already is at E. A.1's exact recovery holds only because its synthetic truth places all of year 1's unrealized cash at τ_1.
+### 4.3 The bridge at d (balances only)
 
-### 3.3 The bridge at d
-
-| Component | Measured at | Provenance |
+| Balance | Measured at | Provenance |
 |---|---|---|
-| **Debt** at carrying value, under the N2 representation | The close of d | Source-grounded and public by T (IS-15) |
-| **Cash and equivalents** (the `CASH_AND_EQUIVALENTS` member) | The close of d | The same |
-| **Cash eligibility** (accounting RFC §7.2) | At d | An authorized, source-grounded record of issuer disclosures at d |
-| **C6 adjustment lines,** for example restricted cash or a declared dividend payable | At d | Each separately evidenced (C6) |
-| **The other claims conditions** (IS-5: no debt-like claim outside `NET_DEBT`; IS-11: no dilutive instruments) | At d | An authorized, source-grounded record |
+| **Debt** at carrying value, under the N2 representation | d | Source-grounded and public by T (IS-15) |
+| **Cash and equivalents** | d | The same |
+| **Cash eligibility** (accounting RFC §7.2) | d | An authorized, source-grounded record of issuer disclosures at d |
+| **C6 adjustment lines** | d | Each separately evidenced |
+| **The IS-5 and IS-11 claims conditions** | d | An authorized, source-grounded record |
 
-**Direct and reconstructed balances are different things:**
-- **Directly established.** A disclosed balance whose measurement date is d. Examples: a balance sheet dated d, or an issuer statement of a balance as of d. **No transaction ledger is needed.** Each component can be established directly by its own disclosure, but every component must be measured at d.
-- **Reconstructed.** A balance at an earlier B, rolled forward with flows in (B, d]. It depends on those flows being complete, which is an absence claim (compare QD-6). Roll-forward is **not authorized** and is not proposed here (A.4, B3).
-- **Publication does not make a balance current.** A balance measured at B < d is a balance at B, however recently it was published (A.4, B2).
-- **No tolerance is proposed.** A balance near d is not a balance at d. Any tolerance would be a separate decision.
+**X_k is a duration flow, not a bridge balance (§4.2).**
 
-**Consequence.** Under authorized evidence a bridge at d can be direct only when d is a balance-sheet date. In practice that means d = E, or d equal to a later reporting date with its own balance sheet, eligibility record and claims records. How often such records could exist was not measured.
+**Direct and reconstructed balances:**
+- **Directly established** means a disclosed balance whose measurement date is d. No transaction ledger is needed, but every balance must be measured at d.
+- **Reconstructed** means a balance rolled forward from an earlier B. It depends on the completeness of the flows in (B, d], and it is not authorized (A.4, B3).
+- **Publication does not make a balance current** (A.4, B2).
+- **No tolerance is proposed.**
 
-### 3.4 What happens on d itself (stated convention)
+### 4.4 A flow dated exactly d
 
-**Proposed convention: `REALIZED`.** The price is the closing price at d, and every balance is measured at the close of d. A flow dated exactly d is realized: it is in the bridge, and it leaves the forecast.
-- **The alternative, `REMAINING`,** treats a flow dated d as still to come. It is equally coherent if the bridge is measured before that flow (A.5: both give 15.0000%).
-- **Whichever is chosen, the bridge and the flow must be on the same side.** A mismatch counts the flow twice (14.0000%) or omits it (16.1000%) (A.5).
+**The two conventions:**
+- **`REALIZED`:** the flow is in the bridge and leaves the forecast.
+- **`REMAINING`:** the flow is still to come.
 
-### 3.5 Proposed conditions (comparison only)
+**Each is coherent only if the bridge is measured on the same side of that flow** (A.5: both 15.0000%; a mismatch gives 14.0000% or 16.1000%). Whether the price and the bridge measure the same instant is the same question as §3.3, and it is open for d > E.
 
-The approved condition vocabulary applies: `PASS`, `FAIL` or `UNKNOWN`, and only `PASS` satisfies a condition. A comparison that does not `PASS` every one is O-2 `NOT_COMPARABLE`, with every reason kept.
+### 4.5 Conditions, if VD were ever proposed
 
 | Condition | `PASS` | `UNKNOWN` |
 |---|---|---|
-| **VD-1** Dates | E ≤ d ≤ T, d < τ_N, and the branch declares τ_1..τ_N as the issuer's fiscal-year ends after E | A date is not declared or established |
-| **VD-2** Bridge at d | Every component in §3.3 is directly established at d and visible at T, with one value each | Any component is measured at another date, reconstructed, invisible at T, missing, or conflicting |
-| **VD-3** Realized cash | X_k is established for exactly (τ_{k−1}, d], or is 0 by §3.2's dates | Not established |
-| **VD-4** Operating perimeter | Every business combination closed or pending in (E, d] is in the branch's path under IS-7 | Not established. For d > E this needs event evidence (the QD-7 brief's BCb or an equivalent); at d = E it holds trivially |
+| **VD-1** Dates | E ≤ d ≤ T and d < τ_N; τ_1..τ_N declared; a time coordinate approved | A date or the coordinate is not established |
+| **VD-2** Bridge at d | Every balance in §4.3 directly established at d, visible at T, with one value each | Measured at another date, reconstructed, invisible, missing or conflicting |
+| **VD-3** Realized flow | X_k established for exactly (τ_{k−1}, d] by §4.2's boundary, or 0 by the dates | Otherwise |
+| **VD-4** Operating perimeter | Every business combination closed or pending in (E, d] is in the branch's path (IS-7) | Not established. This needs event evidence, and no event rule is added here |
 
-**No `FAIL` column is proposed.** VD refuses because the required facts cannot be established. It never asserts that an established fact is wrong. Visible events that refuse are handled by existing conditions such as IS-13Cf.
+### 4.6 Questions to resolve before any recommendation for d > E
 
-## 4. Compatibility with existing approvals
+1. **The time coordinate.** Ordinal, elapsed calendar fraction or fiscal-period coordinate, and the day count if any (§3.2).
+2. **The realized-flow rule.** Whether the full-year-parameter convention is acceptable, and what interim evidence would establish X_k on the M5 basis for exactly (τ_{k−1}, d] (§4.2).
+3. **The bridge at d.** Its sources: whether N2's validation applies to an interim balance, eligibility at d, and IS-5 and IS-11 at d (§4.3, VA-1 to VA-6).
+4. **The instant at d.** Whether the price and the balances describe the same state, and the convention for a flow dated d (§4.4).
+5. **The share element.** The count stays at E while the bridge moves to d. Is IS-13Cf's dependency on QD-6 acceptable (§5.2)?
+6. **The operating perimeter.** How business combinations in (E, d] are established without the paused QD-7 event screen (VD-4).
+7. **VD against ER.** Whether either is pursued at all, given their evidence needs (§7).
+8. **Roll-forward.** Whether reconstructed balances are ever considered. That would be a separate proposal.
 
-### 4.1 Exact changes VD would require
+## 5. Compatibility with existing approvals
 
-These are proposals only; none is made here.
+### 5.1 Changes the exploratory VD would require (not needed by NC-E)
+
+**Proposals only; none is made here. NC-E needs none of them** (§3.7).
 
 | # | Approved text | Where | Change VD would require |
 |---|---|---|---|
-| VA-1 | IS-9: "`NET_DEBT` is SOLVED under the N2 contract at the snapshot date" | Accounting RFC line 169 | For comparisons: "**at the valuation date d**, from observations measured at d". **Whether the N2 contract's validation applies to a balance at an interim date d is not established.** Today `NET_DEBT` is resolved "AT the anchor" (`reverse_dcf.py:158-160`) |
-| VA-2 | IS-10 and §7.2 item 4: "Issuer disclosures at the snapshot date" | Accounting RFC lines 170, 415 | "Issuer disclosures **at d**" |
-| VA-3 | C6: "Equity value = EV − `NET_DEBT` ± separately evidenced adjustment lines" | Accounting RFC line 229 | State the measurement time: EV_d = P_d·S + `NET_DEBT_d` − Σ a_j,d, with **every term at d** |
-| VA-4 | SN-C step 3: "`NET_DEBT` is resolved at E (IS-9)" | Share-denominator RFC line 223 | "`NET_DEBT` is resolved at d (VA-1)". **E's selection and validation are unchanged:** E remains the revenue reference period, and R_0 is that revenue |
-| VA-5 | R-6: the same "R_0 and horizon N"; terminal "discounted to t = 0" | Accounting RFC lines 1535, 1546 | Discount origin d. Each F_t keeps its declared date τ_t. The terminal value is dated τ_N and discounted over (τ_N − d). Flows dated on or before d are realized, and the year in progress is reduced by X_k (§3.2). The branch's parameters are unchanged, and nothing is fitted or transformed |
-| VA-6 | IS-11: no dilutive instruments "outstanding at the snapshot date"; IS-5 (no debt-like claim outside `NET_DEBT`), with no measurement date | Accounting RFC lines 171, 161 | **Found during this review; not in the requested list.** These are claims conditions, so a bridge at d needs them at d too |
-| VA-7 | Accounting RFC §3: "All flows … fall at year end" | Line 123 | Unchanged. VD adds declared calendar dates for those year ends, and a day-count convention (VQ-6) |
+| VA-1 | IS-9: "`NET_DEBT` is SOLVED under the N2 contract at the snapshot date" | Accounting RFC line 169 | For comparisons: "at the valuation date d, from observations measured at d". Whether N2's validation applies to an interim balance is not established. Today `NET_DEBT` is resolved "AT the anchor" (`reverse_dcf.py:158-160`) |
+| VA-2 | IS-10 and §7.2 item 4: "Issuer disclosures at the snapshot date" | Accounting RFC lines 170, 415 | "Issuer disclosures at d" |
+| VA-3 | C6: "Equity value = EV − `NET_DEBT` ± separately evidenced adjustment lines" | Accounting RFC line 229 | State the measurement time: every term at d |
+| VA-4 | SN-C step 3: "`NET_DEBT` is resolved at E (IS-9)" | Share-denominator RFC line 223 | "`NET_DEBT` is resolved at d". E's selection and validation are unchanged |
+| VA-5 | R-6: the same "R_0 and horizon N"; terminal "discounted to t = 0" | Accounting RFC lines 1535, 1546 | Discount origin d with fixed declared dates and an approved time coordinate. Realized flows are removed by §4.2. The branch's parameters are unchanged |
+| VA-6 | IS-11 ("at the snapshot date") and IS-5 (no measurement date) | Accounting RFC lines 171, 161 | At d |
+| VA-7 | Accounting RFC §3: "All flows … fall at year end" | Line 123 | Unchanged. Calendar dates and a time coordinate would be added |
 
-### 4.2 Unchanged, with the consequence noted
+### 5.2 Unchanged, with the consequence noted
 
-| Approved rule | Consequence under VD |
-|---|---|
-| **The share element:** IS-12C, IS-13C, `S_E^v` at E, and QD-10's limits | **Unchanged.** The count stays at E, and IS-13Cf still refuses visible economic-claim changes in (E, d]. **This is not a conflict, but a dependency:** the bridge moves to d while the share count stays at E, so a basis-consistent result for d > E still needs QD-6 for IS-13Cf. A count at d (P-7) stays not proposed |
-| IS-13Ce: the split basis | Unchanged. It passes trivially when b = d |
-| IS-15 and the point-in-time modes | Unchanged. `RESEARCH_AS_OF(T)` only |
-| The standalone reverse DCF, U6, P2's per-share return, TTM | Out of scope. The standalone snapshot rule is unchanged |
+| Approved rule | Under NC-E | Under the exploratory VD |
+|---|---|---|
+| **The share element:** IS-12C, IS-13C, `S_E^v` and QD-10's limits | Unchanged. IS-13Cf is handled by NC-2 | Unchanged. The count stays at E, so IS-13Cf still needs QD-6. That is a dependency, not a conflict |
+| **IS-13Ce** | Trivially passes when b = E | Unchanged |
+| **IS-15 and the point-in-time modes** | Unchanged | Unchanged |
+| **Standalone valuation, U6, P2's per-share return, TTM** | Out of scope | Out of scope |
 
-### 4.3 Conflicts and ambiguities surfaced, not resolved
+### 5.3 Conflicts and ambiguities surfaced, not resolved
 
-1. **IS-13Cf with an empty window.** At d = E the window (E, d] is empty. Unlike IS-13Ce ("holds trivially when b = d"), the approved IS-13Cf text does not say that an empty window passes without an absence standard. Reading it that way is an interpretation, and it needs the owner's confirmation (VQ-4).
-2. **The price convention.** The share-denominator RFC listed "pricing at E instead of d (changes the price convention)" as considered and not proposed (line 1152). §6's recommendation revisits that option, so it needs an explicit decision.
-3. **Non-trading dates.** At d = E, a fiscal year that ends on a non-trading day (common for 52/53-week years) has no closing price at E. Substituting an adjacent trading day would be a tolerance, and none is proposed. Such comparisons would be refused.
-4. **N2 at d.** See VA-1.
-5. **Day count.** See VQ-6.
+1. **IS-13Cf with an empty window.** NC-2 proposes a treatment. The approved text is silent.
+2. **The price convention.** "Pricing at E" was considered and not proposed in the share-denominator RFC (line 1152). NC-E revisits it, so it needs an explicit decision.
+3. **Non-trading dates.** NC-E refuses them (§3.4).
+4. **N2 at an interim d.** VA-1; open for VD.
+5. **The time coordinate and day count.** Open for VD (§3.2).
+6. **Same date and same instant.** Labelled for NC-E (NC-3); open for VD.
 
-## 5. Knowledge time
+## 6. Knowledge time
 
-- **T and d are different dates,** and T ≥ d. The price reflects what the market knew at d. The comparison is computed from inputs public by T: R_0, the balances, the share count and the branch.
-- **When T > d, the comparison uses information public after d.** The balances at d, X_k and E's revenue are usually published after d, even when d = E (a 10-K follows its fiscal year end). The market at d priced its own expectation of those values.
-- **So the comparison is an ex-post measurement.** It is the parameter that the price at d implies when combined with fundamentals and balances as later reported by T. It is **not** a reconstruction from the market's information at d. Any difference between what the market expected at d and what was later reported is attributed to the implied parameter.
-- **The branch may also use information public in (d, T].** That asymmetry is part of what a comparison measures, and should be stated with every result.
+- **T and d are different dates,** and T ≥ d. The price reflects what the market knew at d. The comparison uses inputs public by T.
+- **When T > d, the comparison uses information public after d.** It is an ex-post measurement, not a reconstruction from the market's information at d (§3.6 for d = E).
+- **The branch may use information public in (d, T].** That asymmetry is stated with every result.
 
-## 6. Alternatives and recommendation
+## 7. Alternatives (exploratory for d > E)
 
 | | **VD: valuation at d** | **ER: valuation at E, reconciled to the price at d** | **SD: the snapshot diagnostic, unchanged** |
 |---|---|---|---|
-| **Mechanics** | Remaining flows at their declared dates, discounted to d. The bridge at d. Realized cash removed by established X_k | The market value at d is moved back to E: V_d from the bridge at d is discounted at r, and the present value at E of the flows realized in (E, d] is added. Then it is compared on the E-origin path | `P_d·S + NET_DEBT_E − Σ a_j,E`, valued on the E-origin path |
-| **Evidence needed** | The bridge at d; X_k for (τ_{k−1}, d]; declared calendar dates; the perimeter (VD-4) | **Everything VD needs, plus** the dates of the realized flows within (E, d] and a rate for moving value. A.3: the same 25 gives 14.8805% or 14.8747% depending on whether it is dated 0.25 or 0.50, while VD needs only the total | Nothing beyond the approved inputs |
-| **Rate assumptions** | None for balances. The bridge measures them at d | r applied to operating value. Moving balances instead needs a rate per balance (the brief's VT-4; A.2: M1 residual −0.9197 or −0.5439 unless the cash grows at exactly r) | None stated. The elapsed-time effect is not addressed |
-| **What it can claim** | Temporal coherence under its declared conventions, for the classes the bridge covers | The same, under more conventions | **No established temporal coherence.** A.1: 15.7507% against VD's 15.0000% in the same synthetic case |
-| **Operational with authorized evidence?** | **At d = E only** | **At d = E only,** where it coincides with VD | Yes, as a labelled diagnostic. It still cannot pass the comparison's other prerequisites |
+| **Mechanics** | Remaining flows at their declared dates, discounted to d. The bridge at d. Realized flows removed by established X_k | V_d from the bridge at d is moved back to E at r, and the present value at E of the flows realized in (E, d] is added | `P_d·S + NET_DEBT_E − Σ a_j,E`, valued on the E-origin path |
+| **Evidence needed** | The bridge at d; X_k; dates and a time coordinate; the perimeter | Everything VD needs, plus the dates of the realized flows within (E, d] and a rate for moving value (A.3: 14.8805% or 14.8747% depending on the date) | Nothing beyond the approved inputs |
+| **Rate assumptions** | None for balances | r on operating value. A rate per balance if balances are moved instead (A.2: M1 residual −0.9197 or −0.5439) | None stated |
+| **What it could claim** | Coherence under its declared conventions, for the classes the bridge covers | The same, under more conventions | **No established temporal coherence** (A.1: 15.7507% against 15.0000%) |
+| **Usable with authorized evidence?** | No | No | Computable only as a labelled diagnostic, not as a basis-consistent comparison |
 
-**Recommendation: VD as the contract, operational only at d = E for now.**
-- **VD is the smallest coherent design.** Compared with ER, it needs no intra-period timing of realized cash and no rate for moving balances. ER needs everything VD needs, and more.
-- **For d > E, neither VD nor ER can be operationalized with currently authorized evidence.** No authorized source establishes a bridge at d (interim balances, eligibility at d, IS-5 and IS-11 at d) or realized M5 cash for (E, d]. The engine does not ingest OCF, capex, acquisitions, interest or taxes (accounting RFC §1.1), and acquisition and roll-forward are unauthorized.
-- **The smallest operational contract is VD at d = E.** It requires the price date to equal the revenue reference period end. There is then no (E, d] window, so:
-  - no realized cash and no rate question;
-  - no QD-7 events;
-  - the bridge at E is the bridge at d, and the engine formula applies unchanged (A.0).
+**Recommendation (Revision 2):**
+- **NC-E (§3) is proposed for decision now, on its own.** It is the smallest contract the analysis supports: no (E, d] window, no realized flow, no rate, no day count, and no QD-7 events. It is not operationally usable (§3.7).
+- **No recommendation is made for d > E.** In the synthetic setting VD needs less than ER, but that is not enough to recommend either until §4.6 is resolved. Neither can be operationalized with currently authorized evidence.
+- **SD stays a labelled diagnostic only,** with no claim of established temporal coherence.
+- **QD-7's event screen stays pending.** At d = E it has nothing to screen.
 
-  It adds no new evidence class, but it does not unblock anything. Real comparisons stay blocked by their existing prerequisites (IS-10, IS-11, the QD-5 extraction rules, P-8 records, R-6 and accounting RFC §21.3).
-- **The costs of requiring d = E.** The price is the fiscal-year-end price, which is often months before T. Fiscal years ending on a non-trading day are refused. And, per §4.3, it revisits a price convention the share-denominator RFC did not propose.
-- **SD stays available only as a labelled diagnostic,** with its limitations and no claim of established temporal coherence. It does not establish a basis-consistent comparison.
-- **Relation to QD-7 and #45.** At d = E, QD-7's events are vacuous. For a future d > E under VD, the bridge at d would cover distributions, claims, operating cash and accruals (the brief's classes L, O and I). The operating perimeter (class B) would still need VD-4, which is where the brief's BCb, or an equivalent, would apply. The brief's event-screen proposal stays pending until this timing decision is made.
+**Nothing new is invented.** No tolerance, age limit, cash-accumulation rate or completeness assumption is proposed.
 
-**Nothing new is invented.** This RFC proposes no tolerance, no age limit, no cash-accumulation rate and no completeness assumption.
+## 8. Synthetic checks (Appendix A)
 
-## 7. Synthetic checks (Appendix A)
-
-**Declared setting:** E = 0, fiscal years ending at τ_t = t, N = 5, R_0 = 1,000, g = g_T = 0, r = 10%, debt 700 and cash 200 at E. The synthetic truth has year 1's 150 arriving as 40 at t = 0.25 and 110 at t = 1. The market is assumed to price the true remaining flows.
+**Revision 1 checks, preserved.** The declared setting is E = 0, τ_t = t, N = 5, R_0 = 1,000, g = g_T = 0, r = 10%, and debt 700 and cash 200 at E. The synthetic truth has year 1's 150 arriving as 40 at 0.25 and 110 at 1. The market is assumed to price the true remaining flows.
 
 | Check | What it distinguishes | Result |
 |---|---|---|
-| **A.0** d = E | VD reduces to the engine formula | 1,500.0000 = 1,500.0000 |
-| **A.1** d = 0.50, between fixed payment dates | Fixed dates against moved dates; deducting the realized amount against counting it twice; the snapshot diagnostic. Terminal interval 4.50 years | VD 15.0000%. Dates moved to d + t: 15.7144%. Not deducted: 14.6364%. Snapshot diagnostic: 15.7507% |
-| **A.2** Cash received before d, earning 0%, 4% or 10% | No accumulation rate is needed at d. X is the M5 flow, not the change in cash | VD 15.0000% at every rate. Deducting the change in cash at 4%: 15.0036%. E-origin M1 residual: −0.9197, −0.5439, 0.0000 |
-| **A.3** Realized 25 instead of 40 | The realized amount enters the full-year parameter, with no surprise measured. ER needs the realized cash's date | VD 14.8636%. ER: 14.8805% (dated 0.25) or 14.8747% (dated 0.50) |
-| **A.4** The bridge at d | Direct, older-but-recently-published, reconstructed, public after T, missing, conflicting | Only the fully direct case passes. Every other case is `UNKNOWN`, with its reason |
-| **A.5** d = τ_1, exactly on a payment date | The before/after convention; terminal interval 4 years | `REALIZED` with a close-of-d bridge: 15.0000%. `REMAINING` with a before-payment bridge: 15.0000%. Mismatches: 14.0000% (counted twice) and 16.1000% (omitted) |
+| **A.0** d = E | VD reduces to the engine formula **under the supplied τ_t = t** (qualified by A.6) | 1,500.0000 = 1,500.0000 |
+| **A.1** d = 0.50 | Fixed against moved dates; deducting the realized flow against counting it twice; the snapshot diagnostic | 15.0000%; 15.7144%; 14.6364%; 15.7507% |
+| **A.2** Cash earning 0%, 4% or 10% | No accumulation rate at d; X_k against the change in cash | 15.0000% at every rate; 15.0036%; M1 residual −0.9197, −0.5439, 0.0000 |
+| **A.3** Realized 25 instead of 40 | The full-year parameter; ER needs the date | 14.8636%; ER 14.8805% or 14.8747% |
+| **A.4** Bridge at d | Direct, older, reconstructed, late-public, missing, conflicting. **Its `REALIZED_M5` row is superseded by A.7** | Only the fully direct case passes |
+| **A.5** d on a payment date | The before/after convention | 15.0000% and 15.0000%; mismatches 14.0000% and 16.1000% |
 
-**Realized cash is neither omitted nor counted twice.** In A.1 the 40 is in the bridge once, and the forecast keeps 110 = 150 − 40 at τ_1. The script asserts this.
+**Revision 2 checks:**
 
-## 8. Owner decisions requested
+| Check | What it distinguishes | Result |
+|---|---|---|
+| **A.6** Irregular calendar | Ordinal, ACT/365F, ACT/365.25 (illustrations) and fiscal-period coordinates | Year lengths 364/371/364/364/364 days. Ordinal and fiscal-period coordinates: 15.0000%. ACT/365F: 15.0086%. ACT/365.25: 15.0045%. E is a Saturday |
+| **A.7** X_k evidence | Period, measure, conversion, provenance, availability, conflicts | X1 and X11 `PASS`. X2 (the owner's start-0.25 record) and X3 to X10 `UNKNOWN`. Revision 1's `bridge_at_d` gives `PASS` on X2 |
+| **A.8** NC-E conditions | Empty window; price admissibility; d > E | N1: NC-E's own conditions pass, and every other condition is still required. N2 to N6 `NOT_COMPARABLE` |
+
+## 9. Owner decisions requested
+
+### 9.1 The narrow contract, decidable on its own
+
+| # | Decision | Recommendation |
+|---|---|---|
+| **NC-1** | Approve NC-E (§3.1) for comparisons only: d = E, the engine's ordinal exponents and terminal, the approved bridge and share conditions at E, the `NO_ADMISSIBLE_PRICE_AT_E` refusal (§3.4) and the ex-post interpretation (§3.6). This revisits "pricing at E" (§5.3) | Approve as a bounded design. It is not operationally usable (§3.7) |
+| **NC-2** | IS-13Cf at d = E: `PASS` with `EMPTY_WINDOW`, with no absence standard (§3.5) | Approve. If rejected, NC-E also waits on QD-6 |
+| **NC-3** | The same-instant question at E: a labelled assumption (§3.3), or an evidence requirement | The labelled assumption |
+| **NC-4** | Refuse d > E comparisons explicitly (`VALUATION_TIME_UNRESOLVED`) until a separate valuation-time decision | Approve. It can be decided apart from NC-1 |
+
+**Approving NC-1 to NC-4 approves nothing in §9.2.**
+
+### 9.2 Deferred, with no approval requested
+
+- **D-1:** the time coordinate and day count for d > E (§3.2).
+- **D-2:** the realized-flow rule and its interim evidence (§4.2).
+- **D-3:** interim bridge sources, and VA-1 to VA-7 (§4.3, §5.1).
+- **D-4:** the instant and the before/after convention at d > E (§4.4).
+- **D-5:** whether a general valuation-time model (VD or ER) is pursued (§4.6, §7).
+- **D-6:** the QD-7 event screen (FD-0 to FD-4), which stays pending.
+- **Separate, later, each needing its own authorization:** evidence acquisition or P-8 records, roll-forward, schema, implementation, activation, and incorporation into authority documents.
+
+### 9.3 Revision 1 decision table (superseded by §9.1 and §9.2; preserved as history)
 
 | # | Decision | Recommendation |
 |---|---|---|
@@ -223,15 +375,17 @@ These are proposals only; none is made here.
 | **VQ-6** | A day-count convention for (τ_t − d), and the treatment of non-trading dates at E | Open, with no recommended value. Without one, d > E cannot be evaluated, and a non-trading E is refused |
 | **VQ-7** | The QD-7 brief's event screen | Keep it pending. At d = E it is vacuous. For d > E, its role reduces to the operating perimeter (VD-4) |
 
-**Separate, later, each needing its own authorization:**
-- the evidence classes for d > E (interim balances, eligibility at d, realized M5 cash) and any acquisition of them;
-- any roll-forward;
-- schemas and implementation;
-- incorporation into the accounting RFC, the share-denominator RFC, `ENGINE_SPEC.md` or `IMPLEMENTATION_PLAN.md`.
+*The section numbers inside this table refer to Revision 1's layout.*
 
 ## Appendix A: Script and output
 
 **Run from the repository root:** `python3 -I <script>`. Standard library only, synthetic data only. Illustrative checks of declared assumptions: not production code, not a schema and not a valuation model.
+
+**Revision 1 (A.0 to A.5) is preserved unchanged,** and its output is the first part of the output below, byte for byte.
+- **A.0 is qualified by A.6.**
+- **A.4's `REALIZED_M5` row is superseded by A.7.**
+
+**Revision 2 appends A.6 to A.8.**
 
 ```python
 # Comparison valuation-time RFC, Appendix A. Synthetic only: no issuer data, prices or research results.
@@ -385,6 +539,140 @@ for label, on_d, bridge_cash, X, ok in (
     assert math.isclose(m, 0.15) == ok
 print(f"  terminal interval from d = tau_1: {TAU[N] - 1.0:.0f} years")
 print("all assertions hold")
+
+# ---------------------------------------------------------------------------------------------------------------
+# Revision 2 checks. A.0-A.5 above are preserved unchanged as Revision 1 history. A.0's exact equivalence holds
+# under the supplied convention tau_t = t; A.6 shows what changes on an irregular calendar. A.4's REALIZED_M5 row
+# treated a duration flow as an instant balance; A.7 replaces it with a period check. Synthetic and illustrative
+# only: not production code, not a schema, and no time coordinate or day count is chosen here.
+from datetime import date
+
+print("\nA.6 (Revision 2) Time coordinates on an irregular fiscal calendar (synthetic 52/53-week year ends)")
+ends = [date(2025, 1, 25), date(2026, 1, 24), date(2027, 1, 30), date(2028, 1, 29), date(2029, 1, 27), date(2030, 1, 26)]
+assert all(x.weekday() == 5 for x in ends)                          # every year end is a Saturday
+E_cal = ends[0]
+lengths = [(b - a).days for a, b in zip(ends, ends[1:])]
+coords = {
+    "ORDINAL t (engine)": [float(t) for t in range(1, N + 1)],
+    "ACT/365F (illustration)": [(ends[t] - E_cal).days / 365.0 for t in range(1, N + 1)],
+    "ACT/365.25 (illustration)": [(ends[t] - E_cal).days / 365.25 for t in range(1, N + 1)],
+    "FISCAL-PERIOD (year ends at t)": [float(t) for t in range(1, N + 1)],
+}
+def ev_coord(m, x):
+    return sum(R0 * m / (1 + r) ** e for e in x) + (R0 * m * (1 + gT) / (r - gT)) / (1 + r) ** x[-1]
+print(f"  fiscal-year lengths in days: {lengths}; E = {E_cal.isoformat()} is a {E_cal.strftime('%A')}")
+for name, x in coords.items():
+    print(f"  {name:32s} exponents {', '.join(f'{e:.4f}' for e in x)}; EV at m = 15% {ev_coord(0.15, x):.4f}; "
+          f"m* for EV 1,500 {1500.0 / ev_coord(1.0, x):.4%}")
+assert math.isclose(ev_coord(0.15, coords["ORDINAL t (engine)"]), engine_ev(0.15))
+assert not math.isclose(ev_coord(0.15, coords["ACT/365F (illustration)"]), engine_ev(0.15))
+assert math.isclose(coords["ACT/365F (illustration)"][0], 364 / 365)
+mid = date(2025, 7, 26)
+print(f"  an intra-year date {mid.isoformat()}: ACT/365F {(mid - E_cal).days / 365:.4f}; fiscal-period "
+      f"{(mid - E_cal).days / lengths[0]:.4f} ({(mid - E_cal).days} of {lengths[0]} days)")
+print("  At d = E the ordinal and fiscal-period coordinates agree at year ends; elapsed calendar fractions do not.")
+print("  E falls on a Saturday here, so no exchange closing price exists on E (A.8, N2).")
+
+print("\nA.7 (Revision 2) Realized flow X_k is a duration flow, checked by period, measure, conversion and provenance")
+def realized_flow_check(start, d, T, records):
+    """Illustrative: an established X_k needs a visible, source-grounded record of the M5 flow for exactly
+    (start, d], with C4's conversion established for that period. An end date alone is not enough."""
+    out, ok, by_src = [], [], {}
+    for x in records:
+        if x["public_at"] <= T:                                    # RESEARCH_AS_OF(T): later records are invisible
+            by_src.setdefault(x.get("source"), []).append(x)
+    for src, xs in sorted(by_src.items(), key=lambda kv: str(kv[0])):
+        if src is None:
+            out.append(("UNKNOWN", "record without provenance: not admissible"))
+            continue
+        periods = {(x["start"], x["end"]) for x in xs}
+        if len(periods) > 1:
+            out.append(("UNKNOWN", f"{src}: conflicting periods {sorted(periods)}"))
+            continue
+        for x in xs:
+            bad = []
+            if x["start"] != start:
+                bad.append(f"starts {x['start']}, not tau_(k-1) = {start}")
+            if x["end"] != d:
+                bad.append(f"ends {x['end']}, not d = {d}")
+            if x["measure"] != "M5":
+                bad.append(f"measure {x['measure']}, not M5")
+            elif x.get("conversion") != "C4_ESTABLISHED":
+                bad.append("C4 conversion to M5 not established for the period")
+            if bad:
+                out.append(("NOTE", f"{src}: not usable: " + "; ".join(bad)))
+            else:
+                ok.append(x)
+    vals = sorted({x["value"] for x in ok})
+    if len(vals) > 1:
+        return "UNKNOWN", out + [("UNKNOWN", f"conflicting values for ({start}, {d}]: {vals}")]
+    if vals:
+        return "PASS", out + [("PASS", f"X_k = {vals[0]} for ({start}, {d}]")]
+    return "UNKNOWN", out + [("UNKNOWN", f"REALIZED_FLOW_NOT_ESTABLISHED for ({start}, {d}]")]
+def flow(src, value=40, start=0.0, end=0.5, measure="M5", conversion="C4_ESTABLISHED", public_at=0.6):
+    return {"source": src, "value": value, "start": start, "end": end, "measure": measure,
+            "conversion": conversion, "public_at": public_at}
+xcases = [
+    ("X1 exactly (0, 0.5], M5, conversion established", [flow("q1")], "PASS"),
+    ("X2 starts 0.25 (the owner's reproduction)", [flow("q1", start=0.25)], "UNKNOWN"),
+    ("X3 ends 0.45", [flow("q1", end=0.45)], "UNKNOWN"),
+    ("X4 measure: reported operating cash flow", [flow("q1", measure="OCF")], "UNKNOWN"),
+    ("X5 measure: change in cash", [flow("q1", measure="CHANGE_IN_CASH")], "UNKNOWN"),
+    ("X6 M5 stated, C4 conversion not established", [flow("q1", conversion=None)], "UNKNOWN"),
+    ("X7 the only record public after T", [flow("q1", public_at=0.9)], "UNKNOWN"),
+    ("X8 two sources, values 40 and 38", [flow("q1"), flow("q2", value=38)], "UNKNOWN"),
+    ("X9 one source stating two periods", [flow("q1"), flow("q1", start=0.25)], "UNKNOWN"),
+    ("X10 no provenance", [flow(None)], "UNKNOWN"),
+    ("X11 exact record, plus a wrong-start record from another source", [flow("q1"), flow("q2", start=0.25)], "PASS"),
+]
+for name, recs, expected in xcases:
+    got = realized_flow_check(0.0, 0.5, 0.75, recs)
+    assert got[0] == expected, (name, got)
+    print(f"  {name:66s} {got[0]}")
+    for s_, m_ in got[1]:
+        if s_ != "PASS":
+            print(f"      {s_:8s} {m_}")
+balances = ("DEBT", "CASH", "CASH_ELIGIBILITY", "C6_LINES")
+r1 = bridge_at_d(0.5, 0.75, full[:4] + [dict(b("REALIZED_M5", 40), start=0.25)])
+print(f"  Revision 1 bridge_at_d on the X2 record treated as an instant balance: {r1[0]} (the defect; period ignored)")
+assert r1[0] == "PASS"
+for name, recs in (("balances direct at d + X1", [flow("q1")]), ("balances direct at d + X2", [flow("q1", start=0.25)])):
+    bal = bridge_at_d(0.5, 0.75, full[:4], required=balances)[0]
+    xk = realized_flow_check(0.0, 0.5, 0.75, recs)[0]
+    print(f"  Revision 2, {name}: balances {bal}, X_k {xk}, together {'PASS' if bal == xk == 'PASS' else 'UNKNOWN'}")
+
+print("\nA.8 (Revision 2) The narrow contract's own conditions at d = E (illustrative; every other condition is separate)")
+def narrow_contract(E, d, T, prices):
+    if d != E:
+        return "NOT_COMPARABLE", [("UNKNOWN", "VALUATION_TIME_UNRESOLVED: d > E is outside the narrow contract (NC-4, if approved)")]
+    out = [("NOTE", "SAME_INSTANT_ASSUMED: closing price at E and balances as of E; a date label does not prove it")]
+    vis = [p for p in prices if p["public_at"] <= T and p["date"] == E]
+    admissible = [p for p in vis if p["basis"] == "UNADJUSTED"]
+    if not admissible:
+        why = "only a non-admissible basis at E" if vis else "no closing price on E visible at T"
+        return "NOT_COMPARABLE", out + [("UNKNOWN", f"NO_ADMISSIBLE_PRICE_AT_E: {why}; no adjacent-day substitution")]
+    if len({p["close"] for p in admissible}) > 1:
+        return "NOT_COMPARABLE", out + [("UNKNOWN", "conflicting unadjusted closing prices at E")]
+    return "NC_PASS", out + [("PASS", "IS-13Cf: EMPTY_WINDOW (E, d] with d = E (proposed, NC-2)"),
+                                        ("PASS", f"price at E {admissible[0]['close']} (unadjusted)"),
+                                        ("NOTE", "IS-1..IS-16, IS-12C/IS-13C, R-1 and R-6 still required, unchanged")]
+E1, T1 = date(2025, 12, 31), date(2026, 4, 15)
+px = lambda dt, close=10.0, basis="UNADJUSTED", pub=None: {"date": dt, "close": close, "basis": basis, "public_at": pub or dt}
+ncases = [
+    ("N1 E a trading day, unadjusted close at E", E1, E1, [px(E1)], "NC_PASS"),
+    ("N2 E a Saturday (A.6): no closing price on E", E_cal, E_cal, [px(date(2025, 1, 24)), px(date(2025, 1, 27))], "NOT_COMPARABLE"),
+    ("N3 only a split-adjusted price at E", E1, E1, [px(E1, basis="SPLIT_ADJUSTED")], "NOT_COMPARABLE"),
+    ("N4 d after E", E1, date(2026, 2, 15), [px(date(2026, 2, 15))], "NOT_COMPARABLE"),
+    ("N5 the price record public only after T", E1, E1, [px(E1, pub=date(2026, 5, 1))], "NOT_COMPARABLE"),
+    ("N6 two different unadjusted closes at E", E1, E1, [px(E1), px(E1, close=10.5)], "NOT_COMPARABLE"),
+]
+for name, E_, d_, prices, expected in ncases:
+    got = narrow_contract(E_, d_, T1, prices)
+    assert got[0] == expected, (name, got)
+    print(f"  {name:50s} {got[0]}")
+    for s_, m_ in got[1]:
+        print(f"      {s_:8s} {m_}")
+print("all Revision 2 assertions hold")
 ```
 
 ### Output
@@ -436,6 +724,71 @@ A.5 d exactly on the payment date tau_1 = 1 (40 at 0.25 and 110 at 1.0 received;
   mismatch: REALIZED on d, bridge before the 110 (omitted)         m* 16.1000%
   terminal interval from d = tau_1: 4 years
 all assertions hold
+
+A.6 (Revision 2) Time coordinates on an irregular fiscal calendar (synthetic 52/53-week year ends)
+  fiscal-year lengths in days: [364, 371, 364, 364, 364]; E = 2025-01-25 is a Saturday
+  ORDINAL t (engine)               exponents 1.0000, 2.0000, 3.0000, 4.0000, 5.0000; EV at m = 15% 1500.0000; m* for EV 1,500 15.0000%
+  ACT/365F (illustration)          exponents 0.9973, 2.0137, 3.0110, 4.0082, 5.0055; EV at m = 15% 1499.1411; m* for EV 1,500 15.0086%
+  ACT/365.25 (illustration)        exponents 0.9966, 2.0123, 3.0089, 4.0055, 5.0021; EV at m = 15% 1499.5495; m* for EV 1,500 15.0045%
+  FISCAL-PERIOD (year ends at t)   exponents 1.0000, 2.0000, 3.0000, 4.0000, 5.0000; EV at m = 15% 1500.0000; m* for EV 1,500 15.0000%
+  an intra-year date 2025-07-26: ACT/365F 0.4986; fiscal-period 0.5000 (182 of 364 days)
+  At d = E the ordinal and fiscal-period coordinates agree at year ends; elapsed calendar fractions do not.
+  E falls on a Saturday here, so no exchange closing price exists on E (A.8, N2).
+
+A.7 (Revision 2) Realized flow X_k is a duration flow, checked by period, measure, conversion and provenance
+  X1 exactly (0, 0.5], M5, conversion established                    PASS
+  X2 starts 0.25 (the owner's reproduction)                          UNKNOWN
+      NOTE     q1: not usable: starts 0.25, not tau_(k-1) = 0.0
+      UNKNOWN  REALIZED_FLOW_NOT_ESTABLISHED for (0.0, 0.5]
+  X3 ends 0.45                                                       UNKNOWN
+      NOTE     q1: not usable: ends 0.45, not d = 0.5
+      UNKNOWN  REALIZED_FLOW_NOT_ESTABLISHED for (0.0, 0.5]
+  X4 measure: reported operating cash flow                           UNKNOWN
+      NOTE     q1: not usable: measure OCF, not M5
+      UNKNOWN  REALIZED_FLOW_NOT_ESTABLISHED for (0.0, 0.5]
+  X5 measure: change in cash                                         UNKNOWN
+      NOTE     q1: not usable: measure CHANGE_IN_CASH, not M5
+      UNKNOWN  REALIZED_FLOW_NOT_ESTABLISHED for (0.0, 0.5]
+  X6 M5 stated, C4 conversion not established                        UNKNOWN
+      NOTE     q1: not usable: C4 conversion to M5 not established for the period
+      UNKNOWN  REALIZED_FLOW_NOT_ESTABLISHED for (0.0, 0.5]
+  X7 the only record public after T                                  UNKNOWN
+      UNKNOWN  REALIZED_FLOW_NOT_ESTABLISHED for (0.0, 0.5]
+  X8 two sources, values 40 and 38                                   UNKNOWN
+      UNKNOWN  conflicting values for (0.0, 0.5]: [38, 40]
+  X9 one source stating two periods                                  UNKNOWN
+      UNKNOWN  q1: conflicting periods [(0.0, 0.5), (0.25, 0.5)]
+      UNKNOWN  REALIZED_FLOW_NOT_ESTABLISHED for (0.0, 0.5]
+  X10 no provenance                                                  UNKNOWN
+      UNKNOWN  record without provenance: not admissible
+      UNKNOWN  REALIZED_FLOW_NOT_ESTABLISHED for (0.0, 0.5]
+  X11 exact record, plus a wrong-start record from another source    PASS
+      NOTE     q2: not usable: starts 0.25, not tau_(k-1) = 0.0
+  Revision 1 bridge_at_d on the X2 record treated as an instant balance: PASS (the defect; period ignored)
+  Revision 2, balances direct at d + X1: balances PASS, X_k PASS, together PASS
+  Revision 2, balances direct at d + X2: balances PASS, X_k UNKNOWN, together UNKNOWN
+
+A.8 (Revision 2) The narrow contract's own conditions at d = E (illustrative; every other condition is separate)
+  N1 E a trading day, unadjusted close at E          NC_PASS
+      NOTE     SAME_INSTANT_ASSUMED: closing price at E and balances as of E; a date label does not prove it
+      PASS     IS-13Cf: EMPTY_WINDOW (E, d] with d = E (proposed, NC-2)
+      PASS     price at E 10.0 (unadjusted)
+      NOTE     IS-1..IS-16, IS-12C/IS-13C, R-1 and R-6 still required, unchanged
+  N2 E a Saturday (A.6): no closing price on E       NOT_COMPARABLE
+      NOTE     SAME_INSTANT_ASSUMED: closing price at E and balances as of E; a date label does not prove it
+      UNKNOWN  NO_ADMISSIBLE_PRICE_AT_E: no closing price on E visible at T; no adjacent-day substitution
+  N3 only a split-adjusted price at E                NOT_COMPARABLE
+      NOTE     SAME_INSTANT_ASSUMED: closing price at E and balances as of E; a date label does not prove it
+      UNKNOWN  NO_ADMISSIBLE_PRICE_AT_E: only a non-admissible basis at E; no adjacent-day substitution
+  N4 d after E                                       NOT_COMPARABLE
+      UNKNOWN  VALUATION_TIME_UNRESOLVED: d > E is outside the narrow contract (NC-4, if approved)
+  N5 the price record public only after T            NOT_COMPARABLE
+      NOTE     SAME_INSTANT_ASSUMED: closing price at E and balances as of E; a date label does not prove it
+      UNKNOWN  NO_ADMISSIBLE_PRICE_AT_E: no closing price on E visible at T; no adjacent-day substitution
+  N6 two different unadjusted closes at E            NOT_COMPARABLE
+      NOTE     SAME_INSTANT_ASSUMED: closing price at E and balances as of E; a date label does not prove it
+      UNKNOWN  conflicting unadjusted closing prices at E
+all Revision 2 assertions hold
 ```
 
 ## Appendix B: §65 Method Change RFC fields
@@ -444,12 +797,12 @@ all assertions hold
 |---|---|
 | Problem | §1 |
 | Evidence | Approved authority text (§1, §4); synthetic checks A.0 to A.5. No empirical evidence |
-| Proposed change | §3, and §4.1 (VA-1 to VA-6) |
-| Alternative explanations | ER and SD (§6); the brief's VT-A mechanics M1 and M2 (QD-7 brief §1.2); moving payment dates to d + t (rejected, A.1) |
+| Proposed change | §3 (NC-E, decidable on its own); §4 and §5.1 exploratory only |
+| Alternative explanations | ER and SD (§7); the brief's VT-A mechanics M1 and M2 (QD-7 brief §1.2); moving payment dates to d + t (A.1); time coordinates (§3.2, A.6) |
 | Historical cases affected | None. No stored comparison exists |
-| Expected benefit | A comparison whose valuation instant, flow dates and bridge are on one declared basis, with no rate assumption for balances. No measured real-data benefit |
-| Potential failure mode | Coverage: d = E only. Knowledge-time asymmetry (§5). The year-end lump-sum approximation. Non-trading E. The QD-6 dependency for shares when d > E |
+| Expected benefit | NC-E: a comparison whose price, bridge and revenue reference share one date, with no (E, d] window. No measured real-data benefit |
+| Potential failure mode | Coverage (d = E only; non-trading E refused); the same-instant assumption (NC-3); knowledge-time asymmetry (§3.6); for d > E, the open questions in §4.6 |
 | Simple baseline comparison | SD, the snapshot diagnostic (§6) |
-| Validation results | A.0 to A.5 assertions hold. These are identities under declared assumptions, not validation of them |
+| Validation results | A.0 to A.8 assertions hold. These are identities and illustrative predicates under declared assumptions, not validation of them |
 | Hidden-test result | Not run |
-| Decision | Pending (§8) |
+| Decision | Pending (§9) |
