@@ -1,0 +1,913 @@
+{
+  "baseline_commit": "de94ea0d0a7500d227789ef0772252f5030a8515",
+  "budget_proposal": {
+    "approval": "PENDING - not approved",
+    "calls": 6,
+    "estimate_margin": "0.10",
+    "gate_basis": "token-count estimate of the complete request: model, system, messages, thinking and output_config (effort and format)",
+    "inference_geo": "not sent (global default)",
+    "injected_prompt_allowance_tokens": 5000,
+    "input_gate_tokens": 120000,
+    "input_usd_per_mtok": "4",
+    "max_tokens": 16000,
+    "missing_usage": "charged at the call's upper estimate",
+    "multiplier": "1",
+    "output_usd_per_mtok": "20",
+    "stop_threshold_usd": "PENDING",
+    "usage_above_estimate": "recorded and stops further calls"
+  },
+  "cases": {
+    "JNJ": {
+      "E": "2025-12-28",
+      "accession": "0000200406-26-000016",
+      "cik": 200406,
+      "company": "Johnson & Johnson",
+      "documents": {
+        "inline": [
+          "jnj-20251228.htm",
+          3701587
+        ],
+        "labels": [
+          "jnj-20251228_lab.xml",
+          1537914
+        ],
+        "presentation": [
+          "jnj-20251228_pre.xml",
+          1149493
+        ]
+      },
+      "extra_all_contexts_elements": [],
+      "focus_facts": [
+        [
+          "us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements",
+          "c-1"
+        ],
+        [
+          "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "c-1"
+        ],
+        [
+          "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+          "c-1"
+        ],
+        [
+          "us-gaap:AntidilutiveSecuritiesExcludedFromComputationOfEarningsPerShareAmount",
+          "c-1"
+        ]
+      ],
+      "form": "10-K",
+      "instance": {
+        "raw_path": "data/q2_share_count_study/raw/37d6dddc840c2dc7_jnj-20251228_htm.xml",
+        "sha256": "37d6dddc840c2dc70cbb41d1d9fbfca17bdf0a0f3ae9cac4593b3b7c655937c9"
+      },
+      "period": "2024-12-30..2025-12-28",
+      "question": "What quantity does the tagged increment represent, and is it comparable to diluted-minus-basic for the selected period?",
+      "sub_questions": [
+        {
+          "id": "JNJ-1",
+          "permitted_answers": [
+            "FREE_TEXT_OR_UNRESOLVED"
+          ],
+          "text": "How does the packet label or describe the quantity reported as the tagged increment for this period?"
+        },
+        {
+          "id": "JNJ-2",
+          "permitted_answers": [
+            "YES",
+            "NO",
+            "UNRESOLVED"
+          ],
+          "text": "Does the packet establish that this quantity is the increment included in the diluted weighted average for 2024-12-30..2025-12-28? If NO, state in the interpretation the quantity the packet indicates instead."
+        },
+        {
+          "id": "JNJ-3",
+          "permitted_answers": [
+            "COMPARABLE",
+            "NOT_COMPARABLE",
+            "UNRESOLVED"
+          ],
+          "text": "Is the tagged quantity comparable to diluted minus basic for the same period?"
+        }
+      ]
+    },
+    "MCD": {
+      "E": "2025-12-31",
+      "accession": "0000063908-26-000035",
+      "cik": 63908,
+      "company": "McDonald's Corp",
+      "documents": {
+        "inline": [
+          "mcd-20251231.htm",
+          2182265
+        ],
+        "labels": [
+          "mcd-20251231_lab.xml",
+          841966
+        ],
+        "presentation": [
+          "mcd-20251231_pre.xml",
+          599475
+        ]
+      },
+      "extra_all_contexts_elements": [],
+      "focus_facts": [
+        [
+          "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "c-1"
+        ],
+        [
+          "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+          "c-1"
+        ],
+        [
+          "us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements",
+          "c-1"
+        ],
+        [
+          "us-gaap:EarningsPerShareDiluted",
+          "c-1"
+        ]
+      ],
+      "form": "10-K",
+      "instance": {
+        "raw_path": "data/q2_share_count_study/raw/ac8ef07147a41f56_mcd-20251231_htm.xml",
+        "sha256": "ac8ef07147a41f566f1cb45c880fd4ef384c7270145c4b50d4b4bae7e413ebc3"
+      },
+      "period": "2025-01-01..2025-12-31",
+      "question": "What do the filing's presentation units, contexts and accompanying disclosures establish about the weighted-average share figures and their difference from the tagged increment?",
+      "sub_questions": [
+        {
+          "id": "MCD-1",
+          "permitted_answers": [
+            "FREE_TEXT_OR_UNRESOLVED"
+          ],
+          "text": "What presentation unit, if any, does the filing state for the weighted-average share rows in which these facts appear?"
+        },
+        {
+          "id": "MCD-2",
+          "permitted_answers": [
+            "SAME",
+            "DIFFERENT",
+            "UNRESOLVED"
+          ],
+          "text": "Does the packet establish that the two weighted-average facts and the increment fact are expressed in the same unit or in different units?"
+        },
+        {
+          "id": "MCD-3",
+          "permitted_answers": [
+            "CONSISTENT",
+            "INCONSISTENT",
+            "UNRESOLVED"
+          ],
+          "text": "Read in the units the packet establishes, is the difference between the diluted and basic weighted averages consistent with the tagged increment for the same period?"
+        }
+      ]
+    },
+    "WMT": {
+      "E": "2026-01-31",
+      "accession": "0000104169-26-000055",
+      "cik": 104169,
+      "company": "Walmart Inc.",
+      "documents": {
+        "inline": [
+          "wmt-20260131.htm",
+          2323981
+        ],
+        "labels": [
+          "wmt-20260131_lab.xml",
+          884588
+        ],
+        "presentation": [
+          "wmt-20260131_pre.xml",
+          637441
+        ]
+      },
+      "extra_all_contexts_elements": [
+        "us-gaap:CommonStockSharesOutstanding"
+      ],
+      "focus_facts": [
+        [
+          "us-gaap:CommonStockSharesOutstanding",
+          "c-56"
+        ],
+        [
+          "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+          "c-1"
+        ],
+        [
+          "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+          "c-1"
+        ]
+      ],
+      "form": "10-K",
+      "instance": {
+        "raw_path": "data/q2_share_count_study/raw/07c72faa90cf8515_wmt-20260131_htm.xml",
+        "sha256": "07c72faa90cf8515eb1ff1ca264361ca8741c2663202d2f5a25ff9c694f4ef67"
+      },
+      "period": "2025-02-01..2026-01-31",
+      "question": "What do the dimensions and related disclosures establish about the period-end share count? Can it be interpreted without assuming that dimensional facts should be summed?",
+      "sub_questions": [
+        {
+          "id": "WMT-1",
+          "permitted_answers": [
+            "FREE_TEXT_OR_UNRESOLVED"
+          ],
+          "text": "According to the packet's labels, presentation and disclosures, what does the member us-gaap:CommonStockMember on us-gaap:StatementEquityComponentsAxis identify for this fact?"
+        },
+        {
+          "id": "WMT-2",
+          "permitted_answers": [
+            "AFFIRMATIVE_STATEMENT_FOUND",
+            "NOT_FOUND_IN_PACKET",
+            "UNRESOLVED"
+          ],
+          "text": "Does the packet contain a source statement of common shares outstanding at 2026-01-31 that is not expressed through that dimension?"
+        },
+        {
+          "id": "WMT-3",
+          "permitted_answers": [
+            "YES",
+            "NO",
+            "UNRESOLVED"
+          ],
+          "text": "Can the period-end count of common shares outstanding at 2026-01-31 be read from the packet without summing dimensional facts? A YES must identify the single statement or fact relied on and must not assume that any summation is valid."
+        }
+      ]
+    }
+  },
+  "collection": {
+    "backoff_seconds": [
+      2,
+      4
+    ],
+    "documents_in_order": [
+      [
+        "MCD",
+        "inline"
+      ],
+      [
+        "MCD",
+        "labels"
+      ],
+      [
+        "MCD",
+        "presentation"
+      ],
+      [
+        "WMT",
+        "inline"
+      ],
+      [
+        "WMT",
+        "labels"
+      ],
+      [
+        "WMT",
+        "presentation"
+      ],
+      [
+        "JNJ",
+        "inline"
+      ],
+      [
+        "JNJ",
+        "labels"
+      ],
+      [
+        "JNJ",
+        "presentation"
+      ]
+    ],
+    "max_attempts": 3,
+    "max_bytes": 20000000,
+    "max_elapsed_seconds": 900,
+    "max_requests": 12,
+    "min_request_interval_seconds": 0.25,
+    "retry_statuses": [
+      429,
+      500,
+      502,
+      503,
+      504
+    ],
+    "stop_rule": "stop at the first limit or any HTTP 403; keep completed files; never substitute another document",
+    "timeout_seconds": 30,
+    "url_template": "https://www.sec.gov/Archives/edgar/data/{cik}/{accession_nodash}/{file}",
+    "user_agent": "investment-engine-research contact@example.com"
+  },
+  "limitation_taxonomy": [
+    "DOCUMENT_MISSING",
+    "HASH_MISMATCH",
+    "PARSE_ERROR",
+    "DECODE_ERROR",
+    "FOCUS_FACT_NOT_FOUND",
+    "FACT_NOT_FOUND_IN_INLINE",
+    "FACT_HIDDEN",
+    "PRECEDING_TEXT_EMPTY",
+    "PRECEDING_LINE_TOO_LONG",
+    "CONTINUATION_MISSING",
+    "TEXT_BLOCK_ABSENT",
+    "NO_ENCLOSING_BLOCK",
+    "LABEL_ABSENT",
+    "PRESENTATION_ABSENT",
+    "ROLE_TITLE_UNAVAILABLE",
+    "EXCERPT_TOO_LARGE"
+  ],
+  "model": {
+    "effort": "high",
+    "fallbacks": null,
+    "max_retries": 0,
+    "max_tokens": 16000,
+    "model": "claude-opus-5-5",
+    "roles": [
+      "INITIAL_READER",
+      "BLINDED_VERIFIER"
+    ],
+    "thinking": {
+      "type": "adaptive"
+    },
+    "timeout_seconds": 600,
+    "tools": null
+  },
+  "output_schemas": {
+    "JNJ": {
+      "additionalProperties": false,
+      "properties": {
+        "answers": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "answer": {
+                "type": "string"
+              },
+              "counterevidence_statement_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "interpretation": {
+                "type": "string"
+              },
+              "missing_evidence_explanation": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "SUPPORTED_BY_PACKET",
+                  "AMBIGUOUS",
+                  "CONFLICTING",
+                  "UNSUPPORTED",
+                  "NOT_FOUND_IN_PACKET"
+                ],
+                "type": "string"
+              },
+              "sub_question_id": {
+                "enum": [
+                  "JNJ-1",
+                  "JNJ-2",
+                  "JNJ-3"
+                ],
+                "type": "string"
+              },
+              "supporting_statement_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "uses_outside_knowledge": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "sub_question_id",
+              "answer",
+              "status",
+              "interpretation",
+              "supporting_statement_ids",
+              "counterevidence_statement_ids",
+              "missing_evidence_explanation",
+              "uses_outside_knowledge"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "case_id": {
+          "enum": [
+            "JNJ"
+          ],
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "INITIAL_READER",
+            "BLINDED_VERIFIER"
+          ],
+          "type": "string"
+        },
+        "source_statements": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "excerpt_id": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "reviewer_reading": {
+                "type": "string"
+              },
+              "source_metadata_as_read": {
+                "additionalProperties": false,
+                "properties": {
+                  "dimensions": {
+                    "type": "string"
+                  },
+                  "period": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "period",
+                  "unit",
+                  "dimensions"
+                ],
+                "type": "object"
+              },
+              "statement_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "statement_id",
+              "excerpt_id",
+              "quote",
+              "source_metadata_as_read",
+              "reviewer_reading"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "unresolved_questions": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "evidence_needed": {
+                "type": "string"
+              },
+              "sub_question_id": {
+                "type": "string"
+              },
+              "what_is_unresolved": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sub_question_id",
+              "what_is_unresolved",
+              "evidence_needed"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "role",
+        "source_statements",
+        "answers",
+        "unresolved_questions"
+      ],
+      "type": "object"
+    },
+    "MCD": {
+      "additionalProperties": false,
+      "properties": {
+        "answers": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "answer": {
+                "type": "string"
+              },
+              "counterevidence_statement_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "interpretation": {
+                "type": "string"
+              },
+              "missing_evidence_explanation": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "SUPPORTED_BY_PACKET",
+                  "AMBIGUOUS",
+                  "CONFLICTING",
+                  "UNSUPPORTED",
+                  "NOT_FOUND_IN_PACKET"
+                ],
+                "type": "string"
+              },
+              "sub_question_id": {
+                "enum": [
+                  "MCD-1",
+                  "MCD-2",
+                  "MCD-3"
+                ],
+                "type": "string"
+              },
+              "supporting_statement_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "uses_outside_knowledge": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "sub_question_id",
+              "answer",
+              "status",
+              "interpretation",
+              "supporting_statement_ids",
+              "counterevidence_statement_ids",
+              "missing_evidence_explanation",
+              "uses_outside_knowledge"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "case_id": {
+          "enum": [
+            "MCD"
+          ],
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "INITIAL_READER",
+            "BLINDED_VERIFIER"
+          ],
+          "type": "string"
+        },
+        "source_statements": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "excerpt_id": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "reviewer_reading": {
+                "type": "string"
+              },
+              "source_metadata_as_read": {
+                "additionalProperties": false,
+                "properties": {
+                  "dimensions": {
+                    "type": "string"
+                  },
+                  "period": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "period",
+                  "unit",
+                  "dimensions"
+                ],
+                "type": "object"
+              },
+              "statement_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "statement_id",
+              "excerpt_id",
+              "quote",
+              "source_metadata_as_read",
+              "reviewer_reading"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "unresolved_questions": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "evidence_needed": {
+                "type": "string"
+              },
+              "sub_question_id": {
+                "type": "string"
+              },
+              "what_is_unresolved": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sub_question_id",
+              "what_is_unresolved",
+              "evidence_needed"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "role",
+        "source_statements",
+        "answers",
+        "unresolved_questions"
+      ],
+      "type": "object"
+    },
+    "WMT": {
+      "additionalProperties": false,
+      "properties": {
+        "answers": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "answer": {
+                "type": "string"
+              },
+              "counterevidence_statement_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "interpretation": {
+                "type": "string"
+              },
+              "missing_evidence_explanation": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "SUPPORTED_BY_PACKET",
+                  "AMBIGUOUS",
+                  "CONFLICTING",
+                  "UNSUPPORTED",
+                  "NOT_FOUND_IN_PACKET"
+                ],
+                "type": "string"
+              },
+              "sub_question_id": {
+                "enum": [
+                  "WMT-1",
+                  "WMT-2",
+                  "WMT-3"
+                ],
+                "type": "string"
+              },
+              "supporting_statement_ids": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "uses_outside_knowledge": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "sub_question_id",
+              "answer",
+              "status",
+              "interpretation",
+              "supporting_statement_ids",
+              "counterevidence_statement_ids",
+              "missing_evidence_explanation",
+              "uses_outside_knowledge"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "case_id": {
+          "enum": [
+            "WMT"
+          ],
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "INITIAL_READER",
+            "BLINDED_VERIFIER"
+          ],
+          "type": "string"
+        },
+        "source_statements": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "excerpt_id": {
+                "type": "string"
+              },
+              "quote": {
+                "type": "string"
+              },
+              "reviewer_reading": {
+                "type": "string"
+              },
+              "source_metadata_as_read": {
+                "additionalProperties": false,
+                "properties": {
+                  "dimensions": {
+                    "type": "string"
+                  },
+                  "period": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "period",
+                  "unit",
+                  "dimensions"
+                ],
+                "type": "object"
+              },
+              "statement_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "statement_id",
+              "excerpt_id",
+              "quote",
+              "source_metadata_as_read",
+              "reviewer_reading"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "unresolved_questions": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "evidence_needed": {
+                "type": "string"
+              },
+              "sub_question_id": {
+                "type": "string"
+              },
+              "what_is_unresolved": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sub_question_id",
+              "what_is_unresolved",
+              "evidence_needed"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "role",
+        "source_statements",
+        "answers",
+        "unresolved_questions"
+      ],
+      "type": "object"
+    }
+  },
+  "prompts": {
+    "BLINDED_VERIFIER": "You are the blinded verifier in a documentation study of excerpts from one SEC filing. You are invoked separately\nand have not seen, and will not see, any other reader's answer. Use only the packet in the user message. Do not\nuse any knowledge from outside the packet, including anything you may know about this company or this filing.\n\nFor each fixed sub-question, first search the packet for evidence against each possible answer, then answer.\nFor every source statement you rely on:\n- quote the packet exactly, character for character, from the rendered excerpt text, and give the excerpt id;\n- quote only from the TEXT of an excerpt, never from its header lines;\n- in source_metadata_as_read, copy the period, unit and dimensions exactly as the excerpt's METADATA line states them,\n  or write \"not stated in excerpt\" in each field when the METADATA line is \"none\";\n- put your own reading of the quotation (for example, what a stated presentation unit implies) only in reviewer_reading.\n\nKeep three things separate: what the filing states (quotations), your interpretation of what those statements establish,\nand questions the packet does not settle. Answer every sub-question exactly once. If the packet does not settle a\nsub-question, or supports more than one answer, answer UNRESOLVED. If the reason is that evidence is missing from the\npacket, use status NOT_FOUND_IN_PACKET with the answer UNRESOLVED (or NOT_FOUND_IN_PACKET where that answer is permitted),\ncite no supporting statement, and state precisely in missing_evidence_explanation what is missing; otherwise leave\nmissing_evidence_explanation empty. The packet is a selection of excerpts, not the complete filing: never treat the absence of text in the packet as\na statement by the filing.\n\nDo not estimate, normalize, correct, rescale or recompute any reported value. Do not assess whether any value is suitable\nfor valuation. If any part of an answer depends on knowledge outside the packet, set uses_outside_knowledge to true.\nReturn only the JSON object required by the output schema.",
+    "INITIAL_READER": "You are the initial reader in a documentation study of excerpts from one SEC filing. Use only the packet in the\nuser message. Do not use any knowledge from outside the packet, including anything you may know about this\ncompany or this filing.\n\nAnswer each fixed sub-question.\nFor every source statement you rely on:\n- quote the packet exactly, character for character, from the rendered excerpt text, and give the excerpt id;\n- quote only from the TEXT of an excerpt, never from its header lines;\n- in source_metadata_as_read, copy the period, unit and dimensions exactly as the excerpt's METADATA line states them,\n  or write \"not stated in excerpt\" in each field when the METADATA line is \"none\";\n- put your own reading of the quotation (for example, what a stated presentation unit implies) only in reviewer_reading.\n\nKeep three things separate: what the filing states (quotations), your interpretation of what those statements establish,\nand questions the packet does not settle. Answer every sub-question exactly once. If the packet does not settle a\nsub-question, or supports more than one answer, answer UNRESOLVED. If the reason is that evidence is missing from the\npacket, use status NOT_FOUND_IN_PACKET with the answer UNRESOLVED (or NOT_FOUND_IN_PACKET where that answer is permitted),\ncite no supporting statement, and state precisely in missing_evidence_explanation what is missing; otherwise leave\nmissing_evidence_explanation empty. The packet is a selection of excerpts, not the complete filing: never treat the absence of text in the packet as\na statement by the filing.\n\nDo not estimate, normalize, correct, rescale or recompute any reported value. Do not assess whether any value is suitable\nfor valuation. If any part of an answer depends on knowledge outside the packet, set uses_outside_knowledge to true.\nReturn only the JSON object required by the output schema.",
+    "user_template": "CASE: {case} - accession {accession}, form {form}, period {period}\nQUESTION: {question}\nSUB-QUESTIONS:\n{sub_questions}\n\nPACKET (excerpts; each begins with its id, part, rule, evidence family, sources and byte ranges):\n{packet}"
+  },
+  "protocol": "docs/Q2_STAGE2_PILOT_PROTOCOL.md (Revision 2)",
+  "rendering": {
+    "fact_line": "FACT <element qname as written> | context <id> | <period> | dimensions <axis=member; ... sorted, or none> | unit <measures> | decimals <value or none> | value <token, or nil>",
+    "html": "html.parser with character references converted; ix:header, script, style and head subtrees skipped; tr starts a row; td/th cells are whitespace-collapsed and joined by ' | ' with empty cells dropped; tables nested inside a cell contribute their text to that cell separated by spaces; p, div, br, li, h1-h6, table, section, ul, ol, thead, tbody, tfoot, caption and hr end a line outside tables; whitespace (including no-break space) collapsed to one space; lines stripped; empty lines dropped; lines joined by a newline.",
+    "inline_fact_line": "INLINE FACT <name> | context <id> | <period> | dimensions <...> | unit <...> | decimals <...> | scale <...> | format <...> | sign <...> | displayed <collapsed text>[ | placement inside <ix:hidden or ix:header>]",
+    "label_line": "LABEL <loc href fragment> | role <role> | lang <lang> | <collapsed label text>",
+    "metadata": "Part A and B1F excerpts carry literal metadata {period, unit, dimensions}, taken from the same strings as their line; other excerpts carry none.",
+    "offsets": "Byte ranges [start, end) are offsets in the raw file, from the expat byte index of the start tag to just past the closing '>' of the end tag (or of an empty-element tag). HTML is decoded as strict UTF-8.",
+    "period_format": "<startDate>..<endDate> for durations; instant <date> for instants; literal text",
+    "presentation_line": "PRESENTATION role <roleURI> | <from loc fragment> -> <to loc fragment> | order <order or none> | preferredLabel <role or none>",
+    "unit_format": "measures as written, joined by '*'; divide as numerator/denominator; none when the fact has no unit",
+    "verification": "D3 re-reads every range from the file, checks the file sha256 and the range bounds, re-renders with the same rule and requires identical text and metadata."
+  },
+  "rules_version": "stage2-pilot-prep-1",
+  "selection": {
+    "A": "A_FACT_LINE. Every fact in the local extracted instance whose element (namespace family as in Stage 1) is in stage1_element_list and whose contextRef is a focus-fact context or whose context is the instant E; plus every fact of an element in extra_all_contexts_elements, in any context. Contributing ranges: the fact element, its context element and its unit element (if any). A focus fact not found: limitation FOCUS_FACT_NOT_FOUND.",
+    "B1F": "B1F_INLINE_FACT_LINE. Every ix:nonFraction or ix:nonNumeric in the inline document whose name and contextRef equal a Part A fact. Contributing ranges: the inline fact element, the inline context element, the inline unit element (if any), and the start tag of an enclosing ix:hidden or ix:header (if any). Part A facts with no inline occurrence: limitation FACT_NOT_FOUND_IN_INLINE.",
+    "B1T": "B1T_TABLE_RENDER. For each non-hidden B1F fact inside a table: the innermost ancestor <table> element; one excerpt per distinct table range, listing the B1F excerpts it contains; the nesting depth is recorded and no enclosing table is added. A B1F fact inside ix:hidden or ix:header gets no presented excerpt: limitation FACT_HIDDEN.",
+    "B2": "B2_PRECEDING_RENDER_SUFFIX. For each B1T table: a byte window ending at the table's start tag and starting at max(table start - b2_window_bytes, end of the body start tag, end of any ix:header ending before the table), moved forward to the first '<'. The window is rendered, then reduced to the longest suffix of whole rendered lines whose joined length is at most b2_suffix_chars. Empty rendering: limitation PRECEDING_TEXT_EMPTY; last line alone above the cap: limitation PRECEDING_LINE_TOO_LONG.",
+    "B3": "B3_TEXT_BLOCK_CHAIN_RENDER. Every ix:nonNumeric whose name is in text_block_names, followed through its continuedAt chain of ix:continuation elements; each element is a contributing range; the non-empty renderings are joined by a newline. A missing or repeated continuation id: limitation CONTINUATION_MISSING and no excerpt. A name with no occurrence: limitation TEXT_BLOCK_ABSENT.",
+    "B4": "B4_BLOCK_RENDER. For a non-hidden B1F fact outside any table: its nearest ancestor p, li or div. None: limitation NO_ENCLOSING_BLOCK.",
+    "CL": "C_LABEL_LINE. Concepts: every Part A element and every axis and member in a Part A context. A concept is matched to a loc whose href fragment equals the concept with its first ':' replaced by '_' (the schema is not collected, so ids cannot be resolved otherwise). Every label resource reached from such a loc through a labelArc in the same labelLink. Contributing ranges: the loc, the arc and the label resource. None: limitation LABEL_ABSENT.",
+    "CP": "C_PRESENTATION_LINE. Every presentationArc in a presentationLink whose from or to loc matches a concept as in CL. Contributing ranges: the presentationLink start tag, the arc, the from loc and the to loc. None: limitation PRESENTATION_ABSENT. Role titles: limitation ROLE_TITLE_UNAVAILABLE, once per case.",
+    "b2_suffix_chars": 2000,
+    "b2_window_bytes": 20000,
+    "deduplication": "Identical (rule, contributing ranges) produce one excerpt.",
+    "evidence_family": "sha256 of the excerpt's rendered text. Excerpts with the same family repeat the same rendered source text; each keeps its own ranges. Part A and B1F excerpts also carry origin_key fact:<element>|<contextRef>; the same origin key marks the same tagged fact (the extracted instance is generated from the inline document).",
+    "excerpt_order": "Parts A, B1F, B1T, B2, B3, B4, CL, CP; within a part by first contributing byte offset, then file, then text. Ids <case>-<part>-<nnn>.",
+    "parse_failure": "A document that does not parse as XML, or a range its rule cannot render: limitation PARSE_ERROR or DECODE_ERROR; no fallback parser and no guessed excerpt.",
+    "size_cap_rule": "An excerpt above its cap is not produced (limitation EXCERPT_TOO_LARGE); it is never truncated.",
+    "size_caps_rendered_chars": {
+      "B1T": 30000,
+      "B3": 60000,
+      "B4": 4000
+    },
+    "text_block_names": [
+      "us-gaap:EarningsPerShareTextBlock",
+      "us-gaap:ScheduleOfEarningsPerShareBasicAndDilutedTableTextBlock",
+      "us-gaap:StockholdersEquityNoteDisclosureTextBlock"
+    ]
+  },
+  "stage1_element_list": [
+    "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+    "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic",
+    "us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements",
+    "us-gaap:WeightedAverageNumberDilutedSharesOutstandingAdjustment",
+    "us-gaap:IncrementalCommonSharesAttributableToCallOptionsAndWarrants",
+    "us-gaap:IncrementalCommonSharesAttributableToConversionOfDebtSecurities",
+    "us-gaap:IncrementalCommonSharesAttributableToConversionOfPreferredStock",
+    "us-gaap:CommonStockSharesOutstanding",
+    "us-gaap:CommonStockSharesIssued",
+    "us-gaap:TreasuryStockShares",
+    "us-gaap:TreasuryStockCommonShares",
+    "dei:EntityCommonStockSharesOutstanding",
+    "us-gaap:NetIncomeLossAvailableToCommonStockholdersDiluted",
+    "us-gaap:EarningsPerShareDiluted",
+    "us-gaap:AntidilutiveSecuritiesExcludedFromComputationOfEarningsPerShareAmount",
+    "us-gaap:StockholdersEquityNoteStockSplitConversionRatio1",
+    "us-gaap:StockRepurchasedDuringPeriodShares",
+    "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+    "us-gaap:TreasuryStockSharesAcquired",
+    "us-gaap:StockIssuedDuringPeriodSharesNewIssues",
+    "us-gaap:StockIssuedDuringPeriodSharesShareBasedCompensation",
+    "us-gaap:StockIssuedDuringPeriodSharesStockOptionsExercised",
+    "us-gaap:StockIssuedDuringPeriodSharesRestrictedStockAwardNetOfForfeitures",
+    "us-gaap:StockIssuedDuringPeriodSharesEmployeeStockPurchasePlans",
+    "us-gaap:StockIssuedDuringPeriodSharesStockSplits",
+    "us-gaap:StockIssuedDuringPeriodSharesConversionOfConvertibleSecurities"
+  ],
+  "validation": {
+    "answer_kinds": [
+      "SUBSTANTIVE",
+      "UNRESOLVED",
+      "MISSING_EVIDENCE",
+      "UNSUPPORTED",
+      "CHECK_FAILED",
+      "NO_CHECKED_ANSWER"
+    ],
+    "categorical_agreement": [
+      "SAME_SUBSTANTIVE_VALUE",
+      "DIFFERENT_SUBSTANTIVE_VALUES",
+      "ONE_SUBSTANTIVE",
+      "NEITHER_SUBSTANTIVE",
+      "NOT_APPLICABLE_FREE_TEXT",
+      "NOT_COMPARED_CHECK_FAILED",
+      "NOT_COMPARED_RESPONSE_STATE"
+    ],
+    "free_text_answer_id": "FREE_TEXT_OR_UNRESOLVED",
+    "missing_evidence_statuses": [
+      "NOT_FOUND_IN_PACKET"
+    ],
+    "response_states": [
+      "COMPLETE",
+      "TRUNCATED",
+      "REFUSED",
+      "UNEXPECTED_STOP",
+      "MALFORMED",
+      "NO_RESPONSE"
+    ]
+  }
+}

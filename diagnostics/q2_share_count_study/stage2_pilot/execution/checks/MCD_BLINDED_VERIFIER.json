@@ -1,0 +1,689 @@
+{
+  "annotations": {
+    "MCD-1": {
+      "annotations": [],
+      "distinct_sources": 2,
+      "mapping_support": [],
+      "non_mapping_support": [
+        "MCD-B1T-001",
+        "MCD-B4-001"
+      ]
+    },
+    "MCD-3": {
+      "annotations": [],
+      "distinct_sources": 3,
+      "mapping_support": [],
+      "non_mapping_support": [
+        "MCD-B1F-007",
+        "MCD-B1T-001",
+        "MCD-B4-001"
+      ]
+    }
+  },
+  "answers": {
+    "MCD-1": {
+      "checked_kind": "SUBSTANTIVE",
+      "checked_value": "Millions of shares. The income statement table that renders both rows has the header \"In millions, except per share data\". The rows read \"Weighted-average shares outstanding\u2013basic | 713.4\" and \"Weighted-average shares outstanding\u2013diluted | 716.4\" for 2025, so they are presented in millions of shares. The accompanying EPS disclosure likewise states share figures \"(in millions of shares)\".",
+      "cited_statements": {
+        "S1": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "MCD-B1T-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "This is the header of the income statement table. Every non-per-share figure in the table is presented in millions.",
+          "survives": true
+        },
+        "S2": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "MCD-B1T-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "Basic weighted-average shares for 2025 are displayed as 713.4. Under the table header this means millions of shares.",
+          "survives": true
+        },
+        "S3": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "MCD-B1T-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "Diluted weighted-average shares for 2025 are displayed as 716.4. Under the table header this means millions of shares.",
+          "survives": true
+        },
+        "S4": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "MCD-B4-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The filing states that diluted equals basic plus the dilutive effect. It gives the 2025 dilutive effect as 3.0 million shares and explicitly states the unit as millions of shares.",
+          "survives": true
+        },
+        "S5": {
+          "d5": "MATCH",
+          "excerpt_id": "MCD-B1F-002",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_reading": "The basic weighted-average fact is tagged in shares with no scale. Its tagged value is therefore 713.4 shares, even though the display context states millions.",
+          "survives": true
+        },
+        "S6": {
+          "d5": "MATCH",
+          "excerpt_id": "MCD-B1F-003",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_reading": "The diluted weighted-average fact is tagged in shares with scale 0. Its tagged value is therefore 716.4 shares, even though the display context states millions.",
+          "survives": true
+        },
+        "S8": {
+          "d5": "MATCH",
+          "excerpt_id": "MCD-A-002",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "shares"
+          },
+          "reviewer_reading": "The extracted instance value is 713.4 shares. It has the same origin as MCD-B1F-002 and is not independent of it.",
+          "survives": true
+        },
+        "S9": {
+          "d5": "MATCH",
+          "excerpt_id": "MCD-A-003",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "shares"
+          },
+          "reviewer_reading": "The extracted instance value is 716.4 shares. It has the same origin as MCD-B1F-003 and is not independent of it.",
+          "survives": true
+        }
+      },
+      "interpretation": "This rests on the rendered table text and the table's own header. It does not rest on the prefix_LocalName label or presentation association. The rows are not per-share data, so the \"In millions\" header applies to them, giving millions of shares. The inline facts for these rows carry scale none (basic) and scale 0 (diluted), with unit xbrli:shares and displayed values 713.4 and 716.4. Read literally, the tagged values are 713.4 and 716.4 shares, which does not match the stated presentation unit. That mismatch concerns the tagging, not the presentation unit the filing states.",
+      "interpretation_assessed": false,
+      "missing_evidence_explanation": "",
+      "original": {
+        "answer": "Millions of shares. The income statement table that renders both rows has the header \"In millions, except per share data\". The rows read \"Weighted-average shares outstanding\u2013basic | 713.4\" and \"Weighted-average shares outstanding\u2013diluted | 716.4\" for 2025, so they are presented in millions of shares. The accompanying EPS disclosure likewise states share figures \"(in millions of shares)\".",
+        "counterevidence_statement_ids": [
+          "S5",
+          "S6",
+          "S8",
+          "S9"
+        ],
+        "interpretation": "This rests on the rendered table text and the table's own header. It does not rest on the prefix_LocalName label or presentation association. The rows are not per-share data, so the \"In millions\" header applies to them, giving millions of shares. The inline facts for these rows carry scale none (basic) and scale 0 (diluted), with unit xbrli:shares and displayed values 713.4 and 716.4. Read literally, the tagged values are 713.4 and 716.4 shares, which does not match the stated presentation unit. That mismatch concerns the tagging, not the presentation unit the filing states.",
+        "missing_evidence_explanation": "",
+        "status": "SUPPORTED_BY_PACKET",
+        "sub_question_id": "MCD-1",
+        "supporting_statement_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ],
+        "uses_outside_knowledge": false
+      },
+      "reasons": [],
+      "surviving_support": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ]
+    },
+    "MCD-2": {
+      "checked_kind": "CHECK_FAILED",
+      "checked_value": null,
+      "cited_statements": {
+        "S1": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "MCD-B1T-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "This is the header of the income statement table. Every non-per-share figure in the table is presented in millions.",
+          "survives": true
+        },
+        "S4": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "MCD-B4-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The filing states that diluted equals basic plus the dilutive effect. It gives the 2025 dilutive effect as 3.0 million shares and explicitly states the unit as millions of shares.",
+          "survives": true
+        },
+        "S5": {
+          "d5": "MATCH",
+          "excerpt_id": "MCD-B1F-002",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_reading": "The basic weighted-average fact is tagged in shares with no scale. Its tagged value is therefore 713.4 shares, even though the display context states millions.",
+          "survives": true
+        },
+        "S6": {
+          "d5": "MATCH",
+          "excerpt_id": "MCD-B1F-003",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_reading": "The diluted weighted-average fact is tagged in shares with scale 0. Its tagged value is therefore 716.4 shares, even though the display context states millions.",
+          "survives": true
+        },
+        "S7": {
+          "d5": "MATCH",
+          "excerpt_id": "MCD-B1F-007",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_reading": "The increment fact is tagged in shares with scale 6 and displays 3.0. This is consistent with the note's statement of millions of shares. The fact is in the same context (c-1) and period as the weighted-average facts.",
+          "survives": true
+        }
+      },
+      "interpretation": "The unit is the same at both levels the packet shows. First, the declared XBRL unit is shares for all three facts: xbrli:shares in the inline facts and shares in the extracted instance. Second, the stated presentation unit is millions of shares for both: the income statement says \"In millions\" and the EPS note says \"(in millions of shares)\". What differs is the scale attribute, not the unit. The weighted-average facts have scale none or 0, so their tagged values are 713.4 and 716.4. The increment fact has scale 6, so its tagged value is 3000000.0. The tagged magnitudes therefore sit on different bases, but no unit difference is stated. This answer does not depend on the label or presentation linkbase association.",
+      "interpretation_assessed": false,
+      "missing_evidence_explanation": "",
+      "original": {
+        "answer": "SAME",
+        "counterevidence_statement_ids": [
+          "S5",
+          "S6",
+          "S7"
+        ],
+        "interpretation": "The unit is the same at both levels the packet shows. First, the declared XBRL unit is shares for all three facts: xbrli:shares in the inline facts and shares in the extracted instance. Second, the stated presentation unit is millions of shares for both: the income statement says \"In millions\" and the EPS note says \"(in millions of shares)\". What differs is the scale attribute, not the unit. The weighted-average facts have scale none or 0, so their tagged values are 713.4 and 716.4. The increment fact has scale 6, so its tagged value is 3000000.0. The tagged magnitudes therefore sit on different bases, but no unit difference is stated. This answer does not depend on the label or presentation linkbase association.",
+        "missing_evidence_explanation": "",
+        "status": "SUPPORTED_BY_PACKET",
+        "sub_question_id": "MCD-2",
+        "supporting_statement_ids": [
+          "S1",
+          "S4",
+          "S5",
+          "S6",
+          "S7"
+        ],
+        "uses_outside_knowledge": false
+      },
+      "reasons": [
+        "STATEMENT_CITED_BOTH_WAYS"
+      ],
+      "surviving_support": [
+        "S1",
+        "S4",
+        "S5",
+        "S6",
+        "S7"
+      ]
+    },
+    "MCD-3": {
+      "checked_kind": "SUBSTANTIVE",
+      "checked_value": "CONSISTENT",
+      "cited_statements": {
+        "S1": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "MCD-B1T-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "This is the header of the income statement table. Every non-per-share figure in the table is presented in millions.",
+          "survives": true
+        },
+        "S10": {
+          "d5": "MATCH",
+          "excerpt_id": "MCD-A-007",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "shares"
+          },
+          "reviewer_reading": "The extracted instance value is 3000000.0 shares. It has the same origin as MCD-B1F-007 and is not independent of it. Taken against the literal tagged weighted-average values, it does not reconcile.",
+          "survives": true
+        },
+        "S2": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "MCD-B1T-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "Basic weighted-average shares for 2025 are displayed as 713.4. Under the table header this means millions of shares.",
+          "survives": true
+        },
+        "S3": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "MCD-B1T-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "Diluted weighted-average shares for 2025 are displayed as 716.4. Under the table header this means millions of shares.",
+          "survives": true
+        },
+        "S4": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "MCD-B4-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The filing states that diluted equals basic plus the dilutive effect. It gives the 2025 dilutive effect as 3.0 million shares and explicitly states the unit as millions of shares.",
+          "survives": true
+        },
+        "S7": {
+          "d5": "MATCH",
+          "excerpt_id": "MCD-B1F-007",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_reading": "The increment fact is tagged in shares with scale 6 and displays 3.0. This is consistent with the note's statement of millions of shares. The fact is in the same context (c-1) and period as the weighted-average facts.",
+          "survives": true
+        },
+        "S8": {
+          "d5": "MATCH",
+          "excerpt_id": "MCD-A-002",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "shares"
+          },
+          "reviewer_reading": "The extracted instance value is 713.4 shares. It has the same origin as MCD-B1F-002 and is not independent of it.",
+          "survives": true
+        },
+        "S9": {
+          "d5": "MATCH",
+          "excerpt_id": "MCD-A-003",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2025-01-01..2025-12-31",
+            "unit": "shares"
+          },
+          "reviewer_reading": "The extracted instance value is 716.4 shares. It has the same origin as MCD-B1F-003 and is not independent of it.",
+          "survives": true
+        }
+      },
+      "interpretation": "Read in the presentation unit the packet establishes (millions of shares): diluted 716.4 minus basic 713.4 gives 3.0. The EPS note states the dilutive effect for 2025 as 3.0 (in millions of shares), and the tagged increment is displayed as 3.0 with scale 6. The note also says diluted weighted-average shares equal weighted-average shares outstanding plus this dilutive effect, so the difference matches the increment. If the tagged instance values were instead taken literally (713.4 and 716.4 shares against 3000000.0 shares), they would not reconcile. That gap comes from the scale attributes of the weighted-average tags, not from the stated units, so I treat it as counterevidence. No reported value was rescaled. The basic, diluted and increment facts are not independent of their inline counterparts; they share the same origin. This answer does not depend on the label or presentation linkbase association.",
+      "interpretation_assessed": false,
+      "missing_evidence_explanation": "",
+      "original": {
+        "answer": "CONSISTENT",
+        "counterevidence_statement_ids": [
+          "S8",
+          "S9",
+          "S10"
+        ],
+        "interpretation": "Read in the presentation unit the packet establishes (millions of shares): diluted 716.4 minus basic 713.4 gives 3.0. The EPS note states the dilutive effect for 2025 as 3.0 (in millions of shares), and the tagged increment is displayed as 3.0 with scale 6. The note also says diluted weighted-average shares equal weighted-average shares outstanding plus this dilutive effect, so the difference matches the increment. If the tagged instance values were instead taken literally (713.4 and 716.4 shares against 3000000.0 shares), they would not reconcile. That gap comes from the scale attributes of the weighted-average tags, not from the stated units, so I treat it as counterevidence. No reported value was rescaled. The basic, diluted and increment facts are not independent of their inline counterparts; they share the same origin. This answer does not depend on the label or presentation linkbase association.",
+        "missing_evidence_explanation": "",
+        "status": "SUPPORTED_BY_PACKET",
+        "sub_question_id": "MCD-3",
+        "supporting_statement_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S7"
+        ],
+        "uses_outside_knowledge": false
+      },
+      "reasons": [],
+      "surviving_support": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S7"
+      ]
+    }
+  },
+  "case_id": "MCD",
+  "response_state": "COMPLETE",
+  "role": "BLINDED_VERIFIER",
+  "state_detail": "ok",
+  "statements": {
+    "S1": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "MCD-B1T-001",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "In millions, except per share data | Years ended December 31, 2025 | 2024 | 2023",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "This is the header of the income statement table. Every non-per-share figure in the table is presented in millions.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S1",
+      "survives": true
+    },
+    "S10": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "MCD-A-007",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "shares"
+      },
+      "quote": "FACT us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements | context c-1 | 2025-01-01..2025-12-31 | dimensions none | unit shares | decimals -5 | value 3000000.0",
+      "reviewer_metadata_as_read": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "shares"
+      },
+      "reviewer_reading": "The extracted instance value is 3000000.0 shares. It has the same origin as MCD-B1F-007 and is not independent of it. Taken against the literal tagged weighted-average values, it does not reconcile.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S10",
+      "survives": true
+    },
+    "S2": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "MCD-B1T-001",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "Weighted-average shares outstanding\u2013basic | 713.4 | 718.3 | 727.9",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "Basic weighted-average shares for 2025 are displayed as 713.4. Under the table header this means millions of shares.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S2",
+      "survives": true
+    },
+    "S3": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "MCD-B1T-001",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "Weighted-average shares outstanding\u2013diluted | 716.4 | 721.9 | 732.3",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "Diluted weighted-average shares for 2025 are displayed as 716.4. Under the table header this means millions of shares.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S3",
+      "survives": true
+    },
+    "S4": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "MCD-B4-001",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "Diluted weighted-average shares include weighted-average shares outstanding plus the dilutive effect of share-based compensation calculated using the treasury stock method, of (in millions of shares): 2025\u20133.0; 2024\u20133.6; 2023\u20134.4.",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "The filing states that diluted equals basic plus the dilutive effect. It gives the 2025 dilutive effect as 3.0 million shares and explicitly states the unit as millions of shares.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S4",
+      "survives": true
+    },
+    "S5": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "MCD-B1F-002",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "xbrli:shares"
+      },
+      "quote": "INLINE FACT us-gaap:WeightedAverageNumberOfSharesOutstandingBasic | context c-1 | 2025-01-01..2025-12-31 | dimensions none | unit xbrli:shares | decimals 1 | scale none | format none | sign none | displayed 713.4",
+      "reviewer_metadata_as_read": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "xbrli:shares"
+      },
+      "reviewer_reading": "The basic weighted-average fact is tagged in shares with no scale. Its tagged value is therefore 713.4 shares, even though the display context states millions.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S5",
+      "survives": true
+    },
+    "S6": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "MCD-B1F-003",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "xbrli:shares"
+      },
+      "quote": "INLINE FACT us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding | context c-1 | 2025-01-01..2025-12-31 | dimensions none | unit xbrli:shares | decimals 1 | scale 0 | format none | sign none | displayed 716.4",
+      "reviewer_metadata_as_read": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "xbrli:shares"
+      },
+      "reviewer_reading": "The diluted weighted-average fact is tagged in shares with scale 0. Its tagged value is therefore 716.4 shares, even though the display context states millions.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S6",
+      "survives": true
+    },
+    "S7": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "MCD-B1F-007",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "xbrli:shares"
+      },
+      "quote": "INLINE FACT us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements | context c-1 | 2025-01-01..2025-12-31 | dimensions none | unit xbrli:shares | decimals -5 | scale 6 | format none | sign none | displayed 3.0",
+      "reviewer_metadata_as_read": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "xbrli:shares"
+      },
+      "reviewer_reading": "The increment fact is tagged in shares with scale 6 and displays 3.0. This is consistent with the note's statement of millions of shares. The fact is in the same context (c-1) and period as the weighted-average facts.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S7",
+      "survives": true
+    },
+    "S8": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "MCD-A-002",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "shares"
+      },
+      "quote": "FACT us-gaap:WeightedAverageNumberOfSharesOutstandingBasic | context c-1 | 2025-01-01..2025-12-31 | dimensions none | unit shares | decimals 1 | value 713.4",
+      "reviewer_metadata_as_read": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "shares"
+      },
+      "reviewer_reading": "The extracted instance value is 713.4 shares. It has the same origin as MCD-B1F-002 and is not independent of it.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S8",
+      "survives": true
+    },
+    "S9": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "MCD-A-003",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "shares"
+      },
+      "quote": "FACT us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding | context c-1 | 2025-01-01..2025-12-31 | dimensions none | unit shares | decimals 1 | value 716.4",
+      "reviewer_metadata_as_read": {
+        "dimensions": "none",
+        "period": "2025-01-01..2025-12-31",
+        "unit": "shares"
+      },
+      "reviewer_reading": "The extracted instance value is 716.4 shares. It has the same origin as MCD-B1F-003 and is not independent of it.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S9",
+      "survives": true
+    }
+  },
+  "unresolved_questions": [
+    {
+      "evidence_needed": "An explicit filer statement or corrected tagging showing the intended scale of the WeightedAverageNumberOfSharesOutstandingBasic and WeightedAverageNumberOfDilutedSharesOutstanding facts.",
+      "sub_question_id": "MCD-2",
+      "valid_sub_question": true,
+      "what_is_unresolved": "The packet does not explain why the weighted-average facts carry scale none or 0 while the presentation header states millions and the increment fact carries scale 6. The tagged instance magnitudes (713.4 and 716.4 shares versus 3000000.0 shares) are on different bases."
+    },
+    {
+      "evidence_needed": "The EPS text block or schedule, if tagged elsewhere (packet notes say these are not tagged), or a corrected instance. These would confirm the reconciliation in the instance itself and not only in the rendered presentation.",
+      "sub_question_id": "MCD-3",
+      "valid_sub_question": true,
+      "what_is_unresolved": "The consistency holds when values are read in the stated presentation unit (millions of shares). It does not hold for the literal tagged instance values."
+    }
+  ],
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 23986,
+    "output_tokens": 7530,
+    "output_tokens_details": {
+      "thinking_tokens": 3715
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

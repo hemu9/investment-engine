@@ -1,0 +1,6295 @@
+{
+  "arm_a": {
+    "AAPL": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-3",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "15004697000"
+            ],
+            "value": "15004697000"
+          },
+          "original": {
+            "decimals": "-3",
+            "status": "AVAILABLE",
+            "value": "15004697000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-3",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "14948500000"
+            ],
+            "value": "14948500000"
+          },
+          "original": {
+            "decimals": "-3",
+            "status": "AVAILABLE",
+            "value": "14948500000"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-3",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "56197000"
+            ],
+            "value": "56197000"
+          },
+          "original": {
+            "decimals": "-3",
+            "status": "AVAILABLE",
+            "value": "56197000"
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-3",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "14773260000"
+            ],
+            "value": "14773260000"
+          },
+          "original": {
+            "decimals": "-3",
+            "status": "AVAILABLE",
+            "value": "14773260000"
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-3",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "14773260000"
+            ],
+            "value": "14773260000"
+          },
+          "original": {
+            "decimals": "-3",
+            "status": "AVAILABLE",
+            "value": "14773260000"
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "7.46"
+            ],
+            "value": "7.46"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "7.46"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000320193-25-000079"
+            ],
+            [
+              "0000320193-25-000079"
+            ]
+          ],
+          "distinct": [
+            [
+              "15004697000"
+            ],
+            [
+              "15004697000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000320193-25-000079"
+            ],
+            [
+              "0000320193-25-000079"
+            ]
+          ],
+          "distinct": [
+            [
+              "14948500000"
+            ],
+            [
+              "14948500000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000320193-25-000079"
+            ],
+            [
+              "0000320193-25-000079"
+            ]
+          ],
+          "distinct": [
+            [
+              "14773260000"
+            ],
+            [
+              "14773260000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000320193-25-000079"
+            ],
+            [
+              "0000320193-25-000079"
+            ]
+          ],
+          "distinct": [
+            [
+              "15004697000"
+            ],
+            [
+              "15004697000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000320193-25-000079"
+            ],
+            [
+              "0000320193-25-000079"
+            ]
+          ],
+          "distinct": [
+            [
+              "14948500000"
+            ],
+            [
+              "14948500000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            2,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000320193-25-000079",
+              "0000320193-26-000006"
+            ],
+            [
+              "0000320193-25-000079",
+              "0000320193-26-000006"
+            ]
+          ],
+          "distinct": [
+            [
+              "14773260000"
+            ],
+            [
+              "14773260000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "original": {
+          "interval": null,
+          "status": "inputs unavailable"
+        }
+      },
+      "offsetting": [
+        false,
+        false
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false,
+          "corrected": {
+            "difference": "175240000",
+            "half_width": "1000.0",
+            "relative_to_S_E": "0.01186197223903187245063039573",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "175240000",
+            "half_width": "1000.0",
+            "relative_to_S_E": "0.01186197223903187245063039573",
+            "within_reported_precision": false
+          }
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "56197000",
+            "half_width": "1000.0",
+            "relative_to_S_E": "0.003803967438466526684022348486",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "56197000",
+            "half_width": "1000.0",
+            "relative_to_S_E": "0.003803967438466526684022348486",
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false,
+          "corrected": {
+            "difference": "231437000",
+            "half_width": "1000.0",
+            "relative_to_S_E": "0.01566593967749839913465274421",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "231437000",
+            "half_width": "1000.0",
+            "relative_to_S_E": "0.01566593967749839913465274421",
+            "within_reported_precision": false
+          }
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+            "derived_diluted_minus_basic": "56197000",
+            "derived_minus_tagged": "0",
+            "tagged": "56197000",
+            "tagged_tokens": [
+              "56197000"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "0",
+          "tagged": {
+            "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": "56197000"
+          },
+          "tagged_sum": "56197000"
+        }
+      }
+    },
+    "AMGN": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "542000000"
+            ],
+            "value": "542000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "542000000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "538000000"
+            ],
+            "value": "538000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "538000000"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "4000000"
+            ],
+            "value": "4000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "4000000"
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "538800000"
+            ],
+            "value": "538800000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "538800000"
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "14.23"
+            ],
+            "value": "14.23"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "14.23"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000318154-26-000010"
+            ],
+            [
+              "0000318154-26-000010"
+            ]
+          ],
+          "distinct": [
+            [
+              "542000000"
+            ],
+            [
+              "542000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000318154-26-000010"
+            ],
+            [
+              "0000318154-26-000010"
+            ]
+          ],
+          "distinct": [
+            [
+              "538000000"
+            ],
+            [
+              "538000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000318154-26-000010"
+            ],
+            [
+              "0000318154-26-000010"
+            ]
+          ],
+          "distinct": [
+            [
+              "538800000"
+            ],
+            [
+              "538800000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000318154-26-000010"
+            ],
+            [
+              "0000318154-26-000010"
+            ]
+          ],
+          "distinct": [
+            [
+              "542000000"
+            ],
+            [
+              "542000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000318154-26-000010"
+            ],
+            [
+              "0000318154-26-000010"
+            ]
+          ],
+          "distinct": [
+            [
+              "538000000"
+            ],
+            [
+              "538000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            2,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000318154-26-000010",
+              "0000318154-26-000057"
+            ],
+            [
+              "0000318154-26-000010",
+              "0000318154-26-000057"
+            ]
+          ],
+          "distinct": [
+            [
+              "538800000"
+            ],
+            [
+              "538800000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "original": {
+          "interval": null,
+          "status": "inputs unavailable"
+        }
+      },
+      "offsetting": [
+        true,
+        true
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false,
+          "corrected": {
+            "difference": "-800000",
+            "half_width": "550000.0",
+            "relative_to_S_E": "-0.001484780994803266518188567186",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "-800000",
+            "half_width": "550000.0",
+            "relative_to_S_E": "-0.001484780994803266518188567186",
+            "within_reported_precision": false
+          }
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "4000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "0.007423904974016332590942835932",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "4000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "0.007423904974016332590942835932",
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false,
+          "corrected": {
+            "difference": "3200000",
+            "half_width": "550000.0",
+            "relative_to_S_E": "0.005939123979213066072754268745",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "3200000",
+            "half_width": "550000.0",
+            "relative_to_S_E": "0.005939123979213066072754268745",
+            "within_reported_precision": false
+          }
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+            "derived_diluted_minus_basic": "4000000",
+            "derived_minus_tagged": "0",
+            "tagged": "4000000",
+            "tagged_tokens": [
+              "4000000"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "0",
+          "tagged": {
+            "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": "4000000"
+          },
+          "tagged_sum": "4000000"
+        }
+      }
+    },
+    "DOW": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "711600000"
+            ],
+            "value": "711600000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "711600000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "711600000"
+            ],
+            "value": "711600000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "711600000"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "0"
+            ],
+            "value": "0"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "0"
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": "0",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "790287565"
+            ],
+            "value": "790287565"
+          },
+          "original": {
+            "decimals": "0",
+            "status": "AVAILABLE",
+            "value": "790287565"
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": "0",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "73065152"
+            ],
+            "value": "73065152"
+          },
+          "original": {
+            "decimals": "0",
+            "status": "AVAILABLE",
+            "value": "73065152"
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "-3.70"
+            ],
+            "value": "-3.7"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "-3.70"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "23600000"
+            ],
+            "value": "23600000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "23600000"
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001751788-26-000018"
+            ],
+            [
+              "0001751788-26-000018"
+            ]
+          ],
+          "distinct": [
+            [
+              "711600000"
+            ],
+            [
+              "711600000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001751788-26-000018"
+            ],
+            [
+              "0001751788-26-000018"
+            ]
+          ],
+          "distinct": [
+            [
+              "711600000"
+            ],
+            [
+              "711600000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            0,
+            0
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [],
+            []
+          ],
+          "distinct": [
+            [],
+            []
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001751788-26-000018"
+            ],
+            [
+              "0001751788-26-000018"
+            ]
+          ],
+          "distinct": [
+            [
+              "711600000"
+            ],
+            [
+              "711600000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001751788-26-000018"
+            ],
+            [
+              "0001751788-26-000018"
+            ]
+          ],
+          "distinct": [
+            [
+              "711600000"
+            ],
+            [
+              "711600000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            0,
+            0
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [],
+            []
+          ],
+          "distinct": [
+            [],
+            []
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "original": {
+          "interval": null,
+          "status": "inputs unavailable"
+        }
+      },
+      "offsetting": [
+        null,
+        null
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "0",
+            "half_width": "100000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": true
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "0",
+            "half_width": "100000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": true
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+            "derived_diluted_minus_basic": "0",
+            "derived_minus_tagged": "0",
+            "tagged": "0",
+            "tagged_tokens": [
+              "0"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "0",
+          "tagged": {
+            "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": "0"
+          },
+          "tagged_sum": "0"
+        }
+      }
+    },
+    "HD": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "995000000"
+            ],
+            "value": "995000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "995000000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "993000000"
+            ],
+            "value": "993000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "993000000"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "2000000"
+            ],
+            "value": "2000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "2000000"
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "996000000"
+            ],
+            "value": "996000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "996000000"
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "1802000000"
+            ],
+            "value": "1802000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "1802000000"
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "806000000"
+            ],
+            "value": "806000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "806000000"
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "14.23"
+            ],
+            "value": "14.23"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "14.23"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "0"
+            ],
+            "value": "0"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "0"
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-019436"
+            ],
+            [
+              "0001628280-26-019436"
+            ]
+          ],
+          "distinct": [
+            [
+              "995000000"
+            ],
+            [
+              "995000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-019436"
+            ],
+            [
+              "0001628280-26-019436"
+            ]
+          ],
+          "distinct": [
+            [
+              "993000000"
+            ],
+            [
+              "993000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-019436"
+            ],
+            [
+              "0001628280-26-019436"
+            ]
+          ],
+          "distinct": [
+            [
+              "996000000"
+            ],
+            [
+              "996000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-019436"
+            ],
+            [
+              "0001628280-26-019436"
+            ]
+          ],
+          "distinct": [
+            [
+              "995000000"
+            ],
+            [
+              "995000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-019436"
+            ],
+            [
+              "0001628280-26-019436"
+            ]
+          ],
+          "distinct": [
+            [
+              "993000000"
+            ],
+            [
+              "993000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            2,
+            3
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-019436",
+              "0001628280-26-038247"
+            ],
+            [
+              "0001628280-26-019436",
+              "0001628280-26-038247"
+            ]
+          ],
+          "distinct": [
+            [
+              "996000000"
+            ],
+            [
+              "996000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "original": {
+          "interval": null,
+          "status": "inputs unavailable"
+        }
+      },
+      "offsetting": [
+        true,
+        true
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false,
+          "corrected": {
+            "difference": "-3000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "-0.003012048192771084337349397590",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "-3000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "-0.003012048192771084337349397590",
+            "within_reported_precision": false
+          }
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "2000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "0.002008032128514056224899598394",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "2000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "0.002008032128514056224899598394",
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false,
+          "corrected": {
+            "difference": "-1000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "-0.001004016064257028112449799197",
+            "within_reported_precision": true
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "-1000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "-0.001004016064257028112449799197",
+            "within_reported_precision": true
+          }
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+            "derived_diluted_minus_basic": "2000000",
+            "derived_minus_tagged": "0",
+            "tagged": "2000000",
+            "tagged_tokens": [
+              "2000000"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "0",
+          "tagged": {
+            "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": "2000000"
+          },
+          "tagged_sum": "2000000"
+        }
+      }
+    },
+    "HON": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "642800000"
+            ],
+            "value": "642800000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "642800000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "639000000.0"
+            ],
+            "value": "639000000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "639000000.0"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "3800000"
+            ],
+            "value": "3800000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "3800000"
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "635300000"
+            ],
+            "value": "635300000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "635300000"
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "957600000"
+            ],
+            "value": "957600000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "957600000"
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "DIMENSIONAL_ONLY",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "DIMENSIONAL_ONLY",
+            "value": null
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "7.36"
+            ],
+            "value": "7.36"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "7.36"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "2900000"
+            ],
+            "value": "2900000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "2900000"
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000773840-26-000013"
+            ],
+            [
+              "0000773840-26-000013"
+            ]
+          ],
+          "distinct": [
+            [
+              "642800000"
+            ],
+            [
+              "642800000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000773840-26-000013"
+            ],
+            [
+              "0000773840-26-000013"
+            ]
+          ],
+          "distinct": [
+            [
+              "639000000"
+            ],
+            [
+              "639000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000773840-26-000013"
+            ],
+            [
+              "0000773840-26-000013"
+            ]
+          ],
+          "distinct": [
+            [
+              "635300000"
+            ],
+            [
+              "635300000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000773840-26-000013"
+            ],
+            [
+              "0000773840-26-000013"
+            ]
+          ],
+          "distinct": [
+            [
+              "642800000"
+            ],
+            [
+              "642800000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000773840-26-000013"
+            ],
+            [
+              "0000773840-26-000013"
+            ]
+          ],
+          "distinct": [
+            [
+              "639000000"
+            ],
+            [
+              "639000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000773840-26-000013"
+            ],
+            [
+              "0000773840-26-000013"
+            ]
+          ],
+          "distinct": [
+            [
+              "635300000"
+            ],
+            [
+              "635300000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "original": {
+          "interval": null,
+          "status": "inputs unavailable"
+        }
+      },
+      "offsetting": [
+        false,
+        false
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false,
+          "corrected": {
+            "difference": "3700000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.005824020147961592948213442468",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "3700000.0",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.005824020147961592948213442468",
+            "within_reported_precision": false
+          }
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "3800000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.005981426097906500865732724697",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "3800000.0",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.005981426097906500865732724697",
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false,
+          "corrected": {
+            "difference": "7500000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.01180544624586809381394616717",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "7500000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.01180544624586809381394616717",
+            "within_reported_precision": false
+          }
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+            "derived_diluted_minus_basic": "3800000",
+            "derived_minus_tagged": "0",
+            "tagged": "3800000",
+            "tagged_tokens": [
+              "3800000"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "0.0",
+          "tagged": {
+            "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": "3800000"
+          },
+          "tagged_sum": "3800000"
+        }
+      }
+    },
+    "JNJ": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "2429400000"
+            ],
+            "value": "2429400000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "2429400000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "2407400000"
+            ],
+            "value": "2407400000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "2407400000"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "124100000"
+            ],
+            "value": "124100000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "124100000"
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-3",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "3119843000"
+            ],
+            "value": "3119843000"
+          },
+          "original": {
+            "decimals": "-3",
+            "status": "AVAILABLE",
+            "value": "3119843000"
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-3",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "711904000"
+            ],
+            "value": "711904000"
+          },
+          "original": {
+            "decimals": "-3",
+            "status": "AVAILABLE",
+            "value": "711904000"
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "11.03"
+            ],
+            "value": "11.03"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "11.03"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "0"
+            ],
+            "value": "0"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "0"
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000200406-26-000016"
+            ],
+            [
+              "0000200406-26-000016"
+            ]
+          ],
+          "distinct": [
+            [
+              "2429400000"
+            ],
+            [
+              "2429400000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000200406-26-000016"
+            ],
+            [
+              "0000200406-26-000016"
+            ]
+          ],
+          "distinct": [
+            [
+              "2407400000"
+            ],
+            [
+              "2407400000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            0,
+            0
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [],
+            []
+          ],
+          "distinct": [
+            [],
+            []
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000200406-26-000016"
+            ],
+            [
+              "0000200406-26-000016"
+            ]
+          ],
+          "distinct": [
+            [
+              "2429400000"
+            ],
+            [
+              "2429400000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000200406-26-000016"
+            ],
+            [
+              "0000200406-26-000016"
+            ]
+          ],
+          "distinct": [
+            [
+              "2407400000"
+            ],
+            [
+              "2407400000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            0,
+            0
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [],
+            []
+          ],
+          "distinct": [
+            [],
+            []
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "original": {
+          "interval": null,
+          "status": "inputs unavailable"
+        }
+      },
+      "offsetting": [
+        null,
+        null
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "22000000",
+            "half_width": "100000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "22000000",
+            "half_width": "100000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+            "derived_diluted_minus_basic": "22000000",
+            "derived_minus_tagged": "-102100000",
+            "tagged": "124100000",
+            "tagged_tokens": [
+              "124100000"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "-102100000",
+          "tagged": {
+            "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": "124100000"
+          },
+          "tagged_sum": "124100000"
+        }
+      }
+    },
+    "JPM": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "2781500000"
+            ],
+            "value": "2781500000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "2781500000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "2776500000"
+            ],
+            "value": "2776500000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "2776500000"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "5000000.0"
+            ],
+            "value": "5000000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "5000000.0"
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "2696200000"
+            ],
+            "value": "2696200000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "2696200000"
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": "INF",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "4104933895"
+            ],
+            "value": "4104933895"
+          },
+          "original": {
+            "decimals": "INF",
+            "status": "AVAILABLE",
+            "value": "4104933895"
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": "INF",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "1408661319"
+            ],
+            "value": "1408661319"
+          },
+          "original": {
+            "decimals": "INF",
+            "status": "AVAILABLE",
+            "value": "1408661319"
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "20.02"
+            ],
+            "value": "20.02"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "20.02"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "55681000000"
+            ],
+            "value": "55681000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "55681000000"
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-008131"
+            ],
+            [
+              "0001628280-26-008131"
+            ]
+          ],
+          "distinct": [
+            [
+              "2781500000"
+            ],
+            [
+              "2781500000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            3
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-008131"
+            ],
+            [
+              "0001628280-26-008131"
+            ]
+          ],
+          "distinct": [
+            [
+              "2776500000"
+            ],
+            [
+              "2776500000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-008131"
+            ],
+            [
+              "0001628280-26-008131"
+            ]
+          ],
+          "distinct": [
+            [
+              "2696200000"
+            ],
+            [
+              "2696200000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-008131"
+            ],
+            [
+              "0001628280-26-008131"
+            ]
+          ],
+          "distinct": [
+            [
+              "2781500000"
+            ],
+            [
+              "2781500000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            3
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-008131"
+            ],
+            [
+              "0001628280-26-008131"
+            ]
+          ],
+          "distinct": [
+            [
+              "2776500000"
+            ],
+            [
+              "2776500000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0001628280-26-008131"
+            ],
+            [
+              "0001628280-26-008131"
+            ]
+          ],
+          "distinct": [
+            [
+              "2696200000"
+            ],
+            [
+              "2696200000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "Q-1_inside_interval": true,
+          "interval": [
+            "2780574282.147315855181023720",
+            "2781963527.354484136897327005"
+          ],
+          "numerator_half_unit": "500000.0",
+          "status": "computed (numerator assumed exact)"
+        },
+        "original": {
+          "Q-1_inside_interval": true,
+          "interval": [
+            "2780574282.147315855181023720",
+            "2781963527.354484136897327005"
+          ],
+          "numerator_half_unit": "500000.0",
+          "status": "computed (numerator assumed exact)"
+        }
+      },
+      "offsetting": [
+        false,
+        false
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false,
+          "corrected": {
+            "difference": "80300000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.02978265707291743935909798976",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "80300000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.02978265707291743935909798976",
+            "within_reported_precision": false
+          }
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "5000000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.001854461835175432089607595876",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "5000000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.001854461835175432089607595876",
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false,
+          "corrected": {
+            "difference": "85300000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.03163711890809287144870558564",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "85300000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.03163711890809287144870558564",
+            "within_reported_precision": false
+          }
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+            "derived_diluted_minus_basic": "5000000",
+            "derived_minus_tagged": "0",
+            "tagged": "5000000",
+            "tagged_tokens": [
+              "5000000.0"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "0.0",
+          "tagged": {
+            "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": "5000000.0"
+          },
+          "tagged_sum": "5000000.0"
+        }
+      }
+    },
+    "MCD": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "1",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "716.4"
+            ],
+            "value": "716.4"
+          },
+          "original": {
+            "decimals": "1",
+            "status": "AVAILABLE",
+            "value": "716.4"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "1",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "713.4"
+            ],
+            "value": "713.4"
+          },
+          "original": {
+            "decimals": "1",
+            "status": "AVAILABLE",
+            "value": "713.4"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "3000000.0"
+            ],
+            "value": "3000000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "3000000.0"
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "1660600000"
+            ],
+            "value": "1660600000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "1660600000"
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "950000000.0"
+            ],
+            "value": "950000000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "950000000.0"
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "11.95"
+            ],
+            "value": "11.95"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "11.95"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "1800000"
+            ],
+            "value": "1800000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "1800000"
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000063908-26-000035"
+            ],
+            [
+              "0000063908-26-000035"
+            ]
+          ],
+          "distinct": [
+            [
+              "716.4"
+            ],
+            [
+              "716.4"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000063908-26-000035"
+            ],
+            [
+              "0000063908-26-000035"
+            ]
+          ],
+          "distinct": [
+            [
+              "713.4"
+            ],
+            [
+              "713.4"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            0,
+            0
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [],
+            []
+          ],
+          "distinct": [
+            [],
+            []
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000063908-26-000035"
+            ],
+            [
+              "0000063908-26-000035"
+            ]
+          ],
+          "distinct": [
+            [
+              "716.4"
+            ],
+            [
+              "716.4"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000063908-26-000035"
+            ],
+            [
+              "0000063908-26-000035"
+            ]
+          ],
+          "distinct": [
+            [
+              "713.4"
+            ],
+            [
+              "713.4"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            0,
+            0
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [],
+            []
+          ],
+          "distinct": [
+            [],
+            []
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "original": {
+          "interval": null,
+          "status": "inputs unavailable"
+        }
+      },
+      "offsetting": [
+        null,
+        null
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "3.0",
+            "half_width": "0.10",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "3.0",
+            "half_width": "0.10",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+            "derived_diluted_minus_basic": "3.0",
+            "derived_minus_tagged": "-2999997.0",
+            "tagged": "3000000",
+            "tagged_tokens": [
+              "3000000.0"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "-2999997.0",
+          "tagged": {
+            "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": "3000000.0"
+          },
+          "tagged_sum": "3000000.0"
+        }
+      }
+    },
+    "MRK": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "2507000000"
+            ],
+            "value": "2507000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "2507000000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "2502000000"
+            ],
+            "value": "2502000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "2502000000"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "5000000"
+            ],
+            "value": "5000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "5000000"
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": "INF",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "3577103522"
+            ],
+            "value": "3577103522"
+          },
+          "original": {
+            "decimals": "INF",
+            "status": "AVAILABLE",
+            "value": "3577103522"
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": "INF",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "1102476756"
+            ],
+            "value": "1102476756"
+          },
+          "original": {
+            "decimals": "INF",
+            "status": "AVAILABLE",
+            "value": "1102476756"
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "7.28"
+            ],
+            "value": "7.28"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "7.28"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "18254000000"
+            ],
+            "value": "18254000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "18254000000"
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "11000000"
+            ],
+            "value": "11000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "11000000"
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000310158-26-000063"
+            ],
+            [
+              "0000310158-26-000063"
+            ]
+          ],
+          "distinct": [
+            [
+              "2507000000"
+            ],
+            [
+              "2507000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000310158-26-000063"
+            ],
+            [
+              "0000310158-26-000063"
+            ]
+          ],
+          "distinct": [
+            [
+              "2502000000"
+            ],
+            [
+              "2502000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            0,
+            0
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [],
+            []
+          ],
+          "distinct": [
+            [],
+            []
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000310158-26-000063"
+            ],
+            [
+              "0000310158-26-000063"
+            ]
+          ],
+          "distinct": [
+            [
+              "2507000000"
+            ],
+            [
+              "2507000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000310158-26-000063"
+            ],
+            [
+              "0000310158-26-000063"
+            ]
+          ],
+          "distinct": [
+            [
+              "2502000000"
+            ],
+            [
+              "2502000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            0,
+            0
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [],
+            []
+          ],
+          "distinct": [
+            [],
+            []
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "Q-1_inside_interval": true,
+          "interval": [
+            "2505696636.925188743994509266",
+            "2509140893.470790378006872852"
+          ],
+          "numerator_half_unit": "500000.0",
+          "status": "computed (numerator assumed exact)"
+        },
+        "original": {
+          "Q-1_inside_interval": true,
+          "interval": [
+            "2505696636.925188743994509266",
+            "2509140893.470790378006872852"
+          ],
+          "numerator_half_unit": "500000.0",
+          "status": "computed (numerator assumed exact)"
+        }
+      },
+      "offsetting": [
+        null,
+        null
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "5000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "5000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+            "derived_diluted_minus_basic": "5000000",
+            "derived_minus_tagged": "0",
+            "tagged": "5000000",
+            "tagged_tokens": [
+              "5000000"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "0",
+          "tagged": {
+            "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": "5000000"
+          },
+          "tagged_sum": "5000000"
+        }
+      }
+    },
+    "SMG": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "58700000"
+            ],
+            "value": "58700000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "58700000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "57600000"
+            ],
+            "value": "57600000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "57600000"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "1100000"
+            ],
+            "value": "1100000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "1100000"
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "57800000"
+            ],
+            "value": "57800000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "57800000"
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "68100000"
+            ],
+            "value": "68100000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "68100000"
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "10400000"
+            ],
+            "value": "10400000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "10400000"
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "2.47"
+            ],
+            "value": "2.47"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "2.47"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "1100000"
+            ],
+            "value": "1100000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "1100000"
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000825542-25-000022"
+            ],
+            [
+              "0000825542-25-000022"
+            ]
+          ],
+          "distinct": [
+            [
+              "58700000"
+            ],
+            [
+              "58700000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000825542-25-000022"
+            ],
+            [
+              "0000825542-25-000022"
+            ]
+          ],
+          "distinct": [
+            [
+              "57600000"
+            ],
+            [
+              "57600000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000825542-25-000022"
+            ],
+            [
+              "0000825542-25-000022"
+            ]
+          ],
+          "distinct": [
+            [
+              "57800000"
+            ],
+            [
+              "57800000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000825542-25-000022"
+            ],
+            [
+              "0000825542-25-000022"
+            ]
+          ],
+          "distinct": [
+            [
+              "58700000"
+            ],
+            [
+              "58700000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000825542-25-000022"
+            ],
+            [
+              "0000825542-25-000022"
+            ]
+          ],
+          "distinct": [
+            [
+              "57600000"
+            ],
+            [
+              "57600000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            2,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000825542-25-000022",
+              "0000825542-26-000008"
+            ],
+            [
+              "0000825542-25-000022",
+              "0000825542-26-000008"
+            ]
+          ],
+          "distinct": [
+            [
+              "57800000"
+            ],
+            [
+              "57800000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "original": {
+          "interval": null,
+          "status": "inputs unavailable"
+        }
+      },
+      "offsetting": [
+        true,
+        true
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false,
+          "corrected": {
+            "difference": "-200000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "-0.003460207612456747404844290657",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "-200000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "-0.003460207612456747404844290657",
+            "within_reported_precision": false
+          }
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "1100000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.01903114186851211072664359862",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "1100000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.01903114186851211072664359862",
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false,
+          "corrected": {
+            "difference": "900000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.01557093425605536332179930796",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "900000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.01557093425605536332179930796",
+            "within_reported_precision": false
+          }
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+            "derived_diluted_minus_basic": "1100000",
+            "derived_minus_tagged": "0",
+            "tagged": "1100000",
+            "tagged_tokens": [
+              "1100000"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "0",
+          "tagged": {
+            "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": "1100000"
+          },
+          "tagged_sum": "1100000"
+        }
+      }
+    },
+    "TRV": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "227600000"
+            ],
+            "value": "227600000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "227600000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "224200000"
+            ],
+            "value": "224200000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "224200000"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "3400000"
+            ],
+            "value": "3400000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "3400000"
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "217500000"
+            ],
+            "value": "217500000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "217500000"
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-5",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "575900000"
+            ],
+            "value": "575900000"
+          },
+          "original": {
+            "decimals": "-5",
+            "status": "AVAILABLE",
+            "value": "575900000"
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "27.43"
+            ],
+            "value": "27.43"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "27.43"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "6242000000"
+            ],
+            "value": "6242000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "6242000000"
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000086312-26-000065"
+            ],
+            [
+              "0000086312-26-000065"
+            ]
+          ],
+          "distinct": [
+            [
+              "227600000"
+            ],
+            [
+              "227600000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            3
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000086312-26-000065"
+            ],
+            [
+              "0000086312-26-000065"
+            ]
+          ],
+          "distinct": [
+            [
+              "224200000"
+            ],
+            [
+              "224200000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000086312-26-000065"
+            ],
+            [
+              "0000086312-26-000065"
+            ]
+          ],
+          "distinct": [
+            [
+              "217500000"
+            ],
+            [
+              "217500000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000086312-26-000065"
+            ],
+            [
+              "0000086312-26-000065"
+            ]
+          ],
+          "distinct": [
+            [
+              "227600000"
+            ],
+            [
+              "227600000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            3
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000086312-26-000065"
+            ],
+            [
+              "0000086312-26-000065"
+            ]
+          ],
+          "distinct": [
+            [
+              "224200000"
+            ],
+            [
+              "224200000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            2,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000086312-26-000065",
+              "0000086312-26-000111"
+            ],
+            [
+              "0000086312-26-000065",
+              "0000086312-26-000111"
+            ]
+          ],
+          "distinct": [
+            [
+              "217500000"
+            ],
+            [
+              "217500000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "Q-1_inside_interval": true,
+          "interval": [
+            "227519591.7623473665026426098",
+            "227602552.4156791248860528715"
+          ],
+          "numerator_half_unit": "500000.0",
+          "status": "computed (numerator assumed exact)"
+        },
+        "original": {
+          "Q-1_inside_interval": true,
+          "interval": [
+            "227519591.7623473665026426098",
+            "227602552.4156791248860528715"
+          ],
+          "numerator_half_unit": "500000.0",
+          "status": "computed (numerator assumed exact)"
+        }
+      },
+      "offsetting": [
+        false,
+        false
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false,
+          "corrected": {
+            "difference": "6700000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.03080459770114942528735632184",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "6700000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.03080459770114942528735632184",
+            "within_reported_precision": false
+          }
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "3400000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.01563218390804597701149425287",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "3400000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.01563218390804597701149425287",
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false,
+          "corrected": {
+            "difference": "10100000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.04643678160919540229885057471",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "10100000",
+            "half_width": "100000.0",
+            "relative_to_S_E": "0.04643678160919540229885057471",
+            "within_reported_precision": false
+          }
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+            "derived_diluted_minus_basic": "3400000",
+            "derived_minus_tagged": "0",
+            "tagged": "3400000",
+            "tagged_tokens": [
+              "3400000"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "0",
+          "tagged": {
+            "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": "3400000"
+          },
+          "tagged_sum": "3400000"
+        }
+      }
+    },
+    "UNH": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "911000000"
+            ],
+            "value": "911000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "911000000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "908000000"
+            ],
+            "value": "908000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "908000000"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "3000000"
+            ],
+            "value": "3000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "3000000"
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "906000000"
+            ],
+            "value": "906000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "906000000"
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "906000000"
+            ],
+            "value": "906000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "906000000"
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "13.23"
+            ],
+            "value": "13.23"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "13.23"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "12000000"
+            ],
+            "value": "12000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "12000000"
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000731766-26-000062"
+            ],
+            [
+              "0000731766-26-000062"
+            ]
+          ],
+          "distinct": [
+            [
+              "911000000"
+            ],
+            [
+              "911000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000731766-26-000062"
+            ],
+            [
+              "0000731766-26-000062"
+            ]
+          ],
+          "distinct": [
+            [
+              "908000000"
+            ],
+            [
+              "908000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000731766-26-000062"
+            ],
+            [
+              "0000731766-26-000062"
+            ]
+          ],
+          "distinct": [
+            [
+              "906000000"
+            ],
+            [
+              "906000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000731766-26-000062"
+            ],
+            [
+              "0000731766-26-000062"
+            ]
+          ],
+          "distinct": [
+            [
+              "911000000"
+            ],
+            [
+              "911000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            1
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000731766-26-000062"
+            ],
+            [
+              "0000731766-26-000062"
+            ]
+          ],
+          "distinct": [
+            [
+              "908000000"
+            ],
+            [
+              "908000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            2,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000731766-26-000062",
+              "0000731766-26-000127"
+            ],
+            [
+              "0000731766-26-000062",
+              "0000731766-26-000127"
+            ]
+          ],
+          "distinct": [
+            [
+              "906000000"
+            ],
+            [
+              "906000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "original": {
+          "interval": null,
+          "status": "inputs unavailable"
+        }
+      },
+      "offsetting": [
+        false,
+        false
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false,
+          "corrected": {
+            "difference": "2000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "0.002207505518763796909492273731",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "2000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "0.002207505518763796909492273731",
+            "within_reported_precision": false
+          }
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "3000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "0.003311258278145695364238410596",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "3000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "0.003311258278145695364238410596",
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false,
+          "corrected": {
+            "difference": "5000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "0.005518763796909492273730684327",
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "5000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": "0.005518763796909492273730684327",
+            "within_reported_precision": false
+          }
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+            "derived_diluted_minus_basic": "3000000",
+            "derived_minus_tagged": "0",
+            "tagged": "3000000",
+            "tagged_tokens": [
+              "3000000"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "0",
+          "tagged": {
+            "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": "3000000"
+          },
+          "tagged_sum": "3000000"
+        }
+      }
+    },
+    "WMT": {
+      "M-8_changed": false,
+      "V1": {
+        "Q-1": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "8022000000"
+            ],
+            "value": "8022000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "8022000000"
+          }
+        },
+        "Q-2": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "7983000000"
+            ],
+            "value": "7983000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "7983000000"
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToCallOptionsAndWarrants": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfDebtSecurities": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToConversionOfPreferredStock": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+          "changed": false,
+          "corrected": {
+            "decimals": "-6",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "39000000"
+            ],
+            "value": "39000000"
+          },
+          "original": {
+            "decimals": "-6",
+            "status": "AVAILABLE",
+            "value": "39000000"
+          }
+        },
+        "Q-4": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "DIMENSIONAL_ONLY",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "DIMENSIONAL_ONLY",
+            "value": null
+          }
+        },
+        "Q-4 issued": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-4 treasury (common)": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-6 EPS": {
+          "changed": false,
+          "corrected": {
+            "decimals": "2",
+            "precision_status": "SINGLE_DECLARATION",
+            "status": "AVAILABLE",
+            "tokens": [
+              "2.73"
+            ],
+            "value": "2.73"
+          },
+          "original": {
+            "decimals": "2",
+            "status": "AVAILABLE",
+            "value": "2.73"
+          }
+        },
+        "Q-6 numerator": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        },
+        "Q-7": {
+          "changed": false,
+          "corrected": {
+            "decimals": null,
+            "precision_status": null,
+            "status": "ELEMENT_ABSENT",
+            "tokens": null,
+            "value": null
+          },
+          "original": {
+            "decimals": null,
+            "status": "ELEMENT_ABSENT",
+            "value": null
+          }
+        }
+      },
+      "V2": {
+        "d1 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000104169-26-000055"
+            ],
+            [
+              "0000104169-26-000055"
+            ]
+          ],
+          "distinct": [
+            [
+              "8022000000"
+            ],
+            [
+              "8022000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000104169-26-000055"
+            ],
+            [
+              "0000104169-26-000055"
+            ]
+          ],
+          "distinct": [
+            [
+              "7983000000"
+            ],
+            [
+              "7983000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d1 Q-4": {
+          "claims_vs_records": [
+            0,
+            0
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [],
+            []
+          ],
+          "distinct": [
+            [],
+            []
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-1": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000104169-26-000055"
+            ],
+            [
+              "0000104169-26-000055"
+            ]
+          ],
+          "distinct": [
+            [
+              "8022000000"
+            ],
+            [
+              "8022000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-2": {
+          "claims_vs_records": [
+            1,
+            2
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [
+              "0000104169-26-000055"
+            ],
+            [
+              "0000104169-26-000055"
+            ]
+          ],
+          "distinct": [
+            [
+              "7983000000"
+            ],
+            [
+              "7983000000"
+            ]
+          ],
+          "within_filing_disagreement": []
+        },
+        "d2 Q-4": {
+          "claims_vs_records": [
+            0,
+            0
+          ],
+          "conflict": [
+            false,
+            false
+          ],
+          "contributing_filings": [
+            [],
+            []
+          ],
+          "distinct": [
+            [],
+            []
+          ],
+          "within_filing_disagreement": []
+        }
+      },
+      "eps_interval": {
+        "changed": false,
+        "corrected": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "original": {
+          "interval": null,
+          "status": "inputs unavailable"
+        }
+      },
+      "offsetting": [
+        null,
+        null
+      ],
+      "reconciliation": {
+        "M-1_timing_drift": {
+          "changed": false
+        },
+        "M-2_historical_dilution": {
+          "changed": false,
+          "corrected": {
+            "difference": "39000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          },
+          "corrected_precision_note": null,
+          "fields_changed": [],
+          "original": {
+            "difference": "39000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          }
+        },
+        "M-3_total_proxy_error": {
+          "changed": false
+        }
+      },
+      "tagged_increments": {
+        "changed": false,
+        "concepts_tagged": 1,
+        "corrected_per_concept": {
+          "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {
+            "derived_diluted_minus_basic": "39000000",
+            "derived_minus_tagged": "0",
+            "tagged": "39000000",
+            "tagged_tokens": [
+              "39000000"
+            ]
+          }
+        },
+        "original_sum_based": {
+          "derived_minus_tagged_sum": "0",
+          "tagged": {
+            "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": "39000000"
+          },
+          "tagged_sum": "39000000"
+        }
+      }
+    }
+  },
+  "arm_b": {
+    "MCD-FY2021-DILUTED": [
+      {
+        "accession": "0000063908-22-000011",
+        "claims_vs_records": [
+          1,
+          1
+        ],
+        "conflict": [
+          false,
+          false
+        ],
+        "distinct": [
+          [
+            "751800000"
+          ],
+          [
+            "751800000"
+          ]
+        ],
+        "own_claim_changed": false,
+        "ratio_changed": false,
+        "reconciliation_changed": false
+      },
+      {
+        "accession": "0000063908-23-000012",
+        "claims_vs_records": [
+          2,
+          2
+        ],
+        "conflict": [
+          false,
+          false
+        ],
+        "distinct": [
+          [
+            "751800000"
+          ],
+          [
+            "751800000"
+          ]
+        ],
+        "own_claim_changed": false,
+        "ratio_changed": false,
+        "reconciliation_changed": false
+      },
+      {
+        "accession": "0000063908-24-000072",
+        "claims_vs_records": [
+          3,
+          3
+        ],
+        "conflict": [
+          true,
+          true
+        ],
+        "distinct": [
+          [
+            "751.8",
+            "751800000"
+          ],
+          [
+            "751.8",
+            "751800000"
+          ]
+        ],
+        "own_claim_changed": false,
+        "ratio_changed": false,
+        "reconciliation_changed": false
+      }
+    ],
+    "WMT-FY2022-DILUTED": [
+      {
+        "accession": "0000104169-22-000012",
+        "claims_vs_records": [
+          1,
+          2
+        ],
+        "conflict": [
+          false,
+          false
+        ],
+        "distinct": [
+          [
+            "2805000000"
+          ],
+          [
+            "2805000000"
+          ]
+        ],
+        "own_claim_changed": false,
+        "ratio_changed": false,
+        "reconciliation_changed": false
+      },
+      {
+        "accession": "0000104169-23-000020",
+        "claims_vs_records": [
+          2,
+          4
+        ],
+        "conflict": [
+          false,
+          false
+        ],
+        "distinct": [
+          [
+            "2805000000"
+          ],
+          [
+            "2805000000"
+          ]
+        ],
+        "own_claim_changed": false,
+        "ratio_changed": false,
+        "reconciliation_changed": false
+      },
+      {
+        "accession": "0000104169-24-000056",
+        "claims_vs_records": [
+          3,
+          6
+        ],
+        "conflict": [
+          true,
+          true
+        ],
+        "distinct": [
+          [
+            "2805000000",
+            "8415000000"
+          ],
+          [
+            "2805000000",
+            "8415000000"
+          ]
+        ],
+        "own_claim_changed": false,
+        "ratio_changed": false,
+        "reconciliation_changed": false
+      }
+    ]
+  },
+  "availability_changed": [],
+  "counts": {
+    "arm_a": {
+      "eps_changed": 0,
+      "m8_changed": 0,
+      "offsetting_changed": 0,
+      "reconciliation_changed": 0,
+      "reconciliation_total": 39,
+      "tagged_increment_changed": 0,
+      "v1_changed": 0,
+      "v1_total": 182,
+      "v2_conflict_changed": 0,
+      "v2_contributing_filings_changed": 0,
+      "v2_distinct_changed": 0,
+      "v2_record_count_differs_from_claim_count": 42,
+      "v2_total": 78
+    },
+    "arm_b": {
+      "own_claim_changed": 0,
+      "ratio_changed": 0,
+      "reconciliation_changed": 0,
+      "views": 6,
+      "visible_conflict_changed": 0,
+      "visible_distinct_changed": 0
+    }
+  },
+  "facts_csv_identical": true,
+  "limitations": {
+    "added": [],
+    "removed": []
+  },
+  "review_items": {
+    "added": [
+      [
+        "A",
+        "JNJ",
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements differs from diluted minus basic by -102100000"
+      ],
+      [
+        "A",
+        "MCD",
+        "Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements differs from diluted minus basic by -2999997.0"
+      ]
+    ],
+    "corrected": 153,
+    "corrected_by_origin": {
+      "extraction limitation": 1,
+      "post-result trigger (deviation 2)": 4,
+      "post-result trigger (deviation 2, per concept under deviation 4)": 2,
+      "preregistered": 146
+    },
+    "original": 153,
+    "removed": [
+      [
+        "A",
+        "JNJ",
+        "tagged dilutive increment differs from diluted minus basic by -102100000"
+      ],
+      [
+        "A",
+        "MCD",
+        "tagged dilutive increment differs from diluted minus basic by -2999997.0"
+      ]
+    ]
+  }
+}

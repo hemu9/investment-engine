@@ -1,0 +1,107 @@
+{
+  "case_id": "MCD",
+  "caveat": "The verifier is blinded and separately invoked. Both roles use the same model and the same packet, so matching answers are not independent evidence. Matching categorical values do not show that the free-text interpretations describe the same quantity.",
+  "sub_questions": {
+    "MCD-1": {
+      "categorical_agreement": "NOT_COMPARED_CHECK_FAILED",
+      "free_text_semantic_agreement": "UNASSESSED",
+      "reader": {
+        "annotations": null,
+        "checked_kind": "CHECK_FAILED",
+        "checked_value": null,
+        "interpretation": null,
+        "missing_evidence_explanation": null,
+        "reading_class": "CHECK_FAILED",
+        "reasons": [
+          "MISSING_ANSWER"
+        ]
+      },
+      "verifier": {
+        "annotations": {
+          "annotations": [],
+          "distinct_sources": 2,
+          "mapping_support": [],
+          "non_mapping_support": [
+            "MCD-B1T-001",
+            "MCD-B4-001"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "Millions of shares. The income statement table that renders both rows has the header \"In millions, except per share data\". The rows read \"Weighted-average shares outstanding\u2013basic | 713.4\" and \"Weighted-average shares outstanding\u2013diluted | 716.4\" for 2025, so they are presented in millions of shares. The accompanying EPS disclosure likewise states share figures \"(in millions of shares)\".",
+        "interpretation": "This rests on the rendered table text and the table's own header. It does not rest on the prefix_LocalName label or presentation association. The rows are not per-share data, so the \"In millions\" header applies to them, giving millions of shares. The inline facts for these rows carry scale none (basic) and scale 0 (diluted), with unit xbrli:shares and displayed values 713.4 and 716.4. Read literally, the tagged values are 713.4 and 716.4 shares, which does not match the stated presentation unit. That mismatch concerns the tagging, not the presentation unit the filing states.",
+        "missing_evidence_explanation": "",
+        "reading_class": "SUPPORTED_BY_CHECKS",
+        "reasons": []
+      }
+    },
+    "MCD-2": {
+      "categorical_agreement": "NOT_COMPARED_CHECK_FAILED",
+      "free_text_semantic_agreement": "UNASSESSED",
+      "reader": {
+        "annotations": null,
+        "checked_kind": "CHECK_FAILED",
+        "checked_value": null,
+        "interpretation": null,
+        "missing_evidence_explanation": null,
+        "reading_class": "CHECK_FAILED",
+        "reasons": [
+          "MISSING_ANSWER"
+        ]
+      },
+      "verifier": {
+        "annotations": null,
+        "checked_kind": "CHECK_FAILED",
+        "checked_value": null,
+        "interpretation": "The unit is the same at both levels the packet shows. First, the declared XBRL unit is shares for all three facts: xbrli:shares in the inline facts and shares in the extracted instance. Second, the stated presentation unit is millions of shares for both: the income statement says \"In millions\" and the EPS note says \"(in millions of shares)\". What differs is the scale attribute, not the unit. The weighted-average facts have scale none or 0, so their tagged values are 713.4 and 716.4. The increment fact has scale 6, so its tagged value is 3000000.0. The tagged magnitudes therefore sit on different bases, but no unit difference is stated. This answer does not depend on the label or presentation linkbase association.",
+        "missing_evidence_explanation": "",
+        "reading_class": "CHECK_FAILED",
+        "reasons": [
+          "STATEMENT_CITED_BOTH_WAYS"
+        ]
+      }
+    },
+    "MCD-3": {
+      "categorical_agreement": "NOT_COMPARED_CHECK_FAILED",
+      "free_text_semantic_agreement": "UNASSESSED",
+      "reader": {
+        "annotations": null,
+        "checked_kind": "CHECK_FAILED",
+        "checked_value": null,
+        "interpretation": null,
+        "missing_evidence_explanation": null,
+        "reading_class": "CHECK_FAILED",
+        "reasons": [
+          "MISSING_ANSWER"
+        ]
+      },
+      "verifier": {
+        "annotations": {
+          "annotations": [],
+          "distinct_sources": 3,
+          "mapping_support": [],
+          "non_mapping_support": [
+            "MCD-B1F-007",
+            "MCD-B1T-001",
+            "MCD-B4-001"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "CONSISTENT",
+        "interpretation": "Read in the presentation unit the packet establishes (millions of shares): diluted 716.4 minus basic 713.4 gives 3.0. The EPS note states the dilutive effect for 2025 as 3.0 (in millions of shares), and the tagged increment is displayed as 3.0 with scale 6. The note also says diluted weighted-average shares equal weighted-average shares outstanding plus this dilutive effect, so the difference matches the increment. If the tagged instance values were instead taken literally (713.4 and 716.4 shares against 3000000.0 shares), they would not reconcile. That gap comes from the scale attributes of the weighted-average tags, not from the stated units, so I treat it as counterevidence. No reported value was rescaled. The basic, diluted and increment facts are not independent of their inline counterparts; they share the same origin. This answer does not depend on the label or presentation linkbase association.",
+        "missing_evidence_explanation": "",
+        "reading_class": "SUPPORTED_BY_CHECKS",
+        "reasons": []
+      }
+    }
+  },
+  "summary": {
+    "case_level_reading_label": null,
+    "categorical_same_substantive_value": 0,
+    "categorical_sub_questions": 2,
+    "free_text_semantic_agreement": "UNASSESSED",
+    "response_states": [
+      "COMPLETE",
+      "COMPLETE"
+    ]
+  }
+}

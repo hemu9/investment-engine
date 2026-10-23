@@ -1,0 +1,82 @@
+{
+  "authorization_sha256": "69681f38b50d689ddb09e8bf9fd4939a4d8224da75a52a9983c9f023394f4356",
+  "execution_config_sha256": "0a044972a4754b7b393325b6e3d661f3b89c2202fec91cf586aa998882011468",
+  "execution_notice_sha256": "5afaa8e0bea497ca26463d0dcd1074a5d416e25b7ea8f685b50b133f0a0d30b9",
+  "frozen_at": "2026-10-23T05:43:23.512964+00:00",
+  "harness_files_sha256": {
+    "budget.py": "02473c248e3c09424805b45d8a3d91e13383ff50ada6acbe33f15afdb1f4bc4b",
+    "checks.py": "5db0d6e110f9286744d10023da72763196837261f1ff49a15c9f651292b8ed59",
+    "execute.py": "3eee755338d73d2e48e8f6837aedd06c6a47fcc2c1875b2ecea369ebe9c7095a",
+    "execution_config.json": "0a044972a4754b7b393325b6e3d661f3b89c2202fec91cf586aa998882011468",
+    "packets.py": "a074e824c930045c25075cd6cd1008e0b87d0e4a078ae52ccaa15d19cf5c55b1",
+    "pilot_rules.json": "d7e96b294fb4a64f5f94d6c9521fb88b6aea3794bd0ae771d6c1a7ee76b7753f"
+  },
+  "harness_version": "stage2-pilot-exec-1",
+  "python": "3.14.5",
+  "requests": {
+    "JNJ_BLINDED_VERIFIER": {
+      "packet_sha256": "7c5e76c59660883abfd5f687dc845195557ad4a7e721dee69851937ece7335f8",
+      "request_bytes": 60816,
+      "request_sha256": "cff6428fedcd928c52e0f0a5d4d9477cd64df38d9dbad4bff30dd4378513cb6a",
+      "request_without_notice_sha256": "1016f7c66704a12263bce5a517b2d773a502be6cdb004f5370c41641fec17eea",
+      "schema_sha256": "8fccc70fc8fdd5047167007c9c32d2c39a0e7b8cd73592efa8ff3163fde7cfb5",
+      "system_sha256": "8baef98d5db70a036f0992068ff1e7f40e5d11eaa4869caaaa4c43ba08060b6a",
+      "user_message_sha256": "4ef57f310fa46c929e99553e1c9e8c26718e4532b8685a62bf403389a85cbef6"
+    },
+    "JNJ_INITIAL_READER": {
+      "packet_sha256": "7c5e76c59660883abfd5f687dc845195557ad4a7e721dee69851937ece7335f8",
+      "request_bytes": 60646,
+      "request_sha256": "4a813423b16a950f00232a97768b8bd89f576ec7eb655df2280259cec0e2c090",
+      "request_without_notice_sha256": "bf14fe27942d182361f41ebf6b03d631927c0b828356cadc58728acc3fde1fd6",
+      "schema_sha256": "8fccc70fc8fdd5047167007c9c32d2c39a0e7b8cd73592efa8ff3163fde7cfb5",
+      "system_sha256": "3b9eb86e9abb3cbb7a1574028acd939d2935e32e5bfa0b9958de81e65b353662",
+      "user_message_sha256": "4ef57f310fa46c929e99553e1c9e8c26718e4532b8685a62bf403389a85cbef6"
+    },
+    "MCD_BLINDED_VERIFIER": {
+      "packet_sha256": "83b206c9a36f935f263be6011afd4ff2598f890941eeedb58a71e593a179db07",
+      "request_bytes": 48285,
+      "request_sha256": "9a822635a64081174b34112c28bc8a40d959fd4b2ad64cab52f432f4ae387d0e",
+      "request_without_notice_sha256": "5d75a51a322551dad2052792a672d37a85fe28b55546e28f83f3e77443f21a08",
+      "schema_sha256": "b9e3f6bb11ddec67840e234ddfc4e412c1385adff3b6571cfdc956e78fc566fb",
+      "system_sha256": "8baef98d5db70a036f0992068ff1e7f40e5d11eaa4869caaaa4c43ba08060b6a",
+      "user_message_sha256": "deee42d4a48b761f2bf38524d55dad9c3d98886473d7b18cd4a508e4fcb89615"
+    },
+    "MCD_INITIAL_READER": {
+      "packet_sha256": "83b206c9a36f935f263be6011afd4ff2598f890941eeedb58a71e593a179db07",
+      "request_bytes": 48115,
+      "request_sha256": "e4afb8d90a80993c9eb1251abe4ac36190afd64c1d03a0f7a4c40e465d3b17be",
+      "request_without_notice_sha256": "34f2955d0bad3a375b42eeb023f84b0b7c85f577fb02a5f72947704e2bb8bd99",
+      "schema_sha256": "b9e3f6bb11ddec67840e234ddfc4e412c1385adff3b6571cfdc956e78fc566fb",
+      "system_sha256": "3b9eb86e9abb3cbb7a1574028acd939d2935e32e5bfa0b9958de81e65b353662",
+      "user_message_sha256": "deee42d4a48b761f2bf38524d55dad9c3d98886473d7b18cd4a508e4fcb89615"
+    },
+    "WMT_BLINDED_VERIFIER": {
+      "packet_sha256": "7c39c416513d9fc3287420717539e4dc057a88ffc03a6781e79a6b8692f89138",
+      "request_bytes": 66920,
+      "request_sha256": "c7329bb77cd5036d7cff8ad6ca5954d5a9140b05e778b3a2739c00221b697458",
+      "request_without_notice_sha256": "3aedbef67394e0d108e0366fb85c9956a51bf40a921a5349f611fc4f412eaddc",
+      "schema_sha256": "1f3cfa16b93fa665ae3e101225410323f4bb1165a68a4f6100e7b7cf550ea588",
+      "system_sha256": "8baef98d5db70a036f0992068ff1e7f40e5d11eaa4869caaaa4c43ba08060b6a",
+      "user_message_sha256": "c71ad957dad98cd8cce3e70f9c1d2708a3231d70dea46962d6ad3302d82b65ad"
+    },
+    "WMT_INITIAL_READER": {
+      "packet_sha256": "7c39c416513d9fc3287420717539e4dc057a88ffc03a6781e79a6b8692f89138",
+      "request_bytes": 66750,
+      "request_sha256": "08914288b212ab676bd47288945ee7c1a1c8c90395b2b15ee8b4d72c0cefd1b0",
+      "request_without_notice_sha256": "56cb90a4fab4a80e41cca266dfe6490af5be240ca1326c659a93342f6f6d3d83",
+      "schema_sha256": "1f3cfa16b93fa665ae3e101225410323f4bb1165a68a4f6100e7b7cf550ea588",
+      "system_sha256": "3b9eb86e9abb3cbb7a1574028acd939d2935e32e5bfa0b9958de81e65b353662",
+      "user_message_sha256": "c71ad957dad98cd8cce3e70f9c1d2708a3231d70dea46962d6ad3302d82b65ad"
+    }
+  },
+  "rules_sha256": "d7e96b294fb4a64f5f94d6c9521fb88b6aea3794bd0ae771d6c1a7ee76b7753f",
+  "sdk": {
+    "installed_by_this_run": false,
+    "installed_files_checked_against_wheel_record": 1867,
+    "mismatched": 0,
+    "package": "anthropic",
+    "version": "1.11.0",
+    "wheel": "anthropic-1.11.0-py3-none-any.whl",
+    "wheel_sha256": "52f97b2c485cca7ac66058374f5073a3febb7e6849b16989c145d602a3efee21"
+  }
+}

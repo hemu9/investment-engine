@@ -1,0 +1,143 @@
+{
+  "case_id": "JNJ",
+  "caveat": "The verifier is blinded and separately invoked. Both roles use the same model and the same packet, so matching answers are not independent evidence. Matching categorical values do not show that the free-text interpretations describe the same quantity.",
+  "sub_questions": {
+    "JNJ-1": {
+      "categorical_agreement": "NOT_APPLICABLE_FREE_TEXT",
+      "free_text_semantic_agreement": "UNASSESSED",
+      "reader": {
+        "annotations": {
+          "annotations": [
+            "QUALIFIED_UNVERIFIED_MAPPING"
+          ],
+          "distinct_sources": 4,
+          "mapping_support": [
+            "JNJ-CL-002"
+          ],
+          "non_mapping_support": [
+            "JNJ-A-009",
+            "JNJ-B1F-009",
+            "JNJ-B1T-004",
+            "JNJ-B2-004"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "The tagged fact us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements (context c-1, 2024-12-30..2025-12-28, value 124100000 shares, displayed 124.1 at scale 6) sits in the filing's EPS reconciliation table. There, the row containing the displayed value is described as \"Potential shares exercisable under stock option plans\". The table states amounts in millions.",
+        "interpretation": "The description rests on the rendered EPS reconciliation table (JNJ-B1T-004), which is recorded as containing inline fact JNJ-B1F-009 by byte position. That is a structural association, not the naming-convention association covered by the execution notice. The displayed 124.1 appears in the 2025 column of the row \"Potential shares exercisable under stock option plans\". The label-linkbase terse label (JNJ-CL-002) carries the same wording. The standard label (JNJ-CL-001) reads \"Incremental Common Shares Attributable to Dilutive Effect of Share-Based Payment Arrangements\". Both label excerpts are tied to the concept only by the prefix_LocalName convention, which is unverified, and the answer does not depend on them.",
+        "missing_evidence_explanation": "",
+        "reading_class": "QUALIFIED",
+        "reasons": []
+      },
+      "shared_support_evidence_families": 4,
+      "verifier": {
+        "annotations": {
+          "annotations": [],
+          "distinct_sources": 3,
+          "mapping_support": [],
+          "non_mapping_support": [
+            "JNJ-A-009",
+            "JNJ-B1F-009",
+            "JNJ-B1T-004",
+            "JNJ-B2-004"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "In the rendered EPS reconciliation (Note 15), the tagged increment is the row 'Potential shares exercisable under stock option plans', 124.1 for 2025, in a table headed '(In Millions Except Per Share Amounts)'. The tagged fact is IncrementalCommonSharesAttributableToShareBasedPaymentArrangements, context c-1, 2024-12-30..2025-12-28, displayed 124.1 at scale 6, value 124100000 shares.",
+        "interpretation": "The row identification rests on the rendered table (JNJ-B1T-004), which the packet says CONTAINS inline fact JNJ-B1F-009 (displayed 124.1). It does not depend on the label linkbase. The 2025 column corresponds to the fiscal year ended December 28, 2025 (S11), matching the fact's period. JNJ-A-009 and JNJ-B1F-009 are the same tagged fact and are not independent. The standard label in S8, 'Incremental Common Shares Attributable to Dilutive Effect of Share-Based Payment Arrangements', and the terse label in S9 are linked to the concept only by the prefix_LocalName naming convention, which is unverified. They are not needed for this answer. The S8 standard label describes the concept generically, not the filer's line item.",
+        "missing_evidence_explanation": "",
+        "reading_class": "SUPPORTED_BY_CHECKS",
+        "reasons": []
+      }
+    },
+    "JNJ-2": {
+      "categorical_agreement": "SAME_SUBSTANTIVE_VALUE",
+      "free_text_semantic_agreement": "UNASSESSED",
+      "reader": {
+        "annotations": {
+          "annotations": [],
+          "distinct_sources": 2,
+          "mapping_support": [],
+          "non_mapping_support": [
+            "JNJ-B1F-009",
+            "JNJ-B1T-004"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "NO",
+        "interpretation": "The reconciliation for 2025 presents the following sequence: \"Average shares outstanding \u2014 basic\" 2,407.4; \"Potential shares exercisable under stock option plans\" 124.1 (the tagged fact); \"Less: shares repurchased under treasury stock method\" (102.1); \"Adjusted average shares outstanding \u2014 diluted\" 2,429.4. The tagged quantity is therefore the gross number of potential shares exercisable under stock option plans, before the treasury-stock-method deduction. The packet indicates that the amount actually included in the diluted weighted average is this gross figure net of the (102.1) shares repurchased under the treasury stock method. That net amount is not separately tagged in the packet, and I have not computed it. The standard label (S10) speaks of a 'dilutive effect' increment, but it is linked to the concept only by the unverified naming convention. It does not override the filing's own row placement and description.",
+        "missing_evidence_explanation": "",
+        "reading_class": "SUPPORTED_BY_CHECKS",
+        "reasons": []
+      },
+      "shared_support_evidence_families": 2,
+      "verifier": {
+        "annotations": {
+          "annotations": [],
+          "distinct_sources": 2,
+          "mapping_support": [],
+          "non_mapping_support": [
+            "JNJ-B1F-009",
+            "JNJ-B1T-004"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "NO",
+        "interpretation": "The reconciliation presents basic average shares (2,407.4), then the tagged 124.1 'Potential shares exercisable under stock option plans', then 'Less: shares repurchased under treasury stock method' (102.1), and then the diluted total (2,429.4). The tagged quantity is therefore a gross figure: potential option shares before the treasury-stock-method deduction. It is not the net increment that enters the diluted weighted average. The packet indicates that the amount actually included is the gross potential shares net of the (102.1) repurchased shares. The only contrary hint is the concept's standard label (S8), which mentions 'Dilutive Effect'. That label's link to the concept is unverified, and it is a generic taxonomy label rather than the filer's rendered row. This conclusion does not depend on label or presentation associations.",
+        "missing_evidence_explanation": "",
+        "reading_class": "SUPPORTED_BY_CHECKS",
+        "reasons": []
+      }
+    },
+    "JNJ-3": {
+      "categorical_agreement": "SAME_SUBSTANTIVE_VALUE",
+      "free_text_semantic_agreement": "UNASSESSED",
+      "reader": {
+        "annotations": {
+          "annotations": [],
+          "distinct_sources": 4,
+          "mapping_support": [],
+          "non_mapping_support": [
+            "JNJ-A-004",
+            "JNJ-A-005",
+            "JNJ-B1F-009",
+            "JNJ-B1T-004"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "NOT_COMPARABLE",
+        "interpretation": "The basic (2,407,400,000) and diluted (2,429,400,000) weighted averages are tagged for the same context c-1 and period, with unit shares and decimals -5. In the filing's reconciliation, the tagged quantity (124.1 million) is followed by a separately presented deduction, \"Less: shares repurchased under treasury stock method | (102.1)\", before reaching the diluted average. Diluted minus basic therefore reflects the net effect after that deduction, while the tagged value is the gross potential shares. The two quantities measure different things for the same period. No values were recomputed. The standard label, which describes a dilutive-effect increment, is associated only by the unverified naming convention and is not relied on.",
+        "missing_evidence_explanation": "",
+        "reading_class": "SUPPORTED_BY_CHECKS",
+        "reasons": []
+      },
+      "shared_support_evidence_families": 2,
+      "verifier": {
+        "annotations": {
+          "annotations": [],
+          "distinct_sources": 2,
+          "mapping_support": [],
+          "non_mapping_support": [
+            "JNJ-B1F-009",
+            "JNJ-B1T-004"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "NOT_COMPARABLE",
+        "interpretation": "In the filer's reconciliation, the step from basic (2,407.4) to diluted (2,429.4) consists of two presented lines: +124.1 potential shares and less (102.1) treasury-stock-method repurchases. Diluted minus basic therefore corresponds to the combined effect of both lines. The tagged quantity is only the first, gross line, so it is not comparable to diluted minus basic for 2024-12-30..2025-12-28. No reported value has been rescaled or recomputed. The packet contains no separately tagged net-increment fact.",
+        "missing_evidence_explanation": "",
+        "reading_class": "SUPPORTED_BY_CHECKS",
+        "reasons": []
+      }
+    }
+  },
+  "summary": {
+    "case_level_reading_label": null,
+    "categorical_same_substantive_value": 2,
+    "categorical_sub_questions": 2,
+    "free_text_semantic_agreement": "UNASSESSED",
+    "response_states": [
+      "COMPLETE",
+      "COMPLETE"
+    ]
+  }
+}

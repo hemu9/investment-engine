@@ -1,0 +1,14 @@
+{
+  "stage1_started_at": "2026-10-23T01:15:31.669747+00:00",
+  "collection_finished_at": "2026-10-23T01:16:05.075794+00:00",
+  "elapsed_seconds": 33.4,
+  "requests": 78,
+  "bytes": 112107580,
+  "limits": {
+    "max_requests": 600,
+    "max_bytes": 2000000000,
+    "max_elapsed_seconds": 14400
+  },
+  "stopping_condition": "completed within limits",
+  "analysis_finished_at": "2026-10-23T01:20:03.748060+00:00"
+}

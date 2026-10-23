@@ -1,0 +1,1370 @@
+{
+  "arm_a": {
+    "AAPL": {
+      "E": "2025-09-27",
+      "d1": "2025-10-31T23:59:59-05:00",
+      "d2": "2026-03-26T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2025-10-31T14:01:26.000Z",
+          "accession": "0000320193-25-000079",
+          "bound": "2025-10-31T23:59:59-05:00",
+          "case": "AAPL",
+          "cik": 320193,
+          "filingDate": "2025-10-31",
+          "form": "10-K",
+          "index_sha256": "d61dde83df2dde7d63041e443321eab963b245e4c0090ba6240ce1711329de83",
+          "instance_name": "aapl-20250927_htm.xml",
+          "instance_sha256": "e1076735f1c81bc96d5c1ff6e1a9d23515d6eacf52b405cb1f7da3e379ac533b"
+        },
+        {
+          "acceptanceDateTime": "2026-01-30T16:01:32.000Z",
+          "accession": "0000320193-26-000006",
+          "bound": "2026-01-30T23:59:59-05:00",
+          "case": "AAPL",
+          "cik": 320193,
+          "filingDate": "2026-01-30",
+          "form": "10-Q",
+          "index_sha256": "a7fcfdf06a1502e223d2539a02d5eb618459460eecdf2a538046db435dbd208e",
+          "instance_name": "aapl-20251227_htm.xml",
+          "instance_sha256": "b27bba9221c74460b1bdf9437b3b5cfdd77e1eb3167e073146835d9480cce5fa"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-02-25T02:55:58.000Z",
+          "accessionNumber": "0001140361-26-006577",
+          "filingDate": "2026-02-24",
+          "form": "8-K",
+          "items": "5.07,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-30T02:30:33.000Z",
+          "accessionNumber": "0000320193-26-000005",
+          "filingDate": "2026-01-29",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-03T02:30:52.000Z",
+          "accessionNumber": "0001140361-26-000199",
+          "filingDate": "2026-01-02",
+          "form": "8-K",
+          "items": "5.02"
+        },
+        {
+          "acceptanceDateTime": "2025-12-06T02:31:42.000Z",
+          "accessionNumber": "0001140361-25-044561",
+          "filingDate": "2025-12-05",
+          "form": "8-K",
+          "items": "5.02"
+        },
+        {
+          "acceptanceDateTime": "2025-10-31T00:30:35.000Z",
+          "accessionNumber": "0000320193-25-000077",
+          "filingDate": "2025-10-30",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        }
+      ],
+      "original": "0000320193-25-000079",
+      "original_visible_at_d2": true
+    },
+    "AMGN": {
+      "E": "2025-12-31",
+      "d1": "2026-02-13T23:59:59-05:00",
+      "d2": "2026-06-29T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2026-02-13T21:07:34.000Z",
+          "accession": "0000318154-26-000010",
+          "bound": "2026-02-13T23:59:59-05:00",
+          "case": "AMGN",
+          "cik": 318154,
+          "filingDate": "2026-02-13",
+          "form": "10-K",
+          "index_sha256": "3a9c929e656a90e0fa7049679e7fc41d537d05d2676616a1c97ce1ca96c871ed",
+          "instance_name": "amgn-20251231_htm.xml",
+          "instance_sha256": "977921efb769f690b86720fe36e092b45987653252ea3fbf224a89656658f285"
+        },
+        {
+          "acceptanceDateTime": "2026-04-30T23:04:10.000Z",
+          "accession": "0000318154-26-000057",
+          "bound": "2026-05-01T23:59:59-05:00",
+          "case": "AMGN",
+          "cik": 318154,
+          "filingDate": "2026-05-01",
+          "form": "10-Q",
+          "index_sha256": "1d1ac76e5ea0841d51ea04bb53e1c502adeb4673430f6a744b8091250ebf37de",
+          "instance_name": "amgn-20260331_htm.xml",
+          "instance_sha256": "9fe776b5a39d86e50b2177fcb77621c02087f9252afb3b2c5dd2466b2c1f469b"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-05-20T20:59:48.000Z",
+          "accessionNumber": "0001193125-26-232786",
+          "filingDate": "2026-05-20",
+          "form": "8-K",
+          "items": "5.07"
+        },
+        {
+          "acceptanceDateTime": "2026-05-19T20:08:12.000Z",
+          "accessionNumber": "0000318154-26-000097",
+          "filingDate": "2026-05-19",
+          "form": "8-K",
+          "items": "5.02"
+        },
+        {
+          "acceptanceDateTime": "2026-04-30T20:03:26.000Z",
+          "accessionNumber": "0000318154-26-000054",
+          "filingDate": "2026-04-30",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-22T20:03:08.000Z",
+          "accessionNumber": "0000318154-26-000048",
+          "filingDate": "2026-04-22",
+          "form": "8-K",
+          "items": "5.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-19T21:27:56.000Z",
+          "accessionNumber": "0001193125-26-059490",
+          "filingDate": "2026-02-19",
+          "form": "8-K",
+          "items": "1.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-03T21:03:07.000Z",
+          "accessionNumber": "0000318154-26-000003",
+          "filingDate": "2026-02-03",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-30T13:00:41.000Z",
+          "accessionNumber": "0001193125-26-030518",
+          "filingDate": "2026-01-30",
+          "form": "8-K",
+          "items": "1.02,9.01"
+        }
+      ],
+      "original": "0000318154-26-000010",
+      "original_visible_at_d2": true
+    },
+    "DOW": {
+      "E": "2025-12-31",
+      "d1": "2026-02-03T23:59:59-05:00",
+      "d2": "2026-06-29T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2026-02-03T12:53:43.000Z",
+          "accession": "0001751788-26-000018",
+          "bound": "2026-02-03T23:59:59-05:00",
+          "case": "DOW",
+          "cik": 1751788,
+          "filingDate": "2026-02-03",
+          "form": "10-K",
+          "index_sha256": "88c22173e0d2104558c2b4c0c320f5eb000b91acedb2a02697c31d21809750a2",
+          "instance_name": "dow-20251231_htm.xml",
+          "instance_sha256": "a3d965684f293d1864a2f4a20ce8b7873008e172b6d4555a025cd3ce7f702c68"
+        },
+        {
+          "acceptanceDateTime": "2026-04-24T11:30:32.000Z",
+          "accession": "0001751788-26-000134",
+          "bound": "2026-04-24T23:59:59-05:00",
+          "case": "DOW",
+          "cik": 1751788,
+          "filingDate": "2026-04-24",
+          "form": "10-Q",
+          "index_sha256": "67c6ba60e3836350668d22356775a869b0a72cadd96ecd12e56da0e65528e402",
+          "instance_name": "dow-20260331_htm.xml",
+          "instance_sha256": "84bafcde1f9ac537bc5f2eb7162f785b5ddd66ed4d066534eb86a2ecb8d38fa0"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-04-23T10:58:21.000Z",
+          "accessionNumber": "0001751788-26-000131",
+          "filingDate": "2026-04-23",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-14T10:35:07.000Z",
+          "accessionNumber": "0001193125-26-153769",
+          "filingDate": "2026-04-14",
+          "form": "8-K",
+          "items": "5.02,5.07,7.01,8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-02T12:35:43.000Z",
+          "accessionNumber": "0001751788-26-000015",
+          "filingDate": "2026-02-02",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-29T11:09:25.000Z",
+          "accessionNumber": "0001751788-26-000011",
+          "filingDate": "2026-01-29",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-29T11:02:07.000Z",
+          "accessionNumber": "0001751788-26-000009",
+          "filingDate": "2026-01-29",
+          "form": "8-K",
+          "items": "2.05,8.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-05T21:16:04.000Z",
+          "accessionNumber": "0001193125-26-002444",
+          "filingDate": "2026-01-05",
+          "form": "8-K",
+          "items": "5.02"
+        }
+      ],
+      "original": "0001751788-26-000018",
+      "original_visible_at_d2": true
+    },
+    "HD": {
+      "E": "2026-02-01",
+      "d1": "2026-03-18T23:59:59-05:00",
+      "d2": "2026-07-31T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2026-03-18T20:23:56.000Z",
+          "accession": "0001628280-26-019436",
+          "bound": "2026-03-18T23:59:59-05:00",
+          "case": "HD",
+          "cik": 354950,
+          "filingDate": "2026-03-18",
+          "form": "10-K",
+          "index_sha256": "4136bbb7e61cf0c264194d8afb18e56f47568d4e5a9be47cf4dbcf73c58cc9ce",
+          "instance_name": "hd-20260201_htm.xml",
+          "instance_sha256": "89732e71000da94af2721894fe495a11039f6f5759282520f0204960668dfcd7"
+        },
+        {
+          "acceptanceDateTime": "2026-05-26T21:48:01.000Z",
+          "accession": "0001628280-26-038247",
+          "bound": "2026-05-27T23:59:59-05:00",
+          "case": "HD",
+          "cik": 354950,
+          "filingDate": "2026-05-27",
+          "form": "10-Q",
+          "index_sha256": "a23a555d8c468632fb87f005d944cdce9d6711d6849b37e3e867e7e39a874670",
+          "instance_name": "hd-20260503_htm.xml",
+          "instance_sha256": "d7f9da22b4dd612b7656bb9d232c74f48a4227b88e291ef02028fa8a385be276"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-05-26T13:19:39.000Z",
+          "accessionNumber": "0000354950-26-000105",
+          "filingDate": "2026-05-26",
+          "form": "8-K",
+          "items": "5.03,5.07,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-05-19T10:06:14.000Z",
+          "accessionNumber": "0000354950-26-000101",
+          "filingDate": "2026-05-19",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-24T11:07:18.000Z",
+          "accessionNumber": "0000354950-26-000026",
+          "filingDate": "2026-02-24",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        }
+      ],
+      "original": "0001628280-26-019436",
+      "original_visible_at_d2": true
+    },
+    "HON": {
+      "E": "2025-12-31",
+      "d1": "2026-02-17T23:59:59-05:00",
+      "d2": "2026-06-29T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2026-02-17T16:07:11.000Z",
+          "accession": "0000773840-26-000013",
+          "bound": "2026-02-17T23:59:59-05:00",
+          "case": "HON",
+          "cik": 773840,
+          "filingDate": "2026-02-17",
+          "form": "10-K",
+          "index_sha256": "8502193c4730a72ea438d465711947374a75f8e60e2fec1de7ab3835b4e59ec4",
+          "instance_name": "hon-20251231_htm.xml",
+          "instance_sha256": "f5892b73b4c8801ebc06ad20e043d5f1915a8b0343267579634a6d531bed922d"
+        },
+        {
+          "acceptanceDateTime": "2026-04-23T17:54:52.000Z",
+          "accession": "0000773840-26-000057",
+          "bound": "2026-04-23T23:59:59-05:00",
+          "case": "HON",
+          "cik": 773840,
+          "filingDate": "2026-04-23",
+          "form": "10-Q",
+          "index_sha256": "de039f320747570c76aecdab49835f0b36ddd12567235e413f3eda91f877dd3c",
+          "instance_name": "hon-20260331_htm.xml",
+          "instance_sha256": "64ef5d9e93981a09ad90e1128be1fb1073ad3ed88e50cfa88d0d74bf34021595"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-06-29T14:41:22.000Z",
+          "accessionNumber": "0000773840-26-000084",
+          "filingDate": "2026-06-29",
+          "form": "8-K",
+          "items": "1.01,2.01,2.02,3.03,5.02,5.03,7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-06-15T15:04:28.000Z",
+          "accessionNumber": "0000773840-26-000080",
+          "filingDate": "2026-06-15",
+          "form": "8-K",
+          "items": "5.02,7.01,8.01"
+        },
+        {
+          "acceptanceDateTime": "2026-06-06T00:31:39.000Z",
+          "accessionNumber": "0000773840-26-000072",
+          "filingDate": "2026-06-05",
+          "form": "8-K",
+          "items": "7.01,8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-06-02T04:12:40.000Z",
+          "accessionNumber": "0000773840-26-000068",
+          "filingDate": "2026-06-02",
+          "form": "8-K",
+          "items": "5.02,7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-05-28T00:36:23.000Z",
+          "accessionNumber": "0001193125-26-242011",
+          "filingDate": "2026-05-27",
+          "form": "8-K",
+          "items": "5.07"
+        },
+        {
+          "acceptanceDateTime": "2026-04-23T17:59:08.000Z",
+          "accessionNumber": "0000773840-26-000058",
+          "filingDate": "2026-04-23",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-23T14:03:02.000Z",
+          "accessionNumber": "0000773840-26-000055",
+          "filingDate": "2026-04-23",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-03-21T04:04:06.000Z",
+          "accessionNumber": "0001193125-26-118101",
+          "filingDate": "2026-03-23",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-03-17T00:15:22.000Z",
+          "accessionNumber": "0001193125-26-108366",
+          "filingDate": "2026-03-16",
+          "form": "8-K",
+          "items": "1.02,8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-03-06T18:59:59.000Z",
+          "accessionNumber": "0001193125-26-095179",
+          "filingDate": "2026-03-06",
+          "form": "8-K",
+          "items": "1.01,1.02,2.03,8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-03-03T17:09:07.000Z",
+          "accessionNumber": "0000773840-26-000017",
+          "filingDate": "2026-03-03",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-17T16:12:46.000Z",
+          "accessionNumber": "0000773840-26-000015",
+          "filingDate": "2026-02-17",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-29T16:04:46.000Z",
+          "accessionNumber": "0000773840-26-000006",
+          "filingDate": "2026-01-29",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        }
+      ],
+      "original": "0000773840-26-000013",
+      "original_visible_at_d2": true
+    },
+    "JNJ": {
+      "E": "2025-12-28",
+      "d1": "2026-02-11T23:59:59-05:00",
+      "d2": "2026-06-26T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2026-02-12T02:06:11.000Z",
+          "accession": "0000200406-26-000016",
+          "bound": "2026-02-11T23:59:59-05:00",
+          "case": "JNJ",
+          "cik": 200406,
+          "filingDate": "2026-02-11",
+          "form": "10-K",
+          "index_sha256": "73c7e9b1f3dfb556f3477a8934c912a7eb52cf35345e044442824e2353a0cafb",
+          "instance_name": "jnj-20251228_htm.xml",
+          "instance_sha256": "37d6dddc840c2dc70cbb41d1d9fbfca17bdf0a0f3ae9cac4593b3b7c655937c9"
+        },
+        {
+          "acceptanceDateTime": "2026-04-23T00:02:41.000Z",
+          "accession": "0000200406-26-000087",
+          "bound": "2026-04-22T23:59:59-05:00",
+          "case": "JNJ",
+          "cik": 200406,
+          "filingDate": "2026-04-22",
+          "form": "10-Q",
+          "index_sha256": "0a73ff1a67f1640916bf21b1d4432dfed9f55747f19a24090c54bbfd5d5cfa2e",
+          "instance_name": "jnj-20260329_htm.xml",
+          "instance_sha256": "a49df49e11c1e43271d39b3e5c9c628d6e1852093f92c2a7b898535eafbd48a4"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-04-28T01:33:52.000Z",
+          "accessionNumber": "0000200406-26-000089",
+          "filingDate": "2026-04-28",
+          "form": "8-K",
+          "items": "5.07,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-14T15:35:25.000Z",
+          "accessionNumber": "0000200406-26-000076",
+          "filingDate": "2026-04-14",
+          "form": "8-K",
+          "items": "2.02,8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-21T17:46:18.000Z",
+          "accessionNumber": "0000200406-26-000002",
+          "filingDate": "2026-01-21",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        }
+      ],
+      "original": "0000200406-26-000016",
+      "original_visible_at_d2": true
+    },
+    "JPM": {
+      "E": "2025-12-31",
+      "d1": "2026-02-13T23:59:59-05:00",
+      "d2": "2026-06-29T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2026-02-14T02:20:00.000Z",
+          "accession": "0001628280-26-008131",
+          "bound": "2026-02-13T23:59:59-05:00",
+          "case": "JPM",
+          "cik": 19617,
+          "filingDate": "2026-02-13",
+          "form": "10-K",
+          "index_sha256": "3581d46c6045e0b32a793c01f02e4167868870e4703dcdb874d283c941149bfb",
+          "instance_name": "jpm-20251231_htm.xml",
+          "instance_sha256": "9fe211a6d6f7ec3af368f81c820868b54d7ea02ca2fe9776e72d7a41e2472126"
+        },
+        {
+          "acceptanceDateTime": "2026-05-02T00:18:43.000Z",
+          "accession": "0001628280-26-029344",
+          "bound": "2026-05-01T23:59:59-05:00",
+          "case": "JPM",
+          "cik": 19617,
+          "filingDate": "2026-05-01",
+          "form": "10-Q",
+          "index_sha256": "cc7bc5796222c45365f11c49a0cf024ef78095983ed05b76ace761e1cf17771a",
+          "instance_name": "jpm-20260331_htm.xml",
+          "instance_sha256": "5e37c609c48d76983ed2b19e70dba9cfa3af5202aed88a8698606105ad938fff"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-06-25T15:59:33.000Z",
+          "accessionNumber": "0000019617-26-000241",
+          "filingDate": "2026-06-25",
+          "form": "8-K",
+          "items": "5.02"
+        },
+        {
+          "acceptanceDateTime": "2026-06-25T00:07:40.000Z",
+          "accessionNumber": "0001628280-26-045169",
+          "filingDate": "2026-06-24",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-06-25T00:06:40.000Z",
+          "accessionNumber": "0001628280-26-045167",
+          "filingDate": "2026-06-24",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-06-03T00:15:25.000Z",
+          "accessionNumber": "0001193125-26-253533",
+          "filingDate": "2026-06-02",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-05-28T00:39:34.000Z",
+          "accessionNumber": "0001193125-26-242018",
+          "filingDate": "2026-05-27",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-05-22T00:15:13.000Z",
+          "accessionNumber": "0000019617-26-000228",
+          "filingDate": "2026-05-21",
+          "form": "8-K",
+          "items": "5.07"
+        },
+        {
+          "acceptanceDateTime": "2026-05-08T00:16:48.000Z",
+          "accessionNumber": "0001193125-26-211978",
+          "filingDate": "2026-05-07",
+          "form": "8-K",
+          "items": "3.03,5.03,8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-25T00:16:13.000Z",
+          "accessionNumber": "0000019617-26-000119",
+          "filingDate": "2026-04-24",
+          "form": "8-K",
+          "items": "5.03"
+        },
+        {
+          "acceptanceDateTime": "2026-04-24T00:15:28.000Z",
+          "accessionNumber": "0001193125-26-173739",
+          "filingDate": "2026-04-23",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-14T18:05:26.000Z",
+          "accessionNumber": "0001628280-26-025013",
+          "filingDate": "2026-04-14",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-14T14:32:42.000Z",
+          "accessionNumber": "0001628280-26-024990",
+          "filingDate": "2026-04-14",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-24T02:39:11.000Z",
+          "accessionNumber": "0001628280-26-010693",
+          "filingDate": "2026-02-23",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-06T02:17:31.000Z",
+          "accessionNumber": "0001193125-26-039427",
+          "filingDate": "2026-02-05",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-23T02:30:18.000Z",
+          "accessionNumber": "0000019617-26-000052",
+          "filingDate": "2026-01-22",
+          "form": "8-K",
+          "items": "5.02"
+        },
+        {
+          "acceptanceDateTime": "2026-01-23T02:15:33.000Z",
+          "accessionNumber": "0001193125-26-019450",
+          "filingDate": "2026-01-22",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-13T20:09:19.000Z",
+          "accessionNumber": "0001628280-26-001915",
+          "filingDate": "2026-01-13",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-13T16:41:09.000Z",
+          "accessionNumber": "0001628280-26-001902",
+          "filingDate": "2026-01-13",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        }
+      ],
+      "original": "0001628280-26-008131",
+      "original_visible_at_d2": true
+    },
+    "MCD": {
+      "E": "2025-12-31",
+      "d1": "2026-02-24T23:59:59-05:00",
+      "d2": "2026-06-29T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2026-02-24T21:12:45.000Z",
+          "accession": "0000063908-26-000035",
+          "bound": "2026-02-24T23:59:59-05:00",
+          "case": "MCD",
+          "cik": 63908,
+          "filingDate": "2026-02-24",
+          "form": "10-K",
+          "index_sha256": "26e73b80452bf997a3818f8f1fa709d81ed8fed00ff39f1ae8a16c322eaab18b",
+          "instance_name": "mcd-20251231_htm.xml",
+          "instance_sha256": "ac8ef07147a41f566f1cb45c880fd4ef384c7270145c4b50d4b4bae7e413ebc3"
+        },
+        {
+          "acceptanceDateTime": "2026-05-07T22:31:30.000Z",
+          "accession": "0000063908-26-000051",
+          "bound": "2026-05-07T23:59:59-05:00",
+          "case": "MCD",
+          "cik": 63908,
+          "filingDate": "2026-05-07",
+          "form": "10-Q",
+          "index_sha256": "281e85f8d50ae9c2b3b0528ce840e61480cafd5404b851aa82a74cc457e65cff",
+          "instance_name": "mcd-20260331_htm.xml",
+          "instance_sha256": "29db4289410dec457da104db42370e5ef10c5b47193dcee0006eacb049cadf4b"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-05-22T18:34:58.000Z",
+          "accessionNumber": "0000063908-26-000055",
+          "filingDate": "2026-05-22",
+          "form": "8-K",
+          "items": "5.07"
+        },
+        {
+          "acceptanceDateTime": "2026-05-07T15:01:19.000Z",
+          "accessionNumber": "0000063908-26-000048",
+          "filingDate": "2026-05-07",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-02T22:05:30.000Z",
+          "accessionNumber": "0000063908-26-000042",
+          "filingDate": "2026-04-02",
+          "form": "8-K/A",
+          "items": "5.02"
+        },
+        {
+          "acceptanceDateTime": "2026-02-12T02:02:36.000Z",
+          "accessionNumber": "0000063908-26-000032",
+          "filingDate": "2026-02-11",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-10T20:01:46.000Z",
+          "accessionNumber": "0000063908-26-000028",
+          "filingDate": "2026-02-10",
+          "form": "8-K",
+          "items": "5.02,9.01"
+        }
+      ],
+      "original": "0000063908-26-000035",
+      "original_visible_at_d2": true
+    },
+    "MRK": {
+      "E": "2025-12-31",
+      "d1": "2026-02-24T23:59:59-05:00",
+      "d2": "2026-06-29T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2026-02-25T02:15:30.000Z",
+          "accession": "0000310158-26-000063",
+          "bound": "2026-02-24T23:59:59-05:00",
+          "case": "MRK",
+          "cik": 310158,
+          "filingDate": "2026-02-24",
+          "form": "10-K",
+          "index_sha256": "e6b176ba22902a264303582635afcf14ff471647f014b1002495a3de8961b684",
+          "instance_name": "mrk-20251231_htm.xml",
+          "instance_sha256": "9cd45454a062562cdd3897fbde5aa4ca6a8d6c04765df455fb6e457a4aeff3f6"
+        },
+        {
+          "acceptanceDateTime": "2026-05-05T00:10:32.000Z",
+          "accession": "0001628280-26-029802",
+          "bound": "2026-05-04T23:59:59-05:00",
+          "case": "MRK",
+          "cik": 310158,
+          "filingDate": "2026-05-04",
+          "form": "10-Q",
+          "index_sha256": "cbc87528da161bbb86314bea01c4ecc944f2f73dad5014e9d6945c2ee153123c",
+          "instance_name": "mrk-20260331_htm.xml",
+          "instance_sha256": "ad42aeafa013839d00f67d6f157814eccab4b2f13bd9fb2128daece9e4df0ca7"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-05-29T00:15:25.000Z",
+          "accessionNumber": "0001104659-26-067509",
+          "filingDate": "2026-05-28",
+          "form": "8-K",
+          "items": "5.07"
+        },
+        {
+          "acceptanceDateTime": "2026-05-23T00:21:18.000Z",
+          "accessionNumber": "0001628280-26-037738",
+          "filingDate": "2026-05-22",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-30T14:53:18.000Z",
+          "accessionNumber": "0001104659-26-052081",
+          "filingDate": "2026-04-30",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-03T16:38:40.000Z",
+          "accessionNumber": "0001104659-26-009495",
+          "filingDate": "2026-02-03",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        }
+      ],
+      "original": "0000310158-26-000063",
+      "original_visible_at_d2": true
+    },
+    "SMG": {
+      "E": "2025-09-30",
+      "d1": "2025-11-25T23:59:59-05:00",
+      "d2": "2026-03-29T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2025-11-26T02:57:04.000Z",
+          "accession": "0000825542-25-000022",
+          "bound": "2025-11-25T23:59:59-05:00",
+          "case": "SMG",
+          "cik": 825542,
+          "filingDate": "2025-11-25",
+          "form": "10-K",
+          "index_sha256": "069d29f801d3d41271793d5627b5c3c9464173daa0d72dad284482d07dfb9e94",
+          "instance_name": "smg-20250930_htm.xml",
+          "instance_sha256": "512745aaaac0e18f04ccbf0de56ce3561e72c54775ef83684398239dd04bdcfb"
+        },
+        {
+          "acceptanceDateTime": "2026-02-05T02:03:57.000Z",
+          "accession": "0000825542-26-000008",
+          "bound": "2026-02-04T23:59:59-05:00",
+          "case": "SMG",
+          "cik": 825542,
+          "filingDate": "2026-02-04",
+          "form": "10-Q",
+          "index_sha256": "fa199a8a2de272f7a442f0cc2b35339f6c7e8a8301240a478bb3e43f92f0b1ea",
+          "instance_name": "smg-20251227_htm.xml",
+          "instance_sha256": "5c485b31c3bd14c8b960a0e385d0fa815e781ebda64f06706aa71f217a181dab"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-02-21T02:08:31.000Z",
+          "accessionNumber": "0000825542-26-000015",
+          "filingDate": "2026-02-20",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-29T19:22:35.000Z",
+          "accessionNumber": "0000825542-26-000005",
+          "filingDate": "2026-01-29",
+          "form": "8-K",
+          "items": "5.02,5.07,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-28T17:32:32.000Z",
+          "accessionNumber": "0000825542-26-000003",
+          "filingDate": "2026-01-28",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2025-11-24T17:11:21.000Z",
+          "accessionNumber": "0000825542-25-000018",
+          "filingDate": "2025-11-24",
+          "form": "8-K",
+          "items": "1.01,1.02,2.03,9.01"
+        },
+        {
+          "acceptanceDateTime": "2025-11-12T18:24:17.000Z",
+          "accessionNumber": "0000825542-25-000014",
+          "filingDate": "2025-11-12",
+          "form": "8-K",
+          "items": "5.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2025-11-05T17:36:33.000Z",
+          "accessionNumber": "0000825542-25-000011",
+          "filingDate": "2025-11-05",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        }
+      ],
+      "original": "0000825542-25-000022",
+      "original_visible_at_d2": true
+    },
+    "TRV": {
+      "E": "2025-12-31",
+      "d1": "2026-02-12T23:59:59-05:00",
+      "d2": "2026-06-29T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2026-02-12T16:51:29.000Z",
+          "accession": "0000086312-26-000065",
+          "bound": "2026-02-12T23:59:59-05:00",
+          "case": "TRV",
+          "cik": 86312,
+          "filingDate": "2026-02-12",
+          "form": "10-K",
+          "index_sha256": "725a4e44b0eb55eb22ef5d79a0519f4f440e5d64ae3e860801f3778870639b9a",
+          "instance_name": "trv-20251231_htm.xml",
+          "instance_sha256": "784e6b7135594df61bde32f196b7ce3466ce1d329b73b15adb76796df91dd7d8"
+        },
+        {
+          "acceptanceDateTime": "2026-04-16T14:59:55.000Z",
+          "accession": "0000086312-26-000111",
+          "bound": "2026-04-16T23:59:59-05:00",
+          "case": "TRV",
+          "cik": 86312,
+          "filingDate": "2026-04-16",
+          "form": "10-Q",
+          "index_sha256": "ccbdfdcb46489dad8bfb88f7cfd1293afe3eba65e3c4e9368df76aa250919e5c",
+          "instance_name": "trv-20260331_htm.xml",
+          "instance_sha256": "f66b3e4ddc2d67cbbbae5ebd0866e21c7d77fdf970c565a2ec513f3df7472678"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-05-23T00:15:33.000Z",
+          "accessionNumber": "0001104659-26-065727",
+          "filingDate": "2026-05-22",
+          "form": "8-K",
+          "items": "5.02,5.07,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-05-22T00:16:14.000Z",
+          "accessionNumber": "0001104659-26-065156",
+          "filingDate": "2026-05-21",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-16T14:58:25.000Z",
+          "accessionNumber": "0000086312-26-000110",
+          "filingDate": "2026-04-16",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-18T02:16:56.000Z",
+          "accessionNumber": "0001104659-26-016444",
+          "filingDate": "2026-02-17",
+          "form": "8-K",
+          "items": "5.02,7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-07T02:16:00.000Z",
+          "accessionNumber": "0001104659-26-011530",
+          "filingDate": "2026-02-06",
+          "form": "8-K",
+          "items": "5.02"
+        },
+        {
+          "acceptanceDateTime": "2026-01-21T16:58:34.000Z",
+          "accessionNumber": "0000086312-26-000008",
+          "filingDate": "2026-01-21",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        }
+      ],
+      "original": "0000086312-26-000065",
+      "original_visible_at_d2": true
+    },
+    "UNH": {
+      "E": "2025-12-31",
+      "d1": "2026-03-02T23:59:59-05:00",
+      "d2": "2026-06-29T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2026-03-02T16:06:21.000Z",
+          "accession": "0000731766-26-000062",
+          "bound": "2026-03-02T23:59:59-05:00",
+          "case": "UNH",
+          "cik": 731766,
+          "filingDate": "2026-03-02",
+          "form": "10-K",
+          "index_sha256": "606f34f2804aa6e8a284d53717ea7615e609c0e610e65e5cd0351b64379143fc",
+          "instance_name": "unh-20251231_htm.xml",
+          "instance_sha256": "41e20ef3ba90f2b42a326d64527954533d1f04691948a8140dd8398ee89ff3b5"
+        },
+        {
+          "acceptanceDateTime": "2026-05-06T00:38:11.000Z",
+          "accession": "0000731766-26-000127",
+          "bound": "2026-05-05T23:59:59-05:00",
+          "case": "UNH",
+          "cik": 731766,
+          "filingDate": "2026-05-05",
+          "form": "10-Q",
+          "index_sha256": "821947b4f440ca82a8d2f581d95c8409ec28361f23a638cbe6cfd779e7c53c2f",
+          "instance_name": "unh-20260331_htm.xml",
+          "instance_sha256": "0d7f2abb0a6a149e1ebc73a1c920cc83a3589d5c0177ea32c23a734d4c84cd1a"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-06-06T00:17:52.000Z",
+          "accessionNumber": "0000731766-26-000138",
+          "filingDate": "2026-06-05",
+          "form": "8-K",
+          "items": "5.07"
+        },
+        {
+          "acceptanceDateTime": "2026-05-12T01:28:55.000Z",
+          "accessionNumber": "0000731766-26-000129",
+          "filingDate": "2026-05-11",
+          "form": "8-K",
+          "items": "7.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-21T14:02:24.000Z",
+          "accessionNumber": "0000731766-26-000121",
+          "filingDate": "2026-04-21",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-03-10T00:33:13.000Z",
+          "accessionNumber": "0000731766-26-000067",
+          "filingDate": "2026-03-09",
+          "form": "8-K",
+          "items": "7.01"
+        },
+        {
+          "acceptanceDateTime": "2026-03-02T19:21:03.000Z",
+          "accessionNumber": "0000731766-26-000064",
+          "filingDate": "2026-03-02",
+          "form": "8-K",
+          "items": "5.02"
+        },
+        {
+          "acceptanceDateTime": "2026-02-25T16:23:37.000Z",
+          "accessionNumber": "0000731766-26-000046",
+          "filingDate": "2026-02-25",
+          "form": "8-K",
+          "items": "5.02"
+        },
+        {
+          "acceptanceDateTime": "2026-01-27T16:02:29.000Z",
+          "accessionNumber": "0000731766-26-000025",
+          "filingDate": "2026-01-27",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-01-12T16:58:08.000Z",
+          "accessionNumber": "0000731766-26-000020",
+          "filingDate": "2026-01-12",
+          "form": "8-K",
+          "items": "7.01"
+        }
+      ],
+      "original": "0000731766-26-000062",
+      "original_visible_at_d2": true
+    },
+    "WMT": {
+      "E": "2026-01-31",
+      "d1": "2026-03-13T23:59:59-05:00",
+      "d2": "2026-07-30T23:59:59-05:00",
+      "filings": [
+        {
+          "acceptanceDateTime": "2026-03-14T00:06:24.000Z",
+          "accession": "0000104169-26-000055",
+          "bound": "2026-03-13T23:59:59-05:00",
+          "case": "WMT",
+          "cik": 104169,
+          "filingDate": "2026-03-13",
+          "form": "10-K",
+          "index_sha256": "a576f2522e5bd9698c17e712340afd9e2a23be5baf006f3ddb217cd7764eb7b3",
+          "instance_name": "wmt-20260131_htm.xml",
+          "instance_sha256": "07c72faa90cf8515eb1ff1ca264361ca8741c2663202d2f5a25ff9c694f4ef67"
+        },
+        {
+          "acceptanceDateTime": "2026-05-30T00:17:26.000Z",
+          "accession": "0000104169-26-000102",
+          "bound": "2026-05-29T23:59:59-05:00",
+          "case": "WMT",
+          "cik": 104169,
+          "filingDate": "2026-05-29",
+          "form": "10-Q",
+          "index_sha256": "15df4e164e24cefe839cead0fa119631e7fdf58c5abea60b3a17e0225cec767d",
+          "instance_name": "wmt-20260430_htm.xml",
+          "instance_sha256": "2ab60168572e64527990874c7616a3b2d93a134d3d7a9b91aadc9e51c787f7d5"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2026-06-06T00:07:36.000Z",
+          "accessionNumber": "0000104169-26-000111",
+          "filingDate": "2026-06-05",
+          "form": "8-K",
+          "items": "5.03,5.07,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-05-21T14:59:53.000Z",
+          "accessionNumber": "0000104169-26-000095",
+          "filingDate": "2026-05-21",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-04-30T15:54:16.000Z",
+          "accessionNumber": "0001193125-26-194086",
+          "filingDate": "2026-04-30",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2026-03-28T00:10:53.000Z",
+          "accessionNumber": "0000104169-26-000067",
+          "filingDate": "2026-03-27",
+          "form": "8-K",
+          "items": "8.01"
+        },
+        {
+          "acceptanceDateTime": "2026-03-14T00:10:19.000Z",
+          "accessionNumber": "0000104169-26-000057",
+          "filingDate": "2026-03-13",
+          "form": "8-K",
+          "items": "8.01"
+        },
+        {
+          "acceptanceDateTime": "2026-02-19T16:59:55.000Z",
+          "accessionNumber": "0000104169-26-000032",
+          "filingDate": "2026-02-19",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        }
+      ],
+      "original": "0000104169-26-000055",
+      "original_visible_at_d2": true
+    }
+  },
+  "arm_b": {
+    "MCD-FY2021-DILUTED": {
+      "filings": [
+        {
+          "acceptanceDateTime": "2022-02-25T02:19:08.000Z",
+          "accession": "0000063908-22-000011",
+          "bound": "2022-02-24T23:59:59-05:00",
+          "case": "MCD-FY2021-DILUTED",
+          "cik": 63908,
+          "filingDate": "2022-02-24",
+          "form": "10-K",
+          "index_sha256": "a19c19a389f08cc268c1c378c24d3f4ed53c0b248002d23e7999d50e045d5af6",
+          "instance_name": "mcd-20211231_htm.xml",
+          "instance_sha256": "a4e17261bdaf252b0c8e4378daee0c9caeaf1b5f28924ebb7463d31fda711a25"
+        },
+        {
+          "acceptanceDateTime": "2023-02-24T22:34:36.000Z",
+          "accession": "0000063908-23-000012",
+          "bound": "2023-02-24T23:59:59-05:00",
+          "case": "MCD-FY2021-DILUTED",
+          "cik": 63908,
+          "filingDate": "2023-02-24",
+          "form": "10-K",
+          "index_sha256": "120306c0326a2bb3448cea7e42b04f69d03a088fb6abd855c0b36c395437b9a7",
+          "instance_name": "mcd-20221231_htm.xml",
+          "instance_sha256": "cb712ca64e1d82b7c523dcbb5b18a9142096719a6adbec3dfa4e9524f5e5a008"
+        },
+        {
+          "acceptanceDateTime": "2024-02-22T22:31:15.000Z",
+          "accession": "0000063908-24-000072",
+          "bound": "2024-02-22T23:59:59-05:00",
+          "case": "MCD-FY2021-DILUTED",
+          "cik": 63908,
+          "filingDate": "2024-02-22",
+          "form": "10-K",
+          "index_sha256": "72dbccd5a6efd1063f0ec4033fa81fa5dcb68e71395f9ea9b987e0950439f8cd",
+          "instance_name": "mcd-20231231_htm.xml",
+          "instance_sha256": "d4043088a2f37010dc6c2f5d62dd371c9b4b9ac647a3ef775e1244bcd37c97f5"
+        }
+      ],
+      "listed_8k": []
+    },
+    "WMT-FY2022-DILUTED": {
+      "filings": [
+        {
+          "acceptanceDateTime": null,
+          "accession": "0000104169-22-000012",
+          "bound": "2022-03-18T23:59:59-05:00",
+          "case": "WMT-FY2022-DILUTED",
+          "cik": 104169,
+          "filingDate": "2022-03-18",
+          "form": "10-K",
+          "index_sha256": "40dc9b95096f2b794c8bfcd583eb839e19831d5bb4d530b0c769d74b71e6d822",
+          "instance_name": "wmt-20220131_htm.xml",
+          "instance_sha256": "e9799d54d7131d9021c0b4747194b5fd0286519b0de6f4a9d9c35bd147aa962c"
+        },
+        {
+          "acceptanceDateTime": null,
+          "accession": "0000104169-23-000020",
+          "bound": "2023-03-17T23:59:59-05:00",
+          "case": "WMT-FY2022-DILUTED",
+          "cik": 104169,
+          "filingDate": "2023-03-17",
+          "form": "10-K",
+          "index_sha256": "cfb01d2ee64170625f291d9a2a338beb3c0966b6acb90810bccb4977bb05f1de",
+          "instance_name": "wmt-20230131_htm.xml",
+          "instance_sha256": "53993be13e93eeec5d146a5146c377d60d33b80877bcec072e06105663e3701f"
+        },
+        {
+          "acceptanceDateTime": "2024-03-16T00:54:48.000Z",
+          "accession": "0000104169-24-000056",
+          "bound": "2024-03-15T23:59:59-05:00",
+          "case": "WMT-FY2022-DILUTED",
+          "cik": 104169,
+          "filingDate": "2024-03-15",
+          "form": "10-K",
+          "index_sha256": "7dcebafa5a63e2dc97218b6279b12395117e7d7d5df7c5c8d2b17f1a1a6d90a2",
+          "instance_name": "wmt-20240131_htm.xml",
+          "instance_sha256": "45efb4b456dba5aa1a453de8ebe3c96793cc74766885f91d0aff17f5782679ea"
+        }
+      ],
+      "listed_8k": [
+        {
+          "acceptanceDateTime": "2024-02-29T02:35:08.000Z",
+          "accessionNumber": "0000104169-24-000039",
+          "filingDate": "2024-02-28",
+          "form": "8-K",
+          "items": "8.01"
+        },
+        {
+          "acceptanceDateTime": "2024-02-24T03:07:45.000Z",
+          "accessionNumber": "0000104169-24-000033",
+          "filingDate": "2024-02-23",
+          "form": "8-K",
+          "items": "5.03,9.01"
+        },
+        {
+          "acceptanceDateTime": "2024-02-20T16:59:55.000Z",
+          "accessionNumber": "0000104169-24-000019",
+          "filingDate": "2024-02-20",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2024-01-31T03:40:31.000Z",
+          "accessionNumber": "0000104169-24-000004",
+          "filingDate": "2024-01-31",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2023-11-16T16:59:45.000Z",
+          "accessionNumber": "0000104169-23-000124",
+          "filingDate": "2023-11-16",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2023-08-23T00:54:03.000Z",
+          "accessionNumber": "0000104169-23-000091",
+          "filingDate": "2023-08-22",
+          "form": "8-K",
+          "items": "7.01"
+        },
+        {
+          "acceptanceDateTime": "2023-08-17T14:59:53.000Z",
+          "accessionNumber": "0000104169-23-000088",
+          "filingDate": "2023-08-17",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2023-08-17T00:14:36.000Z",
+          "accessionNumber": "0000104169-23-000082",
+          "filingDate": "2023-08-16",
+          "form": "8-K",
+          "items": "5.02"
+        },
+        {
+          "acceptanceDateTime": "2023-06-03T00:37:51.000Z",
+          "accessionNumber": "0000104169-23-000054",
+          "filingDate": "2023-06-02",
+          "form": "8-K",
+          "items": "5.07"
+        },
+        {
+          "acceptanceDateTime": "2023-05-18T14:59:50.000Z",
+          "accessionNumber": "0000104169-23-000043",
+          "filingDate": "2023-05-18",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2023-04-18T01:13:07.000Z",
+          "accessionNumber": "0001193125-23-103832",
+          "filingDate": "2023-04-17",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2023-04-05T00:22:51.000Z",
+          "accessionNumber": "0000104169-23-000026",
+          "filingDate": "2023-04-04",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2023-03-25T01:07:34.000Z",
+          "accessionNumber": "0000104169-23-000022",
+          "filingDate": "2023-03-24",
+          "form": "8-K",
+          "items": "8.01"
+        },
+        {
+          "acceptanceDateTime": "2023-03-07T02:50:36.000Z",
+          "accessionNumber": "0000104169-23-000015",
+          "filingDate": "2023-03-06",
+          "form": "8-K",
+          "items": "8.01"
+        },
+        {
+          "acceptanceDateTime": "2023-02-25T03:06:02.000Z",
+          "accessionNumber": "0000104169-23-000013",
+          "filingDate": "2023-02-24",
+          "form": "8-K",
+          "items": "8.01"
+        },
+        {
+          "acceptanceDateTime": "2023-02-21T17:00:24.000Z",
+          "accessionNumber": "0000104169-23-000010",
+          "filingDate": "2023-02-21",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2022-12-23T18:26:20.000Z",
+          "accessionNumber": "0000104169-22-000088",
+          "filingDate": "2022-12-23",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2022-12-20T23:37:38.000Z",
+          "accessionNumber": "0000104169-22-000085",
+          "filingDate": "2022-12-20",
+          "form": "8-K",
+          "items": "7.01"
+        },
+        {
+          "acceptanceDateTime": "2022-11-17T03:03:35.000Z",
+          "accessionNumber": "0000104169-22-000080",
+          "filingDate": "2022-11-16",
+          "form": "8-K",
+          "items": "5.03,9.01"
+        },
+        {
+          "acceptanceDateTime": "2022-11-15T17:00:41.000Z",
+          "accessionNumber": "0000104169-22-000077",
+          "filingDate": "2022-11-15",
+          "form": "8-K",
+          "items": "2.02,7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2022-09-10T00:23:08.000Z",
+          "accessionNumber": "0001193125-22-241984",
+          "filingDate": "2022-09-09",
+          "form": "8-K",
+          "items": "8.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2022-08-18T01:30:43.000Z",
+          "accessionNumber": "0000104169-22-000069",
+          "filingDate": "2022-08-17",
+          "form": "8-K",
+          "items": "8.01"
+        },
+        {
+          "acceptanceDateTime": "2022-08-17T21:57:03.000Z",
+          "accessionNumber": "0000104169-22-000067",
+          "filingDate": "2022-08-17",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2022-08-16T15:00:07.000Z",
+          "accessionNumber": "0000104169-22-000065",
+          "filingDate": "2022-08-16",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2022-07-26T00:15:29.000Z",
+          "accessionNumber": "0000104169-22-000058",
+          "filingDate": "2022-07-25",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2022-06-29T00:46:32.000Z",
+          "accessionNumber": "0000104169-22-000047",
+          "filingDate": "2022-06-28",
+          "form": "8-K",
+          "items": "7.01,9.01"
+        },
+        {
+          "acceptanceDateTime": "2022-06-04T01:05:21.000Z",
+          "accessionNumber": "0000104169-22-000030",
+          "filingDate": "2022-06-03",
+          "form": "8-K",
+          "items": "5.07"
+        },
+        {
+          "acceptanceDateTime": "2022-05-17T14:58:42.000Z",
+          "accessionNumber": "0000104169-22-000024",
+          "filingDate": "2022-05-17",
+          "form": "8-K",
+          "items": "2.02,9.01"
+        },
+        {
+          "acceptanceDateTime": "2022-04-13T00:15:02.000Z",
+          "accessionNumber": "0000104169-22-000014",
+          "filingDate": "2022-04-12",
+          "form": "8-K",
+          "items": "5.02,9.01"
+        }
+      ]
+    }
+  }
+}
