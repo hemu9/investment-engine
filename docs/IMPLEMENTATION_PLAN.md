@@ -750,6 +750,76 @@ This entry covers only that slice. The §10.2 line on `NET_DEBT` representation 
 
 **Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
 
+### 10.12 Q2/K12 share-count suitability: evidence study and bounded Stage 2 pilot (research record merged 2026-10-23 UTC)
+
+**The source of authority** is the owner's decisions recorded in the Q2 documents and the pilot records linked below. This entry records status only and is not itself an authorization.
+
+**The record:**
+- [`Q2_SHARE_COUNT_SUITABILITY_DECISION_BRIEF.md`](Q2_SHARE_COUNT_SUITABILITY_DECISION_BRIEF.md): principles approved in part (§8), the study design (§9), and the Stage 0/1 authorization and record (§10);
+- [`Q2_STAGE2_PILOT_PROTOCOL.md`](Q2_STAGE2_PILOT_PROTOCOL.md): Revision 2, with the preparation and execution records (§12, §13);
+- Stage 0/1: [`PREREGISTRATION.md`](../diagnostics/q2_share_count_study/PREREGISTRATION.md) (deviations 1–4) and [`STAGE1_REPORT.md`](../diagnostics/q2_share_count_study/STAGE1_REPORT.md);
+- the corrected outputs of the offline diagnostic repair: [`corrected/`](../diagnostics/q2_share_count_study/corrected/);
+- the pilot execution:
+  - [`AUTHORIZATION.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/AUTHORIZATION.md);
+  - [`PILOT_REPORT.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/PILOT_REPORT.md);
+  - [`REPORTING_CORRECTIONS.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/REPORTING_CORRECTIONS.md);
+  - [`SOURCE_CHECK_MEMO.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/SOURCE_CHECK_MEMO.md);
+  - [`OWNER_DISPOSITION.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/OWNER_DISPOSITION.md).
+
+**What was completed under authorization:**
+- **Stages 0 and 1:**
+  - **Collection:** 78 SEC requests (112,107,580 bytes), with mechanical measurements.
+  - **Analysis:** 1,081 facts were extracted, and 153 review items were listed and not classified.
+- **Diagnostic repair:** an offline repair (deviation 4); no observed value changed.
+- **The bounded Stage 2 pilot:**
+  - **Collection:** nine SEC documents (9 requests).
+  - **Packets:** built from rules frozen before the fetch.
+  - **Model calls:** 6 Messages and 6 token-count attempts, ledger US$1.494896 against a US$5.25 stop threshold.
+  - **Outcome:** the MCD reader returned no answers.
+  - **Reporting corrections:** additive (C-1 to C-4).
+  - **Source check:** one unblinded check by the implementing session.
+- **Owner disposition (2026-10-23):**
+  - **D-1 to D-5:** accepted only as narrow, cited source descriptions. They are not adjudications, canonical claims, normalization rules or approvals to change measurements.
+  - **D-6:** instrument proposals deferred.
+  - **D-7:** one separate pending post-result item, PILOT-POST-1, in [`post_result_review_items.json`](../diagnostics/q2_share_count_study/stage2_pilot/execution/post_result_review_items.json).
+  - **The pilot is closed.**
+
+**Review items:** the frozen 153-item Stage 1 queue ([`corrected/semantic_review_items.csv`](../diagnostics/q2_share_count_study/corrected/semantic_review_items.csv)) is unchanged and pending. PILOT-POST-1 is pending, kept separate, and has no cause or resolution assigned.
+
+**Checks, attributed:**
+- **Synthetic and mocked tests:** 26 for Stage 1 (`test_study.py`), 41 for the pilot (`test_pilot.py`) and 17 for the harness (`test_execute.py`). All passed at `97d1674`; the later commits changed documentation only.
+- **Citations:** `source_check.py` verifies 49 of 49 source citations by sha256 and byte range against the local raw files.
+- **Not run:** no production test run, because no production code changed.
+
+**What Git holds:**
+- the preregistration and all tooling;
+- measurements, logs and manifests with sha256 hashes;
+- the frozen pilot rules, harness freeze record, ledger and raw model responses;
+- the checks, comparisons, reports, corrections, memo and disposition.
+
+**What reproduction also needs** (git-ignored local files, identified by hash):
+- `data/q2_share_count_study/raw/`: 78 Stage 1 downloads;
+- `stage2_raw/`: the 9 pilot documents;
+- `stage2_packets/` and `stage2_requests/`.
+
+Model outputs cannot be regenerated; only their recorded bytes can be checked. The harness tests also need the `anthropic` SDK 1.11.0 in `.venv`, which is not a declared project dependency.
+
+**Merge record:**
+- **Merge:** PR #41 head `bd983860b5898d2ff2f652ff0f10e6b3669de387` was merged into `master` as `5ff49fbf89b70c23b30ce868d5feb6d0c096b9dc` at 2026-10-23T06:26:59Z.
+- **Parents:** `3fc77d4` and `bd98386`.
+- **Tree:** `723c5deb094518af17fe3ba0c031564711f7a961`, identical to the prospective merge tree checked before merging.
+- **Scope:** 75 added files (18 Stage 0/1, 10 corrected, 45 pilot, 2 documents) and no modified files.
+
+**Not approved:**
+- the Q2 operational rules (§8.2 of the brief);
+- any suitability criterion, standalone consumer policy, U6 amendment, data-normalization implementation or activation;
+- any instrument proposal;
+- any further research, which is not commissioned.
+
+**Q2 remains unresolved,** and Q3 and Q6 stay open.
+
+**Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)

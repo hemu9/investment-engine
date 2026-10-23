@@ -25,6 +25,8 @@
 
 **Q2 remains unresolved.** All gates are unchanged.
 
+**Merge status:** this research record was merged into `master` as `5ff49fb` (PR #41) on 2026-10-23. See [`IMPLEMENTATION_PLAN.md` §10.12](IMPLEMENTATION_PLAN.md#1012-q2k12-share-count-suitability-evidence-study-and-bounded-stage-2-pilot-research-record-merged-2026-10-23-utc).
+
 **Status history.** The statements below are kept as dated history. The current status above supersedes them where they conflict.
 
 **Status as of the §8 decision (2026-10-23 UTC, before the evidence study was authorized; superseded): PRINCIPLES APPROVED IN PART; OPERATIONAL CONTRACT UNAPPROVED (§8).**
