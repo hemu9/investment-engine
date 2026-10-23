@@ -1,14 +1,26 @@
 # Q2 Stage 2 Pilot Protocol: Targeted Reading of Three Flagged Cases
 
-**Status: PROPOSED — UNAPPROVED.** This is a protocol proposal, written 2026-10-23 UTC.
+**Status: PROPOSED — UNAPPROVED. Revision 2,** written 2026-10-23 UTC.
 
-**What it authorizes:** nothing.
-- No source collection, model invocation, tooling, packet construction or Stage 2 work.
-- No change to any Stage 1 measurement, production fact, threshold, U6 or suitability.
+**What is authorized: a bounded preparation phase only** (owner authorization of 2026-10-23):
+- correcting this protocol;
+- building and testing the standard-library tooling in [`diagnostics/q2_share_count_study/stage2_pilot/`](../diagnostics/q2_share_count_study/stage2_pilot/);
+- collecting exactly the nine SEC documents in §3.2;
+- constructing the packets deterministically;
+- committing the tooling, checks, protocol corrections and manifests.
 
-**Baseline:** the corrected Stage 1 artifacts at commit `de94ea0d0a7500d227789ef0772252f5030a8515`, in [`diagnostics/q2_share_count_study/corrected/`](../diagnostics/q2_share_count_study/corrected/). The diagnostic repair is enough to design this protocol. It does not validate the economic interpretation of any measurement.
+**What is not authorized:** any model invocation, token-count API call, credential use, SDK installation or semantic review; interpreting the filing narratives or answering the pilot questions; Stage 2 at large. The protocol itself (X2-1) and the execution budget (X2-4) are not approved.
+
+**Baseline:** the corrected Stage 1 artifacts at commit `de94ea0d0a7500d227789ef0772252f5030a8515`, in [`diagnostics/q2_share_count_study/corrected/`](../diagnostics/q2_share_count_study/corrected/). The diagnostic repair is enough to design this protocol. It does not validate the economic interpretation of any measurement. Every Stage 1 artifact is preserved and read-only to this pilot.
 
 **Gates:** all unchanged. Outputs remain `SHADOW_ONLY`, TTM valuation stays disabled, `methodology_v2.5` is inactive, the S0 gate is not passed, and Q2 is unresolved.
+
+### Revision history
+
+| Revision | Commit | Change |
+|---|---|---|
+| 1 | `de85a50` | Initial proposal. |
+| 2 | this commit | Owner's five instrument corrections (2026-10-23): (1) agreement is reported per sub-question, free text stays unassessed, and there is no case-level "concordant reading"; (2) missing evidence is expressible (`NOT_FOUND_IN_PACKET`), with answer-set integrity and response states; (3) context is bound to each cited statement; (4) executable multi-range source binding, frozen before fetching; (5) budget claims corrected against current official documentation. |
 
 ## 1. Purpose and limits
 
@@ -30,6 +42,8 @@
 
 **Common to all three cases:** each is the original 10-K selected in Stage 1 Arm A. The facts are those extracted in Stage 1, taken from `corrected/facts.csv`, entity-level unless dimensions are shown.
 
+**Authoritative copy.** The cases, questions, sub-questions and permitted answers are frozen in [`pilot_rules.json`](../diagnostics/q2_share_count_study/stage2_pilot/pilot_rules.json) (§3.3). This section restates them.
+
 ### Case MCD
 
 **Filing:** McDonald's Corp (CIK 63908), accession `0000063908-26-000035`, form 10-K. The fiscal period is 2025-01-01..2025-12-31, and E = 2025-12-31.
@@ -46,9 +60,9 @@
 **Question (owner's wording):** "What do the filing's presentation units, contexts and accompanying disclosures establish about the weighted-average share figures and their difference from the tagged increment?"
 
 **Fixed sub-questions:**
-- **MCD-1.** What presentation unit, if any, does the filing state for the weighted-average share rows in which these facts appear?
-- **MCD-2.** Does the packet establish that the two weighted-average facts and the increment fact are expressed in the same unit or in different units? Answer `SAME`, `DIFFERENT` or `UNRESOLVED`.
-- **MCD-3.** Read in the units the packet establishes, is the difference between the diluted and basic weighted averages consistent with the tagged increment for the same period? Answer `CONSISTENT`, `INCONSISTENT` or `UNRESOLVED`.
+- **MCD-1.** What presentation unit, if any, does the filing state for the weighted-average share rows in which these facts appear? *(Free text bound to quotations, or `UNRESOLVED`.)*
+- **MCD-2.** Does the packet establish that the two weighted-average facts and the increment fact are expressed in the same unit or in different units? `SAME`, `DIFFERENT` or `UNRESOLVED`.
+- **MCD-3.** Read in the units the packet establishes, is the difference between the diluted and basic weighted averages consistent with the tagged increment for the same period? `CONSISTENT`, `INCONSISTENT` or `UNRESOLVED`.
 
 ### Case WMT
 
@@ -67,9 +81,14 @@ No entity-level (non-dimensional) `CommonStockSharesOutstanding` fact at 2026-01
 **Question (owner's wording):** "What do the dimensions and related disclosures establish about the period-end share count? Can it be interpreted without assuming that dimensional facts should be summed?"
 
 **Fixed sub-questions:**
-- **WMT-1.** According to the packet's labels, presentation and disclosures, what does the member `us-gaap:CommonStockMember` on `us-gaap:StatementEquityComponentsAxis` identify for this fact?
-- **WMT-2.** Does the packet contain any statement of common shares outstanding at 2026-01-31 that is not expressed through that dimension? Answer `YES` (with quotation), `NO` or `UNRESOLVED`.
-- **WMT-3.** Can the period-end count of common shares outstanding at 2026-01-31 be read from the packet *without* summing dimensional facts? Answer `YES`, `NO` or `UNRESOLVED`. A `YES` must identify the single statement or fact it relies on, and must not assume that any summation is valid.
+- **WMT-1.** According to the packet's labels, presentation and disclosures, what does the member `us-gaap:CommonStockMember` on `us-gaap:StatementEquityComponentsAxis` identify for this fact? *(Free text bound to quotations, or `UNRESOLVED`.)*
+- **WMT-2.** Does the packet contain a source statement of common shares outstanding at 2026-01-31 that is not expressed through that dimension? Answer one of:
+  - `AFFIRMATIVE_STATEMENT_FOUND`: requires a surviving supporting quotation;
+  - `NOT_FOUND_IN_PACKET`: requires the status `NOT_FOUND_IN_PACKET`, no supporting quotation, and a precise explanation of what is missing;
+  - `UNRESOLVED`.
+
+  **Revision 2 change.** The Revision 1 value `NO` is removed. "Not found in the supplied packet" is a statement about the packet, which is an excerpt selection. It is never a statement by the filing, and never evidence that the filing contains no such statement.
+- **WMT-3.** Can the period-end count of common shares outstanding at 2026-01-31 be read from the packet *without* summing dimensional facts? `YES`, `NO` or `UNRESOLVED`. A `YES` must identify the single statement or fact it relies on, and must not assume that any summation is valid.
 
 ### Case JNJ
 
@@ -87,9 +106,9 @@ No entity-level (non-dimensional) `CommonStockSharesOutstanding` fact at 2026-01
 **Question (owner's wording):** "What quantity does the tagged increment represent, and is it comparable to diluted-minus-basic for the selected period?"
 
 **Fixed sub-questions:**
-- **JNJ-1.** How does the packet label or describe the quantity reported as the tagged increment for this period?
-- **JNJ-2.** Does the packet establish that this quantity is the increment *included* in the diluted weighted average for 2024-12-30..2025-12-28? Answer `YES`, `NO` (state the quantity the packet indicates instead) or `UNRESOLVED`.
-- **JNJ-3.** Is the tagged quantity comparable to diluted minus basic for the same period? Answer `COMPARABLE`, `NOT_COMPARABLE` or `UNRESOLVED`.
+- **JNJ-1.** How does the packet label or describe the quantity reported as the tagged increment for this period? *(Free text bound to quotations, or `UNRESOLVED`.)*
+- **JNJ-2.** Does the packet establish that this quantity is the increment *included* in the diluted weighted average for 2024-12-30..2025-12-28? `YES`, `NO` or `UNRESOLVED`. For `NO`, the interpretation states the quantity the packet indicates instead.
+- **JNJ-3.** Is the tagged quantity comparable to diluted minus basic for the same period? `COMPARABLE`, `NOT_COMPARABLE` or `UNRESOLVED`.
 
 **The sub-questions are fixed before any packet is built.** They deliberately include no hypothesis about a cause (for example, no mention of splits, tagging errors or excluded instruments).
 
@@ -106,9 +125,9 @@ No entity-level (non-dimensional) `CommonStockSharesOutstanding` fact at 2026-01
 | JNJ | `jnj-20251228_htm.xml` | `37d6dddc840c2dc70cbb41d1d9fbfca17bdf0a0f3ae9cac4593b3b7c655937c9` |
 | JNJ | `index.json` | `73c7e9b1f3dfb556f3477a8934c912a7eb52cf35345e044442824e2353a0cafb` |
 
-All six are under the git-ignored `data/q2_share_count_study/raw/` and listed in `retrieval_manifest.json`. They supply packet **Part A** (§3.3): facts, contexts, units and `decimals`.
+All six are under the git-ignored `data/q2_share_count_study/raw/` and listed in `retrieval_manifest.json`. The instances supply packet **Part A** (§3.3). The packet builder refuses an instance whose sha256 differs.
 
-### 3.2 Missing documents (additional collection approval required; nothing is fetched)
+### 3.2 The nine documents (collection authorized for preparation)
 
 **Why they are needed.** The extracted instance carries no presentation text, table headings, inline-XBRL `scale` or `format` attributes, labels or disclosures. All three questions depend on those. The filing indexes already held locally name the documents:
 
@@ -125,258 +144,339 @@ All six are under the git-ignored `data/q2_share_count_study/raw/` and listed in
 | JNJ | `jnj-20251228_pre.xml` | 1,149,493 | statement or table placement |
 | **Total** | 9 files | **13,858,710** | |
 
-**Proposed collection limits** (approval item X2-2):
-- SEC EDGAR only, these nine URLs only (`https://www.sec.gov/Archives/edgar/data/{cik}/{accession without dashes}/{file}`);
-- the Stage 1 collector's rules: production user agent, at most 4 requests per second, streaming byte accounting, a 30 s timeout, stop on HTTP 403, and SHA-256 recorded;
+**Collection limits** (enforced by `collect.py`, using the Stage 1 `Budget` and streaming byte accounting unchanged):
+- SEC EDGAR only; these nine URLs only (`https://www.sec.gov/Archives/edgar/data/{cik}/{accession without dashes}/{file}`), in the order above;
+- the Stage 1 user agent, at most 4 request starts per second, a 30 s timeout, retries only on 429/500/502/503/504 (at most 3 attempts per document, 2 s and 4 s backoff);
 - at most **12 HTTP requests** in total, including retries;
-- at most **20,000,000 bytes**;
+- at most **20,000,000 downloaded bytes**, counted while streaming;
 - at most **15 minutes** elapsed;
-- if a document is unavailable, it is recorded as missing and **not substituted** (for example, not replaced by SEC's rendered R pages).
+- **stop** on HTTP 403 or at the first exhausted limit, keeping completed files;
+- a document that cannot be retrieved is recorded as `DOCUMENT_MISSING` and **not substituted** (for example, not by SEC's rendered R pages);
+- the collector refuses to start if any target file already exists, so it never overwrites.
 
-### 3.3 Deterministic packet construction (no model involvement)
+**Not collected.** The taxonomy schemas (`.xsd`) are not among the nine. Presentation-role titles therefore cannot be shown: limitation `ROLE_TITLE_UNAVAILABLE` (§3.3). Nothing is substituted for them.
 
-**Packet contents.** Each case's packet is built by a standard-library script from hash-verified files only. It has three parts.
+### 3.3 Deterministic packet construction (frozen before fetching)
 
-**Part A: facts** (from the local instance):
-- every fact of a §2 element, plus every fact of the Stage 1 element list sharing a §2 context or the instant E;
-- every fact of `us-gaap:CommonStockSharesOutstanding` (WMT);
-- for each fact: element, context id, the context's entity, period and complete dimension set, unit measures, `decimals`, the value token exactly as reported, and the fact's byte range in the raw file.
+**Frozen rules.** The packet rules, prompts, sub-questions and output schemas are frozen in [`pilot_rules.json`](../diagnostics/q2_share_count_study/stage2_pilot/pilot_rules.json):
+- sha256 `d7e96b294fb4a64f5f94d6c9521fb88b6aea3794bd0ae771d6c1a7ee76b7753f`, version `stage2-pilot-prep-1`;
+- committed and pushed **before** any of the nine documents was fetched;
+- recorded in the collection and packet manifests.
 
-**Part B: presented text** (from the inline 10-K, once collected):
-- **B1.** For each inline fact whose name and `contextRef` match a Part A fact: its inline attributes (`name`, `contextRef`, `unitRef`, `decimals`, `scale`, `format`, `sign`) as source data, and the enclosing `<table>` rendered as text. Rows go on separate lines, cells are separated by " | ", and entities are decoded.
-- **B2.** The text of up to 2,000 characters immediately preceding that table, cut at an element boundary, which is where table headings such as unit statements normally sit.
-- **B3.** The complete text of inline text blocks with these element names, if present:
-  - `us-gaap:EarningsPerShareTextBlock`;
-  - `us-gaap:ScheduleOfEarningsPerShareBasicAndDilutedTableTextBlock`;
-  - `us-gaap:StockholdersEquityNoteDisclosureTextBlock`.
+**Packet selection does not change after its content is inspected.** A rule change after collection would require a new rules version with the owner's approval. It would be recorded as a deviation, and all packets would be rebuilt under it.
 
-  An absent block is recorded as absent, and nothing else is substituted.
+**Builder.** [`packets.py`](../diagnostics/q2_share_count_study/stage2_pilot/packets.py) is standard library only. It reads only hash-verified files.
 
-**Part C: labels and placement** (from `_lab.xml` and `_pre.xml`, once collected):
-- the standard, terse and documentation labels of every element, axis and member in Part A;
-- the presentation-role titles under which each appears.
+**Binding model.** Every excerpt carries:
+- an id `<case>-<part>-<nnn>`;
+- its rule id;
+- **all of its contributing ranges**: for each, the file, its sha256, a role and the byte range [start, end);
+- its rule parameters;
+- its literal source metadata, where it has any;
+- its evidence family;
+- its rendered text.
 
-**Binding.** Every excerpt carries:
-- an excerpt id;
-- its source file name and sha256;
-- the byte range;
-- the rule id (A, B1, B2, B3 or C);
-- the rendered text.
+An excerpt assembled from several locations lists every location. None is presented as one contiguous range.
 
-**Quotation reference.** The rendered text is the reference text for every quotation (§8).
+**Byte ranges** come from the expat byte index of the start tag. They end just past the `>` of the end tag, or of an empty-element tag; quoted attribute values are respected. Each rule renders **only from the bytes of its ranges**, so check D3 can reproduce every excerpt exactly.
 
-**Size.** The full packet's input-token count is measured with the token-counting endpoint before any invocation.
-- If a case's packet exceeds the per-invocation input cap (§7), that case is **not run** and the outcome is recorded.
-- Packets are never trimmed after their content has been seen. A revised packet rule would need the owner's approval.
+| Part | Rule | Source | Contributing ranges | Rendered text |
+|---|---|---|---|---|
+| A | `A_FACT_LINE` | extracted instance | fact element; its context; its unit (if any) | `FACT <element> \| context <id> \| <period> \| dimensions <…> \| unit <…> \| decimals <…> \| value <token>` |
+| B1F | `B1F_INLINE_FACT_LINE` | inline 10-K | inline fact; inline context; inline unit (if any); start tag of an enclosing `ix:hidden`/`ix:header` (if any) | `INLINE FACT <name> \| context \| period \| dimensions \| unit \| decimals \| scale \| format \| sign \| displayed <text>[ \| placement inside ix:hidden]` |
+| B1T | `B1T_TABLE_RENDER` | inline 10-K | the innermost `<table>` around a presented B1F fact | the table, one line per row, cells joined by ` \| ` |
+| B2 | `B2_PRECEDING_RENDER_SUFFIX` | inline 10-K | a byte window of up to 20,000 bytes ending at that table's start tag; the window never starts before the end of the body start tag or of an `ix:header` that precedes the table | the window rendered, reduced to the longest suffix of whole lines totalling ≤ 2,000 characters |
+| B3 | `B3_TEXT_BLOCK_CHAIN_RENDER` | inline 10-K | the `ix:nonNumeric` text block and every `ix:continuation` reached through `continuedAt` | each part rendered, joined by newlines |
+| B4 | `B4_BLOCK_RENDER` | inline 10-K | the nearest `p`, `li` or `div` around a presented B1F fact outside any table | the block rendered |
+| CL | `C_LABEL_LINE` | `_lab.xml` | the `loc`, the `labelArc` and the `label` resource | `LABEL <fragment> \| role <role> \| lang <lang> \| <text>` |
+| CP | `C_PRESENTATION_LINE` | `_pre.xml` | the `presentationLink` start tag, the `presentationArc`, its from `loc` and its to `loc` | `PRESENTATION role <URI> \| <from> -> <to> \| order <…> \| preferredLabel <…>` |
 
-**Out-of-packet material.** No Stage 1 measurement, review item, hypothesis, report or brief text enters any packet or prompt, except the §2 question and sub-questions themselves.
+**Selection.**
+- **Part A:** every fact whose element is in the Stage 1 element list and whose context is a §2 focus context or the instant E. For WMT it also includes every `CommonStockSharesOutstanding` fact in any context.
+- **Part B:** every inline occurrence of a Part A fact (matched on name and `contextRef`), plus the text blocks `us-gaap:EarningsPerShareTextBlock`, `us-gaap:ScheduleOfEarningsPerShareBasicAndDilutedTableTextBlock` and `us-gaap:StockholdersEquityNoteDisclosureTextBlock`.
+- **Part C:** every Part A element, axis and member. These are matched to linkbase locators by the conventional id (`prefix_LocalName`), because the schema that would resolve ids is not collected.
 
-## 4. Source statements, interpretations and unresolved questions
+**Edge rules:**
+- **Facts outside tables** get a B4 block excerpt. With no enclosing block, the limitation is `NO_ENCLOSING_BLOCK`.
+- **Nested tables:** the innermost table is used, and its nesting depth is recorded. No enclosing table is added. A table nested inside a cell renders inside that cell.
+- **Hidden facts** (inside `ix:hidden` or `ix:header`) get a B1F line marked with their placement, and no presented excerpt (`FACT_HIDDEN`).
+- **Continuations:** a missing or repeated `continuedAt` target gives `CONTINUATION_MISSING` and no excerpt.
+- **Absent text blocks:** `TEXT_BLOCK_ABSENT`.
+- **Missing facts:** a focus fact missing from the instance gives `FOCUS_FACT_NOT_FOUND`; a Part A fact with no inline occurrence gives `FACT_NOT_FOUND_IN_INLINE`.
+- **Labels and presentation:** `LABEL_ABSENT`, `PRESENTATION_ABSENT`, and `ROLE_TITLE_UNAVAILABLE` once per case.
+- **Size caps,** in rendered characters: B1T 30,000; B3 60,000; B4 4,000. An excerpt above its cap is **not produced** (`EXCERPT_TOO_LARGE`). It is never truncated.
+- **Unsupported extraction** (`PARSE_ERROR`, `DECODE_ERROR`, `DOCUMENT_MISSING`, `HASH_MISMATCH`) produces a limitation. There is no fallback parser and no guessed excerpt.
 
-Every output keeps three categories apart:
+**Rendering of HTML:**
+- `html.parser` with character references decoded;
+- the `ix:header`, `script`, `style` and `head` subtrees are skipped;
+- block elements end lines;
+- empty cells are dropped;
+- whitespace, including no-break space, is collapsed.
 
-1. **Source statements.** These are exact quotations from packet excerpts, each with its excerpt id. A source statement asserts only what the filing says.
-2. **Reviewer interpretations.** These are readings of what the source statements establish about a sub-question. Each must cite:
-   - its supporting statement ids;
-   - the period, unit and dimensions it concerns;
-   - any statement ids pointing the other way, as counterevidence.
+The exact rule text is in `pilot_rules.json` → `rendering`.
 
-   Each interpretation carries one status: `SUPPORTED_BY_PACKET`, `AMBIGUOUS`, `CONFLICTING` or `UNSUPPORTED`.
-3. **Unresolved questions.** These are what the packet does not settle, with the evidence that would be needed to settle it.
+**Repeated material.**
+- **Identical ranges:** the same rule over the same contributing ranges yields one excerpt.
+- **Evidence family:** this is the sha256 of the rendered text. Excerpts with the same family repeat the same source text, and each keeps its own ranges.
+- **Origin key:** Part A and B1F excerpts also carry `fact:<element>|<contextRef>`. A Part A line and a B1F line with the same origin key are **the same tagged fact**, because EDGAR generates the extracted instance from the inline document. They are not corroboration.
+- **One filing:** the packet header states that all excerpts come from one filing and are not independent of one another.
 
-**The unresolved rule.** An interpretation that is unsupported, ambiguous or conflicting stays **unresolved**. So does any sub-question where the two roles disagree (§9), or where any deterministic check fails (§8). There is no tie-break and no adjudication.
+**Packet text.** Each excerpt is preceded by header lines and followed by `=== END <id>`:
+- the id, part, rule, family and origin;
+- `SOURCES` (every range);
+- `METADATA` (`period | unit | dimensions` for Part A and B1F; `none` otherwise);
+- `CONTAINS` and `PRECEDES` links, where they apply.
 
-## 5. Model roles, independence and context exposure
+The quotable text is the `TEXT` section only. A final "packet construction notes" section lists the limitations. The notes are mechanical and are not source statements.
 
-**Two roles per case, run as separate API calls (6 in total):**
+**Size.** Each packet's characters, bytes and sha256 are recorded. Its token count is **not** measured during preparation, because token-count calls are not authorized. The preflight gate in §7 applies at execution, if it is approved. **Packets are never trimmed after their content has been seen.**
+
+**Out-of-packet material.** Only the §2 question and sub-questions enter any packet or prompt. No Stage 1 measurement, review item, hypothesis, report or brief text does. A synthetic check enforces this for the frozen prompts.
+
+## 4. Source statements, interpretations and missing evidence
+
+Every output keeps these apart:
+
+1. **Source statements.** Each is an exact quotation from one excerpt's `TEXT`, with:
+   - `excerpt_id`;
+   - `source_metadata_as_read`: period, unit and dimensions copied from that excerpt's `METADATA` line, or `not stated in excerpt` where it is `none`;
+   - `reviewer_reading`: the reviewer's own reading of the quotation, kept separate from the literal metadata.
+
+   **Context is bound to each statement, not to the answer.** One answer may cite statements about different periods, units or dimensions.
+2. **Answers.** One per sub-question, **exactly once**. Each has:
+   - a value;
+   - a status: `SUPPORTED_BY_PACKET`, `AMBIGUOUS`, `CONFLICTING`, `UNSUPPORTED` or `NOT_FOUND_IN_PACKET`;
+   - an interpretation;
+   - supporting and counterevidence statement ids;
+   - `missing_evidence_explanation`;
+   - `uses_outside_knowledge`.
+3. **Unresolved questions.** What the packet does not settle, and the evidence needed.
+
+**Missing evidence is expressible and stays distinct:**
+- **A well-formed missing-evidence answer:**
+  - has the status `NOT_FOUND_IN_PACKET`;
+  - has the value `UNRESOLVED`, or `NOT_FOUND_IN_PACKET` where permitted (WMT-2);
+  - cites **no** supporting statement;
+  - gives a non-empty explanation of what is missing.
+
+  The checks record it as `MISSING_EVIDENCE`. It is an observation about the packet. It never becomes a source statement or a statement by the filing.
+- **Precision is not machine-checked.** Whether the explanation is precise is left to human review. The machine checks only that it is present.
+- **Other `UNRESOLVED` answers** must cite at least one statement, supporting or counterevidence. An `UNRESOLVED` with neither citations nor the missing-evidence form fails as `UNRESOLVED_WITHOUT_BASIS`.
+- **Missing evidence is not malformed output.** Malformed, refused, truncated and missing responses are response states (§8). They are never answers.
+
+**The unresolved rule.** An interpretation that is unsupported, ambiguous or conflicting stays unresolved. There is no tie-break and no adjudication.
+
+## 5. Model roles and context exposure
+
+**Two roles per case, run as separate API calls (6 in total), if execution is approved:**
 - **Initial reader:** answers the sub-questions from the packet.
-- **Independent verifier:** answers the same sub-questions from the same packet, under a prompt that asks it to search first for evidence against each possible answer (§6).
+- **Blinded verifier:** answers the same sub-questions from the same packet. Its prompt asks it to search first for evidence against each possible answer.
 
-**Independence:**
-- **Blind:** the verifier **never** sees the reader's output, before or after its answer.
-- **Stateless:** each call contains only the system prompt, the case header, the sub-questions and the packet. No call depends on another, and calls are sent one at a time.
-- **No model comparison:** comparison is purely deterministic (§9). No model sees both answers, and there is no adjudicator.
+**Blinded and separately invoked:**
+- **Blinded:** the verifier never sees the reader's output.
+- **Separate:** each call contains only its system prompt and the user message (case header, question, sub-questions and packet).
+- **No model comparison:** comparison is deterministic (§9).
+
+**This is not independence of evidence.** Both roles use the same model, the same packet and the same source filing. Agreement between them therefore is not independent corroboration. Revision 1's "independent verifier" wording is withdrawn.
 
 **Declared context exposure:**
-- **What each call sees:** its system prompt (§6), the case id, accession, period, question and sub-questions (§2), and its own packet (§3).
+- **What each call sees:** its system prompt, the case id, accession, period, question and sub-questions, and its own packet.
 - **What it does not see:**
   - the other role's output;
   - the other cases;
   - Stage 1 outputs, review items, reports or hypotheses;
   - this repository;
   - tools, web access or files.
-- **What cannot be excluded:** the model's training data may include these companies or filings. The prompt forbids using outside knowledge, and every substantive answer must be bound to packet quotations (§8). An interpretation the model marks as relying on outside knowledge is `UNSUPPORTED`.
+- **What cannot be excluded:** the model's training data may include these companies or filings. The prompt forbids using outside knowledge. A substantive answer marked `uses_outside_knowledge` is recorded as `UNSUPPORTED`.
 
-## 6. Backend, model, settings and prompts
+## 6. Backend, model, settings, prompts and schema
 
-**Backend:** the Anthropic Messages API (`POST /v1/messages`), called through the official Python SDK (`anthropic`) from a diagnostic script.
-- The SDK is not a project dependency. It would be installed in the local virtual environment only, at an exact version recorded in the run log (approval item X2-3).
-- The **Messages API** is proposed over agent or subagent runtimes because its per-call limits can actually be enforced (§7).
+**Backend:** the Anthropic Messages API (`POST /v1/messages`), called through the official Python SDK.
+- Installing the SDK, and any orchestrating script that calls the API, is **not authorized** and has not been written.
+- [`packets.build_request`](../diagnostics/q2_share_count_study/stage2_pilot/packets.py) builds the complete request content without transport or credentials. Its hashes are recorded in the packet manifest.
 
-**Model and settings,** identical for all six calls:
+**Model and settings,** identical for all six calls (`pilot_rules.json` → `model`):
 
 | Setting | Value | Note |
 |---|---|---|
-| `model` | `claude-opus-5-5` | Current default model |
-| `thinking` | `{"type": "adaptive"}` (display omitted) | Thinking cannot be disabled on this model; no reasoning text is requested or stored |
-| `output_config.effort` | `"high"` | Set explicitly, because this model's default is `medium` |
-| `output_config.format` | the JSON schema in §6.3 | Structured output; no citations feature, because it is incompatible with `output_config.format` |
-| `max_tokens` | 16,000 | Hard cap on all output tokens, including thinking |
-| Sampling parameters | not sent | `temperature` and `top_p` are not accepted on this model |
+| `model` | `claude-opus-5-5` | |
+| `thinking` | `{"type": "adaptive"}` | Thinking cannot be disabled on this model; no reasoning text is requested or stored |
+| `output_config.effort` | `"high"` | Set explicitly; this model's default is `medium` |
+| `output_config.format` | the frozen JSON schema for the case | Structured output; the citations feature is not used |
+| `max_tokens` | 16,000 | Hard cap on output, thinking included (§7) |
+| Sampling parameters | not sent | Not accepted on this model |
 | `tools` | none | |
-| `fallbacks` | **not used** | A refusal fallback would re-run the request on another model. That is an automatic retry, and it would change the model under test. A refusal is recorded, not retried. |
-| Client `max_retries` | **0** | The SDK's automatic retries (2 by default) are disabled |
+| `fallbacks` | not used | A refusal fallback would re-run the request on another model; a refusal is recorded, not retried |
+| `inference_geo` | not sent (global default) | `"us"` would apply a 1.1× price multiplier (§7) |
+| Client `max_retries` | 0 | The SDK's automatic retries are disabled |
 | Client `timeout` | 600 s | |
 
-### 6.1 Initial reader: system prompt
+**Prompts.** The system prompts (`INITIAL_READER`, `BLINDED_VERIFIER`) and the user template are frozen in `pilot_rules.json` → `prompts`. Compared with Revision 1, they now require:
+- quotation from `TEXT` only;
+- per-statement `source_metadata_as_read`, copied from `METADATA`, separate from `reviewer_reading`;
+- every sub-question exactly once;
+- the missing-evidence form, with the reminder that the packet is an excerpt selection;
+- `uses_outside_knowledge` as a boolean.
 
-```text
-You are reading excerpts from one SEC filing for a documentation study. Use only the packet provided in the
-user message. Do not use any knowledge from outside the packet, including anything you may know about this
-company or this filing.
+**Output schema.** `pilot_rules.json` → `output_schemas` holds one schema per case, within the structured-output limits checked synthetically:
+- every object has `additionalProperties: false` and lists all its properties as required;
+- no numeric, string-length or item-count constraints;
+- `sub_question_id` is an enum of that case's ids.
 
-Answer each fixed sub-question. For every answer:
-- quote the packet exactly, character for character, from the rendered excerpt text, and give the excerpt id;
-- state the period, unit and dimensions the quoted text concerns;
-- list any packet text that points the other way as counterevidence.
+Rules the schema cannot express are checked in §8: exactly-once answers, unique statement ids, valid references and the missing-evidence form.
 
-Keep three things separate: what the filing states (quotations), your interpretation of what those statements
-establish, and questions the packet does not settle. If the packet does not settle a sub-question, or supports
-more than one answer, answer UNRESOLVED and state what evidence would be needed.
+## 7. Invocation limits and budget (approval pending)
 
-Do not estimate, normalize, correct, rescale or recompute any reported value. Do not assess whether any value
-is suitable for valuation. If any part of an answer depends on knowledge outside the packet, say so in that
-answer. Return only the JSON object required by the output schema.
-```
+### 7.1 What the official documentation says
 
-### 6.2 Independent verifier: system prompt
+Retrieved 2026-10-23 UTC:
 
-```text
-You are the independent verifier in a documentation study. You have not seen, and will not see, any other
-reader's answer. Use only the packet provided in the user message. Do not use any knowledge from outside the
-packet, including anything you may know about this company or this filing.
+- **[Pricing](https://platform.claude.com/docs/en/about-claude/pricing):**
+  - Claude Opus 5.5 costs **$4 per million input tokens** and **$20 per million output tokens**.
+  - "For Claude 4.6 and later models, using `inference_geo: "us"` applies a 1.1x pricing multiplier. `inference_geo: "global"` (default) uses standard pricing."
+- **[Token counting](https://platform.claude.com/docs/en/build-with-claude/token-counting):**
+  - "The token count is an **estimate**. In some cases, the actual number of input tokens used when creating a message might differ by a small amount."
+  - "Token counts might include tokens added automatically by Anthropic for system optimizations. **You are not billed for system-added tokens**. Billing reflects only your content."
+  - "Token counting is **free to use** but subject to requests per minute rate limits."
+- **[Count tokens API reference](https://platform.claude.com/docs/en/api/messages/count_tokens):** the endpoint accepts `system`, `messages`, `thinking`, `tools` and `output_config` (including `format` and `effort`), and returns `input_tokens`.
+- **[Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs):**
+  - "When using structured outputs, Claude automatically receives an additional system prompt explaining the expected output format. … Your input token count is slightly higher. The injected prompt costs you tokens like any other system prompt."
+  - A refusal returns `stop_reason: "refusal"`, the output "might not match your schema", and it is billed.
+  - At `max_tokens`, the output "might be incomplete and not match your schema".
+- **[Adaptive thinking](https://platform.claude.com/docs/en/build-with-claude/adaptive-thinking):**
+  - "`max_tokens` is a hard cap on total output for the request, thinking and response text combined. Claude never generates past it."
+  - Thinking is billed as output tokens, the same regardless of `display`.
+  - "When thinking is active, a specialized system prompt is automatically included to support this feature."
 
-For each fixed sub-question, first search the packet for evidence against each possible answer, then answer.
-For every answer:
-- quote the packet exactly, character for character, from the rendered excerpt text, and give the excerpt id;
-- state the period, unit and dimensions the quoted text concerns;
-- list any packet text that points the other way as counterevidence.
+**Documentation tension, reported and not resolved.** Two statements pull in different directions:
+- Token counting says system-added tokens are not billed and that "billing reflects only your content".
+- Structured outputs says the injected format prompt "costs you tokens like any other system prompt".
 
-Keep three things separate: what the filing states (quotations), your interpretation of what those statements
-establish, and questions the packet does not settle. If the packet does not settle a sub-question, or supports
-more than one answer, answer UNRESOLVED and state what evidence would be needed.
+Two further points are not stated anywhere: whether a count taken with `output_config.format` includes the injected format prompt, and whether the thinking system prompt is billed. The accounting below assumes the worse case.
 
-Do not estimate, normalize, correct, rescale or recompute any reported value. Do not assess whether any value
-is suitable for valuation. If any part of an answer depends on knowledge outside the packet, say so in that
-answer. Return only the JSON object required by the output schema.
-```
+### 7.2 Gate versus cap
 
-**User message,** the same for both roles:
-
-```text
-CASE: <case id> — accession <accession>, form 10-K, period <period>
-QUESTION: <owner's question, verbatim from §2>
-SUB-QUESTIONS:
-<the three fixed sub-questions with their permitted answers, verbatim from §2>
-
-PACKET (excerpts; each begins with its id, source file, sha256, byte range and rule):
-<packet, exactly as built and hashed>
-```
-
-### 6.3 Output format (JSON schema)
-
-**Each response is a single JSON object:**
-
-```text
-{
-  "case_id": string,
-  "role": "INITIAL_READER" | "INDEPENDENT_VERIFIER",
-  "source_statements": [
-    {"statement_id": string, "excerpt_id": string, "quote": string}
-  ],
-  "answers": [
-    {
-      "sub_question_id": string,                 // e.g. "MCD-2"
-      "answer": string,                          // one of the permitted values for that sub-question, or text for MCD-1/WMT-1/JNJ-1
-      "status": "SUPPORTED_BY_PACKET" | "AMBIGUOUS" | "CONFLICTING" | "UNSUPPORTED",
-      "interpretation": string,
-      "supporting_statement_ids": [string],
-      "counterevidence_statement_ids": [string],
-      "period": string, "unit": string, "dimensions": string,
-      "uses_outside_knowledge": boolean
-    }
-  ],
-  "unresolved_questions": [
-    {"sub_question_id": string, "what_is_unresolved": string, "evidence_needed": string}
-  ]
-}
-```
-
-**Formal schema.** The exact JSON Schema (with `required` fields and `additionalProperties: false`) is frozen with the packet rules before execution.
-
-**Permitted answers.**
-- MCD-1, WMT-1 and JNJ-1 take free text tied to quotations.
-- The other sub-questions take only the values listed in §2.
-
-## 7. Invocation and resource limits
-
-**Ceilings, and whether this interface enforces them:**
-
-| Ceiling | Value | Enforceable by this interface? |
+| Control | What it bounds | Enforced by |
 |---|---|---|
-| Model invocations | **6** (3 cases × 2 roles); no retries, continuations, resumes, fallbacks or adjudication | **Hard.** The orchestrating script makes every call and refuses a seventh. |
-| Token-count calls | **≤ 6** (one per invocation, before it); not model invocations | **Hard.** Made by the script. |
-| Input tokens per invocation | **≤ 120,000**, measured before the call | **Hard, before the call.** Above the cap, the call is not made. |
-| Output tokens per invocation | **≤ 16,000**, including thinking | **Hard.** `max_tokens`. |
-| Cost | **≤ US$4.80** for the six invocations. This is derived from the hard caps at published rates of $4 per million input tokens and $20 per million output tokens: 6 × (120,000 × $4/M + 16,000 × $20/M). Any charge for token-count calls follows Anthropic's terms and is reported separately. | **Bounded, not metered live.** The bound follows from the two hard caps, provided published prices hold. Actual cost is computed from the returned `usage` fields. |
-| Elapsed time per invocation | 600 s client timeout | **Hard for the client wait.** With `max_retries=0`, a timed-out call is not retried. Whether server-side generation stops is not verified. |
-| Elapsed time, invocation phase | **≤ 60 minutes** from the first invocation | **Hard for starting calls.** A call in flight at the deadline may finish after it. |
-| Account rate limits | not controllable | Observed only as errors. A 429 counts as an invocation and is not retried. |
+| **Preflight input gate: ≤ 120,000 tokens** | The token-count **estimate** of the complete request: model, system prompt, user message (question, sub-questions, packet), `thinking` and `output_config` (effort and format schema). Above the gate, the call is not made and the case is recorded as not run. | The orchestrating script, before each call. It is a gate on an estimate, **not a cap on billed input**. |
+| **Output cap: 16,000 tokens** | All output, thinking included. | The API (`max_tokens`). This is the only hard cap on billed tokens. |
+| **Invocations: ≤ 6** | Attempted calls. Every attempt counts, including errors, timeouts, refusals and truncations. There are no retries, continuations, fallbacks or adjudication. | The script. |
+| **Token-count calls: ≤ 6** | One per invocation, before it. These are free but rate-limited, and they are not model invocations. | The script. |
+| **Ledger stop threshold** | Cumulative conservative charges, plus the next call's upper estimate. | The script, before each call. It is a stop rule, **not a ceiling on the invoice.** |
+| **Time** | A 600 s client timeout per call, without retry, and 60 minutes for the invocation phase. | The client wait only. Whether server-side generation stops is not verified. |
 
-**Accounting rules:**
-- **Every attempted call counts as one invocation.** That includes calls ending in an error, timeout, refusal or truncation (`stop_reason: "max_tokens"`).
-- **A truncated or refused output is recorded as is.** It is not continued or re-asked.
-- **Missing usage never counts as zero.** If a call returns no `usage` (for example after a timeout, connection error or server error), it is charged at the measured input count and the full 16,000-token output cap.
-- **One call at a time.** Before every call, the script checks the invocation count, the cumulative conservative cost plus the next call's maximum, and the phase deadline. It does not start the call if any would be exceeded.
+### 7.3 Conservative accounting (implemented in [`budget.py`](../diagnostics/q2_share_count_study/stage2_pilot/budget.py))
 
-## 8. Deterministic checks
+**Per-call upper estimate:**
 
-These checks run after each response, without a model.
+```text
+(counted_input × (1 + margin) + allowance) × input price  +  max_tokens × output price,  × geo multiplier
+```
 
-- **D1. Schema.** The response parses as JSON and validates against the frozen schema. A failing response is retained, and every answer in it is treated as `UNSUPPORTED`.
-- **D2. Quotation fidelity.** Every `quote` is an exact substring of the rendered text of the excerpt it cites. A second, separately labelled report gives whitespace-normalized matches; it never upgrades a failed exact match.
-- **D3. Source binding.**
-  - Every cited `excerpt_id` exists in that case's packet.
-  - The excerpt's source sha256 matches the hash-verified file.
-  - Its byte range lies within the file.
-  - Re-rendering the range reproduces the excerpt text.
-- **D4. Reference integrity.** Every supporting or counterevidence id refers to a source statement in the same response that passed D2 and D3.
-- **D5. Period, unit and dimension consistency.** Where a cited excerpt is a Part A fact, the answer's period, unit and dimensions must equal that fact's context and unit.
-- **D6. Status consistency.** These answers are rewritten to `UNSUPPORTED` in the checked record; the model's original wording is kept:
-  - any answer with no surviving supporting statement;
-  - any answer marked `uses_outside_knowledge`;
-  - any non-`UNRESOLVED` value of a categorical sub-question whose status is not `SUPPORTED_BY_PACKET`.
+The proposed parameters, each needing approval:
+- `margin` = 10%;
+- `allowance` = 5,000 tokens, for injected system prompts that the count may omit;
+- geo multiplier 1.0 (global).
 
-**What the checks do not establish.** Passing D1–D6 shows only that quotations are faithful, bound to hashed sources and well-formed. It does **not** show that an interpretation is correct, complete or economically meaningful.
+**How calls are charged:**
+- **Every attempted call is charged.** With reported `usage`, the charge is computed from it: input tokens, cache-write tokens at 2× and cache-read tokens at 1× (caching is not requested, so this only errs high), plus output tokens. **Missing usage is charged at the call's upper estimate, never zero.**
+- **Margin failure stops further calls.** If reported input exceeds `counted_input × (1 + margin) + allowance`, the margin assumption has failed. The ledger records it and stops.
 
-## 9. Comparison and outcome rules
+**Why the margin cannot be derived.** The documentation says only "a small amount". The 10% margin and the 5,000-token allowance are therefore proposed accounting assumptions. They are checked against reported usage after every call, not trusted.
 
-**Comparison is deterministic and keeps disagreement.** For each sub-question, the reader's and verifier's checked answers are classified as one of:
-- `AGREE`: both give the same categorical value, both `SUPPORTED_BY_PACKET`;
-- `DISAGREE`;
-- `BOTH_UNRESOLVED`;
-- `ONE_UNRESOLVED`;
-- `CHECK_FAILED`.
+### 7.4 Planning figures (not ceilings)
 
-For the free-text sub-questions (MCD-1, WMT-1, JNJ-1), the comparison is limited to whether each role has at least one checked supporting statement. The texts are kept side by side and never merged.
+**At the gate, for every call,** with the full output cap or no usage returned:
 
-**The case outcome takes one of two values:**
-- `CONCORDANT_PROPOSED_READING`: **every** categorical sub-question is `AGREE` and every check passed. This is a proposed research conclusion for human review.
-- `UNRESOLVED`: anything else. The reason (disagreement, a failed check, unsupported, ambiguous or conflicting) is recorded for each sub-question.
+| Basis | Per call | Six calls |
+|---|---|---|
+| Revision 1 claim: 120,000 × $4/M + 16,000 × $20/M | $0.80 | **$4.80** |
+| Revision 2: (120,000 × 1.10 + 5,000) × $4/M + 16,000 × $20/M, global | $0.868 | **$5.208** |
+| The same with `inference_geo: "us"` (×1.1); not proposed | $0.955 | $5.729 |
+
+**Why Revision 1's $4.80 is withdrawn as a "hard-derived bound":**
+- It counted the packet cap as if it capped billed input.
+- It ignored request overhead (system prompt, question and sub-questions, schema, injected prompts).
+- It ignored estimation error.
+
+No figure here is guaranteed. Billed input is not capped by the API, and prices can change.
+
+**Actual packet sizes** are in §12. Token counts remain unknown until counting is authorized.
+
+**Proposed approval (X2-4), pending:**
+- six invocations under the §6 settings;
+- six token-count calls;
+- the §7.3 accounting parameters;
+- a ledger stop threshold of **US$5.25** (the $5.208 planning figure, rounded up).
+
+## 8. Response states and deterministic checks
+
+These are implemented in [`checks.py`](../diagnostics/q2_share_count_study/stage2_pilot/checks.py) and run after each response, without a model.
+
+**Response state** (one per call). Every raw response is retained as returned.
+
+| State | Condition | Effect |
+|---|---|---|
+| `NO_RESPONSE` | transport error or timeout | No checked answer; usage charged per §7.3 |
+| `REFUSED` | `stop_reason: "refusal"` | No checked answer; not retried |
+| `TRUNCATED` | `stop_reason: "max_tokens"` | No checked answer, even if the partial text parses; not continued |
+| `UNEXPECTED_STOP` | any other non-`end_turn` stop reason | No checked answer |
+| `MALFORMED` | not JSON, schema-invalid, or a case or role differing from the call | No checked answer |
+| `COMPLETE` | `end_turn` and passes D1 | Checked further |
+
+In every state except `COMPLETE`, each sub-question is `NO_CHECKED_ANSWER`. That is distinct from a reviewer's `UNRESOLVED`.
+
+**The checks:**
+- **D1. Structure:**
+  - the frozen schema;
+  - identity (case and role);
+  - **each sub-question exactly once** (`MISSING_ANSWER` and `DUPLICATE_ANSWER` fail that sub-question, and all copies are kept);
+  - **unique statement ids** (a duplicated id fails every copy, and references to it are invalid);
+  - permitted values;
+  - the missing-evidence form (§4): `MISSING_EVIDENCE_WITH_SUPPORT`, `MISSING_EVIDENCE_UNEXPLAINED`, `STATUS_VALUE_INCONSISTENT` and `UNRESOLVED_WITHOUT_BASIS`.
+- **D2. Quotation fidelity.** Each `quote` is a non-empty exact substring of its excerpt's `TEXT`. A whitespace-normalized match is reported separately and never upgrades a failure.
+- **D3. Source binding,** for each excerpt cited:
+  - it exists in that case's packet;
+  - for **every** contributing range, the file's sha256 matches and the range lies within the file;
+  - re-rendering all ranges with the excerpt's rule reproduces its text and metadata exactly.
+- **D4. Reference integrity.** Every supporting or counterevidence id refers to exactly one statement in the same response, and no id is cited both ways. Otherwise the answer fails with `INVALID_REFERENCE` or `STATEMENT_CITED_BOTH_WAYS`. Support counts only from statements that passed D2, D3 and D5.
+- **D5. Literal metadata, per statement:**
+  - **Excerpts with structured metadata (Part A and B1F):** the reviewer's `source_metadata_as_read` must equal the excerpt's literal period, unit and dimensions, compared after whitespace collapse. A mismatch fails that statement only.
+  - **Other excerpts:** the result is `NOT_CHECKABLE`.
+  - **What D5 does not check:** the reviewer's interpretation or `reviewer_reading` (recorded as unassessed), and whether one answer's statements concern different contexts.
+- **D6. Status consistency.** A substantive answer becomes `UNSUPPORTED` in the checked record if any of these holds; the original wording is kept:
+  - it has no surviving supporting statement;
+  - it is marked `uses_outside_knowledge`;
+  - its status is not `SUPPORTED_BY_PACKET`.
+
+**What the checks do not establish.** Passing D1–D6 shows only that output is well formed, quotations are faithful and bound to hashed sources, and copied metadata matches the source. It does **not** show that an interpretation is correct, complete, precise or economically meaningful.
+
+## 9. Comparison and outcome reporting
+
+**Per sub-question, deterministic.** Categorical sub-questions get one categorical-agreement label:
+- `SAME_SUBSTANTIVE_VALUE`;
+- `DIFFERENT_SUBSTANTIVE_VALUES`;
+- `ONE_SUBSTANTIVE`;
+- `NEITHER_SUBSTANTIVE` (both answers among `UNRESOLVED`, `NOT_FOUND_IN_PACKET` and `UNSUPPORTED`; both values are shown);
+- `NOT_COMPARED_CHECK_FAILED`;
+- `NOT_COMPARED_RESPONSE_STATE`.
+
+Free-text sub-questions (MCD-1, WMT-1, JNJ-1) are `NOT_APPLICABLE_FREE_TEXT`.
+
+**Free text is never assessed.** For every sub-question, the reader's and verifier's interpretations and missing-evidence explanations are kept **side by side**, labelled `SEMANTIC_AGREEMENT_UNASSESSED`. Matching categorical values do not show that the two describe the same quantity.
+
+**Shared evidence is counted.** The number of evidence families both roles cite in support is reported. Shared families show shared evidence, not corroboration.
+
+**There is no case-level reading label.** Revision 1's `CONCORDANT_PROPOSED_READING` is withdrawn. The case summary reports only:
+- "categorical sub-questions with the same substantive value: *k* of *n*";
+- that free-text semantic agreement is unassessed;
+- the response states;
+- the fixed caveat that the verifier is blinded and separately invoked, but shares the model and packet, so agreement is not independent evidence.
 
 There is no adjudication, majority or tie-break.
 
-**Nothing follows automatically from either outcome.** In particular, neither outcome:
+**Nothing follows automatically from any result.** No result:
 - amends a Stage 1 measurement;
 - supersedes or resolves a claim;
 - normalizes a value;
@@ -385,48 +485,46 @@ There is no adjudication, majority or tie-break.
 
 ## 10. Artifacts and preservation
 
-**Location.** A new append-only set, `diagnostics/q2_share_count_study/stage2_pilot/`.
+**Location:** `diagnostics/q2_share_count_study/stage2_pilot/`, append-only.
 
-**What it would hold:**
-- the frozen packet rules, prompts and schema, with hashes, frozen before collection;
-- the packet manifest: excerpt ids, source hashes, byte ranges, rule ids and packet hashes;
-- the collection manifest and logs;
-- one request record per invocation (model, settings, SDK version, prompt hashes, packet hash and token count; no credentials);
-- each raw response as returned;
-- the D1–D6 check results;
-- the comparison;
-- a resource ledger with conservative accounting;
-- a pilot report.
+**Committed during preparation:**
 
-**What stays git-ignored,** as with Stage 1 raw data:
-- collected filing documents, under `data/q2_share_count_study/stage2_raw/`;
-- rendered packets, under `data/q2_share_count_study/stage2_packets/`.
+| Artifact | Content |
+|---|---|
+| `pilot_rules.json` | Frozen rules, prompts, sub-questions and schemas |
+| `packets.py` | Builder and D3 binding verification |
+| `checks.py` | Response states, D1–D6 and comparison |
+| `budget.py` | Ledger and gate arithmetic |
+| `collect.py` | Collector |
+| `test_pilot.py` | Synthetic checks |
+| `collection_manifest.json` | URLs, attempts, statuses, bytes, sha256 and usage |
+| `packet_manifest.json` | Excerpt ids, rules, every contributing range, evidence families, origin keys, literal metadata, text hashes and lengths, limitations, packet sizes and hashes, request-content hashes. **No excerpt text.** |
 
-**What may be committed:** manifests, hashes, outputs (which contain short quotations), checks and the report, only as approved under X2-6.
+**Git-ignored:**
+- collected documents, under `data/q2_share_count_study/stage2_raw/`;
+- rendered packets (`<case>_packet.txt` and `.json`), under `data/q2_share_count_study/stage2_packets/`.
+
+**At execution, if approved:** one request record per invocation (no credentials), each raw response, the check results, the comparison, the ledger and a pilot report. What is committed would be decided under X2-6.
 
 **Preservation:**
-- Stage 1 outputs, corrected outputs, the preregistration and raw files are read-only to this pilot.
+- Stage 1 outputs, corrected outputs, the preregistration and raw files are read-only to this pilot. `study.py` is imported, not modified.
 - No production observation, claim, evaluation or record is created.
 - Pilot artifacts are never rewritten; corrections are appended.
 
-## 11. Execution approval checklist and proposed resource budget
+## 11. Approval checklist
 
-None of these is approved. Each is a separate approval.
-
-1. **X2-1. Protocol freeze.** Approve this protocol, then freeze the packet rules, exact JSON Schema, prompts and sub-questions, with hashes, before any collection or invocation.
-2. **X2-2. Collection.** The nine SEC EDGAR documents in §3.2 only, with at most 12 requests, 20,000,000 bytes and 15 minutes, and the Stage 1 collector rules.
-3. **X2-3. Tooling.**
-   - A standard-library packet builder and check script under `diagnostics/q2_share_count_study/stage2_pilot/`.
-   - An orchestrating script using the official `anthropic` Python SDK, installed in `.venv` only at a recorded exact version, with no project dependency change.
-4. **X2-4. Model invocations.**
-   - Model and calls: at most 6 invocations of `claude-opus-5-5`, effort `high`, `max_tokens` 16,000 and at most 120,000 input tokens per call, plus at most 6 token-count calls.
-   - Excluded: retries, continuations, fallbacks and adjudication.
-   - Time: 600 s client timeout per call and 60 minutes for the invocation phase.
-   - Cost: hard-derived bound of **US$4.80**, with conservative accounting of missing usage.
-5. **X2-5. Credentials and external transmission.**
-   - Use of the owner's Anthropic API credential, which is never written to any artifact.
-   - Sending excerpts of these three public SEC filings to the Anthropic API.
-6. **X2-6. Storage and commits.** Which pilot artifacts may be committed (§10).
-7. **X2-7. Human review.** Named human reviewer or reviewers for the pilot outputs. Their role is to review proposed readings, not to adopt them. Any later use of a reading needs a separate decision.
+| Item | Status |
+|---|---|
+| **X2-1. Protocol approval** | **Pending.** The packet rules, prompts, sub-questions and schemas are frozen (§3.3), but approving the protocol is a separate decision. |
+| **X2-2. Collection** | **Authorized for preparation and executed** under the §3.2 limits (results in §12). |
+| **X2-3. Tooling** | **Standard-library tooling authorized and built:** builder, validators, collector, ledger and synthetic checks. **Pending:** an orchestrating script and installing the official `anthropic` SDK in `.venv` at a recorded exact version. |
+| **X2-4. Invocations and budget** | **Pending.** Six invocations and six token-count calls under §6 and §7, the §7.3 accounting parameters, and a ledger stop threshold of US$5.25. Not a guaranteed ceiling. |
+| **X2-5. Credentials and external transmission** | **Pending.** Use of the owner's Anthropic API credential, never written to any artifact, and sending excerpts of these three public SEC filings to the Anthropic API. |
+| **X2-6. Storage and commits** | **Preparation commits authorized** (tooling, checks, protocol, manifests; raw documents and packets git-ignored). Execution artifacts are pending. |
+| **X2-7. Human review** | **Pending.** Named reviewer or reviewers for proposed readings, including the precision of missing-evidence explanations and any free-text comparison. |
 
 **All 153 Stage 1 review items stay pending.** Stage 2 at large, Q2 rules, thresholds, U6, S0d, implementation and activation all remain outside this protocol.
+
+## 12. Preparation record
+
+**Status: not yet executed.** The rules freeze commit precedes any fetch. The collection usage, packet sizes and hashes, and extraction limitations will be recorded here in the next commit, without excerpt text.
