@@ -1,6 +1,24 @@
 # METHOD CHANGE RFC — Valuation Time for Implied-vs-Underwritten Comparisons
 
-**Status: PROPOSED — UNAPPROVED.** Revision 2, 2026-10-23 UTC. A companion to the [QD-7 decision brief](QD7_FINANCING_COHERENCE_DECISION_BRIEF.md) in draft PR #45. No methodology is approved by this document, or by the requests that produced it.
+**Current status (2026-10-23 UTC): NARROW CONTRACT NC-E APPROVED, for comparisons only, by the owner (§10). Everything else remains unapproved. Implementation unauthorized.**
+- **Approved, as bounded comparison methodology:** NC-1 to NC-4, recorded against Revision 2 at `297bd44`, with the owner's limits (§10.1). FD-0 is resolved **only** within NC-E's scope (d = E).
+- **Deferred and unapproved:**
+  - the general d > E contract (§4);
+  - partial-year realized-flow subtraction;
+  - interim bridge sources and roll-forward;
+  - day-count and intra-year time coordinates;
+  - VA-1 to VA-7;
+  - a general valuation-time model;
+  - the QD-7 brief's BC event screen, and FD-1 to FD-4.
+- **Not authorized:**
+  - evidence collection;
+  - production records;
+  - schemas, implementation and activation;
+  - edits to adopted authority documents or `IMPLEMENTATION_PLAN.md`.
+- **No real comparison passes.** Evidence, schema, implementation and activation prerequisites remain unmet.
+- **Gates:** all unchanged.
+
+**Status at proposal (Revision 2, preserved):** **PROPOSED — UNAPPROVED.** Revision 2, 2026-10-23 UTC. A companion to the [QD-7 decision brief](QD7_FINANCING_COHERENCE_DECISION_BRIEF.md) in draft PR #45. No methodology is approved by this document, or by the requests that produced it. Everything below, through Appendix B, is preserved as proposed.
 
 **Two parts, decidable separately:**
 - **§3, the narrow contract NC-E (d = E),** is proposed for decision. It can be approved on its own.
@@ -806,3 +824,58 @@ all Revision 2 assertions hold
 | Validation results | A.0 to A.8 assertions hold. These are identities and illustrative predicates under declared assumptions, not validation of them |
 | Hidden-test result | Not run |
 | Decision | Pending (§9) |
+
+## 10. Owner decision (2026-10-23 UTC, bounded; documentation only)
+
+**Recorded** against Revision 2 at head `297bd44736a6ebd6284906cce47fd7e268d3400b`. §0 to §9 and Appendices A and B are preserved as proposed. The embedded script and its output are unchanged.
+
+### 10.1 Decisions
+
+| # | Decision, with the owner's limits |
+|---|---|
+| **NC-1** | **Approved, for comparisons only: NC-E.** The terms:<ul><li>The price date d must equal the revenue reference date E.</li><li>The existing annual ordinal discount exponents and the enterprise terminal convention are retained.</li><li>Every other approved accounting, bridge, share, price and R-6 requirement is retained.</li><li>When no admissible unadjusted closing price exists on E, the comparison is refused. No other trading day is substituted.</li></ul>**How the result is described:** an ex-post historical comparison, conditional on information available by T. It is **not** a reconstruction using only information available to the market on E, and it is **not** a current-price comparison when T is later than E |
+| **NC-2** | **Approved:** when d = E, IS-13Cf is `PASS` with the reason `EMPTY_WINDOW`. The limits:<ul><li>It establishes **only** that the defined interval (E, d] is empty.</li><li>It does not establish the count, the split basis, claims, cash eligibility or coherence of measurements on E.</li><li>QD-6 remains unresolved wherever a non-empty interval still requires it.</li></ul> |
+| **NC-3** | **Approved:** `SAME_INSTANT_ASSUMED`, as an explicitly recorded modelling assumption. The limits:<ul><li>A matching date is not evidence of simultaneous measurement.</li><li>The assumption and its limitation are recorded with every result, including refused results where relevant.</li><li>It must not override eligible evidence establishing different states at the price close and the measurement instant.</li><li>Established incompatibility, or conflicting evidence about compatibility, prevents a basis-consistent comparison, with the evidence and reasons retained.</li><li>No new collection, event-search standard or after-close reconciliation is authorized.</li></ul> |
+| **NC-4** | **Approved:** comparisons with d > E are refused as `VALUATION_TIME_UNRESOLVED` until a separate timing decision. The limits:<ul><li>Existing ordering restrictions still apply.</li><li>d < E is outside the comparison under the approved ordering E ≤ d ≤ T, and is not covered by the empty-window clarification.</li><li>Standalone reverse DCF behaviour is unchanged.</li></ul> |
+| **FD-0** (QD-7 brief) | **Resolved only within NC-E's scope (d = E).** It remains open outside that scope |
+
+### 10.2 Explicitly deferred and unapproved
+
+- the general d > E contract (§4);
+- partial-year realized-flow subtraction (§4.2);
+- interim bridge sources and roll-forward (§4.3);
+- day-count and intra-year time coordinates (§3.2, D-1);
+- VA-1 to VA-7 (§5.1);
+- a general valuation-time model (D-5);
+- the QD-7 brief's BC event screen, and FD-1 to FD-4.
+
+### 10.3 Effect and limits
+
+**What is approved.** NC-1 to NC-4 are bounded comparison methodology, recorded in this RFC only.
+- **Authority documents are not edited.** The accounting RFC, the share-denominator RFC, `ENGINE_SPEC.md` and `IMPLEMENTATION_PLAN.md` are untouched.
+- **Incorporating the decision into those documents** is separate work, and is not authorized here.
+
+**The diagnostics do not implement this decision exhaustively.**
+- **A.8 is an illustrative sketch at proposal:**
+  - It does not evaluate IS-1 to IS-16, R-1 or R-6.
+  - It does not record NC-3's limitation on refused results.
+  - It does not model eligible evidence of incompatible states, which NC-3 says must prevent the comparison.
+- **The scripts are not production code.**
+
+**No real comparison is shown to pass.** These prerequisites remain unmet:
+- the authorized records for IS-10, IS-11 and IS-12C (P-8);
+- the QD-5 extraction rules (IS-13Cd);
+- the flow conditions IS-1 to IS-8 and IS-16;
+- an R-6 branch;
+- schema (D17), implementation and activation.
+
+**Not authorized:**
+- collection or model calls;
+- production records;
+- schemas, implementation and activation;
+- gate changes;
+- merging #45.
+
+**Gates:** all unchanged. Outputs remain `SHADOW_ONLY`, TTM valuation stays disabled, `methodology_v2.5` is inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed. Q2 remains unresolved for standalone valuation and P2's per-share return.
+
+**Erratum noted, text preserved.** In Appendix B, the reference "SD, the snapshot diagnostic (§6)" should read §7 under Revision 2's numbering.

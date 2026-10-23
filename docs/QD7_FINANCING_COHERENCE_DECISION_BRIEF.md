@@ -15,6 +15,8 @@
 
 **Pending the timing decision (2026-10-23):** further expansion of BC is paused. The event-screen proposal below remains pending the valuation-time decision in the companion [comparison valuation-time RFC](METHOD_CHANGE_RFC_COMPARISON_VALUATION_TIME.md), which is itself proposed and unapproved. Nothing else in this brief, and none of its diagnostics, was changed.
 
+**Narrow decision recorded (2026-10-23):** the owner approved only NC-1 to NC-4 of the companion RFC (its §10). Comparisons are defined only at d = E; d > E is refused as `VALUATION_TIME_UNRESOLVED`. FD-0 is resolved only within that scope. This brief's broader proposals stay pending and unapproved: BC, FD-1 to FD-4, and Options 1 to 3 for d > E. Its text and diagnostics are unchanged.
+
 **Base:** `origin/master` at `8597ec1028c4cddd4b38b75989fd05d256dfc46a`.
 
 **Sources:** repository material and synthetic arithmetic only. No source or price was fetched, no research model was invoked, and no record was created.
