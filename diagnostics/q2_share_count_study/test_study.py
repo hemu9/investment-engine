@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import datetime as dt
 import io
+import json
 import sys
 import unittest
 from decimal import Decimal
@@ -178,6 +179,70 @@ class FreezeIntegrityChecks(unittest.TestCase):
                 study.load_frozen()
         finally:
             study.MAX_REQUESTS = original
+
+
+def _row(accession, value, decimals, context="c1", element="us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding"):
+    return {"element": element, "start": "2025-01-01", "end": "2025-12-31", "instant": None, "unit": "shares",
+            "nil": False, "entity_level": True, "dims": "", "value": value, "decimals": decimals,
+            "context_id": context, "accession": accession, "form": "10-K"}
+
+
+EL = "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding"
+KEY = dict(start="2025-01-01", end="2025-12-31", unit="shares")
+CUT = dt.datetime(2026, 12, 31, tzinfo=dt.timezone.utc)
+FILINGS = [{"accession": "A", "form": "10-K", "bound": "2026-02-01T23:59:59-05:00"},
+           {"accession": "B", "form": "10-Q", "bound": "2026-04-01T23:59:59-05:00"}]
+
+
+class CorrectionChecks(unittest.TestCase):
+    """Deviation 4: each Stage 1 defect reproduced in repro_stage1_defects.py must be absent here."""
+
+    def test_within_filing_disagreement_is_kept_in_v2(self):
+        pf = {"X|A": [_row("A", "100", "0", "c1"), _row("A", "200", "0", "c2")]}
+        m, status = study.measure(pf["X|A"], EL, **KEY)
+        self.assertIsNone(m)
+        self.assertEqual(status, "AMBIGUOUS_CONTEXT")
+        v2 = study.enumerate_visible(pf, "X", FILINGS[:1], CUT, EL, **KEY)
+        self.assertEqual([r["value_token"] for r in v2["records"]], ["100", "200"])
+        self.assertEqual([r["context_id"] for r in v2["records"]], ["c1", "c2"])
+        self.assertEqual(v2["distinct_numeric_values"], ["100", "200"])
+        self.assertTrue(v2["conflict"])
+        self.assertEqual(v2["within_filing_disagreement"], ["A"])
+
+    def test_equal_numeric_spellings_are_not_a_conflict_and_tokens_are_kept(self):
+        pf = {"X|A": [_row("A", "100", "0")], "X|B": [_row("B", "100.0", "0")]}
+        v2 = study.enumerate_visible(pf, "X", FILINGS, CUT, EL, **KEY)
+        self.assertFalse(v2["conflict"])
+        self.assertEqual(v2["distinct_numeric_values"], ["100"])
+        self.assertEqual(sorted(r["value_token"] for r in v2["records"]), ["100", "100.0"])
+        self.assertEqual(len(v2["records"]), 2)              # never merged into one record
+        self.assertIn("not independent corroboration", v2["note"])
+
+    def test_reversed_precision_order_gives_identical_result_and_no_chosen_precision(self):
+        a, b = _row("A", "100", "0", "c1"), _row("A", "100", "-2", "c2")
+        m1, s1 = study.measure([a, b], EL, **KEY)
+        m2, s2 = study.measure([b, a], EL, **KEY)
+        self.assertEqual((m1, s1), (m2, s2))
+        self.assertEqual(m1["precision_status"], "DIFFERING_PRECISION_DECLARATIONS")
+        self.assertIsNone(m1["decimals"])
+        self.assertEqual(m1["decimals_declared"], ["-2", "0"])
+        d = study.diff_with_precision(m1, {"value": "90", "decimals": "INF"})
+        self.assertEqual(d["difference"], "10")
+        self.assertIsNone(d["half_width"])
+        self.assertIsNone(d["within_reported_precision"])
+        self.assertIn("differing precision", d["precision_note"])
+
+    def test_overlapping_increment_concepts_are_never_summed(self):
+        concepts = {"Q-3 IncrementalCommonSharesAttributableToShareBasedPaymentArrangements": {"value": "3000000"},
+                    "Q-3 WeightedAverageNumberDilutedSharesOutstandingAdjustment": {"value": "3000000"}}
+        r = study.tagged_increment_comparison(concepts, "3000000")
+        self.assertEqual({v["derived_minus_tagged"] for v in r["per_concept"].values()}, {"0"})
+        self.assertNotIn("tagged_sum", json.dumps(r))
+        self.assertIn("never summed", r["note"])
+
+    def test_original_outputs_are_never_overwritten(self):
+        with self.assertRaises(SystemExit):
+            study._output_dir(str(study.HERE))
 
 
 class _FakeResponse(io.BytesIO):

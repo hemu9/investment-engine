@@ -216,3 +216,64 @@ Q2 remains unresolved, and every gate is unchanged.
 **Notes:**
 - `analyze` needs the git-ignored raw files listed in `retrieval_manifest.json`. They can be re-collected only under a new authorization.
 - `fetch` must not be re-run under this authorization.
+
+## 9. Correction (2026-10-23 UTC): diagnostic defects, measured impact
+
+**What happened.** The owner reproduced four defects in the Stage 1 analysis code. They were fixed offline, using only the existing hash-verified downloads, and recorded as deviation 4 in [`PREREGISTRATION.md`](PREREGISTRATION.md).
+
+**The original outputs** in this directory, and §1–§8 above, are preserved unchanged.
+
+**The corrected outputs** are in [`corrected/`](corrected/):
+- the measurement tables;
+- `availability.csv`;
+- `semantic_review_items.csv`, which now carries an `origin` column;
+- `limitation_log.csv`;
+- `analysis_run.json`;
+- `comparison.json`.
+
+Each defect was first reproduced against the exact Stage 1 code (`corrected/reproduction_stage1_defects.txt`).
+
+### 9.1 The defects
+
+1. **Within-filing disagreement vanished from V2.** A filing with two different eligible values contributed no claims.
+2. **Equal numbers were reported as a conflict.** Numerically equal values spelled differently ("100" and "100.0") were reported as conflicting.
+3. **Precision depended on document order.** With equal values declaring different `decimals`, the precision used depended on which fact came first.
+4. **Increment concepts were summed.** The tagged increment concepts were added into one sum, with no composition rule.
+
+### 9.2 Measured impact on the observed sample
+
+**Unchanged.** These were measured, not assumed:
+- all 182 Arm A V1 entries (13 cases × 14 quantities): status, value and declared precision;
+- all 78 Arm A V2 entries: conflict, distinct numeric values and contributing filings;
+- all 39 reconciliations (M-1 to M-3): difference, half-width, within-precision flag and relative size;
+- the offsetting flags, EPS intervals and M-8 grids;
+- all six Arm B views: own claim, visible conflict, distinct values, ratio to the original and per-filing reconciliation;
+- the limitation log and `availability.csv`;
+- `facts.csv`, which is byte-identical.
+
+**What the sample contained:**
+- no within-filing disagreement for any measured key. The one `AMBIGUOUS_CONTEXT`, JPM's shares issued at 2024-12-31, is not a measured key;
+- no numerically equal values with different spellings;
+- no differing precision declarations: all 89 available V1 measurements carry a single declaration;
+- exactly one of the listed increment concepts per case.
+
+**Defects 2–4 therefore did not alter any reported number here.** Defect 1 could not have affected the measured keys in this sample.
+
+**Changed:**
+1. **V2 records are listed individually.** V2 now enumerates every record with its provenance. In 42 of the 78 Arm A V2 entries, and in the Arm B views, the corrected output lists more records than the original listed claims.
+   - The additional records are the same facts repeated within one instance document, with the same context and value.
+   - They are listed individually and are **not** independent corroboration.
+   - Conflicts and distinct values are unchanged.
+2. **The increment column is now per concept.** The report's "Tagged increment minus derived" column (§3) came from a sum. It is now a per-concept comparison. Because each case tagged exactly one listed concept, every value in that column is unchanged, including JNJ (102,100,000) and MCD (2,999,997).
+3. **Two review items are reworded, and none is added or removed.** The JNJ and MCD items now name their single concept. The total stays at 153:
+   - 146 preregistered;
+   - 6 post-result triggers, labelled as such;
+   - 1 extraction limitation.
+
+### 9.3 Statements in §3–§6 that this correction qualifies
+
+- **"V2 holds all visible claims"** (§3) was not guaranteed by the original code, which would have omitted within-filing disagreements. For this sample it is now verified: no measured key had one.
+- **"No competing claim differs from V1"** (§5, item 3) is confirmed on exact numeric comparison.
+- **"Within reported precision"** (§5, item 5) for HD and DOW rests on single precision declarations. It is confirmed.
+
+**What has not changed:** V3 remains uncomputed, no Stage 2 work was done, and no cause, suitability judgment or threshold was produced.

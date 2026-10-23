@@ -180,3 +180,40 @@ If B(original) is later than d₂, the result is `ORIGINAL_NOT_VISIBLE_AT_CUTOFF
 **What did not change:** no value, row, case, rule or frozen parameter.
 
 **Tooling after the deviation:** `study.py`, sha256 `4cf193ed9b33c6012b459974514f1496a037ae17976f7e3074d4ea168b5662d1`.
+
+### Deviation 4: diagnostic corrections after owner review (2026-10-23T01:38:42Z, offline, existing downloads only)
+
+**Authority.** The owner authorized diagnostic corrections and reanalysis of existing downloads only. That excludes further collection and Stage 2. No network request, model call, interpretation of filing text, production record or production-code change was made.
+
+**The defects, reproduced first.** `repro_stage1_defects.py` runs them against the exact Stage 1 code (commit `b661ab9`); the output is in `corrected/reproduction_stage1_defects.txt`.
+1. **V2 dropped conflicting claims within a filing.** When one filing had two eligible values, `pick()` returned `AMBIGUOUS_CONTEXT`, and `claims()` omitted both. The result was claims=[], distinct_values=[], conflict=False.
+2. **Equal numbers looked like a conflict.** "100" and "100.0" from separate filings gave conflict=True, because distinct values were compared as stringified Decimals.
+3. **Precision depended on document order.** For equal values with decimals "0" and "-2", `pick()` used whichever came first.
+4. **Increment concepts were summed.** Every tagged increment concept went into one `tagged_sum`, although no rule establishes that the concepts are mutually exclusive and additive.
+
+**The corrections,** in `study.py`:
+- **Enumeration is separate from eligibility.** Evidence enumeration (`enumerate_claims`, `enumerate_visible`) is now separate from measurement eligibility (`measure`). Every record keeps its provenance: accession, form, context, original token and declared decimals.
+- **Disagreement uses exact numbers.** Disagreement is judged on exact numeric values. Tokens are preserved, records are never merged, and numerical equality is not treated as corroboration.
+- **Differing precision is reported, not resolved.** Differing precision declarations are kept (`decimals_declared`), the dependent precision result is left unavailable, and a new limitation label, `DIFFERING_PRECISION_DECLARATIONS`, is reported. No reconciliation policy is introduced.
+- **Increment concepts are compared one by one.** Each tagged concept is compared separately with diluted minus basic, and they are never summed. The corresponding post-result review trigger is now per concept and keeps its post-result label.
+- **Original outputs are protected.** The analysis writes only to a separate directory and refuses to overwrite the original Stage 1 outputs. Each review item records its origin: preregistered, post-result trigger or extraction limitation.
+
+**Checks:** five focused synthetic checks were added (26 in total). They cover:
+- within-filing disagreement;
+- equal numeric spellings across filings;
+- reversed precision order;
+- overlapping increment concepts;
+- refusal to overwrite the originals.
+
+**What is preserved:** `preregistration.json`, the raw files, `retrieval_manifest.json`, `collection_plan.json`, the logs and every original Stage 1 output are unchanged.
+
+**Reanalysis:**
+- **Inputs:** the hash-verified local raw files only. All 78 raw files listed in the manifest were re-verified.
+- **Outputs:** written to `corrected/`, with `comparison.json` from `compare_corrected.py`.
+- **Reproducibility:** a second run into a separate directory produced byte-identical outputs.
+
+**Tooling after the deviation:**
+- `study.py`, sha256 `82628fbb789b107087f71714fabcd0c3a3820e8a2d761879ac46e236fd9214a6`;
+- `test_study.py`, sha256 `877e40872ca0c08eb785c517292b4c82052680a5c8e1fa76c011802f329948fa`;
+- `repro_stage1_defects.py`, sha256 `a6a7df7137f0d84798ffb4b6817cd1444bca35dafccc9fd799916b060067b51e`;
+- `compare_corrected.py`, sha256 `9c355a71eb69379d862833e80fc6f629b86d76914134912c1ee4944b5f9b6af5`.

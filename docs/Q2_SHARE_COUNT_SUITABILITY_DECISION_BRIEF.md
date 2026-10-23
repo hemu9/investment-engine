@@ -989,3 +989,16 @@ EV = 0: None | EV < 0: None | S_E <= 0: None | perturbed S <= 0: None
 **Deviations:** three are recorded append-only in the preregistration. One is a tooling defect fixed before any request; the other two are offline analysis and format changes that do not alter any measured value.
 
 **What was not done:** V3 was not computed, nothing was classified, and no Stage 2 work was started. Q2 remains unresolved.
+
+### 10.5 Diagnostic correction (2026-10-23 UTC)
+
+**Scope of the authorization.** The owner authorized offline diagnostic corrections and reanalysis of the existing downloads only. That excludes further collection and Stage 2.
+
+**What was done.**
+- **Defects:** four Stage 1 analysis defects (V2 enumeration, numeric comparison, precision selection and increment summation) were reproduced, then corrected.
+- **Original outputs:** preserved unchanged.
+- **Corrected outputs:** written to `diagnostics/q2_share_count_study/corrected/`, from hash-verified local files only. A repeated run was byte-identical.
+
+**Measured impact.** No reported value, conflict, precision result, measurement, Arm B view or limitation changed. V2 now lists repeated records individually, and two review items were reworded to name their single concept. The correction is recorded as deviation 4 and in §9 of the Stage 1 report.
+
+**What has not changed:** V3 remains uncomputed, Stage 2 and every other gate are unchanged, and Q2 remains unresolved.

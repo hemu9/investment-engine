@@ -1,0 +1,5 @@
+Stage 1 code: b661ab9ac71ee36f3f3fd4686e40a2c64cfd9c7a
+defect 1: pick -> AMBIGUOUS_CONTEXT; claims -> claims=[], distinct_values=[], conflict=False
+defect 2: distinct_values=['100', '100.0'], conflict=True
+defect 3: decimals used = '0' in one order, '-2' in the reverse order
+defect 4: two concepts tagging the same 3,000,000 increment -> tagged_sum=6000000 (derived diluted-minus-basic 3,000,000 would show a difference of -3000000)

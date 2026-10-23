@@ -691,16 +691,104 @@ def entity_matches(entity: Optional[str], cik: int) -> bool:
 
 
 # --- Stage 1: measurements --------------------------------------------------------------------------
+# Correction 1 (2026-10-23, offline; PREREGISTRATION.md §7, deviation 4): claim enumeration is separate from
+# measurement eligibility; disagreement is judged on exact numeric values while every original token and
+# record is kept; differing precision declarations are reported and never resolved; tagged dilutive-increment
+# concepts are compared one by one and never summed.
+
+def numeric_key(v: Decimal) -> str:
+    """Canonical text of an exact number. Used only to compare values, never to replace a reported token."""
+    s = format(v.normalize(), "f")
+    return "0" if s in ("0", "-0") else s
+
+
+def provenance(r: dict) -> dict:
+    return {"accession": r.get("accession"), "form": r.get("form"), "context_id": r.get("context_id"),
+            "value_token": r.get("value"), "decimals": r.get("decimals")}
+
+
+def _sorted_records(rows: Iterable[dict]) -> list[dict]:
+    return sorted((provenance(r) for r in rows),
+                  key=lambda p: (p["accession"] or "", p["context_id"] or "", p["value_token"] or "", str(p["decimals"])))
+
+
+def enumerate_claims(rows: list[dict], element: str, *, start=None, end=None, instant=None, unit=None) -> list[dict]:
+    """Every entity-level, non-nil fact in ONE filing for a fully specified key. Evidence enumeration only."""
+    return [r for r in rows if r["element"] == element and r["start"] == start and r["end"] == end
+            and r["instant"] == instant and (unit is None or r["unit"] == unit) and not r["nil"]
+            and r["entity_level"]]
+
+
+def measure(rows: list[dict], element: str, *, start=None, end=None, instant=None, unit=None) -> tuple[Optional[dict], str]:
+    """The measurement ONE filing can supply for a fully specified key, or why it cannot.
+
+    A value is supplied only when every enumerated claim has the same exact numeric value. Differing precision
+    declarations are kept (decimals_declared) and the measurement's own precision is left unavailable."""
+    cands = enumerate_claims(rows, element, start=start, end=end, instant=instant, unit=unit)
+    if not cands:
+        dim = [r for r in rows if r["element"] == element and r["dims"] and r["start"] == start
+               and r["end"] == end and r["instant"] == instant]
+        return None, ("DIMENSIONAL_ONLY" if dim else "ELEMENT_ABSENT")
+    nums = [to_decimal(r["value"]) for r in cands]
+    if any(n is None for n in nums):
+        return None, "NON_NUMERIC_VALUE"
+    if len({numeric_key(n) for n in nums}) > 1:
+        return None, "AMBIGUOUS_CONTEXT"
+    declared = sorted({str(r["decimals"]) for r in cands})
+    m: dict[str, Any] = {"value": numeric_key(nums[0]), "tokens": sorted({r["value"] for r in cands}),
+                         "records": _sorted_records(cands), "unit": cands[0]["unit"], "decimals_declared": declared}
+    if len(declared) == 1:
+        m["decimals"] = cands[0]["decimals"]
+        m["precision_status"] = "SINGLE_DECLARATION" if cands[0]["decimals"] is not None else "MISSING"
+    else:
+        m["decimals"] = None
+        m["precision_status"] = "DIFFERING_PRECISION_DECLARATIONS"
+    return m, "AVAILABLE"
+
+
+def enumerate_visible(per_filing: dict, case: str, filings: list[dict], cutoff: dt.datetime, element: str,
+                      **key: Any) -> dict:
+    """V2: every claim visible at the cutoff, from every filing, with provenance. Never chooses a claim."""
+    records: list[dict] = []
+    per_filing_status: list[dict] = []
+    for f in filings:
+        if dt.datetime.fromisoformat(f["bound"]) > cutoff:
+            continue
+        rows = per_filing.get(f"{case}|{f['accession']}", [])
+        cands = enumerate_claims(rows, element, **key)
+        _m, status = measure(rows, element, **key)
+        recs = _sorted_records(cands)
+        for p in recs:
+            p["accession"], p["form"] = f["accession"], f["form"]
+        records.extend(recs)
+        per_filing_status.append({"accession": f["accession"], "form": f["form"], "bound": f["bound"],
+                                  "measurement_status": status, "records": len(recs)})
+    distinct = sorted({numeric_key(n) for n in (to_decimal(p["value_token"]) for p in records) if n is not None},
+                      key=Decimal)
+    return {"records": records, "filings": per_filing_status, "distinct_numeric_values": distinct,
+            "conflict": len(distinct) > 1,
+            "within_filing_disagreement": [x["accession"] for x in per_filing_status
+                                           if x["measurement_status"] == "AMBIGUOUS_CONTEXT"],
+            "range": [distinct[0], distinct[-1]] if distinct else None,
+            "note": "records are kept individually; numerically equal records are not independent corroboration"}
+
+
 def diff_with_precision(a: dict, b: dict) -> dict:
     va, vb = to_decimal(a["value"]), to_decimal(b["value"])
-    out = {"difference": None, "half_width": None, "within_reported_precision": None, "relative_to_S_E": None}
+    out = {"difference": None, "half_width": None, "within_reported_precision": None, "relative_to_S_E": None,
+           "precision_note": None}
     if va is None or vb is None:
         return out
     out["difference"] = str(va - vb)
+    if "DIFFERING_PRECISION_DECLARATIONS" in (a.get("precision_status"), b.get("precision_status")):
+        out["precision_note"] = "differing precision declarations; precision result unavailable"
+        return out
     ha, hb = half_unit(a.get("decimals")), half_unit(b.get("decimals"))
-    if ha is not None and hb is not None:
-        out["half_width"] = str(ha + hb)
-        out["within_reported_precision"] = abs(va - vb) <= ha + hb
+    if ha is None or hb is None:
+        out["precision_note"] = "precision unknown"
+        return out
+    out["half_width"] = str(ha + hb)
+    out["within_reported_precision"] = abs(va - vb) <= ha + hb
     return out
 
 
@@ -725,16 +813,33 @@ def reconcile(q1: Optional[dict], q2: Optional[dict], s_e: Optional[dict]) -> di
     return res
 
 
+def tagged_increment_comparison(concepts: dict[str, dict], derived: Optional[str]) -> dict:
+    """Each tagged increment concept against diluted minus basic, separately. Concepts are never summed:
+    no rule establishes that they are mutually exclusive and additive."""
+    per = {}
+    for label, fact in sorted(concepts.items()):
+        per[label] = {"tagged": fact["value"], "tagged_tokens": fact.get("tokens"),
+                      "derived_diluted_minus_basic": derived,
+                      "derived_minus_tagged": (str(Decimal(derived) - Decimal(fact["value"])) if derived is not None else None)}
+    return {"per_concept": per,
+            "status": ("compared per concept" if per and derived is not None else
+                       "no tagged concept" if not per else "derived unavailable"),
+            "note": "concepts compared separately and never summed (no composition rule is established)"}
+
+
 def eps_interval(numerator: Optional[dict], eps: Optional[dict]) -> dict:
     out = {"interval": None, "status": None}
     if numerator is None or eps is None:
         out["status"] = "inputs unavailable"
         return out
     n, e = to_decimal(numerator["value"]), to_decimal(eps["value"])
-    delta = half_unit(eps.get("decimals"))
     if n is None or e is None:
         out["status"] = "non-numeric input"
         return out
+    if eps.get("precision_status") == "DIFFERING_PRECISION_DECLARATIONS":
+        out["status"] = "EPS precision declarations differ; unavailable"
+        return out
+    delta = half_unit(eps.get("decimals"))
     if delta is None:
         out["status"] = "EPS precision unknown"
         return out
@@ -748,7 +853,12 @@ def eps_interval(numerator: Optional[dict], eps: Optional[dict]) -> dict:
     a, b = n / hi_e, n / lo_e
     out["interval"] = [str(min(a, b)), str(max(a, b))]
     out["status"] = "computed (numerator assumed exact)"
-    out["numerator_half_unit"] = str(half_unit(numerator.get("decimals"))) if half_unit(numerator.get("decimals")) is not None else None
+    if numerator.get("precision_status") == "DIFFERING_PRECISION_DECLARATIONS":
+        out["numerator_half_unit"] = None
+        out["numerator_precision_note"] = "differing precision declarations"
+    else:
+        hu = half_unit(numerator.get("decimals"))
+        out["numerator_half_unit"] = str(hu) if hu is not None else None
     return out
 
 
@@ -767,8 +877,18 @@ def magnitude(v: Optional[Decimal]) -> Optional[int]:
     return int(math.floor(math.log10(abs(float(v)))))
 
 
-def analyze() -> None:
-    prereg = load_frozen()
+def _output_dir(arg: str) -> Path:
+    out = (HERE / arg).resolve() if not Path(arg).is_absolute() else Path(arg).resolve()
+    if out == HERE:
+        sys.exit("refusing to overwrite the original Stage 1 outputs; give a separate output directory")
+    out.mkdir(parents=True, exist_ok=True)
+    return out
+
+
+def analyze(out_arg: str = "corrected") -> None:
+    load_frozen()
+    out = _output_dir(out_arg)
+    started = dt.datetime.now(dt.timezone.utc)
     manifest = json.loads((HERE / "retrieval_manifest.json").read_text())
     plan = json.loads((HERE / "collection_plan.json").read_text())
     by_sha = {}
@@ -780,11 +900,14 @@ def analyze() -> None:
             by_sha[m["sha256"]] = path
     limitations: list[dict] = []
     with open(HERE / "limitation_log.csv", newline="") as f:
-        # Only collection-stage rows: extraction rows are regenerated by every analysis run.
         limitations.extend(r for r in csv.DictReader(f) if r.get("stage") == "collection")
 
     all_facts: list[dict] = []
     per_filing: dict[str, list[dict]] = {}
+
+    def lim(case: str, accession: str, kind: str, detail: str) -> None:
+        limitations.append({"stage": "extraction", "case": case, "accession": accession, "limitation": kind,
+                            "detail": detail})
 
     def load(case: str, filing: dict, cik: int) -> None:
         key = f"{case}|{filing['accession']}"
@@ -794,8 +917,7 @@ def analyze() -> None:
         try:
             _c, _u, facts = parse_instance(by_sha[filing["instance_sha256"]].read_bytes())
         except ET.ParseError as e:
-            limitations.append({"stage": "extraction", "case": case, "accession": filing["accession"],
-                                "limitation": "INSTANCE_PARSE_ERROR", "detail": str(e)})
+            lim(case, filing["accession"], "INSTANCE_PARSE_ERROR", str(e))
             per_filing[key] = []
             return
         rows = []
@@ -805,27 +927,27 @@ def analyze() -> None:
                    "bound": filing["bound"], **fct}
             row["entity_level"] = (not fct["dims"]) and entity_matches(fct["entity"], cik)
             if fct["nil"]:
-                limitations.append({"stage": "extraction", "case": case, "accession": filing["accession"],
-                                    "limitation": "NIL_VALUE", "detail": f"{fct['element']} {fct['context_id']}"})
+                lim(case, filing["accession"], "NIL_VALUE", f"{fct['element']} {fct['context_id']}")
             elif to_decimal(fct["value"]) is None:
-                limitations.append({"stage": "extraction", "case": case, "accession": filing["accession"],
-                                    "limitation": "NON_NUMERIC_VALUE", "detail": f"{fct['element']} {fct['context_id']}"})
+                lim(case, filing["accession"], "NON_NUMERIC_VALUE", f"{fct['element']} {fct['context_id']}")
             if not fct["dims"] and not entity_matches(fct["entity"], cik):
-                limitations.append({"stage": "extraction", "case": case, "accession": filing["accession"],
-                                    "limitation": "ENTITY_MISMATCH", "detail": f"{fct['element']} entity {fct['entity']}"})
+                lim(case, filing["accession"], "ENTITY_MISMATCH", f"{fct['element']} entity {fct['entity']}")
             if fct["decimals"] is None and not fct["nil"]:
-                limitations.append({"stage": "extraction", "case": case, "accession": filing["accession"],
-                                    "limitation": "MISSING_DECIMALS", "detail": f"{fct['element']} {fct['context_id']}"})
+                lim(case, filing["accession"], "MISSING_DECIMALS", f"{fct['element']} {fct['context_id']}")
             rows.append(row)
-        groups = defaultdict(set)
+        groups: dict[tuple, list[dict]] = defaultdict(list)
         for r in rows:
             if r["entity_level"] and not r["nil"]:
-                groups[(r["element"], r["start"], r["end"], r["instant"], r["unit"])].add(r["value"])
-        for g, vals in groups.items():
-            dec = {to_decimal(v) for v in vals}
-            if len(dec) > 1:
-                limitations.append({"stage": "extraction", "case": case, "accession": filing["accession"],
-                                    "limitation": "AMBIGUOUS_CONTEXT", "detail": f"{g[0]} {g[1:4]} values {sorted(vals)}"})
+                groups[(r["element"], r["start"], r["end"], r["instant"], r["unit"])].append(r)
+        for g in sorted(groups, key=lambda k: tuple(str(x) for x in k)):
+            rs = groups[g]
+            nums = {numeric_key(n) for n in (to_decimal(r["value"]) for r in rs) if n is not None}
+            if len(nums) > 1:
+                lim(case, filing["accession"], "AMBIGUOUS_CONTEXT",
+                    f"{g[0]} {g[1:4]} values {sorted({r['value'] for r in rs})}")
+            elif len({str(r["decimals"]) for r in rs}) > 1:
+                lim(case, filing["accession"], "DIFFERING_PRECISION_DECLARATIONS",
+                    f"{g[0]} {g[1:4]} value {sorted(nums)} decimals {sorted({str(r['decimals']) for r in rs})}")
         per_filing[key] = rows
         all_facts.extend(rows)
 
@@ -836,37 +958,6 @@ def analyze() -> None:
     for gid, grp in plan["arm_b"].items():
         for f in grp["filings"]:
             load(gid, f, ARM_B_GROUPS[gid]["cik"])
-
-    unit_ok = {"Q-1": "shares", "Q-2": "shares", "Q-3": "shares", "Q-4": "shares", "Q-5": "shares",
-               "Q-9": "shares"}
-
-    def pick(rows: list[dict], element: str, *, start=None, end=None, instant=None, unit=None) -> tuple[Optional[dict], str]:
-        """The unique entity-level claim in ONE filing for a fully specified key, or a reason it is unavailable."""
-        cand = [r for r in rows if r["element"] == element and r["start"] == start and r["end"] == end
-                and r["instant"] == instant and (unit is None or r["unit"] == unit) and not r["nil"]]
-        ent = [r for r in cand if r["entity_level"]]
-        if not ent:
-            dim = [r for r in rows if r["element"] == element and r["dims"] and r["start"] == start
-                   and r["end"] == end and r["instant"] == instant]
-            return None, ("DIMENSIONAL_ONLY" if dim else "ELEMENT_ABSENT")
-        vals = {to_decimal(r["value"]) for r in ent}
-        if len(vals) > 1:
-            return None, "AMBIGUOUS_CONTEXT"
-        return ent[0], "AVAILABLE"
-
-    def claims(case: str, filings: list[dict], cutoff: dt.datetime, element: str, **key: Any) -> dict:
-        visible = []
-        for f in filings:
-            if dt.datetime.fromisoformat(f["bound"]) > cutoff:
-                continue
-            r, why = pick(per_filing.get(f"{case}|{f['accession']}", []), element, **key)
-            if r is not None:
-                visible.append({"accession": f["accession"], "form": f["form"], "value": r["value"],
-                                "decimals": r["decimals"]})
-        distinct = sorted({str(to_decimal(v["value"])) for v in visible if to_decimal(v["value"]) is not None},
-                          key=Decimal)
-        return {"claims": visible, "distinct_values": distinct, "conflict": len(distinct) > 1,
-                "range": [distinct[0], distinct[-1]] if distinct else None}
 
     availability: list[dict] = []
     review: list[dict] = []
@@ -889,9 +980,7 @@ def analyze() -> None:
                 start = starts[0]
                 break
             if len(starts) > 1:
-                limitations.append({"stage": "extraction", "case": ticker, "accession": case["original"],
-                                    "limitation": "AMBIGUOUS_CONTEXT",
-                                    "detail": f"{el}: several annual periods end at {e}: {starts}"})
+                lim(ticker, case["original"], "AMBIGUOUS_CONTEXT", f"{el}: several annual periods end at {e}: {starts}")
                 break
         keyspec = {
             "Q-1": (ELEMENTS["Q-1"][0], {"start": start, "end": e, "unit": "shares"}),
@@ -909,10 +998,10 @@ def analyze() -> None:
         v1: dict[str, Any] = {}
         for label, (el, spec) in keyspec.items():
             if start is None and "start" in spec:
-                v1[label] = {"status": "UNAVAILABLE_NO_ANNUAL_PERIOD"}
+                v1[label] = {"status": "UNAVAILABLE_NO_ANNUAL_PERIOD", "fact": None, "records": []}
                 continue
-            r, why = pick(orows, el, **spec)
-            v1[label] = {"status": why, "fact": r}
+            m, why = measure(orows, el, **spec)
+            v1[label] = {"status": why, "fact": m, "records": _sorted_records(enumerate_claims(orows, el, **spec))}
         cutoffs = {"d1": dt.datetime.fromisoformat(case["d1"]), "d2": dt.datetime.fromisoformat(case["d2"])}
         v2: dict[str, dict] = {}
         for cname, cut in cutoffs.items():
@@ -921,34 +1010,31 @@ def analyze() -> None:
                 el, spec = keyspec[label]
                 if start is None and "start" in spec:
                     continue
-                v2[cname][label] = claims(ticker, case["filings"], cut, el, **spec)
+                v2[cname][label] = enumerate_visible(per_filing, ticker, case["filings"], cut, el, **spec)
         f = lambda k: v1.get(k, {}).get("fact")
         rec = reconcile(f("Q-1"), f("Q-2"), f("Q-4"))
-        tagged_inc = {k: v1[k]["fact"]["value"] for k in v1 if k.startswith("Q-3") and v1[k].get("fact")}
         derived = rec["M-2_historical_dilution"]["difference"] if rec["M-2_historical_dilution"] else None
-        if tagged_inc and derived is not None:
-            total_tagged = sum(Decimal(v) for v in tagged_inc.values())
-            rec["M-2_tagged_vs_derived"] = {"tagged": tagged_inc, "tagged_sum": str(total_tagged),
-                                           "derived_minus_tagged_sum": str(Decimal(derived) - total_tagged)}
-        else:
-            rec["M-2_tagged_vs_derived"] = {"tagged": tagged_inc, "status": "not computable" if not tagged_inc else "derived unavailable"}
+        rec["M-2_tagged_concepts"] = tagged_increment_comparison(
+            {k: v1[k]["fact"] for k in v1 if k.startswith("Q-3") and v1[k].get("fact")}, derived)
         mags = {k: magnitude(to_decimal(v1[k]["fact"]["value"])) for k in v1
                 if (k in ("Q-1", "Q-2", "Q-4") or k.startswith("Q-3")) and v1.get(k, {}).get("fact")}
         q5 = [r for r in orows if r["element"] == "dei:EntityCommonStockSharesOutstanding"]
         for r in q5:   # deviation 2: entity-level cover-page counts join the magnitude comparison
             if r["entity_level"] and to_decimal(r["value"]) is not None:
                 mags[f"Q-5 {r['instant']}"] = magnitude(to_decimal(r["value"]))
-        m5 = {"magnitudes": mags, "Q-5_cover_page": [{"instant": r["instant"], "dims": r["dims"], "value": r["value"],
-                                                      "decimals": r["decimals"]} for r in q5],
+        m5 = {"magnitudes": mags,
+              "Q-5_cover_page": sorted(({"instant": r["instant"], "dims": r["dims"], "value": r["value"],
+                                         "decimals": r["decimals"], "context_id": r["context_id"]} for r in q5),
+                                       key=lambda x: (x["instant"] or "", x["dims"], x["context_id"] or "")),
               "eps_interval": eps_interval(f("Q-6 numerator"), f("Q-6 EPS"))}
         iv = m5["eps_interval"].get("interval")
         if iv and f("Q-1"):
             q1v = Decimal(f("Q-1")["value"])
             m5["eps_interval"]["Q-1_inside_interval"] = Decimal(iv[0]) <= q1v <= Decimal(iv[1])
-        m6 = [{"accession": r["accession"], "context": r["context_id"], "start": r["start"], "end": r["end"],
-               "instant": r["instant"], "dims": r["dims"], "value": r["value"]}
-              for f_ in case["filings"] for r in per_filing.get(f"{ticker}|{f_['accession']}", [])
-              if r["role"] == "Q-8"]
+        m6 = sorted(({"accession": r["accession"], "context": r["context_id"], "start": r["start"], "end": r["end"],
+                      "instant": r["instant"], "dims": r["dims"], "value": r["value"], "decimals": r["decimals"]}
+                     for f_ in case["filings"] for r in per_filing.get(f"{ticker}|{f_['accession']}", [])
+                     if r["role"] == "Q-8"), key=lambda x: (x["accession"], x["context"] or ""))
         m7: dict[str, Any] = {}
         for cname, cut in cutoffs.items():
             changes, counts = [], []
@@ -957,11 +1043,12 @@ def analyze() -> None:
                     continue
                 for r in per_filing.get(f"{ticker}|{f_['accession']}", []):
                     if r["role"] == "Q-9" and r["start"] and r["start"] > e and r["end"] and r["end"] <= cut.date().isoformat():
-                        changes.append({k: r[k] for k in ("accession", "element", "start", "end", "dims", "value", "decimals")})
+                        changes.append({k: r[k] for k in ("accession", "element", "context_id", "start", "end", "dims", "value", "decimals")})
                     if r["element"] in ("us-gaap:CommonStockSharesOutstanding", "dei:EntityCommonStockSharesOutstanding") \
                             and r["instant"] and r["instant"] > e:
-                        counts.append({k: r[k] for k in ("accession", "element", "instant", "dims", "value", "decimals")})
-            m7[cname] = {"tagged_changes": changes, "later_counts": counts,
+                        counts.append({k: r[k] for k in ("accession", "element", "context_id", "instant", "dims", "value", "decimals")})
+            m7[cname] = {"tagged_changes": sorted(changes, key=lambda x: tuple(str(v) for v in x.values())),
+                         "later_counts": sorted(counts, key=lambda x: tuple(str(v) for v in x.values())),
                          "statement": None if (changes or counts) else
                          "none found in the named sources (tagged elements in the collected filings)"}
         s_e = f("Q-4")["value"] if f("Q-4") else None
@@ -970,46 +1057,63 @@ def analyze() -> None:
                           ("total", "M-3_total_proxy_error")):
             rel = rec[key]["relative_to_S_E"] if rec.get(key) else None
             m8[comp] = m8_grid(rel, s_e) if rel is not None else {"status": "not computable"}
+
+        def v1_out(v: dict) -> dict:
+            if not v.get("fact"):
+                return {"status": v["status"], "records": v.get("records", [])}
+            m = v["fact"]
+            return {"status": v["status"], "value": m["value"], "tokens": m["tokens"], "decimals": m["decimals"],
+                    "decimals_declared": m["decimals_declared"], "precision_status": m["precision_status"],
+                    "unit": m["unit"], "records": m["records"]}
+
         arm_a_out[ticker] = {"E": e, "averaging_start": start, "d1": case["d1"], "d2": case["d2"],
                              "original": case["original"], "original_visible_at_d2": case["original_visible_at_d2"],
-                             "V1": {k: ({"status": v["status"], "value": v["fact"]["value"], "decimals": v["fact"]["decimals"],
-                                         "context": v["fact"]["context_id"], "unit": v["fact"]["unit"]} if v.get("fact")
-                                        else {"status": v["status"]}) for k, v in v1.items()},
+                             "V1": {k: v1_out(v) for k, v in v1.items()},
                              "V2": v2, "V3": "not computed",
-                             "M-1..M-3": rec, "M-4": "half-unit intervals inside M-1..M-3 (half_width)",
+                             "M-1..M-3": rec, "M-4": "half-unit intervals inside M-1..M-3 (half_width, precision_note)",
                              "M-5": m5, "M-6": m6, "M-7": m7, "M-8": m8}
         for label in ("Q-1", "Q-2", "Q-4", "Q-6 numerator", "Q-6 EPS", "Q-7"):
             st = v1[label]["status"]
+            ps = v1[label]["fact"]["precision_status"] if v1[label].get("fact") else None
             for cname in ("d1", "d2"):
-                conflict = v2.get(cname, {}).get(label, {}).get("conflict") if label in ("Q-1", "Q-2", "Q-4") else None
+                v2l = v2.get(cname, {}).get(label) if label in ("Q-1", "Q-2", "Q-4") else None
                 availability.append({"arm": "A", "case": ticker, "cutoff": cname, "quantity": label,
-                                     "V1_status": st, "V2_conflict": conflict})
+                                     "V1_status": st, "V1_precision_status": ps,
+                                     "V2_conflict": v2l["conflict"] if v2l else None,
+                                     "V2_within_filing_disagreement": bool(v2l["within_filing_disagreement"]) if v2l else None,
+                                     "V2_records": len(v2l["records"]) if v2l else None})
         case_rows.append({"case": ticker, "status": "selected", "E": e, "averaging_start": start,
                           "original": case["original"], "d1": case["d1"], "d2": case["d2"],
                           "filings_in_scope": len(case["filings"]), "listed_8k": len(case["listed_8k"])})
         review.append({"arm": "A", "case": ticker, "item": "EPS and equity notes of the original 10-K",
-                       "purpose": "explain M-1/M-2 components (Stage 2; not classified)"})
+                       "purpose": "explain M-1/M-2 components (Stage 2; not classified)", "origin": "preregistered"})
         review.append({"arm": "A", "case": ticker, "item": "untagged repurchase/issuance disclosures in (E, d2]",
-                       "purpose": "M-7 text findings (Stage 2; not classified)"})
+                       "purpose": "M-7 text findings (Stage 2; not classified)", "origin": "preregistered"})
         for k8 in case["listed_8k"]:
             review.append({"arm": "A", "case": ticker, "item": f"8-K {k8['accessionNumber']} ({k8['filingDate']}, items {k8.get('items')})",
-                           "purpose": "possible share or financing event in (E, d2] (Stage 2; not classified)"})
+                           "purpose": "possible share or financing event in (E, d2] (Stage 2; not classified)",
+                           "origin": "preregistered"})
         if m6:
-            review.append({"arm": "A", "case": ticker, "item": "tagged split-ratio facts", "purpose": "M-6 basis (Stage 2)"})
-        # Deviation 2: mechanical triggers for listing (never classification).
-        totals = {k: m for k, m in mags.items() if not k.startswith("Q-3")}   # increments are components, not totals
+            review.append({"arm": "A", "case": ticker, "item": "tagged split-ratio facts", "purpose": "M-6 basis (Stage 2)",
+                           "origin": "preregistered"})
+        # Post-result triggers (deviation 2, revised by deviation 4): listing only, never classification.
+        totals = {k: m for k, m in mags.items() if not k.startswith("Q-3")}
         if len({m for m in totals.values() if m is not None}) > 1:
             review.append({"arm": "A", "case": ticker, "item": f"share totals differ in order of magnitude: {totals}",
-                           "purpose": "scale or tagging interpretation (Stage 2; not classified)"})
-        tvd = rec.get("M-2_tagged_vs_derived", {})
-        if tvd.get("derived_minus_tagged_sum") not in (None, "0", "0.0") and Decimal(tvd["derived_minus_tagged_sum"]) != 0:
-            review.append({"arm": "A", "case": ticker,
-                           "item": f"tagged dilutive increment differs from diluted minus basic by {tvd['derived_minus_tagged_sum']}",
-                           "purpose": "tagging or definition interpretation (Stage 2; not classified)"})
+                           "purpose": "scale or tagging interpretation (Stage 2; not classified)",
+                           "origin": "post-result trigger (deviation 2)"})
+        for label, cmp_ in rec["M-2_tagged_concepts"]["per_concept"].items():
+            d = cmp_["derived_minus_tagged"]
+            if d is not None and Decimal(d) != 0:
+                review.append({"arm": "A", "case": ticker,
+                               "item": f"{label} differs from diluted minus basic by {d}",
+                               "purpose": "tagging or definition interpretation (Stage 2; not classified)",
+                               "origin": "post-result trigger (deviation 2, per concept under deviation 4)"})
         for label, v in v1.items():
             if v.get("status") == "DIMENSIONAL_ONLY":
                 review.append({"arm": "A", "case": ticker, "item": f"{label} available only as dimensional facts",
-                               "purpose": "dimension meaning (class or equity component) (Stage 2; not classified)"})
+                               "purpose": "dimension meaning (class or equity component) (Stage 2; not classified)",
+                               "origin": "post-result trigger (deviation 2)"})
 
     arm_b_out: dict[str, Any] = {}
     for gid, grp in plan["arm_b"].items():
@@ -1018,79 +1122,93 @@ def analyze() -> None:
         orig_val = None
         for k, f_ in enumerate(grp["filings"]):
             cut = dt.datetime.fromisoformat(f_["bound"])
-            vis = claims(gid, grp["filings"], cut, g["element"], start=g["start"], end=g["end"], unit="shares")
+            vis = enumerate_visible(per_filing, gid, grp["filings"], cut, g["element"], start=g["start"], end=g["end"],
+                                    unit="shares")
             rows = per_filing.get(f"{gid}|{f_['accession']}", [])
-            own, why = pick(rows, g["element"], start=g["start"], end=g["end"], unit="shares")
+            own, why = measure(rows, g["element"], start=g["start"], end=g["end"], unit="shares")
             if k == 0 and own is not None:
                 orig_val = to_decimal(own["value"])
-            q2, _ = pick(rows, ELEMENTS["Q-2"][0], start=g["start"], end=g["end"], unit="shares")
-            q4, _ = pick(rows, "us-gaap:CommonStockSharesOutstanding", instant=g["end"], unit="shares")
-            num, _ = pick(rows, "us-gaap:NetIncomeLossAvailableToCommonStockholdersDiluted", start=g["start"], end=g["end"], unit="USD")
-            eps, _ = pick(rows, "us-gaap:EarningsPerShareDiluted", start=g["start"], end=g["end"], unit="USD/shares")
+            q2, _ = measure(rows, ELEMENTS["Q-2"][0], start=g["start"], end=g["end"], unit="shares")
+            q4, _ = measure(rows, "us-gaap:CommonStockSharesOutstanding", instant=g["end"], unit="shares")
+            num, _ = measure(rows, "us-gaap:NetIncomeLossAvailableToCommonStockholdersDiluted", start=g["start"], end=g["end"], unit="USD")
+            eps, _ = measure(rows, "us-gaap:EarningsPerShareDiluted", start=g["start"], end=g["end"], unit="USD/shares")
             views.append({
                 "view_at": f_["bound"], "accession": f_["accession"], "form": f_["form"],
-                "own_claim": {"status": why, "value": own["value"] if own else None, "decimals": own["decimals"] if own else None},
+                "own_claim": ({"status": why, "value": own["value"], "tokens": own["tokens"], "decimals": own["decimals"],
+                               "decimals_declared": own["decimals_declared"], "precision_status": own["precision_status"],
+                               "records": own["records"]} if own else
+                              {"status": why, "records": _sorted_records(enumerate_claims(rows, g["element"], start=g["start"],
+                                                                                          end=g["end"], unit="shares"))}),
                 "ratio_to_original": (str(to_decimal(own["value"]) / orig_val) if own is not None and orig_val else None),
                 "visible_claims": vis,
                 "per_filing_reconciliation": reconcile(own, q2, q4),
                 "eps_interval": eps_interval(num, eps),
-                "split_ratio_facts": [r["value"] for r in rows if r["role"] == "Q-8"],
+                "split_ratio_facts": sorted(r["value"] for r in rows if r["role"] == "Q-8"),
             })
         arm_b_out[gid] = {"element": g["element"], "period": [g["start"], g["end"]], "views": views,
                           "listed_8k": grp["listed_8k"], "V3": "not computed"}
         review.append({"arm": "B", "case": gid, "item": "cause of the flagged difference across filings",
-                       "purpose": "hypotheses only (Stage 2; not classified)"})
-        for v in views:   # deviation 2: tagged split-ratio facts listed for review, never treated as a cause
+                       "purpose": "hypotheses only (Stage 2; not classified)", "origin": "preregistered"})
+        for v in views:
             if v["split_ratio_facts"]:
                 review.append({"arm": "B", "case": gid, "item": f"tagged split-ratio fact(s) {v['split_ratio_facts']} in {v['accession']}",
-                               "purpose": "meaning and dates of the tagged ratio (Stage 2; not classified)"})
+                               "purpose": "meaning and dates of the tagged ratio (Stage 2; not classified)",
+                               "origin": "post-result trigger (deviation 2)"})
         for k8 in grp["listed_8k"]:
             review.append({"arm": "B", "case": gid, "item": f"8-K {k8['accessionNumber']} ({k8['filingDate']}, items {k8.get('items')})",
-                           "purpose": "possible split announcement (Stage 2; not classified)"})
+                           "purpose": "possible split announcement (Stage 2; not classified)", "origin": "preregistered"})
 
-    for lim in limitations:
-        if lim.get("limitation") in ("DIMENSIONAL_ONLY", "AMBIGUOUS_CONTEXT"):
-            review.append({"arm": "A/B", "case": lim["case"], "item": f"{lim['limitation']}: {lim['detail']}",
-                           "purpose": "class or context interpretation (Stage 2; not classified)"})
+    for l_ in limitations:
+        if l_.get("limitation") in ("DIMENSIONAL_ONLY", "AMBIGUOUS_CONTEXT", "DIFFERING_PRECISION_DECLARATIONS"):
+            review.append({"arm": "A/B", "case": l_["case"], "item": f"{l_['limitation']}: {l_['detail']}",
+                           "purpose": "class, context or precision interpretation (Stage 2; not classified)",
+                           "origin": "extraction limitation"})
 
     fact_fields = ["case", "accession", "form", "filingDate", "acceptanceDateTime", "bound", "element", "role",
                    "context_id", "entity", "entity_level", "start", "end", "instant", "dims", "unit", "decimals",
                    "precision", "nil", "value"]
-    with open(HERE / "facts.csv", "w", newline="") as fh:
+    with open(out / "facts.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fact_fields, lineterminator="\n")
         w.writeheader()
         for r in sorted(all_facts, key=lambda r: (r["case"], r["accession"], r["element"], r["context_id"] or "")):
             w.writerow({k: r.get(k) for k in fact_fields})
-    with open(HERE / "arm_a_cases.csv", "w", newline="") as fh:
+    with open(out / "arm_a_cases.csv", "w", newline="") as fh:
         fields = ["case", "status", "E", "averaging_start", "original", "d1", "d2", "filings_in_scope", "listed_8k"]
         w = csv.DictWriter(fh, fieldnames=fields, lineterminator="\n")
         w.writeheader()
         for r in case_rows:
             w.writerow({k: r.get(k) for k in fields})
-    (HERE / "arm_a_measurements.json").write_text(json.dumps(arm_a_out, indent=2, sort_keys=True, default=str) + "\n")
-    (HERE / "arm_b_measurements.json").write_text(json.dumps(arm_b_out, indent=2, sort_keys=True, default=str) + "\n")
-    with open(HERE / "availability.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["arm", "case", "cutoff", "quantity", "V1_status", "V2_conflict"], lineterminator="\n")
+    (out / "arm_a_measurements.json").write_text(json.dumps(arm_a_out, indent=2, sort_keys=True, default=str) + "\n")
+    (out / "arm_b_measurements.json").write_text(json.dumps(arm_b_out, indent=2, sort_keys=True, default=str) + "\n")
+    with open(out / "availability.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["arm", "case", "cutoff", "quantity", "V1_status", "V1_precision_status",
+                                           "V2_conflict", "V2_within_filing_disagreement", "V2_records"],
+                           lineterminator="\n")
         w.writeheader()
         w.writerows(availability)
-    with open(HERE / "semantic_review_items.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=["arm", "case", "item", "purpose"], lineterminator="\n")
+    with open(out / "semantic_review_items.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["arm", "case", "item", "purpose", "origin"], lineterminator="\n")
         w.writeheader()
         w.writerows(review)
-    with open(HERE / "limitation_log.csv", "w", newline="") as fh:
+    with open(out / "limitation_log.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["stage", "case", "accession", "limitation", "detail"], lineterminator="\n")
         w.writeheader()
-        for lim in limitations:
-            w.writerow({k: lim.get(k) for k in ("stage", "case", "accession", "limitation", "detail")})
-    usage = json.loads((HERE / "resource_usage.json").read_text())
-    usage["analysis_finished_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
-    (HERE / "resource_usage.json").write_text(json.dumps(usage, indent=2) + "\n")
+        for l_ in limitations:
+            w.writerow({k: l_.get(k) for k in ("stage", "case", "accession", "limitation", "detail")})
+    run = {"analysis": "corrected (deviation 4)", "started_at": started.isoformat(),
+           "finished_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+           "study_py_sha256": sha256_file(Path(__file__)), "inputs": "hash-verified local raw files only; no network",
+           "raw_files_verified": len(by_sha)}
+    (out / "analysis_run.json").write_text(json.dumps(run, indent=2) + "\n")
     print(f"facts={len(all_facts)} arm_a={len(arm_a_out)} arm_b={len(arm_b_out)} "
-          f"limitations={len(limitations)} review_items={len(review)}")
+          f"limitations={len(limitations)} review_items={len(review)} -> {out}")
 
 
 if __name__ == "__main__":
     commands = {"freeze": freeze, "fetch": fetch, "analyze": analyze}
-    if len(sys.argv) != 2 or sys.argv[1] not in commands:
-        sys.exit(f"usage: study.py {{{'|'.join(commands)}}}")
-    commands[sys.argv[1]]()
+    if len(sys.argv) < 2 or sys.argv[1] not in commands:
+        sys.exit(f"usage: study.py {{{'|'.join(commands)}}} [output directory for analyze]")
+    if sys.argv[1] == "analyze":
+        analyze(sys.argv[2] if len(sys.argv) > 2 else "corrected")
+    else:
+        commands[sys.argv[1]]()

@@ -1,0 +1,8 @@
+{
+  "analysis": "corrected (deviation 4)",
+  "started_at": "2026-10-23T01:37:19.779872+00:00",
+  "finished_at": "2026-10-23T01:37:21.520183+00:00",
+  "study_py_sha256": "82628fbb789b107087f71714fabcd0c3a3820e8a2d761879ac46e236fd9214a6",
+  "inputs": "hash-verified local raw files only; no network",
+  "raw_files_verified": 78
+}
