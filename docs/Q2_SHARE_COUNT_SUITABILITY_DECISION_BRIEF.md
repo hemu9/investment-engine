@@ -16,7 +16,7 @@
   - any new standalone refusal, continuation or precedence rule;
   - D-2, D-3, D-4, D-5, D-7 and D-8.
 - **Q2 remains unresolved.** No `SUITABLE` determination and no production behaviour is authorized, and the approved comparison requirements (IS-11 to IS-13) are unchanged.
-- **The evidence study in §9** is a proposed design only. It has not been run and is not authorized.
+- **The evidence study in §9** (design Revision 4) is a proposed design only. It has not been run and is not authorized; its staged execution needs X-1 to X-6 (§9.9).
 
 **Status at proposal (Revision 2, preserved):** **PROPOSED — UNAPPROVED.** This is a read-only decision brief, written 2026-10-22 UTC.
 - **Baseline:** `master` at `3fc77d43ad8ddf1674e0d28e327c3b6a52141371`. Every line reference below is to that commit.
@@ -26,7 +26,8 @@
 - **Revision history:**
   - **Revision 1** (`c251b67`, draft PR #41) is preserved in git. It replaced a first version given only in conversation; §0 lists those corrections.
   - **Revision 2** (`b67cb0a`) makes the contract corrections listed in §0.1. It changes no authority and approves nothing.
-  - **Revision 3** (this text) appends the owner's bounded decision (§8) and a proposed evidence-study design (§9, Appendix B). It leaves §0 to §7 and Appendix A as they were proposed.
+  - **Revision 3** (`88c9d0a`) appends the owner's bounded decision (§8) and a proposed evidence-study design (§9, Appendix B). It leaves §0 to §7 and Appendix A as they were proposed.
+  - **Revision 4** (this text) corrects the study design in §9 and Appendix B. It adds a separate retrospective arm, exact temporal and claim-view rules, the withdrawal of a stale annual-period claim, bounds on M-8, and staged execution. §0 to §8 are unchanged.
 - **Primary-source disclosure:** FASB ASC text could not be read (HTTP 403 in an earlier session). No statement here relies on ASC 260 or ASC 718.
 - **Arithmetic:** every number is synthetic and reproduced by the script in Appendix A.
 
@@ -606,131 +607,261 @@ This was recorded against the brief at `b67cb0a1159aa8c0f2afcd31ae3ab57e400a687f
 
 **Purpose:** gather the smallest body of evidence that can inform the remaining decisions. It does not authorize S0d or any other stage. No source is fetched, no model is invoked and no record is created by this document.
 
+**This is Revision 4 of the design.** It corrects the Revision 3 design, which is preserved in git at `88c9d0a`. §8 is unchanged.
+
 ### 9.1 What can be measured, and what needs a policy judgment regardless
 
 **Measurable for the chosen cases** (descriptive only):
 1. The sizes of timing drift and historical dilution, and whether they offset.
 2. Whether a reference count S_E, basic weighted shares, the dilutive increment, the EPS numerator and EPS exist in the filings, and at what reported precision (XBRL `decimals`).
 3. Scale anomalies among those quantities.
-4. Split and stock-dividend events affecting the counts or the price basis, with their effective, announcement and acceptance dates.
-5. Share and financing changes in (E, d] that were documented in sources public by d.
-6. Mechanically, the effect of each component on the implied margin and on implied price per share (§9.4, M-8).
+4. Split and stock-dividend evidence, with effective, announcement and availability dates.
+5. Share and financing changes documented in sources visible by each cutoff.
+6. Mechanically, the effect of a denominator-only perturbation on the implied margin (M-8, under the conditions stated there).
 
 **These need an owner judgment, whatever the data show:**
 - an acceptable accuracy error (D-2);
 - the standalone consumer policy (D-3);
 - the criterion for a known change (D-4);
-- the acceptance of a scale check (D-5). The measured precision can inform it, not decide it;
+- the acceptance of a scale check (D-5);
 - multiclass treatment (D-7);
 - the evidentiary standard for absence (D-8);
 - whether a structural mismatch is material;
 - any U6, P2 or IS-13 amendment.
 
-### 9.2 Required quantities, sources, dates, precision and provenance
+### 9.2 Two arms
 
-**For each case** (an issuer, and a fiscal year ending at E), every quantity is recorded with:
-- **Provenance:** the accession, the acceptance time, the element and namespace, the context id and period, the unit, any dimensions, and `decimals`.
-- **Visibility:** `publicly_available_at` uses the S0B3 conservative bound (S0B3 §2), and the collection time is recorded as the recording time.
-- **Claims:** every claim stays independent. Differing values are recorded side by side, never resolved.
+**Arm A, census:** 13 cases measured at two preregistered historical cutoffs (§9.4).
 
-**The quantities:**
-1. **Q-1 Proxy.** The diluted weighted average (`us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding`) for the annual period ending at E, from the original 10-K instance document. Later filings' values for the same period are recorded separately.
-2. **Q-2 Basic weighted average.** `us-gaap:WeightedAverageNumberOfSharesOutstandingBasic`, same period and filing.
-3. **Q-3 Dilutive increment.** Any tagged increment elements, plus diluted minus basic, labelled as derived. Differences between the two are recorded.
-4. **Q-4 Reference count S_E.** `us-gaap:CommonStockSharesOutstanding` at the instant E, from the balance sheet or equity statement.
-   - Where they are tagged, `CommonStockSharesIssued` and `TreasuryStockShares` at E are recorded too, as a same-filing reconciliation. They share their origin with Q-4, which is noted.
-   - Dimensioned (class) facts are recorded separately and never summed without a class record.
-5. **Q-5 Cover-page count.** `dei:EntityCommonStockSharesOutstanding`, with its own date. It is used **only** as evidence of the level after E, never as S_E.
-6. **Q-6 EPS inputs.** The diluted EPS numerator (for example `NetIncomeLossAvailableToCommonStockholdersDiluted`) and `EarningsPerShareDiluted`, with `decimals`, for the scale bounds in §4.4.
-7. **Q-7 Anti-dilutive exclusions.** `AntidilutiveSecuritiesExcludedFromComputationOfEarningsPerShareAmount`, where tagged.
-8. **Q-8 Split and stock-dividend evidence.** Ratio facts (for example `StockholdersEquityNoteStockSplitConversionRatio1`), the relevant notes, and 8-K announcements, each with its effective, announcement and acceptance dates.
-9. **Q-9 Changes in (E, d].** Repurchase tables in 10-Q Part II Item 2, equity statements, subsequent-events notes and cover-page counts, each from a source public by d.
+**Arm B, retrospective:** the two previously flagged groups, examined across the original filing and the later filings that reported them.
+- **Why a separate arm.** Their signals come from later comparative filings, well beyond E + 180 days, so the census window cannot examine them.
+- **Kept apart.** Arm B is never pooled with Arm A.
 
-**The dates.** E is the fiscal year-end. d is fixed in advance for every case as **two** evaluation points, with research as of T = d at each:
-- d₁, the acceptance date of the original 10-K;
-- d₂ = E + 180 days.
-
-**Precision.** XBRL instance documents carry `decimals`; the companyconcept API does not (S0 §1.1). Precision is therefore taken from the instance documents. Where `decimals` is absent, the precision is recorded as unknown, never assumed.
-
-### 9.3 Fixed case selection
-
-**DEVELOPMENT exposure.** All cases come from the frozen 13-issuer DEVELOPMENT set already used in the S0B3 measurement (S0B3 §1): AAPL, AMGN, DOW, HD, HON, JNJ, JPM, MCD, MRK, SMG, TRV, UNH and WMT.
+**DEVELOPMENT exposure.**
+- All cases come from the frozen 13-issuer DEVELOPMENT set already used in S0B3 (S0B3 §1): AAPL, AMGN, DOW, HD, HON, JNJ, JPM, MCD, MRK, SMG, TRV, UNH and WMT.
 - These issuers have prior exposure: Corpus V2 preregistration, S0B3, N2 and the economic-change pilot.
-- The study is descriptive and cannot serve as VALIDATION evidence.
-- No VALIDATION or reserve issuer is used (the S0B3 partition checks apply).
+- The study is descriptive and cannot serve as VALIDATION evidence. No VALIDATION or reserve issuer is used.
 
-**The census: 13 cases.** For each issuer, the latest fiscal year whose original 10-K was public by the fixed cutoff T₀ = 2026-10-01T00:00:00Z, the same cutoff as S0B3.
+**Case rules:**
+- **Arm A** has one case per issuer: the latest fiscal year whose original annual report (10-K) has a conservative availability bound at or before T₀ = 2026-10-01T00:00:00Z, the S0B3 cutoff.
+- **Arm B** has exactly the two groups named in §9.3.
+- No case is added, dropped or replaced after any evidence is seen.
+- The categories (stability, timing change, historical dilution, split, missing evidence) are **reported outcomes, not selection criteria**. A category that does not occur is reported as absent.
+- **Cases with missing evidence are kept and counted.** No present-day example is presumed.
 
-**Pre-declared flagged cases: 2.** These are the annual issuer-periods that S0B3 §11.5 flagged as possible retroactive share-count changes:
-- WMT, fiscal year to 2022-01-31;
-- MCD, FY2021.
+  *Correction:* Revision 3 cited AAPL, HD and JNJ as issuers whose 52/53-week years production cannot anchor. That recognition blocker was resolved by stage 2 of the annual-period RFC (PR #29, merged 2026-10-12; [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) §10.7), which accepts 363- and 370-day annual periods. The statement is withdrawn. 370-day bases remain refused for valuation by design, which is a separate matter.
 
-They are analysed **separately** from the census, because they were chosen on prior signals. HON Q2 2025 is excluded in advance because it is a quarterly period, which belongs to Q3/TTM.
+### 9.3 Arm B: the flagged groups
 
-**Rules:**
-- No case is added, dropped or replaced after any new evidence is seen.
-- The categories (stability, timing change, historical dilution, split, missing evidence) are **reported outcomes, not selection criteria**. A category that does not occur is reported as absent, not filled in with extra cases.
-- Cases with missing evidence are kept and counted. Examples are AAPL, HD and JNJ, whose 52/53-week years production cannot anchor.
+**The groups.** Each is identified in the committed S0B3 extract (`diagnostics/s0b3_restatement_incidence/in_scope_facts.csv`; S0B3 §11.5):
 
-### 9.4 Measurements fixed before any new results are seen
+| Group | Accession (form, filing date) | Reported value |
+|---|---|---|
+| WMT `WeightedAverageNumberOfDilutedSharesOutstanding`, 2021-02-01..2022-01-31, unit shares | `0000104169-22-000012` (10-K, 2022-03-18) — original | 2,805,000,000 |
+| | `0000104169-23-000020` (10-K, 2023-03-17) | 2,805,000,000 |
+| | `0000104169-24-000056` (10-K, 2024-03-15) | 8,415,000,000 |
+| MCD `WeightedAverageNumberOfDilutedSharesOutstanding`, 2021-01-01..2021-12-31, unit shares | `0000063908-22-000011` (10-K, 2022-02-24) — original | 751,800,000 |
+| | `0000063908-23-000012` (10-K, 2023-02-24) | 751,800,000 |
+| | `0000063908-24-000072` (10-K, 2024-02-22) | 751.8 |
 
-Each case is measured at E, and at d₁ and d₂ where relevant.
+**How the signals are described:**
+- **WMT:** a later comparative value exactly three times the original. A retroactive share-count adjustment, such as a split, is a **hypothesis**, not a finding.
+- **MCD:** a **previously flagged scale discrepancy** (×10⁻⁶) in a later filing's tagging. It is not described as an economic share change. Its cause is unestablished.
 
-- **M-1 Timing drift:** basic weighted average − S_E, in shares and relative to S_E.
+**What would be collected:**
+- the XBRL instance of each listed accession;
+- for WMT, the 8-K filings and equity notes between the original's availability and the last listed accession, where they bear on a possible split;
+- any further filing found to report the same group, logged in the discovery log (§9.7), included only if its bound is at or before T_B, and never changing the group.
+
+**Cutoff and views.**
+- **Cutoff:** T_B = 2026-10-01T00:00:00Z. Nothing visible only after T_B is used.
+- **One view per listed accession.** View k contains only claims whose availability bound is at or before that accession's bound. Each view is a research-as-of result at that instant.
+- **No leakage backwards.** Later evidence never enters an earlier view.
+
+### 9.4 Temporal rules
+
+**The availability bound B(accession)** follows the S0B3 rule (S0B3 §2): 23:59:59 at UTC−05:00 on the later of the EDGAR filing date and the fact's `filed` date. Examples: `2022-03-18T23:59:59-05:00` and `2022-02-24T23:59:59-05:00`.
+- **The acceptance instant is also recorded.** B is at or after the acceptance instant under every plausible reading: EDGAR's filing date is never before acceptance, and −05:00 is no earlier than US Eastern time.
+- **Production uses the acceptance instant itself** (`market_data.py:797-804`). The study's visibility is therefore never earlier than production's.
+- **At a cutoff of B or later,** both treat the filing as visible. In the interval between acceptance and B, production may see a filing that the study does not; that interval is recorded per accession.
+
+**Arm A cutoffs,** both timezone-aware instants:
+- **d₁ = B(original annual report)** for the case's fiscal year E.
+- **d₂ = 23:59:59-05:00 on the calendar date E + 180 days.**
+
+`RESEARCH_AS_OF` is evaluated at each.
+
+**If the original is not visible at a cutoff:** if B(original) is later than d₂, the result is recorded as "original not visible at d₂". Neither cutoff is moved after any evidence is seen. d₁ is defined by the filing's own bound, so the original is visible at d₁ by construction.
+
+**Replay.**
+- `OPERATIONAL_REPLAY_AS_OF` is not used for the study's measurements, because no study read depends on when this engine recorded anything.
+- The study records each item's collection time, so a later replay analysis is possible.
+- Replay respects system supersession (versions ranked by `recorded_at`).
+
+**Event time is not evidence time.** Effective and execution dates of events are recorded separately from availability (B) and collection time.
+
+### 9.5 Claim views (no hand-selected claim is presented as production's input)
+
+For every quantity and cutoff, three views are kept apart:
+
+- **V1, the original filing's claim.** The value reported in the case's original annual report, identified by accession.
+  - It is a measurement of that filing's claim.
+  - It is **not** production's resolved input, and it is never labelled as one.
+- **V2, all competing claims visible at the cutoff.** Every claim with B at or before the cutoff that reports the same element, period or instant, unit and dimensions, from any filing:
+  - amendments (10-K/A) appear as separate claims, and no supersession is asserted;
+  - later comparatives appear as separate claims at cutoffs on or after their B;
+  - differing values are a **conflict**, reported with every value and never resolved.
+
+  Measurements M-1 to M-3 are computed on V1. Where V2 holds several values, the range is reported beside V1, never a chosen value.
+- **V3, what production would resolve.** This is computed **only** by production's own code, in a read-only in-memory replica, as S0B3 did, and only if that is separately authorized (X-3).
+  - Production reads companyconcept facts and acceptance instants, not instance documents, so V3's inputs are mapped and any mapping gap is recorded.
+  - If V3 is not authorized or cannot be computed, it is reported as "not computed". It is never substituted with V1.
+
+### 9.6 Measurements fixed before any new results are seen
+
+**Arm A** is measured at d₁ and d₂. **Arm B** is measured in each view. The quantities are those listed in §9.10.
+
+- **M-1 Timing drift:** basic weighted average − S_E, in shares and relative to S_E (V1, with the V2 range).
 - **M-2 Historical dilution:** diluted − basic, and the tagged increment, with any difference between the two.
 - **M-3 Total proxy error:** diluted weighted average − S_E. Offsetting is recorded when |M-1| + |M-2| > |M-3|.
-- **M-4 Precision:** the half-unit interval implied by each fact's `decimals`, propagated to M-1 to M-3. A difference that lies within that interval is recorded as "within reported precision", not as zero.
-- **M-5 Scale:** the orders of magnitude of Q-1 to Q-6, and the asymmetric EPS-implied count interval of §4.4 where the numerator applies. These are reported, not judged.
-- **M-6 Split basis:** the events found, with their dates and factors; whether counts in the original and later filings differ by a recorded factor; and the basis of each count relative to d₁ and d₂.
-- **M-7 Changes through d:** the share or financing changes in (E, d] found in sources public by d, listed with each source. When none is found, the result is "none found in the named sources", never "none occurred".
-- **M-8 Valuation effect:** for each component, its relative size ε of S_E mapped through the zero-growth identity, Δm*/m* = ε·w.
-  - w is the market capitalization's share of EV, taken on the fixed grid {0.25, 0.50, 0.75, 1.00}.
-  - Implied price per share scales by 1/(1+ε).
-  - No market prices are collected. Appendix B verifies the identity against the engine formula.
-- **M-9 Evidence availability:** for every quantity, whether it was available, missing or conflicting under research as of d₁ and d₂. The recording times are kept for any later replay.
+- **M-4 Precision:** the half-unit interval implied by each fact's `decimals`, propagated to M-1 to M-3.
+  - A difference within that interval is recorded as "within reported precision", not as zero.
+  - Missing `decimals` is recorded as unknown precision.
+- **M-5 Scale:** the orders of magnitude of the quantities, and the asymmetric EPS-implied interval of §4.4 where its conditions hold. These are reported, not judged.
+- **M-6 Split basis:** split evidence, with dates and factors as reported, and whether counts across views differ by a reported factor.
+  - Deciding whether filing text describes a split is a **semantic classification** (Stage 2).
+- **M-7 Changes through the cutoff:**
+  - tagged share and financing quantities in sources visible at the cutoff (Stage 1);
+  - text-based findings (Stage 2).
+
+  When none is found, the result is "none found in the named sources", never "none occurred".
+- **M-8 Denominator-only sensitivity:** for each component's relative size ε of S_E, Δm*/m* = ε·w, where w = P·S_E/EV.
+  - **Valid only** for a perturbation of the denominator alone, with the price P, net debt ND, base revenue, rate and growth inputs held fixed, in the zero-growth configuration.
+  - **Not** the complete effect of an intervening buyback, issuance or financing transaction, which also changes ND and possibly P (§A.3, Examples 7–8).
+  - w comes from a fixed illustrative grid {0.25, 0.50, 0.75, 1.00, 1.25, 2.00}. Values above 1 are net-cash cases with positive EV.
+  - **Inapplicable** when EV ≤ 0, S_E ≤ 0 or S_E·(1+ε) ≤ 0.
+  - Component effects (drift, dilution) are reported **separately**, as well as combined. Combining them is additive only within this linear identity.
+  - No per-share price transformation and no observed prices are used.
+- **M-9 Evidence availability:** for every quantity, under each cutoff or view, whether it is available, missing, conflicting, or subject to an extraction limitation (§9.7).
 
 **No thresholds.** No tolerance, pass rate or coverage target is defined, and no result is classified as acceptable.
 
-### 9.5 What the study could and could not establish
+### 9.7 Staged execution
 
-**Could establish,** for these 15 cases only:
+**Stage 0: freeze, with no network access.**
+- **Commit a preregistration manifest** containing:
+  - this design;
+  - the case rules;
+  - T₀, T_B, and the d₁ and d₂ formulas;
+  - the element list (§9.10);
+  - the extraction rules;
+  - the limitation taxonomy;
+  - the output formats.
+- **Freeze from existing committed evidence:**
+  - the S0B3 extract's sha256;
+  - Arm B's six accessions, filing dates and bounds (§9.3);
+  - for Arm A cases whose latest annual period falls inside the extract's period window (ends 2021-01-01 to 2025-12-31), the **provisional** original accession and bound, to be confirmed against submissions metadata in Stage 1.
+- **Cases outside that window** (for example, a fiscal year ending in 2026) are identified in Stage 1 by the fixed case rule. Their identification is logged, and selection does not change.
+
+**Stage 1: mechanical collection and deterministic extraction, bounded.**
+- **Fetch** only what Stage 0 lists or the case rule identifies: submissions metadata, filing indexes and XBRL instances.
+- **Extract deterministically:** tagged facts by element, context (period or instant, dimensions), unit, `decimals` and scale.
+- **Compute mechanically:** M-1 to M-5, the tagged part of M-7, M-8 and M-9.
+- **Keep a discovery log** of every filing identifier found during collection: accession, form, filing date, acceptance time, bound, how it was found, and whether the rule puts it in scope. It is append-only. It never changes case selection.
+- **Extraction limitations are recorded, never guessed:**
+  - unsupported XBRL transformations (for example, inline-XBRL formats the parser does not handle);
+  - missing `decimals`;
+  - ambiguous contexts (more than one non-dimensional value for one element and period, or class-dimensioned values only);
+  - scale anomalies;
+  - an absent element;
+  - a failed fetch.
+- **V3** is computed only if authorized (X-3).
+
+**Explicit stop.** After Stage 1, execution **stops and reports**. Every item that needs semantic classification is listed and left unclassified. That includes:
+- whether filing text describes a split, stock dividend, repurchase or issuance;
+- equity roll-forward interpretation;
+- causes of differences;
+- the Arm B narratives.
+
+**Stage 2: semantic review,** which needs one of:
+- **(a) named human participants:** a reader and an independent second reviewer, each assigned by the owner with a time budget. The estimate is 10–15 reader-hours for 15 cases; no reader is assigned yet;
+- **(b) a separately approved model protocol,** with a budget, invocation limits and adjudication.
+
+**Claude is not silently substituted for either human role.** Outputs carry citations to filing locations, and causes stay hypotheses unless the cited text establishes them.
+
+**Stage 3: results document.** The owner reviews it. No decision follows from the results automatically.
+
+### 9.8 What the study could and could not establish
+
+**Could establish,** for these cases only:
 - the observed sizes, signs and offsetting of the components;
 - whether the required evidence exists, and with what reported precision;
 - concrete instances of basis inconsistency or scale anomaly;
-- the mechanical size of their valuation effect.
+- extraction limitations;
+- the mechanical denominator-only sensitivity.
 
 **Could not establish:**
 - **an acceptable error tolerance:** observed differences do not determine one (D-2);
 - **population frequencies:** the cases are few, DEVELOPMENT-exposed and mostly large-cap;
 - **that a search was complete,** or that no event occurred (D-8);
-- **the causes of differences.** Explanations from reading filings remain sourced claims, not established findings;
+- **the causes of differences,** without Stage 2, and even then only as cited claims;
+- **the full valuation effect** of intervening transactions;
 - **suitability** for any real comparison or standalone result;
 - **VALIDATION** evidence of any kind.
 
-### 9.6 Authorizations needed before any execution
+### 9.9 Execution approval checklist (replaces E-1 to E-6)
 
-1. **E-1 Design freeze.** Approve this design and commit a preregistration manifest before any fetch. The manifest would fix the case list, T₀, d₁ and d₂, the elements, the measurements and the output formats.
-2. **E-2 Source collection.** SEC EDGAR only:
-   - for each case: the original 10-K and any 10-K/A instance documents, 10-Q instance documents and documents within (E, E+180d], and 8-K filings in the averaging window and (E, d₂];
-   - filing indexes and acceptance times.
+- **X-1 Stage 0.** Approve this corrected design and commit the preregistration manifest.
+- **X-2 Stage 1 collection.** SEC EDGAR only: submissions metadata, filing indexes, and XBRL instances for the Stage-0 and rule-identified accessions (both arms).
+  - **Limits:** SEC fair-access rules with the production user agent; at most 5 requests per second; at most 600 requests and 2 GB; at most 4 hours wall-clock.
+  - **No** prices or other sources.
+- **X-3 Stage 1 tooling.**
+  - A read-only, standard-library diagnostic script under `diagnostics/`; the project declares no runtime dependencies, and any new one needs approval.
+  - Separately: whether to compute V3 with production code in a read-only in-memory replica.
+- **X-4 Storage.**
+  - Raw files go in a git-ignored directory with a sha256 manifest.
+  - Committing the derived extraction tables, the discovery log and the limitation log needs approval.
+  - No production records, observations or claims are created.
+- **X-5 Stage 2 participants.** Named human reader and reviewer, with hours, or a separately approved model protocol and budget.
+- **X-6 Stage 3.** The format of the results document, and the review.
+- **Stop rule.** If any limit is reached at any stage, stop and report. Never extend silently.
 
-   The proposed limits are SEC fair-access rules with the production user agent; at most 5 requests per second; **at most 600 requests and 2 GB in total**; and no market prices or other sources.
-3. **E-3 Manual work.** One human reader to read the equity, EPS and subsequent-events notes and the repurchase tables for 15 cases, at an estimated 10–15 hours. A second reader would check any classification. **No semantic model participants**, unless they are separately authorized.
-4. **E-4 Storage.**
-   - Raw files go in a git-ignored directory under `diagnostics/`, with a sha256 manifest.
-   - Committing derived tables (CSV or JSON) and a results document needs approval.
-   - No production repository records, observations or claims are created.
-5. **E-5 Tooling.** A read-only diagnostic script under `diagnostics/`, using the standard library only; the project declares no runtime dependencies. Any new dependency needs approval. It would not change production code.
-6. **E-6 Resource limits.** A maximum elapsed time for collection and analysis, and a stop rule: if any limit is reached, stop and report; never extend silently.
+### 9.10 Required quantities, sources, precision and provenance
 
-## Appendix B: Verifying the M-8 identity
+**For each case and each Arm B group,** every quantity is recorded with:
+- **Provenance:** the accession, form, filing date, acceptance instant, bound B, element and namespace, context id, period or instant, unit, any dimensions, `decimals` and any scale attribute.
+- **Collection time.**
 
-The zero-growth identity behind M-8 is checked against the engine formula (`reverse_dcf.py:503`). Everything is synthetic.
+Claims stay independent, and their views follow §9.5.
+
+**The quantities:**
+1. **Q-1 Proxy.** `us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding` for the annual period ending at E.
+2. **Q-2 Basic weighted average.** `us-gaap:WeightedAverageNumberOfSharesOutstandingBasic`, same period.
+3. **Q-3 Dilutive increment.** Any tagged increment elements, plus diluted minus basic, labelled as derived. Differences between the two are recorded.
+4. **Q-4 Reference count S_E.** `us-gaap:CommonStockSharesOutstanding` at the instant E.
+   - `CommonStockSharesIssued` and `TreasuryStockShares` at E are recorded where tagged, as a reconciliation from the same filing. They share their origin with Q-4, which is noted.
+   - Class-dimensioned facts are recorded separately and never summed without a class record.
+5. **Q-5 Cover-page count.** `dei:EntityCommonStockSharesOutstanding`, with its own date. It is used only as evidence of the level after E, never as S_E.
+6. **Q-6 EPS inputs.** The diluted EPS numerator (for example `NetIncomeLossAvailableToCommonStockholdersDiluted`) and `EarningsPerShareDiluted`, for §4.4.
+7. **Q-7 Anti-dilutive exclusions.** `AntidilutiveSecuritiesExcludedFromComputationOfEarningsPerShareAmount`, where tagged.
+8. **Q-8 Split evidence.** Tagged ratio facts (for example `StockholdersEquityNoteStockSplitConversionRatio1`). Text evidence is Stage 2.
+9. **Q-9 Changes after E.** Tagged repurchase, issuance and equity-statement quantities in sources visible at the cutoff. Text evidence (for example 10-Q Part II Item 2 tables, when they are not tagged) is Stage 2.
+
+**Precision.** XBRL instance documents carry `decimals`; the companyconcept API does not (S0 §1.1). Precision is taken from the instance documents. Where `decimals` is absent, the precision is recorded as unknown, never assumed.
+
+## Appendix B: Verifying M-8 (denominator-only sensitivity)
+
+**What is checked.** This verifies the M-8 identity against the engine formula (`reverse_dcf.py:503`), including:
+- net-cash cases with positive EV;
+- the cases where the relative calculation does not apply;
+- separate and combined component effects.
+
+It assumes a denominator-only perturbation, with P, ND, R_0, r and the growth inputs fixed. It is not the effect of an intervening transaction. Everything is synthetic.
 
 ```python
-# Study measurement M-8 (Appendix B): effect of a relative share-count error e on the implied margin.
-# Zero-growth engine identity: m* = r*(P*S + ND)/R0, so with S_proxy = S_E*(1 + e) and w = P*S_E/(P*S_E + ND):
-#   m*(proxy)/m*(S_E) - 1 = e*w ;  implied price per share at fixed m scales by 1/(1 + e).
+# Appendix B: M-8 check. A denominator-only perturbation of S_E by a relative error e, holding the price P,
+# net debt ND, base revenue R0, rate r and growth inputs fixed, in the zero-growth engine configuration.
+# Identity: m* = r*(P*S + ND)/R0, so m*(S_E*(1+e))/m*(S_E) - 1 = e*w, with w = P*S_E/EV and EV = P*S_E + ND.
 def px(R, g, m, r, gT, N, nd, sh):
     pv = f = 0.0
     for t in range(1, N + 1):
@@ -745,27 +876,47 @@ def m_star(P, S, ND):
         lo, hi = (mid, hi) if px(1000.0, 0, mid, 0.10, 0, 5, ND, S) < P else (lo, mid)
     return mid
 
+def relative_effect(P, S_E, ND, e):
+    """None where the relative calculation is inapplicable."""
+    EV = P * S_E + ND
+    if EV <= 0 or S_E <= 0 or S_E * (1 + e) <= 0:
+        return None
+    return e * (P * S_E / EV)
+
 P, S_E = 10.0, 100.0
-for w in (0.25, 0.50, 0.75, 1.00):
-    ND = P * S_E * (1 / w - 1)                      # net debt that gives market-cap share w of EV
+for w in (0.25, 0.50, 0.75, 1.00, 1.25, 2.00):     # w > 1: net cash (ND < 0) with positive EV
+    ND = P * S_E * (1 / w - 1)
     base = m_star(P, S_E, ND)
     cells = []
     for e in (-0.05, -0.01, 0.01, 0.05):
         rel = m_star(P, S_E * (1 + e), ND) / base - 1
-        assert abs(rel - e * w) < 1e-9                # engine solve agrees with the identity
+        assert abs(rel - relative_effect(P, S_E, ND, e)) < 1e-9   # engine solve agrees with the identity
         cells.append(f"{rel:+.4%}")
-    print(f"w={w:.2f}  e=-5%: {cells[0]}  e=-1%: {cells[1]}  e=+1%: {cells[2]}  e=+5%: {cells[3]}")
-for e in (-0.05, 0.05):
-    print(f"per-share value factor at e={e:+.0%}: {1 / (1 + e):.6f}")
+    print(f"w={w:.2f} ND={ND:+8.2f}  e=-5%: {cells[0]}  e=-1%: {cells[1]}  e=+1%: {cells[2]}  e=+5%: {cells[3]}")
+
+# Components reported separately and combined (drift -3%, historical dilution +2%; w = 0.5)
+ND = P * S_E * (1 / 0.5 - 1)
+drift, dil = -0.03, 0.02
+parts = [relative_effect(P, S_E, ND, x) for x in (drift, dil)]
+combined = relative_effect(P, S_E, ND, drift + dil)
+print(f"components: drift {parts[0]:+.4%}, dilution {parts[1]:+.4%}; combined {combined:+.4%}")
+
+# Inapplicable cases
+print("EV = 0:", relative_effect(P, S_E, -P * S_E, 0.01),
+      "| EV < 0:", relative_effect(P, S_E, -1.5 * P * S_E, 0.01),
+      "| S_E <= 0:", relative_effect(P, 0.0, 500.0, 0.01),
+      "| perturbed S <= 0:", relative_effect(P, S_E, 500.0, -1.0))
 ```
 
 **Expected output:**
 
 ```text
-w=0.25  e=-5%: -1.2500%  e=-1%: -0.2500%  e=+1%: +0.2500%  e=+5%: +1.2500%
-w=0.50  e=-5%: -2.5000%  e=-1%: -0.5000%  e=+1%: +0.5000%  e=+5%: +2.5000%
-w=0.75  e=-5%: -3.7500%  e=-1%: -0.7500%  e=+1%: +0.7500%  e=+5%: +3.7500%
-w=1.00  e=-5%: -5.0000%  e=-1%: -1.0000%  e=+1%: +1.0000%  e=+5%: +5.0000%
-per-share value factor at e=-5%: 1.052632
-per-share value factor at e=+5%: 0.952381
+w=0.25 ND=+3000.00  e=-5%: -1.2500%  e=-1%: -0.2500%  e=+1%: +0.2500%  e=+5%: +1.2500%
+w=0.50 ND=+1000.00  e=-5%: -2.5000%  e=-1%: -0.5000%  e=+1%: +0.5000%  e=+5%: +2.5000%
+w=0.75 ND= +333.33  e=-5%: -3.7500%  e=-1%: -0.7500%  e=+1%: +0.7500%  e=+5%: +3.7500%
+w=1.00 ND=   +0.00  e=-5%: -5.0000%  e=-1%: -1.0000%  e=+1%: +1.0000%  e=+5%: +5.0000%
+w=1.25 ND= -200.00  e=-5%: -6.2500%  e=-1%: -1.2500%  e=+1%: +1.2500%  e=+5%: +6.2500%
+w=2.00 ND= -500.00  e=-5%: -10.0000%  e=-1%: -2.0000%  e=+1%: +2.0000%  e=+5%: +10.0000%
+components: drift -1.5000%, dilution +1.0000%; combined -0.5000%
+EV = 0: None | EV < 0: None | S_E <= 0: None | perturbed S <= 0: None
 ```
