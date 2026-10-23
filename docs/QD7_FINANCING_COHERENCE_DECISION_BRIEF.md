@@ -1,27 +1,51 @@
 # QD-7 Decision Brief: Financing Coherence Between the Snapshot E and the Price Date d
 
-**Status: PROPOSED — read-only decision brief.** Written 2026-10-23 UTC. It approves nothing.
+**Status: PROPOSED — read-only decision brief. Revision 2,** 2026-10-23 UTC. It approves nothing.
+
+**Revision history:**
+- **Revision 1** (`618754a`, draft PR #45) is preserved in git.
+- **Revision 2** (this text) corrects it after the owner's review. The corrections are listed in §0.1.
+- **History kept in place:**
+  - Revision 1's examples and results are kept as identifiable history: §3 unchanged, the Revision 1 acceptance table in §7.2, and Appendix A.1 to A.4 with their output byte for byte.
+  - Where Revision 2 corrects a Revision 1 conclusion, the correction governs.
 
 **What it changes:** nothing. No authority document, code, schema, data, record or research artifact is edited, and every rule below is a proposal.
 
-**Base:** `origin/master` at `8597ec1028c4cddd4b38b75989fd05d256dfc46a`, as expected. There were no later commits at the time of writing.
+**Base:** `origin/master` at `8597ec1028c4cddd4b38b75989fd05d256dfc46a`.
 
-**Sources:** repository material and synthetic arithmetic only. No source or price was fetched, no research model was invoked, the study queue was not reopened, and no record was created.
+**Sources:** repository material and synthetic arithmetic only. No source or price was fetched, no research model was invoked, and no record was created.
 
 **Gates: all unchanged.** Outputs remain `SHADOW_ONLY`, TTM valuation stays disabled, `methodology_v2.5` is inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed. Q2 remains unresolved for standalone valuation and P2's per-share return.
 
 **How to read this brief.** Four kinds of statement are kept apart:
 - **Approved authority:** §1, quoted or cited.
 - **Proposed rules:** §5 to §8, marked *proposed*.
-- **Synthetic examples:** §3 and Appendix A, fully declared and invented.
-- **Observed research:** none is used. The completed Q2 study did not classify any financing event. Its 89 listed Arm A 8-K filings in (E, d₂] remain unreviewed review items (`STAGE1_REPORT.md` §6), so they support no statement about how often such events occur.
+- **Synthetic examples:** §3 and Appendix A, invented and fully declared.
+- **Observed research:** none is used. The completed Q2 study classified no financing event. Its 89 listed Arm A 8-K filings in (E, d₂] remain unreviewed (`STAGE1_REPORT.md` §6), and support no frequency statement.
+
+**What the arithmetic shows, and what it does not.** The embedded script reproduces its arithmetic, and its identities hold **by construction** under the declared assumptions. A reproducible identity is **not** independent validation of the assumed economics. That includes:
+- a market price that reflects the true state at d;
+- a declared cash-flow schedule;
+- a valuation-time convention.
+
+### 0.1 Revision 2 corrections
+
+| # | Revision 1 | Correction |
+|---|---|---|
+| R2-1 | The examples treated the forecast's present value as belonging to E, and drew general conclusions from that | **Valuation time is now examined first (§1.1).** Authority fixes year-end flow dating and discounting "to t = 0", but does not say which instant t = 0 is. That is an unresolved convention (VT-1 to VT-4), not one supplied implicitly |
+| R2-2 | "Operating cash is coherent with `ND_E`"; "a rolled bridge double counts"; "Option 3 is the only route to coherence and coverage" | **Qualified or withdrawn.** Each holds only under a particular valuation-time convention. A finite-time example with a dated schedule separates forecast realization, forecast surprise and passage of time (A.5). X5 stays as a controlled zero-time illustration (§2, §3) |
+| R2-3 | A.3 assumed equity accretes at the enterprise rate | **Superseded.** In A.5 the equity return is derived from the schedule and balance sheet, and differs from the enterprise rate (+3.6138% against +2.4114% for the quarter) |
+| R2-4 | BCa exempted a payable settled in (E, d], while BCc failed on the same payable's line extinguishment. The outcome depended on whether both legs were recorded | **BCc now concerns an unreconciled change in the net bridge** (`ND − A`), not every gross line change. A settlement is neutral only if every leg is established and the net change is zero, and the legs are evaluated together as one event (§5.2; A.6, S1–S7) |
+| R2-5 | A record carrying only `kind = BORROWING_RETAINED` passed when the absence standard was met | **Classification evidence is separated from the absence standard.** A known event's neutrality needs its own evidence. The absence standard covers only events not otherwise known. Established, contradicted and unestablished classifications are explicit, and missing details give a reason (§5.2; A.6, S8–S12, S22–S23) |
+| R2-6 | A refusal hid conflicting evidence about another event; every conflict was treated as relevant | **All reasons are preserved, and conflicts are scoped.** A conflict blocks only if it changes the event's classification for this window (§5.2; A.6, S13–S14) |
+| R2-7 | Categorical pricing statements ("an announced deal pending at d is priced at d"; "an event announced only after d cannot be in P_d") | **Withdrawn.** These are assumptions about market knowledge. BCb is now proposed as a conservative scope rule, not as a claim that every triggering event produced a pricing error. Announcement, closing, cancellation, payment and inclusion in the underwriting path are distinguished (§4, §5.2; A.6, S15–S21) |
 
 ## 0. The question
 
 **Under what proposed conditions should an implied-versus-underwritten comparison use `NET_DEBT` at E with an unadjusted market price at d?**
 
 **Scope:**
-- **In scope:** non-share financing and claims changes between E and d, meaning cash distributions, business combinations and disposals, borrowing and repayment, changes in claims outside `NET_DEBT`, and changes in cash eligibility or C6 adjustment lines.
+- **In scope:** non-share financing and claims changes between E and d, meaning distributions, business combinations and disposals, borrowing and repayment, claims outside `NET_DEBT`, and cash eligibility or C6 lines.
 - **Out of scope:**
   - **Share events.** Buybacks, issuance and split-type events, including mixed ones, are governed by the approved share rules (IS-13Ce and IS-13Cf, with the QD-10 limits) and are not redesigned here.
   - **TTM, the standalone reverse DCF and P2's per-share return.**
@@ -42,35 +66,48 @@
 | **QD-7** | Left unresolved. None of the options is selected: not the stated limitation, not a refusal rule, not a roll-forward | Share-denominator RFC §9.1 |
 | **Freshness** | `valuation_date_gap_days` records the snapshot's age at the price date. "No freshness threshold is applied; none is approved" | `reverse_dcf.py:139-141` |
 | **Point-in-time modes** | `RESEARCH_AS_OF` and `OPERATIONAL_REPLAY_AS_OF` are defined in [`data_model.md`](data_model.md) §2.1, and are not redefined here | `data_model.md` §2.1 |
+### 1.1 Valuation time: what authority specifies, and what it leaves open
+
+| Question | What approved authority says | Status |
+|---|---|---|
+| **Dates of forecast cash flows** | "All flows are for fiscal year t and fall at year end unless stated" (accounting RFC §3). The engine computes `F_t = R_0(1 + g)^t · m` for t = 1..N, discounted by `(1 + r)^t` (`reverse_dcf.py:503`) | **Specified:** year-end flows, indexed from the snapshot fiscal year |
+| **Valuation instant (t = 0)** | R-6: the terminal value is "discounted to t = 0". The engine's docstring speaks of "equity value at the valuation date", and `valuation_date_gap_days` records the snapshot's age "at the price date" (`reverse_dcf.py:131-141`) | **Unresolved (VT-1).** Neither text states whether t = 0 is E, d or another instant. Discounting an E-dated year-end schedule by t years treats t = 0 as E. Comparing the result with a price at d treats the value as belonging to d. No approved text reconciles the two |
+| **Cash flows realized between E and d** | Under the year-end convention, the model has no flow inside (E, d] unless d is a full year or more after E. Real cash accrues during the year | **Unresolved (VT-2).** No text says how cash realized in (E, d] relates to F_1: whether it is part of F_1, already in the bridge at d, or both |
+| **Discount instant of the terminal value** | "discounted to t = 0" | **Specified relative to VT-1,** and therefore unresolved with it (VT-3) |
+| **The rate for aligning E and d** | R-1: the discount rate is a labelled caller assumption (an enterprise-level rate under C2). No text defines a rate for moving a value between E and d | **Unresolved (VT-4).** The enterprise rate is not the equity return (A.5) |
+
+**Two candidate conventions.** They are described here, and neither is proposed:
+- **VT-A:** t = 0 is E. The schedule is dated from E, and a market value observed at d is moved back to E at a declared rate.
+- **VT-B:** t = 0 is d. The schedule is re-dated to d, so the flows already realized in (E, d] are removed from the forecast.
+
+The current engine discounts an E-dated schedule and divides by a price at d without moving either. That matches neither convention exactly, and is the existing, disclosed elapsed-time limitation (no freshness threshold is approved).
 
 ## 2. What goes wrong, and what does not
 
-**The error identity.** Write V for operating enterprise value, D for debt, C for eligible cash, `ND = D − C`, and A for the sum of signed C6 lines. If the price on date d reflects the true state at d, the comparison's market-implied enterprise value is:
+**The bridge identity.** Write V for operating enterprise value, D for debt, C for eligible cash, `ND = D − C`, and A for the sum of signed C6 lines. If the price on date d reflects the true state at d (a synthetic assumption):
 
 ```text
-EV_snap = P_d·S + ND_E − A_E
-        = V_d + (ND_E − ND_d) − (A_E − A_d)
+EV_snap = P_d·S + ND_E − A_E  =  V_d + (ND_E − ND_d) − (A_E − A_d)
+EV_roll = P_d·S + ND_d − A_d  =  V_d
 ```
 
-Between E and d, then, the error against the operating value the comparison means to describe has three possible sources:
+**Whether either value is the "right" one depends on the reference.** The reference is the operating value the comparison's parameters describe, and that depends on VT-1 and VT-2.
 
-1. **A change in `ND − A`** that does not correspond to a change in operating value;
-2. **A change in operating value** that the E-based forecast does not contain;
-3. **Elapsed time.**
+**Classes of change between E and d** (Revision 2: rows O and T are qualified):
 
-**Five classes, from the synthetic cases (§3):**
-
-| Class | Examples | With `ND_E` and P_d | With a bridge rolled to d alone |
+| Class | Examples | Snapshot bridge (`ND_E`) | Rolled bridge (`ND_d`) |
 |---|---|---|---|
-| **N. Swaps between debt and eligible cash** | Borrowing whose proceeds are held as eligible cash; repayment from eligible cash | Coherent: `ND` is unchanged (X1, X2) | Coherent |
-| **O. Operating cash flows the E-based forecast already contains** | Ordinary cash generation or use | Coherent: realized value moves into cash, and `V + cash` is unchanged (X5, X5b) | **Double counts.** The cash is in `ND_d` and still in the forecast's F_1 (X5: 14.6000% against 15.0000%) |
-| **L. Value leaving to claimants, or claims and eligibility changing** | A dividend (ex-date or payment), a dividend payable, a cash-eligibility change, a changed C6 line | **Signed error.** −50 for a dividend (X3, X3b); +100 when restricted cash becomes eligible (X6) | Coherent, if every claim and line is reconciled. A dividend payable is a claim outside `NET_DEBT` (X3b), so a `NET_DEBT`-only roll-forward misses it |
-| **B. Operating assets that the E-based forecast does not contain** | An acquisition or disposal closed in (E, d], or announced and pending at d | **Error equal to the deal's net effect on equity, interpreted on R_0's path.** +60 when W = 360 is bought for 300 (X4a). It looks clean only if W equals the price, which is an assumption (X4b) | **Worse unless the forecast is re-based.** All the acquired value lands on the old revenue: 18.6000% (X4a). Re-basing must then not deduct the price already paid again (A.2) |
-| **T. Elapsed time** | No event; equity accretes | A drift under every option: 15.2411% against 15.0000% at τ = 0.25 (A.3) | Unchanged: no cash moves |
+| **N. Swaps between debt and eligible cash** | Borrowing held as eligible cash; repayment from eligible cash | No bridge change (X1, X2) | No bridge change |
+| **O. Realization of anticipated operating cash** | Ordinary cash generation or use | **Convention-dependent.** In the zero-time illustration (X5) and under VT-A after moving back to E at r (A.5: +0.0000), it is coherent. Under VT-B, it is off by the realized cash (A.5: +40.0000) | **Convention-dependent.** Under VT-B, it is coherent (A.5: +0.0000). Under VT-A with an E-dated forecast, the realized cash is omitted (A.5: −39.0582 after moving back). Revision 1's statement that rolling "double counts" holds only under that convention |
+| **O′. Forecast surprise** | Realized cash differs from the schedule | The difference is real new information under either bridge (A.5, surprise: −14.6468 under VT-A moved back to E) | The same |
+| **L. Value leaving to claimants; unreconciled claims, eligibility or C6 changes** | Dividend paid or gone ex; payable unsettled at d; restriction released | **Signed error** under either convention (X3, X3b, X6) | Coherent, if every claim and line is reconciled |
+| **B. Operating assets that the E-based forecast does not contain** | An acquisition or disposal closed in (E, d], or pending | The deal's net effect is attributed to R_0's path. It looks clean only if price equals value (X4a, X4b) | Acquired value is attributed to the old revenue unless the forecast is re-based, and re-basing must not deduct a price already paid (A.2) |
+| **T. Passage of time** | No event | Value accretes; how to treat it is VT-1 and VT-4 | The same: no cash moves |
 
-**Two conclusions follow.**
-- **A bridge rolled to d is not, by itself, more correct than the snapshot bridge.** It fixes class L, double counts class O, and worsens class B unless the operating forecast is re-based to d at the same time.
-- **The snapshot bridge is coherent only for classes N and O.** It misreads class L and class B as changes in operating expectations, with a predictable sign.
+**What follows:**
+- **Classes L and B are bridge problems under every convention considered.** That is why BC (§5.2) targets them.
+- **Classes O and T are convention problems.** No financing rule resolves them. They depend on FD-0 (§8).
+- **Revision 1's conclusions on these classes are withdrawn.** It said operating cash is always neutral under the snapshot bridge, that rolling always double counts, and that Option 3 is the only route to coherence and coverage. Under VT-B, the rolled bridge with a re-dated forecast is the coherent one for class O. Under VT-A, the snapshot bridge moved back to E is. Either way, classes L and B still need refusal or reconciliation.
 
 ## 3. Synthetic examples
 
@@ -103,6 +140,9 @@ Between E and d, then, the error against the operating value the comparison mean
 - **The reference** for every row is the E-based forecast's operating value, 1,500 (m* = 15.0000%).
 - **X4a and X4b** are read on R_0's pre-acquisition path, so their "error" is the attribution of the deal to the old business. That is not a measure of the deal's quality.
 - **X5 and X5b** suppress time value (τ = 0) to isolate the realization of anticipated cash flows. A.3 shows the time effect separately.
+**Revision 2 note on §3.** The table above is Revision 1 history and is unchanged.
+- **X5 and X5b are a controlled zero-time illustration.** The value realized is moved instantly into cash. They do not show that operating cash is neutral in finite time; A.5 does that, conditionally on a convention.
+- **A.3's equity-accretion assumption is superseded** (R2-3).
 
 ## 4. Timing
 
@@ -110,119 +150,160 @@ Between E and d, then, the error against the operating value the comparison mean
 
 | Event | Dates | What moves when |
 |---|---|---|
-| Cash dividend | Declaration; ex-date; record date; payment | The liability arises at declaration. The **price** drops at the ex-date. The **cash** leaves at payment. Between the ex-date and payment, the price already excludes the dividend while cash is unchanged (X3b) |
-| Acquisition or disposal | Announcement; signing; closing; payment, possibly in instalments | The **price** can reflect the expected effect from announcement. **Operating assets** and the purchase price move at closing and payment. An announced deal pending at d is priced at d, but appears in neither `ND_E` nor the E-based forecast |
-| Borrowing or repayment | Commitment; drawdown; repayment | Neutral while the proceeds sit as eligible cash (X1, X2). Their later *use* is the event that matters |
-| Eligibility or C6 change | Effective date of a restriction or release; disclosure | The claim changes at the effective date. Evidence may arrive much later |
+| Cash dividend | Declaration; ex-date; record date; payment | The liability arises at declaration, the entitlement separates from the share at the ex-date, and cash leaves at payment. Between the ex-date and payment, the share no longer carries the dividend while cash is unchanged (X3b). How the market price behaves is an assumption, not a consequence of these dates |
+| Business combination or disposal | Announcement (a proposal or an agreement); closing or cancellation; payment of the price, possibly deferred or in instalments; any termination payment | Operating assets and the price move at closing and payment. A cancellation can involve a termination payment. A pending proposal is not a completed transaction. Whether the underwriting path includes the transaction is a separate fact (IS-7) |
+| Borrowing or repayment | Commitment; drawdown; repayment | No change in the bridge **if** the proceeds are retained as eligible cash, or the repayment comes from eligible cash or new debt. Those classifications need evidence |
+| Settlement of a bridge claim | Payment; extinguishment of the line | Cash (or new debt) and the claim line move together. Both legs need evidence |
+| Eligibility or C6 change | Effective date; disclosure | The claim changes at the effective date. Evidence may arrive later |
 
 **Effective time, public availability and recorded time are separate fields** (`data_model.md` §2.1).
-- **Effective time** decides whether the event lies in the comparison's window.
-- **Public availability** decides whether the event is visible at T under `RESEARCH_AS_OF(T)`.
+- **Effective time** places an event relative to (E, d].
+- **Public availability** decides visibility at T under `RESEARCH_AS_OF(T)`.
 - **Recorded time** matters only to `OPERATIONAL_REPLAY_AS_OF`, which the comparison does not use (IS-15).
 
-**The price date d and the cutoff T play different roles.**
-- **d fixes what the price reflects:** events announced or effective by d.
-- **T fixes what evidence is eligible.** An event announced only after d cannot be in P_d. The A.4 case "announced after d, before T" is outside the window.
+**What the dates of an announcement do and do not show.**
+- **No pricing inference.** Whether the market price at d reflects a transaction depends on what the market knew, which an announcement date alone does not establish.
+- **BCb as a scope rule.** BCb is therefore proposed as a conservative **scope rule**, applied to transactions closed in (E, d] or announced (public) by d and pending at d. It does not claim that each such event produced a pricing error.
+- **Announcements after d** lie outside the proposed scope. That is a scope choice, not a claim that they could not have affected the price (FD-2).
 
-**Late disclosure and backfill are different.**
-- **Late-public disclosure:** an event effective in (E, d] but disclosed after T is invisible at T. It cannot make the classification at T `FAIL` or `UNKNOWN`. Without an approved absence standard, the result is `UNKNOWN` because the eligible evidence cannot meet the standard (QD-6). A later cutoff T₂ may see the event and `FAIL`. That is a separate evaluation and rewrites nothing (A.4).
-- **Backfilled public evidence:** evidence public before T but recorded after T is eligible under `RESEARCH_AS_OF(T)`, whenever the evaluation runs (A.4).
+**Late disclosure is distinct from backfill.**
+- **Late-public:** an event effective in (E, d] but public only after T is invisible at T, and cannot make the classification at T `FAIL` or `UNKNOWN` (A.6, S19).
+  - **Without an approved absence standard:** the result at T is `UNKNOWN` because that standard is not met.
+  - **With a standard met:** it is `PASS` at T.
+  - **At a later cutoff T₂:** the event becomes visible and gives `FAIL`. That is a separate evaluation, stored alongside the first, which is never rewritten.
+- **Backfilled public evidence:** evidence public before T but recorded after T is eligible under `RESEARCH_AS_OF(T)`.
 
-**"No event found" is not proof of absence.** Without an approved QD-6 standard, the absence of a refused kind of event cannot be established, whatever was searched.
+**"No event found" is not proof of absence.** Without an approved QD-6 standard, the absence of other events cannot be established, however thorough the search.
 
 ## 5. The three recorded options
+
+**These apply only to classes L and B.** Classes O and T depend on FD-0 under every option.
 
 ### 5.1 Option 1: retain the snapshot bridge with an explicit limitation
 
 | Aspect | Analysis |
 |---|---|
-| **What the output means** | The parameter implied by P_d and the bridge as of E (`ND_E`, C6 lines at E). Nothing between E and d is reconciled or tested |
-| **What it could misleadingly imply** | That the implied parameter reflects operating expectations only. In fact a dividend in (E, d] lowers it (X3: 14.5000%), an eligibility release raises it (X6: 16.0000%), and an acquisition shifts it by the deal's net effect on R_0's path (X4a: 15.6000%). Each error has a predictable sign, and none would be visible. A label can state the limitation, but it cannot say in which direction a given comparison is biased |
-| **Evidence needed** | None beyond the approved inputs. Disclosing *which* events occurred would need the same event evidence as Option 2 |
-| **Missing or conflicting evidence** | No effect on the outcome. The limitation label applies to every comparison |
+| **What the output means** | The parameter implied by P_d and the bridge at E. Nothing between E and d is tested |
+| **What it could misleadingly imply** | That the parameter reflects operating expectations only. Class L and class B effects (X3, X3b, X6, X4a) would appear as changes in operating expectations, with a predictable sign and no visible flag |
+| **Evidence needed** | None beyond the approved inputs. Naming the events would need Option 2's evidence |
+| **Missing or conflicting evidence** | No effect on the outcome; the label applies to every comparison |
 | **Dependence on QD-6** | None |
-| **Changes required** | **Methodology:** approve the limitation and its wording, which changes how a human reads every comparison. **Schema:** a limitation field or reason on the comparison record (D17). **Data:** none |
+| **Changes required** | **Methodology:** approve the limitation and its wording, which changes how a human reads every comparison. **Schema:** a limitation field (D17). **Data:** none |
 
-### 5.2 Option 2: refuse comparisons when defined intervening events undermine coherence
+### 5.2 Option 2: refuse comparisons when defined intervening events undermine coherence (revised)
 
-**The proposed bridge-coherence condition BC.** It applies to comparisons (O-1/O-2) only. It uses the approved vocabulary (`PASS`, `FAIL`, `UNKNOWN`) and the window and timing rules of IS-13Cf.
+**The proposed bridge-coherence condition BC.** It applies to comparisons (O-1/O-2) only, uses the approved vocabulary (`PASS`, `FAIL`, `UNKNOWN`), and is evaluated under `RESEARCH_AS_OF(T)` with E ≤ d ≤ T.
 
-| Sub-condition | `FAIL` when visible at T (`RESEARCH_AS_OF`) | Not refused |
-|---|---|---|
-| **BCa** Distributions | A cash distribution to equity holders with an ex-date in (E, d]; **or** one paid in (E, d] whose payable was not a separately evidenced C6 line at E | A payable already in the bridge at E and paid in (E, d] (cash and claim fall together), **if** that classification is established |
-| **BCb** Business combinations and disposals | Closed in (E, d]; **or** announced, public by d, and not closed by d | Announced after d. That cannot be in P_d, and is outside the window |
-| **BCc** Claims and eligibility | A change in (E, d] in a claim outside `NET_DEBT`, in cash eligibility, or in a C6 line | — |
+**How events are handled:**
+- **One event, all legs.** Every visible record is attached to an event identity. Repeated descriptions of the same event merge into one event; they are never counted twice. All legs of an event are evaluated together.
+- **Classification evidence is separate from the absence standard.** A known event is classified only from evidence about **that event**:
+  - **established** → its rule applies;
+  - **contradicted or unestablished** → `UNKNOWN`, with the reason.
 
-**What BC does not refuse:**
-- **Swaps between debt and eligible cash** (class N). These are not refused kinds. If borrowed funds become ineligible or are distributed, the resulting change is caught by BCa or BCc.
-- **Operating cash flows** (class O). These are not events.
-- **Share events.** They stay under IS-13Ce and IS-13Cf. A buyback is already refused by IS-13Cf, so BC does not redesign it.
+  The QD-6 absence standard covers only events **not otherwise known**. It never establishes that borrowing proceeds stayed in eligible cash, that a repayment had a stated funding source, or that a payable was in the bridge at E.
+- **Every reason is preserved.** Overall status is `FAIL` if any event fails, otherwise `UNKNOWN` if any is unknown or the absence standard is not met, otherwise `PASS`. Every event's reasons are kept, including `UNKNOWN` reasons beneath a `FAIL`.
+- **Conflicts are scoped.** A conflict between descriptions of an event blocks only if it changes that event's classification for this window. A conflict that does not is recorded as a note. Conflicts are never resolved by recency or source rank.
 
-**`PASS` and `UNKNOWN`.**
-- **`PASS`** requires that eligible evidence meet an approved absence standard (QD-6) for the refused kinds over the window.
-- **`UNKNOWN`** applies otherwise (`ABSENCE_STANDARD_NOT_MET`), and also to conflicting evidence. A conflict is never resolved by recency or source rank.
+| Sub-condition | `FAIL` | Neutral (`PASS` for this event) | `UNKNOWN` |
+|---|---|---|---|
+| **BCa** Distributions | Ex-date in (E, d]; or a payment in (E, d] whose claim was established as absent from the bridge at E; or a settlement whose net bridge change is non-zero (a different amount) | A payment in (E, d] of a claim that was in the bridge at E, with **every leg established**: the line at E, the amount paid, the funding (eligible cash or new debt) and the line extinguished; net bridge change zero | Any leg, the ex-date or the payment date not established; a conflict that changes the classification |
+| **BCb** Business combinations and disposals (scope rule) | Closed in (E, d]; announced (public) by d and pending at d; a termination payment in (E, d] | — (outside scope: closed by E; announced after d; cancelled with no termination payment in (E, d]) | Status, dates or termination payment not established; a conflict that changes the classification |
+| **BCc** Claims and eligibility | An **unreconciled** change in the net bridge (`ND − A`) in (E, d]: a new claim, an eligibility change, or a line change not linked to an established settlement | A line change that is a leg of an established neutral settlement (evaluated with BCa or a settlement event) | Cause or date not established |
+| *Swaps* | — | Borrowing with retention as eligible cash established; repayment with its funding established | Retention or funding not established or contradicted (the use of the proceeds is then unclassified) |
 
-**An unestablished classification earns no exception,** by analogy with the QD-10 limits. A payable is "in the bridge at E" only if that is established.
+**Inclusion in the underwriting path is recorded but waives nothing.** It does not lift BCb. An acquisition in the path generally fails R-6's constant-parameter form anyway.
 
 | Aspect | Analysis |
 |---|---|
-| **What the output means** | `PASS`: under the approved standard, no event of the defined kinds affected the bridge between E and d. It does **not** mean the bridge is reconciled to d, or that elapsed-time drift (class T) is absent |
-| **What it could misleadingly imply** | That `PASS` covers every possible incoherence. It covers only the listed kinds, and treating the list as exhaustive would be a completeness assumption (§6.3) |
-| **Evidence needed** | Dated event records for the three kinds, with public availability: dividend declarations with ex-dates and payment dates; acquisition and disposal announcements and closings; changes in claims, eligibility and C6 lines. P-8-style manual records or new acquisition, neither authorized |
-| **Missing or conflicting evidence** | A visible defined event → `FAIL`. Otherwise → `UNKNOWN`, until an approved standard is met. Conflicting evidence → `UNKNOWN` |
-| **Dependence on QD-6** | **Hard for `PASS`**, the same dependency IS-13Ce and IS-13Cf already have. Without it, BC can give only `FAIL` or `UNKNOWN` |
-| **Changes required** | **Methodology:** a new comparison condition, an amendment to the approved comparison conditions, defining the event kinds and windows. **Schema:** event records and BC statuses (D17). **Data:** event-evidence acquisition or P-8 records |
+| **What the output means** | `PASS`: every known event of the defined kinds is classified neutral on established evidence, **and** the absence standard (QD-6) is met for other events. It does **not** mean the bridge is reconciled to d, or that classes O and T are resolved (FD-0) |
+| **What it could misleadingly imply** | That `PASS` covers every incoherence, or that `FAIL` proves a pricing error. Neither holds: BCb is a scope rule, and the kinds are not claimed to be complete |
+| **Evidence needed** | Dated, event-level records: distributions with ex-dates, payment dates, amounts and bridge lines at E; business-combination status, announcement, closing, cancellation and payments; claim, eligibility and C6 changes with their cause and links; and, for known swaps, retention or funding evidence. P-8-style records or new acquisition, neither authorized |
+| **Missing or conflicting evidence** | Missing details → `UNKNOWN` with the reason, never an exemption. Conflicts → `UNKNOWN` if they change the classification, otherwise a note |
+| **Dependence on QD-6** | Hard for `PASS`, as for IS-13Ce and IS-13Cf |
+| **Changes required** | **Methodology:** a new comparison condition, amending the approved comparison conditions. **Schema:** event records with legs and identities, and BC statuses (D17). **Data:** event evidence |
 
 ### 5.3 Option 3: reconcile the bridge to d (needs a separate roll-forward proposal)
 
 | Aspect | Analysis |
 |---|---|
-| **What the output means** | The parameter implied by P_d and a bridge at d: `ND_d` and C6 lines at d, reconstructed from E by event-level flows. Balance sheets exist only at period ends |
-| **What it could misleadingly imply** | Reconciled precision, when the reconstruction depends on flow completeness. Unless the operating forecast is re-based to d at the same time: realized operating cash flows are counted twice (X5: 14.6000%), and acquired value is attributed to the old revenue (X4a: 18.6000%). Re-basing must not deduct a price already paid (A.2) |
-| **Evidence needed** | Every flow in (E, d] that changes debt, eligible cash, claims or C6 lines, with dates and amounts. The operating cash flow realized in (E, d], to re-base the forecast. For acquisitions, the acquired business's flows |
-| **Missing or conflicting evidence** | A missing flow corrupts `ND_d` silently unless completeness is established, so `UNKNOWN` is needed whenever a flow is not established. Conflicts → `UNKNOWN` |
-| **Dependence on QD-6** | **Yes.** Completeness of the flows is an absence-of-other-flows claim |
-| **Changes required** | **Methodology:** a roll-forward proposal for `NET_DEBT`, claims and C6 lines. It would amend the snapshot-date bridge (IS-9, IS-10, C6 at E) and, through forecast re-basing, interact with SN-C and R-6 (R_0 at E; "do not alter its acquisition spending"). Roll-forward is currently inadmissible without its own proposal. **Schema:** a dated flow ledger. **Data:** intra-period flows, at a granularity not now ingested |
+| **What the output means** | The parameter implied by P_d and a bridge at d, reconstructed from E by event-level flows |
+| **What it could misleadingly imply** | Reconciled precision that depends on flow completeness. Under VT-A with an E-dated forecast, a rolled bridge omits realized cash (A.5). For acquisitions, the forecast must be re-based without deducting a price already paid (A.2). **Revision 1's claim that Option 3 is the only route to both coverage and coherence is withdrawn.** Under VT-A, a snapshot bridge moved back to E handles class O. Classes L and B need either Option 2's refusal or Option 3's reconciliation |
+| **Evidence needed** | Every flow in (E, d] that changes debt, eligible cash, claims or C6 lines, with dates and amounts, plus the convention-specific operating treatment (VT-2) |
+| **Missing or conflicting evidence** | A missing flow corrupts `ND_d` unless completeness is established. Conflicts → `UNKNOWN` |
+| **Dependence on QD-6** | Yes: completeness is an absence claim |
+| **Changes required** | **Methodology:** a roll-forward proposal amending the snapshot-date bridge (IS-9, IS-10, C6 at E), interacting with SN-C and R-6, and requiring FD-0. **Schema:** a flow ledger. **Data:** intra-period flows |
 
 ## 6. Recommendation
 
-### 6.1 The smallest coherent policy: Option 2 in its minimal form
+### 6.1 Proposed: Option 2 (BC, as revised in §5.2), conditional on FD-0
 
 **What is proposed:**
-- **BCa, BCb and BCc** as in §5.2: `FAIL` on a visible defined event, `UNKNOWN` otherwise until QD-6 is approved, and `PASS` only under an approved standard.
-- **No waivers, no materiality threshold, no maximum snapshot age, and no completeness assumption.**
-- **Elapsed-time drift (class T)** stays a disclosed limitation through the existing freshness field, unchanged and unresolved.
+- **BCa, BCb and BCc** with all-legs settlement neutrality, event-level classification evidence, preserved reasons and scoped conflicts.
+- **No waivers, no materiality threshold, no maximum snapshot age, no completeness assumption and no roll-forward.**
 
-**Why Option 2:**
-- **It removes the known signed biases** of class L and class B, which Option 1 would present as changes in operating expectations.
-- **It avoids class O double counting and forecast re-basing,** which Option 3 cannot avoid without changing SN-C and R-6 behaviour.
+**Does the valuation-time question limit the recommendation? Yes.**
+- **What BC addresses:** classes L and B, which are bridge problems under every convention considered.
+- **What it does not establish:** coherence for classes O and T.
+- **Under VT-A**, which moves the market value back to E at a declared rate, BC plus the snapshot bridge is coherent for the synthetic classes examined.
+- **Under VT-B**, the snapshot bridge is incoherent for ordinary operating cash even with no event (A.5: +40.0000). Retaining `NET_DEBT` at E is then not coherent, and a reconciliation under VT-B (Option 3) would be needed instead.
+
+**So FD-0 must be decided before Option 2 can be adopted as coherent.**
 
 ### 6.2 Coverage and evidence costs (no empirical estimate)
 
-**Today:** BC adds **no new blocking dependency.** Every comparison is already blocked: IS-13Ce and IS-13Cf need QD-6, and real comparisons are blocked by other prerequisites (accounting RFC §21.3). BC would also be `UNKNOWN` for every comparison until QD-6.
+**Today:** no new blocking dependency. Every comparison is already blocked by QD-6 (IS-13Ce, IS-13Cf) and by other prerequisites (accounting RFC §21.3).
 
-**After QD-6:**
-- **Coverage.** Every comparison with a visible defined event in its window is refused. For a dividend payer, that includes every comparison whose window contains an ex-date. **How often that happens was not measured,** and this brief does not estimate it.
-- **Evidence.** Dated event records of the three kinds must be acquired or recorded. That work is not authorized.
+**After QD-6 and FD-0:**
+- **Coverage.** Refusals occur whenever a defined event is visible in the window. Known swaps or settlements whose legs are not evidenced are `UNKNOWN`, and evidence requirements are stricter than in Revision 1. **How often either happens was not measured.**
+- **Evidence.** Event-level records with legs must be acquired or recorded; neither is authorized.
 
 ### 6.3 The decisive tradeoff
 
-**Option 1 keeps coverage, but leaves predictable, signed and invisible errors.** A dividend, an acquisition or an eligibility release would be read as a change in operating expectations.
+**Two decisions, in order.**
+- **First, FD-0, the valuation-time convention.** It determines whether `NET_DEBT` at E can be coherent at all. Under VT-B it cannot.
+- **Then, under VT-A, the choice among the options:**
+  - **Option 1:** coverage, but invisible, signed class L and class B effects;
+  - **Option 2:** those effects are removed by refusal, at a cost in evidence and in coverage wherever such events occur or remain unevidenced;
+  - **Option 3:** a separate roll-forward proposal.
 
-**Option 2 removes those errors by refusal.** It costs evidence, and coverage wherever such events occur.
+**The evidence cannot settle either decision;** the completed research measured no financing events. **The exact unresolved choices** are FD-0, and whether ordinary distributions are refused (Option 2) or accepted with their known bias (Option 1).
 
-**Option 3 is the only route to both coverage and coherence.** But it requires a roll-forward proposal together with forecast re-basing; otherwise it double counts.
+**Separate decisions not proposed here:** materiality, waivers, a maximum snapshot age, a completeness assumption, and any roll-forward or dividend-specific reconciliation.
 
-**The evidence cannot settle the tradeoff.** The completed research measured no financing events. **The exact unresolved choice** is whether to accept refusals for ordinary distributions (Option 2), or to accept their known bias (Option 1) until a dividend-specific reconciliation is separately proposed. Such a reconciliation would be a narrow Option 3 and is **not** proposed here.
+## 7. Acceptance cases (hypothetical)
 
-**Separate owner decisions this brief does not propose:**
-- a materiality threshold;
-- an automatic waiver, for example for regular dividends;
-- a maximum snapshot age;
-- an assumption that the BC event list is complete;
-- any roll-forward.
+### 7.1 Revision 2 (Appendix A.6; E 2025-12-31, d 2026-02-15, T 2026-04-15)
 
-## 7. Acceptance cases (hypothetical; Appendix A.4)
+"Standard met" assumes an approved QD-6 standard that does not exist. It never classifies a known event.
+
+| # | Case | Standard | BC | Reasons kept |
+|---|---|---|---|---|
+| S1 | Payable settled; payment and extinguishment recorded (as one event) | met | `PASS` | Neutral, all legs established |
+| S2 | The same, extinguishment leg missing | met | `UNKNOWN` | Leg not established |
+| S3 | Paid 60 against a payable of 50 | met | `FAIL` | Unreconciled net bridge change |
+| S4 | Paid in (E, d]; payable established as absent at E | met | `FAIL` | Not in the bridge at E |
+| S5 | Duplicate descriptions of S1 | met | `PASS` | One event, not two |
+| S6 | Duplicates disagree on the amount (50 or 55) | met | `UNKNOWN` | The conflict changes the classification |
+| S7 | Neutral settlement plus a genuinely new claim | met | `FAIL` | BCc new claim; the settlement stays neutral |
+| S8 | Borrowing record with only its kind | met | `UNKNOWN` | Retention not established. Revision 1 gave `PASS` |
+| S9 | Borrowing, retention as eligible cash established | met | `PASS` | Neutral |
+| S10 | Borrowing, 150 of 200 retained | met | `UNKNOWN` | Retention contradicted; use unclassified |
+| S11 | Repayment funded from eligible cash (established) | met | `PASS` | Neutral |
+| S12 | Repayment, funding missing | met | `UNKNOWN` | Funding not established |
+| S13 | Dividend ex-date in (E, d] plus an acquisition whose closing is disputed (inside (E, d] or before E) | met | `FAIL` | BCa `FAIL` **and** the conflict's `UNKNOWN`, both kept |
+| S14 | Acquisition closing disputed, but both dates before E | met | `PASS` | The conflict is noted; it does not change the classification |
+| S15 | Cancelled in (E, d], no termination payment | met | `PASS` | Outside scope |
+| S16 | Cancelled, termination payment in (E, d] | met | `FAIL` | Termination payment |
+| S17 | Cancelled, termination payment not established | met | `UNKNOWN` | Payment not established |
+| S18 | Closed in (E, d], disclosed after d but before T | met | `FAIL` | Scope rule |
+| S19 | Closed in (E, d], disclosed only after T | met | `PASS` at T | Invisible at T. A later cutoff gives `FAIL`, as a separate evaluation |
+| S20 | Announced by d, pending at d | met | `FAIL` | Scope rule |
+| S21 | Announced after d, pending | met | `PASS` | Outside the proposed scope (a scope choice) |
+| S22 | Dividend record without an ex-date | met | `UNKNOWN` | Ex-date not established |
+| S23 | C6 line change, cause not established | met | `UNKNOWN` | Cause not established |
+| S24 | No known event, no approved standard | not approved | `UNKNOWN` | `ABSENCE_STANDARD_NOT_MET` |
+
+### 7.2 Revision 1 table (Appendix A.4; superseded by §7.1, preserved as history)
 
 These evaluate the proposed BC predicate on synthetic records, with E = 2025-12-31, d = 2026-02-15 and T = 2026-04-15. "Standard met" assumes an approved QD-6 standard that does not exist.
 
@@ -243,34 +324,44 @@ These evaluate the proposed BC predicate on synthetic records, with E = 2025-12-
 | Conflicting evidence on a closing | met | `UNKNOWN` |
 | Buyback in (E, d] | met | BC `PASS`. **IS-13Cf refuses the comparison** |
 
+**What §7.1 corrects in this table:**
+- **Borrowing:** the borrowing row passed on a record that carried only its kind (S8 corrects this).
+- **Payable settlement:** the payable-settlement rows did not require evidence for every leg.
+- **Announcements after d:** the "announced after d" row rested on a pricing assumption that has been withdrawn.
+
 ## 8. Owner decisions
 
 | # | Decision | Recommendation |
 |---|---|---|
-| **FD-1** | The option for QD-7 | **Option 2, minimal form (§6.1).** If you prefer Option 1, the limitation's wording must state the signed biases (§5.1) |
-| **FD-2** | The defined kinds and windows: BCa (ex-date or uncovered payment in (E, d]), BCb (closed in (E, d], or announced by d and pending at d), BCc (claims, eligibility or C6 change in (E, d]) | Approve as listed. Any addition or narrowing is your choice |
-| **FD-3** | Placement: a comparison-only condition alongside IS-9 and IS-10, named under the accounting reasons of O-2, with share events left to IS-13Ce and IS-13Cf | Approve |
-| **FD-4** | Neutral classifications (a payable in the bridge at E; swaps between debt and eligible cash) earn no exception unless established | Approve, by analogy with the QD-10 limits |
+| **FD-0** | **The valuation-time convention (VT-1 to VT-4):** the instant of t = 0; how cash realized in (E, d] relates to F_1; the terminal value's discount instant; and the rate, if any, for moving values between E and d | **A prerequisite. No convention is recommended** here; this brief describes VT-A and VT-B only. Option 2 is coherent only under a VT-A-type convention |
+| **FD-1** | The option for QD-7 | Option 2 as revised, **if** FD-0 adopts a VT-A-type convention. Under VT-B, retaining `NET_DEBT` at E is not coherent, and a reconciliation (Option 3) would be needed. If Option 1 is chosen, its wording must state the signed biases |
+| **FD-2** | BC's kinds, windows and scope: BCa; BCb as a scope rule (closed in (E, d], pending at d, termination payments; announcements after d excluded); BCc as an unreconciled net-bridge change | Approve as listed. Extending BCb to announcements after d is your choice |
+| **FD-3** | Placement: a comparison-only condition alongside IS-9 and IS-10, with share events left to IS-13Ce and IS-13Cf | Approve |
+| **FD-4** | Evidence: known events are classified only from evidence about them; all legs are required for neutrality; missing or contradicted classification gives `UNKNOWN`; every reason is preserved; conflicts are scoped | Approve |
 
-**Shared dependency:** QD-6 remains unapproved. Without it, BC cannot reach `PASS`.
+**Shared dependency:** QD-6, without which BC cannot reach `PASS`.
 
 **Not proposed, each a separate decision:** a materiality threshold, a waiver, a maximum snapshot age, a completeness assumption, and any roll-forward or dividend-specific reconciliation.
 
 **Later, separately authorized, whichever option is chosen:**
-- incorporation into the accounting RFC (an amendment to the approved comparison conditions);
+- incorporation into the accounting RFC;
 - schema (D17);
-- event-evidence acquisition or P-8 records;
+- event evidence or P-8 records;
 - implementation and activation.
-
-**What approving FD-1 to FD-4 would not mean:** it would authorize none of the later items, and it would not establish that any real comparison passes.
 
 ## Appendix A: Script
 
 **Run from the repository root:** `python3 -I <script>`. Standard library only, synthetic data only.
-- **A.1** reconciles the bridge at E and at d before computing any implied margin.
-- **A.2** shows the acquisition read on each path.
-- **A.3** shows elapsed-time drift.
-- **A.4** is an illustrative predicate for the proposed Option 2. It is not production code and not a proof.
+
+**Revision 1 (A.1 to A.4) is preserved unchanged.** Its output is reproduced byte for byte as the first part of the output below.
+- **A.3's equity accretion is superseded by A.5.**
+- **A.4's predicate is superseded by A.6.** A.6 also shows that A.4 passed a kind-only borrowing record.
+
+**Revision 2 adds:**
+- **A.5:** a finite-time example with a dated schedule, separating forecast realization, forecast surprise and passage of time under VT-A and VT-B. The equity return is derived, not assumed.
+- **A.6:** the revised BC predicate on 24 synthetic cases.
+
+**What these are.** Illustrative diagnostics, not production code, not a schema, and not a proof that the assumed economics are right.
 
 ```python
 # QD-7 decision brief, Appendix A. Synthetic only: no issuer data, prices or research results.
@@ -420,6 +511,242 @@ backfill = [{"kind": "DIVIDEND", "ex_date": "2026-01-10", "pay_date": "2026-02-0
 assert bc_status(E, d, T, backfill, False)[0] == "FAIL"
 print(f"  {'backfilled record: public before T, recorded after T (RESEARCH_AS_OF sees it)':72s} FAIL")
 print("all assertions hold")
+
+# ---------------------------------------------------------------------------------------------------------------
+# Revision 2 diagnostics. A.1-A.4 above are preserved unchanged as Revision 1 history; where A.5 or A.6 corrects
+# them (valuation time, BC classification and reasons), the Revision 2 section governs. Synthetic and
+# illustrative only: not production code, not a schema, not a proof that the assumed economics are right.
+from itertools import product
+
+print("\nA.5 Finite-time example with a dated schedule (enterprise rate r = 10%; t in years from E; d = E + 0.25)")
+r, tau = 0.10, 0.25
+D0, C0 = 700.0, 200.0                       # debt carried at 700 with no interest paid in (E, d] (declared)
+def pv(flows, at):                          # value at time `at` of the flows strictly after `at`
+    return sum(cf / (1 + r) ** (t - at) for t, cf in flows if t > at)
+tail = 150.0 / r                            # value at t = 1 of 150 a year from t = 2 onward
+for label, realized in (("anticipated realization: 40 at t = 0.25", 40.0), ("forecast surprise: 25 realized instead of 40", 25.0)):
+    plan = [(0.25, 40.0), (1.0, 110.0 + tail)]        # the schedule the E-based forecast assumes
+    actual_future = [(1.0, 110.0 + tail)]             # future flows unchanged by the surprise (declared)
+    V_E = pv(plan, 0.0)
+    V_d = pv(actual_future, tau)                      # operating value just after the t = 0.25 receipt
+    nd_E, nd_d = D0 - C0, D0 - (C0 + realized)
+    eq_E, eq_d = V_E - nd_E, V_d - nd_d
+    if realized == 40.0:
+        assert math.isclose(V_d + realized, V_E * (1 + r) ** tau)    # forecast realization: firm value accretes at r
+    ev_snap, ev_roll = eq_d + nd_E, eq_d + nd_d
+    print(f"  {label}")
+    print(f"    V_E {V_E:.4f}; V_d {V_d:.4f}; ND_E {nd_E:.0f}; ND_d {nd_d:.0f}; equity E {eq_E:.4f} -> d {eq_d:.4f} "
+          f"(equity return {eq_d / eq_E - 1:+.4%} against (1+r)^tau - 1 = {(1 + r) ** tau - 1:+.4%}: not equal)")
+    print(f"    EV_snap {ev_snap:.4f}; EV_snap discounted to E at r {ev_snap / (1 + r) ** tau:.4f}; EV_roll {ev_roll:.4f}")
+    print(f"    VT-A (t = 0 is E, E-dated schedule): reference V_E {V_E:.4f}; snap undiscounted {ev_snap - V_E:+.4f}, "
+          f"snap discounted {ev_snap / (1 + r) ** tau - V_E:+.4f}, roll discounted {ev_roll / (1 + r) ** tau - V_E:+.4f}")
+    print(f"    VT-B (t = 0 is d, schedule re-dated to d): reference V_d {V_d:.4f}; snap {ev_snap - V_d:+.4f}, roll {ev_roll - V_d:+.4f}")
+plan_time = [(1.0, 150.0 + tail)]                     # passage of time only: nothing realized in (E, d]
+V_E = pv(plan_time, 0.0); V_d = pv(plan_time, tau)
+print(f"  passage of time only: V_E {V_E:.4f}; V_d {V_d:.4f} = V_E (1+r)^tau {V_E * (1 + r) ** tau:.4f}; "
+      f"EV_snap = EV_roll = {V_d:.4f}")
+
+# A.6 Revision 2 BC predicate: events with legs, explicit classification evidence, scoped conflicts, all reasons kept.
+WINDOW_NOTE = "scope rule (proposed), not a claim that the event produced a pricing error"
+
+def in_window(x, E, d):
+    return x is not None and E < x <= d
+
+def eval_settlement(f, label):
+    """A payment in (E, d] of a claim line that was in the bridge at E. Neutral only if every leg is established
+    and the net bridge change is zero: cash or new debt -X (ND +X) and line extinguished +X (A +X)."""
+    need = ("line_at_E", "amount_paid", "funding", "line_extinguished")
+    missing = [k for k in need if f.get(k) is None]
+    if missing:
+        return [("UNKNOWN", f"{label}: settlement leg not established: {', '.join(missing)}")]
+    if f["line_at_E"] == 0:
+        return [("FAIL", f"{label}: paid in (E, d] but the claim was not in the bridge at E")]
+    if f["funding"] not in ("ELIGIBLE_CASH", "NEW_DEBT"):
+        return [("UNKNOWN", f"{label}: funding source {f['funding']} not a neutral leg")]
+    gap = f["amount_paid"] - f["line_at_E"]
+    if gap != 0 or f["line_extinguished"] != f["line_at_E"]:
+        return [("FAIL", f"{label}: unreconciled net bridge change (paid {f['amount_paid']}, line at E {f['line_at_E']}, "
+                         f"extinguished {f['line_extinguished']})")]
+    return [("NEUTRAL", f"{label}: matched settlement (all legs established)")]
+
+def eval_event(kind, f, E, d):
+    if kind == "DIVIDEND":
+        ex = f.get("ex_date")
+        if ex is None:
+            return [("UNKNOWN", "BCa: ex-date not established")]
+        if in_window(ex, E, d):
+            return [("FAIL", "BCa: ex-date in (E, d]")]
+        if ex <= E and f.get("pay_date") is None:
+            return [("UNKNOWN", "BCa: payment date not established")]
+        if ex <= E and in_window(f.get("pay_date"), E, d):
+            return eval_settlement(f, "BCa")
+        return [("NO_EFFECT", "BCa: outside (E, d]")]
+    if kind == "BUSINESS_COMBINATION":
+        st, ann = f.get("status"), f.get("announced_public")
+        if st is None:
+            return [("UNKNOWN", "BCb: status not established")]
+        out = []
+        if f.get("in_underwriting_path") is not None:
+            out.append(("NOTE", f"BCb: underwriting path includes it: {f['in_underwriting_path']} (no waiver)"))
+        if st == "CLOSED":
+            c = f.get("closing")
+            if c is None:
+                return out + [("UNKNOWN", "BCb: closing date not established")]
+            if in_window(c, E, d):
+                return out + [("FAIL", f"BCb: closed in (E, d] ({WINDOW_NOTE})")]
+            if c > d and ann is not None and ann <= d:
+                return out + [("FAIL", f"BCb: announced by d and pending at d ({WINDOW_NOTE})")]
+            if c > d and ann is None:
+                return out + [("UNKNOWN", "BCb: announcement date not established")]
+            return out + [("NO_EFFECT", "BCb: outside the proposed scope")]
+        if st == "PENDING":
+            if ann is None:
+                return out + [("UNKNOWN", "BCb: announcement date not established")]
+            if ann <= d:
+                return out + [("FAIL", f"BCb: announced by d and pending at d ({WINDOW_NOTE})")]
+            return out + [("NO_EFFECT", "BCb: announced after d: outside the proposed scope (a scope choice)")]
+        if st == "CANCELLED":
+            cx, pay = f.get("cancelled"), f.get("termination_payment")
+            if cx is None:
+                return out + [("UNKNOWN", "BCb: cancellation date not established")]
+            if cx > d and ann is not None and ann <= d:
+                return out + [("FAIL", f"BCb: announced by d and pending at d ({WINDOW_NOTE})")]
+            if pay is None:
+                return out + [("UNKNOWN", "BCb: termination payment not established")]
+            if pay != 0 and in_window(f.get("termination_paid"), E, d):
+                return out + [("FAIL", "BCb/BCc: termination payment in (E, d]")]
+            return out + [("NO_EFFECT", "BCb: cancelled with no termination payment in (E, d]")]
+        return out + [("UNKNOWN", f"BCb: status {st} not recognized")]
+    if kind == "SETTLEMENT":                         # e.g. deferred consideration or another bridge claim
+        if f.get("pay_date") is None:
+            return [("UNKNOWN", "BCc: payment date not established")]
+        return eval_settlement(f, "BCc") if in_window(f["pay_date"], E, d) else [("NO_EFFECT", "BCc: outside (E, d]")]
+    if kind == "CLAIM_CHANGE":
+        if f.get("effective") is None or f.get("cause") is None:
+            return [("UNKNOWN", "BCc: claim change date or cause not established")]
+        if not in_window(f["effective"], E, d):
+            return [("NO_EFFECT", "BCc: outside (E, d]")]
+        return [("FAIL", "BCc: new claim in (E, d]")] if f["cause"] == "NEW_CLAIM" else \
+               [("UNKNOWN", f"BCc: line change with cause {f['cause']} not linked to an established settlement")]
+    if kind == "ELIGIBILITY_CHANGE":
+        if f.get("effective") is None:
+            return [("UNKNOWN", "BCc: eligibility change date not established")]
+        return [("FAIL", "BCc: eligibility change in (E, d]")] if in_window(f["effective"], E, d) else \
+               [("NO_EFFECT", "BCc: outside (E, d]")]
+    if kind == "BORROWING":
+        if f.get("amount") is None or f.get("retained_as_eligible_cash") is None:
+            return [("UNKNOWN", "borrowing: retention as eligible cash not established")]
+        if f["retained_as_eligible_cash"] != f["amount"]:
+            return [("UNKNOWN", f"borrowing: retention contradicted ({f['retained_as_eligible_cash']} of {f['amount']}); use not classified")]
+        return [("NEUTRAL", "borrowing: proceeds established as retained eligible cash")]
+    if kind == "REPAYMENT":
+        if f.get("amount") is None or f.get("funding") is None:
+            return [("UNKNOWN", "repayment: funding source not established")]
+        if f["funding"] not in ("ELIGIBLE_CASH", "NEW_DEBT"):
+            return [("UNKNOWN", f"repayment: funding source {f['funding']} not a neutral leg")]
+        return [("NEUTRAL", f"repayment: funded from {f['funding']} (established)")]
+    if kind in ("BUYBACK", "ISSUANCE", "SPLIT"):
+        return [("NOTE", f"{kind}: governed by IS-13Ce/IS-13Cf, outside BC")]
+    return [("UNKNOWN", f"unrecognized event kind {kind}")]
+
+def merge(records):
+    """Group visible records by event identity. Repeated descriptions merge; differing values become candidates."""
+    events = {}
+    for x in records:
+        e = events.setdefault(x["event_id"], {"kinds": set(), "facts": {}})
+        e["kinds"].add(x["kind"])
+        for k, v in x.get("facts", {}).items():
+            if v is not None:
+                e["facts"].setdefault(k, set()).add(v)
+    return events
+
+def bc_r2(E, d, T, records, absence_standard_met):
+    out = []
+    for eid, e in sorted(merge([x for x in records if x["public_at"] <= T]).items()):
+        if len(e["kinds"]) != 1:
+            out.append(("UNKNOWN", f"{eid}: conflicting event kinds {sorted(e['kinds'])}"))
+            continue
+        kind = next(iter(e["kinds"]))
+        names = sorted(e["facts"])
+        verdicts = []
+        for combo in product(*(sorted(e["facts"][n], key=str) for n in names)):
+            res = eval_event(kind, dict(zip(names, combo)), E, d)
+            verdicts.append(tuple(res))
+        conflicting = [n for n in names if len(e["facts"][n]) > 1]
+        decisive = {tuple(s for s, _ in v if s != "NOTE") for v in verdicts}
+        if len(decisive) == 1:
+            out.extend((s, f"{eid}: {m}") for s, m in verdicts[0])
+            if conflicting:
+                out.append(("NOTE", f"{eid}: conflicting {', '.join(conflicting)} does not change the classification"))
+        else:
+            out.append(("UNKNOWN", f"{eid}: conflicting {', '.join(conflicting)} changes the classification"))
+    if not absence_standard_met:
+        out.append(("UNKNOWN", "ABSENCE_STANDARD_NOT_MET for events not otherwise known"))
+    statuses = {s for s, _ in out}
+    overall = "FAIL" if "FAIL" in statuses else "UNKNOWN" if "UNKNOWN" in statuses else "PASS"
+    return overall, sorted(out)
+
+E6, d6, T6, P6 = "2025-12-31", "2026-02-15", "2026-04-15", "2026-01-05"
+def rec(eid, kind, public=P6, **facts):
+    return {"event_id": eid, "kind": kind, "public_at": public, "facts": facts}
+div_settle = dict(ex_date="2025-12-15", pay_date="2026-01-15", line_at_E=50, amount_paid=50, funding="ELIGIBLE_CASH")
+cases6 = [
+    ("S1 payable settled: payment and extinguishment both recorded",
+     [rec("div1", "DIVIDEND", **div_settle), rec("div1", "DIVIDEND", line_extinguished=50)], True, "PASS"),
+    ("S2 the same, extinguishment leg missing", [rec("div1", "DIVIDEND", **div_settle)], True, "UNKNOWN"),
+    ("S3 paid 60 against a payable of 50", [rec("div1", "DIVIDEND", **{**div_settle, "amount_paid": 60}, line_extinguished=50)], True, "FAIL"),
+    ("S4 paid in (E, d], payable established as absent at E", [rec("div1", "DIVIDEND", **{**div_settle, "line_at_E": 0}, line_extinguished=0)], True, "FAIL"),
+    ("S5 duplicate descriptions of S1 (one event, not two)",
+     [rec("div1", "DIVIDEND", **div_settle, line_extinguished=50), rec("div1", "DIVIDEND", **div_settle, line_extinguished=50)], True, "PASS"),
+    ("S6 duplicates disagree on the amount paid (50 or 55)",
+     [rec("div1", "DIVIDEND", **div_settle, line_extinguished=50), rec("div1", "DIVIDEND", amount_paid=55)], True, "UNKNOWN"),
+    ("S7 neutral settlement alongside a genuinely new claim",
+     [rec("div1", "DIVIDEND", **div_settle, line_extinguished=50), rec("c1", "CLAIM_CHANGE", effective="2026-01-20", cause="NEW_CLAIM")], True, "FAIL"),
+    ("S8 borrowing record with only its kind", [rec("b1", "BORROWING")], True, "UNKNOWN"),
+    ("S9 borrowing, proceeds established as retained eligible cash", [rec("b1", "BORROWING", amount=200, retained_as_eligible_cash=200)], True, "PASS"),
+    ("S10 borrowing, 150 of 200 retained (contradicted)", [rec("b1", "BORROWING", amount=200, retained_as_eligible_cash=150)], True, "UNKNOWN"),
+    ("S11 repayment, funding from eligible cash established", [rec("p1", "REPAYMENT", amount=100, funding="ELIGIBLE_CASH")], True, "PASS"),
+    ("S12 repayment, funding source missing", [rec("p1", "REPAYMENT", amount=100)], True, "UNKNOWN"),
+    ("S13 dividend ex-date in (E, d] plus a relevant acquisition conflict",
+     [rec("div2", "DIVIDEND", ex_date="2026-01-10", pay_date="2026-02-01"),
+      rec("a1", "BUSINESS_COMBINATION", status="CLOSED", closing="2026-01-20", announced_public="2025-10-01"),
+      rec("a1", "BUSINESS_COMBINATION", closing="2025-11-01")], True, "FAIL"),
+    ("S14 unrelated conflict: both candidate closing dates before E",
+     [rec("a1", "BUSINESS_COMBINATION", public="2025-09-01", status="CLOSED", closing="2025-06-30", announced_public="2025-03-01"),
+      rec("a1", "BUSINESS_COMBINATION", public="2025-09-01", closing="2025-07-15")], True, "PASS"),
+    ("S15 cancelled in (E, d], no termination payment",
+     [rec("a2", "BUSINESS_COMBINATION", status="CANCELLED", announced_public="2026-01-05", cancelled="2026-02-01", termination_payment=0)], True, "PASS"),
+    ("S16 cancelled in (E, d], termination payment paid in (E, d]",
+     [rec("a2", "BUSINESS_COMBINATION", status="CANCELLED", announced_public="2026-01-05", cancelled="2026-02-01",
+          termination_payment=20, termination_paid="2026-02-05")], True, "FAIL"),
+    ("S17 cancelled, termination payment not established",
+     [rec("a2", "BUSINESS_COMBINATION", status="CANCELLED", announced_public="2026-01-05", cancelled="2026-02-01")], True, "UNKNOWN"),
+    ("S18 closed in (E, d], disclosed after d but before T",
+     [rec("a3", "BUSINESS_COMBINATION", public="2026-03-10", status="CLOSED", closing="2026-02-01", announced_public="2026-03-10")], True, "FAIL"),
+    ("S19 closed in (E, d], disclosed only after T (standard met)",
+     [rec("a3", "BUSINESS_COMBINATION", public="2026-05-01", status="CLOSED", closing="2026-02-01", announced_public="2026-05-01")], True, "PASS"),
+    ("S20 announced by d, pending at d", [rec("a4", "BUSINESS_COMBINATION", status="PENDING", announced_public="2026-02-01")], True, "FAIL"),
+    ("S21 announced after d, pending (outside the proposed scope)",
+     [rec("a4", "BUSINESS_COMBINATION", public="2026-03-01", status="PENDING", announced_public="2026-03-01")], True, "PASS"),
+    ("S22 dividend record without an ex-date", [rec("div3", "DIVIDEND", pay_date="2026-01-15")], True, "UNKNOWN"),
+    ("S23 C6 line change with no established cause", [rec("c2", "CLAIM_CHANGE", effective="2026-01-20")], True, "UNKNOWN"),
+    ("S24 no known event, no approved absence standard", [], False, "UNKNOWN"),
+]
+print("\nA.6 Revision 2 BC predicate (E 2025-12-31, d 2026-02-15, T 2026-04-15; 'True' = an approved absence standard is assumed met)")
+for name, recs, std, expected in cases6:
+    got = bc_r2(E6, d6, T6, recs, std)
+    assert got[0] == expected, (name, got)
+    print(f"  {name:66s} std={str(std):5s} {got[0]:7s}")
+    for s, m in got[1]:
+        print(f"      {s:9s} {m}")
+s13 = bc_r2(E6, d6, T6, cases6[12][1], True)[1]
+assert any(s == "UNKNOWN" and "conflicting" in m for s, m in s13) and any(s == "FAIL" for s, _ in s13)
+later = bc_r2(E6, d6, "2026-06-01", cases6[18][1], True)
+assert later[0] == "FAIL"
+print(f"  S19 re-evaluated at a later cutoff T2 = 2026-06-01: {later[0]} (a separate evaluation; the stored result at T is unchanged)")
+r1 = bc_status(E, d, T, [{"kind": "BORROWING_RETAINED", "public_at": pub}], True)
+print(f"  Revision 1 predicate on a kind-only borrowing record: {r1[0]} (the defect corrected by S8)")
+print("all Revision 2 assertions hold")
 ```
 
 ### Output
@@ -467,4 +794,72 @@ A.4 Proposed Option 2 predicate on synthetic records (illustrative; not producti
   the same late-public dividend at a later cutoff T2 = 2026-06-01 (a separate evaluation) FAIL     ['BCa: ex-date in (E, d]']
   backfilled record: public before T, recorded after T (RESEARCH_AS_OF sees it) FAIL
 all assertions hold
+
+A.5 Finite-time example with a dated schedule (enterprise rate r = 10%; t in years from E; d = E + 0.25)
+  anticipated realization: 40 at t = 0.25
+    V_E 1502.6945; V_d 1498.9300; ND_E 500; ND_d 460; equity E 1002.6945 -> d 1038.9300 (equity return +3.6138% against (1+r)^tau - 1 = +2.4114%: not equal)
+    EV_snap 1538.9300; EV_snap discounted to E at r 1502.6945; EV_roll 1498.9300
+    VT-A (t = 0 is E, E-dated schedule): reference V_E 1502.6945; snap undiscounted +36.2355, snap discounted +0.0000, roll discounted -39.0582
+    VT-B (t = 0 is d, schedule re-dated to d): reference V_d 1498.9300; snap +40.0000, roll +0.0000
+  forecast surprise: 25 realized instead of 40
+    V_E 1502.6945; V_d 1498.9300; ND_E 500; ND_d 475; equity E 1002.6945 -> d 1023.9300 (equity return +2.1178% against (1+r)^tau - 1 = +2.4114%: not equal)
+    EV_snap 1523.9300; EV_snap discounted to E at r 1488.0477; EV_roll 1498.9300
+    VT-A (t = 0 is E, E-dated schedule): reference V_E 1502.6945; snap undiscounted +21.2355, snap discounted -14.6468, roll discounted -39.0582
+    VT-B (t = 0 is d, schedule re-dated to d): reference V_d 1498.9300; snap +25.0000, roll +0.0000
+  passage of time only: V_E 1500.0000; V_d 1536.1705 = V_E (1+r)^tau 1536.1705; EV_snap = EV_roll = 1536.1705
+
+A.6 Revision 2 BC predicate (E 2025-12-31, d 2026-02-15, T 2026-04-15; 'True' = an approved absence standard is assumed met)
+  S1 payable settled: payment and extinguishment both recorded       std=True  PASS   
+      NEUTRAL   div1: BCa: matched settlement (all legs established)
+  S2 the same, extinguishment leg missing                            std=True  UNKNOWN
+      UNKNOWN   div1: BCa: settlement leg not established: line_extinguished
+  S3 paid 60 against a payable of 50                                 std=True  FAIL   
+      FAIL      div1: BCa: unreconciled net bridge change (paid 60, line at E 50, extinguished 50)
+  S4 paid in (E, d], payable established as absent at E              std=True  FAIL   
+      FAIL      div1: BCa: paid in (E, d] but the claim was not in the bridge at E
+  S5 duplicate descriptions of S1 (one event, not two)               std=True  PASS   
+      NEUTRAL   div1: BCa: matched settlement (all legs established)
+  S6 duplicates disagree on the amount paid (50 or 55)               std=True  UNKNOWN
+      UNKNOWN   div1: conflicting amount_paid changes the classification
+  S7 neutral settlement alongside a genuinely new claim              std=True  FAIL   
+      FAIL      c1: BCc: new claim in (E, d]
+      NEUTRAL   div1: BCa: matched settlement (all legs established)
+  S8 borrowing record with only its kind                             std=True  UNKNOWN
+      UNKNOWN   b1: borrowing: retention as eligible cash not established
+  S9 borrowing, proceeds established as retained eligible cash       std=True  PASS   
+      NEUTRAL   b1: borrowing: proceeds established as retained eligible cash
+  S10 borrowing, 150 of 200 retained (contradicted)                  std=True  UNKNOWN
+      UNKNOWN   b1: borrowing: retention contradicted (150 of 200); use not classified
+  S11 repayment, funding from eligible cash established              std=True  PASS   
+      NEUTRAL   p1: repayment: funded from ELIGIBLE_CASH (established)
+  S12 repayment, funding source missing                              std=True  UNKNOWN
+      UNKNOWN   p1: repayment: funding source not established
+  S13 dividend ex-date in (E, d] plus a relevant acquisition conflict std=True  FAIL   
+      FAIL      div2: BCa: ex-date in (E, d]
+      UNKNOWN   a1: conflicting closing changes the classification
+  S14 unrelated conflict: both candidate closing dates before E      std=True  PASS   
+      NOTE      a1: conflicting closing does not change the classification
+      NO_EFFECT a1: BCb: outside the proposed scope
+  S15 cancelled in (E, d], no termination payment                    std=True  PASS   
+      NO_EFFECT a2: BCb: cancelled with no termination payment in (E, d]
+  S16 cancelled in (E, d], termination payment paid in (E, d]        std=True  FAIL   
+      FAIL      a2: BCb/BCc: termination payment in (E, d]
+  S17 cancelled, termination payment not established                 std=True  UNKNOWN
+      UNKNOWN   a2: BCb: termination payment not established
+  S18 closed in (E, d], disclosed after d but before T               std=True  FAIL   
+      FAIL      a3: BCb: closed in (E, d] (scope rule (proposed), not a claim that the event produced a pricing error)
+  S19 closed in (E, d], disclosed only after T (standard met)        std=True  PASS   
+  S20 announced by d, pending at d                                   std=True  FAIL   
+      FAIL      a4: BCb: announced by d and pending at d (scope rule (proposed), not a claim that the event produced a pricing error)
+  S21 announced after d, pending (outside the proposed scope)        std=True  PASS   
+      NO_EFFECT a4: BCb: announced after d: outside the proposed scope (a scope choice)
+  S22 dividend record without an ex-date                             std=True  UNKNOWN
+      UNKNOWN   div3: BCa: ex-date not established
+  S23 C6 line change with no established cause                       std=True  UNKNOWN
+      UNKNOWN   c2: BCc: claim change date or cause not established
+  S24 no known event, no approved absence standard                   std=False UNKNOWN
+      UNKNOWN   ABSENCE_STANDARD_NOT_MET for events not otherwise known
+  S19 re-evaluated at a later cutoff T2 = 2026-06-01: FAIL (a separate evaluation; the stored result at T is unchanged)
+  Revision 1 predicate on a kind-only borrowing record: PASS (the defect corrected by S8)
+all Revision 2 assertions hold
 ```
