@@ -1,0 +1,490 @@
+{
+  "cases": {
+    "JNJ": {
+      "case_id": "JNJ",
+      "caveat": "The verifier is blinded and separately invoked. Both roles use the same model and the same packet, so matching answers are not independent evidence. Matching categorical values do not show that the free-text interpretations describe the same quantity.",
+      "sub_questions": {
+        "JNJ-1": {
+          "categorical_agreement": "NOT_APPLICABLE_FREE_TEXT",
+          "free_text_semantic_agreement": "UNASSESSED",
+          "reader": {
+            "annotations": {
+              "annotations": [
+                "QUALIFIED_UNVERIFIED_MAPPING"
+              ],
+              "distinct_sources": 4,
+              "mapping_support": [
+                "JNJ-CL-002"
+              ],
+              "non_mapping_support": [
+                "JNJ-A-009",
+                "JNJ-B1F-009",
+                "JNJ-B1T-004",
+                "JNJ-B2-004"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "The tagged fact us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements (context c-1, 2024-12-30..2025-12-28, value 124100000 shares, displayed 124.1 at scale 6) sits in the filing's EPS reconciliation table. There, the row containing the displayed value is described as \"Potential shares exercisable under stock option plans\". The table states amounts in millions.",
+            "interpretation": "The description rests on the rendered EPS reconciliation table (JNJ-B1T-004), which is recorded as containing inline fact JNJ-B1F-009 by byte position. That is a structural association, not the naming-convention association covered by the execution notice. The displayed 124.1 appears in the 2025 column of the row \"Potential shares exercisable under stock option plans\". The label-linkbase terse label (JNJ-CL-002) carries the same wording. The standard label (JNJ-CL-001) reads \"Incremental Common Shares Attributable to Dilutive Effect of Share-Based Payment Arrangements\". Both label excerpts are tied to the concept only by the prefix_LocalName convention, which is unverified, and the answer does not depend on them.",
+            "missing_evidence_explanation": "",
+            "reading_class": "QUALIFIED",
+            "reasons": []
+          },
+          "shared_support_evidence_families": 4,
+          "verifier": {
+            "annotations": {
+              "annotations": [],
+              "distinct_sources": 3,
+              "mapping_support": [],
+              "non_mapping_support": [
+                "JNJ-A-009",
+                "JNJ-B1F-009",
+                "JNJ-B1T-004",
+                "JNJ-B2-004"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "In the rendered EPS reconciliation (Note 15), the tagged increment is the row 'Potential shares exercisable under stock option plans', 124.1 for 2025, in a table headed '(In Millions Except Per Share Amounts)'. The tagged fact is IncrementalCommonSharesAttributableToShareBasedPaymentArrangements, context c-1, 2024-12-30..2025-12-28, displayed 124.1 at scale 6, value 124100000 shares.",
+            "interpretation": "The row identification rests on the rendered table (JNJ-B1T-004), which the packet says CONTAINS inline fact JNJ-B1F-009 (displayed 124.1). It does not depend on the label linkbase. The 2025 column corresponds to the fiscal year ended December 28, 2025 (S11), matching the fact's period. JNJ-A-009 and JNJ-B1F-009 are the same tagged fact and are not independent. The standard label in S8, 'Incremental Common Shares Attributable to Dilutive Effect of Share-Based Payment Arrangements', and the terse label in S9 are linked to the concept only by the prefix_LocalName naming convention, which is unverified. They are not needed for this answer. The S8 standard label describes the concept generically, not the filer's line item.",
+            "missing_evidence_explanation": "",
+            "reading_class": "SUPPORTED_BY_CHECKS",
+            "reasons": []
+          }
+        },
+        "JNJ-2": {
+          "categorical_agreement": "SAME_SUBSTANTIVE_VALUE",
+          "free_text_semantic_agreement": "UNASSESSED",
+          "reader": {
+            "annotations": {
+              "annotations": [],
+              "distinct_sources": 2,
+              "mapping_support": [],
+              "non_mapping_support": [
+                "JNJ-B1F-009",
+                "JNJ-B1T-004"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "NO",
+            "interpretation": "The reconciliation for 2025 presents the following sequence: \"Average shares outstanding \u2014 basic\" 2,407.4; \"Potential shares exercisable under stock option plans\" 124.1 (the tagged fact); \"Less: shares repurchased under treasury stock method\" (102.1); \"Adjusted average shares outstanding \u2014 diluted\" 2,429.4. The tagged quantity is therefore the gross number of potential shares exercisable under stock option plans, before the treasury-stock-method deduction. The packet indicates that the amount actually included in the diluted weighted average is this gross figure net of the (102.1) shares repurchased under the treasury stock method. That net amount is not separately tagged in the packet, and I have not computed it. The standard label (S10) speaks of a 'dilutive effect' increment, but it is linked to the concept only by the unverified naming convention. It does not override the filing's own row placement and description.",
+            "missing_evidence_explanation": "",
+            "reading_class": "SUPPORTED_BY_CHECKS",
+            "reasons": []
+          },
+          "shared_support_evidence_families": 2,
+          "verifier": {
+            "annotations": {
+              "annotations": [],
+              "distinct_sources": 2,
+              "mapping_support": [],
+              "non_mapping_support": [
+                "JNJ-B1F-009",
+                "JNJ-B1T-004"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "NO",
+            "interpretation": "The reconciliation presents basic average shares (2,407.4), then the tagged 124.1 'Potential shares exercisable under stock option plans', then 'Less: shares repurchased under treasury stock method' (102.1), and then the diluted total (2,429.4). The tagged quantity is therefore a gross figure: potential option shares before the treasury-stock-method deduction. It is not the net increment that enters the diluted weighted average. The packet indicates that the amount actually included is the gross potential shares net of the (102.1) repurchased shares. The only contrary hint is the concept's standard label (S8), which mentions 'Dilutive Effect'. That label's link to the concept is unverified, and it is a generic taxonomy label rather than the filer's rendered row. This conclusion does not depend on label or presentation associations.",
+            "missing_evidence_explanation": "",
+            "reading_class": "SUPPORTED_BY_CHECKS",
+            "reasons": []
+          }
+        },
+        "JNJ-3": {
+          "categorical_agreement": "SAME_SUBSTANTIVE_VALUE",
+          "free_text_semantic_agreement": "UNASSESSED",
+          "reader": {
+            "annotations": {
+              "annotations": [],
+              "distinct_sources": 4,
+              "mapping_support": [],
+              "non_mapping_support": [
+                "JNJ-A-004",
+                "JNJ-A-005",
+                "JNJ-B1F-009",
+                "JNJ-B1T-004"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "NOT_COMPARABLE",
+            "interpretation": "The basic (2,407,400,000) and diluted (2,429,400,000) weighted averages are tagged for the same context c-1 and period, with unit shares and decimals -5. In the filing's reconciliation, the tagged quantity (124.1 million) is followed by a separately presented deduction, \"Less: shares repurchased under treasury stock method | (102.1)\", before reaching the diluted average. Diluted minus basic therefore reflects the net effect after that deduction, while the tagged value is the gross potential shares. The two quantities measure different things for the same period. No values were recomputed. The standard label, which describes a dilutive-effect increment, is associated only by the unverified naming convention and is not relied on.",
+            "missing_evidence_explanation": "",
+            "reading_class": "SUPPORTED_BY_CHECKS",
+            "reasons": []
+          },
+          "shared_support_evidence_families": 2,
+          "verifier": {
+            "annotations": {
+              "annotations": [],
+              "distinct_sources": 2,
+              "mapping_support": [],
+              "non_mapping_support": [
+                "JNJ-B1F-009",
+                "JNJ-B1T-004"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "NOT_COMPARABLE",
+            "interpretation": "In the filer's reconciliation, the step from basic (2,407.4) to diluted (2,429.4) consists of two presented lines: +124.1 potential shares and less (102.1) treasury-stock-method repurchases. Diluted minus basic therefore corresponds to the combined effect of both lines. The tagged quantity is only the first, gross line, so it is not comparable to diluted minus basic for 2024-12-30..2025-12-28. No reported value has been rescaled or recomputed. The packet contains no separately tagged net-increment fact.",
+            "missing_evidence_explanation": "",
+            "reading_class": "SUPPORTED_BY_CHECKS",
+            "reasons": []
+          }
+        }
+      },
+      "summary": {
+        "case_level_reading_label": null,
+        "categorical_same_substantive_value": 2,
+        "categorical_sub_questions": 2,
+        "free_text_semantic_agreement": "UNASSESSED",
+        "response_states": [
+          "COMPLETE",
+          "COMPLETE"
+        ]
+      }
+    },
+    "MCD": {
+      "case_id": "MCD",
+      "caveat": "The verifier is blinded and separately invoked. Both roles use the same model and the same packet, so matching answers are not independent evidence. Matching categorical values do not show that the free-text interpretations describe the same quantity.",
+      "sub_questions": {
+        "MCD-1": {
+          "categorical_agreement": "NOT_COMPARED_CHECK_FAILED",
+          "free_text_semantic_agreement": "UNASSESSED",
+          "reader": {
+            "annotations": null,
+            "checked_kind": "CHECK_FAILED",
+            "checked_value": null,
+            "interpretation": null,
+            "missing_evidence_explanation": null,
+            "reading_class": "CHECK_FAILED",
+            "reasons": [
+              "MISSING_ANSWER"
+            ]
+          },
+          "verifier": {
+            "annotations": {
+              "annotations": [],
+              "distinct_sources": 2,
+              "mapping_support": [],
+              "non_mapping_support": [
+                "MCD-B1T-001",
+                "MCD-B4-001"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "Millions of shares. The income statement table that renders both rows has the header \"In millions, except per share data\". The rows read \"Weighted-average shares outstanding\u2013basic | 713.4\" and \"Weighted-average shares outstanding\u2013diluted | 716.4\" for 2025, so they are presented in millions of shares. The accompanying EPS disclosure likewise states share figures \"(in millions of shares)\".",
+            "interpretation": "This rests on the rendered table text and the table's own header. It does not rest on the prefix_LocalName label or presentation association. The rows are not per-share data, so the \"In millions\" header applies to them, giving millions of shares. The inline facts for these rows carry scale none (basic) and scale 0 (diluted), with unit xbrli:shares and displayed values 713.4 and 716.4. Read literally, the tagged values are 713.4 and 716.4 shares, which does not match the stated presentation unit. That mismatch concerns the tagging, not the presentation unit the filing states.",
+            "missing_evidence_explanation": "",
+            "reading_class": "SUPPORTED_BY_CHECKS",
+            "reasons": []
+          }
+        },
+        "MCD-2": {
+          "categorical_agreement": "NOT_COMPARED_CHECK_FAILED",
+          "free_text_semantic_agreement": "UNASSESSED",
+          "reader": {
+            "annotations": null,
+            "checked_kind": "CHECK_FAILED",
+            "checked_value": null,
+            "interpretation": null,
+            "missing_evidence_explanation": null,
+            "reading_class": "CHECK_FAILED",
+            "reasons": [
+              "MISSING_ANSWER"
+            ]
+          },
+          "verifier": {
+            "annotations": null,
+            "checked_kind": "CHECK_FAILED",
+            "checked_value": null,
+            "interpretation": "The unit is the same at both levels the packet shows. First, the declared XBRL unit is shares for all three facts: xbrli:shares in the inline facts and shares in the extracted instance. Second, the stated presentation unit is millions of shares for both: the income statement says \"In millions\" and the EPS note says \"(in millions of shares)\". What differs is the scale attribute, not the unit. The weighted-average facts have scale none or 0, so their tagged values are 713.4 and 716.4. The increment fact has scale 6, so its tagged value is 3000000.0. The tagged magnitudes therefore sit on different bases, but no unit difference is stated. This answer does not depend on the label or presentation linkbase association.",
+            "missing_evidence_explanation": "",
+            "reading_class": "CHECK_FAILED",
+            "reasons": [
+              "STATEMENT_CITED_BOTH_WAYS"
+            ]
+          }
+        },
+        "MCD-3": {
+          "categorical_agreement": "NOT_COMPARED_CHECK_FAILED",
+          "free_text_semantic_agreement": "UNASSESSED",
+          "reader": {
+            "annotations": null,
+            "checked_kind": "CHECK_FAILED",
+            "checked_value": null,
+            "interpretation": null,
+            "missing_evidence_explanation": null,
+            "reading_class": "CHECK_FAILED",
+            "reasons": [
+              "MISSING_ANSWER"
+            ]
+          },
+          "verifier": {
+            "annotations": {
+              "annotations": [],
+              "distinct_sources": 3,
+              "mapping_support": [],
+              "non_mapping_support": [
+                "MCD-B1F-007",
+                "MCD-B1T-001",
+                "MCD-B4-001"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "CONSISTENT",
+            "interpretation": "Read in the presentation unit the packet establishes (millions of shares): diluted 716.4 minus basic 713.4 gives 3.0. The EPS note states the dilutive effect for 2025 as 3.0 (in millions of shares), and the tagged increment is displayed as 3.0 with scale 6. The note also says diluted weighted-average shares equal weighted-average shares outstanding plus this dilutive effect, so the difference matches the increment. If the tagged instance values were instead taken literally (713.4 and 716.4 shares against 3000000.0 shares), they would not reconcile. That gap comes from the scale attributes of the weighted-average tags, not from the stated units, so I treat it as counterevidence. No reported value was rescaled. The basic, diluted and increment facts are not independent of their inline counterparts; they share the same origin. This answer does not depend on the label or presentation linkbase association.",
+            "missing_evidence_explanation": "",
+            "reading_class": "SUPPORTED_BY_CHECKS",
+            "reasons": []
+          }
+        }
+      },
+      "summary": {
+        "case_level_reading_label": null,
+        "categorical_same_substantive_value": 0,
+        "categorical_sub_questions": 2,
+        "free_text_semantic_agreement": "UNASSESSED",
+        "response_states": [
+          "COMPLETE",
+          "COMPLETE"
+        ]
+      }
+    },
+    "WMT": {
+      "case_id": "WMT",
+      "caveat": "The verifier is blinded and separately invoked. Both roles use the same model and the same packet, so matching answers are not independent evidence. Matching categorical values do not show that the free-text interpretations describe the same quantity.",
+      "sub_questions": {
+        "WMT-1": {
+          "categorical_agreement": "NOT_APPLICABLE_FREE_TEXT",
+          "free_text_semantic_agreement": "UNASSESSED",
+          "reader": {
+            "annotations": {
+              "annotations": [
+                "QUALIFIED_UNVERIFIED_MAPPING"
+              ],
+              "distinct_sources": 7,
+              "mapping_support": [
+                "WMT-CL-004",
+                "WMT-CL-012",
+                "WMT-CL-013",
+                "WMT-CP-006",
+                "WMT-CP-007"
+              ],
+              "non_mapping_support": [
+                "WMT-A-007",
+                "WMT-B1F-007",
+                "WMT-B1T-002"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "For this fact, us-gaap:CommonStockMember on us-gaap:StatementEquityComponentsAxis identifies the Common Stock component of equity. In the Consolidated Statements of Shareholders' Equity, that is the 'Common Stock' / 'Shares' column, as distinct from the other equity components (Capital in Excess of Par Value, Retained Earnings, Accumulated Other Comprehensive Loss, noncontrolling interest). In the rendered statement, the fact at 2026-01-31 corresponds to the 'Balances as of January 31, 2026' entry of 7,969 in that column.",
+            "interpretation": "The fact (S1, S2) is CommonStockSharesOutstanding at instant 2026-01-31, qualified by StatementEquityComponentsAxis=CommonStockMember. The inline fact (S2) is listed as contained in the rendered shareholders' equity table. Its displayed value 7,969 matches the January 31, 2026 balance in the column headed 'Common Stock' / 'Shares' (S3, S4, S5). Matching the displayed value to that cell is my reading; the packet gives no explicit cell coordinates. On that basis the member marks the equity-statement column (component) in which the share balance is reported. It does not appear to mark one share class or partition among several. The label excerpts ('Common Stock [Member]', 'Common Stock', 'Equity Components [Axis]'; S6, S7, S10) and the presentation arcs placing the member under ParentMember within the axis/domain of the shareholders' equity statement role (S8, S9) are consistent with this. Under the execution notice, however, those label and presentation excerpts are tied to the tagged concepts only by the unverified prefix_LocalName naming convention. The answer therefore rests primarily on the table containment and rendered column header, with the label and presentation evidence as corroboration. The packet shows no other member of this axis carrying a CommonStockSharesOutstanding fact at 2026-01-31.",
+            "missing_evidence_explanation": "",
+            "reading_class": "QUALIFIED",
+            "reasons": []
+          },
+          "shared_support_evidence_families": 6,
+          "verifier": {
+            "annotations": {
+              "annotations": [
+                "QUALIFIED_UNVERIFIED_MAPPING"
+              ],
+              "distinct_sources": 9,
+              "mapping_support": [
+                "WMT-CL-002",
+                "WMT-CL-012",
+                "WMT-CL-013",
+                "WMT-CP-005",
+                "WMT-CP-006",
+                "WMT-CP-008"
+              ],
+              "non_mapping_support": [
+                "WMT-A-007",
+                "WMT-B1F-007",
+                "WMT-B1T-002",
+                "WMT-B2-002"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "Within the packet, us-gaap:CommonStockMember on us-gaap:StatementEquityComponentsAxis identifies the 'Common Stock' equity component. The labels read 'Common Stock [Member]' (standard role) and 'Common Stock' (terse role). In the presentation of the ConsolidatedStatementsofShareholdersEquity role, the member sits under us-gaap_ParentMember. The c-56 fact (us-gaap:CommonStockSharesOutstanding, instant 2026-01-31, displayed 7,969) is contained in the rendered Consolidated Statements of Shareholders' Equity. There, the 'Common Stock' column has a 'Shares' sub-column, and the 'Balances as of January 31, 2026' row shows 7,969 in that position. So the member identifies the common-stock-shares column of the equity roll-forward. It does not identify a sub-class or a partial slice of shares.",
+            "interpretation": "The label (S6, S7) and presentation (S8, S9, S10, S11) evidence is linked to the tagged concepts only by the prefix_LocalName naming convention, which has not been verified. The answer does not rest on that link alone. The packet states that table WMT-B1T-002 CONTAINS inline fact WMT-B1F-007. The displayed value 7,969 matches the first numeric cell of the 'Balances as of January 31, 2026' row, which falls under the 'Common Stock' / 'Shares' headings (S3, S4, S5). The period-end label 'Ending balances (in shares)' and the order 15 periodEndLabel arc are consistent with this reading, but they also depend on the unverified association. Matching the fact to a specific column is my reading of the rendered layout; the packet does not state it as a cell-level mapping. The heading text in WMT-B2-002 (S12) places the table as the Consolidated Statements of Shareholders' Equity.",
+            "missing_evidence_explanation": "",
+            "reading_class": "QUALIFIED",
+            "reasons": []
+          }
+        },
+        "WMT-2": {
+          "categorical_agreement": "SAME_SUBSTANTIVE_VALUE",
+          "free_text_semantic_agreement": "UNASSESSED",
+          "reader": {
+            "annotations": {
+              "annotations": [
+                "SINGLE_SOURCE_SUPPORT"
+              ],
+              "distinct_sources": 1,
+              "mapping_support": [],
+              "non_mapping_support": [
+                "WMT-B3-003"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "AFFIRMATIVE_STATEMENT_FOUND",
+            "interpretation": "The Shareholders' Equity narrative (S11) states in prose that 8.0 billion shares of $0.10 par value common stock were issued and outstanding as of January 31, 2026 and 2025. The excerpt is a rendered text block with METADATA 'none', so the statement is not expressed through StatementEquityComponentsAxis or CommonStockMember in this packet. It is stated at a coarser precision (one decimal place in billions) than the dimensional fact. S12 states that no preferred stock was issued or outstanding for any period presented. Whether the narrative figure is itself separately tagged is not shown.",
+            "missing_evidence_explanation": "",
+            "reading_class": "SUPPORTED_BY_CHECKS",
+            "reasons": []
+          },
+          "shared_support_evidence_families": 1,
+          "verifier": {
+            "annotations": {
+              "annotations": [
+                "SINGLE_SOURCE_SUPPORT"
+              ],
+              "distinct_sources": 1,
+              "mapping_support": [],
+              "non_mapping_support": [
+                "WMT-B3-003"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "AFFIRMATIVE_STATEMENT_FOUND",
+            "interpretation": "The Shareholders' Equity text in WMT-B3-003 (S13) states in prose that 8.0 billion shares of $0.10 par value common stock 'were issued and outstanding as of January 31, 2026 and 2025.' This narrative statement is not expressed through us-gaap:StatementEquityComponentsAxis. It is stated at one decimal in billions and covers two dates jointly. It is less precise than the dimensional fact, and I do not reconcile the two values. The packet does not show whether or how this sentence is tagged. A presentation arc ClassOfStockDomain -> CommonStockMember in the ShareholdersEquityNarrativeDetails role (S14) suggests a different axis may apply to narrative tags, but no such fact is in the packet. Either way, the statement exists as filing text.",
+            "missing_evidence_explanation": "",
+            "reading_class": "SUPPORTED_BY_CHECKS",
+            "reasons": []
+          }
+        },
+        "WMT-3": {
+          "categorical_agreement": "SAME_SUBSTANTIVE_VALUE",
+          "free_text_semantic_agreement": "UNASSESSED",
+          "reader": {
+            "annotations": {
+              "annotations": [
+                "QUALIFIED_UNVERIFIED_MAPPING"
+              ],
+              "distinct_sources": 5,
+              "mapping_support": [
+                "WMT-CL-002",
+                "WMT-CP-005"
+              ],
+              "non_mapping_support": [
+                "WMT-A-007",
+                "WMT-B1F-007",
+                "WMT-B1T-002",
+                "WMT-B3-003"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "YES",
+            "interpretation": "The single fact relied on is us-gaap:CommonStockSharesOutstanding, context c-56, instant 2026-01-31, StatementEquityComponentsAxis=CommonStockMember, value 7969000000 shares (S1). WMT-B1F-007 (S2) is the same origin (the inline rendering, displayed 7,969 at scale 6) and is not independent evidence. Reading this one fact involves no summation. The member designates the Common Stock column of the equity statement (see WMT-1), and the fact is reported as that column's ending balance (S5). S11 independently states in prose, at coarser precision, that 8.0 billion common shares were issued and outstanding at January 31, 2026, with only one class described and no preferred shares outstanding (S12). This is consistent with the single dimensional fact being the period-end common share count rather than one part of a total. No value has been summed, rescaled or recomputed. The period-end-label presentation (S13, S14) is corroborative only; it depends on the unverified naming-convention association, and the answer does not depend on it.",
+            "missing_evidence_explanation": "",
+            "reading_class": "QUALIFIED",
+            "reasons": []
+          },
+          "shared_support_evidence_families": 4,
+          "verifier": {
+            "annotations": {
+              "annotations": [],
+              "distinct_sources": 3,
+              "mapping_support": [],
+              "non_mapping_support": [
+                "WMT-A-007",
+                "WMT-B1F-007",
+                "WMT-B1T-002",
+                "WMT-B3-003"
+              ]
+            },
+            "checked_kind": "SUBSTANTIVE",
+            "checked_value": "YES",
+            "interpretation": "I rely on the single tagged fact us-gaap:CommonStockSharesOutstanding, context c-56, instant 2026-01-31, StatementEquityComponentsAxis=CommonStockMember, value 7969000000 shares (WMT-A-007). Its inline rendering is WMT-B1F-007, displayed 7,969 at scale 6; the two excerpts are the same origin, not independent. Reading this value requires no summation: it is one fact with one member, rendered as the 'Balances as of January 31, 2026' entry in the Common Stock 'Shares' column of the equity statement. I make no assumption that any dimensional facts sum to a total. The packet does not establish whether a non-dimensional (default) fact for this concept exists. The narrative statement of 8.0 billion issued and outstanding (S13) is consistent at its coarser stated precision; it is not a separate precise count, and I do not reconcile the precisions. Weighted-average share figures (e.g., 7,983) are period averages, not period-end counts, so they are not used. Identifying this member as the full common stock component, rather than a partial slice, rests partly on the rendered table and partly on unverified label/presentation associations (see WMT-1).",
+            "missing_evidence_explanation": "",
+            "reading_class": "SUPPORTED_BY_CHECKS",
+            "reasons": []
+          }
+        }
+      },
+      "summary": {
+        "case_level_reading_label": null,
+        "categorical_same_substantive_value": 2,
+        "categorical_sub_questions": 2,
+        "free_text_semantic_agreement": "UNASSESSED",
+        "response_states": [
+          "COMPLETE",
+          "COMPLETE"
+        ]
+      }
+    }
+  },
+  "usage": {
+    "count_attempts": 6,
+    "counted_input": {
+      "JNJ_BLINDED_VERIFIER": 29995,
+      "JNJ_INITIAL_READER": 29949,
+      "MCD_BLINDED_VERIFIER": 23986,
+      "MCD_INITIAL_READER": 23940,
+      "WMT_BLINDED_VERIFIER": 30970,
+      "WMT_INITIAL_READER": 30924
+    },
+    "entries": [
+      {
+        "basis": "REPORTED_USAGE",
+        "billed_input": "23940",
+        "charge_usd": "0.21562",
+        "counted_input": 23940,
+        "label": "MCD/INITIAL_READER",
+        "upper_estimate_usd": "0.445336"
+      },
+      {
+        "basis": "REPORTED_USAGE",
+        "billed_input": "23986",
+        "charge_usd": "0.246544",
+        "counted_input": 23986,
+        "label": "MCD/BLINDED_VERIFIER",
+        "upper_estimate_usd": "0.4455384"
+      },
+      {
+        "basis": "REPORTED_USAGE",
+        "billed_input": "30924",
+        "charge_usd": "0.289996",
+        "counted_input": 30924,
+        "label": "WMT/INITIAL_READER",
+        "upper_estimate_usd": "0.4760656"
+      },
+      {
+        "basis": "REPORTED_USAGE",
+        "billed_input": "30970",
+        "charge_usd": "0.28214",
+        "counted_input": 30970,
+        "label": "WMT/BLINDED_VERIFIER",
+        "upper_estimate_usd": "0.476268"
+      },
+      {
+        "basis": "REPORTED_USAGE",
+        "billed_input": "29949",
+        "charge_usd": "0.238916",
+        "counted_input": 29949,
+        "label": "JNJ/INITIAL_READER",
+        "upper_estimate_usd": "0.4717756"
+      },
+      {
+        "basis": "REPORTED_USAGE",
+        "billed_input": "29995",
+        "charge_usd": "0.22168",
+        "counted_input": 29995,
+        "label": "JNJ/BLINDED_VERIFIER",
+        "upper_estimate_usd": "0.471978"
+      }
+    ],
+    "ledger_charged_usd": "1.494896",
+    "message_attempts": 6,
+    "not_run": {},
+    "reported_tokens": {
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "input_tokens": 169764,
+      "output_tokens": 40792
+    },
+    "stop_threshold_usd": "5.25",
+    "stopped": null
+  }
+}

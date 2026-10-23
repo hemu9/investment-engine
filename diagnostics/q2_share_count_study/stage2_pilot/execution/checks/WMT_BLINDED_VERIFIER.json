@@ -1,0 +1,702 @@
+{
+  "annotations": {
+    "WMT-1": {
+      "annotations": [
+        "QUALIFIED_UNVERIFIED_MAPPING"
+      ],
+      "distinct_sources": 9,
+      "mapping_support": [
+        "WMT-CL-002",
+        "WMT-CL-012",
+        "WMT-CL-013",
+        "WMT-CP-005",
+        "WMT-CP-006",
+        "WMT-CP-008"
+      ],
+      "non_mapping_support": [
+        "WMT-A-007",
+        "WMT-B1F-007",
+        "WMT-B1T-002",
+        "WMT-B2-002"
+      ]
+    },
+    "WMT-2": {
+      "annotations": [
+        "SINGLE_SOURCE_SUPPORT"
+      ],
+      "distinct_sources": 1,
+      "mapping_support": [],
+      "non_mapping_support": [
+        "WMT-B3-003"
+      ]
+    },
+    "WMT-3": {
+      "annotations": [],
+      "distinct_sources": 3,
+      "mapping_support": [],
+      "non_mapping_support": [
+        "WMT-A-007",
+        "WMT-B1F-007",
+        "WMT-B1T-002",
+        "WMT-B3-003"
+      ]
+    }
+  },
+  "answers": {
+    "WMT-1": {
+      "checked_kind": "SUBSTANTIVE",
+      "checked_value": "Within the packet, us-gaap:CommonStockMember on us-gaap:StatementEquityComponentsAxis identifies the 'Common Stock' equity component. The labels read 'Common Stock [Member]' (standard role) and 'Common Stock' (terse role). In the presentation of the ConsolidatedStatementsofShareholdersEquity role, the member sits under us-gaap_ParentMember. The c-56 fact (us-gaap:CommonStockSharesOutstanding, instant 2026-01-31, displayed 7,969) is contained in the rendered Consolidated Statements of Shareholders' Equity. There, the 'Common Stock' column has a 'Shares' sub-column, and the 'Balances as of January 31, 2026' row shows 7,969 in that position. So the member identifies the common-stock-shares column of the equity roll-forward. It does not identify a sub-class or a partial slice of shares.",
+      "cited_statements": {
+        "S1": {
+          "d5": "MATCH",
+          "excerpt_id": "WMT-A-007",
+          "literal_source_metadata": {
+            "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+            "period": "instant 2026-01-31",
+            "unit": "shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+            "period": "instant 2026-01-31",
+            "unit": "shares"
+          },
+          "reviewer_reading": "A single tagged period-end common shares outstanding fact at 2026-01-31, carried on the Common Stock member of the Equity Components axis; value stated as 7969000000 shares.",
+          "survives": true
+        },
+        "S10": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-CP-005",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "CommonStockSharesOutstanding is presented as the ending balance of the equity roll-forward; the association is unverified.",
+          "survives": true
+        },
+        "S11": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-CL-002",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "Period-end label for the concept, consistent with the balance row; the association is unverified.",
+          "survives": true
+        },
+        "S12": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-B2-002",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The heading preceding table WMT-B1T-002 identifies it as the shareholders' equity statement.",
+          "survives": true
+        },
+        "S2": {
+          "d5": "MATCH",
+          "excerpt_id": "WMT-B1F-007",
+          "literal_source_metadata": {
+            "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+            "period": "instant 2026-01-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+            "period": "instant 2026-01-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_reading": "The inline form of the same fact (same origin as WMT-A-007), displayed as 7,969 with scale 6, i.e., presented in millions; not independent evidence.",
+          "survives": true
+        },
+        "S3": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-B1T-002",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The column header of the equity statement includes a 'Common Stock' component; amounts are presented in millions.",
+          "survives": true
+        },
+        "S4": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-B1T-002",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The period-end balance row; the first numeric cell, 7,969, sits under Common Stock / Shares and matches the displayed value of inline fact WMT-B1F-007, which this table is stated to contain.",
+          "survives": true
+        },
+        "S5": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-B1T-002",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "A sub-header showing that the Common Stock component is split into 'Shares' and 'Amount' columns.",
+          "survives": true
+        },
+        "S6": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-CL-012",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "Standard label of the member; linked to the concept only by naming convention (unverified).",
+          "survives": true
+        },
+        "S7": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-CL-013",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "Terse label 'Common Stock', which matches the column header text; the association is unverified.",
+          "survives": true
+        },
+        "S8": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-CP-006",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "In the shareholders' equity statement role, the Common Stock member is presented first under the parent (Walmart shareholders' equity) member; the association is unverified.",
+          "survives": true
+        },
+        "S9": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-CP-008",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The Equity Components axis is used in the shareholders' equity statement table.",
+          "survives": true
+        }
+      },
+      "interpretation": "The label (S6, S7) and presentation (S8, S9, S10, S11) evidence is linked to the tagged concepts only by the prefix_LocalName naming convention, which has not been verified. The answer does not rest on that link alone. The packet states that table WMT-B1T-002 CONTAINS inline fact WMT-B1F-007. The displayed value 7,969 matches the first numeric cell of the 'Balances as of January 31, 2026' row, which falls under the 'Common Stock' / 'Shares' headings (S3, S4, S5). The period-end label 'Ending balances (in shares)' and the order 15 periodEndLabel arc are consistent with this reading, but they also depend on the unverified association. Matching the fact to a specific column is my reading of the rendered layout; the packet does not state it as a cell-level mapping. The heading text in WMT-B2-002 (S12) places the table as the Consolidated Statements of Shareholders' Equity.",
+      "interpretation_assessed": false,
+      "missing_evidence_explanation": "",
+      "original": {
+        "answer": "Within the packet, us-gaap:CommonStockMember on us-gaap:StatementEquityComponentsAxis identifies the 'Common Stock' equity component. The labels read 'Common Stock [Member]' (standard role) and 'Common Stock' (terse role). In the presentation of the ConsolidatedStatementsofShareholdersEquity role, the member sits under us-gaap_ParentMember. The c-56 fact (us-gaap:CommonStockSharesOutstanding, instant 2026-01-31, displayed 7,969) is contained in the rendered Consolidated Statements of Shareholders' Equity. There, the 'Common Stock' column has a 'Shares' sub-column, and the 'Balances as of January 31, 2026' row shows 7,969 in that position. So the member identifies the common-stock-shares column of the equity roll-forward. It does not identify a sub-class or a partial slice of shares.",
+        "counterevidence_statement_ids": [],
+        "interpretation": "The label (S6, S7) and presentation (S8, S9, S10, S11) evidence is linked to the tagged concepts only by the prefix_LocalName naming convention, which has not been verified. The answer does not rest on that link alone. The packet states that table WMT-B1T-002 CONTAINS inline fact WMT-B1F-007. The displayed value 7,969 matches the first numeric cell of the 'Balances as of January 31, 2026' row, which falls under the 'Common Stock' / 'Shares' headings (S3, S4, S5). The period-end label 'Ending balances (in shares)' and the order 15 periodEndLabel arc are consistent with this reading, but they also depend on the unverified association. Matching the fact to a specific column is my reading of the rendered layout; the packet does not state it as a cell-level mapping. The heading text in WMT-B2-002 (S12) places the table as the Consolidated Statements of Shareholders' Equity.",
+        "missing_evidence_explanation": "",
+        "status": "SUPPORTED_BY_PACKET",
+        "sub_question_id": "WMT-1",
+        "supporting_statement_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7",
+          "S8",
+          "S9",
+          "S10",
+          "S11",
+          "S12"
+        ],
+        "uses_outside_knowledge": false
+      },
+      "reasons": [],
+      "surviving_support": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10",
+        "S11",
+        "S12"
+      ]
+    },
+    "WMT-2": {
+      "checked_kind": "SUBSTANTIVE",
+      "checked_value": "AFFIRMATIVE_STATEMENT_FOUND",
+      "cited_statements": {
+        "S13": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-B3-003",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "A narrative, non-dimensional statement of common shares issued and outstanding at January 31, 2026, given at one decimal in billions and stated jointly for 2026 and 2025.",
+          "survives": true
+        }
+      },
+      "interpretation": "The Shareholders' Equity text in WMT-B3-003 (S13) states in prose that 8.0 billion shares of $0.10 par value common stock 'were issued and outstanding as of January 31, 2026 and 2025.' This narrative statement is not expressed through us-gaap:StatementEquityComponentsAxis. It is stated at one decimal in billions and covers two dates jointly. It is less precise than the dimensional fact, and I do not reconcile the two values. The packet does not show whether or how this sentence is tagged. A presentation arc ClassOfStockDomain -> CommonStockMember in the ShareholdersEquityNarrativeDetails role (S14) suggests a different axis may apply to narrative tags, but no such fact is in the packet. Either way, the statement exists as filing text.",
+      "interpretation_assessed": false,
+      "missing_evidence_explanation": "",
+      "original": {
+        "answer": "AFFIRMATIVE_STATEMENT_FOUND",
+        "counterevidence_statement_ids": [],
+        "interpretation": "The Shareholders' Equity text in WMT-B3-003 (S13) states in prose that 8.0 billion shares of $0.10 par value common stock 'were issued and outstanding as of January 31, 2026 and 2025.' This narrative statement is not expressed through us-gaap:StatementEquityComponentsAxis. It is stated at one decimal in billions and covers two dates jointly. It is less precise than the dimensional fact, and I do not reconcile the two values. The packet does not show whether or how this sentence is tagged. A presentation arc ClassOfStockDomain -> CommonStockMember in the ShareholdersEquityNarrativeDetails role (S14) suggests a different axis may apply to narrative tags, but no such fact is in the packet. Either way, the statement exists as filing text.",
+        "missing_evidence_explanation": "",
+        "status": "SUPPORTED_BY_PACKET",
+        "sub_question_id": "WMT-2",
+        "supporting_statement_ids": [
+          "S13"
+        ],
+        "uses_outside_knowledge": false
+      },
+      "reasons": [],
+      "surviving_support": [
+        "S13"
+      ]
+    },
+    "WMT-3": {
+      "checked_kind": "SUBSTANTIVE",
+      "checked_value": "YES",
+      "cited_statements": {
+        "S1": {
+          "d5": "MATCH",
+          "excerpt_id": "WMT-A-007",
+          "literal_source_metadata": {
+            "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+            "period": "instant 2026-01-31",
+            "unit": "shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+            "period": "instant 2026-01-31",
+            "unit": "shares"
+          },
+          "reviewer_reading": "A single tagged period-end common shares outstanding fact at 2026-01-31, carried on the Common Stock member of the Equity Components axis; value stated as 7969000000 shares.",
+          "survives": true
+        },
+        "S13": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-B3-003",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "A narrative, non-dimensional statement of common shares issued and outstanding at January 31, 2026, given at one decimal in billions and stated jointly for 2026 and 2025.",
+          "survives": true
+        },
+        "S2": {
+          "d5": "MATCH",
+          "excerpt_id": "WMT-B1F-007",
+          "literal_source_metadata": {
+            "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+            "period": "instant 2026-01-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+            "period": "instant 2026-01-31",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_reading": "The inline form of the same fact (same origin as WMT-A-007), displayed as 7,969 with scale 6, i.e., presented in millions; not independent evidence.",
+          "survives": true
+        },
+        "S4": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-B1T-002",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The period-end balance row; the first numeric cell, 7,969, sits under Common Stock / Shares and matches the displayed value of inline fact WMT-B1F-007, which this table is stated to contain.",
+          "survives": true
+        },
+        "S5": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "WMT-B1T-002",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "A sub-header showing that the Common Stock component is split into 'Shares' and 'Amount' columns.",
+          "survives": true
+        }
+      },
+      "interpretation": "I rely on the single tagged fact us-gaap:CommonStockSharesOutstanding, context c-56, instant 2026-01-31, StatementEquityComponentsAxis=CommonStockMember, value 7969000000 shares (WMT-A-007). Its inline rendering is WMT-B1F-007, displayed 7,969 at scale 6; the two excerpts are the same origin, not independent. Reading this value requires no summation: it is one fact with one member, rendered as the 'Balances as of January 31, 2026' entry in the Common Stock 'Shares' column of the equity statement. I make no assumption that any dimensional facts sum to a total. The packet does not establish whether a non-dimensional (default) fact for this concept exists. The narrative statement of 8.0 billion issued and outstanding (S13) is consistent at its coarser stated precision; it is not a separate precise count, and I do not reconcile the precisions. Weighted-average share figures (e.g., 7,983) are period averages, not period-end counts, so they are not used. Identifying this member as the full common stock component, rather than a partial slice, rests partly on the rendered table and partly on unverified label/presentation associations (see WMT-1).",
+      "interpretation_assessed": false,
+      "missing_evidence_explanation": "",
+      "original": {
+        "answer": "YES",
+        "counterevidence_statement_ids": [],
+        "interpretation": "I rely on the single tagged fact us-gaap:CommonStockSharesOutstanding, context c-56, instant 2026-01-31, StatementEquityComponentsAxis=CommonStockMember, value 7969000000 shares (WMT-A-007). Its inline rendering is WMT-B1F-007, displayed 7,969 at scale 6; the two excerpts are the same origin, not independent. Reading this value requires no summation: it is one fact with one member, rendered as the 'Balances as of January 31, 2026' entry in the Common Stock 'Shares' column of the equity statement. I make no assumption that any dimensional facts sum to a total. The packet does not establish whether a non-dimensional (default) fact for this concept exists. The narrative statement of 8.0 billion issued and outstanding (S13) is consistent at its coarser stated precision; it is not a separate precise count, and I do not reconcile the precisions. Weighted-average share figures (e.g., 7,983) are period averages, not period-end counts, so they are not used. Identifying this member as the full common stock component, rather than a partial slice, rests partly on the rendered table and partly on unverified label/presentation associations (see WMT-1).",
+        "missing_evidence_explanation": "",
+        "status": "SUPPORTED_BY_PACKET",
+        "sub_question_id": "WMT-3",
+        "supporting_statement_ids": [
+          "S1",
+          "S2",
+          "S4",
+          "S5",
+          "S13"
+        ],
+        "uses_outside_knowledge": false
+      },
+      "reasons": [],
+      "surviving_support": [
+        "S1",
+        "S2",
+        "S4",
+        "S5",
+        "S13"
+      ]
+    }
+  },
+  "case_id": "WMT",
+  "response_state": "COMPLETE",
+  "role": "BLINDED_VERIFIER",
+  "state_detail": "ok",
+  "statements": {
+    "S1": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "WMT-A-007",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+        "period": "instant 2026-01-31",
+        "unit": "shares"
+      },
+      "quote": "FACT us-gaap:CommonStockSharesOutstanding | context c-56 | instant 2026-01-31 | dimensions us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember | unit shares | decimals -6 | value 7969000000",
+      "reviewer_metadata_as_read": {
+        "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+        "period": "instant 2026-01-31",
+        "unit": "shares"
+      },
+      "reviewer_reading": "A single tagged period-end common shares outstanding fact at 2026-01-31, carried on the Common Stock member of the Equity Components axis; value stated as 7969000000 shares.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S1",
+      "survives": true
+    },
+    "S10": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-CP-005",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "PRESENTATION role http://www.walmart.com/role/ConsolidatedStatementsofShareholdersEquity | us-gaap_IncreaseDecreaseInStockholdersEquityRollForward -> us-gaap_CommonStockSharesOutstanding | order 15 | preferredLabel http://www.xbrl.org/2003/role/periodEndLabel",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "CommonStockSharesOutstanding is presented as the ending balance of the equity roll-forward; the association is unverified.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S10",
+      "survives": true
+    },
+    "S11": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-CL-002",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "LABEL us-gaap_CommonStockSharesOutstanding | role http://www.xbrl.org/2003/role/periodEndLabel | lang en-US | Ending balances (in shares)",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "Period-end label for the concept, consistent with the balance row; the association is unverified.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S11",
+      "survives": true
+    },
+    "S12": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-B2-002",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "Consolidated Statements of Shareholders' Equity",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "The heading preceding table WMT-B1T-002 identifies it as the shareholders' equity statement.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S12",
+      "survives": true
+    },
+    "S13": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-B3-003",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "The total authorized shares of $0.10 par value common stock is 33.0 billion, of which 8.0 billion were issued and outstanding as of January 31, 2026 and 2025.",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "A narrative, non-dimensional statement of common shares issued and outstanding at January 31, 2026, given at one decimal in billions and stated jointly for 2026 and 2025.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S13",
+      "survives": true
+    },
+    "S14": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-CP-013",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "PRESENTATION role http://www.walmart.com/role/ShareholdersEquityNarrativeDetails | us-gaap_ClassOfStockDomain -> us-gaap_CommonStockMember | order 1 | preferredLabel http://www.xbrl.org/2003/role/terseLabel",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "In the narrative details role, the Common Stock member also appears under a class-of-stock domain, so narrative tags may use a different axis; no such fact appears in the packet.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S14",
+      "survives": true
+    },
+    "S2": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "WMT-B1F-007",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+        "period": "instant 2026-01-31",
+        "unit": "xbrli:shares"
+      },
+      "quote": "INLINE FACT us-gaap:CommonStockSharesOutstanding | context c-56 | instant 2026-01-31 | dimensions us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember | unit xbrli:shares | decimals -6 | scale 6 | format ixt:num-dot-decimal | sign none | displayed 7,969",
+      "reviewer_metadata_as_read": {
+        "dimensions": "us-gaap:StatementEquityComponentsAxis=us-gaap:CommonStockMember",
+        "period": "instant 2026-01-31",
+        "unit": "xbrli:shares"
+      },
+      "reviewer_reading": "The inline form of the same fact (same origin as WMT-A-007), displayed as 7,969 with scale 6, i.e., presented in millions; not independent evidence.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S2",
+      "survives": true
+    },
+    "S3": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-B1T-002",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "(Amounts in millions) | Common Stock | Excess of | Retained | Comprehensive | Shareholders' | Noncontrolling | Shareholders'",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "The column header of the equity statement includes a 'Common Stock' component; amounts are presented in millions.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S3",
+      "survives": true
+    },
+    "S4": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-B1T-002",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "Balances as of January 31, 2026 | 7,969 | 797 | 6,816 | 104,774 | (12,770) | 99,617 | 6,270 | 105,887",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "The period-end balance row; the first numeric cell, 7,969, sits under Common Stock / Shares and matches the displayed value of inline fact WMT-B1F-007, which this table is stated to contain.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S4",
+      "survives": true
+    },
+    "S5": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-B1T-002",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "Shares | Amount | Par Value | Earnings | Loss | Equity | Interest | Equity",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "A sub-header showing that the Common Stock component is split into 'Shares' and 'Amount' columns.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S5",
+      "survives": true
+    },
+    "S6": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-CL-012",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "LABEL us-gaap_CommonStockMember | role http://www.xbrl.org/2003/role/label | lang en-US | Common Stock [Member]",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "Standard label of the member; linked to the concept only by naming convention (unverified).",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S6",
+      "survives": true
+    },
+    "S7": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-CL-013",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "LABEL us-gaap_CommonStockMember | role http://www.xbrl.org/2003/role/terseLabel | lang en-US | Common Stock",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "Terse label 'Common Stock', which matches the column header text; the association is unverified.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S7",
+      "survives": true
+    },
+    "S8": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-CP-006",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "PRESENTATION role http://www.walmart.com/role/ConsolidatedStatementsofShareholdersEquity | us-gaap_ParentMember -> us-gaap_CommonStockMember | order 1 | preferredLabel http://www.xbrl.org/2003/role/terseLabel",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "In the shareholders' equity statement role, the Common Stock member is presented first under the parent (Walmart shareholders' equity) member; the association is unverified.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S8",
+      "survives": true
+    },
+    "S9": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "WMT-CP-008",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "PRESENTATION role http://www.walmart.com/role/ConsolidatedStatementsofShareholdersEquity | us-gaap_StatementTable -> us-gaap_StatementEquityComponentsAxis | order 1 | preferredLabel http://www.xbrl.org/2003/role/terseLabel",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "The Equity Components axis is used in the shareholders' equity statement table.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S9",
+      "survives": true
+    }
+  },
+  "unresolved_questions": [
+    {
+      "evidence_needed": "Verified label and presentation linkbase locators, resolved to the concept QNames, rather than the prefix_LocalName naming-convention association.",
+      "sub_question_id": "WMT-1",
+      "valid_sub_question": true,
+      "what_is_unresolved": "Whether the label and presentation lines are actually attached to us-gaap:CommonStockMember and us-gaap:CommonStockSharesOutstanding."
+    },
+    {
+      "evidence_needed": "The tagged fact(s), if any, underlying the 8.0 billion narrative sentence, with their context dimensions.",
+      "sub_question_id": "WMT-2",
+      "valid_sub_question": true,
+      "what_is_unresolved": "Whether the narrative '8.0 billion ... issued and outstanding' sentence is tagged, and if so on which axis/member (for example a class-of-stock axis)."
+    },
+    {
+      "evidence_needed": "A full fact list for us-gaap:CommonStockSharesOutstanding at instant 2026-01-31 across all contexts, and any cover-page share-count facts.",
+      "sub_question_id": "WMT-3",
+      "valid_sub_question": true,
+      "what_is_unresolved": "Whether a non-dimensional (default-context) CommonStockSharesOutstanding fact, or another share-count fact, exists for 2026-01-31 outside the selected excerpts."
+    }
+  ],
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 30970,
+    "output_tokens": 7913,
+    "output_tokens_details": {
+      "thinking_tokens": 2727
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}

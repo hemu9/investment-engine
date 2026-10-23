@@ -1,0 +1,164 @@
+{
+  "case_id": "WMT",
+  "caveat": "The verifier is blinded and separately invoked. Both roles use the same model and the same packet, so matching answers are not independent evidence. Matching categorical values do not show that the free-text interpretations describe the same quantity.",
+  "sub_questions": {
+    "WMT-1": {
+      "categorical_agreement": "NOT_APPLICABLE_FREE_TEXT",
+      "free_text_semantic_agreement": "UNASSESSED",
+      "reader": {
+        "annotations": {
+          "annotations": [
+            "QUALIFIED_UNVERIFIED_MAPPING"
+          ],
+          "distinct_sources": 7,
+          "mapping_support": [
+            "WMT-CL-004",
+            "WMT-CL-012",
+            "WMT-CL-013",
+            "WMT-CP-006",
+            "WMT-CP-007"
+          ],
+          "non_mapping_support": [
+            "WMT-A-007",
+            "WMT-B1F-007",
+            "WMT-B1T-002"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "For this fact, us-gaap:CommonStockMember on us-gaap:StatementEquityComponentsAxis identifies the Common Stock component of equity. In the Consolidated Statements of Shareholders' Equity, that is the 'Common Stock' / 'Shares' column, as distinct from the other equity components (Capital in Excess of Par Value, Retained Earnings, Accumulated Other Comprehensive Loss, noncontrolling interest). In the rendered statement, the fact at 2026-01-31 corresponds to the 'Balances as of January 31, 2026' entry of 7,969 in that column.",
+        "interpretation": "The fact (S1, S2) is CommonStockSharesOutstanding at instant 2026-01-31, qualified by StatementEquityComponentsAxis=CommonStockMember. The inline fact (S2) is listed as contained in the rendered shareholders' equity table. Its displayed value 7,969 matches the January 31, 2026 balance in the column headed 'Common Stock' / 'Shares' (S3, S4, S5). Matching the displayed value to that cell is my reading; the packet gives no explicit cell coordinates. On that basis the member marks the equity-statement column (component) in which the share balance is reported. It does not appear to mark one share class or partition among several. The label excerpts ('Common Stock [Member]', 'Common Stock', 'Equity Components [Axis]'; S6, S7, S10) and the presentation arcs placing the member under ParentMember within the axis/domain of the shareholders' equity statement role (S8, S9) are consistent with this. Under the execution notice, however, those label and presentation excerpts are tied to the tagged concepts only by the unverified prefix_LocalName naming convention. The answer therefore rests primarily on the table containment and rendered column header, with the label and presentation evidence as corroboration. The packet shows no other member of this axis carrying a CommonStockSharesOutstanding fact at 2026-01-31.",
+        "missing_evidence_explanation": "",
+        "reading_class": "QUALIFIED",
+        "reasons": []
+      },
+      "shared_support_evidence_families": 6,
+      "verifier": {
+        "annotations": {
+          "annotations": [
+            "QUALIFIED_UNVERIFIED_MAPPING"
+          ],
+          "distinct_sources": 9,
+          "mapping_support": [
+            "WMT-CL-002",
+            "WMT-CL-012",
+            "WMT-CL-013",
+            "WMT-CP-005",
+            "WMT-CP-006",
+            "WMT-CP-008"
+          ],
+          "non_mapping_support": [
+            "WMT-A-007",
+            "WMT-B1F-007",
+            "WMT-B1T-002",
+            "WMT-B2-002"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "Within the packet, us-gaap:CommonStockMember on us-gaap:StatementEquityComponentsAxis identifies the 'Common Stock' equity component. The labels read 'Common Stock [Member]' (standard role) and 'Common Stock' (terse role). In the presentation of the ConsolidatedStatementsofShareholdersEquity role, the member sits under us-gaap_ParentMember. The c-56 fact (us-gaap:CommonStockSharesOutstanding, instant 2026-01-31, displayed 7,969) is contained in the rendered Consolidated Statements of Shareholders' Equity. There, the 'Common Stock' column has a 'Shares' sub-column, and the 'Balances as of January 31, 2026' row shows 7,969 in that position. So the member identifies the common-stock-shares column of the equity roll-forward. It does not identify a sub-class or a partial slice of shares.",
+        "interpretation": "The label (S6, S7) and presentation (S8, S9, S10, S11) evidence is linked to the tagged concepts only by the prefix_LocalName naming convention, which has not been verified. The answer does not rest on that link alone. The packet states that table WMT-B1T-002 CONTAINS inline fact WMT-B1F-007. The displayed value 7,969 matches the first numeric cell of the 'Balances as of January 31, 2026' row, which falls under the 'Common Stock' / 'Shares' headings (S3, S4, S5). The period-end label 'Ending balances (in shares)' and the order 15 periodEndLabel arc are consistent with this reading, but they also depend on the unverified association. Matching the fact to a specific column is my reading of the rendered layout; the packet does not state it as a cell-level mapping. The heading text in WMT-B2-002 (S12) places the table as the Consolidated Statements of Shareholders' Equity.",
+        "missing_evidence_explanation": "",
+        "reading_class": "QUALIFIED",
+        "reasons": []
+      }
+    },
+    "WMT-2": {
+      "categorical_agreement": "SAME_SUBSTANTIVE_VALUE",
+      "free_text_semantic_agreement": "UNASSESSED",
+      "reader": {
+        "annotations": {
+          "annotations": [
+            "SINGLE_SOURCE_SUPPORT"
+          ],
+          "distinct_sources": 1,
+          "mapping_support": [],
+          "non_mapping_support": [
+            "WMT-B3-003"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "AFFIRMATIVE_STATEMENT_FOUND",
+        "interpretation": "The Shareholders' Equity narrative (S11) states in prose that 8.0 billion shares of $0.10 par value common stock were issued and outstanding as of January 31, 2026 and 2025. The excerpt is a rendered text block with METADATA 'none', so the statement is not expressed through StatementEquityComponentsAxis or CommonStockMember in this packet. It is stated at a coarser precision (one decimal place in billions) than the dimensional fact. S12 states that no preferred stock was issued or outstanding for any period presented. Whether the narrative figure is itself separately tagged is not shown.",
+        "missing_evidence_explanation": "",
+        "reading_class": "SUPPORTED_BY_CHECKS",
+        "reasons": []
+      },
+      "shared_support_evidence_families": 1,
+      "verifier": {
+        "annotations": {
+          "annotations": [
+            "SINGLE_SOURCE_SUPPORT"
+          ],
+          "distinct_sources": 1,
+          "mapping_support": [],
+          "non_mapping_support": [
+            "WMT-B3-003"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "AFFIRMATIVE_STATEMENT_FOUND",
+        "interpretation": "The Shareholders' Equity text in WMT-B3-003 (S13) states in prose that 8.0 billion shares of $0.10 par value common stock 'were issued and outstanding as of January 31, 2026 and 2025.' This narrative statement is not expressed through us-gaap:StatementEquityComponentsAxis. It is stated at one decimal in billions and covers two dates jointly. It is less precise than the dimensional fact, and I do not reconcile the two values. The packet does not show whether or how this sentence is tagged. A presentation arc ClassOfStockDomain -> CommonStockMember in the ShareholdersEquityNarrativeDetails role (S14) suggests a different axis may apply to narrative tags, but no such fact is in the packet. Either way, the statement exists as filing text.",
+        "missing_evidence_explanation": "",
+        "reading_class": "SUPPORTED_BY_CHECKS",
+        "reasons": []
+      }
+    },
+    "WMT-3": {
+      "categorical_agreement": "SAME_SUBSTANTIVE_VALUE",
+      "free_text_semantic_agreement": "UNASSESSED",
+      "reader": {
+        "annotations": {
+          "annotations": [
+            "QUALIFIED_UNVERIFIED_MAPPING"
+          ],
+          "distinct_sources": 5,
+          "mapping_support": [
+            "WMT-CL-002",
+            "WMT-CP-005"
+          ],
+          "non_mapping_support": [
+            "WMT-A-007",
+            "WMT-B1F-007",
+            "WMT-B1T-002",
+            "WMT-B3-003"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "YES",
+        "interpretation": "The single fact relied on is us-gaap:CommonStockSharesOutstanding, context c-56, instant 2026-01-31, StatementEquityComponentsAxis=CommonStockMember, value 7969000000 shares (S1). WMT-B1F-007 (S2) is the same origin (the inline rendering, displayed 7,969 at scale 6) and is not independent evidence. Reading this one fact involves no summation. The member designates the Common Stock column of the equity statement (see WMT-1), and the fact is reported as that column's ending balance (S5). S11 independently states in prose, at coarser precision, that 8.0 billion common shares were issued and outstanding at January 31, 2026, with only one class described and no preferred shares outstanding (S12). This is consistent with the single dimensional fact being the period-end common share count rather than one part of a total. No value has been summed, rescaled or recomputed. The period-end-label presentation (S13, S14) is corroborative only; it depends on the unverified naming-convention association, and the answer does not depend on it.",
+        "missing_evidence_explanation": "",
+        "reading_class": "QUALIFIED",
+        "reasons": []
+      },
+      "shared_support_evidence_families": 4,
+      "verifier": {
+        "annotations": {
+          "annotations": [],
+          "distinct_sources": 3,
+          "mapping_support": [],
+          "non_mapping_support": [
+            "WMT-A-007",
+            "WMT-B1F-007",
+            "WMT-B1T-002",
+            "WMT-B3-003"
+          ]
+        },
+        "checked_kind": "SUBSTANTIVE",
+        "checked_value": "YES",
+        "interpretation": "I rely on the single tagged fact us-gaap:CommonStockSharesOutstanding, context c-56, instant 2026-01-31, StatementEquityComponentsAxis=CommonStockMember, value 7969000000 shares (WMT-A-007). Its inline rendering is WMT-B1F-007, displayed 7,969 at scale 6; the two excerpts are the same origin, not independent. Reading this value requires no summation: it is one fact with one member, rendered as the 'Balances as of January 31, 2026' entry in the Common Stock 'Shares' column of the equity statement. I make no assumption that any dimensional facts sum to a total. The packet does not establish whether a non-dimensional (default) fact for this concept exists. The narrative statement of 8.0 billion issued and outstanding (S13) is consistent at its coarser stated precision; it is not a separate precise count, and I do not reconcile the precisions. Weighted-average share figures (e.g., 7,983) are period averages, not period-end counts, so they are not used. Identifying this member as the full common stock component, rather than a partial slice, rests partly on the rendered table and partly on unverified label/presentation associations (see WMT-1).",
+        "missing_evidence_explanation": "",
+        "reading_class": "SUPPORTED_BY_CHECKS",
+        "reasons": []
+      }
+    }
+  },
+  "summary": {
+    "case_level_reading_label": null,
+    "categorical_same_substantive_value": 2,
+    "categorical_sub_questions": 2,
+    "free_text_semantic_agreement": "UNASSESSED",
+    "response_states": [
+      "COMPLETE",
+      "COMPLETE"
+    ]
+  }
+}

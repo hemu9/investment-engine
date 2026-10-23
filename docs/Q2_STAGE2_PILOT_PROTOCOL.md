@@ -9,7 +9,12 @@
 - constructing the packets deterministically;
 - committing the tooling, checks, protocol corrections and manifests.
 
-**What is not authorized:** any model invocation, token-count API call, credential use, SDK installation or semantic review; interpreting the filing narratives or answering the pilot questions; Stage 2 at large. The protocol itself (X2-1) and the execution budget (X2-4) are not approved.
+**Execution, authorized separately by the owner on 2026-10-23 under Revision 2 at `e56b067`, with conditions:** six Messages and six token-count attempts under §6 and §7, using an already configured credential. The owner is the only reviewer, and nothing is adopted automatically. The authorization is recorded verbatim in [`stage2_pilot/execution/AUTHORIZATION.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/AUTHORIZATION.md); the execution record is §13.
+
+**What remains not authorized:**
+- adjudication, adoption or resolution of any reading or review item;
+- further collection, packet expansion or additional cases;
+- Stage 2 at large.
 
 **Baseline:** the corrected Stage 1 artifacts at commit `de94ea0d0a7500d227789ef0772252f5030a8515`, in [`diagnostics/q2_share_count_study/corrected/`](../diagnostics/q2_share_count_study/corrected/). The diagnostic repair is enough to design this protocol. It does not validate the economic interpretation of any measurement. Every Stage 1 artifact is preserved and read-only to this pilot.
 
@@ -20,7 +25,7 @@
 | Revision | Commit | Change |
 |---|---|---|
 | 1 | `de85a50` | Initial proposal. |
-| 2 | this commit | Owner's five instrument corrections (2026-10-23): (1) agreement is reported per sub-question, free text stays unassessed, and there is no case-level "concordant reading"; (2) missing evidence is expressible (`NOT_FOUND_IN_PACKET`), with answer-set integrity and response states; (3) context is bound to each cited statement; (4) executable multi-range source binding, frozen before fetching; (5) budget claims corrected against current official documentation. |
+| 2 | `2796219` | Owner's five instrument corrections (2026-10-23): (1) agreement is reported per sub-question, free text stays unassessed, and there is no case-level "concordant reading"; (2) missing evidence is expressible (`NOT_FOUND_IN_PACKET`), with answer-set integrity and response states; (3) context is bound to each cited statement; (4) executable multi-range source binding, frozen before fetching; (5) budget claims corrected against current official documentation. |
 
 ## 1. Purpose and limits
 
@@ -515,13 +520,13 @@ There is no adjudication, majority or tie-break.
 
 | Item | Status |
 |---|---|
-| **X2-1. Protocol approval** | **Pending.** The packet rules, prompts, sub-questions and schemas are frozen (§3.3), but approving the protocol is a separate decision. |
+| **X2-1. Protocol approval** | **Execution authorized** under Revision 2 with the owner's conditions (§13). |
 | **X2-2. Collection** | **Authorized for preparation and executed** under the §3.2 limits (results in §12). |
-| **X2-3. Tooling** | **Standard-library tooling authorized and built:** builder, validators, collector, ledger and synthetic checks. **Pending:** an orchestrating script and installing the official `anthropic` SDK in `.venv` at a recorded exact version. |
-| **X2-4. Invocations and budget** | **Pending.** Six invocations and six token-count calls under §6 and §7, the §7.3 accounting parameters, and a ledger stop threshold of US$5.25. Not a guaranteed ceiling. |
-| **X2-5. Credentials and external transmission** | **Pending.** Use of the owner's Anthropic API credential, never written to any artifact, and sending excerpts of these three public SEC filings to the Anthropic API. |
-| **X2-6. Storage and commits** | **Preparation commits authorized** (tooling, checks, protocol, manifests; raw documents and packets git-ignored). Execution artifacts are pending. |
-| **X2-7. Human review** | **Pending.** Named reviewer or reviewers for proposed readings, including the precision of missing-evidence explanations and any free-text comparison. |
+| **X2-3. Tooling** | **Authorized and built.** The invocation harness is `execute.py`. The SDK was not installed: the pre-existing `anthropic` 1.11.0 was verified and used (§13). |
+| **X2-4. Invocations and budget** | **Authorized and executed:** 6 of 6 Messages attempts and 6 of 6 token counts; ledger charge US$1.494896 against a US$5.25 stop threshold (§13). |
+| **X2-5. Credentials and external transmission** | **Authorized.** The already configured credential was read only by the SDK and was never displayed or recorded. |
+| **X2-6. Storage and commits** | **Authorized:** request metadata, raw responses, checks, comparisons, ledger and report. Filing downloads, rendered packets and full request bodies stay git-ignored. |
+| **X2-7. Human review** | **The owner only.** No automatic adoption. All readings await that review. |
 
 **All 153 Stage 1 review items stay pending.** Stage 2 at large, Q2 rules, thresholds, U6, S0d, implementation and activation all remain outside this protocol.
 
@@ -647,3 +652,67 @@ As in §7.4, with a ledger stop threshold of **US$5.25**:
 - prices are those published on 2026-10-23.
 
 **This is not a guaranteed ceiling.** The API does not cap billed input, and the ledger stops further calls if reported input exceeds its estimate.
+
+## 13. Execution record (2026-10-23)
+
+**Sequence:**
+1. The harness, configuration, verbatim authorization and freeze record were committed and pushed as `2c87774` **before** the first API call.
+2. The run took place from 05:43:45Z to 05:49:35Z UTC.
+3. The frozen checks and comparison were applied afterwards, without repairing any answer or changing any prompt.
+
+**Artifacts:** [`stage2_pilot/execution/`](../diagnostics/q2_share_count_study/stage2_pilot/execution/) holds `freeze.json`, `ledger.jsonl`, `responses/` (raw bytes as returned), `checks/`, `summary.json` and [`PILOT_REPORT.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/PILOT_REPORT.md).
+
+### 13.1 Pre-execution verification and deviations from Revision 2
+
+- **Documentation:** current official documentation was re-checked before the freeze (sources in `execution_config.json` → `pre_execution_verification`). Nothing invalidated the configuration or the accounting:
+  - Opus 5.5 costs $4 per million input tokens and $20 per million output tokens at global routing;
+  - token counting is free and accepts `output_config` and `thinking`;
+  - thinking `display` defaults to `omitted`, so no thinking text was returned;
+  - effort `high` and structured outputs are supported.
+- **P-1. Execution notice (owner condition).** Every user message was prefixed with a fixed notice stating three things:
+  - the label and presentation mapping is convention-based and unverified;
+  - absent text blocks are not absent disclosures;
+  - repeated excerpts are not independent evidence.
+
+  The frozen user message follows the notice unchanged. Each request's hash without the notice equals the packet-manifest hash.
+- **P-2. Post-check annotations (owner condition).** After the frozen checks, a substantive answer is annotated in two cases. The checked values themselves are unchanged.
+  - If any of its surviving support comes from a `CL` or `CP` excerpt, it is reported as `QUALIFIED_UNVERIFIED_MAPPING`.
+  - If its support rests on one evidence family or one tagged fact, it is marked `SINGLE_SOURCE_SUPPORT`.
+- **P-3. No SDK installation.**
+  - The official `anthropic` 1.11.0 was already in `.venv` (it is not a project dependency), and the project's `corpus_v2` provider imports it.
+  - Upgrading to 2.x could affect that code.
+  - The installed files matched the PyPI wheel byte-for-byte (1,867 files; wheel sha256 `52f97b2c…`). That version was used, and nothing was installed or changed.
+
+### 13.2 Usage
+
+| Item | Result |
+|---|---|
+| Attempts | 6 token counts and 6 Messages calls, sequential |
+| Retries, errors, timeouts, refusals, truncations | none |
+| Incomplete calls | none |
+| Stop reasons | all six `end_turn` |
+| Reported input tokens | 169,764, equal to the preflight counts for every call |
+| Reported output tokens | 40,792 (16,569 of them thinking) |
+| Ledger charge | US$1.494896, from reported usage, against the US$5.25 stop threshold |
+| Largest counted request | 30,970 tokens, against the 120,000-token gate |
+
+### 13.3 Check outcomes
+
+All 12 responses are `COMPLETE`, and every quotation passed D2, D3 and D5.
+
+| Case | Reader | Verifier | Categorical agreement |
+|---|---|---|---|
+| MCD | **No answers.** The schema-valid response had an empty `answers` array, so all three sub-questions are `CHECK_FAILED` (`MISSING_ANSWER`). | MCD-1 free text passed. MCD-2 is `CHECK_FAILED` (`STATEMENT_CITED_BOTH_WAYS`). MCD-3 `CONSISTENT` passed. | Not compared |
+| WMT | WMT-1 qualified; WMT-2 `AFFIRMATIVE_STATEMENT_FOUND`, single-source (one B3 text block); WMT-3 `YES`, qualified | WMT-1 qualified; WMT-2 `AFFIRMATIVE_STATEMENT_FOUND`, single-source; WMT-3 `YES` | Same substantive value on 2 of 2 |
+| JNJ | JNJ-1 qualified; JNJ-2 `NO`; JNJ-3 `NOT_COMPARABLE` | JNJ-1, JNJ-2 `NO` and JNJ-3 `NOT_COMPARABLE` all passed | Same substantive value on 2 of 2 |
+
+- **No `DIFFERENT_SUBSTANTIVE_VALUES`.**
+- **Free-text semantic agreement is unassessed throughout.**
+- **There is no case-level reading label.**
+- **Matching values are not independent evidence:** both roles share the model and the packet, and the support they cite overlaps (shared evidence families in the report).
+
+**Instrument finding (recorded, not repaired):**
+- **Empty answer set:** the output schema could not require a non-empty `answers` array, because structured outputs support `minItems` of 0 or 1 only, and the frozen schema set none. An empty answer set therefore passed D1 and surfaced only as `MISSING_ANSWER` for every sub-question.
+- **Not repeated:** the MCD reader call is not repeated, under the authorization's terms.
+
+**Nothing is adopted.** All readings await the owner's review. All 153 Stage 1 review items remain pending, and no measurement, record, threshold, methodology or gate changed.

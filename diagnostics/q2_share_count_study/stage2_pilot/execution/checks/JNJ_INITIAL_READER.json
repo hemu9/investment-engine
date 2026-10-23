@@ -1,0 +1,712 @@
+{
+  "annotations": {
+    "JNJ-1": {
+      "annotations": [
+        "QUALIFIED_UNVERIFIED_MAPPING"
+      ],
+      "distinct_sources": 4,
+      "mapping_support": [
+        "JNJ-CL-002"
+      ],
+      "non_mapping_support": [
+        "JNJ-A-009",
+        "JNJ-B1F-009",
+        "JNJ-B1T-004",
+        "JNJ-B2-004"
+      ]
+    },
+    "JNJ-2": {
+      "annotations": [],
+      "distinct_sources": 2,
+      "mapping_support": [],
+      "non_mapping_support": [
+        "JNJ-B1F-009",
+        "JNJ-B1T-004"
+      ]
+    },
+    "JNJ-3": {
+      "annotations": [],
+      "distinct_sources": 4,
+      "mapping_support": [],
+      "non_mapping_support": [
+        "JNJ-A-004",
+        "JNJ-A-005",
+        "JNJ-B1F-009",
+        "JNJ-B1T-004"
+      ]
+    }
+  },
+  "answers": {
+    "JNJ-1": {
+      "checked_kind": "SUBSTANTIVE",
+      "checked_value": "The tagged fact us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements (context c-1, 2024-12-30..2025-12-28, value 124100000 shares, displayed 124.1 at scale 6) sits in the filing's EPS reconciliation table. There, the row containing the displayed value is described as \"Potential shares exercisable under stock option plans\". The table states amounts in millions.",
+      "cited_statements": {
+        "S1": {
+          "d5": "MATCH",
+          "excerpt_id": "JNJ-A-009",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "shares"
+          },
+          "reviewer_reading": "The extracted instance reports the tagged increment concept for the full fiscal-year context c-1 as 124,100,000 shares, rounded to hundreds of thousands.",
+          "survives": true
+        },
+        "S2": {
+          "d5": "MATCH",
+          "excerpt_id": "JNJ-B1F-009",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_reading": "The inline fact is displayed as 124.1 with scale 6, i.e. presented in millions of shares. It is the same tagged fact as S1 (same origin), not independent evidence.",
+          "survives": true
+        },
+        "S3": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B1T-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "This row in the EPS reconciliation table contains the displayed 124.1 in the 2025 column. The table is recorded as containing inline fact JNJ-B1F-009, so this row describes the tagged quantity.",
+          "survives": true
+        },
+        "S7": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B1T-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The table header states that share amounts are in millions and that the first column is 2025.",
+          "survives": true
+        },
+        "S8": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B2-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The text introducing the table identifies it as the basic-to-diluted EPS reconciliation, with the first column being the fiscal year ended December 28, 2025.",
+          "survives": true
+        },
+        "S9": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-CL-002",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The terse label matches the table row wording. Its association with the concept rests only on the prefix_LocalName naming convention, which is unverified.",
+          "survives": true
+        }
+      },
+      "interpretation": "The description rests on the rendered EPS reconciliation table (JNJ-B1T-004), which is recorded as containing inline fact JNJ-B1F-009 by byte position. That is a structural association, not the naming-convention association covered by the execution notice. The displayed 124.1 appears in the 2025 column of the row \"Potential shares exercisable under stock option plans\". The label-linkbase terse label (JNJ-CL-002) carries the same wording. The standard label (JNJ-CL-001) reads \"Incremental Common Shares Attributable to Dilutive Effect of Share-Based Payment Arrangements\". Both label excerpts are tied to the concept only by the prefix_LocalName convention, which is unverified, and the answer does not depend on them.",
+      "interpretation_assessed": false,
+      "missing_evidence_explanation": "",
+      "original": {
+        "answer": "The tagged fact us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements (context c-1, 2024-12-30..2025-12-28, value 124100000 shares, displayed 124.1 at scale 6) sits in the filing's EPS reconciliation table. There, the row containing the displayed value is described as \"Potential shares exercisable under stock option plans\". The table states amounts in millions.",
+        "counterevidence_statement_ids": [],
+        "interpretation": "The description rests on the rendered EPS reconciliation table (JNJ-B1T-004), which is recorded as containing inline fact JNJ-B1F-009 by byte position. That is a structural association, not the naming-convention association covered by the execution notice. The displayed 124.1 appears in the 2025 column of the row \"Potential shares exercisable under stock option plans\". The label-linkbase terse label (JNJ-CL-002) carries the same wording. The standard label (JNJ-CL-001) reads \"Incremental Common Shares Attributable to Dilutive Effect of Share-Based Payment Arrangements\". Both label excerpts are tied to the concept only by the prefix_LocalName convention, which is unverified, and the answer does not depend on them.",
+        "missing_evidence_explanation": "",
+        "status": "SUPPORTED_BY_PACKET",
+        "sub_question_id": "JNJ-1",
+        "supporting_statement_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S7",
+          "S8",
+          "S9"
+        ],
+        "uses_outside_knowledge": false
+      },
+      "reasons": [],
+      "surviving_support": [
+        "S1",
+        "S2",
+        "S3",
+        "S7",
+        "S8",
+        "S9"
+      ]
+    },
+    "JNJ-2": {
+      "checked_kind": "SUBSTANTIVE",
+      "checked_value": "NO",
+      "cited_statements": {
+        "S10": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-CL-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The standard label describes a dilutive-effect increment, which is in tension with the filing's own row placement. Its association with the concept rests only on the unverified naming convention.",
+          "survives": true
+        },
+        "S2": {
+          "d5": "MATCH",
+          "excerpt_id": "JNJ-B1F-009",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_reading": "The inline fact is displayed as 124.1 with scale 6, i.e. presented in millions of shares. It is the same tagged fact as S1 (same origin), not independent evidence.",
+          "survives": true
+        },
+        "S3": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B1T-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "This row in the EPS reconciliation table contains the displayed 124.1 in the 2025 column. The table is recorded as containing inline fact JNJ-B1F-009, so this row describes the tagged quantity.",
+          "survives": true
+        },
+        "S4": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B1T-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "A deduction is presented after the potential-shares row and before the diluted total. This shows the tagged figure is gross, before the treasury-stock-method adjustment.",
+          "survives": true
+        },
+        "S5": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B1T-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "This is the diluted weighted average reached after the potential shares and the treasury-stock-method deduction.",
+          "survives": true
+        },
+        "S6": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B1T-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "This is the starting basic weighted average in the reconciliation.",
+          "survives": true
+        },
+        "S7": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B1T-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The table header states that share amounts are in millions and that the first column is 2025.",
+          "survives": true
+        }
+      },
+      "interpretation": "The reconciliation for 2025 presents the following sequence: \"Average shares outstanding \u2014 basic\" 2,407.4; \"Potential shares exercisable under stock option plans\" 124.1 (the tagged fact); \"Less: shares repurchased under treasury stock method\" (102.1); \"Adjusted average shares outstanding \u2014 diluted\" 2,429.4. The tagged quantity is therefore the gross number of potential shares exercisable under stock option plans, before the treasury-stock-method deduction. The packet indicates that the amount actually included in the diluted weighted average is this gross figure net of the (102.1) shares repurchased under the treasury stock method. That net amount is not separately tagged in the packet, and I have not computed it. The standard label (S10) speaks of a 'dilutive effect' increment, but it is linked to the concept only by the unverified naming convention. It does not override the filing's own row placement and description.",
+      "interpretation_assessed": false,
+      "missing_evidence_explanation": "",
+      "original": {
+        "answer": "NO",
+        "counterevidence_statement_ids": [
+          "S10"
+        ],
+        "interpretation": "The reconciliation for 2025 presents the following sequence: \"Average shares outstanding \u2014 basic\" 2,407.4; \"Potential shares exercisable under stock option plans\" 124.1 (the tagged fact); \"Less: shares repurchased under treasury stock method\" (102.1); \"Adjusted average shares outstanding \u2014 diluted\" 2,429.4. The tagged quantity is therefore the gross number of potential shares exercisable under stock option plans, before the treasury-stock-method deduction. The packet indicates that the amount actually included in the diluted weighted average is this gross figure net of the (102.1) shares repurchased under the treasury stock method. That net amount is not separately tagged in the packet, and I have not computed it. The standard label (S10) speaks of a 'dilutive effect' increment, but it is linked to the concept only by the unverified naming convention. It does not override the filing's own row placement and description.",
+        "missing_evidence_explanation": "",
+        "status": "SUPPORTED_BY_PACKET",
+        "sub_question_id": "JNJ-2",
+        "supporting_statement_ids": [
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S7"
+        ],
+        "uses_outside_knowledge": false
+      },
+      "reasons": [],
+      "surviving_support": [
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S7"
+      ]
+    },
+    "JNJ-3": {
+      "checked_kind": "SUBSTANTIVE",
+      "checked_value": "NOT_COMPARABLE",
+      "cited_statements": {
+        "S10": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-CL-001",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "The standard label describes a dilutive-effect increment, which is in tension with the filing's own row placement. Its association with the concept rests only on the unverified naming convention.",
+          "survives": true
+        },
+        "S11": {
+          "d5": "MATCH",
+          "excerpt_id": "JNJ-A-004",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "shares"
+          },
+          "reviewer_reading": "The basic weighted average is tagged for the same context and period as the increment.",
+          "survives": true
+        },
+        "S12": {
+          "d5": "MATCH",
+          "excerpt_id": "JNJ-A-005",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "shares"
+          },
+          "reviewer_reading": "The diluted weighted average is tagged for the same context and period as the increment.",
+          "survives": true
+        },
+        "S2": {
+          "d5": "MATCH",
+          "excerpt_id": "JNJ-B1F-009",
+          "literal_source_metadata": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_metadata_as_read": {
+            "dimensions": "none",
+            "period": "2024-12-30..2025-12-28",
+            "unit": "xbrli:shares"
+          },
+          "reviewer_reading": "The inline fact is displayed as 124.1 with scale 6, i.e. presented in millions of shares. It is the same tagged fact as S1 (same origin), not independent evidence.",
+          "survives": true
+        },
+        "S3": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B1T-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "This row in the EPS reconciliation table contains the displayed 124.1 in the 2025 column. The table is recorded as containing inline fact JNJ-B1F-009, so this row describes the tagged quantity.",
+          "survives": true
+        },
+        "S4": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B1T-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "A deduction is presented after the potential-shares row and before the diluted total. This shows the tagged figure is gross, before the treasury-stock-method adjustment.",
+          "survives": true
+        },
+        "S5": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B1T-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "This is the diluted weighted average reached after the potential shares and the treasury-stock-method deduction.",
+          "survives": true
+        },
+        "S6": {
+          "d5": "NOT_CHECKABLE",
+          "excerpt_id": "JNJ-B1T-004",
+          "literal_source_metadata": null,
+          "reviewer_metadata_as_read": {
+            "dimensions": "not stated in excerpt",
+            "period": "not stated in excerpt",
+            "unit": "not stated in excerpt"
+          },
+          "reviewer_reading": "This is the starting basic weighted average in the reconciliation.",
+          "survives": true
+        }
+      },
+      "interpretation": "The basic (2,407,400,000) and diluted (2,429,400,000) weighted averages are tagged for the same context c-1 and period, with unit shares and decimals -5. In the filing's reconciliation, the tagged quantity (124.1 million) is followed by a separately presented deduction, \"Less: shares repurchased under treasury stock method | (102.1)\", before reaching the diluted average. Diluted minus basic therefore reflects the net effect after that deduction, while the tagged value is the gross potential shares. The two quantities measure different things for the same period. No values were recomputed. The standard label, which describes a dilutive-effect increment, is associated only by the unverified naming convention and is not relied on.",
+      "interpretation_assessed": false,
+      "missing_evidence_explanation": "",
+      "original": {
+        "answer": "NOT_COMPARABLE",
+        "counterevidence_statement_ids": [
+          "S10"
+        ],
+        "interpretation": "The basic (2,407,400,000) and diluted (2,429,400,000) weighted averages are tagged for the same context c-1 and period, with unit shares and decimals -5. In the filing's reconciliation, the tagged quantity (124.1 million) is followed by a separately presented deduction, \"Less: shares repurchased under treasury stock method | (102.1)\", before reaching the diluted average. Diluted minus basic therefore reflects the net effect after that deduction, while the tagged value is the gross potential shares. The two quantities measure different things for the same period. No values were recomputed. The standard label, which describes a dilutive-effect increment, is associated only by the unverified naming convention and is not relied on.",
+        "missing_evidence_explanation": "",
+        "status": "SUPPORTED_BY_PACKET",
+        "sub_question_id": "JNJ-3",
+        "supporting_statement_ids": [
+          "S2",
+          "S3",
+          "S4",
+          "S5",
+          "S6",
+          "S11",
+          "S12"
+        ],
+        "uses_outside_knowledge": false
+      },
+      "reasons": [],
+      "surviving_support": [
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "S11",
+        "S12"
+      ]
+    }
+  },
+  "case_id": "JNJ",
+  "response_state": "COMPLETE",
+  "role": "INITIAL_READER",
+  "state_detail": "ok",
+  "statements": {
+    "S1": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "JNJ-A-009",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "none",
+        "period": "2024-12-30..2025-12-28",
+        "unit": "shares"
+      },
+      "quote": "FACT us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements | context c-1 | 2024-12-30..2025-12-28 | dimensions none | unit shares | decimals -5 | value 124100000",
+      "reviewer_metadata_as_read": {
+        "dimensions": "none",
+        "period": "2024-12-30..2025-12-28",
+        "unit": "shares"
+      },
+      "reviewer_reading": "The extracted instance reports the tagged increment concept for the full fiscal-year context c-1 as 124,100,000 shares, rounded to hundreds of thousands.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S1",
+      "survives": true
+    },
+    "S10": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "JNJ-CL-001",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "LABEL us-gaap_IncrementalCommonSharesAttributableToShareBasedPaymentArrangements | role http://www.xbrl.org/2003/role/label | lang en-US | Incremental Common Shares Attributable to Dilutive Effect of Share-Based Payment Arrangements",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "The standard label describes a dilutive-effect increment, which is in tension with the filing's own row placement. Its association with the concept rests only on the unverified naming convention.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S10",
+      "survives": true
+    },
+    "S11": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "JNJ-A-004",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "none",
+        "period": "2024-12-30..2025-12-28",
+        "unit": "shares"
+      },
+      "quote": "FACT us-gaap:WeightedAverageNumberOfSharesOutstandingBasic | context c-1 | 2024-12-30..2025-12-28 | dimensions none | unit shares | decimals -5 | value 2407400000",
+      "reviewer_metadata_as_read": {
+        "dimensions": "none",
+        "period": "2024-12-30..2025-12-28",
+        "unit": "shares"
+      },
+      "reviewer_reading": "The basic weighted average is tagged for the same context and period as the increment.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S11",
+      "survives": true
+    },
+    "S12": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "JNJ-A-005",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "none",
+        "period": "2024-12-30..2025-12-28",
+        "unit": "shares"
+      },
+      "quote": "FACT us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding | context c-1 | 2024-12-30..2025-12-28 | dimensions none | unit shares | decimals -5 | value 2429400000",
+      "reviewer_metadata_as_read": {
+        "dimensions": "none",
+        "period": "2024-12-30..2025-12-28",
+        "unit": "shares"
+      },
+      "reviewer_reading": "The diluted weighted average is tagged for the same context and period as the increment.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S12",
+      "survives": true
+    },
+    "S2": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "MATCH",
+      "d5_fields_mismatched": [],
+      "excerpt_id": "JNJ-B1F-009",
+      "failures": [],
+      "literal_source_metadata": {
+        "dimensions": "none",
+        "period": "2024-12-30..2025-12-28",
+        "unit": "xbrli:shares"
+      },
+      "quote": "INLINE FACT us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements | context c-1 | 2024-12-30..2025-12-28 | dimensions none | unit xbrli:shares | decimals -5 | scale 6 | format none | sign none | displayed 124.1",
+      "reviewer_metadata_as_read": {
+        "dimensions": "none",
+        "period": "2024-12-30..2025-12-28",
+        "unit": "xbrli:shares"
+      },
+      "reviewer_reading": "The inline fact is displayed as 124.1 with scale 6, i.e. presented in millions of shares. It is the same tagged fact as S1 (same origin), not independent evidence.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S2",
+      "survives": true
+    },
+    "S3": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "JNJ-B1T-004",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "Potential shares exercisable under stock option plans | 124.1 | 77.7 | 94.1",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "This row in the EPS reconciliation table contains the displayed 124.1 in the 2025 column. The table is recorded as containing inline fact JNJ-B1F-009, so this row describes the tagged quantity.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S3",
+      "survives": true
+    },
+    "S4": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "JNJ-B1T-004",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "Less: shares repurchased under treasury stock method | (102.1) | (55.6) | (67.2)",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "A deduction is presented after the potential-shares row and before the diluted total. This shows the tagged figure is gross, before the treasury-stock-method adjustment.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S4",
+      "survives": true
+    },
+    "S5": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "JNJ-B1T-004",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "Adjusted average shares outstanding \u2014 diluted | 2,429.4 | 2,429.4 | 2,560.4",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "This is the diluted weighted average reached after the potential shares and the treasury-stock-method deduction.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S5",
+      "survives": true
+    },
+    "S6": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "JNJ-B1T-004",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "Average shares outstanding \u2014 basic | 2,407.4 | 2,407.3 | 2,533.5",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "This is the starting basic weighted average in the reconciliation.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S6",
+      "survives": true
+    },
+    "S7": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "JNJ-B1T-004",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "(In Millions Except Per Share Amounts) | 2025 | 2024 | 2023",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "The table header states that share amounts are in millions and that the first column is 2025.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S7",
+      "survives": true
+    },
+    "S8": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "JNJ-B2-004",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "The following is a reconciliation of basic net earnings per share to diluted net earnings per share for the fiscal years ended December 28, 2025, December 29, 2024 and December 31, 2023:",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "The text introducing the table identifies it as the basic-to-diluted EPS reconciliation, with the first column being the fiscal year ended December 28, 2025.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S8",
+      "survives": true
+    },
+    "S9": {
+      "d2_exact": true,
+      "d2_whitespace_normalized": true,
+      "d3": "OK",
+      "d5": "NOT_CHECKABLE",
+      "excerpt_id": "JNJ-CL-002",
+      "failures": [],
+      "literal_source_metadata": null,
+      "quote": "LABEL us-gaap_IncrementalCommonSharesAttributableToShareBasedPaymentArrangements | role http://www.xbrl.org/2003/role/terseLabel | lang en-US | Potential shares exercisable under stock option plans (in shares)",
+      "reviewer_metadata_as_read": {
+        "dimensions": "not stated in excerpt",
+        "period": "not stated in excerpt",
+        "unit": "not stated in excerpt"
+      },
+      "reviewer_reading": "The terse label matches the table row wording. Its association with the concept rests only on the prefix_LocalName naming convention, which is unverified.",
+      "reviewer_reading_assessed": false,
+      "statement_id": "S9",
+      "survives": true
+    }
+  },
+  "unresolved_questions": [
+    {
+      "evidence_needed": "A tagged fact or explicit text giving the net incremental shares (potential shares less treasury-stock-method repurchases) for 2024-12-30..2025-12-28.",
+      "sub_question_id": "JNJ-2",
+      "valid_sub_question": true,
+      "what_is_unresolved": "The packet contains no separately tagged net incremental share amount included in the diluted average. The net amount is only implied by the reconciliation rows."
+    },
+    {
+      "evidence_needed": "Verified label and presentation linkbase locators resolving to the us-gaap concept, plus the taxonomy schema (.xsd) defining the role titles.",
+      "sub_question_id": "JNJ-1",
+      "valid_sub_question": true,
+      "what_is_unresolved": "The association of the label excerpts (JNJ-CL-001, JNJ-CL-002) and presentation excerpts with the tagged concept is unverified (naming convention only). The answer instead relies on the rendered table containing the inline fact."
+    }
+  ],
+  "usage": {
+    "cache_creation": {
+      "ephemeral_1h_input_tokens": 0,
+      "ephemeral_5m_input_tokens": 0
+    },
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 0,
+    "inference_geo": "global",
+    "input_tokens": 29949,
+    "output_tokens": 5956,
+    "output_tokens_details": {
+      "thinking_tokens": 1856
+    },
+    "service_tier": "standard",
+    "speed": "standard"
+  }
+}
