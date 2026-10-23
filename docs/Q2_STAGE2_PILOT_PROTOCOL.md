@@ -716,3 +716,23 @@ All 12 responses are `COMPLETE`, and every quotation passed D2, D3 and D5.
 - **Not repeated:** the MCD reader call is not repeated, under the authorization's terms.
 
 **Nothing is adopted.** All readings await the owner's review. All 153 Stage 1 review items remain pending, and no measurement, record, threshold, methodology or gate changed.
+
+### 13.4 Reporting corrections and source check (appended 2026-10-23; §13.1–§13.3 left as written)
+
+**Pilot closed.** At the owner's request, the pilot execution is closed. No further API call, token count, retry, collection or model participant is authorized, and unspent budget authorizes nothing.
+
+**Reporting corrections** are in [`execution/REPORTING_CORRECTIONS.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/REPORTING_CORRECTIONS.md). They are additive, and every frozen artifact is unchanged. They correct §13 as follows.
+
+- **C-1, §13.3.** It should read **6** responses, not 12.
+  - `COMPLETE` means only transport, stop reason and schema validity.
+  - The MCD reader's response was an **incomplete substantive response**, with three `MISSING_ANSWER` failures.
+- **C-2, §13.3 "Instrument finding".** The statement that the schema "could not require a non-empty `answers` array" is withdrawn.
+  - `minItems: 1` was available, and a per-sub-question object of required properties appears expressible. Neither was used in the chosen schema.
+  - The exactly-once validator detected the absence after the fact.
+  - Any schema change is a separate proposal, and there is no rerun.
+- **C-3.** The WMT verifier's WMT-3 states a dependency on unverified label and presentation associations, reached through WMT-1. An appended reporting qualification marks it **QUALIFIED**. The frozen checked answer is unchanged.
+- **C-4, §13.1 "P-3".** Reusing the already-installed official SDK (exact version 1.11.0, verified against the PyPI wheel) is an implementation detail, not a deviation. The execution notice was fixed and hashed before the run.
+
+**Source check.** [`execution/SOURCE_CHECK_MEMO.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/SOURCE_CHECK_MEMO.md) records one unblinded source check, made by this session from local files only.
+- **Citations:** 49 of 49 verified by `source_check.py`.
+- **Contents:** evidence cards per case and a narrow decision list (D-1 to D-7) for the owner. Nothing is adopted.

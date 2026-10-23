@@ -1,0 +1,446 @@
+{
+  "citations": [
+    {
+      "id": "M-1",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 912374,
+      "end": 913735,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "M-2",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 960828,
+      "end": 962924,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "M-3",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 961348,
+      "end": 961505,
+      "check": "equals",
+      "ok": true
+    },
+    {
+      "id": "M-4",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 962924,
+      "end": 965005,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "M-5",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 963427,
+      "end": 963596,
+      "check": "equals",
+      "ok": true
+    },
+    {
+      "id": "M-6",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 962054,
+      "end": 962221,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "M-7",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 962631,
+      "end": 962798,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "M-8",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 964129,
+      "end": 964298,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "M-9",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 964717,
+      "end": 964876,
+      "check": "equals",
+      "ok": true
+    },
+    {
+      "id": "M-10",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 1418886,
+      "end": 1420731,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "M-11",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 1419359,
+      "end": 1419546,
+      "check": "equals",
+      "ok": true
+    },
+    {
+      "id": "M-12",
+      "file": "data/q2_share_count_study/stage2_raw/mcd-20251231.htm",
+      "sha256": "204f5c6d1b107a3d7051f677d53025806bc2aedba86bb47273b5e5c125e1856f",
+      "start": 3940,
+      "end": 4203,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "M-13",
+      "file": "data/q2_share_count_study/raw/ac8ef07147a41f56_mcd-20251231_htm.xml",
+      "sha256": "ac8ef07147a41f566f1cb45c880fd4ef384c7270145c4b50d4b4bae7e413ebc3",
+      "start": 151953,
+      "end": 152127,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "M-14",
+      "file": "data/q2_share_count_study/raw/ac8ef07147a41f56_mcd-20251231_htm.xml",
+      "sha256": "ac8ef07147a41f566f1cb45c880fd4ef384c7270145c4b50d4b4bae7e413ebc3",
+      "start": 152490,
+      "end": 152668,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "M-15",
+      "file": "data/q2_share_count_study/raw/ac8ef07147a41f56_mcd-20251231_htm.xml",
+      "sha256": "ac8ef07147a41f566f1cb45c880fd4ef384c7270145c4b50d4b4bae7e413ebc3",
+      "start": 573782,
+      "end": 574003,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-1",
+      "file": "data/q2_share_count_study/stage2_raw/wmt-20260131.htm",
+      "sha256": "d7b8c30d97d196dbcabaaa57f745aa1010172cb517ba33bfff4f2047b5ad0589",
+      "start": 1122944,
+      "end": 1124962,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-2",
+      "file": "data/q2_share_count_study/stage2_raw/wmt-20260131.htm",
+      "sha256": "d7b8c30d97d196dbcabaaa57f745aa1010172cb517ba33bfff4f2047b5ad0589",
+      "start": 1124962,
+      "end": 1127033,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-3",
+      "file": "data/q2_share_count_study/stage2_raw/wmt-20260131.htm",
+      "sha256": "d7b8c30d97d196dbcabaaa57f745aa1010172cb517ba33bfff4f2047b5ad0589",
+      "start": 1255646,
+      "end": 1261709,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-4",
+      "file": "data/q2_share_count_study/stage2_raw/wmt-20260131.htm",
+      "sha256": "d7b8c30d97d196dbcabaaa57f745aa1010172cb517ba33bfff4f2047b5ad0589",
+      "start": 1256187,
+      "end": 1256368,
+      "check": "equals",
+      "ok": true
+    },
+    {
+      "id": "W-5",
+      "file": "data/q2_share_count_study/stage2_raw/wmt-20260131.htm",
+      "sha256": "d7b8c30d97d196dbcabaaa57f745aa1010172cb517ba33bfff4f2047b5ad0589",
+      "start": 24663,
+      "end": 25035,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-6",
+      "file": "data/q2_share_count_study/stage2_raw/wmt-20260131.htm",
+      "sha256": "d7b8c30d97d196dbcabaaa57f745aa1010172cb517ba33bfff4f2047b5ad0589",
+      "start": 43717,
+      "end": 44086,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-7",
+      "file": "data/q2_share_count_study/stage2_raw/wmt-20260131.htm",
+      "sha256": "d7b8c30d97d196dbcabaaa57f745aa1010172cb517ba33bfff4f2047b5ad0589",
+      "start": 44086,
+      "end": 44455,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-8",
+      "file": "data/q2_share_count_study/stage2_raw/wmt-20260131.htm",
+      "sha256": "d7b8c30d97d196dbcabaaa57f745aa1010172cb517ba33bfff4f2047b5ad0589",
+      "start": 1483750,
+      "end": 1484291,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-9",
+      "file": "data/q2_share_count_study/stage2_raw/wmt-20260131.htm",
+      "sha256": "d7b8c30d97d196dbcabaaa57f745aa1010172cb517ba33bfff4f2047b5ad0589",
+      "start": 1484291,
+      "end": 1484372,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-10",
+      "file": "data/q2_share_count_study/stage2_raw/wmt-20260131.htm",
+      "sha256": "d7b8c30d97d196dbcabaaa57f745aa1010172cb517ba33bfff4f2047b5ad0589",
+      "start": 1482859,
+      "end": 1507343,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-11",
+      "file": "data/q2_share_count_study/raw/07c72faa90cf8515_wmt-20260131_htm.xml",
+      "sha256": "07c72faa90cf8515eb1ff1ca264361ca8741c2663202d2f5a25ff9c694f4ef67",
+      "start": 592344,
+      "end": 592496,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-12",
+      "file": "data/q2_share_count_study/raw/07c72faa90cf8515_wmt-20260131_htm.xml",
+      "sha256": "07c72faa90cf8515eb1ff1ca264361ca8741c2663202d2f5a25ff9c694f4ef67",
+      "start": 242909,
+      "end": 243056,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-13",
+      "file": "data/q2_share_count_study/raw/07c72faa90cf8515_wmt-20260131_htm.xml",
+      "sha256": "07c72faa90cf8515eb1ff1ca264361ca8741c2663202d2f5a25ff9c694f4ef67",
+      "start": 175382,
+      "end": 175533,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "W-14",
+      "file": "data/q2_share_count_study/raw/07c72faa90cf8515_wmt-20260131_htm.xml",
+      "sha256": "07c72faa90cf8515eb1ff1ca264361ca8741c2663202d2f5a25ff9c694f4ef67",
+      "start": 5847,
+      "end": 6073,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-1",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2560277,
+      "end": 2560480,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-2",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2561186,
+      "end": 2562177,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-3",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2567433,
+      "end": 2569000,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-4",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2567909,
+      "end": 2568109,
+      "check": "equals",
+      "ok": true
+    },
+    {
+      "id": "J-5",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2569000,
+      "end": 2570543,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-6",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2569484,
+      "end": 2569674,
+      "check": "equals",
+      "ok": true
+    },
+    {
+      "id": "J-7",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2570543,
+      "end": 2572280,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-8",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2571032,
+      "end": 2571207,
+      "check": "equals",
+      "ok": true
+    },
+    {
+      "id": "J-9",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2572280,
+      "end": 2574081,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-10",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2572860,
+      "end": 2573062,
+      "check": "equals",
+      "ok": true
+    },
+    {
+      "id": "J-11",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 5374,
+      "end": 5637,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-12",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 11121,
+      "end": 11385,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-13",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 11385,
+      "end": 11649,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-14",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 211853,
+      "end": 212118,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-15",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2579751,
+      "end": 2580217,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-16",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2581052,
+      "end": 2581270,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-17",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2581766,
+      "end": 2581958,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-18",
+      "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm",
+      "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7",
+      "start": 2582448,
+      "end": 2582641,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-19",
+      "file": "data/q2_share_count_study/raw/37d6dddc840c2dc7_jnj-20251228_htm.xml",
+      "sha256": "37d6dddc840c2dc70cbb41d1d9fbfca17bdf0a0f3ae9cac4593b3b7c655937c9",
+      "start": 2664402,
+      "end": 2664590,
+      "check": "contains",
+      "ok": true
+    },
+    {
+      "id": "J-20",
+      "file": "data/q2_share_count_study/raw/37d6dddc840c2dc7_jnj-20251228_htm.xml",
+      "sha256": "37d6dddc840c2dc70cbb41d1d9fbfca17bdf0a0f3ae9cac4593b3b7c655937c9",
+      "start": 2663673,
+      "end": 2663895,
+      "check": "contains",
+      "ok": true
+    }
+  ],
+  "all_ok": true
+}

@@ -1,0 +1,170 @@
+{
+  "note": "Additive reporting layer (2026-10-23). The frozen requests, responses, checks, comparisons, summary and PILOT_REPORT.md are unchanged.",
+  "reporting_qualifications": [
+    {
+      "appended_qualification": "QUALIFIED_SELF_REPORTED_MAPPING_DEPENDENCY",
+      "basis": "the frozen interpretation states: 'Identifying this member as the full common stock component, rather than a partial slice, rests partly on the rendered table and partly on unverified label/presentation associations (see WMT-1).'",
+      "case": "WMT",
+      "does_not_mean": "the mechanical annotation (directly cited CL/CP excerpts only) did not establish independence from the mappings; it only did not detect this dependency",
+      "frozen_checked_value": "YES",
+      "frozen_reading_class": "SUPPORTED_BY_CHECKS",
+      "reported_class_after_this_layer": "QUALIFIED",
+      "role": "BLINDED_VERIFIER",
+      "sub_question": "WMT-3"
+    }
+  ],
+  "responses": {
+    "JNJ_BLINDED_VERIFIER": {
+      "answer_completeness": "3 of 3 sub-questions answered exactly once",
+      "deterministic_checks": {
+        "JNJ-1": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        },
+        "JNJ-2": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        },
+        "JNJ-3": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        }
+      },
+      "frozen_response_state_label": "COMPLETE",
+      "interpretive_support": "NOT_ASSESSED_BY_THE_INSTRUMENT (see SOURCE_CHECK_MEMO.md: one unblinded source check by this session)",
+      "schema_valid": true,
+      "statements": 10,
+      "statements_failing_checks": 0,
+      "substantive_response": "ALL_SUB_QUESTIONS_ANSWERED",
+      "transport_and_stop": "RETURNED HTTP 200, stop_reason end_turn"
+    },
+    "JNJ_INITIAL_READER": {
+      "answer_completeness": "3 of 3 sub-questions answered exactly once",
+      "deterministic_checks": {
+        "JNJ-1": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        },
+        "JNJ-2": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        },
+        "JNJ-3": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        }
+      },
+      "frozen_response_state_label": "COMPLETE",
+      "interpretive_support": "NOT_ASSESSED_BY_THE_INSTRUMENT (see SOURCE_CHECK_MEMO.md: one unblinded source check by this session)",
+      "schema_valid": true,
+      "statements": 12,
+      "statements_failing_checks": 0,
+      "substantive_response": "ALL_SUB_QUESTIONS_ANSWERED",
+      "transport_and_stop": "RETURNED HTTP 200, stop_reason end_turn"
+    },
+    "MCD_BLINDED_VERIFIER": {
+      "answer_completeness": "3 of 3 sub-questions answered exactly once",
+      "deterministic_checks": {
+        "MCD-1": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        },
+        "MCD-2": {
+          "checked_kind": "CHECK_FAILED",
+          "reasons": [
+            "STATEMENT_CITED_BOTH_WAYS"
+          ]
+        },
+        "MCD-3": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        }
+      },
+      "frozen_response_state_label": "COMPLETE",
+      "interpretive_support": "NOT_ASSESSED_BY_THE_INSTRUMENT (see SOURCE_CHECK_MEMO.md: one unblinded source check by this session)",
+      "schema_valid": true,
+      "statements": 10,
+      "statements_failing_checks": 0,
+      "substantive_response": "ALL_SUB_QUESTIONS_ANSWERED",
+      "transport_and_stop": "RETURNED HTTP 200, stop_reason end_turn"
+    },
+    "MCD_INITIAL_READER": {
+      "answer_completeness": "0 of 3 sub-questions answered exactly once",
+      "deterministic_checks": {
+        "MCD-1": {
+          "checked_kind": "CHECK_FAILED",
+          "reasons": [
+            "MISSING_ANSWER"
+          ]
+        },
+        "MCD-2": {
+          "checked_kind": "CHECK_FAILED",
+          "reasons": [
+            "MISSING_ANSWER"
+          ]
+        },
+        "MCD-3": {
+          "checked_kind": "CHECK_FAILED",
+          "reasons": [
+            "MISSING_ANSWER"
+          ]
+        }
+      },
+      "frozen_response_state_label": "COMPLETE",
+      "interpretive_support": "NOT_ASSESSED_BY_THE_INSTRUMENT (see SOURCE_CHECK_MEMO.md: one unblinded source check by this session)",
+      "schema_valid": true,
+      "statements": 10,
+      "statements_failing_checks": 0,
+      "substantive_response": "INCOMPLETE",
+      "transport_and_stop": "RETURNED HTTP 200, stop_reason end_turn"
+    },
+    "WMT_BLINDED_VERIFIER": {
+      "answer_completeness": "3 of 3 sub-questions answered exactly once",
+      "deterministic_checks": {
+        "WMT-1": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        },
+        "WMT-2": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        },
+        "WMT-3": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        }
+      },
+      "frozen_response_state_label": "COMPLETE",
+      "interpretive_support": "NOT_ASSESSED_BY_THE_INSTRUMENT (see SOURCE_CHECK_MEMO.md: one unblinded source check by this session)",
+      "schema_valid": true,
+      "statements": 14,
+      "statements_failing_checks": 0,
+      "substantive_response": "ALL_SUB_QUESTIONS_ANSWERED",
+      "transport_and_stop": "RETURNED HTTP 200, stop_reason end_turn"
+    },
+    "WMT_INITIAL_READER": {
+      "answer_completeness": "3 of 3 sub-questions answered exactly once",
+      "deterministic_checks": {
+        "WMT-1": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        },
+        "WMT-2": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        },
+        "WMT-3": {
+          "checked_kind": "SUBSTANTIVE",
+          "reasons": []
+        }
+      },
+      "frozen_response_state_label": "COMPLETE",
+      "interpretive_support": "NOT_ASSESSED_BY_THE_INSTRUMENT (see SOURCE_CHECK_MEMO.md: one unblinded source check by this session)",
+      "schema_valid": true,
+      "statements": 14,
+      "statements_failing_checks": 0,
+      "substantive_response": "ALL_SUB_QUESTIONS_ANSWERED",
+      "transport_and_stop": "RETURNED HTTP 200, stop_reason end_turn"
+    }
+  }
+}
