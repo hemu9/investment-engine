@@ -1,6 +1,33 @@
 # Q2/K12 Decision Brief: Share-Count Suitability for the Reverse DCF
 
-**Current status (2026-10-23 UTC): PRINCIPLES APPROVED IN PART; OPERATIONAL CONTRACT UNAPPROVED (§8).**
+**Current status (2026-10-23 UTC, after the evidence study): EVIDENCE STUDY AND BOUNDED PILOT AUTHORIZED AND COMPLETED; Q2 OPERATIONAL RULES UNAPPROVED; Q2 UNRESOLVED.**
+
+**Completed and authorized:**
+- **Stages 0 and 1 of the §9 evidence study.** The owner authorized them (§10), and they were executed. The record is in [`diagnostics/q2_share_count_study/`](../diagnostics/q2_share_count_study/): [`PREREGISTRATION.md`](../diagnostics/q2_share_count_study/PREREGISTRATION.md) and [`STAGE1_REPORT.md`](../diagnostics/q2_share_count_study/STAGE1_REPORT.md).
+- **The offline diagnostic repair** (deviation 4). Authorized and recorded: original outputs are preserved, and corrected outputs are in [`corrected/`](../diagnostics/q2_share_count_study/corrected/).
+- **The bounded Stage 2 pilot.** Authorized and executed under [`Q2_STAGE2_PILOT_PROTOCOL.md`](Q2_STAGE2_PILOT_PROTOCOL.md) Revision 2:
+  - the execution authorization: [`AUTHORIZATION.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/AUTHORIZATION.md);
+  - the report: [`PILOT_REPORT.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/PILOT_REPORT.md);
+  - the additive reporting corrections: [`REPORTING_CORRECTIONS.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/REPORTING_CORRECTIONS.md);
+  - the source check: [`SOURCE_CHECK_MEMO.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/SOURCE_CHECK_MEMO.md).
+
+**What the owner accepted.** Only narrow, cited source descriptions, D-1 to D-5 in [`OWNER_DISPOSITION.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/OWNER_DISPOSITION.md). They are not adjudications, canonical claims, normalization rules or approvals to change measurements.
+- **D-6:** instrument proposals deferred.
+- **D-7:** one separate pending post-result item, PILOT-POST-1.
+
+**The pilot is closed.**
+- **Review items:** the 153 Stage 1 items stay pending and unchanged.
+- **No further research is commissioned.**
+
+**Still not approved:**
+- the Q2 operational rules (§8.2): D-1 as blanket rules, D-2 to D-5, D-7 and D-8, structural-mismatch materiality, and standalone policies;
+- any suitability criterion, U6 amendment, normalization or activation.
+
+**Q2 remains unresolved.** All gates are unchanged.
+
+**Status history.** The statements below are kept as dated history. The current status above supersedes them where they conflict.
+
+**Status as of the §8 decision (2026-10-23 UTC, before the evidence study was authorized; superseded): PRINCIPLES APPROVED IN PART; OPERATIONAL CONTRACT UNAPPROVED (§8).**
 - **Approved by the owner (§8.1):** analytical principles only:
   - the five separate questions;
   - five conceptual distinctions between outcomes;
@@ -16,9 +43,9 @@
   - any new standalone refusal, continuation or precedence rule;
   - D-2, D-3, D-4, D-5, D-7 and D-8.
 - **Q2 remains unresolved.** No `SUITABLE` determination and no production behaviour is authorized, and the approved comparison requirements (IS-11 to IS-13) are unchanged.
-- **The evidence study in §9** (design Revision 4) is a proposed design only. It has not been run and is not authorized; its staged execution needs X-1 to X-6 (§9.9).
+- **The evidence study in §9** (design Revision 4) was then a proposed design only. It had not been run and was not yet authorized; its staged execution needed X-1 to X-6 (§9.9). Stages 0 and 1 were later authorized and completed (§10).
 
-**Status at proposal (Revision 2, preserved):** **PROPOSED — UNAPPROVED.** This is a read-only decision brief, written 2026-10-22 UTC.
+**Status at proposal (Revision 2, 2026-10-22, history):** **PROPOSED — UNAPPROVED.** This is a read-only decision brief, written 2026-10-22 UTC.
 - **Baseline:** `master` at `3fc77d43ad8ddf1674e0d28e327c3b6a52141371`. Every line reference below is to that commit.
 - **What it approves:** nothing. No Q2 rule, threshold, `UNKNOWN` policy, U6 amendment, data acquisition, schema, implementation or activation.
 - **What it changes:** nothing in any authority document, code, schema, data or historical record.

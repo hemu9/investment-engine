@@ -1,8 +1,31 @@
 # Q2 Stage 2 Pilot Protocol: Targeted Reading of Three Flagged Cases
 
-**Status: PROPOSED — UNAPPROVED. Revision 2,** written 2026-10-23 UTC.
+**Current status (2026-10-23 UTC): AUTHORIZED, EXECUTED AND CLOSED.** This is Revision 2.
 
-**What is authorized: a bounded preparation phase only** (owner authorization of 2026-10-23):
+**What was authorized and done.** The owner authorized each step separately, and each was completed:
+- preparation, recorded in §12;
+- the bounded execution, recorded in §13.
+
+**Records:**
+- the authorization: [`AUTHORIZATION.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/AUTHORIZATION.md);
+- the report: [`PILOT_REPORT.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/PILOT_REPORT.md);
+- the additive reporting corrections: [`REPORTING_CORRECTIONS.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/REPORTING_CORRECTIONS.md);
+- the source check: [`SOURCE_CHECK_MEMO.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/SOURCE_CHECK_MEMO.md);
+- the owner's disposition: [`OWNER_DISPOSITION.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/OWNER_DISPOSITION.md).
+
+**What the owner accepted.** Only the narrow, cited source descriptions D-1 to D-5. D-6 is deferred. D-7 created one separate pending item, PILOT-POST-1.
+
+**The pilot is closed:**
+- no further calls, collection or research are commissioned;
+- the 153 Stage 1 review items stay pending.
+
+**Q2 operational rules remain unapproved, and Q2 remains unresolved.**
+
+**Status history.** The statements below are kept as dated history, superseded by the current status above.
+
+**Status when proposed: PROPOSED — UNAPPROVED.** Revisions 1 and 2, 2026-10-23, before each authorization.
+
+**Preparation authorization (history): a bounded preparation phase only** (owner authorization of 2026-10-23):
 - correcting this protocol;
 - building and testing the standard-library tooling in [`diagnostics/q2_share_count_study/stage2_pilot/`](../diagnostics/q2_share_count_study/stage2_pilot/);
 - collecting exactly the nine SEC documents in §3.2;
@@ -11,7 +34,7 @@
 
 **Execution, authorized separately by the owner on 2026-10-23 under Revision 2 at `e56b067`, with conditions:** six Messages and six token-count attempts under §6 and §7, using an already configured credential. The owner is the only reviewer, and nothing is adopted automatically. The authorization is recorded verbatim in [`stage2_pilot/execution/AUTHORIZATION.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/AUTHORIZATION.md); the execution record is §13.
 
-**What remains not authorized:**
+**What remained not authorized at execution (history; still in force):**
 - adjudication, adoption or resolution of any reading or review item;
 - further collection, packet expansion or additional cases;
 - Stage 2 at large.
