@@ -1,6 +1,22 @@
 # METHOD CHANGE RFC — Q2 Share Denominator for Implied-vs-Underwritten Comparisons
 
-**Status: PROPOSED — UNAPPROVED.** Revision 3, 2026-10-23 UTC. This is a documentation proposal only.
+**Current status (2026-10-23 UTC): DESIGN APPROVED IN PART, for comparisons only, by the owner (§9). Criteria unresolved. Implementation unauthorized.**
+- **Approved, as bounded comparison methodology:** QD-1 to QD-5 and QD-8 to QD-10. QD-5 approves a direction for scale verification only. QD-10 carries the owner's limits (§9.2).
+- **Unresolved:**
+  - QD-6, the absence-of-event standard;
+  - QD-7, the non-share-financing policy;
+  - the extraction rules for scale verification.
+
+  Without the QD-6 standard and those rules, **no real comparison can pass** IS-13Cd, IS-13Ce or IS-13Cf.
+- **Not authorized:**
+  - data acquisition;
+  - creating the manual records (P-8);
+  - schemas, implementation and activation;
+  - incorporating the amendments (AM-1 to AM-5) into adopted authority documents or the implementation plan.
+- **Q2 remains unresolved** for standalone valuation and P2's per-share return.
+- **Gates:** all unchanged.
+
+**Status at proposal (Revision 3, preserved):** **PROPOSED — UNAPPROVED.** Revision 3, 2026-10-23 UTC. This is a documentation proposal only. Everything below, through §8 and the appendices, is preserved as proposed, apart from the §9.3 qualification marked in place.
 
 **What it is.** A proposal for one part of Q2: the share-claim measure of the **approved implied-vs-underwritten comparison**. The direction under consideration is the owner's:
 
@@ -273,7 +289,7 @@ Records are never keyed by accession alone. Two facts in one filing, defective o
   - IS-13Cf does not refuse, because the split changed no claim.
 
   The filer's own presentation supplies the basis. The engine rescales nothing, and nothing is rolled forward. The same split with the count presented as of E (b = E) still fails IS-13Ce. A.5 shows both cases, and their combinations with buybacks and cash in lieu.
-- **The alternative, not proposed:** refusing every share-count change in IS-13Cf, splits included. It would also refuse the compatible retroactive presentation, although that count measures the claims priced on date d. The cost is coverage, with no gain in correctness, because IS-13Ce already refuses incompatible bases.
+- **The alternative, not proposed:** refusing every share-count change in IS-13Cf, splits included. It would also refuse the compatible retroactive presentation, although that count measures the claims priced on date d. The cost is coverage. *(Qualified at the owner decision, §9.3.)* It offers no gain in correctness **only if** the event's classification as a pure basis change and the count's basis compatibility are correctly established from eligible evidence, because IS-13Ce then already refuses incompatible bases. This is a conditional design argument, not a general empirical finding.
 - **Restrictions that stay:** no rescaling and no roll-forward, under both alternatives.
 
 **The presentation basis date b.** This is the latest date whose basis-changing events the presented count reflects:
@@ -518,7 +534,7 @@ This is descriptive, not an estimate for any population. Later admissible eviden
 | **QD-7** | Non-share financing in (E, d], where cash leaves the entity or claims change without an offsetting cash balance | **An unresolved owner tradeoff; no recommendation.** The options are below |
 | **QD-8** | Source admissibility (§4): P-1 is the only candidate path; P-2 to P-7 are excluded pending their own proposals; P-8 is required but not authorized | Approve |
 | **QD-9** | D-6 governs the proxy wherever it is used, and does not bear on the comparison's denominator | Confirm |
-| **QD-10** | Splits across Ce and Cf: pure basis changes are handled only by IS-13Ce, changes in economic claims only by IS-13Cf, and mixed events by both. The alternative is refusing every share-count change, splits included, in IS-13Cf | Approve the separation. Consequence: a count that the filer presents retroactively on the price's basis can pass without rescaling. The literal alternative refuses it, at a cost in coverage and with no gain in correctness. No rescaling and no roll-forward under either |
+| **QD-10** | Splits across Ce and Cf: pure basis changes are handled only by IS-13Ce, changes in economic claims only by IS-13Cf, and mixed events by both. The alternative is refusing every share-count change, splits included, in IS-13Cf | Approve the separation. Consequence: a count that the filer presents retroactively on the price's basis can pass without rescaling. The literal alternative refuses it, at a cost in coverage, and *(qualified, §9.3)* with no gain in correctness only if classification and basis compatibility are correctly established. No rescaling and no roll-forward under either |
 
 **The two scale methods in QD-5:**
 - **`SV-A`, presentation consistency.** The count's inline `scale` attribute agrees with the stated presentation unit of the statement in which it is displayed, and displayed value × 10^scale equals the tagged value. It is deterministic, has no tolerance, and verifies declarations, not truth.
@@ -1139,4 +1155,59 @@ repeated facts agree: Cc PASS with every precision declaration kept ('PASS', [('
 | Simple baseline comparison | Alternative A and the current state (§1, §2.3) |
 | Validation results | A.1 to A.3 reproduce the Revision 1 numbers unchanged. A.4 illustrates the Revision 2 predicates (31 checks, unchanged). A.5 adds 21 Revision 3 checks, 52 in total |
 | Hidden-test result | Not run. No VALIDATION or reserve evidence was read |
-| Decision | Pending (§8) |
+| Decision | Pending at proposal (§8). Approved in part, for comparisons only, on 2026-10-23 (§9) |
+
+## 9. Owner decision (2026-10-23 UTC, bounded; documentation only)
+
+**Recorded** against Revision 3 at head `5ecee18f1141df316af22bc76fa3184f7ddca408`. §0 to §8 and Appendices A and B are preserved as proposed, apart from the §9.3 qualification, which is marked in place. The embedded script and its output are unchanged.
+
+### 9.1 Decisions
+
+| # | Decision |
+|---|---|
+| **QD-1** | **Approved:** Alternative B for comparisons only |
+| **QD-2** | **Approved:** the comparison contract, including select-then-validate anchoring; no fallback to an older period or to the weighted-average proxy; per-candidate evidence records; and the stated condition outcomes |
+| **QD-3** | **Approved:** comparison-only scope. Standalone valuation, U6 and P2's per-share return are unchanged |
+| **QD-4** | **Approved:** missing or malformed precision is `UNKNOWN`, with every declaration and defect preserved with its provenance |
+| **QD-5** | **Approved as a direction only:** presentation consistency (`SV-A`) for scale verification. The extraction rules are unapproved, and this does not establish scale for any real count |
+| **QD-6** | **Left unapproved:** the absence-of-event standard. Neither a search log nor a model's assertion supplies it |
+| **QD-7** | **Left unresolved:** the non-share-financing policy. None of the options is selected: not the "stated limitation" option, not a refusal rule, not a roll-forward |
+| **QD-8** | **Approved:** the source boundaries (§4). This authorizes neither acquisition nor creation of the required manual records (P-8) |
+| **QD-9** | **Confirmed:** D-6 reconciliation continues wherever the weighted-average proxy is used. It does not govern the comparison's direct count |
+| **QD-10** | **Approved:** pure basis changes are handled by IS-13Ce, economic-claim changes by IS-13Cf, and mixed events by both, within the limits in §9.2 |
+
+### 9.2 Limits on QD-10
+
+- **A name is not a classification.** Calling an event a split does not establish that it is purely proportional or that it involves no other consideration.
+- **Evidence is required.** The event's classification and the count's presentation basis must both be established from eligible evidence.
+- **The exception must be earned.** An event whose classification is not established does not earn the pure-basis exception. It remains subject to IS-13Cf, and IS-13Ce as well where it may change the basis.
+- **Passing Ce waives nothing else.** A compatible count presented by the filer may pass IS-13Ce. That does not waive agreement among competing claims (IS-13Cc) or any other condition.
+- **No adjustment by the engine.** No engine rescaling or roll-forward is authorized.
+
+### 9.3 Qualification recorded with this decision
+
+**The statement qualified:** that the stricter split alternative offers "no gain in correctness" (§3.1, and the QD-10 row of §8.1). It holds only when:
+- the event's classification as a pure basis change is correctly established from eligible evidence;
+- the count's basis compatibility is correctly established in the same way.
+
+It is a conditional design argument, not a general empirical finding. Both passages are marked in place.
+
+### 9.4 Effect and limits
+
+**What is approved.** The approved items are bounded comparison methodology, recorded in this RFC only.
+- **Authority documents are not edited.** The accounting RFC, the quality-first RFC, `S0_DECISION_REQUEST.md`, `ENGINE_SPEC.md` and `IMPLEMENTATION_PLAN.md` are untouched.
+- **The amendments are not incorporated.** AM-1 to AM-5 are approved in substance for comparisons, but incorporating them into those documents is separate, unauthorized work.
+
+**No real comparison is shown to pass.** Without the QD-6 standard, the `SV-A` extraction rules, data acquisition and the P-8 records:
+- IS-13Cd, IS-13Ce and IS-13Cf stay `UNKNOWN`, except where a visible event gives `FAIL`;
+- real comparisons remain blocked by their other prerequisites as well (accounting RFC §21.3).
+
+**Not authorized:**
+- new research, collection or model calls;
+- production records;
+- schemas, implementation and activation;
+- merging #43.
+
+**Q2 remains unresolved** for standalone valuation and P2's per-share return. The 153 Stage 1 review items and PILOT-POST-1 remain pending.
+
+**Gates:** all unchanged. Outputs remain `SHADOW_ONLY`, TTM valuation stays disabled, `methodology_v2.5` is inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
