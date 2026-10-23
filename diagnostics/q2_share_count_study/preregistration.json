@@ -1,0 +1,329 @@
+{
+  "annual_elapsed_days": [
+    363,
+    364,
+    365,
+    366,
+    370
+  ],
+  "arm_a": {
+    "T0": "2026-10-01T00:00:00+00:00",
+    "d1": "B(original 10-K)",
+    "d2": "23:59:59-05:00 on the calendar date E + 180 days",
+    "in_scope_filings": "The original 10-K; any 10-K/A with reportDate E and B <= d2; any 10-Q or 10-Q/A with reportDate after E and B <= d2. 8-K and 8-K/A filings with B in (E, d2] are listed as metadata for semantic review and not fetched.",
+    "provisional_from_extract": {
+      "AAPL": {
+        "E": "2025-09-27",
+        "accession": "0000320193-25-000079",
+        "bound": "2025-10-31T23:59:59-05:00",
+        "filed": "2025-10-31"
+      },
+      "AMGN": {
+        "E": "2025-12-31",
+        "accession": "0000318154-26-000010",
+        "bound": "2026-02-13T23:59:59-05:00",
+        "filed": "2026-02-13"
+      },
+      "DOW": {
+        "E": "2025-12-31",
+        "accession": "0001751788-26-000018",
+        "bound": "2026-02-03T23:59:59-05:00",
+        "filed": "2026-02-03"
+      },
+      "HD": {
+        "E": "2025-02-02",
+        "accession": "0000354950-25-000085",
+        "bound": "2025-03-21T23:59:59-05:00",
+        "filed": "2025-03-21"
+      },
+      "HON": {
+        "E": "2025-12-31",
+        "accession": "0000773840-26-000013",
+        "bound": "2026-02-17T23:59:59-05:00",
+        "filed": "2026-02-17"
+      },
+      "JNJ": {
+        "E": "2025-12-28",
+        "accession": "0000200406-26-000016",
+        "bound": "2026-02-11T23:59:59-05:00",
+        "filed": "2026-02-11"
+      },
+      "JPM": {
+        "E": "2025-12-31",
+        "accession": "0001628280-26-008131",
+        "bound": "2026-02-13T23:59:59-05:00",
+        "filed": "2026-02-13"
+      },
+      "MCD": {
+        "E": "2025-12-31",
+        "accession": "0000063908-26-000035",
+        "bound": "2026-02-24T23:59:59-05:00",
+        "filed": "2026-02-24"
+      },
+      "MRK": {
+        "E": "2025-12-31",
+        "accession": "0000310158-26-000063",
+        "bound": "2026-02-24T23:59:59-05:00",
+        "filed": "2026-02-24"
+      },
+      "SMG": {
+        "E": "2025-09-30",
+        "accession": "0000825542-25-000022",
+        "bound": "2025-11-25T23:59:59-05:00",
+        "filed": "2025-11-25"
+      },
+      "TRV": {
+        "E": "2025-12-31",
+        "accession": "0000086312-26-000065",
+        "bound": "2026-02-12T23:59:59-05:00",
+        "filed": "2026-02-12"
+      },
+      "UNH": {
+        "E": "2025-12-31",
+        "accession": "0000731766-26-000062",
+        "bound": "2026-03-02T23:59:59-05:00",
+        "filed": "2026-03-02"
+      },
+      "WMT": {
+        "E": "2025-01-31",
+        "accession": "0000104169-25-000021",
+        "bound": "2025-03-14T23:59:59-05:00",
+        "filed": "2025-03-14"
+      }
+    },
+    "selection_rule": "One case per issuer: among the issuer's EDGAR submissions with form exactly '10-K', the filing with the latest reportDate whose availability bound B is at or before T0. E = that reportDate. No case is added, dropped or replaced; provisional accessions frozen from the S0B3 extract are confirmed or superseded by this rule, and any difference is logged."
+  },
+  "arm_b": {
+    "T_B": "2026-10-01T00:00:00+00:00",
+    "eight_k": "WMT 8-K/8-K/A metadata in the stated window listed for semantic review; not fetched",
+    "frozen_accessions": {
+      "MCD-FY2021-DILUTED": [
+        {
+          "accession": "0000063908-22-000011",
+          "bound": "2022-02-24T23:59:59-05:00",
+          "filed": "2022-02-24",
+          "form": "10-K",
+          "value": "751800000"
+        },
+        {
+          "accession": "0000063908-23-000012",
+          "bound": "2023-02-24T23:59:59-05:00",
+          "filed": "2023-02-24",
+          "form": "10-K",
+          "value": "751800000"
+        },
+        {
+          "accession": "0000063908-24-000072",
+          "bound": "2024-02-22T23:59:59-05:00",
+          "filed": "2024-02-22",
+          "form": "10-K",
+          "value": "751.8"
+        }
+      ],
+      "WMT-FY2022-DILUTED": [
+        {
+          "accession": "0000104169-22-000012",
+          "bound": "2022-03-18T23:59:59-05:00",
+          "filed": "2022-03-18",
+          "form": "10-K",
+          "value": "2805000000"
+        },
+        {
+          "accession": "0000104169-23-000020",
+          "bound": "2023-03-17T23:59:59-05:00",
+          "filed": "2023-03-17",
+          "form": "10-K",
+          "value": "2805000000"
+        },
+        {
+          "accession": "0000104169-24-000056",
+          "bound": "2024-03-15T23:59:59-05:00",
+          "filed": "2024-03-15",
+          "form": "10-K",
+          "value": "8415000000"
+        }
+      ]
+    },
+    "groups": {
+      "MCD-FY2021-DILUTED": {
+        "accessions": [
+          "0000063908-22-000011",
+          "0000063908-23-000012",
+          "0000063908-24-000072"
+        ],
+        "cik": 63908,
+        "eight_k_window": null,
+        "element": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "end": "2021-12-31",
+        "start": "2021-01-01",
+        "ticker": "MCD"
+      },
+      "WMT-FY2022-DILUTED": {
+        "accessions": [
+          "0000104169-22-000012",
+          "0000104169-23-000020",
+          "0000104169-24-000056"
+        ],
+        "cik": 104169,
+        "eight_k_window": [
+          "2022-03-18",
+          "2024-03-15"
+        ],
+        "element": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+        "end": "2022-01-31",
+        "start": "2021-02-01",
+        "ticker": "WMT"
+      }
+    },
+    "views": "one per listed accession; view k holds claims with B <= B(accession k)"
+  },
+  "availability_bound": "B = 23:59:59 at UTC-05:00 on the EDGAR filingDate (instance-document facts carry no separate 'filed' field). acceptanceDateTime is recorded beside B.",
+  "design_commit": "206bbf06279240121180779754749a9b7da75dc4",
+  "design_document": "docs/Q2_SHARE_COUNT_SUITABILITY_DECISION_BRIEF.md (\u00a79, \u00a710)",
+  "elements": {
+    "Q-1": [
+      "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding"
+    ],
+    "Q-2": [
+      "us-gaap:WeightedAverageNumberOfSharesOutstandingBasic"
+    ],
+    "Q-3": [
+      "us-gaap:IncrementalCommonSharesAttributableToShareBasedPaymentArrangements",
+      "us-gaap:WeightedAverageNumberDilutedSharesOutstandingAdjustment",
+      "us-gaap:IncrementalCommonSharesAttributableToCallOptionsAndWarrants",
+      "us-gaap:IncrementalCommonSharesAttributableToConversionOfDebtSecurities",
+      "us-gaap:IncrementalCommonSharesAttributableToConversionOfPreferredStock"
+    ],
+    "Q-4": [
+      "us-gaap:CommonStockSharesOutstanding",
+      "us-gaap:CommonStockSharesIssued",
+      "us-gaap:TreasuryStockShares",
+      "us-gaap:TreasuryStockCommonShares"
+    ],
+    "Q-5": [
+      "dei:EntityCommonStockSharesOutstanding"
+    ],
+    "Q-6": [
+      "us-gaap:NetIncomeLossAvailableToCommonStockholdersDiluted",
+      "us-gaap:EarningsPerShareDiluted"
+    ],
+    "Q-7": [
+      "us-gaap:AntidilutiveSecuritiesExcludedFromComputationOfEarningsPerShareAmount"
+    ],
+    "Q-8": [
+      "us-gaap:StockholdersEquityNoteStockSplitConversionRatio1"
+    ],
+    "Q-9": [
+      "us-gaap:StockRepurchasedDuringPeriodShares",
+      "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+      "us-gaap:TreasuryStockSharesAcquired",
+      "us-gaap:StockIssuedDuringPeriodSharesNewIssues",
+      "us-gaap:StockIssuedDuringPeriodSharesShareBasedCompensation",
+      "us-gaap:StockIssuedDuringPeriodSharesStockOptionsExercised",
+      "us-gaap:StockIssuedDuringPeriodSharesRestrictedStockAwardNetOfForfeitures",
+      "us-gaap:StockIssuedDuringPeriodSharesEmployeeStockPurchasePlans",
+      "us-gaap:StockIssuedDuringPeriodSharesStockSplits",
+      "us-gaap:StockIssuedDuringPeriodSharesConversionOfConvertibleSecurities"
+    ]
+  },
+  "extraction_rules": [
+    "Instance file: exactly one index.json item ending '_htm.xml'; otherwise exactly one '.xml' item that is not FilingSummary.xml and does not end in _cal.xml, _def.xml, _lab.xml or _pre.xml; otherwise INSTANCE_NOT_IDENTIFIED (no guess, and no inline-XBRL transformation is attempted).",
+    "Only listed elements are extracted; values are kept as exact decimal strings with context id, entity, period, dimensions, unit measures, decimals and precision.",
+    "Entity-level facts: no segment or scenario members and entity identifier equal to the case CIK.",
+    "Measurements use entity-level facts with compatible units only (shares; USD; USD per share). Dimensional facts are recorded, never summed or substituted.",
+    "Within one filing, differing values for the same element, period, dimensions and unit are AMBIGUOUS_CONTEXT; across filings they are competing claims (V2); no claim is ever chosen.",
+    "V3 (production resolution) is not computed."
+  ],
+  "frozen_at": "2026-10-23T01:13:45+00:00",
+  "issuers": {
+    "AAPL": 320193,
+    "AMGN": 318154,
+    "DOW": 1751788,
+    "HD": 354950,
+    "HON": 773840,
+    "JNJ": 200406,
+    "JPM": 19617,
+    "MCD": 63908,
+    "MRK": 310158,
+    "SMG": 825542,
+    "TRV": 86312,
+    "UNH": 731766,
+    "WMT": 104169
+  },
+  "limitation_taxonomy": [
+    "ACCESS_DENIED",
+    "BUDGET_STOP",
+    "FETCH_FAILED",
+    "NOT_FOUND",
+    "INSTANCE_NOT_IDENTIFIED",
+    "INSTANCE_PARSE_ERROR",
+    "MISSING_DECIMALS",
+    "AMBIGUOUS_CONTEXT",
+    "DIMENSIONAL_ONLY",
+    "ELEMENT_ABSENT",
+    "ENTITY_MISMATCH",
+    "NON_NUMERIC_VALUE",
+    "NIL_VALUE",
+    "ORIGINAL_NOT_VISIBLE_AT_CUTOFF",
+    "AMBIGUOUS_ORIGINAL",
+    "NO_ORIGINAL_10K",
+    "SUBMISSIONS_INCOMPLETE"
+  ],
+  "limits": {
+    "backoff_seconds": [
+      2,
+      4
+    ],
+    "max_attempts": 3,
+    "max_bytes": 2000000000,
+    "max_elapsed_seconds": 14400,
+    "max_requests": 600,
+    "min_request_interval_seconds": 0.25,
+    "retry_statuses": [
+      429,
+      500,
+      502,
+      503,
+      504
+    ],
+    "stop_rule": "stop at the first limit or any HTTP 403; keep completed results; never extend",
+    "timeout_seconds": 30
+  },
+  "measurements": [
+    "M-1",
+    "M-2",
+    "M-3",
+    "M-4",
+    "M-5",
+    "M-6 (tagged facts only)",
+    "M-7 (tagged facts only)",
+    "M-8 (denominator-only grid)",
+    "M-9"
+  ],
+  "outputs": [
+    "retrieval_manifest.json",
+    "discovery_log.jsonl",
+    "limitation_log.csv",
+    "resource_usage.json",
+    "facts.csv",
+    "arm_a_cases.csv",
+    "arm_a_measurements.json",
+    "arm_b_measurements.json",
+    "availability.csv",
+    "semantic_review_items.csv",
+    "STAGE1_REPORT.md"
+  ],
+  "source_extract": {
+    "path": "diagnostics/s0b3_restatement_incidence/in_scope_facts.csv",
+    "sha256": "394678c567626c86340c2b3dac93dd5de732dd965f131e5481a49b08af28b322"
+  },
+  "user_agent": "investment-engine-research contact@example.com",
+  "w_grid": [
+    "0.25",
+    "0.50",
+    "0.75",
+    "1.00",
+    "1.25",
+    "2.00"
+  ]
+}

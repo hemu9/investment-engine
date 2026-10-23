@@ -920,3 +920,60 @@ w=2.00 ND= -500.00  e=-5%: -10.0000%  e=-1%: -2.0000%  e=+1%: +2.0000%  e=+5%: +
 components: drift -1.5000%, dilution +1.0000%; combined -0.5000%
 EV = 0: None | EV < 0: None | S_E <= 0: None | perturbed S <= 0: None
 ```
+
+## 10. Owner authorization: Stage 0 and Stage 1 (2026-10-23 UTC)
+
+**Recorded as given**, against design commit `206bbf06279240121180779754749a9b7da75dc4`. §0 to §9 are preserved.
+
+### 10.1 Authorized
+
+1. **Stage 0 freeze.** Commit the preregistration before any SEC request. It freezes:
+   - the design revision;
+   - the source-extract hash;
+   - the retrospective accessions;
+   - the census-selection rule;
+   - the temporal and extraction rules;
+   - the measurements and output formats;
+   - the limits.
+
+   Later-discovered accession identifiers go in the append-only discovery log. Case selection is never changed, and missing cases are never replaced.
+2. **Stage 1 only.** SEC EDGAR submissions metadata, filing indexes and XBRL instance collection, within the frozen scope.
+   - **Limits:**
+     - at most 5 requests per second, or any stricter applicable SEC restriction;
+     - 600 total requests, including retries and metadata requests;
+     - 2,000,000,000 downloaded bytes;
+     - 4 hours elapsed from the start of Stage 1.
+   - **Enforcement:** the collector enforces the request and byte budgets, with bounded timeouts and streaming byte accounting.
+   - **Stopping:** stop at the first limit, keep partial results and report the stopping condition. Never extend a limit or bypass an access denial.
+   - **Sources:** no prices or other sources.
+3. **Tooling.** Standard-library diagnostic tooling in a dedicated directory under `diagnostics/`. Production code is unchanged.
+   - Only §9's deterministic measurements are computed.
+   - Exact source values, contexts, units, scale, precision and availability provenance are preserved.
+   - No incompatible contexts or units are combined, no conflicting claim is chosen, and no unsupported transformation is guessed.
+   - Focused synthetic checks of parsing, temporal filtering and measurement arithmetic run first, and are kept apart from observed results.
+   - **V3 is not authorized:** it is marked "not computed", and production resolution is never simulated.
+4. **Storage and deliverables.** Raw downloads stay git-ignored, with hashes and retrieval metadata. The following may be committed:
+   - the preregistration;
+   - the tooling and its checks;
+   - the derived extraction and measurement tables;
+   - the discovery, limitation and resource-usage logs;
+   - a concise Stage 1 completion report.
+
+   The report separates the two arms, original claims from competing claims, computed measurements from unavailable ones, and extraction limitations from substantive findings. It lists every item needing semantic review without classifying it. No production observations, claims, evaluations or canonical records are created.
+
+### 10.2 Not authorized
+
+- Stage 2 human or model participation.
+- Interpreting filing narratives, establishing causes, assessing suitability or choosing thresholds.
+- The full Stage 3 synthesis. The Stage 1 report is solely for reviewing collection and mechanical results.
+- Q2 operational rules, S0d, any U6 amendment, production implementation or activation.
+
+**All existing gates are unchanged.**
+
+### 10.3 Stage 0 record
+
+**The preregistration** is [`diagnostics/q2_share_count_study/PREREGISTRATION.md`](../diagnostics/q2_share_count_study/PREREGISTRATION.md), together with `preregistration.json` (sha256 `43369aa7d8e55eadfb237f786526632f5fe60224025fd04d8e9985d459cf13c2`).
+
+**Committed before any SEC request,** with the tooling (`study.py`, `test_study.py`). The 19 focused synthetic checks pass without network access.
+
+**Collection rate:** the collector's request interval is 0.25 s, at most 4 requests per second. That is stricter than the authorized 5, and than SEC's published fair-access limit of 10.
