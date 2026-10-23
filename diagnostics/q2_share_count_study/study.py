@@ -258,8 +258,15 @@ def load_frozen() -> dict:
     prereg = json.loads(PREREG_PATH.read_text())
     current = frozen_parameters()
     for key, value in current.items():
-        if json.loads(json.dumps(value)) != prereg.get(key):
-            sys.exit(f"frozen parameter '{key}' differs from preregistration.json; refusing to run")
+        cur, frozen = json.loads(json.dumps(value)), prereg.get(key)
+        # Dicts may carry additional frozen sub-keys written at freeze time (the provisional and frozen
+        # accessions); every sub-key derived from the source constants must still match exactly.
+        if isinstance(cur, dict) and isinstance(frozen, dict):
+            mismatch = [k for k, v in cur.items() if frozen.get(k) != v]
+        else:
+            mismatch = [] if cur == frozen else [key]
+        if mismatch:
+            sys.exit(f"frozen parameter '{key}' differs from preregistration.json ({mismatch}); refusing to run")
     return prereg
 
 

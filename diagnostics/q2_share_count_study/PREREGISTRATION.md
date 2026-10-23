@@ -130,3 +130,23 @@ If B(original) is later than d₂, the result is `ORIGINAL_NOT_VISIBLE_AT_CUTOFF
 **Not committed:** raw downloads, which stay under the git-ignored `data/q2_share_count_study/raw/`.
 
 **Never created:** production observations, claims, evaluations or canonical records.
+
+## 7. Deviations (append-only)
+
+### Deviation 1: tooling defect in the freeze-integrity check (2026-10-23 UTC, before any SEC request)
+
+**What happened.** The first Stage 1 invocation refused to run, with "frozen parameter 'arm_a' differs from preregistration.json". The check compared the whole `arm_a` and `arm_b` objects. The frozen file correctly adds sub-keys to those objects at freeze time (`provisional_from_extract` and `frozen_accessions`), which the source constants do not contain.
+
+**What was not affected.**
+- **No request was made.** The check runs before the collector is created, and no `data/q2_share_count_study/` directory existed afterwards.
+- **No frozen parameter changed.** `preregistration.json` is unchanged (sha256 `43369aa7d8e55eadfb237f786526632f5fe60224025fd04d8e9985d459cf13c2`).
+
+**The correction.**
+- `load_frozen` now compares every sub-key derived from the source constants exactly, and permits only the additional frozen sub-keys.
+- Two checks were added:
+  - the committed preregistration passes;
+  - a changed limit is refused.
+
+**Tooling after the correction:**
+- `study.py`, sha256 `5fd90a3b263c3ba252f7858eac3a4a7eb250b28ee9c9e65b4640eb0bd9676691`;
+- `test_study.py`, sha256 `dce54aefdabc9c1cbb7d88e399077866cec9d94baedb1972ed7490a13ccd59d3` (21 checks pass).

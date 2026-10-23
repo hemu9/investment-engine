@@ -164,6 +164,22 @@ class MeasurementChecks(unittest.TestCase):
         self.assertEqual(study.m8_grid("0.01", "0")["status"], "inapplicable")
 
 
+class FreezeIntegrityChecks(unittest.TestCase):
+    def test_committed_preregistration_matches_source_constants(self):
+        prereg = study.load_frozen()            # exits if any frozen parameter differs
+        self.assertEqual(prereg["design_commit"], study.DESIGN_COMMIT)
+        self.assertEqual(len(prereg["arm_b"]["frozen_accessions"]["WMT-FY2022-DILUTED"]), 3)
+
+    def test_changed_parameter_is_refused(self):
+        original = study.MAX_REQUESTS
+        study.MAX_REQUESTS = original + 1
+        try:
+            with self.assertRaises(SystemExit):
+                study.load_frozen()
+        finally:
+            study.MAX_REQUESTS = original
+
+
 class _FakeResponse(io.BytesIO):
     status = 200
 
