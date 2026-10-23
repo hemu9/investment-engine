@@ -736,3 +736,19 @@ All 12 responses are `COMPLETE`, and every quotation passed D2, D3 and D5.
 **Source check.** [`execution/SOURCE_CHECK_MEMO.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/SOURCE_CHECK_MEMO.md) records one unblinded source check, made by this session from local files only.
 - **Citations:** 49 of 49 verified by `source_check.py`.
 - **Contents:** evidence cards per case and a narrow decision list (D-1 to D-7) for the owner. Nothing is adopted.
+
+### 13.5 Owner disposition and current status (2026-10-23)
+
+**Disposition.** The owner's disposition is recorded in [`execution/OWNER_DISPOSITION.md`](../diagnostics/q2_share_count_study/stage2_pilot/execution/OWNER_DISPOSITION.md).
+
+| Item | Decision |
+|---|---|
+| D-1 to D-5 | Accepted as narrow, cited documentation observations, within the stated limits. They are not adjudications, canonical claims, normalization rules or approvals to change Stage 1 measurements. |
+| D-6 | Deferred. |
+| D-7 | One separate post-result pending item, **PILOT-POST-1**, in [`execution/post_result_review_items.json`](../diagnostics/q2_share_count_study/stage2_pilot/execution/post_result_review_items.json). It was outside the pilot questions, and no cause or resolution is assigned. |
+
+**Status:**
+- **Pilot:** closed.
+- **Review items:** the 153 Stage 1 items are unchanged and pending. PILOT-POST-1 is pending.
+- **Q2:** unresolved.
+- **Gates:** all unchanged.

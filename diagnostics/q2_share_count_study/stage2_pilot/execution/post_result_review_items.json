@@ -1,0 +1,29 @@
+{
+  "note": "Post-result review items raised after the Stage 2 pilot. This list is separate from the frozen 153-item Stage 1 queue (corrected/semantic_review_items.csv), which is unchanged and whose historical counts are not rewritten.",
+  "items": [
+    {
+      "id": "PILOT-POST-1",
+      "status": "PENDING",
+      "authorized": "owner disposition D-7, 2026-10-23",
+      "origin": "post-result; observed during the unblinded source check (SOURCE_CHECK_MEMO.md, Card 3); outside the pilot questions",
+      "case": "JNJ",
+      "accession": "0000200406-26-000016",
+      "element": "us-gaap:AntidilutiveSecuritiesExcludedFromComputationOfEarningsPerShareAmount",
+      "observation": "In the EPS reconciliation table, the antidilutive-shares row sits under '(Shares in Millions)' [J-15]. The 2025 cell is displayed as a dash and tagged 0 with format ixt:fixed-zero, scale 0 and decimals 2 [J-16]. The 2024 cell is 54.1, tagged with scale 0 [J-17]. The cell in the column headed 2023 carries context c-429 = 2022-01-03..2023-01-01 [J-14, J-18], not c-18 = 2023-01-02..2023-12-31 [J-13].",
+      "related_stage1_fact": "Stage 1 extracted this element for JNJ context c-1 as 0 with decimals 2 (corrected/facts.csv)",
+      "citations": [
+        {"id": "J-2", "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm", "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7", "start": 2561186, "end": 2562177},
+        {"id": "J-13", "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm", "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7", "start": 11385, "end": 11649},
+        {"id": "J-14", "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm", "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7", "start": 211853, "end": 212118},
+        {"id": "J-15", "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm", "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7", "start": 2579751, "end": 2580217},
+        {"id": "J-16", "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm", "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7", "start": 2581052, "end": 2581270},
+        {"id": "J-17", "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm", "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7", "start": 2581766, "end": 2581958},
+        {"id": "J-18", "file": "data/q2_share_count_study/stage2_raw/jnj-20251228.htm", "sha256": "934f56d396c7831f713f051c993b7e3cdba6ae50fff2b274473095f038e41ab7", "start": 2582448, "end": 2582641}
+      ],
+      "citation_check": "source_check.py; all listed ranges verified (source_check_results.json)",
+      "cause": null,
+      "resolution": null,
+      "assigned_reviewer": "owner"
+    }
+  ]
+}
