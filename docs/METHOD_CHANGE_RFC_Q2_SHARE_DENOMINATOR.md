@@ -15,6 +15,7 @@
   - incorporating the amendments (AM-1 to AM-5) into adopted authority documents or the implementation plan.
 - **Q2 remains unresolved** for standalone valuation and P2's per-share return.
 - **Gates:** all unchanged.
+- **Merge status:** this design record was merged into `master` as `ec2803d` (PR #43) on 2026-10-23. See §10 below and [`IMPLEMENTATION_PLAN.md` §10.13](IMPLEMENTATION_PLAN.md#1013-q2-share-denominator-for-implied-vs-underwritten-comparisons-owner-approval-2026-10-23-bounded-design-record-merged-2026-10-23-utc).
 
 **Status at proposal (Revision 3, preserved):** **PROPOSED — UNAPPROVED.** Revision 3, 2026-10-23 UTC. This is a documentation proposal only. Everything below, through §8 and the appendices, is preserved as proposed, apart from the §9.3 qualification marked in place.
 
@@ -1211,3 +1212,27 @@ It is a conditional design argument, not a general empirical finding. Both passa
 **Q2 remains unresolved** for standalone valuation and P2's per-share return. The 153 Stage 1 review items and PILOT-POST-1 remain pending.
 
 **Gates:** all unchanged. Outputs remain `SHADOW_ONLY`, TTM valuation stays disabled, `methodology_v2.5` is inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
+
+## 10. Merge record (2026-10-23 UTC)
+
+**The merge:**
+- **Merge:** PR #43 head `bfeac756819ca78232cdaa244118d987ef738b74` was merged into `master` as `ec2803d8fa4bb9673cd8d0b419e602374b672c3a` at 2026-10-23T19:27:59Z.
+- **Parents:** base `5c9bac045f4e152bcc83596cef82d8ead0394d46` and the head.
+- **Tree:** `59de95200ae055964c18bafada0516db1828bdec`, identical to the prospective merge tree checked before merging.
+
+**Checked before merging:**
+- both pins against the live repository;
+- the scope: one added file, this RFC;
+- the conflict-free prospective tree;
+- GitHub reporting MERGEABLE / CLEAN, with no checks configured.
+
+The branch and its four commits (`81e00de`, `c26bc02`, `5ecee18`, `bfeac75`) are preserved.
+
+**Checks, attributed:** the embedded Appendix A diagnostic (52 synthetic, illustrative checks) reproduced its output exactly at `bfeac75`. Links and cited lines were checked. No production tests were run, because no code changed.
+
+**This records design completion only.**
+- **Approved, for comparisons only:** QD-1 to QD-5 (QD-5 as a direction) and QD-8 to QD-10, with the §9.2 limits.
+- **Unresolved:** QD-6, QD-7 and the scale-extraction rules. No real comparison is shown to pass.
+- **Not authorized:** implementation, data acquisition, manual records, schemas, activation, and incorporating AM-1 to AM-5 into adopted authority documents.
+
+**Q2 remains unresolved** for standalone valuation and P2's per-share return. **Gates:** all unchanged.

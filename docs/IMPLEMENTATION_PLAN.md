@@ -820,6 +820,60 @@ Model outputs cannot be regenerated; only their recorded bytes can be checked. T
 
 **Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
 
+### 10.13 Q2 share denominator for implied-vs-underwritten comparisons (owner approval 2026-10-23, bounded; design record merged 2026-10-23 UTC)
+
+**The source of authority** is the owner's decision recorded in [`METHOD_CHANGE_RFC_Q2_SHARE_DENOMINATOR.md` §9](METHOD_CHANGE_RFC_Q2_SHARE_DENOMINATOR.md#9-owner-decision-2026-10-23-utc-bounded-documentation-only), against Revision 3 at head `5ecee18`. This entry records status only and is not itself an authorization.
+
+**Approved, as bounded methodology for comparisons only:**
+- **QD-1:** Alternative B, a verified count of common shares outstanding at the snapshot date E, with refusal and no fallback to the weighted-average proxy.
+- **QD-2:** the contract. This covers:
+  - the ordering E ≤ d ≤ T;
+  - select-then-validate anchoring (SN-C), with the existing refusals and no fallback to an older period;
+  - per-candidate evidence records;
+  - IS-12C and IS-13Ca–IS-13Cf, with the stated outcomes.
+- **QD-3:** comparison-only scope.
+- **QD-4:** missing or malformed precision is `UNKNOWN`.
+- **QD-5:** presentation consistency as the **direction** for scale verification only.
+- **QD-8:** the source boundaries.
+- **QD-9:** D-6 continues wherever the proxy is used.
+- **QD-10:** pure basis changes in Ce, economic-claim changes in Cf, mixed events in both, within the owner's limits. The limits are:
+  - an event's classification must be established from eligible evidence;
+  - an unestablished classification earns no exception;
+  - passing Ce waives no other condition;
+  - there is no rescaling or roll-forward.
+
+**Unresolved:**
+- **QD-6:** the absence-of-event standard. Neither a search log nor a model's assertion supplies it.
+- **QD-7:** the non-share-financing policy. No option is selected.
+- **The scale-extraction rules** for `SV-A`.
+
+Without them, IS-13Cd, IS-13Ce and IS-13Cf cannot pass for any real issuer.
+
+**This records design completion only.** It is not implementation, and it is not evidence that any real comparison passes.
+
+**Not authorized:**
+- data acquisition and the P-8 manual records;
+- schemas, implementation and activation;
+- incorporating amendments AM-1 to AM-5 into the accounting RFC, the quality-first RFC, `S0_DECISION_REQUEST.md` or `ENGINE_SPEC.md`.
+
+The standalone reverse DCF, U6 and P2's per-share return are unchanged.
+
+**Checks, attributed:**
+- **The RFC's embedded Appendix A diagnostic:** 52 synthetic and illustrative checks. Its embedded output reproduced exactly on a fresh run at Revision 3 and again at the decision head `bfeac75`, and the Revision 1 and Revision 2 outputs are preserved as prefixes. It is not production code, a schema or a proof.
+- **Links and cited lines:** checked.
+- **Not run:** production tests, because no code changed.
+
+**Merge record:**
+- **Merge:** PR #43 head `bfeac756819ca78232cdaa244118d987ef738b74` was merged into `master` as `ec2803d8fa4bb9673cd8d0b419e602374b672c3a` at 2026-10-23T19:27:59Z.
+- **Parents:** `5c9bac0` and `bfeac75`.
+- **Tree:** `59de95200ae055964c18bafada0516db1828bdec`, identical to the prospective merge tree checked before merging.
+- **Checks before merging:** GitHub reported MERGEABLE / CLEAN, with no checks configured.
+- **Scope:** one added file.
+
+**Q2 remains unresolved** for standalone valuation and P2's per-share return. The 153 Stage 1 review items and PILOT-POST-1 remain pending.
+
+**Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
