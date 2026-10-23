@@ -977,3 +977,15 @@ EV = 0: None | EV < 0: None | S_E <= 0: None | perturbed S <= 0: None
 **Committed before any SEC request,** with the tooling (`study.py`, `test_study.py`). The 19 focused synthetic checks pass without network access.
 
 **Collection rate:** the collector's request interval is 0.25 s, at most 4 requests per second. That is stricter than the authorized 5, and than SEC's published fair-access limit of 10.
+
+### 10.4 Stage 1 record (2026-10-23 UTC)
+
+**Stage 1 ran within its limits:** 78 requests, 112,107,580 bytes and 33.4 s of collection. There were no retries, denials or failures.
+
+**Outputs:**
+- the mechanical results, the logs and the [Stage 1 completion report](../diagnostics/q2_share_count_study/STAGE1_REPORT.md) are committed in `diagnostics/q2_share_count_study/`;
+- the raw downloads stay git-ignored, and their hashes are in `retrieval_manifest.json`.
+
+**Deviations:** three are recorded append-only in the preregistration. One is a tooling defect fixed before any request; the other two are offline analysis and format changes that do not alter any measured value.
+
+**What was not done:** V3 was not computed, nothing was classified, and no Stage 2 work was started. Q2 remains unresolved.

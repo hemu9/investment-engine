@@ -1,0 +1,154 @@
+arm,case,item,purpose
+A,AAPL,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,AAPL,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,AAPL,"8-K 0001140361-26-006577 (2026-02-24, items 5.07,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,AAPL,"8-K 0000320193-26-000005 (2026-01-29, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,AAPL,"8-K 0001140361-26-000199 (2026-01-02, items 5.02)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,AAPL,"8-K 0001140361-25-044561 (2025-12-05, items 5.02)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,AAPL,"8-K 0000320193-25-000077 (2025-10-30, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,AMGN,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,AMGN,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,AMGN,"8-K 0001193125-26-232786 (2026-05-20, items 5.07)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,AMGN,"8-K 0000318154-26-000097 (2026-05-19, items 5.02)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,AMGN,"8-K 0000318154-26-000054 (2026-04-30, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,AMGN,"8-K 0000318154-26-000048 (2026-04-22, items 5.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,AMGN,"8-K 0001193125-26-059490 (2026-02-19, items 1.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,AMGN,"8-K 0000318154-26-000003 (2026-02-03, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,AMGN,"8-K 0001193125-26-030518 (2026-01-30, items 1.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,DOW,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,DOW,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,DOW,"8-K 0001751788-26-000131 (2026-04-23, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,DOW,"8-K 0001193125-26-153769 (2026-04-14, items 5.02,5.07,7.01,8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,DOW,"8-K 0001751788-26-000015 (2026-02-02, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,DOW,"8-K 0001751788-26-000011 (2026-01-29, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,DOW,"8-K 0001751788-26-000009 (2026-01-29, items 2.05,8.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,DOW,"8-K 0001193125-26-002444 (2026-01-05, items 5.02)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HD,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,HD,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,HD,"8-K 0000354950-26-000105 (2026-05-26, items 5.03,5.07,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HD,"8-K 0000354950-26-000101 (2026-05-19, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HD,"8-K 0000354950-26-000026 (2026-02-24, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,HON,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,HON,"8-K 0000773840-26-000084 (2026-06-29, items 1.01,2.01,2.02,3.03,5.02,5.03,7.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0000773840-26-000080 (2026-06-15, items 5.02,7.01,8.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0000773840-26-000072 (2026-06-05, items 7.01,8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0000773840-26-000068 (2026-06-02, items 5.02,7.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0001193125-26-242011 (2026-05-27, items 5.07)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0000773840-26-000058 (2026-04-23, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0000773840-26-000055 (2026-04-23, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0001193125-26-118101 (2026-03-23, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0001193125-26-108366 (2026-03-16, items 1.02,8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0001193125-26-095179 (2026-03-06, items 1.01,1.02,2.03,8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0000773840-26-000017 (2026-03-03, items 7.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0000773840-26-000015 (2026-02-17, items 7.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,"8-K 0000773840-26-000006 (2026-01-29, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,HON,Q-4 treasury (common) available only as dimensional facts,dimension meaning (class or equity component) (Stage 2; not classified)
+A,JNJ,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,JNJ,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,JNJ,"8-K 0000200406-26-000089 (2026-04-28, items 5.07,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JNJ,"8-K 0000200406-26-000076 (2026-04-14, items 2.02,8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JNJ,"8-K 0000200406-26-000002 (2026-01-21, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JNJ,tagged dilutive increment differs from diluted minus basic by -102100000,tagging or definition interpretation (Stage 2; not classified)
+A,JPM,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,JPM,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,JPM,"8-K 0000019617-26-000241 (2026-06-25, items 5.02)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001628280-26-045169 (2026-06-24, items 7.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001628280-26-045167 (2026-06-24, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001193125-26-253533 (2026-06-02, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001193125-26-242018 (2026-05-27, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0000019617-26-000228 (2026-05-21, items 5.07)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001193125-26-211978 (2026-05-07, items 3.03,5.03,8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0000019617-26-000119 (2026-04-24, items 5.03)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001193125-26-173739 (2026-04-23, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001628280-26-025013 (2026-04-14, items 7.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001628280-26-024990 (2026-04-14, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001628280-26-010693 (2026-02-23, items 7.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001193125-26-039427 (2026-02-05, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0000019617-26-000052 (2026-01-22, items 5.02)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001193125-26-019450 (2026-01-22, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001628280-26-001915 (2026-01-13, items 7.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,JPM,"8-K 0001628280-26-001902 (2026-01-13, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,MCD,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,MCD,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,MCD,"8-K 0000063908-26-000055 (2026-05-22, items 5.07)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,MCD,"8-K 0000063908-26-000048 (2026-05-07, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,MCD,"8-K 0000063908-26-000042 (2026-04-02, items 5.02)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,MCD,"8-K 0000063908-26-000032 (2026-02-11, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,MCD,"8-K 0000063908-26-000028 (2026-02-10, items 5.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,MCD,"share totals differ in order of magnitude: {'Q-1': 2, 'Q-2': 2, 'Q-5 2026-01-31': 8}",scale or tagging interpretation (Stage 2; not classified)
+A,MCD,tagged dilutive increment differs from diluted minus basic by -2999997.0,tagging or definition interpretation (Stage 2; not classified)
+A,MRK,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,MRK,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,MRK,"8-K 0001104659-26-067509 (2026-05-28, items 5.07)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,MRK,"8-K 0001628280-26-037738 (2026-05-22, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,MRK,"8-K 0001104659-26-052081 (2026-04-30, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,MRK,"8-K 0001104659-26-009495 (2026-02-03, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,SMG,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,SMG,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,SMG,"8-K 0000825542-26-000015 (2026-02-20, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,SMG,"8-K 0000825542-26-000005 (2026-01-29, items 5.02,5.07,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,SMG,"8-K 0000825542-26-000003 (2026-01-28, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,SMG,"8-K 0000825542-25-000018 (2025-11-24, items 1.01,1.02,2.03,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,SMG,"8-K 0000825542-25-000014 (2025-11-12, items 5.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,SMG,"8-K 0000825542-25-000011 (2025-11-05, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,TRV,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,TRV,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,TRV,"8-K 0001104659-26-065727 (2026-05-22, items 5.02,5.07,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,TRV,"8-K 0001104659-26-065156 (2026-05-21, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,TRV,"8-K 0000086312-26-000110 (2026-04-16, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,TRV,"8-K 0001104659-26-016444 (2026-02-17, items 5.02,7.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,TRV,"8-K 0001104659-26-011530 (2026-02-06, items 5.02)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,TRV,"8-K 0000086312-26-000008 (2026-01-21, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,UNH,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,UNH,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,UNH,"8-K 0000731766-26-000138 (2026-06-05, items 5.07)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,UNH,"8-K 0000731766-26-000129 (2026-05-11, items 7.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,UNH,"8-K 0000731766-26-000121 (2026-04-21, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,UNH,"8-K 0000731766-26-000067 (2026-03-09, items 7.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,UNH,"8-K 0000731766-26-000064 (2026-03-02, items 5.02)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,UNH,"8-K 0000731766-26-000046 (2026-02-25, items 5.02)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,UNH,"8-K 0000731766-26-000025 (2026-01-27, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,UNH,"8-K 0000731766-26-000020 (2026-01-12, items 7.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,WMT,EPS and equity notes of the original 10-K,explain M-1/M-2 components (Stage 2; not classified)
+A,WMT,"untagged repurchase/issuance disclosures in (E, d2]",M-7 text findings (Stage 2; not classified)
+A,WMT,"8-K 0000104169-26-000111 (2026-06-05, items 5.03,5.07,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,WMT,"8-K 0000104169-26-000095 (2026-05-21, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,WMT,"8-K 0001193125-26-194086 (2026-04-30, items 8.01,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,WMT,"8-K 0000104169-26-000067 (2026-03-27, items 8.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,WMT,"8-K 0000104169-26-000057 (2026-03-13, items 8.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,WMT,"8-K 0000104169-26-000032 (2026-02-19, items 2.02,9.01)","possible share or financing event in (E, d2] (Stage 2; not classified)"
+A,WMT,Q-4 available only as dimensional facts,dimension meaning (class or equity component) (Stage 2; not classified)
+B,MCD-FY2021-DILUTED,cause of the flagged difference across filings,hypotheses only (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,cause of the flagged difference across filings,hypotheses only (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,tagged split-ratio fact(s) ['3'] in 0000104169-24-000056,meaning and dates of the tagged ratio (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-24-000039 (2024-02-28, items 8.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-24-000033 (2024-02-23, items 5.03,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-24-000019 (2024-02-20, items 2.02,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-24-000004 (2024-01-31, items 7.01,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-23-000124 (2023-11-16, items 2.02,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-23-000091 (2023-08-22, items 7.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-23-000088 (2023-08-17, items 2.02,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-23-000082 (2023-08-16, items 5.02)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-23-000054 (2023-06-02, items 5.07)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-23-000043 (2023-05-18, items 2.02,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0001193125-23-103832 (2023-04-17, items 8.01,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-23-000026 (2023-04-04, items 7.01,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-23-000022 (2023-03-24, items 8.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-23-000015 (2023-03-06, items 8.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-23-000013 (2023-02-24, items 8.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-23-000010 (2023-02-21, items 2.02,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000088 (2022-12-23, items 7.01,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000085 (2022-12-20, items 7.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000080 (2022-11-16, items 5.03,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000077 (2022-11-15, items 2.02,7.01,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0001193125-22-241984 (2022-09-09, items 8.01,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000069 (2022-08-17, items 8.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000067 (2022-08-17, items 7.01,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000065 (2022-08-16, items 2.02,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000058 (2022-07-25, items 7.01,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000047 (2022-06-28, items 7.01,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000030 (2022-06-03, items 5.07)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000024 (2022-05-17, items 2.02,9.01)",possible split announcement (Stage 2; not classified)
+B,WMT-FY2022-DILUTED,"8-K 0000104169-22-000014 (2022-04-12, items 5.02,9.01)",possible split announcement (Stage 2; not classified)
+A/B,JPM,"AMBIGUOUS_CONTEXT: us-gaap:CommonStockSharesIssued (None, None, '2024-12-31') values ['4104900000', '4104933895']",class or context interpretation (Stage 2; not classified)

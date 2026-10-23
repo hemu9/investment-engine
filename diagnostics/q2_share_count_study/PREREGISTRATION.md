@@ -150,3 +150,33 @@ If B(original) is later than d₂, the result is `ORIGINAL_NOT_VISIBLE_AT_CUTOFF
 **Tooling after the correction:**
 - `study.py`, sha256 `5fd90a3b263c3ba252f7858eac3a4a7eb250b28ee9c9e65b4640eb0bd9676691`;
 - `test_study.py`, sha256 `dce54aefdabc9c1cbb7d88e399077866cec9d94baedb1972ed7490a13ccd59d3` (21 checks pass).
+
+### Deviation 2: analysis-stage completion and an idempotence fix (2026-10-23 UTC, after collection, offline)
+
+**This was prompted after observed results were seen.** Inspecting the first analysis output showed in-filing scale differences: MCD's 2025 10-K tags both weighted averages in millions (716.4 and 713.4), while its increment and cover-page count are in units. The first implementation of M-5 compared the magnitudes of Q-1, Q-2 and Q-4 only, so it did not cover the cover-page count named in the frozen M-5 definition ("the orders of magnitude of the quantities").
+
+**Changes**, made in `analyze` only, with no network access:
+1. **M-5 magnitude coverage.** M-5 now lists the magnitudes of the tagged increments (Q-3) and of entity-level cover-page counts (Q-5) as well. A review item is listed when the *totals* (Q-1, Q-2, Q-4, Q-5) differ in order of magnitude; increments are components and are excluded from that trigger.
+2. **Review-item listing.** Mechanical triggers now list, *without classifying*:
+   - a non-zero difference between the tagged dilutive increment and diluted minus basic;
+   - V1 quantities available only as dimensional facts;
+   - Arm B's tagged split-ratio facts.
+3. **Idempotence.** `analyze` now re-reads only the collection-stage rows of `limitation_log.csv`. A repeated run had duplicated extraction rows; two consecutive runs now produce identical outputs.
+
+**What did not change:** no frozen parameter, case, collected file, extraction rule, measured value or limit (`preregistration.json` is unchanged), and no threshold was introduced. These triggers only add items to the semantic-review list.
+
+**Tooling after the deviation:**
+- `study.py`, sha256 `756e846381ec6e999d7f0b4785b468a62db9616d19c067a21b7169a220eec725`;
+- `test_study.py`, sha256 `dce54aefdabc9c1cbb7d88e399077866cec9d94baedb1972ed7490a13ccd59d3` (21 checks pass).
+
+### Deviation 3: CSV line endings (2026-10-23 UTC, offline, format only)
+
+**What changed.** The CSV writers used the `csv` module's default CRLF line ending, which `git diff --check` reports as trailing whitespace. They now write LF.
+
+**How the outputs were regenerated:**
+- `limitation_log.csv` was re-saved with LF. Collection recorded no limitations, so only its header and the regenerated extraction rows exist.
+- `analyze` was re-run.
+
+**What did not change:** no value, row, case, rule or frozen parameter.
+
+**Tooling after the deviation:** `study.py`, sha256 `4cf193ed9b33c6012b459974514f1496a037ae17976f7e3074d4ea168b5662d1`.

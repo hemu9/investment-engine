@@ -1,0 +1,538 @@
+{
+  "MCD-FY2021-DILUTED": {
+    "V3": "not computed",
+    "element": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+    "listed_8k": [],
+    "period": [
+      "2021-01-01",
+      "2021-12-31"
+    ],
+    "views": [
+      {
+        "accession": "0000063908-22-000011",
+        "eps_interval": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "form": "10-K",
+        "own_claim": {
+          "decimals": "-5",
+          "status": "AVAILABLE",
+          "value": "751800000"
+        },
+        "per_filing_reconciliation": {
+          "M-1_timing_drift": null,
+          "M-2_historical_dilution": {
+            "difference": "5500000",
+            "half_width": "100000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          },
+          "M-3_total_proxy_error": null,
+          "offsetting": null
+        },
+        "ratio_to_original": "1",
+        "split_ratio_facts": [],
+        "view_at": "2022-02-24T23:59:59-05:00",
+        "visible_claims": {
+          "claims": [
+            {
+              "accession": "0000063908-22-000011",
+              "decimals": "-5",
+              "form": "10-K",
+              "value": "751800000"
+            }
+          ],
+          "conflict": false,
+          "distinct_values": [
+            "751800000"
+          ],
+          "range": [
+            "751800000",
+            "751800000"
+          ]
+        }
+      },
+      {
+        "accession": "0000063908-23-000012",
+        "eps_interval": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "form": "10-K",
+        "own_claim": {
+          "decimals": "-5",
+          "status": "AVAILABLE",
+          "value": "751800000"
+        },
+        "per_filing_reconciliation": {
+          "M-1_timing_drift": null,
+          "M-2_historical_dilution": {
+            "difference": "5500000",
+            "half_width": "100000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          },
+          "M-3_total_proxy_error": null,
+          "offsetting": null
+        },
+        "ratio_to_original": "1",
+        "split_ratio_facts": [],
+        "view_at": "2023-02-24T23:59:59-05:00",
+        "visible_claims": {
+          "claims": [
+            {
+              "accession": "0000063908-22-000011",
+              "decimals": "-5",
+              "form": "10-K",
+              "value": "751800000"
+            },
+            {
+              "accession": "0000063908-23-000012",
+              "decimals": "-5",
+              "form": "10-K",
+              "value": "751800000"
+            }
+          ],
+          "conflict": false,
+          "distinct_values": [
+            "751800000"
+          ],
+          "range": [
+            "751800000",
+            "751800000"
+          ]
+        }
+      },
+      {
+        "accession": "0000063908-24-000072",
+        "eps_interval": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "form": "10-K",
+        "own_claim": {
+          "decimals": "1",
+          "status": "AVAILABLE",
+          "value": "751.8"
+        },
+        "per_filing_reconciliation": {
+          "M-1_timing_drift": null,
+          "M-2_historical_dilution": {
+            "difference": "5.5",
+            "half_width": "0.10",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          },
+          "M-3_total_proxy_error": null,
+          "offsetting": null
+        },
+        "ratio_to_original": "0.000001",
+        "split_ratio_facts": [],
+        "view_at": "2024-02-22T23:59:59-05:00",
+        "visible_claims": {
+          "claims": [
+            {
+              "accession": "0000063908-22-000011",
+              "decimals": "-5",
+              "form": "10-K",
+              "value": "751800000"
+            },
+            {
+              "accession": "0000063908-23-000012",
+              "decimals": "-5",
+              "form": "10-K",
+              "value": "751800000"
+            },
+            {
+              "accession": "0000063908-24-000072",
+              "decimals": "1",
+              "form": "10-K",
+              "value": "751.8"
+            }
+          ],
+          "conflict": true,
+          "distinct_values": [
+            "751.8",
+            "751800000"
+          ],
+          "range": [
+            "751.8",
+            "751800000"
+          ]
+        }
+      }
+    ]
+  },
+  "WMT-FY2022-DILUTED": {
+    "V3": "not computed",
+    "element": "us-gaap:WeightedAverageNumberOfDilutedSharesOutstanding",
+    "listed_8k": [
+      {
+        "acceptanceDateTime": "2024-02-29T02:35:08.000Z",
+        "accessionNumber": "0000104169-24-000039",
+        "filingDate": "2024-02-28",
+        "form": "8-K",
+        "items": "8.01"
+      },
+      {
+        "acceptanceDateTime": "2024-02-24T03:07:45.000Z",
+        "accessionNumber": "0000104169-24-000033",
+        "filingDate": "2024-02-23",
+        "form": "8-K",
+        "items": "5.03,9.01"
+      },
+      {
+        "acceptanceDateTime": "2024-02-20T16:59:55.000Z",
+        "accessionNumber": "0000104169-24-000019",
+        "filingDate": "2024-02-20",
+        "form": "8-K",
+        "items": "2.02,9.01"
+      },
+      {
+        "acceptanceDateTime": "2024-01-31T03:40:31.000Z",
+        "accessionNumber": "0000104169-24-000004",
+        "filingDate": "2024-01-31",
+        "form": "8-K",
+        "items": "7.01,9.01"
+      },
+      {
+        "acceptanceDateTime": "2023-11-16T16:59:45.000Z",
+        "accessionNumber": "0000104169-23-000124",
+        "filingDate": "2023-11-16",
+        "form": "8-K",
+        "items": "2.02,9.01"
+      },
+      {
+        "acceptanceDateTime": "2023-08-23T00:54:03.000Z",
+        "accessionNumber": "0000104169-23-000091",
+        "filingDate": "2023-08-22",
+        "form": "8-K",
+        "items": "7.01"
+      },
+      {
+        "acceptanceDateTime": "2023-08-17T14:59:53.000Z",
+        "accessionNumber": "0000104169-23-000088",
+        "filingDate": "2023-08-17",
+        "form": "8-K",
+        "items": "2.02,9.01"
+      },
+      {
+        "acceptanceDateTime": "2023-08-17T00:14:36.000Z",
+        "accessionNumber": "0000104169-23-000082",
+        "filingDate": "2023-08-16",
+        "form": "8-K",
+        "items": "5.02"
+      },
+      {
+        "acceptanceDateTime": "2023-06-03T00:37:51.000Z",
+        "accessionNumber": "0000104169-23-000054",
+        "filingDate": "2023-06-02",
+        "form": "8-K",
+        "items": "5.07"
+      },
+      {
+        "acceptanceDateTime": "2023-05-18T14:59:50.000Z",
+        "accessionNumber": "0000104169-23-000043",
+        "filingDate": "2023-05-18",
+        "form": "8-K",
+        "items": "2.02,9.01"
+      },
+      {
+        "acceptanceDateTime": "2023-04-18T01:13:07.000Z",
+        "accessionNumber": "0001193125-23-103832",
+        "filingDate": "2023-04-17",
+        "form": "8-K",
+        "items": "8.01,9.01"
+      },
+      {
+        "acceptanceDateTime": "2023-04-05T00:22:51.000Z",
+        "accessionNumber": "0000104169-23-000026",
+        "filingDate": "2023-04-04",
+        "form": "8-K",
+        "items": "7.01,9.01"
+      },
+      {
+        "acceptanceDateTime": "2023-03-25T01:07:34.000Z",
+        "accessionNumber": "0000104169-23-000022",
+        "filingDate": "2023-03-24",
+        "form": "8-K",
+        "items": "8.01"
+      },
+      {
+        "acceptanceDateTime": "2023-03-07T02:50:36.000Z",
+        "accessionNumber": "0000104169-23-000015",
+        "filingDate": "2023-03-06",
+        "form": "8-K",
+        "items": "8.01"
+      },
+      {
+        "acceptanceDateTime": "2023-02-25T03:06:02.000Z",
+        "accessionNumber": "0000104169-23-000013",
+        "filingDate": "2023-02-24",
+        "form": "8-K",
+        "items": "8.01"
+      },
+      {
+        "acceptanceDateTime": "2023-02-21T17:00:24.000Z",
+        "accessionNumber": "0000104169-23-000010",
+        "filingDate": "2023-02-21",
+        "form": "8-K",
+        "items": "2.02,9.01"
+      },
+      {
+        "acceptanceDateTime": "2022-12-23T18:26:20.000Z",
+        "accessionNumber": "0000104169-22-000088",
+        "filingDate": "2022-12-23",
+        "form": "8-K",
+        "items": "7.01,9.01"
+      },
+      {
+        "acceptanceDateTime": "2022-12-20T23:37:38.000Z",
+        "accessionNumber": "0000104169-22-000085",
+        "filingDate": "2022-12-20",
+        "form": "8-K",
+        "items": "7.01"
+      },
+      {
+        "acceptanceDateTime": "2022-11-17T03:03:35.000Z",
+        "accessionNumber": "0000104169-22-000080",
+        "filingDate": "2022-11-16",
+        "form": "8-K",
+        "items": "5.03,9.01"
+      },
+      {
+        "acceptanceDateTime": "2022-11-15T17:00:41.000Z",
+        "accessionNumber": "0000104169-22-000077",
+        "filingDate": "2022-11-15",
+        "form": "8-K",
+        "items": "2.02,7.01,9.01"
+      },
+      {
+        "acceptanceDateTime": "2022-09-10T00:23:08.000Z",
+        "accessionNumber": "0001193125-22-241984",
+        "filingDate": "2022-09-09",
+        "form": "8-K",
+        "items": "8.01,9.01"
+      },
+      {
+        "acceptanceDateTime": "2022-08-18T01:30:43.000Z",
+        "accessionNumber": "0000104169-22-000069",
+        "filingDate": "2022-08-17",
+        "form": "8-K",
+        "items": "8.01"
+      },
+      {
+        "acceptanceDateTime": "2022-08-17T21:57:03.000Z",
+        "accessionNumber": "0000104169-22-000067",
+        "filingDate": "2022-08-17",
+        "form": "8-K",
+        "items": "7.01,9.01"
+      },
+      {
+        "acceptanceDateTime": "2022-08-16T15:00:07.000Z",
+        "accessionNumber": "0000104169-22-000065",
+        "filingDate": "2022-08-16",
+        "form": "8-K",
+        "items": "2.02,9.01"
+      },
+      {
+        "acceptanceDateTime": "2022-07-26T00:15:29.000Z",
+        "accessionNumber": "0000104169-22-000058",
+        "filingDate": "2022-07-25",
+        "form": "8-K",
+        "items": "7.01,9.01"
+      },
+      {
+        "acceptanceDateTime": "2022-06-29T00:46:32.000Z",
+        "accessionNumber": "0000104169-22-000047",
+        "filingDate": "2022-06-28",
+        "form": "8-K",
+        "items": "7.01,9.01"
+      },
+      {
+        "acceptanceDateTime": "2022-06-04T01:05:21.000Z",
+        "accessionNumber": "0000104169-22-000030",
+        "filingDate": "2022-06-03",
+        "form": "8-K",
+        "items": "5.07"
+      },
+      {
+        "acceptanceDateTime": "2022-05-17T14:58:42.000Z",
+        "accessionNumber": "0000104169-22-000024",
+        "filingDate": "2022-05-17",
+        "form": "8-K",
+        "items": "2.02,9.01"
+      },
+      {
+        "acceptanceDateTime": "2022-04-13T00:15:02.000Z",
+        "accessionNumber": "0000104169-22-000014",
+        "filingDate": "2022-04-12",
+        "form": "8-K",
+        "items": "5.02,9.01"
+      }
+    ],
+    "period": [
+      "2021-02-01",
+      "2022-01-31"
+    ],
+    "views": [
+      {
+        "accession": "0000104169-22-000012",
+        "eps_interval": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "form": "10-K",
+        "own_claim": {
+          "decimals": "-6",
+          "status": "AVAILABLE",
+          "value": "2805000000"
+        },
+        "per_filing_reconciliation": {
+          "M-1_timing_drift": null,
+          "M-2_historical_dilution": {
+            "difference": "13000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          },
+          "M-3_total_proxy_error": null,
+          "offsetting": null
+        },
+        "ratio_to_original": "1",
+        "split_ratio_facts": [],
+        "view_at": "2022-03-18T23:59:59-05:00",
+        "visible_claims": {
+          "claims": [
+            {
+              "accession": "0000104169-22-000012",
+              "decimals": "-6",
+              "form": "10-K",
+              "value": "2805000000"
+            }
+          ],
+          "conflict": false,
+          "distinct_values": [
+            "2805000000"
+          ],
+          "range": [
+            "2805000000",
+            "2805000000"
+          ]
+        }
+      },
+      {
+        "accession": "0000104169-23-000020",
+        "eps_interval": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "form": "10-K",
+        "own_claim": {
+          "decimals": "-6",
+          "status": "AVAILABLE",
+          "value": "2805000000"
+        },
+        "per_filing_reconciliation": {
+          "M-1_timing_drift": null,
+          "M-2_historical_dilution": {
+            "difference": "13000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          },
+          "M-3_total_proxy_error": null,
+          "offsetting": null
+        },
+        "ratio_to_original": "1",
+        "split_ratio_facts": [],
+        "view_at": "2023-03-17T23:59:59-05:00",
+        "visible_claims": {
+          "claims": [
+            {
+              "accession": "0000104169-22-000012",
+              "decimals": "-6",
+              "form": "10-K",
+              "value": "2805000000"
+            },
+            {
+              "accession": "0000104169-23-000020",
+              "decimals": "-6",
+              "form": "10-K",
+              "value": "2805000000"
+            }
+          ],
+          "conflict": false,
+          "distinct_values": [
+            "2805000000"
+          ],
+          "range": [
+            "2805000000",
+            "2805000000"
+          ]
+        }
+      },
+      {
+        "accession": "0000104169-24-000056",
+        "eps_interval": {
+          "interval": null,
+          "status": "inputs unavailable"
+        },
+        "form": "10-K",
+        "own_claim": {
+          "decimals": "-6",
+          "status": "AVAILABLE",
+          "value": "8415000000"
+        },
+        "per_filing_reconciliation": {
+          "M-1_timing_drift": null,
+          "M-2_historical_dilution": {
+            "difference": "39000000",
+            "half_width": "1000000.0",
+            "relative_to_S_E": null,
+            "within_reported_precision": false
+          },
+          "M-3_total_proxy_error": null,
+          "offsetting": null
+        },
+        "ratio_to_original": "3",
+        "split_ratio_facts": [
+          "3"
+        ],
+        "view_at": "2024-03-15T23:59:59-05:00",
+        "visible_claims": {
+          "claims": [
+            {
+              "accession": "0000104169-22-000012",
+              "decimals": "-6",
+              "form": "10-K",
+              "value": "2805000000"
+            },
+            {
+              "accession": "0000104169-23-000020",
+              "decimals": "-6",
+              "form": "10-K",
+              "value": "2805000000"
+            },
+            {
+              "accession": "0000104169-24-000056",
+              "decimals": "-6",
+              "form": "10-K",
+              "value": "8415000000"
+            }
+          ],
+          "conflict": true,
+          "distinct_values": [
+            "2805000000",
+            "8415000000"
+          ],
+          "range": [
+            "2805000000",
+            "8415000000"
+          ]
+        }
+      }
+    ]
+  }
+}
