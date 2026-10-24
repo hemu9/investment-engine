@@ -1,0 +1,78 @@
+Part 1. The reported cases: Revision 3 (pinned) against Revision 4
+  V1 heading cell 'In millions' with display:none      R3 VERIFIED   R4 UNKNOWN    [('f1', 'NOT_DECLARED', ('PRESENTATION_SCALE_NOT_DECLARED',))]
+  V2 the same heading in a hidden caption              R3 VERIFIED   R4 UNKNOWN    [('f1', 'NOT_DECLARED', ('PRESENTATION_SCALE_NOT_DECLARED',))]
+  V3 numeral 1<span style='display:none'>00</span>     R3 VERIFIED   R4 UNKNOWN    [('f1', 'NUMERAL_NOT_ESTABLISHED', ('NUMERAL_FRAGMENT_HIDDEN [display:none]',))]
+  V4 stylesheet '#f1{display:none}', no class          R3 VERIFIED   R4 UNKNOWN    [('f1', 'VISIBILITY_UNDETERMINED', ('VISIBILITY_UNDETERMINED [STYLESHEET_PRESENT]',))]
+
+Part 2. Every Revision 3 synthetic case under Revision 4
+  S9 the only occurrence is hidden (ix:hidden): UNKNOWN -> UNKNOWN (result unchanged)
+      reasons: ['NOT_DISPLAYED', 'f1: NOT_DISPLAYED []']
+        ->   ['NOT_DISPLAYED', "f1: NOT_DISPLAYED ['FACT_HIDDEN [ix:hidden]']"]
+      occurrence f1: ('f1', 'HIDDEN', 'NOT_DISPLAYED', None, (), (), 0, '-5', '1234500000')
+        ->   ('f1', 'HIDDEN', 'NOT_DISPLAYED', None, ('FACT_HIDDEN [ix:hidden]',), (), 0, '-5', None)
+  S30 display:none on the fact itself (only occurrence): UNKNOWN -> UNKNOWN (result unchanged)
+      reasons: ['NOT_DISPLAYED', 'f1: NOT_DISPLAYED []']
+        ->   ['NOT_DISPLAYED', "f1: NOT_DISPLAYED ['FACT_HIDDEN [display:none]']"]
+      occurrence f1: ('f1', 'HIDDEN', 'NOT_DISPLAYED', None, (), (), 6, '-5', '100')
+        ->   ('f1', 'HIDDEN', 'NOT_DISPLAYED', None, ('FACT_HIDDEN [display:none]',), (), 6, '-5', None)
+  S30b display:none on the enclosing span (only occurrence): UNKNOWN -> UNKNOWN (result unchanged)
+      reasons: ['NOT_DISPLAYED', 'f1: NOT_DISPLAYED []']
+        ->   ['NOT_DISPLAYED', "f1: NOT_DISPLAYED ['FACT_HIDDEN [display:none]']"]
+      occurrence f1: ('f1', 'HIDDEN', 'NOT_DISPLAYED', None, (), (), 6, '-5', '100')
+        ->   ('f1', 'HIDDEN', 'NOT_DISPLAYED', None, ('FACT_HIDDEN [display:none]',), (), 6, '-5', None)
+  S30c visibility:hidden on the fact itself: UNKNOWN -> UNKNOWN (result unchanged)
+      reasons: ['NOT_DISPLAYED', 'f1: NOT_DISPLAYED []']
+        ->   ['NOT_DISPLAYED', "f1: NOT_DISPLAYED ['FACT_HIDDEN [visibility:hidden]']"]
+      occurrence f1: ('f1', 'HIDDEN', 'NOT_DISPLAYED', None, (), (), 6, '-5', '100')
+        ->   ('f1', 'HIDDEN', 'NOT_DISPLAYED', None, ('FACT_HIDDEN [visibility:hidden]',), (), 6, '-5', None)
+  S30d the HTML hidden attribute on the fact's cell: UNKNOWN -> UNKNOWN (result unchanged)
+      reasons: ['NOT_DISPLAYED', 'f1: NOT_DISPLAYED []']
+        ->   ['NOT_DISPLAYED', "f1: NOT_DISPLAYED ['FACT_HIDDEN [hidden attribute]']"]
+      occurrence f1: ('f1', 'HIDDEN', 'NOT_DISPLAYED', None, (), (), 6, '-5', '100')
+        ->   ('f1', 'HIDDEN', 'NOT_DISPLAYED', None, ('FACT_HIDDEN [hidden attribute]',), (), 6, '-5', None)
+  S30e visible consistent + hidden-on-fact under a contradicting heading: hidden is not evidence: VERIFIED -> VERIFIED (result unchanged)
+      reasons: ['f2: NOT_DISPLAYED []']
+        ->   ["f2: NOT_DISPLAYED ['FACT_HIDDEN [display:none]']"]
+      occurrence f2: ('f2', 'HIDDEN', 'NOT_DISPLAYED', None, (), (), 6, '-5', '100')
+        ->   ('f2', 'HIDDEN', 'NOT_DISPLAYED', None, ('FACT_HIDDEN [display:none]',), (), 6, '-5', None)
+  S30f visible consistent + hidden-on-fact with another value: still transformation-checked: UNKNOWN -> UNKNOWN (result unchanged)
+      reasons: ['DUPLICATE_VALUE_CONFLICT f2: inline 101000000 vs candidate 100000000', 'f2: NOT_DISPLAYED []']
+        ->   ['DUPLICATE_VALUE_CONFLICT f2: inline 101000000 vs candidate 100000000', "f2: NOT_DISPLAYED ['FACT_HIDDEN [display:none]']"]
+      occurrence f2: ('f2', 'HIDDEN', 'NOT_DISPLAYED', None, (), (), 6, '-5', '101')
+        ->   ('f2', 'HIDDEN', 'NOT_DISPLAYED', None, ('FACT_HIDDEN [display:none]',), (), 6, '-5', None)
+  S30g visible ambiguous + hidden consistent: hidden cannot rescue: UNKNOWN -> UNKNOWN (result unchanged)
+      reasons: ["f1: AMBIGUOUS ['UNRESOLVED_NOUN']", 'f2: NOT_DISPLAYED []']
+        ->   ["f1: AMBIGUOUS ['UNRESOLVED_NOUN']", "f2: NOT_DISPLAYED ['FACT_HIDDEN [display:none]']"]
+      occurrence f2: ('f2', 'HIDDEN', 'NOT_DISPLAYED', None, (), (), 6, '-5', '100')
+        ->   ('f2', 'HIDDEN', 'NOT_DISPLAYED', None, ('FACT_HIDDEN [display:none]',), (), 6, '-5', None)
+  S30h a stylesheet plus a class on the fact's cell: visibility undetermined: UNKNOWN -> UNKNOWN (result unchanged)
+      reasons: ["f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED (stylesheet classes are not evaluated)']"]
+        ->   ["f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [STYLESHEET_PRESENT]']"]
+      occurrence f1: ('f1', 'UNDETERMINED', 'VISIBILITY_UNDETERMINED', None, ('VISIBILITY_UNDETERMINED (stylesheet classes are not evaluated)',), (), 6, '-5', '100')
+        ->   ('f1', 'UNDETERMINED', 'VISIBILITY_UNDETERMINED', None, ('VISIBILITY_UNDETERMINED [STYLESHEET_PRESENT]',), (), 6, '-5', None)
+  73 Revision 3 cases compared; 0 result changes; 9 with any change in result or record
+
+Part 3. Hash-verified local worked examples (not P-1 candidates): Revision 3 against Revision 4
+  MCD CommonStockSharesIssued f-228 [strict] P0: VERIFIED -> UNKNOWN  RESULT CHANGED  (records differ)
+  MCD CommonStockSharesIssued f-228 [strict] P1: VERIFIED -> UNKNOWN  RESULT CHANGED  (records differ)
+  MCD CommonStockSharesIssued f-228 [A-SCRIPT] P0: VERIFIED -> VERIFIED
+  MCD CommonStockSharesIssued f-228 [A-SCRIPT] P1: VERIFIED -> VERIFIED
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [strict] P0: CONTRADICTED -> UNKNOWN  RESULT CHANGED  (records differ)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [strict] P1: CONTRADICTED -> UNKNOWN  RESULT CHANGED  (records differ)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [A-SCRIPT] P0: CONTRADICTED -> CONTRADICTED
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [A-SCRIPT] P1: CONTRADICTED -> CONTRADICTED
+  WMT CommonStockSharesOutstanding f-367 (occurrence only) [strict]: AMBIGUOUS -> VISIBILITY_UNDETERMINED  STATUS CHANGED ['VISIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+  WMT CommonStockSharesOutstanding f-367 (occurrence only) [A-SCRIPT]: AMBIGUOUS -> AMBIGUOUS ['UNRESOLVED_NOUN']
+  JNJ CommonStockSharesIssued f-145 [strict] P0: VERIFIED -> UNKNOWN  RESULT CHANGED  (records differ)
+  JNJ CommonStockSharesIssued f-145 [strict] P1: VERIFIED -> UNKNOWN  RESULT CHANGED  (records differ)
+  JNJ CommonStockSharesIssued f-145 [A-SCRIPT] P0: VERIFIED -> VERIFIED
+  JNJ CommonStockSharesIssued f-145 [A-SCRIPT] P1: VERIFIED -> VERIFIED
+  JNJ TreasuryStockCommonShares f-152 [strict] P0: UNKNOWN -> UNKNOWN  (records differ)
+  JNJ TreasuryStockCommonShares f-152 [strict] P1: UNKNOWN -> UNKNOWN  (records differ)
+  JNJ TreasuryStockCommonShares f-152 [A-SCRIPT] P0: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [A-SCRIPT] P1: UNKNOWN -> UNKNOWN
+  strict: 9 comparisons, 7 result or status changes
+  A-SCRIPT: 9 comparisons, 0 result or status changes
+  A-SCRIPT is an unapproved option; its byte evidence shows a delivery-added script, not how any page renders.
+
+No eligible real P-1 candidate exists in the local evidence; none has been tested.
