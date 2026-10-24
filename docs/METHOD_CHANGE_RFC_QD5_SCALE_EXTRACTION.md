@@ -1,6 +1,7 @@
 # METHOD CHANGE RFC — QD-5 Scale Extraction: Presentation-Consistency Rules for the Comparison Share Count
 
-**Status: PROPOSED — UNAPPROVED.** Revision 1, 2026-10-24 UTC. A design proposal only.
+**Status: PROPOSED — UNAPPROVED.** Revision 2, 2026-10-24 UTC. A design proposal only. No SD decision is approved.
+- **Revision history:** Revision 1 (`57d44be`, draft PR #49) is preserved in git. Its diagnostic `scale_check.py` and recorded `output.txt` are kept unchanged as historical artifacts. Revision 2 repairs four gaps the owner reproduced against Revision 1; they are listed in §0.1, and the revised evidence is appended in Appendix A.2 and A.3.
 - **Authorized:** design and local diagnostic work. Not implementation, adoption, data acquisition, schemas, production records, authority-document amendments or gate changes.
 - **What it changes:** nothing. No authority document, code, schema, stored record or frozen research artifact is edited. Every rule below is a proposal; the approved text it names stays in force until a separate owner decision.
 - **Base:** `master` at `10fb2eaa6389bc3ea4275262c9d9d0bac1c22512`, verified live before work began. Since the valuation-time decision's merge (`e84dd1b`), `master` has changed only by documentation: the merge record for it (PR #46), the comparison-contract reconciliation (PR #47) and that reconciliation's merge record (PR #48). Neither changes QD-5, which is incorporated unchanged in [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc).
@@ -18,6 +19,21 @@
 - comparisons only (QD-3). Standalone valuation, U6 and P2's per-share return are out of scope;
 - the NC-E contract (d = E; valuation-time RFC §10.1). Scale verification is a property of the count at E, so NC-E needs no change and this RFC proposes none;
 - every other IS-13C sub-condition, IS-11, IS-12C, the source boundaries (QD-8) and the precision rule (QD-4).
+
+### 0.1 Revision 2 corrections
+
+The owner reproduced each gap at `57d44be`. This session reproduced all four against the pinned Revision 1 code (its hash is checked) before repairing them. The reproduction is in Appendix A.3, Part 1.
+
+| # | Revision 1 gap | Revision 2 repair |
+|---|---|---|
+| R2-1 | **Exact arithmetic depended on the ambient decimal context.** `scaleb` and unary minus round to the context precision. A 29-digit displayed coefficient at scale 6 gave `UNKNOWN` against the exact candidate at precision 28, and `VERIFIED` at precision 50. An unequal candidate, 12345678901234567890123456790000000, gave `VERIFIED` at precision 28 | The transformation shifts the exponent of the exactly parsed coefficient, and negates with an exact sign flip. It never rounds, whatever the context (§3, B5). New cases: long coefficients, negative scales and `sign="-"`, each with correct and incorrect candidates (S22 to S24). Every case gives identical results at ambient precisions 5, 28, 50 and 200 (S29) |
+| R2-2 | **Conflicting assignments silently used the last one.** "Dollars in millions except shares in thousands and shares in millions" gave `VERIFIED` for displayed 100 at scale 6; reversing the assignments gave `CONTRADICTED` | Every assignment in a phrase is kept. Distinct scales make the phrase ambiguous (`CONFLICTING_ASSIGNMENTS`) under P0 and P1, because it is one declaration. Neither textual order nor agreement with the tag chooses. Identical repeated assignments collapse to one, tested separately (S25 to S25e; §4.3) |
+| R2-3 | **Prose declarations were ignored.** In a paragraph reading "Shares outstanding (in millions): 100 shares", with the fact at scale 0, the explicit declaration was not considered and V-PROSE returned `VERIFIED` | A prose occurrence's own block is now a declaration scope (BLOCK). Its parenthesized declarations, and any scale word not attached to a numeral, are considered before any literal default. The same unresolved-wording check applies to a `TABLE_TEXT` occurrence's own cell. V-PROSE applies only when nothing applicable remains, and it stays an unapproved choice (S26 to S26e; §4.2, §4.3) |
+| R2-4 | **Invalid or missing metadata crashed.** `scale="bad"` raised `ValueError` before the transformation failure was recorded. Equal occurrences with `decimals="INF"` and no `decimals` raised `TypeError` while sorting | A malformed `scale` is recorded as `SCALE_MALFORMED` (`UNKNOWN`) without failing (S27). Each occurrence's precision declaration is kept individually, as given or as `ABSENT`. Differing and absent precision are noted and never affect the scale result; their validity stays the separate QD-4 condition (S28, S28b; §3, B7) |
+
+**What Revision 2 does not change:** the claim, the vocabulary's wording, the P0 and P1 options, V-EX, V-PROSE, the mapping and every SD decision. All remain proposals. The vocabulary is not broadened.
+
+**Effect on earlier outcomes.** Of the 27 Revision 1 synthetic cases, none changes result. One record changes: S18's precision note now names each occurrence's declaration with its id. None of the hash-verified local worked examples changes, under P0 or P1, in result or in any recorded occurrence (Appendix A.3, Parts 2 and 3).
 
 ## 1. The question, and the exact claim
 
@@ -67,9 +83,9 @@
 - **B2 Fact.** When the candidate carries a fact id (as SEC-generated instances do), the inline fact with that id must exist, be an `ix:nonFraction` and be an occurrence under B3 and B4. Otherwise → `BINDING_FAILED`. Without an id, every inline fact matching B3 and B4 is an occurrence, and the binding is recorded as by key only.
 - **B3 Context.** The inline context has the same entity identifier and scheme, the instant E and no segment or scenario. A dimensional context → `BINDING_MISMATCH`. Entity binding to the issuer's CIK and the priced security stays IS-13Ca's; B3 checks only that the two representations describe the same context.
 - **B4 Unit.** The `unitRef` resolves to the single measure `xbrli:shares`.
-- **B5 Transformation.** For every occurrence, recompute the value with exact decimal arithmetic from its content, `format`, `scale` and `sign`, and compare it with the candidate's value. Unequal for the bound occurrence → `TRANSFORMATION_MISMATCH`; unequal for another occurrence → `DUPLICATE_VALUE_CONFLICT`, which also bears on IS-13Cc. Supported formats are a closed list: absent (`xsd:decimal` content), `ixt:num-dot-decimal`, `ixt:numdotdecimal` and `ixt:fixed-zero`. Any other format → `UNSUPPORTED_FORMAT`. No tolerance applies.
+- **B5 Transformation.** For every occurrence, recompute the value from its content, `format`, `scale` and `sign`, and compare it with the candidate's value. The arithmetic is exact and independent of any ambient precision setting (R2-1): the parsed coefficient's decimal exponent is shifted by `scale`, which may be negative, and `sign="-"` flips the sign without rounding. A `scale` that is not an integer is `SCALE_MALFORMED`, recorded as a limitation (`UNKNOWN`), never a failure of the check itself (R2-4). Unequal for the bound occurrence → `TRANSFORMATION_MISMATCH`; unequal for another occurrence → `DUPLICATE_VALUE_CONFLICT`, which also bears on IS-13Cc. Supported formats are a closed list: absent (`xsd:decimal` content), `ixt:num-dot-decimal`, `ixt:numdotdecimal` and `ixt:fixed-zero`. Any other format → `UNSUPPORTED_FORMAT`. No tolerance applies.
 - **B6 Occurrences.** All inline facts with the same concept, an equivalent context and the same unit form the candidate's occurrence set. Repeated facts within one filing are one evidence family, never corroboration (as in share-denominator RFC §3.1).
-- **B7 Precision.** Every occurrence's `decimals` is recorded with its identity. Differing declarations are noted (`DIFFERING_PRECISION_DECLARATIONS`) and not resolved. Precision never changes the outcome.
+- **B7 Precision.** Every occurrence's `decimals` is recorded individually with its identity, as given or as `ABSENT` (R2-4). Differing declarations are noted (`DIFFERING_PRECISION_DECLARATIONS`), and absent ones are noted (`PRECISION_ABSENT`). Neither is resolved here: precision's validity is the separate QD-4 condition (IS-13Cb). Precision never changes the scale outcome.
 
 **Presentation evidence is the inline document only.** Label and presentation linkbases exist locally for three filings, but this proposal does not use them: label semantics would be an interpretation that QD-5 did not approve. Using them is an alternative for the owner (§10).
 
@@ -93,12 +109,15 @@ Each occurrence is placed in exactly one zone:
 | Scope | Source | Applies to |
 |---|---|---|
 | **IN** | A scale word ("thousand(s)", "million(s)", "billion(s)") immediately following the occurrence's numeral, in the same cell or block | `TABLE_TEXT` and `PROSE` |
-| **ROW** | A declaration in another cell of the occurrence's own table row, or in a parenthesized segment of the occurrence's own cell | Occurrences in that row |
+| **ROW** | A declaration in another cell of the occurrence's own table row, or in a parenthesized segment of the occurrence's own cell. The own cell is also checked for unresolved scale wording (R2-3) | Occurrences in that row |
+| **BLOCK** | For a `PROSE` occurrence, its own innermost block (paragraph): its parenthesized declarations, and any unresolved scale wording (R2-3) | That prose occurrence |
 | **TABLE** | A declaration in any other cell of the same table, at any position, and any declaration in the table's caption region | Occurrences in that table |
 
 **The caption region** is the text between the nearer of the previous table's end and the previous page-break element, and the table's start. Only pure-text units count: innermost block elements outside tables that contain no inline facts.
 
 **What counts as a declaration.** A text unit, or a parenthesized segment within it, whose whole normalized text parses under §4.3. A parenthesized segment, or the rest of a pure-text unit, that contains a scale token but does not parse → `UNRECOGNIZED_DECLARATION`, which makes the occurrence ambiguous. Footnote text is treated the same way: a footnote inside the table is a TABLE-scope declaration whether or not a marker links it, so an unlinked footnote can only add a conflict, never be silently ignored.
+
+**Attached and unresolved scale words (R2-3).** In an occurrence's own cell or prose block, a scale word immediately preceded by a numeral, tagged or not, belongs to that numeral: it is that numeral's IN word, and for any other numeral it is not a declaration ("$5 million"). Any other scale word outside a parsed parenthesized declaration is `UNRESOLVED_SCALE_WORDING`, for example "Shares outstanding, in millions: …". It makes the occurrence ambiguous, and is never skipped to reach a literal default.
 
 ### 4.3 The closed vocabulary (proposed)
 
@@ -122,10 +141,10 @@ Text is lower-cased and whitespace-normalized. One layer of outer parentheses an
 |---|---|
 | "per share", "per share data / amounts / information" | Excludes per-share amounts only. Share counts are unaffected (**V-PS**) |
 | "share", "shares", "share data", "share amounts", "share information", "number of shares" | Excludes share counts from the main scale. Without its own assignment, the excluded share counts are read as presented in full, at scale 0 (**V-EX**). With a `SHARES` main noun, the phrase contradicts itself → ambiguous |
-| "<noun> in <scale>" | An assignment, classed by its noun as above. A `SHARES` assignment governs share counts within this phrase; a qualified or unresolved noun is ambiguous |
+| "<noun> in <scale>" | An assignment, classed by its noun as above. A `SHARES` assignment governs share counts within this phrase; a qualified or unresolved noun is ambiguous. **Every item is kept (R2-2).** Two `SHARES` assignments with different scales make the phrase ambiguous (`CONFLICTING_ASSIGNMENTS`), whatever their order and whichever agrees with the tag. Identical repeated assignments collapse to one. Every problem in a phrase is reported, not only the first |
 | anything else | `UNRESOLVED_EXCEPTION` → ambiguous |
 
-**V-PROSE.** A prose numeral with no adjacent scale word, and no other applicable declaration, is read at scale 0.
+**V-PROSE (an unapproved choice, SD-4).** A prose numeral with no adjacent scale word, no applicable declaration in its own block, and no unresolved scale wording there, is read at scale 0. A declaration or unresolved wording in the block is always considered first (R2-3).
 
 **Unlisted wording**, such as "(000s omitted)", "$000" or "in 000's", is `UNRECOGNIZED_DECLARATION`, never guessed. Extending the vocabulary would need a decision.
 
@@ -136,12 +155,12 @@ For each displayed occurrence:
 2. Drop `MONETARY`-only declarations (they do not apply to share counts). Keep them in the record.
 3. If any remaining declaration is ambiguous or unrecognized → `AMBIGUOUS`, with every reason.
 4. Take the set of declared scales. More than one → `AMBIGUOUS (CONFLICTING_DECLARATIONS)`.
-5. None → `NOT_DECLARED` (`PRESENTATION_SCALE_NOT_DECLARED`). The exception is `PROSE` under V-PROSE, which reads scale 0.
+5. None → `NOT_DECLARED` (`PRESENTATION_SCALE_NOT_DECLARED`). The exception is `PROSE` under V-PROSE, which reads scale 0, and only after steps 1 to 4 found nothing in its IN and BLOCK scopes.
 
 ### 4.5 Precedence between scopes: P0 (recommended) or P1
 
 - **P0, no precedence (recommended).** Steps 3 and 4 run over every applicable scope. A row stub "(in thousands)" under a table heading "(In millions)" is a conflict (synthetic S6), and so is an in-text "billion" under an "In millions" heading (S7b). This follows the approved practice that "a conflict is never resolved by recency, precision, document order or source rank" (share-denominator RFC §3.3). Its cost is coverage.
-- **P1, a fixed specificity order.** IN governs, then ROW, then TABLE. The first scope with an applicable declaration decides, and less specific scopes are recorded but not applied (S6b, S7c). The order is fixed in advance and never chosen per case. Two disagreeing declarations in the governing scope still conflict (S20). It relies on a drafting convention that no source read here establishes.
+- **P1, a fixed specificity order.** IN governs, then ROW (or, for prose, BLOCK), then TABLE. The first scope with an applicable declaration decides, and less specific scopes are recorded but not applied (S6b, S7c). The order is fixed in advance and never chosen per case. Two disagreeing declarations in the governing scope still conflict (S20). It relies on a drafting convention that no source read here establishes.
 
 ### 4.6 Validation
 
@@ -165,7 +184,8 @@ Only after selection: the declared scale is compared with the occurrence's `scal
 - **Missing presentation evidence.** No inline document → `UNKNOWN`. A hidden-only fact → `UNKNOWN`. No applicable declaration → `UNKNOWN`. None of these is treated as evidence of scale 0, except V-EX and V-PROSE where approved.
 - **Ambiguous or contradictory presentation evidence.** Conflicting declarations, unresolved nouns and unrecognized wording → `UNKNOWN`. A contradiction between the selected declaration and the tag → `CONTRADICTED`.
 - **Repeated facts.** Each occurrence is evaluated in its own display context. Equal values are one evidence family. Unequal values are `DUPLICATE_VALUE_CONFLICT` and stay visible to IS-13Cc.
-- **Differing precision.** Recorded and not resolved (S18). It never changes the result.
+- **Differing or absent precision.** Recorded per occurrence and not resolved (S18, S28, S28b). It never changes the result; its validity is QD-4's.
+- **Malformed metadata.** A malformed `scale` makes that occurrence `UNSUPPORTED` (`SCALE_MALFORMED`) and the candidate `UNKNOWN`, with the reason kept (S27).
 - **Multiple presentations at different scales** (for example a balance-sheet stub in full and a note table in thousands) are not a defect. Each is checked against its own declarations, and both must be consistent.
 - **Multiple candidates in K(E, T)** (for example a 10-K and a later 10-Q comparative). Each candidate is checked against its own filing's inline document. IS-13Cd is `PASS` only if every bound candidate is `VERIFIED`; `FAIL` (if SD-6 is approved as recommended) if any is `CONTRADICTED`; otherwise `UNKNOWN`. A candidate whose inline document is unavailable keeps IS-13Cd `UNKNOWN`. It is never dropped to let the others pass.
 
@@ -195,7 +215,7 @@ A `VERIFIED` result waives none of them.
 |---|---|---|---|
 | `VERIFIED` for every bound candidate | `PASS` | IS-13Cd satisfied. O-1 still needs every other condition | Yes: approval of these rules as "the approved method" (SD-1 to SD-5, SD-7, SD-8) |
 | `CONTRADICTED` for any bound candidate | **`FAIL`, proposed:** the IS-13Cd row's "a scale contradiction is established" | O-2, accounting category, reason `SCALE_CONTRADICTION_ESTABLISHED`, with every declaration kept | **Yes (SD-6).** The alternative is `UNKNOWN`, by analogy with IS-13Cb, where defective evidence "is not an established wrong count". `FAIL` here asserts only that the filer's own declarations contradict the tag, not which magnitude is right |
-| Ambiguous, not declared, not displayed, unsupported format, binding or transformation failure, inline document unavailable | `UNKNOWN`, naming each reason | O-2, accounting category | Only confirmation that "its inputs are absent" covers inputs that exist but do not establish a scale |
+| Ambiguous (including conflicting assignments and unresolved scale wording), not declared, not displayed, unsupported format, malformed scale, binding or transformation failure, inline document unavailable | `UNKNOWN`, naming each reason | O-2, accounting category | Only confirmation that "its inputs are absent" covers inputs that exist but do not establish a scale |
 
 **The mapping changes nothing else.** It introduces no new status, outcome or reason category. NC-E, R-6, the identifiability pass-through and the separation of the three outputs are unchanged.
 
@@ -225,6 +245,8 @@ Both carry their limits: no inference of intent, no value corrected, whole-compo
 | JNJ `CommonStockSharesIssued` `f-145` | `VERIFIED`. The balance-sheet stub shows the full count under the caption "(Dollars in Millions Except Share and Per Share Amounts)" (V-EX gives 0), and a prose duplicate `f-1844` is literal (V-PROSE). Both match `scale="0"` |
 | JNJ `TreasuryStockCommonShares` `f-152` | `UNKNOWN`. The balance-sheet occurrence is consistent (V-EX), but its duplicate `f-1841` in the treasury-stock note sits under "(Amounts in Millions Except Treasury Stock Shares in Thousands)", whose qualified noun is ambiguous. Strict aggregation blocks |
 
+**Revision 2 changes no worked example**, under P0 or P1, in result or in any recorded occurrence (Appendix A.3, Part 3).
+
 **Local evidence limitation.** Eight issuers' study instances carry an entity-level, non-dimensional count at their fiscal year end: AAPL, AMGN, HD, HON, JPM, SMG, TRV and UNH. No inline document for any of them is in the local evidence, so `SV-A` cannot run on any of them. Their IS-13Cd would be `UNKNOWN` (`INLINE_PRESENTATION_UNAVAILABLE`). Nothing was fetched to fill the gap.
 
 **Hash verification.** Before use, the diagnostic verifies each inline document against the pilot's `collection_manifest.json`, and each instance against the Stage 1 `retrieval_manifest.json`. All six verify.
@@ -248,17 +270,19 @@ Both carry their limits: no inference of intent, no value corrected, whole-compo
 - **Structural parsing.** Zones and scopes rest on table, row, cell and block markup. Layout produced without table markup, multi-document inline sets, and column-specific headers are handled only conservatively: every TABLE-scope declaration counts, whatever its column.
 - **The caption region's boundary** (previous table or page break) is a proposed convention. Prose in that region containing a scale token in a parenthesized segment, or an unparsable short unit, causes `UNKNOWN`. A scale statement made only in long, unparenthesized prose outside the region is not seen.
 - **The vocabulary** covers wording observed in three filings and the obvious variants. Anything else is `UNKNOWN`.
+- **The unresolved-wording check (R2-3) is conservative.** A prose block or stub cell that uses a scale word other than directly after a numeral ("billions of dollars") is `UNKNOWN`. Its coverage cost was not measured.
+- **Synthetic, not real, coverage.** Revision 2's new cases are synthetic. They show only that the sketch does what this text says. No eligible real P-1 candidate has been tested.
 - **The diagnostic is a sketch.** It does not exhaustively implement this text (for example, inline document sets or footnote markers), and it is not production code.
 
 ## 12. Smallest owner decisions
 
 | # | Decision | Recommendation |
 |---|---|---|
-| **SD-1** | The claim C-SV (§1), binding B1 to B7 (§3), the inline document of the candidate's own filing as the only presentation evidence, and per-occurrence evaluation | Approve |
-| **SD-2** | The closed vocabulary of §4.3, including V-PS, with unlisted wording `UNKNOWN` | Approve |
+| **SD-1** | The claim C-SV (§1), binding B1 to B7 (§3) with exact, precision-independent transformation and recorded malformed metadata (R2-1, R2-4), the inline document of the candidate's own filing as the only presentation evidence, and per-occurrence evaluation | Approve |
+| **SD-2** | The closed vocabulary of §4.3, including V-PS, the conflicting-assignment rule (R2-2), the attached and unresolved scale-word rule (R2-3), and unlisted wording `UNKNOWN` | Approve |
 | **SD-3** | V-EX: an exception naming share counts, with no assignment of its own, reads them at scale 0 | Approve, or reject (such counts become `NOT_DECLARED`) |
-| **SD-4** | V-PROSE: a prose numeral without a scale word reads at scale 0 | Approve, or reject (prose occurrences become `NOT_DECLARED`) |
-| **SD-5** | Precedence: P0 (no precedence) or P1 (IN, then ROW, then TABLE) | P0 |
+| **SD-4** | V-PROSE: a prose numeral without a scale word, and with nothing applicable or unresolved in its own block, reads at scale 0 | Approve, or reject (such prose occurrences become `NOT_DECLARED`) |
+| **SD-5** | Precedence: P0 (no precedence) or P1 (IN, then ROW or BLOCK, then TABLE) | P0 (Revision 1's recommendation, unchanged; the choice is the owner's) |
 | **SD-6** | Mapping of `CONTRADICTED`: IS-13Cd `FAIL` or `UNKNOWN` | `FAIL`, with reason `SCALE_CONTRADICTION_ESTABLISHED` and no claim about the correct magnitude |
 | **SD-7** | Strict aggregation (§5): every displayed occurrence and every bound candidate must be consistent; hidden occurrences do not block | Approve |
 | **SD-8** | The caption-region boundary (§4.2) and the closed list of transformation formats (B5) | Approve |
@@ -286,6 +310,10 @@ No real comparison would pass, and every gate would stay as it is.
 
 ## Appendix A: Diagnostic
 
+### A.1 Revision 1 (preserved)
+
+The Revision 1 script and output below are unchanged from `57d44be`, and are historical. Revision 2 supersedes the script's behaviour where §0.1 says so; the four gaps are reproduced against this exact file in A.3.
+
 **Script:** [`diagnostics/qd5_scale_extraction/scale_check.py`](../diagnostics/qd5_scale_extraction/scale_check.py), standard library only. Run it from the repository root:
 
 ```text
@@ -300,7 +328,7 @@ python3 -I diagnostics/qd5_scale_extraction/scale_check.py
 - Part S's expected outcomes are **proposed**; the script asserts them. Passing shows only that the sketch does what this text says. It does not validate the methodology.
 - Part W's outputs are rule outputs on markup, labelled "not an IS-13Cd status" because none of the facts is a P-1 candidate.
 
-The recorded output is in [`output.txt`](../diagnostics/qd5_scale_extraction/output.txt), reproduced here:
+The recorded Revision 1 output is in [`output.txt`](../diagnostics/qd5_scale_extraction/output.txt), reproduced here:
 
 ```text
 Part S. Synthetic counterexamples (expected outcomes are PROPOSED; passing validates nothing)
@@ -409,6 +437,202 @@ Part W. Worked examples on local, hash-verified Q2 study files (rule outputs on 
 all proposed checks hold (illustrative only; they do not validate the methodology)
 ```
 
+### A.2 Revision 2 diagnostic
+
+**Script:** [`diagnostics/qd5_scale_extraction/scale_check_r2.py`](../diagnostics/qd5_scale_extraction/scale_check_r2.py), standard library only. It is a copy of Revision 1 with the four repairs marked R2-1 to R2-4. Cases S1 to S20 are kept unchanged, and S22 to S29 are appended. Run it from the repository root:
+
+```text
+python3 -I diagnostics/qd5_scale_extraction/scale_check_r2.py
+```
+
+The expected outcomes of the new cases are **proposed**. Passing them does not validate the methodology. The recorded output is in [`output_r2.txt`](../diagnostics/qd5_scale_extraction/output_r2.txt):
+
+```text
+Part S. Synthetic counterexamples (expected outcomes are PROPOSED; passing validates nothing)
+  S1 data cell; '(In millions, except per share data)'; scale 6                  VERIFIED     IS-13Cd PASS
+  S2 same heading; tag carries the displayed number unscaled (scale absent)      CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S3 '(Amounts in millions)': the noun 'amounts' is not resolved                 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S4 '(Dollars in millions)' only: no declaration covers share counts            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S5 '(Dollars in millions, except share data)'; full count; scale 0 (V-EX)      VERIFIED     IS-13Cd PASS
+  S5b the same with V-EX not approved                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S6 table '(In millions)' and row stub '(in thousands)'; scale 3; P0            UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S6b the same under P1 (row governs)                                            VERIFIED     IS-13Cd PASS
+  S7 stub text '1,234.5 million shares' under 'In millions'; scale 6             VERIFIED     IS-13Cd PASS
+  S7b stub text '1.2345 billion shares' under 'In millions'; scale 9; P0         UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [6, 9]']
+  S7c the same under P1 (in-text word governs)                                   VERIFIED     IS-13Cd PASS
+  S8 prose '1,234,500,000 shares'; scale 0 (V-PROSE)                             VERIFIED     IS-13Cd PASS
+  S8b prose, no scale word, but scale 6                                          CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+  S8c prose with V-PROSE not approved                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S9 the only occurrence is hidden (ix:hidden)                                   UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED []
+  S10 two occurrences: one consistent, one contradicted                          UNKNOWN      IS-13Cd UNKNOWN
+      DUPLICATE_VALUE_CONFLICT f2: inline 1234.5 vs candidate 1234500000
+      f2: CONTRADICTED []
+  S10b two occurrences, equal values: one consistent, one contradicted           CONTRADICTED IS-13Cd FAIL
+      f2: CONTRADICTED []
+  S11 two occurrences: one consistent, one under an ambiguous heading            UNKNOWN      IS-13Cd UNKNOWN
+      f2: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S12 unsupported transformation format                                          UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT (ixt-sec:numwordsen)']
+  S13 candidate value differs from the inline transformation                     UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 1234500000 vs candidate 1234.5
+  S14 the candidate's id is bound to a dimensional inline context                UNKNOWN      IS-13Cd UNKNOWN
+      BINDING_MISMATCH f1: inline context is dimensional
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S15 unrecognized heading '(000s omitted)'                                      UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRECOGNIZED_DECLARATION']
+  S16 caption before the table: '(Dollars in millions except share amounts)'; scale 0 VERIFIED     IS-13Cd PASS
+  S17 a heading before a page break does not reach the next page's table         UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S18 precision differs across consistent occurrences; decimals never decides    VERIFIED     IS-13Cd PASS
+      note: DIFFERING_PRECISION_DECLARATIONS [('f1', '-5'), ('f2', 'INF')]
+  S19 qualified noun '(Shares of treasury stock in thousands)'                   UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+  S20 two table headings, one agreeing with the tag: never picked                UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S22 29-digit coefficient, scale 6, exact candidate                             VERIFIED     IS-13Cd PASS
+  S22b the same, candidate equal only after rounding to 28 digits                UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 12345678901234567890123456789000000 vs candidate 12345678901234567890123456790000000
+  S23 negative scale -2, exact candidate (no vocabulary declares -2)             CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S23b negative scale -2, rounded candidate                                      UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 123456789012345678901234567.89 vs candidate 123456789012345678901234567.9
+      f1: CONTRADICTED []
+  S24 sign='-' on a 29-digit coefficient, exact negative candidate (negativity is IS-13Cb's) VERIFIED     IS-13Cd PASS
+  S24b sign='-', candidate without the sign                                      UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline -12345678901234567890123456789000000 vs candidate 12345678901234567890123456789000000
+  S25 'dollars in millions except shares in thousands and shares in millions'; scale 6 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25b the assignments reversed; scale 6                                         UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25c the conflicting phrase under P1 (one phrase: still ambiguous)             UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25d identical repeated assignment 'shares in thousands and shares in thousands'; scale 3 VERIFIED     IS-13Cd PASS
+  S25e the identical repeated assignment; scale 6                                CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S26 prose 'Shares outstanding (in millions): 100 shares'; scale 0              CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S26b the same paragraph; scale 6                                               VERIFIED     IS-13Cd PASS
+  S26c prose 'Shares outstanding, in millions: 100' (unparenthesized wording); scale 0 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_SCALE_WORDING']
+  S26d prose; another numeral's own word ('$5 million') is not a declaration; scale 0 VERIFIED     IS-13Cd PASS
+  S26e table stub with unparenthesized wording 'Shares, in millions'; scale 6    UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_SCALE_WORDING']
+  S27 scale='bad': recorded, no crash                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["SCALE_MALFORMED ('bad')"]
+  S28 equal occurrences: decimals INF and decimals absent                        VERIFIED     IS-13Cd PASS
+      note: DIFFERING_PRECISION_DECLARATIONS [('f1', 'INF'), ('f2', 'ABSENT')]
+      note: PRECISION_ABSENT f2 (a QD-4 matter; no effect on scale)
+  S28b a single occurrence without decimals (QD-4 governs; scale unaffected)     VERIFIED     IS-13Cd PASS
+      note: PRECISION_ABSENT f1 (a QD-4 matter; no effect on scale)
+  S21 candidate set: VERIFIED + UNKNOWN -> UNKNOWN; VERIFIED + CONTRADICTED -> FAIL (or UNKNOWN, SD-6)
+  grammar: five local heading strings parse as RFC §4.3 states
+  46 synthetic cases and the set-level checks hold
+  S29 all cases give identical results at ambient precisions 5, 28, 50 and 200
+
+Part W. Worked examples on local, hash-verified Q2 study files (rule outputs on markup; no cause inferred;
+        no review item classified; none of these facts is a P-1 candidate)
+  MCD CommonStockSharesIssued f-228 (issued, not outstanding (concept))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+          f-228: zone TABLE_TEXT; displayed '1,660.6'; scale 6; decimals -5; declared 6; CONSISTENT []
+              declaration ('IN', 'APPLIES', 6, 'million')
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 (a weighted average over a period (D-1's accepted observation))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      P0: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+          f-113: zone DATA_CELL; displayed '716.4'; scale 0; decimals 1; declared 6; CONTRADICTED []
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      P1: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+  WMT CommonStockSharesOutstanding f-367 (dimensional (P-2; D-3's accepted observation))
+      inline wmt-20260131.htm: verified; instance 07c72faa90cf8515_wmt-20260131_htm.xml: verified
+      candidate path: refused before Cd (dimensional context; P-2 excluded)
+      occurrence f-367: value 7969000000 = instance 7969000000: True; zone DATA_CELL; scale 6; decimals -6; AMBIGUOUS ['UNRESOLVED_NOUN']
+          declaration ('TABLE', 'AMBIGUOUS', 'UNRESOLVED_NOUN', 'amounts in millions')
+  JNJ CommonStockSharesIssued f-145 (issued, not outstanding (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+          f-145: zone TABLE_TEXT; displayed '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1844: zone PROSE; displayed '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+      P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+  JNJ TreasuryStockCommonShares f-152 (treasury shares (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+          f-152: zone TABLE_TEXT; displayed '711,904,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1841: zone DATA_CELL; displayed '711,904'; scale 3; decimals -3; declared None; AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+              declaration ('TABLE', 'AMBIGUOUS', 'QUALIFIED_SHARE_NOUN', 'amounts in millions except treasury stock shares in thousands')
+      P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+
+  Instances only: entity-level, non-dimensional us-gaap:CommonStockSharesOutstanding in an original 10-K
+    AAPL  0000320193-25-000079  instant 2025-09-27  decimals  -3  value  14773260000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    AMGN  0000318154-26-000010  instant 2025-12-31  decimals  -5  value    538800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HD    0001628280-26-019436  instant 2026-02-01  decimals  -6  value    996000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HON   0000773840-26-000013  instant 2025-12-31  decimals  -5  value    635300000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    JPM   0001628280-26-008131  instant 2025-12-31  decimals  -5  value   2696200000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    SMG   0000825542-25-000022  instant 2025-09-30  decimals  -5  value     57800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    TRV   0000086312-26-000065  instant 2025-12-31  decimals  -5  value    217500000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    UNH   0000731766-26-000062  instant 2025-12-31  decimals  -6  value    906000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+  8 issuers: SV-A cannot run on any of them from local evidence; nothing was fetched
+
+all proposed Revision 2 checks hold (illustrative only; they do not validate the methodology)
+```
+
+### A.3 Revision 2 evidence: the reproduced gaps and every changed outcome
+
+**Script:** [`diagnostics/qd5_scale_extraction/revision2_evidence.py`](../diagnostics/qd5_scale_extraction/revision2_evidence.py). It checks that `scale_check.py` is byte-identical to Revision 1 (sha256 `8106d81b…`) before importing it. Where Revision 1 raises, it records the exception type only, because the G4b message depends on Python's per-process hash seed.
+- **Part 1** reproduces the owner's four gaps on Revision 1, and runs the same inputs on Revision 2.
+- **Part 2** compares every Revision 1 synthetic case.
+- **Part 3** compares every hash-verified local worked example under P0 and P1, including each occurrence's zone, status, declarations, scale and precision.
+
+The recorded output is in [`revision2_evidence.txt`](../diagnostics/qd5_scale_extraction/revision2_evidence.txt):
+
+```text
+Part 1. The four reported gaps: Revision 1 (pinned) against Revision 2
+  G1a 29-digit coefficient, scale 6, exact candidate                           prec  28  R1 UNKNOWN                                   R2 VERIFIED
+  G1a 29-digit coefficient, scale 6, exact candidate                           prec  50  R1 VERIFIED                                  R2 VERIFIED
+  G1b the same, unequal candidate 12345678901234567890123456790000000          prec  28  R1 VERIFIED                                  R2 UNKNOWN
+  G1b the same, unequal candidate 12345678901234567890123456790000000          prec  50  R1 UNKNOWN                                   R2 UNKNOWN
+  G2a 'dollars in millions except shares in thousands and shares in millions'  prec  28  R1 VERIFIED                                  R2 UNKNOWN
+  G2b the assignments reversed                                                 prec  28  R1 CONTRADICTED                              R2 UNKNOWN
+  G3 prose 'Shares outstanding (in millions): 100 shares', scale 0             prec  28  R1 VERIFIED                                  R2 CONTRADICTED
+  G4a scale='bad'                                                              prec  28  R1 raises ValueError                         R2 UNKNOWN
+  G4b equal occurrences, decimals INF and absent                               prec  28  R1 raises TypeError                          R2 VERIFIED
+
+Part 2. Every Revision 1 synthetic case, Revision 1 against Revision 2
+  S18 precision differs across consistent occurrences; decimals never decides: VERIFIED -> VERIFIED (result unchanged)
+      notes: ["DIFFERING_PRECISION_DECLARATIONS ['-5', 'INF']"]
+        ->   ["DIFFERING_PRECISION_DECLARATIONS [('f1', '-5'), ('f2', 'INF')]"]
+  27 Revision 1 cases compared; 1 with any change in result or record
+
+Part 3. Hash-verified local worked examples, Revision 1 against Revision 2 (not P-1 candidates)
+  MCD CommonStockSharesIssued f-228 P0: unchanged (VERIFIED -> VERIFIED)
+  MCD CommonStockSharesIssued f-228 P1: unchanged (VERIFIED -> VERIFIED)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 P0: unchanged (CONTRADICTED -> CONTRADICTED)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 P1: unchanged (CONTRADICTED -> CONTRADICTED)
+  WMT CommonStockSharesOutstanding f-367 (occurrence only): unchanged (AMBIGUOUS -> AMBIGUOUS)
+  JNJ CommonStockSharesIssued f-145 P0: unchanged (VERIFIED -> VERIFIED)
+  JNJ CommonStockSharesIssued f-145 P1: unchanged (VERIFIED -> VERIFIED)
+  JNJ TreasuryStockCommonShares f-152 P0: unchanged (UNKNOWN -> UNKNOWN)
+  JNJ TreasuryStockCommonShares f-152 P1: unchanged (UNKNOWN -> UNKNOWN)
+  worked-example comparisons with any change: 0
+  No eligible real P-1 candidate exists in the local evidence; none has been tested.
+```
+
+**Synthetic coverage versus real-data evidence.** Parts 1 and 2, and A.2's new cases, are synthetic. Part 3 is real local markup, but for facts that are not P-1 candidates. No eligible real candidate has been tested.
+
 ## Appendix B: §65 Method Change RFC fields
 
 | Field | Where |
@@ -421,6 +645,6 @@ all proposed checks hold (illustrative only; they do not validate the methodolog
 | Expected benefit | A deterministic way to move IS-13Cd from `UNKNOWN` for counts whose presentation is unambiguous. Not measured |
 | Potential failure mode | §11 |
 | Simple baseline comparison | The current state: IS-13Cd `UNKNOWN` for every count |
-| Validation results | Appendix A's assertions hold. They are illustrative, not validation |
+| Validation results | Appendix A's assertions hold for Revision 1 (A.1) and Revision 2 (A.2, A.3). They are illustrative, not validation |
 | Hidden-test result | Not run. No VALIDATION or reserve evidence was read |
 | Decision | Pending (§12) |

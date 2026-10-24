@@ -1,0 +1,140 @@
+Part S. Synthetic counterexamples (expected outcomes are PROPOSED; passing validates nothing)
+  S1 data cell; '(In millions, except per share data)'; scale 6                  VERIFIED     IS-13Cd PASS
+  S2 same heading; tag carries the displayed number unscaled (scale absent)      CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S3 '(Amounts in millions)': the noun 'amounts' is not resolved                 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S4 '(Dollars in millions)' only: no declaration covers share counts            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S5 '(Dollars in millions, except share data)'; full count; scale 0 (V-EX)      VERIFIED     IS-13Cd PASS
+  S5b the same with V-EX not approved                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S6 table '(In millions)' and row stub '(in thousands)'; scale 3; P0            UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S6b the same under P1 (row governs)                                            VERIFIED     IS-13Cd PASS
+  S7 stub text '1,234.5 million shares' under 'In millions'; scale 6             VERIFIED     IS-13Cd PASS
+  S7b stub text '1.2345 billion shares' under 'In millions'; scale 9; P0         UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [6, 9]']
+  S7c the same under P1 (in-text word governs)                                   VERIFIED     IS-13Cd PASS
+  S8 prose '1,234,500,000 shares'; scale 0 (V-PROSE)                             VERIFIED     IS-13Cd PASS
+  S8b prose, no scale word, but scale 6                                          CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+  S8c prose with V-PROSE not approved                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S9 the only occurrence is hidden (ix:hidden)                                   UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED []
+  S10 two occurrences: one consistent, one contradicted                          UNKNOWN      IS-13Cd UNKNOWN
+      DUPLICATE_VALUE_CONFLICT f2: inline 1234.5 vs candidate 1234500000
+      f2: CONTRADICTED []
+  S10b two occurrences, equal values: one consistent, one contradicted           CONTRADICTED IS-13Cd FAIL
+      f2: CONTRADICTED []
+  S11 two occurrences: one consistent, one under an ambiguous heading            UNKNOWN      IS-13Cd UNKNOWN
+      f2: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S12 unsupported transformation format                                          UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT (ixt-sec:numwordsen)']
+  S13 candidate value differs from the inline transformation                     UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 1234500000 vs candidate 1234.5
+  S14 the candidate's id is bound to a dimensional inline context                UNKNOWN      IS-13Cd UNKNOWN
+      BINDING_MISMATCH f1: inline context is dimensional
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S15 unrecognized heading '(000s omitted)'                                      UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRECOGNIZED_DECLARATION']
+  S16 caption before the table: '(Dollars in millions except share amounts)'; scale 0 VERIFIED     IS-13Cd PASS
+  S17 a heading before a page break does not reach the next page's table         UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S18 precision differs across consistent occurrences; decimals never decides    VERIFIED     IS-13Cd PASS
+      note: DIFFERING_PRECISION_DECLARATIONS [('f1', '-5'), ('f2', 'INF')]
+  S19 qualified noun '(Shares of treasury stock in thousands)'                   UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+  S20 two table headings, one agreeing with the tag: never picked                UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S22 29-digit coefficient, scale 6, exact candidate                             VERIFIED     IS-13Cd PASS
+  S22b the same, candidate equal only after rounding to 28 digits                UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 12345678901234567890123456789000000 vs candidate 12345678901234567890123456790000000
+  S23 negative scale -2, exact candidate (no vocabulary declares -2)             CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S23b negative scale -2, rounded candidate                                      UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 123456789012345678901234567.89 vs candidate 123456789012345678901234567.9
+      f1: CONTRADICTED []
+  S24 sign='-' on a 29-digit coefficient, exact negative candidate (negativity is IS-13Cb's) VERIFIED     IS-13Cd PASS
+  S24b sign='-', candidate without the sign                                      UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline -12345678901234567890123456789000000 vs candidate 12345678901234567890123456789000000
+  S25 'dollars in millions except shares in thousands and shares in millions'; scale 6 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25b the assignments reversed; scale 6                                         UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25c the conflicting phrase under P1 (one phrase: still ambiguous)             UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25d identical repeated assignment 'shares in thousands and shares in thousands'; scale 3 VERIFIED     IS-13Cd PASS
+  S25e the identical repeated assignment; scale 6                                CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S26 prose 'Shares outstanding (in millions): 100 shares'; scale 0              CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S26b the same paragraph; scale 6                                               VERIFIED     IS-13Cd PASS
+  S26c prose 'Shares outstanding, in millions: 100' (unparenthesized wording); scale 0 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_SCALE_WORDING']
+  S26d prose; another numeral's own word ('$5 million') is not a declaration; scale 0 VERIFIED     IS-13Cd PASS
+  S26e table stub with unparenthesized wording 'Shares, in millions'; scale 6    UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_SCALE_WORDING']
+  S27 scale='bad': recorded, no crash                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["SCALE_MALFORMED ('bad')"]
+  S28 equal occurrences: decimals INF and decimals absent                        VERIFIED     IS-13Cd PASS
+      note: DIFFERING_PRECISION_DECLARATIONS [('f1', 'INF'), ('f2', 'ABSENT')]
+      note: PRECISION_ABSENT f2 (a QD-4 matter; no effect on scale)
+  S28b a single occurrence without decimals (QD-4 governs; scale unaffected)     VERIFIED     IS-13Cd PASS
+      note: PRECISION_ABSENT f1 (a QD-4 matter; no effect on scale)
+  S21 candidate set: VERIFIED + UNKNOWN -> UNKNOWN; VERIFIED + CONTRADICTED -> FAIL (or UNKNOWN, SD-6)
+  grammar: five local heading strings parse as RFC §4.3 states
+  46 synthetic cases and the set-level checks hold
+  S29 all cases give identical results at ambient precisions 5, 28, 50 and 200
+
+Part W. Worked examples on local, hash-verified Q2 study files (rule outputs on markup; no cause inferred;
+        no review item classified; none of these facts is a P-1 candidate)
+  MCD CommonStockSharesIssued f-228 (issued, not outstanding (concept))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+          f-228: zone TABLE_TEXT; displayed '1,660.6'; scale 6; decimals -5; declared 6; CONSISTENT []
+              declaration ('IN', 'APPLIES', 6, 'million')
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 (a weighted average over a period (D-1's accepted observation))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      P0: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+          f-113: zone DATA_CELL; displayed '716.4'; scale 0; decimals 1; declared 6; CONTRADICTED []
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      P1: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+  WMT CommonStockSharesOutstanding f-367 (dimensional (P-2; D-3's accepted observation))
+      inline wmt-20260131.htm: verified; instance 07c72faa90cf8515_wmt-20260131_htm.xml: verified
+      candidate path: refused before Cd (dimensional context; P-2 excluded)
+      occurrence f-367: value 7969000000 = instance 7969000000: True; zone DATA_CELL; scale 6; decimals -6; AMBIGUOUS ['UNRESOLVED_NOUN']
+          declaration ('TABLE', 'AMBIGUOUS', 'UNRESOLVED_NOUN', 'amounts in millions')
+  JNJ CommonStockSharesIssued f-145 (issued, not outstanding (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+          f-145: zone TABLE_TEXT; displayed '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1844: zone PROSE; displayed '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+      P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+  JNJ TreasuryStockCommonShares f-152 (treasury shares (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+          f-152: zone TABLE_TEXT; displayed '711,904,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1841: zone DATA_CELL; displayed '711,904'; scale 3; decimals -3; declared None; AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+              declaration ('TABLE', 'AMBIGUOUS', 'QUALIFIED_SHARE_NOUN', 'amounts in millions except treasury stock shares in thousands')
+      P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+
+  Instances only: entity-level, non-dimensional us-gaap:CommonStockSharesOutstanding in an original 10-K
+    AAPL  0000320193-25-000079  instant 2025-09-27  decimals  -3  value  14773260000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    AMGN  0000318154-26-000010  instant 2025-12-31  decimals  -5  value    538800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HD    0001628280-26-019436  instant 2026-02-01  decimals  -6  value    996000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HON   0000773840-26-000013  instant 2025-12-31  decimals  -5  value    635300000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    JPM   0001628280-26-008131  instant 2025-12-31  decimals  -5  value   2696200000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    SMG   0000825542-25-000022  instant 2025-09-30  decimals  -5  value     57800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    TRV   0000086312-26-000065  instant 2025-12-31  decimals  -5  value    217500000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    UNH   0000731766-26-000062  instant 2025-12-31  decimals  -6  value    906000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+  8 issuers: SV-A cannot run on any of them from local evidence; nothing was fetched
+
+all proposed Revision 2 checks hold (illustrative only; they do not validate the methodology)
