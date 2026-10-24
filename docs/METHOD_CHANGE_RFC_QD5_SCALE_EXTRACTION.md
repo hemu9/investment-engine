@@ -1,0 +1,426 @@
+# METHOD CHANGE RFC — QD-5 Scale Extraction: Presentation-Consistency Rules for the Comparison Share Count
+
+**Status: PROPOSED — UNAPPROVED.** Revision 1, 2026-10-24 UTC. A design proposal only.
+- **Authorized:** design and local diagnostic work. Not implementation, adoption, data acquisition, schemas, production records, authority-document amendments or gate changes.
+- **What it changes:** nothing. No authority document, code, schema, stored record or frozen research artifact is edited. Every rule below is a proposal; the approved text it names stays in force until a separate owner decision.
+- **Base:** `master` at `10fb2eaa6389bc3ea4275262c9d9d0bac1c22512`, verified live before work began. Since the valuation-time decision's merge (`e84dd1b`), `master` has changed only by documentation: the merge record for it (PR #46), the comparison-contract reconciliation (PR #47) and that reconciliation's merge record (PR #48). Neither changes QD-5, which is incorporated unchanged in [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc).
+- **Sources:** repository text, and existing local, hash-verified Q2 study files only. Nothing was fetched, no model participant was used, and no record was created.
+- **Gates: all unchanged.** Outputs remain `SHADOW_ONLY`, TTM valuation stays disabled, `methodology_v2.5` is inactive, Q2 is unresolved for standalone valuation and P2's per-share return, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
+- **Primary-source disclosure.** The Inline XBRL specification, the transformation registries, SEC EDGAR Filer Manual text and FASB or SEC staff guidance were not read in this session. No rule here is presented as established by any of them. The rules use only markup features observed in the local files, and treat everything else as unsupported.
+
+## 0. What this RFC is, and is not
+
+**The approved position it builds on.** The owner approved QD-5 on 2026-10-23 "as a direction only: presentation consistency (`SV-A`) for scale verification. The extraction rules are unapproved, and this does not establish scale for any real count" ([share-denominator RFC §9.1](METHOD_CHANGE_RFC_Q2_SHARE_DENOMINATOR.md#91-decisions)). `SV-A` was proposed as: "The count's inline `scale` attribute agrees with the stated presentation unit of the statement in which it is displayed, and displayed value × 10^scale equals the tagged value. It is deterministic, has no tolerance, and verifies declarations, not truth" ([§8.1](METHOD_CHANGE_RFC_Q2_SHARE_DENOMINATOR.md#81-methodology-decisions-requested)). `SV-B`, a magnitude bound, was rejected. Until extraction rules are approved, IS-13Cd is `UNKNOWN` for every count.
+
+**What this RFC proposes:** those extraction rules, and nothing else.
+
+**Scope kept unchanged:**
+- comparisons only (QD-3). Standalone valuation, U6 and P2's per-share return are out of scope;
+- the NC-E contract (d = E; valuation-time RFC §10.1). Scale verification is a property of the count at E, so NC-E needs no change and this RFC proposes none;
+- every other IS-13C sub-condition, IS-11, IS-12C, the source boundaries (QD-8) and the precision rule (QD-4).
+
+## 1. The question, and the exact claim
+
+**The question.** What evidence and deterministic rules would establish that a candidate period-end common-share count has been interpreted at the scale the issuer actually presented?
+
+**The claim the check establishes (C-SV), for one candidate fact k.** All of the following hold:
+1. **Binding:** k is bound to one or more inline facts in the same filing's inline document, with the same concept, entity, period, dimensions (none) and unit (§3).
+2. **Transformation:** for every bound inline occurrence, the value obtained from its displayed numeral, its transformation format, its `scale` and its `sign` equals k's value exactly (§3, B5).
+3. **Presentation:** for every displayed occurrence, the presentation declarations that apply to it under the rules of §4, selected before any comparison, state exactly one scale, and that scale equals the occurrence's `scale` attribute.
+
+**In plain terms:** the number the engine would read is the number the issuer's own presentation tells a reader, at the magnitude that presentation states.
+
+**What the check cannot establish:**
+- **That the presentation is accurate.** If the issuer's heading and its `scale` attribute are both wrong in the same way, the check still passes. It verifies declarations, not truth (QD-5).
+- **That the count is the right quantity.** The concept, the entity binding to the issuer and the priced security (IS-13Ca), the single class (IS-12C), and whether the count is the common-equity claim being valued (IS-11, IS-5, IS-9, IS-10, C5, C6) are separate conditions.
+- **Agreement, split basis or events.** Agreement among candidates (IS-13Cc), split-basis compatibility (IS-13Ce) and events in (E, d] (IS-13Cf, QD-6) are not tested.
+- **Precision.** Precision is governed by QD-4 and never enters this check (§3, B7).
+- **Suitability.** It establishes nothing about the count's economic suitability, timeliness or dilution. It is not a `SUITABLE` determination of any kind.
+- **The issuer's intent, or why a contradiction exists.** A contradicted result says which declarations disagree, never which magnitude is correct.
+
+## 2. Where the check sits in the approved contract
+
+| Approved element | Relation to this RFC |
+|---|---|
+| IS-13Cd (share-denominator RFC §3.1) | `PASS` "verified by the approved method (QD-5)"; `FAIL` "a scale contradiction is established"; `UNKNOWN` "no approved method, or its inputs are absent". This RFC proposes the method and the mapping (§7) |
+| P-1, the only candidate path (QD-8) | Candidates are non-dimensional `us-gaap:CommonStockSharesOutstanding` facts at instant E in 10-K, 10-K/A, 10-Q or 10-Q/A filings, visible at T. This RFC adds a required input: the inline document of each candidate's filing |
+| P-4, rescaling not admissible (QD-8) | Preserved. The scale a presentation states is compared with the tag; it is never used to compute, correct or replace a value |
+| QD-4, precision | Preserved. `decimals` stays a QD-4 matter (IS-13Cb). It is recorded here, never tested or used to infer scale |
+| "The scale attribute, presentation units and declared unit are never inferred from one another (D-1)" (share-denominator RFC §3.3) | Preserved. Each is read from its own markup; the check only compares them |
+| IS-15, `RESEARCH_AS_OF(T)` | Preserved (§8) |
+| AC-9 outcomes | IS-13Cd is an IS condition, so its reasons belong to O-2's accounting category. No new status or category is introduced |
+
+## 3. Binding the candidate to its filing and presentation
+
+**Three different things, kept apart:**
+
+| Thing | Where it is in the markup | What it means | Role here |
+|---|---|---|---|
+| **XBRL value transformation** | The inline fact's displayed content, `format`, `scale` and `sign` attributes | How the tagged value is computed from what is displayed: value = sign × parse(content) × 10^scale | Recomputed and compared with the candidate's value exactly (B5) |
+| **Presentation declaration** | Headings, captions, row labels, column headers, footnotes and in-text words such as "million" | What the issuer tells a reader about the magnitude of the displayed numbers | Selected by §4 and compared with `scale` |
+| **Reported precision** | `decimals` (or a `precision` attribute) | How accurate the issuer says the value is | Recorded only. Governed by QD-4; never a scale signal. MCD's `decimals="1"` on a fact under a "millions" heading (D-1) shows that the two can diverge |
+
+**Why the transformation check is not trivial.** Within an inline document, the tagged value *is* the transformation of the displayed content, by construction. The check has content when the candidate comes from another representation: an XBRL instance, or an API record without fact ids or `decimals`. It then establishes that the candidate's value is the transformation of a specific displayed occurrence.
+
+**Binding steps, all required:**
+- **B1 Document.** The inline document (or every document of the inline document set) of the candidate's own accession, with its content hash recorded. A different filing, a later amendment or an earlier year is never substituted. Unavailable → `INLINE_PRESENTATION_UNAVAILABLE`.
+- **B2 Fact.** When the candidate carries a fact id (as SEC-generated instances do), the inline fact with that id must exist, be an `ix:nonFraction` and be an occurrence under B3 and B4. Otherwise → `BINDING_FAILED`. Without an id, every inline fact matching B3 and B4 is an occurrence, and the binding is recorded as by key only.
+- **B3 Context.** The inline context has the same entity identifier and scheme, the instant E and no segment or scenario. A dimensional context → `BINDING_MISMATCH`. Entity binding to the issuer's CIK and the priced security stays IS-13Ca's; B3 checks only that the two representations describe the same context.
+- **B4 Unit.** The `unitRef` resolves to the single measure `xbrli:shares`.
+- **B5 Transformation.** For every occurrence, recompute the value with exact decimal arithmetic from its content, `format`, `scale` and `sign`, and compare it with the candidate's value. Unequal for the bound occurrence → `TRANSFORMATION_MISMATCH`; unequal for another occurrence → `DUPLICATE_VALUE_CONFLICT`, which also bears on IS-13Cc. Supported formats are a closed list: absent (`xsd:decimal` content), `ixt:num-dot-decimal`, `ixt:numdotdecimal` and `ixt:fixed-zero`. Any other format → `UNSUPPORTED_FORMAT`. No tolerance applies.
+- **B6 Occurrences.** All inline facts with the same concept, an equivalent context and the same unit form the candidate's occurrence set. Repeated facts within one filing are one evidence family, never corroboration (as in share-denominator RFC §3.1).
+- **B7 Precision.** Every occurrence's `decimals` is recorded with its identity. Differing declarations are noted (`DIFFERING_PRECISION_DECLARATIONS`) and not resolved. Precision never changes the outcome.
+
+**Presentation evidence is the inline document only.** Label and presentation linkbases exist locally for three filings, but this proposal does not use them: label semantics would be an interpretation that QD-5 did not approve. Using them is an alternative for the owner (§10).
+
+## 4. Presentation declarations: select, then validate
+
+**The anti-agreement rule.** Which declarations apply to an occurrence is decided from document structure and a closed vocabulary only, before the occurrence's `scale` or value is looked at. The comparison never chooses among declarations. When applicable declarations disagree, the result is a conflict, never "the one that agrees". No magnitude plausibility test is used (`SV-B` stays rejected).
+
+### 4.1 Display zones
+
+Each occurrence is placed in exactly one zone:
+
+| Zone | Definition |
+|---|---|
+| `HIDDEN` | Inside `ix:hidden`, or under an element styled `display:none`. It has no presentation |
+| `DATA_CELL` | In a table cell whose other text, once the occurrence's own text is removed, has no letters (only signs, parentheses, currency symbols, dashes and footnote markers) |
+| `TABLE_TEXT` | In a table cell with other words, for example a balance-sheet stub such as "issued – 1,660.6 million shares" |
+| `PROSE` | Outside any table |
+
+### 4.2 Declaration sources and scopes
+
+| Scope | Source | Applies to |
+|---|---|---|
+| **IN** | A scale word ("thousand(s)", "million(s)", "billion(s)") immediately following the occurrence's numeral, in the same cell or block | `TABLE_TEXT` and `PROSE` |
+| **ROW** | A declaration in another cell of the occurrence's own table row, or in a parenthesized segment of the occurrence's own cell | Occurrences in that row |
+| **TABLE** | A declaration in any other cell of the same table, at any position, and any declaration in the table's caption region | Occurrences in that table |
+
+**The caption region** is the text between the nearer of the previous table's end and the previous page-break element, and the table's start. Only pure-text units count: innermost block elements outside tables that contain no inline facts.
+
+**What counts as a declaration.** A text unit, or a parenthesized segment within it, whose whole normalized text parses under §4.3. A parenthesized segment, or the rest of a pure-text unit, that contains a scale token but does not parse → `UNRECOGNIZED_DECLARATION`, which makes the occurrence ambiguous. Footnote text is treated the same way: a footnote inside the table is a TABLE-scope declaration whether or not a marker links it, so an unlinked footnote can only add a conflict, never be silently ignored.
+
+### 4.3 The closed vocabulary (proposed)
+
+Text is lower-cased and whitespace-normalized. One layer of outer parentheses and a trailing "(Note n)" are removed.
+
+**Grammar:** `[noun] in <thousands | millions | billions> [of shares] [, except <items>]`.
+
+**Main noun:**
+
+| Noun | Class | Effect on a share count |
+|---|---|---|
+| none ("In millions") | `GENERAL` | Applies, at its scale |
+| "shares", "number of shares", or "… of shares" | `SHARES` | Applies |
+| "dollars", "$" | `MONETARY` | Does not apply |
+| a noun containing "share(s)" with a qualifier, e.g. "treasury stock shares" | `QUALIFIED_SHARES` | Ambiguous (`QUALIFIED_SHARE_NOUN`). Whether a qualified noun covers a given concept is a label interpretation |
+| any other noun, e.g. "amounts" | `UNRESOLVED_NOUN` | Ambiguous. "Amounts" may or may not include share counts |
+
+**Exception items:**
+
+| Item | Effect |
+|---|---|
+| "per share", "per share data / amounts / information" | Excludes per-share amounts only. Share counts are unaffected (**V-PS**) |
+| "share", "shares", "share data", "share amounts", "share information", "number of shares" | Excludes share counts from the main scale. Without its own assignment, the excluded share counts are read as presented in full, at scale 0 (**V-EX**). With a `SHARES` main noun, the phrase contradicts itself → ambiguous |
+| "<noun> in <scale>" | An assignment, classed by its noun as above. A `SHARES` assignment governs share counts within this phrase; a qualified or unresolved noun is ambiguous |
+| anything else | `UNRESOLVED_EXCEPTION` → ambiguous |
+
+**V-PROSE.** A prose numeral with no adjacent scale word, and no other applicable declaration, is read at scale 0.
+
+**Unlisted wording**, such as "(000s omitted)", "$000" or "in 000's", is `UNRECOGNIZED_DECLARATION`, never guessed. Extending the vocabulary would need a decision.
+
+### 4.4 Selection
+
+For each displayed occurrence:
+1. Collect the declarations of every scope that applies to its zone (§4.2), each with its source text and scope.
+2. Drop `MONETARY`-only declarations (they do not apply to share counts). Keep them in the record.
+3. If any remaining declaration is ambiguous or unrecognized → `AMBIGUOUS`, with every reason.
+4. Take the set of declared scales. More than one → `AMBIGUOUS (CONFLICTING_DECLARATIONS)`.
+5. None → `NOT_DECLARED` (`PRESENTATION_SCALE_NOT_DECLARED`). The exception is `PROSE` under V-PROSE, which reads scale 0.
+
+### 4.5 Precedence between scopes: P0 (recommended) or P1
+
+- **P0, no precedence (recommended).** Steps 3 and 4 run over every applicable scope. A row stub "(in thousands)" under a table heading "(In millions)" is a conflict (synthetic S6), and so is an in-text "billion" under an "In millions" heading (S7b). This follows the approved practice that "a conflict is never resolved by recency, precision, document order or source rank" (share-denominator RFC §3.3). Its cost is coverage.
+- **P1, a fixed specificity order.** IN governs, then ROW, then TABLE. The first scope with an applicable declaration decides, and less specific scopes are recorded but not applied (S6b, S7c). The order is fixed in advance and never chosen per case. Two disagreeing declarations in the governing scope still conflict (S20). It relies on a drafting convention that no source read here establishes.
+
+### 4.6 Validation
+
+Only after selection: the declared scale is compared with the occurrence's `scale` attribute (absent means 0). Equal → `CONSISTENT`; unequal → `CONTRADICTED`. Nothing else is compared, and nothing is adjusted.
+
+## 5. Missing, ambiguous and contradictory evidence; repeats; precision; multiple presentations
+
+**Every reason is kept.** Each occurrence keeps its own record: identity, zone, displayed text, `scale`, `decimals`, every declaration with its scope and source text, its status and its reasons. Records are never keyed by filing alone, and the report does not depend on document order (as in share-denominator RFC §3.1). This is diagnostic bookkeeping, not a schema.
+
+**Candidate result (proposed, strict):**
+
+| Condition, checked in order | Result |
+|---|---|
+| Any binding, transformation or duplicate-value failure (B2 to B5) | `UNKNOWN` |
+| Any displayed occurrence `CONTRADICTED` | `CONTRADICTED`. A consistent occurrence never overrides a contradicted one (S10b) |
+| No displayed occurrence (all `HIDDEN`) | `UNKNOWN` (`NOT_DISPLAYED`, S9) |
+| Every displayed occurrence `CONSISTENT` | `VERIFIED`. Hidden occurrences are recorded; they carry no presentation, and their values are already bound by B5 |
+| Otherwise (any `AMBIGUOUS`, `NOT_DECLARED` or unsupported occurrence) | `UNKNOWN`, naming each occurrence and reason (S11) |
+
+**Particular cases:**
+- **Missing presentation evidence.** No inline document → `UNKNOWN`. A hidden-only fact → `UNKNOWN`. No applicable declaration → `UNKNOWN`. None of these is treated as evidence of scale 0, except V-EX and V-PROSE where approved.
+- **Ambiguous or contradictory presentation evidence.** Conflicting declarations, unresolved nouns and unrecognized wording → `UNKNOWN`. A contradiction between the selected declaration and the tag → `CONTRADICTED`.
+- **Repeated facts.** Each occurrence is evaluated in its own display context. Equal values are one evidence family. Unequal values are `DUPLICATE_VALUE_CONFLICT` and stay visible to IS-13Cc.
+- **Differing precision.** Recorded and not resolved (S18). It never changes the result.
+- **Multiple presentations at different scales** (for example a balance-sheet stub in full and a note table in thousands) are not a defect. Each is checked against its own declarations, and both must be consistent.
+- **Multiple candidates in K(E, T)** (for example a 10-K and a later 10-Q comparative). Each candidate is checked against its own filing's inline document. IS-13Cd is `PASS` only if every bound candidate is `VERIFIED`; `FAIL` (if SD-6 is approved as recommended) if any is `CONTRADICTED`; otherwise `UNKNOWN`. A candidate whose inline document is unavailable keeps IS-13Cd `UNKNOWN`. It is never dropped to let the others pass.
+
+## 6. Separation from other conditions; what is never done
+
+**Not part of this check, and unchanged:**
+- split-basis compatibility and the presentation basis date b (IS-13Ce);
+- events in (E, d], the absence-of-event standard and NC-2's `EMPTY_WINDOW` (IS-13Cf, QD-6);
+- agreement among candidates (IS-13Cc);
+- entity binding to the issuer and the priced security (IS-13Ca);
+- class (IS-12C), instruments outstanding at E (IS-11) and dilution;
+- the bridge (IS-9, IS-10, C5, C6) and economic suitability.
+
+A `VERIFIED` result waives none of them.
+
+**Never done, under any outcome:**
+- no rescaling of the valuation denominator, and no "corrected" value from a contradicted tag (P-4);
+- no fallback to another fact, concept, date, filing, dimensional member, cover-page count or the weighted-average proxy;
+- no tolerance: comparisons are exact;
+- no magnitude bound or plausibility judgement (`SV-B`);
+- no inference of scale from `decimals`, from other quantities, or from what would make numbers agree;
+- no inference of the issuer's intent, or of the cause of any contradiction.
+
+## 7. Outcomes and their mapping to the approved contract
+
+| Check result | IS-13Cd | Comparison (AC-9) | Needs a further owner decision? |
+|---|---|---|---|
+| `VERIFIED` for every bound candidate | `PASS` | IS-13Cd satisfied. O-1 still needs every other condition | Yes: approval of these rules as "the approved method" (SD-1 to SD-5, SD-7, SD-8) |
+| `CONTRADICTED` for any bound candidate | **`FAIL`, proposed:** the IS-13Cd row's "a scale contradiction is established" | O-2, accounting category, reason `SCALE_CONTRADICTION_ESTABLISHED`, with every declaration kept | **Yes (SD-6).** The alternative is `UNKNOWN`, by analogy with IS-13Cb, where defective evidence "is not an established wrong count". `FAIL` here asserts only that the filer's own declarations contradict the tag, not which magnitude is right |
+| Ambiguous, not declared, not displayed, unsupported format, binding or transformation failure, inline document unavailable | `UNKNOWN`, naming each reason | O-2, accounting category | Only confirmation that "its inputs are absent" covers inputs that exist but do not establish a scale |
+
+**The mapping changes nothing else.** It introduces no new status, outcome or reason category. NC-E, R-6, the identifiability pass-through and the separation of the three outputs are unchanged.
+
+## 8. Point in time
+
+- The inline document is part of the candidate's own filing, so its public availability is that filing's conservative bound. Under `RESEARCH_AS_OF(T)` (IS-15), it is visible exactly when the candidate is.
+- A later amendment's presentation is a separate filing. It is evaluated only as its own candidate, and never re-scores an earlier one.
+- A later cutoff is a separate, append-only evaluation. No replay-mode comparison is proposed.
+
+## 9. Evidence used, and how it is labelled
+
+**Accepted source observations (owner disposition of 2026-10-23; narrow documentation only):**
+- **D-1 (MCD):** the 2025 weighted averages are displayed under a "millions" header while their tags carry unscaled values (713.4 and 716.4 shares), and the increment tag has `scale="6"`.
+- **D-3 (WMT):** the single dimensional fact `f-367`, 7,969 million shares at 2026-01-31, in the "Common Stock / Shares" balance cell.
+
+Both carry their limits: no inference of intent, no value corrected, whole-component semantics qualified. D-5 (the JNJ increment rows) and PILOT-POST-1 (the JNJ antidilutive rows) are **not used**.
+
+**This RFC's own readings (unapproved interpretations).** The worked examples in Appendix A are outputs of the proposed rules on local markup, read by the drafting session, unblinded. They are not accepted observations, adjudications or canonical claims. None of the facts is a P-1 candidate: no local inline document contains a non-dimensional `CommonStockSharesOutstanding` at E. The outputs classify none of the 153 pending Stage 1 items or PILOT-POST-1, and infer no cause.
+
+**Summary of the worked examples** (full output in Appendix A):
+
+| Filing, fact | What the rules produce, and why |
+|---|---|
+| MCD `CommonStockSharesIssued` `f-228` | `VERIFIED`. The stub text "issued – 1,660.6 million shares" (IN, 6) and the table heading "In millions, except per share data" (TABLE, 6) agree with `scale="6"` |
+| MCD `WeightedAverageNumberOfDilutedSharesOutstanding` `f-113` (D-1's fact) | `CONTRADICTED`. The table heading declares millions under V-PS, and the tag's `scale` is 0. This restates D-1's accepted description in the rule's terms. It does not say why, or which magnitude is right |
+| WMT `CommonStockSharesOutstanding` `f-367` (D-3's fact) | The occurrence is `AMBIGUOUS`: "(Amounts in millions)" has an unresolved noun. The fact is dimensional, so as a candidate it is refused before IS-13Cd (P-2) |
+| JNJ `CommonStockSharesIssued` `f-145` | `VERIFIED`. The balance-sheet stub shows the full count under the caption "(Dollars in Millions Except Share and Per Share Amounts)" (V-EX gives 0), and a prose duplicate `f-1844` is literal (V-PROSE). Both match `scale="0"` |
+| JNJ `TreasuryStockCommonShares` `f-152` | `UNKNOWN`. The balance-sheet occurrence is consistent (V-EX), but its duplicate `f-1841` in the treasury-stock note sits under "(Amounts in Millions Except Treasury Stock Shares in Thousands)", whose qualified noun is ambiguous. Strict aggregation blocks |
+
+**Local evidence limitation.** Eight issuers' study instances carry an entity-level, non-dimensional count at their fiscal year end: AAPL, AMGN, HD, HON, JPM, SMG, TRV and UNH. No inline document for any of them is in the local evidence, so `SV-A` cannot run on any of them. Their IS-13Cd would be `UNKNOWN` (`INLINE_PRESENTATION_UNAVAILABLE`). Nothing was fetched to fill the gap.
+
+**Hash verification.** Before use, the diagnostic verifies each inline document against the pilot's `collection_manifest.json`, and each instance against the Stage 1 `retrieval_manifest.json`. All six verify.
+
+## 10. Alternatives considered
+
+| Alternative | Why it is not proposed |
+|---|---|
+| `SV-B`, a magnitude bound | Rejected by the owner (QD-5) |
+| Inferring scale from `decimals` | Precision is not scale (D-1 shows them diverging); QD-4 governs precision |
+| Use the label or presentation linkbases to resolve qualified nouns or "amounts" | Possible coverage gain, but it adds label semantics, and those files were collected for only three filings. It would need its own decision |
+| Accept the first matching heading, or the one consistent with the tag | That chooses the interpretation that makes the numbers agree (§4) |
+| Treat "no declaration" as scale 0 in tables | It would pass a cell under a missing or overlooked heading. Only V-EX and V-PROSE read 0, and each needs approval |
+| Lenient aggregation (one consistent occurrence suffices) | Contrary to the approved per-candidate practice, in which other valid evidence does not override a defect (IS-13Cb) |
+| Correct a contradicted tag to the presented scale | Rescaling is not admissible (P-4) |
+
+## 11. Limitations and failure modes
+
+- **Declarations, not truth.** A consistently mis-stated filing passes (§1).
+- **Coverage.** The coverage cost was not measured. P0, strict aggregation and the closed vocabulary will refuse many real presentations. In the local sample, two of five occurrence sets are blocked by wording ("amounts", a qualified noun).
+- **Structural parsing.** Zones and scopes rest on table, row, cell and block markup. Layout produced without table markup, multi-document inline sets, and column-specific headers are handled only conservatively: every TABLE-scope declaration counts, whatever its column.
+- **The caption region's boundary** (previous table or page break) is a proposed convention. Prose in that region containing a scale token in a parenthesized segment, or an unparsable short unit, causes `UNKNOWN`. A scale statement made only in long, unparenthesized prose outside the region is not seen.
+- **The vocabulary** covers wording observed in three filings and the obvious variants. Anything else is `UNKNOWN`.
+- **The diagnostic is a sketch.** It does not exhaustively implement this text (for example, inline document sets or footnote markers), and it is not production code.
+
+## 12. Smallest owner decisions
+
+| # | Decision | Recommendation |
+|---|---|---|
+| **SD-1** | The claim C-SV (§1), binding B1 to B7 (§3), the inline document of the candidate's own filing as the only presentation evidence, and per-occurrence evaluation | Approve |
+| **SD-2** | The closed vocabulary of §4.3, including V-PS, with unlisted wording `UNKNOWN` | Approve |
+| **SD-3** | V-EX: an exception naming share counts, with no assignment of its own, reads them at scale 0 | Approve, or reject (such counts become `NOT_DECLARED`) |
+| **SD-4** | V-PROSE: a prose numeral without a scale word reads at scale 0 | Approve, or reject (prose occurrences become `NOT_DECLARED`) |
+| **SD-5** | Precedence: P0 (no precedence) or P1 (IN, then ROW, then TABLE) | P0 |
+| **SD-6** | Mapping of `CONTRADICTED`: IS-13Cd `FAIL` or `UNKNOWN` | `FAIL`, with reason `SCALE_CONTRADICTION_ESTABLISHED` and no claim about the correct magnitude |
+| **SD-7** | Strict aggregation (§5): every displayed occurrence and every bound candidate must be consistent; hidden occurrences do not block | Approve |
+| **SD-8** | The caption-region boundary (§4.2) and the closed list of transformation formats (B5) | Approve |
+
+**Approving any of these would not authorize** data acquisition, inline-document collection, production records, schemas, implementation, activation or any edit to an authority document. Each needs its own authorization.
+
+## 13. What would remain unmet even if this proposal were approved
+
+**IS-13Cd itself:**
+- **Evidence:** P-1 acquisition carrying `decimals` and the context entity, plus the inline document of every candidate's filing. Neither is authorized; locally, no inline document exists for any of the eight issuers with a count at E.
+- **Schema (D17):** a record for the per-occurrence evaluation.
+- **Implementation:** a separately authorized slice.
+
+**The rest of IS-13C and the comparison** (unchanged; ENGINE_SPEC §25.1):
+- the P-8 records for entity and security mapping (IS-13Ca), class (IS-12C), instruments at E (IS-11), cash eligibility (IS-10), the presentation basis b, and split and event evidence;
+- QD-6, wherever a non-empty interval needs it (IS-13Ce when b ≠ E);
+- the flow conditions IS-1 to IS-8 and IS-16;
+- an R-6 branch, with R-1 stated;
+- an admissible unadjusted closing price on E;
+- the comparison schema, implementation and activation.
+
+**Open points this RFC does not touch:** QD-7, and the five unresolved points of `IMPLEMENTATION_PLAN.md` §10.15, including the O-2 reason category for the NC-E refusals.
+
+No real comparison would pass, and every gate would stay as it is.
+
+## Appendix A: Diagnostic
+
+**Script:** [`diagnostics/qd5_scale_extraction/scale_check.py`](../diagnostics/qd5_scale_extraction/scale_check.py), standard library only. Run it from the repository root:
+
+```text
+python3 -I diagnostics/qd5_scale_extraction/scale_check.py
+```
+
+**Inputs:**
+- **Part S:** synthetic documents only.
+- **Part W:** the three local inline 10-Ks under `data/q2_share_count_study/stage2_raw/` and their Stage 1 instances under `data/q2_share_count_study/raw/` (git-ignored; hashes checked against the committed manifests), plus the committed `corrected/facts.csv`. Without the local files, Part W reports the limitation and does not evaluate.
+
+**How to read it:**
+- Part S's expected outcomes are **proposed**; the script asserts them. Passing shows only that the sketch does what this text says. It does not validate the methodology.
+- Part W's outputs are rule outputs on markup, labelled "not an IS-13Cd status" because none of the facts is a P-1 candidate.
+
+The recorded output is in [`output.txt`](../diagnostics/qd5_scale_extraction/output.txt), reproduced here:
+
+```text
+Part S. Synthetic counterexamples (expected outcomes are PROPOSED; passing validates nothing)
+  S1 data cell; '(In millions, except per share data)'; scale 6                  VERIFIED     IS-13Cd PASS
+  S2 same heading; tag carries the displayed number unscaled (scale absent)      CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S3 '(Amounts in millions)': the noun 'amounts' is not resolved                 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S4 '(Dollars in millions)' only: no declaration covers share counts            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S5 '(Dollars in millions, except share data)'; full count; scale 0 (V-EX)      VERIFIED     IS-13Cd PASS
+  S5b the same with V-EX not approved                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S6 table '(In millions)' and row stub '(in thousands)'; scale 3; P0            UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S6b the same under P1 (row governs)                                            VERIFIED     IS-13Cd PASS
+  S7 stub text '1,234.5 million shares' under 'In millions'; scale 6             VERIFIED     IS-13Cd PASS
+  S7b stub text '1.2345 billion shares' under 'In millions'; scale 9; P0         UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [6, 9]']
+  S7c the same under P1 (in-text word governs)                                   VERIFIED     IS-13Cd PASS
+  S8 prose '1,234,500,000 shares'; scale 0 (V-PROSE)                             VERIFIED     IS-13Cd PASS
+  S8b prose, no scale word, but scale 6                                          CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+  S8c prose with V-PROSE not approved                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S9 the only occurrence is hidden (ix:hidden)                                   UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED []
+  S10 two occurrences: one consistent, one contradicted                          UNKNOWN      IS-13Cd UNKNOWN
+      DUPLICATE_VALUE_CONFLICT f2: inline 1234.5 vs candidate 1234500000
+      f2: CONTRADICTED []
+  S10b two occurrences, equal values: one consistent, one contradicted           CONTRADICTED IS-13Cd FAIL
+      f2: CONTRADICTED []
+  S11 two occurrences: one consistent, one under an ambiguous heading            UNKNOWN      IS-13Cd UNKNOWN
+      f2: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S12 unsupported transformation format                                          UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT (ixt-sec:numwordsen)']
+  S13 candidate value differs from the inline transformation                     UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 1234500000 vs candidate 1234.5
+  S14 the candidate's id is bound to a dimensional inline context                UNKNOWN      IS-13Cd UNKNOWN
+      BINDING_MISMATCH f1: inline context is dimensional
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S15 unrecognized heading '(000s omitted)'                                      UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRECOGNIZED_DECLARATION']
+  S16 caption before the table: '(Dollars in millions except share amounts)'; scale 0 VERIFIED     IS-13Cd PASS
+  S17 a heading before a page break does not reach the next page's table         UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S18 precision differs across consistent occurrences; decimals never decides    VERIFIED     IS-13Cd PASS
+      note: DIFFERING_PRECISION_DECLARATIONS ['-5', 'INF']
+  S19 qualified noun '(Shares of treasury stock in thousands)'                   UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+  S20 two table headings, one agreeing with the tag: never picked                UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S21 candidate set: VERIFIED + UNKNOWN -> UNKNOWN; VERIFIED + CONTRADICTED -> FAIL (or UNKNOWN, SD-6)
+  grammar: five local heading strings parse as RFC §4.3 states
+  27 synthetic cases and the set-level checks hold
+
+Part W. Worked examples on local, hash-verified Q2 study files (rule outputs on markup; no cause inferred;
+        no review item classified; none of these facts is a P-1 candidate)
+  MCD CommonStockSharesIssued f-228 (issued, not outstanding (concept))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+          f-228: zone TABLE_TEXT; displayed '1,660.6'; scale 6; decimals -5; declared 6; CONSISTENT []
+              declaration ('IN', 'APPLIES', 6, 'million')
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 (a weighted average over a period (D-1's accepted observation))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      P0: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+          f-113: zone DATA_CELL; displayed '716.4'; scale 0; decimals 1; declared 6; CONTRADICTED []
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      P1: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+  WMT CommonStockSharesOutstanding f-367 (dimensional (P-2; D-3's accepted observation))
+      inline wmt-20260131.htm: verified; instance 07c72faa90cf8515_wmt-20260131_htm.xml: verified
+      candidate path: refused before Cd (dimensional context; P-2 excluded)
+      occurrence f-367: value 7969000000 = instance 7969000000: True; zone DATA_CELL; scale 6; decimals -6; AMBIGUOUS ['UNRESOLVED_NOUN']
+          declaration ('TABLE', 'AMBIGUOUS', 'UNRESOLVED_NOUN', 'amounts in millions')
+  JNJ CommonStockSharesIssued f-145 (issued, not outstanding (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+          f-145: zone TABLE_TEXT; displayed '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1844: zone PROSE; displayed '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+      P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+  JNJ TreasuryStockCommonShares f-152 (treasury shares (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+          f-152: zone TABLE_TEXT; displayed '711,904,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1841: zone DATA_CELL; displayed '711,904'; scale 3; decimals -3; declared None; AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+              declaration ('TABLE', 'AMBIGUOUS', 'QUALIFIED_SHARE_NOUN', 'amounts in millions except treasury stock shares in thousands')
+      P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+
+  Instances only: entity-level, non-dimensional us-gaap:CommonStockSharesOutstanding in an original 10-K
+    AAPL  0000320193-25-000079  instant 2025-09-27  decimals  -3  value  14773260000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    AMGN  0000318154-26-000010  instant 2025-12-31  decimals  -5  value    538800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HD    0001628280-26-019436  instant 2026-02-01  decimals  -6  value    996000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HON   0000773840-26-000013  instant 2025-12-31  decimals  -5  value    635300000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    JPM   0001628280-26-008131  instant 2025-12-31  decimals  -5  value   2696200000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    SMG   0000825542-25-000022  instant 2025-09-30  decimals  -5  value     57800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    TRV   0000086312-26-000065  instant 2025-12-31  decimals  -5  value    217500000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    UNH   0000731766-26-000062  instant 2025-12-31  decimals  -6  value    906000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+  8 issuers: SV-A cannot run on any of them from local evidence; nothing was fetched
+
+all proposed checks hold (illustrative only; they do not validate the methodology)
+```
+
+## Appendix B: §65 Method Change RFC fields
+
+| Field | Where |
+|---|---|
+| Problem | §1 |
+| Evidence | §9; Appendix A (synthetic cases, and rule outputs on hash-verified local markup) |
+| Proposed change | §3 to §7 |
+| Alternative explanations | §10 |
+| Historical cases affected | None. No comparison exists, and no record is rewritten |
+| Expected benefit | A deterministic way to move IS-13Cd from `UNKNOWN` for counts whose presentation is unambiguous. Not measured |
+| Potential failure mode | §11 |
+| Simple baseline comparison | The current state: IS-13Cd `UNKNOWN` for every count |
+| Validation results | Appendix A's assertions hold. They are illustrative, not validation |
+| Hidden-test result | Not run. No VALIDATION or reserve evidence was read |
+| Decision | Pending (§12) |
