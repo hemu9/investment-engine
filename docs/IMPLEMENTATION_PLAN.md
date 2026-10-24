@@ -980,7 +980,21 @@ The standalone reverse DCF, U6 and P2's per-share return are unchanged.
 - **Links and anchors:** checked, including the new §25.1 anchor.
 - **Not run:** production tests and research runs, because only documentation changed.
 
-**Prerequisites:** unchanged and all unmet (§25.1). No real comparison passes.
+**Merge record (2026-10-24 UTC, owner-authorized).** The owner authorized accepting the documentation only. That resolves none of the five unresolved points above.
+- **Merge:** PR #47 head `97411b94a276031a009a064eaf39f01e59e9bab3` was merged into `master` as `a4096097f53749191439d8895d89348028b184db` at 2026-10-24T03:09:44Z, with a merge commit pinned to the head.
+- **Parents:** `0fb54046e1d0d83af626d3ad9da87534457fe326` and `97411b9`.
+- **Tree:** `b8d9c6a0b53bb8ea3db003063e07b5fb4229de2b`, identical to the prospective merge tree checked before merging.
+- **Checked before merging:**
+  - both pins against the live repository;
+  - a clean working tree;
+  - the scope: the six authorized documentation files, 142 insertions and no deletions (the PR description's earlier "148" was a reporting error, corrected there);
+  - a conflict-free prospective merge;
+  - GitHub reporting MERGEABLE / CLEAN, with no checks reported.
+- **Branch protection:** the settings are unknown. The API returned HTTP 403 for this private repository's plan.
+- **Preserved:** the branch `docs/comparison-contract-reconciliation` and its one commit `97411b9`.
+- **Checks, attributed:** those listed above were run at `97411b9` before the merge by the implementing session. They were not rerun for the merge, because the merged tree equals the checked tree. No production tests or diagnostics were run.
+
+**Prerequisites:** unchanged and all unmet (§25.1). No real comparison passes, and this documentation merge establishes none.
 
 **Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed. Q2 remains unresolved for standalone valuation and P2's per-share return.
 
