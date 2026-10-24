@@ -1,0 +1,42 @@
+Part 1. Visibility before precedence: Revision 4 (pinned) against Revision 5
+  S41 owner's case: heading 'In thousands' with opacity:0; visible IN 'million'; P0  P0  R4 UNKNOWN   R5 UNKNOWN   ['AMBIGUOUS']
+  S41b the same under P1: undetermined evidence blocks before precedence             P1  R4 VERIFIED  R5 UNKNOWN   ['AMBIGUOUS']
+  S41c reversed: visible heading 'In millions', IN word with opacity:0; P0           P0  R4 UNKNOWN   R5 UNKNOWN   ['AMBIGUOUS']
+  S41d the reversed case under P1                                                    P1  R4 UNKNOWN   R5 UNKNOWN   ['AMBIGUOUS']
+  S41e undetermined ROW cell '(in thousands)', visible IN 'million'; P1              P1  R4 VERIFIED  R5 UNKNOWN   ['AMBIGUOUS']
+  S42 control: visible heading 'In thousands' + visible IN 'million'; P0 (conflict)  P0  R4 UNKNOWN   R5 UNKNOWN   ['AMBIGUOUS']
+  S42b the visible control under P1 (IN governs among eligible evidence)             P1  R4 VERIFIED  R5 VERIFIED  ['CONSISTENT']
+  S42c control: known-hidden heading (display:none) + visible IN 'million'; P0       P0  R4 VERIFIED  R5 VERIFIED  ['CONSISTENT']
+  S42d the known-hidden control under P1                                             P1  R4 VERIFIED  R5 VERIFIED  ['CONSISTENT']
+
+Part 2. Every Revision 4 synthetic case under Revision 5
+  S36d the same with the span's visibility undetermined: no fall-through to V-PROSE: UNKNOWN -> UNKNOWN
+      occurrence f1: ('f1', 'PROSE', 'AMBIGUOUS', None, ('VISIBILITY_UNDETERMINED',), (('BLOCK', 'AMBIGUOUS', 'VISIBILITY_UNDETERMINED', '(in millions) [UNSUPPORTED_STYLE opacity]'),), 0, '-5', '100')
+        ->   ('f1', 'PROSE', 'AMBIGUOUS', None, ('VISIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)',), (('BLOCK', 'AMBIGUOUS', 'VISIBILITY_UNDETERMINED', '(in millions) [UNSUPPORTED_STYLE opacity]'),), 0, '-5', '100')
+  97 Revision 4 cases compared; 0 result changes; 1 with any change in result or record
+
+Part 3. Hash-verified local worked examples (not P-1 candidates): Revision 4 against Revision 5
+  MCD CommonStockSharesIssued f-228 [strict] P0: UNKNOWN -> UNKNOWN
+  MCD CommonStockSharesIssued f-228 [strict] P1: UNKNOWN -> UNKNOWN
+  MCD CommonStockSharesIssued f-228 [A-SCRIPT assumption] P0: VERIFIED -> VERIFIED
+  MCD CommonStockSharesIssued f-228 [A-SCRIPT assumption] P1: VERIFIED -> VERIFIED
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [strict] P0: UNKNOWN -> UNKNOWN
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [strict] P1: UNKNOWN -> UNKNOWN
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [A-SCRIPT assumption] P0: CONTRADICTED -> CONTRADICTED
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [A-SCRIPT assumption] P1: CONTRADICTED -> CONTRADICTED
+  WMT CommonStockSharesOutstanding f-367 (occurrence only) [strict]: VISIBILITY_UNDETERMINED -> VISIBILITY_UNDETERMINED
+  WMT CommonStockSharesOutstanding f-367 (occurrence only) [A-SCRIPT assumption]: AMBIGUOUS -> AMBIGUOUS
+  JNJ CommonStockSharesIssued f-145 [strict] P0: UNKNOWN -> UNKNOWN
+  JNJ CommonStockSharesIssued f-145 [strict] P1: UNKNOWN -> UNKNOWN
+  JNJ CommonStockSharesIssued f-145 [A-SCRIPT assumption] P0: VERIFIED -> VERIFIED
+  JNJ CommonStockSharesIssued f-145 [A-SCRIPT assumption] P1: VERIFIED -> VERIFIED
+  JNJ TreasuryStockCommonShares f-152 [strict] P0: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [strict] P1: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [A-SCRIPT assumption] P0: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [A-SCRIPT assumption] P1: UNKNOWN -> UNKNOWN
+  18 comparisons; 0 with any change in result or record
+  A-SCRIPT is an unapproved modelling assumption. Its size precondition is consistent with delivery insertion;
+  it does not establish insertion, origin, harmlessness, historical availability, or that the remaining
+  bytes equal the filed document. Under it, the artifact analyzed is the collected document as hashed.
+
+No eligible real P-1 candidate exists in the local evidence; none has been tested.

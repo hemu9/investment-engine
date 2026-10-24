@@ -1,7 +1,7 @@
 # METHOD CHANGE RFC — QD-5 Scale Extraction: Presentation-Consistency Rules for the Comparison Share Count
 
-**Status: PROPOSED — UNAPPROVED.** Revision 4, 2026-10-24 UTC. A design proposal only. No SD decision is approved.
-- **Revision history:** Revision 1 (`57d44be`, draft PR #49) is preserved in git. Its diagnostic `scale_check.py` and recorded `output.txt` are kept unchanged as historical artifacts. Revision 2 (`6d6b91d`) repairs four gaps the owner reproduced against Revision 1; they are listed in §0.1, and its evidence is in Appendix A.2 and A.3. Revision 3 repairs two further gaps the owner reproduced against Revision 2, listed in §0.2, with its evidence appended in Appendix A.4 and A.5. Revision 4 applies the visibility boundary to all presentation evidence, after four cases the owner reproduced against Revision 3 (`4efb37d`). They are listed in §0.3, with the evidence appended in Appendix A.6 and A.7. The scripts and outputs of Revisions 1 to 3 are kept unchanged, and their repairs are preserved.
+**Status: PROPOSED — UNAPPROVED.** Revision 5, 2026-10-24 UTC. A design proposal only. No SD decision is approved.
+- **Revision history:** Revision 1 (`57d44be`, draft PR #49) is preserved in git. Its diagnostic `scale_check.py` and recorded `output.txt` are kept unchanged as historical artifacts. Revision 2 (`6d6b91d`) repairs four gaps the owner reproduced against Revision 1; they are listed in §0.1, and its evidence is in Appendix A.2 and A.3. Revision 3 repairs two further gaps the owner reproduced against Revision 2, listed in §0.2, with its evidence appended in Appendix A.4 and A.5. Revision 4 applies the visibility boundary to all presentation evidence, after four cases the owner reproduced against Revision 3 (`4efb37d`). They are listed in §0.3, with the evidence appended in Appendix A.6 and A.7. Revision 5 makes two bounded corrections to Revision 4 (`2bc4daa`), listed in §0.4, with the evidence appended in Appendix A.8 and A.9. The scripts and outputs of Revisions 1 to 4 are kept unchanged as history, and their repairs are preserved.
 - **Authorized:** design and local diagnostic work. Not implementation, adoption, data acquisition, schemas, production records, authority-document amendments or gate changes.
 - **What it changes:** nothing. No authority document, code, schema, stored record or frozen research artifact is edited. Every rule below is a proposal; the approved text it names stays in force until a separate owner decision.
 - **Base:** `master` at `10fb2eaa6389bc3ea4275262c9d9d0bac1c22512`, verified live before work began. Since the valuation-time decision's merge (`e84dd1b`), `master` has changed only by documentation: the merge record for it (PR #46), the comparison-contract reconciliation (PR #47) and that reconciliation's merge record (PR #48). Neither changes QD-5, which is incorporated unchanged in [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc).
@@ -67,7 +67,7 @@ The owner reproduced four cases against Revision 3. This session reproduced them
 
 Only `VISIBLE` text is presentation evidence. Known-hidden text neither supports nor contradicts a visible occurrence. `UNDETERMINED` text blocks `VERIFIED`, including any fall-through to V-PROSE. Revision 3's `VISIBILITY_UNDETERMINED` rule, which applied only to class attributes, is superseded.
 
-**A consequence for the local evidence.** Each of the three local inline filings ends with one `<script>` element. Under the strict contract, every local occurrence is therefore `UNDETERMINED` (`SCRIPT_PRESENT`), and every worked example becomes `UNKNOWN`. The committed collection manifest records each collected file as exactly 117 bytes larger than the filing index's document size, and the script element is exactly those 117 bytes, immediately before `</body>`. This is byte evidence that the script was added in delivery, not a rendering analysis. Setting such a script aside is an **unapproved option, A-SCRIPT (SD-10)**. Under it, every inline style on the local evidence chains is within the supported subset, and every worked example gives Revision 3's result.
+**A consequence for the local evidence.** Each of the three local inline filings ends with one `<script>` element. Under the strict contract, every local occurrence is therefore `UNDETERMINED` (`SCRIPT_PRESENT`), and every worked example becomes `UNKNOWN`. The committed collection manifest records each collected file as exactly 117 bytes larger than the filing index's document size, and the script element is exactly those 117 bytes, immediately before `</body>`. These facts are consistent with delivery insertion. *(Corrected in Revision 5, §0.4: Revision 4 called them "byte evidence that the script was added in delivery". They do not establish that insertion occurred, or that the remaining bytes equal the filed document.)* Setting such a script aside is an **unapproved modelling assumption, A-SCRIPT (SD-10)**. Under it, every inline style on the local evidence chains is within the supported subset, and every worked example gives Revision 3's result.
 
 **What Revision 4 does not change:** the repairs of Revisions 2 and 3, the claim's other parts, the vocabulary, P0 and P1, V-EX, V-PROSE, the mapping, and every SD decision. All remain proposals.
 
@@ -75,6 +75,32 @@ Only `VISIBLE` text is presentation evidence. Known-hidden text neither supports
 - **Revision 3 synthetic cases:** none of the 73 changes result. Nine records change. Hidden facts now carry an explicit reason (`FACT_HIDDEN`) and no displayed text, and S30h's reason is now `STYLESHEET_PRESENT`.
 - **Worked examples, strict default:** 7 of 9 comparisons change. MCD `f-228`, MCD `f-113` and JNJ `f-145`, under P0 and P1, and the WMT occurrence change to `UNKNOWN` (`VISIBILITY_UNDETERMINED`, `SCRIPT_PRESENT`). JNJ `f-152` stays `UNKNOWN`.
 - **Worked examples, A-SCRIPT:** none of the 9 changes (Appendix A.7).
+
+### 0.4 Revision 5 corrections
+
+| # | Revision 4 | Revision 5 |
+|---|---|---|
+| R5-1 | **P1 bypassed the visibility safeguard.** The owner's case at `2bc4daa`: a table heading "In thousands" styled `opacity:0`, a visible row "Issued [fact 100, scale 6] million shares", candidate 100000000. P0 gave `UNKNOWN`. P1 gave `VERIFIED`, although the recorded declarations included `VISIBILITY_UNDETERMINED`, because P1 chose the IN declaration and ignored the TABLE scope. This contradicted §4.1 | **Visibility eligibility is applied before precedence.** Undetermined evidence in any scope blocks under P0 and P1 alike (`VISIBILITY_UNDETERMINED`). P1 then resolves scope precedence only among eligible, visible declarations. Tested under P0 and P1, with the declarations reversed, in a ROW cell, and with visible and known-hidden controls (S41 to S42d). Reproduced against the pinned Revision 4 file (hash checked) before repair (Appendix A.9, Part 1) |
+| R5-2 | **The script-provenance inference overreached.** Revision 4 described a 117-byte script, a 117-byte excess over the filing index's document size, and its placement before `</body>` as "byte evidence that the script was added in delivery", and wrote that the byte evidence "holds" | **Corrected throughout** (§0.3, §4.1, §9, §11, SD-10, A.6 and A.7, the diagnostic and the PR description). These facts are *consistent with* delivery insertion. Without an independently verified original or equivalent provenance evidence, they do not establish that insertion occurred, or that the remaining bytes equal the filed document. Revision 4's outputs keep the old wording as history |
+
+**A-SCRIPT, restated (SD-10; still unapproved).** It is an explicit modelling assumption, not a provenance finding:
+- **The artifact analyzed:** the collected document exactly as hashed in the pilot's collection manifest, with one script element assumed to have no effect on presentation. Nothing is stripped. It is not the filed document, and results under it describe only that collected artifact under that assumption.
+- **The precondition**, a necessary condition for applying the assumption and never evidence for it: exactly one script element, immediately before `</body>`, whose byte length equals the collected file's excess over the filing index's document size.
+- **What the precondition does not establish:** the script's origin or harmlessness; that the remaining bytes equal the filed document; historical public availability; or any permission to ignore executable content generally.
+
+**What Revision 5 does not change:**
+- the strict default, under which all three local filings are `UNDETERMINED` (`SCRIPT_PRESENT`) and every worked example is `UNKNOWN`;
+- the styling subset, which is not expanded;
+- the accepted source observations;
+- every other rule and every SD decision, all of which remain proposals.
+
+No script is stripped and coverage is not repaired.
+
+**Changed results:**
+- **The new cases (S41 to S42d):** Revision 4 gave `VERIFIED` for S41b and S41e under P1; Revision 5 gives `UNKNOWN`.
+- **Revision 4 synthetic cases:** none of the 97 changes result. One record changes: S36d's reason now says the undetermined evidence blocked before precedence.
+- **Hash-verified worked examples:** none of the 18 comparisons (strict and A-SCRIPT, P0 and P1) changes, in result or record (Appendix A.9).
+- **Real candidates:** no eligible real candidate has been tested.
 
 ## 1. The question, and the exact claim
 
@@ -154,7 +180,7 @@ Only `VISIBLE` text is presentation evidence. Known-hidden text neither supports
 
 Each fragment has the visibility of its nearest element, under the rules below.
 
-**Document boundary.** A document containing a stylesheet (a `style` element, or a `link` with `rel="stylesheet"`), a `script` element, or any event-handler attribute (`on…`) is outside the supported subset. Every fragment in it is `UNDETERMINED`, whatever the selectors or code, because their effect on rendering is not evaluated. The one exception is the unapproved option A-SCRIPT (SD-10).
+**Document boundary.** A document containing a stylesheet (a `style` element, or a `link` with `rel="stylesheet"`), a `script` element, or any event-handler attribute (`on…`) is outside the supported subset. Every fragment in it is `UNDETERMINED`, whatever the selectors or code, because their effect on rendering is not evaluated. The one exception is the unapproved modelling assumption A-SCRIPT (SD-10). It disregards one script under a stated assumption, and never establishes that the script is harmless or absent from the filed document (R5-2).
 
 **Element rules**, from the root down. A fragment is `HIDDEN` if it, or any ancestor:
 - is `ix:hidden` (by namespace);
@@ -184,7 +210,7 @@ Neither is a rendering judgement. The subset is a proposal, chosen to admit the 
 - **Fact `HIDDEN`:** zone `HIDDEN`, `NOT_DISPLAYED`. Its value is still checked under B5, and it is never presentation evidence.
 - **Fact `UNDETERMINED`:** `VISIBILITY_UNDETERMINED`. It blocks `VERIFIED` and is never presentation evidence.
 - **Fact `VISIBLE`, but any numeral fragment `HIDDEN` or `UNDETERMINED`:** `NUMERAL_NOT_ESTABLISHED`. The transformation text and the displayed text are kept distinct, and a hidden fragment is never stripped to treat the remainder as the value.
-- **Evidence text.** Declarations, zones, IN words and unresolved scale wording are read from `VISIBLE` text only. Known-hidden scale wording is recorded as excluded (`EXCLUDED_HIDDEN`) and neither supports nor contradicts. Any non-blank `UNDETERMINED` text in an occurrence's scopes makes the occurrence ambiguous (`VISIBILITY_UNDETERMINED`). It is never skipped, and so never lets selection fall through to `NOT_DECLARED` or V-PROSE.
+- **Evidence text.** Declarations, zones, IN words and unresolved scale wording are read from `VISIBLE` text only. Known-hidden scale wording is recorded as excluded (`EXCLUDED_HIDDEN`) and neither supports nor contradicts. Any non-blank `UNDETERMINED` text in an occurrence's scopes makes the occurrence ambiguous (`VISIBILITY_UNDETERMINED`). It is never skipped, and so never lets selection fall through to `NOT_DECLARED` or V-PROSE. **This eligibility test runs before any precedence rule, under P0 and P1 alike (R5-1).**
 
 Each occurrence is placed in exactly one zone:
 
@@ -253,7 +279,7 @@ For each displayed occurrence:
 ### 4.5 Precedence between scopes: P0 (recommended) or P1
 
 - **P0, no precedence (recommended).** Steps 3 and 4 run over every applicable scope. A row stub "(in thousands)" under a table heading "(In millions)" is a conflict (synthetic S6), and so is an in-text "billion" under an "In millions" heading (S7b). This follows the approved practice that "a conflict is never resolved by recency, precision, document order or source rank" (share-denominator RFC §3.3). Its cost is coverage.
-- **P1, a fixed specificity order.** IN governs, then ROW (or, for prose, BLOCK), then TABLE. The first scope with an applicable declaration decides, and less specific scopes are recorded but not applied (S6b, S7c). The order is fixed in advance and never chosen per case. Two disagreeing declarations in the governing scope still conflict (S20). It relies on a drafting convention that no source read here establishes.
+- **P1, a fixed specificity order.** IN governs, then ROW (or, for prose, BLOCK), then TABLE. The first scope with an applicable declaration decides, and less specific scopes are recorded but not applied (S6b, S7c). The order is fixed in advance and never chosen per case. Two disagreeing declarations in the governing scope still conflict (S20). It relies on a drafting convention that no source read here establishes. **P1 resolves precedence only among eligible evidence (R5-1):** undetermined evidence in any scope, including a less specific one, blocks before the governing scope is chosen (S41b, S41e). Known-hidden evidence is excluded before precedence, so it can never govern (S42d).
 
 ### 4.6 Validation
 
@@ -340,7 +366,7 @@ Both carry their limits: no inference of intent, no value corrected, whole-compo
 
 **Revision 2 changes no worked example**, under P0 or P1, in result or in any recorded occurrence (Appendix A.3, Part 3).
 
-**Revision 4 changes them under the strict default.** Each local filing contains a script, so every worked example becomes `UNKNOWN` (`VISIBILITY_UNDETERMINED`, `SCRIPT_PRESENT`); the table above then describes their outcomes only under the unapproved option A-SCRIPT (SD-10), under which nothing changes (Appendix A.7, Part 3).
+**Revision 4 changes them under the strict default.** Each local filing contains a script, so every worked example becomes `UNKNOWN` (`VISIBILITY_UNDETERMINED`, `SCRIPT_PRESENT`); the table above then describes their outcomes only under the unapproved modelling assumption A-SCRIPT (SD-10), under which nothing changes (Appendix A.7, Part 3). Those results describe the collected artifact under that assumption, not the filed document (R5-2).
 
 **Local evidence limitation.** Eight issuers' study instances carry an entity-level, non-dimensional count at their fiscal year end: AAPL, AMGN, HD, HON, JPM, SMG, TRV and UNH. No inline document for any of them is in the local evidence, so `SV-A` cannot run on any of them. Their IS-13Cd would be `UNKNOWN` (`INLINE_PRESENTATION_UNAVAILABLE`). Nothing was fetched to fill the gap.
 
@@ -363,6 +389,7 @@ Both carry their limits: no inference of intent, no value corrected, whole-compo
 - **Declarations, not truth.** A consistently mis-stated filing passes (§1).
 - **Coverage.** The coverage cost was not measured. P0, strict aggregation and the closed vocabulary will refuse many real presentations. In the local sample, two of five occurrence sets are blocked by wording ("amounts", a qualified noun).
 - **Visibility (R4-1; supersedes Revision 3's statement).** Visibility is established only within the supported subset (§4.1); everything outside it is `UNKNOWN`. The subset's two assumptions (a positive font size is legible; a colour that differs as written from the background is visible) are stated, not verified. No rendering is performed. Under the strict boundary, all three local filings are outside the subset because each contains a script, so no local example can verify without the unapproved A-SCRIPT option. Its coverage cost on real filings was not measured beyond these three.
+- **Script provenance is not established (R5-2).** No independently verified original of any local filing is available. A matching size difference is consistent with delivery insertion but proves neither insertion nor byte equality with the filed document. That is why A-SCRIPT is framed as an assumption and the strict default stands.
 - **The transformation boundary is narrow by design (R3-2).** One format and two lexical subsets are supported, as observed locally. Forms outside them are refused even where a registry might define them. This coverage cost was not measured on a P-1 population.
 - **Structural parsing.** Zones and scopes rest on table, row, cell and block markup. Layout produced without table markup, multi-document inline sets, and column-specific headers are handled only conservatively: every TABLE-scope declaration counts, whatever its column.
 - **The caption region's boundary** (previous table or page break) is a proposed convention. Prose in that region containing a scale token in a parenthesized segment, or an unparsable short unit, causes `UNKNOWN`. A scale statement made only in long, unparenthesized prose outside the region is not seen.
@@ -381,10 +408,10 @@ Both carry their limits: no inference of intent, no value corrected, whole-compo
 | **SD-4** | V-PROSE: a prose numeral without a scale word, and with nothing applicable or unresolved in its own block, reads at scale 0 | Approve, or reject (such prose occurrences become `NOT_DECLARED`) |
 | **SD-5** | Precedence: P0 (no precedence) or P1 (IN, then ROW or BLOCK, then TABLE) | P0 (Revision 1's recommendation, unchanged; the choice is the owner's) |
 | **SD-6** | Mapping of `CONTRADICTED`: IS-13Cd `FAIL` or `UNKNOWN` | `FAIL`, with reason `SCALE_CONTRADICTION_ESTABLISHED` and no claim about the correct magnitude |
-| **SD-7** | Strict aggregation (§5): every displayed occurrence and every bound candidate must be consistent. Hidden occurrences and known-hidden declarations are never presentation evidence and do not block on presentation, but a hidden occurrence's transformation is still checked, so a hidden value conflict or malformed attribute blocks (R3-1). Undetermined visibility, of the fact, a numeral fragment or any evidence text, always blocks (R4-1) | Approve |
+| **SD-7** | Strict aggregation (§5): every displayed occurrence and every bound candidate must be consistent. Hidden occurrences and known-hidden declarations are never presentation evidence and do not block on presentation, but a hidden occurrence's transformation is still checked, so a hidden value conflict or malformed attribute blocks (R3-1). Undetermined visibility, of the fact, a numeral fragment or any evidence text, always blocks, under P0 and P1 alike (R4-1, R5-1) | Approve |
 | **SD-8** | The caption-region boundary (§4.2), and the supported transformation boundary of B5: namespace-qualified format identity, the two lexical subsets refused before normalization, and the `sign` and `scale` forms (R3-2). Extending it needs the registry text or a further decision | Approve |
 | **SD-9** | The supported styling subset of §4.1 (R4-1): the document boundary, the element rules, the property allowlist and value constraints, and the two stated assumptions | Approve, or narrow it. A narrower subset makes more presentations `UNKNOWN`; nothing outside it can verify |
-| **SD-10** | **A-SCRIPT, an option:** set aside a script element shown by byte evidence to have been added in delivery: exactly one script, immediately before `</body>`, whose bytes equal the collected file's excess over the filing index's document size. Without it, the three local filings cannot verify | No recommendation; the owner's choice. Rejecting it keeps the strict boundary |
+| **SD-10** | **A-SCRIPT, a modelling assumption (option; corrected in R5-2):** analyze the collected document as hashed, with one script element assumed to have no effect on presentation. It applies only when its precondition holds: exactly one script, immediately before `</body>`, whose byte length equals the collected file's excess over the filing index's document size. The precondition is consistent with delivery insertion. It does not establish insertion, that the remaining bytes equal the filed document, the script's origin or harmlessness, or historical public availability, and it permits nothing beyond this one stated assumption. Results under it describe the collected artifact, not the filed document. Without it, the three local filings cannot verify | No recommendation; the owner's choice. Rejecting it keeps the strict boundary |
 
 **Approving any of these would not authorize** data acquisition, inline-document collection, production records, schemas, implementation, activation or any edit to an authority document. Each needs its own authorization.
 
@@ -1030,7 +1057,7 @@ No eligible real P-1 candidate exists in the local evidence; none has been teste
 - stylesheets, scripts and event handlers (S38 to S38e);
 - unsupported inline styling (S39b to S40).
 
-Its worked examples run under the strict default, and under A-SCRIPT where the byte evidence holds. Run it from the repository root:
+Its worked examples run under the strict default, and under A-SCRIPT where its size precondition is met. *(Wording corrected in Revision 5; the precondition is not provenance evidence.)* Run it from the repository root:
 
 ```text
 python3 -I diagnostics/qd5_scale_extraction/scale_check_r4.py
@@ -1403,6 +1430,368 @@ No eligible real P-1 candidate exists in the local evidence; none has been teste
 
 **Synthetic coverage versus real-data evidence.** Parts 1 and 2, and A.6's new cases, are synthetic. Part 3 uses real local markup, but none of the facts is a P-1 candidate. Under the strict default, no local example can verify. No eligible real candidate has been tested.
 
+**History note (R5-2).** A.6 and A.7 reproduce Revision 4's output verbatim. Its lines "A-SCRIPT evidence: …" and "its byte evidence shows a delivery-added script" overstate what the size match shows. They are preserved as history and superseded by §0.4 and A.8 to A.9.
+
+### A.8 Revision 5 diagnostic
+
+**Script:** [`diagnostics/qd5_scale_extraction/scale_check_r5.py`](../diagnostics/qd5_scale_extraction/scale_check_r5.py), standard library only. It is a copy of Revision 4 with two corrections:
+- **R5-1:** visibility eligibility is applied before precedence.
+- **R5-2:** the script-precondition commentary and output are corrected.
+
+Cases S1 to S40 are kept, and S41 to S42d are added. The styling subset is unchanged. Run it from the repository root:
+
+```text
+python3 -I diagnostics/qd5_scale_extraction/scale_check_r5.py
+```
+
+The expected outcomes of the new cases are **proposed**, and passing them does not validate the methodology. The recorded output is in [`output_r5.txt`](../diagnostics/qd5_scale_extraction/output_r5.txt):
+
+```text
+Part S. Synthetic counterexamples (expected outcomes are PROPOSED; passing validates nothing)
+  S1 data cell; '(In millions, except per share data)'; scale 6                  VERIFIED     IS-13Cd PASS
+  S2 same heading; tag carries the displayed number unscaled (scale absent)      CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S3 '(Amounts in millions)': the noun 'amounts' is not resolved                 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S4 '(Dollars in millions)' only: no declaration covers share counts            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S5 '(Dollars in millions, except share data)'; full count; scale 0 (V-EX)      VERIFIED     IS-13Cd PASS
+  S5b the same with V-EX not approved                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S6 table '(In millions)' and row stub '(in thousands)'; scale 3; P0            UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S6b the same under P1 (row governs)                                            VERIFIED     IS-13Cd PASS
+  S7 stub text '1,234.5 million shares' under 'In millions'; scale 6             VERIFIED     IS-13Cd PASS
+  S7b stub text '1.2345 billion shares' under 'In millions'; scale 9; P0         UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [6, 9]']
+  S7c the same under P1 (in-text word governs)                                   VERIFIED     IS-13Cd PASS
+  S8 prose '1,234,500,000 shares'; scale 0 (V-PROSE)                             VERIFIED     IS-13Cd PASS
+  S8b prose, no scale word, but scale 6                                          CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+  S8c prose with V-PROSE not approved                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S9 the only occurrence is hidden (ix:hidden)                                   UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED ['FACT_HIDDEN [ix:hidden]']
+  S10 two occurrences: one consistent, one contradicted                          UNKNOWN      IS-13Cd UNKNOWN
+      DUPLICATE_VALUE_CONFLICT f2: inline 1234.5 vs candidate 1234500000
+      f2: CONTRADICTED []
+  S10b two occurrences, equal values: one consistent, one contradicted           CONTRADICTED IS-13Cd FAIL
+      f2: CONTRADICTED []
+  S11 two occurrences: one consistent, one under an ambiguous heading            UNKNOWN      IS-13Cd UNKNOWN
+      f2: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S12 unsupported transformation format                                          UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen)']
+  S13 candidate value differs from the inline transformation                     UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 1234500000 vs candidate 1234.5
+  S14 the candidate's id is bound to a dimensional inline context                UNKNOWN      IS-13Cd UNKNOWN
+      BINDING_MISMATCH f1: inline context is dimensional
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S15 unrecognized heading '(000s omitted)'                                      UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRECOGNIZED_DECLARATION']
+  S16 caption before the table: '(Dollars in millions except share amounts)'; scale 0 VERIFIED     IS-13Cd PASS
+  S17 a heading before a page break does not reach the next page's table         UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S18 precision differs across consistent occurrences; decimals never decides    VERIFIED     IS-13Cd PASS
+      note: DIFFERING_PRECISION_DECLARATIONS [('f1', '-5'), ('f2', 'INF')]
+  S19 qualified noun '(Shares of treasury stock in thousands)'                   UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+  S20 two table headings, one agreeing with the tag: never picked                UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S22 29-digit coefficient, scale 6, exact candidate                             VERIFIED     IS-13Cd PASS
+  S22b the same, candidate equal only after rounding to 28 digits                UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 12345678901234567890123456789000000 vs candidate 12345678901234567890123456790000000
+  S23 negative scale -2, exact candidate (no vocabulary declares -2)             CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S23b negative scale -2, rounded candidate                                      UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 123456789012345678901234567.89 vs candidate 123456789012345678901234567.9
+      f1: CONTRADICTED []
+  S24 sign='-' on a 29-digit coefficient, exact negative candidate (negativity is IS-13Cb's) VERIFIED     IS-13Cd PASS
+  S24b sign='-', candidate without the sign                                      UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline -12345678901234567890123456789000000 vs candidate 12345678901234567890123456789000000
+  S25 'dollars in millions except shares in thousands and shares in millions'; scale 6 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25b the assignments reversed; scale 6                                         UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25c the conflicting phrase under P1 (one phrase: still ambiguous)             UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25d identical repeated assignment 'shares in thousands and shares in thousands'; scale 3 VERIFIED     IS-13Cd PASS
+  S25e the identical repeated assignment; scale 6                                CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S26 prose 'Shares outstanding (in millions): 100 shares'; scale 0              CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S26b the same paragraph; scale 6                                               VERIFIED     IS-13Cd PASS
+  S26c prose 'Shares outstanding, in millions: 100' (unparenthesized wording); scale 0 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_SCALE_WORDING']
+  S26d prose; another numeral's own word ('$5 million') is not a declaration; scale 0 VERIFIED     IS-13Cd PASS
+  S26e table stub with unparenthesized wording 'Shares, in millions'; scale 6    UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_SCALE_WORDING']
+  S27 scale='bad': recorded, no crash                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["SCALE_MALFORMED ('bad')"]
+  S28 equal occurrences: decimals INF and decimals absent                        VERIFIED     IS-13Cd PASS
+      note: DIFFERING_PRECISION_DECLARATIONS [('f1', 'INF'), ('f2', 'ABSENT')]
+      note: PRECISION_ABSENT f2 (a QD-4 matter; no effect on scale)
+  S28b a single occurrence without decimals (QD-4 governs; scale unaffected)     VERIFIED     IS-13Cd PASS
+      note: PRECISION_ABSENT f1 (a QD-4 matter; no effect on scale)
+  S30 display:none on the fact itself (only occurrence)                          UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED ['FACT_HIDDEN [display:none]']
+  S30b display:none on the enclosing span (only occurrence)                      UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED ['FACT_HIDDEN [display:none]']
+  S30c visibility:hidden on the fact itself                                      UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED ['FACT_HIDDEN [visibility:hidden]']
+  S30d the HTML hidden attribute on the fact's cell                              UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED ['FACT_HIDDEN [hidden attribute]']
+  S30e visible consistent + hidden-on-fact under a contradicting heading: hidden is not evidence VERIFIED     IS-13Cd PASS
+      f2: NOT_DISPLAYED ['FACT_HIDDEN [display:none]']
+  S30f visible consistent + hidden-on-fact with another value: still transformation-checked UNKNOWN      IS-13Cd UNKNOWN
+      DUPLICATE_VALUE_CONFLICT f2: inline 101000000 vs candidate 100000000
+      f2: NOT_DISPLAYED ['FACT_HIDDEN [display:none]']
+  S30g visible ambiguous + hidden consistent: hidden cannot rescue               UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_NOUN']
+      f2: NOT_DISPLAYED ['FACT_HIDDEN [display:none]']
+  S30h a stylesheet plus a class on the fact's cell: visibility undetermined     UNKNOWN      IS-13Cd UNKNOWN
+      f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [STYLESHEET_PRESENT]']
+  S31 sign='bogus' on a positive fact                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["SIGN_MALFORMED ('bogus')"]
+  S31b sign='' (empty)                                                           UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["SIGN_MALFORMED ('')"]
+  S31c sign='-' with the exact negative candidate (negativity is IS-13Cb's)      VERIFIED     IS-13Cd PASS
+  S32 'ixt' bound to an unrelated namespace                                      UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://example.com/not-a-registry}num-dot-decimal)']
+  S32b the 'ixt' prefix unbound                                                  UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["FORMAT_PREFIX_UNBOUND ('ixt')"]
+  S32c another prefix spelling bound to the supported namespace                  VERIFIED     IS-13Cd PASS
+  S32d format without a prefix                                                   UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["FORMAT_QNAME_MALFORMED ('num-dot-decimal')"]
+  S32e 'ixt:numdotdecimal' (supported by name in Revisions 1-2; not in the local bindings) UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}numdotdecimal)']
+  S32f 'ixt:fixed-zero' (supported in Revisions 1-2; its content rules are not established) UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}fixed-zero)']
+  S32g the 'ix' prefix bound to an unrelated namespace: not an Inline XBRL fact  UNKNOWN      IS-13Cd UNKNOWN
+      BINDING_MISMATCH f1: element namespace 'http://example.com/other' is not Inline XBRL (http://www.xbrl.org/2013/inlineXBRL)
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S32h the concept prefix bound to another taxonomy namespace                    UNKNOWN      IS-13Cd UNKNOWN
+      BINDING_MISMATCH f1: concept {http://fasb.org/us-gaap/2024}CommonStockSharesOutstanding
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S33 '1,2,3' (not comma groups of three)                                        UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('1,2,3')"]
+  S33b '12,34'                                                                   UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('12,34')"]
+  S33c '1 234' (space separator)                                                 UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('1 234')"]
+  S33d '1,234.' (trailing point)                                                 UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('1,234.')"]
+  S33e non-ASCII digits                                                          UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('١٢٣')"]
+  S33f '1,234,567.5' and '1234567.5' are both in the subset                      VERIFIED     IS-13Cd PASS
+  S33g no format attribute with grouped digits '1,234'                           UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('1,234')"]
+  S34 a malformed format value ('ixt:')                                          UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["FORMAT_QNAME_MALFORMED ('ixt:')"]
+  S35 control: a visible heading cell 'In millions'; scale 6                     VERIFIED     IS-13Cd PASS
+  S35b the heading cell hidden (display:none on the cell): no visible declaration UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+      note: f1: EXCLUDED_HIDDEN [('TABLE', 'In millions [display:none]')] (known-hidden; neither supports nor contradicts)
+  S35c the heading in a hidden caption block                                     UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+      note: f1: EXCLUDED_HIDDEN [('TABLE', '(In millions) [display:none]')] (known-hidden; neither supports nor contradicts)
+  S35d the heading in a hidden span inside a visible cell                        UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+      note: f1: EXCLUDED_HIDDEN [('TABLE', 'In millions [display:none]')] (known-hidden; neither supports nor contradicts)
+  S36 visible 'In millions' + hidden '(In thousands)': the hidden one cannot contradict VERIFIED     IS-13Cd PASS
+      note: f1: EXCLUDED_HIDDEN [('TABLE', '(In thousands) [display:none]')] (known-hidden; neither supports nor contradicts)
+  S36b visible '(In thousands)' + hidden 'In millions': the hidden one cannot support CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+      note: f1: EXCLUDED_HIDDEN [('TABLE', 'In millions [display:none]')] (known-hidden; neither supports nor contradicts)
+  S36c prose with a hidden '(in millions)'; scale 0: the reader sees a bare numeral (V-PROSE) VERIFIED     IS-13Cd PASS
+      note: f1: EXCLUDED_HIDDEN [('BLOCK', '(in millions) [display:none]')] (known-hidden; neither supports nor contradicts)
+  S36d the same with the span's visibility undetermined: no fall-through to V-PROSE UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['VISIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S36e a hidden scale word after the numeral is not an IN word; the visible heading decides VERIFIED     IS-13Cd PASS
+      note: f1: EXCLUDED_HIDDEN [('ROW', 'billion [display:none]')] (known-hidden; neither supports nor contradicts)
+  S37 numeral '1<hidden>00</hidden>', candidate 100000000 (transformation text)  UNKNOWN      IS-13Cd UNKNOWN
+      f1: NUMERAL_NOT_ESTABLISHED ['NUMERAL_FRAGMENT_HIDDEN [display:none]']
+  S37b the same, candidate 1000000 (the visible remainder): never stripped       UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 100000000 vs candidate 1000000
+      f1: NUMERAL_NOT_ESTABLISHED ['NUMERAL_FRAGMENT_HIDDEN [display:none]']
+  S37c control: '1<span>00</span>' with every fragment visible                   VERIFIED     IS-13Cd PASS
+  S37d a numeral fragment with undetermined visibility                           UNKNOWN      IS-13Cd UNKNOWN
+      f1: NUMERAL_NOT_ESTABLISHED ['NUMERAL_FRAGMENT_UNDETERMINED [UNSUPPORTED_STYLE font-size:0]']
+  S38 stylesheet rule '#f1{display:none}' and no class attribute                 UNKNOWN      IS-13Cd UNKNOWN
+      f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [STYLESHEET_PRESENT]']
+  S38b any stylesheet, even one with no matching rule                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [STYLESHEET_PRESENT]']
+  S38c a script element                                                          UNKNOWN      IS-13Cd UNKNOWN
+      f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+  S38d the same script excluded under the unapproved option A-SCRIPT (mechanism only) VERIFIED     IS-13Cd PASS
+  S38e an event-handler attribute                                                UNKNOWN      IS-13Cd UNKNOWN
+      f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [EVENT_HANDLER_ATTRIBUTE_PRESENT]']
+  S39 supported inline styling on the chain (font, colour, padding, border)      VERIFIED     IS-13Cd PASS
+  S39b position:absolute on an ancestor                                          UNKNOWN      IS-13Cd UNKNOWN
+      f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [UNSUPPORTED_STYLE position:absolute]']
+  S39c opacity on an ancestor                                                    UNKNOWN      IS-13Cd UNKNOWN
+      f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [UNSUPPORTED_STYLE opacity]']
+  S39d a negative text-indent on the fact's own stub cell (TABLE_TEXT)           UNKNOWN      IS-13Cd UNKNOWN
+      f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [UNSUPPORTED_STYLE text-indent:-18pt (negative or unrecognized length)]']
+  S39e text colour equal to the background colour                                UNKNOWN      IS-13Cd UNKNOWN
+      f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [COLOR_EQUALS_BACKGROUND (#ffffff)]']
+  S40 an unparseable inline style on the fact                                    UNKNOWN      IS-13Cd UNKNOWN
+      f1: VISIBILITY_UNDETERMINED ["VISIBILITY_UNDETERMINED [STYLE_UNPARSEABLE ('display')]"]
+  S41 owner's case: heading 'In thousands' with opacity:0; visible IN 'million'; P0 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['VISIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S41b the same under P1: undetermined evidence blocks before precedence         UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['VISIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S41c reversed: visible heading 'In millions', IN word with opacity:0; P0       UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['VISIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S41d the reversed case under P1                                                UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['VISIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S41e undetermined ROW cell '(in thousands)', visible IN 'million'; P1          UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['VISIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S42 control: visible heading 'In thousands' + visible IN 'million'; P0 (conflict) UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S42b the visible control under P1 (IN governs among eligible evidence)         VERIFIED     IS-13Cd PASS
+  S42c control: known-hidden heading (display:none) + visible IN 'million'; P0   VERIFIED     IS-13Cd PASS
+      note: f1: EXCLUDED_HIDDEN [('TABLE', 'In thousands [display:none]')] (known-hidden; neither supports nor contradicts)
+  S42d the known-hidden control under P1                                         VERIFIED     IS-13Cd PASS
+      note: f1: EXCLUDED_HIDDEN [('TABLE', 'In thousands [display:none]')] (known-hidden; neither supports nor contradicts)
+  S21 candidate set: VERIFIED + UNKNOWN -> UNKNOWN; VERIFIED + CONTRADICTED -> FAIL (or UNKNOWN, SD-6)
+  grammar: five local heading strings parse as RFC §4.3 states
+  106 synthetic cases and the set-level checks hold
+  S29 all cases give identical results at ambient precisions 5, 28, 50 and 200
+
+Part W. Worked examples on local, hash-verified Q2 study files (rule outputs on markup; no cause inferred;
+        no review item classified; none of these facts is a P-1 candidate)
+  MCD CommonStockSharesIssued f-228 (issued, not outstanding (concept))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      A-SCRIPT precondition: size precondition met: one script of 117 bytes before </body> = collected 2182382 - index 2182265 (consistent with delivery insertion; not proof of it, and not proof that the remaining bytes equal the filed document)
+      [strict] P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+          f-228: zone UNDETERMINED; displayed None; scale 6; decimals -5; declared None; VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+      [strict] P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+      [A-SCRIPT, unapproved assumption] P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+          f-228: zone TABLE_TEXT; displayed '1,660.6'; scale 6; decimals -5; declared 6; CONSISTENT []
+              declaration ('IN', 'APPLIES', 6, 'million')
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      [A-SCRIPT, unapproved assumption] P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 (a weighted average over a period (D-1's accepted observation))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      A-SCRIPT precondition: size precondition met: one script of 117 bytes before </body> = collected 2182382 - index 2182265 (consistent with delivery insertion; not proof of it, and not proof that the remaining bytes equal the filed document)
+      [strict] P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+          f-113: zone UNDETERMINED; displayed None; scale 0; decimals 1; declared None; VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+      [strict] P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+      [A-SCRIPT, unapproved assumption] P0: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+          f-113: zone DATA_CELL; displayed '716.4'; scale 0; decimals 1; declared 6; CONTRADICTED []
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      [A-SCRIPT, unapproved assumption] P1: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+  WMT CommonStockSharesOutstanding f-367 (dimensional (P-2; D-3's accepted observation))
+      inline wmt-20260131.htm: verified; instance 07c72faa90cf8515_wmt-20260131_htm.xml: verified
+      A-SCRIPT precondition: size precondition met: one script of 117 bytes before </body> = collected 2324098 - index 2323981 (consistent with delivery insertion; not proof of it, and not proof that the remaining bytes equal the filed document)
+      candidate path: refused before Cd (dimensional context; P-2 excluded)
+      [strict] occurrence f-367: value 7969000000 = instance 7969000000: True; zone UNDETERMINED; scale 6; decimals -6; VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+      [A-SCRIPT, unapproved assumption] occurrence f-367: value 7969000000 = instance 7969000000: True; zone DATA_CELL; scale 6; decimals -6; AMBIGUOUS ['UNRESOLVED_NOUN']
+          declaration ('TABLE', 'AMBIGUOUS', 'UNRESOLVED_NOUN', 'amounts in millions')
+  JNJ CommonStockSharesIssued f-145 (issued, not outstanding (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      A-SCRIPT precondition: size precondition met: one script of 117 bytes before </body> = collected 3701704 - index 3701587 (consistent with delivery insertion; not proof of it, and not proof that the remaining bytes equal the filed document)
+      [strict] P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+          f-145: zone UNDETERMINED; displayed None; scale 0; decimals -3; declared None; VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+          f-1844: zone UNDETERMINED; displayed None; scale 0; decimals -3; declared None; VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+      [strict] P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+      [A-SCRIPT, unapproved assumption] P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+          f-145: zone TABLE_TEXT; displayed '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1844: zone PROSE; displayed '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+      [A-SCRIPT, unapproved assumption] P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+  JNJ TreasuryStockCommonShares f-152 (treasury shares (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      A-SCRIPT precondition: size precondition met: one script of 117 bytes before </body> = collected 3701704 - index 3701587 (consistent with delivery insertion; not proof of it, and not proof that the remaining bytes equal the filed document)
+      [strict] P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+          f-152: zone UNDETERMINED; displayed None; scale 0; decimals -3; declared None; VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+          f-1841: zone UNDETERMINED; displayed None; scale 3; decimals -3; declared None; VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+      [strict] P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+      [A-SCRIPT, unapproved assumption] P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+          f-152: zone TABLE_TEXT; displayed '711,904,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1841: zone DATA_CELL; displayed '711,904'; scale 3; decimals -3; declared None; AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+              declaration ('TABLE', 'AMBIGUOUS', 'QUALIFIED_SHARE_NOUN', 'amounts in millions except treasury stock shares in thousands')
+      [A-SCRIPT, unapproved assumption] P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+
+  Instances only: entity-level, non-dimensional us-gaap:CommonStockSharesOutstanding in an original 10-K
+    AAPL  0000320193-25-000079  instant 2025-09-27  decimals  -3  value  14773260000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    AMGN  0000318154-26-000010  instant 2025-12-31  decimals  -5  value    538800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HD    0001628280-26-019436  instant 2026-02-01  decimals  -6  value    996000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HON   0000773840-26-000013  instant 2025-12-31  decimals  -5  value    635300000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    JPM   0001628280-26-008131  instant 2025-12-31  decimals  -5  value   2696200000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    SMG   0000825542-25-000022  instant 2025-09-30  decimals  -5  value     57800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    TRV   0000086312-26-000065  instant 2025-12-31  decimals  -5  value    217500000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    UNH   0000731766-26-000062  instant 2025-12-31  decimals  -6  value    906000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+  8 issuers: SV-A cannot run on any of them from local evidence; nothing was fetched
+
+all proposed Revision 5 checks hold (illustrative only; they do not validate the methodology)
+```
+
+### A.9 Revision 5 evidence: the reproduced bypass and every changed outcome
+
+**Script:** [`diagnostics/qd5_scale_extraction/revision5_evidence.py`](../diagnostics/qd5_scale_extraction/revision5_evidence.py). It checks that `scale_check_r4.py` is byte-identical to Revision 4 (sha256 `58e00cb3…`) before importing it. It has three parts:
+- **Part 1:** the owner's case and its controls under P0 and P1, on Revision 4 and on Revision 5.
+- **Part 2:** every Revision 4 synthetic case.
+- **Part 3:** every hash-verified worked example, under the strict default and under the A-SCRIPT assumption.
+
+The recorded output is in [`revision5_evidence.txt`](../diagnostics/qd5_scale_extraction/revision5_evidence.txt):
+
+```text
+Part 1. Visibility before precedence: Revision 4 (pinned) against Revision 5
+  S41 owner's case: heading 'In thousands' with opacity:0; visible IN 'million'; P0  P0  R4 UNKNOWN   R5 UNKNOWN   ['AMBIGUOUS']
+  S41b the same under P1: undetermined evidence blocks before precedence             P1  R4 VERIFIED  R5 UNKNOWN   ['AMBIGUOUS']
+  S41c reversed: visible heading 'In millions', IN word with opacity:0; P0           P0  R4 UNKNOWN   R5 UNKNOWN   ['AMBIGUOUS']
+  S41d the reversed case under P1                                                    P1  R4 UNKNOWN   R5 UNKNOWN   ['AMBIGUOUS']
+  S41e undetermined ROW cell '(in thousands)', visible IN 'million'; P1              P1  R4 VERIFIED  R5 UNKNOWN   ['AMBIGUOUS']
+  S42 control: visible heading 'In thousands' + visible IN 'million'; P0 (conflict)  P0  R4 UNKNOWN   R5 UNKNOWN   ['AMBIGUOUS']
+  S42b the visible control under P1 (IN governs among eligible evidence)             P1  R4 VERIFIED  R5 VERIFIED  ['CONSISTENT']
+  S42c control: known-hidden heading (display:none) + visible IN 'million'; P0       P0  R4 VERIFIED  R5 VERIFIED  ['CONSISTENT']
+  S42d the known-hidden control under P1                                             P1  R4 VERIFIED  R5 VERIFIED  ['CONSISTENT']
+
+Part 2. Every Revision 4 synthetic case under Revision 5
+  S36d the same with the span's visibility undetermined: no fall-through to V-PROSE: UNKNOWN -> UNKNOWN
+      occurrence f1: ('f1', 'PROSE', 'AMBIGUOUS', None, ('VISIBILITY_UNDETERMINED',), (('BLOCK', 'AMBIGUOUS', 'VISIBILITY_UNDETERMINED', '(in millions) [UNSUPPORTED_STYLE opacity]'),), 0, '-5', '100')
+        ->   ('f1', 'PROSE', 'AMBIGUOUS', None, ('VISIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)',), (('BLOCK', 'AMBIGUOUS', 'VISIBILITY_UNDETERMINED', '(in millions) [UNSUPPORTED_STYLE opacity]'),), 0, '-5', '100')
+  97 Revision 4 cases compared; 0 result changes; 1 with any change in result or record
+
+Part 3. Hash-verified local worked examples (not P-1 candidates): Revision 4 against Revision 5
+  MCD CommonStockSharesIssued f-228 [strict] P0: UNKNOWN -> UNKNOWN
+  MCD CommonStockSharesIssued f-228 [strict] P1: UNKNOWN -> UNKNOWN
+  MCD CommonStockSharesIssued f-228 [A-SCRIPT assumption] P0: VERIFIED -> VERIFIED
+  MCD CommonStockSharesIssued f-228 [A-SCRIPT assumption] P1: VERIFIED -> VERIFIED
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [strict] P0: UNKNOWN -> UNKNOWN
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [strict] P1: UNKNOWN -> UNKNOWN
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [A-SCRIPT assumption] P0: CONTRADICTED -> CONTRADICTED
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [A-SCRIPT assumption] P1: CONTRADICTED -> CONTRADICTED
+  WMT CommonStockSharesOutstanding f-367 (occurrence only) [strict]: VISIBILITY_UNDETERMINED -> VISIBILITY_UNDETERMINED
+  WMT CommonStockSharesOutstanding f-367 (occurrence only) [A-SCRIPT assumption]: AMBIGUOUS -> AMBIGUOUS
+  JNJ CommonStockSharesIssued f-145 [strict] P0: UNKNOWN -> UNKNOWN
+  JNJ CommonStockSharesIssued f-145 [strict] P1: UNKNOWN -> UNKNOWN
+  JNJ CommonStockSharesIssued f-145 [A-SCRIPT assumption] P0: VERIFIED -> VERIFIED
+  JNJ CommonStockSharesIssued f-145 [A-SCRIPT assumption] P1: VERIFIED -> VERIFIED
+  JNJ TreasuryStockCommonShares f-152 [strict] P0: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [strict] P1: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [A-SCRIPT assumption] P0: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [A-SCRIPT assumption] P1: UNKNOWN -> UNKNOWN
+  18 comparisons; 0 with any change in result or record
+  A-SCRIPT is an unapproved modelling assumption. Its size precondition is consistent with delivery insertion;
+  it does not establish insertion, origin, harmlessness, historical availability, or that the remaining
+  bytes equal the filed document. Under it, the artifact analyzed is the collected document as hashed.
+
+No eligible real P-1 candidate exists in the local evidence; none has been tested.
+```
+
+**Synthetic coverage versus real-data evidence.** Parts 1 and 2, and A.8's new cases, are synthetic. Part 3 uses real local markup for facts that are not P-1 candidates. Under the strict default, no local example can verify, and A-SCRIPT's results describe the collected artifact under an assumption, not the filed document. No eligible real candidate has been tested.
+
 ## Appendix B: §65 Method Change RFC fields
 
 | Field | Where |
@@ -1415,6 +1804,6 @@ No eligible real P-1 candidate exists in the local evidence; none has been teste
 | Expected benefit | A deterministic way to move IS-13Cd from `UNKNOWN` for counts whose presentation is unambiguous. Not measured |
 | Potential failure mode | §11 |
 | Simple baseline comparison | The current state: IS-13Cd `UNKNOWN` for every count |
-| Validation results | Appendix A's assertions hold for Revision 1 (A.1), Revision 2 (A.2, A.3), Revision 3 (A.4, A.5) and Revision 4 (A.6, A.7). They are illustrative, not validation |
+| Validation results | Appendix A's assertions hold for Revision 1 (A.1), Revision 2 (A.2, A.3), Revision 3 (A.4, A.5), Revision 4 (A.6, A.7) and Revision 5 (A.8, A.9). They are illustrative, not validation |
 | Hidden-test result | Not run. No VALIDATION or reserve evidence was read |
 | Decision | Pending (§12) |
