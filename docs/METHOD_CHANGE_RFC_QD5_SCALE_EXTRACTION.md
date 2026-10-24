@@ -1,7 +1,7 @@
 # METHOD CHANGE RFC — QD-5 Scale Extraction: Presentation-Consistency Rules for the Comparison Share Count
 
-**Status: PROPOSED — UNAPPROVED.** Revision 2, 2026-10-24 UTC. A design proposal only. No SD decision is approved.
-- **Revision history:** Revision 1 (`57d44be`, draft PR #49) is preserved in git. Its diagnostic `scale_check.py` and recorded `output.txt` are kept unchanged as historical artifacts. Revision 2 repairs four gaps the owner reproduced against Revision 1; they are listed in §0.1, and the revised evidence is appended in Appendix A.2 and A.3.
+**Status: PROPOSED — UNAPPROVED.** Revision 3, 2026-10-24 UTC. A design proposal only. No SD decision is approved.
+- **Revision history:** Revision 1 (`57d44be`, draft PR #49) is preserved in git. Its diagnostic `scale_check.py` and recorded `output.txt` are kept unchanged as historical artifacts. Revision 2 (`6d6b91d`) repairs four gaps the owner reproduced against Revision 1; they are listed in §0.1, and its evidence is in Appendix A.2 and A.3. Revision 3 repairs two further gaps the owner reproduced against Revision 2, listed in §0.2, with its evidence appended in Appendix A.4 and A.5. Revision 2's scripts and outputs are also kept unchanged, and its four repairs are preserved.
 - **Authorized:** design and local diagnostic work. Not implementation, adoption, data acquisition, schemas, production records, authority-document amendments or gate changes.
 - **What it changes:** nothing. No authority document, code, schema, stored record or frozen research artifact is edited. Every rule below is a proposal; the approved text it names stays in force until a separate owner decision.
 - **Base:** `master` at `10fb2eaa6389bc3ea4275262c9d9d0bac1c22512`, verified live before work began. Since the valuation-time decision's merge (`e84dd1b`), `master` has changed only by documentation: the merge record for it (PR #46), the comparison-contract reconciliation (PR #47) and that reconciliation's merge record (PR #48). Neither changes QD-5, which is incorporated unchanged in [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc).
@@ -34,6 +34,21 @@ The owner reproduced each gap at `57d44be`. This session reproduced all four aga
 **What Revision 2 does not change:** the claim, the vocabulary's wording, the P0 and P1 options, V-EX, V-PROSE, the mapping and every SD decision. All remain proposals. The vocabulary is not broadened.
 
 **Effect on earlier outcomes.** Of the 27 Revision 1 synthetic cases, none changes result. One record changes: S18's precision note now names each occurrence's declaration with its id. None of the hash-verified local worked examples changes, under P0 or P1, in result or in any recorded occurrence (Appendix A.3, Parts 2 and 3).
+
+### 0.2 Revision 3 corrections
+
+The owner reproduced both gaps in Revision 2's committed diagnostic. This session reproduced them again against the pinned Revision 2 file (hash checked) before repairing them; see Appendix A.5, Part 1.
+
+| # | Revision 2 gap | Revision 3 repair |
+|---|---|---|
+| R3-1 | **Visibility depended on where the hiding style sat.** A fact styled `display:none` on itself gave `VERIFIED` under "In millions"; the same style on its enclosing span gave `UNKNOWN` (`NOT_DISPLAYED`) | The fact itself and every ancestor are checked (§4.1). A hidden occurrence keeps its transformation check but is never presentation evidence. New cases: hidden-only (on the fact, on a parent, `visibility:hidden`, the `hidden` attribute) and mixed visible and hidden occurrences (S30 to S30h) |
+| R3-2 | **The transformation boundary was not enforced.** `sign="bogus"` was treated as positive. `ixt:num-dot-decimal` was recognized by prefix spelling, even with `ixt` bound to an unrelated namespace. "1,2,3" became 123 once commas were stripped | Namespace bindings are retained. Formats, the fact element, concepts, contexts and units are identified by namespace URI plus local name. The supported boundary is explicit (§3, B5): one namespace-qualified format and two lexical subsets, refused before any normalization. `sign` must be absent or `-`. Anything else is a recorded limitation, never a verification (S31 to S34) |
+
+**A dependency, stated rather than filled in.** The Inline XBRL transformation registry and specification were not read, and nothing was fetched. So nothing is attributed to a format beyond what the local filings show. The supported subset is corroborated only on observed forms: in the three local filings, every supported numeric fact present in the SEC-generated instance transforms to exactly the instance's value (5,056 of 5,056; Appendix A.5, Part 4). That is consistency with observed markup, not the registry's definition. Two formats supported in Revisions 1 and 2 are now unsupported: `ixt:numdotdecimal`, which is absent from the local bindings, and `ixt:fixed-zero`, whose content rules are not established. A zero count could not pass IS-13Cb in any case.
+
+**What Revision 3 does not change:** Revision 2's four repairs, the claim, the vocabulary, P0 and P1, V-EX, V-PROSE, the mapping and every SD decision. All remain proposals.
+
+**Effect on earlier outcomes.** Of the 46 Revision 2 synthetic cases, run with the namespace bindings the local filings use, none changes result. One record changes: S12's unsupported-format reason now names the format's namespace. Without any bindings, every fixture is `UNKNOWN`, because nothing binds. None of the hash-verified local worked examples changes, under P0 or P1, in result or in any recorded occurrence (Appendix A.5, Parts 2 and 3).
 
 ## 1. The question, and the exact claim
 
@@ -72,7 +87,7 @@ The owner reproduced each gap at `57d44be`. This session reproduced all four aga
 
 | Thing | Where it is in the markup | What it means | Role here |
 |---|---|---|---|
-| **XBRL value transformation** | The inline fact's displayed content, `format`, `scale` and `sign` attributes | How the tagged value is computed from what is displayed: value = sign × parse(content) × 10^scale | Recomputed and compared with the candidate's value exactly (B5) |
+| **XBRL value transformation** | The inline fact's displayed content, its `format` (a QName resolved through the in-scope namespace bindings), and its `scale` and `sign` attributes | How the tagged value is computed from what is displayed: value = sign × parse(content) × 10^scale | Recomputed within the supported boundary only, and compared with the candidate's value exactly (B5) |
 | **Presentation declaration** | Headings, captions, row labels, column headers, footnotes and in-text words such as "million" | What the issuer tells a reader about the magnitude of the displayed numbers | Selected by §4 and compared with `scale` |
 | **Reported precision** | `decimals` (or a `precision` attribute) | How accurate the issuer says the value is | Recorded only. Governed by QD-4; never a scale signal. MCD's `decimals="1"` on a fact under a "millions" heading (D-1) shows that the two can diverge |
 
@@ -80,10 +95,16 @@ The owner reproduced each gap at `57d44be`. This session reproduced all four aga
 
 **Binding steps, all required:**
 - **B1 Document.** The inline document (or every document of the inline document set) of the candidate's own accession, with its content hash recorded. A different filing, a later amendment or an earlier year is never substituted. Unavailable → `INLINE_PRESENTATION_UNAVAILABLE`.
-- **B2 Fact.** When the candidate carries a fact id (as SEC-generated instances do), the inline fact with that id must exist, be an `ix:nonFraction` and be an occurrence under B3 and B4. Otherwise → `BINDING_FAILED`. Without an id, every inline fact matching B3 and B4 is an occurrence, and the binding is recorded as by key only.
+- **B2 Fact.** When the candidate carries a fact id (as SEC-generated instances do), the inline fact with that id must exist, be a `nonFraction` element in the Inline XBRL namespace observed locally (`http://www.xbrl.org/2013/inlineXBRL`), carry the candidate's concept as a namespace URI plus local name, and be an occurrence under B3 and B4. Elements and concepts are never identified by prefix spelling (R3-2): an `ix` prefix bound elsewhere, or a concept prefix bound to another taxonomy namespace, does not bind. Otherwise → `BINDING_FAILED`. Without an id, every inline fact matching B3 and B4 is an occurrence, and the binding is recorded as by key only.
 - **B3 Context.** The inline context has the same entity identifier and scheme, the instant E and no segment or scenario. A dimensional context → `BINDING_MISMATCH`. Entity binding to the issuer's CIK and the priced security stays IS-13Ca's; B3 checks only that the two representations describe the same context.
-- **B4 Unit.** The `unitRef` resolves to the single measure `xbrli:shares`.
-- **B5 Transformation.** For every occurrence, recompute the value from its content, `format`, `scale` and `sign`, and compare it with the candidate's value. The arithmetic is exact and independent of any ambient precision setting (R2-1): the parsed coefficient's decimal exponent is shifted by `scale`, which may be negative, and `sign="-"` flips the sign without rounding. A `scale` that is not an integer is `SCALE_MALFORMED`, recorded as a limitation (`UNKNOWN`), never a failure of the check itself (R2-4). Unequal for the bound occurrence → `TRANSFORMATION_MISMATCH`; unequal for another occurrence → `DUPLICATE_VALUE_CONFLICT`, which also bears on IS-13Cc. Supported formats are a closed list: absent (`xsd:decimal` content), `ixt:num-dot-decimal`, `ixt:numdotdecimal` and `ixt:fixed-zero`. Any other format → `UNSUPPORTED_FORMAT`. No tolerance applies.
+- **B4 Unit.** The `unitRef` resolves to a unit whose single measure, resolved through its namespace bindings, is `shares` in the XBRL instance namespace. Contexts and units are likewise identified by namespace (R3-2).
+- **B5 Transformation.** For every occurrence, recompute the value from its content, `format`, `scale` and `sign`, and compare it with the candidate's value. The arithmetic is exact and independent of any ambient precision setting (R2-1): the parsed coefficient's decimal exponent is shifted by `scale`, which may be negative, and `sign="-"` flips the sign without rounding. A `scale` that is not an integer is `SCALE_MALFORMED`, recorded as a limitation (`UNKNOWN`), never a failure of the check itself (R2-4). Unequal for the bound occurrence → `TRANSFORMATION_MISMATCH`; unequal for another occurrence → `DUPLICATE_VALUE_CONFLICT`, which also bears on IS-13Cc. **The supported transformation boundary (R3-2), checked in this order before any normalization:**
+  - **Format.** Absent, or exactly the namespace-qualified pair (`http://www.xbrl.org/inlineXBRL/transformation/2020-02-12`, `num-dot-decimal`), the binding the three local filings use. The prefix spelling is irrelevant. A format that is not a prefixed QName → `FORMAT_QNAME_MALFORMED`. An unbound prefix → `FORMAT_PREFIX_UNBOUND`. Any other namespace or local name → `UNSUPPORTED_FORMAT`, including `ixt:numdotdecimal` and `ixt:fixed-zero`, which Revisions 1 and 2 accepted.
+  - **Lexical form.** With no format: ASCII digits with an optional `.` and digits. With `num-dot-decimal`: the same, or digits in comma groups of three (a first group of one to three digits), with an optional `.` and digits. The form is tested on the displayed text before any separator is removed, so "1,2,3", "12,34", "1 234", "1,234." and non-ASCII digits are `UNSUPPORTED_LEXICAL_FORM`. Only a supported form has its commas removed.
+  - **Sign.** Absent or exactly `-`. Anything else, including an empty value → `SIGN_MALFORMED`.
+  - **Scale.** An optional `-` and ASCII digits; otherwise `SCALE_MALFORMED` (R2-4).
+
+  Each failure makes that occurrence unsupported and the candidate `UNKNOWN`, with the reason kept. **The registry dependency.** The transformation registry was not read. So this boundary is defined by observed local markup, and the survey in Appendix A.5 (Part 4) corroborates it on observed forms only. Supporting any further format or form needs the registry text, or an explicit owner decision. No tolerance applies.
 - **B6 Occurrences.** All inline facts with the same concept, an equivalent context and the same unit form the candidate's occurrence set. Repeated facts within one filing are one evidence family, never corroboration (as in share-denominator RFC §3.1).
 - **B7 Precision.** Every occurrence's `decimals` is recorded individually with its identity, as given or as `ABSENT` (R2-4). Differing declarations are noted (`DIFFERING_PRECISION_DECLARATIONS`), and absent ones are noted (`PRECISION_ABSENT`). Neither is resolved here: precision's validity is the separate QD-4 condition (IS-13Cb). Precision never changes the scale outcome.
 
@@ -99,7 +120,8 @@ Each occurrence is placed in exactly one zone:
 
 | Zone | Definition |
 |---|---|
-| `HIDDEN` | Inside `ix:hidden`, or under an element styled `display:none`. It has no presentation |
+| `HIDDEN` | The fact itself or any ancestor is `ix:hidden` (by namespace), carries an inline style with `display:none` or `visibility:hidden` or `collapse`, or has the `hidden` attribute (R3-1). It has no presentation. Its value is still checked under B5, and it is never presentation evidence |
+| `UNDETERMINED` | The document has a stylesheet, and the fact or an ancestor carries a `class`, whose effect is not evaluated. Visibility is not established (`VISIBILITY_UNDETERMINED`); the occurrence blocks `VERIFIED` and is never presentation evidence |
 | `DATA_CELL` | In a table cell whose other text, once the occurrence's own text is removed, has no letters (only signs, parentheses, currency symbols, dashes and footnote markers) |
 | `TABLE_TEXT` | In a table cell with other words, for example a balance-sheet stub such as "issued – 1,660.6 million shares" |
 | `PROSE` | Outside any table |
@@ -176,8 +198,8 @@ Only after selection: the declared scale is compared with the occurrence's `scal
 |---|---|
 | Any binding, transformation or duplicate-value failure (B2 to B5) | `UNKNOWN` |
 | Any displayed occurrence `CONTRADICTED` | `CONTRADICTED`. A consistent occurrence never overrides a contradicted one (S10b) |
-| No displayed occurrence (all `HIDDEN`) | `UNKNOWN` (`NOT_DISPLAYED`, S9) |
-| Every displayed occurrence `CONSISTENT` | `VERIFIED`. Hidden occurrences are recorded; they carry no presentation, and their values are already bound by B5 |
+| No displayed occurrence (all `HIDDEN`) | `UNKNOWN` (`NOT_DISPLAYED`; S9, S30 to S30d) |
+| Every displayed occurrence `CONSISTENT` | `VERIFIED`. Hidden occurrences are recorded; they carry no presentation, and their values are already bound by B5, so a hidden duplicate with another value still blocks (S30f), and a hidden occurrence can neither contradict (S30e) nor rescue (S30g) |
 | Otherwise (any `AMBIGUOUS`, `NOT_DECLARED` or unsupported occurrence) | `UNKNOWN`, naming each occurrence and reason (S11) |
 
 **Particular cases:**
@@ -215,7 +237,7 @@ A `VERIFIED` result waives none of them.
 |---|---|---|---|
 | `VERIFIED` for every bound candidate | `PASS` | IS-13Cd satisfied. O-1 still needs every other condition | Yes: approval of these rules as "the approved method" (SD-1 to SD-5, SD-7, SD-8) |
 | `CONTRADICTED` for any bound candidate | **`FAIL`, proposed:** the IS-13Cd row's "a scale contradiction is established" | O-2, accounting category, reason `SCALE_CONTRADICTION_ESTABLISHED`, with every declaration kept | **Yes (SD-6).** The alternative is `UNKNOWN`, by analogy with IS-13Cb, where defective evidence "is not an established wrong count". `FAIL` here asserts only that the filer's own declarations contradict the tag, not which magnitude is right |
-| Ambiguous (including conflicting assignments and unresolved scale wording), not declared, not displayed, unsupported format, malformed scale, binding or transformation failure, inline document unavailable | `UNKNOWN`, naming each reason | O-2, accounting category | Only confirmation that "its inputs are absent" covers inputs that exist but do not establish a scale |
+| Ambiguous (including conflicting assignments and unresolved scale wording), not declared, not displayed, visibility undetermined, an unsupported or unbound format, an unsupported lexical form, a malformed sign or scale, a binding failure (including a namespace mismatch), a transformation failure, inline document unavailable | `UNKNOWN`, naming each reason | O-2, accounting category | Only confirmation that "its inputs are absent" covers inputs that exist but do not establish a scale |
 
 **The mapping changes nothing else.** It introduces no new status, outcome or reason category. NC-E, R-6, the identifiability pass-through and the separation of the three outputs are unchanged.
 
@@ -267,6 +289,8 @@ Both carry their limits: no inference of intent, no value corrected, whole-compo
 
 - **Declarations, not truth.** A consistently mis-stated filing passes (§1).
 - **Coverage.** The coverage cost was not measured. P0, strict aggregation and the closed vocabulary will refuse many real presentations. In the local sample, two of five occurrence sets are blocked by wording ("amounts", a qualified noun).
+- **Visibility (R3-1).** Only `ix:hidden`, inline `display:none`, `visibility:hidden` or `collapse`, and the `hidden` attribute are recognized. Stylesheet rules make visibility undetermined where a class is present. Other hiding methods (zero size, colour, off-screen positioning, rules without classes) are not detected, so a fact hidden that way would be treated as displayed. The three local filings use inline styles only, with no stylesheet or class attributes.
+- **The transformation boundary is narrow by design (R3-2).** One format and two lexical subsets are supported, as observed locally. Forms outside them are refused even where a registry might define them. This coverage cost was not measured on a P-1 population.
 - **Structural parsing.** Zones and scopes rest on table, row, cell and block markup. Layout produced without table markup, multi-document inline sets, and column-specific headers are handled only conservatively: every TABLE-scope declaration counts, whatever its column.
 - **The caption region's boundary** (previous table or page break) is a proposed convention. Prose in that region containing a scale token in a parenthesized segment, or an unparsable short unit, causes `UNKNOWN`. A scale statement made only in long, unparenthesized prose outside the region is not seen.
 - **The vocabulary** covers wording observed in three filings and the obvious variants. Anything else is `UNKNOWN`.
@@ -278,14 +302,14 @@ Both carry their limits: no inference of intent, no value corrected, whole-compo
 
 | # | Decision | Recommendation |
 |---|---|---|
-| **SD-1** | The claim C-SV (§1), binding B1 to B7 (§3) with exact, precision-independent transformation and recorded malformed metadata (R2-1, R2-4), the inline document of the candidate's own filing as the only presentation evidence, and per-occurrence evaluation | Approve |
+| **SD-1** | The claim C-SV (§1), binding B1 to B7 (§3) with exact, precision-independent transformation, recorded malformed metadata and namespace-qualified identity (R2-1, R2-4, R3-2), the visibility rule of §4.1 (R3-1), the inline document of the candidate's own filing as the only presentation evidence, and per-occurrence evaluation | Approve |
 | **SD-2** | The closed vocabulary of §4.3, including V-PS, the conflicting-assignment rule (R2-2), the attached and unresolved scale-word rule (R2-3), and unlisted wording `UNKNOWN` | Approve |
 | **SD-3** | V-EX: an exception naming share counts, with no assignment of its own, reads them at scale 0 | Approve, or reject (such counts become `NOT_DECLARED`) |
 | **SD-4** | V-PROSE: a prose numeral without a scale word, and with nothing applicable or unresolved in its own block, reads at scale 0 | Approve, or reject (such prose occurrences become `NOT_DECLARED`) |
 | **SD-5** | Precedence: P0 (no precedence) or P1 (IN, then ROW or BLOCK, then TABLE) | P0 (Revision 1's recommendation, unchanged; the choice is the owner's) |
 | **SD-6** | Mapping of `CONTRADICTED`: IS-13Cd `FAIL` or `UNKNOWN` | `FAIL`, with reason `SCALE_CONTRADICTION_ESTABLISHED` and no claim about the correct magnitude |
-| **SD-7** | Strict aggregation (§5): every displayed occurrence and every bound candidate must be consistent; hidden occurrences do not block | Approve |
-| **SD-8** | The caption-region boundary (§4.2) and the closed list of transformation formats (B5) | Approve |
+| **SD-7** | Strict aggregation (§5): every displayed occurrence and every bound candidate must be consistent. Hidden occurrences are never presentation evidence and do not block on presentation, but their transformation is still checked, so a hidden value conflict or malformed attribute blocks (R3-1) | Approve |
+| **SD-8** | The caption-region boundary (§4.2), and the supported transformation boundary of B5: namespace-qualified format identity, the two lexical subsets refused before normalization, and the `sign` and `scale` forms (R3-2). Extending it needs the registry text or a further decision | Approve |
 
 **Approving any of these would not authorize** data acquisition, inline-document collection, production records, schemas, implementation, activation or any edit to an authority document. Each needs its own authorization.
 
@@ -295,6 +319,7 @@ Both carry their limits: no inference of intent, no value corrected, whole-compo
 - **Evidence:** P-1 acquisition carrying `decimals` and the context entity, plus the inline document of every candidate's filing. Neither is authorized; locally, no inline document exists for any of the eight issuers with a count at E.
 - **Schema (D17):** a record for the per-occurrence evaluation.
 - **Implementation:** a separately authorized slice.
+- **The transformation registry:** not read here. Any format or lexical form beyond B5's boundary stays unsupported until its text is available or the owner decides otherwise.
 
 **The rest of IS-13C and the comparison** (unchanged; ENGINE_SPEC §25.1):
 - the P-8 records for entity and security mapping (IS-13Ca), class (IS-12C), instruments at E (IS-11), cash eligibility (IS-10), the presentation basis b, and split and event evidence;
@@ -633,6 +658,292 @@ Part 3. Hash-verified local worked examples, Revision 1 against Revision 2 (not 
 
 **Synthetic coverage versus real-data evidence.** Parts 1 and 2, and A.2's new cases, are synthetic. Part 3 is real local markup, but for facts that are not P-1 candidates. No eligible real candidate has been tested.
 
+### A.4 Revision 3 diagnostic
+
+**Script:** [`diagnostics/qd5_scale_extraction/scale_check_r3.py`](../diagnostics/qd5_scale_extraction/scale_check_r3.py), standard library only. It is a copy of Revision 2 with the repairs marked R3-1 and R3-2. Cases S1 to S28 are kept, and S30 to S34 are added. The synthetic fixtures now declare the namespace bindings the three local filings use. Run it from the repository root:
+
+```text
+python3 -I diagnostics/qd5_scale_extraction/scale_check_r3.py
+```
+
+The expected outcomes of the new cases are **proposed**, and passing them does not validate the methodology. The recorded output is in [`output_r3.txt`](../diagnostics/qd5_scale_extraction/output_r3.txt):
+
+```text
+Part S. Synthetic counterexamples (expected outcomes are PROPOSED; passing validates nothing)
+  S1 data cell; '(In millions, except per share data)'; scale 6                  VERIFIED     IS-13Cd PASS
+  S2 same heading; tag carries the displayed number unscaled (scale absent)      CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S3 '(Amounts in millions)': the noun 'amounts' is not resolved                 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S4 '(Dollars in millions)' only: no declaration covers share counts            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S5 '(Dollars in millions, except share data)'; full count; scale 0 (V-EX)      VERIFIED     IS-13Cd PASS
+  S5b the same with V-EX not approved                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S6 table '(In millions)' and row stub '(in thousands)'; scale 3; P0            UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S6b the same under P1 (row governs)                                            VERIFIED     IS-13Cd PASS
+  S7 stub text '1,234.5 million shares' under 'In millions'; scale 6             VERIFIED     IS-13Cd PASS
+  S7b stub text '1.2345 billion shares' under 'In millions'; scale 9; P0         UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [6, 9]']
+  S7c the same under P1 (in-text word governs)                                   VERIFIED     IS-13Cd PASS
+  S8 prose '1,234,500,000 shares'; scale 0 (V-PROSE)                             VERIFIED     IS-13Cd PASS
+  S8b prose, no scale word, but scale 6                                          CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+  S8c prose with V-PROSE not approved                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S9 the only occurrence is hidden (ix:hidden)                                   UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED []
+  S10 two occurrences: one consistent, one contradicted                          UNKNOWN      IS-13Cd UNKNOWN
+      DUPLICATE_VALUE_CONFLICT f2: inline 1234.5 vs candidate 1234500000
+      f2: CONTRADICTED []
+  S10b two occurrences, equal values: one consistent, one contradicted           CONTRADICTED IS-13Cd FAIL
+      f2: CONTRADICTED []
+  S11 two occurrences: one consistent, one under an ambiguous heading            UNKNOWN      IS-13Cd UNKNOWN
+      f2: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S12 unsupported transformation format                                          UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen)']
+  S13 candidate value differs from the inline transformation                     UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 1234500000 vs candidate 1234.5
+  S14 the candidate's id is bound to a dimensional inline context                UNKNOWN      IS-13Cd UNKNOWN
+      BINDING_MISMATCH f1: inline context is dimensional
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S15 unrecognized heading '(000s omitted)'                                      UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRECOGNIZED_DECLARATION']
+  S16 caption before the table: '(Dollars in millions except share amounts)'; scale 0 VERIFIED     IS-13Cd PASS
+  S17 a heading before a page break does not reach the next page's table         UNKNOWN      IS-13Cd UNKNOWN
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S18 precision differs across consistent occurrences; decimals never decides    VERIFIED     IS-13Cd PASS
+      note: DIFFERING_PRECISION_DECLARATIONS [('f1', '-5'), ('f2', 'INF')]
+  S19 qualified noun '(Shares of treasury stock in thousands)'                   UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+  S20 two table headings, one agreeing with the tag: never picked                UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S22 29-digit coefficient, scale 6, exact candidate                             VERIFIED     IS-13Cd PASS
+  S22b the same, candidate equal only after rounding to 28 digits                UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 12345678901234567890123456789000000 vs candidate 12345678901234567890123456790000000
+  S23 negative scale -2, exact candidate (no vocabulary declares -2)             CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S23b negative scale -2, rounded candidate                                      UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline 123456789012345678901234567.89 vs candidate 123456789012345678901234567.9
+      f1: CONTRADICTED []
+  S24 sign='-' on a 29-digit coefficient, exact negative candidate (negativity is IS-13Cb's) VERIFIED     IS-13Cd PASS
+  S24b sign='-', candidate without the sign                                      UNKNOWN      IS-13Cd UNKNOWN
+      TRANSFORMATION_MISMATCH f1: inline -12345678901234567890123456789000000 vs candidate 12345678901234567890123456789000000
+  S25 'dollars in millions except shares in thousands and shares in millions'; scale 6 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25b the assignments reversed; scale 6                                         UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25c the conflicting phrase under P1 (one phrase: still ambiguous)             UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25d identical repeated assignment 'shares in thousands and shares in thousands'; scale 3 VERIFIED     IS-13Cd PASS
+  S25e the identical repeated assignment; scale 6                                CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S26 prose 'Shares outstanding (in millions): 100 shares'; scale 0              CONTRADICTED IS-13Cd FAIL
+      f1: CONTRADICTED []
+  S26b the same paragraph; scale 6                                               VERIFIED     IS-13Cd PASS
+  S26c prose 'Shares outstanding, in millions: 100' (unparenthesized wording); scale 0 UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_SCALE_WORDING']
+  S26d prose; another numeral's own word ('$5 million') is not a declaration; scale 0 VERIFIED     IS-13Cd PASS
+  S26e table stub with unparenthesized wording 'Shares, in millions'; scale 6    UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_SCALE_WORDING']
+  S27 scale='bad': recorded, no crash                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["SCALE_MALFORMED ('bad')"]
+  S28 equal occurrences: decimals INF and decimals absent                        VERIFIED     IS-13Cd PASS
+      note: DIFFERING_PRECISION_DECLARATIONS [('f1', 'INF'), ('f2', 'ABSENT')]
+      note: PRECISION_ABSENT f2 (a QD-4 matter; no effect on scale)
+  S28b a single occurrence without decimals (QD-4 governs; scale unaffected)     VERIFIED     IS-13Cd PASS
+      note: PRECISION_ABSENT f1 (a QD-4 matter; no effect on scale)
+  S30 display:none on the fact itself (only occurrence)                          UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED []
+  S30b display:none on the enclosing span (only occurrence)                      UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED []
+  S30c visibility:hidden on the fact itself                                      UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED []
+  S30d the HTML hidden attribute on the fact's cell                              UNKNOWN      IS-13Cd UNKNOWN
+      NOT_DISPLAYED
+      f1: NOT_DISPLAYED []
+  S30e visible consistent + hidden-on-fact under a contradicting heading: hidden is not evidence VERIFIED     IS-13Cd PASS
+      f2: NOT_DISPLAYED []
+  S30f visible consistent + hidden-on-fact with another value: still transformation-checked UNKNOWN      IS-13Cd UNKNOWN
+      DUPLICATE_VALUE_CONFLICT f2: inline 101000000 vs candidate 100000000
+      f2: NOT_DISPLAYED []
+  S30g visible ambiguous + hidden consistent: hidden cannot rescue               UNKNOWN      IS-13Cd UNKNOWN
+      f1: AMBIGUOUS ['UNRESOLVED_NOUN']
+      f2: NOT_DISPLAYED []
+  S30h a stylesheet plus a class on the fact's cell: visibility undetermined     UNKNOWN      IS-13Cd UNKNOWN
+      f1: VISIBILITY_UNDETERMINED ['VISIBILITY_UNDETERMINED (stylesheet classes are not evaluated)']
+  S31 sign='bogus' on a positive fact                                            UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["SIGN_MALFORMED ('bogus')"]
+  S31b sign='' (empty)                                                           UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["SIGN_MALFORMED ('')"]
+  S31c sign='-' with the exact negative candidate (negativity is IS-13Cb's)      VERIFIED     IS-13Cd PASS
+  S32 'ixt' bound to an unrelated namespace                                      UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://example.com/not-a-registry}num-dot-decimal)']
+  S32b the 'ixt' prefix unbound                                                  UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["FORMAT_PREFIX_UNBOUND ('ixt')"]
+  S32c another prefix spelling bound to the supported namespace                  VERIFIED     IS-13Cd PASS
+  S32d format without a prefix                                                   UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["FORMAT_QNAME_MALFORMED ('num-dot-decimal')"]
+  S32e 'ixt:numdotdecimal' (supported by name in Revisions 1-2; not in the local bindings) UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}numdotdecimal)']
+  S32f 'ixt:fixed-zero' (supported in Revisions 1-2; its content rules are not established) UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}fixed-zero)']
+  S32g the 'ix' prefix bound to an unrelated namespace: not an Inline XBRL fact  UNKNOWN      IS-13Cd UNKNOWN
+      BINDING_MISMATCH f1: element namespace 'http://example.com/other' is not Inline XBRL (http://www.xbrl.org/2013/inlineXBRL)
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S32h the concept prefix bound to another taxonomy namespace                    UNKNOWN      IS-13Cd UNKNOWN
+      BINDING_MISMATCH f1: concept {http://fasb.org/us-gaap/2024}CommonStockSharesOutstanding
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S33 '1,2,3' (not comma groups of three)                                        UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('1,2,3')"]
+  S33b '12,34'                                                                   UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('12,34')"]
+  S33c '1 234' (space separator)                                                 UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('1 234')"]
+  S33d '1,234.' (trailing point)                                                 UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('1,234.')"]
+  S33e non-ASCII digits                                                          UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('١٢٣')"]
+  S33f '1,234,567.5' and '1234567.5' are both in the subset                      VERIFIED     IS-13Cd PASS
+  S33g no format attribute with grouped digits '1,234'                           UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["UNSUPPORTED_LEXICAL_FORM ('1,234')"]
+  S34 a malformed format value ('ixt:')                                          UNKNOWN      IS-13Cd UNKNOWN
+      f1: UNSUPPORTED ["FORMAT_QNAME_MALFORMED ('ixt:')"]
+  S21 candidate set: VERIFIED + UNKNOWN -> UNKNOWN; VERIFIED + CONTRADICTED -> FAIL (or UNKNOWN, SD-6)
+  grammar: five local heading strings parse as RFC §4.3 states
+  73 synthetic cases and the set-level checks hold
+  S29 all cases give identical results at ambient precisions 5, 28, 50 and 200
+
+Part W. Worked examples on local, hash-verified Q2 study files (rule outputs on markup; no cause inferred;
+        no review item classified; none of these facts is a P-1 candidate)
+  MCD CommonStockSharesIssued f-228 (issued, not outstanding (concept))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+          f-228: zone TABLE_TEXT; displayed '1,660.6'; scale 6; decimals -5; declared 6; CONSISTENT []
+              declaration ('IN', 'APPLIES', 6, 'million')
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 (a weighted average over a period (D-1's accepted observation))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      P0: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+          f-113: zone DATA_CELL; displayed '716.4'; scale 0; decimals 1; declared 6; CONTRADICTED []
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      P1: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+  WMT CommonStockSharesOutstanding f-367 (dimensional (P-2; D-3's accepted observation))
+      inline wmt-20260131.htm: verified; instance 07c72faa90cf8515_wmt-20260131_htm.xml: verified
+      candidate path: refused before Cd (dimensional context; P-2 excluded)
+      occurrence f-367: value 7969000000 = instance 7969000000: True; zone DATA_CELL; scale 6; decimals -6; AMBIGUOUS ['UNRESOLVED_NOUN']
+          declaration ('TABLE', 'AMBIGUOUS', 'UNRESOLVED_NOUN', 'amounts in millions')
+  JNJ CommonStockSharesIssued f-145 (issued, not outstanding (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+          f-145: zone TABLE_TEXT; displayed '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1844: zone PROSE; displayed '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+      P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+  JNJ TreasuryStockCommonShares f-152 (treasury shares (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+          f-152: zone TABLE_TEXT; displayed '711,904,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1841: zone DATA_CELL; displayed '711,904'; scale 3; decimals -3; declared None; AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+              declaration ('TABLE', 'AMBIGUOUS', 'QUALIFIED_SHARE_NOUN', 'amounts in millions except treasury stock shares in thousands')
+      P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+
+  Instances only: entity-level, non-dimensional us-gaap:CommonStockSharesOutstanding in an original 10-K
+    AAPL  0000320193-25-000079  instant 2025-09-27  decimals  -3  value  14773260000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    AMGN  0000318154-26-000010  instant 2025-12-31  decimals  -5  value    538800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HD    0001628280-26-019436  instant 2026-02-01  decimals  -6  value    996000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HON   0000773840-26-000013  instant 2025-12-31  decimals  -5  value    635300000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    JPM   0001628280-26-008131  instant 2025-12-31  decimals  -5  value   2696200000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    SMG   0000825542-25-000022  instant 2025-09-30  decimals  -5  value     57800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    TRV   0000086312-26-000065  instant 2025-12-31  decimals  -5  value    217500000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    UNH   0000731766-26-000062  instant 2025-12-31  decimals  -6  value    906000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+  8 issuers: SV-A cannot run on any of them from local evidence; nothing was fetched
+
+all proposed Revision 3 checks hold (illustrative only; they do not validate the methodology)
+```
+
+### A.5 Revision 3 evidence: the reproduced gaps, every changed outcome, and the transformation survey
+
+**Script:** [`diagnostics/qd5_scale_extraction/revision3_evidence.py`](../diagnostics/qd5_scale_extraction/revision3_evidence.py). It checks that `scale_check_r2.py` is byte-identical to Revision 2 (sha256 `6e361937…`) before importing it. It has four parts:
+- **Part 1:** the owner's cases on Revision 2 and on Revision 3.
+- **Part 2:** every Revision 2 synthetic case, run with the local filings' namespace bindings, and also without any.
+- **Part 3:** every hash-verified worked example under P0 and P1.
+- **Part 4:** the survey of every Inline XBRL numeric fact in the three local filings, by namespace-qualified format and outcome, compared with the SEC-generated instance where the instance carries the fact.
+
+The recorded output is in [`revision3_evidence.txt`](../diagnostics/qd5_scale_extraction/revision3_evidence.txt):
+
+```text
+Part 1. The reported gaps: Revision 2 (pinned) against Revision 3
+  G5a display:none on the fact itself              R2 VERIFIED       R3 UNKNOWN
+  G5b display:none on its enclosing span           R2 UNKNOWN        R3 UNKNOWN
+  G6a sign='bogus' on a positive fact              R2 VERIFIED       R3 UNKNOWN
+  G6b 'ixt' bound to an unrelated namespace        R2 VERIFIED       R3 UNKNOWN
+  G7 displayed '1,2,3', scale 0                    R2 VERIFIED       R3 UNKNOWN
+
+Part 2. Every Revision 2 synthetic case under Revision 3 (fixtures given the local filings' bindings)
+  S12 unsupported transformation format: UNKNOWN -> UNKNOWN (result unchanged)
+      reasons: ["f1: UNSUPPORTED ['UNSUPPORTED_FORMAT (ixt-sec:numwordsen)']"]
+        ->   ["f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen)']"]
+      occurrence f1: ('f1', 'DATA_CELL', 'UNSUPPORTED', 6, ('UNSUPPORTED_FORMAT (ixt-sec:numwordsen)',), (('TABLE', 'APPLIES', 6, 'in millions'),), 6, '-5')
+        ->   ('f1', 'DATA_CELL', 'UNSUPPORTED', 6, ('UNSUPPORTED_FORMAT ({http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen)',), (('TABLE', 'APPLIES', 6, 'in millions'),), 6, '-5')
+  46 Revision 2 cases compared; 1 with any change in result or record
+  the same fixtures with no namespace bindings at all, under Revision 3: {'UNKNOWN': 46} (nothing binds without declarations)
+
+Part 3. Hash-verified local worked examples, Revision 2 against Revision 3 (not P-1 candidates)
+  MCD CommonStockSharesIssued f-228 P0: unchanged (VERIFIED -> VERIFIED)
+  MCD CommonStockSharesIssued f-228 P1: unchanged (VERIFIED -> VERIFIED)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 P0: unchanged (CONTRADICTED -> CONTRADICTED)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 P1: unchanged (CONTRADICTED -> CONTRADICTED)
+  WMT CommonStockSharesOutstanding f-367 (occurrence only): unchanged (AMBIGUOUS -> AMBIGUOUS)
+  JNJ CommonStockSharesIssued f-145 P0: unchanged (VERIFIED -> VERIFIED)
+  JNJ CommonStockSharesIssued f-145 P1: unchanged (VERIFIED -> VERIFIED)
+  JNJ TreasuryStockCommonShares f-152 P0: unchanged (UNKNOWN -> UNKNOWN)
+  JNJ TreasuryStockCommonShares f-152 P1: unchanged (UNKNOWN -> UNKNOWN)
+  worked-example comparisons with any change: 0
+
+Part 4. Supported-transformation survey on the local inline filings (real markup; observed forms only)
+  JNJ:
+          2  (absent)  -> UNSUPPORTED_LEXICAL_FORM
+       1379  (absent)  -> supported
+          4  {http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen  -> UNSUPPORTED_FORMAT
+        225  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}fixed-zero  -> UNSUPPORTED_FORMAT
+       1352  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal  -> supported
+      refused lexical forms under (absent): ['']
+      supported facts against the SEC-generated instance: {'equal': 2731}
+  MCD:
+          3  (absent)  -> UNSUPPORTED_LEXICAL_FORM
+        722  (absent)  -> supported
+          1  {http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen  -> UNSUPPORTED_FORMAT
+         45  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}fixed-zero  -> UNSUPPORTED_FORMAT
+        441  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal  -> supported
+      refused lexical forms under (absent): ['']
+      supported facts against the SEC-generated instance: {'equal': 1163}
+  WMT:
+          2  (absent)  -> UNSUPPORTED_LEXICAL_FORM
+        457  (absent)  -> supported
+         13  {http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen  -> UNSUPPORTED_FORMAT
+         21  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}fixed-zero  -> UNSUPPORTED_FORMAT
+        705  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal  -> supported
+      refused lexical forms under (absent): ['']
+      supported facts against the SEC-generated instance: {'equal': 1162}
+  The survey describes observed markup. It does not show the subset is complete for any registry, and
+  the registry's own definition of num-dot-decimal was not read.
+
+No eligible real P-1 candidate exists in the local evidence; none has been tested.
+```
+
+**Synthetic coverage versus real-data evidence.** Parts 1 and 2, and A.4's new cases, are synthetic. Parts 3 and 4 use real local markup, but none of the facts is a P-1 candidate, and Part 4 corroborates the transformation subset on observed forms only. No eligible real candidate has been tested.
+
 ## Appendix B: §65 Method Change RFC fields
 
 | Field | Where |
@@ -645,6 +956,6 @@ Part 3. Hash-verified local worked examples, Revision 1 against Revision 2 (not 
 | Expected benefit | A deterministic way to move IS-13Cd from `UNKNOWN` for counts whose presentation is unambiguous. Not measured |
 | Potential failure mode | §11 |
 | Simple baseline comparison | The current state: IS-13Cd `UNKNOWN` for every count |
-| Validation results | Appendix A's assertions hold for Revision 1 (A.1) and Revision 2 (A.2, A.3). They are illustrative, not validation |
+| Validation results | Appendix A's assertions hold for Revision 1 (A.1), Revision 2 (A.2, A.3) and Revision 3 (A.4, A.5). They are illustrative, not validation |
 | Hidden-test result | Not run. No VALIDATION or reserve evidence was read |
 | Decision | Pending (§12) |
