@@ -17,6 +17,7 @@
   - edits to adopted authority documents or `IMPLEMENTATION_PLAN.md`.
 - **No real comparison passes.** Evidence, schema, implementation and activation prerequisites remain unmet.
 - **Gates:** all unchanged.
+- **Merge status:** this documentation record was merged into `master` as `e84dd1b` (PR #45) on 2026-10-23. See §11 below and [`IMPLEMENTATION_PLAN.md` §10.14](IMPLEMENTATION_PLAN.md#1014-comparison-valuation-time-narrow-contract-nc-e-owner-approval-2026-10-23-bounded-documentation-record-merged-2026-10-23-utc).
 
 **Status at proposal (Revision 2, preserved):** **PROPOSED — UNAPPROVED.** Revision 2, 2026-10-23 UTC. A companion to the [QD-7 decision brief](QD7_FINANCING_COHERENCE_DECISION_BRIEF.md) in draft PR #45. No methodology is approved by this document, or by the requests that produced it. Everything below, through Appendix B, is preserved as proposed.
 
@@ -879,3 +880,35 @@ all Revision 2 assertions hold
 **Gates:** all unchanged. Outputs remain `SHADOW_ONLY`, TTM valuation stays disabled, `methodology_v2.5` is inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed. Q2 remains unresolved for standalone valuation and P2's per-share return.
 
 **Erratum noted, text preserved.** In Appendix B, the reference "SD, the snapshot diagnostic (§6)" should read §7 under Revision 2's numbering.
+
+## 11. Merge record (2026-10-23 UTC)
+
+**The merge:**
+- **Merge:** PR #45 head `dcc1db83aa79c594a7cb06aa35d3f8990d34c761` was merged into `master` as `e84dd1be7d40ea4745ad5574fcaaa5fedaac79ea` at 2026-10-23T22:26:11Z.
+- **Parents:** base `8597ec1028c4cddd4b38b75989fd05d256dfc46a` and the head.
+- **Tree:** `63a53547beacc40a779972d5edd4abedecf9dac0`, identical to the prospective merge tree checked before merging.
+
+**Checked before merging:**
+- both pins against the live repository;
+- the scope: two added files, this RFC and the QD-7 brief;
+- the conflict-free prospective tree;
+- GitHub reporting MERGEABLE / CLEAN, with no checks reported;
+- branch-protection settings, which were not readable (HTTP 403 for this private repository's plan).
+
+The branch and its six commits (`618754a`, `da96b6a`, `ee9e579`, `ad77afb`, `297bd44`, `dcc1db8`) are preserved.
+
+**Checks, attributed:**
+- this RFC's Appendix A (A.0 to A.8) and the QD-7 brief's Appendix A reproduced their embedded outputs exactly at `dcc1db8`;
+- links were checked;
+- no production tests were run, because no code changed.
+
+**What merging accepted.** Merging accepted the documentation record only.
+- **Approved:** NC-1 to NC-4 (§10), for comparisons only, with NC-3's safeguards and the ex-post interpretation. FD-0 is resolved only within NC-E.
+- **Not approved:**
+  - the QD-7 brief's BC event screen and FD-1 to FD-4;
+  - the general d > E design;
+  - every other proposal in §3 to §9 outside NC-1 to NC-4.
+- **No real comparison is shown to pass.** The evidence, schema, implementation and activation prerequisites in §10.3 remain unmet.
+- **Not authorized:** incorporation into adopted authority documents. The status record in `IMPLEMENTATION_PLAN.md` §10.14 is the only follow-up authorized.
+
+**Gates:** all unchanged.

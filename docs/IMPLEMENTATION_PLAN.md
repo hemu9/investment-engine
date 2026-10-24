@@ -874,6 +874,71 @@ The standalone reverse DCF, U6 and P2's per-share return are unchanged.
 
 **Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
 
+### 10.14 Comparison valuation time: narrow contract NC-E (owner approval 2026-10-23, bounded; documentation record merged 2026-10-23 UTC)
+
+**The source of authority** is the owner's decision recorded in [`METHOD_CHANGE_RFC_COMPARISON_VALUATION_TIME.md` §10](METHOD_CHANGE_RFC_COMPARISON_VALUATION_TIME.md#10-owner-decision-2026-10-23-utc-bounded-documentation-only), against Revision 2 at head `297bd44`. This entry records status only and is not itself an authorization.
+
+**Approved, as bounded methodology for implied-vs-underwritten comparisons only:**
+- **NC-1, NC-E.** The comparison is defined only at d = E:
+  - The price date equals the revenue reference date E.
+  - The existing annual ordinal discount exponents and the enterprise terminal convention are retained.
+  - Every other approved accounting, bridge, share, price and R-6 requirement is retained.
+  - When no admissible unadjusted closing price exists on E, the comparison is refused, and no other trading day is substituted.
+  - The result is an **ex-post historical comparison**, conditional on information available by T. It is not a reconstruction using only the market's information on E, and it is not a current-price comparison when T is later.
+- **NC-2.** When d = E, IS-13Cf is `PASS` with the reason `EMPTY_WINDOW`.
+  - This establishes **only** that (E, d] is empty.
+  - It establishes nothing about the count, the split basis, claims, cash eligibility or coherence of measurements on E.
+  - QD-6 stays unresolved wherever a non-empty interval requires it.
+- **NC-3.** `SAME_INSTANT_ASSUMED` is an explicitly recorded modelling assumption, with these safeguards:
+  - a matching date is not evidence of simultaneous measurement;
+  - the assumption and its limitation are recorded with every result, including refused results where relevant;
+  - it never overrides eligible evidence establishing different states at the price close and the measurement instant;
+  - established incompatibility, or conflicting evidence about compatibility, prevents a basis-consistent comparison, with the evidence and reasons retained;
+  - no new collection, event-search standard or after-close reconciliation is authorized.
+- **NC-4.** Comparisons with d > E are refused as `VALUATION_TIME_UNRESOLVED` until a separate timing decision.
+  - The existing ordering restrictions still apply, and d < E is not covered.
+  - Standalone reverse DCF behaviour is unchanged.
+- **FD-0** of the QD-7 brief is resolved **only** within NC-E's scope.
+
+**Not approved, and recorded only as proposals or exploratory material:**
+- **The QD-7 brief** ([`QD7_FINANCING_COHERENCE_DECISION_BRIEF.md`](QD7_FINANCING_COHERENCE_DECISION_BRIEF.md)): its BC financing event screen, Options 1 to 3, and FD-1 to FD-4.
+- **The RFC's exploratory timing material:**
+  - the general d > E contract;
+  - partial-year realized-flow subtraction;
+  - interim bridge sources and roll-forward;
+  - day-count and intra-year time coordinates;
+  - VA-1 to VA-7;
+  - a general valuation-time model.
+
+**This records design completion only.** It is not implementation, and it is not evidence that any real comparison passes. These prerequisites remain unmet:
+- the authorized records for IS-10, IS-11 and IS-12C (P-8);
+- the QD-5 extraction rules (IS-13Cd);
+- the flow conditions IS-1 to IS-8 and IS-16;
+- an R-6 branch;
+- schema (D17), implementation and activation.
+
+**Not authorized:**
+- data acquisition and manual records;
+- schemas, implementation and activation;
+- incorporating NC-1 to NC-4 into the accounting RFC, the share-denominator RFC, `ENGINE_SPEC.md` or any other adopted authority document.
+
+**Checks, attributed:**
+- **The RFC's embedded Appendix A diagnostic** (A.0 to A.8): synthetic and illustrative checks whose output reproduced exactly at the merged head. Revision 1's output is preserved as a prefix. It does not exhaustively implement the decision (RFC §10.3), and it is not production code, a schema or a proof.
+- **The QD-7 brief's embedded diagnostic** (A.1 to A.8): it reproduced exactly at the merged head, with the Revision 1 and Revision 2 outputs preserved as prefixes.
+- **Links:** checked.
+- **Not run:** production tests, because no code changed.
+
+**Merge record:**
+- **Merge:** PR #45 head `dcc1db83aa79c594a7cb06aa35d3f8990d34c761` was merged into `master` as `e84dd1be7d40ea4745ad5574fcaaa5fedaac79ea` at 2026-10-23T22:26:11Z.
+- **Parents:** `8597ec1` and `dcc1db8`.
+- **Tree:** `63a53547beacc40a779972d5edd4abedecf9dac0`, identical to the prospective merge tree checked before merging.
+- **Checks before merging:** GitHub reported MERGEABLE / CLEAN, with no checks reported. The branch-protection settings could not be read: the API returned HTTP 403 for this private repository's plan.
+- **Scope:** two added files, the QD-7 brief and the valuation-time RFC.
+
+**Q2 remains unresolved** for standalone valuation and P2's per-share return. QD-6 remains unapproved.
+
+**Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
