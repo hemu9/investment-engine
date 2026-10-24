@@ -16,6 +16,12 @@
 
 **Companion document:** `docs/QUALITY_FIRST_ALLOCATION_AUDIT_AND_PLAN.md`: the audit, conflicts C1–C13, dependency map and staged plan.
 
+**Later bounded decisions that amend P2 (pointer, incorporated 2026-10-24 UTC at the owner's request; no new decision).**
+- **The decisions:** the accounting contract, approved in part on 2026-10-22 ([accounting RFC](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md) §20 and §21); the comparison share denominator, approved in part on 2026-10-23 ([share-denominator RFC §9](METHOD_CHANGE_RFC_Q2_SHARE_DENOMINATOR.md#9-owner-decision-2026-10-23-utc-bounded-documentation-only)); and the narrow valuation-time contract NC-E, approved on 2026-10-23 ([valuation-time RFC §10](METHOD_CHANGE_RFC_COMPARISON_VALUATION_TIME.md#10-owner-decision-2026-10-23-utc-bounded-documentation-only)).
+- **Where they apply here:** dated amendment notes in P2, after the K tables and after the Appendix. The text approved on 2026-10-08 is preserved above each note.
+- **The current implied-versus-underwritten comparison contract** is [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc).
+- **What they do not do:** activate `methodology_v2.5`, accept K10–K12 as proposed, resolve Q2 for standalone valuation or the per-share return, or lift any gate. Draft PR #20 predates them and is not reconciled by these notes.
+
 **What approval means.** The methodology below is binding investment logic for the stages it names. Each stage is implemented through the ordinary `CLAUDE.md` workflow, and each schema lands only when its stage needs it, after its contract, provenance, invariants and tests are documented (D17).
 
 **What approval does not mean:**
@@ -197,6 +203,8 @@ An incoherent or superseded snapshot, a conflict, or missing data is refused wit
 
 The proxy and its lag are disclosed. Where the proxy is materially unsuitable (for example, large issuance or buybacks since the averaging period), the result is insufficient evidence, never a silent number (K12).
 
+> **Amendment (incorporated 2026-10-24 UTC; approved 2026-10-23 as AM-5 under QD-3, share-denominator RFC §9.1 and §9.4).** An implied-vs-underwritten comparison anchors its snapshot without the weighted-average proxy (SN-C), and its share-claim measure is the verified snapshot-date count under the comparison's IS-13C. The standalone snapshot rule and the proxy's role in standalone valuation and in the per-share return are unchanged.
+
 **TTM** (U6) applies only to compatible flow metrics (revenue, OCF, capex), built as FY − prior comparable YTD + current YTD. It is `DERIVED`, never `FACT`. It is never applied to weighted-average share counts or to balance-sheet instants.
 
 **Per branch (BEAR/BASE/BULL) and per horizon (3 and 5 years; D4), the assumptions are explicit, cited and versioned:**
@@ -207,6 +215,8 @@ The proxy and its lag are disclosed. Where the proxy is materially unsuitable (f
 - dividends;
 - the net-debt path and acquisition spend;
 - the terminal valuation, by exit FCF yield (preferred; an exit FCF multiple is allowed only where justified).
+
+> **Amendment (incorporated 2026-10-24 UTC; approved 2026-10-22 as AC-6, [accounting RFC §20.1](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#201-approved-as-bounded-methodology), accounting RFC §12 items 1 and 3).** "The SBC dilution rate" is replaced by "the SBC economic-cost path `SBC_c` (future grants only), with future-grant shares derived under P2-S (SBC-2)". The per-branch assumptions also include interest paid, interest received on bridge cash, and the tax rate τ, for the C4 conversion.
 
 **Annualized return.** The IRR of today's price against per-share dividends, at their projected timing, plus the terminal per-share value (D4).
 
@@ -225,11 +235,17 @@ FCF_t (= OCF_t − capex_t; reinvestment capex already deducted)
 - Growth that requires acquisitions must deduct acquisition spend.
 - Any assumption set that violates the identity, or implies buybacks beyond available cash, is flagged `INCONSISTENT`, never silently corrected.
 
+> **Amendment (incorporated 2026-10-24 UTC; approved 2026-10-22 as AC-6 and AC-11, [accounting RFC §20.1](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#201-approved-as-bounded-methodology), accounting RFC §12 items 2 and 7).** The buyback rule is kept, with an addition: "Grant, buyback and issuance shares are converted at separately stated price assumptions (P2-S, AC-7)." AC-7 itself remains undecided. A branch with cash issuance fails IS-17 and its per-share return is O-4, outside scope, instead of `INCONSISTENT`; equity proceeds are never placed in net borrowing or excess cash.
+
 **Terminal value on a consistent basis** (K5). FCF = OCF − capex is post-interest (levered) under US GAAP, so the terminal value is computed on an **equity basis**: terminal equity value = FCF_{N+1} / exit equity FCF yield. Net debt affects equity value through interest and through explicit repayment or issuance in the identity, and is **not** subtracted again at the terminal date. The alternative unlevered method (add back after-tax interest, apply a yield to enterprise value, subtract terminal net debt) is allowed only as a fully separate, labelled method. The two are never mixed.
+
+> **Amendment (incorporated 2026-10-24 UTC; approved 2026-10-22 as AC-10, [accounting RFC §20.1](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#201-approved-as-bounded-methodology), accounting RFC §12 item 6).** The terminal formula reads: terminal equity value = (FCF_{N+1} − SBC_c,N+1) / y_post, where y_post is an exit equity FCF yield declared on FCF after the economic cost of future grants. The model projects no additional shares after N, and the cost of post-N grants is aggregated in the numerator. T1 applies only under IS-18a to IS-18f. D3's FCF definition and K5's equity basis are unchanged.
 
 An issuer whose OCF excludes interest paid (an IFRS classification) gets an `accounting_distortions` entry and an explicit basis adjustment, or `MODEL_INAPPLICABLE`.
 
 **Implied vs underwritten.** The cited `ExpectationsGap` (reverse DCF) treats FCF margin as a firm-level flow with net debt subtracted. Comparing its implied margin with the levered underwriting margin is therefore **basis-adjusted or restricted to implied growth**, and the record says which (K5). `UNDERIDENTIFIED` and `MODEL_INAPPLICABLE` pass through unchanged (§81.6). A low multiple is never treated as undervaluation by itself (§7).
+
+> **Amendment (incorporated 2026-10-24 UTC; approved 2026-10-22 as AC-8, [accounting RFC §20.1](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#201-approved-as-bounded-methodology), accounting RFC §11).** This paragraph is replaced by: "**Implied vs underwritten.** An implied-vs-underwritten comparison is made on one declared accounting basis. For both the reverse DCF and the underwriting branch, the record states the cash-flow definition (including its treatment of interest, taxes, SBC and acquisitions), the discount-rate basis, the claims between enterprise and equity value (including cash, debt and existing equity awards), and the share-claim measure. Where the two sides are stated on different bases, the comparison uses a recorded conversion whose stated conditions are all met. Within a basis-consistent comparison, the compared variable may be revenue growth, FCF margin or terminal growth, and the record says which. Restricting the comparison to growth is not a substitute for basis consistency, because the implied growth is solved from the fixed margin, rate, claims and share inputs. Where basis consistency cannot be shown, the comparison is `NOT_COMPARABLE`, and the record states the unmet conditions. `UNDERIDENTIFIED` and `MODEL_INAPPLICABLE` pass through unchanged (§81.6). A low multiple is never treated as undervaluation by itself (§7)." The comparison also follows R-6's constant-parameter form, the snapshot-date share count and NC-E (approved 2026-10-22 and 2026-10-23); the combined contract is [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc).
 
 **Scenario weights** (D5). They are optional. Every weight is `weight_basis = JUDGMENTAL`; `EMPIRICALLY_CALIBRATED` requires a cited calibration record, and none exists. A weighted figure is named `JUDGMENTAL_WEIGHTED_RETURN`. It is **never** the basis of the Lane B hurdle (K3).
 
@@ -456,6 +472,8 @@ Per the owner's instruction, these are reported, not silently resolved. Items ma
 | K8 | D15: the threshold moves with Treasury yields, so an alert can fire with no change in the company's price or fundamentals | Add `change_basis = THRESHOLD_ONLY`; never treat it as price-driven or fundamental | Adopted (P5) |
 | K9 | D11 gives no cap for `QUALITY_WATCHLIST`, `ORDINARY_NOT_QUALIFIED` or `ALTERNATIVE_MODEL_REQUIRED` | Watchlist and alternative-model cases are not buy-eligible, so no cap is needed. Ordinary businesses stay researchable and visible, but cannot reach `ADVANTAGE_ESTABLISHED` until underwriting eligibility requirements are approved, so no cap is needed yet. | Resolved (U4) |
 
+> **Amendment (incorporated 2026-10-24 UTC; approved 2026-10-22 as AC-8, accounting RFC §11, consequential edit 1).** In K5's correction, "a basis-adjusted or growth-only implied comparison" reads "a basis-consistent implied comparison of growth, margin or terminal growth; growth-only is never a substitute for basis consistency". The equity-basis terminal stays, as the accounting RFC's §12 ("Not amended") records; only its numerator changes, under AC-10 (P2, "Terminal value on a consistent basis").
+
 **Remaining contradictions found in Revision 3** (accounting basis between the reverse DCF and the forward equity model). Proposed corrections need owner confirmation before S2:
 
 | # | Issue | Proposed correction | Status |
@@ -463,6 +481,8 @@ Per the owner's instruction, these are reported, not silently resolved. Items ma
 | K10 | **Basis mismatch: enterprise vs equity.** The reverse DCF is **enterprise-basis**: `equity = PV(revenue × fcf_margin) + PV(terminal) − net_debt`, which is only consistent if `fcf_margin` is an **unlevered** (pre-interest) margin and the discount rate is enterprise-level. D3's FCF (OCF − capex) is **post-interest (levered)**. Feeding a D3 margin into `fixed_fcf_margin`, or comparing the reverse DCF's implied margin with a D3 margin, double-counts debt. | 1. Document the reverse DCF's `fcf_margin` as unlevered (FCFF). 2. Never populate it from D3 FCF without an explicit, recorded conversion (adding back after-tax interest). 3. Restrict implied-vs-underwritten comparison to revenue growth unless such a conversion record exists. 4. Keep the forward model on an equity basis (P2). | Proposed |
 | K11 | **SBC treated differently.** The reverse DCF values per share on the current weighted-average diluted count and models no future SBC dilution. The forward model charges SBC through dilution (D3). For high-SBC companies, the reverse DCF's implied expectations therefore understate what the business must deliver per share. | Record the SBC-to-revenue ratio beside every implied-vs-underwritten comparison. Mark the comparison `NOT_COMPARABLE_SBC` when SBC is material and unmodelled on the reverse-DCF side, until a reverse-DCF SBC treatment is approved. | Proposed |
 | K12 | **Stale share denominator.** Both models use a *weighted-average* diluted count as the per-share denominator (U6 proxy). After large buybacks or issuance since the averaging period, the proxy misstates the current count, in opposite directions. | Disclose the proxy and its averaging period. Compare it with the latest cover-page basic count when available, used only as a diagnostic, never as a substitute (S0b-1). Above a disclosed divergence, return insufficient evidence; the divergence threshold is an owner decision for S2. | Proposed; threshold open |
+
+> **Amendment (incorporated 2026-10-24 UTC; approved 2026-10-22 and 2026-10-23; accounting RFC §11, share-denominator RFC §9.1).** K10's item 3 ("Restrict implied-vs-underwritten comparison to revenue growth unless such a conversion record exists") is withdrawn (AC-8, consequential edit 3). The K10–K12 rows were never accepted and stay as proposed. For comparisons, the questions they raise are now governed by AC-1 and C4 (basis), AC-6 and IS-8 (SBC) and QD-1 to QD-3 (the snapshot-date share count); see [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc). K12 remains open for standalone valuation and P2's per-share return (Q2).
 
 ## Resolved decisions (owner)
 
@@ -578,3 +598,5 @@ FOUR-WAY COMPARISON (P9)  as_of decision_time
   recommendation   <ADVANTAGE_ESTABLISHED | ... | CASH_PREFERRED | ABSTAIN_INSUFFICIENT_EVIDENCE>
   rationale (templated): "<Lane A> BASE exceeds <Lane B> hurdle-adjusted comparison ... ; cash ... "
 ```
+
+> **Amendment (incorporated 2026-10-24 UTC; approved 2026-10-22 as AC-8, accounting RFC §11, consequential edit 2).** The `implied vs underwritten` output line reads `implied vs underwritten <variable> [basis <id> | NOT_COMPARABLE: <unmet conditions>]: implied <x> vs BASE <x> (<identifiability>)`. The shapes stay illustrative placeholders.

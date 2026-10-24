@@ -4,6 +4,7 @@
 - It changes no methodology, temporal invariant, schema, adoption date or historical record.
 - It authorizes nothing beyond what D1–D18 and U1–U9 already authorize. S1–S8 stay gated.
 - Every recommendation below is an owner decision.
+- **Later bounded decisions (pointer, incorporated 2026-10-24 UTC):** Q2, Q4 and Q5 have since been resolved for implied-vs-underwritten comparisons, to a bounded extent. See [§10](#q2-q4-and-q5--bounded-resolutions-for-comparisons-pointer-recorded-2026-10-24-utc) and [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc). The request below is preserved as written.
 
 **Why it exists.** An owner review of the 2026-10-08 handoff found five recommendations that do not hold:
 - the S0b-3 representation;
@@ -198,7 +199,9 @@ Setting a K12 threshold is **necessary but not sufficient**. Verified on `d0e68b
    ```
 
    It names its tax-rate choice. Without the record, the evaluation is refused or labelled basis-unknown (owner's choice).
+   - *Amendment for comparisons (incorporated 2026-10-24 UTC; approved 2026-10-22 as AC-2 and AC-9, [accounting RFC](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md) §20.1):* the only permitted conversion of filing data is C4 (accounting RFC §6.3). This formula is its special case with `Acq = I_r = SBC_c = 0`, not a general rule. A comparison whose basis cannot be shown is `NOT_COMPARABLE` (O-2); it is not labelled basis-unknown.
 3. **No growth-only workaround.** Margins are compared only through that conversion. A growth-only comparison is **not** a substitute: the implied growth depends on the margin and rate inputs, so misspecified inputs bias it too.
+   - *Amendment (incorporated 2026-10-24 UTC; approved 2026-10-22 as AC-8, accounting RFC §11, consequential edit 4):* the sentence "Margins are compared only through that conversion" is withdrawn. The rest of item 3 is consistent with the approved contract.
 4. **Forward underwriting** stays equity-basis throughout, as P2 already specifies.
 5. **Historical gaps** keep their stored values, read as basis-unknown. Nothing is rewritten.
 
@@ -311,3 +314,11 @@ The S0b-3 work item is closed with this explicit disposition. Continuity is **no
 **PR #18** is closed unmerged as superseded by this resolution; its history is preserved.
 
 §0–§9 above are preserved as the dated request. Q2–Q6 and the remaining Q7 items stay pending.
+
+### Q2, Q4 and Q5 — bounded resolutions for comparisons (pointer, recorded 2026-10-24 UTC)
+
+Recorded at the owner's request to incorporate decisions already made. It records no new decision, and the Q1 entry above is unchanged.
+- **Q4 (K10) and Q5 (K11):** resolved only to the extent of the accounting contract approved in part on 2026-10-22, with R-6 approved the same day ([accounting RFC](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md) §20 and §21). Their integration work is not complete, and AC-7 and R-2 to R-5 stay undecided. §4.2 item 3's sentence on margins is withdrawn (AC-8). §5 items 2 and 3 (gross or net dilution, and "material") received no separate decision; under AC-6, every comparison deducts `SBC_c`, whatever its size.
+- **Q2 (K12):** resolved for comparisons only, by the share-denominator decision of 2026-10-23 ([share-denominator RFC §9](METHOD_CHANGE_RFC_Q2_SHARE_DENOMINATOR.md#9-owner-decision-2026-10-23-utc-bounded-documentation-only)): a verified count at the snapshot date, with refusal and no fallback to the weighted-average proxy. Q2 remains open for standalone valuation and P2's per-share return, and the §2.2 rules stay pending for those uses.
+- **The current comparison contract,** including the narrow valuation-time contract NC-E approved on 2026-10-23 ([valuation-time RFC §10](METHOD_CHANGE_RFC_COMPARISON_VALUATION_TIME.md#10-owner-decision-2026-10-23-utc-bounded-documentation-only)), is [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc).
+- **Unchanged:** Q3 and Q6 stay open, as do the remaining Q7 items. TTM valuation stays disabled.
