@@ -1,11 +1,11 @@
 # METHOD CHANGE RFC — QD-5 Scale Extraction: Presentation-Consistency Rules for the Comparison Share Count
 
-**Status: PROPOSED — UNAPPROVED.** Revision 5, 2026-10-24 UTC. A design proposal only. No SD decision is approved.
+**Status: PROPOSED — UNAPPROVED.** Revision 5, 2026-10-24 UTC, with a source-backed decision addendum (§14). A design proposal only. No SD decision is approved, and parser development is paused.
 - **Revision history:** Revision 1 (`57d44be`, draft PR #49) is preserved in git. Its diagnostic `scale_check.py` and recorded `output.txt` are kept unchanged as historical artifacts. Revision 2 (`6d6b91d`) repairs four gaps the owner reproduced against Revision 1; they are listed in §0.1, and its evidence is in Appendix A.2 and A.3. Revision 3 repairs two further gaps the owner reproduced against Revision 2, listed in §0.2, with its evidence appended in Appendix A.4 and A.5. Revision 4 applies the visibility boundary to all presentation evidence, after four cases the owner reproduced against Revision 3 (`4efb37d`). They are listed in §0.3, with the evidence appended in Appendix A.6 and A.7. Revision 5 makes two bounded corrections to Revision 4 (`2bc4daa`), listed in §0.4, with the evidence appended in Appendix A.8 and A.9. The scripts and outputs of Revisions 1 to 4 are kept unchanged as history, and their repairs are preserved.
 - **Authorized:** design and local diagnostic work. Not implementation, adoption, data acquisition, schemas, production records, authority-document amendments or gate changes.
 - **What it changes:** nothing. No authority document, code, schema, stored record or frozen research artifact is edited. Every rule below is a proposal; the approved text it names stays in force until a separate owner decision.
 - **Base:** `master` at `10fb2eaa6389bc3ea4275262c9d9d0bac1c22512`, verified live before work began. Since the valuation-time decision's merge (`e84dd1b`), `master` has changed only by documentation: the merge record for it (PR #46), the comparison-contract reconciliation (PR #47) and that reconciliation's merge record (PR #48). Neither changes QD-5, which is incorporated unchanged in [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc).
-- **Sources:** repository text, and existing local, hash-verified Q2 study files only. Nothing was fetched, no model participant was used, and no record was created.
+- **Sources:** repository text, and existing local, hash-verified Q2 study files only. Nothing was fetched, no model participant was used, and no record was created. *(The §14 addendum alone also read the official technical documentation the owner authorized, listed in §14.0. No issuer filing, price, model participant, dependency or executable remote content was collected or run.)*
 - **Gates: all unchanged.** Outputs remain `SHADOW_ONLY`, TTM valuation stays disabled, `methodology_v2.5` is inactive, Q2 is unresolved for standalone valuation and P2's per-share return, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
 - **Primary-source disclosure.** The Inline XBRL specification, the transformation registries, SEC EDGAR Filer Manual text and FASB or SEC staff guidance were not read in this session. No rule here is presented as established by any of them. The rules use only markup features observed in the local files, and treat everything else as unsupported.
 
@@ -412,6 +412,7 @@ Both carry their limits: no inference of intent, no value corrected, whole-compo
 | **SD-8** | The caption-region boundary (§4.2), and the supported transformation boundary of B5: namespace-qualified format identity, the two lexical subsets refused before normalization, and the `sign` and `scale` forms (R3-2). Extending it needs the registry text or a further decision | Approve |
 | **SD-9** | The supported styling subset of §4.1 (R4-1): the document boundary, the element rules, the property allowlist and value constraints, and the two stated assumptions | Approve, or narrow it. A narrower subset makes more presentations `UNKNOWN`; nothing outside it can verify |
 | **SD-10** | **A-SCRIPT, a modelling assumption (option; corrected in R5-2):** analyze the collected document as hashed, with one script element assumed to have no effect on presentation. It applies only when its precondition holds: exactly one script, immediately before `</body>`, whose byte length equals the collected file's excess over the filing index's document size. The precondition is consistent with delivery insertion. It does not establish insertion, that the remaining bytes equal the filed document, the script's origin or harmlessness, or historical public availability, and it permits nothing beyond this one stated assumption. Results under it describe the collected artifact, not the filed document. Without it, the three local filings cannot verify | No recommendation; the owner's choice. Rejecting it keeps the strict boundary |
+| **SD-11** | **Added by the §14 addendum.** What C-SV's presentation part claims: markup-level declaration consistency only (route A, §14.3), or rendered presentation (only routes B or C could support it, each needing separate authorization) | No method is chosen. §14.3 recommends deciding this next, before any further parser work |
 
 **Approving any of these would not authorize** data acquisition, inline-document collection, production records, schemas, implementation, activation or any edit to an authority document. Each needs its own authorization.
 
@@ -435,6 +436,104 @@ Both carry their limits: no inference of intent, no value corrected, whole-compo
 **Open points this RFC does not touch:** QD-7, and the five unresolved points of `IMPLEMENTATION_PLAN.md` §10.15, including the O-2 reason category for the NC-E refusals.
 
 No real comparison would pass, and every gate would stay as it is.
+
+## 14. Decision addendum: what the specifications support (2026-10-24 UTC)
+
+**Scope.** On 2026-10-24 the owner accepted Revision 5's two corrections as diagnostic repairs, not methodology approval. Parser development is paused. This addendum answers three questions from official technical documentation only. It changes no rule, diagnostic or output, and no diagnostic was rerun. Supporting detail is in Appendix C.
+
+**Labels used:**
+- **SPEC:** what a cited specification states.
+- **SUBSET:** a deliberately narrower rule than a specification allows; a policy choice.
+- **ASSUMPTION:** something no specification read here establishes.
+- **DEVIATION:** where the Revision 5 diagnostic departs from a cited specification. Deviations are recorded and **not fixed** here.
+
+### 14.0 Sources read
+
+| Ref | Document | Version | Sections relied on | Page as read (bytes, sha256 prefix) |
+|---|---|---|---|---|
+| S1 | [Inline XBRL Part 1: Specification 1.1](https://www.xbrl.org/specification/inlinexbrl-part1/rec-2013-11-18/inlinexbrl-part1-rec-2013-11-18.html) | Recommendation, 18 November 2013; "No errata have been incorporated" (App. E) | §2.2, §2.4, §3.1–§3.3, §8.1.2, §9.1–§9.1.2, §10.1 (Table 11), §10.1.1, §10.1.2, §10.2.3, §16.1–§16.4 | 223,034; `b6953fb3ea2fdf85` |
+| S2 | [XII Transformation Registry 4](https://www.xbrl.org/Specification/inlineXBRL-transformationRegistry/REC-2020-02-12/inlineXBRL-transformationRegistry-REC-2020-02-12.html) | Recommendation, 12 February 2020; namespace `http://www.xbrl.org/inlineXBRL/transformation/2020-02-12` | §2, §3 (table), §4 (introduction), §4.1 (`numDotDecimalType`, `fixedZeroType`), §4.2 (entry 4.95, `ixt:num-dot-decimal`) | 1,550,104; `9594a64a938387ab` |
+| S3 | [Namespaces in XML 1.0 (Third Edition)](https://www.w3.org/TR/2009/REC-xml-names-20091208/) | Recommendation, 8 December 2009 | §2.3, §5, §6.1, §6.2 | 51,390; `b4a649e5fdab9852` |
+| S4 | [XML Schema Part 2: Datatypes Second Edition](https://www.w3.org/TR/2004/REC-xmlschema-2-20041028/) | Recommendation, 28 October 2004 | §3.2.3.1, §3.2.18, §3.3.13.1, §4.3.6 | 644,011; `980de872aa2c5001` |
+| S5 | [CSS 2.1](https://www.w3.org/TR/2011/REC-CSS2-20110607/) | Recommendation, 7 June 2011, edited in place 12 April 2016 and 7 December 2021 | §6.4.1–§6.4.3 (cascade.html), §9.2.4, §9.6 (visuren.html), §11.1.1, §11.2 (visufx.html) | `c7aff33e6f0d4bbc`, `3f334c530cf450f6`, `2bc674cb7ab0dcd0` |
+| S6 | [CSS Color Module Level 3](https://www.w3.org/TR/2022/REC-css-color-3-20220118/) | Recommendation, 18 January 2022 | §3.2, §4.1, §4.2.1, §4.2.3 | 170,304; `5961922f98ea1e71` |
+| S7 | [HTML Living Standard](https://html.spec.whatwg.org/multipage/interaction.html) | Living standard, "Last Updated 22 October 2026" as read | §6.1, the `hidden` attribute | 453,781; `a42f368394ee5af8` |
+
+All pages were read between 05:00 and 05:30 UTC on 2026-10-24. Their copies are not committed. S7 is a living standard, so its text can change after the date read.
+
+### 14.1 Transformation correctness (B2 to B5)
+
+**Supported by the specifications:**
+- **Fact identity.** The Inline XBRL namespace is `http://www.xbrl.org/2013/inlineXBRL` (S1 §2.4).
+- **Format identity.** `format` is a QName whose expanded name must match a registry rule's signature name (S1 Table 11, §10.1.2). QName values need an in-scope namespace declaration (S4 §3.2.18), whose scope is the element and its content (S3 §6.1). Identifying the format by namespace URI plus local name (R3-2) therefore follows the specifications.
+- **The rule exists.** `num-dot-decimal` is defined in the 2020-02-12 registry (S2 §3, §4.2 entry 4.95).
+- **The value.** It is the text content (S1 §10.1, `{value}`), transformed, multiplied by 10 to the power of `scale`, and negated when `sign` is present (S1 §10.2.3). `sign`, if present, MUST be "-" (S1 §10.1.1), as R3-2 enforces. Exact exponent arithmetic (R2-1) computes that product without rounding.
+
+**Deliberately narrower subsets** (policy choices, not requirements):
+- **The lexical subset for `num-dot-decimal`.** TR4's input type is the pattern `[,  0-9]*(\.[  0-9]+)?`, with whitespace `collapse` (S2 §4.1). Its revision note reads "Allow digit separators to appear anywhere in the non-fractional part" (S2 §4.2, entry 4.95). So "1,2,3", "12,34" and "1 234" are valid input under TR4, and the output type is a non-negative decimal (S2 §3, §4). R3-2's refusal of these forms is therefore a SUBSET, not a specification requirement. Revision 3's statement that deleting separators "does not implement the named transformation" is not supported for `num-dot-decimal`: TR4 documents comma, space and no-break space as "optional digit separators" (S2 §4.1). Note that TR4's text read here gives no step-by-step separator-removal algorithm.
+- **The `scale` form.** `scale` is an `xs:integer` (S1 Table 11). An integer's lexical form allows a leading "+" and leading zeros (S4 §3.3.13.1), with whitespace collapsed (S4 §4.3.6). The `-?[0-9]+` rule (R2-4) is a SUBSET.
+- **Supported formats.** `fixed-zero` maps "any string" to 0 (S2 §3), so Revision 3's statement that its content rules "are not established" is corrected here. Excluding it remains a SUBSET, and a zero count could not pass IS-13Cb in any case.
+- **Registry choice.** Inline XBRL 1.1's Specified Registry is the 2010-04-20 registry. Processors "MAY" support other registry versions and "MUST support the Specified Registry" (S1 §16.3–§16.4). Relying on the 2020-02-12 registry is therefore a policy choice that the specification permits, not one it requires.
+
+**Assumptions:**
+- **Content with no format.** S1 says only that the `{value}` "MUST be a non-negative number" (§10.1.2), without defining the term. R3's plain-digits rule is an ASSUMPTION about that term, as well as a SUBSET.
+- **Contexts and units.** Their semantics come from XBRL 2.1, which was not in the authorized reading. B3 and B4 remain unreviewed against it.
+
+**Deviations of the Revision 5 diagnostic (recorded, not fixed):**
+- **Content model.** An `ix:nonFraction` "MUST have exactly one child which SHALL be either an `ix:nonFraction` element or a text node" (S1 §10.1.1). The diagnostic accepts other element children and concatenates their text. So `1<span>00</span>` (S37c) is non-conformant markup, yet it gives `VERIFIED`.
+- **Nested facts.** Nested facts' `{format}`, `{scale}` and `{unit reference}` MUST match their ancestors' (S1 §10.1.1, §10.1.2). The diagnostic does not check this.
+- **Whitespace.** `collapse` covers only #x9, #xA, #xD and #x20 (S4 §4.3.6). The diagnostic treats U+00A0 and every Unicode white space as white space.
+- **Name handling.** The HTML tokenizer lower-cases prefixes and names. Namespace URI comparison is case-sensitive (S3 §2.3), and Inline XBRL processing depends on XML and XML Names (S1 §3.3.2).
+
+**Agreement with the SEC-generated instances is not conformance.** The 5,056-of-5,056 agreement (Appendix A.5, Part 4) shows only that one unidentified processor's outputs agree with the subset on the forms observed in three filings. It neither tests the specification, nor shows that the subset is complete, nor shows that the filings conform.
+
+### 14.2 Presentation evidence
+
+**What the static diagnostic can establish, from source markup only:**
+- which declaration text exists;
+- where it sits in the markup (cell, row, table, caption region);
+- each element's inline `style` and `hidden` attributes;
+- whether a stylesheet, script or event handler is present;
+- that a fragment is excluded by `display:none` within inline-only styling. CSS 2.1 makes `display:none` apply to every descendant, and "this behavior cannot be overridden by setting the 'display' property on the descendants" (S5 §9.2.4).
+
+**What it cannot establish without rendering or a separate inspection:** whether text is actually displayed. S1 defines placement so that values "may be displayed by a browser" (§3.1), and requires facts "not to be displayed" to be children of `ix:hidden`, as a *non-validatable* constraint (§9.1.2). Display is therefore a rendering question that markup alone does not settle. Specifically, static markup cannot establish:
+- the computed style;
+- overlap and stacking (a box offset by `position:relative` with `top` or `bottom`, which SD-9 admits, can be drawn over other text);
+- clipping by ancestors;
+- images painted over text;
+- missing fonts;
+- the medium and viewport.
+
+**Deviations from cited specifications (recorded, not fixed).** Each can wrongly exclude visible evidence, and excluding a visible, contradicting declaration could produce a false `VERIFIED`:
+- **`visibility:hidden`.** Descendants "will be visible if they have 'visibility: visible'" (S5 §11.2). The diagnostic treats every descendant of `visibility:hidden` as `HIDDEN`.
+- **The `hidden` attribute.** HTML says it "is typically implemented using CSS" and so "it's also possible to override it using CSS" (S7 §6.1). The diagnostic treats it as `HIDDEN` even when an inline `display` value would override it.
+- **`!important`.** An important declaration "takes precedence over a normal declaration" (S5 §6.4.2). The diagnostic keeps the last written value of each property and ignores `!important`. For example, `display:none !important; display:block` is treated as visible.
+
+**SD-9's two assumptions are not verified visibility:**
+- **A positive font size.** None of S5 to S7 defines legibility. A positive size renders, but may be unreadable (the local filings use 1pt spans). Treating it as visible remains an ASSUMPTION.
+- **A colour written differently from the background.** S6 shows that different spellings denote the same colour ("These examples all specify the same color": `#f00`, `#ff0000`, `rgb(255,0,0)`, §4.2.1), and that `transparent` is "transparent black, rgba(0,0,0,0)" (§4.2.3). A textual-difference test therefore neither detects equal colours written differently, nor transparent text, nor a background inherited from elsewhere. The colour rule is an ASSUMPTION, and a weak one.
+
+**Conclusion.** Under the current rules, "VISIBLE" means *not excluded by the supported static rules, under stated assumptions*. It does not mean the text was seen or displayed, and must not be described as verified visibility.
+
+### 14.3 The smallest defensible route
+
+| Route | What it would establish | What remains uncertain | Authorization it needs | Practical coverage |
+|---|---|---|---|---|
+| **A. Strictly bounded static method, unsupported cases `UNKNOWN`** | Markup-level facts: that applicable declaration text exists, where it sits, and that it agrees with the tag. This is the "declarations, not truth" claim QD-5 describes | Actual rendering; the deviations in §14.1 and §14.2 until repaired; SD-9's assumptions | Approval of the method's SD choices; a separate conformance-repair revision; no new data for design | Zero for the three local filings under the strict boundary (scripts present), and unmeasured elsewhere. No eligible P-1 candidate exists locally |
+| **B. A separately authorized, auditable human presentation check** | A recorded human observation of what one identified, hashed artifact displayed in a named viewer: the numeral and the applicable heading, with captures and citations | Human error and judgment; the viewer and environment; which artifact was viewed (collected or filed); script execution in the viewer; not deterministically reproducible; historical public availability not shown | Collection authorization; a review protocol (blinding, second review, disagreement handling); manual records (P-8-like); a schema if persisted (D17) | Labour-bound. Feasible for a small, preregistered set; not for a general population |
+| **C. A separately authorized rendering-based method** | Computed visibility and geometry in a pinned engine and configuration: deterministic for that configuration | Engine, font and viewport dependence; whether to execute scripts (executing remote content is not authorized now); occlusion and contrast would need new thresholds, which the project does not set before diagnostics; not what a historical reader saw | A new dependency; sandboxing; possibly script execution; collection; methodology approval for any threshold; records and schema | Broad once authorized, but bounded by the engine, its configuration and its policy choices |
+
+**Recommendation: one next step.** Decide **SD-11**: whether C-SV's presentation part claims only *markup-level declaration consistency* (route A), or *rendered presentation* (which only B or C could support). Until it is decided:
+- C-SV should not be read as more than route A can show.
+- A narrower claim should not be adopted because it would let the current examples verify; under the strict boundary they are all `UNKNOWN`.
+- B and C should not be developed. Both need authorizations that have not been given, and their value cannot be judged while no eligible P-1 candidate, and no candidate inline document, exists in the local evidence.
+
+If SD-11 chooses markup-level consistency, the smallest coherent follow-up is a separately authorized conformance-repair revision of route A for the recorded deviations. It would keep A-SCRIPT unapproved and the strict default.
+
+**Unchanged by this addendum:**
+- A-SCRIPT stays unapproved. No script exemption, and no claim of historical public availability, follows from this review.
+- No SD decision is approved.
+- Every gate is unchanged.
 
 ## Appendix A: Diagnostic
 
@@ -1806,4 +1905,41 @@ No eligible real P-1 candidate exists in the local evidence; none has been teste
 | Simple baseline comparison | The current state: IS-13Cd `UNKNOWN` for every count |
 | Validation results | Appendix A's assertions hold for Revision 1 (A.1), Revision 2 (A.2, A.3), Revision 3 (A.4, A.5), Revision 4 (A.6, A.7) and Revision 5 (A.8, A.9). They are illustrative, not validation |
 | Hidden-test result | Not run. No VALIDATION or reserve evidence was read |
-| Decision | Pending (§12) |
+| Decision | Pending (§12; §14.3 recommends deciding SD-11 next) |
+
+## Appendix C: Addendum traceability (§14)
+
+Labels: **SPEC** is a statement in a cited specification. **SUBSET**, **ASSUMPTION** and **DEVIATION** are as defined in §14. "Implication" states the consequence for the proposal. Nothing here is fixed.
+
+| ID | Finding | Source | Label | Implication |
+|---|---|---|---|---|
+| T-1 | The Inline XBRL namespace is `http://www.xbrl.org/2013/inlineXBRL` | S1 §2.4 | SPEC | B2's namespace test is supported |
+| T-2 | `format` is a QName; `{format}` is its expanded name and must match a registry signature name | S1 Table 11, §10.1, §10.1.2 | SPEC | R3-2's namespace-plus-local-name identity is supported |
+| T-3 | QName values need an in-scope namespace declaration; declarations are scoped to their element and its content | S4 §3.2.18; S3 §6.1 | SPEC | Supported. The unprefixed-QName refusal is a SUBSET (the default-namespace case is not settled in the sections read) |
+| T-4 | The Specified Registry is 2010-04-20; other registry versions are "MAY"; when a version is supported, all its rules must be | S1 §16.3–§16.4 | SPEC | Reliance on the 2020-02-12 registry is permitted but optional; a policy choice |
+| T-5 | `num-dot-decimal` input pattern `[,  0-9]*(\.[  0-9]+)?`, `collapse`; "Comma, space or no-break space allowed as optional digit separators"; revision: "Allow digit separators to appear anywhere in the non-fractional part" | S2 §4.1; §4.2 entry 4.95 | SPEC | "1,2,3", "12,34" and "1 234" are valid TR4 input; R3-2's refusal is a SUBSET |
+| T-6 | The pattern also matches the empty string; the text node must be non-empty | S2 §4.1; S1 §10.1.1 | SPEC | The diagnostic's refusal of empty content agrees |
+| T-7 | Output type `nonNegativeDecimalType`, normalized (trailing zeros and leading "+" removed, and so on) | S2 §3, §4 introduction | SPEC | Exact decimal comparison is unaffected by normalization |
+| T-8 | No step-by-step separator-removal algorithm appears in the TR4 sections read | S2 §3, §4 | Gap | Separator removal rests on reading the type documentation |
+| T-9 | TR4's type schema declares `targetNamespace` `…/transformation/2020`, while §2 and the function definitions use `…/2020-02-12` | S2 §2, §4.1, §4.2 | Source observation | The format identity uses `…/2020-02-12`, the registry's stated namespace |
+| T-10 | `fixed-zero`: "Any string" → 0 | S2 §3 | SPEC | Corrects Revision 3's "content rules are not established"; its exclusion stays a SUBSET |
+| T-11 | `numdotdecimal` does not appear in TR4 | S2 §3, §4 | SPEC | Its refusal under the 2020-02-12 namespace is correct |
+| T-12 | `sign`, if present, MUST be "-"; the result is negated | S1 §10.1.1, §10.2.3 | SPEC | R3-2 agrees |
+| T-13 | `scale` is an `xs:integer` (a leading "+" and leading zeros allowed; whitespace collapsed); the value is multiplied by 10^scale | S1 Table 11, §10.2.3; S4 §3.3.13.1, §4.3.6 | SPEC | R2-1's arithmetic agrees; R2-4's `-?[0-9]+` is a SUBSET |
+| T-14 | With no format, the `{value}` "MUST be a non-negative number" (undefined) | S1 §10.1.2 | Gap | R3's plain-digits rule is an ASSUMPTION and a SUBSET; no-format whitespace handling is also an ASSUMPTION |
+| T-15 | `{value}` is the nested fact's value or the text content; exactly one child, a text node or `ix:nonFraction` | S1 §10.1, §10.1.1 | SPEC | **DEVIATION P-1:** element children are accepted and concatenated; S37c's `VERIFIED` concerns non-conformant markup |
+| T-16 | Nested facts must match their ancestors' `{format}`, `{scale}` and `{unit reference}` | S1 §10.1.1, §10.1.2 | SPEC | **DEVIATION P-2:** not checked |
+| T-17 | `collapse` covers #x9, #xA, #xD and #x20 only | S4 §4.3.6 | SPEC | **DEVIATION P-3:** U+00A0 and other Unicode white space are treated as white space |
+| T-18 | Namespace URI comparison is case-sensitive; Inline XBRL processing depends on XML and XML Names | S3 §2.3; S1 §3.3.2 | SPEC | **DEVIATION P-4:** the HTML tokenizer lower-cases prefixes and names |
+| T-19 | `decimals` or `precision`: exactly one is required | S1 §10.1.1 | SPEC | Consistent with leaving precision to QD-4 (IS-13Cb) |
+| T-20 | Contexts and units: XBRL 2.1 was not read | — | Not reviewed | B3 and B4 semantics remain unreviewed |
+| T-21 | Agreement of 5,056 of 5,056 local facts with SEC-generated instances | Appendix A.5 | Observation | Consistency with one processor on observed forms; not conformance |
+| P-a | Values are placed so they "may be displayed by a browser"; non-displayed facts "MUST be a child of `ix:hidden`" (non-validatable) | S1 §3.1, §9.1.2 | SPEC | Display is a rendering question. A CSS-hidden fact outside `ix:hidden` is non-conformant, and treating it as `NOT_DISPLAYED` is a policy choice |
+| P-b | `display:none`: descendants generate no boxes, which descendants cannot override | S5 §9.2.4 | SPEC | The diagnostic's `display:none` rule agrees, within inline-only styling |
+| P-c | `visibility:hidden`: "descendants of the element will be visible if they have 'visibility: visible'" | S5 §11.2 | SPEC | **DEVIATION P-5:** the diagnostic makes all descendants `HIDDEN`; visible evidence can be wrongly excluded |
+| P-d | The `hidden` attribute is "typically implemented using CSS" and can be overridden by CSS | S7 §6.1 | SPEC | **DEVIATION P-6:** an inline override is ignored; visible evidence can be wrongly excluded |
+| P-e | `!important` takes precedence over normal declarations; otherwise "the latter specified wins" | S5 §6.4.1, §6.4.2 | SPEC | **DEVIATION P-7:** `!important` is not honoured |
+| P-f | Absolutely positioned boxes are taken out of normal flow; `overflow:hidden` clips | S5 §9.6, §11.1.1 | SPEC | The diagnostic's refusals agree. **Limitation:** relative offsets, which SD-9 admits, can still overlap content; only rendering shows it |
+| P-g | Equivalent colour notations; `transparent` is rgba(0,0,0,0); `opacity` applies to the element with its descendants | S6 §4.2.1, §4.2.3, §3.2 | SPEC | **P-8:** SD-9's colour rule misses equal colours written differently, transparent text, and inherited backgrounds; it is an ASSUMPTION, not visibility. `opacity` refusal agrees |
+| P-h | No legibility definition for font size | S5–S7 | Gap | SD-9's positive-size rule is an ASSUMPTION |
+| P-i | The script boundary, and A-SCRIPT | §0.4 (R5-2) | Policy | Unchanged: no exemption and no historical-availability claim follow |
