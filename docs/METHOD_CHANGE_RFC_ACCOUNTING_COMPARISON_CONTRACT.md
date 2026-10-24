@@ -17,6 +17,7 @@
 - **Q4 and Q5** are resolved only to the extent of these bounded decisions.
 - **Comparisons at the first decision (§20, preserved):** R-6 was undefined, so every comparison remained `NOT_COMPARABLE` until R-6 and every other prerequisite were satisfied.
 - **Preserved as proposed at Revision 4:** the status at proposal, the revision history, the decision table, §1 to §19 and Appendices A and B. Their "proposed", "unapproved" and "requires approval" wording describes the contract as it was proposed.
+- **Current contract (incorporated 2026-10-24 UTC, at the owner's request; no new decision):** [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc) states how §20 and §21 combine with the later, separately approved share-denominator decisions (QD-1 to QD-5, QD-8 to QD-10; [share-denominator RFC §9](METHOD_CHANGE_RFC_Q2_SHARE_DENOMINATOR.md#9-owner-decision-2026-10-23-utc-bounded-documentation-only), 2026-10-23) and the narrow valuation-time contract (NC-1 to NC-4; [valuation-time RFC §10](METHOD_CHANGE_RFC_COMPARISON_VALUATION_TIME.md#10-owner-decision-2026-10-23-utc-bounded-documentation-only), 2026-10-23). Dated notes mark in place where those decisions change this RFC's approved text for comparisons: IS-12, IS-13, "Which outcome each condition governs" and §10.4. §20.2's statement that incorporation was unauthorized describes its own date. The text above and below is otherwise unchanged.
 
 **Status at proposal (Revision 4, preserved):** **PROPOSED — UNAPPROVED.** Revision 4, 2026-10-22 UTC (author's clock). A documentation proposal only.
 - **Revision history.**
@@ -170,7 +171,9 @@ Each output is in scope only if every condition that governs it holds (§5.1). E
 - **IS-10.** Cash eligibility (§7.2) is established by an authorized, source-grounded record, and I_r on bridge cash is excluded from FCFF.
 - **IS-11.** An authorized, source-grounded record establishes that no share-based awards and no other potentially dilutive instruments (options, warrants, convertibles, contingently issuable shares) are outstanding at the snapshot date (§8).
 - **IS-12.** There is a single class of common stock, and counts are split-consistent across the averaging period and the snapshot.
+  - *Amendment for comparisons (incorporated 2026-10-24 UTC; approved 2026-10-23 as AM-3 under QD-2, share-denominator RFC §9.1 and §9.4):* for comparison outcomes (O-1/O-2) only, IS-12 is read as **IS-12C**: a single class of common stock, established by an authorized, source-grounded record. The averaging-period split clause does not apply to comparisons; IS-13Ce governs split compatibility. IS-12 is unchanged for P2's per-share return.
 - **IS-13.** Both sides use the same adopted U6 denominator proxy, and the share element is resolved only as §10.4 allows.
+  - *Amendment for comparisons (incorporated 2026-10-24 UTC; approved 2026-10-23 as AM-1 under QD-1 and QD-2, share-denominator RFC §9.1 and §9.4):* for comparison outcomes only, IS-13 is replaced by **IS-13C** (share-denominator RFC §3.1). The share-claim measure is the verified count `S_E^v` at the snapshot date, and the weighted-average proxy is never used, labelled or not. At d = E, IS-13Cf is `PASS` with the reason `EMPTY_WINDOW` (NC-2, valuation-time RFC §10.1). IS-13 is unchanged for P2's per-share return.
 - **IS-14.** The issuer is non-financial. For banks, insurers and brokers, debt and cash are operating items.
 - **IS-15.** Every input on both sides is read under `RESEARCH_AS_OF(T)`. Every manual record cites sources publicly available by T, with conservative availability bounds.
 - **IS-16.** Every future grant with `SBC_c,t > 0` meets all of the following:
@@ -199,6 +202,7 @@ Each output is in scope only if every condition that governs it holds (§5.1). E
 
 **Which outcome each condition governs:**
 - **Comparison (§5.1):** IS-1 to IS-16.
+  - *Amendment (incorporated 2026-10-24 UTC; approved 2026-10-23 as AM-4 under QD-2, share-denominator RFC §9.1 and §9.4):* IS-1 to IS-11, IS-12C, IS-13C and IS-14 to IS-16, with the comparison snapshot SN-C and the ordering E ≤ d ≤ T. Under NC-1 (valuation-time RFC §10.1, approved 2026-10-23), the comparison is defined only at d = E, and d > E is refused under NC-4.
 - **P2 per-share return (§5.1):** IS-1 to IS-18 together.
 
 **What current automated inputs can establish.** This follows from the definitions in §1.1.4 and was not measured: no input the engine ingests can establish IS-1 to IS-8, IS-10 to IS-12 or IS-16 for any issuer. Under this RFC, a basis-consistent comparison therefore needs one of two things:
@@ -678,6 +682,8 @@ The "dates" and "dilution reconciliation" rules need a period-end basic count, w
 - the diagnostic positively satisfies every rule.
 
 Until then the share element is unresolved and C8 applies. U6 and its use in today's reverse DCF are unchanged.
+
+*Amendment for comparisons (incorporated 2026-10-24 UTC; approved 2026-10-23 as AM-2 under QD-2, share-denominator RFC §9.1 and §9.4):* §10.4 is kept for P2's per-share return. For comparisons, the share element is resolved only by SN-C, IS-11, IS-12C and IS-13C (share-denominator RFC §3). See [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc).
 
 ## 11. K5 replacement text
 

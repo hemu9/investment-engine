@@ -939,6 +939,51 @@ The standalone reverse DCF, U6 and P2's per-share return are unchanged.
 
 **Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
 
+### 10.15 Implied-vs-underwritten comparison contract: documentation reconciliation (owner request 2026-10-24 UTC)
+
+**The source of authority** for the edits is the owner's request of 2026-10-24 UTC (2026-10-23 America/Los_Angeles). It authorizes bounded documentation edits, including to `ENGINE_SPEC.md`, solely to incorporate decisions the owner had already approved, and no new methodology or implementation. The substantive authorities are the dated decisions themselves: the [accounting RFC §20 and §21](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#20-owner-decision-2026-10-22) (2026-10-22), the [share-denominator RFC §9](METHOD_CHANGE_RFC_Q2_SHARE_DENOMINATOR.md#9-owner-decision-2026-10-23-utc-bounded-documentation-only) (2026-10-23) and the [valuation-time RFC §10](METHOD_CHANGE_RFC_COMPARISON_VALUATION_TIME.md#10-owner-decision-2026-10-23-utc-bounded-documentation-only) (2026-10-23). This entry records status only and is not itself an authorization.
+
+**The one current contract** is [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc). The other documents carry dated amendment notes or pointers. Approved and proposed text is preserved above each note, and nothing is relabelled as approved at an earlier date.
+
+**Traceability** ("Acct", "Shares" and "VT" are the three RFCs above):
+
+| Amendment | Where | Owner-decision section |
+|---|---|---|
+| The combined comparison contract (new §25.1) | `ENGINE_SPEC.md` | Acct §20.1, §21.1, §21.3; Shares §9.1, §9.2, §9.4; VT §10.1, §10.2, §10.3 |
+| IS-12 read as IS-12C for comparisons | Acct §4 | Shares §9.1 (QD-2, AM-3), §9.4 |
+| IS-13 replaced by IS-13C for comparisons; `EMPTY_WINDOW` at d = E | Acct §4 | Shares §9.1 (QD-1, QD-2, AM-1), §9.4; VT §10.1 (NC-2) |
+| Conditions governing the comparison; SN-C; E ≤ d ≤ T; d = E | Acct §4, "Which outcome each condition governs" | Shares §9.1 (QD-2, AM-4), §9.4; VT §10.1 (NC-1, NC-4) |
+| §10.4 kept for the per-share return only | Acct §10.4 | Shares §9.1 (QD-2, AM-2), §9.4 |
+| Comparison snapshot and share count cross-references | Quality-first RFC P2, "Share denominator" | Shares §9.1 (QD-3, AM-5), §9.4 |
+| `SBC_c` path replaces the SBC dilution rate; interest and τ added | Quality-first RFC P2, per-branch assumptions | Acct §20.1 (AC-6; Acct §12 items 1 and 3) |
+| Separate conversion prices; cash issuance is O-4, not `INCONSISTENT` | Quality-first RFC P2, "Treatment of each flow" | Acct §20.1 (AC-6, AC-11; Acct §12 items 2 and 7) |
+| T1 terminal within IS-18a to IS-18f | Quality-first RFC P2, terminal value | Acct §20.1 (AC-10; Acct §12 item 6) |
+| K5 replacement paragraph | Quality-first RFC P2, "Implied vs underwritten" | Acct §20.1 (AC-8; Acct §11) |
+| K5 row clause; K10 item 3 withdrawn; output line | Quality-first RFC K tables and Appendix | Acct §20.1 (AC-8; Acct §11 consequential edits 1 to 3) |
+| C4 the only conversion; O-2 for comparisons; margin sentence withdrawn | `S0_DECISION_REQUEST.md` §4.2 items 2 and 3 | Acct §20.1 (AC-2, AC-8, AC-9; Acct §11 consequential edit 4) |
+| Q2, Q4 and Q5 bounded resolutions | `S0_DECISION_REQUEST.md` §10 | Acct §20.2, §21.4; Shares §9.1, §9.4; VT §10.1 |
+| Header pointers only (no rule text) | Acct, Shares and quality-first RFC headers; `S0_DECISION_REQUEST.md` header | — |
+
+**Not edited:** the valuation-time RFC and the QD-7 brief, which are outside the files this request covers. Their statements that incorporation was unauthorized describe their own dates, as do the corresponding bullets in §10.11, §10.13 and §10.14. This entry supersedes those bullets for incorporation only.
+
+**Not incorporated** (unapproved, undecided or deferred): every item in §25.1's "Not part of this contract", including QD-6, QD-7, the `SV-A` extraction rules, the BC screen and FD-1 to FD-4, the general d > E design, partial-year flow subtraction, interim bridge rules, roll-forward, day-count choices, VA-1 to VA-7, AC-7 and R-2 to R-5.
+
+**Unresolved points, reported and not settled.** Each needs an owner decision. The reconciliation above does not depend on them.
+1. **AC-1's reach beyond comparisons.** AC-1 approves "the enterprise-basis reverse DCF" in an RFC scoped to comparisons (Acct §20.1, §20.2). The later decisions keep standalone valuation unchanged (QD-3, NC-4). No record says whether the standalone reverse DCF's `fixed_fcf_margin` and `discount_rate` are now defined on the M5 and enterprise-rate basis, which `S0_DECISION_REQUEST.md` §4 asked for the reverse DCF generally. §25.1 applies AC-1 only to the comparison's own evaluation and changes no standalone text.
+2. **Methodology version.** No record says whether the comparison contract is an addition under the active `methodology_v2.4`, as §46.1 was, or part of `methodology_v2.5`, whose P2 text it amends and which stays inactive (Q6 open). §64 is unchanged, and no version label is assigned.
+3. **Reason category for NC-E refusals.** By AC-9, the refusals under NC-1 (no admissible price on E), NC-3 (established or conflicting incompatibility) and NC-4 (`VALUATION_TIME_UNRESOLVED`) are O-2. AC-9 keeps an accounting category (IS conditions) and an assumption category (R-1, R-6), and none of these refusals is assigned to either, or to a new one. The name `NO_ADMISSIBLE_PRICE_AT_E` appears only in the proposal (VT §3.4), not in NC-1.
+4. **Draft PR #20.** Its `ENGINE_SPEC.md` §83.3 ("Implied vs underwritten", basis-adjusted or growth-only) and §83.14 (K10–K12 as proposed) predate these decisions and conflict with them. #20 is outside this reconciliation and stays draft and unmerged. Merging it as drafted would reintroduce superseded text.
+5. **The S1–S8 precondition.** The quality-first RFC requires the specification to be internally consistent, "including K10–K12", before S1–S8. Whether this reconciliation satisfies that condition is not decided, and is not claimed here.
+
+**Checks, attributed:**
+- **Scope:** the six allowed documentation files only. No code, test, schema, data, frozen artifact or embedded diagnostic changed; the RFCs' embedded scripts and outputs are byte-identical.
+- **Links and anchors:** checked, including the new §25.1 anchor.
+- **Not run:** production tests and research runs, because only documentation changed.
+
+**Prerequisites:** unchanged and all unmet (§25.1). No real comparison passes.
+
+**Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed. Q2 remains unresolved for standalone valuation and P2's per-share return.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)

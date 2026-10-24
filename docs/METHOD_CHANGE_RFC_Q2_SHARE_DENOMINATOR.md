@@ -16,6 +16,7 @@
 - **Q2 remains unresolved** for standalone valuation and P2's per-share return.
 - **Gates:** all unchanged.
 - **Merge status:** this design record was merged into `master` as `ec2803d` (PR #43) on 2026-10-23. See §10 below and [`IMPLEMENTATION_PLAN.md` §10.13](IMPLEMENTATION_PLAN.md#1013-q2-share-denominator-for-implied-vs-underwritten-comparisons-owner-approval-2026-10-23-bounded-design-record-merged-2026-10-23-utc).
+- **Incorporation (2026-10-24 UTC, at the owner's request; no new decision):** AM-1 to AM-4 are marked in place in the [accounting RFC](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md) (IS-12, IS-13, "Which outcome each condition governs" and §10.4), and AM-5 in the [quality-first RFC](METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md) (P2, "Share denominator"). The combined current contract is [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc). The "Not authorized" bullet above describes the position before that request. Data acquisition, the P-8 records, schemas, implementation and activation remain unauthorized, and QD-6, QD-7 and the scale-extraction rules remain unresolved.
 
 **Status at proposal (Revision 3, preserved):** **PROPOSED — UNAPPROVED.** Revision 3, 2026-10-23 UTC. This is a documentation proposal only. Everything below, through §8 and the appendices, is preserved as proposed, apart from the §9.3 qualification marked in place.
 
