@@ -761,7 +761,7 @@ Neither SD-12 choice approves:
   - **V-PROSE:** S8, S26d and S36c (each was `VERIFIED`), and S8b (was `CONTRADICTED`).
   Each was attributed by reading its fixture.
 - **Local markup:** the JNJ filing's heading "(Dollars in Millions Except Share and Per Share Amounts)" is the V-EX form. In the recorded output, f-145 verified only under the A-SCRIPT assumption, which is not adopted, and through V-EX (its table occurrence) and V-PROSE (its prose occurrence f-1844; Appendix A.12, Part W). f-152's declaration came from the same heading. Under the selected configuration none of them can reach a declaration, because the script blocks them first (A.14, Part 2). Without V-EX and V-PROSE, they would also have no eligible declaration. That last point is read from the recorded declarations; it was not run.
-- **Not measured:** the cost on any P-1 population. "Except share data" headings and bare prose counts are common, so this cost may be large.
+- **Not measured:** coverage loss on eligible real P-1 candidates.
 
 ### 17.2 Where this decision supersedes earlier proposals
 
@@ -838,7 +838,13 @@ This is a design approval only. It does not establish that the diagnostic implem
   - stylesheets, scripts and event handlers, which make eligibility undetermined;
   - layout without table markup, and column-specific headers (§11).
 
-  Each is `UNKNOWN`, never guessed.
+  - **What the design requires:** an occurrence that depends on any of these must not verify. It is `UNKNOWN`.
+  - **What the prototype demonstrates is narrower.** Listing a feature here does not establish that the prototype detects or refuses it reliably. Refusal is demonstrated only where a recorded output shows it, and only for the inputs tested there:
+    - `UNSUPPORTED_FORMAT` (S12; A.11 and A.13, Part 4);
+    - `NIL_FACT_UNSUPPORTED` (A.13, Part 4);
+    - `ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]` (A.12, Part W; A.14, Part 2).
+  - **The rest is unverified.** For the other features listed, and for forms outside the tested inputs, a refusal has not been demonstrated. Some are handled only conservatively rather than refused: layout without table markup, and column-specific headers (§11).
+  - **Comments are a known gap.** The prototype does not detect them at all (the **Comments** limitation above).
 - **Provenance:** no independently verified original of any local filing exists. The script's origin is not established (R5-2). With A-SCRIPT not adopted, every local filing stays `UNDETERMINED`. No historical-availability claim is made.
 - **No eligible real-candidate demonstration:** no local inline document contains a P-1 candidate, and none of the eight issuers with a count at E has one locally. Collection is not authorized.
 - **The prototype is not the design:** its defaults differ from the selection (§17.3). It is a sketch, not production code, and is not certified.
