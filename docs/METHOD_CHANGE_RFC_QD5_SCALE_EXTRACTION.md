@@ -1,9 +1,17 @@
 # METHOD CHANGE RFC — QD-5 Scale Extraction: Presentation-Consistency Rules for the Comparison Share Count
 
-**Status: PROPOSED — UNAPPROVED.** Revision 7, 2026-10-25 UTC. A design proposal only. Revision 7 (§16) makes two bounded corrections to Revision 6.
-- **SD-11 is decided** (owner, 2026-10-24; §15.1): the design target is markup-level declaration consistency.
-- **No other SD decision is approved:** SD-12 stays undecided, and A-SCRIPT stays unapproved.
-- **No diagnostic result satisfies IS-13Cd** while the method's operational rules remain unapproved.
+**Status: DESIGN DECIDED BY THE OWNER (2026-10-25 UTC; §17) — not certified, not implemented.** Revision 7, 2026-10-25 UTC; the decision was recorded against its reviewed head `c783237`. *(Status before §17: PROPOSED — UNAPPROVED; a design proposal only.)* Revision 7 (§16) makes two bounded corrections to Revision 6.
+- **Current status (§17, which supersedes the status lines below where they differ):**
+  - SD-11 stands.
+  - Approved: SD-1, SD-2, SD-7, SD-8 (subject to SD-12) and SD-9 (as source-text eligibility only).
+  - Not adopted: SD-3 (V-EX), SD-4 (V-PROSE) and SD-10 (A-SCRIPT).
+  - Decided: SD-5 is P0, SD-6 is `FAIL`, SD-12 is `TR4_NUM_DOT_DECIMAL` and `XS_INTEGER`.
+  - This is a design approval only. It does not certify the diagnostic, and it authorizes no implementation.
+  - The prototype's defaults differ from the selected configuration (§17.3).
+  - No diagnostic success establishes an operational IS-13Cd `PASS` (§17.4).
+- *(Superseded by §17:)* **SD-11 is decided** (owner, 2026-10-24; §15.1): the design target is markup-level declaration consistency.
+- *(Superseded by §17:)* **No other SD decision is approved:** SD-12 stays undecided, and A-SCRIPT stays unapproved.
+- **No diagnostic result satisfies IS-13Cd** (§17.4).
 - **Revision history:** Revision 1 (`57d44be`, draft PR #49) is preserved in git. Its diagnostic `scale_check.py` and recorded `output.txt` are kept unchanged as historical artifacts. Revision 2 (`6d6b91d`) repairs four gaps the owner reproduced against Revision 1; they are listed in §0.1, and its evidence is in Appendix A.2 and A.3. Revision 3 repairs two further gaps the owner reproduced against Revision 2, listed in §0.2, with its evidence appended in Appendix A.4 and A.5. Revision 4 applies the visibility boundary to all presentation evidence, after four cases the owner reproduced against Revision 3 (`4efb37d`). They are listed in §0.3, with the evidence appended in Appendix A.6 and A.7. Revision 5 makes two bounded corrections to Revision 4 (`2bc4daa`), listed in §0.4, with the evidence appended in Appendix A.8 and A.9. A source-backed decision addendum follows (§14). Revision 6 (§15) records SD-11 and aligns route A with the cited specifications; its evidence is in Appendix A.10 and A.11. The scripts and outputs of Revisions 1 to 5 are kept unchanged as history, and their repairs are preserved.
 - **Authorized:** design and local diagnostic work. Not implementation, adoption, data acquisition, schemas, production records, authority-document amendments or gate changes.
 - **What it changes:** nothing. No authority document, code, schema, stored record or frozen research artifact is edited. Every rule below is a proposal; the approved text it names stays in force until a separate owner decision.
@@ -415,18 +423,18 @@ Both carry their limits: no inference of intent, no value corrected, whole-compo
 
 | # | Decision | Recommendation |
 |---|---|---|
-| **SD-1** | The claim C-SV (§1, as revised by R4-1), binding B1 to B7 (§3) with exact, precision-independent transformation, recorded malformed metadata and namespace-qualified identity (R2-1, R2-4, R3-2), the presentation-evidence contract of §4.1 (R4-1), the inline document of the candidate's own filing as the only presentation evidence, and per-occurrence evaluation | Approve |
-| **SD-2** | The closed vocabulary of §4.3, including V-PS, the conflicting-assignment rule (R2-2), the attached and unresolved scale-word rule (R2-3), and unlisted wording `UNKNOWN` | Approve |
-| **SD-3** | V-EX: an exception naming share counts, with no assignment of its own, reads them at scale 0 | Approve, or reject (such counts become `NOT_DECLARED`) |
-| **SD-4** | V-PROSE: a prose numeral without a scale word, and with nothing applicable or unresolved in its own block, reads at scale 0 | Approve, or reject (such prose occurrences become `NOT_DECLARED`) |
-| **SD-5** | Precedence: P0 (no precedence) or P1 (IN, then ROW or BLOCK, then TABLE) | P0 (Revision 1's recommendation, unchanged; the choice is the owner's) |
-| **SD-6** | Mapping of `CONTRADICTED`: IS-13Cd `FAIL` or `UNKNOWN` | `FAIL`, with reason `SCALE_CONTRADICTION_ESTABLISHED` and no claim about the correct magnitude |
-| **SD-7** | Strict aggregation (§5): every displayed occurrence and every bound candidate must be consistent. Hidden occurrences and known-hidden declarations are never presentation evidence and do not block on presentation, but a hidden occurrence's transformation is still checked, so a hidden value conflict or malformed attribute blocks (R3-1). Undetermined visibility, of the fact, a numeral fragment or any evidence text, always blocks, under P0 and P1 alike (R4-1, R5-1) | Approve |
-| **SD-8** | The caption-region boundary (§4.2), and the supported transformation boundary of B5: namespace-qualified format identity, the two lexical subsets refused before normalization, and the `sign` and `scale` forms (R3-2). Extending it needs the registry text or a further decision | Approve |
-| **SD-9** | The supported styling subset of §4.1 (R4-1, revised by R6-4): the document boundary, the element rules, and the property allowlist and value constraints, as an **eligibility** boundary. *(Revision 6: the two font-size and colour assumptions are withdrawn from the proposal; they are not adopted.)* | Approve, or narrow it. A narrower subset makes more cases `UNKNOWN`; nothing outside it can verify |
-| **SD-10** | **A-SCRIPT, a modelling assumption (option; corrected in R5-2):** analyze the collected document as hashed, with one script element assumed to have no effect on presentation. It applies only when its precondition holds: exactly one script, immediately before `</body>`, whose byte length equals the collected file's excess over the filing index's document size. The precondition is consistent with delivery insertion. It does not establish insertion, that the remaining bytes equal the filed document, the script's origin or harmlessness, or historical public availability, and it permits nothing beyond this one stated assumption. Results under it describe the collected artifact, not the filed document. Without it, the three local filings cannot verify | No recommendation; the owner's choice. Rejecting it keeps the strict boundary |
-| **SD-11** | **Added by the §14 addendum.** What C-SV's presentation part claims: markup-level declaration consistency only (route A, §14.3), or rendered presentation (only routes B or C could support it, each needing separate authorization) | **DECIDED by the owner, 2026-10-24: markup-level declaration consistency** (§15.1). A narrowing of the proposed C-SV, not something QD-5's approval settled. Routes B and C are deferred |
-| **SD-12** | **Added by Revision 6; restated by Revision 7 (R7-2).** Two lexical sub-choices, kept separate from the repairs of incorrect interpretations. **(a)** For the one supported transformation, `num-dot-decimal`: keep the proposed R3-2 subset (comma groups of three, no space separators, an integer part required), or accept every input valid for TR4's `numDotDecimalType` (`TR4_NUM_DOT_DECIMAL`), which includes an omitted integer part such as ".5". **(b)** For `scale`: keep R2-4's `-?[0-9]+`, or accept every `xs:integer` form (`XS_INTEGER`), such as "+6". Neither alternative is full registry or processor support. *(Revision 6 named the combined alternative `TR4_FULL`, which overstated it, and refused ".5" under it; corrected in §16.3.)* | **Undecided**; no recommendation; the owner's choice. The diagnostic implements each sub-choice and defaults to the subsets |
+| **SD-1** | The claim C-SV (§1, as revised by R4-1), binding B1 to B7 (§3) with exact, precision-independent transformation, recorded malformed metadata and namespace-qualified identity (R2-1, R2-4, R3-2), the presentation-evidence contract of §4.1 (R4-1), the inline document of the candidate's own filing as the only presentation evidence, and per-occurrence evaluation | **DECIDED 2026-10-25 (§17): approved**, as revised through Revision 7, with C-SV as narrowed in §15.2. *(Was: Approve)* |
+| **SD-2** | The closed vocabulary of §4.3, including V-PS, the conflicting-assignment rule (R2-2), the attached and unresolved scale-word rule (R2-3), and unlisted wording `UNKNOWN` | **DECIDED 2026-10-25 (§17): approved.** *(Was: Approve)* |
+| **SD-3** | V-EX: an exception naming share counts, with no assignment of its own, reads them at scale 0 | **DECIDED 2026-10-25 (§17): not adopted.** Without another eligible, explicit declaration, the result is `UNKNOWN`. *(Was: Approve, or reject (such counts become `NOT_DECLARED`))* |
+| **SD-4** | V-PROSE: a prose numeral without a scale word, and with nothing applicable or unresolved in its own block, reads at scale 0 | **DECIDED 2026-10-25 (§17): not adopted.** Without another eligible, explicit declaration, the result is `UNKNOWN`. *(Was: Approve, or reject (such prose occurrences become `NOT_DECLARED`))* |
+| **SD-5** | Precedence: P0 (no precedence) or P1 (IN, then ROW or BLOCK, then TABLE) | **DECIDED 2026-10-25 (§17): P0.** P1 is not adopted. *(Was: P0 (Revision 1's recommendation, unchanged; the choice is the owner's))* |
+| **SD-6** | Mapping of `CONTRADICTED`: IS-13Cd `FAIL` or `UNKNOWN` | **DECIDED 2026-10-25 (§17): `FAIL`.** It establishes neither the correct count nor its cause. *(Was: `FAIL`, with reason `SCALE_CONTRADICTION_ESTABLISHED` and no claim about the correct magnitude)* |
+| **SD-7** | Strict aggregation (§5): every displayed occurrence and every bound candidate must be consistent. Hidden occurrences and known-hidden declarations are never presentation evidence and do not block on presentation, but a hidden occurrence's transformation is still checked, so a hidden value conflict or malformed attribute blocks (R3-1). Undetermined visibility, of the fact, a numeral fragment or any evidence text, always blocks, under P0 and P1 alike (R4-1, R5-1) | **DECIDED 2026-10-25 (§17): approved.** Undetermined eligibility blocks verification. *(Was: Approve)* |
+| **SD-8** | The caption-region boundary (§4.2), and the supported transformation boundary of B5: namespace-qualified format identity, the two lexical subsets refused before normalization, and the `sign` and `scale` forms (R3-2). Extending it needs the registry text or a further decision | **DECIDED 2026-10-25 (§17): approved, subject to SD-12.** *(Was: Approve)* |
+| **SD-9** | The supported styling subset of §4.1 (R4-1, revised by R6-4): the document boundary, the element rules, and the property allowlist and value constraints, as an **eligibility** boundary. *(Revision 6: the two font-size and colour assumptions are withdrawn from the proposal; they are not adopted.)* | **DECIDED 2026-10-25 (§17): approved only as the revised source-text eligibility policy**, never as a visibility test. The font-size and colour assumptions remain withdrawn. *(Was: Approve, or narrow it. A narrower subset makes more cases `UNKNOWN`; nothing outside it can verify)* |
+| **SD-10** | **A-SCRIPT, a modelling assumption (option; corrected in R5-2):** analyze the collected document as hashed, with one script element assumed to have no effect on presentation. It applies only when its precondition holds: exactly one script, immediately before `</body>`, whose byte length equals the collected file's excess over the filing index's document size. The precondition is consistent with delivery insertion. It does not establish insertion, that the remaining bytes equal the filed document, the script's origin or harmlessness, or historical public availability, and it permits nothing beyond this one stated assumption. Results under it describe the collected artifact, not the filed document. Without it, the three local filings cannot verify | **DECIDED 2026-10-25 (§17): not adopted.** The strict script boundary is kept. *(Was: No recommendation; the owner's choice. Rejecting it keeps the strict boundary)* |
+| **SD-11** | **Added by the §14 addendum.** What C-SV's presentation part claims: markup-level declaration consistency only (route A, §14.3), or rendered presentation (only routes B or C could support it, each needing separate authorization) | **DECIDED by the owner, 2026-10-24: markup-level declaration consistency** (§15.1). A narrowing of the proposed C-SV, not something QD-5's approval settled. Routes B and C are deferred. **It stands** (§17, 2026-10-25) |
+| **SD-12** | **Added by Revision 6; restated by Revision 7 (R7-2).** Two lexical sub-choices, kept separate from the repairs of incorrect interpretations. **(a)** For the one supported transformation, `num-dot-decimal`: keep the proposed R3-2 subset (comma groups of three, no space separators, an integer part required), or accept every input valid for TR4's `numDotDecimalType` (`TR4_NUM_DOT_DECIMAL`), which includes an omitted integer part such as ".5". **(b)** For `scale`: keep R2-4's `-?[0-9]+`, or accept every `xs:integer` form (`XS_INTEGER`), such as "+6". Neither alternative is full registry or processor support. *(Revision 6 named the combined alternative `TR4_FULL`, which overstated it, and refused ".5" under it; corrected in §16.3.)* | **DECIDED 2026-10-25 (§17): (a) `TR4_NUM_DOT_DECIMAL`; (b) `XS_INTEGER`.** Neither approves other transformations, general processor conformance, rescaling the valuation denominator or a tolerance. The prototype still defaults to the subsets (§17.3). *(Was: **Undecided**; no recommendation; the owner's choice. The diagnostic implements each sub-choice and defaults to the subsets)* |
 
 **Approving any of these would not authorize** data acquisition, inline-document collection, production records, schemas, implementation, activation or any edit to an authority document. Each needs its own authorization.
 
@@ -712,10 +720,153 @@ The registry was re-read on 2026-10-25 and was byte-identical to the copy cited 
 
 ### 16.5 Unchanged, and still unmet
 
+*(Superseded in part by the owner decision of 2026-10-25, §17: SD-1 to SD-10 and SD-12 are now decided. The other points below still stand.)*
+
 - **SD-11 stands.** SD-1 to SD-10 and SD-12 are undecided, A-SCRIPT is unapproved, and routes B and C are deferred.
 - **IS-13Cd:** no diagnostic result satisfies it while the method's operational rules are unapproved.
 - **A real candidate:** none eligible has been tested.
 - **Everything else in §15.7** remains unmet.
+
+## 17. Owner decision record: SD-1 to SD-12 (2026-10-25 UTC)
+
+### 17.1 The decision, as given
+
+Recorded against the reviewed head `c783237decd64a426f072734b589fda2f62ee51a`. **It approves a design only. It does not certify the diagnostic, and it does not authorize production implementation.**
+
+| # | Owner decision |
+|---|---|
+| **SD-11** | **Stands** (§15.1): markup-level declaration consistency. No rendering, legibility, truth or historical-availability claim |
+| **SD-1** | **Approved:** the binding and exact-transformation design as revised through Revision 7, and C-SV as narrowed in §15.2 |
+| **SD-2** | **Approved:** the closed vocabulary and its ambiguity handling |
+| **SD-3** | **Not adopted (V-EX).** An exception from a heading's scale does not by itself establish scale zero. Without another eligible, explicit declaration, the result is `UNKNOWN` |
+| **SD-4** | **Not adopted (V-PROSE).** A bare prose numeral does not by itself establish scale zero. Without another eligible, explicit declaration, the result is `UNKNOWN` |
+| **SD-5** | **P0:** all applicable eligible declarations must agree. P1 is not adopted |
+| **SD-6** | **An established contradiction maps to IS-13Cd `FAIL`.** This establishes neither the correct count nor its cause |
+| **SD-7** | **Approved:** strict aggregation. Undetermined eligibility blocks verification |
+| **SD-8** | **Approved, subject to SD-12:** the bounded structural scope and the namespace-qualified transformation design |
+| **SD-9** | **Approved only as the revised source-text eligibility policy**, never as a visibility test. The font-size and colour assumptions remain withdrawn |
+| **SD-10** | **A-SCRIPT is not adopted.** The strict script boundary is kept |
+| **SD-12(a)** | **`TR4_NUM_DOT_DECIMAL`** |
+| **SD-12(b)** | **`XS_INTEGER`** |
+
+Neither SD-12 choice approves:
+- any other transformation;
+- general processor conformance;
+- rescaling the valuation denominator;
+- a tolerance.
+
+**Coverage cost of SD-3 and SD-4, recorded without replacement wording.** No new vocabulary is proposed in place of V-EX or V-PROSE.
+- **Synthetic cases (Appendix A.14):** 8 of the 151 Revision 7 cases lose a definite result and become `UNKNOWN` (`NOT_DECLARED`):
+  - **V-EX:** S5, S16 and S44f (each was `VERIFIED`), and S49i (was `CONTRADICTED`);
+  - **V-PROSE:** S8, S26d and S36c (each was `VERIFIED`), and S8b (was `CONTRADICTED`).
+  Each was attributed by reading its fixture.
+- **Local markup:** the JNJ filing's heading "(Dollars in Millions Except Share and Per Share Amounts)" is the V-EX form. In the recorded output, f-145 verified only under the A-SCRIPT assumption, which is not adopted, and through V-EX (its table occurrence) and V-PROSE (its prose occurrence f-1844; Appendix A.12, Part W). f-152's declaration came from the same heading. Under the selected configuration none of them can reach a declaration, because the script blocks them first (A.14, Part 2). Without V-EX and V-PROSE, they would also have no eligible declaration. That last point is read from the recorded declarations; it was not run.
+- **Not measured:** the cost on any P-1 population. "Except share data" headings and bare prose counts are common, so this cost may be large.
+
+### 17.2 Where this decision supersedes earlier proposals
+
+Earlier text is preserved as history, and this list governs where they differ.
+
+| Earlier proposal or default | Where | Now |
+|---|---|---|
+| SD-3: "Approve" recommended; V-EX reads an exception as scale 0 | §12; §4.3; §0.1 | **Not adopted.** Such wording is not a declaration (`NOT_DECLARED` → `UNKNOWN`) |
+| SD-4: "Approve" recommended; V-PROSE reads a bare prose numeral as scale 0 | §12; §4.3–§4.4; R2-3 (§0.1) | **Not adopted.** No literal default for prose |
+| SD-5: P0 recommended, with P1 offered | §12; §4.5 | **P0 decided.** P1 is not part of the design |
+| SD-6: `FAIL` recommended, with `UNKNOWN` offered | §12; §7 | **`FAIL` decided**, with no claim about the correct magnitude or the cause |
+| SD-9: "Approve, or narrow it"; R4-1's visibility wording | §12; §4.1; §11 | **Approved only as source-text eligibility** (§15.2, R6-4). Nothing in §4.1 is a visibility test |
+| SD-10: no recommendation; "Without it, the three local filings cannot verify" | §12; §0.4; §11; §13 | **Not adopted.** A-SCRIPT is not part of the design. All three local filings remain `UNDETERMINED` (`SCRIPT_PRESENT`) |
+| SD-12: "the diagnostic … defaults to the subsets" (R3-2's comma-group subset and R2-4's `-?[0-9]+`) | §12; §15.4 (R6-3); §16.3 | **The alternatives are selected:** `TR4_NUM_DOT_DECIMAL` and `XS_INTEGER`. The subsets are no longer the design's lexical forms |
+| SD-8: "the two lexical subsets refused before normalization" | §12; B5 (§3) | **Approved subject to SD-12:** the lexical forms are SD-12's selection; the rest of the boundary stands |
+| SD-1: "the presentation-evidence contract of §4.1 (R4-1)" | §12 | **Approved as narrowed** by SD-11 and §15.2 (eligibility, not visibility) |
+
+SD-2, SD-7 and SD-11 are approved as proposed, as revised through Revision 7.
+
+### 17.3 The selected configuration, and its mismatch with the prototype
+
+| Element | Selected | Prototype (`scale_check_r7.py`, unchanged) |
+|---|---|---|
+| Precedence | `policy="P0"` | default `"P0"`: **matches**. P1 is still offered as a parameter |
+| V-EX | `v_ex=False` | default `True` in `evaluate_candidate`, `evaluate_occurrence` and `parse_declaration`: **mismatch** |
+| V-PROSE | `v_prose=False` | default `True`: **mismatch** |
+| Scripts | `delivery_scripts=frozenset()` (strict) | default `frozenset()`: **matches**. A-SCRIPT is still offered as a parameter |
+| Lexical forms | `lexical_policy=("TR4_NUM_DOT_DECIMAL", "XS_INTEGER")` | default `"R3_SUBSET"`, that is (`R3_SUBSET`, `R2_SUBSET`): **mismatch**. `TR4_FULL` is an alias for the selected pair |
+| Contradiction | `CONTRADICTED` → IS-13Cd `FAIL` | `is13cd(..., contradiction_maps_to="FAIL")`: **matches** |
+
+**Further mismatches:**
+- **Recorded expectations:** the prototype's proposed outcomes, and its recorded output (A.12), still embody the unselected defaults and options. Under the selected configuration, 17 of its 151 synthetic cases give a different result (A.14):
+  - 8 from SD-3 and SD-4 (§17.1);
+  - 3 from P0 instead of P1: S6b, S7c and S42b, from `VERIFIED` to `UNKNOWN`;
+  - 1 from strict scripts instead of A-SCRIPT: S38d, from `VERIFIED` to `UNKNOWN`;
+  - 5 from SD-12's alternatives: S33b ("12,34"), S33c ("1 234"), S44c ("1 234.5" with a no-break space), S44i (scale "+6") and S49d (".5"), from `UNKNOWN` to `VERIFIED`.
+- **The grammar self-check:** `run_synthetic` asserts that the JNJ heading parses as `LITERAL 0`. That holds only under V-EX.
+
+**Not fixed here.** As instructed, there is no parser revision and no change of defaults. `decision_configuration.py` is read-only. It checks the Revision 7 diagnostic's hash, and calls it with the selected configuration.
+
+### 17.4 What is approved, what is demonstrated, and what remains
+
+**1. Design approved.** The approved design is the C-SV claim of §15.2, under SD-11, with:
+- binding B1 to B7 as revised through R7-1;
+- exact, namespace-qualified transformation within the bounded structural scope (SD-1, SD-8);
+- the closed vocabulary without V-EX or V-PROSE (SD-2 to SD-4);
+- P0 (SD-5);
+- contradiction → `FAIL` (SD-6);
+- strict aggregation (SD-7);
+- source-text eligibility (SD-9);
+- the strict script boundary (SD-10);
+- the two lexical alternatives (SD-12).
+
+This is a design approval only. It does not establish that the diagnostic implements the design. It authorizes no implementation, and no change to an authority document.
+
+**2. Diagnostic behaviour demonstrated** (synthetic, or on local markup that contains no P-1 candidate):
+- **Under the selected configuration**, the unchanged Revision 7 prototype runs every one of its 151 synthetic cases. The 17 result differences from its recorded expectations are listed and attributed above (A.14, Part 1). The expected outcomes remain the prototype's proposals. Passing them certifies nothing.
+- **Duplicate identifiers** are refused independent of order. The ".5" form is accepted under the selected pair (A.13).
+- **The local filings:** under the selected lexical pair, the extraction layer supports 2,731 (JNJ), 1,163 (MCD) and 1,162 (WMT) facts, each equal to the SEC-generated instance value, and the filings contain no duplicate identifiers (A.13, Part 4). This is consistency with one unidentified processor on observed forms, not conformance.
+- **The worked examples:** every one is `UNKNOWN`, or `ELIGIBILITY_UNDETERMINED` for the occurrence-only example, because of `SCRIPT_PRESENT` (A.14, Part 2).
+- **No existing diagnostic success establishes an operational IS-13Cd `PASS`.** This covers every revision's `VERIFIED` result: none is a P-1 candidate, and none is a certified implementation.
+
+**3. Remaining implementation limitations and unmet prerequisites:**
+- **Comments:** the XML parser drops comments, so a comment child of a fact, which makes it non-conformant, is not detected (§15.4).
+- **Schema and taxonomy validation:** none. There is no XHTML + iXBRL schema validation, the DTS is not read, the concept's item type is not verified, and XML ID uniqueness is enforced only for referenced context and unit ids (R7-1).
+- **Unsupported document structures** (§15.4):
+  - Inline XBRL Document Sets of more than one document;
+  - `ix:continuation`, `ix:exclude`, `ix:footnote`, `ix:fraction`, tuples and `ix:relationship`;
+  - `xsi:nil` facts;
+  - period equivalence;
+  - formats other than `num-dot-decimal`;
+  - unprefixed QNames;
+  - styling outside the subset;
+  - stylesheets, scripts and event handlers, which make eligibility undetermined;
+  - layout without table markup, and column-specific headers (§11).
+
+  Each is `UNKNOWN`, never guessed.
+- **Provenance:** no independently verified original of any local filing exists. The script's origin is not established (R5-2). With A-SCRIPT not adopted, every local filing stays `UNDETERMINED`. No historical-availability claim is made.
+- **No eligible real-candidate demonstration:** no local inline document contains a P-1 candidate, and none of the eight issuers with a count at E has one locally. Collection is not authorized.
+- **The prototype is not the design:** its defaults differ from the selection (§17.3). It is a sketch, not production code, and is not certified.
+- **Coverage cost:** unmeasured on any P-1 population, including the cost of SD-3, SD-4, P0 and the strict script boundary.
+- **Every other prerequisite of §13 and §15.7 remains unmet:**
+  - P-1 and inline-document acquisition;
+  - the D17 record schema;
+  - a separately authorized implementation slice;
+  - the P-8 records;
+  - QD-6 wherever needed;
+  - the flow conditions;
+  - an R-6 branch with R-1;
+  - a price on E;
+  - the comparison schema, implementation and activation.
+
+**Unchanged:**
+- Routes B and C stay deferred.
+- QD-7 and the five unresolved points of `IMPLEMENTATION_PLAN.md` §10.15 are not touched.
+- No collection, model call, production, dependency, schema, canonical record, authority-document incorporation, activation or gate change is made or authorized. Every gate stays as it is.
+
+### 17.5 Repository hygiene, reported, not changed
+
+`git diff --check` against the base reports **64 lines with trailing white space**, all in recorded diagnostic evidence:
+- 12 in `revision6_evidence.txt`;
+- 20 in `revision7_evidence.txt`;
+- 32 in this RFC's embedded copies of those two outputs (Appendix A.11 and A.13).
+
+They are padded case-name lines that Part 1 of each evidence script prints (a fixed-width field followed by a line break). The bytes are historical output and are preserved, not normalized. The new output in A.14 has none.
 
 ## Appendix A: Diagnostic
 
@@ -3011,6 +3162,70 @@ No eligible real P-1 candidate exists in the local evidence; none has been teste
 
 **Synthetic coverage versus real-data evidence.** Parts 1 and 2, and A.12's new cases, are synthetic. Parts 3 and 4 use real local markup for facts that are not P-1 candidates. No eligible real candidate has been tested, and no result satisfies IS-13Cd.
 
+### A.14 The owner-selected configuration on the unchanged Revision 7 diagnostic (read-only)
+
+**Script:** [`diagnostics/qd5_scale_extraction/decision_configuration.py`](../diagnostics/qd5_scale_extraction/decision_configuration.py). It is not a parser revision and changes no rule. It checks that `scale_check_r7.py` is byte-identical to Revision 7 (sha256 `0332bac7…`). It then calls that diagnostic with the configuration of §17.3, overriding each case's own settings. It has two parts:
+- **Part 1:** every Revision 7 synthetic case whose result differs from its recorded expectation.
+- **Part 2:** every hash-verified worked example.
+
+Run it from the repository root:
+
+```text
+python3 -I diagnostics/qd5_scale_extraction/decision_configuration.py
+```
+
+The recorded output, reproduced byte-identically on a second run, is in [`decision_configuration_output.txt`](../diagnostics/qd5_scale_extraction/decision_configuration_output.txt):
+
+```text
+Part 1. Revision 7 synthetic cases under the selected configuration (expected outcomes remain proposals)
+  S5 '(Dollars in millions, except share data)'; full count; scale 0 (V-EX)
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S6b the same under P1 (row governs)
+      recorded VERIFIED     selected UNKNOWN      ["f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']"]  case settings overridden: ['policy']
+  S7c the same under P1 (in-text word governs)
+      recorded VERIFIED     selected UNKNOWN      ["f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [6, 9]']"]  case settings overridden: ['policy']
+  S8 prose '1,234,500,000 shares'; scale 0 (V-PROSE)
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S8b prose, no scale word, but scale 6
+      recorded CONTRADICTED selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S16 caption before the table: '(Dollars in millions except share amounts)'; scale 0
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S26d prose; another numeral's own word ('$5 million') is not a declaration; scale 0
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S33b '12,34'
+      recorded UNKNOWN      selected VERIFIED     []  case settings overridden: none (prototype defaults)
+  S33c '1 234' (space separator)
+      recorded UNKNOWN      selected VERIFIED     []  case settings overridden: none (prototype defaults)
+  S36c prose with a hidden '(in millions)'; scale 0: the reader sees a bare numeral (V-PROSE)
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S38d the same script excluded under the unapproved option A-SCRIPT (mechanism only)
+      recorded VERIFIED     selected UNKNOWN      ["f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']"]  case settings overridden: ['delivery_scripts']
+  S42b the visible control under P1 (IN governs among eligible evidence)
+      recorded VERIFIED     selected UNKNOWN      ["f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']"]  case settings overridden: ['policy']
+  S44c '1 234.5' (no-break space separator): TR4-valid, outside the proposed subset
+      recorded UNKNOWN      selected VERIFIED     []  case settings overridden: none (prototype defaults)
+  S44f '1,2,3' under TR4_FULL (an unapproved option)
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S44i scale '+6': a valid xs:integer, outside the proposed subset
+      recorded UNKNOWN      selected VERIFIED     []  case settings overridden: none (prototype defaults)
+  S49d '.5' under the default subset: refused as a proposed restriction
+      recorded UNKNOWN      selected VERIFIED     []  case settings overridden: none (prototype defaults)
+  S49i '.5', scale -3: transformation exactly 0.0005 (heading contradicts)
+      recorded CONTRADICTED selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: ['lexical_policy']
+  151 cases; 17 result changes: {'CONTRADICTED -> UNKNOWN': 2, 'UNKNOWN -> VERIFIED': 5, 'VERIFIED -> UNKNOWN': 10}
+
+Part 2. Hash-verified local worked examples under the selected configuration (not P-1 candidates)
+  MCD CommonStockSharesIssued f-228: rule output UNKNOWN ["f-228: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']"] (not an IS-13Cd status)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113: rule output UNKNOWN ["f-113: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']"] (not an IS-13Cd status)
+  WMT CommonStockSharesOutstanding f-367 (occurrence only): ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+  JNJ CommonStockSharesIssued f-145: rule output UNKNOWN ["f-145: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']"] (not an IS-13Cd status)
+  JNJ TreasuryStockCommonShares f-152: rule output UNKNOWN ["f-152: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']"] (not an IS-13Cd status)
+
+No eligible real P-1 candidate exists in the local evidence; none has been tested. No result satisfies IS-13Cd.
+```
+
+**Reading it.** The "case settings overridden" column lists each case's own keyword arguments that differ from the selection. Where it says "none", the difference comes from a prototype default (§17.3). For S49i it names only the scale sub-policy, but the result changes because of V-EX: its heading is "(Dollars in millions, except share data)". The attribution in §17.1 and §17.3 comes from reading each fixture. All of Part 1 is synthetic. Part 2 is real local markup for facts that are not P-1 candidates. No result satisfies IS-13Cd.
+
 ## Appendix B: §65 Method Change RFC fields
 
 | Field | Where |
@@ -3023,9 +3238,9 @@ No eligible real P-1 candidate exists in the local evidence; none has been teste
 | Expected benefit | A deterministic way to move IS-13Cd from `UNKNOWN` for counts whose presentation is unambiguous. Not measured |
 | Potential failure mode | §11 |
 | Simple baseline comparison | The current state: IS-13Cd `UNKNOWN` for every count |
-| Validation results | Appendix A's assertions hold for Revision 1 (A.1), Revision 2 (A.2, A.3), Revision 3 (A.4, A.5), Revision 4 (A.6, A.7), Revision 5 (A.8, A.9), Revision 6 (A.10, A.11) and Revision 7 (A.12, A.13). They are illustrative, not validation |
+| Validation results | Appendix A's assertions hold for Revision 1 (A.1), Revision 2 (A.2, A.3), Revision 3 (A.4, A.5), Revision 4 (A.6, A.7), Revision 5 (A.8, A.9), Revision 6 (A.10, A.11) and Revision 7 (A.12, A.13). A.14 runs the owner-selected configuration on Revision 7. They are illustrative, not validation |
 | Hidden-test result | Not run. No VALIDATION or reserve evidence was read |
-| Decision | Pending (§12; §14.3 recommends deciding SD-11 next) |
+| Decision | Design decided by the owner, 2026-10-25 UTC (§17): SD-1 to SD-12. A design approval only: the diagnostic is not certified and no implementation is authorized. *(Was: Pending)* |
 
 ## Appendix C: Addendum traceability (§14)
 
