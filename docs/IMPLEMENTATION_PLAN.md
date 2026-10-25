@@ -1041,7 +1041,7 @@ No diagnostic `VERIFIED` result, under any revision, is an operational `PASS`.
 - **Comments:** comments inside facts are not detected.
 - **Validation:** no schema or taxonomy validation is performed. There is no XHTML + iXBRL schema validation and no DTS, and XML ID uniqueness is enforced only for referenced context and unit ids.
 - **Unsupported structures:** the design requires that they not verify. The prototype's refusal is demonstrated only for `UNSUPPORTED_FORMAT`, `NIL_FACT_UNSUPPORTED` and `SCRIPT_PRESENT` on the tested inputs, and listing a feature is not a reliable rejection boundary.
-- **Provenance:** no independently verified original of any local filing exists, so every local filing stays `UNDETERMINED`. No historical-availability claim is made.
+- **Provenance:** no independently verified original of any local filing exists. Every local filing remains `UNDETERMINED` under the strict script boundary because it contains a script. No historical-availability claim is made.
 - **Coverage:** loss on eligible real P-1 candidates is unmeasured.
 
 **Prerequisites still unmet:**
