@@ -1,6 +1,7 @@
 # METHOD CHANGE RFC — QD-5 Scale Extraction: Presentation-Consistency Rules for the Comparison Share Count
 
 **Status: DESIGN DECIDED BY THE OWNER (2026-10-25 UTC; §17) — not certified, not implemented.** Revision 7, 2026-10-25 UTC; the decision was recorded against its reviewed head `c783237`. *(Status before §17: PROPOSED — UNAPPROVED; a design proposal only.)* Revision 7 (§16) makes two bounded corrections to Revision 6.
+- **Merge status:** this design and research record was merged into `master` as `f3941e4` (PR #49) on 2026-10-25 UTC. Merging accepts the design and record only: it does not certify the prototype, establish an operational IS-13Cd `PASS` or demonstrate coverage on eligible real P-1 candidates. See §18 below and [`IMPLEMENTATION_PLAN.md` §10.16](IMPLEMENTATION_PLAN.md#1016-qd-5-scale-extraction-sv-a-extraction-rules-owner-design-decision-2026-10-25-utc-bounded-design-and-research-record-merged-2026-10-25-utc).
 - **Current status (§17, which supersedes the status lines below where they differ):**
   - SD-11 stands.
   - Approved: SD-1, SD-2, SD-7, SD-8 (subject to SD-12) and SD-9 (as source-text eligibility only).
@@ -3294,3 +3295,33 @@ Labels: **SPEC** is a statement in a cited specification. **SUBSET**, **ASSUMPTI
 | X-5 | `@unitRef` must equal the `@id` of a unit; every context has an `@id` | S8 §4.6.2, §4.7.1 | SPEC | Binding by id, case-sensitively |
 | T-25 | Appendix F (non-normative), `numdotdecimal` → `num-dot-decimal`: "The integer part is now optional if the dot and fractional part are present" | S2 Appendix F | SPEC (non-normative; consistent with the normative pattern, §4.1) | R7-2: the `TR4_NUM_DOT_DECIMAL` alternative accepts ".5"; the default subset refuses it as a proposed restriction |
 | B-1 | A reference to an identifier with more than one definition cannot establish an unambiguous binding | Owner's binding policy (2026-10-25); S8 §4.6.2, §4.7.1 | POLICY | R7-1: `DUPLICATE_CONTEXT_ID` and `DUPLICATE_UNIT_ID`, independent of order; not general schema validation |
+
+## 18. Merge record (2026-10-25 UTC)
+
+**The merge:**
+- **Merge:** PR #49 head `02361d7b9c865f141a9bfe6d81914377071c49ea` was merged into `master` as `f3941e4be32f80ad84046874d683569bc850a478` at 2026-10-25T05:16:32Z. It was a GitHub merge commit pinned to the reviewed head.
+- **Parents:** base `10fb2eaa6389bc3ea4275262c9d9d0bac1c22512` and the head.
+- **Tree:** `a5436e20b454a1c0b65bf5e08f252e941e8a5d90`, identical to the expected tree and to the prospective merge tree checked before merging.
+
+**Checked before merging:**
+- both pins against the live repository;
+- a clean working tree;
+- the scope: exactly 29 added files (this RFC and `diagnostics/qd5_scale_extraction/`), with no modified or deleted files;
+- GitHub reporting MERGEABLE / CLEAN, with no checks reported.
+
+The branch and its ten commits (`57d44be` to `02361d7`) are preserved.
+
+**Checks, attributed.** The checks recorded in §16, §17 and Appendix A were run by the implementing session at the reviewed heads. They were not rerun for the merge, because the merged tree equals the checked tree. The 64 historical trailing-space lines (§17.5) are acknowledged by the owner and preserved. No production tests were run, because no code changed.
+
+**What the merge accepts:** the design decided in §17 (with SD-11, §15.1) and this research record.
+
+**It does not:**
+- certify the prototype, whose defaults differ from the selected configuration (§17.3);
+- establish an operational IS-13Cd `PASS`;
+- demonstrate coverage on eligible real P-1 candidates.
+
+The limitations and unmet prerequisites of §17.4 all remain.
+
+**Not authorized:** collection, model calls, parser work, schemas, implementation, activation, and incorporation into `ENGINE_SPEC.md` §25.1 or any other adopted authority document. Status is recorded in [`IMPLEMENTATION_PLAN.md` §10.16](IMPLEMENTATION_PLAN.md#1016-qd-5-scale-extraction-sv-a-extraction-rules-owner-design-decision-2026-10-25-utc-bounded-design-and-research-record-merged-2026-10-25-utc).
+
+**Gates:** all unchanged.

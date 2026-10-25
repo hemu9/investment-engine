@@ -998,6 +998,95 @@ The standalone reverse DCF, U6 and P2's per-share return are unchanged.
 
 **Unchanged:** every existing gate. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed. Q2 remains unresolved for standalone valuation and P2's per-share return.
 
+### 10.16 QD-5 scale extraction: SV-A extraction rules (owner design decision 2026-10-25 UTC, bounded; design and research record merged 2026-10-25 UTC)
+
+**The source of authority** is the owner's decision recorded in [`METHOD_CHANGE_RFC_QD5_SCALE_EXTRACTION.md` §17](METHOD_CHANGE_RFC_QD5_SCALE_EXTRACTION.md#17-owner-decision-record-sd-1-to-sd-12-2026-10-25-utc), against Revision 7 at head `c783237`, together with SD-11, decided on 2026-10-24 (RFC §15.1). They refine the QD-5 direction the owner approved on 2026-10-23 ([share-denominator RFC §9.1](METHOD_CHANGE_RFC_Q2_SHARE_DENOMINATOR.md#91-decisions)). This entry records status only. It is not itself an authorization, and it grants none.
+
+**Approved, as bounded design for IS-13Cd in implied-vs-underwritten comparisons only** (RFC §17.1):
+- **SD-11 (2026-10-24):** the claim is markup-level declaration consistency. It makes no rendering, legibility, truth or historical-availability claim.
+- **SD-1:** binding B1 to B7 and the exact transformation, as revised through Revision 7, with C-SV as narrowed (RFC §15.2).
+- **SD-2:** the closed vocabulary and its ambiguity handling.
+- **SD-5:** P0. All applicable eligible declarations must agree.
+- **SD-6:** an established contradiction maps to IS-13Cd `FAIL`. This establishes neither the correct count nor its cause.
+- **SD-7:** strict aggregation. Undetermined eligibility blocks verification.
+- **SD-8:** the bounded structural scope and the namespace-qualified transformation design, subject to SD-12.
+- **SD-9:** approved only as the source-text eligibility policy, never as a visibility test. The font-size and colour assumptions stay withdrawn.
+- **SD-12:** (a) `TR4_NUM_DOT_DECIMAL`; (b) `XS_INTEGER`. Neither approves any other transformation, general processor conformance, rescaling of the valuation denominator, or a tolerance.
+
+**Not adopted:**
+- **SD-3 (V-EX) and SD-4 (V-PROSE):** an exception from a heading's scale, or a bare prose numeral, does not by itself establish scale zero. Without another eligible, explicit declaration, the result is `UNKNOWN`.
+- **P1.**
+- **SD-10 (A-SCRIPT):** the strict script boundary is kept.
+
+**Deferred:** routes B and C (rendered presentation).
+
+**The selected configuration and the prototype mismatch** (RFC §17.3; Appendix A.14):
+- **The selection:** `policy="P0"`, `v_ex=False`, `v_prose=False`, `delivery_scripts=frozenset()` and `lexical_policy=("TR4_NUM_DOT_DECIMAL", "XS_INTEGER")`, with `CONTRADICTED` mapping to `FAIL`.
+- **The prototype `scale_check_r7.py` differs, and was deliberately not changed:**
+  - it defaults to `v_ex=True`, `v_prose=True` and the narrower lexical subset;
+  - it still offers P1 and A-SCRIPT as parameters;
+  - its recorded expectations embody the unselected options.
+- **The read-only audit:** `decision_configuration.py` runs the unchanged, hash-checked prototype with the selection.
+  - 17 of 151 synthetic results differ from the recorded expectations: 8 from SD-3 and SD-4, 3 from P0, 1 from the strict script boundary, and 5 from SD-12.
+  - Every hash-verified worked example is `UNKNOWN` (`SCRIPT_PRESENT`).
+
+**Merging accepts the design and research record only.** It does not:
+- certify the prototype;
+- establish an operational IS-13Cd `PASS` for any count;
+- demonstrate coverage on eligible real P-1 candidates, of which none has been tested and none exists in local evidence.
+
+No diagnostic `VERIFIED` result, under any revision, is an operational `PASS`.
+
+**Retained limitations** (RFC §17.4):
+- **Comments:** comments inside facts are not detected.
+- **Validation:** no schema or taxonomy validation is performed. There is no XHTML + iXBRL schema validation and no DTS, and XML ID uniqueness is enforced only for referenced context and unit ids.
+- **Unsupported structures:** the design requires that they not verify. The prototype's refusal is demonstrated only for `UNSUPPORTED_FORMAT`, `NIL_FACT_UNSUPPORTED` and `SCRIPT_PRESENT` on the tested inputs, and listing a feature is not a reliable rejection boundary.
+- **Provenance:** no independently verified original of any local filing exists, so every local filing stays `UNDETERMINED`. No historical-availability claim is made.
+- **Coverage:** loss on eligible real P-1 candidates is unmeasured.
+
+**Prerequisites still unmet:**
+- P-1 and inline-document acquisition;
+- the D17 record schema;
+- a separately authorized implementation slice;
+- the P-8 records for IS-10, IS-11, IS-12C and IS-13Ca;
+- QD-6 wherever a non-empty interval needs it;
+- the flow conditions IS-1 to IS-8 and IS-16;
+- an R-6 branch with R-1;
+- an admissible unadjusted closing price on E;
+- the comparison schema, implementation and activation.
+
+§10.14's prerequisite "the QD-5 extraction rules (IS-13Cd)" is now met **as design only**. No operational IS-13Cd result exists.
+
+**Not authorized:**
+- data acquisition, inline-document collection and manual records;
+- model calls;
+- parser work, schemas, implementation and activation;
+- incorporating these rules into `ENGINE_SPEC.md` §25.1 or any other adopted authority document. §25.1 still lists the `SV-A` extraction rules under "Not part of this contract".
+
+**Checks, attributed** (run by the implementing session at the reviewed heads; not rerun for the merge, because the merged tree equals the checked tree):
+- **Each revision's diagnostic:** Revisions 1 to 7 and their evidence scripts reproduced their recorded outputs when committed. All 14 recorded outputs are embedded verbatim in the RFC's Appendix A.
+- **The configuration audit:** its output reproduced byte-identically on a second run.
+- **Links:** checked (31).
+- **Historical whitespace:** `git diff --check` reports 64 trailing-space lines in the Revision 6 and 7 evidence outputs (12 and 20) and in their embedded copies (32). The owner acknowledged them, and the historical bytes are preserved. The last two commits introduced no new whitespace errors.
+- **Not run:** production tests, because no code changed.
+
+**Merge record (2026-10-25 UTC, owner-authorized):**
+- **Merge:** PR #49 head `02361d7b9c865f141a9bfe6d81914377071c49ea` was merged into `master` as `f3941e4be32f80ad84046874d683569bc850a478` at 2026-10-25T05:16:32Z. It was a GitHub merge commit pinned to the reviewed head.
+- **Parents:** `10fb2eaa6389bc3ea4275262c9d9d0bac1c22512` and `02361d7`.
+- **Tree:** `a5436e20b454a1c0b65bf5e08f252e941e8a5d90`, identical to the expected tree and to the prospective merge tree checked before merging.
+- **Checked before merging:**
+  - both pins against the live repository;
+  - a clean working tree;
+  - the scope: exactly 29 added files (the RFC and `diagnostics/qd5_scale_extraction/`), with no modified or deleted files;
+  - GitHub reporting MERGEABLE / CLEAN, with no checks reported.
+- **Branch protection:** the settings were not read for this merge.
+- **Preserved:** the branch `docs/rfc-qd5-scale-extraction` and its ten commits (`57d44be`, `6d6b91d`, `4efb37d`, `2bc4daa`, `ced47f4`, `a185e81`, `5cd06bc`, `c783237`, `eb75ce5`, `02361d7`).
+
+**Unchanged:**
+- QD-6 remains unapproved, and QD-7 and the five unresolved points of §10.15 are untouched.
+- Q2 remains unresolved for standalone valuation and P2's per-share return.
+- Every existing gate stays as it is. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
