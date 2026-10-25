@@ -1112,7 +1112,7 @@ No diagnostic `VERIFIED` result, under any revision, is an operational `PASS`.
 
 **Not changed:**
 - **Coverage and certification:** no real candidate is shown to pass, the prototype is not certified, and coverage on eligible real P-1 candidates is not demonstrated.
-- **Other documents:** the valuation-time RFC (§3 and §10.3) and the Q2 suitability brief still say the QD-5 extraction rules are unapproved. They are outside this request's scope, and those statements describe their own dates.
+- **Other documents:** the valuation-time RFC (§3 and §10.3) still describes the QD-5 extraction rules as unapproved. Those statements describe their own dates and are outside this request’s scope.
 - **Open points:** the five unresolved points of §10.15, QD-6 where required, and QD-7.
 - **Q2:** unresolved for standalone valuation and for P2's per-share return.
 - **Gates:** every gate stays as it is.
