@@ -1,0 +1,45 @@
+Part 1. Revision 7 synthetic cases under the selected configuration (expected outcomes remain proposals)
+  S5 '(Dollars in millions, except share data)'; full count; scale 0 (V-EX)
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S6b the same under P1 (row governs)
+      recorded VERIFIED     selected UNKNOWN      ["f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']"]  case settings overridden: ['policy']
+  S7c the same under P1 (in-text word governs)
+      recorded VERIFIED     selected UNKNOWN      ["f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [6, 9]']"]  case settings overridden: ['policy']
+  S8 prose '1,234,500,000 shares'; scale 0 (V-PROSE)
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S8b prose, no scale word, but scale 6
+      recorded CONTRADICTED selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S16 caption before the table: '(Dollars in millions except share amounts)'; scale 0
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S26d prose; another numeral's own word ('$5 million') is not a declaration; scale 0
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S33b '12,34'
+      recorded UNKNOWN      selected VERIFIED     []  case settings overridden: none (prototype defaults)
+  S33c '1 234' (space separator)
+      recorded UNKNOWN      selected VERIFIED     []  case settings overridden: none (prototype defaults)
+  S36c prose with a hidden '(in millions)'; scale 0: the reader sees a bare numeral (V-PROSE)
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S38d the same script excluded under the unapproved option A-SCRIPT (mechanism only)
+      recorded VERIFIED     selected UNKNOWN      ["f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']"]  case settings overridden: ['delivery_scripts']
+  S42b the visible control under P1 (IN governs among eligible evidence)
+      recorded VERIFIED     selected UNKNOWN      ["f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']"]  case settings overridden: ['policy']
+  S44c '1 234.5' (no-break space separator): TR4-valid, outside the proposed subset
+      recorded UNKNOWN      selected VERIFIED     []  case settings overridden: none (prototype defaults)
+  S44f '1,2,3' under TR4_FULL (an unapproved option)
+      recorded VERIFIED     selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: none (prototype defaults)
+  S44i scale '+6': a valid xs:integer, outside the proposed subset
+      recorded UNKNOWN      selected VERIFIED     []  case settings overridden: none (prototype defaults)
+  S49d '.5' under the default subset: refused as a proposed restriction
+      recorded UNKNOWN      selected VERIFIED     []  case settings overridden: none (prototype defaults)
+  S49i '.5', scale -3: transformation exactly 0.0005 (heading contradicts)
+      recorded CONTRADICTED selected UNKNOWN      ["f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']"]  case settings overridden: ['lexical_policy']
+  151 cases; 17 result changes: {'CONTRADICTED -> UNKNOWN': 2, 'UNKNOWN -> VERIFIED': 5, 'VERIFIED -> UNKNOWN': 10}
+
+Part 2. Hash-verified local worked examples under the selected configuration (not P-1 candidates)
+  MCD CommonStockSharesIssued f-228: rule output UNKNOWN ["f-228: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']"] (not an IS-13Cd status)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113: rule output UNKNOWN ["f-113: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']"] (not an IS-13Cd status)
+  WMT CommonStockSharesOutstanding f-367 (occurrence only): ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+  JNJ CommonStockSharesIssued f-145: rule output UNKNOWN ["f-145: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']"] (not an IS-13Cd status)
+  JNJ TreasuryStockCommonShares f-152: rule output UNKNOWN ["f-152: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']"] (not an IS-13Cd status)
+
+No eligible real P-1 candidate exists in the local evidence; none has been tested. No result satisfies IS-13Cd.

@@ -1,0 +1,86 @@
+Part 1. The deviations recorded in §14 (Appendix C): Revision 5 (pinned) against Revision 6
+  S43 element child inside ix:nonFraction ('1<span>00</span>', all eligible): non-confor
+      R5 VERIFIED      R6 UNKNOWN   ['CONTENT_STRUCTURE_NONCONFORMANT (S1 §10.1.1: exactly one child, a text node or an ix:nonFraction)']
+  S43c nested facts with different scales (6 around 3)                                  
+      R5 CONTRADICTED  R6 UNKNOWN   ['NESTED_FACT_MISMATCH f0 (S1 §10.1.1: format, scale and unitRef must match)']
+  S43e text beside a nested fact (two children): non-conformant                         
+      R5 VERIFIED      R6 UNKNOWN   ['NESTED_STRUCTURE_NONCONFORMANT f0 (an enclosing ix:nonFraction does not have exactly one child, S1 §10.1.1)']
+  S44 no format, an em space before '100' (not XML white space)                         
+      R5 VERIFIED      R6 UNKNOWN   ["OUTSIDE_SUPPORTED_SUBSET ('\\u2003100'; no format: 'non-negative number' is undefined in S1 §10.1.2, so the plain-digits rule is an assumption)"]
+  S44c '1 234.5' (no-break space separator): TR4-valid, outside the proposed subset     
+      R5 UNKNOWN       R6 UNKNOWN   ["OUTSIDE_SUPPORTED_SUBSET ('1\\xa0234.5'; TR4-valid input refused by the proposed R3-2 restriction, not a specification finding)"]
+  S44e '1,2,3': TR4-valid, refused only by the proposed subset                          
+      R5 UNKNOWN       R6 UNKNOWN   ["OUTSIDE_SUPPORTED_SUBSET ('1,2,3'; TR4-valid input refused by the proposed R3-2 restriction, not a specification finding)"]
+  S44i scale '+6': a valid xs:integer, outside the proposed subset                      
+      R5 UNKNOWN       R6 UNKNOWN   ["SCALE_OUTSIDE_SUPPORTED_SUBSET ('+6'; a valid xs:integer refused by the proposed subset)"]
+  S45 prefixes 'ix' (unrelated) and 'IX' (Inline XBRL): IX:nonFraction binds by namespac
+      R5 VERIFIED      R6 VERIFIED  []
+  S45b attribute 'CONTEXTREF' is not 'contextRef' (XML names are case-sensitive)        
+      R5 VERIFIED      R6 UNKNOWN   ['BINDING_FAILED: no equivalent inline fact with id f1']
+  S46 visibility:hidden container with a visibility:visible '(In thousands)' inside, plu
+      R5 VERIFIED      R6 UNKNOWN   ['CONFLICTING_DECLARATIONS [3, 6]']
+  S46b the same container without the override: '(In thousands)' is excluded source text
+      R5 VERIFIED      R6 VERIFIED  []
+  S46c hidden attribute plus inline display:block on '(In thousands)'                   
+      R5 VERIFIED      R6 UNKNOWN   ['ELIGIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S46d hidden attribute alone on '(In thousands)': exclusion not established            
+      R5 VERIFIED      R6 UNKNOWN   ['ELIGIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S46e a fact styled 'display:none !important; display:block'                           
+      R5 VERIFIED      R6 UNKNOWN   ['ELIGIBILITY_UNDETERMINED [IMPORTANT_DECLARATION (display:none !important; cascade not evaluated)]']
+  S46f an xml-stylesheet processing instruction                                         
+      R5 VERIFIED      R6 UNKNOWN   ['ELIGIBILITY_UNDETERMINED [STYLESHEET_PROCESSING_INSTRUCTION_PRESENT]']
+  S47 a document that is not well-formed XML                                            
+      R5 VERIFIED      R6 UNKNOWN   ['DOCUMENT_NOT_WELL_FORMED (mismatched tag: line 1, column 2618)']
+
+Part 2. Every Revision 5 synthetic case under Revision 6 (fixtures given the XHTML default namespace)
+  RECORD  S30d the HTML hidden attribute on the fact's cell: (('f1', 'EXCLUDED', 'EXCLUDED_BY_MARKUP', None),)
+          -> ()  ['DOCUMENT_NOT_WELL_FORMED (not well-formed (invalid token): line 1, column 2194)']
+  RECORD  S37 numeral '1<hidden>00</hidden>', candidate 100000000 (transformation text): (('f1', 'NUMERAL_NOT_ESTABLISHED', 'NUMERAL_NOT_ESTABLISHED', None),)
+          -> (('f1', 'NUMERAL_NOT_ESTABLISHED', 'UNSUPPORTED', None),)  ["f1: UNSUPPORTED ['CONTENT_STRUCTURE_NONCONFORMANT (S1 §10.1.1: exactly one child, a text node or an ix:nonFraction)']"]
+  RECORD  S37b the same, candidate 1000000 (the visible remainder): never stripped: (('f1', 'NUMERAL_NOT_ESTABLISHED', 'NUMERAL_NOT_ESTABLISHED', None),)
+          -> (('f1', 'NUMERAL_NOT_ESTABLISHED', 'UNSUPPORTED', None),)  ["f1: UNSUPPORTED ['CONTENT_STRUCTURE_NONCONFORMANT (S1 §10.1.1: exactly one child, a text node or an ix:nonFraction)']"]
+  RESULT  S37c control: '1<span>00</span>' with every fragment visible: VERIFIED -> UNKNOWN  ["f1: UNSUPPORTED ['CONTENT_STRUCTURE_NONCONFORMANT (S1 §10.1.1: exactly one child, a text node or an ix:nonFraction)']"]
+  RECORD  S37d a numeral fragment with undetermined visibility: (('f1', 'NUMERAL_NOT_ESTABLISHED', 'NUMERAL_NOT_ESTABLISHED', None),)
+          -> (('f1', 'NUMERAL_NOT_ESTABLISHED', 'UNSUPPORTED', None),)  ["f1: UNSUPPORTED ['CONTENT_STRUCTURE_NONCONFORMANT (S1 §10.1.1: exactly one child, a text node or an ix:nonFraction)']"]
+  106 Revision 5 cases: 1 result changes; 4 other substantive record changes; 101 unchanged apart from the SD-11 renames and reason wording
+
+Part 3. Hash-verified local worked examples (not P-1 candidates): Revision 5 against Revision 6
+  MCD CommonStockSharesIssued f-228 [strict] P0: UNKNOWN -> UNKNOWN
+  MCD CommonStockSharesIssued f-228 [strict] P1: UNKNOWN -> UNKNOWN
+  MCD CommonStockSharesIssued f-228 [A-SCRIPT assumption] P0: VERIFIED -> VERIFIED
+  MCD CommonStockSharesIssued f-228 [A-SCRIPT assumption] P1: VERIFIED -> VERIFIED
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [strict] P0: UNKNOWN -> UNKNOWN
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [strict] P1: UNKNOWN -> UNKNOWN
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [A-SCRIPT assumption] P0: CONTRADICTED -> CONTRADICTED
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [A-SCRIPT assumption] P1: CONTRADICTED -> CONTRADICTED
+  WMT CommonStockSharesOutstanding f-367 (occurrence only) [strict]: ELIGIBILITY_UNDETERMINED -> ELIGIBILITY_UNDETERMINED
+  WMT CommonStockSharesOutstanding f-367 (occurrence only) [A-SCRIPT assumption]: AMBIGUOUS -> AMBIGUOUS
+  JNJ CommonStockSharesIssued f-145 [strict] P0: UNKNOWN -> UNKNOWN
+  JNJ CommonStockSharesIssued f-145 [strict] P1: UNKNOWN -> UNKNOWN
+  JNJ CommonStockSharesIssued f-145 [A-SCRIPT assumption] P0: VERIFIED -> VERIFIED
+  JNJ CommonStockSharesIssued f-145 [A-SCRIPT assumption] P1: VERIFIED -> VERIFIED
+  JNJ TreasuryStockCommonShares f-152 [strict] P0: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [strict] P1: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [A-SCRIPT assumption] P0: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [A-SCRIPT assumption] P1: UNKNOWN -> UNKNOWN
+  18 comparisons; 0 with a change in result or occurrence status (after renames)
+
+Part 4. Revision 6 extraction layer on every Inline XBRL numeric fact of the local filings (real markup)
+  JNJ [R3_SUBSET] 2962 facts: {'NIL_FACT_UNSUPPORTED': 2, 'UNSUPPORTED_FORMAT': 229, 'supported': 2731}
+      supported facts against the SEC-generated instance: {'equal': 2731}
+  JNJ [TR4_FULL] 2962 facts: {'NIL_FACT_UNSUPPORTED': 2, 'UNSUPPORTED_FORMAT': 229, 'supported': 2731}
+      supported facts against the SEC-generated instance: {'equal': 2731}
+      TR4-valid forms refused only by the proposed subset: 0 []
+  MCD [R3_SUBSET] 1212 facts: {'NIL_FACT_UNSUPPORTED': 3, 'UNSUPPORTED_FORMAT': 46, 'supported': 1163}
+      supported facts against the SEC-generated instance: {'equal': 1163}
+  MCD [TR4_FULL] 1212 facts: {'NIL_FACT_UNSUPPORTED': 3, 'UNSUPPORTED_FORMAT': 46, 'supported': 1163}
+      supported facts against the SEC-generated instance: {'equal': 1163}
+      TR4-valid forms refused only by the proposed subset: 0 []
+  WMT [R3_SUBSET] 1198 facts: {'NIL_FACT_UNSUPPORTED': 2, 'UNSUPPORTED_FORMAT': 34, 'supported': 1162}
+      supported facts against the SEC-generated instance: {'equal': 1162}
+  WMT [TR4_FULL] 1198 facts: {'NIL_FACT_UNSUPPORTED': 2, 'UNSUPPORTED_FORMAT': 34, 'supported': 1162}
+      supported facts against the SEC-generated instance: {'equal': 1162}
+      TR4-valid forms refused only by the proposed subset: 0 []
+  Agreement shows consistency with one unidentified processor on observed forms; it is not conformance.
+
+No eligible real P-1 candidate exists in the local evidence; none has been tested. No result satisfies IS-13Cd.

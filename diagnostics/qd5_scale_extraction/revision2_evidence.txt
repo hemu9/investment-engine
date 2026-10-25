@@ -1,0 +1,29 @@
+Part 1. The four reported gaps: Revision 1 (pinned) against Revision 2
+  G1a 29-digit coefficient, scale 6, exact candidate                           prec  28  R1 UNKNOWN                                   R2 VERIFIED
+  G1a 29-digit coefficient, scale 6, exact candidate                           prec  50  R1 VERIFIED                                  R2 VERIFIED
+  G1b the same, unequal candidate 12345678901234567890123456790000000          prec  28  R1 VERIFIED                                  R2 UNKNOWN
+  G1b the same, unequal candidate 12345678901234567890123456790000000          prec  50  R1 UNKNOWN                                   R2 UNKNOWN
+  G2a 'dollars in millions except shares in thousands and shares in millions'  prec  28  R1 VERIFIED                                  R2 UNKNOWN
+  G2b the assignments reversed                                                 prec  28  R1 CONTRADICTED                              R2 UNKNOWN
+  G3 prose 'Shares outstanding (in millions): 100 shares', scale 0             prec  28  R1 VERIFIED                                  R2 CONTRADICTED
+  G4a scale='bad'                                                              prec  28  R1 raises ValueError                         R2 UNKNOWN
+  G4b equal occurrences, decimals INF and absent                               prec  28  R1 raises TypeError                          R2 VERIFIED
+
+Part 2. Every Revision 1 synthetic case, Revision 1 against Revision 2
+  S18 precision differs across consistent occurrences; decimals never decides: VERIFIED -> VERIFIED (result unchanged)
+      notes: ["DIFFERING_PRECISION_DECLARATIONS ['-5', 'INF']"]
+        ->   ["DIFFERING_PRECISION_DECLARATIONS [('f1', '-5'), ('f2', 'INF')]"]
+  27 Revision 1 cases compared; 1 with any change in result or record
+
+Part 3. Hash-verified local worked examples, Revision 1 against Revision 2 (not P-1 candidates)
+  MCD CommonStockSharesIssued f-228 P0: unchanged (VERIFIED -> VERIFIED)
+  MCD CommonStockSharesIssued f-228 P1: unchanged (VERIFIED -> VERIFIED)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 P0: unchanged (CONTRADICTED -> CONTRADICTED)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 P1: unchanged (CONTRADICTED -> CONTRADICTED)
+  WMT CommonStockSharesOutstanding f-367 (occurrence only): unchanged (AMBIGUOUS -> AMBIGUOUS)
+  JNJ CommonStockSharesIssued f-145 P0: unchanged (VERIFIED -> VERIFIED)
+  JNJ CommonStockSharesIssued f-145 P1: unchanged (VERIFIED -> VERIFIED)
+  JNJ TreasuryStockCommonShares f-152 P0: unchanged (UNKNOWN -> UNKNOWN)
+  JNJ TreasuryStockCommonShares f-152 P1: unchanged (UNKNOWN -> UNKNOWN)
+  worked-example comparisons with any change: 0
+  No eligible real P-1 candidate exists in the local evidence; none has been tested.

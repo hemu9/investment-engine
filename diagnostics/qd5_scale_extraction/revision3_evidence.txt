@@ -1,0 +1,57 @@
+Part 1. The reported gaps: Revision 2 (pinned) against Revision 3
+  G5a display:none on the fact itself              R2 VERIFIED       R3 UNKNOWN
+  G5b display:none on its enclosing span           R2 UNKNOWN        R3 UNKNOWN
+  G6a sign='bogus' on a positive fact              R2 VERIFIED       R3 UNKNOWN
+  G6b 'ixt' bound to an unrelated namespace        R2 VERIFIED       R3 UNKNOWN
+  G7 displayed '1,2,3', scale 0                    R2 VERIFIED       R3 UNKNOWN
+
+Part 2. Every Revision 2 synthetic case under Revision 3 (fixtures given the local filings' bindings)
+  S12 unsupported transformation format: UNKNOWN -> UNKNOWN (result unchanged)
+      reasons: ["f1: UNSUPPORTED ['UNSUPPORTED_FORMAT (ixt-sec:numwordsen)']"]
+        ->   ["f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen)']"]
+      occurrence f1: ('f1', 'DATA_CELL', 'UNSUPPORTED', 6, ('UNSUPPORTED_FORMAT (ixt-sec:numwordsen)',), (('TABLE', 'APPLIES', 6, 'in millions'),), 6, '-5')
+        ->   ('f1', 'DATA_CELL', 'UNSUPPORTED', 6, ('UNSUPPORTED_FORMAT ({http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen)',), (('TABLE', 'APPLIES', 6, 'in millions'),), 6, '-5')
+  46 Revision 2 cases compared; 1 with any change in result or record
+  the same fixtures with no namespace bindings at all, under Revision 3: {'UNKNOWN': 46} (nothing binds without declarations)
+
+Part 3. Hash-verified local worked examples, Revision 2 against Revision 3 (not P-1 candidates)
+  MCD CommonStockSharesIssued f-228 P0: unchanged (VERIFIED -> VERIFIED)
+  MCD CommonStockSharesIssued f-228 P1: unchanged (VERIFIED -> VERIFIED)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 P0: unchanged (CONTRADICTED -> CONTRADICTED)
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 P1: unchanged (CONTRADICTED -> CONTRADICTED)
+  WMT CommonStockSharesOutstanding f-367 (occurrence only): unchanged (AMBIGUOUS -> AMBIGUOUS)
+  JNJ CommonStockSharesIssued f-145 P0: unchanged (VERIFIED -> VERIFIED)
+  JNJ CommonStockSharesIssued f-145 P1: unchanged (VERIFIED -> VERIFIED)
+  JNJ TreasuryStockCommonShares f-152 P0: unchanged (UNKNOWN -> UNKNOWN)
+  JNJ TreasuryStockCommonShares f-152 P1: unchanged (UNKNOWN -> UNKNOWN)
+  worked-example comparisons with any change: 0
+
+Part 4. Supported-transformation survey on the local inline filings (real markup; observed forms only)
+  JNJ:
+          2  (absent)  -> UNSUPPORTED_LEXICAL_FORM
+       1379  (absent)  -> supported
+          4  {http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen  -> UNSUPPORTED_FORMAT
+        225  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}fixed-zero  -> UNSUPPORTED_FORMAT
+       1352  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal  -> supported
+      refused lexical forms under (absent): ['']
+      supported facts against the SEC-generated instance: {'equal': 2731}
+  MCD:
+          3  (absent)  -> UNSUPPORTED_LEXICAL_FORM
+        722  (absent)  -> supported
+          1  {http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen  -> UNSUPPORTED_FORMAT
+         45  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}fixed-zero  -> UNSUPPORTED_FORMAT
+        441  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal  -> supported
+      refused lexical forms under (absent): ['']
+      supported facts against the SEC-generated instance: {'equal': 1163}
+  WMT:
+          2  (absent)  -> UNSUPPORTED_LEXICAL_FORM
+        457  (absent)  -> supported
+         13  {http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen  -> UNSUPPORTED_FORMAT
+         21  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}fixed-zero  -> UNSUPPORTED_FORMAT
+        705  {http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}num-dot-decimal  -> supported
+      refused lexical forms under (absent): ['']
+      supported facts against the SEC-generated instance: {'equal': 1162}
+  The survey describes observed markup. It does not show the subset is complete for any registry, and
+  the registry's own definition of num-dot-decimal was not read.
+
+No eligible real P-1 candidate exists in the local evidence; none has been tested.
