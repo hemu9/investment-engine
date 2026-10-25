@@ -1087,6 +1087,44 @@ No diagnostic `VERIFIED` result, under any revision, is an operational `PASS`.
 - Q2 remains unresolved for standalone valuation and P2's per-share return.
 - Every existing gate stays as it is. Outputs remain `SHADOW_ONLY`, TTM restrictions remain, v2.5 remains inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
 
+**Incorporation (2026-10-25 UTC, owner-authorized).** The owner explicitly authorized bounded documentation edits, including to `ENGINE_SPEC.md` §25.1, to incorporate the decided QD-5 design.
+- **What the authorization covers:** existing decisions only. It authorizes no new methodology, no implementation, and no other authority-document incorporation.
+- **What governs:** the decision sections (QD-5 RFC §15.1 and §17), not the prototype's defaults or the historical recommendations.
+- **Dated history:** the "Not authorized" bullet above, which says incorporation is unauthorized and that §25.1 lists the `SV-A` extraction rules as not part of the contract, describes the position at the merge, as do the corresponding statements in §10.14 and §10.15. This entry supersedes them for QD-5 incorporation only.
+
+| Amendment | Where | Governing decision |
+|---|---|---|
+| QD-5 authorities added to the status list | `ENGINE_SPEC.md` §25.1, "Status" | SD-11 (QD-5 RFC §15.1); SD-1 to SD-12 (QD-5 RFC §17.1) |
+| "Precision and scale" row: precision kept separate; scale is markup-level declaration consistency under the decided design; outcomes; "never"; design only | `ENGINE_SPEC.md` §25.1, contract table | QD-4, QD-5 (Shares §9.1); SD-11; SD-1 to SD-12 |
+| `SV-A` extraction rules removed from "Not part of this contract"; the options not adopted, routes B and C, other lexical forms and processor conformance added there | `ENGINE_SPEC.md` §25.1 | SD-3, SD-4, SD-5, SD-10, SD-11, SD-12 |
+| The "Criteria" prerequisite: extraction rules removed; IS-13Cd has no operational result; real-candidate coverage not measured | `ENGINE_SPEC.md` §25.1, prerequisites | QD-5 RFC §17.4 |
+| Dated current-status clarification; pointer beside the original `SV-A` definition | Share-denominator RFC header and §8.1 | SD-11 (QD-5 RFC §15.1, §15.2) |
+| Incorporation-status pointer | QD-5 RFC header | — |
+
+**Carried exactly as decided:**
+- P0;
+- no V-EX or V-PROSE;
+- no A-SCRIPT;
+- `TR4_NUM_DOT_DECIMAL` and `XS_INTEGER`;
+- an established contradiction maps to `FAIL`, without establishing the count or its cause;
+- source-text eligibility is not visibility, legibility, truth or proof of historical availability;
+- no tolerance, denominator rescaling or expanded source path.
+
+**Not changed:**
+- **Coverage and certification:** no real candidate is shown to pass, the prototype is not certified, and coverage on eligible real P-1 candidates is not demonstrated.
+- **Other documents:** the valuation-time RFC (§3 and §10.3) still describes the QD-5 extraction rules as unapproved. Those statements describe their own dates and are outside this request’s scope.
+- **Open points:** the five unresolved points of §10.15, QD-6 where required, and QD-7.
+- **Q2:** unresolved for standalone valuation and for P2's per-share return.
+- **Gates:** every gate stays as it is.
+
+**Not authorized:** collection, model calls, parser work, dependencies, schemas, canonical records, implementation, activation or any further RFC.
+
+**Checks, attributed:**
+- **Scope:** four documentation files only.
+- **Links and anchors:** checked.
+- **Diagnostics:** `diagnostics/` and the RFCs' embedded scripts and outputs are byte-identical to `d7c5e67`.
+- **Not run:** diagnostics and production tests, because only documentation changed.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
