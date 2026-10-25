@@ -17,6 +17,11 @@
 - **Gates:** all unchanged.
 - **Merge status:** this design record was merged into `master` as `ec2803d` (PR #43) on 2026-10-23. See §10 below and [`IMPLEMENTATION_PLAN.md` §10.13](IMPLEMENTATION_PLAN.md#1013-q2-share-denominator-for-implied-vs-underwritten-comparisons-owner-approval-2026-10-23-bounded-design-record-merged-2026-10-23-utc).
 - **Incorporation (2026-10-24 UTC, at the owner's request; no new decision):** AM-1 to AM-4 are marked in place in the [accounting RFC](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md) (IS-12, IS-13, "Which outcome each condition governs" and §10.4), and AM-5 in the [quality-first RFC](METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md) (P2, "Share denominator"). The combined current contract is [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc). The "Not authorized" bullet above describes the position before that request. Data acquisition, the P-8 records, schemas, implementation and activation remain unauthorized, and QD-6, QD-7 and the scale-extraction rules remain unresolved.
+- **QD-5 extraction design (clarification, 2026-10-25 UTC):** the scale-extraction rules are no longer undecided as design.
+  - **Decided:** SD-11 (2026-10-24) narrows `SV-A` to markup-level declaration consistency, and SD-1 to SD-12 (2026-10-25) decide the design ([QD-5 RFC §15.1](METHOD_CHANGE_RFC_QD5_SCALE_EXTRACTION.md#151-decision-recorded-owner-2026-10-24), [§17](METHOD_CHANGE_RFC_QD5_SCALE_EXTRACTION.md#17-owner-decision-record-sd-1-to-sd-12-2026-10-25-utc)).
+  - **Incorporated:** into [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc) on 2026-10-25 UTC, at the owner's request ([`IMPLEMENTATION_PLAN.md` §10.16](IMPLEMENTATION_PLAN.md#1016-qd-5-scale-extraction-sv-a-extraction-rules-owner-design-decision-2026-10-25-utc-bounded-design-and-research-record-merged-2026-10-25-utc)).
+  - **Not changed:** this is design only. No real count's scale is established, and no comparison passes. Data acquisition, the P-8 records, schemas, implementation and activation remain unauthorized, and QD-6 and QD-7 remain unresolved.
+  - **Dated history:** the "Unresolved" bullet above and the statements in §8.2 and §9 describe their own dates.
 
 **Status at proposal (Revision 3, preserved):** **PROPOSED — UNAPPROVED.** Revision 3, 2026-10-23 UTC. This is a documentation proposal only. Everything below, through §8 and the appendices, is preserved as proposed, apart from the §9.3 qualification marked in place.
 
@@ -540,6 +545,7 @@ This is descriptive, not an estimate for any population. Later admissible eviden
 
 **The two scale methods in QD-5:**
 - **`SV-A`, presentation consistency.** The count's inline `scale` attribute agrees with the stated presentation unit of the statement in which it is displayed, and displayed value × 10^scale equals the tagged value. It is deterministic, has no tolerance, and verifies declarations, not truth.
+  - *(Pointer, 2026-10-25 UTC: SD-11 (2026-10-24) later narrowed this definition to markup-level declaration consistency. "Displayed" is read as source-text eligible under the extraction policy, never visible, legible or historically available ([QD-5 RFC §15.1](METHOD_CHANGE_RFC_QD5_SCALE_EXTRACTION.md#151-decision-recorded-owner-2026-10-24), [§15.2](METHOD_CHANGE_RFC_QD5_SCALE_EXTRACTION.md#152-c-sv-as-narrowed-the-current-proposed-claim); design decided in [§17](METHOD_CHANGE_RFC_QD5_SCALE_EXTRACTION.md#17-owner-decision-record-sd-1-to-sd-12-2026-10-25-utc)). The definition above is preserved as proposed.)*
 - **`SV-B`, a magnitude bound** against other share quantities in the same filing. Its bound would be a judgment, which this RFC does not propose.
 
 **The QD-7 options:**
