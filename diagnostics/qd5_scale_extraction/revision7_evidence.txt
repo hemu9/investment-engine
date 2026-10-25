@@ -1,0 +1,79 @@
+Part 1. The reported issues: Revision 6 (pinned) against Revision 7
+  S48 two contexts 'cE' (2024 first, the matching 2025 last)                          
+      R6 VERIFIED     R7 UNKNOWN      ["DUPLICATE_CONTEXT_ID 'cE': 2 definitions (f1); the reference is ambiguous"]
+  S48b the same, reversed (the matching 2025 first)                                   
+      R6 UNKNOWN      R7 UNKNOWN      ["DUPLICATE_CONTEXT_ID 'cE': 2 definitions (f1); the reference is ambiguous"]
+  S48c two identical contexts 'cE'                                                    
+      R6 VERIFIED     R7 UNKNOWN      ["DUPLICATE_CONTEXT_ID 'cE': 2 definitions (f1); the reference is ambiguous"]
+  S48d two units 'shares' (pure first, shares last)                                   
+      R6 VERIFIED     R7 UNKNOWN      ["DUPLICATE_UNIT_ID 'shares': 2 definitions (f1); the reference is ambiguous"]
+  S48e the same, reversed (shares first)                                              
+      R6 UNKNOWN      R7 UNKNOWN      ["DUPLICATE_UNIT_ID 'shares': 2 definitions (f1); the reference is ambiguous"]
+  S48f two identical units 'shares'                                                   
+      R6 VERIFIED     R7 UNKNOWN      ["DUPLICATE_UNIT_ID 'shares': 2 definitions (f1); the reference is ambiguous"]
+  S48g control: distinct context ids cE and cE2 with equivalent definitions, one fact 
+      R6 VERIFIED     R7 VERIFIED     []
+  S48h control: distinct unit ids with equivalent definitions                         
+      R6 VERIFIED     R7 VERIFIED     []
+  S48i control: a duplicated context id that no candidate occurrence refers to        
+      R6 VERIFIED     R7 VERIFIED     []
+  S49 '.5', scale 6, under TR4_NUM_DOT_DECIMAL                                        
+      R6 UNKNOWN      R7 VERIFIED     []
+  S49b ' .5 ' (XML white space collapsed first)                                       
+      R6 UNKNOWN      R7 VERIFIED     []
+  S49c control: '0.5'                                                                 
+      R6 VERIFIED     R7 VERIFIED     []
+  S49d '.5' under the default subset: refused as a proposed restriction               
+      R6 UNKNOWN      R7 UNKNOWN      ['f1: UNSUPPORTED ["OUTSIDE_SUPPORTED_SUBSET (\'.5\'; TR4-valid input refused by the proposed R3-2 restriction, not a specification finding)"]']
+  S49e '.' alone: invalid TR4 input                                                   
+      R6 UNKNOWN      R7 UNKNOWN      ['f1: UNSUPPORTED ["TR4_INPUT_INVALID (\'.\'; does not match numDotDecimalType, S2 §4.1)"]']
+  S49f '.' then a no-break space: TR4-valid input but no decimal                      
+      R6 UNKNOWN      R7 UNKNOWN      ['f1: UNSUPPORTED ["TR4_OUTPUT_NOT_ESTABLISHED (\'.\\\\xa0\'; no non-negative decimal results)"]']
+  S49g '5.': invalid TR4 input (a point needs fractional digits)                      
+      R6 UNKNOWN      R7 UNKNOWN      ['f1: UNSUPPORTED ["TR4_INPUT_INVALID (\'5.\'; does not match numDotDecimalType, S2 §4.1)"]']
+  S49h '.000000000000000000000000000001', scale 30: transformation exactly 1 (heading 
+      R6 UNKNOWN      R7 CONTRADICTED ['f1: CONTRADICTED []']
+  S49i '.5', scale -3: transformation exactly 0.0005 (heading contradicts)            
+      R6 UNKNOWN      R7 CONTRADICTED ['f1: CONTRADICTED []']
+  S49j '.5', scale 6, a candidate one order of magnitude off                          
+      R6 UNKNOWN      R7 UNKNOWN      ['TRANSFORMATION_MISMATCH f1: inline 500000 vs candidate 50000']
+  S49k '.5' with a scale of '+6' needs both alternatives                              
+      R6 UNKNOWN      R7 VERIFIED     []
+
+Part 2. Every Revision 6 synthetic case under Revision 7
+  131 Revision 6 cases: 0 result changes; 0 record changes
+
+Part 3. Hash-verified local worked examples (not P-1 candidates): Revision 6 against Revision 7
+  MCD CommonStockSharesIssued f-228 [strict] P0: UNKNOWN -> UNKNOWN
+  MCD CommonStockSharesIssued f-228 [strict] P1: UNKNOWN -> UNKNOWN
+  MCD CommonStockSharesIssued f-228 [A-SCRIPT assumption] P0: VERIFIED -> VERIFIED
+  MCD CommonStockSharesIssued f-228 [A-SCRIPT assumption] P1: VERIFIED -> VERIFIED
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [strict] P0: UNKNOWN -> UNKNOWN
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [strict] P1: UNKNOWN -> UNKNOWN
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [A-SCRIPT assumption] P0: CONTRADICTED -> CONTRADICTED
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 [A-SCRIPT assumption] P1: CONTRADICTED -> CONTRADICTED
+  WMT CommonStockSharesOutstanding f-367 (occurrence only) [strict]: ELIGIBILITY_UNDETERMINED -> ELIGIBILITY_UNDETERMINED
+  WMT CommonStockSharesOutstanding f-367 (occurrence only) [A-SCRIPT assumption]: AMBIGUOUS -> AMBIGUOUS
+  JNJ CommonStockSharesIssued f-145 [strict] P0: UNKNOWN -> UNKNOWN
+  JNJ CommonStockSharesIssued f-145 [strict] P1: UNKNOWN -> UNKNOWN
+  JNJ CommonStockSharesIssued f-145 [A-SCRIPT assumption] P0: VERIFIED -> VERIFIED
+  JNJ CommonStockSharesIssued f-145 [A-SCRIPT assumption] P1: VERIFIED -> VERIFIED
+  JNJ TreasuryStockCommonShares f-152 [strict] P0: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [strict] P1: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [A-SCRIPT assumption] P0: UNKNOWN -> UNKNOWN
+  JNJ TreasuryStockCommonShares f-152 [A-SCRIPT assumption] P1: UNKNOWN -> UNKNOWN
+  18 comparisons; 0 with any change in result or record
+
+Part 4. Local filings: duplicate identifiers, and the extraction layer under each policy (real markup)
+  JNJ: 1084 context ids, duplicated none; 12 unit ids, duplicated none
+      [R3_SUBSET] {'NIL_FACT_UNSUPPORTED': 2, 'UNSUPPORTED_FORMAT': 229, 'supported': 2731}; against the instance {'equal': 2731}; Revision 6 supported 2731
+      [TR4_NUM_DOT_DECIMAL+XS_INTEGER] {'NIL_FACT_UNSUPPORTED': 2, 'UNSUPPORTED_FORMAT': 229, 'supported': 2731}; against the instance {'equal': 2731}; Revision 6 supported 2731
+  MCD: 254 context ids, duplicated none; 5 unit ids, duplicated none
+      [R3_SUBSET] {'NIL_FACT_UNSUPPORTED': 3, 'UNSUPPORTED_FORMAT': 46, 'supported': 1163}; against the instance {'equal': 1163}; Revision 6 supported 1163
+      [TR4_NUM_DOT_DECIMAL+XS_INTEGER] {'NIL_FACT_UNSUPPORTED': 3, 'UNSUPPORTED_FORMAT': 46, 'supported': 1163}; against the instance {'equal': 1163}; Revision 6 supported 1163
+  WMT: 340 context ids, duplicated none; 15 unit ids, duplicated none
+      [R3_SUBSET] {'NIL_FACT_UNSUPPORTED': 2, 'UNSUPPORTED_FORMAT': 34, 'supported': 1162}; against the instance {'equal': 1162}; Revision 6 supported 1162
+      [TR4_NUM_DOT_DECIMAL+XS_INTEGER] {'NIL_FACT_UNSUPPORTED': 2, 'UNSUPPORTED_FORMAT': 34, 'supported': 1162}; against the instance {'equal': 1162}; Revision 6 supported 1162
+  Agreement is consistency with one unidentified processor on observed forms, not conformance.
+
+No eligible real P-1 candidate exists in the local evidence; none has been tested. No result satisfies IS-13Cd.

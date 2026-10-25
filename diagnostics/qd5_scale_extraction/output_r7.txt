@@ -1,0 +1,377 @@
+Part S. Synthetic counterexamples (expected outcomes are PROPOSED; passing validates nothing; 'eligible' means
+        source-text eligible under the extraction policy, never seen or displayed)
+  S1 data cell; '(In millions, except per share data)'; scale 6                  VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S2 same heading; tag carries the displayed number unscaled (scale absent)      CONTRADICTED proposed mapping FAIL (not an IS-13Cd status)
+      f1: CONTRADICTED []
+  S3 '(Amounts in millions)': the noun 'amounts' is not resolved                 UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S4 '(Dollars in millions)' only: no declaration covers share counts            UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S5 '(Dollars in millions, except share data)'; full count; scale 0 (V-EX)      VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S5b the same with V-EX not approved                                            UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S6 table '(In millions)' and row stub '(in thousands)'; scale 3; P0            UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S6b the same under P1 (row governs)                                            VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S7 stub text '1,234.5 million shares' under 'In millions'; scale 6             VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S7b stub text '1.2345 billion shares' under 'In millions'; scale 9; P0         UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [6, 9]']
+  S7c the same under P1 (in-text word governs)                                   VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S8 prose '1,234,500,000 shares'; scale 0 (V-PROSE)                             VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S8b prose, no scale word, but scale 6                                          CONTRADICTED proposed mapping FAIL (not an IS-13Cd status)
+      f1: CONTRADICTED ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+  S8c prose with V-PROSE not approved                                            UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S9 the only occurrence is hidden (ix:hidden)                                   UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      NO_ELIGIBLE_OCCURRENCE
+      f1: EXCLUDED_BY_MARKUP ['FACT_EXCLUDED [ix:hidden]']
+  S10 two occurrences: one consistent, one contradicted                          UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      DUPLICATE_VALUE_CONFLICT f2: inline 1234.5 vs candidate 1234500000
+      f2: CONTRADICTED []
+  S10b two occurrences, equal values: one consistent, one contradicted           CONTRADICTED proposed mapping FAIL (not an IS-13Cd status)
+      f2: CONTRADICTED []
+  S11 two occurrences: one consistent, one under an ambiguous heading            UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f2: AMBIGUOUS ['UNRESOLVED_NOUN']
+  S12 unsupported transformation format                                          UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://www.sec.gov/inlineXBRL/transformation/2015-08-31}numwordsen)']
+  S13 candidate value differs from the inline transformation                     UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      TRANSFORMATION_MISMATCH f1: inline 1234500000 vs candidate 1234.5
+  S14 the candidate's id is bound to a dimensional inline context                UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      BINDING_MISMATCH f1: inline context is dimensional
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S15 unrecognized heading '(000s omitted)'                                      UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['UNRECOGNIZED_DECLARATION']
+  S16 caption before the table: '(Dollars in millions except share amounts)'; scale 0 VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S17 a heading before a page break does not reach the next page's table         UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+  S18 precision differs across consistent occurrences; decimals never decides    VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+      note: DIFFERING_PRECISION_DECLARATIONS [('f1', '-5'), ('f2', 'INF')]
+  S19 qualified noun '(Shares of treasury stock in thousands)'                   UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+  S20 two table headings, one agreeing with the tag: never picked                UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S22 29-digit coefficient, scale 6, exact candidate                             VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S22b the same, candidate equal only after rounding to 28 digits                UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      TRANSFORMATION_MISMATCH f1: inline 12345678901234567890123456789000000 vs candidate 12345678901234567890123456790000000
+  S23 negative scale -2, exact candidate (no vocabulary declares -2)             CONTRADICTED proposed mapping FAIL (not an IS-13Cd status)
+      f1: CONTRADICTED []
+  S23b negative scale -2, rounded candidate                                      UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      TRANSFORMATION_MISMATCH f1: inline 123456789012345678901234567.89 vs candidate 123456789012345678901234567.9
+      f1: CONTRADICTED []
+  S24 sign='-' on a 29-digit coefficient, exact negative candidate (negativity is IS-13Cb's) VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S24b sign='-', candidate without the sign                                      UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      TRANSFORMATION_MISMATCH f1: inline -12345678901234567890123456789000000 vs candidate 12345678901234567890123456789000000
+  S25 'dollars in millions except shares in thousands and shares in millions'; scale 6 UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25b the assignments reversed; scale 6                                         UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25c the conflicting phrase under P1 (one phrase: still ambiguous)             UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['CONFLICTING_ASSIGNMENTS [3, 6]']
+  S25d identical repeated assignment 'shares in thousands and shares in thousands'; scale 3 VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S25e the identical repeated assignment; scale 6                                CONTRADICTED proposed mapping FAIL (not an IS-13Cd status)
+      f1: CONTRADICTED []
+  S26 prose 'Shares outstanding (in millions): 100 shares'; scale 0              CONTRADICTED proposed mapping FAIL (not an IS-13Cd status)
+      f1: CONTRADICTED []
+  S26b the same paragraph; scale 6                                               VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S26c prose 'Shares outstanding, in millions: 100' (unparenthesized wording); scale 0 UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['UNRESOLVED_SCALE_WORDING']
+  S26d prose; another numeral's own word ('$5 million') is not a declaration; scale 0 VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S26e table stub with unparenthesized wording 'Shares, in millions'; scale 6    UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['UNRESOLVED_SCALE_WORDING']
+  S27 scale='bad': recorded, no crash                                            UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["SCALE_INVALID ('bad'; not an xs:integer)"]
+  S28 equal occurrences: decimals INF and decimals absent                        VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+      note: DIFFERING_PRECISION_DECLARATIONS [('f1', 'INF'), ('f2', 'ABSENT')]
+      note: PRECISION_ABSENT f2 (a QD-4 matter; no effect on scale)
+  S28b a single occurrence without decimals (QD-4 governs; scale unaffected)     VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+      note: PRECISION_ABSENT f1 (a QD-4 matter; no effect on scale)
+  S30 display:none on the fact itself (only occurrence)                          UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      NO_ELIGIBLE_OCCURRENCE
+      f1: EXCLUDED_BY_MARKUP ['FACT_EXCLUDED [display:none]']
+  S30b display:none on the enclosing span (only occurrence)                      UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      NO_ELIGIBLE_OCCURRENCE
+      f1: EXCLUDED_BY_MARKUP ['FACT_EXCLUDED [display:none]']
+  S30c visibility:hidden on the fact itself                                      UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      NO_ELIGIBLE_OCCURRENCE
+      f1: EXCLUDED_BY_MARKUP ['FACT_EXCLUDED [visibility:hidden (inherited; not overridden)]']
+  S30d the HTML hidden attribute on the fact's cell                              UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [HIDDEN_ATTRIBUTE (can be overridden by CSS, S7 §6.1; exclusion not established)]']
+  S30e visible consistent + hidden-on-fact under a contradicting heading: hidden is not evidence VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+      f2: EXCLUDED_BY_MARKUP ['FACT_EXCLUDED [display:none]']
+  S30f visible consistent + hidden-on-fact with another value: still transformation-checked UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      DUPLICATE_VALUE_CONFLICT f2: inline 101000000 vs candidate 100000000
+      f2: EXCLUDED_BY_MARKUP ['FACT_EXCLUDED [display:none]']
+  S30g visible ambiguous + hidden consistent: hidden cannot rescue               UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['UNRESOLVED_NOUN']
+      f2: EXCLUDED_BY_MARKUP ['FACT_EXCLUDED [display:none]']
+  S30h a stylesheet plus a class on the fact's cell: visibility undetermined     UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [STYLESHEET_PRESENT]']
+  S31 sign='bogus' on a positive fact                                            UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["SIGN_INVALID ('bogus'; S1 §10.1.1 requires '-')"]
+  S31b sign='' (empty)                                                           UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["SIGN_INVALID (''; S1 §10.1.1 requires '-')"]
+  S31c sign='-' with the exact negative candidate (negativity is IS-13Cb's)      VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S32 'ixt' bound to an unrelated namespace                                      UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://example.com/not-a-registry}num-dot-decimal)']
+  S32b the 'ixt' prefix unbound                                                  UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["FORMAT_PREFIX_UNBOUND ('ixt')"]
+  S32c another prefix spelling bound to the supported namespace                  VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S32d format without a prefix                                                   UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["FORMAT_QNAME_UNPREFIXED_UNSUPPORTED ('num-dot-decimal')"]
+  S32e 'ixt:numdotdecimal' (supported by name in Revisions 1-2; not in the local bindings) UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}numdotdecimal)']
+  S32f 'ixt:fixed-zero' (supported in Revisions 1-2; its content rules are not established) UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['UNSUPPORTED_FORMAT ({http://www.xbrl.org/inlineXBRL/transformation/2020-02-12}fixed-zero)']
+  S32g the 'ix' prefix bound to an unrelated namespace: not an Inline XBRL fact  UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      BINDING_MISMATCH f1: element namespace 'http://example.com/other' is not Inline XBRL (http://www.xbrl.org/2013/inlineXBRL)
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S32h the concept prefix bound to another taxonomy namespace                    UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      BINDING_MISMATCH f1: concept {http://fasb.org/us-gaap/2024}CommonStockSharesOutstanding
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S33 '1,2,3' (not comma groups of three)                                        UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["OUTSIDE_SUPPORTED_SUBSET ('1,2,3'; TR4-valid input refused by the proposed R3-2 restriction, not a specification finding)"]
+  S33b '12,34'                                                                   UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["OUTSIDE_SUPPORTED_SUBSET ('12,34'; TR4-valid input refused by the proposed R3-2 restriction, not a specification finding)"]
+  S33c '1 234' (space separator)                                                 UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["OUTSIDE_SUPPORTED_SUBSET ('1 234'; TR4-valid input refused by the proposed R3-2 restriction, not a specification finding)"]
+  S33d '1,234.' (trailing point)                                                 UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["TR4_INPUT_INVALID ('1,234.'; does not match numDotDecimalType, S2 §4.1)"]
+  S33e non-ASCII digits                                                          UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["TR4_INPUT_INVALID ('١٢٣'; does not match numDotDecimalType, S2 §4.1)"]
+  S33f '1,234,567.5' and '1234567.5' are both in the subset                      VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S33g no format attribute with grouped digits '1,234'                           UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["OUTSIDE_SUPPORTED_SUBSET ('1,234'; no format: 'non-negative number' is undefined in S1 §10.1.2, so the plain-digits rule is an assumption)"]
+  S34 a malformed format value ('ixt:')                                          UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["FORMAT_QNAME_MALFORMED ('ixt:')"]
+  S35 control: a visible heading cell 'In millions'; scale 6                     VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S35b the heading cell hidden (display:none on the cell): no visible declaration UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+      note: f1: EXCLUDED_BY_MARKUP [('TABLE', 'In millions [display:none]')] (excluded source text; neither supports nor contradicts)
+  S35c the heading in a hidden caption block                                     UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+      note: f1: EXCLUDED_BY_MARKUP [('TABLE', '(In millions) [display:none]')] (excluded source text; neither supports nor contradicts)
+  S35d the heading in a hidden span inside a visible cell                        UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: NOT_DECLARED ['PRESENTATION_SCALE_NOT_DECLARED']
+      note: f1: EXCLUDED_BY_MARKUP [('TABLE', 'In millions [display:none]')] (excluded source text; neither supports nor contradicts)
+  S36 visible 'In millions' + hidden '(In thousands)': the hidden one cannot contradict VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+      note: f1: EXCLUDED_BY_MARKUP [('TABLE', '(In thousands) [display:none]')] (excluded source text; neither supports nor contradicts)
+  S36b visible '(In thousands)' + hidden 'In millions': the hidden one cannot support CONTRADICTED proposed mapping FAIL (not an IS-13Cd status)
+      f1: CONTRADICTED []
+      note: f1: EXCLUDED_BY_MARKUP [('TABLE', 'In millions [display:none]')] (excluded source text; neither supports nor contradicts)
+  S36c prose with a hidden '(in millions)'; scale 0: the reader sees a bare numeral (V-PROSE) VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+      note: f1: EXCLUDED_BY_MARKUP [('BLOCK', '(in millions) [display:none]')] (excluded source text; neither supports nor contradicts)
+  S36d the same with the span's visibility undetermined: no fall-through to V-PROSE UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['ELIGIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S36e a hidden scale word after the numeral is not an IN word; the visible heading decides VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+      note: f1: EXCLUDED_BY_MARKUP [('ROW', 'billion [display:none]')] (excluded source text; neither supports nor contradicts)
+  S37 numeral '1<hidden>00</hidden>', candidate 100000000 (transformation text)  UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['CONTENT_STRUCTURE_NONCONFORMANT (S1 §10.1.1: exactly one child, a text node or an ix:nonFraction)']
+  S37b the same, candidate 1000000 (the visible remainder): never stripped       UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['CONTENT_STRUCTURE_NONCONFORMANT (S1 §10.1.1: exactly one child, a text node or an ix:nonFraction)']
+  S37c control: '1<span>00</span>' with every fragment visible                   UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['CONTENT_STRUCTURE_NONCONFORMANT (S1 §10.1.1: exactly one child, a text node or an ix:nonFraction)']
+  S37d a numeral fragment with undetermined visibility                           UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['CONTENT_STRUCTURE_NONCONFORMANT (S1 §10.1.1: exactly one child, a text node or an ix:nonFraction)']
+  S38 stylesheet rule '#f1{display:none}' and no class attribute                 UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [STYLESHEET_PRESENT]']
+  S38b any stylesheet, even one with no matching rule                            UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [STYLESHEET_PRESENT]']
+  S38c a script element                                                          UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+  S38d the same script excluded under the unapproved option A-SCRIPT (mechanism only) VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S38e an event-handler attribute                                                UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [EVENT_HANDLER_ATTRIBUTE_PRESENT]']
+  S39 supported inline styling on the chain (font, colour, padding, border)      VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S39b position:absolute on an ancestor                                          UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [UNSUPPORTED_STYLE position:absolute]']
+  S39c opacity on an ancestor                                                    UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [UNSUPPORTED_STYLE opacity]']
+  S39d a negative text-indent on the fact's own stub cell (TABLE_TEXT)           UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [UNSUPPORTED_STYLE text-indent:-18pt (negative or unrecognized length)]']
+  S39e text colour equal to the background colour                                UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [COLOR_EQUALS_BACKGROUND (#ffffff; a conservative refusal, not a test)]']
+  S40 an unparseable inline style on the fact                                    UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ["ELIGIBILITY_UNDETERMINED [STYLE_UNPARSEABLE ('display')]"]
+  S41 owner's case: heading 'In thousands' with opacity:0; visible IN 'million'; P0 UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['ELIGIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S41b the same under P1: undetermined evidence blocks before precedence         UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['ELIGIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S41c reversed: visible heading 'In millions', IN word with opacity:0; P0       UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['ELIGIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S41d the reversed case under P1                                                UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['ELIGIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S41e undetermined ROW cell '(in thousands)', visible IN 'million'; P1          UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['ELIGIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S42 control: visible heading 'In thousands' + visible IN 'million'; P0 (conflict) UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S42b the visible control under P1 (IN governs among eligible evidence)         VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S42c control: known-hidden heading (display:none) + visible IN 'million'; P0   VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+      note: f1: EXCLUDED_BY_MARKUP [('TABLE', 'In thousands [display:none]')] (excluded source text; neither supports nor contradicts)
+  S42d the known-hidden control under P1                                         VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+      note: f1: EXCLUDED_BY_MARKUP [('TABLE', 'In thousands [display:none]')] (excluded source text; neither supports nor contradicts)
+  S43 element child inside ix:nonFraction ('1<span>00</span>', all eligible): non-conformant UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['CONTENT_STRUCTURE_NONCONFORMANT (S1 §10.1.1: exactly one child, a text node or an ix:nonFraction)']
+  S43b conforming nested facts (same format, scale and unit; outer in another context) VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S43c nested facts with different scales (6 around 3)                           UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['NESTED_FACT_MISMATCH f0 (S1 §10.1.1: format, scale and unitRef must match)']
+  S43d nested facts with different formats (absent around num-dot-decimal)       UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['NESTED_FACT_MISMATCH f0 (S1 §10.1.1: format, scale and unitRef must match)']
+  S43e text beside a nested fact (two children): non-conformant                  UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['NESTED_STRUCTURE_NONCONFORMANT f0 (an enclosing ix:nonFraction does not have exactly one child, S1 §10.1.1)']
+  S43f an xsi:nil fact is unsupported                                            UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ['NIL_FACT_UNSUPPORTED']
+  S44 no format, an em space before '100' (not XML white space)                  UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["OUTSIDE_SUPPORTED_SUBSET ('\\u2003100'; no format: 'non-negative number' is undefined in S1 §10.1.2, so the plain-digits rule is an assumption)"]
+  S44b num-dot-decimal with XML white space around '1,234.5' (collapsed per TR4's type) VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S44c '1 234.5' (no-break space separator): TR4-valid, outside the proposed subset UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["OUTSIDE_SUPPORTED_SUBSET ('1\\xa0234.5'; TR4-valid input refused by the proposed R3-2 restriction, not a specification finding)"]
+  S44d the same under lexical_policy TR4_FULL (an unapproved option)             VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S44e '1,2,3': TR4-valid, refused only by the proposed subset                   UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["OUTSIDE_SUPPORTED_SUBSET ('1,2,3'; TR4-valid input refused by the proposed R3-2 restriction, not a specification finding)"]
+  S44f '1,2,3' under TR4_FULL (an unapproved option)                             VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S44g '1.2.3': invalid TR4 input under both policies                            UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["TR4_INPUT_INVALID ('1.2.3'; does not match numDotDecimalType, S2 §4.1)"]
+  S44h ',' alone: matches the pattern but yields no decimal                      UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["TR4_OUTPUT_NOT_ESTABLISHED (','; no non-negative decimal results)"]
+  S44i scale '+6': a valid xs:integer, outside the proposed subset               UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["SCALE_OUTSIDE_SUPPORTED_SUBSET ('+6'; a valid xs:integer refused by the proposed subset)"]
+  S44j scale '+6' under TR4_FULL (an unapproved option)                          VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S45 prefixes 'ix' (unrelated) and 'IX' (Inline XBRL): IX:nonFraction binds by namespace, case-sensitively VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S45b attribute 'CONTEXTREF' is not 'contextRef' (XML names are case-sensitive) UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S46 visibility:hidden container with a visibility:visible '(In thousands)' inside, plus 'In millions' UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['CONFLICTING_DECLARATIONS [3, 6]']
+  S46b the same container without the override: '(In thousands)' is excluded source text VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+      note: f1: EXCLUDED_BY_MARKUP [('TABLE', '(In thousands) [visibility:hidden (inherited; not overridden)]')] (excluded source text; neither supports nor contradicts)
+  S46c hidden attribute plus inline display:block on '(In thousands)'            UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['ELIGIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S46d hidden attribute alone on '(In thousands)': exclusion not established     UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: AMBIGUOUS ['ELIGIBILITY_UNDETERMINED (evidence in scope; blocks before precedence)']
+  S46e a fact styled 'display:none !important; display:block'                    UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [IMPORTANT_DECLARATION (display:none !important; cascade not evaluated)]']
+  S46f an xml-stylesheet processing instruction                                  UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [STYLESHEET_PROCESSING_INSTRUCTION_PRESENT]']
+  S47 a document that is not well-formed XML                                     UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      DOCUMENT_NOT_WELL_FORMED (mismatched tag: line 1, column 2618)
+  S48 two contexts 'cE' (2024 first, the matching 2025 last)                     UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      DUPLICATE_CONTEXT_ID 'cE': 2 definitions (f1); the reference is ambiguous
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S48b the same, reversed (the matching 2025 first)                              UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      DUPLICATE_CONTEXT_ID 'cE': 2 definitions (f1); the reference is ambiguous
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S48c two identical contexts 'cE'                                               UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      DUPLICATE_CONTEXT_ID 'cE': 2 definitions (f1); the reference is ambiguous
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S48d two units 'shares' (pure first, shares last)                              UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      DUPLICATE_UNIT_ID 'shares': 2 definitions (f1); the reference is ambiguous
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S48e the same, reversed (shares first)                                         UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      DUPLICATE_UNIT_ID 'shares': 2 definitions (f1); the reference is ambiguous
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S48f two identical units 'shares'                                              UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      DUPLICATE_UNIT_ID 'shares': 2 definitions (f1); the reference is ambiguous
+      BINDING_FAILED: no equivalent inline fact with id f1
+      NO_INLINE_OCCURRENCE
+  S48g control: distinct context ids cE and cE2 with equivalent definitions, one fact each VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S48h control: distinct unit ids with equivalent definitions                    VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S48i control: a duplicated context id that no candidate occurrence refers to   VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S49 '.5', scale 6, under TR4_NUM_DOT_DECIMAL                                   VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S49b ' .5 ' (XML white space collapsed first)                                  VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S49c control: '0.5'                                                            VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S49d '.5' under the default subset: refused as a proposed restriction          UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["OUTSIDE_SUPPORTED_SUBSET ('.5'; TR4-valid input refused by the proposed R3-2 restriction, not a specification finding)"]
+  S49e '.' alone: invalid TR4 input                                              UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["TR4_INPUT_INVALID ('.'; does not match numDotDecimalType, S2 §4.1)"]
+  S49f '.' then a no-break space: TR4-valid input but no decimal                 UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["TR4_OUTPUT_NOT_ESTABLISHED ('.\\xa0'; no non-negative decimal results)"]
+  S49g '5.': invalid TR4 input (a point needs fractional digits)                 UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      f1: UNSUPPORTED ["TR4_INPUT_INVALID ('5.'; does not match numDotDecimalType, S2 §4.1)"]
+  S49h '.000000000000000000000000000001', scale 30: transformation exactly 1 (heading contradicts) CONTRADICTED proposed mapping FAIL (not an IS-13Cd status)
+      f1: CONTRADICTED []
+  S49i '.5', scale -3: transformation exactly 0.0005 (heading contradicts)       CONTRADICTED proposed mapping FAIL (not an IS-13Cd status)
+      f1: CONTRADICTED []
+  S49j '.5', scale 6, a candidate one order of magnitude off                     UNKNOWN      proposed mapping UNKNOWN (not an IS-13Cd status)
+      TRANSFORMATION_MISMATCH f1: inline 500000 vs candidate 50000
+  S49k '.5' with a scale of '+6' needs both alternatives                         VERIFIED     proposed mapping PASS (not an IS-13Cd status)
+  S21 candidate set: VERIFIED + UNKNOWN -> UNKNOWN; VERIFIED + CONTRADICTED -> FAIL (or UNKNOWN, SD-6)
+  grammar: five local heading strings parse as RFC §4.3 states
+  151 synthetic cases and the set-level checks hold
+  S29 all cases give identical results at ambient precisions 5, 28, 50 and 200
+
+Part W. Worked examples on local, hash-verified Q2 study files (rule outputs on markup; no cause inferred;
+        no review item classified; none of these facts is a P-1 candidate)
+  MCD CommonStockSharesIssued f-228 (issued, not outstanding (concept))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      A-SCRIPT precondition: size precondition met: one script of 117 bytes before </body> = collected 2182382 - index 2182265 (consistent with delivery insertion; not proof of it, and not proof that the remaining bytes equal the filed document)
+      [strict] P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+          f-228: zone UNDETERMINED; eligible text None; scale 6; decimals -5; declared None; ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+      [strict] P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+      [A-SCRIPT, unapproved assumption] P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+          f-228: zone TABLE_TEXT; eligible text '1,660.6'; scale 6; decimals -5; declared 6; CONSISTENT []
+              declaration ('IN', 'APPLIES', 6, 'million')
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      [A-SCRIPT, unapproved assumption] P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 1660600000, decimals -5
+  MCD WeightedAverageNumberOfDilutedSharesOutstanding f-113 (a weighted average over a period (D-1's accepted observation))
+      inline mcd-20251231.htm: verified; instance ac8ef07147a41f56_mcd-20251231_htm.xml: verified
+      A-SCRIPT precondition: size precondition met: one script of 117 bytes before </body> = collected 2182382 - index 2182265 (consistent with delivery insertion; not proof of it, and not proof that the remaining bytes equal the filed document)
+      [strict] P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+          f-113: zone UNDETERMINED; eligible text None; scale 0; decimals 1; declared None; ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+      [strict] P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+      [A-SCRIPT, unapproved assumption] P0: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+          f-113: zone DATA_CELL; eligible text '716.4'; scale 0; decimals 1; declared 6; CONTRADICTED []
+              declaration ('TABLE', 'APPLIES', 6, 'in millions, except per share data')
+      [A-SCRIPT, unapproved assumption] P1: rule output CONTRADICTED (not an IS-13Cd status: not a P-1 candidate)  instance value 716.4, decimals 1
+  WMT CommonStockSharesOutstanding f-367 (dimensional (P-2; D-3's accepted observation))
+      inline wmt-20260131.htm: verified; instance 07c72faa90cf8515_wmt-20260131_htm.xml: verified
+      A-SCRIPT precondition: size precondition met: one script of 117 bytes before </body> = collected 2324098 - index 2323981 (consistent with delivery insertion; not proof of it, and not proof that the remaining bytes equal the filed document)
+      candidate path: refused before Cd (dimensional context; P-2 excluded)
+      [strict] occurrence f-367: value 7969000000 = instance 7969000000: True; zone UNDETERMINED; scale 6; decimals -6; ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+      [A-SCRIPT, unapproved assumption] occurrence f-367: value 7969000000 = instance 7969000000: True; zone DATA_CELL; scale 6; decimals -6; AMBIGUOUS ['UNRESOLVED_NOUN']
+          declaration ('TABLE', 'AMBIGUOUS', 'UNRESOLVED_NOUN', 'amounts in millions')
+  JNJ CommonStockSharesIssued f-145 (issued, not outstanding (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      A-SCRIPT precondition: size precondition met: one script of 117 bytes before </body> = collected 3701704 - index 3701587 (consistent with delivery insertion; not proof of it, and not proof that the remaining bytes equal the filed document)
+      [strict] P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+          f-145: zone UNDETERMINED; eligible text None; scale 0; decimals -3; declared None; ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+          f-1844: zone UNDETERMINED; eligible text None; scale 0; decimals -3; declared None; ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+      [strict] P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+      [A-SCRIPT, unapproved assumption] P0: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+          f-145: zone TABLE_TEXT; eligible text '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1844: zone PROSE; eligible text '3,119,843,000'; scale 0; decimals -3; declared 0; CONSISTENT ['PROSE_NUMERAL_LITERAL (V-PROSE)']
+      [A-SCRIPT, unapproved assumption] P1: rule output VERIFIED     (not an IS-13Cd status: not a P-1 candidate)  instance value 3119843000, decimals -3
+  JNJ TreasuryStockCommonShares f-152 (treasury shares (concept))
+      inline jnj-20251228.htm: verified; instance 37d6dddc840c2dc7_jnj-20251228_htm.xml: verified
+      A-SCRIPT precondition: size precondition met: one script of 117 bytes before </body> = collected 3701704 - index 3701587 (consistent with delivery insertion; not proof of it, and not proof that the remaining bytes equal the filed document)
+      [strict] P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+          f-152: zone UNDETERMINED; eligible text None; scale 0; decimals -3; declared None; ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+          f-1841: zone UNDETERMINED; eligible text None; scale 3; decimals -3; declared None; ELIGIBILITY_UNDETERMINED ['ELIGIBILITY_UNDETERMINED [SCRIPT_PRESENT]']
+      [strict] P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+      [A-SCRIPT, unapproved assumption] P0: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+          f-152: zone TABLE_TEXT; eligible text '711,904,000'; scale 0; decimals -3; declared 0; CONSISTENT []
+              declaration ('TABLE', 'LITERAL', 0, 'dollars in millions except share and per share amounts')
+          f-1841: zone DATA_CELL; eligible text '711,904'; scale 3; decimals -3; declared None; AMBIGUOUS ['QUALIFIED_SHARE_NOUN']
+              declaration ('TABLE', 'AMBIGUOUS', 'QUALIFIED_SHARE_NOUN', 'amounts in millions except treasury stock shares in thousands')
+      [A-SCRIPT, unapproved assumption] P1: rule output UNKNOWN      (not an IS-13Cd status: not a P-1 candidate)  instance value 711904000, decimals -3
+
+  Instances only: entity-level, non-dimensional us-gaap:CommonStockSharesOutstanding in an original 10-K
+    AAPL  0000320193-25-000079  instant 2025-09-27  decimals  -3  value  14773260000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    AMGN  0000318154-26-000010  instant 2025-12-31  decimals  -5  value    538800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HD    0001628280-26-019436  instant 2026-02-01  decimals  -6  value    996000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    HON   0000773840-26-000013  instant 2025-12-31  decimals  -5  value    635300000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    JPM   0001628280-26-008131  instant 2025-12-31  decimals  -5  value   2696200000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    SMG   0000825542-25-000022  instant 2025-09-30  decimals  -5  value     57800000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    TRV   0000086312-26-000065  instant 2025-12-31  decimals  -5  value    217500000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+    UNH   0000731766-26-000062  instant 2025-12-31  decimals  -6  value    906000000  -> IS-13Cd UNKNOWN if a candidate (INLINE_PRESENTATION_UNAVAILABLE: no inline document in local evidence)
+  8 issuers: SV-A cannot run on any of them from local evidence; nothing was fetched
+
+all proposed Revision 7 checks hold (illustrative only; they do not validate the methodology; no result satisfies IS-13Cd while the method's operational rules are unapproved)
