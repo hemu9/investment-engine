@@ -1,6 +1,6 @@
 # Comparison Feasibility Pilot: Protocol
 
-**Status: PROPOSED — EXECUTION UNAPPROVED.** Revision 6, 2026-10-25 UTC. Revision 1 was `2853e48`, Revision 2 `71b6be8`, Revision 3 `b44dfd9`, Revision 4 `0849f23` and Revision 5 `513603a`. This revision supersedes them and is still a study design only (§0 lists the changes).
+**Status: PROPOSED — EXECUTION UNAPPROVED.** Revision 7, 2026-10-25 UTC. Revision 1 was `2853e48`, Revision 2 `71b6be8`, Revision 3 `b44dfd9`, Revision 4 `0849f23`, Revision 5 `513603a` and Revision 6 `da257b6`. This revision supersedes them and is still a study design only (§0 lists the changes).
 - **Offline preparation only (§8).** A bounded, owner-authorized synthetic workflow diagnostic exists. It is not execution of phase P or of any study phase, and phase P remains incomplete.
 - **No step below has been run.** Nothing was collected, no issuer was adjudicated, no model was called, and no script, schema, canonical record or production change was made.
 - **Any execution needs a separate owner authorization.** That authorization would name the phases it covers, the sources, the reviewers and the budgets (§6).
@@ -56,6 +56,13 @@
 | 4 | Counterevidence was considered only within one flag (R2-B) | It is carried across every flag and checkpoint for the same issuer, date and condition (§4.2, item 7) |
 | 5 | A conflicting primary-document binding was resolved by first occurrence (R2-C) | Competing bindings are preserved, and no document is selected (§6.1) |
 | 6 | A $0 budget stopped free requests, and a request whose known cost exceeded the remainder could start (R2-D) | Cost rules are stated (§6.3) |
+
+**Revision 7 (two reproduced defects; offline preparation, 2026-10-25, §8):**
+
+| # | Issue | Revision 7 |
+|---|---|---|
+| 1 | Counterevidence on an item scheduled for R2 was not counted at an R1 decision, even when its sources were already retrieved (R3-1) | One identification rule at every decision, with no look-ahead (§4.2, item 7) |
+| 2 | The binding rule could be read as blocking completion even where the disputed document is not required (R3-2) | It blocks only where the accepted retrieval plan requires the document, or where that requirement is unknown (§6.1) |
 
 ## 1. Question and non-goals
 
@@ -203,6 +210,7 @@ All of the following must hold:
 7. **No unresolved counterevidence.** Every relevant item already identified for this finding is considered: the same issuer, date and condition, from any phase, source or reviewer note. If any eligible item contradicts the finding and is unresolved, the finding is `CONFLICT`, not `EXCLUSION_ESTABLISHED`.
    - **Reviewer agreement does not override it.** Two reviewers agreeing does not remove conflicting source evidence.
    - **Across flags and checkpoints (Revision 6).** Counterevidence identified with any flag or review item for that condition counts, whichever is reviewed first, and it persists from R1 to R2. A different condition's counterevidence does not block this one.
+   - **When counterevidence is identified (Revision 7).** An item's counterevidence is identified once all of that item's own source documents have been retrieved, whichever checkpoint the item is scheduled for. It counts at every later decision. Counterevidence whose sources are not yet retrieved is never pulled forward.
    - **Not a search for absence.** This does not require proving that no counterevidence exists anywhere. Only items already identified count, and each is listed with the finding.
 
 ### 4.3 Stopping rules
@@ -322,6 +330,9 @@ Unusable descriptors take no place in the retrieval order. They are reported in 
 - **Competing primary-document bindings (Revision 6):** when listings for one accession name different `primaryDocument` values, every binding is preserved. None is chosen by page order, name order or first occurrence, and no primary document is retrieved for that accession.
   - Its index and instance, which the accession identifies, are unaffected.
   - Notion (b) is incomplete (`BINDING_CONFLICT`) wherever that document is needed.
+  - **When the document is needed (Revision 7):** only where the accepted plan requires it, that is, for an accession in U_s whose retrieved instance holds a candidate or a flag.
+    - Where it is not required, the conflict is still recorded but does not invalidate completion of the planned retrieval.
+    - Where the instance's contents are unknown (not retrieved, or undeclared in the synthetic fixtures), the requirement is unknown and the conflict blocks. Unknown membership is never treated as empty.
   - Evaluations that need it are `NOT_ASSESSED_PREREQUISITE`, and flags on that filing stay unreviewed.
 
 **Per-page states:** `PARSED`; `UNAVAILABLE` (after its retries); `UNPARSEABLE` (retrieved and hash-recorded, but not a well-formed column block, so its listings are unknown); `CAP`; `LIMIT`. The recent block has the same states. If the recent block is not `PARSED`, Q(E) cannot be formed.
@@ -572,3 +583,8 @@ Each is hash-verified against its manifest before reuse, and none establishes av
   - canonical records;
   - financial methods;
   - authority-document changes.
+
+**Third offline preparation (owner authorization, 2026-10-25 UTC, from reviewed head `da257b6`).** This is again offline preparation only, and is not execution of phase P or of any study phase.
+- **Repairs:** two defects reproduced on the pinned Revision 2 diagnostic (R3-1 and R3-2, §0) are repaired in an appended Revision 3. Every earlier script, fixture and recorded output is preserved byte-for-byte.
+- **Report:** [report addendum](../diagnostics/comparison_feasibility_pilot/REPORT.md#addendum-2026-10-25-utc-revision-3-repairs).
+- **Still not authorized:** everything listed above.

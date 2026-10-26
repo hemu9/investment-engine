@@ -188,3 +188,87 @@ Unchanged from the list above, apart from the four repaired defects, plus:
 - **Counterevidence is identified only as fixture-declared lists**, registered when its item's instance, or its declared sources, were retrieved. How counterevidence would actually be identified remains untested.
 - **A binding conflict is detected only among the retrieved listings.** A conflict on a page that was never retrieved is not seen; such a page already leaves notion (a) incomplete.
 - **Cost is modelled as a known per-request amount per source.** Real pricing, refunds and partial charges are not modelled.
+
+---
+
+## Addendum, 2026-10-25 UTC: Revision 3 repairs
+
+**Status: OFFLINE PREPARATION — SYNTHETIC ONLY.** This is the third owner authorization, starting from reviewed head `da257b6`. It is not execution of phase P or of any study phase. Everything above is preserved as written.
+
+**Files.** Revision 1's and Revision 2's scripts, fixtures and outputs are unchanged byte-for-byte; `revision3_evidence.py` checks their hashes and reproduces all three recorded outputs.
+
+| File | sha256 |
+|---|---|
+| `workflow_r3.py` | `ce1ef1e946b90092792413413c0625976bf0a6e3f4bedc792d8ebeac56a2c7e2` |
+| `fixtures_r3.py`: 3 scenarios, 8 cases | `5ab6c2a069c82f7630dee5dec2d172220cfbc9a68e0596914a489dcf80ba44ad` |
+| `output_r3.txt` | `d884724539ca15a53ad9da298b645ed226c5fee747726dc1c7e70f7cb22585cb` |
+| `revision3_evidence.py` | `f5309b9b777aded0d84fc070cd03884ef03296548c6859f8bb221569d6e5c90d` |
+| `revision3_evidence.txt` | `9a84466d2ca70a754fb855322a304e48f3c4b1f6486d73f666bfde1d76f8e339` |
+
+### R3-1: counterevidence on an R2 item, already identified before R1
+
+**Reproduction (B11).** An IS-11 flag has two EXCLUDE readings. The counterevidence sits on an R2 item for the same condition and source, whose instance and document were retrieved in M3a.
+- **Revision 2:** establishes the exclusion at R1 and stops. Its own `audit_counter` rejects that run.
+- **Revision 3:** `CONFLICT` at R1 and at R2, with no stop.
+
+**The rule, stated once and applied identically by the engine and the audit.** An item's counterevidence is identified once all of that item's own sources have been retrieved, whichever checkpoint the item is scheduled for. It counts at every later decision.
+
+**No look-ahead.**
+- **B13:** the counterevidence's source is retrieved only in M3b, so the R1 exclusion stands.
+- **B14:** once that source is retrieved, the same counterevidence blocks a later R2 exclusion.
+- **Detection:** a look-ahead control, which pulls forward counterevidence from sources not yet retrieved, is rejected by the audit's new timing check.
+
+**Different-condition control (B12):** an exclusion is still established and stops the case, unchanged.
+
+### R3-2: the binding audit exceeded the accepted retrieval plan
+
+**Reproduction.** Revision 2's audit rejects `COMPLETE` in two valid cases:
+- **C11:** known to hold no candidate and no flag, so the disputed document is not required.
+- **C12:** both conflicting listings were filed before E, so the accession is outside U_s.
+
+The engine's results were correct; the audit was too broad.
+
+**Revision 3's audit** decides independently whether the document is required: the accession is in U_s, and its retrieved instance is known to hold a candidate or a flag.
+- **Known membership:** the instance was retrieved and the fixture declares its contents.
+- **Anything else is unknown,** and treated as possibly required.
+- **Never relaxed:**
+  - no document is ever fetched for a conflict;
+  - a required or unknown document blocks `COMPLETE`;
+  - no substantive finding rests on it.
+
+**Unknown membership (C14).** Revision 2's engine read undeclared instance contents as empty and reported `COMPLETE`. Revision 3's engine treats them as unknown, so the conflict blocks (`GAP: BINDING_CONFLICT`). Revision 3's audit rejects Revision 2's result there.
+
+**Required control (C13):** it still blocks, as before.
+
+### Negative controls and valid controls (`output_r3.txt`)
+
+**Rejected as required, each for its named reason:**
+- R3-1 reintroduced: R2-item counterevidence ignored;
+- look-ahead introduced;
+- an arbitrary binding selected where the document is required;
+- unknown membership treated as empty;
+- the Revision 2 binding audit applied to the valid controls;
+- network access.
+
+**Accepted by every audit:** the valid controls R3A, R3B and R3C.
+
+### Changed outcomes
+
+- **New regressions:** B11 (R3-1) and C14 (unknown membership) change from Revision 2. B12, B13, B14, C11, C12 and C13 are unchanged in the engine; for C11 and C12, only the audit's verdict changes.
+- **Every earlier scenario re-run through Revision 3:** Revision 1's nine scenarios, with their implicit $0 cost declared, and Revision 2's seven.
+  - Changed row histories against Revision 2: **0 of 644**.
+  - Request ledgers: identical.
+  - Revision 2's own regression expectations still hold.
+
+### Checks
+
+- **Determinism:** `output_r3.txt` and `revision3_evidence.txt` are byte-identical across runs and under `PYTHONHASHSEED` 0, 1, 7 and 42.
+- **Historical artifacts:** all match their pinned hashes and reproduce.
+- **Whitespace:** none trailing.
+
+### Remaining limitations
+
+Unchanged from the earlier sections, plus:
+- **Identification** is modelled as retrieval of an item's declared sources. How counterevidence is actually found and judged relevant remains semantic and untested.
+- **The legacy convention stands outside binding conflicts.** An accession with no declared instance contents is still read as having no candidate or flag. Elsewhere in all three revisions, its rows are reported as gaps (`GAP: NOT_FOUND`), never as findings. This revision changes that only where a disputed binding makes it decisive.
+- **Binding conflicts** are still detected only among retrieved listings.
