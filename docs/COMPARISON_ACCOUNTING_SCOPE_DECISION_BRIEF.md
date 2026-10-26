@@ -1,6 +1,11 @@
 # Comparison Accounting Scope: Decision Brief
 
-**Status: DECISION BRIEF — NO DECISION MADE.** Revision 2, 2026-10-26 UTC. Revision 1 was `2681241`. Drafted against `master` at `289a3756170a6e458b0b6c9f7fd3f69047420cc1`.
+**Current status (2026-10-26 UTC): PART 1, AC-14, APPROVED by the owner, bounded, for implied-vs-underwritten comparisons only (§6).**
+- **Not approved:** AC-15, B1 and B2.
+- **Undecided:** use (iii).
+- **Authorizes nothing further:** no incorporation into authority documents, and no implementation.
+
+**Status at proposal (Revision 2, preserved as history):** DECISION BRIEF — NO DECISION MADE. Revision 2, 2026-10-26 UTC. Revision 1 was `2681241`. Drafted against `master` at `289a3756170a6e458b0b6c9f7fd3f69047420cc1`.
 - **Documentation only:** no authority document is edited, and the protocol and every frozen artifact are untouched.
 - **Nothing is executed:** no study phase, collection, issuer classification, model call or record.
 - **Every recommendation is unapproved.**
@@ -105,7 +110,7 @@ Under B, both options already require the branch to declare its projected treatm
 | Hypothetical | Affected requirement and effect | Decision it depends on |
 |---|---|---|
 | **1.** A historical effective tax rate is cited as context for the projected τ; no historical M5 is computed | IS-2 and IS-3 are assessed on the branch's declared projection; whether the cited history meets C4 is not determined | **Unresolved:** use (iii) (§2) |
-| **2.** A historical OCF − capex margin is entered as m, substituting for M5 | C4 is not met; IS-1 to IS-8 for the branch's M5 are `UNKNOWN` (undeclared components) | **Settled** (C4, C1) |
+| **2.** A historical OCF − capex margin is entered as m, substituting for M5 | The substitution does not meet C4. The conversion conditions that the missing projected components leave unestablished are `UNKNOWN`; facts and failures established independently are kept as they are *(corrected at the decision, §6)* | **Settled** (C4, C1) |
 | **3.** Historical data containing a listed feature (say, capitalized interest) is actually converted to M5 | That conversion is undefined; IS-4 `FAIL` for it | **Settled** (C4, §6.3) |
 | **4.** A listed feature was established in an older period and is evidenced as ended before E; no conversion is used | Under A: depends on the undecided period. Under B: no effect on IS-1 to IS-6 from this fact alone | **Core choice;** under B1, also the temporal question |
 | **5.** A feature present at E (say, lease items in OCF); the branch projects its end | IS-5's first clause, for the projection. The lease claim at E remains under IS-5's second clause, C5 and C6 | **Core choice and B1/B2,** with the projected-change question |
@@ -152,3 +157,34 @@ Two parts, each separately approvable. Neither is approved.
   - schemas, implementation and activation.
 
 No comparison passes, and every gate stays as it is.
+
+## 6. Owner decision (2026-10-26 UTC, bounded)
+
+**Recorded** against reviewed head `9e7a3c4d7b7807b83c3ccb1c04e0b5146f6bc3e0`. §0 to §5 are preserved as proposed, apart from the hypothetical row 2 correction, which is marked in place.
+
+**Approved:** Part 1, **AC-14**, exactly as drafted in §5, for implied-versus-underwritten comparisons only.
+
+**Limits recorded with the approval:**
+- **No FAIL, but no PASS either.** Historical presence of a §6.3 feature, used in no conversion, does not by itself establish `FAIL`. It does not establish `PASS`.
+- **C4 still governs the branch.** The branch's projected M5 still requires C4 and its applicable conditions.
+- **Historical conversions are unchanged.** Actual historical conversions remain subject to C4 and §6.3, and substituting another measure for M5 remains prohibited.
+- **Issuer and claim requirements are unchanged.** They stay unconditional, and a forecast assumption cannot remove a claim existing at E.
+- **Use (iii) is undecided.** Contextual historical evidence remains unresolved.
+- **AC-15, B1 and B2 are not approved.** No lookback, persistence presumption or evidence standard is selected, and nothing permits assuming away an established feature.
+- **Unresolved means unresolved.** Where those choices are needed to assess a condition, the condition stays unresolved and is never treated as satisfied.
+- **Evidence is kept.** Already-identified evidence and disagreement remain retained.
+
+**Three layers, kept distinct:**
+- **Approved design:** AC-14.
+- **Unresolved policy:** AC-15 (B1 or B2), and use (iii).
+- **Absent implementation:** everything else. No code, schema or record exists.
+
+**Not authorized:**
+- incorporation into `ENGINE_SPEC.md`, the accounting RFC, the feasibility protocol or other authority documents (the §5 passage list remains future work);
+- study execution, collection or model calls;
+- records, schemas or implementation;
+- activation, or any gate change.
+
+**Not commissioned:** any work on AC-15 or use (iii).
+
+**Still blocked:** everything listed at the end of §5. Every gate is unchanged.
