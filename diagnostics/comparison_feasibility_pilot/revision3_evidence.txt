@@ -1,0 +1,72 @@
+Part 0. Revision 1 and Revision 2 artifacts are byte-identical to their pinned hashes; outputs reproduce
+  workflow.py              sha256 bf2266df733d4702... unchanged
+  fixtures.py              sha256 391af1d82af68d48... unchanged
+  output.txt               sha256 bb7a25df16960d4e... unchanged
+  workflow_r2.py           sha256 23144891cad7176d... unchanged
+  fixtures_r2.py           sha256 cca5a4c86197e62a... unchanged
+  output_r2.txt            sha256 34940d117592fd3b... unchanged
+  revision2_evidence.py    sha256 12b01fd4003cecb8... unchanged
+  revision2_evidence.txt   sha256 8320f31d7672f21c... unchanged
+  workflow.py reproduces output.txt
+  workflow_r2.py reproduces output_r2.txt
+  revision2_evidence.py reproduces revision2_evidence.txt
+
+Part 1. Revision 3 regression scenarios: Revision 2 (pinned) against Revision 3
+  R3A: R3-1: counterevidence identified before R1 counts, whatever its item's checkpoint
+    B11 IS11_AWARDS        R2 EXCLUSION_PROVISIONAL -> EXCLUSION_ESTABLISHED
+                           R3 EXCLUSION_PROVISIONAL -> CONFLICT -> CONFLICT
+    B12 IS11_AWARDS        R2 EXCLUSION_PROVISIONAL -> EXCLUSION_ESTABLISHED
+                           R3 EXCLUSION_PROVISIONAL -> EXCLUSION_ESTABLISHED
+    Revision 2 audits on R2 run: ['audit_counter: exclusion despite identified counterevidence']
+    Revision 3 audits on R2 run: ['audit_counter: exclusion despite identified counterevidence']
+    Revision 2 audits on R3 run: none fail
+    Revision 3 audits on R3 run: none fail; expectations hold
+  R3B: R3-1: no look-ahead
+    B13 IS11_AWARDS        R2 EXCLUSION_PROVISIONAL -> EXCLUSION_ESTABLISHED
+                           R3 EXCLUSION_PROVISIONAL -> EXCLUSION_ESTABLISHED
+    B14 IS11_AWARDS        R2 EXCLUSION_PROVISIONAL -> CONSISTENT_PENDING_RECORD -> CONFLICT -> CONSISTENT_PENDING_RECORD
+                           R3 EXCLUSION_PROVISIONAL -> CONSISTENT_PENDING_RECORD -> CONFLICT -> CONSISTENT_PENDING_RECORD
+    Revision 2 audits on R2 run: none fail
+    Revision 3 audits on R2 run: none fail
+    Revision 2 audits on R3 run: none fail
+    Revision 3 audits on R3 run: none fail; expectations hold
+  R3C: R3-2: a binding conflict blocks only where the accepted retrieval plan requires the document
+    C11 IS11_AWARDS        R2 GAP: NOT_FOUND
+                           R3 GAP: NOT_FOUND
+    C11 US_B               R2 COMPLETE
+                           R3 COMPLETE
+    C12 US_B               R2 COMPLETE
+                           R3 COMPLETE
+    C13 IS13CD_SCALE       R2 NOT_ASSESSED_PREREQUISITE
+                           R3 NOT_ASSESSED_PREREQUISITE
+    C13 US_B               R2 GAP: BINDING_CONFLICT
+                           R3 GAP: BINDING_CONFLICT
+    C14 IS11_AWARDS        R2 GAP: NOT_FOUND
+                           R3 GAP: BINDING_CONFLICT
+    C14 US_B               R2 COMPLETE
+                           R3 GAP: BINDING_CONFLICT
+    Revision 2 audits on R2 run: ['audit_binding: COMPLETE despite a binding conflict']
+    Revision 3 audits on R2 run: ['audit_binding: COMPLETE despite a binding conflict']
+    Revision 2 audits on R3 run: ['audit_binding: COMPLETE despite a binding conflict']
+    Revision 3 audits on R3 run: none fail; expectations hold
+
+Part 2. Every earlier synthetic scenario through Revision 3, against Revision 2
+  Revision 1 scenarios S1: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 1 scenarios S2: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 1 scenarios S3: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 1 scenarios S4: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 1 scenarios S5: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 1 scenarios S6: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 1 scenarios S7: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 1 scenarios S8: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 1 scenarios S9: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 2 scenarios RA: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 2 scenarios RB: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 2 scenarios RC: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 2 scenarios RD1: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 2 scenarios RD2: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 2 scenarios RD3: 0 changed row histories; ledger identical; Revision 3 audits hold
+  Revision 2 scenarios RD4: 0 changed row histories; ledger identical; Revision 3 audits hold
+  0 of 644 row histories changed. Revision 2's own regression expectations hold under Revision 3.
+
+Synthetic only: no collection, no source selected, no issuer adjudicated, no reviewer substituted.

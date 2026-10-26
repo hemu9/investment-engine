@@ -1,0 +1,168 @@
+Part 0. Revision 1 artifacts are byte-identical to their pinned hashes, and output.txt reproduces
+  workflow.py  sha256 bf2266df733d4702... unchanged
+  fixtures.py  sha256 391af1d82af68d48... unchanged
+  output.txt   sha256 bb7a25df16960d4e... unchanged
+  workflow.py run_all() == output.txt
+
+Part 1. Regression scenarios: Revision 1 (pinned) against Revision 2; independent audits on both
+  RA: R2-A: review items need their own source documents
+    (Revision 1 run with aggregate_cost 0.0001, its own $0 convention, so that R2-D does not mask this defect)
+    A01 C5_CLAIMS          R1 EXCLUSION_ESTABLISHED
+                           R2 NOT_ASSESSED_PREREQUISITE
+    A01 MAPPING            R1 NOT_ASSESSED_STOPPED
+                           R2 NOT_ASSESSED_PREREQUISITE
+    A02 C5_CLAIMS          R1 EXCLUSION_ESTABLISHED
+                           R2 EXCLUSION_ESTABLISHED
+    A02 MAPPING            R1 NOT_ASSESSED_STOPPED
+                           R2 NOT_ASSESSED_STOPPED
+    independent audits on R1: ['audit_sources: finding without a declared source']
+    independent audits on R2: none fail; expectations hold
+  RB: R2-B: counterevidence across flags and checkpoints of one condition
+    (Revision 1 run with aggregate_cost 0.0001, its own $0 convention, so that R2-D does not mask this defect)
+    B01 IS11_AWARDS        R1 EXCLUSION_PROVISIONAL -> CONFLICT -> EXCLUSION_ESTABLISHED
+                           R2 EXCLUSION_PROVISIONAL -> CONFLICT -> CONFLICT
+    B02 IS11_AWARDS        R1 EXCLUSION_PROVISIONAL -> EXCLUSION_ESTABLISHED
+                           R2 EXCLUSION_PROVISIONAL -> CONFLICT -> CONFLICT
+    B03 IS11_AWARDS        R1 EXCLUSION_PROVISIONAL -> EXCLUSION_ESTABLISHED
+                           R2 EXCLUSION_PROVISIONAL -> EXCLUSION_ESTABLISHED
+    B03 IS12C_CLASS        R1 EXCLUSION_PROVISIONAL -> CONFLICT
+                           R2 EXCLUSION_PROVISIONAL -> CONFLICT
+    B04 IS11_AWARDS        R1 EXCLUSION_PROVISIONAL -> CONSISTENT_PENDING_RECORD -> EXCLUSION_ESTABLISHED
+                           R2 EXCLUSION_PROVISIONAL -> CONSISTENT_PENDING_RECORD -> CONFLICT
+    independent audits on R1: ['audit_counter: exclusion despite identified counterevidence']
+    independent audits on R2: none fail; expectations hold
+  RC: R2-C: competing primary-document bindings are preserved, never resolved by order
+    (Revision 1 run with aggregate_cost 0.0001, its own $0 convention, so that R2-D does not mask this defect)
+    C01 IS11_AWARDS        R1 EXCLUSION_PROVISIONAL -> EXCLUSION_ESTABLISHED
+                           R2 EXCLUSION_PROVISIONAL -> EXCLUSION_PROVISIONAL
+    C01 IS13CA_CANDIDATES  R1 NOT_ASSESSED_STOPPED
+                           R2 CONSISTENT_PENDING_RECORD
+    C01 IS13CD_SCALE       R1 NOT_ASSESSED_STOPPED
+                           R2 NOT_ASSESSED_PREREQUISITE
+    C01 US_B               R1 NOT_ASSESSED_STOPPED
+                           R2 GAP: BINDING_CONFLICT
+    C01 doc:9200000021-26-000001 requested: R1 True; R2 False
+    C02 IS11_AWARDS        R1 EXCLUSION_PROVISIONAL -> EXCLUSION_ESTABLISHED
+                           R2 EXCLUSION_PROVISIONAL -> EXCLUSION_PROVISIONAL
+    C02 IS13CD_SCALE       R1 NOT_ASSESSED_STOPPED
+                           R2 NOT_ASSESSED_PREREQUISITE
+    C02 US_B               R1 NOT_ASSESSED_STOPPED
+                           R2 GAP: BINDING_CONFLICT
+    C02 doc:9200000022-26-000001 requested: R1 True; R2 False
+    C03 IS11_AWARDS        R1 EXCLUSION_PROVISIONAL -> CONSISTENT_PENDING_RECORD
+                           R2 EXCLUSION_PROVISIONAL -> CONSISTENT_PENDING_RECORD
+    C03 IS13CD_SCALE       R1 OUT_OF_DIAGNOSTIC_SCOPE
+                           R2 OUT_OF_DIAGNOSTIC_SCOPE
+    C03 US_B               R1 COMPLETE
+                           R2 COMPLETE
+    C04 IS11_AWARDS        R1 GAP: NOT_FOUND
+                           R2 GAP: BINDING_CONFLICT
+    C04 IS13CD_SCALE       R1 OUT_OF_DIAGNOSTIC_SCOPE
+                           R2 NOT_ASSESSED_PREREQUISITE
+    C04 US_B               R1 COMPLETE
+                           R2 GAP: BINDING_CONFLICT
+    C04 doc:9200000024-26-000001 requested: R1 True; R2 False
+    C05 IS11_AWARDS        R1 GAP: NOT_FOUND
+                           R2 GAP: BINDING_CONFLICT
+    C05 IS13CD_SCALE       R1 OUT_OF_DIAGNOSTIC_SCOPE
+                           R2 NOT_ASSESSED_PREREQUISITE
+    C05 US_B               R1 COMPLETE
+                           R2 GAP: BINDING_CONFLICT
+    C05 doc:9200000025-26-000001 requested: R1 True; R2 False
+    independent audits on R1: ['audit_binding: conflicted doc fetched']
+    independent audits on R2: none fail; expectations hold
+  RD1: R2-D: a $0 budget permits free requests
+    D01 META_A             R1 NOT_ASSESSED_PREREQUISITE
+                           R2 COMPLETE
+    D01 PRICE_NC1          R1 NOT_ASSESSED_PREREQUISITE
+                           R2 CONSISTENT_PENDING_RECORD
+    D01 US_B               R1 NOT_ASSESSED_PREREQUISITE
+                           R2 COMPLETE
+    D01 spent: R1 0.0; R2 0.0 (authorized 0.0)
+    independent audits on R1: none fail
+    independent audits on R2: none fail; expectations hold
+  RD2: R2-D: a known cost above the remainder is refused before the request starts
+    D02 PRICE_NC1          R1 CONSISTENT_PENDING_RECORD
+                           R2 GAP: BUDGET_EXHAUSTED
+    D02 spent: R1 0.08; R2 0.0 (authorized 0.05)
+    independent audits on R1: ['audit_sources: finding without a declared source', 'audit_cost: spent beyond the authorized amount']
+    independent audits on R2: none fail; expectations hold
+  RD3: R2-D: retries count against the cost budget
+    D03 PRICE_NC1          R1 CONSISTENT_PENDING_RECORD
+                           R2 GAP: BUDGET_EXHAUSTED
+    D03 spent: R1 0.06; R2 0.04 (authorized 0.05)
+    independent audits on R1: ['audit_sources: finding without a declared source', 'audit_cost: spent beyond the authorized amount']
+    independent audits on R2: none fail; expectations hold
+  RD4: R2-D: an unknown cost never permits spending
+    D04 PRICE_NC1          R1 CONSISTENT_PENDING_RECORD
+                           R2 GAP: BUDGET_EXHAUSTED
+    D04 spent: R1 0.0; R2 0.0 (authorized 1.0)
+    independent audits on R1: ['audit_sources: finding without a declared source', 'audit_cost: attempt with unknown cost']
+    independent audits on R2: none fail; expectations hold
+
+Part 2. Every original synthetic scenario through Revision 2 (Revision 1's implicit $0 source cost declared explicitly)
+  S1: 6 changed rows; request ledger identical
+    M01 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    M01 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    M02 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    M02 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    M03 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    M03 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+  S2: 6 changed rows; request ledger identical
+    F01 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    F01 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    F02 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    F02 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    F04 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    F04 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+  S3: 6 changed rows; request ledger identical
+    L01 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    L01 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    L02 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    L02 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    L03 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    L03 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+  S4: 6 changed rows; request ledger identical
+    W01 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    W01 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    W02 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    W02 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    W03 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    W03 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+  S5: 4 changed rows; request ledger identical
+    G01 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    G01 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    G02 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    G02 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+  S6: 8 changed rows; request ledger identical
+    Q03 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    Q03 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    Q04 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    Q04 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    Q05 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    Q05 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    Q06 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    Q06 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+  S7: 10 changed rows; request ledger identical
+    V01 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    V01 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    V02 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    V02 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    V03 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    V03 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    V04 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    V04 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    V07 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    V07 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+  S8: 5 changed rows; request ledger differs in 4 entries: [('PRICE', 'X01', 'price', 1, 'LIMIT:cost'), ('PRICE', 'X02', 'price', 1, 'LIMIT:cost'), ('PRICE', 'X01', 'price', 1, 'ok'), ('PRICE', 'X02', 'price', 1, 'LIMIT:aggregate')]
+    X01 PRICE_NC1          CONSISTENT_PENDING_RECORD -> GAP: BUDGET_EXHAUSTED: repaired (R2-D): a known cost above the remainder is refused before the request starts
+    X01 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    X01 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    X02 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    X02 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+  S9: 2 changed rows; request ledger identical
+    Y01 C5_CLAIMS          CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+    Y01 MAPPING            CONSISTENT_PENDING_RECORD -> NOT_ASSESSED_PREREQUISITE: repaired (R2-A): an R2 item with no declared source is no longer assessed
+  53 of 434 final rows changed; every change is a repaired finding. Unchanged limitations: everything listed as untested in REPORT.md, apart from the four repaired defects.
+
+Synthetic only: no collection, no source selected, no issuer adjudicated, no reviewer substituted.
