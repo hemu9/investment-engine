@@ -1,8 +1,8 @@
 # Comparison Feasibility Pilot: Protocol
 
-**Status: PROPOSED — EXECUTION UNAPPROVED.** Revision 3, 2026-10-25 UTC. Revision 1 was `2853e48` and Revision 2 `71b6be8`. This revision supersedes both and is still a study design only (§0 lists the changes).
+**Status: PROPOSED — EXECUTION UNAPPROVED.** Revision 4, 2026-10-25 UTC. Revision 1 was `2853e48`, Revision 2 `71b6be8` and Revision 3 `b44dfd9`. This revision supersedes them and is still a study design only (§0 lists the changes).
 - **No step below has been run.** Nothing was collected, no issuer was adjudicated, no model was called, and no script, schema, canonical record or production change was made.
-- **Any execution needs a separate owner authorization.** That authorization would name the stages it covers, the sources, the reviewers and the budgets (§6).
+- **Any execution needs a separate owner authorization.** That authorization would name the phases it covers, the sources, the reviewers and the budgets (§6).
 - **Nothing here changes methodology.** The governing contract is [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc) and the decision sections it cites. Where this protocol and a decision section differ, the decision section governs, and the difference is a defect to report.
 - **Gates: all unchanged.** Outputs remain `SHADOW_ONLY`, TTM valuation stays disabled, `methodology_v2.5` is inactive, S0c, S0d and S1–S8 stay gated, and the S0 gate is not passed.
 
@@ -26,6 +26,14 @@
 | 1 | A two-year `reportDate` window was presented as the P-1 universe. Metadata pages were chosen by filing date but filings by `reportDate`. "Fixed" and "extended" contradicted each other | Three separate completeness notions. The study universe is an explicitly bounded subset chosen by publication date, and never establishes K(E, T) coverage. One frozen page-retrieval algorithm with stopping conditions. Revenue coverage is kept separate from share-candidate coverage (§6.1) |
 | 2 | Two reviewers' agreement could override conflicting source evidence | Unresolved eligible counterevidence about the same issuer, date and condition blocks that exclusion. Recorded findings are preserved (§4.2, §4.3) |
 | 3 | Resource-stop behaviour was ambiguous, and no processing order was fixed | Each kind of limit is defined separately, with what may continue. A frozen processing order. Resource-limited coverage is reported as such (§6.3) |
+
+**Revision 4 (mechanical):**
+
+| # | Revision 3 issue | Revision 4 |
+|---|---|---|
+| 1 | M1 and M2 depended on each other. Semantic review could come before or after the remaining collection | One linear sequence (P, M1a, M2, M1b, M3a, R1, M3b, M4, R2) with fixed review checkpoints and stated complete inputs. It is used identically in §5.1 and §6.3 |
+| 2 | The metadata rule could demand an unnecessary extension, and one early page did not account for the other overlapping pages | A required page set Q(E), with no disjointness assumed, a deterministic tie-break, and distinct completion and stop outcomes (§6.1) |
+| 3 | Two summary rows in §7.1 contradicted §4.3 and §6.3 | Reconciled |
 
 ## 1. Question and non-goals
 
@@ -170,13 +178,13 @@ All of the following must hold:
 4. **Mechanical findings** (for example, a non-trading E against a named calendar source) are reproduced by the preregistered script from identified inputs. One assigned reviewer confirms each input's identity and bound.
 5. **Semantic findings** (for example, an outstanding award class, a second share class, or a financial classification) are reached separately by both named reviewers (§5.2). A disagreement, or a reading only one reviewer reaches, is `CONFLICT` or `EXCLUSION_PROVISIONAL`, and is not established.
 6. **Not an open question:** the finding does not depend on a `CRITERION_OPEN` question (§3.1, borderline IS-14).
-7. **No unresolved counterevidence.** Every relevant item already identified for this finding is considered: the same issuer, date and condition, from any stage, source or reviewer note. If any eligible item contradicts the finding and is unresolved, the finding is `CONFLICT`, not `EXCLUSION_ESTABLISHED`.
+7. **No unresolved counterevidence.** Every relevant item already identified for this finding is considered: the same issuer, date and condition, from any phase, source or reviewer note. If any eligible item contradicts the finding and is unresolved, the finding is `CONFLICT`, not `EXCLUSION_ESTABLISHED`.
    - **Reviewer agreement does not override it.** Two reviewers agreeing does not remove conflicting source evidence.
    - **Not a search for absence.** This does not require proving that no counterevidence exists anywhere. Only items already identified count, and each is listed with the finding.
 
 ### 4.3 Stopping rules
 
-- **Per case:** only `EXCLUSION_ESTABLISHED` stops further work on a case. Every other category leaves the case open.
+- **Per case:** only `EXCLUSION_ESTABLISHED` stops further work on a case. It is established at R1 or R2, or, for a mechanical exclusion, at the end of M3a (§5.1). Every other category leaves the case open.
   - **Another exclusion can still stop it.** A finding blocked by counterevidence (§4.2, item 7) does not prevent a different, separately established exclusion from stopping the case.
   - **When a case stops,** every finding, conflict and disagreement already recorded is preserved unchanged. Only work not yet assessed becomes `NOT_ASSESSED_STOPPED`.
 - **Resource limits** leave the affected work unfinished (`GAP: BUDGET_EXHAUSTED`) under the rules of §6.3. They never exclude a case.
@@ -209,28 +217,34 @@ These three properties are recorded separately for every retrieved close:
 - **Conflicting visible unadjusted closes** are `CONFLICT`, with both retained. NC-1 refuses a comparison in that state, but the observation stays a conflict.
 - **Only a non-trading E,** established under §4.2, makes the price row `EXCLUSION_ESTABLISHED`. NC-1 refuses it with no adjacent-day substitute (valuation-time RFC §3.4).
 
-## 5. Stages and dependencies
+## 5. Phases and dependencies
 
-### 5.1 Order
+### 5.1 Proposed execution sequence (not an authorization to run it)
 
-| Stage | Work | Prerequisites | Output |
+Each phase runs for every case, in census order (§6.3), before the next phase starts. A case stopped under §4.3 receives no later phase.
+
+| Phase | Work | Complete inputs required | Output |
 |---|---|---|---|
 | **P** | Preregistration: hash-pin this protocol, the scripts, T, the cases, named sources, named reviewers and budgets | Owner authorization | No evidence work |
-| **M1** | **Identity and metadata enumeration** (mechanical): census CIK; candidate priced securities from submissions metadata (the mapping itself needs a P-8 record); the frozen metadata algorithm (§6.1), whose step 3 waits for M2 | P | The metadata, completeness notion (a), and identity flags |
-| **M2** | **E** (mechanical): SN-C selection and validation from `REVENUE` observations visible at T | M1 | E, or `GAP`/`CONFLICT` with reasons |
-| **M3** | **E-dependent mechanical checks:** calendar status of E; retrieval of U_s and its candidate checks (notions (b) and (c), §6.1); N2 at E; inventory of award and instrument facts at E; class flags; SIC and financial-scope flags; the strict script boundary on each candidate's own inline document; QD-5 evaluation under the approved configuration | M2. Calendar and price also need a candidate priced security | Observations and flags; no semantic finding |
-| **M4** | **Price retrieval,** only if an approved source exists | M2, M1 security; an approved source | §4.4 properties |
-| **S** | **Semantic review** of every flag that could support an exclusion or needs interpretation: award notes, class, financial scope, debt-like and non-controlling claims, and the security mapping | M3 flags; reviewers named in P | Findings under §4.2 |
+| **M1a** | **Identity and initial metadata** (mechanical): census CIK; candidate priced securities from submissions metadata (the mapping itself needs a P-8 record); initial metadata retrieval (§6.1, step 1) | P | Identity flags; the initial pages |
+| **M2** | **E** (mechanical): SN-C selection and validation from `REVENUE` observations visible at T (§6.1, revenue coverage) | The census CIK from M1a. M2 itself retrieves the revenue, debt and cash concept records | E, or `GAP`/`CONFLICT` with reasons |
+| **M1b** | **Metadata completion for [E, T]** (§6.1, step 2) | M1a's pages and listing; E from M2 | Completeness notion (a), with its outcome |
+| **M3a** | **Cheap E-dependent mechanical work:** calendar status of E; SIC flag; N2 at E. Then indexes and instances of the U_s filings; the inventory of candidate, award, instrument and class facts at E; and, for each flag, the primary document of the filing that raised it (its "flag-source document") | E; a candidate priced security (for the calendar); the debt and cash concept records (for N2); M1b's outcome (U_s is partial unless (a) is complete) | Observations and flags; no semantic finding |
+| **R1** | **Review checkpoint 1:** semantic review of every M3a flag that could support an exclusion or needs interpretation: awards and instruments, class and financial scope | For each flag, its instance and its flag-source document retrieved and hash-recorded; both named reviewers | Findings under §4.2 |
+| **M3b** | **Remaining collection,** for cases not stopped at R1: the primary inline documents of U_s filings holding candidates; the strict script boundary; QD-5 evaluation under the approved configuration | Notion (b) inputs for those filings; the candidate facts | Observations; notions (b) and (c) |
+| **M4** | **Price retrieval,** only if an approved source exists, for cases not stopped | E; a candidate priced security; an approved source | §4.4 properties |
+| **R2** | **Review checkpoint 2:** debt-like and non-controlling claims, the security mapping, M3b and M4 items needing interpretation, and any R1 flag whose inputs were incomplete at R1 | Each item's own source documents retrieved and hash-recorded; both reviewers | Findings under §4.2 |
 
 **Ordering rules:**
-- A check whose prerequisite is missing is `NOT_ASSESSED_PREREQUISITE`, never a finding.
-- **Mechanical flags never stop a case.** A semantic exclusion stops a case only after stage S establishes it.
-- A case is never denied stage S because of a provisional flag.
-- **Within M3, cheaper checks run first.** M3 runs the calendar check, the SIC flag, and the award, instrument and class fact inventory from instances before collecting inline documents. A cheap check can only stop a case once its finding is established (§4.2). For a semantic finding that means after stage S, so a case may proceed to S before remaining M3 collection.
+- **Missing prerequisites.** A check whose required input is missing or incomplete is `NOT_ASSESSED_PREREQUISITE` (or `GAP` with its reason), never a finding. Such a flag waits for a later checkpoint whose inputs it meets, if any.
+- **What can stop a case.** Mechanical flags and provisional readings never stop a case, and neither does an incomplete review. A case stops only on `EXCLUSION_ESTABLISHED` under §4.2, at R1 or R2, or on an established mechanical exclusion at the end of M3a (for example, a non-trading E).
+- **Cheaper first.** The cheaper-first intent is kept by the order itself. Calendar, SIC, net-debt and instance-level checks (M3a), and their review (R1), come before the larger inline-document collection (M3b).
+- **Partial listings.** Retrieving a filing listed in U_s needs only that listing. Any conclusion about K(E, T) also needs notions (a) and (b), and without them stays `GAP: ENUMERATION_INCOMPLETE`.
+- **The same sequence everywhere.** §6.3's processing order and resource rules use this sequence.
 
 ### 5.2 Reviewers
 
-**Two named people** are assigned separately in stage P. Each works blinded to the other's readings and cites document locations.
+**Two named people** are assigned separately in phase P. Each works blinded to the other's readings and cites document locations.
 - **No independence claim.** They are not described as independent, and shared training or sources are disclosed.
 - **Disagreement** is preserved as `CONFLICT`, never adjudicated into a finding.
 - **Model-assisted review is excluded** unless a separate protocol with its own budget is approved.
@@ -259,23 +273,34 @@ Selection uses **filing dates only**, consistently for both metadata pages and f
 - filings published before E;
 - filings for which the issuer is a registrant but which are not listed under the census CIK's submissions record. Whether that record lists every such filing is not established.
 
-**Frozen metadata algorithm (M1).** It is fixed in stage P, with no discretionary expansion and no fallback:
-1. Retrieve the census CIK's submissions record.
-2. Retrieve every page listed in its `filings.files` whose filing-date range overlaps [T − 730 days, T], in descending order of `filingTo`.
-3. After M2 establishes E: if E is earlier than the oldest filing date covered so far, retrieve further pages in descending `filingTo` order until one page's `filingFrom` is on or before E.
-4. **Stopping conditions** (the first that applies ends the algorithm for that case):
-   - the condition in step 3 is met;
-   - no further page is listed;
-   - 6 pages beyond step 2 have been retrieved;
-   - a §6.3 limit is reached.
+**Frozen metadata algorithm (M1a and M1b).** It is fixed in phase P, with no discretionary expansion and no fallback.
+**Definitions.** The submissions record's recent block and each page listed in its `filings.files` declare a filing-date range [`filingFrom`, `filingTo`].
+- **No disjointness is assumed.** Ranges may overlap.
+- **Unknown ranges count as overlapping.** A listed page whose range is absent or malformed is treated as overlapping every interval.
+- **Page order key:** descending `filingTo`, then descending `filingFrom`, then ascending page file name (byte order). Pages with equal dates are therefore ordered deterministically.
 
-   Under the last three, metadata enumeration is incomplete for [E, T].
+**Step 1 (M1a).** Retrieve the recent block. Then retrieve, in page order, every listed page whose range overlaps [T − 730 days, T].
+
+**Step 2 (M1b), after M2 establishes E.** Form the required set Q(E): the recent block and every listed page whose range overlaps [E, T]. Then retrieve, in page order, every page in Q(E) not retrieved in step 1.
+- **The cap:** at most 6 pages may be retrieved in step 2.
+- **No extension needed:** if step 1 already retrieved every page in Q(E), step 2 retrieves nothing.
+- **Duplicates across pages:** a filing listed on several pages is recorded once per page and de-duplicated by accession. Listings that disagree for one accession are `CONFLICT`.
+
+**Outcomes of notion (a)** (exactly one is recorded per case):
+- **`COMPLETE`:** every page in Q(E) is retrieved, parsed and hash-recorded, whether in step 1 or step 2. Exhausting the listing counts as success only in this case.
+- **`INCOMPLETE_UNAVAILABLE`:** a page in Q(E) stayed unavailable after its retries.
+- **`INCOMPLETE_CAP`:** pages in Q(E) remain after 6 step-2 retrievals.
+- **`INCOMPLETE_LIMIT`:** a §6.3 limit prevented retrieving a page in Q(E).
+
+Each incomplete outcome names the unretrieved pages. The affected rows are `GAP: ENUMERATION_INCOMPLETE`.
+
+**What notion (a) covers.** It concerns only the enumerated submissions record of the census CIK. Even `COMPLETE` never establishes K(E, T) coverage or the absence of admissible candidates.
 
 **Three completeness notions, reported separately:**
 
 | Notion | Complete when | Incomplete when | What completeness does **not** establish |
 |---|---|---|---|
-| **(a) Metadata enumeration** | Every page the frozen algorithm requires is retrieved, parsed and hash-recorded, and the pages cover [E, T] by filing date | A required page is missing, a stopping condition other than step 3 applies, or a limit is reached (`GAP: ENUMERATION_INCOMPLETE`) | That the record lists every filing for which the issuer is a registrant |
+| **(a) Metadata enumeration** | Outcome `COMPLETE`: every page in Q(E) is retrieved, parsed and hash-recorded | `INCOMPLETE_UNAVAILABLE`, `INCOMPLETE_CAP` or `INCOMPLETE_LIMIT` (`GAP: ENUMERATION_INCOMPLETE`) | That the record lists every filing for which the issuer is a registrant, or that K(E, T) is covered |
 | **(b) Retrieval within U_s** | (a) holds, and for every filing in U_s its index, XBRL instance (by the Q2 study's instance-selection rule) and primary inline document are retrieved and hash-recorded | A document is unavailable after its retries (`GAP: DOCUMENT_UNAVAILABLE`), or a limit is reached | That U_s contains all of K(E, T) |
 | **(c) Coverage of K(E, T)** | **Not established by this study.** No coverage argument is proposed | Always recorded as `GAP: K_COVERAGE_UNESTABLISHED` | — |
 
@@ -301,36 +326,43 @@ These are proposals, fixed only by an authorization. **Retries count against eve
 | **Price**, one named source, only if approved | ≤ 3 per case; ≤ 39 total | ≤ 50 MB | ≤ 30 min | $0 unless a paid source and its cap are separately approved |
 | **Aggregate** | ≤ 549 | ≤ 2.06 GB | ≤ 4 h 45 min | $0 |
 
-**Human time:** at most 3 hours per case per reviewer, and at most 24 hours per reviewer, so at most 48 combined reviewer-hours. The preregistration effort in stage P is outside these limits and is reported separately.
+**Human time:** at most 3 hours per case per reviewer, and at most 24 hours per reviewer, so at most 48 combined reviewer-hours. The preregistration effort in phase P is outside these limits and is reported separately.
 
 ### 6.3 Limits: what stops, what may continue, and processing order
 
-**The governing rule:** no step ever runs on an incomplete required input. Such a step is `NOT_ASSESSED_PREREQUISITE`, or `GAP` with its reason. Work may continue only within stages the existing authorization already covers.
+**The governing rule:** no step ever runs on an incomplete required input. Such a step is `NOT_ASSESSED_PREREQUISITE`, or `GAP` with its reason. Work may continue only within phases the existing authorization already covers.
 
 | Limit reached | What stops | What may continue |
 |---|---|---|
 | **Per-item retries** (3 attempts) | That item: `GAP: DOCUMENT_UNAVAILABLE`, which makes its completeness notion incomplete | Other items, and work for that case that does not need the item |
 | **Per case** (requests at one source) | Further requests for that case at that source | That source's requests for other cases; that case's work at other sources; analysis of that case's already-complete inputs |
 | **Source-wide** (any of one source's limits) | Every further request to that source | Work at other sources and on already-complete inputs. For example, the calendar check for an established E still runs after SEC is exhausted |
-| **Aggregate** (any total) | All collection | Analysis of already-complete inputs, and stage S on flags whose inputs are complete, within reviewer limits |
+| **Aggregate** (any total) | All collection | Analysis of already-complete inputs, and R1 or R2 review of items whose inputs are complete, within reviewer limits |
 | **Reviewer, per case** | That reviewer's work on that case. The case's unreviewed items stay `EXCLUSION_PROVISIONAL` or unreviewed | That reviewer's work on other cases; mechanical work |
 | **Reviewer, total** | That reviewer's work. Because §4.2 needs both reviewers, no new semantic exclusion can be established | The other reviewer's readings, which are recorded but cannot establish a finding alone; mechanical work |
 
-**Frozen processing order** (stage P):
-- **Stage by stage, across cases:** M1 for every case, then M2 for every case, then M3, then M4, then S.
+**Frozen processing order** (phase P):
+- **Phase by phase, across cases,** in §5.1's sequence: P, M1a, M2, M1b, M3a, R1, M3b, M4, R2. Each phase finishes for every case before the next starts.
 - **Cases** in census order: AAPL, AMGN, DOW, HD, HON, JNJ, JPM, MCD, MRK, SMG, TRV, UNH, WMT.
-- **Within a case and stage, a fixed order:**
-  - **M1:** the submissions record, then pages by descending `filingTo`. Its step 3 runs after M2.
+- **Within a case and phase, a fixed order:**
+  - **M1a:** the recent block, then step-1 pages in page order (§6.1).
   - **M2:** `REVENUE_CONCEPTS` in their pinned list order, then the debt and cash concepts.
-  - **M3:** the calendar check first. Then, for filings in U_s by ascending filing date and then accession, each index and instance. Then the inline documents, in the same filing order (§5.1's cheaper-first rule).
+  - **M1b:** step-2 pages in page order.
+  - **M3a:** in this order:
+    - the calendar check;
+    - the SIC flag;
+    - N2 at E;
+    - for U_s filings by ascending filing date and then accession, each index, then instance;
+    - flag-source documents, in the same filing order.
+  - **M3b:** inline documents of candidate filings, in the same filing order.
   - **M4:** price.
-- **Stage S** takes flags in the same case order.
+- **R1 and R2** take items by case order, then filing order, then fact id.
 
 The order is reproducible, and resource-limited outcomes depend on it.
 
 **Reporting.** For each case, the report lists:
-- the stages it received;
-- the stages left unfinished, and which limit left them so.
+- the phases it received;
+- the phases left unfinished, and which limit left them so.
 
 **Resource-limited coverage is a property of the run, not of the issuers.** It is never presented as an issuer finding.
 
@@ -338,7 +370,7 @@ The order is reproducible, and resource-limited outcomes depend on it.
 
 **Named now:** SEC EDGAR, through the endpoints listed above.
 
-**To be named in stage P, before any execution:**
+**To be named in phase P, before any execution:**
 - the exchange-calendar source for each listing exchange;
 - any price source.
 
@@ -358,11 +390,11 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 |---|---|---|
 | `diagnostics/q2_share_count_study/` (`preregistration.json`; `corrected/arm_a_cases.csv`, sha256 `df84c99e…`; `retrieval_manifest.json`, `99f52644…`; `corrected/facts.csv`) | Census, cases, and 78 retrieved items: 32 XBRL instances, 32 filing indexes and 14 submissions files. For each case they include its original 10-K instance and one later 10-Q instance. Raw files are under `data/` (git-ignored), with hashes in the manifest | Filings only up to E + 180 days, so 10-Qs filed after that and before T, which may carry E comparatives, are absent. Instances only, apart from three inline documents |
 | `diagnostics/q2_share_count_study/stage2_pilot/collection_manifest.json` (`4f8d4faa…`) | Inline documents and linkbases for MCD, WMT and JNJ | Each contains a script, so it is `RULE_BLOCKED` under the strict QD-5 boundary. None contains a P-1 candidate (share-denominator RFC §6.2) |
-| `diagnostics/s0b3_restatement_incidence/` (`fetch_manifest.json`, `e176e231…`; `in_scope_facts.csv`, `394678c5…`) | Companyconcept data for revenue, debt, cash and diluted shares for all 13, retrieved 2026-10-11 UTC | Period ends 2021–2025 only (`PERIOD_END_LAST`). It is usable for SN-C only where M1 shows that no annual period ending later can be visible at T and that its concept list equals the pinned `REVENUE_CONCEPTS`; otherwise E is `GAP`. The census records later fiscal years for HD and WMT |
+| `diagnostics/s0b3_restatement_incidence/` (`fetch_manifest.json`, `e176e231…`; `in_scope_facts.csv`, `394678c5…`) | Companyconcept data for revenue, debt, cash and diluted shares for all 13, retrieved 2026-10-11 UTC | Period ends 2021–2025 only (`PERIOD_END_LAST`). It is usable for SN-C only where M1a shows that no annual period ending later can be visible at T and that its concept list equals the pinned `REVENUE_CONCEPTS`; otherwise E is `GAP`. The census records later fiscal years for HD and WMT |
 | `diagnostics/qd5_scale_extraction/` | The QD-5 prototype and its outputs | Not certified; its defaults differ from the approved configuration (QD-5 RFC §17.3) |
 
 **Further planning notes (not results):**
-- **Calendar.** Four census dates fall on a weekend (AAPL, HD, JNJ, WMT). That bears on M3 only if SN-C selects those dates.
+- **Calendar.** Four census dates fall on a weekend (AAPL, HD, JNJ, WMT). That bears on M3a only if SN-C selects those dates.
 - **Prior standalone runs.** Earlier runs on #24's DEVELOPMENT stores, at the standalone anchor, recorded `NET_DEBT` blockers and a WMT revenue conflict (`IMPLEMENTATION_PLAN.md` §10.7). They are not SN-C results.
 
 ## 7. Decision table, deliverables and decision
@@ -375,14 +407,18 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 | **E selected, but SN-C validation refuses** (for example, a value conflict) | `CONFLICT` or `GAP`, with the refusal named. IS-13C rows are `NOT_ASSESSED_PREREQUISITE` (`SNAPSHOT_NOT_ESTABLISHED`) | Yes, for checks that do not need a validated snapshot. E never moves backwards |
 | **Unknown price basis** | `GAP: UNUSABLE_RETRIEVED` | Yes. The price row stays open, with no fallback source |
 | **Conflicting award evidence** | `CONFLICT`, with every side retained | Yes. Not an exclusion |
-| **A mechanical award flag, or one reviewer's reading** | `EXCLUSION_PROVISIONAL` | Yes, to stage S |
-| **An exclusion confirmed through the required review** (§4.2) | `EXCLUSION_ESTABLISHED`; the remaining rows are `NOT_ASSESSED_STOPPED` | No, for that case |
-| **Incomplete filing enumeration** | `GAP: ENUMERATION_INCOMPLETE` for K-dependent rows | Only the frozen algorithm may continue, within its stopping conditions and the limits. No absence of candidates is inferred |
+| **A mechanical award flag, or one reviewer's reading** | `EXCLUSION_PROVISIONAL` | Yes, to the next review checkpoint whose inputs it meets. It never stops the case |
+| **An exclusion confirmed through the required review** (§4.2) | `EXCLUSION_ESTABLISHED`. Only previously unassessed work becomes `NOT_ASSESSED_STOPPED`; every previously recorded finding and disagreement stays unchanged | No further work for that case |
+| **Incomplete filing enumeration** | `GAP: ENUMERATION_INCOMPLETE` for K-dependent rows, with the outcome of notion (a) | Only the frozen algorithm may continue, within its cap and the limits. No absence of candidates is inferred |
+| **Initial retrieval sufficient** (step 1 already retrieved every page in Q(E)) | Notion (a) `COMPLETE`; step 2 retrieves nothing | Yes |
+| **Overlapping listed pages** | Every overlapping page in Q(E) is required; filings are de-duplicated by accession; disagreeing listings are `CONFLICT` | Yes |
+| **Equal page-order keys** | Ordered by the full key, ending with the page file name (§6.1) | Yes |
+| **A required page left unfinished at the extension cap** | Notion (a) `INCOMPLETE_CAP`, naming the page; `GAP: ENUMERATION_INCOMPLETE` | Other work proceeds. Retrieving that page needs a new authorization |
 | **A filing with an older `reportDate` inside the publication window** (filed in [E, T]) | Included in U_s; its contents decide whether it holds a candidate | Yes. `reportDate` never excludes |
 | **Complete retrieval of U_s, with K(E, T) coverage still unestablished** | (a) and (b) complete; (c) `GAP: K_COVERAGE_UNESTABLISHED`. With no candidate found, also `GAP: NOT_FOUND_IN_SUBSET` | Yes, for other conditions. No exclusion and no "no candidate" finding |
 | **Two reviewers agree on an exclusion, but relevant source evidence conflicts** | `CONFLICT`, listing the agreeing readings and the counterevidence (§4.2, item 7) | Yes. Not established; another established exclusion may still stop the case |
 | **A candidate's inline document with a script** | `RULE_BLOCKED` for IS-13Cd on that candidate | Other conditions proceed. No script removal and no A-SCRIPT |
-| **Budget exhaustion** | `GAP: BUDGET_EXHAUSTED`; the work is unfinished | Only under a new authorization. Never an exclusion |
+| **Budget exhaustion** | `GAP: BUDGET_EXHAUSTED` for the affected work, which is unfinished | Resuming the affected work needs a new authorization. Independent work the existing authorization covers continues under §6.3. Never an exclusion |
 | **One source's budget is exhausted, while separately authorized independent work remains** | The affected rows are `GAP: BUDGET_EXHAUSTED` | Yes. Independent work continues (§6.3), for example the calendar check after SEC is exhausted. Work needing the exhausted source waits |
 | **A historical feature in accounting §6.3's list, or a borderline IS-14 classification** | `CRITERION_OPEN` | Yes |
 
@@ -398,7 +434,7 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 - its category (§4.1) and subtype;
 - the evidence: accession, location, sha256 and publication bound;
 - the reasons;
-- the stage.
+- the phase.
 
 **Each case summary** gives:
 - any established exclusion, with its rule and review record;
