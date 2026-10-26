@@ -1,6 +1,6 @@
 # Comparison Feasibility Pilot: Protocol
 
-**Status: PROPOSED — EXECUTION UNAPPROVED.** Revision 5, 2026-10-25 UTC. Revision 1 was `2853e48`, Revision 2 `71b6be8`, Revision 3 `b44dfd9` and Revision 4 `0849f23`. This revision supersedes them and is still a study design only (§0 lists the changes).
+**Status: PROPOSED — EXECUTION UNAPPROVED.** Revision 6, 2026-10-25 UTC. Revision 1 was `2853e48`, Revision 2 `71b6be8`, Revision 3 `b44dfd9`, Revision 4 `0849f23` and Revision 5 `513603a`. This revision supersedes them and is still a study design only (§0 lists the changes).
 - **Offline preparation only (§8).** A bounded, owner-authorized synthetic workflow diagnostic exists. It is not execution of phase P or of any study phase, and phase P remains incomplete.
 - **No step below has been run.** Nothing was collected, no issuer was adjudicated, no model was called, and no script, schema, canonical record or production change was made.
 - **Any execution needs a separate owner authorization.** That authorization would name the phases it covers, the sources, the reviewers and the budgets (§6).
@@ -45,6 +45,17 @@
 | 3 | Notion (a) recorded exactly one reason | Every reason and its pages are kept, including retrieved but unparseable metadata. `COMPLETE` requires accounting for every required input (§6.1) |
 | 4 | Notion (b) required every U_s filing's primary document, while M3b collects only candidate filings' documents | Notion (b) now matches the sequence (§6.1). **This correction was found while building the diagnostic and is outside the four listed items. The owner may reverse it**, which would mean collecting every U_s primary document in M3b |
 | 5 | When a limit takes effect, relative to a request in progress, was unstated | Each limit is checked before each request; a request in progress completes and is recorded (§6.3) |
+
+**Revision 6 (owner disposition and four repaired defects; offline preparation, 2026-10-25, §8):**
+
+| # | Issue | Revision 6 |
+|---|---|---|
+| 1 | Notion (b)'s narrowing awaited the owner's decision | **Accepted** for this bounded study: completion of the planned document retrieval only (§6.1) |
+| 2 | In-flight overshoot could read as an approved rule | It stays a proposal. Byte and elapsed-time limits are labelled **stop thresholds**; request counts and known costs are checked before each request (§6.3) |
+| 3 | Review findings could be recorded without their source documents (diagnostic defect R2-A) | Each review item depends on its own source documents. An item that declares none is not assessed (§5.1) |
+| 4 | Counterevidence was considered only within one flag (R2-B) | It is carried across every flag and checkpoint for the same issuer, date and condition (§4.2, item 7) |
+| 5 | A conflicting primary-document binding was resolved by first occurrence (R2-C) | Competing bindings are preserved, and no document is selected (§6.1) |
+| 6 | A $0 budget stopped free requests, and a request whose known cost exceeded the remainder could start (R2-D) | Cost rules are stated (§6.3) |
 
 ## 1. Question and non-goals
 
@@ -191,6 +202,7 @@ All of the following must hold:
 6. **Not an open question:** the finding does not depend on a `CRITERION_OPEN` question (§3.1, borderline IS-14).
 7. **No unresolved counterevidence.** Every relevant item already identified for this finding is considered: the same issuer, date and condition, from any phase, source or reviewer note. If any eligible item contradicts the finding and is unresolved, the finding is `CONFLICT`, not `EXCLUSION_ESTABLISHED`.
    - **Reviewer agreement does not override it.** Two reviewers agreeing does not remove conflicting source evidence.
+   - **Across flags and checkpoints (Revision 6).** Counterevidence identified with any flag or review item for that condition counts, whichever is reviewed first, and it persists from R1 to R2. A different condition's counterevidence does not block this one.
    - **Not a search for absence.** This does not require proving that no counterevidence exists anywhere. Only items already identified count, and each is listed with the finding.
 
 ### 4.3 Stopping rules
@@ -244,7 +256,7 @@ Each phase runs for every case, in census order (§6.3), before the next phase s
 | **R1** | **Review checkpoint 1:** semantic review of every M3a flag that could support an exclusion or needs interpretation: awards and instruments, class and financial scope | For each flag, its instance and its flag-source document retrieved and hash-recorded; both named reviewers | Findings under §4.2 |
 | **M3b** | **Remaining collection,** for cases not stopped at R1: the primary inline documents of U_s filings holding candidates; the strict script boundary; QD-5 evaluation under the approved configuration | Notion (b) inputs for those filings; the candidate facts | Observations; notions (b) and (c) |
 | **M4** | **Price retrieval,** only if an approved source exists, for cases not stopped | E; a candidate priced security; an approved source | §4.4 properties |
-| **R2** | **Review checkpoint 2:** debt-like and non-controlling claims, the security mapping, M3b and M4 items needing interpretation, and any R1 flag whose inputs were incomplete at R1 | Each item's own source documents retrieved and hash-recorded; both reviewers | Findings under §4.2 |
+| **R2** | **Review checkpoint 2:** debt-like and non-controlling claims, the security mapping, M3b and M4 items needing interpretation, and any R1 flag whose inputs were incomplete at R1 | Each item's own source documents retrieved and hash-recorded. An item that declares no source document is not assessed *(Revision 6)*. Both reviewers | Findings under §4.2 |
 
 **Ordering rules:**
 - **Missing prerequisites.** A check whose required input is missing or incomplete is `NOT_ASSESSED_PREREQUISITE` (or `GAP` with its reason), never a finding. Such a flag waits for a later checkpoint whose inputs it meets, if any.
@@ -307,6 +319,10 @@ Unusable descriptors take no place in the retrieval order. They are reported in 
 - **The cap:** at most 6 distinct pages may be attempted in step 2.
 - **No extension needed:** if step 1 already attempted every page in Q(E), step 2 retrieves nothing.
 - **Duplicates across pages:** a filing listed on several pages is recorded once per page and de-duplicated by accession. Listings that disagree for one accession are recorded as `CONFLICT` and retained.
+- **Competing primary-document bindings (Revision 6):** when listings for one accession name different `primaryDocument` values, every binding is preserved. None is chosen by page order, name order or first occurrence, and no primary document is retrieved for that accession.
+  - Its index and instance, which the accession identifies, are unaffected.
+  - Notion (b) is incomplete (`BINDING_CONFLICT`) wherever that document is needed.
+  - Evaluations that need it are `NOT_ASSESSED_PREREQUISITE`, and flags on that filing stay unreviewed.
 
 **Per-page states:** `PARSED`; `UNAVAILABLE` (after its retries); `UNPARSEABLE` (retrieved and hash-recorded, but not a well-formed column block, so its listings are unknown); `CAP`; `LIMIT`. The recent block has the same states. If the recent block is not `PARSED`, Q(E) cannot be formed.
 
@@ -324,10 +340,11 @@ Unusable descriptors take no place in the retrieval order. They are reported in 
 | Notion | Complete when | Incomplete when | What completeness does **not** establish |
 |---|---|---|---|
 | **(a) Metadata enumeration** | `COMPLETE`: the recent block and every usable page in Q(E) are parsed and hash-recorded, and Q(E) has no unusable descriptor | `INCOMPLETE`, with every reason kept: `UNAVAILABLE`, `UNPARSEABLE`, `DESCRIPTOR_UNUSABLE`, `CAP`, `LIMIT` (`GAP: ENUMERATION_INCOMPLETE`) | That the record lists every filing for which the issuer is a registrant, or that K(E, T) is covered |
-| **(b) Retrieval within U_s** | (a) holds; for every filing in U_s, its index and XBRL instance (by the Q2 study's instance-selection rule, the instance being named by the index) are retrieved and hash-recorded; and for every U_s filing holding a candidate or a flag, its primary document is too *(Revision 5)* | A document is unavailable after its retries (`GAP: DOCUMENT_UNAVAILABLE`), or a limit is reached | That U_s contains all of K(E, T) |
+| **(b) Planned document retrieval within U_s** *(accepted by the owner, Revision 6)* | (a) holds; for every filing in U_s, its index and XBRL instance (by the Q2 study's instance-selection rule, the instance being named by the index) are retrieved and hash-recorded; and for every U_s filing holding a candidate or a flag, its primary document is too, with no competing binding. Completion of the planned retrieval does **not** establish complete inspection of U_s, complete candidate discovery, or K(E, T) coverage | A document is unavailable after its retries (`GAP: DOCUMENT_UNAVAILABLE`), or a limit is reached | That U_s contains all of K(E, T) |
 | **(c) Coverage of K(E, T)** | **Not established by this study.** No coverage argument is proposed | Always recorded as `GAP: K_COVERAGE_UNESTABLISHED` | — |
 
 **Consequences:**
+- **Unknown is never absence (Revision 6).** Missing, unsupported or conflicting inputs are never treated as "no candidate or flag". Such rows keep the gap or conflict.
 - Candidates found in U_s are recorded as members of K(E, T).
 - Finding no candidate in a fully retrieved U_s is `GAP: NOT_FOUND_IN_SUBSET`. It **never** establishes that no eligible candidate exists, and never excludes the case.
 
@@ -353,7 +370,17 @@ These are proposals, fixed only by an authorization. **Retries count against eve
 
 ### 6.3 Limits: what stops, what may continue, and processing order
 
-**When a limit applies (Revision 5).** Each limit is checked before each request. A request that has started is completed and recorded, even if its response crosses a byte or elapsed-time limit; the next request then stops. Finishing exactly at a limit is success, because a limit stops work only when a further request is needed.
+**When a limit applies (Revision 5; still a proposal).** Each limit is checked before each request. A request that has started is completed and recorded, even if its response crosses a byte or elapsed-time limit; the next request then stops. Finishing exactly at a limit is success, because a limit stops work only when a further request is needed.
+
+**What the limits are (Revision 6).** These are proposals, not approved live budgets.
+- **Bytes and elapsed time** are **stop thresholds**. An in-flight request may overshoot them, so they are not hard ceilings.
+- **Request counts and known costs** are checked before each request starts.
+- **Cost:**
+  - a request with a known cost of $0 may run under a $0 budget, subject to the other limits;
+  - a request whose known cost exceeds the remaining authorized amount is refused before it starts;
+  - every attempt, retries included, is charged;
+  - a request whose cost is unknown is refused, because an unknown cost never implies permission to spend.
+- **No spending or collection is authorized.**
 
 **The governing rule:** no step ever runs on an incomplete required input. Such a step is `NOT_ASSESSED_PREREQUISITE`, or `GAP` with its reason. Work may continue only within phases the existing authorization already covers.
 
@@ -527,3 +554,21 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 - **Not implemented:** SN-C, N2, QD-5, valuation and semantic interpretation. E, net-debt, calendar and review outcomes are fixture inputs.
 - **No reviewer is substituted.** Synthetic review readings demonstrate workflow behaviour only. They are not, and do not stand in for, either human reviewer.
 - **No real values.** Fixture shapes follow the structure of the retained SEC submissions records; no value was taken from them, and no issuer measurement or finding was derived.
+
+**Second offline preparation (owner authorization, 2026-10-25 UTC, from reviewed head `513603a`).** This is again offline preparation only, and is not execution of phase P or of any study phase.
+- **Disposition:**
+  - notion (b)'s narrowing is accepted, as completion of the planned document retrieval only;
+  - the in-flight overshoot behaviour stays a proposal;
+  - the simulated byte and elapsed-time limits are labelled stop thresholds, not hard ceilings or approved budgets.
+- **Repairs:** four reproduced diagnostic defects (R2-A to R2-D, §0) are repaired in an appended Revision 2 of the diagnostic. The Revision 1 scripts, fixtures and recorded output are preserved byte-for-byte.
+- **Report:** the evidence and changed outcomes are in the [report addendum](../diagnostics/comparison_feasibility_pilot/REPORT.md#addendum-2026-10-25-utc-revision-2-repairs).
+- **Still not authorized:**
+  - transport;
+  - collection;
+  - source selection;
+  - issuer classification;
+  - model calls;
+  - dependencies;
+  - canonical records;
+  - financial methods;
+  - authority-document changes.

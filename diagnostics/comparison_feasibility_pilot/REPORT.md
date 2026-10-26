@@ -112,3 +112,79 @@ python3 -I diagnostics/comparison_feasibility_pilot/workflow.py
 3. **Shared budgets fall unevenly.** Under phase-major order, earlier phases of every case consume shared budgets before later phases of any case. In S8, both cases' submissions and revenue records consumed the SEC byte limit before any instance was requested.
    - This is the frozen-order dependence the protocol already discloses (§6.3).
    - It is a property of the run, not of the issuers.
+
+---
+
+## Addendum, 2026-10-25 UTC: Revision 2 repairs
+
+**Status: OFFLINE PREPARATION — SYNTHETIC ONLY.** This is the second owner authorization, starting from reviewed head `513603a`. It is not execution of phase P or of any study phase. The report text above is preserved as written for Revision 1.
+- **Owner disposition:**
+  - **Notion (b):** its narrowing is accepted. It means completion of the planned document retrieval only, and does not establish complete inspection of U_s, complete candidate discovery, or K(E, T) coverage.
+  - **In-flight overshoot:** it remains a proposal. The simulated byte and elapsed-time limits are stop thresholds, which an in-flight request may overshoot. They are not hard ceilings and not approved budgets.
+  - **Spending and collection:** none is authorized.
+
+**Files.** Revision 1's `workflow.py`, `fixtures.py` and `output.txt` are unchanged byte-for-byte; `revision2_evidence.py` checks their hashes and reproduces `output.txt`.
+
+| File | sha256 |
+|---|---|
+| `workflow_r2.py`: the corrected engine, with independent audits and negative controls | `23144891cad7176d2176672397119e1be3d82c4640bd64ae0d05cda5b564f549` |
+| `fixtures_r2.py`: 7 regression scenarios, 15 cases | `cca5a4c86197e62a06a262156587a53c84430ecd60f98a85e12454e50865d602` |
+| `output_r2.txt` | `34940d117592fd3ba3daecdda984e2ae02f6461de31476e9d1ecdae4c178228b` |
+| `revision2_evidence.py`: reproduction, and the re-run of the original scenarios | `12b01fd4003cecb85481b7ae5d96d9d31e3bf57f591941098d7b8f4497d95e94` |
+| `revision2_evidence.txt` | `8320f31d7672f21cd61aca97c549d2bd8ab5095cefcabd384a96204172fe4d5a` |
+
+```text
+python3 -I diagnostics/comparison_feasibility_pilot/workflow_r2.py
+python3 -I diagnostics/comparison_feasibility_pilot/revision2_evidence.py
+```
+
+### Reproductions on the pinned Revision 1 diagnostic (`revision2_evidence.txt`, Part 1)
+
+In every case, Revision 1's own audits passed. Revision 2's independent audits, which read only the fixtures and the request ledger, detect each defect when applied to Revision 1's runs.
+
+| Defect | Revision 1 (pinned) | Revision 2 | Detected on Revision 1 by |
+|---|---|---|---|
+| **R2-A:** source-free R2 findings | A01: a C5 item with no declared source and two EXCLUDE readings becomes `EXCLUSION_ESTABLISHED` and stops the case; no document was requested | `NOT_ASSESSED_PREREQUISITE` ("no source dependency declared"). With a declared and retrieved source (A02), the exclusion is established | `audit_sources` |
+| **R2-B:** counterevidence within one flag only | B01: `CONFLICT`, then `EXCLUSION_ESTABLISHED` on the same condition. B02 (order reversed): established at once. B04: an R2 exclusion despite R1 counterevidence | B01, B02 and B04: `CONFLICT`, with no stop. Control B03 (a different condition's counterevidence): established and stops, unchanged | `audit_counter` |
+| **R2-C:** arbitrary primary-document selection | C01, C02: the first listing's document is fetched, then the exclusion is established. C04, C05 (no flag): the document is fetched and US_B is `COMPLETE`. The fetched document follows listing order | All four: no document is fetched; US_B is `GAP: BINDING_CONFLICT`; scale is `NOT_ASSESSED_PREREQUISITE`; the flag stays provisional and unreviewed; "no flag" rows are `GAP: BINDING_CONFLICT`, not `NOT_FOUND`. Identical under swapped listings. Control C03 (agreeing listings): `COMPLETE` | `audit_binding` |
+| **R2-D:** cost | D01: under a $0 budget the first free request is stopped, and no row is assessed. D02: $0.08 spent of $0.05. D03: retries reach $0.06 of $0.05. D04: an unknown cost is attempted as if free | D01 runs normally with $0 spent. D02 is refused before starting ($0 spent). D03 is refused at the third attempt ($0.04 spent). D04 is refused before starting | `audit_cost` |
+
+**How Revision 1 was run for RA, RB and RC.** Revision 1 stops even free requests under a $0 budget (R2-D). Those three scenarios were therefore run on Revision 1 with its own $0 convention (`aggregate_cost` 0.0001, from `fixtures.GENEROUS`), so that R2-D does not mask the other defects. The evidence output states this where it applies.
+
+### Negative controls (`output_r2.txt`)
+
+Each control reintroduces a defect in Revision 2 and must be caught by the corresponding independent audit, which must name that defect:
+- review sources dropped;
+- counterevidence registry cleared after inventory;
+- the first binding selected;
+- cost checked as if free.
+
+The earlier controls are kept as well: a wrong expectation, an underived request, and network access. All of them fail as required.
+
+### The original scenarios re-run through Revision 2 (`revision2_evidence.txt`, Part 2)
+
+**53 of 434 final rows changed, and every change is a repaired finding.** The request ledger is identical in eight of the nine scenarios.
+
+**How the re-run was made.** Revision 1 priced an undeclared source at $0 by default, and that implicit assumption is declared explicitly for the re-run. It grants no new spending permission.
+
+**The changes:**
+- **R2-A, 52 rows:** every original R2 item (`C5_CLAIMS`, `MAPPING`) declared no source document. Each moves from `CONSISTENT_PENDING_RECORD` to `NOT_ASSESSED_PREREQUISITE`.
+  - Revision 1's `CONSISTENT_PENDING_RECORD` for these rows was unsupported.
+  - Rows already unassessed for a missing E are unchanged, as are the V05 and V06 rows already `NOT_ASSESSED_STOPPED`.
+- **R2-D, 1 row:** in S8, X01's synthetic price cost $0.01 against a $0.0001 budget. Revision 1 started and paid for it; Revision 2 refuses it before it starts (`GAP: BUDGET_EXHAUSTED`). X02 was already refused.
+- **R2-B and R2-C: no changes.** No original scenario carried counterevidence across flags of one condition, or a conflicting primary document. The original accession conflicts concern `reportDate` or `form` only, so they keep one document binding.
+
+### Checks
+
+- **Determinism:** `output_r2.txt` and `revision2_evidence.txt` are byte-identical on a second run and under `PYTHONHASHSEED` 0, 1, 7 and 42.
+- **Revision 1 unchanged:** its artifacts match their pinned hashes, and `output.txt` reproduces.
+- **Whitespace:** no trailing whitespace in the new outputs.
+- **Not rerun:** no unrelated production test or historical diagnostic.
+
+### Remaining limitations
+
+Unchanged from the list above, apart from the four repaired defects, plus:
+- **Source dependencies** are the fixture item's declared source filing (its instance and primary document). Whether that filing is the correct evidence for a condition is a semantic question, not modelled.
+- **Counterevidence is identified only as fixture-declared lists**, registered when its item's instance, or its declared sources, were retrieved. How counterevidence would actually be identified remains untested.
+- **A binding conflict is detected only among the retrieved listings.** A conflict on a page that was never retrieved is not seen; such a page already leaves notion (a) incomplete.
+- **Cost is modelled as a known per-request amount per source.** Real pricing, refunds and partial charges are not modelled.
