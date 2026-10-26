@@ -272,3 +272,21 @@ Unchanged from the earlier sections, plus:
 - **Identification** is modelled as retrieval of an item's declared sources. How counterevidence is actually found and judged relevant remains semantic and untested.
 - **The legacy convention stands outside binding conflicts.** An accession with no declared instance contents is still read as having no candidate or flag. Elsewhere in all three revisions, its rows are reported as gaps (`GAP: NOT_FOUND`), never as findings. This revision changes that only where a disputed binding makes it decisive.
 - **Binding conflicts** are still detected only among retrieved listings.
+
+---
+
+## Disposition, 2026-10-26 UTC
+
+The owner's disposition, at reviewed head `d0e176c`:
+
+- **Demonstrated:** the requested counterevidence-timing and binding-requirement repairs, on the recorded synthetic cases.
+- **The bounded offline repair task is complete.**
+- **What is accepted:** the research record only.
+- **What is not accepted:** general workflow correctness, execution readiness or the full proposed protocol.
+- **A known diagnostic deviation remains:** outside binding conflicts, an accession with undeclared instance contents is read as having no candidate or flag. Acceptance does not authorize using that convention in a real study.
+- **Row histories are not aggregation:** preserving row histories does not by itself establish correct condition-level aggregation.
+  - B14 retains a `CONFLICT` followed by `CONSISTENT_PENDING_RECORD`.
+  - That does not demonstrate that the current condition status preserves unresolved disagreement.
+- **Identification is synthetic only:** retrieval of declared sources is the mechanical availability trigger for fixture-supplied counterevidence. It demonstrates no discovery, interpretation or relevance assessment (protocol §4.2, item 7).
+- **Everything else remains:** all other recorded limitations and execution prerequisites.
+- **Nothing further is commissioned:** no diagnostic expansion, collection or semantic work.

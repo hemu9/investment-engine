@@ -210,7 +210,10 @@ All of the following must hold:
 7. **No unresolved counterevidence.** Every relevant item already identified for this finding is considered: the same issuer, date and condition, from any phase, source or reviewer note. If any eligible item contradicts the finding and is unresolved, the finding is `CONFLICT`, not `EXCLUSION_ESTABLISHED`.
    - **Reviewer agreement does not override it.** Two reviewers agreeing does not remove conflicting source evidence.
    - **Across flags and checkpoints (Revision 6).** Counterevidence identified with any flag or review item for that condition counts, whichever is reviewed first, and it persists from R1 to R2. A different condition's counterevidence does not block this one.
-   - **When counterevidence is identified (Revision 7).** An item's counterevidence is identified once all of that item's own source documents have been retrieved, whichever checkpoint the item is scheduled for. It counts at every later decision. Counterevidence whose sources are not yet retrieved is never pulled forward.
+   - **When counterevidence is identified (Revision 7; synthetic diagnostic only).** In the synthetic diagnostic, an item's counterevidence is treated as identified once all of that item's own declared source documents have been retrieved, whichever checkpoint the item is scheduled for. It then counts at every later decision, and counterevidence whose sources are not yet retrieved is never pulled forward.
+     - **What retrieval is in the diagnostic:** the fixtures already supply the counterevidence and its relevance, so retrieval is only the mechanical trigger that makes it available.
+     - **What it does not show:** discovery, interpretation or relevance assessment in the real study.
+     - **What the real study requires:** downloading a document does not complete that work, and this protocol defines no semantic identification method. The requirement stands to consider every already-identified, eligible, relevant item.
    - **Not a search for absence.** This does not require proving that no counterevidence exists anywhere. Only items already identified count, and each is listed with the finding.
 
 ### 4.3 Stopping rules
@@ -588,3 +591,5 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 - **Repairs:** two defects reproduced on the pinned Revision 2 diagnostic (R3-1 and R3-2, §0) are repaired in an appended Revision 3. Every earlier script, fixture and recorded output is preserved byte-for-byte.
 - **Report:** [report addendum](../diagnostics/comparison_feasibility_pilot/REPORT.md#addendum-2026-10-25-utc-revision-3-repairs).
 - **Still not authorized:** everything listed above.
+
+**Disposition (owner, 2026-10-26 UTC, at reviewed head `d0e176c`).** The bounded offline repair task is complete, and only the research record is accepted. The details, and the limits of this acceptance, are in the [report's disposition](../diagnostics/comparison_feasibility_pilot/REPORT.md#disposition-2026-10-26-utc).
