@@ -1,0 +1,838 @@
+Comparison feasibility pilot: offline workflow diagnostic (synthetic; OFFLINE PREPARATION, not execution of phase P or any study phase)
+
+Scenario S1: metadata: sufficiency, overlap, equal keys, unknown ranges, unusable descriptors, repeats
+  exercises: initial retrieval sufficient (M01)
+  exercises: overlapping pages, equal order keys, step-2 order (M02)
+  exercises: unknown, malformed and inverted ranges; unusable names; duplicate-name conflict (M03)
+  exercises: repeated accessions agreeing and conflicting; older reportDate inside the window; a filing whose bound falls after T (M01)
+  ledger (seq, t, source, case, item, attempt, outcome, bytes):
+      0 t=     1 SEC   M01  submissions                  #1 ok                           762
+      1 t=     2 SEC   M01  page:CIK9000000001-submissions-002.json #1 ok                           224
+      2 t=     3 SEC   M01  page:CIK9000000001-submissions-001.json #1 ok                           154
+      3 t=     4 SEC   M02  submissions                  #1 ok                           849
+      4 t=     5 SEC   M02  page:CIK9000000002-submissions-001.json #1 ok                           94
+      5 t=     6 SEC   M03  submissions                  #1 ok                           1022
+      6 t=     7 SEC   M03  page:CIK9000000003-submissions-001.json #1 ok                           94
+      7 t=     8 SEC   M03  page:CIK9000000003-submissions-006.json #1 ok                           94
+      8 t=     9 SEC   M03  page:CIK9000000003-submissions-007.json #1 ok                           94
+      9 t=    10 SEC   M03  page:CIK9000000003-submissions-008.json #1 ok                           94
+     10 t=    11 SEC   M01  concept:revenue:0            #1 ok                           42
+     11 t=    12 SEC   M01  concept:debt_cash:1          #1 ok                           44
+     12 t=    13 SEC   M02  concept:revenue:0            #1 ok                           42
+     13 t=    14 SEC   M02  concept:debt_cash:1          #1 ok                           44
+     14 t=    15 SEC   M03  concept:revenue:0            #1 ok                           42
+     15 t=    16 SEC   M03  concept:debt_cash:1          #1 ok                           44
+     16 t=    17 SEC   M02  page:CIK9000000002-submissions-002.json #1 ok                           154
+     17 t=    18 SEC   M02  page:CIK9000000002-submissions-003.json #1 ok                           156
+     18 t=    19 SEC   M02  page:CIK9000000002-submissions-004.json #1 ok                           94
+     19 t=    20 CAL   M01  calendar                     #1 ok                           26
+     20 t=    21 SEC   M01  index:9000000001-26-000001   #1 ok                           44
+     21 t=    22 SEC   M01  instance:9000000001-26-000001 #1 ok                           72
+     22 t=    23 SEC   M01  index:9000000001-26-000005   #1 ok                           44
+     23 t=    24 SEC   M01  instance:9000000001-26-000005 #1 ok                           72
+     24 t=    25 SEC   M01  index:9000000001-26-000002   #1 ok                           44
+     25 t=    26 SEC   M01  instance:9000000001-26-000002 #1 ok                           72
+     26 t=    27 CAL   M02  calendar                     #1 ok                           26
+     27 t=    28 SEC   M02  index:9000000002-26-000001   #1 ok                           44
+     28 t=    29 SEC   M02  instance:9000000002-26-000001 #1 ok                           72
+     29 t=    30 SEC   M02  index:9000000002-26-000007   #1 ok                           44
+     30 t=    31 SEC   M02  instance:9000000002-26-000007 #1 ok                           72
+     31 t=    32 CAL   M03  calendar                     #1 ok                           26
+     32 t=    33 SEC   M03  index:9000000003-26-000001   #1 ok                           44
+     33 t=    34 SEC   M03  instance:9000000003-26-000001 #1 ok                           72
+     34 t=    35 SEC   M01  doc:9000000001-26-000001     #1 ok                           50
+     35 t=    36 SEC   M02  doc:9000000002-26-000001     #1 ok                           50
+     36 t=    37 SEC   M03  doc:9000000003-26-000001     #1 ok                           50
+  case M01: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block', 'CIK9000000001-submissions-002.json']; pages {'CIK9000000001-submissions-001.json': 'PARSED', 'CIK9000000001-submissions-002.json': 'PARSED'}
+      note: ACCESSION_CONFLICT 9000000001-26-000002: [('2026-05-05', '2026-02-28', '10-Q', 'a2.htm'), ('2026-05-05', '2026-03-31', '10-Q', 'a2.htm')] from ['page:CIK9000000001-submissions-002.json', 'submissions']
+      U_s [('9000000001-26-000001', '2026-02-10', ['page:CIK9000000001-submissions-002.json', 'submissions']), ('9000000001-26-000005', '2026-03-01', ['submissions']), ('9000000001-26-000002', '2026-05-05', ['page:CIK9000000001-submissions-002.json', 'submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block', 'CIK9000000001-submissions-002.json']; step 2 retrieved 0]
+      US_B               COMPLETE@end  [3 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000001-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case M02: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block', 'CIK9000000002-submissions-001.json', 'CIK9000000002-submissions-002.json', 'CIK9000000002-submissions-003.json', 'CIK9000000002-submissions-004.json']; pages {'CIK9000000002-submissions-001.json': 'PARSED', 'CIK9000000002-submissions-002.json': 'PARSED', 'CIK9000000002-submissions-003.json': 'PARSED', 'CIK9000000002-submissions-004.json': 'PARSED'}
+      note: ACCESSION_CONFLICT 9000000002-26-000007: [('2023-11-01', '2023-09-30', '10-Q', 'b7.htm'), ('2023-11-01', '2023-09-30', '10-Q/A', 'b7.htm')] from ['page:CIK9000000002-submissions-002.json', 'page:CIK9000000002-submissions-003.json']
+      U_s [('9000000002-26-000001', '2023-08-01', ['submissions']), ('9000000002-26-000007', '2023-11-01', ['page:CIK9000000002-submissions-002.json', 'page:CIK9000000002-submissions-003.json'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2023-06-30 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block', 'CIK9000000002-submissions-001.json', 'CIK9000000002-submissions-002.json', 'CIK9000000002-submissions-003.json', 'CIK9000000002-submissions-004.json']; step 2 retrieved 3]
+      US_B               COMPLETE@end  [2 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000002-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case M03: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block', 'CIK9000000003-submissions-001.json', 'CIK9000000003-submissions-006.json', 'CIK9000000003-submissions-007.json', 'CIK9000000003-submissions-008.json', 'files[4]', 'files[5]']; pages {'CIK9000000003-submissions-001.json': 'PARSED', 'CIK9000000003-submissions-006.json': 'PARSED', 'CIK9000000003-submissions-007.json': 'PARSED', 'CIK9000000003-submissions-008.json': 'PARSED'}
+      note: DESCRIPTOR_CONFLICT CIK9000000003-submissions-001.json: ranges differ; range treated as unknown
+      U_s [('9000000003-26-000001', '2026-02-12', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             GAP: ENUMERATION_INCOMPLETE@M1b  [DESCRIPTOR_UNUSABLE: ['files[4]', 'files[5]']]
+      US_B               GAP: ENUMERATION_INCOMPLETE@end  [[]; notion (a) incomplete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000003-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+
+Scenario S2: unavailable and unparseable pages; reasons coexisting with the cap; recent-block failures; per-item retry exhaustion
+  exercises: one page unavailable after 3 attempts, one page unparseable, two left at the 6-page cap (F01)
+  exercises: unparseable recent block (F02)
+  exercises: unavailable recent block with E missing (F03)
+  exercises: per-item retry exhaustion on an instance while other items continue (F04)
+  ledger (seq, t, source, case, item, attempt, outcome, bytes):
+      0 t=     1 SEC   F01  submissions                  #1 ok                           1329
+      1 t=     2 SEC   F01  page:CIK9000000011-submissions-001.json #1 ok                           94
+      2 t=     3 SEC   F02  submissions                  #1 ok                           51
+      3 t=     4 SEC   F03  submissions                  #1 503                          0
+      4 t=     5 SEC   F03  submissions                  #2 503                          0
+      5 t=     6 SEC   F03  submissions                  #3 503                          0
+      6 t=     7 SEC   F04  submissions                  #1 ok                           321
+      7 t=     8 SEC   F01  concept:revenue:0            #1 ok                           42
+      8 t=     9 SEC   F01  concept:debt_cash:1          #1 ok                           44
+      9 t=    10 SEC   F02  concept:revenue:0            #1 ok                           42
+     10 t=    11 SEC   F02  concept:debt_cash:1          #1 ok                           44
+     11 t=    12 SEC   F03  concept:revenue:0            #1 ok                           42
+     12 t=    13 SEC   F03  concept:debt_cash:1          #1 ok                           44
+     13 t=    14 SEC   F04  concept:revenue:0            #1 ok                           42
+     14 t=    15 SEC   F04  concept:debt_cash:1          #1 ok                           44
+     15 t=    16 SEC   F01  page:CIK9000000011-submissions-002.json #1 ok                           94
+     16 t=    17 SEC   F01  page:CIK9000000011-submissions-003.json #1 404                          0
+     17 t=    18 SEC   F01  page:CIK9000000011-submissions-003.json #2 404                          0
+     18 t=    19 SEC   F01  page:CIK9000000011-submissions-003.json #3 404                          0
+     19 t=    20 SEC   F01  page:CIK9000000011-submissions-004.json #1 ok                           94
+     20 t=    21 SEC   F01  page:CIK9000000011-submissions-005.json #1 ok                           27
+     21 t=    22 SEC   F01  page:CIK9000000011-submissions-006.json #1 ok                           94
+     22 t=    23 SEC   F01  page:CIK9000000011-submissions-007.json #1 ok                           94
+     23 t=    24 CAL   F01  calendar                     #1 ok                           26
+     24 t=    25 SEC   F01  index:9000000011-26-000001   #1 ok                           44
+     25 t=    26 SEC   F01  instance:9000000011-26-000001 #1 ok                           72
+     26 t=    27 CAL   F02  calendar                     #1 ok                           26
+     27 t=    28 CAL   F04  calendar                     #1 ok                           26
+     28 t=    29 SEC   F04  index:9000000014-26-000001   #1 ok                           44
+     29 t=    30 SEC   F04  instance:9000000014-26-000001 #1 ok                           72
+     30 t=    31 SEC   F04  index:9000000014-26-000002   #1 ok                           44
+     31 t=    32 SEC   F04  instance:9000000014-26-000002 #1 503                          0
+     32 t=    33 SEC   F04  instance:9000000014-26-000002 #2 503                          0
+     33 t=    34 SEC   F04  instance:9000000014-26-000002 #3 503                          0
+     34 t=    35 SEC   F01  doc:9000000011-26-000001     #1 ok                           50
+     35 t=    36 SEC   F04  doc:9000000014-26-000001     #1 ok                           50
+  case F01: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block', 'CIK9000000011-submissions-001.json', 'CIK9000000011-submissions-002.json', 'CIK9000000011-submissions-003.json', 'CIK9000000011-submissions-004.json', 'CIK9000000011-submissions-005.json', 'CIK9000000011-submissions-006.json', 'CIK9000000011-submissions-007.json', 'CIK9000000011-submissions-008.json', 'CIK9000000011-submissions-009.json']; pages {'CIK9000000011-submissions-001.json': 'PARSED', 'CIK9000000011-submissions-002.json': 'PARSED', 'CIK9000000011-submissions-003.json': 'UNAVAILABLE', 'CIK9000000011-submissions-004.json': 'PARSED', 'CIK9000000011-submissions-005.json': 'UNPARSEABLE', 'CIK9000000011-submissions-006.json': 'PARSED', 'CIK9000000011-submissions-007.json': 'PARSED', 'CIK9000000011-submissions-008.json': 'CAP', 'CIK9000000011-submissions-009.json': 'CAP'}
+      U_s [('9000000011-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2014-12-31 (fixture)]
+      META_A             GAP: ENUMERATION_INCOMPLETE@M1b  [CAP: ['CIK9000000011-submissions-008.json', 'CIK9000000011-submissions-009.json']; UNAVAILABLE: ['CIK9000000011-submissions-003.json']; UNPARSEABLE: ['CIK9000000011-submissions-005.json']]
+      US_B               GAP: ENUMERATION_INCOMPLETE@end  [[]; notion (a) incomplete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000011-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case F02: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             GAP: ENUMERATION_INCOMPLETE@M1b  [UNPARSEABLE: ['recent block']]
+      US_B               GAP: ENUMERATION_INCOMPLETE@end  [[]; notion (a) incomplete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  GAP: ENUMERATION_INCOMPLETE@end  [U_s retrieval incomplete]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [no candidate found in U_s]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case F03: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      E_SNC              GAP: NOT_COLLECTED@M2  [fixture SN-C outcome; census E never substituted]
+      META_A             NOT_ASSESSED_PREREQUISITE@M1b  [Q(E) needs E; recent block UNAVAILABLE, step-1 pages {}]
+      US_B               NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      K_C                NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      CAL_NC1            NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS9_N2             NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS11_AWARDS        NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS12C_CLASS        NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS14_SCOPE         NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS13CA_CANDIDATES  NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [needs E]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          NOT_ASSESSED_PREREQUISITE@R2  [review of c5: inputs incomplete]
+      MAPPING            NOT_ASSESSED_PREREQUISITE@R2  [review of map: inputs incomplete]
+  case F04: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000014-26-000001', '2026-02-10', ['submissions']), ('9000000014-26-000002', '2026-05-01', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               GAP: DOCUMENT_UNAVAILABLE@end  [[('9000000014-26-000002', 'UNAVAILABLE')]; notion (a) complete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: DOCUMENT_UNAVAILABLE@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: DOCUMENT_UNAVAILABLE@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: DOCUMENT_UNAVAILABLE@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000014-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+
+Scenario S3: per-case limit (6 SEC requests): exactly at the limit; one over; unavailable page plus limit
+  exercises: completion exactly at a per-case limit is success (L01)
+  exercises: a per-case stop leaves that case's later SEC work unfinished while its calendar work and other cases continue (L02)
+  exercises: an unavailable page and a later limit stop recorded together (L03)
+  ledger (seq, t, source, case, item, attempt, outcome, bytes):
+      0 t=     1 SEC   L01  submissions                  #1 ok                           251
+      1 t=     2 SEC   L02  submissions                  #1 ok                           321
+      2 t=     3 SEC   L03  submissions                  #1 ok                           489
+      3 t=     4 SEC   L01  concept:revenue:0            #1 ok                           42
+      4 t=     5 SEC   L01  concept:debt_cash:1          #1 ok                           44
+      5 t=     6 SEC   L02  concept:revenue:0            #1 ok                           42
+      6 t=     7 SEC   L02  concept:debt_cash:1          #1 ok                           44
+      7 t=     8 SEC   L03  concept:revenue:0            #1 ok                           42
+      8 t=     9 SEC   L03  concept:debt_cash:1          #1 ok                           44
+      9 t=    10 SEC   L03  page:CIK9000000023-submissions-001.json #1 404                          0
+     10 t=    11 SEC   L03  page:CIK9000000023-submissions-001.json #2 404                          0
+     11 t=    12 SEC   L03  page:CIK9000000023-submissions-001.json #3 404                          0
+     12 t=    12 SEC   L03  page:CIK9000000023-submissions-002.json #1 LIMIT:per-case               0
+     13 t=    13 CAL   L01  calendar                     #1 ok                           26
+     14 t=    14 SEC   L01  index:9000000021-26-000001   #1 ok                           44
+     15 t=    15 SEC   L01  instance:9000000021-26-000001 #1 ok                           72
+     16 t=    16 CAL   L02  calendar                     #1 ok                           26
+     17 t=    17 SEC   L02  index:9000000022-26-000001   #1 ok                           44
+     18 t=    18 SEC   L02  instance:9000000022-26-000001 #1 ok                           72
+     19 t=    19 SEC   L02  index:9000000022-26-000002   #1 ok                           44
+     20 t=    19 SEC   L02  instance:9000000022-26-000002 #1 LIMIT:per-case               0
+     21 t=    20 CAL   L03  calendar                     #1 ok                           26
+     22 t=    20 SEC   L03  index:9000000023-26-000001   #1 LIMIT:per-case               0
+     23 t=    21 SEC   L01  doc:9000000021-26-000001     #1 ok                           50
+     24 t=    21 SEC   L02  doc:9000000022-26-000001     #1 LIMIT:per-case               0
+  stop ('case', 'L02', 'SEC'): per-case limit at t=19
+  stop ('case', 'L03', 'SEC'): per-case limit at t=12
+  case L01: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000021-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               COMPLETE@end  [1 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000021-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case L02: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'M3a': ['per-case'], 'M3b': ['per-case']}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000022-26-000001', '2026-02-10', ['submissions']), ('9000000022-26-000002', '2026-05-01', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               GAP: BUDGET_EXHAUSTED@end  [[('9000000022-26-000001', 'LIMIT'), ('9000000022-26-000002', 'LIMIT')]; notion (a) complete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000022-26-000001']]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [a candidate document is incomplete]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case L03: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'M1b': ['per-case'], 'M3a': ['per-case']}; stopped None
+      Q(E) ['recent block', 'CIK9000000023-submissions-001.json', 'CIK9000000023-submissions-002.json']; pages {'CIK9000000023-submissions-001.json': 'UNAVAILABLE', 'CIK9000000023-submissions-002.json': 'LIMIT'}
+      U_s [('9000000023-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2019-12-31 (fixture)]
+      META_A             GAP: ENUMERATION_INCOMPLETE@M1b  [LIMIT: ['CIK9000000023-submissions-002.json']; UNAVAILABLE: ['CIK9000000023-submissions-001.json']]
+      US_B               GAP: BUDGET_EXHAUSTED+ENUMERATION_INCOMPLETE@end  [[('9000000023-26-000001', 'LIMIT')]; notion (a) incomplete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: BUDGET_EXHAUSTED+ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: BUDGET_EXHAUSTED+ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: BUDGET_EXHAUSTED+ENUMERATION_INCOMPLETE@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  GAP: BUDGET_EXHAUSTED+ENUMERATION_INCOMPLETE@end  [U_s retrieval incomplete]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [U_s instances incomplete]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+
+Scenario S4: source-wide SEC limit (12 requests); independent calendar, price and review work continue
+  exercises: a source-wide stop halts every later SEC request in every case (W02, W03)
+  exercises: the calendar check for W03 runs after the SEC stop (independent work under the same authorization)
+  exercises: a synthetic price source (workflow only; no source is selected) continues
+  exercises: R2 review of complete inputs continues
+  ledger (seq, t, source, case, item, attempt, outcome, bytes):
+      0 t=     1 SEC   W01  submissions                  #1 ok                           250
+      1 t=     2 SEC   W02  submissions                  #1 ok                           250
+      2 t=     3 SEC   W03  submissions                  #1 ok                           250
+      3 t=     4 SEC   W01  concept:revenue:0            #1 ok                           42
+      4 t=     5 SEC   W01  concept:debt_cash:1          #1 ok                           44
+      5 t=     6 SEC   W02  concept:revenue:0            #1 ok                           42
+      6 t=     7 SEC   W02  concept:debt_cash:1          #1 ok                           44
+      7 t=     8 SEC   W03  concept:revenue:0            #1 ok                           42
+      8 t=     9 SEC   W03  concept:debt_cash:1          #1 ok                           44
+      9 t=    10 CAL   W01  calendar                     #1 ok                           26
+     10 t=    11 SEC   W01  index:9000000031-26-000001   #1 ok                           44
+     11 t=    12 SEC   W01  instance:9000000031-26-000001 #1 ok                           72
+     12 t=    13 CAL   W02  calendar                     #1 ok                           26
+     13 t=    14 SEC   W02  index:9000000032-26-000001   #1 ok                           44
+     14 t=    14 SEC   W02  instance:9000000032-26-000001 #1 LIMIT:source-wide            0
+     15 t=    15 CAL   W03  calendar                     #1 ok                           26
+     16 t=    15 SEC   W03  index:9000000033-26-000001   #1 LIMIT:source-wide            0
+     17 t=    15 SEC   W01  doc:9000000031-26-000001     #1 LIMIT:source-wide            0
+     18 t=    16 PRICE W01  price                        #1 ok                           37
+     19 t=    17 PRICE W02  price                        #1 ok                           37
+     20 t=    18 PRICE W03  price                        #1 ok                           37
+  stop ('source', 'SEC'): source-wide limit at t=14
+  case W01: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'M3b': ['source-wide']}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000031-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               GAP: BUDGET_EXHAUSTED@end  [[('9000000031-26-000001', 'LIMIT')]; notion (a) complete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000031-26-000001']]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [a candidate document is incomplete]
+      PRICE_NC1          CONSISTENT_PENDING_RECORD@M4  [synthetic basis UNADJUSTED_BOUNDED]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case W02: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'M3a': ['source-wide']}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000032-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               GAP: BUDGET_EXHAUSTED@end  [[('9000000032-26-000001', 'LIMIT')]; notion (a) complete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  GAP: BUDGET_EXHAUSTED@end  [U_s retrieval incomplete]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [U_s instances incomplete]
+      PRICE_NC1          CONSISTENT_PENDING_RECORD@M4  [synthetic basis UNADJUSTED_BOUNDED]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case W03: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'M3a': ['source-wide']}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000033-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               GAP: BUDGET_EXHAUSTED@end  [[('9000000033-26-000001', 'LIMIT')]; notion (a) complete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  GAP: BUDGET_EXHAUSTED@end  [U_s retrieval incomplete]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [U_s instances incomplete]
+      PRICE_NC1          CONSISTENT_PENDING_RECORD@M4  [synthetic basis UNADJUSTED_BOUNDED]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+
+Scenario S5: aggregate limit (14 requests across sources); review continues; collection stops
+  exercises: an aggregate stop halts every source, including the synthetic price source (G01, G02)
+  exercises: R1 and R2 reviews of complete inputs proceed; their findings are recorded
+  exercises: an unusable price would be a gap: the price row is GAP: BUDGET_EXHAUSTED, never an exclusion
+  ledger (seq, t, source, case, item, attempt, outcome, bytes):
+      0 t=     1 SEC   G01  submissions                  #1 ok                           250
+      1 t=     2 SEC   G02  submissions                  #1 ok                           250
+      2 t=     3 SEC   G01  concept:revenue:0            #1 ok                           42
+      3 t=     4 SEC   G01  concept:debt_cash:1          #1 ok                           44
+      4 t=     5 SEC   G02  concept:revenue:0            #1 ok                           42
+      5 t=     6 SEC   G02  concept:debt_cash:1          #1 ok                           44
+      6 t=     7 CAL   G01  calendar                     #1 ok                           26
+      7 t=     8 SEC   G01  index:9000000041-26-000001   #1 ok                           44
+      8 t=     9 SEC   G01  instance:9000000041-26-000001 #1 ok                           72
+      9 t=    10 SEC   G01  doc:9000000041-26-000001     #1 ok                           49
+     10 t=    11 CAL   G02  calendar                     #1 ok                           26
+     11 t=    12 SEC   G02  index:9000000042-26-000001   #1 ok                           44
+     12 t=    13 SEC   G02  instance:9000000042-26-000001 #1 ok                           72
+     13 t=    14 SEC   G02  doc:9000000042-26-000001     #1 ok                           49
+     14 t=    14 PRICE G01  price                        #1 LIMIT:aggregate              0
+     15 t=    14 PRICE G02  price                        #1 LIMIT:aggregate              0
+  stop ('aggregate',): aggregate limit at t=14
+  case G01: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'M4': ['aggregate']}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000041-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               COMPLETE@end  [1 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        EXCLUSION_PROVISIONAL@M3a -> CONSISTENT_PENDING_RECORD@R1  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000041-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          GAP: BUDGET_EXHAUSTED@M4  [price]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case G02: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'M4': ['aggregate']}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000042-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               COMPLETE@end  [1 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        EXCLUSION_PROVISIONAL@M3a -> CONSISTENT_PENDING_RECORD@R1  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000042-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          GAP: BUDGET_EXHAUSTED@M4  [price]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+
+Scenario S6: missing prerequisites: E, revenue records, security, instance name, debt/cash records, flag source
+  exercises: E supplied as missing (Q01)
+  exercises: revenue record unavailable, so the fixture E is never used (Q02)
+  exercises: no candidate priced security (Q03)
+  exercises: an index that does not name its instance: no request is invented (Q04)
+  exercises: debt/cash records unavailable (Q05)
+  exercises: a flag whose source document is unavailable stays provisional and cannot stop the case (Q06)
+  ledger (seq, t, source, case, item, attempt, outcome, bytes):
+      0 t=     1 SEC   Q01  submissions                  #1 ok                           250
+      1 t=     2 SEC   Q02  submissions                  #1 ok                           250
+      2 t=     3 SEC   Q03  submissions                  #1 ok                           250
+      3 t=     4 SEC   Q04  submissions                  #1 ok                           250
+      4 t=     5 SEC   Q05  submissions                  #1 ok                           250
+      5 t=     6 SEC   Q06  submissions                  #1 ok                           251
+      6 t=     7 SEC   Q01  concept:revenue:0            #1 ok                           42
+      7 t=     8 SEC   Q01  concept:debt_cash:1          #1 ok                           44
+      8 t=     9 SEC   Q02  concept:revenue:0            #1 404                          0
+      9 t=    10 SEC   Q02  concept:revenue:0            #2 404                          0
+     10 t=    11 SEC   Q02  concept:revenue:0            #3 404                          0
+     11 t=    12 SEC   Q02  concept:debt_cash:1          #1 ok                           44
+     12 t=    13 SEC   Q03  concept:revenue:0            #1 ok                           42
+     13 t=    14 SEC   Q03  concept:debt_cash:1          #1 ok                           44
+     14 t=    15 SEC   Q04  concept:revenue:0            #1 ok                           42
+     15 t=    16 SEC   Q04  concept:debt_cash:1          #1 ok                           44
+     16 t=    17 SEC   Q05  concept:revenue:0            #1 ok                           42
+     17 t=    18 SEC   Q05  concept:debt_cash:1          #1 503                          0
+     18 t=    19 SEC   Q05  concept:debt_cash:1          #2 503                          0
+     19 t=    20 SEC   Q05  concept:debt_cash:1          #3 503                          0
+     20 t=    21 SEC   Q06  concept:revenue:0            #1 ok                           42
+     21 t=    22 SEC   Q06  concept:debt_cash:1          #1 ok                           44
+     22 t=    23 SEC   Q03  index:9000000053-26-000001   #1 ok                           44
+     23 t=    24 SEC   Q03  instance:9000000053-26-000001 #1 ok                           72
+     24 t=    25 CAL   Q04  calendar                     #1 ok                           26
+     25 t=    26 SEC   Q04  index:9000000054-26-000001   #1 ok                           13
+     26 t=    27 CAL   Q05  calendar                     #1 ok                           26
+     27 t=    28 SEC   Q05  index:9000000055-26-000001   #1 ok                           44
+     28 t=    29 SEC   Q05  instance:9000000055-26-000001 #1 ok                           72
+     29 t=    30 CAL   Q06  calendar                     #1 ok                           26
+     30 t=    31 SEC   Q06  index:9000000056-26-000001   #1 ok                           44
+     31 t=    32 SEC   Q06  instance:9000000056-26-000001 #1 ok                           72
+     32 t=    33 SEC   Q06  doc:9000000056-26-000001     #1 404                          0
+     33 t=    34 SEC   Q06  doc:9000000056-26-000001     #2 404                          0
+     34 t=    35 SEC   Q06  doc:9000000056-26-000001     #3 404                          0
+     35 t=    36 SEC   Q03  doc:9000000053-26-000001     #1 ok                           49
+     36 t=    37 SEC   Q05  doc:9000000055-26-000001     #1 ok                           49
+  case Q01: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      E_SNC              GAP: NOT_COLLECTED@M2  [fixture SN-C outcome; census E never substituted]
+      META_A             NOT_ASSESSED_PREREQUISITE@M1b  [Q(E) needs E; recent block PARSED, step-1 pages {}]
+      US_B               NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      K_C                NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      CAL_NC1            NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS9_N2             NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS11_AWARDS        NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS12C_CLASS        NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS14_SCOPE         NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS13CA_CANDIDATES  NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [needs E]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          NOT_ASSESSED_PREREQUISITE@R2  [review of c5: inputs incomplete]
+      MAPPING            NOT_ASSESSED_PREREQUISITE@R2  [review of map: inputs incomplete]
+  case Q02: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      E_SNC              GAP: DOCUMENT_UNAVAILABLE@M2  [revenue concept records incomplete; fixture E not used]
+      META_A             NOT_ASSESSED_PREREQUISITE@M1b  [Q(E) needs E; recent block PARSED, step-1 pages {}]
+      US_B               NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      K_C                NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      CAL_NC1            NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS9_N2             NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS11_AWARDS        NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS12C_CLASS        NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS14_SCOPE         NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS13CA_CANDIDATES  NOT_ASSESSED_PREREQUISITE@M3a  [needs E]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [needs E]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          NOT_ASSESSED_PREREQUISITE@R2  [review of c5: inputs incomplete]
+      MAPPING            NOT_ASSESSED_PREREQUISITE@R2  [review of map: inputs incomplete]
+  case Q03: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000053-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               COMPLETE@end  [1 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            NOT_ASSESSED_PREREQUISITE@M3a  [needs a candidate priced security]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000053-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case Q04: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000054-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               GAP: NOT_COLLECTED@end  [[('9000000054-26-000001', 'INSTANCE_NOT_IDENTIFIABLE')]; notion (a) complete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: NOT_COLLECTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: NOT_COLLECTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_COLLECTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  GAP: NOT_COLLECTED@end  [U_s retrieval incomplete]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [U_s instances incomplete]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case Q05: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000055-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               COMPLETE@end  [1 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             NOT_ASSESSED_PREREQUISITE@M3a  [debt/cash records incomplete]
+      IS11_AWARDS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000055-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case Q06: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000056-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               GAP: DOCUMENT_UNAVAILABLE@end  [[('9000000056-26-000001', 'UNAVAILABLE')]; notion (a) complete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        EXCLUSION_PROVISIONAL@M3a -> EXCLUSION_PROVISIONAL@R2  [flag aw1 unreviewed: its inputs are incomplete; it cannot stop the case]
+      IS12C_CLASS        GAP: DOCUMENT_UNAVAILABLE@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: DOCUMENT_UNAVAILABLE@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000056-26-000001']]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [a candidate document is incomplete]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+
+Scenario S7: review: provisional, disagreement, counterevidence, open criterion, established exclusions
+  exercises: one reading only, the other reviewer at the per-case hour limit: provisional (V01)
+  exercises: reviewer disagreement: CONFLICT (V02)
+  exercises: agreement with unresolved counterevidence: CONFLICT, not established (V03)
+  exercises: a borderline IS-14 flag depending on an open criterion: CRITERION_OPEN (V04)
+  exercises: a counterevidence-blocked finding, then a different established exclusion stops the case; earlier findings are unchanged and only unassessed rows become NOT_ASSESSED_STOPPED (V05)
+  exercises: an established mechanical exclusion (non-trading E) at the end of M3a (V06)
+  exercises: a reviewer at the total-hour limit: provisional (V07)
+  ledger (seq, t, source, case, item, attempt, outcome, bytes):
+      0 t=     1 SEC   V01  submissions                  #1 ok                           250
+      1 t=     2 SEC   V02  submissions                  #1 ok                           250
+      2 t=     3 SEC   V03  submissions                  #1 ok                           250
+      3 t=     4 SEC   V04  submissions                  #1 ok                           250
+      4 t=     5 SEC   V05  submissions                  #1 ok                           250
+      5 t=     6 SEC   V06  submissions                  #1 ok                           250
+      6 t=     7 SEC   V07  submissions                  #1 ok                           250
+      7 t=     8 SEC   V01  concept:revenue:0            #1 ok                           42
+      8 t=     9 SEC   V01  concept:debt_cash:1          #1 ok                           44
+      9 t=    10 SEC   V02  concept:revenue:0            #1 ok                           42
+     10 t=    11 SEC   V02  concept:debt_cash:1          #1 ok                           44
+     11 t=    12 SEC   V03  concept:revenue:0            #1 ok                           42
+     12 t=    13 SEC   V03  concept:debt_cash:1          #1 ok                           44
+     13 t=    14 SEC   V04  concept:revenue:0            #1 ok                           42
+     14 t=    15 SEC   V04  concept:debt_cash:1          #1 ok                           44
+     15 t=    16 SEC   V05  concept:revenue:0            #1 ok                           42
+     16 t=    17 SEC   V05  concept:debt_cash:1          #1 ok                           44
+     17 t=    18 SEC   V06  concept:revenue:0            #1 ok                           42
+     18 t=    19 SEC   V06  concept:debt_cash:1          #1 ok                           44
+     19 t=    20 SEC   V07  concept:revenue:0            #1 ok                           42
+     20 t=    21 SEC   V07  concept:debt_cash:1          #1 ok                           44
+     21 t=    22 CAL   V01  calendar                     #1 ok                           26
+     22 t=    23 SEC   V01  index:9000000061-26-000001   #1 ok                           44
+     23 t=    24 SEC   V01  instance:9000000061-26-000001 #1 ok                           72
+     24 t=    25 SEC   V01  doc:9000000061-26-000001     #1 ok                           49
+     25 t=    26 CAL   V02  calendar                     #1 ok                           26
+     26 t=    27 SEC   V02  index:9000000062-26-000001   #1 ok                           44
+     27 t=    28 SEC   V02  instance:9000000062-26-000001 #1 ok                           72
+     28 t=    29 SEC   V02  doc:9000000062-26-000001     #1 ok                           49
+     29 t=    30 CAL   V03  calendar                     #1 ok                           26
+     30 t=    31 SEC   V03  index:9000000063-26-000001   #1 ok                           44
+     31 t=    32 SEC   V03  instance:9000000063-26-000001 #1 ok                           72
+     32 t=    33 SEC   V03  doc:9000000063-26-000001     #1 ok                           49
+     33 t=    34 CAL   V04  calendar                     #1 ok                           26
+     34 t=    35 SEC   V04  index:9000000064-26-000001   #1 ok                           44
+     35 t=    36 SEC   V04  instance:9000000064-26-000001 #1 ok                           72
+     36 t=    37 CAL   V05  calendar                     #1 ok                           26
+     37 t=    38 SEC   V05  index:9000000065-26-000001   #1 ok                           44
+     38 t=    39 SEC   V05  instance:9000000065-26-000001 #1 ok                           72
+     39 t=    40 SEC   V05  doc:9000000065-26-000001     #1 ok                           49
+     40 t=    41 CAL   V06  calendar                     #1 ok                           26
+     41 t=    42 SEC   V06  index:9000000066-26-000001   #1 ok                           44
+     42 t=    43 SEC   V06  instance:9000000066-26-000001 #1 ok                           72
+     43 t=    44 SEC   V06  doc:9000000066-26-000001     #1 ok                           49
+     44 t=    45 CAL   V07  calendar                     #1 ok                           26
+     45 t=    46 SEC   V07  index:9000000067-26-000001   #1 ok                           44
+     46 t=    47 SEC   V07  instance:9000000067-26-000001 #1 ok                           72
+     47 t=    48 SEC   V07  doc:9000000067-26-000001     #1 ok                           49
+     48 t=    49 SEC   V04  doc:9000000064-26-000001     #1 ok                           49
+  case V01: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'R1': ['reviewer per-case limit']}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000061-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               COMPLETE@end  [1 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        EXCLUSION_PROVISIONAL@M3a -> EXCLUSION_PROVISIONAL@R1  [one reading only {'A': 'EXCLUDE'}]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000061-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case V02: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000062-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               COMPLETE@end  [1 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        EXCLUSION_PROVISIONAL@M3a -> CONFLICT@R1  [reviewer disagreement {'A': 'EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000062-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case V03: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000063-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               COMPLETE@end  [1 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        EXCLUSION_PROVISIONAL@M3a -> CONFLICT@R1  [readings {'A': 'EXCLUDE', 'B': 'EXCLUDE'}; unresolved counterevidence ['synthetic note in another filing stating no awards at E']]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000063-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case V04: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000064-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               COMPLETE@end  [1 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         EXCLUSION_PROVISIONAL@M3a -> CRITERION_OPEN@R1  [depends on an open owner criterion]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000064-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case V05: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1']; unfinished {}; stopped ('R1', 'IS11_AWARDS')
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000065-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               NOT_ASSESSED_STOPPED@stop  [stopped at R1]
+      K_C                NOT_ASSESSED_STOPPED@stop  [stopped at R1]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        EXCLUSION_PROVISIONAL@M3a -> EXCLUSION_ESTABLISHED@R1  [rule IS-11; readings {'A': 'EXCLUDE', 'B': 'EXCLUDE'}]
+      IS12C_CLASS        EXCLUSION_PROVISIONAL@M3a -> CONFLICT@R1  [readings {'A': 'EXCLUDE', 'B': 'EXCLUDE'}; unresolved counterevidence ['synthetic cover page listing one class']]
+      IS14_SCOPE         NOT_ASSESSED_STOPPED@stop  [stopped at R1]
+      IS13CA_CANDIDATES  NOT_ASSESSED_STOPPED@stop  [stopped at R1]
+      IS13CD_SCALE       NOT_ASSESSED_STOPPED@stop  [stopped at R1]
+      PRICE_NC1          NOT_ASSESSED_STOPPED@stop  [stopped at R1]
+      C5_CLAIMS          NOT_ASSESSED_STOPPED@stop  [stopped at R1]
+      MAPPING            NOT_ASSESSED_STOPPED@stop  [stopped at R1]
+  case V06: phases ['P', 'M1a', 'M2', 'M1b', 'M3a']; unfinished {}; stopped ('M3a', 'CAL_NC1')
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000066-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               NOT_ASSESSED_STOPPED@stop  [stopped at M3a]
+      K_C                NOT_ASSESSED_STOPPED@stop  [stopped at M3a]
+      CAL_NC1            EXCLUSION_PROVISIONAL@M3a -> EXCLUSION_ESTABLISHED@M3a  [NC-1 (VT §3.4); inputs confirmed]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        EXCLUSION_PROVISIONAL@M3a  [mechanical flag; awaits review]
+      IS12C_CLASS        NOT_ASSESSED_STOPPED@stop  [stopped at M3a]
+      IS14_SCOPE         NOT_ASSESSED_STOPPED@stop  [stopped at M3a]
+      IS13CA_CANDIDATES  NOT_ASSESSED_STOPPED@stop  [stopped at M3a]
+      IS13CD_SCALE       NOT_ASSESSED_STOPPED@stop  [stopped at M3a]
+      PRICE_NC1          NOT_ASSESSED_STOPPED@stop  [stopped at M3a]
+      C5_CLAIMS          NOT_ASSESSED_STOPPED@stop  [stopped at M3a]
+      MAPPING            NOT_ASSESSED_STOPPED@stop  [stopped at M3a]
+  case V07: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'R1': ['reviewer total limit']}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000067-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               COMPLETE@end  [1 filings]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        EXCLUSION_PROVISIONAL@M3a -> EXCLUSION_PROVISIONAL@R1  [one reading only {'B': 'EXCLUDE'}]
+      IS12C_CLASS        GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: NOT_FOUND@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  CONSISTENT_PENDING_RECORD@end  [found in U_s: ['9000000067-26-000001']]
+      IS13CD_SCALE       OUT_OF_DIAGNOSTIC_SCOPE@M3b  [QD-5 is not implemented here]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+
+Scenario S8: source-wide byte limit (SEC 600 bytes) and aggregate cost limit (synthetic price cost)
+  exercises: a byte limit is checked before each request; the response that crosses it is kept, and later SEC requests stop (X01, X02)
+  exercises: a cost limit stops the second synthetic price request (X02)
+  exercises: the calendar check continues after the SEC byte stop
+  ledger (seq, t, source, case, item, attempt, outcome, bytes):
+      0 t=     1 SEC   X01  submissions                  #1 ok                           250
+      1 t=     2 SEC   X02  submissions                  #1 ok                           250
+      2 t=     3 SEC   X01  concept:revenue:0            #1 ok                           42
+      3 t=     4 SEC   X01  concept:debt_cash:1          #1 ok                           44
+      4 t=     5 SEC   X02  concept:revenue:0            #1 ok                           42
+      5 t=     5 SEC   X02  concept:debt_cash:1          #1 LIMIT:source-wide            0
+      6 t=     6 CAL   X01  calendar                     #1 ok                           26
+      7 t=     6 SEC   X01  index:9000000071-26-000001   #1 LIMIT:source-wide            0
+      8 t=     7 CAL   X02  calendar                     #1 ok                           26
+      9 t=     7 SEC   X02  index:9000000072-26-000001   #1 LIMIT:source-wide            0
+     10 t=     8 PRICE X01  price                        #1 ok                           37
+     11 t=     8 PRICE X02  price                        #1 LIMIT:aggregate              0
+  stop ('aggregate',): aggregate limit at t=8
+  stop ('source', 'SEC'): source-wide limit at t=5
+  case X01: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'M3a': ['source-wide']}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000071-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               GAP: BUDGET_EXHAUSTED@end  [[('9000000071-26-000001', 'LIMIT')]; notion (a) complete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  GAP: BUDGET_EXHAUSTED@end  [U_s retrieval incomplete]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [U_s instances incomplete]
+      PRICE_NC1          CONSISTENT_PENDING_RECORD@M4  [synthetic basis UNADJUSTED_BOUNDED]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+  case X02: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'M2': ['source-wide'], 'M3a': ['source-wide'], 'M4': ['aggregate']}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000072-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               GAP: BUDGET_EXHAUSTED@end  [[('9000000072-26-000001', 'LIMIT')]; notion (a) complete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            CONSISTENT_PENDING_RECORD@M3a  [E is a trading day (fixture)]
+      IS9_N2             NOT_ASSESSED_PREREQUISITE@M3a  [debt/cash records incomplete]
+      IS11_AWARDS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  GAP: BUDGET_EXHAUSTED@end  [U_s retrieval incomplete]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [U_s instances incomplete]
+      PRICE_NC1          GAP: BUDGET_EXHAUSTED@M4  [price]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+
+Scenario S9: aggregate elapsed-time limit (12 simulated seconds; SEC latency 5 s)
+  exercises: elapsed time on the controllable clock stops all collection; work on complete inputs continues
+  ledger (seq, t, source, case, item, attempt, outcome, bytes):
+      0 t=     5 SEC   Y01  submissions                  #1 ok                           250
+      1 t=    10 SEC   Y01  concept:revenue:0            #1 ok                           42
+      2 t=    15 SEC   Y01  concept:debt_cash:1          #1 ok                           44
+      3 t=    15 CAL   Y01  calendar                     #1 LIMIT:aggregate              0
+      4 t=    15 SEC   Y01  index:9000000081-26-000001   #1 LIMIT:aggregate              0
+  stop ('aggregate',): aggregate limit at t=15
+  case Y01: phases ['P', 'M1a', 'M2', 'M1b', 'M3a', 'R1', 'M3b', 'M4', 'R2']; unfinished {'M3a': ['aggregate']}; stopped None
+      Q(E) ['recent block']; pages {}
+      U_s [('9000000081-26-000001', '2026-02-10', ['submissions'])]
+      E_SNC              CONSISTENT_PENDING_RECORD@M2  [E=2025-12-31 (fixture)]
+      META_A             COMPLETE@M1b  [Q(E)=['recent block']; step 2 retrieved 0]
+      US_B               GAP: BUDGET_EXHAUSTED@end  [[('9000000081-26-000001', 'LIMIT')]; notion (a) complete]
+      K_C                GAP: K_COVERAGE_UNESTABLISHED@end  [never established by this study]
+      CAL_NC1            GAP: BUDGET_EXHAUSTED@M3a  [calendar]
+      IS9_N2             CONSISTENT_PENDING_RECORD@M3a  [N2 at E (fixture SOLVED)]
+      IS11_AWARDS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS12C_CLASS        GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS14_SCOPE         GAP: BUDGET_EXHAUSTED@end  [no flag in the retrieved instances; not proof of absence]
+      IS13CA_CANDIDATES  GAP: BUDGET_EXHAUSTED@end  [U_s retrieval incomplete]
+      IS13CD_SCALE       NOT_ASSESSED_PREREQUISITE@M3b  [U_s instances incomplete]
+      PRICE_NC1          CAPABILITY_ABSENT@M4  [no approved price source or path]
+      C5_CLAIMS          CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+      MAPPING            CONSISTENT_PENDING_RECORD@R2  [readings {'A': 'NOT_EXCLUDE', 'B': 'NOT_EXCLUDE'}]
+
+Negative controls (each must fail):
+  control holds: a wrong expectation is detected -> AssertionError
+  control holds: a request derived from an item not yet retrieved is refused -> AssertionError
+  control holds: an evaluation on incomplete inputs is refused -> AssertionError
+  control holds: network access is blocked -> RuntimeError
+
+9 scenarios; every expectation and audit holds. Synthetic only: no collection, no source selected, no issuer adjudicated, no reviewer substituted.

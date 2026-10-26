@@ -1,6 +1,7 @@
 # Comparison Feasibility Pilot: Protocol
 
-**Status: PROPOSED — EXECUTION UNAPPROVED.** Revision 4, 2026-10-25 UTC. Revision 1 was `2853e48`, Revision 2 `71b6be8` and Revision 3 `b44dfd9`. This revision supersedes them and is still a study design only (§0 lists the changes).
+**Status: PROPOSED — EXECUTION UNAPPROVED.** Revision 5, 2026-10-25 UTC. Revision 1 was `2853e48`, Revision 2 `71b6be8`, Revision 3 `b44dfd9` and Revision 4 `0849f23`. This revision supersedes them and is still a study design only (§0 lists the changes).
+- **Offline preparation only (§8).** A bounded, owner-authorized synthetic workflow diagnostic exists. It is not execution of phase P or of any study phase, and phase P remains incomplete.
 - **No step below has been run.** Nothing was collected, no issuer was adjudicated, no model was called, and no script, schema, canonical record or production change was made.
 - **Any execution needs a separate owner authorization.** That authorization would name the phases it covers, the sources, the reviewers and the budgets (§6).
 - **Nothing here changes methodology.** The governing contract is [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc) and the decision sections it cites. Where this protocol and a decision section differ, the decision section governs, and the difference is a defect to report.
@@ -34,6 +35,16 @@
 | 1 | M1 and M2 depended on each other. Semantic review could come before or after the remaining collection | One linear sequence (P, M1a, M2, M1b, M3a, R1, M3b, M4, R2) with fixed review checkpoints and stated complete inputs. It is used identically in §5.1 and §6.3 |
 | 2 | The metadata rule could demand an unnecessary extension, and one early page did not account for the other overlapping pages | A required page set Q(E), with no disjointness assumed, a deterministic tie-break, and distinct completion and stop outcomes (§6.1) |
 | 3 | Two summary rows in §7.1 contradicted §4.3 and §6.3 | Reconciled |
+
+**Revision 5 (mechanical; owner authorization of 2026-10-25, §8):**
+
+| # | Revision 4 issue | Revision 5 |
+|---|---|---|
+| 1 | The recent block was treated as if it had `filingFrom`/`filingTo` fields | The recent block is an unconditional input with no range. Archive descriptors are handled separately (§6.1) |
+| 2 | Missing or malformed ranges and unusable page names had no deterministic handling | Defined handling and order; an unusable name is reported by position and never invented (§6.1) |
+| 3 | Notion (a) recorded exactly one reason | Every reason and its pages are kept, including retrieved but unparseable metadata. `COMPLETE` requires accounting for every required input (§6.1) |
+| 4 | Notion (b) required every U_s filing's primary document, while M3b collects only candidate filings' documents | Notion (b) now matches the sequence (§6.1). **This correction was found while building the diagnostic and is outside the four listed items. The owner may reverse it**, which would mean collecting every U_s primary document in M3b |
+| 5 | When a limit takes effect, relative to a request in progress, was unstated | Each limit is checked before each request; a request in progress completes and is recorded (§6.3) |
 
 ## 1. Question and non-goals
 
@@ -274,25 +285,37 @@ Selection uses **filing dates only**, consistently for both metadata pages and f
 - filings for which the issuer is a registrant but which are not listed under the census CIK's submissions record. Whether that record lists every such filing is not established.
 
 **Frozen metadata algorithm (M1a and M1b).** It is fixed in phase P, with no discretionary expansion and no fallback.
-**Definitions.** The submissions record's recent block and each page listed in its `filings.files` declare a filing-date range [`filingFrom`, `filingTo`].
+**Definitions (Revision 5).**
+- **The recent block** is the submissions record's `filings.recent` column block. It is an **unconditional** input: always required, and with no `filingFrom`/`filingTo` fields, none of which is needed.
+- **Archive descriptors** are the entries of `filings.files`, each with `name`, `filingCount`, `filingFrom` and `filingTo`. They are handled separately from the recent block.
+- **Usable name:** a non-empty string of letters, digits, `.`, `_` and `-`, ending in `.json`, with no path separator.
+  - A descriptor without a usable name is **unusable**. It is identified only by its position (`files[i]`), never retrieved, and no name is invented for it.
+- **Valid range:** both dates are well-formed calendar dates (`YYYY-MM-DD`) and `filingFrom` ≤ `filingTo`. A missing, malformed or inverted range is **unknown**.
+- **Duplicate names** denote one page, retrieved once. Differing ranges for one name are recorded as `DESCRIPTOR_CONFLICT`, and that page's range is treated as unknown.
 - **No disjointness is assumed.** Ranges may overlap.
-- **Unknown ranges count as overlapping.** A listed page whose range is absent or malformed is treated as overlapping every interval.
-- **Page order key:** descending `filingTo`, then descending `filingFrom`, then ascending page file name (byte order). Pages with equal dates are therefore ordered deterministically.
 
-**Step 1 (M1a).** Retrieve the recent block. Then retrieve, in page order, every listed page whose range overlaps [T − 730 days, T].
+**Order.**
+1. Usable descriptors with valid ranges: descending `filingTo`, then descending `filingFrom`, then ascending name (byte order).
+2. Then usable descriptors with unknown ranges, by ascending name (byte order).
 
-**Step 2 (M1b), after M2 establishes E.** Form the required set Q(E): the recent block and every listed page whose range overlaps [E, T]. Then retrieve, in page order, every page in Q(E) not retrieved in step 1.
-- **The cap:** at most 6 pages may be retrieved in step 2.
-- **No extension needed:** if step 1 already retrieved every page in Q(E), step 2 retrieves nothing.
-- **Duplicates across pages:** a filing listed on several pages is recorded once per page and de-duplicated by accession. Listings that disagree for one accession are `CONFLICT`.
+Unusable descriptors take no place in the retrieval order. They are reported in position order.
 
-**Outcomes of notion (a)** (exactly one is recorded per case):
-- **`COMPLETE`:** every page in Q(E) is retrieved, parsed and hash-recorded, whether in step 1 or step 2. Exhausting the listing counts as success only in this case.
-- **`INCOMPLETE_UNAVAILABLE`:** a page in Q(E) stayed unavailable after its retries.
-- **`INCOMPLETE_CAP`:** pages in Q(E) remain after 6 step-2 retrievals.
-- **`INCOMPLETE_LIMIT`:** a §6.3 limit prevented retrieving a page in Q(E).
+**Step 1 (M1a).** Retrieve the recent block. Then retrieve, in order, every usable descriptor whose range overlaps [T − 730 days, T], and every usable descriptor with an unknown range.
+- The descriptors come from the parsed recent block, so no retrieval needs the document it is meant to obtain.
 
-Each incomplete outcome names the unretrieved pages. The affected rows are `GAP: ENUMERATION_INCOMPLETE`.
+**Step 2 (M1b), after M2 establishes E.** Form the required set Q(E): the recent block; every usable descriptor whose range overlaps [E, T]; every usable descriptor with an unknown range; and every unusable descriptor whose range overlaps [E, T] or is unknown. Then retrieve, in order, every usable page in Q(E) not yet attempted.
+- **The cap:** at most 6 distinct pages may be attempted in step 2.
+- **No extension needed:** if step 1 already attempted every page in Q(E), step 2 retrieves nothing.
+- **Duplicates across pages:** a filing listed on several pages is recorded once per page and de-duplicated by accession. Listings that disagree for one accession are recorded as `CONFLICT` and retained.
+
+**Per-page states:** `PARSED`; `UNAVAILABLE` (after its retries); `UNPARSEABLE` (retrieved and hash-recorded, but not a well-formed column block, so its listings are unknown); `CAP`; `LIMIT`. The recent block has the same states. If the recent block is not `PARSED`, Q(E) cannot be formed.
+
+**Outcome of notion (a).**
+- **`COMPLETE`** only if the recent block and every usable page in Q(E) are `PARSED`, and Q(E) contains no unusable descriptor.
+- **Otherwise `INCOMPLETE`,** with **every** reason kept and the pages it affects: `UNAVAILABLE`, `UNPARSEABLE`, `DESCRIPTOR_UNUSABLE`, `CAP` and `LIMIT`.
+  - Reasons can coexist; for example, an unavailable page, an unparseable page and pages left at the cap.
+  - No reason is chosen over another, and none is discarded.
+  - The affected rows are `GAP: ENUMERATION_INCOMPLETE`.
 
 **What notion (a) covers.** It concerns only the enumerated submissions record of the census CIK. Even `COMPLETE` never establishes K(E, T) coverage or the absence of admissible candidates.
 
@@ -300,8 +323,8 @@ Each incomplete outcome names the unretrieved pages. The affected rows are `GAP:
 
 | Notion | Complete when | Incomplete when | What completeness does **not** establish |
 |---|---|---|---|
-| **(a) Metadata enumeration** | Outcome `COMPLETE`: every page in Q(E) is retrieved, parsed and hash-recorded | `INCOMPLETE_UNAVAILABLE`, `INCOMPLETE_CAP` or `INCOMPLETE_LIMIT` (`GAP: ENUMERATION_INCOMPLETE`) | That the record lists every filing for which the issuer is a registrant, or that K(E, T) is covered |
-| **(b) Retrieval within U_s** | (a) holds, and for every filing in U_s its index, XBRL instance (by the Q2 study's instance-selection rule) and primary inline document are retrieved and hash-recorded | A document is unavailable after its retries (`GAP: DOCUMENT_UNAVAILABLE`), or a limit is reached | That U_s contains all of K(E, T) |
+| **(a) Metadata enumeration** | `COMPLETE`: the recent block and every usable page in Q(E) are parsed and hash-recorded, and Q(E) has no unusable descriptor | `INCOMPLETE`, with every reason kept: `UNAVAILABLE`, `UNPARSEABLE`, `DESCRIPTOR_UNUSABLE`, `CAP`, `LIMIT` (`GAP: ENUMERATION_INCOMPLETE`) | That the record lists every filing for which the issuer is a registrant, or that K(E, T) is covered |
+| **(b) Retrieval within U_s** | (a) holds; for every filing in U_s, its index and XBRL instance (by the Q2 study's instance-selection rule, the instance being named by the index) are retrieved and hash-recorded; and for every U_s filing holding a candidate or a flag, its primary document is too *(Revision 5)* | A document is unavailable after its retries (`GAP: DOCUMENT_UNAVAILABLE`), or a limit is reached | That U_s contains all of K(E, T) |
 | **(c) Coverage of K(E, T)** | **Not established by this study.** No coverage argument is proposed | Always recorded as `GAP: K_COVERAGE_UNESTABLISHED` | — |
 
 **Consequences:**
@@ -329,6 +352,8 @@ These are proposals, fixed only by an authorization. **Retries count against eve
 **Human time:** at most 3 hours per case per reviewer, and at most 24 hours per reviewer, so at most 48 combined reviewer-hours. The preregistration effort in phase P is outside these limits and is reported separately.
 
 ### 6.3 Limits: what stops, what may continue, and processing order
+
+**When a limit applies (Revision 5).** Each limit is checked before each request. A request that has started is completed and recorded, even if its response crosses a byte or elapsed-time limit; the next request then stops. Finishing exactly at a limit is success, because a limit stops work only when a further request is needed.
 
 **The governing rule:** no step ever runs on an incomplete required input. Such a step is `NOT_ASSESSED_PREREQUISITE`, or `GAP` with its reason. Work may continue only within phases the existing authorization already covers.
 
@@ -410,10 +435,12 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 | **A mechanical award flag, or one reviewer's reading** | `EXCLUSION_PROVISIONAL` | Yes, to the next review checkpoint whose inputs it meets. It never stops the case |
 | **An exclusion confirmed through the required review** (§4.2) | `EXCLUSION_ESTABLISHED`. Only previously unassessed work becomes `NOT_ASSESSED_STOPPED`; every previously recorded finding and disagreement stays unchanged | No further work for that case |
 | **Incomplete filing enumeration** | `GAP: ENUMERATION_INCOMPLETE` for K-dependent rows, with the outcome of notion (a) | Only the frozen algorithm may continue, within its cap and the limits. No absence of candidates is inferred |
-| **Initial retrieval sufficient** (step 1 already retrieved every page in Q(E)) | Notion (a) `COMPLETE`; step 2 retrieves nothing | Yes |
+| **Initial retrieval sufficient** (step 1 already attempted every page in Q(E), and all parsed) | Notion (a) `COMPLETE`; step 2 retrieves nothing | Yes |
 | **Overlapping listed pages** | Every overlapping page in Q(E) is required; filings are de-duplicated by accession; disagreeing listings are `CONFLICT` | Yes |
 | **Equal page-order keys** | Ordered by the full key, ending with the page file name (§6.1) | Yes |
-| **A required page left unfinished at the extension cap** | Notion (a) `INCOMPLETE_CAP`, naming the page; `GAP: ENUMERATION_INCOMPLETE` | Other work proceeds. Retrieving that page needs a new authorization |
+| **An archive descriptor with an unknown range, or an unusable name** | Unknown range: required and retrieved, ordered by name. Unusable name: required if its range overlaps or is unknown, reported by position, never retrieved; notion (a) `INCOMPLETE` (`DESCRIPTOR_UNUSABLE`) | Yes |
+| **Several reasons at once** (for example, an unavailable page, an unparseable page and the cap) | Notion (a) `INCOMPLETE`, with every reason and its pages kept | Yes. No reason replaces another |
+| **A required page left unfinished at the extension cap** | Notion (a) `INCOMPLETE` with reason `CAP`, naming the page; `GAP: ENUMERATION_INCOMPLETE` | Other work proceeds. Retrieving that page needs a new authorization |
 | **A filing with an older `reportDate` inside the publication window** (filed in [E, T]) | Included in U_s; its contents decide whether it holds a candidate | Yes. `reportDate` never excludes |
 | **Complete retrieval of U_s, with K(E, T) coverage still unestablished** | (a) and (b) complete; (c) `GAP: K_COVERAGE_UNESTABLISHED`. With no candidate found, also `GAP: NOT_FOUND_IN_SUBSET` | Yes, for other conditions. No exclusion and no "no candidate" finding |
 | **Two reviewers agree on an exclusion, but relevant source evidence conflicts** | `CONFLICT`, listing the agreeing readings and the counterevidence (§4.2, item 7) | Yes. Not established; another established exclusion may still stop the case |
@@ -466,3 +493,37 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 - that the QD-5 prototype implements the design;
 - a QD-6 standard;
 - the correctness of any filing.
+
+## 8. Offline preparation (owner authorization, 2026-10-25 UTC)
+
+**The authorization, as given.** A bounded offline preparation task, starting from reviewed head `0849f235c5bbe192411bed9335673daff2a9a97e`, covering **synthetic workflow testing only**.
+- **It does not authorize:**
+  - the real feasibility study;
+  - completing phase P;
+  - the proposed collection budgets;
+  - the resolution of any methodology question.
+- **It covers:**
+  - correcting the remaining mechanical definitions (Revision 5, §0 and §6.1);
+  - a small standard-library diagnostic, using synthetic metadata, simulated responses, a controllable clock and fixture-supplied review outcomes.
+- **Not authorized:**
+  - collection;
+  - calendar or price-source selection;
+  - issuer adjudication;
+  - model calls;
+  - dependency installation;
+  - production records or canonical-store writes;
+  - parser certification;
+  - schema changes;
+  - authority-document edits.
+
+**This is offline preparation, not execution of phase P or of any study phase.** Phase P remains incomplete while these remain unassigned:
+- the reviewers;
+- the calendar and price sources;
+- the budgets;
+- the accounting interpretation (§3.1);
+- borderline IS-14.
+
+**The diagnostic:** [`diagnostics/comparison_feasibility_pilot/`](../diagnostics/comparison_feasibility_pilot/REPORT.md). It contains `workflow.py`, `fixtures.py`, the recorded `output.txt`, and a report stating what was exercised and what remains untested.
+- **Not implemented:** SN-C, N2, QD-5, valuation and semantic interpretation. E, net-debt, calendar and review outcomes are fixture inputs.
+- **No reviewer is substituted.** Synthetic review readings demonstrate workflow behaviour only. They are not, and do not stand in for, either human reviewer.
+- **No real values.** Fixture shapes follow the structure of the retained SEC submissions records; no value was taken from them, and no issuer measurement or finding was derived.
