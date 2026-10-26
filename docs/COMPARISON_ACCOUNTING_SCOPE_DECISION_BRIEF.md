@@ -1,104 +1,154 @@
 # Comparison Accounting Scope: Decision Brief
 
-**Status: DECISION BRIEF — NO DECISION MADE.** 2026-10-26 UTC, drafted against `master` at `289a3756170a6e458b0b6c9f7fd3f69047420cc1`. Documentation only.
-- **No authority document is edited.** The protocol and every frozen artifact are untouched.
+**Status: DECISION BRIEF — NO DECISION MADE.** Revision 2, 2026-10-26 UTC. Revision 1 was `2681241`. Drafted against `master` at `289a3756170a6e458b0b6c9f7fd3f69047420cc1`.
+- **Documentation only:** no authority document is edited, and the protocol and every frozen artifact are untouched.
 - **Nothing is executed:** no study phase, collection, issuer classification, model call or record.
-- **The recommendation (§3) and the proposed wording (§5) are unapproved.**
+- **Every recommendation is unapproved.**
 - **Gates: all unchanged.**
 
-**The question.** Under the approved comparison contract, does a historical feature listed in [accounting RFC §6.3](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#63-conditional-reconciliation-is-1-to-is-8) exclude an R-6 comparison that performs no conversion of filing cash-flow data? [Feasibility protocol §3.1](COMPARISON_FEASIBILITY_PILOT_PROTOCOL.md#31-is-1-to-is-6-what-the-provisions-establish-and-the-one-remaining-question) left this open (`CRITERION_OPEN`).
+**The question.** Under the approved comparison contract, does a historical feature listed in [accounting RFC §6.3](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#63-conditional-reconciliation-is-1-to-is-8) exclude an R-6 comparison that performs no conversion of filing cash-flow data? [Feasibility protocol §3.1](COMPARISON_FEASIBILITY_PILOT_PROTOCOL.md#31-is-1-to-is-6-what-the-provisions-establish-and-the-one-remaining-question) left this open.
 
-**Sources.** "Acct" is [`METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md`](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md). The approved decisions are [Acct §20](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#20-owner-decision-2026-10-22) (AC-1 to AC-13) and [Acct §21](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#21-owner-decision-on-r-6-2026-10-22) (R-6 Alternative 1), both dated 2026-10-22. They are combined in [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc).
+**Sources.** "Acct" is [`METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md`](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md).
+- **Approved on 2026-10-22:**
+  - [Acct §20.1](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#201-approved-as-bounded-methodology): AC-1 to AC-6 and AC-8 to AC-13;
+  - [Acct §21](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#21-owner-decision-on-r-6-2026-10-22): R-6 Alternative 1.
+- **Undecided:** **AC-7** and R-2 to R-5 ([Acct §20.3](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#203-undecided)).
+- **Combined in:** [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc).
+
+**Revision 2 changes:**
+1. Historical conversion, substitution and assumption support are separated (§1–§2).
+2. B1 is presented as a substantive restriction, with its temporal and relevance questions exposed (§3).
+3. Evidence retention is distinguished from whether an item affects a condition (§3).
+4. The decision table is corrected, and the wording is split into two independently reviewable parts (§4–§5).
+5. AC-7 is listed correctly as undecided.
 
 ## 1. What is already settled
 
-**Approved rules,** quoted from Acct §4 and §5 as approved by AC-1 and AC-2 (Acct §20.1):
-
 | Layer | Approved text | Settled consequence |
 |---|---|---|
-| **The market side** | The reverse DCF uses `F_t = R_0 (1+g)^t · m`, the enterprise terminal, `NET_DEBT` and S (Acct §1.1; C2). Under R-6 it uses the branch's values for the two fixed parameters (Acct §21.1) | The comparison's own evaluation reads R₀ (revenue), `NET_DEBT`, `S_E^v` and the price, and **no cash-flow measure from filings** |
-| **The branch's projected conversion** | C4: "The underwriting branch's M5 is computed from its own projected M1, Acq, `SBC_c`, I_p, I_r and τ, under IS-1 to IS-8 (§6.3)". IS-7 and IS-8 concern the branch's forecasts | **It applies whether or not any historical data is converted.** R-6 requires "one constant FCFF margin m, on approved measure M5". A margin on M5 must be computed under C4, so a directly entered m without its declared components does not meet C4. Its undeclared conditions are `UNKNOWN` (Acct §5.1: "A condition that was not assessed, or has no establishing record, is `UNKNOWN`") |
-| **Conversions of filing data** | C4: the same equation, "with `SBC_x` standing in for `SBC_c` as a labelled proxy, is the only permitted conversion of filing data". §6.3: for the listed features, "the conversion is not defined … and the basis is unresolved" | **Wherever filing data is converted, a listed feature present in that data makes the conversion undefined.** The listed features are NOLs and deferred taxes; interest-limitation rules; multiple tax jurisdictions; IFRS classification; capitalized or PIK interest; leases, factoring and supplier finance; divestitures and other investing flows; and SBC tax deductions measured at vesting or exercise |
-| **Issuer attributes and claims at E** | IS-1: "US GAAP filer". IS-5, second clause: "No debt-like claim exists outside `NET_DEBT`'s debt representation". §7.1: leases, preferred stock, non-controlling interests, pensions, NOL tax assets, equity-method investees and convertibles are "outside the initial scope (IS-5, IS-11)". Also IS-9 to IS-11, IS-12C, IS-13C, IS-14, IS-15, C5 and C6 | **These are unconditional.** They hold whether or not any cash-flow conversion is used. Whether a particular item is debt-like is a classification that needs review; this brief does not decide it |
+| **The market side** | The reverse DCF uses `F_t = R_0 (1+g)^t · m`, the enterprise terminal, `NET_DEBT` and S (Acct §1.1; C2). Under R-6 it uses the branch's values for the two fixed parameters (Acct §21.1) | The comparison's own evaluation reads R₀, `NET_DEBT`, `S_E^v` and the price. It converts no filing cash-flow measure |
+| **The branch's projected M5** | C4: "The underwriting branch's M5 is computed from its own projected M1, Acq, `SBC_c`, I_p, I_r and τ, under IS-1 to IS-8 (§6.3)". R-6 requires "one constant FCFF margin m, on approved measure M5" (Acct §21.1) | **It applies whether or not any historical data is used.** A directly entered m without its declared C4 components does not meet C4. Its undeclared conditions are `UNKNOWN` (Acct §5.1: "A condition that was not assessed, or has no establishing record, is `UNKNOWN`") |
+| **Actual conversion of filing data to M5** | C4: the same equation, "with `SBC_x` standing in for `SBC_c` as a labelled proxy, is the only permitted conversion of filing data". §6.3: for the listed features, "the conversion is not defined for these, and the basis is unresolved" | A conversion of filing data uses C4 only. A listed feature present in the converted data makes that conversion undefined |
+| **Substituting a historical measure for M5** | C4 makes its equation "the only permitted conversion of filing data". C1 requires the same declared cash-flow measure on both sides | Treating a historical measure (for example, OCF − capex, or M1) as if it were M5, without the C4 conversion, is not permitted. It cannot be used to bypass C4 |
+| **Issuer attributes and claims at E** | IS-1: "US GAAP filer". IS-5, second clause: "No debt-like claim exists outside `NET_DEBT`'s debt representation". §7.1: leases, preferred stock, non-controlling interests, pensions, NOL tax assets, equity-method investees and convertibles are "outside the initial scope (IS-5, IS-11)". Also IS-9 to IS-11, IS-12C, IS-13C, IS-14, IS-15, C5 and C6 | **These are unconditional.** Whether a particular item is debt-like is a classification that needs review, and this brief does not decide it. A claim existing at E cannot be removed by a forecast assumption |
 
-**What is not settled.** The approved wording points both ways:
-- **Toward the branch's conversion:** C4 places IS-1 to IS-8 inside it ("under IS-1 to IS-8"), and IS-3 says "positive in every year", which fits forecast years.
+**Where the approved wording points both ways.**
+- **Toward the branch's conversion:** C4 places IS-1 to IS-8 inside it, and IS-3's "positive in every year" fits forecast years.
 - **Toward historical evidence:**
-  - Acct §4 says "no input the engine ingests can establish IS-1 to IS-8 … for any issuer", and that a comparison "needs … authorized data acquisition, for the flow items".
-  - §25.1's prerequisites list "the flow items for IS-1 to IS-8 and IS-16" under **Evidence**.
-  - §6.3 begins "Under IS-1 to IS-6, reported OCF − capex decomposes as …".
+  - Acct §4 says that "no input the engine ingests can establish IS-1 to IS-8 … for any issuer", and that a comparison "needs … authorized data acquisition, for the flow items";
+  - §25.1 lists "the flow items for IS-1 to IS-8 and IS-16" under **Evidence**;
+  - §6.3 begins "Under IS-1 to IS-6, reported OCF − capex decomposes as".
 
-No approved text says whether a historical feature in the §6.3 list, not used in any conversion, fails IS-1 to IS-6.
+## 2. The unresolved boundary
 
-## 2. The precise unresolved boundary
+There are three distinct uses of historical information:
 
-**What "no conversion of filing data" would mean.** No historical cash-flow figure is transformed toward M5 for use in the comparison, whether as an input or as declared support for a branch parameter. The historical cash-flow figures include OCF, capex, Acq, interest, taxes and `SBC_x`.
-- **Not a conversion:** R₀, `NET_DEBT`, `S_E^v` and the price are read under their own rules.
-- **Still a conversion:** historical figures used to **calibrate or support** an assumption. Examples are a historical OCF − capex margin cited as the basis for m, or a historical tax rate cited as the basis for τ. C4 governs these, so a listed feature in those data makes that support undefined.
+| Use | Example | Status |
+|---|---|---|
+| **(i) Converting historical cash-flow data to M5** | A historical FCFF margin computed from OCF, capex, Acq, interest, taxes and `SBC_x` | **Settled:** C4 and §6.3 govern it, and a listed feature in those data makes it undefined |
+| **(ii) Treating a historical measure as M5 without conversion** | A historical OCF − capex margin entered as the branch's m | **Settled:** not permitted (C4, C1) |
+| **(iii) Citing historical information to inform a declared projected component or assumption** | A historical effective tax rate cited as context for the branch's projected τ, with no historical M5 computed | **Unresolved.** The contract does not say whether such support must meet C4's conditions, or whether a listed feature in the cited history affects the projection's admissibility |
 
-**Three things must not bypass C4 or another condition:**
-- **A directly entered margin.** The branch must still declare the projected components C4 uses (M1, Acq, `SBC_c`, I_p, I_r, τ), and IS-1 to IS-8 still apply to them.
-- **An assumed absence of a feature.** If the branch projects "no leases in OCF" or "no deferred taxes" for an issuer whose eligible historical evidence establishes them, that is a projection choice, not a fact. It must be declared, never inferred from silence, and its admissibility is the sub-question in §3, Option B.
-- **The claims side.** A listed feature that is also a claim at E (leases, NOL tax assets, preferred stock, non-controlling interests and the like; Acct §7.1) is governed unconditionally by IS-5's second clause, IS-11, C5 and C6. Resolving the flow question does not resolve these.
+**What the question is.** Whether, where only (iii), or no historical information, is used, a historical §6.3 feature fails IS-1 to IS-6. The branch's projected M5 remains under C4 in every case.
+
+**Any rule restricting (iii) would be a separate methodology choice.** Examples are requiring calibration evidence to satisfy C4's conditions, or excluding certain contextual evidence. This brief labels such a rule as such, and does not assume one.
 
 ## 3. Options and consequences
 
-| | **A. Issuer-wide exclusions** | **B. Conversion-scoped, with unconditional issuer and claim requirements** | **C. Leave unresolved** |
+The decision has two parts that can be reviewed independently:
+- **the core scope choice** (A, B or C below);
+- **if B is chosen,** an optional further policy on projections that assume a feature away (B1 or B2).
+
+### 3.1 The core scope choice
+
+| | **A. Issuer-wide exclusions** | **B. Conversion-scoped** | **C. Leave unresolved** |
 |---|---|---|---|
-| **Rule** | A §6.3 feature established in the issuer's historical filings makes the corresponding IS-1 to IS-6 condition `FAIL`, whether or not any conversion is used | IS-1 to IS-8 govern the conversions actually used: always the branch's projection (C4), and any filing-data conversion, including calibration support. The issuer attributes and claims of §1 apply unconditionally. A historical feature used in no conversion does not by itself fail IS-1 to IS-6 | No rule. The features stay `CRITERION_OPEN` |
-| **Evidence required** | Historical evidence for every listed feature, plus a **lookback period**, which no text defines and so would need deciding | The branch's declared projected components and treatments; historical evidence only for conversions actually used, for claims at E, and for the Option B sub-question | Unchanged; nothing can be classified |
-| **The feasibility study** | §6.3 features become exclusion candidates (with the protocol's §4.2 review) once the lookback is fixed | The features are recorded only where a conversion or claim uses them. The flow conditions remain `ASSUMPTION_ABSENT` while no branch exists | The §3.1 rows stay `CRITERION_OPEN` |
-| **Wording** | **Changes** it. IS-1 to IS-6 would become issuer-wide historical tests, adding a lookback criterion and departing from C4's placement | **Clarifies** C4 and IS-1 to IS-8. It requires amending the descriptive passages that present IS-1 to IS-8 as historical "flow items" (§5) | None |
-| **Risks** | It excludes on features that no comparison input uses; the lookback choice is new methodology | A projection could assume away a real feature; that is what the sub-question addresses | The study and any later implementation stay blocked on this point |
+| **Rule** | A §6.3 feature established in historical filings fails the corresponding IS-1 to IS-6 condition, whether or not any conversion is used | IS-1 to IS-8 govern the branch's projected conversion (C4) and any actual conversion of filing data. Substitution (ii) stays prohibited. Issuer attributes and claims (§1) stay unconditional. A historical feature used in no conversion does not by itself fail IS-1 to IS-6 | No rule |
+| **Evidence it would need** | Historical evidence of each feature over a **period no text defines** (a new criterion) | The branch's declared projected components and treatments; historical evidence for any conversion used and for claims at E | None decided |
+| **Wording** | **Changes** it: IS-1 to IS-6 become historical issuer tests with a new period criterion | **Clarifies** C4's placement. The passages describing IS-1 to IS-8 as historical "flow items" would need amendment (§5) | None |
 
-**The sub-question within Option B: assumed absence of an established feature.**
-- **B1 (conservative):** a branch projection that assumes away a feature established in eligible historical evidence leaves the affected condition `UNKNOWN`, until a later owner decision approves such an assumption.
-- **B2:** it is permitted as a declared, labelled assumption.
+**What none of the options changes:**
+- already-identified evidence and disagreement are retained, whatever the choice;
+- the choice decides only whether an item affects a particular condition;
+- it creates no new collection obligation and no suppression rule.
 
-**Recommendation (unapproved):** Option B with B1.
-- **Why B:** it follows C4's own placement of IS-1 to IS-8. It keeps the claim and issuer requirements unconditional. It does not exclude on data that no input uses.
-- **Why B1:** it prevents a projection from silently assuming away a feature the issuer has.
+**For the feasibility study:**
+- under A, §6.3 features become exclusion candidates, subject to the protocol's §4.2 review, once a period is decided;
+- under B, they are retained as observations, and affect a condition only where §1's settled requirements or the B1/B2 policy make them relevant;
+- under C, the §3.1 rows stay `CRITERION_OPEN`.
 
-No coverage estimate is made.
+**Recommendation (unapproved):** B. It follows C4's placement of IS-1 to IS-8, and keeps the issuer and claim requirements unconditional.
+
+### 3.2 The further policy if B is chosen: B1 or B2
+
+Under B, both options already require the branch to declare its projected treatment of every C4 component. Neither allows silent assumptions. They differ in what a declared projection may assume:
+- **B2:** a declared projection that a historical feature will be absent is admissible, as a labelled assumption.
+- **B1, a proposed substantive restriction rather than a clarification:** where a declared projection assumes away a feature established in eligible historical evidence, the affected condition stays `UNKNOWN` until a further owner decision approves such projections.
+
+**What B1 cannot apply to:** a claim existing at E. It cannot disappear through a forecast assumption; IS-5's second clause, IS-11, C5 and C6 govern it unconditionally.
+
+**B1 would need further decisions that this brief does not make.** It invents no lookback, no evidence standard and no persistence rule. The questions, by case:
+
+| Case | B1's open question |
+|---|---|
+| A feature established in an older period, and evidenced as ended before E | Does an ended feature count as "established"? This needs a temporal boundary |
+| A feature established at E, which the projection assumes will end later | Is a projected change admissible, and with what support? |
+| A feature whose persistence is unknown | Is unknown persistence treated as present, or as undetermined? This needs an evidence standard |
+| A claim existing at E | **Not a B1 question:** the claim requirements govern unconditionally |
+
+**Recommendation (unapproved):** decide B first. Decide B1 or B2 separately, only after the questions above are answered. Until then, a projection that assumes away a historical feature stays an open question for that condition, not a pass.
 
 ## 4. Hypothetical decision table
 
-Each row shows only the condition, or open question, that this issue affects. Resolving it never makes a comparison valid: every other condition, R-1, R-6 and every prerequisite still apply.
+**What the table shows:** hypothetical operational effects on the named requirement only. Research observations are retained regardless, and no row implies that any comparison passes.
 
-| Hypothetical | A | B (with B1) | C |
-|---|---|---|---|
-| **1.** A listed feature (say, deferred taxes) is established historically. No historical conversion is used; the branch declares a tax case satisfying IS-2 and IS-3 | IS-3 `FAIL` | IS-3 is assessed on the branch's declared projection. If that projection assumes deferred taxes away, IS-3 is `UNKNOWN` (B1) | IS-3 `CRITERION_OPEN` |
-| **2.** The same feature is in historical data actually converted, for example a historical margin cited as support for m | IS-3 `FAIL` for that conversion; the support is undefined (§6.3) | Same | Same: settled by C4 and §6.3 |
-| **3.** The branch's projected conversion is incompatible, for example capitalized interest, or lease items in projected OCF | IS-4 or IS-5 (first clause) `FAIL` | Same | Same: settled by C4 |
-| **4.** A debt-like claim outside `NET_DEBT`'s representation is established at E | IS-5 (second clause) `FAIL` | Same | Same: an unconditional claim requirement. Whether the item is debt-like needs review |
-| **5.** Evidence is missing, or conflicts | The affected condition is `UNKNOWN`; a conflict is kept as recorded disagreement, never resolved into `PASS` | `UNKNOWN` only where the evidence is needed: a conversion used, a claim at E, or B1 | `CRITERION_OPEN` |
+| Hypothetical | Affected requirement and effect | Decision it depends on |
+|---|---|---|
+| **1.** A historical effective tax rate is cited as context for the projected τ; no historical M5 is computed | IS-2 and IS-3 are assessed on the branch's declared projection; whether the cited history meets C4 is not determined | **Unresolved:** use (iii) (§2) |
+| **2.** A historical OCF − capex margin is entered as m, substituting for M5 | C4 is not met; IS-1 to IS-8 for the branch's M5 are `UNKNOWN` (undeclared components) | **Settled** (C4, C1) |
+| **3.** Historical data containing a listed feature (say, capitalized interest) is actually converted to M5 | That conversion is undefined; IS-4 `FAIL` for it | **Settled** (C4, §6.3) |
+| **4.** A listed feature was established in an older period and is evidenced as ended before E; no conversion is used | Under A: depends on the undecided period. Under B: no effect on IS-1 to IS-6 from this fact alone | **Core choice;** under B1, also the temporal question |
+| **5.** A feature present at E (say, lease items in OCF); the branch projects its end | IS-5's first clause, for the projection. The lease claim at E remains under IS-5's second clause, C5 and C6 | **Core choice and B1/B2,** with the projected-change question |
+| **6.** Evidence for an unconditional claim requirement (IS-5's second clause) is missing, or conflicts | IS-5's second clause is `UNKNOWN`, with any conflict retained. This is **not** `CRITERION_OPEN`, whatever the scope choice | **Settled** (Acct §5.1); independent of this question |
 
-## 5. The smallest owner decision
+## 5. The smallest owner decisions
 
-**Proposed wording (unapproved), as AC-14 for implied-vs-underwritten comparisons only:**
+Two parts, each separately approvable. Neither is approved.
 
-> **AC-14.** (1) IS-1 to IS-8 govern every conversion to M5 that the comparison or its underwriting branch uses: always the branch's projected conversion under C4, and any conversion of filing data, including historical figures used to calibrate or support a branch assumption. A feature listed in §6.3 that is present in data being converted makes that conversion undefined.
-> (2) Where no filing data is converted, a historical feature listed in §6.3 does not by itself make IS-1 to IS-6 `FAIL`. The branch declares its projected treatment of every component C4 uses. A projection that assumes away a feature established in eligible historical evidence leaves the affected condition `UNKNOWN`, unless a later owner decision approves that assumption.
-> (3) Unchanged and unconditional: IS-1's requirement that the issuer is a US GAAP filer; IS-5's requirement that no debt-like claim exists outside `NET_DEBT`'s debt representation; IS-9 to IS-11, IS-12C, IS-13C, IS-14 and IS-15; and C5 and C6.
+**Part 1 (core scope; proposed AC-14):**
 
-**Passages that would later need amendment.** None is edited here, and each needs its own authorization:
-- **Acct §4:** a dated note at IS-1 to IS-8, and at "What current automated inputs can establish", which ties evidence for IS-1 to IS-8 to data acquisition for "flow items".
-- **Acct §5, C4:** a cross-reference to AC-14.
-- **`ENGINE_SPEC.md` §25.1:** the "Accounting basis" row, and the **Evidence** prerequisite naming "the flow items for IS-1 to IS-8 and IS-16".
-- **Feasibility protocol §3.1:** the `CRITERION_OPEN` treatment of §6.3 features, and the matching §7.1 decision-table row.
-- **`IMPLEMENTATION_PLAN.md` §10.14 and §10.16:** their descriptive "flow conditions IS-1 to IS-8 and IS-16" lists, if clarification is wanted.
+> **AC-14.** For implied-vs-underwritten comparisons:
+> (1) IS-1 to IS-8 govern the underwriting branch's projected conversion to M5 under C4, and every actual conversion of filing data to M5. A feature listed in §6.3 that is present in data being converted makes that conversion undefined. A historical measure may not stand in for M5 without that conversion.
+> (2) A historical feature listed in §6.3, used in no conversion, does not by itself make IS-1 to IS-6 `FAIL`.
+> (3) The branch declares its projected treatment of every component C4 uses.
+> (4) Whether historical information cited only to inform a declared projected component must itself meet C4's conditions is not decided by AC-14.
+> (5) Unchanged and unconditional: IS-1's requirement that the issuer is a US GAAP filer; IS-5's requirement that no debt-like claim exists outside `NET_DEBT`'s debt representation; IS-9 to IS-11, IS-12C, IS-13C, IS-14 and IS-15; and C5 and C6. A claim existing at E is never removed by a forecast assumption.
 
-**Still blocked after this decision.** Every comparison remains blocked by:
+**Part 2 (optional; proposed AC-15, a substantive restriction): choose B1 or B2.**
+- **B1 needs its own definitions first:**
+  - when a historical feature counts as established, including its relation to E;
+  - the evidence standard for persistence;
+  - whether, and how, a projected change of a feature present at E may be supported.
+- **Until Part 2 is decided,** a declared projection that assumes away an established historical feature is an open question for the affected condition.
+
+**Passages a later, separately authorized edit would amend (none is edited here):**
+- **Acct §4:** IS-1 to IS-8, and "What current automated inputs can establish".
+- **Acct §5:** C4, with a cross-reference.
+- **`ENGINE_SPEC.md` §25.1:** the "Accounting basis" row, and the Evidence prerequisite naming "the flow items for IS-1 to IS-8 and IS-16".
+- **Feasibility protocol §3.1,** and its matching §7.1 decision-table row.
+- **`IMPLEMENTATION_PLAN.md` §10.14 and §10.16:** their descriptive "flow conditions" lists, if clarification is wanted.
+
+**Still blocked after Part 1, and Part 2 if decided:**
 - **No underwriting branch:** P2 is gated, so R-1, R-6, IS-7, IS-8 and IS-16 are unmet.
 - **Records not authorized:** the P-8 records for IS-10, IS-11 and IS-12C.
-- **Review needed:** debt-like claim classification under IS-5.
+- **Review needed:** debt-like claim classification.
 - **Open criteria:**
+  - the admissibility of use (iii);
   - QD-6, wherever needed;
-  - what counts as "eligible historical evidence" of a feature for B1, including its period;
   - borderline IS-14.
 - **No price path:** no admissible price source or path.
 - **The study and the build:**
-  - the feasibility protocol's unassigned execution choices: reviewers, sources and budgets;
+  - the feasibility protocol's execution choices: reviewers, sources and budgets;
   - schemas, implementation and activation.
 
-Those remain separate pending tasks. No comparison passes, and every gate stays as it is.
+No comparison passes, and every gate stays as it is.
