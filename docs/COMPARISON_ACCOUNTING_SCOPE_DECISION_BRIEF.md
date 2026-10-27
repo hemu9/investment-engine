@@ -4,6 +4,7 @@
 - **Not approved:** AC-15, B1 and B2.
 - **Undecided:** use (iii).
 - **Authorizes nothing further:** no incorporation into authority documents, and no implementation.
+- **Incorporation status (2026-10-27 UTC, at the owner's request; no new decision):** AC-14 is incorporated into [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc), the accounting RFC (§4 and C4 notes) and feasibility protocol §3.1 ([`IMPLEMENTATION_PLAN.md` §10.17](IMPLEMENTATION_PLAN.md#1017-comparison-accounting-scope-ac-14-owner-approval-2026-10-26-bounded-incorporated-2026-10-27-utc)). The approved wording and the decision record below are unchanged. §6's statement that incorporation is unauthorized describes its own date.
 
 **Status at proposal (Revision 2, preserved as history):** DECISION BRIEF — NO DECISION MADE. Revision 2, 2026-10-26 UTC. Revision 1 was `2681241`. Drafted against `master` at `289a3756170a6e458b0b6c9f7fd3f69047420cc1`.
 - **Documentation only:** no authority document is edited, and the protocol and every frozen artifact are untouched.

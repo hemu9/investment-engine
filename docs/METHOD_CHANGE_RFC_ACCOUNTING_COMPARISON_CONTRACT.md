@@ -167,6 +167,12 @@ Each output is in scope only if every condition that governs it holds (§5.1). E
 
   Payment timing and operating inclusion are stated separately (§6.4). A missing closing year or payment schedule fails IS-7.
 - **IS-8.** Forecast `SBC_x = SBC_c` in every year, and its tax deduction is τ·SBC_c in the same year (consistent with IS-3). `SBC_c` covers future grants only.
+  - *(Comparison-only clarification, AC-14, approved 2026-10-26 UTC and incorporated 2026-10-27; [accounting-scope brief §5–§6](COMPARISON_ACCOUNTING_SCOPE_DECISION_BRIEF.md#6-owner-decision-2026-10-26-utc-bounded).)* For comparison outcomes only:
+    - IS-1 to IS-8 govern the branch's projected conversion to M5 under C4, and every actual conversion of filing data to M5.
+    - A historical §6.3 feature used in no conversion does not by itself make IS-1 to IS-6 `FAIL`. Nor does it establish `PASS`.
+    - IS-1's "US GAAP filer" and IS-5's second clause remain unconditional, and no forecast removes a claim existing at E.
+    - AC-15 (B1/B2) and contextual historical evidence remain undecided.
+    - The wording above, and P2's per-share return and standalone valuation, are unchanged.
 - **IS-9.** `NET_DEBT` is SOLVED under the N2 contract at the snapshot date, and the stored evidence identifies the cash member as `CASH_AND_EQUIVALENTS`. Debt is at carrying value, labelled as such.
 - **IS-10.** Cash eligibility (§7.2) is established by an authorized, source-grounded record, and I_r on bridge cash is excluded from FCFF.
 - **IS-11.** An authorized, source-grounded record establishes that no share-based awards and no other potentially dilutive instruments (options, warrants, convertibles, contingently issuable shares) are outstanding at the snapshot date (§8).
@@ -211,6 +217,8 @@ Each output is in scope only if every condition that governs it holds (§5.1). E
 
 Neither is authorized by this document.
 
+*(Comparison-only clarification, AC-14, approved 2026-10-26 UTC and incorporated 2026-10-27; [accounting-scope brief §5–§6](COMPARISON_ACCOUNTING_SCOPE_DECISION_BRIEF.md#6-owner-decision-2026-10-26-utc-bounded).)* For comparisons, the flow-item evidence above is needed only for the conversions actually used. The branch's projected components are declarations, not acquired data. Issuer attributes and claims at E still need authorized records.
+
 ## 5. Proposed contract
 
 - **C1. Declared basis.** Both sides of a comparison declare the same:
@@ -229,6 +237,7 @@ Neither is authorized by this document.
   - **Denominator:** existing claims only (§8, §10). No future-grant dilution.
 - **C3. Underwriting.** P2's cash identity is unchanged (§6, M2), with no cash issuance (IS-17). SBC follows §9, and the terminal value follows T1 (§9.6).
 - **C4. Conversion.** The underwriting branch's M5 is computed from its own projected M1, Acq, `SBC_c`, I_p, I_r and τ, under IS-1 to IS-8 (§6.3). The same equation, with `SBC_x` standing in for `SBC_c` as a labelled proxy, is the only permitted conversion of filing data.
+  - *(Comparison-only clarification, AC-14, approved 2026-10-26 UTC and incorporated 2026-10-27; [accounting-scope brief §5–§6](COMPARISON_ACCOUNTING_SCOPE_DECISION_BRIEF.md#6-owner-decision-2026-10-26-utc-bounded).)* C4 governs the branch's projected M5 even when no filing data is converted, and a historical measure may not stand in for M5.
 - **C5. Claims rule.** No economic entitlement or obligation is counted twice, and none is omitted without being recorded as unresolved. A balance and the flows it generates are treated together (§7.1).
 - **C6. Bridge.** Equity value = EV − `NET_DEBT` ± separately evidenced adjustment lines. An adjustment line never edits `NET_DEBT`.
 - **C7. Point in time.** IS-15.
