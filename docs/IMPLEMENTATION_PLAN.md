@@ -1169,6 +1169,54 @@ Where these are needed, the condition stays unresolved and is never treated as s
 - **Diagnostics:** embedded scripts and outputs are byte-identical to `1ab8d5d`.
 - **Not run:** diagnostics and production tests.
 
+### 10.18 Comparison forecast assumptions: CP-1, AC-15 B3 with S-1a, U-1, U-2 X1 (owner approval 2026-10-28, bounded; incorporated 2026-10-28 UTC)
+
+**The source of authority** is [`COMPARISON_FORECAST_ASSUMPTIONS_DECISION_BRIEF.md` §8](COMPARISON_FORECAST_ASSUMPTIONS_DECISION_BRIEF.md#8-owner-decision-2026-10-28-utc-bounded), approved for implied-vs-underwritten comparisons only.
+- **Merge:** PR #55 head `5c6d73f3e5e395fe4fdd715593b5c095b0dfaba6`, merged as `096fc5295d939db50bf11f182e7eb8622337a72c` at 2026-10-28T01:23:31Z. Its parents are `cc1faaa` and `5c6d73f`, and its tree is `3a2a1da9c15a9bcfa5b1a00bb373f5b6e9f0302b`, verified equal to the prospective tree.
+- **Incorporation:** the owner's request authorizes the documentation edits below and adds no methodology. This entry records authorization; it grants none.
+
+**Approved:**
+- **CP-1:** separate consistency and permission findings, every reason retained, and an established `FAIL` preserved.
+- **B3 with S-1a:** item-specific absence at E, shown by its meaning, scope and date, eligible sources public by T, and no unresolved contrary evidence.
+- **U-1:** H, P and S are distinct; substitution is judged by recorded provenance.
+- **X1:** history may inform a C4 component as context, with safeguards for attributed source claims.
+
+**Limits:**
+- S-1a is not a general QD-6 standard, and proves neither completeness nor future absence.
+- X1 validates no measurement or conversion, permits no substitution, and does not override AC-15.
+- U-1 detects no intent, and does not resolve missing provenance.
+- C4, every forecast-year check, R-6 and the unconditional claim requirements still apply.
+- No real issuer, forecast or comparison is validated.
+
+**Outside the decision:**
+- S-2;
+- direct adoption of a valid historical M5 as the margin;
+- context for g, g_T or r;
+- B1, B2, X2 and X3, which are not selected; M-1 and K1, which are not adopted; and K2, which is unapproved.
+
+| Amendment | Where | Authority |
+|---|---|---|
+| Authority entry; the accounting-basis row (CP-1, B3 with S-1a, U-1, X1); the Evidence prerequisite; the "not part of this contract" list | `ENGINE_SPEC.md` §25.1 | Brief §8 |
+| Dated notes at IS-8 (covering IS-1 to IS-8), at "What current automated inputs can establish", at C4, and before O-2 | Accounting RFC §4, §5, §5.1 | Brief §8 |
+| Status header; condition-map row; §3.1 decision block (including the category scope and the missing-provenance note); §4.2 item 6; decision-table row; §7.3; the phase P list | Feasibility protocol | Brief §8 |
+| Later-decision pointer | Accounting-scope brief | — |
+| Incorporation pointer | Forecast-assumptions brief | — |
+
+**Unchanged:**
+- standalone valuation and P2's per-share return;
+- AC-14 and its decision record;
+- the protocol's stopping rules, observation categories, execution status and frozen diagnostic;
+- borderline IS-14, QD-6, QD-7, the five unresolved points of §10.15, and Q2;
+- every gate.
+
+**Not authorized:** collection, model calls, issuer classification, research records, branch construction, schemas, implementation, study execution or activation.
+
+**Checks:**
+- **Scope:** six documentation files.
+- **Links and anchors:** checked.
+- **Diagnostics:** `diagnostics/` and every embedded script and output are unchanged.
+- **Not run:** diagnostics and production tests.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
