@@ -1237,7 +1237,7 @@ Where these are needed, the condition stays unresolved and is never treated as s
 
 **Limits:**
 - Consolidated scope does not decide subsidiary or segment effects.
-- "Financial" is not declared exhaustive.
+- Banks, insurers and brokers are not declared to exhaust "financial".
 - No taxonomy, absence standard, threshold, predominance rule or tracing test is adopted.
 - No new classification route; no issuer certified.
 

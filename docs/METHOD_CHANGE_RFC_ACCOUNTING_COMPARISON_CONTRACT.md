@@ -192,7 +192,7 @@ Each output is in scope only if every condition that governs it holds (§5.1). E
     - IS-14 is assessed on the priced issuer's consolidated group, as presented in eligible filings, as the state at E, from evidence public by T;
     - every applicable reason and relevant disagreement is retained;
     - an unestablished classification is `UNKNOWN` under §5.1;
-    - an unresolved mixed-group criterion keeps IS-14 `UNKNOWN`, but never overrides an independently established exclusion.
+    - where an unresolved mixed-group or borderline criterion is needed to determine IS-14, the condition stays `UNKNOWN` with that reason; this never overrides an independently established exclusion.
 
     The sentence above and its original scope, standalone valuation and P2's per-share return are unchanged. No classification standard is adopted.
 - **IS-15.** Every input on both sides is read under `RESEARCH_AS_OF(T)`. Every manual record cites sources publicly available by T, with conservative availability bounds.
