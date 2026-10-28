@@ -237,7 +237,7 @@ Neither is authorized by this document.
   - **Denominator:** existing claims only (§8, §10). No future-grant dilution.
 - **C3. Underwriting.** P2's cash identity is unchanged (§6, M2), with no cash issuance (IS-17). SBC follows §9, and the terminal value follows T1 (§9.6).
 - **C4. Conversion.** The underwriting branch's M5 is computed from its own projected M1, Acq, `SBC_c`, I_p, I_r and τ, under IS-1 to IS-8 (§6.3). The same equation, with `SBC_x` standing in for `SBC_c` as a labelled proxy, is the only permitted conversion of filing data.
-  - *(Comparison-only clarification, AC-14, approved 2026-10-26 UTC and incorporated 2026-10-27; [accounting-scope brief §5–§6](COMPARISON_ACCOUNTING_SCOPE_DECISION_BRIEF.md#6-owner-decision-2026-10-26-utc-bounded).)* C4 governs the branch's projected M5 even when no filing data is converted, and a historical measure may not stand in for M5.
+  - *(Comparison-only clarification, AC-14, approved 2026-10-26 UTC and incorporated 2026-10-27; [accounting-scope brief §5–§6](COMPARISON_ACCOUNTING_SCOPE_DECISION_BRIEF.md#6-owner-decision-2026-10-26-utc-bounded).)* C4 governs the branch's projected M5 even when no filing data is converted, and a historical measure may not stand in for M5 without the C4 conversion.
 - **C5. Claims rule.** No economic entitlement or obligation is counted twice, and none is omitted without being recorded as unresolved. A balance and the flows it generates are treated together (§7.1).
 - **C6. Bridge.** Equity value = EV − `NET_DEBT` ± separately evidenced adjustment lines. An adjustment line never edits `NET_DEBT`.
 - **C7. Point in time.** IS-15.

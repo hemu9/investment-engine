@@ -501,7 +501,7 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 | **A candidate's inline document with a script** | `RULE_BLOCKED` for IS-13Cd on that candidate | Other conditions proceed. No script removal and no A-SCRIPT |
 | **Budget exhaustion** | `GAP: BUDGET_EXHAUSTED` for the affected work, which is unfinished | Resuming the affected work needs a new authorization. Independent work the existing authorization covers continues under §6.3. Never an exclusion |
 | **One source's budget is exhausted, while separately authorized independent work remains** | The affected rows are `GAP: BUDGET_EXHAUSTED` | Yes. Independent work continues (§6.3), for example the calendar check after SEC is exhausted. Work needing the exhausted source waits |
-| **A historical feature in accounting §6.3's list** | Retained as an observation (AC-14).<br>• Used in no conversion: no `FAIL` by itself, and no `PASS`.<br>• Its effect on a condition is `CRITERION_OPEN` only where AC-15 or use (iii) is needed.<br>• In data actually converted: that conversion is undefined | Yes |
+| **A historical feature in accounting §6.3's list** | Retained as an observation (AC-14).<br>• Used in no conversion: no `FAIL` by itself, and no `PASS`.<br>• Its effect on a condition is `CRITERION_OPEN` only where AC-15 or use (iii) is needed.<br>• In data actually converted: that conversion is undefined | Subject to §§4.2–4.3: the feature alone does not stop the case. If an exclusion is established, stop that case; otherwise continue only within authorized phases and with complete required inputs. |
 | **A borderline IS-14 classification** | `CRITERION_OPEN` | Yes |
 
 ### 7.2 Deliverables

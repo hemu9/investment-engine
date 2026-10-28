@@ -1131,7 +1131,7 @@ No diagnostic `VERIFIED` result, under any revision, is an operational `PASS`.
 
 **Approved (AC-14):**
 - IS-1 to IS-8 govern the branch's projected conversion to M5 under C4, and every actual conversion of filing data to M5.
-- A §6.3 feature in converted data makes that conversion undefined, and a historical measure may not stand in for M5.
+- A §6.3 feature in converted data makes that conversion undefined, and a historical measure may not stand in for M5 without the C4 conversion.
 - A historical §6.3 feature used in no conversion does not by itself establish `FAIL`. It does not establish `PASS`.
 - The branch declares its projected treatment of every C4 component.
 - The issuer and claim requirements stay unconditional, and no forecast removes a claim existing at E.
