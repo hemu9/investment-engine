@@ -1,6 +1,6 @@
 # Comparison Forecast Assumptions: Decision Brief (AC-15 and Contextual Historical Evidence)
 
-**Status: PROPOSED — UNAPPROVED.** Revision 2, 2026-10-28 UTC. Revision 1 was `725d7c3`. Drafted against `master` at `cc1faaaf584370b41a993b451c9005c0b7bfe355`.
+**Status: PROPOSED — UNAPPROVED.** Revision 3, 2026-10-28 UTC. Revision 1 was `725d7c3` and Revision 2 `f647fae`. Drafted against `master` at `cc1faaaf584370b41a993b451c9005c0b7bfe355`.
 - **Documentation only, drafting only:** no policy is approved.
 - **Not done:** no authority document is edited, and there is no collection, issuer classification, model call, record, schema, implementation or study execution.
 - **Gates: all unchanged.**
@@ -20,6 +20,11 @@ The two are selected separately, and neither overrides the other (§4).
 - Rows 7 and 9 of the table are corrected (§5).
 - A bounded S-1 option is proposed (§2.2).
 - B1's effect is restated (§2.1).
+
+**Revision 3 changes:**
+- S-1a now requires evidence of the feature's absence, with its meaning, scope and date supported; a reported zero is not enough (§2.2).
+- An unresolved permission question never overwrites an independently established `FAIL` (CP-1, K1, §4, §5).
+- Source claims are separated from established historical measurements (§3.2, U-e; X1).
 
 ## 1. Authority map and common provisions
 
@@ -46,6 +51,10 @@ The two are selected separately, and neither overrides the other (§4).
 - **Evidence is kept.** Identified evidence and disagreement are retained, and silence is not evidence of absence.
 - **Times stay distinct:** the economic date, E, the forecast periods and publication by T.
 - **No hidden standards:** no threshold, lookback or standard is set implicitly.
+- **Established failures stand.** Accounting-consistency findings and permission findings are recorded separately, with every applicable reason.
+  - Where a condition has an independently established failure (for example, a projected incompatible feature in year 4), it is `FAIL`.
+  - An unresolved permission question on the same condition is kept as an additional reason, and never turns that `FAIL` into `UNKNOWN`.
+  - No new status is introduced, and the approved outcomes are unchanged: O-2 already names every unmet condition with its reasons.
 
 ## 2. AC-15: assuming a historical feature will be absent
 
@@ -58,7 +67,7 @@ The two are selected separately, and neither overrides the other (§4).
 
 | | **B1: restriction** | **B2: labelled permission** | **B3: distinguish by case (new)** |
 |---|---|---|---|
-| **Rule** | A declared projection assuming absent a feature "established in eligible historical evidence" leaves the affected condition `UNKNOWN`, until a further owner decision | Such a projection is admissible as a labelled assumption, and the condition is assessed on the projection | **Case (a)**, a feature shown absent at E under S-1: projecting its absence is admissible as labelled. **Case (b)**, a feature present at E: `UNKNOWN`, unless an approved S-2 is met. **Unknown persistence or conflicting evidence:** `UNKNOWN`, with the evidence retained |
+| **Rule** | A declared projection assuming absent a feature "established in eligible historical evidence" leaves the affected condition `UNKNOWN`, until a further owner decision | Such a projection is admissible as a labelled assumption, and the condition is assessed on the projection | **Case (a)**, a feature shown absent at E under S-1: projecting its absence is admissible as labelled. **Case (b)**, a feature present at E: `UNKNOWN`, unless an approved S-2 is met. **Unknown persistence or conflicting evidence:** `UNKNOWN`, with the evidence retained. In every case, an independently established `FAIL` stands (CP-1) |
 | **Actual effect** | **It depends on the undefined word "established."** If "established" covers any past observation, B1 also blocks features that have ended. If it covers only features evidenced at E, B1 matches B3 for case (b), but how it treats unknown persistence is undefined | Admits every declared case, including a feature present at E; only the label discloses it | Admits only what S-1 evidence supports |
 | **Depends on** | A definition of "established" | Nothing further | S-1; S-2 optional |
 
@@ -68,9 +77,17 @@ The two are selected separately, and neither overrides the other (§4).
 
 **What the evidence must establish.** A projection may treat a feature as case (a) only if eligible evidence establishes **all** of the following:
 1. **The specific item:** the particular item of a §6.3 feature type. For example, a named financing arrangement, a specific tax carryforward or a specific jurisdiction. Evidence about one item says nothing about other items of the same type.
-2. **That it was absent at E:** the feature had ceased, and was absent at E. This means a state shown as of E, such as an E-dated balance of zero or a disclosed termination that covers E. Evidence that a feature ended at some earlier date, without covering E, establishes only that earlier end. The state at E is then unknown, which is the unknown-persistence case.
+2. **That it was absent at E:** the feature itself had ceased, and was absent at E.
+   - **What the evidence must support:** the meaning (what ceased), the scope (which item) and the date (a state covering E). Examples are a disclosed termination of the item effective at or before E, or a statement that the item no longer exists as of E.
+   - **A reported amount of zero is not enough by itself.** A zero can reflect rounding, netting, or an arrangement that remains in force with nothing outstanding.
+   - **No tolerance applies,** and absence is never inferred from silence.
+   - **Evidence that does not cover E** establishes only an earlier end. The state at E is then unknown, which is the unknown-persistence case.
 3. **Eligible sources:** the evidence comes from sources admissible under the existing source boundaries, read under `RESEARCH_AS_OF(T)`, with a publication bound ≤ T. Publication after E is eligible if it is by T.
 4. **No unresolved contrary evidence:** no already-identified eligible evidence for the same item and date contradicts the cessation. If any does, the case is `CONFLICT`, with all of it retained, and is not established.
+
+**A hypothetical contrast.** Neither case classifies a real arrangement or claim.
+- **Not met:** an E-dated source reports zero drawn under a financing arrangement, and states that the arrangement remains in force. S-1a is not met, because absence of the arrangement is not established. Whether an in-force arrangement with nothing outstanding is itself the §6.3 feature is not decided here; either way, under B3 the condition is `UNKNOWN`.
+- **Met:** eligible evidence, public by T, states that the item was terminated with effect before E, and covers E. No contrary evidence has been identified. S-1a is met, and the absence projected for every forecast year remains a labelled assumption.
 
 **What S-1a does not establish:**
 - **The future.** It shows only the state at E. The projection that the feature stays absent through every forecast year remains a labelled assumption under B3, never a fact. If the projection reintroduces the feature, the per-year checks apply (CP-1).
@@ -106,7 +123,9 @@ The two are selected separately, and neither overrides the other (§4).
 | U-b | m set directly to a historical OCF − capex margin | **Substitution.** C4 is not met | Provenance |
 | U-c | Projected capex set by a formula from a historical ratio; other components declared; P performed | **Not a historical conversion.** S, then P. The support is a U-2 question | Provenance of the formula's inputs |
 | U-d | A historical OCF − capex target margin, with components back-solved to reproduce it; P performed | **Substitution in substance.** Performing P does not cure it, because the governing input is a non-C4 historical measure | Provenance showing the target, and a judgment that the components were chosen to reproduce it |
-| U-e | The record asserts "historical FCFF margin 12%" without performing H | P does not validate the 12% figure. **Used to set m: substitution. Cited only as context for a component: U-2** | Provenance showing whether H was performed |
+| U-e1 | A source asserts "historical FCFF margin 12%"; the record retains the claim, attributed, with its basis unresolved | **Retention only.** It is not an established historical M5: neither P nor permission to cite context validates it | Attribution: source, date and publication bound |
+| U-e2 | The underlying reported measure (say, the source's OCF − capex) is used on its actual basis, labelled as such | Informing a component: a U-2 question. **Setting m or M5: substitution** (U-1) | Provenance of its basis |
+| U-e3 | The asserted 12% is relied on as an established historical M5 | **Not permitted without performing H** with its conditions (AC-14). Using it to set m without H is substitution | Evidence that H was performed |
 
 **Limits of U-1:**
 - **It depends on recorded provenance,** and in U-d on a reviewer's judgment.
@@ -128,6 +147,12 @@ Extending U-2 to cover them would be a separate choice.
 ### 3.4 U-2: admissibility of S-type support (choose one)
 
 - **X1:** permitted as labelled context. It establishes no condition. A relevant §6.3 feature in the cited data is disclosed, and the projection is checked as declared.
+  - **Attributed source claims under X1:** X1 proposes that an attributed source claim whose basis is unresolved (U-e1) may inform judgment about a C4 component. Four conditions apply:
+    - it is disclosed as a source claim with its basis unresolved;
+    - it is attributed with its source, economic date and publication bound;
+    - the record states that its measurement and any conversion are **not** established;
+    - it is never used to set m or M5 (U-1), and never recorded as an established historical M5.
+  - **Neither a ban nor a promotion:** X1 does not ban source claims, and it does not promote them into facts.
 - **X2:** history may support a component only if the cited data meet the IS conditions relevant to that component.
   - X2 needs a **component-to-condition mapping (M-1)**, which is not defined here. An example question is whether capex calibration depends on IS-4.
   - Until M-1 is decided, X2's effect on any component is unresolved.
@@ -135,7 +160,8 @@ Extending U-2 to cover them would be a separate choice.
 
 **When an existing branch relies on support inadmissible under X2 or X3, the proposed consequence is K1:**
 - **Accounting consistency** of the declared projection is still assessed and recorded.
-- **Permission** to rely on that support is not established, so each condition depending on the supported component is `UNKNOWN`, with the reason "support inadmissible".
+- **Permission** to rely on that support is not established. Each condition depending on the supported component is therefore `UNKNOWN`, with the reason "support inadmissible".
+  - **Unless already established as a failure:** where the condition already has an independently established `FAIL`, it stays `FAIL`, and "support inadmissible" is kept as an additional reason (CP-1).
 - **The provenance is retained.** The value is **not** relabelled as an unsupported assumption, and the branch is **not** rewritten to obtain permission.
 
 Any policy allowing such a component to stand as an unsupported labelled assumption would be a separate, explicit choice (K2). It is not proposed.
@@ -150,6 +176,10 @@ Any policy allowing such a component to stand as an unsupported labelled assumpt
 They are selected separately, and each limits only its own question. Neither makes the other's decision.
 - **A permitted context does not make a projected absence admissible.** Under X1, a historical tax rate may inform τ. If the projection also assumes deferred taxes, present at E, to be absent, B3 still leaves IS-3 `UNKNOWN` (case (b)). Both the context and the uncertainty are recorded.
 - **An admissible absence does not make inadmissible support admissible.** Under B2, a projected absence may be admitted. If that projection's τ rests on support inadmissible under X3, K1 still applies to the conditions depending on τ.
+- **A permission question never overwrites an established failure.** Suppose the projection reintroduces an incompatible feature in year 4, and the component's support is also inadmissible, or its permission unresolved.
+  - The condition is `FAIL` for year 4.
+  - The permission reason is retained alongside, as an additional reason.
+  - Both findings are recorded (CP-1; table row 11).
 
 ## 5. Hypothetical decision table
 
@@ -157,7 +187,8 @@ Each row shows the effect on the affected requirement only. Every other conditio
 
 | # | Hypothetical | Affected requirement | Effect | Depends on |
 |---|---|---|---|---|
-| 1 | An item evidenced absent at E (an E-dated zero balance, published after E and public by T); the projection declares it absent in every year | The condition the item affects | B1: depends on "established". B2: admissible as labelled. B3: admissible as labelled under S-1a; `UNKNOWN` if S-1 is left open | AC-15; S-1 |
+| 1 | Eligible evidence (published after E, public by T) establishes the item's termination effective before E, covering E, with no contrary evidence; the projection declares it absent in every year | The condition the item affects | B1: depends on "established". B2: admissible as labelled. B3: admissible as labelled under S-1a; `UNKNOWN` if S-1 is left open | AC-15; S-1 |
+| 1b | An E-dated source reports zero drawn, and states that the arrangement remains in force; the projection declares the item absent | Same | B3: S-1a is not met, so `UNKNOWN`. B2: admissible as labelled | AC-15; S-1 |
 | 2 | An item evidenced as ended two years before E, with no evidence covering E | Same | B3 with S-1a: unknown persistence, so `UNKNOWN`. B2: admissible as labelled | AC-15; S-1 |
 | 3 | Deferred taxes present at E; the projection keeps them in years 1–2 and ends them in year 3 | IS-3 (years 1–2); R-6 | IS-3 `FAIL` for years 1–2 under every option. A changing m is `NOT_COMPARABLE` under R-6 | Settled |
 | 4 | Deferred taxes present at E; the projection assumes them absent in every year | IS-3 | B1 or B3: `UNKNOWN` (S-2 deferred). B2: admissible as labelled | AC-15 |
@@ -168,6 +199,7 @@ Each row shows the effect on the affected requirement only. Every other conditio
 | 8 | A lease liability or NOL tax asset exists at E; the projection assumes it away | IS-5's second clause; §7.1; C5 and C6 | Claims rules govern; the assumption cannot remove the claim | Settled |
 | 9 | A historical capex-to-revenue ratio from data that include capitalized interest informs projected capex | IS-4, on the projection; the support | X1: admissible, with disclosure. X2: inadmissible only if M-1 assigns IS-4 to capex support; otherwise admissible. X3: inadmissible (capex is a cash-flow figure), so K1 applies. Projected capex is checked as declared in every option | U-2; M-1 |
 | 10 | Context permitted under X1 for τ, while the projection assumes present-at-E deferred taxes absent | IS-3 | B3: `UNKNOWN`; the context is retained | AC-15 and U-2 separately (§4) |
+| 11 | The projection reintroduces an incompatible feature in year 4, and that component's support is inadmissible under X3 (or its permission is unresolved) | The affected condition | `FAIL` (year 4). "Support inadmissible" or the unresolved permission is retained as an additional reason, never replacing `FAIL` | Settled (CP-1); U-2 |
 
 The U-1 paired cases are in §3.2.
 
@@ -179,10 +211,10 @@ Each item can be approved independently. None is approved.
 - **AC-15, choose one:**
   - **B1:** "A declared projection that assumes absent a feature established in eligible historical evidence leaves the affected condition `UNKNOWN` until a further owner decision approves such projections." **Approvable only with a definition of "established."**
   - **B2:** "A declared projection may assume a historical feature absent as a labelled assumption; the affected condition is assessed on the projection."
-  - **B3 (recommended):** "A declared projection may assume an item absent, as a labelled assumption, only where evidence meeting S-1 shows it absent at E. Where the item is present at E, the affected condition is `UNKNOWN` unless an approved S-2 is met. Where its state at E is unknown, or the evidence conflicts, the condition is `UNKNOWN`, with the evidence retained."
-- **S-1, choose S-1a (§2.2, items 1 to 4, with its stated limits) or leave it open,** in which case every case (a) is `UNKNOWN`.
+  - **B3 (recommended):** "A declared projection may assume an item absent, as a labelled assumption, only where evidence meeting S-1 shows it absent at E. Where the item is present at E, the affected condition is `UNKNOWN` unless an approved S-2 is met. Where its state at E is unknown, or the evidence conflicts, the condition is `UNKNOWN`, with the evidence retained. An independently established `FAIL` is never replaced."
+- **S-1, choose S-1a (§2.2, items 1 to 4, with its stated limits; a reported zero alone never suffices) or leave it open,** in which case every case (a) is `UNKNOWN`.
 - **U-1:** §3.2, as quoted.
-- **U-2, choose X1 (recommended), X2 (with M-1) or X3;** and **K1** as the consequence under X2 or X3.
+- **U-2, choose X1 (recommended; including its source-claim conditions), X2 (with M-1) or X3;** and **K1**, including its rule that an established `FAIL` is retained, as the consequence under X2 or X3.
 
 ## 7. The smallest decisions, and the recommendation
 
