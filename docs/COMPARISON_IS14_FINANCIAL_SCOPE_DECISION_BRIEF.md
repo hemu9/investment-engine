@@ -1,124 +1,133 @@
 # Comparison Financial Scope (IS-14): Decision Brief
 
-**Status: PROPOSED — UNAPPROVED.** 2026-10-28 UTC, drafted against `master` at `074536a6e67f39019b01ea317bb42e0bbac96621`. Documentation only.
-- **No real issuer is classified,** and every case below is invented.
-- **Not done:** no authority document, protocol or plan is edited, and there is no collection, model call, record, schema, diagnostic, implementation or execution.
-- **Unchanged:** AC-14, CP-1, B3 with S-1a, U-1, X1, the claims rules and every other approved decision. **Gates: all unchanged.**
+**Status: PROPOSED — UNAPPROVED.** Revision 2, 2026-10-28 UTC. Revision 1 was `27b6461`. Drafted against `master` at `074536a6e67f39019b01ea317bb42e0bbac96621`. Documentation only.
+- **No real issuer is classified,** and every case is invented.
+- **Not done:** no authority document, protocol or plan is edited, and there is no external research, collection, model call, record, schema, diagnostic, implementation or execution.
+- **Unchanged:** AC-14, CP-1, B3 with S-1a, U-1, X1, the claims rules and every other approval. **Gates: all unchanged.**
 
 **The question.** What does IS-14 require when the issuer is not plainly a bank, insurer or broker, but has financing, insurance or other potentially financial operations?
 
 "Acct" is [`METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md`](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md).
 
+**Revision 2 changes:**
+- The unit, the date and the recording of results are separated from any classification standard (§3).
+- The implicit "own description establishes it" rule becomes an explicit option, with its limits.
+- Options O2 and O3 supplement the existing exclusion.
+- The table is corrected, and every applicable reason is retained.
+
 ## 1. The existing boundary
 
 | Provision | Text | Status |
 |---|---|---|
-| **IS-14** ([Acct §4](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#4-initial-scope-conditions)) | "The issuer is non-financial. For banks, insurers and brokers, debt and cash are operating items." | Approved (AC-2, Acct §20.1) |
-| **Governs the comparison** ([`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc), "Scope conditions") | "IS-1 to IS-11, IS-12C, IS-13C and IS-14 to IS-16 govern the comparison … Each is `PASS`, `FAIL` or `UNKNOWN`, and only `PASS` satisfies it" | Approved |
+| **IS-14** ([Acct §4](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#4-initial-scope-conditions)) | "The issuer is non-financial. For banks, insurers and brokers, debt and cash are operating items." | Approved (Acct §20.1) |
+| **Governs the comparison** ([`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc)) | "IS-1 to IS-11, IS-12C, IS-13C and IS-14 to IS-16 govern the comparison … Each is `PASS`, `FAIL` or `UNKNOWN`, and only `PASS` satisfies it" | Approved |
 | **Status rule** ([Acct §5.1](METHOD_CHANGE_RFC_ACCOUNTING_COMPARISON_CONTRACT.md#51-outcomes)) | "A condition that was not assessed, or has no establishing record, is `UNKNOWN`" | Approved |
-| **Feasibility protocol** ([§3](COMPARISON_FEASIBILITY_PILOT_PROTOCOL.md#3-what-each-governing-condition-requires)) | IS-14: "Borderline classification stays an open owner interpretation"; §3.1 gives "an issuer with insurance operations that is not plainly an insurer" as `CRITERION_OPEN` | Research protocol: PROPOSED — EXECUTION UNAPPROVED |
+| **Feasibility protocol** ([§3](COMPARISON_FEASIBILITY_PILOT_PROTOCOL.md#3-what-each-governing-condition-requires)) | "Borderline classification stays an open owner interpretation"; §3.1 gives "an issuer with insurance operations that is not plainly an insurer" | Research protocol: PROPOSED — EXECUTION UNAPPROVED |
 
 **What is approved:**
-- **The exclusion of the issuer that is a bank, an insurer or a broker.**
-- **The conditions on `PASS`:** it requires an establishing record, and anything less is `UNKNOWN`.
+- IS-14 itself;
+- the requirement that `PASS` needs an establishing record.
 
-**What is unresolved:**
-- what "non-financial" requires of an issuer that is none of those three outright, but has financial operations;
-- the unit and the time of assessment (§2).
+**What is not defined:**
+- **What "non-financial" means.** The second sentence names banks, insurers and brokers as businesses for which debt and cash are operating items. It does not say they exhaust "financial".
+- **The classification standard.** Nothing says what evidence establishes that an issuer is, or is not, financial.
+- **The unit and the date** of the assessment.
+- **Who classifies.** No reviewer is named in the contract. The protocol's reviewers (§5.2) belong to an unapproved study.
 
-The repository defines neither "bank", "insurer" nor "broker". Neither their regulatory status nor their function is defined.
-
-**The stated rationale.** IS-14's second sentence explains the exclusion: for these businesses, debt and cash are operating items. That conflicts with the enterprise bridge C6, which subtracts debt and adds eligible cash as financing items. **The rationale is not itself an approved test.** Asking whether an issuer's debt or cash is "operating" would be a new criterion (Option O3, §3).
+**The rationale is not a test.** The second sentence explains the exclusion: debt and cash function as operating items, while bridge C6 treats them as financing. Turning that into a test would be new methodology (O3).
 
 **Related but separate:**
-- **P2's applicability.** The quality-first RFC's P2 template treats "financials, insurers and REITs" as `MODEL_INAPPLICABLE` ([P2](METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md#p2-long-term-shareholder-return-underwriting--forwardreturnunderwriting-s2), "Applicability"; v2.5 inactive).
-- **Identifiability.** The comparison's identifiability state passes through unchanged (§25.1, "Outcomes").
-- **No link between them.** No approved text links IS-14 to `MODEL_INAPPLICABLE` or adds REITs to IS-14. This brief proposes no such link.
-- **Earlier record.** An S0 investigation recorded "whether net debt and the reverse DCF apply to banks and insurers at all" as a model-applicability question ([`S0_DATA_BLOCKER_INVESTIGATION.md` §8](S0_DATA_BLOCKER_INVESTIGATION.md#8-decisions-needed-none-is-taken-here), item 5), and decided nothing.
+- **P2's applicability.** P2's template treats "financials, insurers and REITs" as `MODEL_INAPPLICABLE` ([quality-first RFC P2](METHOD_CHANGE_RFC_QUALITY_FIRST_CAPITAL_ALLOCATION.md#p2-long-term-shareholder-return-underwriting--forwardreturnunderwriting-s2), "Applicability"; v2.5 inactive).
+- **No link between them.** No approved text links that rule to IS-14, and none is proposed.
+- **Earlier record.** The S0 investigation recorded "whether net debt and the reverse DCF apply to banks and insurers at all" as an open question ([§8](S0_DATA_BLOCKER_INVESTIGATION.md#8-decisions-needed-none-is-taken-here), item 5).
 
 ## 2. The unit and time of assessment
 
-**The unit.** There are four candidates: the priced issuer, its consolidated group, its subsidiaries and its segments.
-- **What the contract establishes:**
-  - the comparison binds to the issuer's CIK (IS-13Ca);
-  - its revenue, `NET_DEBT` and share inputs are the filer's non-dimensional, consolidated figures.
+**The unit.** The candidates are the priced issuer, its consolidated group, its subsidiaries and its segments.
+- **Consistent with the comparison's inputs:** consolidated assessment. Those inputs are bound to the issuer's CIK (IS-13Ca), and are the filer's non-dimensional, consolidated figures.
+- **Not established:** that IS-14 applies at that level.
 
-  Assessing IS-14 on the consolidated group as filed is therefore **consistent with** the comparison's inputs.
-- **What it does not establish:**
-  - that IS-14 applies at the consolidated level;
-  - whether a consolidated financial subsidiary or segment makes the issuer "financial".
+**The time.** Inputs are read under `RESEARCH_AS_OF(T)`, at snapshot E. IS-14 has no stated date. The economic state described is kept separate from the evidence used, which must be public by T, and may be published after E.
 
-  Both are choices (§5, C-1 and C-3).
+## 3. Separable choices
 
-**The time.**
-- **What the contract establishes:** inputs are read under `RESEARCH_AS_OF(T)`, and the snapshot is E (§25.1, "Point in time"; SN-C).
-- **What it does not establish:** a date for IS-14.
-- **Two things kept apart:**
-  - the **economic state** the condition describes (proposed: at E);
-  - the **evidence** used, which must be public by T, and may be published after E.
-- **Not established either:** whether a composition change after E, or one the branch projects, affects IS-14. That is also a choice (C-2).
-
-## 3. Alternatives for mixed and borderline cases
-
-| | **O1. Keep it open** | **O2. Conservative exclusion** | **O3. Mechanism-based boundary** |
+| Choice | Content | Clarification or new | Depends on |
 |---|---|---|---|
-| **Rule** | IS-14 is `PASS` only where eligible evidence establishes that the consolidated group has no bank, insurance or brokerage operation. An issuer that is plainly one of the three is `FAIL`. A mixed or borderline group is `UNKNOWN` (unresolved criterion), recorded as such | `FAIL` wherever eligible evidence establishes that the consolidated group includes a bank, insurance or brokerage operation, of any size | `FAIL` wherever eligible evidence establishes that debt or cash that `NET_DEBT` treats as financing funds, or is held for, a financial operation of the group |
-| **Clarification or new methodology** | **Mostly clarification.** It applies §5.1's `UNKNOWN` rule. Only the unit (C-1) is new | **New methodology:** a scope rule beyond "the issuer is non-financial" | **New methodology:** it turns the rationale into a test |
-| **Evidence needed** | Evidence establishing the group's businesses; a definition of the three categories (D-1) | D-1; evidence identifying the operation | D-1, plus evidence tracing specific debt or cash to the operation (D-2) |
-| **Coverage cost** | Mixed groups stay blocked (not estimated) | Every group with any such operation is excluded (not estimated) | Depends on tracing evidence, which is often unavailable (not estimated) |
-| **Unresolved dependencies** | D-1 | D-1 | D-1 and D-2 |
+| **C-U: unit** | IS-14 is assessed for the priced issuer, on its consolidated group as presented in its eligible filings | A new choice (it fixes an unstated scope) | — |
+| **C-D: date** | IS-14 describes the economic state at E, established from evidence public by T | A new choice | — |
+| **C-R: recording** | IS-14 records every applicable reason. Missing evidence, conflicting evidence and an unresolved criterion can coexist. A disagreement blocks the particular finding it bears on; it is kept, and it never erases an independently established result. A classification left unresolved stays `UNKNOWN` with its reasons, with no new status and no aggregation rule | **Clarification** of §5.1, and consistent with CP-1's retention principle | — |
+| **C-S: classification standard** | What evidence establishes `FAIL` (the issuer is a bank, insurer or broker) or `PASS` (non-financial) | Unresolved; see below | D-1; who classifies |
+| **C-M: mixed and borderline groups** | O1, O2 or O3 (below) | O1 adds nothing; O2 and O3 are new | C-S and D-1 for O2; also D-2 for O3 |
 
-**No option uses** a percentage, materiality threshold, predominance test, lookback or automatic exemption, and none is proposed. A boundary based on size or predominance cannot be specified without one, so it is not offered.
+**C-S options** (independently reviewable):
+- **S-open (recommended now):** leave the standard unresolved. **Consequence:** until it is decided, no real issuer has an approved route to IS-14 `PASS` or `FAIL`. Every case stays `UNKNOWN`, with its reasons. The existing exclusion is unchanged, but nothing yet defines what establishes it.
+- **S-1, a proposed evidence standard (unapproved):** classification rests on the issuer's own eligible disclosure that **substantively describes** the consolidated group's activities, never on a bare label. **Limits:**
+  - it is self-description;
+  - it still needs D-1 to say which activities count;
+  - it does not decide the treatment of segments;
+  - silence is never absence.
 
-**Screening flags are not evidence.** A sector code, a company label or a subsidiary name is a screening flag only. It can prompt review, but it never establishes `PASS` or `FAIL` under any option.
+**Codes, labels and names** (a sector code, a company label, a subsidiary name) are retained, with their provenance, as observations. **They do not alone establish classification.** A substantive description is more than a bare label, but whether it is enough is C-S's question; this brief does not declare it sufficient.
 
-**D-1, a definitional dependency.** No committed material defines a bank, insurer or broker operation: not by regulatory status (for example, a licensed or supervised entity), and not by function.
-- **What a defensible O2 or O3 would need,** and what even O1's `FAIL` and `PASS` would rely on: such a definition from an authoritative source.
-- **This brief neither fetches one nor assumes one.** Until D-1 is decided, "plainly" means only that the issuer's own eligible disclosure describes its consolidated business as banking, insurance or brokerage, with no unresolved contrary evidence.
+**Who classifies** is a separate question, and it is not decided here.
+
+**D-1, the definitions.** What counts as a bank, insurer or broker operation, and whether "financial" includes other businesses.
+- **No committed material defines either.**
+- **An authoritative external definition would not settle it.** Finding one would still need an explicit owner decision on its relevance to this model.
+- **No source is fetched,** and none is assumed.
+
+**C-M options for mixed and borderline groups.** O2 and O3 **supplement** the existing exclusion. An issuer established, under C-S and D-1, to be a bank, insurer or broker is `FAIL` whatever O2 or O3 would add, and no tracing is needed for it.
+
+| | **O1: keep unresolved** | **O2: conservative exclusion** | **O3: mechanism-based** |
+|---|---|---|---|
+| **Rule** | A mixed or borderline group stays `UNKNOWN`, with the unresolved-criterion reason. **No new `PASS` route is added** | Additionally, `FAIL` where the consolidated group is established (C-S, D-1) to include a bank, insurance or brokerage operation, of any size | Additionally, `FAIL` where a specific debt or cash component included in `NET_DEBT` is established (D-2) to fund, or be held by, a financial operation (D-1) of the group |
+| **Evidence** | — | C-S applied to the operation | C-S, plus D-2: disclosure tying that component to that operation |
+| **Coverage cost** | Not estimated | Not estimated | Not estimated |
+
+**What none of the options does:**
+- **No new pass route.** Failing to establish an operation, or a trace, never establishes absence or `PASS`.
+- **No thresholds.** No option uses a percentage, materiality threshold, predominance test, lookback or exemption.
+
+**Optional, separate choice C-A (a `PASS` absence criterion; not recommended now):** `PASS` where evidence establishes that the consolidated group conducts no financial operation.
+- **It is substantive.** It would need D-1 to cover every meaning of "financial", and C-S evidence describing every business of the group, including how segments are covered.
+- **Silence is never absence.**
 
 ## 4. Hypothetical decision table
 
-Every case is invented, and each row shows only IS-14's consequence. No case establishes a valid comparison.
+Every case is invented. Outcomes under unapproved choices are **proposed illustrations, not established findings.** Each row shows only IS-14's consequence, and none establishes a valid comparison.
 
-| # | Hypothetical | O1 | O2 | O3 | Kind of finding |
-|---|---|---|---|---|---|
-| 1 | The issuer's eligible filings describe its consolidated business as deposit-taking and lending | `FAIL` | `FAIL` | `FAIL` | An established exclusion (needs the protocol's §4.2 review if studied) |
-| 2 | A manufacturer whose consolidated captive finance subsidiary funds customer purchases | `UNKNOWN` | `FAIL`, if D-1 classes the subsidiary as such an operation; otherwise `UNKNOWN` | `FAIL`, if evidence traces `NET_DEBT` debt to the finance book; otherwise `UNKNOWN` | An unresolved criterion (O1); otherwise depends on D-1 and D-2 |
-| 3 | A diversified group with a consolidated insurance operation | `UNKNOWN` | `FAIL` (an insurance operation, under D-1) | `FAIL`, if insurance cash or float sits inside `NET_DEBT`'s cash; otherwise `UNKNOWN` | Same as row 2 |
-| 4 | A non-financial operating company holding marketable securities, with no established financial operating business | Holdings alone establish no `FAIL`. `PASS` only if the group's businesses are established as non-financial | Same | Same | The holdings are governed elsewhere: cash eligibility (IS-10), investing flows (IS-6), and claims (§7.1, C5) |
-| 5a | The group's businesses are not evidenced | `UNKNOWN` | `UNKNOWN` | `UNKNOWN` | Missing evidence, never `PASS` |
-| 5b | The filings disagree on whether a segment conducts insurance | `UNKNOWN`; conflict retained | `UNKNOWN`; conflict retained | `UNKNOWN`; conflict retained | Conflicting evidence |
-| 6 | An insurance subsidiary is sold; the sale closes after E, and is disclosed by T | Under C-2 (state at E): present at E, so treated as row 3. Without C-2: an unresolved criterion | Same | Same | Timing (C-2) |
+| # | Hypothetical | Under the current record (S-open) | If C-S (S-1) and D-1 are adopted |
+|---|---|---|---|
+| 1 | The filings describe the consolidated activities as accepting deposits and making loans | `UNKNOWN`: classification standard unresolved | `FAIL` (existing exclusion), only if D-1 classes those activities as banking |
+| 2 | A manufacturer whose consolidated finance subsidiary lends to customers. Hypothetically, `NET_DEBT`'s debt includes notes issued by that subsidiary | `UNKNOWN`: unresolved criterion | O1: `UNKNOWN`. O2: `FAIL` only if D-1 classes customer lending as a covered operation. O3: `FAIL` only if, additionally, D-2 evidence (a disclosure attributing those notes to the subsidiary's receivables) is established. Otherwise `UNKNOWN`, never `PASS` |
+| 3 | A diversified group with a consolidated insurance subsidiary. Hypothetically, `NET_DEBT`'s cash member includes cash held by that subsidiary | `UNKNOWN`: unresolved criterion | O1: `UNKNOWN`. O2: `FAIL` if D-1 and S-1 establish an insurance operation. O3: `FAIL` only if D-2 evidence (a disclosure of the cash balance held by that subsidiary at E) is established. Otherwise `UNKNOWN` |
+| 4 | An operating company holding marketable securities | Holdings alone establish **neither** financial **nor** non-financial status. The other conditions govern the holdings: IS-6, IS-10, §7.1 and C5 | Same; the classification of the operating business decides |
+| 5 | One segment's activities are not evidenced, and the filings disagree about another | `UNKNOWN`, with **both** reasons retained (missing evidence; conflict) | Same, plus any criterion reason |
+| 6 | An issuer established as a bank, with a disclosed disagreement about an unrelated subsidiary | `UNKNOWN`: standard unresolved; the conflict is retained | `FAIL` stands. The conflict is retained, but does not bear on that finding |
+| 7 | An insurance subsidiary is sold; the sale closes after E, and is disclosed by T | `UNKNOWN`; the date is unresolved | Under C-D: present at E, so as in row 3 |
 
-## 5. The smallest bounded owner decision
+## 5. The smallest owner choices, and the recommendation
 
-Three independent choices are proposed. None is approved.
+Each choice is independent. None is approved.
 
-**C-1 (unit, evidence and recording; recommended):**
+- **C-U (recommended):**
+  > For implied-vs-underwritten comparisons, IS-14 is assessed for the issuer whose security is priced, on its consolidated group as presented in its eligible filings.
+- **C-D (recommended):**
+  > IS-14 describes the issuer's economic state at E, established from evidence public by T under `RESEARCH_AS_OF(T)`. A change in business composition after E, or one projected by the branch, does not change IS-14 for that comparison. It waives none of the requirements governing the forecast, the claims or the comparison.
+- **C-R (recommended):**
+  > IS-14 records every applicable reason: missing evidence, conflicting evidence and unresolved criteria may coexist. A disagreement blocks the finding it bears on, and is retained; it never erases an independently established result. A classification left unresolved remains `UNKNOWN` with its reasons. Codes, labels and names are retained with their provenance, but do not alone establish classification. No universal industry taxonomy is required.
+- **C-M: O1 (recommended now):**
+  > A mixed or borderline group remains `UNKNOWN` with an unresolved-criterion reason.
+- **Left open, and visible:**
+  - **C-S:** S-open, or S-1 with its limits;
+  - **D-1;**
+  - **who classifies;**
+  - **C-A;**
+  - **O2 and O3,** with D-2 for O3.
 
-> For implied-vs-underwritten comparisons, IS-14 is assessed for the issuer whose security is priced, on its consolidated group as presented in its eligible filings.
-> IS-14 is `FAIL` where eligible evidence establishes that the issuer is a bank, an insurer or a broker. It is `PASS` only where eligible evidence establishes that the consolidated group conducts none of those operations.
-> Otherwise it is `UNKNOWN`, and its reason is recorded as one of: missing evidence, conflicting evidence (retained), or an unresolved criterion for a mixed or borderline group. No universal industry taxonomy is required.
-> A sector code, company label or subsidiary name is a screening flag, never evidence establishing IS-14.
-> IS-14's statement that debt and cash are operating items for banks, insurers and brokers explains the exclusion; it is not a separate test.
-
-**C-2 (time; recommended):**
-
-> IS-14 describes the issuer's economic state at E, established from evidence public by T under `RESEARCH_AS_OF(T)`. A change in business composition after E, or one projected by the branch, does not change IS-14 for that comparison.
-
-**C-3 (mixed and borderline groups): choose O1 (recommended now), O2 or O3.**
-- **O1** adds nothing to C-1: mixed and borderline cases remain recorded as unresolved.
-- **O2 and O3** should be chosen only after D-1, and for O3 also D-2, are supplied from an authoritative source. This brief does not fetch them.
-
-**What C-1, C-2 and O1 would resolve:**
-- the unit and time of assessment;
-- the role of evidence and of screening flags;
-- how unresolved cases are recorded: as unresolved, without a universal taxonomy.
-
-**Still unresolved:**
-- D-1, the definition of a bank, insurer or broker operation; even `FAIL` and `PASS` under C-1 rely on its plain-disclosure reading until it is supplied;
-- the classification of mixed groups (O2 or O3);
-- whether a segment-level description is enough to establish `PASS`, which is part of D-1's evidence standard.
+**Recommendation (unapproved):** C-U, C-D, C-R and O1.
+- **What it would resolve:** the unit, the date and the recording rules.
+- **What it would not provide:** any usable classification test. Until C-S and D-1 are decided, no real issuer can reach IS-14 `PASS` or `FAIL`.
 
 **Still blocked:**
 - no underwriting branch, so R-1, R-6, IS-7, IS-8 and IS-16 are unmet;
