@@ -1198,7 +1198,7 @@ Where these are needed, the condition stays unresolved and is never treated as s
 |---|---|---|
 | Authority entry; the accounting-basis row (CP-1, B3 with S-1a, U-1, X1); the Evidence prerequisite; the "not part of this contract" list | `ENGINE_SPEC.md` §25.1 | Brief §8 |
 | Dated notes at IS-8 (covering IS-1 to IS-8), at "What current automated inputs can establish", at C4, and before O-2 | Accounting RFC §4, §5, §5.1 | Brief §8 |
-| Status header; condition-map row; §3.1 decision block; §4.2 item 6; decision-table row; §7.3; the phase P list | Feasibility protocol | Brief §8 |
+| Status header; condition-map row; §3.1 decision block (including the category scope and the missing-provenance note); §4.2 item 6; decision-table row; §7.3; the phase P list | Feasibility protocol | Brief §8 |
 | Later-decision pointer | Accounting-scope brief | — |
 | Incorporation pointer | Forecast-assumptions brief | — |
 

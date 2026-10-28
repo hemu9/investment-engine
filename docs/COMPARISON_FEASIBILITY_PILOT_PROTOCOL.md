@@ -190,9 +190,10 @@ Schemas, implementation and activation are known to be unauthorized. They are re
   - S-1a defines what such evidence would have to show to establish that specific item's absence at E: its meaning, scope and date, a state covering E, eligible sources public by T, and no unresolved contrary evidence.
   - A reported zero alone, silence, or evidence about another item does not establish it.
   - S-1a is not a general QD-6 standard, and proves neither completeness nor future absence.
-- **What stays as it was:**
-  - With no branch, every projection-dependent question (B3, U-1, X1) stays `ASSUMPTION_ABSENT`.
-  - Missing evidence, missing provenance and conflicting evidence keep their own observations.
+- **What stays as it was:** the existing categories apply within their own definitions only. They are not an ordered classification, and not a single condition-level result.
+  - `ASSUMPTION_ABSENT` records the missing branch input. With no branch, the projected-condition questions (B3, U-1, X1) are unassessed.
+  - Historical observations are kept distinct from that unassessed question. An independently identified conflict (`CONFLICT`), evidence gap (`GAP`, with an applicable existing subtype) or genuinely needed unresolved choice (`CRITERION_OPEN`, for example S-2) is recorded in its own right. A missing branch never erases it.
+  - **Missing provenance:** U-1's substantive consequence is already decided: the classification stays unresolved, and permission is not established. Which reporting subtype the protocol would use for it is an unresolved representation detail. None is invented, no other subtype is chosen, and no work on it is commissioned.
 - **Still open:**
   - S-2, where an owner decision is needed (`CRITERION_OPEN`);
   - direct adoption of a valid historical M5 as the projected margin;
@@ -519,7 +520,7 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 | **A candidate's inline document with a script** | `RULE_BLOCKED` for IS-13Cd on that candidate | Other conditions proceed. No script removal and no A-SCRIPT |
 | **Budget exhaustion** | `GAP: BUDGET_EXHAUSTED` for the affected work, which is unfinished | Resuming the affected work needs a new authorization. Independent work the existing authorization covers continues under §6.3. Never an exclusion |
 | **One source's budget is exhausted, while separately authorized independent work remains** | The affected rows are `GAP: BUDGET_EXHAUSTED` | Yes. Independent work continues (§6.3), for example the calendar check after SEC is exhausted. Work needing the exhausted source waits |
-| **A historical feature in accounting §6.3's list** | Retained as an observation (AC-14).<br>• Used in no conversion: no `FAIL` by itself, and no `PASS`.<br>• Its effect on a projected condition is governed by B3 with S-1a. With no branch, that condition is `ASSUMPTION_ABSENT`. Where S-2 or another item still open in §3.1 is needed, it is `CRITERION_OPEN`.<br>• In data actually converted: that conversion is undefined | Subject to §§4.2–4.3: the feature alone does not stop the case. If an exclusion is established, stop that case; otherwise continue only within authorized phases and with complete required inputs. |
+| **A historical feature in accounting §6.3's list** | Retained as an observation (AC-14).<br>• Used in no conversion: no `FAIL` by itself, and no `PASS`.<br>• Its effect on a projected condition is governed by B3 with S-1a. With no branch, the branch input is `ASSUMPTION_ABSENT` and the projected question is unassessed. Any independently identified `CONFLICT`, `GAP` or needed `CRITERION_OPEN` (for example S-2) is recorded alongside, never erased (§3.1).<br>• In data actually converted: that conversion is undefined | Subject to §§4.2–4.3: the feature alone does not stop the case. If an exclusion is established, stop that case; otherwise continue only within authorized phases and with complete required inputs. |
 | **A borderline IS-14 classification** | `CRITERION_OPEN` | Yes |
 
 ### 7.2 Deliverables

@@ -174,8 +174,11 @@ Each output is in scope only if every condition that governs it holds (§5.1). E
     - AC-15 (B1/B2) and contextual historical evidence remain undecided.
     - The wording above, and P2's per-share return and standalone valuation, are unchanged.
   - *(Comparison-only amendment, 2026-10-28: CP-1, AC-15 B3 with S-1a, U-1 and U-2 X1, approved and incorporated the same day; [forecast-assumptions brief §8](COMPARISON_FORECAST_ASSUMPTIONS_DECISION_BRIEF.md#8-owner-decision-2026-10-28-utc-bounded).)* The AC-14 note's "AC-15 … remain undecided" describes its own date. For comparison outcomes only:
-    - a declared projection may assume an item absent only under B3, with S-1a evidence of that specific item's absence at E;
-    - an item present at E is `UNKNOWN` (S-2 is deferred), and so are unknown or conflicting states;
+    - a declared projection may assume a historical feature's item absent only under B3, with S-1a evidence of that specific item's absence at E;
+    - where a projection assumes absent an item whose presence at E is established, the affected condition is `UNKNOWN`, because S-2 is deferred. The item's established presence is kept as such;
+    - where the item's state at E is unknown or conflicting, the affected condition is `UNKNOWN`;
+    - an independently established `FAIL`, and every additional reason, are preserved;
+    - S-1a is not a general requirement for every zero or absent projected quantity;
     - IS-1 to IS-8 are checked in every forecast year.
 - **IS-9.** `NET_DEBT` is SOLVED under the N2 contract at the snapshot date, and the stored evidence identifies the cash member as `CASH_AND_EQUIVALENTS`. Debt is at carrying value, labelled as such.
 - **IS-10.** Cash eligibility (§7.2) is established by an authorized, source-grounded record, and I_r on bridge cash is excluded from FCFF.
@@ -223,7 +226,7 @@ Neither is authorized by this document.
 
 *(Comparison-only clarification, AC-14, approved 2026-10-26 UTC and incorporated 2026-10-27; [accounting-scope brief §5–§6](COMPARISON_ACCOUNTING_SCOPE_DECISION_BRIEF.md#6-owner-decision-2026-10-26-utc-bounded).)* For comparisons, the flow-item evidence above is needed only for the conversions actually used. The branch's projected components are declarations, not acquired data. Issuer attributes and claims at E still need authorized records.
 
-*(Comparison-only amendment, 2026-10-28: CP-1, AC-15 B3 with S-1a, U-1 and U-2 X1, approved and incorporated the same day; [forecast-assumptions brief §8](COMPARISON_FORECAST_ASSUMPTIONS_DECISION_BRIEF.md#8-owner-decision-2026-10-28-utc-bounded).)* Comparisons also need S-1a evidence for any projected absence, and recorded provenance for the projected m, M5 and supported components (U-1, X1).
+*(Comparison-only amendment, 2026-10-28: CP-1, AC-15 B3 with S-1a, U-1 and U-2 X1, approved and incorporated the same day; [forecast-assumptions brief §8](COMPARISON_FORECAST_ASSUMPTIONS_DECISION_BRIEF.md#8-owner-decision-2026-10-28-utc-bounded).)* Comparisons also need S-1a evidence wherever a projection assumes a historical feature absent under AC-15 B3, and recorded provenance for the projected m, M5 and supported components (U-1, X1).
 
 ## 5. Proposed contract
 
@@ -244,7 +247,12 @@ Neither is authorized by this document.
 - **C3. Underwriting.** P2's cash identity is unchanged (§6, M2), with no cash issuance (IS-17). SBC follows §9, and the terminal value follows T1 (§9.6).
 - **C4. Conversion.** The underwriting branch's M5 is computed from its own projected M1, Acq, `SBC_c`, I_p, I_r and τ, under IS-1 to IS-8 (§6.3). The same equation, with `SBC_x` standing in for `SBC_c` as a labelled proxy, is the only permitted conversion of filing data.
   - *(Comparison-only clarification, AC-14, approved 2026-10-26 UTC and incorporated 2026-10-27; [accounting-scope brief §5–§6](COMPARISON_ACCOUNTING_SCOPE_DECISION_BRIEF.md#6-owner-decision-2026-10-26-utc-bounded).)* C4 governs the branch's projected M5 even when no filing data is converted, and a historical measure may not stand in for M5 without the C4 conversion.
-  - *(Comparison-only amendment, 2026-10-28: CP-1, AC-15 B3 with S-1a, U-1 and U-2 X1, approved and incorporated the same day; [forecast-assumptions brief §8](COMPARISON_FORECAST_ASSUMPTIONS_DECISION_BRIEF.md#8-owner-decision-2026-10-28-utc-bounded).)* U-1: H, P and S are distinct, and setting m or M5 by reference to a non-H historical measure is substitution, by recorded provenance. X1: history may inform a C4 component as labelled context, and an attributed unresolved source claim never sets m or M5.
+  - *(Comparison-only amendment, 2026-10-28: CP-1, AC-15 B3 with S-1a, U-1 and U-2 X1, approved and incorporated the same day; [forecast-assumptions brief §8](COMPARISON_FORECAST_ASSUMPTIONS_DECISION_BRIEF.md#8-owner-decision-2026-10-28-utc-bounded).)* U-1: H, P and S are distinct.
+    - Under X1, a historical measure may inform a projected C4 component, including by formula; the component then goes through P.
+    - Directly adopting a non-H historical margin or M5 target, or back-solving components to reproduce one, is substitution, and performing P does not cure it.
+    - Numerical equality alone is not substitution; recorded provenance governs. With provenance missing, the classification stays unresolved and permission is not established.
+    - Under X1, a relevant §6.3 feature in the cited data is disclosed. An attributed source claim with an unresolved basis must be disclosed as such, attributed with its source, economic date and publication bound, and recorded as an unestablished measurement. It never sets m or M5, and is never recorded as an established historical M5.
+    - X1 validates no measurement or conversion, permits no substitution, and does not override AC-15.
 - **C5. Claims rule.** No economic entitlement or obligation is counted twice, and none is omitted without being recorded as unresolved. A balance and the flows it generates are treated together (§7.1).
 - **C6. Bridge.** Equity value = EV − `NET_DEBT` ± separately evidenced adjustment lines. An adjustment line never edits `NET_DEBT`.
 - **C7. Point in time.** IS-15.
