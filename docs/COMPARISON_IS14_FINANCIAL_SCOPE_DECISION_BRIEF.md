@@ -3,8 +3,9 @@
 **Current status (2026-10-28 UTC): owner decision recorded (§6), bounded, for implied-vs-underwritten comparisons only.**
 - **Approved design:** C-U, C-D, C-R, and C-M option O1 as bounded in §6.
 - **Unresolved policy:** C-S (no classification-evidence standard: neither S-open's universal assertion nor S-1), D-1, C-A, O2, O3, D-2, and who classifies.
-- **Absent implementation:** no classification, record, incorporation, schema, code or execution. Every gate is unchanged.
+- **Absent implementation:** no classification, record, schema, code or execution. Every gate is unchanged.
 - **This decision supplies no new route** to establish any real issuer's classification.
+- **Incorporation status (2026-10-28 UTC, at the owner's request; no new decision):** incorporated into [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc), the accounting RFC (IS-14 note) and the feasibility protocol ([`IMPLEMENTATION_PLAN.md` §10.19](IMPLEMENTATION_PLAN.md#1019-comparison-financial-scope-is-14-c-u-c-d-c-r-bounded-o1-owner-approval-2026-10-28-bounded-incorporated-2026-10-28-utc)). §6 and its approved rule text are unchanged, and §6's "Not authorized: authority incorporation" describes its own date.
 
 **Status at proposal (preserved as history): PROPOSED — UNAPPROVED.** Revision 2, 2026-10-28 UTC. Revision 1 was `27b6461`. Drafted against `master` at `074536a6e67f39019b01ea317bb42e0bbac96621`. Documentation only.
 - **No real issuer is classified,** and every case is invented.
