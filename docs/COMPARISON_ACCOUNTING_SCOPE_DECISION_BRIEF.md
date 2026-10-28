@@ -1,8 +1,9 @@
 # Comparison Accounting Scope: Decision Brief
 
 **Current status (2026-10-26 UTC): PART 1, AC-14, APPROVED by the owner, bounded, for implied-vs-underwritten comparisons only (§6).**
-- **Not approved:** AC-15, B1 and B2.
-- **Undecided:** use (iii).
+- **Not approved here:** AC-15, B1 and B2.
+- **Undecided here:** use (iii).
+- **Later bounded decision (2026-10-28 UTC):** AC-15 (B3 with S-1a, not this brief's B1 or B2), use (iii) (U-1 and X1) and CP-1 were decided in the [forecast-assumptions brief §8](COMPARISON_FORECAST_ASSUMPTIONS_DECISION_BRIEF.md#8-owner-decision-2026-10-28-utc-bounded). AC-14 and the decision record below are unchanged, and the two lines above describe their own date.
 - **Authorizes nothing further:** no incorporation into authority documents, and no implementation.
 - **Incorporation status (2026-10-27 UTC, at the owner's request; no new decision):** AC-14 is incorporated into [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc), the accounting RFC (§4 and C4 notes) and feasibility protocol §3.1 ([`IMPLEMENTATION_PLAN.md` §10.17](IMPLEMENTATION_PLAN.md#1017-comparison-accounting-scope-ac-14-owner-approval-2026-10-26-bounded-incorporated-2026-10-27-utc)). The approved wording and the decision record below are unchanged. §6's statement that incorporation is unauthorized describes its own date.
 

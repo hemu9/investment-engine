@@ -7,7 +7,8 @@
   - S-2;
   - direct adoption of a valid historical M5 as the margin;
   - context for g, g_T and r.
-- **Absent implementation:** no incorporation, record, schema, code or execution. Every gate is unchanged.
+- **Absent implementation:** no record, schema, code or execution. Every gate is unchanged.
+- **Incorporation status (2026-10-28 UTC, at the owner's request; no new decision):** incorporated into [`ENGINE_SPEC.md` §25.1](ENGINE_SPEC.md#251-implied-versus-underwritten-comparison-current-contract-incorporated-2026-10-24-utc), the accounting RFC (dated notes) and feasibility protocol §3.1 ([`IMPLEMENTATION_PLAN.md` §10.18](IMPLEMENTATION_PLAN.md#1018-comparison-forecast-assumptions-cp-1-ac-15-b3-with-s-1a-u-1-u-2-x1-owner-approval-2026-10-28-bounded-incorporated-2026-10-28-utc)). §8 and its approved rule text are unchanged, and §8's "Not authorized: incorporation" describes its own date.
 
 **Status at proposal (preserved as history): PROPOSED — UNAPPROVED.** Revision 3, 2026-10-28 UTC. Revision 1 was `725d7c3` and Revision 2 `f647fae`. Drafted against `master` at `cc1faaaf584370b41a993b451c9005c0b7bfe355`.
 - **Documentation only, drafting only:** no policy is approved.
