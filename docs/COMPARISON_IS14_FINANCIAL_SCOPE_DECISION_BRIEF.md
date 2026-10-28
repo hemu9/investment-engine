@@ -1,6 +1,12 @@
 # Comparison Financial Scope (IS-14): Decision Brief
 
-**Status: PROPOSED — UNAPPROVED.** Revision 2, 2026-10-28 UTC. Revision 1 was `27b6461`. Drafted against `master` at `074536a6e67f39019b01ea317bb42e0bbac96621`. Documentation only.
+**Current status (2026-10-28 UTC): owner decision recorded (§6), bounded, for implied-vs-underwritten comparisons only.**
+- **Approved design:** C-U, C-D, C-R, and C-M option O1 as bounded in §6.
+- **Unresolved policy:** C-S (no classification-evidence standard: neither S-open's universal assertion nor S-1), D-1, C-A, O2, O3, D-2, and who classifies.
+- **Absent implementation:** no classification, record, incorporation, schema, code or execution. Every gate is unchanged.
+- **This decision supplies no new route** to establish any real issuer's classification.
+
+**Status at proposal (preserved as history): PROPOSED — UNAPPROVED.** Revision 2, 2026-10-28 UTC. Revision 1 was `27b6461`. Drafted against `master` at `074536a6e67f39019b01ea317bb42e0bbac96621`. Documentation only.
 - **No real issuer is classified,** and every case is invented.
 - **Not done:** no authority document, protocol or plan is edited, and there is no external research, collection, model call, record, schema, diagnostic, implementation or execution.
 - **Unchanged:** AC-14, CP-1, B3 with S-1a, U-1, X1, the claims rules and every other approval. **Gates: all unchanged.**
@@ -60,7 +66,7 @@
 | **C-M: mixed and borderline groups** | O1, O2 or O3 (below) | O1 adds nothing; O2 and O3 are new | C-S and D-1 for O2; also D-2 for O3 |
 
 **C-S options** (independently reviewable):
-- **S-open (recommended now):** leave the standard unresolved. **Consequence:** until it is decided, no real issuer has an approved route to IS-14 `PASS` or `FAIL`. Every case stays `UNKNOWN`, with its reasons. The existing exclusion is unchanged, but nothing yet defines what establishes it.
+- **S-open (recommended now):** leave the standard unresolved. **Consequence:** until it is decided, no real issuer has an approved route to IS-14 `PASS` or `FAIL`. Every case stays `UNKNOWN`, with its reasons. The existing exclusion is unchanged, but nothing yet defines what establishes it. *(Corrected at the decision, §6: this universal assertion is not approved. Where classification is not established, the existing `UNKNOWN` rule applies. The existing exclusion still applies wherever its premises are independently established.)*
 - **S-1, a proposed evidence standard (unapproved):** classification rests on the issuer's own eligible disclosure that **substantively describes** the consolidated group's activities, never on a bare label. **Limits:**
   - it is self-description;
   - it still needs D-1 to say which activities count;
@@ -96,15 +102,17 @@
 
 Every case is invented. Outcomes under unapproved choices are **proposed illustrations, not established findings.** Each row shows only IS-14's consequence, and none establishes a valid comparison.
 
-| # | Hypothetical | Under the current record (S-open) | If C-S (S-1) and D-1 are adopted |
+*(Corrected at the decision, §6: the table now distinguishes an unestablished claim from a stipulated, established classification, and reflects the approved C-U, C-D, C-R and O1. No evidence standard is adopted.)*
+
+| # | Hypothetical | Under the 2026-10-28 decision | If unapproved choices (C-S, D-1, O2, O3) were later adopted |
 |---|---|---|---|
-| 1 | The filings describe the consolidated activities as accepting deposits and making loans | `UNKNOWN`: classification standard unresolved | `FAIL` (existing exclusion), only if D-1 classes those activities as banking |
-| 2 | A manufacturer whose consolidated finance subsidiary lends to customers. Hypothetically, `NET_DEBT`'s debt includes notes issued by that subsidiary | `UNKNOWN`: unresolved criterion | O1: `UNKNOWN`. O2: `FAIL` only if D-1 classes customer lending as a covered operation. O3: `FAIL` only if, additionally, D-2 evidence (a disclosure attributing those notes to the subsidiary's receivables) is established. Otherwise `UNKNOWN`, never `PASS` |
-| 3 | A diversified group with a consolidated insurance subsidiary. Hypothetically, `NET_DEBT`'s cash member includes cash held by that subsidiary | `UNKNOWN`: unresolved criterion | O1: `UNKNOWN`. O2: `FAIL` if D-1 and S-1 establish an insurance operation. O3: `FAIL` only if D-2 evidence (a disclosure of the cash balance held by that subsidiary at E) is established. Otherwise `UNKNOWN` |
-| 4 | An operating company holding marketable securities | Holdings alone establish **neither** financial **nor** non-financial status. The other conditions govern the holdings: IS-6, IS-10, §7.1 and C5 | Same; the classification of the operating business decides |
-| 5 | One segment's activities are not evidenced, and the filings disagree about another | `UNKNOWN`, with **both** reasons retained (missing evidence; conflict) | Same, plus any criterion reason |
-| 6 | An issuer established as a bank, with a disclosed disagreement about an unrelated subsidiary | `UNKNOWN`: standard unresolved; the conflict is retained | `FAIL` stands. The conflict is retained, but does not bear on that finding |
-| 7 | An insurance subsidiary is sold; the sale closes after E, and is disclosed by T | `UNKNOWN`; the date is unresolved | Under C-D: present at E, so as in row 3 |
+| 1 | A source claims the issuer is a bank, but its classification is **not established** under the governing requirements | `UNKNOWN` (existing rule: no establishing record) | Would depend on the adopted standard; this is a proposed illustration only |
+| 2 | A manufacturer whose consolidated finance subsidiary lends to customers. Hypothetically, `NET_DEBT`'s debt includes notes issued by that subsidiary | `UNKNOWN`, with the unresolved mixed-group reason (O1), unless an exclusion of the issuer itself is independently established | O2: `FAIL` only if D-1 classes customer lending as covered. O3: `FAIL` only if D-2 evidence (a disclosure attributing those notes to the subsidiary's receivables) is also established. Otherwise `UNKNOWN`, never `PASS` |
+| 3 | A diversified group with a consolidated insurance subsidiary. Hypothetically, `NET_DEBT`'s cash member includes cash held by that subsidiary | `UNKNOWN`, with the unresolved mixed-group reason (O1), unless an exclusion of the issuer itself is independently established | O2: `FAIL` if D-1 and a standard establish an insurance operation. O3: `FAIL` only if D-2 evidence (a disclosure of the cash held by that subsidiary at E) is established. Otherwise `UNKNOWN` |
+| 4 | An operating company holding marketable securities | Holdings alone establish **neither** financial **nor** non-financial status. The other conditions govern them: IS-6, IS-10, §7.1 and C5 | Same |
+| 5 | One segment's activities are not evidenced, and the filings disagree about another | `UNKNOWN`, with **both** reasons retained (missing evidence; conflict) (C-R) | Same, plus any criterion reason |
+| 6 | **Stipulated:** the issuer's classification as a bank **is established** under the governing requirements (how is not specified here). A disagreement about an unrelated subsidiary is disclosed | `FAIL` (existing exclusion). The unrelated conflict is recorded separately, and does not bear on that finding (C-R) | Same |
+| 7 | An insurance subsidiary is sold; the sale closes after E, and is disclosed by T | Under C-D: present at E, so as in row 3 | Same |
 
 ## 5. The smallest owner choices, and the recommendation
 
@@ -127,7 +135,7 @@ Each choice is independent. None is approved.
 
 **Recommendation (unapproved):** C-U, C-D, C-R and O1.
 - **What it would resolve:** the unit, the date and the recording rules.
-- **What it would not provide:** any usable classification test. Until C-S and D-1 are decided, no real issuer can reach IS-14 `PASS` or `FAIL`.
+- **What it would not provide:** any usable classification test. Until C-S and D-1 are decided, no real issuer can reach IS-14 `PASS` or `FAIL`. *(Corrected at the decision, §6: not approved as stated. No new route is supplied; unestablished classifications are `UNKNOWN` under the existing rule; the existing exclusion applies where its premises are independently established.)*
 
 **Still blocked:**
 - no underwriting branch, so R-1, R-6, IS-7, IS-8 and IS-16 are unmet;
@@ -140,3 +148,46 @@ Each choice is independent. None is approved.
 - separately authorized incorporation of any approved choice.
 
 No issuer is classified, no comparison passes, and every gate stays as it is.
+
+## 6. Owner decision (2026-10-28 UTC, bounded)
+
+**Recorded** against reviewed head `4497d904ce0e1d25b8479a2210cefa9c18cd5667`. §0 to §5 are preserved as proposed, apart from the limited corrections marked in place:
+- §3's S-open consequence;
+- the §4 table (rows 1 to 3 and 6, the column headings, and the outcomes in the decision column);
+- §5's "What it would not provide".
+
+**Approved, for implied-versus-underwritten comparisons only:**
+- **C-U:** the assessment unit is the priced issuer's consolidated group as presented in eligible filings.
+- **C-D:** the economic state assessed is at E, using evidence public by T under `RESEARCH_AS_OF(T)`, with every stated safeguard.
+- **C-R:** every applicable reason and relevant disagreement is retained; independently established results are preserved; codes, labels and names do not alone establish classification.
+- **C-M, option O1, bounded:** where an unresolved mixed-group or borderline criterion is needed to determine IS-14, the condition stays `UNKNOWN` with that reason. This does not override an independently established exclusion.
+
+**Not approved:**
+- S-open's universal assertion that no real issuer can reach `PASS` or `FAIL` until new definitions are adopted;
+- S-1, or any other classification-evidence standard;
+- D-1, C-A, O2, O3 and D-2;
+- any choice of classifier, reviewer or classification process.
+
+**The distinction recorded:**
+- **No new route:** this decision supplies no new route to establish a real issuer's classification.
+- **Not established means `UNKNOWN`:** where classification is not established, the existing `UNKNOWN` rule applies.
+- **The exclusion still applies:** the existing exclusion applies when its premises are independently established. Leaving another criterion open does not rescind it.
+- **Nothing certified:** no real classification or establishing record is accepted or certified by this decision.
+
+**Limits:**
+- **Consolidated scope** does not decide how a subsidiary or segment determines the group's classification.
+- **The E-date choice** waives no forecast, claims, accounting or comparison requirement.
+- **"Financial" is not exhaustive:** banks, insurers and brokers are not declared to exhaust it.
+- **Nothing else is adopted:** no universal taxonomy, absence standard, materiality threshold, predominance rule or tracing test.
+- **Two kinds of result stay distinct:** research-observation categories and operational statuses.
+- **Everything else is unchanged:** all other approvals, unresolved choices and gates.
+
+**Not authorized:**
+- authority incorporation;
+- external research or collection;
+- real-issuer classification;
+- model calls, records or schemas;
+- diagnostics or implementation;
+- execution or activation.
+
+**Not commissioned:** no further work on the deferred choices.
