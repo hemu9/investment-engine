@@ -1125,6 +1125,50 @@ No diagnostic `VERIFIED` result, under any revision, is an operational `PASS`.
 - **Diagnostics:** `diagnostics/` and the RFCs' embedded scripts and outputs are byte-identical to `d7c5e67`.
 - **Not run:** diagnostics and production tests, because only documentation changed.
 
+### 10.17 Comparison accounting scope: AC-14 (owner approval 2026-10-26, bounded; incorporated 2026-10-27 UTC)
+
+**The source of authority** is the owner's decision in [`COMPARISON_ACCOUNTING_SCOPE_DECISION_BRIEF.md` §6](COMPARISON_ACCOUNTING_SCOPE_DECISION_BRIEF.md#6-owner-decision-2026-10-26-utc-bounded). It approves Part 1 (AC-14) of §5 for implied-vs-underwritten comparisons only, and merged as `1ab8d5d` (PR #53). The owner's incorporation request of 2026-10-27 UTC authorizes the documentation edits below, and adds no methodology. This entry records authorization; it grants none.
+
+**Approved (AC-14):**
+- IS-1 to IS-8 govern the branch's projected conversion to M5 under C4, and every actual conversion of filing data to M5.
+- A §6.3 feature in converted data makes that conversion undefined, and a historical measure may not stand in for M5 without the C4 conversion.
+- A historical §6.3 feature used in no conversion does not by itself establish `FAIL`. It does not establish `PASS`.
+- The branch declares its projected treatment of every C4 component.
+- The issuer and claim requirements stay unconditional, and no forecast removes a claim existing at E.
+
+**Unresolved:**
+- AC-15 (B1/B2), with no lookback, persistence presumption or evidence standard selected;
+- contextual historical evidence (use (iii)).
+
+Where these are needed, the condition stays unresolved and is never treated as satisfied. Already-identified evidence and disagreement are retained.
+
+| Amendment | Where | Authority |
+|---|---|---|
+| AC-14 added to the authorities; the accounting-basis row; the Evidence prerequisite; the "not part of this contract" list | `ENGINE_SPEC.md` §25.1 | Brief §5 Part 1, §6 |
+| Comparison-only notes at IS-8 (covering IS-1 to IS-8), at "What current automated inputs can establish", and at C4 | Accounting RFC §4, §5 | Brief §5 Part 1, §6 |
+| §3.1 resolution note; the condition-map row; §4.2 item 6; the decision table; §7.3 and the phase P list | Feasibility protocol | Brief §6 |
+| Incorporation-status pointer | Accounting-scope brief | — |
+
+**Unchanged:**
+- the original condition wording and the dated approvals;
+- standalone valuation and P2's per-share return;
+- borderline IS-14 and every execution prerequisite;
+- the frozen diagnostic, which is not changed or certified;
+- QD-6, QD-7, the five unresolved points of §10.15, and Q2;
+- every gate.
+
+**Not authorized:**
+- work on AC-15 or use (iii);
+- collection, model calls or issuer classification;
+- records, schemas or implementation;
+- study execution, activation or any gate change.
+
+**Checks:**
+- **Scope:** five documentation files.
+- **Links and anchors:** checked.
+- **Diagnostics:** embedded scripts and outputs are byte-identical to `1ab8d5d`.
+- **Not run:** diagnostics and production tests.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
