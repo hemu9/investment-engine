@@ -1,6 +1,7 @@
 # Comparison Feasibility Pilot: Protocol
 
 **Status: PROPOSED — EXECUTION UNAPPROVED.** Revision 7, 2026-10-25 UTC. Revision 1 was `2853e48`, Revision 2 `71b6be8`, Revision 3 `b44dfd9`, Revision 4 `0849f23`, Revision 5 `513603a` and Revision 6 `da257b6`. This revision supersedes them and is still a study design only (§0 lists the changes).
+- **IS-14 decision incorporated (2026-10-28 UTC; documentation only).** The unit, date and recording rules, and bounded O1, are approved (§3.1). No classification standard is approved, reviewers are unassigned, and execution is unauthorized.
 - **Forecast-assumption decisions incorporated (2026-10-28 UTC; documentation only).** CP-1, AC-15 B3 with S-1a, U-1 and U-2 X1 are approved (§3.1). This status, the execution prerequisites and the frozen diagnostic are unchanged.
 - **AC-14 incorporated (2026-10-27 UTC; documentation only).** The core accounting-scope question of §3.1 is resolved; AC-15 and contextual historical evidence stay open. This status, the execution prerequisites and the frozen diagnostic are unchanged.
 - **Offline preparation only (§8).** A bounded, owner-authorized synthetic workflow diagnostic exists. It is not execution of phase P or of any study phase, and phase P remains incomplete.
@@ -155,7 +156,7 @@ Schemas, implementation and activation are known to be unauthorized. They are re
 | IS-13Cd | Scale under the approved QD-5 design, on each candidate's own inline document | H, I | The prototype is not certified, and there is no operational result (QD-5 RFC §17.4). Strict script boundary |
 | IS-13Ce | b for every agreeing candidate; compatibility with d | H, C | Trivial when b = d = E. Otherwise it needs QD-6, which is unapproved |
 | IS-13Cf | Nothing at d = E | — | `PASS` with `EMPTY_WINDOW` (NC-2), which establishes only that the window is empty |
-| IS-14 | The issuer is non-financial (banks, insurers and brokers are excluded) | H, C | Borderline classification stays an open owner interpretation |
+| IS-14 | The issuer is non-financial (banks, insurers and brokers are excluded) | H, C | The unit, date and recording rules, and O1, are approved (§3.1). The classification standard and the mixed-group classification stay open |
 | IS-15 | Every input under `RESEARCH_AS_OF(T)` | — | §2.3 |
 | IS-1 to IS-6 | §3.1 | H, A; C (narrow) | §3.1. The core scope is resolved by AC-14, and AC-15 (B3 with S-1a) and context (X1) by the 2026-10-28 decision. S-2 and the other items in §3.1 stay open |
 | IS-7, IS-8, IS-16 | Acquisition timing, `SBC_c`, future-grant terms | A | Forecast only. No branch exists (P2 is gated). Zero acquisitions or zero SBC are never assumed |
@@ -206,7 +207,25 @@ Schemas, implementation and activation are known to be unauthorized. They are re
 - **The records do not answer it, and this protocol does not answer it.**
 - **What the study does:** it records such features as type-H observations under `CRITERION_OPEN`, never as an exclusion, and classifies no issuer on them.
 
-**Borderline IS-14** (for example, an issuer with insurance operations that is not plainly an insurer) also stays `CRITERION_OPEN`.
+**IS-14 (decided in part on 2026-10-28; [IS-14 brief §6](COMPARISON_IS14_FINANCIAL_SCOPE_DECISION_BRIEF.md#6-owner-decision-2026-10-28-utc-bounded)).**
+- **Approved:**
+  - **The unit:** the priced issuer's consolidated group as filed. This does not decide how a subsidiary or segment classifies the group.
+  - **The date:** the state at E, from evidence public by T. Later or projected changes do not alter it, and waive nothing.
+  - **Recording:** every reason and relevant disagreement is retained. Codes, labels and names are observations that do not alone establish classification.
+  - **Bounded O1:** a needed mixed-group or borderline criterion keeps IS-14 `UNKNOWN`, but never overrides an independently established exclusion.
+- **Still open,** and not prerequisites for every case:
+  - any classification-evidence standard;
+  - definitions of covered operations;
+  - an absence criterion;
+  - O2 and O3;
+  - who classifies.
+- **Recorded in their own right,** with the existing categories (`CRITERION_OPEN` for a needed open criterion, `GAP`, `CONFLICT`):
+  - a needed open criterion;
+  - missing evidence;
+  - conflicting evidence.
+- **What does not follow:** no operational result or research finding follows from this incorporation.
+
+*(Earlier wording, preserved:)* **Borderline IS-14** (for example, an issuer with insurance operations that is not plainly an insurer) also stays `CRITERION_OPEN`.
 
 ## 4. Observations, stopping and price evidence
 
@@ -238,7 +257,7 @@ All of the following must hold:
 3. **Prerequisites met:** they were established before the check (§5). For example, E and the priced security's identity.
 4. **Mechanical findings** (for example, a non-trading E against a named calendar source) are reproduced by the preregistered script from identified inputs. One assigned reviewer confirms each input's identity and bound.
 5. **Semantic findings** (for example, an outstanding award class, a second share class, or a financial classification) are reached separately by both named reviewers (§5.2). A disagreement, or a reading only one reviewer reaches, is `CONFLICT` or `EXCLUSION_PROVISIONAL`, and is not established.
-6. **Not an open question:** the finding does not depend on a `CRITERION_OPEN` question: S-2 or the other items still open in §3.1, or borderline IS-14.
+6. **Not an open question:** the finding does not depend on a `CRITERION_OPEN` question: S-2 or the other items still open in §3.1, or an open IS-14 classification choice that the finding needs. An independently established exclusion is not overridden by an unrelated open criterion (O1).
 7. **No unresolved counterevidence.** Every relevant item already identified for this finding is considered: the same issuer, date and condition, from any phase, source or reviewer note. If any eligible item contradicts the finding and is unresolved, the finding is `CONFLICT`, not `EXCLUSION_ESTABLISHED`.
    - **Reviewer agreement does not override it.** Two reviewers agreeing does not remove conflicting source evidence.
    - **Across flags and checkpoints (Revision 6).** Counterevidence identified with any flag or review item for that condition counts, whichever is reviewed first, and it persists from R1 to R2. A different condition's counterevidence does not block this one.
@@ -521,7 +540,7 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 | **Budget exhaustion** | `GAP: BUDGET_EXHAUSTED` for the affected work, which is unfinished | Resuming the affected work needs a new authorization. Independent work the existing authorization covers continues under §6.3. Never an exclusion |
 | **One source's budget is exhausted, while separately authorized independent work remains** | The affected rows are `GAP: BUDGET_EXHAUSTED` | Yes. Independent work continues (§6.3), for example the calendar check after SEC is exhausted. Work needing the exhausted source waits |
 | **A historical feature in accounting §6.3's list** | Retained as an observation (AC-14).<br>• Used in no conversion: no `FAIL` by itself, and no `PASS`.<br>• Its effect on a projected condition is governed by B3 with S-1a. With no branch, the branch input is `ASSUMPTION_ABSENT` and the projected question is unassessed. Any independently identified `CONFLICT`, `GAP` or needed `CRITERION_OPEN` (for example S-2) is recorded alongside, never erased (§3.1).<br>• In data actually converted: that conversion is undefined | Subject to §§4.2–4.3: the feature alone does not stop the case. If an exclusion is established, stop that case; otherwise continue only within authorized phases and with complete required inputs. |
-| **A borderline IS-14 classification** | `CRITERION_OPEN` | Yes |
+| **A borderline or mixed IS-14 classification** | `CRITERION_OPEN` where the open criterion is needed, with any `GAP` or `CONFLICT` also recorded (C-R). An independently established exclusion is not overridden (O1) | Yes |
 
 ### 7.2 Deliverables
 
@@ -556,7 +575,7 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 
 - **Established exclusions under an approved rule** (for example IS-11 or IS-14): a proposal for the excluded treatment. One example is an existing-award claim treatment, which accounting RFC §8.3 says requires separate approval.
 - **A non-trading E** (NC-1): a valuation-time decision. The study recommends none.
-- **`CRITERION_OPEN` items:** S-2 and the other items still open in §3.1, and borderline IS-14, are owner decisions. The core scope (AC-14), AC-15 (B3 with S-1a) and context (X1) are decided.
+- **`CRITERION_OPEN` items:** S-2 and the other items still open in §3.1, and the open IS-14 classification choices (§3.1), are owner decisions. The core scope (AC-14), AC-15 (B3 with S-1a) and context (X1) are decided.
 - **Gaps and `CAPABILITY_ABSENT`:** an authorization for acquisition, a price source and ingestion path, or P-8 records.
 
 ### 7.4 What the results cannot establish
@@ -595,7 +614,8 @@ Each is hash-verified against its manifest before reuse, and none establishes av
 - the calendar and price sources;
 - the budgets;
 - the remaining accounting choices: S-2 and the other items still open in §3.1;
-- borderline IS-14.
+- the open IS-14 classification choices (§3.1);
+- the classifiers and reviewers.
 
 **The diagnostic:** [`diagnostics/comparison_feasibility_pilot/`](../diagnostics/comparison_feasibility_pilot/REPORT.md). It contains `workflow.py`, `fixtures.py`, the recorded `output.txt`, and a report stating what was exercised and what remains untested.
 - **Not implemented:** SN-C, N2, QD-5, valuation and semantic interpretation. E, net-debt, calendar and review outcomes are fixture inputs.

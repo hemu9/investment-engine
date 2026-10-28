@@ -188,6 +188,13 @@ Each output is in scope only if every condition that governs it holds (§5.1). E
 - **IS-13.** Both sides use the same adopted U6 denominator proxy, and the share element is resolved only as §10.4 allows.
   - *Amendment for comparisons (incorporated 2026-10-24 UTC; approved 2026-10-23 as AM-1 under QD-1 and QD-2, share-denominator RFC §9.1 and §9.4):* for comparison outcomes only, IS-13 is replaced by **IS-13C** (share-denominator RFC §3.1). The share-claim measure is the verified count `S_E^v` at the snapshot date, and the weighted-average proxy is never used, labelled or not. At d = E, IS-13Cf is `PASS` with the reason `EMPTY_WINDOW` (NC-2, valuation-time RFC §10.1). IS-13 is unchanged for P2's per-share return.
 - **IS-14.** The issuer is non-financial. For banks, insurers and brokers, debt and cash are operating items.
+  - *(Comparison-only amendment, 2026-10-28: C-U, C-D, C-R and bounded O1, approved and incorporated the same day; [IS-14 brief §6](COMPARISON_IS14_FINANCIAL_SCOPE_DECISION_BRIEF.md#6-owner-decision-2026-10-28-utc-bounded).)* For comparison outcomes only:
+    - IS-14 is assessed on the priced issuer's consolidated group, as presented in eligible filings, as the state at E, from evidence public by T;
+    - every applicable reason and relevant disagreement is retained;
+    - an unestablished classification is `UNKNOWN` under §5.1;
+    - an unresolved mixed-group criterion keeps IS-14 `UNKNOWN`, but never overrides an independently established exclusion.
+
+    The sentence above and its original scope, standalone valuation and P2's per-share return are unchanged. No classification standard is adopted.
 - **IS-15.** Every input on both sides is read under `RESEARCH_AS_OF(T)`. Every manual record cites sources publicly available by T, with conservative availability bounds.
 - **IS-16.** Every future grant with `SBC_c,t > 0` meets all of the following:
   - it is fully vested at grant, unrestricted common stock;

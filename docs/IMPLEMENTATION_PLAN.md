@@ -1217,6 +1217,51 @@ Where these are needed, the condition stays unresolved and is never treated as s
 - **Diagnostics:** `diagnostics/` and every embedded script and output are unchanged.
 - **Not run:** diagnostics and production tests.
 
+### 10.19 Comparison financial scope (IS-14): C-U, C-D, C-R, bounded O1 (owner approval 2026-10-28, bounded; incorporated 2026-10-28 UTC)
+
+**The source of authority** is [`COMPARISON_IS14_FINANCIAL_SCOPE_DECISION_BRIEF.md` §6](COMPARISON_IS14_FINANCIAL_SCOPE_DECISION_BRIEF.md#6-owner-decision-2026-10-28-utc-bounded), approved for implied-vs-underwritten comparisons only.
+- **Merge:** PR #57 head `f5cc13bed28c3a0fb3f3dee08f83823832b4a077`, merged as `1626432bc49b82cbb325683dcef5c9a50758868d` at 2026-10-28T07:02:56Z. Its parents are `074536a` and `f5cc13b`, and its tree is `1de7b5571819b92b44c9df51bad506217f5d188e`, verified equal to the prospective tree.
+- **Incorporation:** the owner's request authorizes the documentation edits below and adds no methodology. This entry records authorization; it grants none.
+
+**Approved:**
+- **C-U:** the priced issuer's consolidated group as filed.
+- **C-D:** the state at E, from evidence public by T; later or projected changes waive nothing.
+- **C-R:** every reason and disagreement retained; established results preserved; labels are not enough by themselves.
+- **O1, bounded:** a needed unresolved criterion keeps IS-14 `UNKNOWN`, and never overrides an independently established exclusion.
+
+**Not approved:**
+- S-open's universal assertion;
+- S-1, or any classification-evidence standard;
+- D-1, C-A, O2, O3 and D-2;
+- any classifier, reviewer or process.
+
+**Limits:**
+- Consolidated scope does not decide subsidiary or segment effects.
+- "Financial" is not declared exhaustive.
+- No taxonomy, absence standard, threshold, predominance rule or tracing test is adopted.
+- No new classification route; no issuer certified.
+
+| Amendment | Where | Authority |
+|---|---|---|
+| Authority entry; a new "Financial scope (IS-14)" row; the open choices in the "not part of this contract" list | `ENGINE_SPEC.md` §25.1 | IS-14 brief §6 |
+| Dated note at IS-14 | Accounting RFC §4 | IS-14 brief §6 |
+| Status pointer; condition-map row; the §3.1 IS-14 passage; §4.2 item 6; decision-table row; §7.3; the phase P list | Feasibility protocol | IS-14 brief §6 |
+| Incorporation pointer | IS-14 brief | — |
+
+**Unchanged:**
+- standalone valuation and P2's per-share return;
+- every other approval and open choice;
+- the protocol's categories, stopping rules, execution status and frozen diagnostic;
+- every gate.
+
+**Not authorized:** external research, collection, model calls, issuer classification, research records, schemas, diagnostics, implementation, execution or activation.
+
+**Checks:**
+- **Scope:** five documentation files.
+- **Links and anchors:** checked.
+- **Diagnostics:** `diagnostics/` and every embedded script and output are unchanged.
+- **Not run:** diagnostics and production tests.
+
 ---
 
 ## Acceptance criteria for the next milestone (Phase 0.5 + Phase 1)
