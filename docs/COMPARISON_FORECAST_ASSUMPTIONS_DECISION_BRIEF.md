@@ -1,6 +1,15 @@
 # Comparison Forecast Assumptions: Decision Brief (AC-15 and Contextual Historical Evidence)
 
-**Status: PROPOSED — UNAPPROVED.** Revision 3, 2026-10-28 UTC. Revision 1 was `725d7c3` and Revision 2 `f647fae`. Drafted against `master` at `cc1faaaf584370b41a993b451c9005c0b7bfe355`.
+**Current status (2026-10-28 UTC): owner decision recorded (§8), bounded, for implied-vs-underwritten comparisons only.**
+- **Approved design:** CP-1; AC-15 option B3 with S-1a; U-1; U-2 option X1.
+- **Unresolved policy:**
+  - B1, B2, X2 and X3 are not selected, so M-1 and K1 are not adopted, and K2 is unapproved;
+  - S-2;
+  - direct adoption of a valid historical M5 as the margin;
+  - context for g, g_T and r.
+- **Absent implementation:** no incorporation, record, schema, code or execution. Every gate is unchanged.
+
+**Status at proposal (preserved as history): PROPOSED — UNAPPROVED.** Revision 3, 2026-10-28 UTC. Revision 1 was `725d7c3` and Revision 2 `f647fae`. Drafted against `master` at `cc1faaaf584370b41a993b451c9005c0b7bfe355`.
 - **Documentation only, drafting only:** no policy is approved.
 - **Not done:** no authority document is edited, and there is no collection, issuer classification, model call, record, schema, implementation or study execution.
 - **Gates: all unchanged.**
@@ -244,3 +253,43 @@ Each item can be approved independently. None is approved.
 - separately authorized incorporation of whatever is approved.
 
 No comparison passes, no forecast is certified, and every gate stays as it is.
+
+## 8. Owner decision (2026-10-28 UTC, bounded)
+
+**Recorded** against reviewed head `7f87ee4848c19f79d0800e69030f0b54ae380944`. §0 to §7 are preserved as proposed.
+
+**Approved, for implied-versus-underwritten comparisons only:**
+1. **CP-1, as written.** Accounting-consistency and permission findings are kept separately, every reason is retained, and an independently established `FAIL` is preserved.
+2. **AC-15 option B3, together with S-1a,** including its requirements on the item-specific meaning, scope and date, eligible sources, and contrary evidence.
+3. **U-1,** including the H/P/S distinction and its recorded-provenance limitations.
+4. **U-2 option X1,** including the explicit conditions for an attributed source claim whose measurement basis is unresolved.
+
+**Limits recorded with the approval:**
+- **What S-1a establishes:** only the specific item's absence at E.
+  - A zero alone, silence, or evidence about another item cannot establish it.
+  - It establishes neither completeness nor future absence.
+  - It is not a general QD-6 absence standard.
+- **Future absence** remains a labelled assumption.
+- **S-2 remains deferred.** Present-at-E, unknown and conflicting cases keep their stated restrictions.
+- **X1 permits contextual support for C4 components only.** It does not:
+  - establish the cited measurement;
+  - validate a historical conversion;
+  - permit substitution for M5;
+  - override AC-15.
+- **U-1 is not an intent detector,** and not a complete defence against undisclosed back-solving. Missing provenance stays unresolved.
+- **Every other rule still applies:** C4, the check of every forecast year, R-6, the unconditional issuer and claim requirements, and every other comparison condition.
+- **Nothing real is validated:** no real issuer, forecast or comparison.
+
+**Not selected or approved:** B1, B2, X2 and X3. Selecting X1 does not adopt M-1 or K1, and K2 remains unapproved.
+
+**Outside this decision, with no work commissioned:**
+- S-2;
+- direct adoption of a valid historical M5 as the projected margin;
+- contextual use for g, g_T or r.
+
+**Not authorized:**
+- incorporation into authority documents;
+- merging;
+- collection, model calls or research records;
+- schemas or implementation;
+- study execution, or any gate change.
