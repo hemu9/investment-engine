@@ -1,0 +1,12 @@
+Reproduction against the unchanged revision-2 harness (e13a2b3). Synthetic only; network blocked.
+Revision-2 files verified byte-for-byte: harness_r2.py 42b07142d308, slice_fixtures_r2.py 353b5069955c, checks_r2.py 257118911de5, output_r2.txt 3fe94f7bb2d1
+
+REPRODUCED  1 unresolved availability recorded as determined non-membership; U_s determination COMPLETE
+    final E_SELECTED 2025-12-31; members ['101-A1']; non-members ['101-Q1']; unresolved []; determination ('COMPLETE', [])
+    report: U_s known members: 1 ['101-A1']; determined outside U_s by their own listings: 1; U_s determination: COMPLETE []; listing conflicts []
+REPRODUCED  2 pacing not carried across clean restarts (requests 0.05 s apart)
+    request start times: [0.0, 0.05, 0.1, 0.15, 0.2, 0.25]
+    gaps: [0.05, 0.05, 0.05, 0.05, 0.05] (approved minimum spacing 0.2 s)
+    URLs: ['CIK0000000014.json', 'CIK0000000014-submissions-001.json', 'CIK0000000014-submissions-002.json', 'CIK0000000014-submissions-003.json', 'CIK0000000014-submissions-004.json', 'CIK0000000014-submissions-005.json']
+
+2 of 2 reported defects reproduced.
