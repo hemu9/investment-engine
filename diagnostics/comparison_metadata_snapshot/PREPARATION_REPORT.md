@@ -118,3 +118,102 @@ None changes an approved decision. Each fills a detail the proposal does not fix
 4. **The run-artifact writers.**
 5. **A hash-only verification of the reused s0b3 bodies** against the frozen entries. That is permitted, but not done.
 6. **The D7 contact, and the D10 authorization itself.**
+
+---
+
+## Correction findings: revision 2 (2026-11-01, synthetic repair only)
+
+**Status.** The owner's review of `18bc155` found five defect groups the revision-1 checks missed. This section records their reproduction and repair. Everything above is unchanged; where it is now inaccurate, that is stated below. D7 and D10 remain pending. No collection, real transport, disk-backed execution or analysis of real issuer facts took place.
+
+### Files added
+
+| File | Role |
+|---|---|
+| `reproduce_r1.py`, `output_reproduce_r1.txt` | Runs the **unmodified** revision-1 files (sha256-pinned) and reproduces each reported defect: **8 of 8 reproduced** (commit `6275cd5`, before any repair) |
+| `harness_r2.py` | The repaired harness. `harness.py` is kept byte-for-byte |
+| `harness_r1_to_r2.diff` | The complete revision-1 → revision-2 harness diff, for review |
+| `slice_fixtures_r2.py` | A facade over the unmodified `fixtures.py`, with one stated fixture correction, plus new identity, listing and elapsed cases. Named so as not to collide with `comparison_feasibility_pilot/fixtures_r2.py`, which the pinned `workflow_r3` import puts on `sys.path`. Each module asserts that it loaded from this directory |
+| `checks_r2.py`, `output_r2.txt` | **427 expectations, none failing; 13 negative controls, each caught on its intended check without an unrelated exception.** Two runs were byte-identical |
+
+The original `harness.py`, `fixtures.py`, `checks.py` and `output.txt` are unmodified. `checks.py` still reproduces `output.txt` byte-for-byte.
+
+### Reproduced defects, and what the repair establishes on synthetic inputs
+
+| # | Defect in revision 1 (reproduced) | Revision 2 | Checks |
+|---|---|---|---|
+| 1 | The step-2 work list dropped every reused or previously attempted page, so its evidence was never incorporated. S03: verified reuse gave `E_SELECTED 2023-12-31` where fresh delivery gave `SELECTION_UNRESOLVED`; a restart dropped the parsed conflict | Planning, acquisition/reuse, parsing and incorporation are separate. Every planned page with a usable body contributes its listings, whatever its route (fresh, verified reuse, prior session, stored but unsettled). Unavailable, refused, unparseable and missing-body states are preserved, never refetched and never read as empty | D1, D2; **EQ:** for every corrected original scenario (S01–S17), fresh, all-reuse and restart-after-completion give identical selection and metadata results, and all-reuse and restart make no request; PRES; SAFE |
+| 2 | The six-page step-2 cap reset across sessions: S14 session 1 attempted pages 21–26, and session 2 requested 27–28 | Step-1 and step-2 plans are frozen in the ledger on first formation and reused in every later session. A recomputed plan that differs is reported (`PLAN_MISMATCH`) and never used | **CAP S14:** after completion, after an interruption at page 23 (pages 21–22 still incorporated, 23–26 `STOPPED`, 27–28 `CAP`), and after a clean stop after page 22 (session 2 requests only 23–26; the result equals one uninterrupted run); SAFE |
+| 3 | Limits were checked before pacing and backoff (starts at 0.0 and 2.05 s with a 1 s threshold), and a current-session attempt with `bytes=None` was not unknown | Limits are checked before waiting and again immediately before dispatch. Waiting counts toward elapsed time. An attempt with no end or unknown bytes is unknown in every session, including the current one | **EL1** (crossed during backoff), **EL2** (crossed during pacing), **EL3** (crossed during backoff across a restart), **UNK** (known totals 2 requests and 120 bytes kept beside the unknown) |
+| 4 | A submissions record naming another CIK was `PARSED`, and its listing changed E. A null accession beside a string accession crashed `us_list` | The record is bound to the requested CIK. Missing, malformed or mismatched identity is `UNUSABLE_IDENTITY` with its reason, and no listing or descriptor is read from it. Listing fields are validated; malformed ones are retained with their raw values and reasons, and never read as values | ID1–ID7; LS1–LS3 |
+| 5 | The report printed only `U_s: 0` while `listing_conflicts` held a 10-K/8-K conflict and notion (a) was `COMPLETE` | The report separates: known U_s members; accessions determined outside U_s by their own listings; unresolved membership, with each conflicting listing and its reasons; unidentified listings; and U_s determination, which is reported apart from metadata completeness. Unresolved membership is never shown as an exclusion or an absence | LS4, LS5; REP |
+
+**Negative controls,** each caught on its intended check, with no exception:
+- **NCR1–NCR7** reintroduce the revision-1 defects:
+  - the step-2 work list drops pages;
+  - the plan is recomputed from not-yet-attempted pages;
+  - limits are checked only before waiting;
+  - current-session unknowns are ignored;
+  - identity is not checked;
+  - listing fields are not validated;
+  - the revision-1 report form is restored.
+- **NC1–NC6** are the revision-1 controls, rerun against revision 2.
+
+### Earlier scenarios under revision 2, and every change explained
+
+- **A. Original expectations on revision 2.** All 265 original hand-stated expectations (`checks.py`, unmodified) hold on revision 2 with the corrected fixtures.
+- **B. Revision 1 on the original fixtures versus revision 2 on the corrected fixtures.** For every original scenario (S01–S17, L1–L5), the final outcome and the request ledger (every attempt's URL, attempt number, outcome and bytes) are identical. The report text differs only by the added lines: submissions identity and plan, listing limitations, and the U_s membership breakdown.
+- **The fixture correction** (not an algorithm change). The original submissions bodies say `"cik": "synthetic"`, which revision 2 correctly refuses. For the regression runs only that value is replaced, with the case's CIK as a 9-digit zero-padded string (for example `"000000003"`). That is the same length, so every body size, byte threshold and ledger is unchanged. The facade asserts that nothing else changes. `fixtures.py` itself is unmodified.
+- **C. The unmodified original fixtures under revision 2.** Every submissions record is `UNUSABLE_IDENTITY (MALFORMED_CIK)`; S17's stays `UNPARSEABLE`. No archive page is requested. Six outcomes therefore change, as hand-stated and checked:
+  - **S03 and S04:** the late conflicting listing is never seen, so E is selected on `FILED_ONLY` support;
+  - **S07:** the listing that resolved the newer row is never seen, so the selection stays unresolved;
+  - **L1 and L4:** with no page requests, the request and elapsed limits are not reached;
+  - **L3:** the byte threshold is crossed by a concept instead of a page.
+
+**An observation for the owner, not resolved here.** Under D3 a `FILED_ONLY` row may support selection. When the submissions record is unusable, as in C, every supporting row is `FILED_ONLY`, so no listing cross-check exists at all. The report shows this as notion (a) `INCOMPLETE [RECENT_BLOCK:UNUSABLE_IDENTITY]`, and the support is labelled `FILED_ONLY`. Whether a case with no usable submissions record should still establish E is not decided by this repair.
+
+### Corrections to statements earlier in this report
+
+- **Implementation choice 4** said conflicting listings were "reported as conflicts". In revision 1 they were held internally and **omitted from the human-facing report**, so the uncertainty was hidden. Revision 2 reports them, and makes the U_s decision only when every listing of an accession agrees.
+- **Implementation choice 6** ("an unattempted page in Q(W) is eligible in step 2") was the rule that dropped reused and prior-session pages, and it allowed the cap to reset. Revision 2 replaces it with choice R2-1 below.
+- **"Restart … the step-1 plan and caps are identical across sessions"** was demonstrated for step 1 only. Step 2 was not frozen, as defect 2 shows.
+
+### Revision-2 implementation choices needing owner review
+
+1. **R2-1 Step-2 candidates:** the Q(W) pages outside the step-1 plan, in protocol order, whatever their delivery route or history. The protocol's "not yet attempted" is read as "not handled by step 1". A step-1 page left at `LIMIT` stays `LIMIT` and is not re-planned in step 2.
+2. **R2-2 Supported CIK representations** in a submissions record: a JSON string of 1–10 ASCII digits (leading zeros allowed), or a JSON integer. Booleans, whitespace and other text are `MALFORMED_CIK`. **The real record's representation has not been verified,** because no real record was parsed.
+3. **R2-3 Archive pages** carry no CIK. Their binding to the issuer rests on the descriptor named by an identity-checked record.
+4. **R2-4 A usable accession** is a non-empty string without leading or trailing whitespace. No SEC accession format is imposed, because the synthetic accessions are not SEC-shaped.
+5. **R2-5 A listing with a malformed filing date** neither confirms nor contradicts. Its defect is attached to the accession's rows (`LISTING_DATE_MALFORMED@…`), and a row may then rest on `FILED_ONLY`.
+6. **R2-6 Unidentifiable listings** do not affect selection. They make U_s determination `INCOMPLETE`.
+7. **R2-7 U_s membership** is determined only when all listings of an accession are well formed and give the same decision. Conflicting listings that agree on it (a 10-K and a 10-K/A on one date) give a determined member, with the conflict still reported.
+8. **R2-8 The frozen plan** is the first plan recorded for a case and step in any session. Resuming under a new authorization that names new caps is not implemented.
+9. **R2-9 Prior-session bodies** are re-parsed from the raw store:
+   - a re-parse that contradicts the recorded state is `PARSE_STATE_MISMATCH`;
+   - a missing body is `RAW_BODY_MISSING`;
+   - neither is refetched.
+10. **R2-10 Waiting** (pacing and backoff) counts toward elapsed time. A request whose wait crosses the threshold is not sent.
+
+### What remains untested after revision 2
+
+- **Everything listed as untested above remains so:**
+  - real response shapes;
+  - a real transport and the D7 User-Agent;
+  - the durable on-disk ledger and raw store, with crash ordering;
+  - run-artifact writers;
+  - the preregistration record and the frozen R1 entry list;
+  - hash verification of the reused s0b3 bodies;
+  - the approved limits at full scale.
+- **Real CIK representation:** whether real submissions records use a representation R2-2 accepts.
+- **Real listing values:** real `reportDate` and `primaryDocument` values, which may be empty strings and are only recorded.
+- **Resumption under a new authorization** with different caps or limits.
+- **Real concurrency or clock behaviour:** sessions are sequential, and times are simulated, with each session's start time supplied.
+
+### Needed before D10 could be authorized (in addition to the list above)
+
+Owner review of:
+- the reproduction (`6275cd5`);
+- this repair: `harness_r2.py`, `harness_r1_to_r2.diff`, `slice_fixtures_r2.py`, `checks_r2.py` and `output_r2.txt`;
+- choices R2-1 to R2-10;
+- the observation on `FILED_ONLY` selection without a usable submissions record.
+
+Any later preparation would build on `harness_r2.py`, not `harness.py`.
