@@ -1,0 +1,14 @@
+Reproduction against the unchanged storage component (5918620). Synthetic only; network blocked.
+Storage artifacts verified byte-for-byte: storage.py 4d862a9f8be6, storage_driver.py 46068cd054fa, storage_checks.py 080d85d140ea, output_storage.txt e9e80e124a84
+
+REPRODUCED  1a reused ID S1 after an interrupted S1: recovery reports no permission, yet requests are sent
+    reopen as S1: permits_requests False; new requests in the ledger 27
+    ledger: S1 session_start records 2, S1 session_stop records 1
+    control reopened as S2: new requests 0
+REPRODUCED  1b repeated ID S1 bypasses carried elapsed accounting and spacing
+    dispatch times: [0.0, 0.2, 0.25, 0.45, 0.5, 0.7]
+    spacing 0.05 s at each restart; a 0.5 s threshold crossed with requests still sent
+REPRODUCED  2 session_start authorization differs from the binding
+    run_binding authorization AUTH-SECOND-SYNTHETIC; session_start authorization ['AUTH-SYNTHETIC']
+
+3 of 3 reported defects reproduced.
