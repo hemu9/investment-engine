@@ -1,0 +1,25 @@
+Reproduction against the original harness (revision 1, 18bc155). Synthetic only; network blocked.
+Original files verified byte-for-byte: harness.py 06f569fbd64a, fixtures.py 7f96cd59612a, checks.py a3b7a19e92ba, output.txt 052b96177fc6
+
+REPRODUCED  1a S03: verified reuse of the step-2 page gives a different selection from fresh delivery
+    fresh: SELECTION_UNRESOLVED None; reuse verified as REUSED_BODY: E_SELECTED 2023-12-31
+    reuse run step-2 work list: [] (the reused page is never consumed)
+REPRODUCED  1b S03: a restart drops the previously parsed step-2 conflict
+    session 1: SELECTION_UNRESOLVED; session 2: E_SELECTED 2023-12-31; session-2 requests: 0
+REPRODUCED  2 S14: the six-page step-2 cap resets across sessions
+    session 1 step-2 pages: ['021.json', '022.json', '023.json', '024.json', '025.json', '026.json']
+    session 2 requests pages: ['027.json', '028.json']
+REPRODUCED  3a limits checked before backoff: a request starts after the elapsed threshold was crossed
+    request start times: [0.0, 2.05]
+REPRODUCED  3b current-session unknown bytes ignored; another request permitted
+    unknown_bytes: []; blocked(): None
+REPRODUCED  4a a different-CIK submissions record is PARSED and its listing changes the selection
+    own record without the listing: SELECTION_UNRESOLVED (candidate 2024-12-31)
+    foreign record (cik 0000000099): recent PARSED; E_SELECTED 2025-12-31
+REPRODUCED  4b null accession crashes us_list
+    TypeError: '<' not supported between instances of 'str' and 'NoneType'
+REPRODUCED  5 unresolved filing membership hidden by the report
+    internal listing_conflicts: ['64-A1']; notion (a): COMPLETE
+    report line: U_s: 0; K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESS
+
+8 of 8 reported defects reproduced.
