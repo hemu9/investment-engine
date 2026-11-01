@@ -4,6 +4,7 @@
 - **Decisions recorded (§9, 2026-10-31 UTC):** D1–D6, D8 and D9, all bounded. **D7 and D10 remain pending.**
 - **Harness dispositions recorded (§9.1, 2026-11-01 UTC):** bounded conventions for the offline harness only.
 - **Authorized:** synthetic offline preparation only (D9).
+  - **Added 2026-11-01:** the next offline component: durable research storage and recovery tests, built on `harness_r3.py`. Invented responses and temporary test directories only; the actual run-artifact paths are not populated. See `diagnostics/comparison_metadata_snapshot/PREPARATION_REPORT.md`.
 - **Not authorized:**
   - collection of any kind;
   - analysis of real issuer facts, including reused responses;
