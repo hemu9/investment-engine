@@ -1,0 +1,42 @@
+Storage revision 2: session identity and authorization checks (synthetic only; network blocked;
+fresh child processes). Not collection, not a real preregistration, no real issuer fact.
+Preserved byte-for-byte: storage.py 4d862a9f8be6, storage_driver.py 46068cd054fa, storage_checks.py 080d85d140ea, output_storage.txt e9e80e124a84, STORAGE_PREPARATION_NOTE.md a628edb25d96, reproduce_storage_r1.py a8f03f198f6d, output_reproduce_storage_r1.txt bfde321cac16
+(storage_checks.py also verifies every earlier harness artifact.)
+
+R. Revision-1 storage suite through storage_driver_r2.py: 110 expectations; its controls:
+    NCD1 interrupted attempt recovered as zero bytes: caught on its intended check (2 intended, 0 other; no exception); first: 1b unknown preserved: session 1 elapsed and interrupted bytes: got (['session S1: no session_stop'], 0), expec
+    NCD2 stop time invented for an unclosed session: caught on its intended check (3 intended, 2 other; no exception); first: 1a reopening allowed; requests not permitted: got (0, 'COMPLETED', True), expected (0, 'COMPLETED', False)
+    NCD3 partial body promoted into evidence: caught on its intended check (2 intended, 1 other; no exception); first: 2 no completion or stop invented for session 1 (durable ledger): got [{'attempt': 1, 'bytes': 70, 'case': 'S14
+    NCD4 truncated ledger tail repaired: caught on its intended check (2 intended, 1 other; no exception); first: 6d resumption refused: got (0, 'COMPLETED', None), expected (3, 'REFUSED', ['LEDGER_DEFECT'])
+    NCD5 body verification skipped: caught on its intended check (1 intended, 2 other; no exception); first: 6b resumption refused: got (0, 'COMPLETED', None), expected (3, 'REFUSED', ['STORE_DEFECT'])
+    NCD6 binding check skipped: caught on its intended check (1 intended, 1 other; no exception); first: 6f resumption refused: got (0, 'COMPLETED', None), expected (3, 'REFUSED', ['INCOMPATIBLE_RUN: config'])
+    NCD7 promotion replaces an existing raw file: caught on its intended check (1 intended, 0 other; no exception); first: OW an existing raw name with different bytes is refused and left unchanged: got ('ACCEPTED', False), expected
+
+S/A/X. Session identity, authorization and reproduction cases:
+  SID1   --t0 1000.0                                    -> ['SESSION_ID_REUSED S1'] ; bytes unchanged True
+  SID1c  --session S2 --t0 2000.0                       -> ['SESSION_ID_REUSED S2'] ; bytes unchanged True
+  SID2   --t0 0.25                                      -> ['SESSION_ID_REUSED S1'] ; bytes unchanged True
+  SID2b  S1 stop after 2, then S2-S4 stop every 10: sessions ['STOPPED_CLEANLY', 'STOPPED_CLEANLY', 'COMPLETED']; dispatches equal uninterrupted True
+  SID3b  --t0 0.6 --stop-after 2 --config {"elapsed_sec -> ['SESSION_ID_REUSED S1'] ; bytes unchanged True
+  SID3c  --session S2 --t0 0.6 --stop-after 2 --config  -> ['SESSION_ID_REUSED S2'] ; bytes unchanged True
+  SID3   elapsed 0.5 s, S1 then S2: dispatches [0.0, 0.2, 0.4]
+  GUARD  direct appends: ['REFUSED: SESSION_ID_REUSED', 'REFUSED: SESSION_AUTHORIZATION_MISMATCH']; bytes unchanged True
+  REC1   --session S2 --t0 1000.0                       -> ['SESSION_DEFECT'] ['DUPLICATE_SESSION S1']; bytes unchanged True
+  AUTH1  AUTH-SECOND-SYNTHETIC over sessions ['S1', 'S2', 'S3']: authorizations ['AUTH-SECOND-SYNTHETIC']
+  AUTH2  --session S4 --t0 1000.0                       -> ['INCOMPATIBLE_RUN: authorization'] ; bytes unchanged True
+  REC2   --session S3 --t0 1000.0                       -> ['SESSION_DEFECT'] ['SESSION_AUTHORIZATION_MISMATCH S2']; bytes unchanged True
+  X1a    --session S2 --t0 2000.0                       -> ['SESSION_DEFECT'] ['DUPLICATE_SESSION S1']; bytes unchanged True
+  X2     --session S2 --t0 1000.0 --authorization AUTH- -> ['SESSION_DEFECT'] ['SESSION_AUTHORIZATION_MISMATCH S1']; bytes unchanged True
+
+Expectations checked: 145; not holding: 0
+Negative controls (each must fail on its intended check, without an unrelated exception):
+  NCSR1 duplicate session ID accepted (open check and ledger guard off): caught on its intended check (4 intended, 4 other; no exception); first: SID1 refused: got (0, 'COMPLETED', None), expected (3, 'REFUSED', ['SESSION_ID_REUSED S1'])
+  NCSR2 recorded duplicate session starts not detected: caught on its intended check (2 intended, 1 other; no exception); first: REC1 refused: got (0, 'COMPLETED', None), expected (3, 'REFUSED', ['SESSION_DEFECT'])
+  NCSR3 bound authorization not passed to the session (and guard off): caught on its intended check (1 intended, 2 other; no exception); first: AUTH1 session authorization equals the binding: got ('AUTH-SECOND-SYNTHETIC', [('S1', 'AUTH-SYNTHETIC')]), exp
+  NCSR4 recorded session-authorization mismatch not detected: caught on its intended check (2 intended, 1 other; no exception); first: REC2 refused: got (0, 'COMPLETED', None), expected (3, 'REFUSED', ['SESSION_DEFECT'])
+
+Limits as in output_storage.txt: process-kill fault injection on one local filesystem; not proof
+against OS crashes, power loss, torn or reordered writes, or concurrent writers. Session uniqueness is
+enforced per run ledger by a sequential writer; concurrent openers are not considered.
+
+All expectations hold and every negative control is caught as intended.

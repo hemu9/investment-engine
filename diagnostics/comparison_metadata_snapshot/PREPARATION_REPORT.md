@@ -406,3 +406,89 @@ The adapter's own report is compared against these, not relied on.
 
 - Owner review of the storage note (`cfd7b93`), `storage.py`, `storage_driver.py`, `storage_checks.py`, `output_storage.txt` and conventions 1–6.
 - The still-missing components: the real transport with the D7 contact, the manifest, facts and report writers, and the preregistration record with frozen reuse entries.
+
+---
+
+## Storage correction: revision 2 (2026-11-01, synthetic only)
+
+**Status.** The owner reviewed `5918620`: its 112 checks and 7 negative controls reproduce, but acceptance of the storage component waits on the two defects below. They were reproduced, then repaired in a separately versioned revision.
+- **Preserved byte-for-byte:** the first storage component (`storage.py`, `storage_driver.py`, `storage_checks.py`, `output_storage.txt`), the preparation note and every earlier harness artifact.
+- **Not done:** no transport, artifact writers, real preregistration, recovery dispositions or real-data processing. D7 and D10 remain pending.
+
+### Files added
+
+| File | Role |
+|---|---|
+| `reproduce_storage_r1.py`, `output_reproduce_storage_r1.txt` | Runs the unchanged storage component (sha256-pinned) in fresh processes. **3 of 3 defects reproduced** (commit `8c165c4`, before any repair) |
+| `storage_r2.py`, `storage_r1_to_r2.diff` | The repaired adapters, a copy of `storage.py` with the changes in the diff |
+| `storage_driver_r2.py`, `storage_driver_r1_to_r2.diff` | The repaired driver, which passes the intended session ID to `open_run` and the bound authorization into `harness_r3.Run`. It adds an append-guard probe and four mutants |
+| `storage_checks_r2.py`, `output_storage_r2.txt` | **145 expectations, none failing.** All 7 first-version storage controls and 4 new targeted controls are each caught on their intended check, without an unrelated exception. Two runs were byte-identical |
+
+### The defects, reproduced against `5918620`
+
+1. **Reused session identity.**
+   - **Interrupted session reused:** after S1 was killed before its 3rd attempt start, reopening with the same default ID S1 reported `permits_requests=False`, yet **27 requests were sent**. The ledger then held two S1 session starts and one S1 stop. The accounting, keyed by session ID, hid the earlier unclosed session. The control reopened as S2 sent none.
+   - **Repeated clean sessions:** three clean S1 invocations (a stop after 2 requests each, a 0.5 s elapsed threshold, each starting at the previous stop) dispatched at 0.00, 0.20, 0.25, 0.45, 0.50 and 0.70 s. The repeated ID bypassed both the carried elapsed accounting and the spacing.
+2. **Authorization mismatch.** A run bound to `AUTH-SECOND-SYNTHETIC` recorded its session start under `AUTH-SYNTHETIC`, because the driver never passed the bound authorization to the harness.
+
+### The repair, and what it establishes on synthetic inputs
+
+**SR2-1, unique session IDs:**
+- **At reopening:** `open_run` refuses a reused ID, of a closed or an interrupted session, before any record or body is written.
+- **At the durable session boundary:** `DurableLedger.append` refuses any `session_start` whose ID the run has already used (`SessionBoundaryError`), whatever the caller does.
+- **Already recorded:** duplicate session starts in the ledger are detected on reopening and refused as `SESSION_DEFECT`, even when every line hash is valid. Nothing is rewritten.
+
+**SR2-2, authorization:**
+- the driver passes the bound authorization explicitly into the harness;
+- the ledger refuses a `session_start` with any other authorization;
+- recorded mismatches are detected and refused in the same way.
+
+**Results:**
+
+| Case | Result |
+|---|---|
+| SID1: interrupted-ID reuse | Refused, with every byte and the dispatch record unchanged |
+| SID1b: a genuinely new session S2 | Recovers the verified completed work: the recent block and page 1 come from the prior session. No request is sent, unknown consumption stays unknown, and earlier bytes are an unchanged prefix |
+| SID1c: reuse of S2 | Also refused |
+| SID2: closed-ID reuse | Refused, with bytes unchanged |
+| SID2b: continuing under new IDs S2–S4 | Equals the uninterrupted run: dispatch times, URLs, results, page plans recorded once (step 1 in S1, step 2 in S4), and requests per session 2, 10, 10, 7 |
+| SID3: the reproduced 0.5 s scenario, with unique IDs | Dispatches at 0.0, 0.2 and 0.4 s only. The wait to 0.6 s would reach the threshold, so page 3 is `LIMIT: ELAPSED`. Reusing S1 or S2 afterwards is refused |
+| GUARD: direct appends | A `session_start` with a reused ID, or with another authorization, is refused at the ledger, and no byte changes |
+| REC1, REC2 | Crafted duplicate-start and authorization-mismatch lines, carrying valid hashes, are each refused with the defect named, and no byte changes |
+| AUTH1: a non-default authorization | Recorded in the binding and in every session (S1–S3). The run equals the uninterrupted one |
+| AUTH2: resuming under another authorization | Refused (`INCOMPATIBLE_RUN: authorization`) |
+
+**Negative controls,** each caught on its intended check:
+- **NCSR1:** duplicate session ID accepted, with both the open check and the ledger guard off;
+- **NCSR2:** recorded duplicates not detected;
+- **NCSR3:** authorization not passed to the session, with the guard off;
+- **NCSR4:** a recorded authorization mismatch not detected.
+
+### Every changed earlier result
+
+- **The first-version storage suite.** Run unmodified through the revision-2 driver, all 110 of its suite expectations hold, and all 7 of its controls are caught. **No earlier result changes.** Its sessions already used unique IDs and the default authorization. The binding's code pins now name `storage_r2.py` and `storage_driver_r2.py`, so line 0 of a revision-2 ledger differs from a revision-1 ledger; no check compares them.
+- **The reproduction scenarios now behave as required:**
+  - 1a is refused (SID1);
+  - 1b's second invocation is refused, and with unique IDs it sends only three requests (SID3);
+  - 2 records the bound authorization (AUTH1).
+- **Ledgers written by revision 1 are refused by revision 2.**
+  - If a revision-1 ledger contains a reused ID or a mismatched session authorization, revision 2 refuses it as `SESSION_DEFECT`, naming the defect (X1a, X2).
+  - Every other revision-1 ledger is refused as `INCOMPATIBLE_RUN: code_pins`, because its binding pins `storage.py`.
+  - Either way, no revision-1 run can be continued under revision 2 without a new run.
+
+### Limitations
+
+- **The fault-injection limits recorded for the first storage version still apply:** a process kill on one local filesystem, not proof against OS crashes, power loss, torn or reordered writes, or other filesystems.
+- **Session uniqueness** is enforced by one sequential writer per run ledger. Concurrent openers of the same root are not considered.
+- **No recovery disposition exists:** a run left with unknown consumption stays fail-closed, as before.
+- **Everything listed as untested in the earlier sections remains so.**
+
+### Needed before acceptance of the storage component, and before D10
+
+Owner review of:
+- the reproduction (`8c165c4`);
+- `storage_r2.py` with `storage_r1_to_r2.diff`, and `storage_driver_r2.py` with `storage_driver_r1_to_r2.diff`;
+- `storage_checks_r2.py` and `output_storage_r2.txt`;
+- the earlier storage conventions 1–6.
+
+Later storage work would build on `storage_r2.py`.

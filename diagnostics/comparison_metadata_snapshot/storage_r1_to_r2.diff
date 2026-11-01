@@ -1,0 +1,133 @@
+diff --git a/storage.py b/storage_r2.py
+index 51bdb93..830e991 100644
+--- a/storage.py
++++ b/storage_r2.py
+@@ -1,4 +1,14 @@
+-"""Durable research storage for the metadata/snapshot slice harness (synthetic preparation only).
++"""Durable research storage for the metadata/snapshot slice harness, REVISION 2 (synthetic preparation only).
++
++Revision 2 (a copy of storage.py, which is kept byte-for-byte) repairs two defects reproduced against revision 1
++(reproduce_storage_r1.py, output_reproduce_storage_r1.txt):
++  SR2-1 every session ID is unique within its run. A reused ID, of a closed or an interrupted session, is refused by
++        open_run before any record or body is written, and again at the durable session boundary (a session_start
++        append). Already-recorded duplicate session starts are detected on reopening and refused, even when every
++        line hash is valid; history is never rewritten.
++  SR2-2 a session's authorization must equal the run binding's. The ledger refuses a session_start carrying any other
++        authorization, and recorded mismatches are detected on reopening and refused.
++Accounting, recovery and fail-closed rules are otherwise unchanged; no disposition or repair is implemented.
+ 
+ Standard-library adapters for the append-only ledger and the immutable raw store of proposal §4 and §5.5, as stated
+ in STORAGE_PREPARATION_NOTE.md. They plug into harness_r3.Run through its existing interfaces: the ledger is a list
+@@ -86,14 +96,35 @@ def read_ledger(path):
+     return records, defects, prev
+ 
+ 
++class SessionBoundaryError(RuntimeError):
++    """A session record that would break the run's session identity or authorization; nothing is written."""
++
++
++def guard_session_unique(ledger, rec):
++    """SR2-1: a session_start must name a session ID never started before in this run."""
++    if rec.get("type") == "session_start" and any(
++            e.get("type") == "session_start" and e.get("session") == rec.get("session") for e in ledger):
++        raise SessionBoundaryError(f"SESSION_ID_REUSED {rec.get('session')}")
++
++
++def guard_session_authorization(ledger, rec):
++    """SR2-2: a session_start must carry the run binding's authorization."""
++    if rec.get("type") == "session_start" and rec.get("authorization") != ledger.authorization:
++        raise SessionBoundaryError(f"SESSION_AUTHORIZATION_MISMATCH {rec.get('session')}: {rec.get('authorization')}"
++                                   f" != {ledger.authorization}")
++
++
+ class DurableLedger(list):
+-    """Append-only: each record is written and fsynced before it joins the in-memory view."""
++    """Append-only: each record is written and fsynced before it joins the in-memory view. A session_start is checked
++    against the run's existing sessions and its binding before anything is written (SR2-1, SR2-2)."""
+ 
+-    def __init__(self, path, records, last_hash):
++    def __init__(self, path, records, last_hash, authorization):
+         super().__init__(records)
+-        self.path, self.prev = path, last_hash
++        self.path, self.prev, self.authorization = path, last_hash, authorization
+ 
+     def append(self, rec):
++        guard_session_unique(self, rec)
++        guard_session_authorization(self, rec)
+         crash_point(f"ledger:before:{rec['type']}")
+         line = encode_line(rec, len(self), self.prev)
+         new = not os.path.exists(self.path)
+@@ -159,6 +190,28 @@ class DurableRawStore:
+ BINDING_FIELDS = ("run_id", "authorization", "config", "T", "cases", "code_pins", "input_pins")
+ 
+ 
++def session_defects(records, binding):
++    """SR2-1/SR2-2: recorded duplicate session starts, and session authorizations that differ from the recorded
++    binding, are defects even when every line hash is valid."""
++    out, seen = [], set()
++    bound = records[0].get("authorization") if records and records[0].get("type") == "run_binding" else None
++    for e in records:
++        if e.get("type") != "session_start":
++            continue
++        if e.get("session") in seen:
++            out.append(f"DUPLICATE_SESSION {e.get('session')}")
++        seen.add(e.get("session"))
++        if e.get("authorization") != bound:
++            out.append(f"SESSION_AUTHORIZATION_MISMATCH {e.get('session')}")
++    return out
++
++
++def check_session_id(records, session_id):
++    """SR2-1: the requested session ID must not already be started in this run, closed or not."""
++    return [f"SESSION_ID_REUSED {session_id}"] if any(
++        e.get("type") == "session_start" and e.get("session") == session_id for e in records) else []
++
++
+ def check_binding(first, binding):
+     if not first or first.get("type") != "run_binding":
+         return ["MISSING_BINDING"]
+@@ -207,8 +260,9 @@ def recovery_hook(ledger, store, report):
+     return None
+ 
+ 
+-def open_run(root, binding, accounting):
+-    """-> {"ok": bool, "refused": [...], "ledger", "store", "report"}. A refusal writes nothing."""
++def open_run(root, binding, accounting, session_id):
++    """-> {"ok": bool, "refused": [...], "ledger", "store", "report"}. A refusal writes nothing. `session_id` is the
++    session the caller intends to start; it is refused if already used in this run."""
+     lay = layout(root, binding["run_id"])
+     report = {"defects": [], "orphans": [], "unknown_bytes": [], "unknown_elapsed": [], "permits_requests": None}
+     if not os.path.exists(lay["ledger"]):
+@@ -216,7 +270,7 @@ def open_run(root, binding, accounting):
+             return {"ok": False, "refused": ["ORPHAN_STORE"], "report": report}
+         os.makedirs(os.path.dirname(lay["ledger"]), exist_ok=True)
+         os.makedirs(lay["raw"], exist_ok=True)
+-        ledger = DurableLedger(lay["ledger"], [], GENESIS)
++        ledger = DurableLedger(lay["ledger"], [], GENESIS, binding["authorization"])
+         ledger.append(dict(type="run_binding", **binding))
+         report["permits_requests"] = True
+         return {"ok": True, "refused": [], "ledger": ledger, "store": DurableRawStore(lay["raw"], ledger, {}),
+@@ -225,7 +279,14 @@ def open_run(root, binding, accounting):
+     if defects:
+         report["defects"] = defects
+         return {"ok": False, "refused": ["LEDGER_DEFECT"], "report": report}
++    sdef = session_defects(records, binding)
++    if sdef:
++        report["defects"] = sdef
++        return {"ok": False, "refused": ["SESSION_DEFECT"], "report": report}
+     refused = check_binding(records[0] if records else None, binding)
++    if refused:
++        return {"ok": False, "refused": refused, "report": report}
++    refused = check_session_id(records, session_id)
+     if refused:
+         return {"ok": False, "refused": refused, "report": report}
+     body_defects, files = verify_bodies(records, lay["raw"])
+@@ -233,7 +294,7 @@ def open_run(root, binding, accounting):
+     if body_defects:
+         report["defects"] = body_defects
+         return {"ok": False, "refused": ["STORE_DEFECT"], "report": report}
+-    ledger = DurableLedger(lay["ledger"], records, last)
++    ledger = DurableLedger(lay["ledger"], records, last, records[0]["authorization"])
+     store = DurableRawStore(lay["raw"], ledger, files)
+     recovery_hook(ledger, store, report)
+     acct = accounting(list(ledger), "__REOPEN__")
