@@ -1,0 +1,90 @@
+Comparison metadata/snapshot slice: harness revision 3 offline checks (synthetic only; network blocked).
+Not collection, not phase P, not analysis of any real issuer fact.
+Preserved artifacts verified byte-for-byte: harness.py 06f569fbd64a, fixtures.py 7f96cd59612a, checks.py a3b7a19e92ba, output.txt 052b96177fc6, reproduce_r1.py 9bd9ae819d12, output_reproduce_r1.txt 48f80ce95645, harness_r2.py 42b07142d308, harness_r1_to_r2.diff e347823d9f47, slice_fixtures_r2.py 353b5069955c, checks_r2.py 257118911de5, output_r2.txt 3fe94f7bb2d1
+Pinned helpers: src/investment_engine/point_in_time/market_data.py 5fb7efd3db56, src/investment_engine/point_in_time/period_identity.py 6f360c69f3c9, diagnostics/comparison_feasibility_pilot/workflow_r3.py ce1ef1e946b9
+
+R. Revision-2 suite (sections A-H, including the original checks.py expectations) on r3: 428 checked.
+   Revision-2 negative controls on r3:
+    NCR1 step-2 work list drops reused or attempted pages (revision 1): caught on its intended check (3 intended, 10 other; no exception); first: D1 S03 reuse: the reused step-2 page is consumed: got (('E_SELECTED', '2023-12-31', 'CONFIRMED'), 0,
+    NCR2 step-2 plan recomputed on restart from not-yet-attempted pages: caught on its intended check (6 intended, 16 other; no exception); first: CAP S14 restart after completion: no request, same plan, pages 27-28 still CAP: got (2, ['CIK0000000
+    NCR3 limits checked only before pacing and backoff: caught on its intended check (5 intended, 0 other; no exception); first: EL1 request start times: got [0.0, 2.05], expected [0.0]
+    NCR4 current-session unknown bytes ignored: caught on its intended check (1 intended, 0 other; no exception); first: UNK current-session unknown bytes block another request: got (None, [], 2, 120), expected ('STOPPED:
+    NCR5 submissions identity not checked: caught on its intended check (9 intended, 6 other; no exception); first: ID1 submissions identity: got ('PARSED', None), expected ('UNUSABLE_IDENTITY', 'MISMATCHED_CIK')
+    NCR6 listing fields not validated: caught on its intended check (6 intended, 0 other; no exception); first: LS1 members: got [' 81-X ', '81-A1'], expected ['81-A1']
+    NCR7 report hides unresolved membership (revision 1 form): caught on its intended check (2 intended, 0 other; no exception); first: REP LS4 report_has: got ['U_s membership UNRESOLVED 84-A1', "('recent', '10-K', '2026-02-10')", "('C
+    NC1 selector drops a newer blocker (revision 1 control, on r2): caught on its intended check (4 intended, 0 other; no exception); first: U3 newer row filed 2026-09-30 blocks the older date: got ('E_SELECTED', '2025-12-31'), expected ('SE
+    NC2 accounting resets totals on restart (on r2): caught on its intended check (9 intended, 0 other; no exception); first: R1 resumed session makes no request: got (4, 4), expected (0, 0)
+    NC3 missing start treated as non-annual (on r2): caught on its intended check (1 intended, 1 other; no exception); first: U2 missing start: membership uncertain: got ('KNOWN_NON_ANNUAL', 'OUTSIDE_DEFINITION', True), expect
+    NC4 recorded 404 required to have a body file (on r2): caught on its intended check (3 intended, 1 other; no exception); first: RU1 verified states: got ['REUSED_BODY', 'REUSED_BODY', 'REUSE_REFUSED'], expected ['REUSED_BODY', '
+    NC5 unknown bytes and elapsed treated as zero (on r2): caught on its intended check (4 intended, 0 other; no exception); first: R1 resumed session makes no request: got (4, 4), expected (0, 0)
+    NC6 U(D) > T treated as publication after T (on r2): caught on its intended check (2 intended, 0 other; no exception); first: U3 newer row filed 2026-09-30 blocks the older date: got ('E_SELECTED', '2025-12-31'), expected ('SE
+X. Revision 2 -> revision 3 changes:
+  S05: r2 determined non-members ['5-C1']; determination ('COMPLETE', [])
+       r3 unresolved [('5-C1', ['AVAILABILITY_UNRESOLVED@2026-10-05'])]; determination ('INCOMPLETE', ['UNRESOLVED_MEMBERSHIP:1']); members unchanged: True
+  six-session S14 dispatch times: r2 [0.0, 0.05, 0.1, 0.15, 0.2, 0.25] -> r3 [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+
+Revision-3 case reports:
+[M1 10-Q dated 2026-09-30: membership unresolved]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 445
+  M1: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: PARSED; plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}; listing limitations 0
+    selection support at E: bases ['CROSS_CHECKED']
+    U_s known members: 1 ['101-A1']; determined outside U_s by their own listings: 0; U_s determination: INCOMPLETE ['UNRESOLVED_MEMBERSHIP:1']; listing conflicts []
+    U_s membership UNRESOLVED 101-Q1: ['AVAILABILITY_UNRESOLVED@2026-09-30']; listings [('recent', '10-Q', '2026-09-30')]
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[M2 visible, unresolved, conflicting and determined non-membership]
+session S1: COMPLETED; requests this ledger: 4; bytes known: 1333
+  M2: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: PARSED; plan step 1 1 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: COMPLETE  []
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}; listing limitations 0
+    selection support at E: bases ['CROSS_CHECKED']
+    U_s known members: 3 ['102-A1', '102-Q0', '102-X3']; determined outside U_s by their own listings: 3; U_s determination: INCOMPLETE ['UNRESOLVED_MEMBERSHIP:4']; listing conflicts ['102-X1', '102-X2', '102-X3', '102-X4']
+    U_s membership UNRESOLVED 102-Q1: ['AVAILABILITY_UNRESOLVED@2026-09-30']; listings [('recent', '10-Q', '2026-09-30')]
+    U_s membership UNRESOLVED 102-X1: ['AVAILABILITY_UNRESOLVED@2026-09-30', 'CONFLICTING_LISTINGS']; listings [('recent', '10-K', '2026-09-30'), ('CIK0000000102-submissions-001.json', '10-Q', '2026-09-30')]
+    U_s membership UNRESOLVED 102-X2: ['CONFLICTING_LISTINGS']; listings [('recent', '10-K', '2026-02-10'), ('CIK0000000102-submissions-001.json', '8-K', '2026-02-10')]
+    U_s membership UNRESOLVED 102-X4: ['AVAILABILITY_UNRESOLVED@2026-09-30', 'CONFLICTING_LISTINGS']; listings [('recent', '10-Q', '2026-09-29'), ('CIK0000000102-submissions-001.json', '10-Q', '2026-09-30')]
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[M3 unusable record, concept identity holds: bounded FILED_ONLY selection shown]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 389
+  M3: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: UNUSABLE_IDENTITY (MISMATCHED_CIK); plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: INCOMPLETE  ['RECENT_BLOCK:UNUSABLE_IDENTITY']
+    support basis FILED_ONLY: True; blockers []; competing primary-document bindings {}; listing limitations 0
+    selection support at E: bases ['FILED_ONLY']; NO LISTING CROSS-CHECK: submissions record UNUSABLE_IDENTITY (MISMATCHED_CIK); bounded slice selection only: establishes neither metadata completeness nor a validated snapshot
+    U_s known members: 0 []; determined outside U_s by their own listings: 0; U_s determination: INCOMPLETE ['ENUMERATION_INCOMPLETE']; listing conflicts []
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[M4 unusable record and a concept naming another CIK: no E]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 341
+  M4: census E n/a (disclosure only) | final: GAP: SELECTION_UNRESOLVED (REMAINED_UNRESOLVED); provisional candidate None
+    pass1 SELECTION_UNRESOLVED None; W None; pass2 SELECTION_UNRESOLVED; concepts {'Revenues': 'UNPARSEABLE', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: UNUSABLE_IDENTITY (MISMATCHED_CIK); plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: NOT_ASSESSED_PREREQUISITE  ['NO_WINDOW']
+    support basis FILED_ONLY: False; blockers []; competing primary-document bindings {}; listing limitations 0
+    U_s: NOT_ASSESSED_PREREQUISITE: SELECTION_UNRESOLVED
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'all': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+[M5 usable record that does not list the supporting accession]
+session S1: COMPLETED; requests this ledger: 3; bytes known: 390
+  M5: census E n/a (disclosure only) | final: E_SELECTED 2025-12-31 (CONFIRMED)
+    pass1 E_SELECTED 2025-12-31; W 2025-12-31; pass2 E_SELECTED; concepts {'Revenues': 'PARSED', 'RevenueFromContractWithCustomerExcludingAssessedTax': 'NO_SUCH_CONCEPT'}
+    submissions record: PARSED; plan step 1 0 pages, capped []; step 2 [], capped []
+    notion (a) metadata enumeration: COMPLETE  []
+    support basis FILED_ONLY: True; blockers []; competing primary-document bindings {}; listing limitations 0
+    selection support at E: bases ['FILED_ONLY']
+    U_s known members: 0 []; determined outside U_s by their own listings: 1; U_s determination: COMPLETE []; listing conflicts []
+    K(E, T): GAP: K_COVERAGE_UNESTABLISHED; validation: {'VALUE_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'MISSING_PERIOD_IDENTITY': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'REPORTED_IDENTITY_CONFLICT': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'UNSUITABLE_BASIS': 'NOT_ASSESSED: CAPABILITY_ABSENT', 'NO_NET_DEBT_AT_E': 'NOT_ASSESSED_PREREQUISITE', 'snapshot': 'not validated'}
+
+Expectations checked: 474; not holding: 0
+Negative controls (each must fail on its intended check, without an unrelated exception):
+  NCS1 U(D) > T read as determined non-membership (revision 2 rule): caught on its intended check (8 intended, 0 other; no exception); first: M1 non_members: got ['101-Q1'], expected []
+  NCS2 listing agreement resolves unresolved availability: caught on its intended check (6 intended, 1 other; no exception); first: M1 members: got ['101-A1', '101-Q1'], expected ['101-A1']
+  NCS3 pacing not carried across sessions (revision 2 behaviour): caught on its intended check (3 intended, 0 other; no exception); first: P1 six clean sessions: dispatch times: got [0.0, 0.05, 0.1, 0.15, 0.2, 0.25], expected [0.0, 0.2, 0.
+  NCS4 limits not rechecked after the carried pacing wait: caught on its intended check (1 intended, 0 other; no exception); first: P2 resumed pacing wait crosses the elapsed threshold: no request: got ([0.0, 0.2], 'PARSED'), expect
+  NCS5 FILED_ONLY without cross-check not shown in the report: caught on its intended check (2 intended, 0 other; no exception); first: REP M3 report_has: got ["selection support at E: bases ['FILED_ONLY']; NO LISTING CROSS-CHECK: submi
+
+All expectations hold and every negative control is caught as intended.

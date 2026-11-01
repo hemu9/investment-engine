@@ -2,6 +2,7 @@
 
 **Status: PROPOSED — EXECUTION UNAPPROVED.** Revision 3, 2026-10-31 UTC. Revision 1 was `a18a032` (2026-10-28, drafted against `master` at `c06c1c01f35514490213a3886122c6e86dd48db1`, tree `e0e4493`), and Revision 2 `3a4063e`.
 - **Decisions recorded (§9, 2026-10-31 UTC):** D1–D6, D8 and D9, all bounded. **D7 and D10 remain pending.**
+- **Harness dispositions recorded (§9.1, 2026-11-01 UTC):** bounded conventions for the offline harness only.
 - **Authorized:** synthetic offline preparation only (D9).
 - **Not authorized:**
   - collection of any kind;
@@ -120,7 +121,7 @@ No row is dropped, merged or rewritten. Selection reads these rows directly, nev
   - **U(D) > T gives `AVAILABILITY_UNRESOLVED`.** It does not establish publication after T, because no earliest bound is approved (L(D) is not adopted).
 - **At this T:** D ≤ 2026-09-29 is visible; D ≥ 2026-09-30 is unresolved.
 - **A row without an accession** is assessed on its own `filed` only, and can never support E.
-- **`FILED_ONLY` may support selection** (D3), labelled and subject to §3.2.
+- **`FILED_ONLY` may support selection** (D3), labelled and subject to §3.2. That holds even when the submissions record is unusable, under the conditions in §9.1.
 
 **Row classification: duration first, then every other defect as a retained reason.**
 
@@ -470,3 +471,28 @@ Recorded against reviewed head `3a4063e22d278d185eae79e00ab90a5107debda2`. **The
 2. **The final-selection cases:** `NO_VISIBLE_ANNUAL_REVENUE`, late conflicts with and without another supporting accession, and absent W (§3.4).
 3. **Fail-closed restart accounting** (§5.5).
 4. **Reuse of recorded 404s** (§5.4).
+
+### 9.1 Harness dispositions (owner, 2026-11-01 UTC)
+
+Recorded against harness revision 2 (`e13a2b3`). They are **bounded conventions for the offline harness**, with three limits:
+- the recorded revision-2 checks are accepted as demonstrations on their tested inputs, not as general workflow correctness or readiness for collection;
+- nothing here certifies real response shapes, SEC accession validity, historical coverage or durable storage;
+- D7 and D10 remain pending.
+
+- **Fixed allocation between steps (R2-1), accepted.** A page allocated to step 1 is never reassigned to step 2 to evade a limit. **This is a fixed allocation rule, not the literal meaning of "not yet attempted"** in protocol §6.1. Step-2 candidates are the Q(W) pages outside the step-1 plan.
+- **R2-2 to R2-6 and R2-8 to R2-10, accepted** as the documented conventions for this bounded harness:
+  - R2-2: the supported CIK representations;
+  - R2-3: archive pages bound through an identity-checked record;
+  - R2-4: the usable-accession convention;
+  - R2-5: a malformed listing date neither confirms nor contradicts;
+  - R2-6: unidentifiable listings affect U_s determination only;
+  - R2-8: the frozen plan;
+  - R2-9: re-parsing prior-session bodies;
+  - R2-10: waiting counts toward elapsed time.
+- **R2-7 (U_s membership by listing agreement), accepted only with an availability correction.** Agreement among listings must not turn an unresolved predicate into a determined result. A listing whose filing-date upper bound U(D) exceeds T leaves U_s membership **unresolved**, with its availability reason, because no earliest-publication bound is approved. Only a definitively failed form or filing-date test establishes non-membership. Metadata enumeration may still be complete while U_s determination is incomplete.
+- **`FILED_ONLY` support with an unusable submissions record, permitted for this slice**, provided that:
+  - the concept response independently passes its identity checks (CIK and tag);
+  - every other selection requirement holds.
+
+  The report must show the unusable metadata and the missing listing cross-check explicitly. Such a selection establishes **only the slice's bounded selection**: it establishes neither metadata completeness nor a validated snapshot.
+- **Request spacing across clean restarts.** The latest previous dispatch time is carried across sessions under the same authorization. The approved spacing applies across different URLs as well as retries, and limits are rechecked after any resulting wait. This is synthetic clock testing in the harness, not authorization of a real transport.

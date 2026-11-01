@@ -217,3 +217,77 @@ Owner review of:
 - the observation on `FILED_ONLY` selection without a usable submissions record.
 
 Any later preparation would build on `harness_r2.py`, not `harness.py`.
+
+---
+
+## Correction findings: revision 3 (2026-11-01, synthetic repair only)
+
+**Status.** The owner reviewed `e13a2b3` and accepted the recorded revision-2 checks **as demonstrations on their tested inputs only**: not general workflow correctness, and not readiness for collection. Two further defects were then reproduced and repaired. Everything above is unchanged. D7 and D10 remain pending. No real transport, durable storage, run-file writer, preregistration execution, collection or real-data analysis took place.
+
+### Files added
+
+| File | Role |
+|---|---|
+| `reproduce_r2.py`, `output_reproduce_r2.txt` | Runs the **unchanged** revision-2 files (sha256-pinned): **2 of 2 defects reproduced** (commit `78f7180`, before any repair) |
+| `harness_r3.py`, `harness_r2_to_r3.diff` | The repaired harness, a copy of `harness_r2.py` with the changes shown in the diff. `harness_r2.py` is kept byte-for-byte |
+| `slice_fixtures_r3.py` | New membership and `FILED_ONLY` cases, built on the unmodified `slice_fixtures_r2.py` |
+| `checks_r3.py`, `output_r3.txt` | **474 expectations, none failing.** All 13 revision-2 negative controls and 5 new targeted controls are each caught on their intended check, without an unrelated exception. Two runs were byte-identical |
+
+Every revision-1 and revision-2 file is verified byte-for-byte at the start of `checks_r3.py`: code, fixtures, recorded outputs and reproduction artifacts. `checks.py`, `checks_r2.py`, `reproduce_r1.py` and `reproduce_r2.py` each still reproduce their recorded outputs exactly.
+
+### The two defects, and what the repair establishes on synthetic inputs
+
+| # | Revision 2 (reproduced) | Revision 3 | Checks |
+|---|---|---|---|
+| R3-1 | A 10-Q listing dated 2026-09-30 has U(D) = 2026-10-01T04:59:59Z > T, so its availability is unresolved. Yet `us_membership` recorded it as a **determined non-member**, and the report said `U_s determination: COMPLETE` | A three-valued decision per listing. **Non-member** only when a test definitively fails: a form outside the four, or a filing before E. **Member** only when every test holds, including U(D) ≤ T. Otherwise **unresolved**, with `AVAILABILITY_UNRESOLVED@<date>`. An accession is determined only when every listing gives the same determined decision; agreement never resolves an unresolved predicate. No earliest bound is invented | **M1:** the reproduction case is now unresolved, determination `INCOMPLETE`, metadata enumeration still `COMPLETE`, all verified in the report text. **M2:** visible members (including 2026-09-29), unresolved availability, three kinds of conflicting listings, and determined non-members (an 8-K dated 2026-09-30, and a 10-Q filed before E), all in one case |
+| R3-2 | Six clean single-request sessions on corrected S14, each resumed at the previous stop, sent at 0.00, 0.05, 0.10, 0.15, 0.20 and 0.25 s | The latest dispatch recorded in the ledger by an earlier session, for any URL, bounds the next dispatch. Limits are rechecked after the resulting wait | **P1:** the same six sessions now send at 0.0, 0.2, 0.4, 0.6, 0.8 and 1.0 s, one request each in plan order, with a cumulative elapsed time of 1.05 s including waits. **P2:** the resumed pacing wait crosses a 0.15 s threshold, so no request is sent and the page is `LIMIT: ELAPSED`. **P3:** a retry across a restart obeys backoff and pacing (0.0 and 2.05 s). **P4:** after an interruption, accounting stays fail-closed. **P5:** no wait when the spacing has already elapsed |
+
+**The `FILED_ONLY` disposition** (`report_support`):
+- **What the report shows:** every established E now has a line stating its support bases. When the submissions record is unusable, that line adds `NO LISTING CROSS-CHECK`, the record's state and reason, and that the selection is bounded: it establishes neither metadata completeness nor a validated snapshot.
+- **M3:** an unusable record, with a concept response whose identity holds. E is selected, the line is shown, notion (a) is `INCOMPLETE [RECENT_BLOCK:UNUSABLE_IDENTITY]`, and U_s determination is `INCOMPLETE [ENUMERATION_INCOMPLETE]`.
+- **M4:** an unusable record and a concept naming another CIK. The concept is `UNPARSEABLE` and no E is established.
+- **M5:** a usable record that does not list the supporting accession. The line shows `FILED_ONLY`, without the unusable-record warning.
+
+**New targeted negative controls,** each caught on its intended check:
+- **NCS1:** U(D) > T read as non-membership (the revision-2 rule);
+- **NCS2:** listing agreement resolving unresolved availability;
+- **NCS3:** pacing not carried across sessions (revision-2 behaviour);
+- **NCS4:** limits not rechecked after the carried wait;
+- **NCS5:** the `FILED_ONLY` line removed from the report.
+
+### Every changed earlier result or request sequence
+
+- **Single-session runs** cover the corrected originals, the limit, identity, listing and elapsed cases. Exactly one result changes, and no request ledger changes:
+  - **S05:** its page-21 listing of `5-C1` is a 10-K dated 2026-10-05, so U(D) > T.
+  - Revision 2 called it a determined non-member, with `COMPLETE` determination.
+  - Revision 3 leaves it unresolved (`AVAILABILITY_UNRESOLVED@2026-10-05`), with `INCOMPLETE [UNRESOLVED_MEMBERSHIP:1]`.
+  - S05's selection (E = 2025-12-31, `CONFIRMED`) and its known members are unchanged.
+  - No original hand-stated expectation covered S05's U_s result.
+- **Multi-session runs:** only sequences whose resumed session starts within 0.2 s of the previous dispatch change.
+  - **The six-session S14 sequence changes as stated** (0.05 s gaps become 0.2 s gaps).
+  - **EL3 is unchanged:** its 2 s backoff dominates.
+  - **The clean-stop restarts at t0 = 1000 s are unchanged.**
+- **Report text:** each established E gains a "selection support at E" line. Its wording avoids repeating "not validated", because the original `checks.py` counts that phrase once per case. The first wording repeated it and failed that unmodified check for S17; it was reworded, and the check was not altered.
+- **`CONFLICTING_LISTINGS`** is now attached whenever the listings of an unresolved accession differ. Revision 2 attached it only when two determined decisions disagreed. No earlier fixture result changes from this.
+
+### Dispositions recorded (proposal §9.1)
+
+- **R2-1 accepted as a fixed allocation:** a page allocated to step 1 is not reassigned to step 2 to evade a limit. This is recorded as an allocation rule, **not** as the literal meaning of "not yet attempted".
+- **R2-2 to R2-6 and R2-8 to R2-10 accepted** as documented conventions for this bounded harness. Real response shapes, SEC accession validity, historical coverage and durable storage are **not** certified.
+- **R2-7 accepted only with the R3-1 availability correction.**
+- **`FILED_ONLY` support with an unusable submissions record is permitted for this slice,** provided the concept response passes its identity checks and every other selection requirement holds. The unusable metadata and the missing cross-check must be shown. It establishes only the slice's bounded selection.
+
+### What remains untested after revision 3
+
+- **Everything listed as untested in the revision-1 and revision-2 sections.**
+- **Pacing under a new authorization,** or with ledger timestamps from different clocks. Sessions are sequential and their start times are supplied; a real clock is not used.
+- **Membership predicates on real listing data,** including real form spellings, which are compared exactly with the four forms.
+
+### Needed before D10 could be authorized (in addition to the lists above)
+
+Owner review of:
+- the reproduction (`78f7180`);
+- this repair: `harness_r3.py`, `harness_r2_to_r3.diff`, `slice_fixtures_r3.py`, `checks_r3.py` and `output_r3.txt`;
+- the S05 change.
+
+Any later preparation would build on `harness_r3.py`.
