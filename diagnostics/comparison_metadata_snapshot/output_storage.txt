@@ -1,0 +1,41 @@
+Durable research storage and recovery checks (synthetic only; network blocked; fresh child processes).
+Not collection, not a real preregistration, not analysis of any real issuer fact.
+Preserved artifacts verified byte-for-byte: harness.py 06f569fbd64a, fixtures.py 7f96cd59612a, checks.py a3b7a19e92ba, output.txt 052b96177fc6, reproduce_r1.py 9bd9ae819d12, output_reproduce_r1.txt 48f80ce95645, harness_r2.py 42b07142d308, harness_r1_to_r2.diff e347823d9f47, slice_fixtures_r2.py 353b5069955c, checks_r2.py 257118911de5, output_r2.txt 3fe94f7bb2d1, reproduce_r2.py f48318ba2d7b, output_reproduce_r2.txt 8d5f83113325, harness_r3.py 4fa34aa9db33, harness_r2_to_r3.diff e8630e1895e4, slice_fixtures_r3.py e9a08abdfd9f, checks_r3.py 36f2ee9c798c, output_r3.txt 7f809446b875
+Cases (stated beforehand in STORAGE_PREPARATION_NOTE.md): C0 baseline; crash 1a, 1b, 2, 3, 4, 5;
+integrity 6a-6i; overwrite probe OW; clean restarts CR1 (stops every 10) and CR2 (20-request limit).
+
+Per-case results (durable records and reopening):
+  1a  ledger:before:attempt_start:3   S1 starts  2; reopen permits requests False; unknown bytes 0, unknown sessions 1; S2 requests 0; page 2 STOPPED: ACCOUNTING_UNKNOWN; orphans []
+  1b  ledger:after:attempt_start:3    S1 starts  3; reopen permits requests False; unknown bytes 1, unknown sessions 1; S2 requests 0; page 2 STOPPED: ACCOUNTING_UNKNOWN; orphans []
+  2   store:partial:3                 S1 starts  3; reopen permits requests False; unknown bytes 1, unknown sessions 1; S2 requests 0; page 2 STOPPED: ACCOUNTING_UNKNOWN; orphans ['PARTIAL_BODY']
+  3   store:after_promote:3           S1 starts  3; reopen permits requests False; unknown bytes 1, unknown sessions 1; S2 requests 0; page 2 STOPPED: ACCOUNTING_UNKNOWN; orphans ['UNREFERENCED_RAW']
+  4   ledger:after:attempt_end:3      S1 starts  3; reopen permits requests False; unknown bytes 0, unknown sessions 1; S2 requests 0; page 2 PARSED; orphans []
+  5   ledger:before:session_stop:1    S1 starts 29; reopen permits requests False; unknown bytes 0, unknown sessions 1; S2 requests 0; page 2 PARSED; orphans []
+  6a  t_delete                                             -> ['STORE_DEFECT'] ['MISSING_BODY 6d516cd05c4de542_CIK0000000014-submissions-001.json']; files unchanged True
+  6b  t_alter                                              -> ['STORE_DEFECT'] ['ALTERED_BODY 6d516cd05c4de542_CIK0000000014-submissions-001.json']; files unchanged True
+  6c  t_malformed                                          -> ['LEDGER_DEFECT'] ['MALFORMED_RECORD line 92']; files unchanged True
+  6d  t_truncate                                           -> ['LEDGER_DEFECT'] ['TRUNCATED_TAIL 195 bytes after line 90']; files unchanged True
+  6e  t_edit_line5                                         -> ['LEDGER_DEFECT'] ['ALTERED_RECORD line 5', 'CHAIN_BROKEN line 6']; files unchanged True
+  6f  t_none --config {"per_case_requests": 30}            -> ['INCOMPATIBLE_RUN: config'] ; files unchanged True
+  6g  t_none --authorization AUTH-OTHER                    -> ['INCOMPATIBLE_RUN: authorization'] ; files unchanged True
+  6h  t_none --pin-override {"harness_r3.py": "000000      -> ['INCOMPATIBLE_RUN: code_pins'] ; files unchanged True
+  6i  t_remove_ledger                                      -> ['ORPHAN_STORE'] ; files unchanged True
+  CR1 stop every 10, config {}: 3 processes ['STOPPED_CLEANLY', 'STOPPED_CLEANLY', 'COMPLETED']; requests 29; URLs and times equal uninterrupted True
+  CR2 stop every  7, config {'per_case_requests': 20}: 3 processes ['STOPPED_CLEANLY', 'STOPPED_CLEANLY', 'COMPLETED']; requests 20; URLs and times equal uninterrupted True
+
+Expectations checked: 112; not holding: 0
+Negative controls (each must fail on its intended check, without an unrelated exception):
+  NCD1 interrupted attempt recovered as zero bytes: caught on its intended check (2 intended, 0 other; no exception); first: 1b unknown preserved: session 1 elapsed and interrupted bytes: got (['session S1: no session_stop'], 0), expec
+  NCD2 stop time invented for an unclosed session: caught on its intended check (3 intended, 2 other; no exception); first: 1a reopening allowed; requests not permitted: got (0, 'COMPLETED', True), expected (0, 'COMPLETED', False)
+  NCD3 partial body promoted into evidence: caught on its intended check (2 intended, 1 other; no exception); first: 2 no completion or stop invented for session 1 (durable ledger): got [{'attempt': 1, 'bytes': 70, 'case': 'S14
+  NCD4 truncated ledger tail repaired: caught on its intended check (2 intended, 1 other; no exception); first: 6d resumption refused: got (0, 'COMPLETED', None), expected (3, 'REFUSED', ['LEDGER_DEFECT'])
+  NCD5 body verification skipped: caught on its intended check (1 intended, 2 other; no exception); first: 6b resumption refused: got (0, 'COMPLETED', None), expected (3, 'REFUSED', ['STORE_DEFECT'])
+  NCD6 binding check skipped: caught on its intended check (1 intended, 1 other; no exception); first: 6f resumption refused: got (0, 'COMPLETED', None), expected (3, 'REFUSED', ['INCOMPATIBLE_RUN: config'])
+  NCD7 promotion replaces an existing raw file: caught on its intended check (1 intended, 0 other; no exception); first: OW an existing raw name with different bytes is refused and left unchanged: got ('ACCEPTED', False), expected
+
+Limits: fault injection kills the process with os._exit after its system calls returned; it does not
+simulate OS crashes or power loss, reordered or torn writes, F_FULLFSYNC semantics, network filesystems
+or concurrent writers. These checks demonstrate the stated ordering and recovery rules on one local
+filesystem only.
+
+All expectations hold and every negative control is caught as intended.

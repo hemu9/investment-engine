@@ -291,3 +291,118 @@ Owner review of:
 - the S05 change.
 
 Any later preparation would build on `harness_r3.py`.
+
+---
+
+## Revision-3 disposition, and durable storage and recovery preparation (2026-11-01, synthetic only)
+
+### Disposition recorded
+
+The owner accepted the bounded revision-3 repair against `5662cd2`:
+- the two reproductions;
+- their repairs (R3-1 U_s availability, R3-2 cross-session pacing);
+- the `FILED_ONLY` reporting;
+- the explained S05 change.
+
+**This accepts demonstrations on the tested synthetic inputs only.** It does not accept general correctness, suitability for real data, or readiness for collection.
+
+The owner then authorized the next offline component: durable research storage and recovery tests, built on `harness_r3.py`. D7 and D10 remain pending.
+
+### Files added
+
+| File | Role |
+|---|---|
+| `STORAGE_PREPARATION_NOTE.md` | Written and committed **before implementation** (`cfd7b93`): the layout, write ordering, recovery behaviour, every acceptance case with what is recoverable, what stays unknown, whether a request is permitted and which bytes must stay unchanged, and the limits of fault injection |
+| `storage.py` | Standard-library adapters, plugging into `harness_r3.Run` through its existing interfaces (no harness change). `DurableLedger` is an append-only, hash-chained JSONL ledger. `DurableRawStore` is a create-only, content-addressed raw store with `partial/` staging and link-based promotion. `open_run` does verification and recovery |
+| `storage_driver.py` | One fresh process per session, with the network blocked. It supports injected crash points (`os._exit(77)`), incompatible bindings, an overwrite probe, and negative-control mutants |
+| `storage_checks.py`, `output_storage.txt` | **112 expectations, none failing; 7 targeted negative controls, each caught on its intended check without an unrelated exception.** Two runs were byte-identical |
+
+**Preserved byte-for-byte, and verified at start:** every earlier harness revision, fixture, recorded output, reproduction artifact and saved diff, whitespace included. `checks.py` and `checks_r3.py` still reproduce their outputs.
+
+**Unchanged:** selection, membership, availability and budget rules (`harness_r3.py` is used as-is). No integration needed a semantic change.
+
+### Demonstrated (synthetic S14 fixture; temporary roots that mirror the approved layout; each session in a fresh process)
+
+**C0, an uninterrupted durable run:**
+- the independent reader finds the ledger intact;
+- the 29 request URLs and the dispatch times 0.0, 0.2, …, 5.6 s equal the hand-stated sequence;
+- the results equal the original S14 fixture expectations (E 2025-12-31 `CONFIRMED`; step 2 on pages 21–26; `CAP` on 27–28; 29 requests);
+- every stored body equals its fixture body and its `attempt_end` hash;
+- no partial residue remains.
+
+**Injected failures,** each as stated beforehand in the note (`output_storage.txt` lists every row):
+
+| Case | Failure point | Result after reopening in a fresh process |
+|---|---|---|
+| 1a | Before an attempt start is recorded | Requests not permitted (session 1 unclosed). No request sent. The recent block and page 1 are recovered from verified bodies |
+| 1b | After an attempt start is recorded | As 1a. The interrupted attempt stays unknown: no `attempt_end` invented, no zero bytes |
+| 2 | During a partial body write | As 1b. The partial file equals the first half of the fixture body, is preserved, and is never parsed. Page 2 stays `STOPPED` |
+| 3 | After promotion, before attempt completion | As 1b. The complete body is present but unreferenced (`UNREFERENCED_RAW`), and is never used |
+| 4 | After attempt completion, before the parsed state | Page 2 is settled from the verified stored body with no request. Session 1's elapsed time stays unknown |
+| 5 | Before a clean session stop | Every substantive result equals the uninterrupted run. Requests are not permitted |
+
+**Preserved in every crash case:**
+- the session-1 ledger bytes, as an unchanged prefix;
+- every session-1 file;
+- no completion or stop invented for session 1.
+
+**Integrity and binding,** after a completed run. Each is **refused with no byte changed anywhere**:
+- **6a, 6b:** a missing or altered referenced body;
+- **6c:** a malformed appended line;
+- **6d:** a truncated final line;
+- **6e:** an edited historical line (`ALTERED_RECORD line 5`, `CHAIN_BROKEN line 6`);
+- **6f–6h:** an incompatible configuration, authorization or code pin;
+- **6i:** raw files present without a ledger.
+
+**OW:** an existing raw name holding different bytes is refused and left unchanged.
+
+**Clean restarts,** with each process resumed at the previous `session_stop` time read from the ledger file:
+- **CR1** (stops every 10 requests: 3 processes of 10, 10 and 9 requests): the request URLs, dispatch times, substantive results, page plans and caps all equal the uninterrupted run. Each plan is recorded once: step 1 in session 1, step 2 in session 3. Pacing is carried across processes.
+- **CR2** (a 20-request per-case limit bound into the run; stops every 7 requests: 7, 7, 6): the request sequence, dispatch times and states equal the uninterrupted run under the same limit, ending at `LIMIT: PER_CASE_REQUESTS`. The remaining allowance is respected across processes.
+
+**Negative controls,** each caught on its intended check:
+- **NCD1:** an interrupted attempt recovered as zero bytes;
+- **NCD2:** a stop time invented for an unclosed session;
+- **NCD3:** a partial body promoted into evidence;
+- **NCD4:** a truncated ledger tail "repaired";
+- **NCD5:** body verification skipped;
+- **NCD6:** the binding check skipped;
+- **NCD7:** promotion that overwrites an existing raw file.
+
+**Where the assertions come from:**
+- an independent ledger reader written in the checks, which recomputes each line's hash, sequence and chain;
+- direct file hashes of whole roots;
+- the fixture bodies and the original S14 expectations.
+
+The adapter's own report is compared against these, not relied on.
+
+**Paths:** no temporary root is left behind, and the actual run-artifact paths are not created.
+
+### Conventions and observations for owner review
+
+1. **`<run_id>` is the run, not the session.** Proposal §4 and §5.5 do not fix this. All sessions of a run share `raw/<run_id>/`, and sessions are identified in the ledger. This is a convention, not a resolution.
+2. **Ledger lines carry `_seq`, `_prev` and `_h`**, so alteration of any line is detected, including the last. A deliberate rewrite that recomputes every hash is not detected; this is integrity checking, not tamper-proofing.
+3. **Orphans are reported and preserved, and do not refuse resumption.** That covers unreferenced raw files and `partial/` files, with their sha256 and size. They are not recorded into the ledger: on a refusal nothing may be written, and recording them otherwise is left undecided. Proposal §4 says partial bodies are "hash-recorded"; here the hash appears in the recovery report only.
+4. **Any crash leaves an unclosed session,** so its elapsed time is unknown, and every later session under the same authorization makes no request (as revision 2 already required). Case 5 shows that completed work is still fully recoverable. Further collection needs the owner's accounting disposition.
+5. **Refusals are total:** a ledger, store or binding defect writes nothing, not even a session record. Resolution needs an owner disposition; none is implemented.
+6. **The binding compares** run id, authorization, the full configuration, T, the cases, code pins (`harness_r3.py`, `storage.py` and the helper pins) and input pins (fixture modules and scenario). Real input pins, such as a frozen reuse manifest, belong to the later preregistration component.
+
+### Limits of fault injection, and what remains untested
+
+- **Fault injection is not power-loss proof.** It kills the process with `os._exit` after its system calls have returned. It does **not** simulate:
+  - an operating-system crash or power loss that loses `fsync`ed data;
+  - reordered or torn writes;
+  - `F_FULLFSYNC` (macOS `fsync` does not request it);
+  - other filesystems' `link` semantics;
+  - network filesystems, or concurrent writers.
+
+  The checks demonstrate the stated ordering and recovery rules on one local filesystem. They are not proof against every filesystem or power-loss failure.
+- **Only one scenario (S14) and one case per run are exercised** through the durable path.
+- **Real transport, real issuer data, a real preregistration freeze, and the full manifest, facts and report writers** remain untested and unbuilt. The actual run-artifact paths have never been populated.
+- **Recovery dispositions** (owner-approved accounting for unknowns, or repair of refused runs) are not implemented.
+- **Everything listed as untested in the earlier sections** remains so.
+
+### Needed before D10 could be authorized (in addition to the lists above)
+
+- Owner review of the storage note (`cfd7b93`), `storage.py`, `storage_driver.py`, `storage_checks.py`, `output_storage.txt` and conventions 1–6.
+- The still-missing components: the real transport with the D7 contact, the manifest, facts and report writers, and the preregistration record with frozen reuse entries.
