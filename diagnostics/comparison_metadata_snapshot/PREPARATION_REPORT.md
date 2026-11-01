@@ -492,3 +492,21 @@ Owner review of:
 - the earlier storage conventions 1–6.
 
 Later storage work would build on `storage_r2.py`.
+
+---
+
+## Storage disposition (owner, 2026-11-01)
+
+**Accepted:** the bounded storage repair against `ed5ecf0`, namely the reproduction (`8c165c4`), the session-identity and authorization repairs (SR2-1, SR2-2), and their recorded checks. This accepts demonstrations on tested synthetic inputs only. It does not accept general durability, suitability for real data, or readiness for collection.
+
+**The six storage conventions are accepted, with these limits:**
+1. **Identity:** `run_id` identifies the run, and each session has a unique ID.
+2. **Integrity:** the hash chain provides the demonstrated integrity checks. It is not authenticated provenance or tamper-proof history.
+3. **Leftover bodies:** partial and unreferenced bodies stay preserved and unusable as evidence. Their recovery-report hashes are acceptable at this preparation stage, but the artifact writers must retain those observations where applicable.
+4. **Unknown consumption** still blocks new requests. Recovering completed work does not resolve the unknowns.
+5. **Refusals:** a refused resumption changes no existing run bytes.
+6. **Bindings remain strict.** No migration, and no automatic acceptance of older code pins, is approved.
+
+**Clarification of "needs a new run"** (the storage revision-2 findings above). Revision 2 refusing an older ledger does **not** authorize replacement collection, and it does not reset prior consumption. Any actual replacement run would need its own explicit authorization.
+
+**Next authorized component:** research-only manifest, facts and report writers (proposal §4), built on `harness_r3.py` and `storage_r2.py`. Invented responses and temporary test roots only. The preparation note `WRITERS_PREPARATION_NOTE.md` was written before any code. D7 and D10 remain pending.
