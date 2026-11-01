@@ -510,3 +510,82 @@ Later storage work would build on `storage_r2.py`.
 **Clarification of "needs a new run"** (the storage revision-2 findings above). Revision 2 refusing an older ledger does **not** authorize replacement collection, and it does not reset prior consumption. Any actual replacement run would need its own explicit authorization.
 
 **Next authorized component:** research-only manifest, facts and report writers (proposal §4), built on `harness_r3.py` and `storage_r2.py`. Invented responses and temporary test roots only. The preparation note `WRITERS_PREPARATION_NOTE.md` was written before any code. D7 and D10 remain pending.
+
+## Manifest, facts and report writers: preparation results (2026-11-01, synthetic only)
+
+**Status.** These are research-only writers, built on `harness_r3.py` and `storage_r2.py`, both unchanged, as stated beforehand in `WRITERS_PREPARATION_NOTE.md` (commit `e9e5285`).
+- **Not done:** no request, collection session, real-location artifact, preregistration, accounting disposition or real issuer data.
+- **Preserved byte-for-byte:** every earlier harness and storage revision, fixture, output, reproduction, preparation note and saved diff. `writers_checks.py` verifies this at import, through `storage_checks_r2.py` and `storage_checks.py`.
+
+### Files added
+
+| File | Role |
+|---|---|
+| `writers.py` | Reads frozen inputs and refuses on any defect (ledger, session, store, code-pin, reuse-input). `RenderRun` re-derives results with every harness decision rule unchanged: it overrides only acquisition, which never dispatches, and unrecorded planning, which is marked `PLAN_NOT_RECORDED`. Builds the manifest, facts and report, then writes them compare-first, through create-only partials and link-based promotion, with the completion marker last |
+| `writers_driver.py` | A fresh-process writer, for the injected output failures and the marker-first control |
+| `writers_checks.py`, `output_writers.txt` | **54 expectations, none failing; 8 targeted negative controls, each caught on its intended check without an unrelated exception.** Two runs were byte-identical |
+
+### Demonstrated (synthetic runs in temporary roots; independent reads of the generated files)
+
+**A, a completed 12-case run, in fixed order:** S01, S03, LS4, M1, M3, S10, S11, S15, S14, NUM, RU, RR.
+- **Order:** the manifest and the report list cases in binding order.
+- **Accounting:** the known request count equals the ledger's attempt starts. The completeness status is `COMPLETE_RUN`, and requests are permitted.
+- **Manifest item states,** for the failed concept (three 503s), the unparseable concept, S15's retried, unavailable and unparseable pages, S14's caps and step allocation, RU's verified reuse and recorded bodyless 404 (no attempt, no body), and RR's refused reuse with no fresh substitution.
+- **Facts:**
+  - rows per case equal the hand-counted array elements (18). No row is invented for an unavailable, refused or unparseable response, and both duplicate rows are kept;
+  - NUM's value text equals the fixture's literal text (`100.10`, `12345678901234567890`, `1E3`; `NaN` kept as `{"json_constant": "NaN"}`), with nothing passed through floating point;
+  - each row carries its classification and every reason;
+  - each row's response sha256, raw name and delivering attempt match the fixture body and the ledger. RU's provenance is its frozen reuse entry.
+- **Report distinctions:** the established E against the provisional candidate; both passes; `FILED_ONLY` support with the missing cross-check; metadata enumeration `COMPLETE` beside U_s determination `INCOMPLETE`, with the unresolved accessions (conflicting listings, and `AVAILABILITY_UNRESOLVED@2026-09-30`); K(E, T) unestablished on all 12 cases; validation `NOT_ASSESSED`. No eligibility, classification, `PASS`/`FAIL` or absence wording.
+
+**B, the same run resumed cleanly over several sessions:** the manifest cases and the facts equal A's, apart from session-scoped history, and the report's case sections are byte-identical. Session-scoped history means the session IDs, plus one reuse event per session that re-used an item, which a resumed run records more than once.
+
+**C, a request-limit run:** the `LIMIT: PER_CASE_REQUESTS` states and recorded stops are in the manifest and the report, and the status is `STOPPED_BY_LIMITS`, not `COMPLETE_RUN`.
+
+**D, interrupted runs** (a partial body; an unreferenced body), killed in a fresh process:
+- **Accounting:** the unknown attempt bytes and the unclosed session are kept, and new requests are reported as not permitted.
+- **Completeness:** `INCOMPLETE_RUN [UNCLOSED_SESSIONS:1, UNKNOWN_ATTEMPT_BYTES:1, UNFINISHED_ITEMS:21]`.
+- **The interrupted item:** page 2 is `INTERRUPTED_ATTEMPT`, with `NO_ATTEMPT_END`.
+- **The orphan** is retained with the sha256 of the fixture body (its first half, or the whole) as `PRESERVED_NOT_EVIDENCE`.
+- **No fact row is invented,** and the report shows all of this.
+- **The source ledger and raw files are unchanged.**
+
+**F, refusals:** a missing reuse input, and a code-pin mismatch, each refuse rendering, with nothing written.
+
+**G, output safety:**
+- **Reuse:** identical outputs are verified and reused, with nothing new written.
+- **Determinism:** rendering a copied root is byte-identical.
+- **Killed after two artifacts:** no marker exists and the set is incomplete. A rerun reuses the two finished artifacts and completes the set, byte-identical to an uninterrupted write.
+- **Killed during a partial write:** the partial holds only the first half and no artifact is presented. A rerun completes the set and reports the partial as residue, left unchanged.
+- **An existing differing artifact** is refused, with every file unchanged and nothing added.
+
+**Negative controls,** each caught on its intended check:
+- **NCW1:** the report omits unresolved membership;
+- **NCW2:** the report omits unknown accounting;
+- **NCW3:** numeric text passed through floating point;
+- **NCW4:** duplicate rows dropped;
+- **NCW5:** row provenance dropped;
+- **NCW6:** a differing artifact replaced;
+- **NCW7:** the completion marker written first;
+- **NCW8:** rendering through the durable source ledger, which changes the source.
+
+### Observations for owner review
+
+1. **Incomplete runs:** the report shows what the recorded evidence supports. Unreached items are `UNFINISHED: NOT_REACHED`, and plans the run never formed are labelled `PLAN_NOT_RECORDED`, derived at render time. Such a report is marked `INCOMPLETE_RUN` and is not a run result.
+2. **The census E** is shown as "not recorded (disclosure only)", because the binding carries no census E. Recording it belongs to the preregistration component, so the gap is exposed rather than filled.
+3. **Reuse events:** the manifest keeps every recorded reuse event, one per session that re-used an item, alongside the verified state and the frozen entry. Comparisons between equivalent runs treat the per-session event list as session history.
+4. **Render-time settlement:** a body stored but unsettled at a crash would be settled at render time (route `STORED_UNSETTLED`) without a request. That path exists, but **no writer check exercises it.**
+5. **Residue:** leftover partial output files are reported as residue, not deleted and not part of the artifact set. The marker covers only the three artifacts and the source ledger hash.
+
+### What remains untested or unbuilt
+
+- **Real data:** real response shapes and real issuer data; real SEC accession, form and date values.
+- **Durability:** power loss, OS crashes, other filesystems and concurrent writers. Output-write fault injection is a process kill on one local filesystem.
+- **Not yet built:** the preregistration record (including the census E and the frozen reuse entries), a real transport, the D7 contact and any accounting disposition.
+- **Scale:** rendering runs larger than the synthetic fixtures; artifacts for a whole 13-issuer census run.
+- **Everything listed as untested in the earlier sections.**
+
+### Needed before D10 could be authorized (in addition to the lists above)
+
+- Owner review of `WRITERS_PREPARATION_NOTE.md`, `writers.py`, `writers_driver.py`, `writers_checks.py`, `output_writers.txt` and observations 1–5.
+- The still-missing components: the preregistration record, the real transport with the D7 contact, and D10 itself.
