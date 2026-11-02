@@ -6,6 +6,14 @@
 - **Authorized:** synthetic offline preparation only (D9).
   - **Added 2026-11-01:** the next offline component: durable research storage and recovery tests, built on `harness_r3.py`. Invented responses and temporary test directories only; the actual run-artifact paths are not populated. See `diagnostics/comparison_metadata_snapshot/PREPARATION_REPORT.md`.
   - **Added 2026-11-01:** research-only manifest, facts and report writers (§4), built on `harness_r3.py` and `storage_r2.py`. Invented responses and temporary test roots only; no artifact is created at the real run locations.
+  - **Added 2026-11-01:** the consolidated pre-collection checkpoint. It comprises:
+    - writer review and repairs;
+    - an SEC transport tested with mocked I/O only, with live execution unavailable in code pending D7 and D10;
+    - preregistration tooling and a candidate preregistration, which authorizes no run and is not an execution freeze;
+    - a hash-and-size verification of the intended s0b3 reuse inputs. No body was parsed. This updates the "hashes have not been verified" remark in §2 for hashes and sizes only;
+    - synthetic end-to-end integration and an operator runbook.
+
+    See `diagnostics/comparison_metadata_snapshot/READINESS_REPORT.md`.
 - **Not authorized:**
   - collection of any kind;
   - analysis of real issuer facts, including reused responses;
