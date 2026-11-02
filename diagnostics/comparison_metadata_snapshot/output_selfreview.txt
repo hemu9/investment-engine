@@ -1,0 +1,10 @@
+Self-review repair checks SR-1..SR-4 (synthetic only; network blocked).
+
+Expectations checked: 6; not holding: 0
+Negative controls:
+  NSR1 reuse-change refusal removed: caught on its intended check (1 intended, 0 other; no exception)
+  NSR2 timeline regression accepted: caught on its intended check (2 intended, 2 other; no exception)
+  NSR3 renderer identity dropped: caught on its intended check (1 intended, 0 other; no exception)
+  NSR4 marker without run completeness: caught on its intended check (1 intended, 0 other; no exception)
+
+All expectations hold and every negative control is caught as intended.

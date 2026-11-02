@@ -93,7 +93,8 @@ try:
     item("R3 the artifacts record the run-time writers pin, not the code that actually rendered them",
          "rendered_by" not in man and hashlib.sha256(RENDERER).hexdigest() not in json.dumps(man) + json.dumps(mk)
          and man["run"]["code_pins"]["writers.py"] != hashlib.sha256(RENDERER).hexdigest(),
-         [f"binding writers pin {man['run']['code_pins']['writers.py'][:16]}; renderer "
+         [f"binding writers pin equals the renderer: "
+          f"{man['run']['code_pins']['writers.py'] == hashlib.sha256(RENDERER).hexdigest()}; renderer "
           f"{hashlib.sha256(RENDERER).hexdigest()[:16]}; renderer hash anywhere in the artifacts: "
           f"{hashlib.sha256(RENDERER).hexdigest() in json.dumps(man) + json.dumps(mk)}"])
     item("R4 the completion marker of an incomplete run does not say the run is incomplete",

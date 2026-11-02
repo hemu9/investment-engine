@@ -287,6 +287,14 @@ def case_items(frozen, run, case):
     return items, [{"position": u["id"], "range": u["range"]} for u in m["unusable"]]
 
 
+def rendered_by():
+    """SR-3: the code that actually rendered: this module's own bytes, and the harness and helpers it ran."""
+    with open(os.path.abspath(__file__), "rb") as f:
+        own = sha(f.read())
+    return dict({"writers": own, "harness_r3.py": sha_file("harness_r3.py"), "storage_r2.py": sha_file("storage_r2.py")},
+                **H3.verify_pins())
+
+
 def build_manifest(frozen, run):
     b, recs = frozen["binding"], frozen["records"]
     acct = H3.accounting(recs, "__RENDER__")
@@ -300,7 +308,7 @@ def build_manifest(frozen, run):
                       "plan": {"step1": m["step1"], "step1_cap": m["step1_cap"], "step2": m["step2"],
                                "step2_cap": m["step2_cap"], "notes": m["plan_notes"]}})
     return {"artifact": "manifest", "format": FORMAT, "status": "SYNTHETIC_PREPARATION_RENDER",
-            "timing_note": TIMING_NOTE,
+            "timing_note": TIMING_NOTE, "rendered_by": rendered_by(),
             "run": {k: v for k, v in b.items() if k != "type"},
             "ledger": {"sha256": frozen["ledger_sha256"], "lines": frozen["ledger_lines"]},
             "sessions": [{"session": e["session"], "authorization": e["authorization"], "start_t": e["t"],
@@ -443,7 +451,8 @@ def build_report(frozen, run, man):
            "- Sessions: " + "; ".join(f"{s['session']} {'closed' if s['closed'] else 'UNCLOSED'}"
                                       for s in man["sessions"])]
     out += render_accounting_lines(man)
-    out += [f"- Run completeness: {rc['status']} {rc['reasons']}"]
+    out += [f"- Run completeness: {rc['status']} {rc['reasons']} (whether every planned item reached a recorded final "
+            f"state; it is not metadata completeness, U_s determination or K coverage, which are reported per case)"]
     over = [(i.get("name") or i.get("concept") or i["url"], o["elapsed_s"]) for c in man["cases"] for i in c["items"]
             for o in i.get("transport_observations", []) if o.get("exceeded_timeout")]
     if over:
@@ -468,7 +477,9 @@ def render(root, reuse_input=None):
             "facts.jsonl": "".join(canonical(r) + "\n" for r in facts_rows(frozen, run)).encode(),
             "report.md": build_report(frozen, run, man).encode()}
     marker = (canonical({"format": FORMAT, "artifacts": {k: sha(v) for k, v in arts.items()},
-                         "source_ledger_sha256": frozen["ledger_sha256"]}) + "\n").encode()
+                         "source_ledger_sha256": frozen["ledger_sha256"], "rendered_by": man["rendered_by"],
+                         "run_completeness": man["run_completeness"],        # SR-4: the set may be complete while
+                         "permits_requests": man["accounting"]["permits_requests"]}) + "\n").encode()  # the run is not
     return {"refused": [], "artifacts": arts, "marker": marker}
 
 

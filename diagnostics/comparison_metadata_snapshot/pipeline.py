@@ -86,6 +86,23 @@ def decode_script(path):
     return {url: [tuple(dec(v) for v in beh) for beh in seq] for url, seq in raw["script"].items()}, raw.get("latency")
 
 
+def recorded_ledger(root):
+    path = os.path.join(W.out_dir(root), "ledger.jsonl")
+    if not os.path.isfile(path):
+        return None
+    records, defects, _ = ST2.read_ledger(path)           # read only
+    return records if not defects else None
+
+
+def reuse_changes(records, verified):
+    """SR-1: an input whose re-verification differs from the state an earlier session recorded for it."""
+    last = {}
+    for r in records or []:
+        if r.get("type") == "reused":
+            last[r["url"]] = (r["state"], r["reason"])
+    return sorted(u for u, sr in last.items() if (verified.get(u, {}).get("state"), verified.get(u, {}).get("reason")) != sr)
+
+
 def cmd_prepare(a):
     prereg, sha = load_prereg(a.prereg)
     ri = reuse_input(prereg, a.root)
@@ -111,12 +128,21 @@ def cmd_run(a):
     if real_location(a.root):
         return out({"status": "REFUSED", "refused": ["REAL_RUN_LOCATION"]}, 3)
     import transport_fakes as TF                              # test tooling, synthetic mode only
+    records = recorded_ledger(a.root)
+    last_t = max([r["t"] for r in records or [] if isinstance(r.get("t"), (int, float))] or [0.0])
+    if a.t0 is None:
+        a.t0 = last_t                                        # SR-2: continue the recorded timeline by default
+    elif a.t0 < last_t:
+        return out({"status": "REFUSED", "refused": [f"TIMELINE_REGRESSION: t0 {a.t0} < last recorded {last_t}"]}, 3)
+    ri = reuse_input(prereg, a.root)
+    reuse = H3.verify_reuse(ri["manifest_path"], ri["manifest_sha256"], ri["entries"], ri["root"]) if ri else {}
+    changed = reuse_changes(records, reuse)
+    if changed:                                              # SR-1: refuse before anything is written
+        return out({"status": "REFUSED", "refused": [f"REUSE_INPUT_CHANGED {u}" for u in changed]}, 3)
     binding = binding_from(prereg, sha, a.authorization or prereg["authorization"])
     opened = ST2.open_run(a.root, binding, H3.accounting, a.session)
     if not opened["ok"]:
         return out({"status": "REFUSED", "refused": opened["refused"], "report": opened["report"]}, 3)
-    ri = reuse_input(prereg, a.root)
-    reuse = H3.verify_reuse(ri["manifest_path"], ri["manifest_sha256"], ri["entries"], ri["root"]) if ri else {}
     script, _ = decode_script(a.synthetic)
     clock = TF.FakeClock(a.t0)
     opener, handler = TF.scripted_opener(script, clock)
@@ -162,7 +188,7 @@ def main(argv=None):
         p.add_argument("--prereg", required=True)
         if name == "run":
             p.add_argument("--session", required=True)
-            p.add_argument("--t0", type=float, default=0.0)
+            p.add_argument("--t0", type=float, default=None)
             p.add_argument("--stop-after", type=int, default=None)
             p.add_argument("--live", action="store_true")
             p.add_argument("--synthetic", default=None)

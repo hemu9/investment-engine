@@ -7,7 +7,7 @@ Negative controls (each must fail on its intended check, without an unrelated ex
   NI2 fresh fallback for a refused reuse input: caught on its intended check (1 intended, 2 other; no exception)
   NI3 render through the durable source ledger: caught on its intended check (1 intended, 0 other; no exception)
   NI4 session authorization not taken from the preregistration: caught on its intended check (1 intended, 11 other; no exception)
-  NI5 resumed sessions restart the clock at 0: caught on its intended check (1 intended, 0 other; no exception)
+  NI5 resumed sessions restart the clock at 0: caught on its intended check (1 intended, 3 other; no exception)
 
 Limits: mocked I/O and a fake clock; one local filesystem; the aggregate-byte threshold is exercised at
 reduced scale (2.5 MB, labelled; Q-AB); no real transport, TLS, server behaviour or real data.

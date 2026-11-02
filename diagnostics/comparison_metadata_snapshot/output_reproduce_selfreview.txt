@@ -7,7 +7,7 @@ REPRODUCED  R1 a reused input changed between sessions: the next session proceed
 REPRODUCED  R2 a session may start before the ledger's last recorded time (timeline regression)
     ledger's last recorded time 1.85; session 2 accepted with start 0.0
 REPRODUCED  R3 the artifacts record the run-time writers pin, not the code that actually rendered them
-    binding writers pin 898e2057f6c5e9d8; renderer 8a8f93657633a102; renderer hash anywhere in the artifacts: False
+    binding writers pin equals the renderer: False; renderer 8a8f93657633a102; renderer hash anywhere in the artifacts: False
 REPRODUCED  R4 the completion marker of an incomplete run does not say the run is incomplete
     run completeness INCOMPLETE_RUN; marker keys ['artifacts', 'format', 'source_ledger_sha256']
 

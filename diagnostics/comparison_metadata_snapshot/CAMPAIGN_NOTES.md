@@ -78,3 +78,13 @@
     - transport partial names used the ledger position; they now use URL and attempt, which is stable;
     - recorded stops repeat in every later session; this is session history, collapsed only for the equivalence comparison.
   - **Next:** R, the adversarial self-review.
+- **R, first pass:** reproduction `0e9d110`, then repairs SR-1 to SR-4.
+  - **SR-1:** a reuse input that changed since an earlier session is refused (`REUSE_INPUT_CHANGED`) before anything is written.
+  - **SR-2:** `t0` defaults to the ledger's last recorded time, and an earlier `t0` is refused (`TIMELINE_REGRESSION`).
+  - **SR-3:** the manifest and marker record `rendered_by`.
+  - **SR-4:** the marker carries run completeness and request permission. The report now defines what `COMPLETE_RUN` means.
+  - **Checks:** `selfreview_checks.py` (6 expectations, 4 controls).
+  - **Changed recorded results:** the `writers_checks` digests (manifest, report and marker: `rendered_by` plus the completeness wording); integration NI5 now catches more failures (its `t0` reset is refused); the self-review reproduction prints a stable comparison instead of the live `writers.py` hash.
+  - **Second-pass candidates recorded, not changed:**
+    - the writers' "synthetic" labels are fixed text; a real-run label needs D10;
+    - the live pipeline branch beyond refusal is documented, not implemented.
