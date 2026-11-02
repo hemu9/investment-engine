@@ -1,0 +1,47 @@
+# Pre-collection Campaign: Working Plan and Notes
+
+**These notes grant no authority.** They record the plan, findings and progress of the offline pre-collection campaign (owner instruction, 2026-11-01), so the work can continue after context compaction.
+
+- **Authorized:** offline preparation only: writers review and repair, an SEC transport tested without network, preregistration tooling with a *candidate* preregistration, a local reuse-input inventory (existence, sizes, hashes; **no parsing of real response bodies**), end-to-end synthetic integration, self-review, a runbook and a readiness report.
+- **Not authorized:**
+  - collection, or analysis of real issuer facts;
+  - D7 (no User-Agent contact is invented) and D10;
+  - an execution freeze;
+  - accounting dispositions;
+  - production, ENGINE_SPEC, schema or gate changes;
+  - work beyond M1a → M2 → M1b;
+  - prices, acceptance headers, semantic review or classification.
+
+## Baseline (verified 2026-11-01)
+
+- **Branch:** `codex/metadata-snapshot-slice-proposal`, head `7ab273e`. This equals PR #59, which is a draft and mergeable. Master is `c06c1c0`. The tree was clean.
+- **Accepted, and frozen:** proposal Rev 3 + §9.1; `harness_r3.py`; `storage_r2.py` and `storage_driver_r2.py`; their checks and outputs; all reproductions; the saved diffs; the storage note.
+- **Unreviewed claims:** `writers.py`, `writers_driver.py`, `writers_checks.py`, `output_writers.txt` (`7ab273e`). These are the current implementation and may be edited. `output_writers.txt` stays as the record of `7ab273e`.
+- **Census source:** `diagnostics/q2_share_count_study/preregistration.json` (sha256 `43369aa7…`), field `issuers`, per protocol §2.1. The order is as stated in proposal and protocol §2.1.
+- **s0b3 reuse manifest:** `fetch_manifest.json`, sha256 `e176e231…`, retrieved 2026-10-11T01:43–01:45Z with User-Agent `investment-engine-research contact@example.com`, which is the placeholder. **This is a fact to report, not to resolve.**
+- **Census E:** the protocol says it is "recorded beside the selected E for comparison only", but no preregistration-metadata source fixes it. **Open question Q-CE.**
+
+## Plan, with dependencies and acceptance criteria
+
+| # | Work | Depends on | Acceptance |
+|---|---|---|---|
+| W | **Writers review.** Reproduce defects against `7ab273e` (loaded from git), then repair in place. Exercise stored-but-unsettled bodies and missing census-E metadata | — | A reproduction is recorded first; the review checks pass; `writers_checks.py` still reproduces `output_writers.txt` byte-for-byte, or the change is explained |
+| T | **`transport.py`:** standard library; injectable opener, clock and sleeper; approved-endpoint allow-list; User-Agent validation (the placeholder is rejected; no contact invented); no redirects followed (a 3xx is a final status, as approved); retries and backoff left to the unchanged harness; a 30 s per-attempt timeout including slow reads; interrupted reads preserved as partials; scheduling that realizes the harness's pacing and backoff times; live opener construction unavailable (D7, D10) | — | `transport_checks.py`, mocked I/O only, with negative controls |
+| P | **`prereg.py`:** builds and verifies the candidate preregistration and the reuse inventory (exists, size, sha256 only). Produces `candidate_preregistration.json`, `input_verification.json` and `.md` | T, W (code pins) | Deterministic; detects changes; no self-hash; marked "authorizes no run" |
+| I | **`pipeline.py`** (prepare, run, render, verify; live refused; real-location guard) and **`integration_checks.py`:** a 13-case synthetic run in fresh processes covering every listed path | T, P, W | Hand-stated expectations; ledger and file inspection; negative controls |
+| R | **Adversarial self-review:** trace raw bytes → report; reproduce and repair each defect; rerun the affected checks | I | No known in-scope blocker |
+| D | **Docs:** `RUNBOOK.md`, `READINESS_REPORT.md`, an appendix to `PREPARATION_REPORT.md`, the PR description | all | One consolidated report |
+
+## Policy dependencies to expose, not decide
+
+- **Q-RA:** `Retry-After` is ignored; the approved backoff stays 2 s and 4 s. The header is recorded.
+- **Q-RD:** redirects are not followed. A 3xx is a final `UNAVAILABLE`, per "any other HTTP status is final".
+- **Q-CE:** the census E source.
+- **Q-FP:** fresh pages named by a reused record but absent from s0b3 cannot be enumerated without parsing the record. They are decided at execution.
+- **Q-UA:** the D7 contact. The s0b3 vintage was itself fetched with the placeholder User-Agent.
+- **Q-TO:** the timeout is read as a 30 s total per attempt, covering connection and reading.
+- **Q-AB:** the aggregate-byte threshold cannot be exercised at its approved scale (200 MB) without large synthetic data. It is tested at reduced scale, labelled as such.
+
+## Progress log
+
+- 2026-11-01: baseline verified, plan written.
