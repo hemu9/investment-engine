@@ -1,0 +1,6 @@
+Self-review reproduction (second pass) against writers.py at a9739ac (681180965dec033f). Synthetic only.
+
+REPRODUCED  an interrupted run reports ESTABLISHED E for SYN05 with the selection line unqualified; the unfinished page appears only in the item list; the completed run leaves SYN05 unresolved
+    killed before attempt 118 (SYN05 step-2 page 21); run completeness INCOMPLETE_RUN: True
+    interrupted run, SYN05: Final selection: ESTABLISHED E = 2025-12-31 (CONFIRMED)
+    completed run, SYN05:   Final selection: GAP: SELECTION_UNRESOLVED (LATE_EVIDENCE_CHANGE); provisional candidate only: 2024-12-31

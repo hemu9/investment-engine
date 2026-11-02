@@ -305,6 +305,8 @@ def build_manifest(frozen, run):
         m = run.meta[c["name"]]
         cases.append({"case": c["name"], "cik": c["cik"], "items": items, "unusable_descriptors": unusable,
                       "census_E": c["census_E"],
+                      "case_work": "UNFINISHED" if unfinished_work({"items": items}) or any(
+                          "PLAN_NOT_RECORDED" in n for n in m["plan_notes"]) else "RECORDED_OUTCOMES_ONLY",
                       "plan": {"step1": m["step1"], "step1_cap": m["step1_cap"], "step2": m["step2"],
                                "step2_cap": m["step2_cap"], "notes": m["plan_notes"]}})
     return {"artifact": "manifest", "format": FORMAT, "status": "SYNTHETIC_PREPARATION_RENDER",
@@ -416,6 +418,13 @@ def support_lines(res, m):
     return [line]
 
 
+def unfinished_work(man_case):
+    """SR-5: items of this case whose work never reached a recorded outcome (not limits or caps, which are recorded
+    run outcomes): interrupted attempts, retries remaining, items not reached."""
+    return [(i.get("name") or i.get("concept") or "submissions record", i["state"]) for i in man_case["items"]
+            if isinstance(i["state"], str) and (i["state"] == "INTERRUPTED_ATTEMPT" or i["state"].startswith("UNFINISHED"))]
+
+
 def case_section(man_case, res, m):
     blockers = [(r["id"], r["end"], r["reasons"]) for r in res["pass2_rows"] if r["primary"] == "POTENTIAL_BLOCKER"]
     unfinished = [(i.get("name") or i.get("concept") or "submissions record", i["state"]) for i in man_case["items"]
@@ -425,7 +434,13 @@ def case_section(man_case, res, m):
     out = [f"### {man_case['case']} (CIK {man_case['cik']})", "", f"- Census E: {man_case['census_E']} (disclosure only)"]
     if settled:
         out.append(f"- Settled at render time from a verified stored body; the run recorded no parsed state: {settled}")
-    out += selection_lines(res) + support_lines(res, m)
+    sel = selection_lines(res)
+    unf = unfinished_work(man_case)
+    if unf or m["plan_notes"] and any("PLAN_NOT_RECORDED" in n for n in m["plan_notes"]):
+        sel.insert(1, f"- RUN INCOMPLETE FOR THIS CASE: {len(unf)} item(s) unfinished {unf}"
+                      f"{'; a plan was never recorded' if any('PLAN_NOT_RECORDED' in n for n in m['plan_notes']) else ''}"
+                      f". The selection above is as of the recorded evidence only, not a completed-run result")
+    out += sel + support_lines(res, m)
     out += [f"- Blockers (pass 2): {blockers}",
             f"- Submissions record: {m['recent_state']}" + (f" ({m['recent_reason']})" if m["recent_reason"] else ""),
             f"- Plan: step 1 {len(m['step1'])} pages, capped {m['step1_cap']}; step 2 {m['step2']}, capped "

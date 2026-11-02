@@ -1,4 +1,4 @@
-"""Acceptance checks for the self-review repairs SR-1..SR-4 (current pipeline.py and writers.py). Synthetic only;
+"""Acceptance checks for the self-review repairs SR-1..SR-5 (current pipeline.py and writers.py). Synthetic only;
 network blocked. Run from the repository root:  python3 -I diagnostics/comparison_metadata_snapshot/selfreview_checks.py
 """
 import os
@@ -87,6 +87,29 @@ def suite(ck):
         own = hashlib.sha256(open(os.path.join(HERE, "writers.py"), "rb").read()).hexdigest()
         ck.eq("SR3 renderer identity recorded in manifest and marker",
               ((man.get("rendered_by") or {}).get("writers"), (mk.get("rendered_by") or {}).get("writers")), (own, own))
+        # SR-5 an interrupted run's case whose step-2 work never ran is flagged beside its selection.
+        root5 = tempfile.mkdtemp(prefix="tmp_srchecks_", dir=HERE)
+        roots.append(root5)
+        prereg5, script5 = CAMP.build(root5)
+        ref = tempfile.mkdtemp(prefix="tmp_srchecks_", dir=HERE)
+        roots.append(ref)
+        pr_ref, sc_ref = CAMP.build(ref)
+        pipe("run", "--root", ref, "--prereg", pr_ref, "--session", "S1", "--synthetic", sc_ref)
+        page21 = "https://data.sec.gov/submissions/CIK0000009005-submissions-021.json"
+        k = next(i for i, r in enumerate((r for r in ledger(ref) if r["type"] == "attempt_start"), start=1)
+                 if r["url"] == page21)
+        pipe("run", "--root", root5, "--prereg", prereg5, "--session", "S1", "--synthetic", script5, "--storage-fault",
+             f"ledger:before:attempt_start:{k}")
+        pipe("render", "--root", root5, "--prereg", prereg5)
+        rep5 = open(os.path.join(root5, OUT, "report.md")).read()
+        sec = rep5.split("### SYN05")[1].split("\n### ")[0].splitlines()
+        fi = next(i for i, x in enumerate(sec) if x.startswith("- Final selection"))
+        man5 = json.load(open(os.path.join(root5, OUT, "manifest.json")))
+        ck.eq("SR5 unfinished case flagged beside its selection, and in the manifest",
+              (sec[fi], sec[fi + 1].startswith("- RUN INCOMPLETE FOR THIS CASE: 1 item(s) unfinished"),
+               next(c["case_work"] for c in man5["cases"] if c["case"] == "SYN05"),
+               next(c["case_work"] for c in man5["cases"] if c["case"] == "SYN01")),
+              ("- Final selection: ESTABLISHED E = 2025-12-31 (CONFIRMED)", True, "UNFINISHED", "RECORDED_OUTCOMES_ONLY"))
         ck.eq("SR4 marker carries run completeness and request permission",
               ((mk.get("run_completeness") or {}).get("status"), mk.get("permits_requests")), ("INCOMPLETE_RUN", True))
     finally:
@@ -100,6 +123,7 @@ CONTROLS = [
      "def run(a):\n    a.t0 = 0.0 if a.t0 is None else a.t0\n    PL.recorded_ledger = lambda root: None\n    return orig(a)\n"
      "PL.cmd_run = run", ["SR2"]),
     ("NSR3 renderer identity dropped", "W.rendered_by = lambda: {}", ["SR3"]),
+    ("NSR5 unfinished-case warning dropped", "W.unfinished_work = lambda c: []", ["SR5"]),
     ("NSR4 marker without run completeness", "orig = W.render\n"
      "def render(root, ri=None):\n    r = orig(root, ri)\n    import json as J\n"
      "    if r.get('marker'):\n        m = J.loads(r['marker']); m.pop('run_completeness', None); m.pop('permits_requests', None)\n"
@@ -128,7 +152,7 @@ def main():
                      f"({len(hits)} intended, {len(c2.failures) - len(hits)} other; "
                      f"{'exception ' + exc[:90] if exc else 'no exception'})")
     ck.eq("no temporary root left behind", [d for d in os.listdir(HERE) if d.startswith("tmp_srchecks_")], [])
-    out = ["Self-review repair checks SR-1..SR-4 (synthetic only; network blocked).", "",
+    out = ["Self-review repair checks SR-1..SR-5 (synthetic only; network blocked).", "",
            f"Expectations checked: {ck.n}; not holding: {len(ck.failures)}"]
     out += [f"  NOT HOLDING {x}" for x in ck.failures]
     out += ["Negative controls:"] + lines
