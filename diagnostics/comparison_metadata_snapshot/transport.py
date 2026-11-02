@@ -107,7 +107,10 @@ class SecTransport:
         if not data or self.partial_dir is None:
             return None
         os.makedirs(self.partial_dir, exist_ok=True)
-        base, n = f"L{len(self.run.ledger):06d}_{url.rsplit('/', 1)[-1]}.interrupted", 1
+        attempt = max([e.get("attempt", 0) for e in self.run.ledger if e.get("type") == "attempt_start"
+                       and e.get("url") == url] or [0])
+        # Named by URL and attempt number, so equivalent runs name it identically (no ledger position).
+        base, n = f"{url.rsplit('/', 1)[-1]}.attempt{attempt}.interrupted", 1
         while os.path.exists(os.path.join(self.partial_dir, f"{base}.{n}")):
             n += 1
         path = os.path.join(self.partial_dir, f"{base}.{n}")

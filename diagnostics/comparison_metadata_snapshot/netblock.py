@@ -33,6 +33,6 @@ def proof():
         try:
             fn()
             out.append((label, False))
-        except NetworkBlocked:
-            out.append((label, True))
+        except Exception as e:                  # this block, or an older module's block installed later
+            out.append((label, "network access is blocked" in str(e)))
     return out

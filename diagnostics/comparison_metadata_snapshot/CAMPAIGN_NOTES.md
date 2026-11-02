@@ -66,3 +66,15 @@
   - **`pipeline.py`:** `prepare`, `run`, `render`, `verify-prereg`. Live mode refuses; synthetic mode requires a synthetic preregistration; the real run location is refused.
   - **`synthetic_campaign.py`:** the 13-case main run plus the budget runs. A smoke test gave the expected finals.
   - **Next:** `integration_checks.py`, then self-review.
+- **I done:**
+  - **Files:** `integration_checks.py` (36 expectations, 5 controls) and `pipeline_mutants.py`. The main run is 13 synthetic cases.
+  - **Coverage:**
+    - a single session, five resumed sessions, a deterministic rerun and a persistence crash;
+    - session-ID reuse and authorization mismatch, both refused;
+    - an output crash;
+    - the approved thresholds for aggregate requests (400), case bytes (15 MB) and elapsed time (7200 s); aggregate bytes at reduced scale;
+    - the guards: live, non-synthetic and real location.
+  - **Two findings handled:**
+    - transport partial names used the ledger position; they now use URL and attempt, which is stable;
+    - recorded stops repeat in every later session; this is session history, collapsed only for the equivalence comparison.
+  - **Next:** R, the adversarial self-review.
