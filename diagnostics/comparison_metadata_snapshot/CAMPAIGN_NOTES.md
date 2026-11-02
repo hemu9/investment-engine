@@ -53,3 +53,11 @@
     - the manifest's run section carries every binding field.
   - **Checks:** `writers_review_checks.py` (9 expectations, 3 controls).
   - **`writers_checks.py`** still holds. Only the manifest and marker digests change, because the manifest gains a per-case `census_E` field. `output_writers.txt` is kept as the `7ab273e` record.
+- **T done:**
+  - **New files:** `netblock.py` (method-level block; keeps ssl importable), `transport.py`, `transport_fakes.py` (a scripted handler inside a real urllib opener; exact fake clock), and `transport_checks.py` (23 expectations, 7 controls).
+  - **`writers.py`** carries each item's `transport_observation` records in the manifest and reports timeout overruns.
+  - **Findings:**
+    - **R-TO:** only an overrun on a session's last request leaves elapsed under-counted. The next attempt's latency otherwise absorbs the lag.
+    - **Q-RA:** `Retry-After` is recorded, not obeyed.
+    - **Q-RD:** a 3xx is final, never followed.
+  - **A defect in my own fake clock**, which rounded each advance and hung the scheduling loop, was fixed before any result was recorded.

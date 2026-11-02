@@ -207,6 +207,10 @@ def item_record(frozen, url, kind, state, route, reason, extra=None):
                         "verified_reason": v.get("reason"),
                         "recorded": [{"session": r["session"], "state": r["state"], "reason": r["reason"]}
                                      for r in reused]}
+    obs = [{k: v for k, v in e.items() if k not in ("type", "url")} for e in recs
+           if e["type"] == "transport_observation" and e["url"] == url]
+    if obs:
+        rec["transport_observations"] = obs
     if route == "STORED_UNSETTLED":
         rec["settled_at_render"] = "parsed state derived at render from the verified stored body; never recorded"
     rec.update(extra or {})
@@ -440,6 +444,11 @@ def build_report(frozen, run, man):
                                       for s in man["sessions"])]
     out += render_accounting_lines(man)
     out += [f"- Run completeness: {rc['status']} {rc['reasons']}"]
+    over = [(i.get("name") or i.get("concept") or i["url"], o["elapsed_s"]) for c in man["cases"] for i in c["items"]
+            for o in i.get("transport_observations", []) if o.get("exceeded_timeout")]
+    if over:
+        out.append(f"- Attempts that overran the 30 s timeout (true elapsed recorded; the harness counts at most 30 s "
+                   f"per attempt): {over}")
     out += [f"- Orphan {o['kind']} {o['name']} sha256 {o['sha256']} ({o['bytes']} bytes): preserved, not evidence"
             for o in man["orphans"]] or ["- Orphan bodies: none"]
     out += ["", "## Cases (binding order)", ""]

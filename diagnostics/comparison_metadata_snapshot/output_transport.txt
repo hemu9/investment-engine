@@ -1,0 +1,18 @@
+Transport checks (mocked I/O only; network blocked; fake clock).
+
+Expectations checked: 23; not holding: 0
+Negative controls (each must fail on its intended check, without an unrelated exception):
+  NT1 endpoint allow-list disabled: caught on its intended check (2 intended, 0 other; no exception)
+  NT2 redirects followed: caught on its intended check (1 intended, 0 other; no exception)
+  NT3 interrupted bodies not preserved: caught on its intended check (4 intended, 0 other; no exception)
+  NT4 placeholder User-Agent accepted: caught on its intended check (1 intended, 0 other; no exception)
+  NT5 harness schedule not realized: caught on its intended check (2 intended, 2 other; no exception)
+  NT6 Retry-After obeyed (a policy change): caught on its intended check (1 intended, 2 other; no exception)
+  NT7 received bytes of interrupted bodies not counted: caught on its intended check (5 intended, 0 other; no exception)
+
+Limits: urllib runs for real above the socket layer; TLS, DNS, real servers, proxies and real
+timing are not exercised. A read that blocks past 30 s is cut afterwards, its true elapsed recorded.
+harness_r3 adds at most 30 s per attempt; the next attempt's latency absorbs the lag, so only an
+overrun on a session's last request leaves elapsed under-counted (finding R-TO, T14b).
+
+All expectations hold and every negative control is caught as intended.
