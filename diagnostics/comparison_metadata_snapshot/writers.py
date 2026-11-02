@@ -124,6 +124,9 @@ def unfinished_state(ledger, url, max_attempts):
     if any((e["session"], e["attempt"]) not in ends for e in starts):
         return "INTERRUPTED_ATTEMPT"
     stops = [e["reason"] for e in ledger if e["type"] == "not_attempted" and e["url"] == url]
+    limits = [r for r in stops if isinstance(r, str) and r.startswith("LIMIT")]
+    if limits:                      # a reached limit carries forward; a later session's stop does not supersede it
+        return limits[0]
     if stops:
         return stops[-1]
     if starts:
@@ -420,9 +423,10 @@ def support_lines(res, m):
 
 def unfinished_work(man_case):
     """SR-5: items of this case whose work never reached a recorded outcome (not limits or caps, which are recorded
-    run outcomes): interrupted attempts, retries remaining, items not reached."""
+    run outcomes): interrupted attempts, retries remaining, items not reached, items stopped by unknown accounting."""
     return [(i.get("name") or i.get("concept") or "submissions record", i["state"]) for i in man_case["items"]
-            if isinstance(i["state"], str) and (i["state"] == "INTERRUPTED_ATTEMPT" or i["state"].startswith("UNFINISHED"))]
+            if isinstance(i["state"], str) and (i["state"] == "INTERRUPTED_ATTEMPT" or i["state"].startswith("UNFINISHED")
+                                                or i["state"].startswith("STOPPED"))]
 
 
 def case_section(man_case, res, m):

@@ -73,14 +73,16 @@ class ScriptHandler(urllib.request.BaseHandler):
     """
     handler_order = 100
 
-    def __init__(self, script, clock):
-        self.script, self.clock, self.requests = script, clock, []
+    def __init__(self, script, clock, prior=None):
+        # prior: url -> attempts already recorded in earlier sessions, so a resumed run continues the script where
+        # the recorded attempts left it (a real server keeps no per-process script position).
+        self.script, self.clock, self.requests, self.prior = script, clock, [], dict(prior or {})
 
     def https_open(self, req):
         url = req.full_url
         self.requests.append((url, dict(req.header_items())))
         seq = self.script.get(url, [("status", 404, b"", {}, 0.05)])
-        n = sum(1 for u, _ in self.requests if u == url) - 1
+        n = self.prior.get(url, 0) + sum(1 for u, _ in self.requests if u == url) - 1
         b = seq[min(n, len(seq) - 1)]
         kind = b[0]
         if kind == "connect_timeout":
@@ -115,8 +117,8 @@ class ScriptHandler(urllib.request.BaseHandler):
         return resp
 
 
-def scripted_opener(script, clock, follow_redirects=False):
-    handler = ScriptHandler(script, clock)
+def scripted_opener(script, clock, follow_redirects=False, prior=None):
+    handler = ScriptHandler(script, clock, prior)
     handlers = [urllib.request.ProxyHandler({}), handler]
     if not follow_redirects:
         handlers.insert(1, TR.NoRedirect())

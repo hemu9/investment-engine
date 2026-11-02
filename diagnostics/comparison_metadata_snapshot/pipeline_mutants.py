@@ -34,6 +34,22 @@ elif name == "default_authorization":
 elif name == "t0_reset":
     if "--t0" in sys.argv:
         sys.argv[sys.argv.index("--t0") + 1] = "0"
+elif name == "last_stop_rule":                      # the fe2630c rule: the last recorded stop, limits not preferred
+    def last_stop(ledger, url, max_attempts):
+        ends = {(e["session"], e["attempt"]) for e in ledger if e["type"] == "attempt_end" and e["url"] == url}
+        starts = [e for e in ledger if e["type"] == "attempt_start" and e["url"] == url]
+        if any((e["session"], e["attempt"]) not in ends for e in starts):
+            return "INTERRUPTED_ATTEMPT"
+        stops = [e["reason"] for e in ledger if e["type"] == "not_attempted" and e["url"] == url]
+        if stops:
+            return stops[-1]
+        if starts:
+            return f"UNFINISHED: RETRIES_REMAINING ({len(starts)} of {max_attempts} attempts recorded)"
+        return "UNFINISHED: NOT_REACHED"
+    PL.W.unfinished_state = last_stop
+elif name == "stopped_not_unfinished":
+    orig_uw = PL.W.unfinished_work
+    PL.W.unfinished_work = lambda c: [x for x in orig_uw(c) if not str(x[1]).startswith("STOPPED")]
 else:
     raise SystemExit(f"unknown mutant {name}")
 sys.exit(PL.main(sys.argv[1:]))

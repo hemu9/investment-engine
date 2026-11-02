@@ -88,3 +88,14 @@
   - **Second-pass candidates recorded, not changed:**
     - the writers' "synthetic" labels are fixed text; a real-run label needs D10;
     - the live pipeline branch beyond refusal is documented, not implemented.
+- **R, second pass:**
+  - **SR-5 (`fe2630c`):** a case with unfinished work is flagged beside its selection.
+  - **Invariant checks:**
+    - **Built:** `invariant_checks.py` covers INV-A (restart schedules), INV-B (delivery mixes) and INV-C (a crash sweep). 21 expectations, 2 controls.
+    - **They found:**
+      - **SR-6:** a recorded `LIMIT` must govern over a later recovery-session `STOPPED`;
+      - **SR-7:** stopped items must count as unfinished. Reproduction: `reproduce_selfreview3.py`.
+      - **A fixture defect, not a product one:** the scripted server's per-process script position. It is now continued from the ledger's attempt count.
+    - **Test-design errors corrected:** store-fault positions beyond the body count, and mixes picking never-requested URLs.
+    - **NINV1:** it needed a dedicated assertion, because the SR-5 flag masks a lost `LIMIT` in the generic invariant.
+  - **Next:** `prereg_checks.py`, the docs, then the final candidate build.

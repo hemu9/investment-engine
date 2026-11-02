@@ -145,7 +145,11 @@ def cmd_run(a):
         return out({"status": "REFUSED", "refused": opened["refused"], "report": opened["report"]}, 3)
     script, _ = decode_script(a.synthetic)
     clock = TF.FakeClock(a.t0)
-    opener, handler = TF.scripted_opener(script, clock)
+    prior = {}
+    for r in records or []:
+        if r.get("type") == "attempt_start":
+            prior[r["url"]] = prior.get(r["url"], 0) + 1
+    opener, handler = TF.scripted_opener(script, clock, prior=prior)
     tr = TR.SecTransport(opener=opener, user_agent=prereg["synthetic_user_agent"], clock=clock,
                          sleeper=TF.FakeSleeper(clock))
     cases = [{"name": c["case"], "cik": c["cik"], "census_E": "see binding"} for c in prereg["census"]["cases"]]
