@@ -1,0 +1,13 @@
+Reproduction against writers.py at 7ab273e (loaded from git). Synthetic only; network blocked.
+writers.py at 7ab273e: sha256 ed1fe400d7c337e3c5f46e2275a58f416e5e319d807b2b762919586c6c1acdfd
+
+REPRODUCED  1 a completed attempt whose retry was stopped by a recorded LIMIT is labelled INTERRUPTED_ATTEMPT
+    page 1 state INTERRUPTED_ATTEMPT; attempt completions ['RECORDED']; recorded stops ['LIMIT: PER_CASE_REQUESTS']
+    run completeness {'reasons': ['UNFINISHED_ITEMS:1'], 'status': 'INCOMPLETE_RUN'}
+REPRODUCED  2 a completed attempt with retries remaining after a clean stop is labelled INTERRUPTED_ATTEMPT
+    page 1 state INTERRUPTED_ATTEMPT; attempt completions ['RECORDED']
+REPRODUCED  3 a stored-but-unsettled body is reported as parsed with no disclosure that the run never recorded it
+    page 2 state PARSED, route STORED_UNSETTLED, recorded states []
+    report mentions render-time settlement: False
+
+3 of 3 defects reproduced.
