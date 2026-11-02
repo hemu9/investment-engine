@@ -45,3 +45,11 @@
 ## Progress log
 
 - 2026-11-01: baseline verified, plan written.
+- **W done** (reproduction `228255e`, then the repair):
+  - **Repairs in `writers.py`:**
+    - the state of an unfinished item now comes from its recorded attempts and stops: `INTERRUPTED_ATTEMPT`, then the recorded stop, then `RETRIES_REMAINING`, then `NOT_REACHED`;
+    - render-time settlement is disclosed in the manifest, report and completeness;
+    - census E is rendered from the binding;
+    - the manifest's run section carries every binding field.
+  - **Checks:** `writers_review_checks.py` (9 expectations, 3 controls).
+  - **`writers_checks.py`** still holds. Only the manifest and marker digests change, because the manifest gains a per-case `census_E` field. `output_writers.txt` is kept as the `7ab273e` record.

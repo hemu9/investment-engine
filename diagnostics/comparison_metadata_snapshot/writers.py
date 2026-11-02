@@ -113,6 +113,34 @@ def load_frozen(root, reuse_input=None):
             "ledger_sha256": sha(ledger_bytes), "ledger_lines": len(records)}
 
 
+def unfinished_state(ledger, url, max_attempts):
+    """The state of an item with no final state, from its recorded attempts and stops only:
+    an attempt with no recorded end -> INTERRUPTED_ATTEMPT (its consumption is unknown);
+    else the last recorded stop (for example LIMIT: ... or STOPPED: ...);
+    else completed attempts with retries left -> UNFINISHED: RETRIES_REMAINING;
+    else UNFINISHED: NOT_REACHED."""
+    ends = {(e["session"], e["attempt"]) for e in ledger if e["type"] == "attempt_end" and e["url"] == url}
+    starts = [e for e in ledger if e["type"] == "attempt_start" and e["url"] == url]
+    if any((e["session"], e["attempt"]) not in ends for e in starts):
+        return "INTERRUPTED_ATTEMPT"
+    stops = [e["reason"] for e in ledger if e["type"] == "not_attempted" and e["url"] == url]
+    if stops:
+        return stops[-1]
+    if starts:
+        return f"UNFINISHED: RETRIES_REMAINING ({len(starts)} of {max_attempts} attempts recorded)"
+    return "UNFINISHED: NOT_REACHED"
+
+
+def census_e_text(binding, case):
+    """Disclosure only. Rendered from the binding when it records a census E; otherwise its absence is stated."""
+    ce = binding.get("census_E")
+    if isinstance(ce, dict) and isinstance(ce.get("values"), dict) and case in ce["values"]:
+        return f"{ce['values'][case]} (source {ce.get('source')})"
+    if isinstance(ce, dict) and ce.get("status"):
+        return f"{ce['status']} in the binding ({ce.get('question', 'no source recorded')})"
+    return "not recorded"
+
+
 class RenderTransport:
     def get(self, url):
         raise RuntimeError("rendering never dispatches a request")
@@ -128,7 +156,7 @@ class RenderRun(H3.Run):
 
     def __init__(self, frozen):
         b = frozen["binding"]
-        cases = [{"name": n, "cik": c, "census_E": "not recorded"} for n, c in b["cases"]]
+        cases = [{"name": n, "cik": c, "census_E": census_e_text(b, n)} for n, c in b["cases"]]
         store = H3.RawStore()
         store.files = dict(frozen["files"])
         super().__init__(cases, RenderTransport(), render_ledger(frozen), store, session="RENDER",
@@ -141,10 +169,7 @@ class RenderRun(H3.Run):
             e["type"] == "attempt_end" and e["url"] == url and e["outcome"] == "ok" for e in self.ledger)
         if url in self.reuse or url in prior["final"] or stored:
             return super().acquire(case, url, kind)
-        if prior["attempts"].get(url):
-            return "INTERRUPTED_ATTEMPT", None, None
-        stops = [e["reason"] for e in self.ledger if e["type"] == "not_attempted" and e["url"] == url]
-        return (stops[-1] if stops else "UNFINISHED: NOT_REACHED"), None, None
+        return unfinished_state(self.ledger, url, self.cfg["max_attempts"]), None, None
 
     def plan(self, case, step, computed, w=None):
         if H3.frozen_plan(self.ledger, case, step) is not None:
@@ -182,6 +207,8 @@ def item_record(frozen, url, kind, state, route, reason, extra=None):
                         "verified_reason": v.get("reason"),
                         "recorded": [{"session": r["session"], "state": r["state"], "reason": r["reason"]}
                                      for r in reused]}
+    if route == "STORED_UNSETTLED":
+        rec["settled_at_render"] = "parsed state derived at render from the verified stored body; never recorded"
     rec.update(extra or {})
     return rec
 
@@ -196,7 +223,8 @@ def run_completeness(frozen, run, acct):
     for c in run.cases:
         m, res = run.meta[c["name"]], run.results[c["name"]]
         states = [m["recent_state"]] + list(m["page_state"].values()) + list(res["concept_states"].values())
-        unfinished += [s for s in states if s in ("INTERRUPTED_ATTEMPT", "UNFINISHED: NOT_REACHED")]
+        unfinished += [s for s in states if isinstance(s, str) and (s == "INTERRUPTED_ATTEMPT"
+                                                                     or s.startswith("UNFINISHED"))]
     limited = []
     for c in run.cases:
         m, res = run.meta[c["name"]], run.results[c["name"]]
@@ -206,11 +234,26 @@ def run_completeness(frozen, run, acct):
         reasons.append(f"UNFINISHED_ITEMS:{len(unfinished)}")
     if run.unrecorded_plans:
         reasons.append(f"PLANS_NOT_RECORDED:{len(run.unrecorded_plans)}")
+    settled = settled_at_render(run)
+    if settled:
+        reasons.append(f"SETTLED_AT_RENDER:{len(settled)}")
     if reasons:
         return {"status": "INCOMPLETE_RUN", "reasons": reasons}
     if limited:
         return {"status": "STOPPED_BY_LIMITS", "reasons": [f"RECORDED_LIMIT_STOPS:{len(limited)}"]}
     return {"status": "COMPLETE_RUN", "reasons": []}
+
+
+def settled_at_render(run):
+    """Items whose parsed state RenderRun settled from a verified stored body; the run never recorded it."""
+    out = []
+    for c in run.cases:
+        m, res = run.meta[c["name"]], run.results[c["name"]]
+        out += [(c["name"], n) for n, r in m["page_route"].items() if r == "STORED_UNSETTLED"]
+        if m["recent_route"] == "STORED_UNSETTLED":
+            out.append((c["name"], "submissions record"))
+        out += [(c["name"], t) for t, r in res.get("concept_routes", {}).items() if r == "STORED_UNSETTLED"]
+    return out
 
 
 def case_items(frozen, run, case):
@@ -249,11 +292,12 @@ def build_manifest(frozen, run):
         items, unusable = case_items(frozen, run, c)
         m = run.meta[c["name"]]
         cases.append({"case": c["name"], "cik": c["cik"], "items": items, "unusable_descriptors": unusable,
+                      "census_E": c["census_E"],
                       "plan": {"step1": m["step1"], "step1_cap": m["step1_cap"], "step2": m["step2"],
                                "step2_cap": m["step2_cap"], "notes": m["plan_notes"]}})
     return {"artifact": "manifest", "format": FORMAT, "status": "SYNTHETIC_PREPARATION_RENDER",
             "timing_note": TIMING_NOTE,
-            "run": {k: b.get(k) for k in ST2.BINDING_FIELDS},
+            "run": {k: v for k, v in b.items() if k != "type"},
             "ledger": {"sha256": frozen["ledger_sha256"], "lines": frozen["ledger_lines"]},
             "sessions": [{"session": e["session"], "authorization": e["authorization"], "start_t": e["t"],
                           "stop_t": stops.get(e["session"]), "closed": e["session"] in stops}
@@ -364,7 +408,11 @@ def case_section(man_case, res, m):
     blockers = [(r["id"], r["end"], r["reasons"]) for r in res["pass2_rows"] if r["primary"] == "POTENTIAL_BLOCKER"]
     unfinished = [(i.get("name") or i.get("concept") or "submissions record", i["state"]) for i in man_case["items"]
                   if i["state"] not in ("PARSED", "NO_SUCH_CONCEPT", "NOT_PLANNED")]
-    out = [f"### {man_case['case']} (CIK {man_case['cik']})", "", "- Census E: not recorded (disclosure only)"]
+    settled = [i.get("name") or i.get("concept") or "submissions record" for i in man_case["items"]
+               if i.get("settled_at_render")]
+    out = [f"### {man_case['case']} (CIK {man_case['cik']})", "", f"- Census E: {man_case['census_E']} (disclosure only)"]
+    if settled:
+        out.append(f"- Settled at render time from a verified stored body; the run recorded no parsed state: {settled}")
     out += selection_lines(res) + support_lines(res, m)
     out += [f"- Blockers (pass 2): {blockers}",
             f"- Submissions record: {m['recent_state']}" + (f" ({m['recent_reason']})" if m["recent_reason"] else ""),
