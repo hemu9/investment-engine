@@ -1,0 +1,3 @@
+Demo frontend checks (synthetic scenarios; network blocked; browser rendering not tested).
+Expectations checked: 17; not holding: 0
+All expectations hold.

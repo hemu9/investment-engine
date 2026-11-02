@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metadata &amp; snapshot slice: offline demo (synthetic)</title>
+<style>
+  :root { --fg:#1d2330; --muted:#5d6678; --line:#d9dee7; --bg:#f6f7f9; --card:#fff; --accent:#2f5dab;
+          --ok:#1f7a45; --bad:#b3261e; --warn:#8a5a00; --warnbg:#fff4dc; --banner:#7a1f1f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:var(--fg); background:var(--bg); }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 24px 0; }
+  h1 { font-size:19px; margin:0 0 6px; }
+  .banner { background:var(--banner); color:#fff; padding:7px 24px; font-weight:600; letter-spacing:.2px; }
+  .pills { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0 10px; }
+  .pill { border:1px solid var(--line); border-radius:999px; padding:3px 10px; font-size:12.5px; background:#fafbfc; }
+  .pill b { font-weight:600; }
+  nav { display:flex; gap:2px; }
+  nav button { border:0; background:none; padding:9px 14px; font:inherit; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; }
+  nav button.on { color:var(--fg); border-bottom-color:var(--accent); font-weight:600; }
+  main { padding:20px 24px 60px; max-width:1300px; }
+  section.tab { display:none; } section.tab.on { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px; margin-bottom:14px; }
+  .card h2 { font-size:15px; margin:0 0 10px; }
+  .card h3 { font-size:13.5px; margin:14px 0 6px; }
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:600; background:#fafbfc; }
+  code, .mono { font-family:ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.2px; }
+  .muted { color:var(--muted); }
+  .grid2 { display:grid; grid-template-columns:300px 1fr; gap:16px; align-items:start; }
+  .scen { display:block; width:100%; text-align:left; border:1px solid var(--line); background:#fff; border-radius:8px; padding:10px 12px; margin-bottom:8px; cursor:pointer; font:inherit; }
+  .scen:hover { border-color:var(--accent); }
+  .scen.on { border-color:var(--accent); box-shadow:0 0 0 2px #dce6f7; }
+  .scen b { display:block; margin-bottom:3px; }
+  .scen span { color:var(--muted); font-size:12.5px; }
+  .ok { color:var(--ok); font-weight:600; } .bad { color:var(--bad); font-weight:600; }
+  .cases { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
+  .case { border:1px solid var(--line); border-radius:8px; padding:9px 11px; background:#fff; cursor:pointer; }
+  .case:hover, .case.on { border-color:var(--accent); }
+  .case.flag { background:var(--warnbg); border-color:#e7c77a; }
+  .case .t { font-weight:600; } .case .s { font-size:12.3px; margin-top:4px; word-break:break-word; }
+  .flagtxt { color:var(--warn); font-size:12px; font-weight:600; margin-top:4px; }
+  pre { background:#f3f5f8; border:1px solid var(--line); border-radius:6px; padding:10px 12px; overflow:auto; font-size:12px; white-space:pre-wrap; word-break:break-word; max-height:520px; }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0; }
+  .box { border:1px solid var(--line); border-radius:6px; padding:7px 10px; background:#fafbfc; font-size:12.8px; }
+  .arrow { color:var(--muted); }
+  .spinner { color:var(--muted); font-style:italic; }
+  details summary { cursor:pointer; color:var(--accent); margin:6px 0; }
+  .kv { display:grid; grid-template-columns:220px 1fr; gap:3px 12px; font-size:13px; }
+  .kv div:nth-child(odd) { color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="banner">SYNTHETIC DEMO · invented cases and responses · no real issuer data · no collection · no network · authorizes nothing</div>
+<header>
+  <h1>Comparison metadata &amp; snapshot slice: offline pipeline demo</h1>
+  <div class="pills">
+    <span class="pill"><b>Engineering:</b> offline path built and tested (synthetic)</span>
+    <span class="pill"><b>Methodology:</b> not assessed. Recorded decisions implemented unchanged</span>
+    <span class="pill"><b>Permission to execute:</b> none. D7 and D10 pending; live execution unavailable in code</span>
+  </div>
+  <nav id="nav">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="scenarios">Synthetic scenarios</button>
+    <button data-tab="candidate">Candidate preregistration</button>
+  </nav>
+</header>
+<main>
+<section class="tab on" id="overview">
+  <div class="card">
+    <h2>What this is</h2>
+    <p>For each of 13 census issuers, the slice selects the revenue reference date E under the recorded decisions and inventories the issuer's filings at T = 2026-10-01. It covers phases M1a → M2 → M1b only.</p>
+    <p>This page drives the committed tooling on <b>invented</b> cases SYN01–SYN13. The tooling is the operator pipeline, durable ledger and store, SEC transport (scripted responses only) and research-only writers. What you see is what the writers rendered; the page adds no judgement.</p>
+    <div class="flow">
+      <span class="box">Preregistration<br><span class="muted">pins code, inputs, config</span></span><span class="arrow">→</span>
+      <span class="box">prepare<br><span class="muted">hash-only reuse check</span></span><span class="arrow">→</span>
+      <span class="box">run (sessions)<br><span class="muted">hash-chained ledger · create-only store</span></span><span class="arrow">→</span>
+      <span class="box">transport<br><span class="muted">scripted responses here; live is refused</span></span><span class="arrow">→</span>
+      <span class="box">render<br><span class="muted">manifest · facts · report · marker</span></span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Three separate questions</h2>
+    <table>
+      <tr><th style="width:30%">Question</th><th>Answer</th></tr>
+      <tr><td>Is the offline path built, integrated and tested?</td><td><b>Yes, offline.</b> Mocked I/O, one local filesystem, invented data. TLS, DNS, real servers and real response shapes are not exercised.</td></tr>
+      <tr><td>Is the methodology adequate?</td><td><b>Not assessed.</b> Decisions D1–D6, D8, D9 and §9.1 are implemented unchanged. Open owner questions are listed on the candidate tab.</td></tr>
+      <tr><td>May a run happen?</td><td><b>No.</b> D7 (User-Agent contact) and D10 (collection) are pending. The candidate preregistration is not an execution freeze.</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2>Suggested walkthrough</h2>
+    <ol>
+      <li><b>One complete synthetic run.</b> Look at the per-case selections and gaps, open a case to see its items, and look at the run record and accounting.</li>
+      <li><b>Clean stops and restarts.</b> Four sessions in fresh processes, each case's report section equal to an uninterrupted run.</li>
+      <li><b>Crash and fail-closed recovery.</b> Unknown consumption blocks every further request. Affected cases carry the incomplete-run flag.</li>
+      <li><b>Refusals.</b> Each unsafe action is refused, and the ledger is byte-identical afterwards.</li>
+      <li><b>Candidate preregistration.</b> The real 13-issuer census and pins, and the hash-only verification of the 84 reuse inputs. It authorizes no run.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="tab" id="scenarios">
+  <div class="grid2">
+    <div id="scenList"></div>
+    <div id="scenOut"><div class="card muted">Choose a scenario. Each runs the committed pipeline in fresh processes in a temporary directory (a few seconds), then deletes the directory.</div></div>
+  </div>
+</section>
+
+<section class="tab" id="candidate"><div class="card spinner">Loading…</div></section>
+</main>
+
+<script>
+const EMBEDDED = /*__EMBEDDED_DATA__*/null;
+const $ = (s, el=document) => el.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const j = v => esc(typeof v === "string" ? v : JSON.stringify(v));
+
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section.tab").forEach(s => s.classList.toggle("on", s.id === b.dataset.tab));
+  if (b.dataset.tab === "candidate") loadCandidate();
+});
+
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || r.status);
+  return d;
+}
+
+let scenarios = [];
+async function init() {
+  scenarios = EMBEDDED ? EMBEDDED.scenarios : await api("/api/scenarios");
+  $("#scenList").innerHTML = scenarios.map(s =>
+    `<button class="scen" data-name="${esc(s.name)}"><b>${esc(s.title)}</b><span>${esc(s.about)}</span></button>`).join("") +
+    (EMBEDDED ? `<p class="muted" style="font-size:12px">Static export: results were precomputed when this file was built.</p>` : "");
+  document.querySelectorAll(".scen").forEach(b => b.onclick = () => runScenario(b.dataset.name, b));
+}
+
+async function runScenario(name, btn) {
+  document.querySelectorAll(".scen").forEach(x => x.classList.toggle("on", x === btn));
+  const out = $("#scenOut");
+  out.innerHTML = `<div class="card spinner">Running ${esc(name)} in fresh processes…</div>`;
+  try {
+    const r = EMBEDDED ? EMBEDDED.results[name] : await api("/api/scenario/" + name, {method: "POST"});
+    out.innerHTML = renderResult(r);
+    wireCases(r);
+  } catch (e) {
+    out.innerHTML = `<div class="card bad">Scenario failed: ${esc(e.message)}</div>`;
+  }
+}
+
+function stepStatus(s) {
+  const r = s.result || {};
+  if (r.refused && r.refused.length) return `<span class="mono">${esc(r.status)}: ${esc(r.refused.join("; "))}</span>`;
+  if (s.exit === 77) return `<span class="mono">process killed by the injected fault</span>`;
+  if (r.status) {
+    const extra = r.session_requests !== undefined ? ` · ${r.session_requests} requests in this session` : "";
+    return `<span class="mono">${esc(r.status)}${esc(extra)}</span>`;
+  }
+  return "";
+}
+
+function renderResult(r) {
+  let h = `<div class="card"><h2>${esc(r.title)}</h2><p class="muted">${esc(r.about)}</p>
+    <table><tr><th>Step</th><th>Exit</th><th>Outcome</th><th>Expected</th></tr>` +
+    r.steps.map(s => `<tr><td>${esc(s.label)}<div class="mono muted">${esc(s.command)}</div></td>
+      <td class="mono">${esc(s.exit)}</td><td>${stepStatus(s)}</td><td class="muted">${esc(s.expected || "")}</td></tr>`).join("") +
+    `</table>`;
+  if (r.checks && r.checks.length) {
+    h += `<h3>Checks on this run</h3><table>` + r.checks.map(c =>
+      `<tr><td style="width:60px" class="${c.holds ? "ok" : "bad"}">${c.holds ? "holds" : "FAILS"}</td><td>${esc(c.check)}</td></tr>`).join("") + `</table>`;
+  }
+  h += `</div>`;
+  const run = r.run;
+  if (!run) return h;
+  const acc = run.accounting || {}, known = acc.known || {};
+  h += `<div class="card"><h2>Run record (as rendered)</h2><div class="kv">
+    <div>Status</div><div class="mono">${esc(run.status)}</div>
+    <div>Run completeness</div><div class="mono">${j(run.run_completeness)}</div>
+    <div>Known consumption</div><div class="mono">${esc(known.aggregate_requests)} requests · ${esc(known.aggregate_bytes)} bytes · ${esc(known.closed_elapsed)} s in closed sessions (simulated clock)</div>
+    <div>Unknown bytes / elapsed</div><div class="mono">${j(acc.unknown_bytes)} / ${j(acc.unknown_elapsed)}</div>
+    <div>Further requests permitted</div><div class="mono">${esc(acc.permits_requests)}</div>
+    <div>Sessions</div><div class="mono">${(run.sessions || []).map(s => `${esc(s.session)} ${s.closed ? "closed" : "UNCLOSED"}`).join(" · ")}</div>
+    <div>Authorization · T</div><div class="mono">${esc(run.authorization)} · ${esc(run.T)}</div>
+    <div>Ledger</div><div class="mono">${esc(run.ledger && run.ledger.lines)} lines · sha256 ${esc(run.ledger && run.ledger.sha256)}</div>
+    <div>Fact rows</div><div class="mono">${esc(run.fact_rows)}</div>
+    <div>Orphans</div><div class="mono">${(run.orphans || []).map(o => `${esc(o.kind)} ${esc(o.name)} (${esc(o.use)})`).join("<br>") || "none"}</div>
+    <div>Timing</div><div class="muted">${esc(run.timing_note)}</div>
+  </div></div>`;
+  h += `<div class="card"><h2>Cases (binding order)</h2>
+    <p class="muted" style="margin-top:-4px">Each card shows the report's "Final selection" line verbatim. Shaded cards carry the report's run-incomplete flag. Click a case for its items and report section.</p>
+    <div class="cases">` + run.cases.map(c => `<div class="case${c.run_incomplete_flag ? " flag" : ""}" data-case="${esc(c.case)}">
+      <div class="t">${esc(c.case)} <span class="muted mono">CIK ${esc(c.cik)}</span></div>
+      <div class="s mono">${esc(c.final_selection)}</div>
+      <div class="s muted">${esc(c.items.length)} items · ${esc(c.case_work)}</div>
+      ${c.run_incomplete_flag ? `<div class="flagtxt">RUN INCOMPLETE FOR THIS CASE</div>` : ""}</div>`).join("") +
+    `</div><div id="caseDetail"></div></div>`;
+  h += `<div class="card"><h2>Artifacts</h2>
+    <table>${Object.entries(run.artifact_sha256).map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td class="mono muted">${esc(v)}</td></tr>`).join("")}</table>
+    <details><summary>Full report.md, as written</summary><pre>${esc(run.report_md)}</pre></details>
+    <details><summary>First fact rows (facts.jsonl)</summary><pre>${esc(run.facts_sample.map(x => JSON.stringify(x, null, 1)).join("\n\n"))}</pre></details>
+    <details><summary>Completion marker (artifacts.complete.json)</summary><pre>${esc(JSON.stringify(run.marker, null, 1))}</pre></details>
+  </div>`;
+  return h;
+}
+
+function wireCases(r) {
+  if (!r.run) return;
+  document.querySelectorAll(".case").forEach(el => el.onclick = () => {
+    document.querySelectorAll(".case").forEach(x => x.classList.toggle("on", x === el));
+    const c = r.run.cases.find(x => x.case === el.dataset.case);
+    $("#caseDetail").innerHTML = `<h3>${esc(c.case)}: items</h3><table>
+      <tr><th>URL</th><th>Kind</th><th>Origin</th><th>State</th><th>Attempts</th><th>Bytes</th><th>Recorded stops</th></tr>` +
+      c.items.map(i => `<tr><td class="mono" style="word-break:break-all">${esc(i.url.replace("https://data.sec.gov", ""))}</td>
+        <td>${esc(i.kind)}${i.concept ? `<div class="muted mono">${esc(i.concept)}</div>` : ""}</td><td>${esc(i.origin)}</td>
+        <td class="mono">${esc(i.state)}${i.reason ? `<div class="muted">${esc(i.reason)}</div>` : ""}</td>
+        <td class="mono">${esc(i.attempts)}</td><td class="mono">${esc(i.bytes)}</td><td class="mono muted">${esc((i.stops || []).join("; "))}</td></tr>`).join("") +
+      `</table><h3>${esc(c.case)}: report section, as written</h3><pre>${esc(c.report_section)}</pre>`;
+    $("#caseDetail").scrollIntoView({behavior: "smooth", block: "start"});
+  });
+}
+
+let candidateLoaded = false;
+async function loadCandidate() {
+  if (candidateLoaded) return;
+  candidateLoaded = true;
+  const el = $("#candidate");
+  try {
+    const c = EMBEDDED ? EMBEDDED.candidate : await api("/api/candidate");
+    const statuses = g => g ? Object.entries(g).map(([k, v]) => `${esc(k)} ×${esc(v)}`).join(", ") : `<span class="muted">none recorded</span>`;
+    el.innerHTML = `<div class="card"><h2>Candidate preregistration</h2>
+      <p><b>${esc(c.status)}</b></p>
+      <div class="kv">
+        <div>sha256</div><div class="mono">${esc(c.sha256)}</div>
+        <div>authorizes_run</div><div class="mono">${esc(c.authorizes_run)}</div>
+        <div>T</div><div class="mono">${esc(c.T)}</div>
+        <div>Slice</div><div>${esc(c.slice)}</div>
+        <div>Decisions recorded</div><div>${esc(c.decisions.recorded.join(" · "))}</div>
+        <div>Decisions pending</div><div><b>${esc(c.decisions.pending.join(", "))}</b></div>
+        <div>Census E</div><div class="mono">${j(c.census_E)}</div>
+      </div></div>
+      <div class="card"><h2>Census (fixed order) and reuse-input verification</h2>
+      <p class="muted" style="margin-top:-4px">Hash and size checks only; no response body was parsed. Manifest sha256 matches: ${esc(c.verification.manifest_sha256_matches)}. Totals: ${statuses(c.verification.counts)}. Disagreements with the harness verifier: ${esc(c.verification.disagreements_with_harness_verifier.length)}.</p>
+      <table><tr><th>#</th><th>Issuer</th><th>CIK</th><th>Submissions record</th><th>Archive pages</th><th>Revenue concepts</th></tr>` +
+      c.census.map(x => `<tr><td>${esc(x.position)}</td><td><b>${esc(x.case)}</b></td><td class="mono">${esc(x.cik)}</td>
+        <td>${statuses(x.verification.submissions)}</td><td>${statuses(x.verification.archive_pages)}</td><td>${statuses(x.verification.revenue_concepts)}</td></tr>`).join("") +
+      `</table></div>
+      <div class="card"><h2>Open owner questions recorded in the candidate</h2><table>` +
+      Object.entries(c.unresolved).map(([k, v]) => `<tr><td class="mono" style="width:70px"><b>${esc(k)}</b></td><td>${esc(v)}</td></tr>`).join("") +
+      `</table></div>
+      <div class="card"><h2>Approved D6 configuration and selection</h2>
+      <table>${Object.entries(c.configuration).map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td class="mono">${j(v)}</td></tr>`).join("")}</table>
+      <h3>Selection</h3><table>${Object.entries(c.selection).map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td>${j(v)}</td></tr>`).join("")}</table>
+      <details><summary>Code pins (${Object.keys(c.code_pins).length})</summary><table>${Object.entries(c.code_pins).map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td class="mono muted">${esc(v)}</td></tr>`).join("")}</table></details>
+      <details><summary>Input pins (${Object.keys(c.input_pins).length})</summary><table>${Object.entries(c.input_pins).map(([k, v]) => `<tr><td class="mono">${esc(k)}</td><td class="mono muted">${esc(v)}</td></tr>`).join("")}</table></details>
+      <details><summary>Reuse source</summary><pre>${esc(JSON.stringify(c.reuse_source, null, 1))}</pre></details>
+      </div>`;
+  } catch (e) {
+    el.innerHTML = `<div class="card bad">Could not load the candidate: ${esc(e.message)}</div>`;
+  }
+}
+
+function showTab(name) { document.querySelector(`#nav button[data-tab="${name}"]`).click(); }
+
+// Deep links for presenting: #candidate, or a scenario name such as #full_run, #crash_recover.
+init().then(() => {
+  const h = location.hash.slice(1);
+  if (h === "candidate") showTab("candidate");
+  else if (scenarios.some(s => s.name === h)) { showTab("scenarios"); runScenario(h, document.querySelector(`.scen[data-name="${h}"]`)); }
+}).catch(e => { $("#scenList").innerHTML = `<div class="card bad">${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>
