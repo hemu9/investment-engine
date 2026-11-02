@@ -148,8 +148,11 @@ CONFIG = {"main": {}, "agg_requests": {}, "case_bytes": {}, "elapsed": {},
 LATENCY = {"elapsed": 29.0}
 
 
-def build(root, kind="main"):
+def build(root, kind="main", extra_reuse=None):
+    """extra_reuse: {url: "body"} delivered by reuse instead of the transport (used by the delivery-mix invariant)."""
     cases = main_cases() if kind == "main" else budget_cases(kind)
+    if extra_reuse:
+        cases = [(c, s, dict(r, **{u: v for u, v in extra_reuse.items() if u in s}), o) for c, s, r, o in cases]
     latency = LATENCY.get(kind, LAT)
     reuse_dir = os.path.join(root, "reuse")
     os.makedirs(os.path.join(reuse_dir, "raw"), exist_ok=True)
