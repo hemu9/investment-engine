@@ -61,3 +61,8 @@
     - **Q-RA:** `Retry-After` is recorded, not obeyed.
     - **Q-RD:** a 3xx is final, never followed.
   - **A defect in my own fake clock**, which rounded each advance and hung the scheduling loop, was fixed before any result was recorded.
+- **P, I tooling:**
+  - **`prereg.py`** (build, verify, hash). A dry run on the real inventory: 84 entries, 78 `VERIFIED` and 6 `VERIFIED_NO_BODY`; the harness verifier agrees; 9 issuers have no s0b3 archive pages (Q-FP). **The candidate is built at the end of the campaign, after the code is final.**
+  - **`pipeline.py`:** `prepare`, `run`, `render`, `verify-prereg`. Live mode refuses; synthetic mode requires a synthetic preregistration; the real run location is refused.
+  - **`synthetic_campaign.py`:** the 13-case main run plus the budget runs. A smoke test gave the expected finals.
+  - **Next:** `integration_checks.py`, then self-review.
