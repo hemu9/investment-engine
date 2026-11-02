@@ -99,3 +99,8 @@
     - **Test-design errors corrected:** store-fault positions beyond the body count, and mixes picking never-requested URLs.
     - **NINV1:** it needed a dedicated assertion, because the SR-5 flag masks a lost `LIMIT` in the generic invariant.
   - **Next:** `prereg_checks.py`, the docs, then the final candidate build.
+- **Finish:**
+  - `63ad732`: the runbook;
+  - `cb322cc`: the candidate preregistration (sha256 `874db812…`) and the input verification. It was built after the proposal's status note, because the proposal is a pinned input;
+  - `READINESS_REPORT.md`, plus appended notes in `PREPARATION_REPORT.md`.
+- **Campaign complete:** ready for consolidated owner review. No run is authorized.

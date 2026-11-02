@@ -589,3 +589,21 @@ Later storage work would build on `storage_r2.py`.
 
 - Owner review of `WRITERS_PREPARATION_NOTE.md`, `writers.py`, `writers_driver.py`, `writers_checks.py`, `output_writers.txt` and observations 1–5.
 - The still-missing components: the preregistration record, the real transport with the D7 contact, and D10 itself.
+
+## Pre-collection checkpoint campaign (appended 2026-11-01; synthetic and hash-only)
+
+**Appended; nothing above is rewritten.** The consolidated account is `READINESS_REPORT.md`. This section records what it changes in the sections above:
+- **Writers:** observations 1 and 4 of the writers section are now exercised. Three writer defects (W-1 to W-3) were reproduced against `7ab273e` and repaired. `output_writers.txt` remains the record of `7ab273e`. Rerunning `writers_checks.py` still passes; only its digest line differs, as explained in `READINESS_REPORT.md` §3.
+- **Census E (observation 2):** this is now owner question Q-CE in the candidate preregistration, left `UNRESOLVED`.
+- **"Not yet built" above:**
+  - the preregistration tooling, a candidate preregistration (not a freeze; authorizes no run) and an SEC transport now exist;
+  - the transport is tested with mocked I/O only;
+  - live execution is unavailable in code;
+  - the D7 contact and any accounting disposition still do not exist.
+- **s0b3 hashes:** all 84 intended reuse entries were verified by hash and size only: 78 `VERIFIED` and 6 `VERIFIED_NO_BODY`. No body was parsed.
+- **Needed before D10 (updated):**
+  - owner review of `READINESS_REPORT.md`, `candidate_preregistration.json` and `RUNBOOK.md`;
+  - D7;
+  - answers to, or explicit acceptance of, Q-CE, Q-FP, Q-RA, Q-RD, Q-TO and R-TO;
+  - an execution freeze;
+  - a reviewed change enabling live execution under D10.
