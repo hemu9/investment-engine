@@ -1,0 +1,3 @@
+Economic Inflections browser checks (headless Chrome, file://, no network).
+Checks: 60; failing: 0
+All browser checks hold.

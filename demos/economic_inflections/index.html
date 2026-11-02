@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economic Inflections: illustrative concept demo</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="band" role="note">
+  <span class="band-mark" aria-hidden="true"></span>
+  <p><strong>Illustrative concept demo.</strong> Every company is fictional, and all evidence, prices, assumptions and scenarios are synthetic. The engine does not implement this chain.</p>
+</div>
+<header class="masthead">
+  <a class="wordmark" href="#/">Economic Inflections</a>
+  <nav class="crumbs" aria-label="Breadcrumb"><ol id="crumbs"></ol></nav>
+</header>
+<div class="frame">
+  <aside class="rail" aria-label="Inflections and companies">
+    <h2 class="rail-title">Inflections</h2>
+    <p class="rail-note">Shown in fixture order, which implies no priority.</p>
+    <ul id="rail-list" class="rail-list"></ul>
+    <section class="legend" aria-labelledby="legend-title">
+      <h2 id="legend-title" class="rail-title">How to read the lines</h2>
+      <ul id="legend" class="legend-list"></ul>
+    </section>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+</div>
+<dialog id="evidence-dialog" aria-labelledby="ev-title">
+  <div class="dialog-inner">
+    <div class="dialog-head">
+      <p class="dialog-kicker">Synthetic evidence excerpt</p>
+      <button type="button" class="close" id="ev-close">Close</button>
+    </div>
+    <h2 id="ev-title"></h2>
+    <dl id="ev-meta" class="ev-meta"></dl>
+    <blockquote id="ev-excerpt" class="ev-excerpt"></blockquote>
+    <p class="ev-disclaimer">Written for this demo. It is not a real document, and the publisher is fictional.</p>
+    <div id="ev-family"></div>
+  </div>
+</dialog>
+<noscript><p class="noscript">This demo needs JavaScript to render its local fixtures.</p></noscript>
+<script src="fixtures.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

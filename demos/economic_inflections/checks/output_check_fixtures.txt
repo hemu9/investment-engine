@@ -1,0 +1,12 @@
+Economic Inflections fixture checks (local files only).
+Fixtures: 3 inflections, 8 companies, 27 evidence excerpts.
+Checks: 66; failing: 0
+Negative controls (each breaks one rule in a copy; its check must fail):
+  NC1 a fixture awards VALIDATED_ASYMMETRY: caught by C5
+  NC2 cited evidence dated after the fixture's as-of: caught by C2
+  NC3 an unavailable comparison without its missing inputs: caught by C11
+  NC4 an aggregate score field: caught by C8
+  NC5 a price move used as inflection evidence: caught by C22
+  NC6 scenario probabilities assigned: caught by C13
+  NC7 the no-candidate inflection removed: caught by C20
+All fixture checks hold and every control is caught.
