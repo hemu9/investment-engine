@@ -18,9 +18,35 @@ def _blocked(*a, **k):
     raise NetworkBlocked("network access is blocked in the offline campaign tooling")
 
 
-socket.socket.connect = socket.socket.connect_ex = _blocked
-socket.create_connection = socket.getaddrinfo = _blocked
-urllib.request.urlopen = _blocked
+_ORIGINAL = {"connect": socket.socket.connect, "connect_ex": socket.socket.connect_ex,
+             "create_connection": socket.create_connection, "getaddrinfo": socket.getaddrinfo,
+             "urlopen": urllib.request.urlopen}
+
+
+def block():
+    socket.socket.connect = socket.socket.connect_ex = _blocked
+    socket.create_connection = socket.getaddrinfo = _blocked
+    urllib.request.urlopen = _blocked
+
+
+def lift():
+    """Restores the standard library's entry points. Called only by pipeline.live_io, after every point-of-use check
+    has passed and the enabled live opener (LIVE_EXECUTION_AVAILABLE, D10) has been built; never by any check or
+    synthetic path. Without it an enabled live run would raise NetworkBlocked inside its first attempt and leave that
+    attempt without an end (self-review finding SR-N1). Never call proof() after lift(): proof() really connects."""
+    socket.socket.connect, socket.socket.connect_ex = _ORIGINAL["connect"], _ORIGINAL["connect_ex"]
+    socket.create_connection, socket.getaddrinfo = _ORIGINAL["create_connection"], _ORIGINAL["getaddrinfo"]
+    urllib.request.urlopen = _ORIGINAL["urlopen"]
+
+
+def is_blocked():
+    """Inspects the entry points without calling any of them."""
+    return (socket.socket.connect is _blocked and socket.socket.connect_ex is _blocked and
+            socket.create_connection is _blocked and socket.getaddrinfo is _blocked and
+            urllib.request.urlopen is _blocked)
+
+
+block()
 
 
 def proof():

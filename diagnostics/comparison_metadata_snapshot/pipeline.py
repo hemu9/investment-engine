@@ -69,9 +69,12 @@ def live_clock():
 
 def live_io(authorization):
     """The live opener, clock, sleeper and clock label. The clock is chosen first; build_live_opener then refuses until
-    enabled by a reviewed change under D10."""
+    enabled by a reviewed change under D10. Only once the enabled opener exists is the network block lifted, for this
+    process's live session (SR-N1: with sockets blocked, the first live attempt would raise and never end)."""
     clock, label = live_clock()
-    return TR.build_live_opener(authorization), clock, time.sleep, label
+    opener = TR.build_live_opener(authorization)
+    netblock.lift()
+    return opener, clock, time.sleep, label
 
 
 # Everything a live run takes from its environment. live_checks.py replaces this mapping, in its own process only,

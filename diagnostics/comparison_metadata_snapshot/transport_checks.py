@@ -276,6 +276,35 @@ def suite(ck):
         finally:
             undo()
         # An empty ProxyHandler suppresses urllib's default (environment-reading) ProxyHandler and installs nothing.
+        # T13c SR-N1: the live I/O lifts the network block only after the enabled opener is built. lift() is replaced by
+        # a recorder here, so the block is never actually lifted in this check.
+        import pipeline as PL
+        calls, orig_build = [], TR.build_live_opener
+        undo = [patch(TR, "build_live_opener", lambda a: (calls.append("opener"), orig_build(a))[1]),
+                patch(netblock, "lift", lambda: calls.append("lift"))]
+        try:
+            try:
+                PL.live_io({"decision": "D10"})
+                disabled = "RETURNED"
+            except TR.LiveExecutionUnavailable:
+                disabled = list(calls)
+            calls.clear()
+            undo.append(patch(TR, "LIVE_EXECUTION_AVAILABLE", True))
+            op, clock_, sleeper_, label = PL.live_io({"decision": "D10"})
+            enabled = list(calls)
+        finally:
+            for u in reversed(undo):
+                u()
+        ck.eq("T13c live I/O: with the flag off nothing is lifted; enabled, the block is lifted after the opener is built",
+              (disabled, enabled, netblock.is_blocked(), TR.LIVE_EXECUTION_AVAILABLE), (["opener"], ["opener", "lift"],
+                                                                                       True, False))
+        # T13d lift() restores the standard entry points and block() re-applies the block (nothing is called between)
+        saved_cc = netblock._ORIGINAL["create_connection"]
+        netblock.lift()
+        restored = socket_module().create_connection is saved_cc and not netblock.is_blocked()
+        netblock.block()
+        ck.eq("T13d lift restores and block re-applies, without any connection", (restored, netblock.is_blocked()),
+              (True, True))
         ck.eq("T13b once enabled: refused without an authorization record; otherwise NoRedirect and no proxy handler",
               (no_record, "NoRedirect" in kinds, "HTTPRedirectHandler" in kinds, proxies, TR.LIVE_EXECUTION_AVAILABLE),
               ("LIVE_EXECUTION_UNAVAILABLE: no D10 authorization record supplied", True, False, [], False))
@@ -354,6 +383,20 @@ def suite(ck):
             shutil.rmtree(d, ignore_errors=True)
 
 
+def live_io_without_lift():
+    import pipeline as PL
+
+    def live_io(authorization):
+        clock, label = PL.live_clock()
+        return TR.build_live_opener(authorization), clock, PL.time.sleep, label
+    return patch(PL, "live_io", live_io)
+
+
+def socket_module():
+    import socket
+    return socket
+
+
 def set_global(name, value):
     old = globals()[name]
     globals()[name] = value
@@ -422,6 +465,7 @@ CONTROLS = [
     ("NT9 no limit recheck after the wait", lambda: patch(CL, "RECHECK_AFTER_WAIT", False), ["T16"]),
     ("NT10 no gate immediately before dispatch", lambda: patch(CL, "GATE_BEFORE_DISPATCH", False),
      ["T18 a threshold crossed"]),
+    ("NT11 live I/O never lifts the network block (SR-N1 reverted)", lambda: live_io_without_lift(), ["T13c"]),
 ]
 
 

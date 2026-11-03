@@ -1,0 +1,7 @@
+Self-review reproduction SR-N1 at 7dc85a6 (current modules; network blocked; nothing sent).
+
+REPRODUCED  SR-N1 with the real live opener and sockets blocked by the netblock that pipeline.py always imports, the first attempt raises instead of ending
+    raised: NetworkBlocked: network access is blocked in the offline campaign tooling (an OSError: False)
+    ledger: 1 attempt_start, 0 attempt_end; unknown bytes ['https://data.sec.gov/submissions/CIK0000000001.json attempt 1 (session S1)']; unknown elapsed ['session S1: no session_stop']
+    consequence: every later session of the run is STOPPED: ACCOUNTING_UNKNOWN (fail closed)
+    network entry points still blocked afterwards: True
