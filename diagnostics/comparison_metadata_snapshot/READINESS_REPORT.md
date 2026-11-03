@@ -446,13 +446,35 @@ Each was reproduced against `1733e07`, in a temporary worktree, by `reproduce_se
 
 **After a stop on SIGHUP,** the final summary may have no terminal to print to. The ledger records the stop either way.
 
+**Runtime pin granularity.** The runtime pin records the implementation, version and platform (CPython 3.14.5, darwin). It does not pin the interpreter build, the standard library's bytes, or the OpenSSL library a live TLS connection would use. Two builds with the same version, for example after a package-manager rebuild or an OpenSSL upgrade, pass the same check.
+
+**Why SR7-4 and SR7-5 matter in this repository.** `.gitignore` excludes `*.pyc` and `__pycache__/`, so a stray sourceless module would not appear in `git status` or in review. The point-of-use check now refuses one if it is loaded, or if it carries a standard-library name.
+
 All of §8.6 still applies.
 
 ### 9.6 The next authorization needed
 
-**Unchanged from §8.7, except that the candidate rebuilt in step 4 is version 4:**
+**Unchanged from §8.7, except that the candidate rebuilt in step 4 is version 4, and Q-CB (§9.7) is added:**
 1. D7;
-2. Q-TO;
+2. Q-TO, and Q-CB;
 3. E-1;
 4. the candidate (version 4) and the freeze, with a plain-name run ID;
 5. D10 naming the freeze's sha256 and run ID.
+
+### 9.7 Exposure to a systemic failure (raised 2026-11-03; procedure added, decision open)
+
+**The risk.** A live run on a machine with a local or systemic fault turns every remaining attempt into a counted failure, under rules that are all approved:
+- **Faults:** no network, failing name resolution, an unusable TLS trust store, or a User-Agent the server rejects.
+- **Counting:** retries after timeouts and connection failures each count against the limits.
+- **Finality:** a 403 is final for its item (§5.2).
+
+So one run could exhaust its request limits and finalize items with no data, and nothing resets either under the same authorization. This is not a defect against the approved rules, and nothing in this campaign reproduced it against a server. It is a readiness exposure, found by review.
+
+**Added now, without code changes** (`RUNBOOK.md` §3, amended):
+- **Local pre-flight checks:** the TLS trust store loads (191 CA certificates on this machine), `SSL_CERT_FILE` and `SSL_CERT_DIR` are unset, and `caffeinate -i` keeps the machine awake. It was checked locally that `caffeinate` waits for its child after Ctrl-C and passes exit codes through.
+- **A one-request first session,** whose recorded outcome is listed and checked before continuing.
+- **Later sessions of at most 50 requests,** listed and checked between sessions.
+
+The ledger listing command was run on a synthetic rehearsal ledger.
+
+**For the owner (`DECISION_PACKET.md` Q-CB):** whether a session should stop itself after attempts on 3 different items in a row end in `timeout`, `connection` or 403. It would change no per-item rule. It is not implemented, because it is a policy choice.

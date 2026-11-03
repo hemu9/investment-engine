@@ -8,7 +8,8 @@
 - run IDs and session IDs must be plain names (letters, digits, `.`, `_`, `-`; starting with a letter or digit). An authorization ID must be one printable line;
 - a freeze or authorization record with a duplicated JSON key is refused;
 - a file named like a standard-library module in the repository's import directories is refused, and loaded modules count whatever their file type;
-- SIGHUP (the terminal closed, or a remote session dropped) stops cleanly, like Ctrl-C.
+- SIGHUP (the terminal closed, or a remote session dropped) stops cleanly, like Ctrl-C;
+- §3 adds local pre-flight checks, a one-request first session and bounded later sessions. A systemic failure (no network, name resolution, the TLS trust store, a rejected User-Agent) would otherwise turn every remaining attempt into a counted failure (`DECISION_PACKET.md` Q-CB).
 
 **Status: NO RUN IS AUTHORIZED.**
 - **Pending:** D7 (the SEC User-Agent contact), the Q-TO decision, the E-1 enabling approval, an execution freeze and D10. See `DECISION_PACKET.md`.
@@ -65,6 +66,20 @@ python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id <R
 ```
 
 The freeze command refuses unless the candidate re-derives byte-for-byte, and refuses the placeholder User-Agent. It is create-only, and it prints the freeze's sha256 for D10. **The run ID must be a plain name** (amended 2026-11-03): letters, digits, `.`, `_` and `-`, starting with a letter or digit, at most 100 characters. It names the raw-file directory.
+
+**Before the first live session (amended 2026-11-03; local checks only, no request is sent):**
+- the TLS trust store loads: `python3 -I -c "import ssl; print(ssl.create_default_context().cert_store_stats())"` must show `x509_ca` greater than 0, and the environment variables `SSL_CERT_FILE` and `SSL_CERT_DIR` must be unset;
+- the machine must not sleep during a session, because sleep counts toward elapsed time: prefix each `run` command with `caffeinate -i`.
+
+**First live session: one request; then bounded sessions** (amended 2026-11-03). Each attempt counts against the limits whatever its outcome, and a non-200 status other than 429 or 5xx is final for its item (proposal §5.2).
+- **S1:** run with `--stop-after 1`, then list what the attempts recorded:
+
+  ```text
+  python3 -I -c "import json; [print(r['session'], r['outcome'], r['bytes'], r['url']) for r in (json.loads(l) for l in open('diagnostics/comparison_metadata_snapshot/ledger.jsonl')) if r['type'] == 'attempt_end']"
+  ```
+
+  Continue only if S1's attempt shows `ok`, or `404` for a companyconcept URL (a recorded `NO_SUCH_CONCEPT`).
+- **Later sessions:** add `--stop-after 50` and list the attempts again between sessions. Stop and report on any `403`, or on `timeout` or `connection` outcomes for two different items in a row.
 
 **Then, from the repository root, which is the only approved live run location (D8):**
 
