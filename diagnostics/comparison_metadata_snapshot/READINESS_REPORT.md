@@ -507,3 +507,39 @@ The ledger listing command was run on a synthetic rehearsal ledger.
 **Still not covered:**
 - Start-up files in the interpreter's site-packages run even under `-I`, and are not pinned.
 - Whether certificate verification succeeds against SEC's servers cannot be known without connecting.
+
+### 9.9 Self-review round 10: checks that would go live after E-1 (2026-11-03)
+
+**SR10-1, reproduced against `5246733`** (`reproduce_selfreview10.py`, `output_reproduce_selfreview10.txt`: 3 of 3). Three checks drove the live path with the **real** live I/O, to show that it refuses while live execution is disabled. Their safety rested on `LIVE_EXECUTION_AVAILABLE` being False, and E-1, the next approval recommended, sets it True.
+- **Simulating E-1:** it was simulated only in a temporary worktree, with `netblock.lift()` replaced by a sentinel that raises before restoring anything, so nothing could be sent. The worktree's candidate was rebuilt to match, and the 23 MB of s0b3 reuse bodies were copied in, hashed and never parsed.
+- **What happened:** with the test code unchanged, every check reached the point where the network block would be lifted:
+  - **IC7:** a live run at the repository root, the real run location. It used the real candidate, the synthetic test User-Agent and a TEST authorization record: once enabled, this would have been an unauthorized collection run of the 13 real issuers, triggered by running the integration suite;
+  - **AC8's final check:** the real live I/O with a test candidate in a temporary root. Real requests for synthetic CIKs;
+  - **AC10h's default-store case:** the same as AC8's final check.
+
+**Repairs:**
+- **In `pipeline.py`:** a test-substituted candidate deriver or run location is never combined with the real live I/O (`TEST_HOOKS_WITH_REAL_LIVE_IO`, refused before the live I/O and before any write).
+- **In the checks:** each check that reaches the real live I/O now replaces `netblock.lift` and `storage_r2.open_run` with a raising sentinel. Nothing can be lifted or written at the run location, whatever the flag says.
+- **IC7** runs in a driver. Today it still shows that every check passes and the disabled opener refuses (exit 4).
+- **IC7b, new:** simulates E-1 in that process only and confirms that IC7 stops at the sentinel, with nothing sent and nothing written at the real run location. After E-1, IC7 will therefore fail safely and must be revised in the E-1 change.
+- **AC8's final check and AC10h's default-store case** now expect the new refusal. NA16 reverts it, and is caught on AC10h.
+
+**What E-1 must include, now recorded in `DECISION_PACKET.md`:**
+- the flag;
+- the module texts that call live execution unavailable (`transport.py`, `pipeline.py`);
+- the revision of IC7.
+
+**Candidate version 5:** `candidate_preregistration_v5.json`, sha256 `101654d25b1973a94f99858b4145fed453a9bb06726a77d31f5db090828a634b`. It authorizes nothing and is not a freeze.
+- It differs from version 4 only in the pins of `pipeline.py` and `prereg.py` and in its `candidate_version` and `supersedes` fields.
+- The candidate rebuilt after the decisions is now **version 6**.
+
+**Sweep on the final bytes:**
+
+| Suite | Result |
+|---|---|
+| Integration (`output_integration_20261103.txt`) | 38 expectations (IC7b added); 5 controls |
+| Acceptance (`output_acceptance_20261103_r10.txt`) | 61 expectations; 16 controls, each caught on its intended check |
+| Writers (`output_writers_20261103_r10.txt`) | 54 expectations; 8 controls; only the digest line changed |
+| Every other suite, frozen suite and reproduction | Byte-identical to its recorded output |
+
+`prereg.py verify` reports UNCHANGED. Nothing was created at the real run locations.

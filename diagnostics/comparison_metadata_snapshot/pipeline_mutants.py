@@ -110,6 +110,8 @@ elif name == "isolation_not_required":             # SR9-1 reverted: a real docu
     PL.process_isolated = lambda: True
 elif name == "tls_trust_not_checked":              # SR9-2 reverted: the trust store is not checked before a live run
     PL.tls_trust_problems = lambda: []
+elif name == "test_hooks_with_real_live_io":       # SR10-1 reverted: test hooks may be combined with the real live I/O
+    PL.test_hooks_with_real_live_io = lambda: False
 else:
     raise SystemExit(f"unknown mutant {name}")
 sys.exit(PL.main(sys.argv[1:]))

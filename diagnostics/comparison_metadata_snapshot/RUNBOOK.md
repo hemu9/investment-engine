@@ -2,8 +2,9 @@
 
 **Revision of 2026-11-02 (current), amended 2026-11-03.** The runbook of 2026-11-01 (dec43ae) is kept verbatim at the end as the dated record; its commands no longer run as written.
 
-**Amendments of 2026-11-03 (self-review rounds 7 to 9, `reproduce_selfreview7.py` and `reproduce_selfreview9.py`; marked below):**
-- the candidate is now `candidate_preregistration_v4.json` (round 9). Versions 3 and 2 are kept, but their pins of changed source files no longer match;
+**Amendments of 2026-11-03 (self-review rounds 7 to 10, `reproduce_selfreview7.py`, `reproduce_selfreview9.py` and `reproduce_selfreview10.py`; marked below):**
+- the candidate is now `candidate_preregistration_v5.json` (round 10). Versions 4, 3 and 2 are kept, but their pins of changed source files no longer match;
+- (round 10) the check suites never send anything, whatever the live-execution flag says. Checks that reach the real live I/O stop at a sentinel before the network block could be lifted, and a test candidate or location is never combined with the real live I/O;
 - (round 9) a real candidate or freeze is refused unless the process was started with `python3 -I`, and a live run is refused when the TLS trust store is set through `SSL_CERT_FILE` or `SSL_CERT_DIR` or holds no CA certificate. The §3 pre-flight for the trust store is now also enforced;
 - `--t0` is refused in live mode: a live session always continues the recorded timeline;
 - run IDs and session IDs must be plain names (letters, digits, `.`, `_`, `-`; starting with a letter or digit). An authorization ID must be one printable line;
@@ -19,7 +20,7 @@
 - **What it grants:** no authority. Engineering completion is not methodological adequacy, and neither is permission to execute.
 
 **Three documents, kept distinct:**
-- **Candidate** (`candidate_preregistration_v4.json`; amended 2026-11-03): reviewed inputs and pins. It is never executable.
+- **Candidate** (`candidate_preregistration_v5.json`; amended 2026-11-03): reviewed inputs and pins. It is never executable.
 - **Execution freeze:** the candidate embedded unchanged, plus the run ID and the D7 contact. It authorizes nothing.
 - **Authorization record:** the owner's D10, naming the freeze's sha256 (`DECISION_PACKET.md` §5).
 
@@ -33,10 +34,10 @@ All commands run from the repository root.
 |---|---|
 | Re-derive the candidate and the reuse inventory, and report any change | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify` |
 | Print the candidate's sha256 | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash` |
-| Check the candidate at the point of use: pins, loaded modules, runtime, configuration, re-derivation and reuse states. Writes nothing | `python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root <any temporary directory> --prereg diagnostics/comparison_metadata_snapshot/candidate_preregistration_v4.json` |
+| Check the candidate at the point of use: pins, loaded modules, runtime, configuration, re-derivation and reuse states. Writes nothing | `python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root <any temporary directory> --prereg diagnostics/comparison_metadata_snapshot/candidate_preregistration_v5.json` |
 | Integrated acceptance: 200 MB, timing, crashes, refusals, publication, live path with doubles, operator stops | `python3 -I diagnostics/comparison_metadata_snapshot/acceptance_checks.py` |
 | Earlier suites, revised for the new interface | `transport_checks.py`, `integration_checks.py`, `invariant_checks.py`, `selfreview_checks.py`, `writers_checks.py`, `writers_review_checks.py`, `prereg_checks.py` (same directory) |
-| Reproductions of this campaign's defects | `reproduce_timing.py`, `reproduce_controls.py`, `reproduce_selfreview4.py`, `reproduce_selfreview5.py`, `reproduce_selfreview6.py`, and (2026-11-03) `reproduce_selfreview7.py` and `reproduce_selfreview9.py` |
+| Reproductions of this campaign's defects | `reproduce_timing.py`, `reproduce_controls.py`, `reproduce_selfreview4.py`, `reproduce_selfreview5.py`, `reproduce_selfreview6.py`, and (2026-11-03) `reproduce_selfreview7.py`, `reproduce_selfreview9.py` and `reproduce_selfreview10.py` |
 | Frozen suites and reproductions | `checks.py`, `checks_r2.py`, `checks_r3.py`, `storage_checks.py`, `storage_checks_r2.py`, `reproduce_r1.py`, `reproduce_r2.py`, `reproduce_storage_r1.py`, `reproduce_writers_r1.py`. `reproduce_selfreview.py` to `reproduce_selfreview3.py` run only at dec43ae, because they import that era's pipeline |
 
 **Today `prepare` on the candidate must print** `"refusals_at_this_point": []` and `"reuse_states": {"NO_SUCH_CONCEPT": 6, "REUSED_BODY": 78}`. Anything else means a pinned file, the runtime or an input has changed.
@@ -143,6 +144,7 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root . 
 | `CODE_PIN_MISMATCH <file>`, `CODE_PIN_MISSING_FILE <file>`, `UNPINNED_MODULE_LOADED <file>` | Source differs from the freeze | Stop and report. Never run modified code under an existing freeze |
 | `STDLIB_NAME_SHADOWED <file>` (2026-11-03) | A file or package in the repository's import directories has a standard-library module's name; a later import would load it instead of the standard library | Stop and report. Do not delete it to proceed without review |
 | `ISOLATED_MODE_REQUIRED (python3 -I)` (2026-11-03, round 9) | A real candidate or freeze was checked in a process not started with `python3 -I` | Rerun the command exactly as written, with `-I` |
+| `TEST_HOOKS_WITH_REAL_LIVE_IO` (2026-11-03, round 10) | A test-substituted candidate deriver or run location was combined with the real live I/O. Only a test can cause this | Stop and report |
 | `TLS_TRUST_SET_BY_ENVIRONMENT <variable>`, `TLS_TRUST_STORE_EMPTY` (2026-11-03, round 9) | The TLS trust store is set through the environment, or holds no CA certificate, so certificate checks would not use the reviewed store or would fail on every attempt | Unset the variable, or repair the platform's trust store; stop and report if unsure |
 | `INPUT_PIN_MISMATCH <file>`, `INPUT_PIN_MISSING_FILE <file>`, `RUNTIME_MISMATCH …` | An input, or the interpreter or platform, differs from the freeze | Stop and report |
 | `CONFIGURATION_NOT_APPROVED_D6`, `T_DIFFERS`, `CANDIDATE_NOT_REDERIVED: <field>` | The frozen candidate no longer matches the approved configuration or its recorded sources | Stop and report |

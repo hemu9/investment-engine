@@ -1,0 +1,43 @@
+Manifest, facts and report writers: offline checks (synthetic only; network blocked).
+Not collection, not a preregistration, no real issuer fact. Earlier artifacts verified byte-for-byte by
+storage_checks_r2.py and storage_checks.py on import.
+
+Artifact digests for the completed 12-case run (deterministic): manifest.json 43b772860ee2b962, facts.jsonl b255d37e1e2d873d, report.md 5c7d8616b878b9fd, artifacts.complete.json 60f581c455d3a344
+
+Sample rendered case section (LS4):
+### LS4 (CIK 84)
+
+- Census E: not recorded (disclosure only)
+- Final selection: ESTABLISHED E = 2025-12-31 (CONFIRMED)
+- Pass 1: E_SELECTED; E 2025-12-31; candidate 2025-12-31; reasons []
+- Pass 2: E_SELECTED; E 2025-12-31; candidate 2025-12-31; reasons []
+- Window anchor W: 2025-12-31
+- Selection support at E: bases ['CROSS_CHECKED']
+- Blockers (pass 2): []
+- Submissions record: PARSED
+- Plan: step 1 1 pages, capped []; step 2 [], capped []
+- Metadata enumeration, notion (a): COMPLETE []
+- U_s determination: INCOMPLETE ['UNRESOLVED_MEMBERSHIP:1']
+- U_s known members: 0 []
+- Determined outside U_s by their own listings: 1
+- Listing conflicts: ['84-A1']
+- U_s membership UNRESOLVED 84-A1: ['CONFLICTING_LISTINGS']; listings [('recent', '10-K', '2026-02-10'), ('CIK0000000084-submissions-001.json', '8-K', '2026-02-10')]
+- K(E, T): GAP: K_COVERAGE_UNESTABLISHED
+- Validation: VALUE_CONFLICT NOT_ASSESSED: CAPABILITY_ABSENT; MISSING_PERIOD_IDENTITY NOT_ASSESSED: CAPABILITY_ABSENT; REPORTED_IDENTITY_CONFLICT NOT_ASSESSED: CAPABILITY_ABSENT; UNSUITABLE_BASIS NOT_ASSESSED: CAPABILITY_ABSENT; NO_NET_DEBT_AT_E NOT_ASSESSED_PREREQUISITE; snapshot not validated
+- Items not completed, capped or limited: []
+
+Expectations checked: 54; not holding: 0
+Negative controls (each must fail on its intended check, without an unrelated exception):
+  NCW1 report omits unresolved membership: caught on its intended check (1 intended, 0 other; no exception); first: A REP distinctions present: got ["- U_s membership UNRESOLVED 84-A1: ['CONFLICTING_LISTINGS']", "- U
+  NCW2 report omits unknown accounting: caught on its intended check (2 intended, 0 other; no exception); first: REP D INTP unknowns and orphan in the report: got ['- UNKNOWN attempt bytes: 1', '- New requests per
+  NCW3 numeric text converted through float: caught on its intended check (1 intended, 0 other; no exception); first: A FACT NUM fields keep exact JSON text: got [100.1, 100.1, 1.2345678901234567e+19, 1000.0, {'json_co
+  NCW4 duplicate rows dropped: caught on its intended check (2 intended, 3 other; no exception); first: A FACT rows per case (no invented or dropped rows): got {'S01': 3, 'S03': 1, 'LS4': 1, 'M1': 1, 'M3'
+  NCW5 row provenance dropped: caught on its intended check (2 intended, 0 other; no exception); first: A FACT NUM provenance: got [(None, None, None), (None, None, None), (None, None, None), (None, None,
+  NCW6 differing artifact replaced: caught on its intended check (1 intended, 0 other; no exception); first: G7 differing artifact refused; every file unchanged and nothing added: got ([], {'report.md': '5c7d8
+  NCW7 completion marker written first: caught on its intended check (1 intended, 1 other; no exception); first: G5 no marker before every artifact is in place; set incomplete: got (77, ['artifacts.complete.json',
+  NCW8 rendering through the durable source ledger: caught on its intended check (1 intended, 0 other; no exception); first: A written; set complete (independent); source unchanged: got (['manifest.json', 'facts.jsonl', 'repo
+
+Limits: renders frozen synthetic runs only; output-write fault injection is a process kill on one
+local filesystem, not power-loss proof; real response shapes and real issuer data are untested.
+
+All expectations hold and every negative control is caught as intended.

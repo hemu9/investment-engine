@@ -1,8 +1,8 @@
 """Candidate preregistration and reuse-input verification for the metadata/snapshot slice (preparation only).
 
 Commands (from the repository root, network blocked):
-  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v4.json and
-                                                                       input_verification_v4.{json,md} (create-only)
+  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v5.json and
+                                                                       input_verification_v5.{json,md} (create-only)
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify   re-derives everything and reports changes
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash     prints the candidate's sha256
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id ID --user-agent-file F --out PATH
@@ -25,6 +25,11 @@ Version 4 (2026-11-03, later). Version 3 (candidate_preregistration_v3.json, sha
 pins of pipeline.py and this module no longer match after self-review round 9 (reproduce_selfreview9.py): a real
 document is refused outside `python3 -I`, and a live run is refused when its TLS trust store is set through the
 environment or holds no CA certificate. The census, configuration, reuse entries and input pins are unchanged.
+
+Version 5 (2026-11-03, round 10). Version 4 (candidate_preregistration_v4.json, sha256 0e1fe744…) is kept unchanged; its
+pins of pipeline.py and this module no longer match after self-review round 10 (reproduce_selfreview10.py): a test
+candidate deriver or run location is never combined with the real live I/O. The census, configuration, reuse
+entries and input pins are unchanged.
 
 The candidate is NOT an execution freeze and authorizes no run (D7 and D10 pending). Inputs are read as recorded
 metadata only: the census from the Q2 study preregistration, and the reuse entries from the s0b3 fetch manifest.
@@ -54,15 +59,17 @@ import harness_r3 as H3  # noqa: E402
 import pins as PN  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-CANDIDATE = os.path.join(HERE, "candidate_preregistration_v4.json")
-VERIFICATION_JSON = os.path.join(HERE, "input_verification_v4.json")
-VERIFICATION_MD = os.path.join(HERE, "input_verification_v4.md")
-SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v3.json",
-              "sha256": "207599437497c25b64efd896f54e2da84c92ad6978ab1fdd44db498dcb3a1c0b",
-              "why": "pinned code changed (self-review round 9, 2026-11-03: python3 -I required for a real document; "
-                     "TLS trust store checked before a live run); census, configuration, reuse entries and input pins "
+CANDIDATE = os.path.join(HERE, "candidate_preregistration_v5.json")
+VERIFICATION_JSON = os.path.join(HERE, "input_verification_v5.json")
+VERIFICATION_MD = os.path.join(HERE, "input_verification_v5.md")
+SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v4.json",
+              "sha256": "0e1fe7447ced3a66fdcf55e83f74fd6f24115e5086b9adf6ca9afb74febb88f2",
+              "why": "pinned code changed (self-review round 10, 2026-11-03: a test candidate deriver or run location is "
+                     "never combined with the real live I/O); census, configuration, reuse entries and input pins "
                      "unchanged",
-              "earlier": [{"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v2.json",
+              "earlier": [{"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v3.json",
+                           "sha256": "207599437497c25b64efd896f54e2da84c92ad6978ab1fdd44db498dcb3a1c0b"},
+                          {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v2.json",
                            "sha256": "67a0b97474e6224851a7d4c345de123265d35c82263b2963404624527d5939cd"},
                           {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration.json",
                            "sha256": "874db81249fcc094590bb5bec79be78a528a7f00e1142131b877971a50d24bbb"}]}
@@ -276,7 +283,7 @@ def build():
                                                if os.path.isfile(os.path.join(REPO, rel))}),
         "code_pins_missing": [rel for rel in CODE if not os.path.isfile(os.path.join(REPO, rel))],
         "runtime": PN.runtime(),
-        "candidate_version": 4, "supersedes": SUPERSEDES,
+        "candidate_version": 5, "supersedes": SUPERSEDES,
         "disclosed_behaviour": DISCLOSED,
         "input_pins": dict({rel: sha_path(rel) for rel in DOCUMENTS},
                            **{SOURCES[k][0]: SOURCES[k][1] for k in SOURCES}),

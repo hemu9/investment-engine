@@ -175,3 +175,16 @@ None of these was a product defect.
 - **SR9-2:** a live run is now refused when its TLS trust store is set through the environment or empty.
 
 **Candidate version 4** (`0e1fe744…`) supersedes version 3, which is kept. **Test-design correction:** AC10g first ran the real candidate through the unpinned `pipeline_mutants.py`; the control is now applied by an inline driver.
+
+## Round 10 (2026-11-03)
+
+**SR10-1:** IC7, AC8's final check and AC10h's default-store case reached the real live I/O. With E-1, IC7 would have run a real collection at the repository root under a TEST authorization record.
+
+**Reproduction:** in a temporary worktree only, with E-1 simulated and a raising `netblock.lift` sentinel, so nothing could be sent.
+
+**Repair:**
+- **Product guard:** a test-substituted candidate deriver or run location is never combined with the real live I/O.
+- **Sentinels in the checks:** `netblock.lift` and `storage_r2.open_run` raise, so the checks can neither send nor write.
+- **IC7b:** checks that IC7 stops at the sentinel when E-1 is simulated.
+
+**Candidate version 5** (`101654d2…`). E-1's change set now explicitly includes the module texts and the revision of IC7.

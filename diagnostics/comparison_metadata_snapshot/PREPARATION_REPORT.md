@@ -662,3 +662,10 @@ Later storage work would build on `storage_r2.py`.
 - **Candidate:** `candidate_preregistration_v4.json` (`0e1fe744…`) supersedes version 3, which is kept. The census, configuration, reuse entries and input pins are unchanged.
 
 `READINESS_REPORT.md` §9.8 is the account.
+
+## Self-review round 10 (appended 2026-11-03)
+
+- **The check suites never send,** whatever the live-execution flag says. A test candidate or location is never combined with the real live I/O, and checks that reach the real live I/O stop at a sentinel before the network block could be lifted.
+- **Candidate:** `candidate_preregistration_v5.json` (`101654d2…`) supersedes version 4, which is kept.
+
+`READINESS_REPORT.md` §9.9 is the account.

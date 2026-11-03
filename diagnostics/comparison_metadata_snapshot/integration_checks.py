@@ -374,6 +374,40 @@ def real_shaped_test_freeze(root):
     return path, auth
 
 
+# SR10-1 (2026-11-03): IC7 reaches the real live I/O with the REAL candidate at the repository root, so it runs in a
+# driver that replaces netblock.lift and storage_r2.open_run with a raising sentinel. Nothing can be sent or written at
+# the real run location, whatever transport.LIVE_EXECUTION_AVAILABLE says; once live execution is enabled (E-1), IC7
+# stops at the sentinel and fails, and must be revised in that change. IC7b checks this with E-1 simulated in-process.
+IC7_DRIVER = r"""
+import contextlib, io, json, sys
+SLICE, MODE = sys.argv[1], sys.argv[2]
+sys.path.insert(0, SLICE)
+import netblock, pipeline as PL
+class Sentinel(RuntimeError):
+    pass
+def stop(*a, **k):
+    raise Sentinel("TEST_SENTINEL: the network block would be lifted, or the run location written")
+netblock.lift = stop
+PL.ST2.open_run = stop
+if MODE == "e1_simulated":
+    PL.TR.LIVE_EXECUTION_AVAILABLE = True              # in this process only; the file is unchanged
+buf = io.StringIO()
+try:
+    with contextlib.redirect_stdout(buf):
+        rc = PL.main(sys.argv[3:])
+    res, stopped = json.loads(buf.getvalue().strip().splitlines()[-1]), None
+except Sentinel as e:
+    rc, res, stopped = None, {}, str(e)
+print(json.dumps({"rc": rc, "refused": res.get("refused"), "stopped": stopped, "blocked": netblock.is_blocked()}))
+"""
+
+
+def ic7_live(mode, *args):
+    p = subprocess.run([sys.executable, "-I", "-c", IC7_DRIVER, HERE, mode] + [str(a) for a in args],
+                       capture_output=True, text=True, timeout=900)
+    return json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else {"stderr": p.stderr[-300:]}
+
+
 def ic7_guards(ck, mutant=None):
     root, prereg, script = fresh()
     try:
@@ -381,15 +415,26 @@ def ic7_guards(ck, mutant=None):
         rc, res = pipe("run", "--root", root, "--prereg", prereg, "--session", "S1", "--live")
         ck.eq("IC7 a synthetic freeze cannot run live; nothing written",
               (rc, res.get("refused"), sorted(os.listdir(root))), (3, ["SYNTHETIC_FREEZE_CANNOT_RUN_LIVE"], before))
-        # A real-shaped TEST freeze: the current v2 candidate with an invented, non-routable User-Agent, and a TEST
+        # A real-shaped TEST freeze: the current candidate with an invented, non-routable User-Agent, and a TEST
         # authorization record naming it. Temporary; never committed; not an owner decision.
         nonsyn, nonsyn_auth = real_shaped_test_freeze(root)
         before = sorted(os.listdir(root))
-        rc, res = pipe("run", "--root", REPO, "--prereg", nonsyn, "--authorization-record", nonsyn_auth, "--session",
-                       "S1", "--live")
-        ck.eq("IC7 a consistent real-shaped freeze passes every check, then live I/O refuses (exit 4); nothing written",
-              (rc, (res.get("refused") or [""])[0].startswith("LIVE_EXECUTION_UNAVAILABLE"), sorted(os.listdir(root)),
-               os.path.exists(os.path.join(REPO, OUT, "ledger.jsonl"))), (4, True, before, False))
+        args = ["run", "--root", REPO, "--prereg", nonsyn, "--authorization-record", nonsyn_auth, "--session", "S1",
+                "--live"]
+        res = ic7_live("as_committed", *args)
+        ck.eq("IC7 a consistent real-shaped freeze passes every check, then live I/O refuses (exit 4); nothing written; "
+              "the network block untouched (sentinel driver)",
+              (res.get("rc"), (res.get("refused") or [""])[0].startswith("LIVE_EXECUTION_UNAVAILABLE"),
+               res.get("stopped"), res.get("blocked"), sorted(os.listdir(root)),
+               os.path.exists(os.path.join(REPO, OUT, "ledger.jsonl"))), (4, True, None, True, before, False))
+        res = ic7_live("e1_simulated", *args)
+        ck.eq("IC7b with live execution simulated as enabled (E-1), the same check stops at the sentinel: nothing sent "
+              "or written at the real run location",
+              (res.get("rc"), res.get("stopped"), res.get("blocked"),
+               os.path.exists(os.path.join(REPO, OUT, "ledger.jsonl")),
+               os.path.exists(os.path.join(REPO, "data", "comparison_metadata_snapshot"))),
+              (None, "TEST_SENTINEL: the network block would be lifted, or the run location written", True, False,
+               False))
         rc, res = pipe("run", "--root", root, "--prereg", nonsyn, "--authorization-record", nonsyn_auth, "--session",
                        "S1", "--synthetic", script, mutant=mutant)
         ck.eq("IC7 synthetic mode refuses a non-synthetic preregistration",

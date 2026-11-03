@@ -1,8 +1,8 @@
 # Metadata and Snapshot Slice: Decision Packet for a Bounded Real Run
 
-**Status: FOR OWNER DECISION. AUTHORIZES NOTHING.** Written 2026-11-02 UTC on the draft PR #59 branch; revised 2026-11-03 after self-review rounds 7 to 9 (`READINESS_REPORT.md` §9).
+**Status: FOR OWNER DECISION. AUTHORIZES NOTHING.** Written 2026-11-02 UTC on the draft PR #59 branch; revised 2026-11-03 after self-review rounds 7 to 10 (`READINESS_REPORT.md` §9).
 - **Scope:** M1a → M2 → M1b only, as preregistered.
-- **Basis:** the candidate preregistration `candidate_preregistration_v4.json`, sha256 `0e1fe7447ced3a66fdcf55e83f74fd6f24115e5086b9adf6ca9afb74febb88f2`. It is **not** an execution freeze. Versions 3 (`20759943…`) and 2 (`67a0b974…`) are kept. They differ from it only in the pins of changed source files and in their version, supersedes and disclosure fields, and no decision below changed with them.
+- **Basis:** the candidate preregistration `candidate_preregistration_v5.json`, sha256 `101654d25b1973a94f99858b4145fed453a9bb06726a77d31f5db090828a634b`. It is **not** an execution freeze. Versions 4 (`0e1fe744…`), 3 (`20759943…`) and 2 (`67a0b974…`) are kept. They differ from it only in the pins of changed source files and in their version, supersedes and disclosure fields, and no decision below changed with them.
 - **Detail:** `READINESS_REPORT.md` §8 and §9. **Procedure:** `RUNBOOK.md`.
 
 Passing the synthetic checks establishes neither real-data coverage, nor methodological adequacy, nor permission to collect.
@@ -14,8 +14,8 @@ Passing the synthetic checks establishes neither real-data coverage, nor methodo
 | 1 | **D7:** the SEC User-Agent contact | Owner | **Pending.** It must come from you; none is invented |
 | 2 | **Q-TO:** timeout semantics (§2) | Owner | **Open.** A provisional reading is implemented and labelled |
 | 2b | **Q-CB:** an automatic stop on signs of a systemic failure (§2; raised 2026-11-03) | Owner | **Open.** Not implemented. Until decided, `RUNBOOK.md` §3's procedure is the only protection |
-| 3 | **E-1:** approve setting `transport.LIVE_EXECUTION_AVAILABLE = True` for the code to be frozen | Owner | **Pending.** It is the only code change left, unless Q-CB is approved; it authorizes no run by itself |
-| 4 | Make the E-1 change and any change required by §2–§3, rebuild the candidate (version 5), and build the execution freeze with the D7 contact and a plain-name run ID (`prereg.py freeze`) | Engineering, on instruction | **Not done.** No freeze exists |
+| 3 | **E-1:** approve setting `transport.LIVE_EXECUTION_AVAILABLE = True` for the code to be frozen | Owner | **Pending.** It authorizes no run by itself. It and Q-CB, if approved, are the only code changes left; see E-1 in §2 for what the change must include |
+| 4 | Make the E-1 change and any change required by §2–§3, rebuild the candidate (version 6), and build the execution freeze with the D7 contact and a plain-name run ID (`prereg.py freeze`) | Engineering, on instruction | **Not done.** No freeze exists |
 | 5 | **D10:** an authorization record naming the freeze's sha256 and run ID (§5) | Owner | **Pending** |
 | 6 | Run per `RUNBOOK.md` §3 | Operator | Only after 1–5 |
 
@@ -30,14 +30,14 @@ Passing the synthetic checks establishes neither real-data coverage, nor methodo
 | **D7** | Which contact string goes in the SEC User-Agent? | Yours to supply: a real name and monitored e-mail address. The placeholder is refused | It is stored in the freeze, which is committed with the run artifacts. Choose a contact suitable for being recorded there |
 | **Q-TO** | What does the approved 30 s timeout mean? | **A, the implemented reading:** 30 s per blocking socket operation, plus 30 s total per attempt checked before each body read. A body that completes after 30 s counts as a timeout and is retried, within the approved 3 attempts | **A** bounds each attempt to about 30 s plus one blocking read. A slow but complete response is kept as a counted partial, never evidence. **B (urllib's native per-operation timeout only):** fewer retries, but a trickling response can run indefinitely. **C (a hard total deadline that aborts the socket):** not built; it needs a timer thread. **In all three, the time actually consumed is accounted in full** (settled 2026-11-02, R-TO repaired). Name resolution has no timeout in any of them; its time is still accounted |
 | **Q-CB** | Should a session stop itself on signs of a systemic failure: no network, name resolution or TLS trust, or a rejected User-Agent? | **Yes, as an execution control built with the E-1 change:** stop the session cleanly after attempts on 3 different items in a row end in `timeout`, `connection` or HTTP 403 | Without it, each remaining attempt becomes a counted failure. A retried item uses up to 3 attempts, and a 403 is final for its item under §5.2, so one run could exhaust its limits and finalize items without data. The stop changes no per-item rule, limit, retry or backoff. The failed items keep their recorded outcomes, and unattempted work resumes in a later session. **If not approved:** the runbook's one-request first session and checked sessions of at most 50 requests bound the loss to the requests of one session |
-| **E-1** | May the frozen code have live execution enabled? | Approve, as part of reviewing the freeze | It changes one line and `transport.py`'s pin. A run still needs every point-of-use check and a D10 record naming that freeze. The network block is lifted only after the enabled opener is built (SR-N1) |
+| **E-1** | May the frozen code have live execution enabled? | Approve, as part of reviewing the freeze | It changes `transport.LIVE_EXECUTION_AVAILABLE`, and with it the module texts that call live execution unavailable (`transport.py`, `pipeline.py`). A run still needs every point-of-use check and a D10 record naming that freeze. The network block is lifted only after the enabled opener is built (SR-N1). **Test suites in the same change (SR10-1, 2026-11-03):** the checks that reach the real live I/O stop at a sentinel before the network block could be lifted. After E-1 they therefore fail safely, without sending anything (IC7, checked by IC7b), and must be revised in the same change. A test candidate or location can never be combined with the real live I/O |
 | **D10** | Authorize the bounded run of the frozen slice? | Your decision. Cite the freeze sha256 and run ID; scope M1a → M2 → M1b; the approved D6 limits | §5 gives the record format. Real issuer bodies, including the reused s0b3 responses, are parsed only by an authorized run |
 
 ## 3. Confirm or acknowledge: behaviour already settled or disclosed
 
 **No new approval is needed for these.** The recommendation is to acknowledge each as recorded.
 
-The candidate's `unresolved` field still lists these questions as they were first posed. Version 5, built after §1 steps 1–3, will record your answers and acknowledgements in place of that list.
+The candidate's `unresolved` field still lists these questions as they were first posed. Version 6, built after §1 steps 1–3, will record your answers and acknowledgements in place of that list.
 
 | Id | Behaviour | Basis |
 |---|---|---|

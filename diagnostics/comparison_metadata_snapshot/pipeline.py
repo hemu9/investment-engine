@@ -83,6 +83,16 @@ def live_io(authorization):
 # process only, with test doubles (scripted opener, fake clock and sleeper, a test candidate deriver, a temporary
 # approved root), so that every other step of the live path runs unchanged with external network execution blocked.
 LIVE_ENVIRONMENT = {"io": live_io, "derive_candidate": lambda: P.build()[0], "approved_root": REPO}
+REAL_LIVE_ENVIRONMENT = dict(LIVE_ENVIRONMENT)
+
+
+def test_hooks_with_real_live_io():
+    """SR10-1: a candidate deriver or run location substituted for a test is never combined with the real live I/O.
+    Without this, a check that injects a test candidate and a temporary root would, once live execution is enabled,
+    send real requests."""
+    env, real = LIVE_ENVIRONMENT, REAL_LIVE_ENVIRONMENT
+    return env["io"] is real["io"] and (env["derive_candidate"] is not real["derive_candidate"] or
+                                         os.path.realpath(env["approved_root"]) != os.path.realpath(real["approved_root"]))
 
 
 # Identifier forms (prereg.PLAIN_NAME): a run ID names a directory (SR7-2); a session ID is written into the report
@@ -411,6 +421,8 @@ def cmd_run(a):
     ctx, refused = verify_for_run(a.prereg, a.authorization_record, a.root, mode)
     if refused:
         return out({"status": "REFUSED", "refused": refused}, 3)
+    if mode == "live" and test_hooks_with_real_live_io():
+        return out({"status": "REFUSED", "refused": ["TEST_HOOKS_WITH_REAL_LIVE_IO"]}, 3)
     done = published(a.root)
     if done:
         return out({"status": "REFUSED", "refused": [f"ARTIFACTS_PUBLISHED {done}"]}, 3)

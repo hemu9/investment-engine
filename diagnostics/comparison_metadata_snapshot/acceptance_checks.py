@@ -583,12 +583,23 @@ def ac8_live_with_doubles(ck):
         shutil.copytree(os.path.join(root, "reuse"), os.path.join(live_root, "reuse"))     # the pinned inputs only
         PL.LIVE_ENVIRONMENT.update(approved_root=live_root)
         before = SC.snapshot(live_root)
-        rc, res = call("run", "--root", live_root, "--prereg", fz, "--authorization-record", auth, "--session", "S1",
-                       "--live")
-        ck.eq("AC8 with the real live I/O restored, the same verified run exits 4 before writing anything",
+
+        def stop(*a, **k):              # SR10-1: nothing can be lifted or written here, whatever the flag says
+            raise RuntimeError("TEST_SENTINEL: the network block would be lifted, or the run location written")
+        saved_lift, saved_open = netblock.lift, PL.ST2.open_run
+        netblock.lift = PL.ST2.open_run = stop
+        try:
+            rc, res = call("run", "--root", live_root, "--prereg", fz, "--authorization-record", auth, "--session",
+                           "S1", "--live")
+        except RuntimeError as e:
+            rc, res = None, {"refused": [str(e)]}
+        finally:
+            netblock.lift, PL.ST2.open_run = saved_lift, saved_open
+        ck.eq("AC8 with the real live I/O restored while the test candidate and location are still injected, the run is "
+              "refused before the live I/O (SR10-1); nothing written; the network block untouched",
               (rc, (res.get("refused") or [""])[0].split(":")[0], SC.snapshot(live_root) == before,
                PL.TR.LIVE_EXECUTION_AVAILABLE, [b for _, b in netblock.proof()]),
-              (4, "LIVE_EXECUTION_UNAVAILABLE", True, False, [True] * 4))
+              (3, "TEST_HOOKS_WITH_REAL_LIVE_IO", True, False, [True] * 4))
         shutil.rmtree(live_root, ignore_errors=True)
     finally:
         PL.LIVE_ENVIRONMENT.clear()
@@ -685,8 +696,13 @@ import contextlib, io, json, os, sys
 SLICE, ROOT, MUTANT = sys.argv[1], sys.argv[2], sys.argv[3]
 sys.path.insert(0, SLICE)
 import netblock, synthetic_chain as C, prereg as P, pipeline as PL
+def stop(*a, **k):                                  # SR10-1: nothing can be lifted or written, whatever the flag says
+    raise RuntimeError("TEST_SENTINEL: the network block would be lifted, or the run location written")
+netblock.lift = PL.ST2.open_run = stop
 if MUTANT == "tls_trust_not_checked":               # SR9-2 reverted
     PL.tls_trust_problems = lambda: []
+if MUTANT == "test_hooks_with_real_live_io":        # SR10-1 reverted
+    PL.test_hooks_with_real_live_io = lambda: False
 C.build(ROOT)
 with open(os.path.join(ROOT, "synthetic_candidate.json"), "rb") as f:
     scand = json.loads(f.read())
@@ -948,9 +964,10 @@ def ac10_selfreview7(ck, mutant=None):
         finally:
             shutil.rmtree(root, ignore_errors=True)
     ck.eq("AC10h a live run whose TLS trust store is set through the environment and empty is refused before anything "
-          "is written; with the default store the same run reaches the disabled opener (exit 4)", got,
+          "is written; with the default store the trust check passes, and the run, which still injects a test "
+          "candidate and location, is refused before the live I/O (SR10-1)", got,
           [(3, ["TLS_TRUST_SET_BY_ENVIRONMENT SSL_CERT_FILE", "TLS_TRUST_SET_BY_ENVIRONMENT SSL_CERT_DIR",
-                "TLS_TRUST_STORE_EMPTY"], True), (4, ["LIVE_EXECUTION_UNAVAILABLE"], True)])
+                "TLS_TRUST_STORE_EMPTY"], True), (3, ["TEST_HOOKS_WITH_REAL_LIVE_IO"], True)])
 
 
 # ------------------------------------------------------------------------------------------------------------
@@ -977,6 +994,8 @@ CONTROLS = [  # (label, mutant, scenario, intended check prefixes)
     ("NA13 session and authorization IDs of any text (SR7-7 reverted)", "any_identifier_text", "ac10", ["AC10f"]),
     ("NA14 a real document runs without python3 -I (SR9-1 reverted)", "isolation_not_required", "ac10", ["AC10g"]),
     ("NA15 the TLS trust store not checked before a live run (SR9-2 reverted)", "tls_trust_not_checked", "ac10",
+     ["AC10h"]),
+    ("NA16 test hooks combined with the real live I/O (SR10-1 reverted)", "test_hooks_with_real_live_io", "ac10",
      ["AC10h"]),
 ]
 
