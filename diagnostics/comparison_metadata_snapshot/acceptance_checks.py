@@ -1,0 +1,646 @@
+"""Integrated acceptance checks for the metadata/snapshot slice after the timing repair and execution controls
+(2026-11-02). Synthetic only; network blocked; every run and render a fresh `pipeline.py` process, except AC9, which
+drives the live path in-process with injected test doubles.
+
+Run from the repository root:  python3 -I diagnostics/comparison_metadata_snapshot/acceptance_checks.py
+
+What this adds to integration_checks.py (the 13-case workflow, resumes, determinism, crashes, budgets at reduced
+scale, guards) and invariant_checks.py (generated restarts, delivery mixes, crash sweep):
+  AC1 the approved 200 MB aggregate-byte threshold at full scale, with generated bodies, checked on the raw files;
+  AC2 the timing counterexamples and timing doubles through the entry point: slow read, late wake-up, final-request
+      overrun, storage and processing delays, a threshold crossed while attempt_start is written, pacing and
+      backoff under oversleeping;
+  AC3 clean stops and fresh-process resumes under oversleeping;
+  AC4 a process death inside a request: unknown consumption blocks, completed work is preserved and reported;
+  AC5 refusal without mutation: candidate, missing or mismatched authorization, inconsistent or changed freeze,
+      changed input pin, changed and unpinned code (including a real code change in a copied tree), runtime, test
+      options in live mode, an earlier standalone check, render with another preregistration;
+  AC6 artifact publication: closing the run, interrupted publication, residue, stale artifact sets;
+  AC7 the final reports and marker: provenance, binding, renderer, unknowns, stopped work, disclosures;
+  AC8 the live path with test doubles (scripted opener, fake clock and sleeper, test candidate deriver, temporary
+      approved root): every check of a real run runs unchanged; external network execution stays blocked.
+Expectations are hand-stated from the fixtures. Assertions read ledgers with storage_checks' independent reader,
+hash raw files and whole roots, and parse the artifacts. Temporary roots are removed.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import netblock  # noqa: E402
+
+import contextlib  # noqa: E402
+import hashlib  # noqa: E402
+import io  # noqa: E402
+import json  # noqa: E402
+import shutil  # noqa: E402
+import subprocess  # noqa: E402
+import tempfile  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+import integration_checks as IC  # noqa: E402  (pipe, sessions, read_out, FINALS)
+import storage_checks as SC  # noqa: E402
+import slice_fixtures_r2 as FX2  # noqa: E402
+import synthetic_chain as CAMP  # noqa: E402
+import prereg as P  # noqa: E402
+import writers as W  # noqa: E402
+
+OUT = IC.OUT
+pipe, read_out, ledger = IC.pipe, IC.read_out, IC.ledger
+SYN01_SUB = FX2.surl(9001)
+SYN01_BODY = dict(CAMP.main_cases()[0][1])[SYN01_SUB][0][1]
+
+
+class Checker(IC.Checker):
+    pass
+
+
+def tmp():
+    return tempfile.mkdtemp(prefix="tmp_acceptance_", dir=HERE)
+
+
+def fresh(kind="main", **kw):
+    d = tmp()
+    fz, sc = CAMP.build(d, kind, **kw)
+    return d, fz, sc
+
+
+def recs_of(root, t, **kw):
+    return [r for r in ledger(root)[0] if r["type"] == t and all(r.get(k) == v for k, v in kw.items())]
+
+
+def run(root, fz, sc, session="S1", *extra, mutant=None):
+    return pipe("run", "--root", root, "--prereg", fz, "--session", session, "--synthetic", sc, *extra, mutant=mutant)
+
+
+def manifest(root):
+    out = read_out(root)
+    return json.loads(out["manifest.json"]) if "manifest.json" in out else None, \
+        out.get("report.md", b"").decode()
+
+
+def items(man):
+    return {(c["case"], i.get("name") or i.get("concept") or "sub"): i for c in man["cases"] for i in c["items"]}
+
+
+def final_selections(rep):
+    secs = IC.sections(rep)
+    return {c: next((ln[len("- Final selection: "):] for ln in secs.get(c, "").splitlines()
+                     if ln.startswith("- Final selection: ")), None) for c in secs}
+
+
+def write_json(path, obj):
+    with open(path, "wb") as f:
+        f.write(P.dump(obj))
+    return path
+
+
+def sha_file(p):
+    with open(p, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def refreeze(root, fz, change, name, auth_kw=None):
+    """A consistent freeze whose embedded candidate is changed by `change`, with an authorization record naming it."""
+    with open(fz, "rb") as f:
+        freeze = json.loads(f.read())
+    cand = json.loads(P.dump(freeze["candidate"]))
+    change(cand)
+    cb = P.dump(cand)
+    new = P.make_freeze(cb, freeze["run_id"], freeze["user_agent"])
+    path = write_json(os.path.join(root, f"{name}_freeze.json"), new)
+    rec = CAMP.authorization_record(P.dump(new), freeze["run_id"])
+    rec.update(auth_kw or {})
+    return path, write_json(os.path.join(root, f"{name}_authorization.json"), rec)
+
+
+# ------------------------------------------------------------------------------------------------------------
+def ac1_full_scale_bytes(ck):
+    root, fz, sc = fresh("agg_bytes_full")
+    try:
+        rc, res = run(root, fz, sc)
+        rc2, _ = pipe("render", "--root", root, "--prereg", fz)
+        recs = ledger(root)[0]
+        ends = [r for r in recs if r["type"] == "attempt_end"]
+        total = sum(e["bytes"] for e in ends)
+        raw_dir = os.path.join(root, "data", "comparison_metadata_snapshot", "raw", "RUN-SYNTHETIC-AGG_BYTES_FULL")
+        on_disk = {n: os.path.getsize(os.path.join(raw_dir, n)) for n in os.listdir(raw_dir)
+                   if os.path.isfile(os.path.join(raw_dir, n))}
+        hashes_ok = all(sha_file(os.path.join(raw_dir, e["raw"])) == e["sha256"] for e in ends if e.get("raw"))
+        man, rep = manifest(root)
+        it = items(man) if man else {}
+        pages = lambda c, cik: [it[(c, FX2.pname(cik, i))]["state"] for i in range(1, 6)]  # noqa: E731
+        ck.eq("AC1 the approved 200 MB threshold at full scale: the threshold is crossed by the last response",
+              (rc, res.get("status"), rc2, man["run"]["config"]["aggregate_bytes"] if man else None,
+               total >= 200_000_000, total - ends[-1]["bytes"] < 200_000_000, len(ends), res.get("dispatched")),
+              (0, "COMPLETED", 0, 200_000_000, True, True, 63, 63))
+        ck.eq("AC1 raw files on disk: one per stored body, sizes sum to the ledger's bytes, every hash matches",
+              (len(on_disk), sum(on_disk.values()) == total, hashes_ok), (63, True, True))
+        ck.eq("AC1 per-case 15 MB stops in cases 1-12; case 13 stops at the aggregate threshold; concepts limited",
+              ([pages(f"FUL{n:02d}", 9400 + n) for n in (1, 12)], pages("FUL13", 9413),
+               it[("FUL01", "us-gaap:Revenues")]["state"], it[("FUL13", "us-gaap:Revenues")]["state"]),
+              ([["PARSED"] * 4 + ["LIMIT: CASE_BYTES"]] * 2, ["PARSED"] * 2 + ["LIMIT: AGGREGATE_BYTES"] * 3,
+               "LIMIT: CASE_BYTES", "LIMIT: AGGREGATE_BYTES"))
+        ck.eq("AC1 accounting in the manifest equals the ledger", man["accounting"]["known"]["aggregate_bytes"], total)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def ac2_timing(ck, mutant=None):
+    slow = [("ok", SYN01_BODY, {}, 0.05, 40.0), ("ok", SYN01_BODY, {}, 0.05)]
+    # (a) slow body read, then a normal retry, under a 35 s threshold
+    root, fz, sc = fresh(script_over={SYN01_SUB: slow}, config={"elapsed_seconds": 35.0})
+    try:
+        rc, res = run(root, fz, sc, mutant=mutant)
+        st, obs = recs_of(root, "attempt_start"), recs_of(root, "transport_observation")
+        stop = recs_of(root, "session_stop")
+        ck.eq("AC2a slow read (40.05 s) under a 35 s threshold: no second request; elapsed accounted in full",
+              (rc, res.get("dispatched"), [(o["dispatch_t"], o["end_t"]) for o in obs], [e["t"] for e in st],
+               stop[0]["t"] if stop else None),
+              (0, 1, [(0.0, 40.05)], [0.0], 40.05))
+        pipe("render", "--root", root, "--prereg", fz)
+        man, rep = manifest(root)
+        ck.eq("AC2a report: the overrun disclosed, the item limited, elapsed known",
+              (items(man)[("SYN01", "sub")]["state"], "ran past the 30 s timeout under its provisional reading" in rep,
+               man["accounting"]["known"]["closed_elapsed"]), ("LIMIT: ELAPSED", True, 40.05))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    # (b) every wait oversleeps by 1 s, under a 0.5 s threshold
+    root, fz, sc = fresh(timing={"sleep_overshoot": 1.0}, config={"elapsed_seconds": 0.5})
+    try:
+        rc, res = run(root, fz, sc, mutant=mutant)
+        na = recs_of(root, "not_attempted")
+        ck.eq("AC2b late wake-up under a 0.5 s threshold: one request only; scheduled 0.2 s, observed 1.2 s",
+              (rc, res.get("dispatched"), [(n.get("scheduled_t"), n["t"], n["reason"]) for n in na[:1]]),
+              (0, 1, [(0.2, 1.2, "LIMIT: ELAPSED")]))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    # (c) the overrun is the session's last request (a clean stop), then a fresh-process resume
+    root, fz, sc = fresh(script_over={SYN01_SUB: slow})
+    try:
+        rc, res = run(root, fz, sc, "S1", "--stop-after", 1, mutant=mutant)
+        rc2, res2 = run(root, fz, sc, "S2", mutant=mutant)
+        ss = {r["session"]: r["t"] for r in recs_of(root, "session_start")}
+        sp = {r["session"]: r["t"] for r in recs_of(root, "session_stop")}
+        ck.eq("AC2c final-request overrun: session S1 spans 40.05 s (dec43ae accounted 30 s); S2 resumes after it",
+              (rc, res.get("status"), sp.get("S1"), ss.get("S2"), rc2, res2.get("status")),
+              (0, "STOPPED_CLEANLY", 40.05, 40.05, 0, "COMPLETED"))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    # (d) storage and processing delays consume elapsed time
+    roots = []
+    try:
+        counts = {}
+        for label, timing in (("plain", None), ("delayed", {"store_delay": 1.0, "ledger_delay": {"item_state": 0.5}})):
+            root, fz, sc = fresh(timing=timing, config={"elapsed_seconds": 20.0})
+            roots.append(root)
+            rc, res = run(root, fz, sc, mutant=mutant)
+            stored = len([e for e in recs_of(root, "attempt_end") if e.get("raw")])
+            states = len(recs_of(root, "item_state"))
+            span = recs_of(root, "session_stop")[0]["t"] - recs_of(root, "session_start")[0]["t"]
+            counts[label] = (res.get("dispatched"), stored, states, round(span, 6))
+        d, s, n, span = counts["delayed"]
+        ck.eq("AC2d storage (1 s per body) and processing (0.5 s per state) delays are consumed elapsed time: fewer "
+              "requests before the 20 s threshold, and the session span covers every delay",
+              (d < counts["plain"][0], span >= s * 1.0 + n * 0.5 + d * 0.05, span >= 20.0), (True, True, True))
+    finally:
+        for r in roots:
+            shutil.rmtree(r, ignore_errors=True)
+    # (e) the threshold is crossed while attempt_start is written: withdrawn before dispatch
+    root, fz, sc = fresh(timing={"ledger_delay": {"attempt_start": 1.5}}, config={"elapsed_seconds": 1.0})
+    try:
+        rc, res = run(root, fz, sc, mutant=mutant)
+        en = recs_of(root, "attempt_end")
+        pipe("render", "--root", root, "--prereg", fz)
+        man, rep = manifest(root)
+        ck.eq("AC2e withdrawn before dispatch: nothing sent, 0 bytes, LIMIT recorded, disclosed and counted",
+              (rc, res.get("dispatched"), [(e["outcome"], e["bytes"]) for e in en],
+               items(man)[("SYN01", "sub")]["state"] if man else None,
+               len((man or {}).get("accounting", {}).get("withdrawn_before_dispatch", [])),
+               "withdrawn immediately before dispatch" in rep),
+              (0, 0, [("WITHDRAWN_BEFORE_DISPATCH", 0)], "LIMIT: ELAPSED", 1, True))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    # (f) pacing and backoff follow actual events when every wait oversleeps by 0.3 s; outcomes unchanged
+    root, fz, sc = fresh(timing={"sleep_overshoot": 0.3})
+    try:
+        rc, res = run(root, fz, sc, mutant=mutant)
+        obs = [o for o in recs_of(root, "transport_observation") if o.get("dispatched")]
+        gaps = [round(b["dispatch_t"] - a["dispatch_t"], 6) for a, b in zip(obs, obs[1:])]
+        q1 = FX2.purl(FX2.pname(9010, 1))
+        en, o1 = recs_of(root, "attempt_end", url=q1), [o for o in obs if o["url"] == q1]
+        pipe("render", "--root", root, "--prereg", fz)
+        man, rep = manifest(root)
+        ck.eq("AC2f actual spacing >= 0.2 s; backoff >= 2 s and 4 s after each actual end; outcomes as without delay",
+              (rc, min(gaps) >= 0.2, round(o1[1]["dispatch_t"] - en[0]["t"], 6) >= 2.0,
+               round(o1[2]["dispatch_t"] - en[1]["t"], 6) >= 4.0, final_selections(rep) == IC.FINALS),
+              (0, True, True, True, True))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def ac3_resumes(ck):
+    base, fzb, scb = fresh(timing={"sleep_overshoot": 0.3})
+    root, fz, sc = fresh(timing={"sleep_overshoot": 0.3})
+    try:
+        IC.sessions(base, fzb, scb)
+        statuses = IC.sessions(root, fz, sc, stop_every=25)
+        recs = ledger(root)[0]
+        per = [len([r for r in recs if r["type"] == "attempt_start" and r["session"] == f"S{i}"]) for i in range(1, 6)]
+        obs = [r for r in recs if r["type"] == "transport_observation" and r.get("dispatched")]
+        boundary = [round(b["dispatch_t"] - a["dispatch_t"], 6) for a, b in zip(obs, obs[1:])
+                    if a["session"] != b["session"]]
+        for r_ in (base, root):
+            pipe("render", "--root", r_, "--prereg", os.path.join(r_, "synthetic_freeze.json"))
+        mb, rb = manifest(base)
+        mr, rr = manifest(root)
+        ck.eq("AC3 five fresh-process sessions under oversleeping; spacing kept across every session boundary",
+              (statuses, per, min(boundary) >= 0.2), ([(0, "STOPPED_CLEANLY")] * 4 + [(0, "COMPLETED")],
+                                                       [25, 25, 25, 25, 24], True))
+        ck.eq("AC3 the resumed run's outcomes and case sections equal the uninterrupted run's",
+              (final_selections(rr) == IC.FINALS, rr.split("## Cases")[1] == rb.split("## Cases")[1],
+               IC.normalized(mr["cases"]) == IC.normalized(mb["cases"])), (True, True, True))
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def ac4_death_in_request(ck):
+    page3 = FX2.purl(FX2.pname(9005, 3))
+    root, fz, sc = fresh(script_over={page3: [("die",)]})
+    try:
+        rc, res = run(root, fz, sc, "S1")
+        recs1 = ledger(root)[0]
+        ok_bodies = [e for e in recs1 if e["type"] == "attempt_end" and e["outcome"] == "ok"]
+        rc2, res2 = run(root, fz, sc, "S2")
+        rc3, _ = pipe("render", "--root", root, "--prereg", fz)
+        man, rep = manifest(root)
+        it = items(man)
+        ck.eq("AC4 death inside a request: the next session sends nothing; the attempt stays without an end",
+              (rc, rc2, res2.get("dispatched"), it[("SYN05", FX2.pname(9005, 3))]["state"],
+               [a["completion"] for a in it[("SYN05", FX2.pname(9005, 3))]["attempts"]]),
+              (77, 0, 0, "INTERRUPTED_ATTEMPT", ["NO_ATTEMPT_END"]))
+        parsed_fresh = [i for i in it.values() if i["origin"] == "fresh" and i["state"] == "PARSED"]
+        ck.eq("AC4 completed work preserved: every body stored before the death is rendered as parsed evidence",
+              (rc3, len(parsed_fresh), len(ok_bodies),
+               sorted(i["url"] for i in parsed_fresh) == sorted(e["url"] for e in ok_bodies)),
+              (0, len(ok_bodies), len(ok_bodies), True))
+        ck.eq("AC4 unknown consumption kept and blocking; the run is incomplete and says so (every case flagged except "
+              "SYN02, which is delivered entirely by reuse)",
+              (man["accounting"]["permits_requests"], len(man["accounting"]["unknown_bytes"]),
+               man["accounting"]["unknown_elapsed"], man["run_completeness"]["status"],
+               "- New requests permitted under this authorization: NO" in rep,
+               sorted(set(IC.ORDER) - {c for c, sec in IC.sections(rep).items() if "- RUN INCOMPLETE FOR THIS CASE" in sec}),
+               json.loads(read_out(root)["artifacts.complete.json"])["permits_requests"]),
+              (False, 1, ["session S1: no session_stop"], "INCOMPLETE_RUN", True, ["SYN02"], False))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def copied_tree(modify):
+    """A copy of this directory's sources beside symlinks to the rest of the repository, with one file modified."""
+    d = tmp()
+    rep = os.path.join(d, "repo")
+    here = os.path.join(rep, "diagnostics", "comparison_metadata_snapshot")
+    os.makedirs(here)
+    for n in os.listdir(HERE):
+        if n.endswith(".py") and not n.startswith("tmp_"):
+            shutil.copy2(os.path.join(HERE, n), os.path.join(here, n))
+    os.symlink(os.path.join(REPO, "src"), os.path.join(rep, "src"))
+    os.symlink(os.path.join(REPO, "diagnostics", "comparison_feasibility_pilot"),
+               os.path.join(rep, "diagnostics", "comparison_feasibility_pilot"))
+    with open(os.path.join(here, modify), "ab") as f:
+        f.write(b"\n# a local change after the freeze was built\n")
+    return d, os.path.join(here, "pipeline.py")
+
+
+def ac5_refusals(ck, mutant=None):
+    root, fz, sc = fresh()
+    auth = CAMP.auth_path(fz)
+    try:
+        run(root, fz, sc, "S1", "--stop-after", 10)
+
+        def refused(label, cmd, want_rc, want, *, mut=mutant):
+            snap = SC.snapshot(root)
+            rc, res = cmd(mut)
+            ck.eq(f"AC5 {label}: refused, nothing written", (rc, (res or {}).get("refused"), SC.snapshot(root) == snap),
+                  (want_rc, want, True))
+        cand = os.path.join(root, "synthetic_candidate.json")
+        refused("a candidate is not an execution freeze",
+                lambda m: pipe("run", "--root", root, "--prereg", cand, "--session", "S2", "--synthetic", sc,
+                               "--authorization-record", auth, mutant=m), 3, ["CANDIDATE_IS_NOT_AN_EXECUTION_FREEZE"])
+        refused("no authorization record",
+                lambda m: pipe("run", "--root", root, "--prereg", fz, "--session", "S2", "--synthetic", sc,
+                               "--authorization-record", "", mutant=m), 3, ["AUTHORIZATION_RECORD_MISSING"])
+        with open(fz, "rb") as f:
+            fb = f.read()
+        other = write_json(os.path.join(root, "x_auth_other_freeze.json"),
+                           dict(CAMP.authorization_record(fb, "RUN-SYNTHETIC-MAIN"),
+                                execution_freeze_sha256=sha_file(cand)))
+        other_run = write_json(os.path.join(root, "x_auth_other_run.json"), CAMP.authorization_record(fb, "RUN-OTHER"))
+        refused("an authorization record naming another freeze",
+                lambda m: run(root, fz, sc, "S2", "--authorization-record", other, mutant=m), 3,
+                ["AUTHORIZATION_NAMES_ANOTHER_FREEZE"])
+        refused("an authorization record naming another run",
+                lambda m: run(root, fz, sc, "S2", "--authorization-record", other_run, mutant=m), 3,
+                ["AUTHORIZATION_NAMES_ANOTHER_RUN"])
+        tampered = json.loads(fb)
+        tampered["candidate"]["configuration"]["case_bytes"] = 99_000_000
+        tp = write_json(os.path.join(root, "x_tampered_freeze.json"), tampered)
+        refused("a freeze whose embedded candidate was edited",
+                lambda m: run(root, tp, sc, "S2", "--authorization-record", auth, mutant=m), 3,
+                ["FREEZE_INCONSISTENT: candidate_sha256"])
+        cfz, cauth = refreeze(root, fz, lambda c: c["configuration"].update(case_bytes=99_000_000), "x_cfg")
+        refused("a consistent new freeze (other configuration) against the existing run",
+                lambda m: run(root, cfz, sc, "S2", "--authorization-record", cauth, mutant=m), 3,
+                ["INCOMPATIBLE_RUN: config", "INCOMPATIBLE_RUN: input_pins"])
+        rfz, rauth = refreeze(root, fz, lambda c: c.update(runtime={"implementation": "CPython", "version": "0.0.0"}),
+                              "x_rt")
+        refused("a pinned runtime that is not the running one",
+                lambda m: run(root, rfz, sc, "S2", "--authorization-record", rauth, mutant=m), 3,
+                [f"RUNTIME_MISMATCH pinned {{'implementation': 'CPython', 'version': '0.0.0'}} != running "
+                 f"{CAMP.PN.runtime()}"])
+        tr_rel = "diagnostics/comparison_metadata_snapshot/transport.py"
+        kfz, kauth = refreeze(root, fz, lambda c: c["code_pins"].update({tr_rel: "0" * 64}), "x_code")
+        refused("a code pin that does not match the file in use",
+                lambda m: run(root, kfz, sc, "S2", "--authorization-record", kauth, mutant=m), 3,
+                [f"CODE_PIN_MISMATCH {tr_rel}"])
+        cl_rel = "diagnostics/comparison_metadata_snapshot/clocked.py"
+        ufz, uauth = refreeze(root, fz, lambda c: c["code_pins"].pop(cl_rel), "x_unpinned")
+        refused("a loaded module that the freeze does not pin",
+                lambda m: run(root, ufz, sc, "S2", "--authorization-record", uauth, mutant=m), 3,
+                [f"UNPINNED_MODULE_LOADED {cl_rel}"])
+        refused("a test-only option in live mode (usage error, before any check)",
+                lambda m: pipe("run", "--root", root, "--prereg", fz, "--session", "S2", "--live", "--storage-fault",
+                               "store:partial:1", mutant=m), 2, ["TEST_OPTION_ONLY_IN_SYNTHETIC_MODE --storage-fault"])
+        # a real code change, in a copied tree, after the freeze was built
+        d, copy_pipe = copied_tree("transport.py")
+        try:
+            snap = SC.snapshot(root)
+            p = subprocess.run([sys.executable, "-I", copy_pipe, "run", "--root", root, "--prereg", fz,
+                                "--authorization-record", auth, "--session", "S2", "--synthetic", sc],
+                               capture_output=True, text=True, timeout=600)
+            res = json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else {}
+            p2 = subprocess.run([sys.executable, "-I", copy_pipe, "render", "--root", root, "--prereg", fz],
+                                capture_output=True, text=True, timeout=600)
+            res2 = json.loads(p2.stdout.strip().splitlines()[-1]) if p2.stdout.strip() else {}
+            ck.eq("AC5 a source file changed on disk after the freeze: run and render refused, nothing written",
+                  (p.returncode, res.get("refused"), p2.returncode, res2.get("refused"), SC.snapshot(root) == snap),
+                  (3, [f"CODE_PIN_MISMATCH {tr_rel}"], 3, [f"CODE_PIN_MISMATCH {tr_rel}"], True))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+        # an earlier standalone check cannot mask a later input change
+        rc, res = pipe("prepare", "--root", root, "--prereg", fz, mutant=mutant)
+        man_path = os.path.join(root, "reuse", "manifest.json")
+        with open(man_path, "ab") as f:
+            f.write(b" ")
+        snap = SC.snapshot(root)
+        rc2, res2 = run(root, fz, sc, "S2", mutant=mutant)
+        ck.eq("AC5 prepare passed earlier; the reuse manifest then changed: the run refuses at the point of use",
+              (rc, res.get("refusals_at_this_point"), rc2, res2.get("refused"), SC.snapshot(root) == snap),
+              (0, [], 3, ["INPUT_PIN_MISMATCH reuse/manifest.json"], True))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    # render with a preregistration that is not the run's
+    root, fz, sc = fresh()
+    try:
+        run(root, fz, sc)
+        ofz, _ = refreeze(root, fz, lambda c: c.update(status="SYNTHETIC TEST INPUT ONLY (another freeze)"), "x_other")
+        snap = SC.snapshot(root)
+        rc, res = pipe("render", "--root", root, "--prereg", ofz,
+                       mutant="render_any_preregistration" if mutant == "render_any_preregistration" else None)
+        ck.eq("AC5 render with a preregistration that is not the run's: refused, nothing written",
+              (rc, res.get("refused"), SC.snapshot(root) == snap), (3, ["PREREGISTRATION_IS_NOT_THIS_RUNS"], True))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def ac6_publication(ck, mutant=None):
+    a, fza, sca = fresh()
+    b, fzb, scb = fresh()
+    c, fzc, scc = fresh()
+    try:
+        run(a, fza, sca, "S1", "--stop-after", 10)
+        rc, res = pipe("render", "--root", a, "--prereg", fza)
+        snap = SC.snapshot(a)
+        rc2, res2 = run(a, fza, sca, "S2", mutant=mutant)
+        ck.eq("AC6 rendering closes the run: a later session is refused and nothing is written",
+              (rc, res.get("status"), rc2, (res2.get("refused") or [""])[0][:20], SC.snapshot(a) == snap),
+              (0, "WRITTEN", 3, "ARTIFACTS_PUBLISHED ", True))
+        run(b, fzb, scb, "S1", "--stop-after", 10)
+        run(b, fzb, scb, "S2")
+        for n in IC.ARTS:
+            shutil.copy2(os.path.join(a, OUT, n), os.path.join(b, OUT, n))
+        ck.eq("AC6 an artifact set rendered from an earlier ledger state is reported stale",
+              (W.artifact_set_status(a), W.artifact_set_status(b)), ("COMPLETE", "STALE: LEDGER_CHANGED_SINCE_RENDER"))
+        run(c, fzc, scc)
+        rc, _ = pipe("render", "--root", c, "--prereg", fzc, "--writer-fault", "writer:partial:1")
+        snap = SC.snapshot(c)
+        rc2, res2 = run(c, fzc, scc, "S2", mutant=mutant)
+        unchanged = SC.snapshot(c) == snap
+        rc3, res3 = pipe("render", "--root", c, "--prereg", fzc)
+        ck.eq("AC6 interrupted publication: residue blocks a new session; a re-render completes the set",
+              (rc, rc2, res2.get("refused"), unchanged, rc3, res3.get("residue"), W.artifact_set_status(c)),
+              (77, 3, ["ARTIFACTS_PUBLISHED ['manifest.json.partial.1']"], True, 0, ["manifest.json.partial.1"],
+               "COMPLETE"))
+    finally:
+        for r in (a, b, c):
+            shutil.rmtree(r, ignore_errors=True)
+
+
+def ac7_reports(ck):
+    root, fz, sc = fresh()
+    try:
+        run(root, fz, sc)
+        pipe("render", "--root", root, "--prereg", fz)
+        man, rep = manifest(root)
+        mk = json.loads(read_out(root)["artifacts.complete.json"])
+        it = items(man)
+        here = "diagnostics/comparison_metadata_snapshot/"
+        ck.eq("AC7 the marker binds run, authorization, freeze, authorization record and reuse manifest",
+              (mk["run_id"], mk["authorization"], mk["input_pins"]["execution_freeze_sha256"],
+               mk["input_pins"]["authorization_record_sha256"], mk["input_pins"]["reuse_manifest_sha256"],
+               mk["status"], mk["source_ledger_sha256"] == hashlib.sha256(
+                   open(os.path.join(root, OUT, "ledger.jsonl"), "rb").read()).hexdigest()),
+              ("RUN-SYNTHETIC-MAIN", "AUTH-SYNTHETIC-CAMPAIGN", sha_file(fz), sha_file(CAMP.auth_path(fz)),
+               sha_file(os.path.join(root, "reuse", "manifest.json")), "SYNTHETIC_PREPARATION_RENDER", True))
+        ck.eq("AC7 the actual renderer: every loaded repository module, with the entry point and writers current",
+              (man["rendered_by"] == mk["rendered_by"], mk["rendered_by"].get(here + "pipeline.py") ==
+               sha_file(os.path.join(HERE, "pipeline.py")), mk["rendered_by"].get(here + "writers.py") ==
+               sha_file(os.path.join(HERE, "writers.py")), here + "integration_checks.py" in mk["rendered_by"],
+               man["code_pin_check"]), (True, True, True, False, "PINNED_FILES_AND_LOADED_MODULES"))
+        ck.eq("AC7 provenance: reused items carry their frozen entry and vintage; fresh items their attempts",
+              (it[("SYN02", "sub")]["origin"], it[("SYN02", "sub")]["reuse"]["frozen_entry"]["retrieved_at"],
+               it[("SYN01", "sub")]["origin"], [a["outcome"] for a in it[("SYN01", "sub")]["attempts"]],
+               it[("SYN01", "sub")]["transport_observations"][0]["dispatched"]),
+              ("reused", "2026-10-11T00:00:00+00:00", "fresh", ["ok"], True))
+        want = ["GAP: SELECTION_UNRESOLVED (LATE_EVIDENCE_CHANGE); provisional candidate only: 2024-12-31",
+                "U_s membership UNRESOLVED 9007-Q1", "U_s membership UNRESOLVED 9007-X: ['CONFLICTING_LISTINGS']",
+                "K(E, T): GAP: K_COVERAGE_UNESTABLISHED", "snapshot not validated",
+                "Census E: UNRESOLVED in the binding", "LIMIT: PER_CASE_REQUESTS", "run timeline in seconds"]
+        ck.eq("AC7 the report keeps unresolved selection and membership, conflicts, gaps and stopped work",
+              [w for w in want if w not in rep and w not in man["timing_note"]], [])
+        bad = [w for w in ("PASS", "FAIL", "eligible", "ELIGIBLE") if w in rep]
+        ck.eq("AC7 no eligibility, classification or PASS/FAIL wording", bad, [])
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+# ------------------------------------------------------------------------------------------------------------
+def ac8_live_with_doubles(ck):
+    """The live path in this process, with test doubles injected through pipeline.LIVE_ENVIRONMENT only."""
+    import pipeline as PL
+    import transport_fakes as TF
+    root, sfz, ssc = fresh()
+    saved = dict(PL.LIVE_ENVIRONMENT)
+    try:
+        with open(os.path.join(root, "synthetic_candidate.json"), "rb") as f:
+            scand = json.loads(f.read())
+        cand = dict(scand, artifact="candidate_preregistration", synthetic=False,
+                    status="TEST CANDIDATE FOR THE LIVE-WIRING CHECK. NOT A REAL CANDIDATE.",
+                    configuration=PL.APPROVED_CONFIGURATION, T=PL.H3.T.isoformat())
+        cb = P.dump(cand)
+        fz = write_json(os.path.join(root, "live_test_freeze.json"),
+                        P.make_freeze(cb, "RUN-LIVE-WIRING-TEST", "Synthetic Live Wiring Check synthetic-contact@invalid.test"))
+        auth = write_json(os.path.join(root, "live_test_authorization.json"),
+                          dict(CAMP.authorization_record(P.dump(json.loads(open(fz, "rb").read())), "RUN-LIVE-WIRING-TEST",
+                                                         "TEST-LIVE-WIRING-NOT-AN-OWNER-DECISION"), synthetic=False))
+        script, _ = PL.decode_script(ssc)
+        made = {}
+
+        def io_doubles(authorization):
+            clock = TF.FakeClock(0.0)
+            opener, handler = TF.scripted_opener(script, clock)
+            made.update(handler=handler, authorization=authorization)
+            return opener, clock, TF.FakeSleeper(clock)
+        PL.LIVE_ENVIRONMENT.update(io=io_doubles, derive_candidate=lambda: json.loads(cb), approved_root=root)
+
+        def call(*argv):
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rc = PL.main([str(a) for a in argv])
+            return rc, json.loads(buf.getvalue().strip().splitlines()[-1])
+        rc, res = call("run", "--root", root, "--prereg", fz, "--authorization-record", auth, "--session", "S1", "--live")
+        rc2, res2 = call("render", "--root", root, "--prereg", fz)
+        man, rep = manifest(root)
+        ck.eq("AC8 the live path with test doubles: verified, run with the freeze's User-Agent, rendered as a "
+              "research run", (rc, res.get("status"), res.get("dispatched"), rc2,
+                               sorted({h.get("User-agent") for _, h in made["handler"].requests}),
+                               made["authorization"]["authorization_id"], man["status"] if man else None,
+                               rep.startswith("# Metadata and snapshot slice: rendered report (RESEARCH RUN)")),
+              (0, "COMPLETED", 124, 0, ["Synthetic Live Wiring Check synthetic-contact@invalid.test"],
+               "TEST-LIVE-WIRING-NOT-AN-OWNER-DECISION", "RESEARCH_RUN_RENDER", True))
+        ck.eq("AC8 outcomes equal the synthetic rehearsal's", final_selections(rep), IC.FINALS)
+        # refusals specific to a real (non-synthetic) freeze, still with doubles
+        def bad_freeze(label, change, want, root_=None, ua=None):
+            c2 = json.loads(cb)
+            change(c2)
+            cb2 = P.dump(c2)
+            PL.LIVE_ENVIRONMENT.update(derive_candidate=lambda: json.loads(cb))
+            f2 = write_json(os.path.join(root, f"live_{label}_freeze.json"),
+                            P.make_freeze(cb2, "RUN-LIVE-WIRING-TEST", ua or json.loads(open(fz).read())["user_agent"]))
+            a2 = write_json(os.path.join(root, f"live_{label}_auth.json"),
+                            dict(CAMP.authorization_record(P.dump(json.loads(open(f2, "rb").read())),
+                                                           "RUN-LIVE-WIRING-TEST", "TEST"), synthetic=False))
+            target = root_ or tmp()
+            before = SC.snapshot(target)
+            rc_, res_ = call("run", "--root", target, "--prereg", f2, "--authorization-record", a2, "--session", "X",
+                             "--live")
+            after = SC.snapshot(target)
+            if root_ is None:
+                shutil.rmtree(target, ignore_errors=True)
+            return rc_, [r for r in res_.get("refused", []) if any(r.startswith(w) for w in want)], before == after
+        PL.LIVE_ENVIRONMENT.update(approved_root=tmp())
+        got = bad_freeze("loc", lambda c: None, ["RUN_LOCATION_NOT_APPROVED"])
+        ck.eq("AC8 a real freeze outside the approved run location is refused", got,
+              (3, ["RUN_LOCATION_NOT_APPROVED (D8: the repository root)"], True))
+        PL.LIVE_ENVIRONMENT.update(approved_root=root)
+        got = bad_freeze("cfg", lambda c: c["configuration"].update(per_case_requests=36),
+                         ["CONFIGURATION_NOT_APPROVED_D6", "CANDIDATE_NOT_REDERIVED"], root_=root)
+        ck.eq("AC8 a real freeze with an unapproved configuration, or not re-derived from its sources, is refused",
+              got, (3, ["CONFIGURATION_NOT_APPROVED_D6", "CANDIDATE_NOT_REDERIVED: configuration"], True))
+        got = bad_freeze("ua", lambda c: None, ["USER_AGENT_PLACEHOLDER"], root_=root,
+                         ua="investment-engine-research contact@example.com")
+        ck.eq("AC8 the placeholder User-Agent is refused for a live run", got, (3, ["USER_AGENT_PLACEHOLDER"], True))
+        PL.LIVE_ENVIRONMENT.clear()
+        PL.LIVE_ENVIRONMENT.update(saved, approved_root=root, derive_candidate=lambda: json.loads(cb))
+        live_root = tmp()
+        shutil.copytree(os.path.join(root, "reuse"), os.path.join(live_root, "reuse"))     # the pinned inputs only
+        PL.LIVE_ENVIRONMENT.update(approved_root=live_root)
+        before = SC.snapshot(live_root)
+        rc, res = call("run", "--root", live_root, "--prereg", fz, "--authorization-record", auth, "--session", "S1",
+                       "--live")
+        ck.eq("AC8 with the real live I/O restored, the same verified run exits 4 before writing anything",
+              (rc, (res.get("refused") or [""])[0].split(":")[0], SC.snapshot(live_root) == before,
+               PL.TR.LIVE_EXECUTION_AVAILABLE, [b for _, b in netblock.proof()]),
+              (4, "LIVE_EXECUTION_UNAVAILABLE", True, False, [True] * 4))
+        shutil.rmtree(live_root, ignore_errors=True)
+    finally:
+        PL.LIVE_ENVIRONMENT.clear()
+        PL.LIVE_ENVIRONMENT.update(saved)
+        shutil.rmtree(root, ignore_errors=True)
+
+
+# ------------------------------------------------------------------------------------------------------------
+CONTROLS = [  # (label, mutant, scenario, intended check prefixes)
+    ("NA1 pins, runtime and re-derivation not checked at the point of use", "no_point_of_use_pins", "ac5",
+     ["AC5 a pinned runtime", "AC5 a code pin", "AC5 a loaded module", "AC5 prepare passed earlier"]),
+    ("NA2 a session may append after publication", "no_publication_refusal", "ac6",
+     ["AC6 rendering closes the run", "AC6 interrupted publication"]),
+    ("NA3 dec43ae timing (simulated schedule, at most 30 s per attempt)", "dec43ae_timing", "ac2",
+     ["AC2a", "AC2b", "AC2c"]),
+    ("NA4 authorization record not required to name this freeze and run", "no_authorization_check", "ac5",
+     ["AC5 no authorization record", "AC5 an authorization record naming another"]),
+    ("NA5 render without binding the preregistration to the run", "render_any_preregistration", "ac5",
+     ["AC5 render with a preregistration that is not the run's"]),
+]
+
+
+def main():
+    real = [os.path.join(REPO, OUT, n) for n in ("preregistration.json", "manifest.json", "ledger.jsonl", "facts.jsonl",
+                                                 "report.md", "artifacts.complete.json")] + \
+        [os.path.join(REPO, "data", "comparison_metadata_snapshot")]
+    real_before = [p for p in real if os.path.exists(p)]
+    ck = Checker()
+    ac1_full_scale_bytes(ck)
+    ac2_timing(ck)
+    ac3_resumes(ck)
+    ac4_death_in_request(ck)
+    ac5_refusals(ck)
+    ac6_publication(ck)
+    ac7_reports(ck)
+    ac8_live_with_doubles(ck)
+    lines, ok = [], True
+    for label, mutant, scen, intended in CONTROLS:
+        c2, exc = Checker(), None
+        try:
+            {"ac2": ac2_timing, "ac5": ac5_refusals, "ac6": ac6_publication}[scen](c2, mutant=mutant)
+        except Exception as e:
+            exc = f"{type(e).__name__}: {e}"
+        hits = [f for f in c2.failures if any(f.startswith(p) for p in intended)]
+        good = exc is None and bool(hits)
+        ok = ok and good
+        lines.append(f"  {label}: {'caught on its intended check' if good else 'NOT CAUGHT AS INTENDED'} "
+                     f"({len(hits)} intended, {len(c2.failures) - len(hits)} other; "
+                     f"{'exception ' + exc[:90] if exc else 'no exception'})")
+    for d in os.listdir(HERE):
+        if d.startswith("tmp_acceptance_"):
+            shutil.rmtree(os.path.join(HERE, d), ignore_errors=True)
+    ck.eq("nothing created at the real run locations", [p for p in real if os.path.exists(p)], real_before)
+    out = ["Integrated acceptance checks (synthetic; fresh pipeline.py processes, AC8 in-process with test doubles;",
+           "network blocked). No real issuer, CIK or fact. Not collection; not an execution freeze; authorizes nothing.",
+           "", f"Expectations checked: {ck.n}; not holding: {len(ck.failures)}"]
+    out += [f"  NOT HOLDING {x}" for x in ck.failures]
+    out += ["Negative controls (each must fail on its intended check, without an unrelated exception):"] + lines
+    good = ok and not ck.failures
+    out += ["", "Limits: mocked I/O and a fake clock; one local filesystem; process deaths only (no power loss, no",
+            "concurrent writer); the live path is exercised with test doubles, never with a real opener, clock, server,",
+            "TLS or DNS; synthetic data only. Passing these checks establishes neither real-data coverage nor",
+            "methodological adequacy nor permission to collect.", "",
+            "All expectations hold and every negative control is caught as intended." if good else "CHECKS DO NOT HOLD."]
+    sys.stdout.write("\n".join(out) + "\n")
+    return 0 if good else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
