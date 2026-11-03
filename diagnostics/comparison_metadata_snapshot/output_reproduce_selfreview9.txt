@@ -1,0 +1,8 @@
+Self-review reproduction, round 9, against b32fcc7 (temporary worktree). Synthetic only; network blocked; nothing sent.
+
+REPRODUCED  SR9-1 without -I, a PYTHONPATH file named like a standard-library module passes every point-of-use check and is then imported by a live request's host-name encoding
+    sys.flags.isolated 0; prepare [0, []]; imported afterwards from pythonpath/stringprep.py (LookupError)
+REPRODUCED  SR9-2 an empty TLS trust store set through SSL_CERT_FILE and SSL_CERT_DIR is not refused: the verified live path proceeds to build the opener
+    CA certificates loaded: 0; variables set: [True, True]; run exit 4 LIVE_EXECUTION_UNAVAILABLE: D7: no SEC User-Agent contact ha...; ledger written: False
+
+2 of 2 reproduced.
