@@ -1,0 +1,14 @@
+Reproduction of the timing defects against dec43ae (dec43ae13be3cc5180115d2d36d398bf59d3c3ec). Synthetic only; network blocked.
+transport.py at dec43ae sha256 95ebe5b9f114c8a93e330662a7b406f189001960a0141b197883c1f49abaf018; transport_fakes.py at dec43ae sha256 616c35608b1d094730ecaafcb1394938b9d1780ba152d194eb92cbd5fe73a94d
+harness_r3.py sha256 4fa34aa9db33f5e0a1d6fe337f948afd8b6321b9280ab4c0a150e6e6481f3436 (frozen); storage_r2.py sha256 348630026e445a0664ca42f2fbba63f7e2bce2a123864679e856c7a5c8d3d6bc (frozen)
+
+REPRODUCED  1 slow body (40 s read), elapsed_seconds 35: a second request is dispatched after 35 s of actual time
+    actual dispatch times [0.0, 40.05]; recorded attempt_start t [0.0, 32.0]
+    submissions state PARSED; session status COMPLETED
+REPRODUCED  2 late wake-up (+1 s per wait), elapsed_seconds 0.5: a second request is dispatched after 0.5 s of actual time
+    actual dispatch times [0.0, 1.2]; recorded attempt_start t [0.0, 0.2]
+    requests dispatched 2; final fake-clock time 1.25
+REPRODUCED  3 final-request overrun: 40.05 s of actual elapsed time is accounted as 30 s
+    accounted closed elapsed 30.0; actual clock span 40.05; observation elapsed_s 40.05
+
+3 of 3 defects reproduced.
