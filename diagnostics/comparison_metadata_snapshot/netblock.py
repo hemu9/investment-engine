@@ -18,7 +18,8 @@ def _blocked(*a, **k):
     raise NetworkBlocked("network access is blocked in the offline campaign tooling")
 
 
-_ORIGINAL = {"connect": socket.socket.connect, "connect_ex": socket.socket.connect_ex,
+# getattr: older offline drivers replace socket.socket itself with a blocking function before importing this module.
+_ORIGINAL = {"connect": getattr(socket.socket, "connect", None), "connect_ex": getattr(socket.socket, "connect_ex", None),
              "create_connection": socket.create_connection, "getaddrinfo": socket.getaddrinfo,
              "urlopen": urllib.request.urlopen}
 

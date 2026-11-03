@@ -104,3 +104,43 @@
   - `cb322cc`: the candidate preregistration (sha256 `874db812…`) and the input verification. It was built after the proposal's status note, because the proposal is a pinned input;
   - `READINESS_REPORT.md`, plus appended notes in `PREPARATION_REPORT.md`.
 - **Campaign complete:** ready for consolidated owner review. No run is authorized.
+
+## Execution-controls campaign (2026-11-02)
+
+**Instruction:** complete the remaining engineering and readiness work for M1a → M2 → M1b as one campaign. The scope:
+- reproduce and repair the timing defects;
+- complete the execution controls without enabling collection;
+- run integrated acceptance;
+- consolidate the remaining decisions.
+
+**Not authorized:**
+- network access, real issuer analysis, a freeze, D7 or D10;
+- methodology or authority-document changes;
+- subagents.
+
+**Progress log:**
+- **Baseline:** PR #59 head dec43ae; master c06c1c0. Both demo branches and `.claude/` were preserved.
+- **0a5d0e9:** the three timing defects reproduced against dec43ae.
+- **cf82ffb:**
+  - the `clocked.py` timing repair;
+  - `pins.py`, and pipeline revision 2 with the freeze and authorization record and point-of-use verification;
+  - writers binding and publication closure;
+  - the version-2 candidate tooling;
+  - `synthetic_chain.py`. `synthetic_campaign.py` is restored to its dec43ae bytes, so that the earlier reproductions still build their inputs.
+- **d68b526:** `acceptance_checks.py`.
+- **7dc85a6:** LC-1 (the live clock) and the enabled branch of `build_live_opener` behind the unchanged flag.
+- **fd5abfc:** SR-N1 (the network block in a live run).
+- **0829dc6:** SR-S1 (operator stops).
+- **70b408e:** the EC reproductions against dec43ae.
+- **Finally:** the candidate version 2 build (`67a0b974…`), the full sweep with dated outputs, the runbook, the readiness addendum and the decision packet.
+
+**Test-design corrections made along the way:**
+- IC4 wrote its second authorization record after taking its snapshot;
+- AC4 expected 13 flagged cases, but SYN02 is delivered entirely by reuse;
+- AC6 compared its snapshot after a re-render;
+- AC8 ran its live-restored check in a root without the pinned inputs;
+- T13b expected an installed empty ProxyHandler, but urllib installs none and drops its environment default.
+
+None of these was a product defect.
+
+**A regression found by the final sweep.** The SR-N1 change made `netblock` read `socket.socket.connect` at import. The older writer suites replace `socket.socket` with a plain function before importing it, so they crashed. The repair reads it with `getattr`, and the candidate was rebuilt (`67a0b974…`). Every suite was then rerun on the final bytes.

@@ -1,0 +1,9 @@
+Preregistration tooling checks (recorded metadata and file hashes only; no body parsed; network blocked).
+
+Expectations checked: 17; not holding: 0
+Negative controls:
+  NP1 a reuse body parsed during the build: caught on its intended check (1 intended, 0 other; no exception)
+  NP2 another vintage substituted for the frozen s0b3 manifest: caught on its intended check (1 intended, 1 other; no exception)
+  NP3 outputs overwritten instead of create-only: caught on its intended check (1 intended, 2 other; no exception)
+
+All expectations hold and every negative control is caught as intended.

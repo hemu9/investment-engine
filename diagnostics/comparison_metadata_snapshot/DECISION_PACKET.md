@@ -1,0 +1,92 @@
+# Metadata and Snapshot Slice: Decision Packet for a Bounded Real Run
+
+**Status: FOR OWNER DECISION. AUTHORIZES NOTHING.** Written 2026-11-02 UTC on the draft PR #59 branch.
+- **Scope:** M1a → M2 → M1b only, as preregistered.
+- **Basis:** the candidate preregistration `candidate_preregistration_v2.json`, sha256 `67a0b97474e6224851a7d4c345de123265d35c82263b2963404624527d5939cd`. It is **not** an execution freeze.
+- **Detail:** `READINESS_REPORT.md` §8. **Procedure:** `RUNBOOK.md`.
+
+Passing the synthetic checks establishes neither real-data coverage, nor methodological adequacy, nor permission to collect.
+
+## 1. What a real run still needs, in order
+
+| # | Step | Whose | State |
+|---|---|---|---|
+| 1 | **D7:** the SEC User-Agent contact | Owner | **Pending.** It must come from you; none is invented |
+| 2 | **Q-TO:** timeout semantics (§2) | Owner | **Open.** A provisional reading is implemented and labelled |
+| 3 | **E-1:** approve setting `transport.LIVE_EXECUTION_AVAILABLE = True` for the code to be frozen | Owner | **Pending.** It is the only code change left; it authorizes no run by itself |
+| 4 | Make the E-1 change and any change required by §2–§3, rebuild the candidate (version 3), and build the execution freeze with the D7 contact (`prereg.py freeze`) | Engineering, on instruction | **Not done.** No freeze exists |
+| 5 | **D10:** an authorization record naming the freeze's sha256 and run ID (§5) | Owner | **Pending** |
+| 6 | Run per `RUNBOOK.md` §3 | Operator | Only after 1–5 |
+
+**Why this order:**
+- The freeze pins every loaded source file. The E-1 change and the D7 contact must therefore be in place before the freeze is built.
+- D10 must cite the final reviewed freeze. Any later code or input change makes every session refuse at the point of use.
+
+## 2. Decisions needed, with recommendations
+
+| Id | Question | Recommendation | Consequences |
+|---|---|---|---|
+| **D7** | Which contact string goes in the SEC User-Agent? | Yours to supply: a real name and monitored e-mail address. The placeholder is refused | It is stored in the freeze, which is committed with the run artifacts. Choose a contact suitable for being recorded there |
+| **Q-TO** | What does the approved 30 s timeout mean? | **A, the implemented reading:** 30 s per blocking socket operation, plus 30 s total per attempt checked before each body read. A body that completes after 30 s counts as a timeout and is retried, within the approved 3 attempts | **A** bounds each attempt to about 30 s plus one blocking read. A slow but complete response is kept as a counted partial, never evidence. **B (urllib's native per-operation timeout only):** fewer retries, but a trickling response can run indefinitely. **C (a hard total deadline that aborts the socket):** not built; it needs a timer thread. **In all three, the time actually consumed is accounted in full** (settled 2026-11-02, R-TO repaired). Name resolution has no timeout in any of them; its time is still accounted |
+| **E-1** | May the frozen code have live execution enabled? | Approve, as part of reviewing the freeze | It changes one line and `transport.py`'s pin. A run still needs every point-of-use check and a D10 record naming that freeze. The network block is lifted only after the enabled opener is built (SR-N1) |
+| **D10** | Authorize the bounded run of the frozen slice? | Your decision. Cite the freeze sha256 and run ID; scope M1a → M2 → M1b; the approved D6 limits | §5 gives the record format. Real issuer bodies, including the reused s0b3 responses, are parsed only by an authorized run |
+
+## 3. Confirm or acknowledge: behaviour already settled or disclosed
+
+**No new approval is needed for these.** The recommendation is to acknowledge each as recorded.
+
+The candidate's `unresolved` field still lists these questions as they were first posed. Version 3, built after §1 steps 1–3, will record your answers and acknowledgements in place of that list.
+
+| Id | Behaviour | Basis |
+|---|---|---|
+| **Q-CE** | Census E is rendered as `UNRESOLVED in the binding`. It is disclosure only and never substituted | No recorded artifact fixes it. **Recommendation:** accept it as unresolved for this run. Naming a field instead would mean a code change and a new candidate |
+| **Q-RA** | `Retry-After` is recorded, not obeyed. The backoff stays at 2 s, then 4 s | **Settled by D6** (proposal §5.2 retry rule). Obeying it would change the approved retry methodology |
+| **Q-RD** | A 3xx is a final `UNAVAILABLE` and is never followed | **Settled by §5.2** ("any other HTTP status is final") and the endpoint allow-list |
+| **Q-FP** | Pages named by a reused record but absent from s0b3 are fetched fresh and labelled. For 9 issuers that means all their pages | **Settled by D5 (R1).** They cannot be listed beforehand without parsing real bodies |
+| **Q-UA** | The s0b3 vintage was itself retrieved with the placeholder User-Agent | Disclosure only |
+| **N-1** | A changed s0b3 manifest refuses the whole run before any request. That pre-empts §5.4 rule 1's per-item `MANIFEST_HASH_MISMATCH` | Follows the 2026-11-02 instruction to refuse mismatched inputs. A defect in a single body is still `REUSE_REFUSED` under D5, and `prepare` shows it |
+| **N-2** | An attempt withdrawn immediately before dispatch, because the elapsed threshold was crossed while it was being recorded, is counted against the request limits | Conservative. Disclosed in the report |
+| **N-3** | Elapsed time runs per session from `session_start` to `session_stop`, measured on a clock that continues during system sleep. Preparation before the start, and gaps between sessions, are not counted | Proposal §5.5 ("elapsed time from each session's start and stop") |
+| **N-4** | Rendering publishes the run's artifacts once, and closes the run | Execution control: artifacts always describe the final ledger |
+| **U-1** | Unknown consumption (a process death inside an attempt) has no recovery disposition. The run stops and reports | Proposal §5.5. Stop-and-report is accepted. An operator's first Ctrl-C or SIGTERM now stops cleanly instead (SR-S1) |
+
+## 4. Disclosed limitations (no approval invented)
+
+**Coverage:**
+- **Synthetic only.** Real response shapes, real SEC behaviour, TLS, DNS and real timing have never been exercised. The live path has run only with test doubles.
+- **Durability:** one local filesystem, and process deaths only. No power loss, OS crash, `F_FULLFSYNC` or concurrent writer. **Run one process at a time.**
+- **Pins** show unchanged bytes, not authorship. A file changed after the point-of-use check, or during a session, is not detected.
+
+**Operating constraints:**
+- **Runtime:** a real run must use CPython 3.14.5 on darwin, the pinned runtime.
+- **Live clock:** `clock_gettime(CLOCK_MONOTONIC)` on darwin, which keeps counting during sleep (LC-1 repaired). On an unsupported platform, live execution is refused.
+- **Re-rendering:** a real run can be re-rendered only with the frozen code. Fixing a writer later means a new freeze and authorization.
+- **What the slice cannot establish:** proposal §7 applies unchanged. That includes:
+  - no validated snapshot;
+  - no publication after T;
+  - no K coverage;
+  - no eligibility, classification or PASS/FAIL.
+
+## 5. Authorization record format (for D10)
+
+**The file the operator passes as `--authorization-record`:**
+
+```json
+{
+  "artifact": "collection_authorization",
+  "decision": "D10",
+  "authorization_id": "<your identifier for this decision>",
+  "run_id": "<the run ID in the freeze>",
+  "execution_freeze_sha256": "<sha256 of the freeze file>",
+  "synthetic": false,
+  "scope": "M1a -> M2 -> M1b of the comparison metadata/snapshot slice, as frozen",
+  "decided_by": "<you>",
+  "decided_at": "<UTC time>"
+}
+```
+
+**What `pipeline.py` checks, and what it doesn't:**
+- **It checks:**
+  - that `artifact`, `decision`, `execution_freeze_sha256`, `run_id`, `synthetic` and `authorization_id` agree with the freeze;
+  - that the same record is used for every session of the run, through its sha256 in the run binding.
+- **It does not establish who wrote the record.** That rests on your decision being recorded where you choose, and on review.

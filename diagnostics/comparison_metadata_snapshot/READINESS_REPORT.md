@@ -2,6 +2,8 @@
 
 **Status: ENGINEERING CHECKPOINT FOR OWNER REVIEW. AUTHORIZES NOTHING.** Written 2026-11-01 UTC on the draft PR #59 branch.
 
+> **Superseded in part on 2026-11-02:** see the addendum in §8, and `DECISION_PACKET.md`. §1–§7 are kept as written on 2026-11-01.
+
 This report keeps three things apart. They must not be read as one another:
 
 | Question | Answer |
@@ -172,3 +174,188 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render  --root .
 - any refusal;
 - any `INCOMPLETE_RUN` with unknown consumption;
 - the end of M1b.
+
+## 8. Addendum of 2026-11-02: execution-controls campaign
+
+**Appended. §1–§7 above are kept as written on 2026-11-01; §8.4 lists what in them no longer holds.** This addendum authorizes nothing. The decisions still needed are in `DECISION_PACKET.md`.
+
+| Question | Answer |
+|---|---|
+| **Engineering completion:** is the M1a → M2 → M1b tool built, integrated and tested for collection? | **Yes, synthetically.** The remaining code change is the E-1 flag, which awaits approval |
+| **Methodological adequacy** | **Not assessed.** No methodology, decision or authority document was changed |
+| **Permission to execute** | **No.** D7, Q-TO, E-1, a freeze and D10 are pending. `LIVE_EXECUTION_AVAILABLE = False` |
+
+### 8.1 Branch, commits and scope
+
+**Branch and commits:**
+- **Branch:** `codex/metadata-snapshot-slice-proposal`, draft PR #59, not merged.
+- **Starting point:** reviewed checkpoint `dec43ae`; master `c06c1c0`. Both demo branches and the untracked `.claude/` were left untouched.
+- **Commits:**
+  - `0a5d0e9`: the timing reproduction;
+  - `cf82ffb`: the timing repair and execution controls;
+  - `d68b526`: the acceptance checks;
+  - `7dc85a6`: LC-1, and the enabled opener branch behind the flag;
+  - `fd5abfc`: SR-N1;
+  - `0829dc6`: SR-S1;
+  - `70b408e`: the EC reproductions;
+  - and the commit that adds this addendum.
+
+**Scope:** research-only code, tests, preregistration tooling, execution controls, the runbook and the readiness documents for M1a → M2 → M1b.
+
+**Nothing was done outside that scope:**
+- no network access, collection or parsing of real issuer bodies;
+- no freeze, D7 or D10;
+- no change to `harness_r3.py`, `storage_r2.py`, any frozen artifact, the proposal, the protocol, ENGINE_SPEC or any gate;
+- `synthetic_campaign.py` stays byte-identical to dec43ae.
+
+### 8.2 What now works end to end, synthetically and through the operator entry point
+
+**The chain:** candidate → `prereg.py freeze` (an execution freeze) → an authorization record naming it → `pipeline.py prepare` / `run` (`--synthetic` or `--live`) / `render`.
+
+**At the point of use, every session and every render refuses before writing or dispatching if any of these fails:**
+- the freeze is consistent, and the authorization record names this freeze and run;
+- every code pin holds, and every loaded repository module is pinned (37 for the operator path);
+- input pins and the runtime (CPython 3.14.5, darwin) match;
+- the approved D6 configuration and T hold, and a real candidate still re-derives from its recorded sources;
+- the User-Agent is valid and the run location approved;
+- no artifact has been published.
+
+An earlier `prereg.py verify` or `pipeline.py prepare` cannot mask a later change.
+
+**Timing:** the run timeline is actual time from the injected clock.
+- **Measured:** waits, oversleeping, slow reads, processing and storage are all measured. Nothing is capped.
+- **Spacing:** backoff runs from the recorded end of the previous attempt, and spacing from the latest observed dispatch, carried across sessions.
+- **Rechecks:**
+  - Limits are rechecked at the actual time after every wait.
+  - The transport rechecks the time limit immediately before it dispatches, so a threshold crossed while attempt_start is being written withdraws the attempt: nothing is sent.
+- **Records:** scheduled and observed dispatch times are recorded separately, and each session records its clock.
+
+**Live wiring, with test doubles only:**
+- the freeze's D7 User-Agent;
+- a clock that continues during system sleep;
+- the network block lifted only after the enabled opener exists;
+- a research-run label in the report;
+- the repository root as the only live run location.
+
+With the real I/O, the verified run exits 4.
+
+**Operator stops:** the first SIGINT or SIGTERM completes the attempt in flight, records it, and stops the session cleanly. A fresh session resumes to the uninterrupted result. A second signal aborts, fail closed.
+
+**Publication:** rendering binds the marker to the run ID, authorization, freeze, authorization record, reuse manifest, source ledger and every module that rendered it, and then closes the run. An interrupted publication is completed by re-rendering. A set whose ledger has since changed reports as stale.
+
+**The 13-case synthetic workflow** runs through these same entry points. It covers:
+- fresh, reused and mixed delivery;
+- every approved limit, including the **200 MB aggregate threshold at full scale** (generated bodies, checked on the raw files);
+- delayed clocks and the timing counterexamples;
+- clean stops and fresh-process resumes;
+- crash boundaries, including a death inside a request;
+- refusal without mutation;
+- changed input and code pins, including a real source change in a copied tree;
+- interrupted publication;
+- provenance, unresolved selection and membership, conflicts and stopped work in the reports.
+
+### 8.3 Defects reproduced and repaired; changed prior results
+
+| Id | Defect | Reproduction (recorded output) | Repair |
+|---|---|---|---|
+| T-1 | A 40.05 s slow read was accounted as 30 s. A retry was dispatched at 40.05 s under a 35 s threshold, recorded at 32 s | `reproduce_timing.py` against dec43ae | `cf82ffb`: clock-driven timeline; recheck after waits; no cap |
+| T-2 | A wait oversleeping by 1 s was recorded on time. A request was dispatched at 1.2 s under a 0.5 s threshold, recorded at 0.2 s | same | same |
+| T-3 (R-TO) | An overrun on a session's last request was under-counted (40.05 s accounted as 30 s) | same | same |
+| EC-1 | A preregistration's pins were not checked at use | `reproduce_controls.py` against dec43ae | `cf82ffb`: point-of-use verification in every session and render |
+| EC-2 | 26 of the 34 repository modules loaded by the entry point were unpinned | same | `cf82ffb`: module-closure pins; any unpinned loaded module refused |
+| EC-4 | Render accepted another run's preregistration, and the marker named none | same | `cf82ffb`: render binds the freeze to the run; the marker binds run, freeze, authorization and inputs |
+| EC-5 | A session could append after publication while the set still read `COMPLETE` | same | `cf82ffb`: `ARTIFACTS_PUBLISHED` refusal; `STALE` status |
+| EC-6 | A User-Agent refusal raised after the binding was written left a ledger | same | `cf82ffb`: every check and the I/O construction come before the first write |
+| LC-1 | The prepared live clock (`time.monotonic`, which is `mach_absolute_time` on darwin) stops during system sleep | `reproduce_selfreview4.py` against `cf82ffb` (configuration evidence; no sleep simulated) | `7dc85a6`: `CLOCK_MONOTONIC` on darwin, `CLOCK_BOOTTIME` on Linux, refused elsewhere |
+| SR-N1 | An enabled live run could never connect. `NetworkBlocked` inside the first attempt left it without an end, so the run was permanently stopped | `reproduce_selfreview5.py` (network blocked, nothing sent) | `fd5abfc`: block lifted only after the enabled opener is built |
+| SR-S1 | An operator's Ctrl-C inside a request left unknown consumption, so the run was permanently stopped | `reproduce_selfreview6.py` against `fd5abfc` (worktree) | `0829dc6`: the first signal stops cleanly |
+
+**Found by the final sweep and repaired before commit:** the SR-N1 change to `netblock` failed at import in processes whose own offline block had already replaced `socket.socket` with a function. That covered `writers_checks.py` and `writers_review_checks.py`. `netblock` now reads the attribute with `getattr`. The candidate was rebuilt, and every suite was rerun on the final bytes.
+
+**EC-3 (no candidate/freeze/authorization distinction in code):** the dec43ae `run` took an `authorization` string from the preregistration, with an operator override flag. That is a design gap rather than a reproducible fault. `cf82ffb` closes it.
+
+**Changed prior results** (the earlier `output_*.txt` files are kept as their dated records; new runs are in `output_*_20261102.txt` and `output_acceptance.txt`):
+- **`transport_checks.py`:**
+  - T4 now compares scheduled and observed dispatch times;
+  - T14 and T14b account an overrun in full (dec43ae: 10.05 s uncounted);
+  - T13b–T13d and T15–T19 are new;
+  - controls NT5 and NT8–NT11 are new or redefined.
+- **`integration_checks.py`:**
+  - the IC4 authorization mismatch now uses a second record, and also reports `INCOMPATIBLE_RUN: input_pins`;
+  - IC7 lists every refusal reason (the input pin as well as the real location);
+  - IC7 adds a real-shaped TEST freeze that passes every check and exits 4.
+- **`writers_checks.py`:**
+  - F's refusal names the full pinned path;
+  - G5 and G6 are compared with a render through the same entry point, because `rendered_by` now lists every loaded module;
+  - the digest line differs.
+- **`selfreview_checks.py`:** SR3 reads the writers pin under its repository path.
+- **Earlier reproductions:** `reproduce_selfreview.py` to `reproduce_selfreview3.py` import their era's pipeline and transport, so they run only at dec43ae. Rerun in a dec43ae worktree, all three reproduce their recorded outputs byte-for-byte.
+
+### 8.4 Statements above that no longer hold
+
+- **§2 (the run chain):** "harness_r3 scheduling; `SecTransport` over a real urllib opener" now runs through `clocked.ClockedRun`. The transport no longer realizes a simulated schedule.
+- **§2 and §4:** "aggregate bytes at reduced scale (Q-AB)" is superseded: the threshold is now tested at full scale (AC1).
+- **§5 (blockers):**
+  - **Settled:** R-TO is repaired and Q-AB is closed.
+  - **Already done:** wiring the live clock and sleeper, permitting the run location and the real-run label.
+  - **What remains:** "enabling live execution" is now the one-line E-1 flag, which must precede the freeze.
+- **§5 (open questions):** Q-RA, Q-RD and Q-FP are reclassified as settled by D6, §5.2 and D5 (`DECISION_PACKET.md` §3).
+- **§6:** the candidate is now `candidate_preregistration_v2.json`, sha256 `67a0b97474e6224851a7d4c345de123265d35c82263b2963404624527d5939cd`.
+  - Version 1 (`874db812…`) is kept, but its code pins no longer match.
+  - Version 2 also pins the 37-module closure, the runtime and the platform.
+- **§7:** the commands are replaced by `RUNBOOK.md` §3, which adds the freeze and the `--authorization-record`. Today `--live` exits 4 only with a consistent freeze and record at the repository root; a candidate gives exit 3.
+
+### 8.5 Tests and negative controls actually run (final sweep, on the final code)
+
+| Suite (recorded output) | Expectations | Negative controls, each caught on its intended check |
+|---|---|---|
+| `acceptance_checks.py` (`output_acceptance.txt`), new | 48 | 6: pins not checked at use; append after publication; dec43ae timing; authorization not checked; render unbound; no stop handlers |
+| `transport_checks.py` (`output_transport_20261102.txt`) | 32 | 11, including NT8 (dec43ae timing), NT9 (no recheck after wait), NT10 (no gate before dispatch) and NT11 (SR-N1 reverted) |
+| `integration_checks.py` (`output_integration_20261102.txt`) | 37 | 5 |
+| `invariant_checks.py` (`output_invariants_20261102.txt`) | 21 | 2 |
+| `writers_checks.py` (`output_writers_20261102.txt`) | 54 | 8 |
+| `writers_review_checks.py` (`output_writers_review_20261102.txt`) | 9 | 3 |
+| `selfreview_checks.py` (`output_selfreview_20261102.txt`) | 7 | 5 |
+| `prereg_checks.py` (`output_prereg_checks_20261102.txt`) | 17 | 3 |
+| Reproductions: `reproduce_timing.py` (3), `reproduce_controls.py` (5), `reproduce_selfreview4.py` to `6.py` (1 each) | all reproduce | — |
+
+**Each suite ran once on the final code. Its recorded output is the evidence.**
+
+**Frozen suites and reproductions rerun byte-identical to their recorded outputs:**
+- `checks.py`, `checks_r2.py`, `checks_r3.py`;
+- `storage_checks.py`, `storage_checks_r2.py`;
+- `reproduce_r1.py`, `reproduce_r2.py`, `reproduce_storage_r1.py`, `reproduce_writers_r1.py`;
+- the new reproductions `reproduce_timing.py`, `reproduce_controls.py` and `reproduce_selfreview4.py` to `reproduce_selfreview6.py`.
+
+**Generated artifacts were inspected directly,** not only through checks:
+- the ledger;
+- the manifest, the report and the marker of a resumed run with oversleeping, storage delay and an overrun;
+- the raw files of the 200 MB run.
+
+### 8.6 Limitations
+
+**What these checks do not cover:**
+- **Synthetic only:** real response shapes, real SEC behaviour, TLS, DNS, real timing and real issuer data are not covered.
+- **The live path** has run only with test doubles.
+
+**Durability and pins:**
+- **Durability:** one local filesystem, and process deaths only. No power loss and no concurrent writer: run one process at a time.
+- **Pins** show unchanged bytes, not authorship. A change after the point-of-use check is not detected.
+
+**Timing behaviour:**
+- **Withdrawn attempts** are counted against the request limits (conservative).
+- **Elapsed time** excludes time before `session_start` and between sessions (proposal §5.5).
+- **Timeout:** Q-TO's provisional reading is implemented and labelled. Name resolution has no timeout.
+
+**Recovery:** unknown consumption has no recovery: the run stops and reports.
+
+**Not established:** passing synthetic checks establishes neither real-data coverage, nor methodological adequacy, nor permission to collect.
+
+### 8.7 The precise next authorization needed
+
+**Before a bounded real run:**
+1. **D7:** your SEC User-Agent contact.
+2. **Your Q-TO choice.**
+3. **Approval of E-1:** setting `LIVE_EXECUTION_AVAILABLE = True` in the code to be frozen.
+4. **The freeze:** after these, the candidate is rebuilt (version 3) and the execution freeze built and reviewed. It records the D7 contact and the run ID, and its sha256 is printed.
+5. **D10:** an authorization record naming that sha256 and run ID, for M1a → M2 → M1b under the approved D6 limits (`DECISION_PACKET.md` §5).

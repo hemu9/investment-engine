@@ -1,0 +1,18 @@
+Integrated acceptance checks (synthetic; fresh pipeline.py processes, AC8 in-process with test doubles;
+network blocked). No real issuer, CIK or fact. Not collection; not an execution freeze; authorizes nothing.
+
+Expectations checked: 48; not holding: 0
+Negative controls (each must fail on its intended check, without an unrelated exception):
+  NA1 pins, runtime and re-derivation not checked at the point of use: caught on its intended check (4 intended, 0 other; no exception)
+  NA2 a session may append after publication: caught on its intended check (2 intended, 1 other; no exception)
+  NA3 dec43ae timing (simulated schedule, at most 30 s per attempt): caught on its intended check (4 intended, 3 other; no exception)
+  NA4 authorization record not required to name this freeze and run: caught on its intended check (3 intended, 0 other; no exception)
+  NA5 render without binding the preregistration to the run: caught on its intended check (1 intended, 0 other; no exception)
+  NA6 no operator-stop handlers (SR-S1 reverted): caught on its intended check (2 intended, 0 other; no exception)
+
+Limits: mocked I/O and a fake clock; one local filesystem; process deaths only (no power loss, no
+concurrent writer); the live path is exercised with test doubles, never with a real opener, clock, server,
+TLS or DNS; synthetic data only. Passing these checks establishes neither real-data coverage nor
+methodological adequacy nor permission to collect.
+
+All expectations hold and every negative control is caught as intended.

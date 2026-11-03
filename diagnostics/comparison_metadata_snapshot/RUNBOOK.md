@@ -1,5 +1,143 @@
 # Metadata and Snapshot Slice: Operator Runbook
 
+**Revision of 2026-11-02 (current).** The runbook of 2026-11-01 (dec43ae) is kept verbatim at the end as the dated record; its commands no longer run as written.
+
+**Status: NO RUN IS AUTHORIZED.**
+- **Pending:** D7 (the SEC User-Agent contact), the Q-TO decision, the E-1 enabling approval, an execution freeze and D10. See `DECISION_PACKET.md`.
+- **Live execution is unavailable in code:** `transport.LIVE_EXECUTION_AVAILABLE = False`. With a valid freeze and authorization record, `run --live` exits 4 before anything is written.
+- **What this runbook does:** describes the offline commands available now, and the commands *proposed* for a later run.
+- **What it grants:** no authority. Engineering completion is not methodological adequacy, and neither is permission to execute.
+
+**Three documents, kept distinct:**
+- **Candidate** (`candidate_preregistration_v2.json`): reviewed inputs and pins. It is never executable.
+- **Execution freeze:** the candidate embedded unchanged, plus the run ID and the D7 contact. It authorizes nothing.
+- **Authorization record:** the owner's D10, naming the freeze's sha256 (`DECISION_PACKET.md` §5).
+
+**Every command imports `netblock`.** No command can open a network connection, except a live session after the enabled opener exists.
+
+## 1. Commands available now (offline)
+
+All commands run from the repository root.
+
+| Purpose | Command |
+|---|---|
+| Re-derive the candidate and the reuse inventory, and report any change | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify` |
+| Print the candidate's sha256 | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash` |
+| Check the candidate at the point of use: pins, loaded modules, runtime, configuration, re-derivation and reuse states. Writes nothing | `python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root <any temporary directory> --prereg diagnostics/comparison_metadata_snapshot/candidate_preregistration_v2.json` |
+| Integrated acceptance: 200 MB, timing, crashes, refusals, publication, live path with doubles, operator stops | `python3 -I diagnostics/comparison_metadata_snapshot/acceptance_checks.py` |
+| Earlier suites, revised for the new interface | `transport_checks.py`, `integration_checks.py`, `invariant_checks.py`, `selfreview_checks.py`, `writers_checks.py`, `writers_review_checks.py`, `prereg_checks.py` (same directory) |
+| Reproductions of this campaign's defects | `reproduce_timing.py`, `reproduce_controls.py`, `reproduce_selfreview4.py`, `reproduce_selfreview5.py`, `reproduce_selfreview6.py` |
+| Frozen suites and reproductions | `checks.py`, `checks_r2.py`, `checks_r3.py`, `storage_checks.py`, `storage_checks_r2.py`, `reproduce_r1.py`, `reproduce_r2.py`, `reproduce_storage_r1.py`, `reproduce_writers_r1.py`. `reproduce_selfreview.py` to `reproduce_selfreview3.py` run only at dec43ae, because they import that era's pipeline |
+
+**Today `prepare` on the candidate must print** `"refusals_at_this_point": []` and `"reuse_states": {"NO_SUCH_CONCEPT": 6, "REUSED_BODY": 78}`. Anything else means a pinned file, the runtime or an input has changed.
+
+## 2. A synthetic rehearsal, through the same entry points
+
+**Use a temporary root.** Synthetic documents are refused at the repository's run locations.
+
+```text
+python3 -I -c "import sys; sys.path.insert(0,'diagnostics/comparison_metadata_snapshot'); import netblock, synthetic_chain as S; print(S.build('/tmp/rehearsal'))"
+python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py run    --root /tmp/rehearsal --prereg /tmp/rehearsal/synthetic_freeze.json --authorization-record /tmp/rehearsal/synthetic_authorization.json --session S1 --synthetic /tmp/rehearsal/script.json
+python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root /tmp/rehearsal --prereg /tmp/rehearsal/synthetic_freeze.json
+```
+
+**The build produces a chain.** `synthetic_chain.build` writes a synthetic candidate, a freeze and a SYNTHETIC TEST authorization record. **None is an owner decision.**
+
+**Rehearsal options:**
+- `build(..., timing={"sleep_overshoot": 1.0, "store_delay": 0.5, "ledger_delay": {"attempt_start": 1.5}}, config={...})` adds timing doubles and synthetic limits.
+- `--stop-after N` stops a session cleanly after N requests.
+
+## 3. Proposed commands for a later authorized run (NOT executable now)
+
+**Prerequisites:** `DECISION_PACKET.md` §1, steps 1–5. The freeze is written to `diagnostics/comparison_metadata_snapshot/preregistration.json` by:
+
+```text
+python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id <RUN_ID> --user-agent-file <file holding the D7 string> --out diagnostics/comparison_metadata_snapshot/preregistration.json
+```
+
+The freeze command refuses unless the candidate re-derives byte-for-byte, and refuses the placeholder User-Agent. It is create-only, and it prints the freeze's sha256 for D10.
+
+**Then, from the repository root, which is the only approved live run location (D8):**
+
+```text
+python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify          # must print UNCHANGED
+python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root . --prereg diagnostics/comparison_metadata_snapshot/preregistration.json --authorization-record <D10 record>
+#   must print "refusals_at_this_point": [] and "reuse_states": {"NO_SUCH_CONCEPT": 6, "REUSED_BODY": 78}; otherwise stop and report
+python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py run --root . --prereg diagnostics/comparison_metadata_snapshot/preregistration.json --authorization-record <D10 record> --session S1 --live
+#   to stop cleanly: press Ctrl-C ONCE (or send SIGTERM). The attempt in flight completes and is recorded, then the
+#   session stops ("status": "STOPPED_CLEANLY", "operator_stop": "SIGINT"). A SECOND Ctrl-C aborts inside the attempt:
+#   its consumption becomes unknown and the run can never send again.
+#   resume with a NEW session ID; t0 continues from the ledger:
+python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py run --root . --prereg diagnostics/comparison_metadata_snapshot/preregistration.json --authorization-record <D10 record> --session S2 --live
+python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root . --prereg diagnostics/comparison_metadata_snapshot/preregistration.json
+#   rendering closes the run: no further session is accepted
+```
+
+**Every session and every render re-verifies at the point of use,** whatever an earlier `verify` or `prepare` said:
+- the freeze, and the authorization record naming it and the run;
+- every code pin and every loaded repository module;
+- the input pins and the runtime (CPython 3.14.5, darwin);
+- the approved D6 configuration and T, and the candidate's re-derivation from its recorded sources;
+- the User-Agent and the run location;
+- that no artifact has been published.
+
+**What gets written, and where (D8):**
+- **Raw files:** `data/comparison_metadata_snapshot/raw/<run_id>/` (git-ignored).
+- **Run artifacts:** `diagnostics/comparison_metadata_snapshot/`: `ledger.jsonl`, `manifest.json`, `facts.jsonl`, `report.md` and `artifacts.complete.json`. They are committed by a person after review; the tool commits nothing.
+
+**Stop points:**
+- any refusal;
+- `prepare` showing anything other than the expected states;
+- any `INCOMPLETE_RUN` with unknown consumption;
+- the end of M1b. Nothing beyond M1a → M2 → M1b is implemented or authorized.
+
+**Exit codes:** 0 done (including a clean stop), 2 usage, 3 refused, 4 live execution unavailable. A process killed inside an attempt exits non-zero, and its consumption stays unknown.
+
+**One process at a time.** No lock prevents two concurrent sessions on one run, and concurrent writers are not supported.
+
+## 4. Refusals and what to do
+
+**Every refusal writes nothing. Do not work around one:**
+- do not edit or delete ledger lines, raw files, partial files or artifacts;
+- do not choose a new session ID, run ID or authorization to bypass a refusal;
+- nothing resets recorded consumption.
+
+| Refusal (exit 3 unless noted) | Meaning | Operator action |
+|---|---|---|
+| `LIVE_EXECUTION_UNAVAILABLE…` (exit 4) | Every check passed, but live I/O is not enabled | Stop. Nothing to do until E-1 and D10 |
+| `LIVE_CLOCK_UNAVAILABLE…` (exit 4) | The platform has no monotonic clock that continues during sleep | Stop. Use the pinned platform |
+| `CANDIDATE_IS_NOT_AN_EXECUTION_FREEZE`, `NOT_AN_EXECUTION_FREEZE`, `FREEZE_INCONSISTENT: …` | The wrong document, or an edited freeze | Stop. Use the reviewed freeze named in D10 |
+| `AUTHORIZATION_RECORD_MISSING`, `…_MALFORMED`, `…_NAMES_ANOTHER_FREEZE`, `…_NAMES_ANOTHER_RUN`, `…_SYNTHETIC_FLAG_DIFFERS`, `AUTHORIZATION_ID_MISSING` | The D10 record does not match this freeze and run | Stop and report |
+| `CODE_PIN_MISMATCH <file>`, `CODE_PIN_MISSING_FILE <file>`, `UNPINNED_MODULE_LOADED <file>` | Source differs from the freeze | Stop and report. Never run modified code under an existing freeze |
+| `INPUT_PIN_MISMATCH <file>`, `INPUT_PIN_MISSING_FILE <file>`, `RUNTIME_MISMATCH …` | An input, or the interpreter or platform, differs from the freeze | Stop and report |
+| `CONFIGURATION_NOT_APPROVED_D6`, `T_DIFFERS`, `CANDIDATE_NOT_REDERIVED: <field>` | The frozen candidate no longer matches the approved configuration or its recorded sources | Stop and report |
+| `USER_AGENT_MISSING`, `USER_AGENT_PLACEHOLDER`, `USER_AGENT_MALFORMED` | The freeze's D7 string is unusable | Stop. Needs a new freeze |
+| `RUN_LOCATION_NOT_APPROVED…`, `REAL_RUN_LOCATION` | A live run outside the repository root, or a synthetic run inside the real locations | Use the approved root, or a temporary root for rehearsal |
+| `ARTIFACTS_PUBLISHED [...]` | Artifacts, a marker or partial artifacts exist: the run is closed or its publication was interrupted | Do not run again. Re-run `render` to complete an interrupted publication |
+| `PREREGISTRATION_IS_NOT_THIS_RUNS` (render) | The freeze is not the one the run was bound to | Use the run's freeze |
+| `SESSION_ID_REUSED <id>` | That session ID was already used in this run | Choose a new, unused ID |
+| `INCOMPATIBLE_RUN: <field>` | The authorization, configuration, cases, pins or inputs differ from the run's binding | Stop and report |
+| `LEDGER_DEFECT`, `SESSION_DEFECT`, `STORE_DEFECT`, `ORPHAN_STORE` | Malformed, altered or missing records or bodies | Stop and report. Preserve every byte |
+| `REUSE_INPUT_CHANGED <url>` | A reuse body's verification differs from what an earlier session recorded | Stop and report. No fresh substitution |
+| `TIMELINE_REGRESSION` | `--t0` is earlier than the ledger's last record | Omit `--t0` |
+| `TEST_OPTION_ONLY_IN_SYNTHETIC_MODE …` (exit 2) | `--storage-fault` or `--writer-fault` was used outside a synthetic run | Remove the option |
+
+## 5. After a crash
+
+**What stays unknown:** a process death inside an attempt (including a second Ctrl-C) leaves that attempt without an end and the session unclosed. Their bytes and elapsed time stay unknown.
+
+**What happens next:**
+- Every later session under the same authorization sends nothing. Its items are `STOPPED: ACCOUNTING_UNKNOWN`.
+- Completed work is still recovered and rendered. The report marks the run `INCOMPLETE_RUN`, each affected case `RUN INCOMPLETE FOR THIS CASE`, and new requests as not permitted.
+
+**Recovery:** no accounting disposition exists, and none is implemented. Stop and report.
+
+---
+
+## Runbook of 2026-11-01 (dec43ae): superseded, kept verbatim as the dated record
+
+# Metadata and Snapshot Slice: Operator Runbook
+
 **Status: NO RUN IS AUTHORIZED.**
 - **Pending:** D7 (the SEC User-Agent contact) and D10 (collection).
 - **Live execution is unavailable in code:** `transport.LIVE_EXECUTION_AVAILABLE = False`, and `build_live_opener` refuses.

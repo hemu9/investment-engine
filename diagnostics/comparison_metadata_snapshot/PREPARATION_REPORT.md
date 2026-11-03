@@ -607,3 +607,37 @@ Later storage work would build on `storage_r2.py`.
   - answers to, or explicit acceptance of, Q-CE, Q-FP, Q-RA, Q-RD, Q-TO and R-TO;
   - an execution freeze;
   - a reviewed change enabling live execution under D10.
+
+## Execution-controls campaign (appended 2026-11-02; synthetic, mocked I/O and hash-only)
+
+**Appended; nothing above is rewritten.** The consolidated account is `READINESS_REPORT.md` §8, and the owner decisions still needed are in `DECISION_PACKET.md`. This section records what it changes in the sections above.
+
+- **Timing:**
+  - Three timing defects were reproduced against dec43ae (`reproduce_timing.py`): a slow read, a late wake-up, and a final-request overrun.
+  - They were repaired by `clocked.ClockedRun`, an adapter over the unchanged `harness_r3.Run` that takes all time from the injected clock.
+  - "Scheduling that realizes the harness's pacing and backoff times" (the transport section) no longer describes the design. The run now waits on the actual clock, rechecks limits at the actual time, and the transport rechecks the time limit immediately before dispatch.
+  - R-TO is repaired.
+- **Execution controls:**
+  - Five gaps were reproduced against dec43ae (`reproduce_controls.py`): EC-1, EC-2, EC-4, EC-5 and EC-6.
+  - **What `pipeline.py` revision 2 takes:** an execution freeze, plus a D10 authorization record naming it.
+  - **What every session and render verify at the point of use:**
+    - all pins, and every loaded repository module;
+    - the runtime;
+    - the configuration and the candidate's re-derivation;
+    - the User-Agent and the run location;
+    - that no artifact has been published.
+- **Live wiring, tested only with doubles:**
+  - **LC-1:** the live clock now continues during sleep.
+  - **SR-N1:** the network block is now lifted only after the enabled opener exists.
+  - **SR-S1:** an operator's first Ctrl-C or SIGTERM now stops cleanly.
+  - `LIVE_EXECUTION_AVAILABLE` stays False.
+- **"Not yet built" (updated again):**
+  - The execution-freeze tooling, the authorization-record check, the real-run label, the live clock and sleeper, and the approved run location now exist.
+  - **Still missing:** the D7 contact, the E-1 flag change, a freeze, D10 and any accounting disposition.
+- **Scale:** the 200 MB aggregate threshold is now exercised at full scale, with generated data (`acceptance_checks.py` AC1). Q-AB is closed.
+- **Candidate:** `candidate_preregistration_v2.json` (sha256 `67a0b974…`) supersedes version 1, which is kept unchanged as the record of dec43ae.
+- **Writer observations 1–5:**
+  - Observations 1, 3 and 5 stand as disclosed conventions.
+  - Observation 2 is Q-CE.
+  - Observation 4 was exercised in the previous campaign.
+- **Storage conventions 1–6** are unchanged. The binding now also pins the freeze, the authorization record and the candidate, and it pins every loaded module.
