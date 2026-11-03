@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 import storage_checks as SC  # noqa: E402  (independent ledger reader; verifies earlier artifacts on import)
 import slice_fixtures_r2 as FX2  # noqa: E402
-import synthetic_campaign as CAMP  # noqa: E402
+import synthetic_chain as CAMP  # noqa: E402  (2026-11-02: the freeze chain)
 import writers_checks as WC  # noqa: E402  (strip_sessions)
 
 PIPE = os.path.join(HERE, "pipeline.py")
@@ -56,8 +56,19 @@ class Checker:
             self.failures.append(f"{name}: got {actual!r}, expected {expected!r}")
 
 
+def with_authorization(args):
+    """Revision of 2026-11-02: `run` needs the authorization record naming the freeze. A synthetic root holds one
+    beside its freeze (synthetic_chain.build); it is passed explicitly unless the call names its own."""
+    args = [str(a) for a in args]
+    if args and args[0] in ("run", "prepare") and "--prereg" in args and "--authorization-record" not in args:
+        auth = CAMP.auth_path(args[args.index("--prereg") + 1])
+        if os.path.isfile(auth):
+            args += ["--authorization-record", auth]
+    return args
+
+
 def pipe(*args, mutant=None):
-    cmd = [sys.executable, "-I"] + ([MUT, mutant] if mutant else [PIPE]) + [str(a) for a in args]
+    cmd = [sys.executable, "-I"] + ([MUT, mutant] if mutant else [PIPE]) + with_authorization(args)
     p = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
     try:
         return p.returncode, json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else None
@@ -267,15 +278,20 @@ def ic4_persistence_crash(ck):
     rc, _ = pipe("run", "--root", root, "--prereg", prereg, "--session", "S1", "--synthetic", script,
                  "--storage-fault", "store:partial:40")
     recs1, _, bytes1 = ledger(root)
+    other = os.path.join(root, "other_authorization.json")         # a second record, written before the snapshot
+    with open(prereg, "rb") as f:
+        fb = f.read()
+    with open(other, "wb") as f:
+        f.write(CAMP.P.dump(CAMP.authorization_record(fb, json.loads(fb)["run_id"], "AUTH-OTHER")))
     snap = SC.snapshot(root)
     ck.eq("IC4 session 1 killed during the 40th body write", (rc, [r["type"] for r in recs1].count("session_stop")), (77, 0))
     rc, res = pipe("run", "--root", root, "--prereg", prereg, "--session", "S1", "--t0", 1000, "--synthetic", script)
     ck.eq("IC4 reusing session ID S1 refused; no byte changed", (rc, res.get("refused"), SC.snapshot(root) == snap),
           (3, ["SESSION_ID_REUSED S1"], True))
     rc, res = pipe("run", "--root", root, "--prereg", prereg, "--session", "S2", "--t0", 1000, "--synthetic", script,
-                   "--authorization", "AUTH-OTHER")
+                   "--authorization-record", other)
     ck.eq("IC4 mismatched authorization refused; no byte changed", (rc, res.get("refused"), SC.snapshot(root) == snap),
-          (3, ["INCOMPATIBLE_RUN: authorization"], True))
+          (3, ["INCOMPATIBLE_RUN: authorization", "INCOMPATIBLE_RUN: input_pins"], True))
     rc, res = pipe("run", "--root", root, "--prereg", prereg, "--session", "S2", "--t0", 1000, "--synthetic", script)
     recs2, problems, bytes2 = ledger(root)
     ck.eq("IC4 a new session dispatches nothing; session-1 bytes an unchanged prefix",
@@ -297,7 +313,7 @@ def ic4_persistence_crash(ck):
 
 
 def ic5_output_crash(ck, pre_render, base_out):
-    prereg = os.path.join(pre_render, "synthetic_prereg.json")
+    prereg = os.path.join(pre_render, "synthetic_freeze.json")
     rc, _ = pipe("render", "--root", pre_render, "--prereg", prereg, "--writer-fault", "writer:after_artifact:1")
     ck.eq("IC5 render killed after one artifact: no marker, set incomplete",
           (rc, sorted(read_out(pre_render)), complete(pre_render)), (77, ["manifest.json"], "INCOMPLETE"))
@@ -345,23 +361,40 @@ def ic6_budgets(ck):
             shutil.rmtree(root, ignore_errors=True)
 
 
+def real_shaped_test_freeze(root):
+    import prereg as P
+    with open(P.CANDIDATE, "rb") as f:
+        fz = P.dump(P.make_freeze(f.read(), "RUN-TEST-NOT-AUTHORIZED", CAMP.UA))
+    path, auth = os.path.join(root, "test_real_shaped_freeze.json"), os.path.join(root, "test_authorization.json")
+    with open(path, "wb") as f:
+        f.write(fz)
+    rec = dict(CAMP.authorization_record(fz, "RUN-TEST-NOT-AUTHORIZED", "TEST-NOT-AN-OWNER-DECISION"), synthetic=False)
+    with open(auth, "wb") as f:
+        f.write(P.dump(rec))
+    return path, auth
+
+
 def ic7_guards(ck, mutant=None):
     root, prereg, script = fresh()
     try:
         before = sorted(os.listdir(root))
         rc, res = pipe("run", "--root", root, "--prereg", prereg, "--session", "S1", "--live")
-        ck.eq("IC7 live run refused before anything is written",
-              (rc, (res.get("refused") or [""])[0].startswith("LIVE_EXECUTION_UNAVAILABLE"), sorted(os.listdir(root))),
-              (4, True, before))
-        with open(prereg) as f:
-            p = json.load(f)
-        nonsyn = os.path.join(root, "nonsynthetic_prereg.json")
-        with open(nonsyn, "w") as f:
-            json.dump(dict(p, synthetic=False), f)
-        rc, res = pipe("run", "--root", root, "--prereg", nonsyn, "--session", "S1", "--synthetic", script, mutant=mutant)
+        ck.eq("IC7 a synthetic freeze cannot run live; nothing written",
+              (rc, res.get("refused"), sorted(os.listdir(root))), (3, ["SYNTHETIC_FREEZE_CANNOT_RUN_LIVE"], before))
+        # A real-shaped TEST freeze: the current v2 candidate with an invented, non-routable User-Agent, and a TEST
+        # authorization record naming it. Temporary; never committed; not an owner decision.
+        nonsyn, nonsyn_auth = real_shaped_test_freeze(root)
+        before = sorted(os.listdir(root))
+        rc, res = pipe("run", "--root", REPO, "--prereg", nonsyn, "--authorization-record", nonsyn_auth, "--session",
+                       "S1", "--live")
+        ck.eq("IC7 a consistent real-shaped freeze passes every check, then live I/O refuses (exit 4); nothing written",
+              (rc, (res.get("refused") or [""])[0].startswith("LIVE_EXECUTION_UNAVAILABLE"), sorted(os.listdir(root)),
+               os.path.exists(os.path.join(REPO, OUT, "ledger.jsonl"))), (4, True, before, False))
+        rc, res = pipe("run", "--root", root, "--prereg", nonsyn, "--authorization-record", nonsyn_auth, "--session",
+                       "S1", "--synthetic", script, mutant=mutant)
         ck.eq("IC7 synthetic mode refuses a non-synthetic preregistration",
               (rc, (res or {}).get("refused"), os.path.exists(os.path.join(root, OUT, "ledger.jsonl"))),
-              (3, ["SYNTHETIC_MODE_REQUIRES_A_SYNTHETIC_PREREGISTRATION"], False))
+              (3, ["SYNTHETIC_MODE_REQUIRES_A_SYNTHETIC_FREEZE"], False))
         real_before = [p_ for p_ in (os.path.join(REPO, OUT, "ledger.jsonl"), os.path.join(REPO, "data",
                                                                                            "comparison_metadata_snapshot"))
                        if os.path.exists(p_)]
@@ -372,7 +405,8 @@ def ic7_guards(ck, mutant=None):
                [p_ for p_ in (os.path.join(REPO, OUT, "ledger.jsonl"), os.path.join(REPO, "data",
                                                                                     "comparison_metadata_snapshot"))
                 if os.path.exists(p_)]),
-              (3, ["REAL_RUN_LOCATION"], 3, ["REAL_RUN_LOCATION"], real_before))
+              (3, ["INPUT_PIN_MISSING_FILE reuse/manifest.json", "REAL_RUN_LOCATION"], 3,
+               ["INPUT_PIN_MISSING_FILE reuse/manifest.json", "REAL_RUN_LOCATION"], real_before))
         ck.eq("IC7 network entry points blocked in this process", [b for _, b in netblock.proof()], [True] * 4)
     finally:
         shutil.rmtree(root, ignore_errors=True)
@@ -430,8 +464,9 @@ def main():
     out += [f"  NOT HOLDING {x}" for x in ck.failures]
     out += ["Negative controls (each must fail on its intended check, without an unrelated exception):"] + lines
     good = ok and not ck.failures
-    out += ["", "Limits: mocked I/O and a fake clock; one local filesystem; the aggregate-byte threshold is exercised at",
-            "reduced scale (2.5 MB, labelled; Q-AB); no real transport, TLS, server behaviour or real data.", "",
+    out += ["", "Limits: mocked I/O and a fake clock; one local filesystem; the aggregate-byte threshold is exercised here",
+            "at reduced scale (2.5 MB, labelled) and at full scale in acceptance_checks.py; no real transport, TLS,",
+            "server behaviour or real data.", "",
             "All expectations hold and every negative control is caught as intended." if good else "CHECKS DO NOT HOLD."]
     sys.stdout.write("\n".join(out) + "\n")
     return 0 if good else 1

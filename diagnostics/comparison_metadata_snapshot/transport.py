@@ -1,19 +1,25 @@
 """SEC transport for the metadata/snapshot slice (research only; standard library; LIVE EXECUTION UNAVAILABLE).
 
-The transport performs one HTTP GET per harness attempt, through an injected opener, clock and sleeper. Every
-study rule stays in harness_r3 unchanged: which items are requested, retries, backoff, pacing intervals, limits,
-caps and what each outcome means. The transport only:
-  - realizes the harness's scheduled dispatch time (its simulated `now`) on the injected clock before dispatch;
+Revision 2 (2026-11-02). Revision 1 (dec43ae, sha256 95ebe5b9…) realized the harness's simulated schedule by sleeping
+until it and measured latency from it; when actual time ran ahead, it dispatched late while the ledger recorded the
+simulated time (reproduce_timing.py). Scheduling, waiting and limit checks now live in clocked.ClockedRun, on the
+actual clock. This module only performs one GET per attempt and reports what it observed.
+
+The transport:
   - refuses any URL outside the approved endpoints (proposal §1, §3.1), without dispatching;
+  - calls the run's gate immediately before dispatch, after every preparation step (the attempt_start record is
+    already written); if the gate names a limit, nothing is sent and WITHDRAWN_BEFORE_DISPATCH is returned;
   - sends the configured User-Agent (D7). It never invents one, and rejects the placeholder;
   - never follows a redirect: a 3xx is returned as its status, which the harness treats as a final UNAVAILABLE
     (proposal §5.2, "any other HTTP status is final"). Following one is a policy question (Q-RD), not decided here;
-  - bounds an attempt at the approved 30 s timeout, checked before each read of the body (Q-TO);
+  - applies the PROVISIONAL timeout reading (Q-TO, unresolved): 30 s passed to urllib (each blocking socket operation)
+    and a 30 s total per attempt checked before each read of the body, so a single blocking read can run past it
+    and is cut afterwards. Whatever this policy decides, the run accounts the time actually consumed;
   - returns an interrupted or timed-out body's received bytes so that they are counted, and preserves them as a
     create-only file under the run's partial/ directory, never as evidence;
-  - records each response's status, selected headers (Retry-After, Location, Content-Length, Content-Type, Date),
-    bytes read and true elapsed time as a `transport_observation` ledger record before the harness records the
-    attempt's end. Retry-After is recorded but not obeyed: the approved backoff is 2 s then 4 s (Q-RA).
+  - reports each response's status, selected headers (Retry-After, Location, Content-Length, Content-Type, Date),
+    bytes read, its observed dispatch and end clock values and true elapsed time. Retry-After is recorded but not
+    obeyed: the approved backoff is 2 s then 4 s (Q-RA, unresolved).
 
 Live execution is unavailable: `build_live_opener` refuses until D7 (a User-Agent contact) and D10 (collection
 authorization) are decided and this module is changed to enable it under that authorization. Importing this module
@@ -30,8 +36,11 @@ LIVE_EXECUTION_AVAILABLE = False
 LIVE_BLOCKERS = ("D7: no SEC User-Agent contact has been decided", "D10: collection is not authorized")
 PLACEHOLDER_USER_AGENTS = frozenset({"investment-engine-research contact@example.com"})
 TIMEOUT_S = 30.0                      # D6, per attempt
+TIMEOUT_POLICY = ("PROVISIONAL (Q-TO unresolved): 30 s per blocking socket operation, and 30 s total per attempt "
+                  "checked before each body read; a read in progress is not interrupted")
 CHUNK = 65536
 RECORDED_HEADERS = ("Retry-After", "Location", "Content-Length", "Content-Type", "Date")
+WITHDRAWN = "WITHDRAWN_BEFORE_DISPATCH"
 APPROVED = (
     re.compile(r"https://data\.sec\.gov/submissions/CIK[0-9]{10}\.json"),
     re.compile(r"https://data\.sec\.gov/submissions/[A-Za-z0-9._-]+\.json"),
@@ -70,45 +79,32 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+def live_handlers():
+    """What the live opener must be built from once enabled: no redirect, and no proxy taken from the environment."""
+    return [urllib.request.ProxyHandler({}), NoRedirect()]
+
+
 def build_live_opener(authorization=None):
-    """Unavailable until D7 and D10. When enabled it must be built with NoRedirect and an empty ProxyHandler (no
-    environment proxies), and must verify the owner's recorded authorization first."""
+    """Unavailable until D7 and D10. When enabled under D10 it is to return
+    urllib.request.build_opener(*live_handlers()) after the pipeline has verified the execution freeze, the
+    authorization record naming it, every pin and the D7 User-Agent (pipeline.verify_for_run)."""
     if not LIVE_EXECUTION_AVAILABLE:
         raise LiveExecutionUnavailable("LIVE_EXECUTION_UNAVAILABLE: " + "; ".join(LIVE_BLOCKERS))
-    raise LiveExecutionUnavailable("LIVE_EXECUTION_UNAVAILABLE: no authorization verifier is implemented")
+    raise LiveExecutionUnavailable("LIVE_EXECUTION_UNAVAILABLE: enabling requires a reviewed change under D10")
 
 
 class SecTransport:
-    """harness_r3.Transport-compatible: get(url) -> (response, latency)."""
+    """get(url, attempt, gate) -> (response, observation). The caller logs the observation and owns all timing."""
 
-    def __init__(self, *, opener, user_agent, clock, sleeper, timeout=TIMEOUT_S, chunk=CHUNK):
+    def __init__(self, *, opener, user_agent, clock, partial_dir=None, timeout=TIMEOUT_S, chunk=CHUNK):
         self.opener, self.user_agent = opener, validate_user_agent(user_agent)
-        self.clock, self.sleeper, self.timeout, self.chunk = clock, sleeper, timeout, chunk
-        self.run = self.partial_dir = None
+        self.clock, self.partial_dir, self.timeout, self.chunk = clock, partial_dir, timeout, chunk
         self.dispatches = []
 
-    def bind(self, run, partial_dir=None):
-        self.run, self.partial_dir = run, partial_dir
-        self.epoch, self.now0 = self.clock(), run.now
-
-    def _scheduled(self):
-        target = self.epoch + (self.run.now - self.now0)
-        while True:
-            d = target - self.clock()
-            if d <= 0:
-                return target
-            self.sleeper(d)
-
-    def _observe(self, url, **kw):
-        if self.run is not None:
-            self.run.log("transport_observation", url=url, **kw)
-
-    def _keep_partial(self, url, data):
+    def _keep_partial(self, url, attempt, data):
         if not data or self.partial_dir is None:
             return None
         os.makedirs(self.partial_dir, exist_ok=True)
-        attempt = max([e.get("attempt", 0) for e in self.run.ledger if e.get("type") == "attempt_start"
-                       and e.get("url") == url] or [0])
         # Named by URL and attempt number, so equivalent runs name it identically (no ledger position).
         base, n = f"{url.rsplit('/', 1)[-1]}.attempt{attempt}.interrupted", 1
         while os.path.exists(os.path.join(self.partial_dir, f"{base}.{n}")):
@@ -142,13 +138,19 @@ class SecTransport:
                 return b"".join(chunks), None
             chunks.append(b)
 
-    def get(self, url):
-        target = self._scheduled()
+    @staticmethod
+    def _not_sent(outcome, reason=None):
+        return {"dispatched": False, "status": None, "outcome": outcome, "reason": reason, "bytes": 0,
+                "elapsed_s": 0.0, "headers": {}, "dispatch_clock": None, "end_clock": None}
+
+    def get(self, url, attempt=1, gate=None):
         if not approved_url(url):
-            self._observe(url, status=None, outcome="SOURCE_RESTRICTED", bytes=0, elapsed_s=0.0, headers={})
-            return ("SOURCE_RESTRICTED", b""), 0.0
+            return ("SOURCE_RESTRICTED", b""), self._not_sent("SOURCE_RESTRICTED")
         req = urllib.request.Request(url, headers={"User-Agent": self.user_agent, "Accept-Encoding": "identity"},
                                      method="GET")
+        why = gate() if gate is not None else None          # immediately before dispatch, after all preparation
+        if why:
+            return (WITHDRAWN, why), self._not_sent(WITHDRAWN, why)
         start = self.clock()
         self.dispatches.append((url, start))
         status, headers, fp, outcome = None, {}, None, None
@@ -177,12 +179,11 @@ class SecTransport:
                 cut = "connection"
         if cut:
             outcome = cut
-        partial = self._keep_partial(url, body) if outcome in ("timeout", "connection") else None
+        partial = self._keep_partial(url, attempt, body) if outcome in ("timeout", "connection") else None
         end = self.clock()
-        self._observe(url, status=status, outcome=outcome or ("ok" if status == 200 else "status"), bytes=len(body),
-                      elapsed_s=round(end - start, 6), headers=headers, partial=partial,
-                      exceeded_timeout=(end - start) > self.timeout)
-        latency = end - target
+        obs = {"dispatched": True, "status": status, "outcome": outcome or ("ok" if status == 200 else "status"),
+               "bytes": len(body), "elapsed_s": round(end - start, 6), "headers": headers, "partial": partial,
+               "exceeded_timeout": (end - start) > self.timeout, "dispatch_clock": start, "end_clock": end}
         if outcome in ("timeout", "connection"):
-            return (outcome, body), latency
-        return (("ok", body) if status == 200 else (status, body)), latency
+            return (outcome, body), obs
+        return (("ok", body) if status == 200 else (status, body)), obs

@@ -15,7 +15,7 @@ import tempfile  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 import storage_checks as SC  # noqa: E402
-import synthetic_campaign as CAMP  # noqa: E402
+import synthetic_chain as CAMP  # noqa: E402  (2026-11-02: the freeze chain)
 
 PIPE = os.path.join(HERE, "pipeline.py")
 OUT = os.path.join("diagnostics", "comparison_metadata_snapshot")
@@ -33,6 +33,11 @@ class Checker:
 
 
 def pipe(*args):
+    args = [str(a) for a in args]                  # 2026-11-02: pass the synthetic authorization record to run
+    if args and args[0] in ("run", "prepare") and "--authorization-record" not in args:
+        auth = CAMP.auth_path(args[args.index("--prereg") + 1])
+        if os.path.isfile(auth):
+            args += ["--authorization-record", auth]
     if MUTANT:
         code = ("import sys, os; sys.path.insert(0, %r); import netblock, pipeline as PL, writers as W\n" % HERE
                 + MUTANT + "\nsys.exit(PL.main(sys.argv[1:]))")
@@ -59,7 +64,8 @@ def suite(ck):
         prereg, script = CAMP.build(root)
         pipe("run", "--root", root, "--prereg", prereg, "--session", "S1", "--synthetic", script, "--stop-after", 10)
         pr = json.load(open(prereg))
-        e = next(e for c in pr["census"]["cases"] if c["case"] == "SYN02" for e in c["reuse"]["submissions"])
+        e = next(e for c in pr["candidate"]["census"]["cases"] if c["case"] == "SYN02"     # 2026-11-02: freeze
+                 for e in c["reuse"]["submissions"])
         with open(os.path.join(root, e["local_path"]), "ab") as f:
             f.write(b" ")
         snap = SC.snapshot(root)
@@ -86,7 +92,8 @@ def suite(ck):
         mk = json.load(open(os.path.join(d, "artifacts.complete.json")))
         own = hashlib.sha256(open(os.path.join(HERE, "writers.py"), "rb").read()).hexdigest()
         ck.eq("SR3 renderer identity recorded in manifest and marker",
-              ((man.get("rendered_by") or {}).get("writers"), (mk.get("rendered_by") or {}).get("writers")), (own, own))
+              ((man.get("rendered_by") or {}).get("diagnostics/comparison_metadata_snapshot/writers.py"), (mk.get("rendered_by") or {}).get("diagnostics/comparison_metadata_snapshot/writers.py")),
+              (own, own))
         # SR-5 an interrupted run's case whose step-2 work never ran is flagged beside its selection.
         root5 = tempfile.mkdtemp(prefix="tmp_srchecks_", dir=HERE)
         roots.append(root5)
@@ -125,7 +132,7 @@ CONTROLS = [
     ("NSR3 renderer identity dropped", "W.rendered_by = lambda: {}", ["SR3"]),
     ("NSR5 unfinished-case warning dropped", "W.unfinished_work = lambda c: []", ["SR5"]),
     ("NSR4 marker without run completeness", "orig = W.render\n"
-     "def render(root, ri=None):\n    r = orig(root, ri)\n    import json as J\n"
+     "def render(root, ri=None, **kw):\n    r = orig(root, ri, **kw)\n    import json as J\n"
      "    if r.get('marker'):\n        m = J.loads(r['marker']); m.pop('run_completeness', None); m.pop('permits_requests', None)\n"
      "        r['marker'] = (J.dumps(m, sort_keys=True, separators=(',', ':')) + '\\n').encode()\n    return r\n"
      "W.render = render", ["SR4"]),

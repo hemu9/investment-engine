@@ -4,7 +4,14 @@ As stated in WRITERS_PREPARATION_NOTE.md. Renders a frozen run (durable ledger a
 storage_r2, plus any reuse input) into manifest.json, facts.jsonl and report.md, then a completion marker.
 Rendering never dispatches a request, never starts a collection session, never writes the source ledger or raw files
 and never resolves an unknown: results are re-derived by RenderRun, a harness_r3.Run whose decision rules are
-unchanged and which overrides only acquisition and unrecorded planning. Used only with temporary test roots.
+unchanged and which overrides only acquisition and unrecorded planning.
+
+Revision of 2026-11-02 (execution controls): rendering verifies every code pin recorded in the run binding, and every
+module of this repository actually loaded, at the point of use (pins.check_code); refuses a preregistration other
+than the run's; records the actual renderer as every loaded repository module; binds the completion marker to the
+run, its freeze, authorization record and reuse manifest; labels a synthetic run and a real run from the binding;
+discloses attempts withdrawn before dispatch; and artifact_set_status reports a set whose ledger has changed since
+it was rendered as stale. Timing is the run timeline of clocked.ClockedRun (actual time within each session).
 """
 import copy
 import datetime as dt
@@ -16,13 +23,17 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import harness_r3 as H3  # noqa: E402
+import pins as PN  # noqa: E402
 import storage_r2 as ST2  # noqa: E402
 from investment_engine.point_in_time.period_identity import JsonNonNumericConstant, JsonNumberToken  # noqa: E402
 
 FORMAT = "slice-artifacts-r1"
 ARTIFACTS = ("manifest.json", "facts.jsonl", "report.md")
 MARKER = "artifacts.complete.json"
-TIMING_NOTE = "simulated retrieval clock; retrieval time only, not public availability"
+TIMING_NOTE = ("run timeline in seconds: within a session, actual time from the injected clock (fake in synthetic runs); "
+               "each session continues from the last recorded time, so time between sessions is not on it. Retrieval "
+               "time only, never public availability")
+WITHDRAWN = "WITHDRAWN_BEFORE_DISPATCH"
 FAULT = None                # e.g. "writer:partial:1", "writer:after_artifact:2"; set only by the test driver
 _COUNTS = {}
 
@@ -70,7 +81,7 @@ def out_dir(root):
 
 # ------------------------------------------------------------------------------------------------------------
 # Frozen inputs (read only). Any defect refuses rendering; a gap is exposed, never manufactured.
-def load_frozen(root, reuse_input=None):
+def load_frozen(root, reuse_input=None, expected_freeze_sha256=None):
     path = os.path.join(out_dir(root), "ledger.jsonl")
     if not os.path.isfile(path):
         return {"refused": ["NO_LEDGER"]}
@@ -85,10 +96,12 @@ def load_frozen(root, reuse_input=None):
     sdef = ST2.session_defects(records, b)
     if sdef:
         return {"refused": ["SESSION_DEFECT"] + sdef}
-    current = dict({"harness_r3.py": sha_file("harness_r3.py")}, **H3.verify_pins())
-    mism = [k for k, v in current.items() if b.get("code_pins", {}).get(k) != v]
+    if expected_freeze_sha256 is not None and \
+            b.get("input_pins", {}).get("execution_freeze_sha256") != expected_freeze_sha256:
+        return {"refused": ["PREREGISTRATION_IS_NOT_THIS_RUNS"]}
+    mism, pin_check = code_pin_check(b.get("code_pins"))
     if mism:
-        return {"refused": [f"BINDING_CODE_MISMATCH {k}" for k in mism]}
+        return {"refused": [f"BINDING_CODE_MISMATCH {m}" for m in mism]}
     raw_dir = ST2.layout(root, b["run_id"])["raw"]
     bdef, files = ST2.verify_bodies(records, raw_dir)
     if bdef:
@@ -108,9 +121,26 @@ def load_frozen(root, reuse_input=None):
                                                       .get("reason")) != (r["state"], r["reason"])})
         if changed:
             return {"refused": [f"REUSE_INPUT_MISMATCH: {u}" for u in changed]}
-    return {"refused": [], "records": records, "binding": b, "files": files, "raw_dir": raw_dir,
+    return {"refused": [], "records": records, "binding": b, "files": files, "raw_dir": raw_dir, "pin_check": pin_check,
             "orphans": ST2.find_orphans(raw_dir, set(files)), "reuse": reuse, "reuse_entries": entries,
             "ledger_sha256": sha(ledger_bytes), "ledger_lines": len(records)}
+
+
+def code_pin_check(pins_):
+    """-> (problems, description). A binding written by pipeline.py pins REPO-relative paths: every pinned file and
+    every loaded repository module is checked (pins.check_code). The frozen storage drivers of the earlier campaigns
+    write the dec43ae format (short names for files in this directory): only those pinned files are checked, and the
+    manifest says so. pipeline.py render verifies the freeze's full pins as well, and refuses a legacy binding (it
+    names no freeze)."""
+    pins_ = pins_ or {}
+    if any("/" not in k for k in pins_):
+        mism = []
+        for k, v in sorted(pins_.items()):
+            p = os.path.join(HERE, k) if "/" not in k else os.path.join(PN.REPO, k)
+            if not os.path.isfile(p) or PN.sha_file(p) != v:
+                mism.append(k)
+        return mism, "LEGACY_BINDING_FORMAT: pinned files only; loaded modules not checked"
+    return PN.check_code(pins_), "PINNED_FILES_AND_LOADED_MODULES"
 
 
 def unfinished_state(ledger, url, max_attempts):
@@ -291,11 +321,17 @@ def case_items(frozen, run, case):
 
 
 def rendered_by():
-    """SR-3: the code that actually rendered: this module's own bytes, and the harness and helpers it ran."""
-    with open(os.path.abspath(__file__), "rb") as f:
-        own = sha(f.read())
-    return dict({"writers": own, "harness_r3.py": sha_file("harness_r3.py"), "storage_r2.py": sha_file("storage_r2.py")},
-                **H3.verify_pins())
+    """SR-3: the code that actually rendered: every module of this repository loaded in the rendering process."""
+    return PN.loaded_repo_modules()
+
+
+def run_label(b):
+    return "SYNTHETIC_PREPARATION_RENDER" if b.get("synthetic", True) else "RESEARCH_RUN_RENDER"
+
+
+def withdrawn_attempts(recs):
+    return [(e["url"], e["attempt"], e["session"]) for e in recs
+            if e["type"] == "attempt_end" and e.get("outcome") == WITHDRAWN]
 
 
 def build_manifest(frozen, run):
@@ -312,8 +348,8 @@ def build_manifest(frozen, run):
                           "PLAN_NOT_RECORDED" in n for n in m["plan_notes"]) else "RECORDED_OUTCOMES_ONLY",
                       "plan": {"step1": m["step1"], "step1_cap": m["step1_cap"], "step2": m["step2"],
                                "step2_cap": m["step2_cap"], "notes": m["plan_notes"]}})
-    return {"artifact": "manifest", "format": FORMAT, "status": "SYNTHETIC_PREPARATION_RENDER",
-            "timing_note": TIMING_NOTE, "rendered_by": rendered_by(),
+    return {"artifact": "manifest", "format": FORMAT, "status": run_label(b),
+            "timing_note": TIMING_NOTE, "rendered_by": rendered_by(), "code_pin_check": frozen["pin_check"],
             "run": {k: v for k, v in b.items() if k != "type"},
             "ledger": {"sha256": frozen["ledger_sha256"], "lines": frozen["ledger_lines"]},
             "sessions": [{"session": e["session"], "authorization": e["authorization"], "start_t": e["t"],
@@ -322,6 +358,7 @@ def build_manifest(frozen, run):
             "accounting": {"known": {"aggregate_requests": acct["aggregate_requests"],
                                      "aggregate_bytes": acct["aggregate_bytes"],
                                      "closed_elapsed": round(acct["closed_elapsed"], 6)},
+                           "withdrawn_before_dispatch": withdrawn_attempts(recs),
                            "unknown_bytes": acct["unknown_bytes"], "unknown_elapsed": acct["unknown_elapsed"],
                            "permits_requests": not acct["unknown_bytes"] and not acct["unknown_elapsed"]},
             "run_completeness": run_completeness(frozen, run, acct),
@@ -369,8 +406,10 @@ def facts_rows(frozen, run):
 # ------------------------------------------------------------------------------------------------------------
 def render_accounting_lines(man):
     a = man["accounting"]
-    return [f"- Known consumption: {a['known']['aggregate_requests']} requests, {a['known']['aggregate_bytes']} bytes,"
-            f" {a['known']['closed_elapsed']} s in closed sessions",
+    w = a.get("withdrawn_before_dispatch") or []
+    return [f"- Known consumption: {a['known']['aggregate_requests']} attempt records counted against request limits"
+            f" ({len(w)} of them withdrawn before dispatch: nothing sent), {a['known']['aggregate_bytes']} bytes,"
+            f" {a['known']['closed_elapsed']} s of actual elapsed time in closed sessions",
             f"- UNKNOWN attempt bytes: {len(a['unknown_bytes'])} {a['unknown_bytes']}",
             f"- UNKNOWN session elapsed time: {len(a['unknown_elapsed'])} {a['unknown_elapsed']}",
             f"- New requests permitted under this authorization: {'yes' if a['permits_requests'] else 'NO'}"
@@ -460,10 +499,18 @@ def case_section(man_case, res, m):
 
 def build_report(frozen, run, man):
     rc = man["run_completeness"]
-    out = ["# Metadata and snapshot slice: rendered report (SYNTHETIC PREPARATION)", "",
-           "Research-only rendering of a synthetic run. Not collection, not a preregistration, no real issuer data. "
-           "Retrieval times are simulated retrieval clock values, not public availability. No issuer-level judgment "
-           "is stated.", "",
+    if man["status"] == "SYNTHETIC_PREPARATION_RENDER":
+        head = ["# Metadata and snapshot slice: rendered report (SYNTHETIC PREPARATION)", "",
+                "Research-only rendering of a synthetic run. Not collection, not a preregistration, no real issuer "
+                "data. Retrieval times are on the run timeline of a fake clock, not public availability. No "
+                "issuer-level judgment is stated.", ""]
+    else:
+        head = ["# Metadata and snapshot slice: rendered report (RESEARCH RUN)", "",
+                f"Research-only rendering of run {man['run']['run_id']} under authorization "
+                f"{man['run']['authorization']}. Not a preregistration and not an eligibility, classification, "
+                "comparison or PASS/FAIL result. Retrieval times are on the run timeline, not public availability. "
+                "No issuer-level judgment is stated.", ""]
+    out = head + [
            "## Run record", "",
            f"- Run {man['run']['run_id']}, authorization {man['run']['authorization']}",
            f"- Source ledger sha256 {man['ledger']['sha256']} ({man['ledger']['lines']} lines)",
@@ -475,8 +522,12 @@ def build_report(frozen, run, man):
     over = [(i.get("name") or i.get("concept") or i["url"], o["elapsed_s"]) for c in man["cases"] for i in c["items"]
             for o in i.get("transport_observations", []) if o.get("exceeded_timeout")]
     if over:
-        out.append(f"- Attempts that overran the 30 s timeout (true elapsed recorded; the harness counts at most 30 s "
-                   f"per attempt): {over}")
+        out.append(f"- Attempts that ran past the 30 s timeout under its provisional reading (Q-TO); their actual "
+                   f"elapsed time is accounted in full: {over}")
+    wd = man["accounting"].get("withdrawn_before_dispatch") or []
+    if wd:
+        out.append(f"- Attempts withdrawn immediately before dispatch because a limit was reached after the attempt "
+                   f"was recorded (nothing sent; counted against request limits): {wd}")
     out += [f"- Orphan {o['kind']} {o['name']} sha256 {o['sha256']} ({o['bytes']} bytes): preserved, not evidence"
             for o in man["orphans"]] or ["- Orphan bodies: none"]
     out += ["", "## Cases (binding order)", ""]
@@ -485,9 +536,9 @@ def build_report(frozen, run, man):
     return "\n".join(out).rstrip("\n") + "\n"
 
 
-def render(root, reuse_input=None):
+def render(root, reuse_input=None, expected_freeze_sha256=None):
     """-> {"refused": [...]} or {"refused": [], "artifacts": {name: bytes}, "marker": bytes}. Writes nothing."""
-    frozen = load_frozen(root, reuse_input)
+    frozen = load_frozen(root, reuse_input, expected_freeze_sha256)
     if frozen["refused"]:
         return {"refused": frozen["refused"]}
     run = RenderRun(frozen).run()
@@ -497,6 +548,8 @@ def render(root, reuse_input=None):
             "report.md": build_report(frozen, run, man).encode()}
     marker = (canonical({"format": FORMAT, "artifacts": {k: sha(v) for k, v in arts.items()},
                          "source_ledger_sha256": frozen["ledger_sha256"], "rendered_by": man["rendered_by"],
+                         "run_id": man["run"]["run_id"], "authorization": man["run"]["authorization"],
+                         "input_pins": man["run"].get("input_pins"), "status": man["status"],
                          "run_completeness": man["run_completeness"],        # SR-4: the set may be complete while
                          "permits_requests": man["accounting"]["permits_requests"]}) + "\n").encode()  # the run is not
     return {"refused": [], "artifacts": arts, "marker": marker}
@@ -591,6 +644,12 @@ def artifact_set_status(root):
         return "INCOMPLETE: NO_MARKER"
     with open(p, "rb") as f:
         mk = json.loads(f.read())
+    lp = os.path.join(d, "ledger.jsonl")
+    if not os.path.isfile(lp):
+        return "INCOMPLETE: NO_LEDGER"
+    with open(lp, "rb") as f:
+        if sha(f.read()) != mk.get("source_ledger_sha256"):
+            return "STALE: LEDGER_CHANGED_SINCE_RENDER"
     for name, h in mk["artifacts"].items():
         q = os.path.join(d, name)
         if not os.path.isfile(q):

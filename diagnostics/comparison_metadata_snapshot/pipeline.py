@@ -1,16 +1,32 @@
 """Operator entry point for the metadata/snapshot slice: prepare, run one session, render, verify (research only).
 
-  python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root R --prereg P
-  python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py run --root R --prereg P --session S --t0 X
-          [--stop-after N] (--live | --synthetic SCRIPT.json) [--storage-fault F] [--authorization A]
-  python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root R --prereg P [--writer-fault F]
-  python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py verify-prereg
+Revision 2 (2026-11-02). One path for synthetic rehearsal and for a later authorized run; only the I/O differs.
 
-LIVE EXECUTION IS UNAVAILABLE (D7, D10): `run --live` refuses before anything is written. `run --synthetic`
-accepts only a preregistration marked `"synthetic": true` and a scripted response file, drives the real transport
-over mocked I/O with a fake clock, and refuses the repository's real run locations. Every command imports
-netblock first, so no command can open a network connection. Starting a new run or session never bypasses a
-storage refusal or resets recorded consumption. Exit codes: 0 done, 2 usage, 3 refused, 4 live unavailable.
+  pipeline.py prepare --root R --prereg P [--authorization-record A]      checks only; writes nothing
+  pipeline.py run     --root R --prereg FREEZE --authorization-record A --session S [--t0 X] [--stop-after N]
+                      (--live | --synthetic SCRIPT.json [--storage-fault F])
+  pipeline.py render  --root R --prereg FREEZE [--writer-fault F]
+  pipeline.py verify-prereg
+
+Three documents are kept distinct (none is created by this module):
+  candidate      prereg.py's candidate preregistration: reviewed configuration, census, reuse entries and pins.
+                 It authorizes nothing and is never executable;
+  execution freeze  the reviewed candidate embedded byte-for-byte with the run ID and the D7 User-Agent
+                 (prereg.py freeze). It authorizes nothing either;
+  authorization record  the owner's D10 decision, naming the freeze by sha256 and the run ID.
+
+Before anything is written or dispatched, every session (first or resumed) and every render verifies at the point
+of use: the freeze and its embedded candidate; the authorization record names this freeze and run; every code pin,
+every module of this repository actually loaded, every input pin and the runtime; the approved configuration and T;
+for a real freeze, that the candidate still re-derives from the recorded sources; the User-Agent; the run location;
+and that no artifact has been published for the run. A standalone `prereg.py verify` run earlier therefore cannot
+mask a later change. These are consistency checks: hashes show bytes are unchanged, not who wrote a document.
+
+LIVE EXECUTION IS UNAVAILABLE (D7, D10): with a valid freeze and authorization record, `run --live` still exits 4,
+because transport.build_live_opener refuses. `run --synthetic` accepts only a synthetic freeze and authorization
+record and a scripted response file, drives the real transport over mocked I/O with a fake clock, and refuses the
+repository's real run locations. Every command imports netblock first, so no command can open a network connection.
+Exit codes: 0 done, 2 usage, 3 refused, 4 live unavailable.
 """
 import argparse
 import base64
@@ -18,6 +34,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -26,14 +43,33 @@ import slice_fixtures_r2  # noqa: E402,F401  (so `fixtures` resolves to this dir
 import harness_r3 as H3  # noqa: E402
 import storage_r2 as ST2  # noqa: E402
 import transport as TR  # noqa: E402
+import clocked as CL  # noqa: E402
+import pins as PN  # noqa: E402
+import prereg as P  # noqa: E402
 import writers as W  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+APPROVED_CONFIGURATION = {k: (list(v) if isinstance(v, tuple) else v) for k, v in H3.D6_CONFIG.items()}
+
+
+def live_io(authorization):
+    """The live opener, clock and sleeper. build_live_opener refuses until enabled by a reviewed change under D10."""
+    return TR.build_live_opener(authorization), time.monotonic, time.sleep
+
+
+# Everything a live run takes from its environment. live_checks.py replaces this mapping, in its own process only,
+# with test doubles (scripted opener, fake clock and sleeper, a test candidate deriver, a temporary approved root),
+# so that every other step of the live path runs unchanged with external network execution still blocked.
+LIVE_ENVIRONMENT = {"io": live_io, "derive_candidate": lambda: P.build()[0], "approved_root": REPO}
 
 
 def out(obj, code):
     print(json.dumps(obj, sort_keys=True, default=str))
     return code
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
 
 
 def real_location(root):
@@ -45,45 +81,135 @@ def real_location(root):
                                                                             "comparison_metadata_snapshot"))
 
 
-def load_prereg(path):
-    with open(path, "rb") as f:
-        data = f.read()
-    return json.loads(data), hashlib.sha256(data).hexdigest()
+def read_doc(path):
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+        return json.loads(data), sha(data), None
+    except (OSError, ValueError) as e:
+        return None, None, type(e).__name__
 
 
-def reuse_input(prereg, root):
-    src = prereg.get("reuse_source")
+def published(root):
+    """Artifacts, a completion marker or partial artifacts already present for this run location."""
+    d = W.out_dir(root)
+    if not os.path.isdir(d):
+        return []
+    return sorted(n for n in os.listdir(d) if n in W.ARTIFACTS or n == W.MARKER or ".partial." in n)
+
+
+# ------------------------------------------------------------------------------------------------------------
+def check_freeze(freeze, mode):
+    """mode: "live", "synthetic" or "render". -> refusals."""
+    if not isinstance(freeze, dict):
+        return ["FREEZE_UNREADABLE"]
+    if freeze.get("artifact") != "execution_freeze":
+        if freeze.get("artifact") in ("candidate_preregistration", "synthetic_candidate"):
+            return ["CANDIDATE_IS_NOT_AN_EXECUTION_FREEZE"]
+        return ["NOT_AN_EXECUTION_FREEZE"]
+    cand = freeze.get("candidate")
+    if not isinstance(cand, dict) or freeze.get("candidate_sha256") != sha(P.dump(cand)):
+        return ["FREEZE_INCONSISTENT: candidate_sha256"]
+    if freeze.get("synthetic") is not (cand.get("artifact") == "synthetic_candidate") or \
+            bool(cand.get("synthetic")) is not freeze.get("synthetic"):
+        return ["FREEZE_INCONSISTENT: synthetic"]
+    if not isinstance(freeze.get("run_id"), str) or not freeze["run_id"]:
+        return ["FREEZE_INCONSISTENT: run_id"]
+    if mode == "live" and freeze["synthetic"]:
+        return ["SYNTHETIC_FREEZE_CANNOT_RUN_LIVE"]
+    if mode == "synthetic" and not freeze["synthetic"]:
+        return ["SYNTHETIC_MODE_REQUIRES_A_SYNTHETIC_FREEZE"]
+    return []
+
+
+def check_authorization(auth, freeze, freeze_sha):
+    """Consistency only: the record the operator supplied names this freeze and run. It does not establish authorship."""
+    if auth is None:
+        return ["AUTHORIZATION_RECORD_MISSING"]
+    if not isinstance(auth, dict) or auth.get("artifact") != "collection_authorization" or auth.get("decision") != "D10":
+        return ["AUTHORIZATION_RECORD_MALFORMED"]
+    out_ = []
+    if auth.get("execution_freeze_sha256") != freeze_sha:
+        out_.append("AUTHORIZATION_NAMES_ANOTHER_FREEZE")
+    if auth.get("run_id") != freeze.get("run_id"):
+        out_.append("AUTHORIZATION_NAMES_ANOTHER_RUN")
+    if bool(auth.get("synthetic")) is not freeze.get("synthetic"):
+        out_.append("AUTHORIZATION_SYNTHETIC_FLAG_DIFFERS")
+    if not isinstance(auth.get("authorization_id"), str) or not auth["authorization_id"].strip():
+        out_.append("AUTHORIZATION_ID_MISSING")
+    return out_
+
+
+def input_base(cand, root):
+    return root if cand.get("input_pin_base") == "RUN_ROOT" else REPO
+
+
+def check_candidate_at_use(cand, root):
+    """Pins, runtime, configuration and (for a real candidate) re-derivation, at the point of use."""
+    problems = PN.check_code(cand.get("code_pins"), REPO) + PN.check_inputs(cand.get("input_pins"),
+                                                                            input_base(cand, root))
+    problems += PN.check_runtime(cand.get("runtime"))
+    if cand.get("artifact") == "candidate_preregistration":
+        if cand.get("configuration") != APPROVED_CONFIGURATION:
+            problems.append("CONFIGURATION_NOT_APPROVED_D6")
+        if cand.get("T") != H3.T.isoformat():
+            problems.append("T_DIFFERS")
+        derived = json.loads(P.dump(LIVE_ENVIRONMENT["derive_candidate"]()))
+        problems += [f"CANDIDATE_NOT_REDERIVED: {k}" for k in sorted(set(derived) | set(cand))
+                     if derived.get(k) != cand.get(k)]
+    return problems
+
+
+def check_location(freeze, root):
+    if freeze["synthetic"]:
+        return ["REAL_RUN_LOCATION"] if real_location(root) else []
+    approved = os.path.realpath(LIVE_ENVIRONMENT["approved_root"])
+    return [] if os.path.realpath(root) == approved else ["RUN_LOCATION_NOT_APPROVED (D8: the repository root)"]
+
+
+def verify_for_run(prereg_path, auth_path, root, mode):
+    """-> (context, refusals). Reads only."""
+    freeze, freeze_sha, err = read_doc(prereg_path)
+    if err:
+        return None, [f"PREREGISTRATION_UNREADABLE {err}"]
+    refused = check_freeze(freeze, mode)
+    if refused:
+        return None, refused
+    auth, auth_sha, aerr = read_doc(auth_path) if auth_path else (None, None, None)
+    if aerr:
+        return None, [f"AUTHORIZATION_RECORD_UNREADABLE {aerr}"]
+    refused = check_authorization(auth, freeze, freeze_sha) if mode != "render" else []
+    cand = freeze["candidate"]
+    refused += check_candidate_at_use(cand, root)
+    try:
+        TR.validate_user_agent(freeze.get("user_agent"))
+    except TR.UserAgentRefused as e:
+        refused.append(str(e))
+    refused += check_location(freeze, root)
+    return {"freeze": freeze, "freeze_sha": freeze_sha, "auth": auth, "auth_sha": auth_sha, "candidate": cand}, refused
+
+
+def reuse_input(cand, root):
+    src = cand.get("reuse_source")
     if not src:
         return None
     base = REPO if src.get("base", "REPO") == "REPO" else root
-    entries = [e for c in prereg["census"]["cases"] for es in c.get("reuse", {}).values() for e in es]
+    entries = [e for c in cand["census"]["cases"] for es in c.get("reuse", {}).values() for e in es]
     return {"manifest_path": os.path.join(base, src["manifest"]), "manifest_sha256": src["manifest_sha256"],
             "entries": entries, "root": base}
 
 
-def code_pins():
-    return dict({"harness_r3.py": W.sha_file("harness_r3.py"), "storage_r2.py": W.sha_file("storage_r2.py"),
-                 "transport.py": W.sha_file("transport.py"), "writers.py": W.sha_file("writers.py"),
-                 "pipeline.py": W.sha_file("pipeline.py")}, **H3.verify_pins())
-
-
-def binding_from(prereg, prereg_sha, authorization):
-    ri = prereg.get("reuse_source") or {}
-    return {"run_id": prereg["run_id"], "authorization": authorization, "config": prereg["configuration"],
-            "T": prereg["T"], "cases": [[c["case"], c["cik"]] for c in prereg["census"]["cases"]],
-            "code_pins": code_pins(),
-            "input_pins": dict({"preregistration_sha256": prereg_sha},
+def binding_from(ctx):
+    cand, ri = ctx["candidate"], ctx["candidate"].get("reuse_source") or {}
+    return {"run_id": ctx["freeze"]["run_id"], "authorization": ctx["auth"]["authorization_id"],
+            "config": cand["configuration"], "T": cand["T"],
+            "cases": [[c["case"], c["cik"]] for c in cand["census"]["cases"]],
+            "code_pins": cand["code_pins"],
+            "input_pins": dict({"execution_freeze_sha256": ctx["freeze_sha"],
+                                "authorization_record_sha256": ctx["auth_sha"],
+                                "candidate_sha256": ctx["freeze"]["candidate_sha256"]},
                                **({"reuse_manifest_sha256": ri["manifest_sha256"]} if ri else {})),
-            "census_E": prereg.get("census_E")}
-
-
-def decode_script(path):
-    with open(path, "rb") as f:
-        raw = json.loads(f.read())
-
-    def dec(x):
-        return base64.b64decode(x["b64"]) if isinstance(x, dict) and "b64" in x else x
-    return {url: [tuple(dec(v) for v in beh) for beh in seq] for url, seq in raw["script"].items()}, raw.get("latency")
+            "census_E": cand.get("census_E"), "synthetic": ctx["freeze"]["synthetic"], "runtime": cand.get("runtime")}
 
 
 def recorded_ledger(root):
@@ -103,82 +229,150 @@ def reuse_changes(records, verified):
     return sorted(u for u, sr in last.items() if (verified.get(u, {}).get("state"), verified.get(u, {}).get("reason")) != sr)
 
 
+# ------------------------------------------------------------------------------------------------------------
+# Synthetic I/O (test tooling only)
+def decode_script(path):
+    import transport_fakes as TF
+    with open(path, "rb") as f:
+        raw = json.loads(f.read())
+
+    def dec(x):
+        if isinstance(x, dict) and "b64" in x:
+            return base64.b64decode(x["b64"])
+        if isinstance(x, dict) and "gen" in x:
+            return TF.Generated.from_spec(x["gen"])
+        return x
+    return ({url: [tuple(dec(v) for v in beh) for beh in seq] for url, seq in raw["script"].items()},
+            raw.get("timing") or {})
+
+
+def synthetic_io(script_path, t0, records):
+    import transport_fakes as TF
+    script, timing = decode_script(script_path)
+    clock = TF.FakeClock(t0)
+    prior = {}
+    for r in records or []:
+        if r.get("type") == "attempt_start":
+            prior[r["url"]] = prior.get(r["url"], 0) + 1
+    opener, handler = TF.scripted_opener(script, clock, prior=prior)
+    return opener, clock, TF.FakeSleeper(clock, float(timing.get("sleep_overshoot", 0.0))), handler, timing
+
+
+def apply_synthetic_delays(timing, clock, ledger, store):
+    """Processing and storage delays on the fake clock: after a ledger record of a given type is durably written,
+    and after a raw body is stored."""
+    delays = timing.get("ledger_delay") or {}
+    if delays:
+        orig = ledger.append
+
+        def append(rec):
+            orig(rec)
+            clock.advance(float(delays.get(rec.get("type"), 0.0)))
+        ledger.append = append
+    if timing.get("store_delay"):
+        put = store.put
+
+        def slow_put(url, body):
+            name = put(url, body)
+            clock.advance(float(timing["store_delay"]))
+            return name
+        store.put = slow_put
+
+
+# ------------------------------------------------------------------------------------------------------------
 def cmd_prepare(a):
-    prereg, sha = load_prereg(a.prereg)
-    ri = reuse_input(prereg, a.root)
+    doc, doc_sha, err = read_doc(a.prereg)
+    if err:
+        return out({"status": "REFUSED", "refused": [f"PREREGISTRATION_UNREADABLE {err}"]}, 3)
+    if doc.get("artifact") in ("candidate_preregistration", "synthetic_candidate"):
+        cand, kind, refused = doc, "CANDIDATE (not executable; authorizes nothing)", []
+    else:
+        mode = "synthetic" if doc.get("synthetic") else "live"
+        ctx, refused = verify_for_run(a.prereg, a.authorization_record, a.root, mode)
+        cand, kind = (ctx or {}).get("candidate") or doc.get("candidate") or {}, "EXECUTION_FREEZE"
+    if kind.startswith("CANDIDATE"):
+        refused = check_candidate_at_use(cand, a.root)
+    ri = reuse_input(cand, a.root) if cand else None
     verified = H3.verify_reuse(ri["manifest_path"], ri["manifest_sha256"], ri["entries"], ri["root"]) if ri else {}
-    return out({"status": "PREPARED (nothing written)", "preregistration_sha256": sha,
-                "synthetic": bool(prereg.get("synthetic")), "authorizes_run": prereg.get("authorizes_run"),
-                "cases": len(prereg["census"]["cases"]),
+    return out({"status": "CHECKED (nothing written)", "document": kind, "sha256": doc_sha,
+                "refusals_at_this_point": refused, "cases": len((cand.get("census") or {}).get("cases", [])),
+                "published_artifacts": published(a.root),
                 "reuse_states": {s: sum(1 for v in verified.values() if v["state"] == s)
-                                 for s in sorted({v["state"] for v in verified.values()})}}, 0)
+                                 for s in sorted({v["state"] for v in verified.values()})}}, 0 if not refused else 3)
 
 
 def cmd_run(a):
-    prereg, sha = load_prereg(a.prereg)
-    if a.live:
-        try:
-            TR.build_live_opener(prereg.get("authorization_record"))
-        except TR.LiveExecutionUnavailable as e:
-            return out({"status": "REFUSED", "refused": [str(e)]}, 4)
-    if not a.synthetic:
-        return out({"status": "REFUSED", "refused": ["NO_TRANSPORT_SELECTED"]}, 2)
-    if prereg.get("synthetic") is not True:
-        return out({"status": "REFUSED", "refused": ["SYNTHETIC_MODE_REQUIRES_A_SYNTHETIC_PREREGISTRATION"]}, 3)
-    if real_location(a.root):
-        return out({"status": "REFUSED", "refused": ["REAL_RUN_LOCATION"]}, 3)
-    import transport_fakes as TF                              # test tooling, synthetic mode only
+    mode = "live" if a.live else ("synthetic" if a.synthetic else None)
+    if mode is None or (a.live and a.synthetic):
+        return out({"status": "REFUSED", "refused": ["SELECT_EXACTLY_ONE_OF --live --synthetic"]}, 2)
+    if a.storage_fault and mode != "synthetic":
+        return out({"status": "REFUSED", "refused": ["TEST_OPTION_ONLY_IN_SYNTHETIC_MODE --storage-fault"]}, 2)
+    ctx, refused = verify_for_run(a.prereg, a.authorization_record, a.root, mode)
+    if refused:
+        return out({"status": "REFUSED", "refused": refused}, 3)
+    done = published(a.root)
+    if done:
+        return out({"status": "REFUSED", "refused": [f"ARTIFACTS_PUBLISHED {done}"]}, 3)
     records = recorded_ledger(a.root)
     last_t = max([r["t"] for r in records or [] if isinstance(r.get("t"), (int, float))] or [0.0])
     if a.t0 is None:
         a.t0 = last_t                                        # SR-2: continue the recorded timeline by default
     elif a.t0 < last_t:
         return out({"status": "REFUSED", "refused": [f"TIMELINE_REGRESSION: t0 {a.t0} < last recorded {last_t}"]}, 3)
-    ri = reuse_input(prereg, a.root)
+    cand = ctx["candidate"]
+    ri = reuse_input(cand, a.root)
     reuse = H3.verify_reuse(ri["manifest_path"], ri["manifest_sha256"], ri["entries"], ri["root"]) if ri else {}
     changed = reuse_changes(records, reuse)
     if changed:                                              # SR-1: refuse before anything is written
         return out({"status": "REFUSED", "refused": [f"REUSE_INPUT_CHANGED {u}" for u in changed]}, 3)
-    binding = binding_from(prereg, sha, a.authorization or prereg["authorization"])
-    opened = ST2.open_run(a.root, binding, H3.accounting, a.session)
+    binding = binding_from(ctx)
+    handler, timing = None, {}
+    if mode == "live":
+        try:
+            opener, clock, sleeper = LIVE_ENVIRONMENT["io"](ctx["auth"])
+        except TR.LiveExecutionUnavailable as e:
+            return out({"status": "REFUSED", "refused": [str(e)]}, 4)
+    else:
+        opener, clock, sleeper, handler, timing = synthetic_io(a.synthetic, a.t0, records)
+    tr = TR.SecTransport(opener=opener, user_agent=ctx["freeze"]["user_agent"], clock=clock)
+    opened = ST2.open_run(a.root, binding, H3.accounting, a.session)        # first write happens only here
     if not opened["ok"]:
         return out({"status": "REFUSED", "refused": opened["refused"], "report": opened["report"]}, 3)
-    script, _ = decode_script(a.synthetic)
-    clock = TF.FakeClock(a.t0)
-    prior = {}
-    for r in records or []:
-        if r.get("type") == "attempt_start":
-            prior[r["url"]] = prior.get(r["url"], 0) + 1
-    opener, handler = TF.scripted_opener(script, clock, prior=prior)
-    tr = TR.SecTransport(opener=opener, user_agent=prereg["synthetic_user_agent"], clock=clock,
-                         sleeper=TF.FakeSleeper(clock))
-    cases = [{"name": c["case"], "cik": c["cik"], "census_E": "see binding"} for c in prereg["census"]["cases"]]
-    run = H3.Run(cases, tr, opened["ledger"], opened["store"], session=a.session,
-                 authorization=binding["authorization"], t0=a.t0, config=prereg["configuration"], reuse=reuse,
-                 stop_after_requests=a.stop_after)
-    tr.bind(run, partial_dir=opened["store"].partial)
-    ST2.FAULT = a.storage_fault
+    tr.partial_dir = opened["store"].partial
+    if mode == "synthetic":
+        apply_synthetic_delays(timing, clock, opened["ledger"], opened["store"])
+        ST2.FAULT = a.storage_fault
+    cases = [{"name": c["case"], "cik": c["cik"], "census_E": "see binding"} for c in cand["census"]["cases"]]
+    run = CL.ClockedRun(cases, tr, opened["ledger"], opened["store"], clock=clock, sleeper=sleeper,
+                        session=a.session, authorization=binding["authorization"], t0=a.t0,
+                        config=cand["configuration"], reuse=reuse, stop_after_requests=a.stop_after)
     run.run()
-    stops = [e["t"] for e in opened["ledger"] if e["type"] == "session_stop" and e["session"] == a.session]
-    return out({"status": run.status, "session": a.session, "stop_t": stops[-1] if stops else None,
-                "session_requests": sum(1 for e in opened["ledger"] if e["type"] == "attempt_start"
-                                        and e["session"] == a.session),
-                "requests_by_url": {u: n for u, n in sorted(
-                    {u: sum(1 for x, _ in handler.requests if x == u) for u, _ in handler.requests}.items())}}, 0)
+    mine = [e for e in opened["ledger"] if e.get("session") == a.session]
+    stops = [e["t"] for e in mine if e["type"] == "session_stop"]
+    res = {"status": run.status, "session": a.session, "stop_t": stops[-1] if stops else None,
+           "session_requests": sum(1 for e in mine if e["type"] == "attempt_start"),
+           "dispatched": sum(1 for e in mine if e["type"] == "transport_observation" and e.get("dispatched"))}
+    if handler is not None:
+        res["requests_by_url"] = {u: n for u, n in sorted(
+            {u: sum(1 for x, _ in handler.requests if x == u) for u, _ in handler.requests}.items())}
+    return out(res, 0)
 
 
 def cmd_render(a):
-    if real_location(a.root):
-        return out({"status": "REFUSED", "refused": ["REAL_RUN_LOCATION"]}, 3)
-    prereg, _ = load_prereg(a.prereg)
-    rendered = W.render(a.root, reuse_input(prereg, a.root))
+    if a.writer_fault:
+        doc, _, _ = read_doc(a.prereg)
+        if not (isinstance(doc, dict) and doc.get("synthetic") is True):
+            return out({"status": "REFUSED", "refused": ["TEST_OPTION_ONLY_IN_SYNTHETIC_MODE --writer-fault"]}, 2)
+    ctx, refused = verify_for_run(a.prereg, None, a.root, "render")
+    if refused:
+        return out({"status": "REFUSED", "refused": refused}, 3)
+    rendered = W.render(a.root, reuse_input(ctx["candidate"], a.root), expected_freeze_sha256=ctx["freeze_sha"])
     W.FAULT = a.writer_fault
     res = W.write_artifacts(a.root, rendered)
     return out(res, 3 if res["status"] == "REFUSED" else 0)
 
 
 def cmd_verify_prereg(a):
-    import prereg as P
     diffs = P.verify()
     return out({"status": "UNCHANGED" if not diffs else "CHANGED", "differences": diffs}, 0 if not diffs else 1)
 
@@ -190,6 +384,8 @@ def main(argv=None):
         p = sub.add_parser(name)
         p.add_argument("--root", required=True)
         p.add_argument("--prereg", required=True)
+        if name in ("prepare", "run"):
+            p.add_argument("--authorization-record", default=None)
         if name == "run":
             p.add_argument("--session", required=True)
             p.add_argument("--t0", type=float, default=None)
@@ -197,7 +393,6 @@ def main(argv=None):
             p.add_argument("--live", action="store_true")
             p.add_argument("--synthetic", default=None)
             p.add_argument("--storage-fault", default=None)
-            p.add_argument("--authorization", default=None)
         if name == "render":
             p.add_argument("--writer-fault", default=None)
     sub.add_parser("verify-prereg")

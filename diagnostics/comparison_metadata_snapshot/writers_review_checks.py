@@ -42,8 +42,8 @@ class Checker:
 def make_run(root, sc, *, config=None, stop_after=None, census_E=None):
     binding = {"run_id": "RUN-REVIEW-W", "authorization": "AUTH-SYNTHETIC", "config": dict(H3.D6_CONFIG, **(config or {})),
                "T": H3.T.isoformat(), "cases": [[c["name"], c["cik"]] for c in sc["cases"]],
-               "code_pins": dict({"harness_r3.py": W.sha_file("harness_r3.py"), "storage_r2.py": W.sha_file("storage_r2.py")},
-                                 **H3.verify_pins()), "input_pins": {"fixtures": "synthetic"}}
+               "code_pins": __import__("synthetic_chain").code_pins(),     # 2026-11-02: REPO-relative pins
+               "input_pins": {"fixtures": "synthetic"}}
     if census_E is not None:
         binding["census_E"] = census_E
     opened = ST2.open_run(root, binding, H3.accounting, "S1")

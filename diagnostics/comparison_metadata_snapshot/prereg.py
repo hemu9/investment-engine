@@ -1,10 +1,18 @@
 """Candidate preregistration and reuse-input verification for the metadata/snapshot slice (preparation only).
 
 Commands (from the repository root, network blocked):
-  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration.json and
-                                                                       input_verification.{json,md}
+  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v2.json and
+                                                                       input_verification_v2.{json,md} (create-only)
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify   re-derives everything and reports changes
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash     prints the candidate's sha256
+  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id ID --user-agent-file F --out PATH
+          builds an execution freeze from the current candidate, which must re-derive byte-for-byte (create-only).
+          A freeze authorizes nothing: only an owner's D10 record naming its sha256 does. Not run in this campaign.
+
+Version 2 (2026-11-02). Version 1 (candidate_preregistration.json, sha256 874db812…, and input_verification.*) is kept
+unchanged as the record of dec43ae; its code pins no longer match, because the transport, pipeline, writers and this
+module changed and clocked.py and pins.py were added. Version 2 also pins every module of this repository that the
+operator entry point loads (measured by importing it in a fresh process), and the Python runtime.
 
 The candidate is NOT an execution freeze and authorizes no run (D7 and D10 pending). Inputs are read as recorded
 metadata only: the census from the Q2 study preregistration, and the reuse entries from the s0b3 fetch manifest.
@@ -22,6 +30,7 @@ approval record to cite, which avoids self-hashing):
 import hashlib
 import json
 import os
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,11 +38,16 @@ sys.path.insert(0, HERE)
 import netblock  # noqa: E402,F401
 import slice_fixtures_r2  # noqa: E402,F401  (so `fixtures` resolves to this directory before the harness path)
 import harness_r3 as H3  # noqa: E402
+import pins as PN  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-CANDIDATE = os.path.join(HERE, "candidate_preregistration.json")
-VERIFICATION_JSON = os.path.join(HERE, "input_verification.json")
-VERIFICATION_MD = os.path.join(HERE, "input_verification.md")
+CANDIDATE = os.path.join(HERE, "candidate_preregistration_v2.json")
+VERIFICATION_JSON = os.path.join(HERE, "input_verification_v2.json")
+VERIFICATION_MD = os.path.join(HERE, "input_verification_v2.md")
+SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration.json",
+              "sha256": "874db81249fcc094590bb5bec79be78a528a7f00e1142131b877971a50d24bbb",
+              "why": "pinned code changed (timing repair and execution controls, 2026-11-02); module closure and "
+                     "runtime pins added"}
 
 # Stated order (proposal "Census: the order is unchanged"; protocol §2.1). Verified against the recorded source.
 CENSUS_ORDER = ("AAPL", "AMGN", "DOW", "HD", "HON", "JNJ", "JPM", "MCD", "MRK", "SMG", "TRV", "UNH", "WMT")
@@ -47,7 +61,8 @@ DOCUMENTS = ("docs/COMPARISON_METADATA_SNAPSHOT_SLICE_PROPOSAL.md", "docs/COMPAR
 CODE = ("diagnostics/comparison_metadata_snapshot/harness_r3.py", "diagnostics/comparison_metadata_snapshot/storage_r2.py",
         "diagnostics/comparison_metadata_snapshot/transport.py", "diagnostics/comparison_metadata_snapshot/writers.py",
         "diagnostics/comparison_metadata_snapshot/pipeline.py", "diagnostics/comparison_metadata_snapshot/prereg.py",
-        "diagnostics/comparison_metadata_snapshot/netblock.py",
+        "diagnostics/comparison_metadata_snapshot/netblock.py", "diagnostics/comparison_metadata_snapshot/clocked.py",
+        "diagnostics/comparison_metadata_snapshot/pins.py",
         "diagnostics/comparison_feasibility_pilot/workflow_r3.py", "src/investment_engine/point_in_time/market_data.py",
         "src/investment_engine/point_in_time/period_identity.py")
 REVENUE = ("us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax")
@@ -60,11 +75,27 @@ UNRESOLVED = {
             "placeholder User-Agent recorded in its manifest.",
     "Q-RA": "Retry-After: recorded, not obeyed; the approved backoff is 2 s then 4 s.",
     "Q-RD": "Redirects: not followed; a 3xx is a final UNAVAILABLE ('any other HTTP status is final').",
-    "Q-TO": "Timeout: read as 30 s total per attempt (connection and reading). A read blocking past it is cut "
-            "afterwards; R-TO: harness_r3 counts at most 30 s per attempt, so an overrun on a session's last request "
-            "is under-counted (the true elapsed is recorded).",
+    "Q-TO": "Timeout semantics: provisionally 30 s per blocking socket operation and 30 s total per attempt, "
+            "checked before each body read; a read in progress is not interrupted, and a body that completes after "
+            "30 s is treated as a timeout and retried. Accounting is separate and settled: the time actually "
+            "consumed is accounted in full whatever the timeout does (R-TO repaired 2026-11-02).",
     "D10": "Collection is not authorized. This candidate authorizes no run.",
 }
+
+
+def module_closure():
+    """REPO-relative path -> sha256 of every repository module that importing the operator entry point loads, measured
+    in a fresh isolated process (the same set a run or render loads, apart from synthetic-only test tooling)."""
+    code = ("import sys, json; sys.path.insert(0, %r); import pipeline, pins; "
+            "print(json.dumps(pins.loaded_repo_modules()))" % HERE)
+    p = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, check=True)
+    return json.loads(p.stdout.strip().splitlines()[-1])
+
+
+def slice_directory_pins():
+    """Every source file in this directory (synthetic candidates also pin the test tooling that loads the pipeline)."""
+    return {os.path.relpath(os.path.join(HERE, n), REPO): PN.sha_file(os.path.join(HERE, n))
+            for n in sorted(os.listdir(HERE)) if n.endswith(".py") and not n.startswith("tmp_")}
 
 
 def sha_path(rel):
@@ -131,6 +162,37 @@ def verify_entry(e):
     return "VERIFIED", {"bytes": n, "sha256": got}
 
 
+DISCLOSED = {
+    "pins": "Every session and every render re-verifies these pins, every loaded repository module and the runtime "
+            "at the point of use, and refuses on any difference before writing or dispatching. A change to the s0b3 "
+            "manifest therefore refuses the whole run, before proposal section 5.4 rule 1's per-item "
+            "MANIFEST_HASH_MISMATCH could apply. Hashes show unchanged bytes, not authorship.",
+    "timeline": "Elapsed time is actual time within each session, from session_start to session_stop, including "
+                "waits, oversleeping, slow reads, processing and storage. Time before session_start and between "
+                "sessions is not counted (the approved measure is per session).",
+    "withdrawn": "If the elapsed threshold is crossed after an attempt is recorded but before it is sent, it is "
+                 "withdrawn (nothing sent) and still counted against the request limits by harness_r3 accounting.",
+    "publication": "Rendering publishes the run's artifacts once; a later session of the same run is refused "
+                   "(ARTIFACTS_PUBLISHED), so artifacts always describe the final ledger.",
+    "unknown_consumption": "After a crash the run stays STOPPED: ACCOUNTING_UNKNOWN; no recovery disposition is "
+                           "implemented. Completed work is still rendered and the run is reported INCOMPLETE_RUN.",
+}
+
+
+def make_freeze(candidate_bytes, run_id, user_agent):
+    """An execution freeze: the reviewed candidate's bytes, parsed and embedded unchanged, with the run ID and the D7
+    User-Agent. It authorizes nothing. The authorization record (D10) names the freeze's own sha256."""
+    cand = json.loads(candidate_bytes)
+    synthetic = cand.get("artifact") == "synthetic_candidate"
+    if dump(cand) != candidate_bytes:
+        raise ValueError("candidate bytes are not in canonical form")
+    return {"artifact": "execution_freeze", "synthetic": synthetic, "authorizes_run": False,
+            "status": ("SYNTHETIC TEST FREEZE" if synthetic else "EXECUTION FREEZE FOR OWNER AUTHORIZATION") +
+                      ". AUTHORIZES NOTHING: a D10 authorization record naming this file's sha256 is required.",
+            "candidate_sha256": hashlib.sha256(candidate_bytes).hexdigest(), "candidate": cand,
+            "run_id": run_id, "user_agent": user_agent}
+
+
 def build():
     problems = []
     for name, (rel, want) in SOURCES.items():
@@ -180,8 +242,12 @@ def build():
                          "retrieval_finished_at": manifest.get("retrieval_finished_at"),
                          "recorded_user_agent": manifest.get("user_agent"),
                          "note": "retrieval times are not public availability"},
-        "code_pins": {rel: sha_path(rel) for rel in CODE if os.path.isfile(os.path.join(REPO, rel))},
+        "code_pins": dict(module_closure(), **{rel: sha_path(rel) for rel in CODE
+                                               if os.path.isfile(os.path.join(REPO, rel))}),
         "code_pins_missing": [rel for rel in CODE if not os.path.isfile(os.path.join(REPO, rel))],
+        "runtime": PN.runtime(),
+        "candidate_version": 2, "supersedes": SUPERSEDES,
+        "disclosed_behaviour": DISCLOSED,
         "input_pins": dict({rel: sha_path(rel) for rel in DOCUMENTS},
                            **{SOURCES[k][0]: SOURCES[k][1] for k in SOURCES}),
         "unresolved": UNRESOLVED,
@@ -274,6 +340,30 @@ def main(argv):
         with open(CANDIDATE, "rb") as f:
             print(hashlib.sha256(f.read()).hexdigest())
         return 0
+    if cmd == "freeze":
+        import argparse
+        ap = argparse.ArgumentParser(prog="prereg.py freeze")
+        ap.add_argument("--run-id", required=True)
+        ap.add_argument("--user-agent-file", required=True)
+        ap.add_argument("--out", required=True)
+        a = ap.parse_args(argv[2:])
+        diffs = verify()
+        if diffs:
+            print(json.dumps({"status": "REFUSED", "refused": ["CANDIDATE_NOT_CURRENT"] + diffs}))
+            return 3
+        with open(a.user_agent_file, "r", encoding="ascii") as f:
+            ua = f.read().strip()
+        import transport as TR
+        try:
+            TR.validate_user_agent(ua)
+        except TR.UserAgentRefused as e:
+            print(json.dumps({"status": "REFUSED", "refused": [str(e)]}))
+            return 3
+        with open(CANDIDATE, "rb") as f:
+            freeze = make_freeze(f.read(), a.run_id, ua)
+        res = write_create_or_verify(a.out, dump(freeze))
+        print(json.dumps({"status": res, "sha256": hashlib.sha256(dump(freeze)).hexdigest()}))
+        return 0 if res != "DIFFERS" else 2
     print(__doc__)
     return 2
 

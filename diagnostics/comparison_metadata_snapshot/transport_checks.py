@@ -1,9 +1,12 @@
 """Checks for transport.py with mocked I/O only (no SEC, no external service, no local HTTP server).
 
 Run from the repository root:  python3 -I diagnostics/comparison_metadata_snapshot/transport_checks.py
-The real harness_r3.Run and durable storage_r2 run through SecTransport; the socket layer is replaced by
-transport_fakes.ScriptHandler inside a real urllib opener; time is a FakeClock. Expectations are hand-stated from the
-scripts and checked against the ledger, the raw/partial files and the handler's request log.
+Revision of 2026-11-02: the run is clocked.ClockedRun (harness_r3.Run's rules, time from the clock) over durable
+storage_r2 and SecTransport revision 2; the socket layer is replaced by transport_fakes.ScriptHandler inside a real
+urllib opener; time is a FakeClock, with an optional oversleeping sleeper and storage delays. Expectations are
+hand-stated from the scripts and checked against the ledger, the raw/partial files and the handler's request log.
+Changed results against dec43ae (output_transport.txt): T4 now compares scheduled and observed dispatch times; T14 and
+T14b account an overrun in full (R-TO repaired); T15-T19 and controls NT5, NT8-NT10 are new.
 """
 import os
 import sys
@@ -21,6 +24,7 @@ import harness_r3 as H3  # noqa: E402
 import storage_r2 as ST2  # noqa: E402
 import transport as TR  # noqa: E402
 import transport_fakes as F  # noqa: E402
+import clocked as CL  # noqa: E402
 from investment_engine.point_in_time import market_data  # noqa: E402
 
 UA = "Synthetic Transport Check synthetic-contact@invalid.test"     # an invented, clearly non-routable test value
@@ -54,19 +58,24 @@ def to_script(specs, latency=0.05):
     return out
 
 
-def run(root, cases, script, *, session="S1", t0=0.0, config=None, reuse=None, stop_after=None, ua=UA):
+def run(root, cases, script, *, session="S1", t0=0.0, config=None, reuse=None, stop_after=None, ua=UA, overshoot=0.0,
+        store_delay=0.0, ledger_delay=None):
     clock = F.FakeClock(t0)
-    sleeper = F.FakeSleeper(clock)
+    sleeper = F.FakeSleeper(clock, overshoot)
     opener, handler = F.scripted_opener(script, clock, follow_redirects=FOLLOW_REDIRECTS)
-    tr = TR.SecTransport(opener=opener, user_agent=ua, clock=clock, sleeper=sleeper)
+    tr = TR.SecTransport(opener=opener, user_agent=ua, clock=clock)
     binding = {"run_id": "RUN-TRANSPORT", "authorization": "AUTH-SYNTHETIC", "config": dict(H3.D6_CONFIG, **(config or {})),
                "T": H3.T.isoformat(), "cases": [[c["name"], c["cik"]] for c in cases], "code_pins": {},
                "input_pins": {"fixtures": "synthetic"}}
     opened = ST2.open_run(root, binding, H3.accounting, session)
     assert opened["ok"], opened
-    r = H3.Run(cases, tr, opened["ledger"], opened["store"], session=session, authorization="AUTH-SYNTHETIC", t0=t0,
-               config=config, reuse=reuse, stop_after_requests=stop_after)
-    tr.bind(r, partial_dir=opened["store"].partial)
+    tr.partial_dir = opened["store"].partial
+    if store_delay or ledger_delay:
+        import pipeline as PL
+        PL.apply_synthetic_delays({"store_delay": store_delay, "ledger_delay": ledger_delay or {}}, clock,
+                                  opened["ledger"], opened["store"])
+    r = CL.ClockedRun(cases, tr, opened["ledger"], opened["store"], clock=clock, sleeper=sleeper, session=session,
+                      authorization="AUTH-SYNTHETIC", t0=t0, config=config, reuse=reuse, stop_after_requests=stop_after)
     try:
         r.run()
     except SystemExit:                                       # a simulated process death inside a request
@@ -108,17 +117,10 @@ def suite(ck):
               ([True] * 4, [False] * 7))
         clock = F.FakeClock()
         opener, handler = F.scripted_opener({}, clock)
-        tr = TR.SecTransport(opener=opener, user_agent=UA, clock=clock, sleeper=F.FakeSleeper(clock))
-
-        class Stub:
-            now, ledger = 0.0, []
-
-            def log(self, *a, **k):
-                self.ledger.append(dict(type=a[0], **k))
-        stub = Stub()
-        tr.bind(stub)
-        ck.eq("T1 a refused URL is never dispatched", (tr.get(bad[1])[0], len(handler.requests)),
-              (("SOURCE_RESTRICTED", b""), 0))
+        tr = TR.SecTransport(opener=opener, user_agent=UA, clock=clock)
+        resp, obs = tr.get(bad[1])
+        ck.eq("T1 a refused URL is never dispatched", (resp, obs["dispatched"], len(handler.requests)),
+              (("SOURCE_RESTRICTED", b""), False, 0))
         # T2 User-Agent
         outcomes = []
         for ua in ("", "investment-engine-research contact@example.com", "a\nb", market_data.SEC_USER_AGENT):
@@ -163,8 +165,9 @@ def suite(ck):
               ([len(for_url(recs(r, "attempt_start"), p(i))) for i in (2, 3)], r.meta["S15"]["page_state"][FX2.pname(15, 2)],
                r.meta["S15"]["page_state"][FX2.pname(15, 3)], r.results["S15"]["concept_states"][FX2.RFC]),
               ([3, 1], "UNAVAILABLE", "UNAVAILABLE", "NO_SUCH_CONCEPT"))
-        ck.eq("T4 transport dispatches equal the harness's scheduled times",
-              [round(t, 6) for _, t in tr.dispatches], [e["t"] for e in recs(r, "attempt_start")])
+        ck.eq("T4 with no lateness, observed dispatch times equal the scheduled times and the recorded starts",
+              ([round(t, 6) for _, t in tr.dispatches], [o["dispatch_t"] for o in recs(r, "transport_observation")]),
+              ([e["scheduled_t"] for e in recs(r, "attempt_start")], [e["t"] for e in recs(r, "attempt_start")]))
         gaps = [round(b - a, 6) for (_, a), (_, b) in zip(tr.dispatches, tr.dispatches[1:])]
         ck.eq("T8 pacing: at least 0.2 s between dispatches, across URLs", min(gaps) >= 0.2, True)
         # T5 timeouts: a connection timeout, then a slow body cut at 30 s with its partial preserved and counted
@@ -228,12 +231,13 @@ def suite(ck):
             def open(self, req, timeout=None):
                 raise SystemExit(99)
         clock = F.FakeClock()
-        tr = TR.SecTransport(opener=Die(), user_agent=UA, clock=clock, sleeper=F.FakeSleeper(clock))
+        tr = TR.SecTransport(opener=Die(), user_agent=UA, clock=clock)
         binding = {"run_id": "RUN-TRANSPORT", "authorization": "AUTH-SYNTHETIC", "config": dict(H3.D6_CONFIG),
                    "T": H3.T.isoformat(), "cases": [["S01", 1]], "code_pins": {}, "input_pins": {"fixtures": "synthetic"}}
         opened = ST2.open_run(root, binding, H3.accounting, "S1")
-        r = H3.Run(s01["cases"], tr, opened["ledger"], opened["store"], session="S1", authorization="AUTH-SYNTHETIC")
-        tr.bind(r, partial_dir=opened["store"].partial)
+        tr.partial_dir = opened["store"].partial
+        r = CL.ClockedRun(s01["cases"], tr, opened["ledger"], opened["store"], clock=clock,
+                          sleeper=F.FakeSleeper(clock), session="S1", authorization="AUTH-SYNTHETIC")
         try:
             r.run()
         except SystemExit:
@@ -257,26 +261,76 @@ def suite(ck):
         ck.eq("T13 live execution unavailable; network entry points blocked",
               (TR.LIVE_EXECUTION_AVAILABLE, live, [b for _, b in netblock.proof()]),
               (False, "LIVE_EXECUTION_UNAVAILABLE: " + "; ".join(TR.LIVE_BLOCKERS), [True] * 4))
-        # T14 an attempt that overruns 30 s in one read: timed out and its true elapsed recorded. harness_r3 adds at
-        # most 30 s per attempt, but the transport measures latency from the scheduled time, so the next attempt's
-        # latency absorbs the lag: the session's elapsed equals the clock span.
+        # T14 an attempt that overruns 30 s in one read: timed out (provisional Q-TO reading), its actual elapsed time
+        # recorded and accounted; the retry follows the approved backoff from the attempt's actual end.
         root = new()
         r, tr, h, clock = run(root, s01["cases"], dict(to_script(s01["specs"]),
                                                        **{sub1: [("ok", body, {}, 0.05, 40.0), ("ok", body, {}, 0.05)]}))
         obs = for_url(recs(r, "transport_observation"), sub1)
         a = H3.accounting(r.ledger, "AFTER")
-        ck.eq("T14 overrun followed by another attempt: recorded, and the lag recovered",
-              (obs[0]["outcome"], obs[0]["elapsed_s"], obs[0]["exceeded_timeout"], round(clock() - a["closed_elapsed"], 6)),
-              ("timeout", 40.05, True, 0.0))
-        # T14b the overrun is the session's last request (a clean stop follows): the harness's closed elapsed stays
-        # 10.05 s below the clock span (finding R-TO); the observation records the true 40.05 s.
+        st = for_url(recs(r, "attempt_start"), sub1)
+        ck.eq("T14 overrun followed by another attempt: accounted in full; retry 2 s after the actual end",
+              (obs[0]["outcome"], obs[0]["elapsed_s"], obs[0]["exceeded_timeout"], round(clock() - a["closed_elapsed"], 6),
+               [e["t"] for e in st], obs[1]["dispatch_t"]),
+              ("timeout", 40.05, True, 0.0, [0.0, 42.05], 42.05))
+        # T14b the overrun is the session's last request (a clean stop follows): accounted in full (R-TO repaired;
+        # dec43ae accounted 30 s and left 10.05 s uncounted).
         root = new()
         r, tr, h, clock = run(root, s01["cases"], dict(to_script(s01["specs"]), **{sub1: [("ok", body, {}, 0.05, 40.0)]}),
                               stop_after=1)
         obs = for_url(recs(r, "transport_observation"), sub1)
         a = H3.accounting(r.ledger, "AFTER")
-        ck.eq("T14b overrun as the last request: residual under-count equals the overrun beyond 30 s",
-              (obs[0]["elapsed_s"], round(clock() - a["closed_elapsed"], 6)), (40.05, 10.05))
+        ck.eq("T14b overrun as the last request: accounted in full",
+              (obs[0]["elapsed_s"], round(a["closed_elapsed"], 6), round(clock() - a["closed_elapsed"], 6)),
+              (40.05, 40.05, 0.0))
+        # T15 counterexample 1: a 40 s body read, then a normal retry, under a 35 s elapsed threshold
+        root = new()
+        r, tr, h, clock = run(root, s01["cases"], dict(to_script(s01["specs"]),
+                                                       **{sub1: [("ok", body, {}, 0.05, 40.0), ("ok", body, {}, 0.05)]}),
+                              config={"elapsed_seconds": 35.0})
+        ck.eq("T15 slow read under a 35 s threshold: the second request never starts",
+              ([round(t, 6) for _, t in tr.dispatches], r.meta["S01"]["recent_state"],
+               [e["reason"] for e in for_url(recs(r, "not_attempted"), sub1)]),
+              ([0.0], "LIMIT: ELAPSED", ["LIMIT: ELAPSED"]))
+        # T16 counterexample 2: every wait oversleeps by 1 s, under a 0.5 s threshold
+        root = new()
+        r, tr, h, clock = run(root, s01["cases"], to_script(s01["specs"]), config={"elapsed_seconds": 0.5}, overshoot=1.0)
+        na = recs(r, "not_attempted")
+        ck.eq("T16 late wake-up under a 0.5 s threshold: the second request never starts; scheduled 0.2, observed 1.2",
+              ([round(t, 6) for _, t in tr.dispatches], na[0]["reason"] if na else None,
+               na[0].get("scheduled_t") if na else None, na[0]["t"] if na else None),
+              ([0.0], "LIMIT: ELAPSED", 0.2, 1.2))
+        # T17 pacing and backoff follow actual events when every wait oversleeps by 0.3 s
+        root = new()
+        sc = to_script(s15["specs"])
+        sc[p(1)] = [("status", 503, b"", {}, 0.05)] * 2 + [sc[p(1)][-1]]
+        r, tr, h, clock = run(root, s15["cases"], sc, overshoot=0.3)
+        obs = recs(r, "transport_observation")
+        gaps = [round(b["dispatch_t"] - a_["dispatch_t"], 6) for a_, b in zip(obs, obs[1:])]
+        en, ob1 = for_url(recs(r, "attempt_end"), p(1)), for_url(obs, p(1))
+        ck.eq("T17 actual spacing >= 0.2 s between dispatches; backoff >= 2 s and 4 s from each actual attempt end",
+              (min(gaps) >= 0.2, round(ob1[1]["dispatch_t"] - en[0]["t"], 6) >= 2.0,
+               round(ob1[2]["dispatch_t"] - en[1]["t"], 6) >= 4.0, round(clock() - H3.accounting(r.ledger, "X")
+                                                                       ["closed_elapsed"], 6)),
+              (True, True, True, 0.0))
+        st = recs(r, "attempt_start")
+        ck.eq("T19 scheduled and observed times kept apart: every start is observed after its schedule, by the "
+              "oversleep", sorted({round(e["t"] - e["scheduled_t"], 6) for e in st if e["t"] != e["scheduled_t"]}),
+              [0.3])
+        # T18 storage and preparation delays: 3 s of storage per body, and a 2 s write of attempt_start that crosses a
+        # threshold after the attempt was recorded
+        root = new()
+        r, tr, h, clock = run(root, s01["cases"], to_script(s01["specs"]), store_delay=3.0)
+        ck.eq("T18 storage time is consumed elapsed time", round(H3.accounting(r.ledger, "X")["closed_elapsed"], 6),
+              round(clock(), 6))
+        root = new()
+        r, tr, h, clock = run(root, s01["cases"], to_script(s01["specs"]), config={"elapsed_seconds": 1.0},
+                              ledger_delay={"attempt_start": 1.5})
+        en, ob = recs(r, "attempt_end"), recs(r, "transport_observation")
+        ck.eq("T18 a threshold crossed while attempt_start is written: withdrawn before dispatch, nothing sent",
+              (len(h.requests), [(e["outcome"], e["bytes"]) for e in en], [o["dispatched"] for o in ob],
+               r.meta["S01"]["recent_state"], [e["reason"] for e in recs(r, "not_attempted")][:1]),
+              (0, [("WITHDRAWN_BEFORE_DISPATCH", 0)], [False], "LIMIT: ELAPSED", ["LIMIT: ELAPSED"]))
     finally:
         for d in roots:
             shutil.rmtree(d, ignore_errors=True)
@@ -295,39 +349,61 @@ def patch(obj, name, value):
 
 
 def obey_retry_after(orig):
-    """What a Retry-After-obeying transport would do: wait inside the attempt, so the wait is part of its latency."""
-    def get(self, url):
-        resp, lat = orig(self, url)
-        obs = [e for e in self.run.ledger if e.get("type") == "transport_observation" and e.get("url") == url]
-        ra = obs[-1]["headers"].get("Retry-After") if obs else None
+    """What a Retry-After-obeying transport would do: wait inside the attempt, so the wait is part of the attempt."""
+    def get(self, url, attempt=1, gate=None):
+        resp, obs = orig(self, url, attempt, gate)
+        ra = (obs.get("headers") or {}).get("Retry-After")
         if ra and ra.isdigit():
-            self.sleeper(float(ra))
-            lat += float(ra)
-        return resp, lat
+            self.clock.advance(float(ra))
+            obs = dict(obs, end_clock=self.clock())
+        return resp, obs
     return get
 
 
 def drop_partial_bytes(orig):
-    def get(self, url):
-        resp, lat = orig(self, url)
+    def get(self, url, attempt=1, gate=None):
+        resp, obs = orig(self, url, attempt, gate)
         if isinstance(resp, tuple) and resp[0] in ("timeout", "connection"):
-            return (resp[0], b""), lat
-        return resp, lat
+            return (resp[0], b""), obs
+        return resp, obs
     return get
+
+
+def simulated_time(cls):
+    """The dec43ae accounting: time advances only by the schedule and by at most the 30 s timeout per attempt."""
+    def observe(self):
+        return self.now
+
+    def wait_until(self, target):
+        self.now = max(self.now, target)
+    undo = [patch(cls, "observe", observe), patch(cls, "wait_until", wait_until)]
+    orig_log = cls.log
+
+    def log(self, type_, **kw):
+        if type_ == "transport_observation" and kw.get("dispatched"):
+            self.now += min(kw.get("elapsed_s") or 0.0, self.cfg["timeout"])
+        orig_log(self, type_, **kw)
+    undo.append(patch(cls, "log", log))
+    return lambda: [u() for u in reversed(undo)]
 
 
 CONTROLS = [
     ("NT1 endpoint allow-list disabled", lambda: patch(TR, "approved_url", lambda u: True), ["T1"]),
     ("NT2 redirects followed", lambda: set_global("FOLLOW_REDIRECTS", True), ["T3"]),
-    ("NT3 interrupted bodies not preserved", lambda: patch(TR.SecTransport, "_keep_partial", lambda self, u, d: None),
+    ("NT3 interrupted bodies not preserved", lambda: patch(TR.SecTransport, "_keep_partial", lambda self, u, a, d: None),
      ["T5 slow body", "T6"]),
     ("NT4 placeholder User-Agent accepted", lambda: patch(TR, "validate_user_agent", lambda ua: ua), ["T2"]),
-    ("NT5 harness schedule not realized", lambda: patch(TR.SecTransport, "_scheduled", lambda self: self.clock()),
-     ["T4 503 retried", "T4 transport dispatches", "T8"]),
+    ("NT5 pacing and backoff not waited for", lambda: patch(CL.ClockedRun, "wait_until", lambda self, t: None),
+     ["T4 503 retried", "T4 with no lateness", "T8"]),
     ("NT6 Retry-After obeyed (a policy change)", lambda: patch(TR.SecTransport, "get", obey_retry_after(TR.SecTransport.get)),
      ["T4 503 retried"]),
     ("NT7 received bytes of interrupted bodies not counted",
      lambda: patch(TR.SecTransport, "get", drop_partial_bytes(TR.SecTransport.get)), ["T5 slow body", "T6", "T7"]),
+    ("NT8 time from the simulated schedule, capped at 30 s per attempt (dec43ae)", lambda: simulated_time(CL.ClockedRun),
+     ["T14b", "T15", "T16"]),
+    ("NT9 no limit recheck after the wait", lambda: patch(CL, "RECHECK_AFTER_WAIT", False), ["T16"]),
+    ("NT10 no gate immediately before dispatch", lambda: patch(CL, "GATE_BEFORE_DISPATCH", False),
+     ["T18 a threshold crossed"]),
 ]
 
 
@@ -357,9 +433,8 @@ def main():
     out += ["Negative controls (each must fail on its intended check, without an unrelated exception):"] + lines
     good = ok and not ck.failures
     out += ["", "Limits: urllib runs for real above the socket layer; TLS, DNS, real servers, proxies and real",
-            "timing are not exercised. A read that blocks past 30 s is cut afterwards, its true elapsed recorded.",
-            "harness_r3 adds at most 30 s per attempt; the next attempt's latency absorbs the lag, so only an",
-            "overrun on a session's last request leaves elapsed under-counted (finding R-TO, T14b).", "",
+            "timing are not exercised. Under the provisional timeout reading (Q-TO, unresolved) a read that blocks past",
+            "30 s is cut afterwards; whatever the reading, the actual elapsed time is accounted in full (T14, T14b).", "",
             "All expectations hold and every negative control is caught as intended." if good else "CHECKS DO NOT HOLD."]
     sys.stdout.write("\n".join(out) + "\n")
     return 0 if good else 1

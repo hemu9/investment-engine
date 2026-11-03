@@ -21,7 +21,7 @@ import shutil  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 import integration_checks as IC  # noqa: E402
 import slice_fixtures_r2 as FX2  # noqa: E402
-import synthetic_campaign as CAMP  # noqa: E402
+import synthetic_chain as CAMP  # noqa: E402  (2026-11-02: the freeze chain)
 
 MIX_CASES = ("SYN01", "SYN05", "SYN06", "SYN07", "SYN12", "SYN13")
 

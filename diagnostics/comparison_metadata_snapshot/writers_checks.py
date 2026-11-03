@@ -166,8 +166,10 @@ def reuse_input_abs(root, ri):
 
 def make_run(root, cases, specs, *, config=None, ri=None, stop_every=None, harness_pin=None):
     override = config or {}
-    pins = dict({"harness_r3.py": harness_pin or W.sha_file("harness_r3.py"), "storage_r2.py": W.sha_file("storage_r2.py")},
-                **H3.verify_pins())
+    import synthetic_chain as CAMP             # 2026-11-02: REPO-relative pins, verified at render (pins.check_code)
+    pins = CAMP.code_pins()
+    if harness_pin:
+        pins["diagnostics/comparison_metadata_snapshot/harness_r3.py"] = harness_pin
     binding = {"run_id": "RUN-SYNTHETIC-W", "authorization": "AUTH-SYNTHETIC", "config": dict(H3.D6_CONFIG, **override),
                "T": H3.T.isoformat(), "cases": [[c["name"], c["cik"]] for c in cases], "code_pins": pins,
                "input_pins": dict({"fixtures": "synthetic"}, **({"reuse_manifest_sha256": ri["manifest_sha256"]} if ri else {}))}
@@ -459,7 +461,7 @@ def check_refusals(ck, roots):
         before = os.listdir(os.path.join(root, OUT_REL))
         res = render_write(root)
         ck.eq("F code-pin mismatch refused, nothing written", (res["refused"], os.listdir(os.path.join(root, OUT_REL))),
-              (["BINDING_CODE_MISMATCH harness_r3.py"], before))
+              (["BINDING_CODE_MISMATCH CODE_PIN_MISMATCH diagnostics/comparison_metadata_snapshot/harness_r3.py"], before))
     finally:
         shutil.rmtree(d)
 
@@ -484,6 +486,14 @@ def check_output_safety(ck, roots, a_out, mutant=None):
         ck.eq("G3 rendering is deterministic", read_out(root), a_out)
     finally:
         shutil.rmtree(d)
+    # 2026-11-02: rendered_by names every repository module loaded by the rendering process, so a render through
+    # writers_driver.py (a fresh process) is compared with a reference rendered through the same entry point.
+    d, root = copy_root(roots, "MAIN1")
+    try:
+        wdriver(root)
+        d_out = read_out(root)
+    finally:
+        shutil.rmtree(d)
     # G5 killed after two artifacts: no marker, not complete; a rerun completes it.
     d, root = copy_root(roots, "MAIN1")
     try:
@@ -493,7 +503,7 @@ def check_output_safety(ck, roots, a_out, mutant=None):
               (rc, present, independent_completeness(root)), (77, ["facts.jsonl", "manifest.json"], "INCOMPLETE"))
         rc, res = wdriver(root)
         ck.eq("G5 rerun reuses finished artifacts and completes the set",
-              (rc, res["reused"], res["written"], independent_completeness(root), read_out(root) == a_out),
+              (rc, res["reused"], res["written"], independent_completeness(root), read_out(root) == d_out),
               (0, ["manifest.json", "facts.jsonl"], ["report.md", "artifacts.complete.json"], "COMPLETE", True))
     finally:
         shutil.rmtree(d)
@@ -505,13 +515,13 @@ def check_output_safety(ck, roots, a_out, mutant=None):
         with open(part, "rb") as f:
             pb = f.read()
         ck.eq("G6 partial holds the first half only; no artifact presented",
-              (rc, pb == a_out["manifest.json"][: len(a_out["manifest.json"]) // 2],
+              (rc, pb == d_out["manifest.json"][: len(d_out["manifest.json"]) // 2],
                [n for n in ARTS if os.path.isfile(os.path.join(root, OUT_REL, n))]), (77, True, []))
         rc, res = wdriver(root)
         with open(part, "rb") as f:
             unchanged = f.read() == pb
         ck.eq("G6 rerun completes; residue reported and left unchanged",
-              (res["residue"], unchanged, independent_completeness(root), read_out(root) == a_out),
+              (res["residue"], unchanged, independent_completeness(root), read_out(root) == d_out),
               (["manifest.json.partial.1"], True, "COMPLETE", True))
     finally:
         shutil.rmtree(d)
