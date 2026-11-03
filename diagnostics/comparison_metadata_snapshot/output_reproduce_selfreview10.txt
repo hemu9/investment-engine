@@ -1,0 +1,10 @@
+Self-review reproduction, round 10, against 5246733, with E-1 simulated only in a temporary worktree; netblock.lift() replaced by a raising sentinel, so nothing could be sent.
+
+REPRODUCED  SR10-1a IC7, unchanged, with E-1 simulated: a live run of the REAL candidate at the repository root, under a TEST authorization record and the synthetic User-Agent, reaches the network lift
+    exit 1; sentinel reached: True; root = the (worktree) repository root; candidate candidate_preregistration; User-Agent 'Synthetic Campaign Check synthetic-contact@invalid.test'; ledger written: False
+REPRODUCED  SR10-1b AC8's final check, unchanged, with E-1 simulated: the real live I/O with a test candidate reaches the network lift
+    raised: RuntimeError: SR10 SENTINEL: netblock.lift() reached; a live session would begin here; earlier AC8 failures: []
+REPRODUCED  SR10-1c AC10h's default-store case, unchanged, with E-1 simulated: reaches the network lift
+    exit 1; sentinel reached: True
+
+3 of 3 reproduced.
