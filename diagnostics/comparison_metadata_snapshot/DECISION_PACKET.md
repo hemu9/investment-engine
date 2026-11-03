@@ -1,6 +1,6 @@
 # Metadata and Snapshot Slice: Decision Packet for a Bounded Real Run
 
-**Status: FOR OWNER DECISION. AUTHORIZES NOTHING.** Written 2026-11-02 UTC on the draft PR #59 branch; revised 2026-11-03 after self-review round 7 (`READINESS_REPORT.md` §9).
+**Status: FOR OWNER DECISION. AUTHORIZES NOTHING.** Written 2026-11-02 UTC on the draft PR #59 branch; revised 2026-11-03 after self-review rounds 7 and 8 (`READINESS_REPORT.md` §9).
 - **Scope:** M1a → M2 → M1b only, as preregistered.
 - **Basis:** the candidate preregistration `candidate_preregistration_v3.json`, sha256 `207599437497c25b64efd896f54e2da84c92ad6978ab1fdd44db498dcb3a1c0b`. It is **not** an execution freeze. Version 2 (`67a0b974…`) is kept; only its pins of three changed source files differ, and no decision below changed with it.
 - **Detail:** `READINESS_REPORT.md` §8 and §9. **Procedure:** `RUNBOOK.md`.
@@ -14,7 +14,7 @@ Passing the synthetic checks establishes neither real-data coverage, nor methodo
 | 1 | **D7:** the SEC User-Agent contact | Owner | **Pending.** It must come from you; none is invented |
 | 2 | **Q-TO:** timeout semantics (§2) | Owner | **Open.** A provisional reading is implemented and labelled |
 | 2b | **Q-CB:** an automatic stop on signs of a systemic failure (§2; raised 2026-11-03) | Owner | **Open.** Not implemented. Until decided, `RUNBOOK.md` §3's procedure is the only protection |
-| 3 | **E-1:** approve setting `transport.LIVE_EXECUTION_AVAILABLE = True` for the code to be frozen | Owner | **Pending.** It is the only code change left; it authorizes no run by itself |
+| 3 | **E-1:** approve setting `transport.LIVE_EXECUTION_AVAILABLE = True` for the code to be frozen | Owner | **Pending.** It is the only code change left, unless Q-CB is approved; it authorizes no run by itself |
 | 4 | Make the E-1 change and any change required by §2–§3, rebuild the candidate (version 4), and build the execution freeze with the D7 contact and a plain-name run ID (`prereg.py freeze`) | Engineering, on instruction | **Not done.** No freeze exists |
 | 5 | **D10:** an authorization record naming the freeze's sha256 and run ID (§5) | Owner | **Pending** |
 | 6 | Run per `RUNBOOK.md` §3 | Operator | Only after 1–5 |
