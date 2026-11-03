@@ -654,3 +654,11 @@ Later storage work would build on `storage_r2.py`.
 - **Operator stops:** SIGHUP is handled as a clean stop, like SIGINT and SIGTERM.
 - **Candidate:** `candidate_preregistration_v3.json` (sha256 `20759943…`) supersedes version 2, which is kept unchanged. The census, configuration, reuse entries and input pins are unchanged; no body was parsed.
 - **Still missing before any run:** the D7 contact, the Q-TO choice, the E-1 flag change, a freeze, D10 and any accounting disposition.
+
+## Self-review round 9 (appended 2026-11-03)
+
+- **Isolation:** a real candidate or freeze is checked and run only in a process started with `python3 -I`.
+- **TLS trust:** a live run refuses a TLS trust store set through `SSL_CERT_FILE` or `SSL_CERT_DIR`, or one holding no CA certificate.
+- **Candidate:** `candidate_preregistration_v4.json` (`0e1fe744…`) supersedes version 3, which is kept. The census, configuration, reuse entries and input pins are unchanged.
+
+`READINESS_REPORT.md` §9.8 is the account.

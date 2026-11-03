@@ -2,8 +2,9 @@
 
 **Revision of 2026-11-02 (current), amended 2026-11-03.** The runbook of 2026-11-01 (dec43ae) is kept verbatim at the end as the dated record; its commands no longer run as written.
 
-**Amendments of 2026-11-03 (self-review round 7, `reproduce_selfreview7.py`; marked below):**
-- the candidate is now `candidate_preregistration_v3.json`. Version 2 is kept, but its pins of `pipeline.py`, `pins.py` and `prereg.py` no longer match;
+**Amendments of 2026-11-03 (self-review rounds 7 to 9, `reproduce_selfreview7.py` and `reproduce_selfreview9.py`; marked below):**
+- the candidate is now `candidate_preregistration_v4.json` (round 9). Versions 3 and 2 are kept, but their pins of changed source files no longer match;
+- (round 9) a real candidate or freeze is refused unless the process was started with `python3 -I`, and a live run is refused when the TLS trust store is set through `SSL_CERT_FILE` or `SSL_CERT_DIR` or holds no CA certificate. The §3 pre-flight for the trust store is now also enforced;
 - `--t0` is refused in live mode: a live session always continues the recorded timeline;
 - run IDs and session IDs must be plain names (letters, digits, `.`, `_`, `-`; starting with a letter or digit). An authorization ID must be one printable line;
 - a freeze or authorization record with a duplicated JSON key is refused;
@@ -18,7 +19,7 @@
 - **What it grants:** no authority. Engineering completion is not methodological adequacy, and neither is permission to execute.
 
 **Three documents, kept distinct:**
-- **Candidate** (`candidate_preregistration_v3.json`; amended 2026-11-03): reviewed inputs and pins. It is never executable.
+- **Candidate** (`candidate_preregistration_v4.json`; amended 2026-11-03): reviewed inputs and pins. It is never executable.
 - **Execution freeze:** the candidate embedded unchanged, plus the run ID and the D7 contact. It authorizes nothing.
 - **Authorization record:** the owner's D10, naming the freeze's sha256 (`DECISION_PACKET.md` §5).
 
@@ -32,10 +33,10 @@ All commands run from the repository root.
 |---|---|
 | Re-derive the candidate and the reuse inventory, and report any change | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify` |
 | Print the candidate's sha256 | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash` |
-| Check the candidate at the point of use: pins, loaded modules, runtime, configuration, re-derivation and reuse states. Writes nothing | `python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root <any temporary directory> --prereg diagnostics/comparison_metadata_snapshot/candidate_preregistration_v3.json` |
+| Check the candidate at the point of use: pins, loaded modules, runtime, configuration, re-derivation and reuse states. Writes nothing | `python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root <any temporary directory> --prereg diagnostics/comparison_metadata_snapshot/candidate_preregistration_v4.json` |
 | Integrated acceptance: 200 MB, timing, crashes, refusals, publication, live path with doubles, operator stops | `python3 -I diagnostics/comparison_metadata_snapshot/acceptance_checks.py` |
 | Earlier suites, revised for the new interface | `transport_checks.py`, `integration_checks.py`, `invariant_checks.py`, `selfreview_checks.py`, `writers_checks.py`, `writers_review_checks.py`, `prereg_checks.py` (same directory) |
-| Reproductions of this campaign's defects | `reproduce_timing.py`, `reproduce_controls.py`, `reproduce_selfreview4.py`, `reproduce_selfreview5.py`, `reproduce_selfreview6.py`, and (2026-11-03) `reproduce_selfreview7.py` |
+| Reproductions of this campaign's defects | `reproduce_timing.py`, `reproduce_controls.py`, `reproduce_selfreview4.py`, `reproduce_selfreview5.py`, `reproduce_selfreview6.py`, and (2026-11-03) `reproduce_selfreview7.py` and `reproduce_selfreview9.py` |
 | Frozen suites and reproductions | `checks.py`, `checks_r2.py`, `checks_r3.py`, `storage_checks.py`, `storage_checks_r2.py`, `reproduce_r1.py`, `reproduce_r2.py`, `reproduce_storage_r1.py`, `reproduce_writers_r1.py`. `reproduce_selfreview.py` to `reproduce_selfreview3.py` run only at dec43ae, because they import that era's pipeline |
 
 **Today `prepare` on the candidate must print** `"refusals_at_this_point": []` and `"reuse_states": {"NO_SUCH_CONCEPT": 6, "REUSED_BODY": 78}`. Anything else means a pinned file, the runtime or an input has changed.
@@ -68,7 +69,7 @@ python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id <R
 The freeze command refuses unless the candidate re-derives byte-for-byte, and refuses the placeholder User-Agent. It is create-only, and it prints the freeze's sha256 for D10. **The run ID must be a plain name** (amended 2026-11-03): letters, digits, `.`, `_` and `-`, starting with a letter or digit, at most 100 characters. It names the raw-file directory.
 
 **Before the first live session (amended 2026-11-03; local checks only, no request is sent):**
-- the TLS trust store loads: `python3 -I -c "import ssl; print(ssl.create_default_context().cert_store_stats())"` must show `x509_ca` greater than 0, and the environment variables `SSL_CERT_FILE` and `SSL_CERT_DIR` must be unset;
+- the TLS trust store loads: `python3 -I -c "import ssl; print(ssl.create_default_context().cert_store_stats())"` must show `x509_ca` greater than 0, and the environment variables `SSL_CERT_FILE` and `SSL_CERT_DIR` must be unset (round 9: `prepare` and `run` on a live freeze now refuse otherwise);
 - the machine must not sleep during a session, because sleep counts toward elapsed time: prefix each `run` command with `caffeinate -i`.
 
 **First live session: one request; then bounded sessions** (amended 2026-11-03). Each attempt counts against the limits whatever its outcome, and a non-200 status other than 429 or 5xx is final for its item (proposal §5.2).
@@ -139,6 +140,8 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root . 
 | `AUTHORIZATION_RECORD_MISSING`, `…_MALFORMED`, `…_NAMES_ANOTHER_FREEZE`, `…_NAMES_ANOTHER_RUN`, `…_SYNTHETIC_FLAG_DIFFERS`, `AUTHORIZATION_ID_MISSING` | The D10 record does not match this freeze and run | Stop and report |
 | `CODE_PIN_MISMATCH <file>`, `CODE_PIN_MISSING_FILE <file>`, `UNPINNED_MODULE_LOADED <file>` | Source differs from the freeze | Stop and report. Never run modified code under an existing freeze |
 | `STDLIB_NAME_SHADOWED <file>` (2026-11-03) | A file or package in the repository's import directories has a standard-library module's name; a later import would load it instead of the standard library | Stop and report. Do not delete it to proceed without review |
+| `ISOLATED_MODE_REQUIRED (python3 -I)` (2026-11-03, round 9) | A real candidate or freeze was checked in a process not started with `python3 -I` | Rerun the command exactly as written, with `-I` |
+| `TLS_TRUST_SET_BY_ENVIRONMENT <variable>`, `TLS_TRUST_STORE_EMPTY` (2026-11-03, round 9) | The TLS trust store is set through the environment, or holds no CA certificate, so certificate checks would not use the reviewed store or would fail on every attempt | Unset the variable, or repair the platform's trust store; stop and report if unsure |
 | `INPUT_PIN_MISMATCH <file>`, `INPUT_PIN_MISSING_FILE <file>`, `RUNTIME_MISMATCH …` | An input, or the interpreter or platform, differs from the freeze | Stop and report |
 | `CONFIGURATION_NOT_APPROVED_D6`, `T_DIFFERS`, `CANDIDATE_NOT_REDERIVED: <field>` | The frozen candidate no longer matches the approved configuration or its recorded sources | Stop and report |
 | `USER_AGENT_MISSING`, `USER_AGENT_PLACEHOLDER`, `USER_AGENT_MALFORMED` | The freeze's D7 string is unusable | Stop. Needs a new freeze |

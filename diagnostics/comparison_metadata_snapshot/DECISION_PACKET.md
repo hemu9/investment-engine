@@ -1,8 +1,8 @@
 # Metadata and Snapshot Slice: Decision Packet for a Bounded Real Run
 
-**Status: FOR OWNER DECISION. AUTHORIZES NOTHING.** Written 2026-11-02 UTC on the draft PR #59 branch; revised 2026-11-03 after self-review rounds 7 and 8 (`READINESS_REPORT.md` §9).
+**Status: FOR OWNER DECISION. AUTHORIZES NOTHING.** Written 2026-11-02 UTC on the draft PR #59 branch; revised 2026-11-03 after self-review rounds 7 to 9 (`READINESS_REPORT.md` §9).
 - **Scope:** M1a → M2 → M1b only, as preregistered.
-- **Basis:** the candidate preregistration `candidate_preregistration_v3.json`, sha256 `207599437497c25b64efd896f54e2da84c92ad6978ab1fdd44db498dcb3a1c0b`. It is **not** an execution freeze. Version 2 (`67a0b974…`) is kept; only its pins of three changed source files differ, and no decision below changed with it.
+- **Basis:** the candidate preregistration `candidate_preregistration_v4.json`, sha256 `0e1fe7447ced3a66fdcf55e83f74fd6f24115e5086b9adf6ca9afb74febb88f2`. It is **not** an execution freeze. Versions 3 (`20759943…`) and 2 (`67a0b974…`) are kept. They differ from it only in the pins of changed source files and in their version, supersedes and disclosure fields, and no decision below changed with them.
 - **Detail:** `READINESS_REPORT.md` §8 and §9. **Procedure:** `RUNBOOK.md`.
 
 Passing the synthetic checks establishes neither real-data coverage, nor methodological adequacy, nor permission to collect.
@@ -15,7 +15,7 @@ Passing the synthetic checks establishes neither real-data coverage, nor methodo
 | 2 | **Q-TO:** timeout semantics (§2) | Owner | **Open.** A provisional reading is implemented and labelled |
 | 2b | **Q-CB:** an automatic stop on signs of a systemic failure (§2; raised 2026-11-03) | Owner | **Open.** Not implemented. Until decided, `RUNBOOK.md` §3's procedure is the only protection |
 | 3 | **E-1:** approve setting `transport.LIVE_EXECUTION_AVAILABLE = True` for the code to be frozen | Owner | **Pending.** It is the only code change left, unless Q-CB is approved; it authorizes no run by itself |
-| 4 | Make the E-1 change and any change required by §2–§3, rebuild the candidate (version 4), and build the execution freeze with the D7 contact and a plain-name run ID (`prereg.py freeze`) | Engineering, on instruction | **Not done.** No freeze exists |
+| 4 | Make the E-1 change and any change required by §2–§3, rebuild the candidate (version 5), and build the execution freeze with the D7 contact and a plain-name run ID (`prereg.py freeze`) | Engineering, on instruction | **Not done.** No freeze exists |
 | 5 | **D10:** an authorization record naming the freeze's sha256 and run ID (§5) | Owner | **Pending** |
 | 6 | Run per `RUNBOOK.md` §3 | Operator | Only after 1–5 |
 
@@ -37,7 +37,7 @@ Passing the synthetic checks establishes neither real-data coverage, nor methodo
 
 **No new approval is needed for these.** The recommendation is to acknowledge each as recorded.
 
-The candidate's `unresolved` field still lists these questions as they were first posed. Version 4, built after §1 steps 1–3, will record your answers and acknowledgements in place of that list.
+The candidate's `unresolved` field still lists these questions as they were first posed. Version 5, built after §1 steps 1–3, will record your answers and acknowledgements in place of that list.
 
 | Id | Behaviour | Basis |
 |---|---|---|
@@ -62,6 +62,7 @@ The candidate's `unresolved` field still lists these questions as they were firs
 - **Pins** show unchanged bytes, not authorship. A file changed after the point-of-use check, or during a session, is not detected.
 - **Bytecode cache:** pins hash the source files. The interpreter may run its cached bytecode, which it validates by the source's modification time and size, not its content. A source change that keeps both would run the cached code while the pin check passes. This is not a realistic accident, and deliberate tampering is outside what pins establish.
 - **Standard-library names** in the repository's import directories are refused at the point of use (SR7-5). Modules imported only after that check are otherwise not re-verified.
+- **The process environment:** a real candidate or freeze is checked and run only in a process started with `python3 -I` (SR9-1). A live run refuses a TLS trust store set through the environment or holding no CA certificate (SR9-2). Start-up files in the interpreter's site-packages still run under `-I`, and are not pinned.
 
 **Operating constraints:**
 - **Runtime:** a real run must use CPython 3.14.5 on darwin, the pinned runtime. The pin is implementation, version and platform only: the interpreter build, standard-library bytes and OpenSSL version are not pinned (2026-11-03).

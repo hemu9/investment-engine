@@ -34,6 +34,7 @@ import hashlib
 import json
 import os
 import signal
+import ssl
 import sys
 import time
 
@@ -214,6 +215,24 @@ def authorization_id_form(aid):
     return aid.isprintable() and len(aid) <= 200
 
 
+def process_isolated():
+    """SR9-1: started with `python3 -I`, so PYTHONPATH, other PYTHON* variables and the user's site directory cannot
+    put modules ahead of the standard library (outside the repository, where stdlib_shadows does not look)."""
+    return bool(sys.flags.isolated)
+
+
+def tls_trust_problems():
+    """SR9-2: local checks only, nothing sent. The live opener verifies certificates against the default trust store.
+    A store set through the environment is not the reviewed one, and an empty store would make every attempt fail
+    verification as a counted, retried connection failure."""
+    out_ = [f"TLS_TRUST_SET_BY_ENVIRONMENT {v}" for v in ("SSL_CERT_FILE", "SSL_CERT_DIR") if os.environ.get(v)]
+    capath = ssl.get_default_verify_paths().capath
+    if not ssl.create_default_context().cert_store_stats().get("x509_ca") and not (
+            capath and os.path.isdir(capath) and os.listdir(capath)):
+        out_.append("TLS_TRUST_STORE_EMPTY")
+    return out_
+
+
 def input_base(cand, root):
     return root if cand.get("input_pin_base") == "RUN_ROOT" else REPO
 
@@ -224,6 +243,8 @@ def check_candidate_at_use(cand, root):
                                                                             input_base(cand, root))
     problems += PN.check_runtime(cand.get("runtime"))
     if cand.get("artifact") == "candidate_preregistration":
+        if not process_isolated():
+            problems.append("ISOLATED_MODE_REQUIRED (python3 -I)")
         if cand.get("configuration") != APPROVED_CONFIGURATION:
             problems.append("CONFIGURATION_NOT_APPROVED_D6")
         if cand.get("T") != H3.T.isoformat():
@@ -260,6 +281,8 @@ def verify_for_run(prereg_path, auth_path, root, mode):
     except TR.UserAgentRefused as e:
         refused.append(str(e))
     refused += check_location(freeze, root)
+    if mode == "live":
+        refused += tls_trust_problems()
     return {"freeze": freeze, "freeze_sha": freeze_sha, "auth": auth, "auth_sha": auth_sha, "candidate": cand}, refused
 
 

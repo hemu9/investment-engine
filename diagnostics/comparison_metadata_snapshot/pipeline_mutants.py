@@ -105,6 +105,11 @@ elif name == "any_identifier_text":                # SR7-7 reverted: session and
     import re
     PL.SESSION_ID_FORM = re.compile(r".+", re.S)
     PL.authorization_id_form = lambda aid: True
+# -- self-review round 9 controls (2026-11-03) ---------------------------------------------------------------------
+elif name == "isolation_not_required":             # SR9-1 reverted: a real document runs without python3 -I
+    PL.process_isolated = lambda: True
+elif name == "tls_trust_not_checked":              # SR9-2 reverted: the trust store is not checked before a live run
+    PL.tls_trust_problems = lambda: []
 else:
     raise SystemExit(f"unknown mutant {name}")
 sys.exit(PL.main(sys.argv[1:]))

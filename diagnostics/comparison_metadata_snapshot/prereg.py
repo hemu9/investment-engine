@@ -1,8 +1,8 @@
 """Candidate preregistration and reuse-input verification for the metadata/snapshot slice (preparation only).
 
 Commands (from the repository root, network blocked):
-  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v3.json and
-                                                                       input_verification_v3.{json,md} (create-only)
+  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v4.json and
+                                                                       input_verification_v4.{json,md} (create-only)
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify   re-derives everything and reports changes
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash     prints the candidate's sha256
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id ID --user-agent-file F --out PATH
@@ -20,6 +20,11 @@ is kept unchanged; its pins of pipeline.py, pins.py and this module no longer ma
 printable line, duplicate JSON keys refused, every loaded repository module counted whatever its file type,
 standard-library names refused in the repository's import directories, and SIGHUP handled as a clean stop. The
 census, configuration, reuse entries and input pins are unchanged.
+
+Version 4 (2026-11-03, later). Version 3 (candidate_preregistration_v3.json, sha256 20759943…) is kept unchanged; its
+pins of pipeline.py and this module no longer match after self-review round 9 (reproduce_selfreview9.py): a real
+document is refused outside `python3 -I`, and a live run is refused when its TLS trust store is set through the
+environment or holds no CA certificate. The census, configuration, reuse entries and input pins are unchanged.
 
 The candidate is NOT an execution freeze and authorizes no run (D7 and D10 pending). Inputs are read as recorded
 metadata only: the census from the Q2 study preregistration, and the reuse entries from the s0b3 fetch manifest.
@@ -49,15 +54,17 @@ import harness_r3 as H3  # noqa: E402
 import pins as PN  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-CANDIDATE = os.path.join(HERE, "candidate_preregistration_v3.json")
-VERIFICATION_JSON = os.path.join(HERE, "input_verification_v3.json")
-VERIFICATION_MD = os.path.join(HERE, "input_verification_v3.md")
-SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v2.json",
-              "sha256": "67a0b97474e6224851a7d4c345de123265d35c82263b2963404624527d5939cd",
-              "why": "pinned code changed (self-review round 7, 2026-11-03: point-of-use pins, live --t0, run, session "
-                     "and authorization IDs, duplicate keys, SIGHUP); census, configuration, reuse entries and input "
-                     "pins unchanged",
-              "earlier": [{"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration.json",
+CANDIDATE = os.path.join(HERE, "candidate_preregistration_v4.json")
+VERIFICATION_JSON = os.path.join(HERE, "input_verification_v4.json")
+VERIFICATION_MD = os.path.join(HERE, "input_verification_v4.md")
+SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v3.json",
+              "sha256": "207599437497c25b64efd896f54e2da84c92ad6978ab1fdd44db498dcb3a1c0b",
+              "why": "pinned code changed (self-review round 9, 2026-11-03: python3 -I required for a real document; "
+                     "TLS trust store checked before a live run); census, configuration, reuse entries and input pins "
+                     "unchanged",
+              "earlier": [{"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v2.json",
+                           "sha256": "67a0b97474e6224851a7d4c345de123265d35c82263b2963404624527d5939cd"},
+                          {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration.json",
                            "sha256": "874db81249fcc094590bb5bec79be78a528a7f00e1142131b877971a50d24bbb"}]}
 # Plain names: a run ID names the raw store's directory (storage_r2.layout), so it is never a path (SR7-2); a session
 # ID is written into the rendered report, so it carries no line break or markup (SR7-7).
@@ -186,6 +193,10 @@ DISCLOSED = {
                "of the item's previous attempt, on the run's clock. An attempt starts when its connection is opened "
                "(name resolution, connection and TLS set-up included), so the server's arrival times can differ "
                "from these by set-up time. A live session always continues the recorded timeline (--t0 is refused).",
+    "environment": "A real document is checked and run only in a process started with python3 -I. A live run is "
+                   "refused when its TLS trust store is set through SSL_CERT_FILE or SSL_CERT_DIR, or holds no CA "
+                   "certificate. The interpreter build, its standard library, site-packages start-up files and the "
+                   "OpenSSL version are not pinned.",
     "timeline": "Elapsed time is actual time within each session, from session_start to session_stop, including "
                 "waits, oversleeping, slow reads, processing and storage. Time before session_start and between "
                 "sessions is not counted (the approved measure is per session).",
@@ -265,7 +276,7 @@ def build():
                                                if os.path.isfile(os.path.join(REPO, rel))}),
         "code_pins_missing": [rel for rel in CODE if not os.path.isfile(os.path.join(REPO, rel))],
         "runtime": PN.runtime(),
-        "candidate_version": 3, "supersedes": SUPERSEDES,
+        "candidate_version": 4, "supersedes": SUPERSEDES,
         "disclosed_behaviour": DISCLOSED,
         "input_pins": dict({rel: sha_path(rel) for rel in DOCUMENTS},
                            **{SOURCES[k][0]: SOURCES[k][1] for k in SOURCES}),

@@ -478,3 +478,32 @@ So one run could exhaust its request limits and finalize items with no data, and
 The ledger listing command was run on a synthetic rehearsal ledger.
 
 **For the owner (`DECISION_PACKET.md` Q-CB):** whether a session should stop itself after attempts on 3 different items in a row end in `timeout`, `connection` or 403. It would change no per-item rule. It is not implemented, because it is a policy choice.
+
+### 9.8 Self-review round 9: the process environment (2026-11-03)
+
+**Two gaps, reproduced against `b32fcc7`** in a temporary worktree (`reproduce_selfreview9.py`, `output_reproduce_selfreview9.txt`: 2 of 2). Both used a real-shaped TEST candidate built from the synthetic chain, as AC8 does; the real candidate's reuse bodies live under the git-ignored `data/`, which a worktree lacks. Nothing was sent.
+
+| Id | Gap (as reproduced) | Repair | Regression check / control |
+|---|---|---|---|
+| SR9-1 | The runbook requires `python3 -I`, but nothing enforced it. In a process started without `-I`, with `PYTHONPATH` naming a directory holding `stringprep.py`, `prepare` passed with no refusal. The host-name encoding a live request performs then imported that file in place of the standard library. The directory is outside the repository, so SR7-5's check did not see it | A real candidate or freeze is refused at the point of use unless the process was started with `python3 -I` (`ISOLATED_MODE_REQUIRED`). This covers `prepare`, `run` and `render` | AC10g (the real candidate through the operator entry point and through a driver, without and with `-I`) / NA14 |
+| SR9-2 | The §9.7 TLS pre-flight was procedure only. With `SSL_CERT_FILE` and `SSL_CERT_DIR` naming empty locations, the trust store held no CA certificate. The verified live path still went on to build the opener; it exited 4 only because live execution is disabled in code. Enabled, every attempt would have failed verification as a counted, retried connection failure | `prepare` and `run` on a live freeze refuse a trust store set through either variable (`TLS_TRUST_SET_BY_ENVIRONMENT`) or holding no CA certificate (`TLS_TRUST_STORE_EMPTY`). These are local checks only, before anything is written or sent | AC10h (the live path with the real live I/O, in a fresh process; with the default store it reaches the disabled opener, exit 4) / NA15 |
+
+**A test-design error, corrected before the record (no product defect).** AC10g first ran the real candidate through `pipeline_mutants.py`. That module is not pinned by the real candidate, so every control saw an extra `UNPINNED_MODULE_LOADED`. NA14 then counted as caught partly for that unrelated reason. The control is now applied by an inline driver, and every round-7 and round-9 control fails only on its intended check.
+
+**Candidate version 4:** `candidate_preregistration_v4.json`, sha256 `0e1fe7447ced3a66fdcf55e83f74fd6f24115e5086b9adf6ca9afb74febb88f2`. It authorizes nothing and is not a freeze.
+- It differs from version 3 only in the pins of `pipeline.py` and `prereg.py` and in its `candidate_version`, `supersedes` and `disclosed_behaviour` fields (a new `environment` entry).
+- Version 3 is kept. The candidate rebuilt after D7, Q-TO, Q-CB and E-1 is now **version 5**. This supersedes §9.6 step 4.
+
+**Sweep on the final bytes:**
+
+| Suite | Result |
+|---|---|
+| `acceptance_checks.py` (`output_acceptance_20261103_r9.txt`) | 61 expectations; 15 controls, each caught on its intended check. NA2 and NA3 have the same extra failures as in the 2026-11-02 record; NA7–NA15 have none |
+| `writers_checks.py` (`output_writers_20261103_r9.txt`) | 54 expectations and 8 controls; only the digest line changed |
+| Every other current suite, every frozen suite, and every reproduction, `reproduce_selfreview9.py` included | Byte-identical to its recorded output |
+
+`prereg.py verify` reports UNCHANGED.
+
+**Still not covered:**
+- Start-up files in the interpreter's site-packages run even under `-I`, and are not pinned.
+- Whether certificate verification succeeds against SEC's servers cannot be known without connecting.

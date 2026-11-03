@@ -23,7 +23,8 @@ scale, guards) and invariant_checks.py (generated restarts, delivery mixes, cras
   AC10 self-review round 7 (2026-11-03): live --t0 refused and the backoff kept in actual time across an immediate
       live restart; run IDs that are not plain names, and duplicate JSON keys, refused; loaded modules of any file
       type or through a symbolic link counted; standard-library names in the repository's import directories refused;
-      session and authorization IDs that would add lines to the report refused.
+      session and authorization IDs that would add lines to the report refused; and (round 9) a real document outside
+      python3 -I, and a live run with an environment-set or empty TLS trust store, refused.
 Expectations are hand-stated from the fixtures. Assertions read ledgers with storage_checks' independent reader,
 hash raw files and whole roots, and parse the artifacts. Temporary roots are removed.
 """
@@ -666,6 +667,51 @@ print(json.dumps({"problems": PN.check_code(pinned, PN.REPO)}))
 """
 
 
+AC10_ISOLATION = r"""
+import contextlib, io, json, sys
+SLICE, ROOT, MUTANT = sys.argv[1], sys.argv[2], sys.argv[3]
+sys.path.insert(0, SLICE)
+import pipeline as PL
+if MUTANT == "isolation_not_required":              # SR9-1 reverted (applied here: pipeline_mutants.py is not pinned
+    PL.process_isolated = lambda: True              # by the real candidate, so running it would add a refusal)
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    rc = PL.main(["prepare", "--root", ROOT, "--prereg", PL.P.CANDIDATE])
+print(json.dumps([rc, json.loads(buf.getvalue().strip().splitlines()[-1]).get("refusals_at_this_point")]))
+"""
+
+AC10_TLS = r"""
+import contextlib, io, json, os, sys
+SLICE, ROOT, MUTANT = sys.argv[1], sys.argv[2], sys.argv[3]
+sys.path.insert(0, SLICE)
+import netblock, synthetic_chain as C, prereg as P, pipeline as PL
+if MUTANT == "tls_trust_not_checked":               # SR9-2 reverted
+    PL.tls_trust_problems = lambda: []
+C.build(ROOT)
+with open(os.path.join(ROOT, "synthetic_candidate.json"), "rb") as f:
+    scand = json.loads(f.read())
+cb = P.dump(dict(scand, artifact="candidate_preregistration", synthetic=False,
+                 status="TEST CANDIDATE FOR THE LIVE-WIRING CHECK. NOT A REAL CANDIDATE.",
+                 configuration=PL.APPROVED_CONFIGURATION, T=PL.H3.T.isoformat()))
+fzb = P.dump(P.make_freeze(cb, "RUN-LIVE-WIRING-TEST", "Synthetic Live Wiring Check synthetic-contact@invalid.test"))
+fz, auth = os.path.join(ROOT, "live_test_freeze.json"), os.path.join(ROOT, "live_test_authorization.json")
+with open(fz, "wb") as f:
+    f.write(fzb)
+with open(auth, "wb") as f:
+    f.write(P.dump(dict(C.authorization_record(fzb, "RUN-LIVE-WIRING-TEST", "TEST-LIVE-WIRING-NOT-AN-OWNER-DECISION"),
+                        synthetic=False)))
+PL.LIVE_ENVIRONMENT.update(derive_candidate=lambda: json.loads(cb), approved_root=ROOT)   # io: the real live_io
+def files():
+    return sorted(os.path.join(d, n) for d, _, ns in os.walk(ROOT) for n in ns)
+before = files()
+buf = io.StringIO()
+with contextlib.redirect_stdout(buf):
+    rc = PL.main(["run", "--root", ROOT, "--prereg", fz, "--authorization-record", auth, "--session", "S1", "--live"])
+res = json.loads(buf.getvalue().strip().splitlines()[-1])
+print(json.dumps({"rc": rc, "refused": res.get("refused"), "unchanged": files() == before}))
+"""
+
+
 def ac10_selfreview7(ck, mutant=None):
     """Self-review round 7 (reproduce_selfreview7.py): SR7-1 live --t0, SR7-2 run ID as a path, SR7-3 duplicate
     keys, SR7-4 loaded modules of any file type or through a symbolic link, SR7-5 standard-library names in the
@@ -857,6 +903,46 @@ def ac10_selfreview7(ck, mutant=None):
             shutil.rmtree(root, ignore_errors=True)
     ck.eq("AC10f a session ID with a line break (usage error) and an authorization ID with a line break are refused; "
           "nothing written", got, [2, ["SESSION_ID_NOT_A_PLAIN_NAME"], True, 3, ["AUTHORIZATION_ID_MALFORMED"], True])
+    # SR9-1 (round 9) a real document requires python3 -I: the real candidate, through the operator entry point,
+    # then through pipeline.main in a driver (which can apply the negative control), without and with -I
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PYTHON", "SSL_CERT"))}
+    root = tmp()
+    try:
+        p = subprocess.run([sys.executable, IC.PIPE, "prepare", "--root", root, "--prereg", P.CANDIDATE],
+                           capture_output=True, text=True, timeout=600, env=env, cwd=root)
+        res = json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else {}
+        got = [[p.returncode, res.get("refusals_at_this_point")]]
+        for isolated in (False, True):
+            p = subprocess.run([sys.executable] + (["-I"] if isolated else []) + ["-c", AC10_ISOLATION, HERE, root,
+                                                                                  mutant or "-"],
+                               capture_output=True, text=True, timeout=600, env=env, cwd=root)
+            got.append(json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else p.stderr[-300:])
+        ck.eq("AC10g the real candidate in a process started without python3 -I is refused at the point of use (entry "
+              "point, then driver); with -I it passes; nothing written", (got, os.listdir(root)),
+              ([[3, ["ISOLATED_MODE_REQUIRED (python3 -I)"]], [3, ["ISOLATED_MODE_REQUIRED (python3 -I)"]], [0, []]], []))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    # SR9-2 (round 9) the TLS trust store, on the live path with the real live I/O (nothing can be sent)
+    got = []
+    for set_by_env in (True, False):
+        root = tmp()
+        try:
+            env2 = dict(env)
+            if set_by_env:
+                empty_dir = os.path.join(root, "x_empty_certs")
+                os.makedirs(empty_dir)
+                open(os.path.join(root, "x_empty_cert.pem"), "w").close()
+                env2.update(SSL_CERT_FILE=os.path.join(root, "x_empty_cert.pem"), SSL_CERT_DIR=empty_dir)
+            p = subprocess.run([sys.executable, "-I", "-c", AC10_TLS, HERE, root, mutant or "-"],
+                               capture_output=True, text=True, timeout=600, env=env2)
+            res = json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else {"stderr": p.stderr[-300:]}
+            got.append((res.get("rc"), [r.split(":")[0] for r in res.get("refused") or []], res.get("unchanged")))
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+    ck.eq("AC10h a live run whose TLS trust store is set through the environment and empty is refused before anything "
+          "is written; with the default store the same run reaches the disabled opener (exit 4)", got,
+          [(3, ["TLS_TRUST_SET_BY_ENVIRONMENT SSL_CERT_FILE", "TLS_TRUST_SET_BY_ENVIRONMENT SSL_CERT_DIR",
+                "TLS_TRUST_STORE_EMPTY"], True), (4, ["LIVE_EXECUTION_UNAVAILABLE"], True)])
 
 
 # ------------------------------------------------------------------------------------------------------------
@@ -881,6 +967,9 @@ CONTROLS = [  # (label, mutant, scenario, intended check prefixes)
     ("NA11 standard-library names not checked (SR7-5 reverted)", "no_shadow_check", "ac10", ["AC10e"]),
     ("NA12 SIGHUP not handled (SR7-6 reverted)", "no_sighup_handler", "ac9", ["AC9 SIGHUP"]),
     ("NA13 session and authorization IDs of any text (SR7-7 reverted)", "any_identifier_text", "ac10", ["AC10f"]),
+    ("NA14 a real document runs without python3 -I (SR9-1 reverted)", "isolation_not_required", "ac10", ["AC10g"]),
+    ("NA15 the TLS trust store not checked before a live run (SR9-2 reverted)", "tls_trust_not_checked", "ac10",
+     ["AC10h"]),
 ]
 
 

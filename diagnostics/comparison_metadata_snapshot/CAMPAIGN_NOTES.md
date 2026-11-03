@@ -165,3 +165,13 @@ None of these was a product defect.
 - AC10f first compared its "nothing written" snapshot after the test had written its own second authorization file.
 
 None of these was a product defect.
+
+## Rounds 8 and 9 (2026-11-03)
+
+**Round 8, docs only (`baf6a54`, `b32fcc7`).** A systemic failure would let a live run spend its authorized budget with no data. The runbook now has a pre-flight, a one-request first session and bounded sessions. Q-CB is raised for the owner and not implemented. The runtime pin's scope is disclosed.
+
+**Round 9 (reproduction, then repair).**
+- **SR9-1:** a real document is now refused outside `python3 -I`.
+- **SR9-2:** a live run is now refused when its TLS trust store is set through the environment or empty.
+
+**Candidate version 4** (`0e1fe744…`) supersedes version 3, which is kept. **Test-design correction:** AC10g first ran the real candidate through the unpinned `pipeline_mutants.py`; the control is now applied by an inline driver.

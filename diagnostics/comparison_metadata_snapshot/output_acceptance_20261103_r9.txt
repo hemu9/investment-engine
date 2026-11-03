@@ -1,0 +1,28 @@
+Integrated acceptance checks (synthetic; fresh pipeline.py processes, AC8 and the AC10a restart in-process
+with test doubles; network blocked). No real issuer, CIK or fact. Not collection; not an execution freeze;
+authorizes nothing.
+
+Expectations checked: 61; not holding: 0
+Negative controls (each must fail on its intended check, without an unrelated exception):
+  NA1 pins, runtime and re-derivation not checked at the point of use: caught on its intended check (4 intended, 0 other; no exception)
+  NA2 a session may append after publication: caught on its intended check (2 intended, 1 other; no exception)
+  NA3 dec43ae timing (simulated schedule, at most 30 s per attempt): caught on its intended check (4 intended, 3 other; no exception)
+  NA4 authorization record not required to name this freeze and run: caught on its intended check (3 intended, 0 other; no exception)
+  NA5 render without binding the preregistration to the run: caught on its intended check (1 intended, 0 other; no exception)
+  NA6 no operator-stop handlers (SR-S1 reverted): caught on its intended check (3 intended, 0 other; no exception)
+  NA7 --t0 accepted in live mode (SR7-1 reverted): caught on its intended check (1 intended, 0 other; no exception)
+  NA8 any run ID accepted, including a path (SR7-2 reverted): caught on its intended check (1 intended, 0 other; no exception)
+  NA9 duplicate keys accepted, last value wins (SR7-3 reverted): caught on its intended check (3 intended, 0 other; no exception)
+  NA10 only .py modules on resolved paths counted (SR7-4 reverted): caught on its intended check (1 intended, 0 other; no exception)
+  NA11 standard-library names not checked (SR7-5 reverted): caught on its intended check (1 intended, 0 other; no exception)
+  NA12 SIGHUP not handled (SR7-6 reverted): caught on its intended check (1 intended, 0 other; no exception)
+  NA13 session and authorization IDs of any text (SR7-7 reverted): caught on its intended check (1 intended, 0 other; no exception)
+  NA14 a real document runs without python3 -I (SR9-1 reverted): caught on its intended check (1 intended, 0 other; no exception)
+  NA15 the TLS trust store not checked before a live run (SR9-2 reverted): caught on its intended check (1 intended, 0 other; no exception)
+
+Limits: mocked I/O and a fake clock; one local filesystem; process deaths only (no power loss, no
+concurrent writer); the live path is exercised with test doubles, never with a real opener, clock, server,
+TLS or DNS; synthetic data only. Passing these checks establishes neither real-data coverage nor
+methodological adequacy nor permission to collect.
+
+All expectations hold and every negative control is caught as intended.
