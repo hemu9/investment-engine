@@ -1,6 +1,14 @@
 # Metadata and Snapshot Slice: Operator Runbook
 
-**Revision of 2026-11-02 (current).** The runbook of 2026-11-01 (dec43ae) is kept verbatim at the end as the dated record; its commands no longer run as written.
+**Revision of 2026-11-02 (current), amended 2026-11-03.** The runbook of 2026-11-01 (dec43ae) is kept verbatim at the end as the dated record; its commands no longer run as written.
+
+**Amendments of 2026-11-03 (self-review round 7, `reproduce_selfreview7.py`; marked below):**
+- the candidate is now `candidate_preregistration_v3.json`. Version 2 is kept, but its pins of `pipeline.py`, `pins.py` and `prereg.py` no longer match;
+- `--t0` is refused in live mode: a live session always continues the recorded timeline;
+- run IDs and session IDs must be plain names (letters, digits, `.`, `_`, `-`; starting with a letter or digit). An authorization ID must be one printable line;
+- a freeze or authorization record with a duplicated JSON key is refused;
+- a file named like a standard-library module in the repository's import directories is refused, and loaded modules count whatever their file type;
+- SIGHUP (the terminal closed, or a remote session dropped) stops cleanly, like Ctrl-C.
 
 **Status: NO RUN IS AUTHORIZED.**
 - **Pending:** D7 (the SEC User-Agent contact), the Q-TO decision, the E-1 enabling approval, an execution freeze and D10. See `DECISION_PACKET.md`.
@@ -9,7 +17,7 @@
 - **What it grants:** no authority. Engineering completion is not methodological adequacy, and neither is permission to execute.
 
 **Three documents, kept distinct:**
-- **Candidate** (`candidate_preregistration_v2.json`): reviewed inputs and pins. It is never executable.
+- **Candidate** (`candidate_preregistration_v3.json`; amended 2026-11-03): reviewed inputs and pins. It is never executable.
 - **Execution freeze:** the candidate embedded unchanged, plus the run ID and the D7 contact. It authorizes nothing.
 - **Authorization record:** the owner's D10, naming the freeze's sha256 (`DECISION_PACKET.md` §5).
 
@@ -23,10 +31,10 @@ All commands run from the repository root.
 |---|---|
 | Re-derive the candidate and the reuse inventory, and report any change | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify` |
 | Print the candidate's sha256 | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash` |
-| Check the candidate at the point of use: pins, loaded modules, runtime, configuration, re-derivation and reuse states. Writes nothing | `python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root <any temporary directory> --prereg diagnostics/comparison_metadata_snapshot/candidate_preregistration_v2.json` |
+| Check the candidate at the point of use: pins, loaded modules, runtime, configuration, re-derivation and reuse states. Writes nothing | `python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root <any temporary directory> --prereg diagnostics/comparison_metadata_snapshot/candidate_preregistration_v3.json` |
 | Integrated acceptance: 200 MB, timing, crashes, refusals, publication, live path with doubles, operator stops | `python3 -I diagnostics/comparison_metadata_snapshot/acceptance_checks.py` |
 | Earlier suites, revised for the new interface | `transport_checks.py`, `integration_checks.py`, `invariant_checks.py`, `selfreview_checks.py`, `writers_checks.py`, `writers_review_checks.py`, `prereg_checks.py` (same directory) |
-| Reproductions of this campaign's defects | `reproduce_timing.py`, `reproduce_controls.py`, `reproduce_selfreview4.py`, `reproduce_selfreview5.py`, `reproduce_selfreview6.py` |
+| Reproductions of this campaign's defects | `reproduce_timing.py`, `reproduce_controls.py`, `reproduce_selfreview4.py`, `reproduce_selfreview5.py`, `reproduce_selfreview6.py`, and (2026-11-03) `reproduce_selfreview7.py` |
 | Frozen suites and reproductions | `checks.py`, `checks_r2.py`, `checks_r3.py`, `storage_checks.py`, `storage_checks_r2.py`, `reproduce_r1.py`, `reproduce_r2.py`, `reproduce_storage_r1.py`, `reproduce_writers_r1.py`. `reproduce_selfreview.py` to `reproduce_selfreview3.py` run only at dec43ae, because they import that era's pipeline |
 
 **Today `prepare` on the candidate must print** `"refusals_at_this_point": []` and `"reuse_states": {"NO_SUCH_CONCEPT": 6, "REUSED_BODY": 78}`. Anything else means a pinned file, the runtime or an input has changed.
@@ -46,6 +54,7 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root /t
 **Rehearsal options:**
 - `build(..., timing={"sleep_overshoot": 1.0, "store_delay": 0.5, "ledger_delay": {"attempt_start": 1.5}}, config={...})` adds timing doubles and synthetic limits.
 - `--stop-after N` stops a session cleanly after N requests.
+- `--t0 X` (synthetic only) starts the session's fake clock at X, which may not be earlier than the ledger's last record.
 
 ## 3. Proposed commands for a later authorized run (NOT executable now)
 
@@ -55,7 +64,7 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root /t
 python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id <RUN_ID> --user-agent-file <file holding the D7 string> --out diagnostics/comparison_metadata_snapshot/preregistration.json
 ```
 
-The freeze command refuses unless the candidate re-derives byte-for-byte, and refuses the placeholder User-Agent. It is create-only, and it prints the freeze's sha256 for D10.
+The freeze command refuses unless the candidate re-derives byte-for-byte, and refuses the placeholder User-Agent. It is create-only, and it prints the freeze's sha256 for D10. **The run ID must be a plain name** (amended 2026-11-03): letters, digits, `.`, `_` and `-`, starting with a letter or digit, at most 100 characters. It names the raw-file directory.
 
 **Then, from the repository root, which is the only approved live run location (D8):**
 
@@ -67,7 +76,9 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py run --root . --p
 #   to stop cleanly: press Ctrl-C ONCE (or send SIGTERM). The attempt in flight completes and is recorded, then the
 #   session stops ("status": "STOPPED_CLEANLY", "operator_stop": "SIGINT"). A SECOND Ctrl-C aborts inside the attempt:
 #   its consumption becomes unknown and the run can never send again.
-#   resume with a NEW session ID; t0 continues from the ledger:
+#   (amended 2026-11-03) closing the terminal, or a dropped remote session (SIGHUP), also stops cleanly; the final
+#   summary may then not be printed. The ledger records the stop; `prepare` shows the run's state.
+#   resume with a NEW session ID (a plain name); t0 continues from the ledger (--t0 is refused in live mode):
 python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py run --root . --prereg diagnostics/comparison_metadata_snapshot/preregistration.json --authorization-record <D10 record> --session S2 --live
 python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root . --prereg diagnostics/comparison_metadata_snapshot/preregistration.json
 #   rendering closes the run: no further session is accepted
@@ -75,7 +86,7 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root . 
 
 **Every session and every render re-verifies at the point of use,** whatever an earlier `verify` or `prepare` said:
 - the freeze, and the authorization record naming it and the run;
-- every code pin and every loaded repository module;
+- every code pin and every loaded repository module, whatever its file type; and (2026-11-03) that no file in the repository's import directories carries a standard-library module's name;
 - the input pins and the runtime (CPython 3.14.5, darwin);
 - the approved D6 configuration and T, and the candidate's re-derivation from its recorded sources;
 - the User-Agent and the run location;
@@ -107,8 +118,12 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root . 
 | `LIVE_EXECUTION_UNAVAILABLE…` (exit 4) | Every check passed, but live I/O is not enabled | Stop. Nothing to do until E-1 and D10 |
 | `LIVE_CLOCK_UNAVAILABLE…` (exit 4) | The platform has no monotonic clock that continues during sleep | Stop. Use the pinned platform |
 | `CANDIDATE_IS_NOT_AN_EXECUTION_FREEZE`, `NOT_AN_EXECUTION_FREEZE`, `FREEZE_INCONSISTENT: …` | The wrong document, or an edited freeze | Stop. Use the reviewed freeze named in D10 |
+| `PREREGISTRATION_UNREADABLE DUPLICATE_KEY […]`, `AUTHORIZATION_RECORD_UNREADABLE DUPLICATE_KEY […]` (2026-11-03) | A key appears twice in one JSON object, so what a reader sees first need not be what runs | Stop and report. Do not edit a reviewed document; the owner corrects the authorization record |
+| `RUN_ID_NOT_A_PLAIN_NAME` (2026-11-03) | The freeze's run ID is not a plain name; it would name a directory outside the raw store | Stop. Needs a new freeze |
+| `AUTHORIZATION_ID_MALFORMED` (2026-11-03) | The authorization ID contains a line break or another control character, or exceeds 200 characters | Stop and report to the owner |
 | `AUTHORIZATION_RECORD_MISSING`, `…_MALFORMED`, `…_NAMES_ANOTHER_FREEZE`, `…_NAMES_ANOTHER_RUN`, `…_SYNTHETIC_FLAG_DIFFERS`, `AUTHORIZATION_ID_MISSING` | The D10 record does not match this freeze and run | Stop and report |
 | `CODE_PIN_MISMATCH <file>`, `CODE_PIN_MISSING_FILE <file>`, `UNPINNED_MODULE_LOADED <file>` | Source differs from the freeze | Stop and report. Never run modified code under an existing freeze |
+| `STDLIB_NAME_SHADOWED <file>` (2026-11-03) | A file or package in the repository's import directories has a standard-library module's name; a later import would load it instead of the standard library | Stop and report. Do not delete it to proceed without review |
 | `INPUT_PIN_MISMATCH <file>`, `INPUT_PIN_MISSING_FILE <file>`, `RUNTIME_MISMATCH …` | An input, or the interpreter or platform, differs from the freeze | Stop and report |
 | `CONFIGURATION_NOT_APPROVED_D6`, `T_DIFFERS`, `CANDIDATE_NOT_REDERIVED: <field>` | The frozen candidate no longer matches the approved configuration or its recorded sources | Stop and report |
 | `USER_AGENT_MISSING`, `USER_AGENT_PLACEHOLDER`, `USER_AGENT_MALFORMED` | The freeze's D7 string is unusable | Stop. Needs a new freeze |
@@ -119,8 +134,9 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root . 
 | `INCOMPATIBLE_RUN: <field>` | The authorization, configuration, cases, pins or inputs differ from the run's binding | Stop and report |
 | `LEDGER_DEFECT`, `SESSION_DEFECT`, `STORE_DEFECT`, `ORPHAN_STORE` | Malformed, altered or missing records or bodies | Stop and report. Preserve every byte |
 | `REUSE_INPUT_CHANGED <url>` | A reuse body's verification differs from what an earlier session recorded | Stop and report. No fresh substitution |
-| `TIMELINE_REGRESSION` | `--t0` is earlier than the ledger's last record | Omit `--t0` |
-| `TEST_OPTION_ONLY_IN_SYNTHETIC_MODE …` (exit 2) | `--storage-fault` or `--writer-fault` was used outside a synthetic run | Remove the option |
+| `TIMELINE_REGRESSION` | `--t0` is earlier than the ledger's last record (synthetic runs only, since 2026-11-03) | Omit `--t0` |
+| `TEST_OPTION_ONLY_IN_SYNTHETIC_MODE …` (exit 2) | `--storage-fault`, `--writer-fault` or (2026-11-03) `--t0` was used outside a synthetic run | Remove the option |
+| `SESSION_ID_NOT_A_PLAIN_NAME` (exit 2; 2026-11-03) | The session ID is not a plain name | Choose a plain, unused ID |
 
 ## 5. After a crash
 

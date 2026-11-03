@@ -1,5 +1,5 @@
 """Negative-control wrapper: `pipeline_mutants.py NAME <pipeline args>` applies one unsafe change, then runs pipeline.main.
-Used only by integration_checks.py. Synthetic only; network blocked."""
+Used only by the check suites (integration_checks.py, acceptance_checks.py). Synthetic only; network blocked."""
 import os
 import sys
 
@@ -75,6 +75,36 @@ elif name == "render_any_preregistration":         # render without binding the 
     PL.W.render = lambda root, ri=None, expected_freeze_sha256=None: orig_render(root, ri)
 elif name == "no_stop_handlers":                   # SR-S1 reverted: an operator signal ends the process mid-attempt
     PL.install_stop_handlers = lambda run: (lambda: None)
+# -- self-review round 7 controls (2026-11-03) ---------------------------------------------------------------------
+elif name == "t0_in_live":                         # SR7-1 reverted: --t0 accepted in live mode
+    PL.TEST_ONLY_OPTIONS = (("--storage-fault", "storage_fault"),)
+elif name == "any_run_id":                         # SR7-2 reverted: any non-empty run ID, including a path
+    import re
+    PL.RUN_ID_FORM = re.compile(r".+", re.S)
+elif name == "duplicate_keys_last_wins":           # SR7-3 reverted: json.loads keeps the last of duplicated keys
+    PL.no_duplicate_keys = dict
+elif name == "py_only_pins":                       # SR7-4 reverted: only .py files, resolved paths only (1733e07)
+    def loaded_repo_modules(repo=None):
+        root = os.path.realpath(repo or PL.PN.REPO)
+        out = {}
+        for m in list(sys.modules.values()):
+            f = getattr(m, "__file__", None)
+            if not f or not f.endswith(".py"):
+                continue
+            real = os.path.realpath(f)
+            if real.startswith(root + os.sep) and os.path.isfile(real):
+                out[os.path.relpath(real, root)] = PL.PN.sha_file(real)
+        return dict(sorted(out.items()))
+    PL.PN.loaded_repo_modules = loaded_repo_modules
+elif name == "no_shadow_check":                    # SR7-5 reverted: standard-library names not checked
+    PL.PN.stdlib_shadows = lambda repo=None: []
+elif name == "no_sighup_handler":                  # SR7-6 reverted: SIGINT and SIGTERM only
+    import signal
+    PL.STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM)
+elif name == "any_identifier_text":                # SR7-7 reverted: session and authorization IDs of any text
+    import re
+    PL.SESSION_ID_FORM = re.compile(r".+", re.S)
+    PL.authorization_id_form = lambda aid: True
 else:
     raise SystemExit(f"unknown mutant {name}")
 sys.exit(PL.main(sys.argv[1:]))

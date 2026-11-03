@@ -8,10 +8,17 @@ authorization record, and they establish no authenticity: that rests on the owne
                 repository loaded in the current process must be pinned and match (so an unpinned or substituted
                 module is refused, not only a changed pinned file). The check reads the file on disk at the time of
                 the check; a change between import and check, or after the check, is not detectable here.
+                Self-review round 7 (2026-11-03): a loaded module counts whatever its file type (source, sourceless
+                bytecode or extension module) and also when it is reached through a symbolic link whose target lies
+                outside the repository (SR7-4); and a file or package in one of the repository's import directories
+                that carries a standard-library module's name is refused, because an import made after the check
+                (the first live request imports `stringprep` and `unicodedata` to encode the host name) would load
+                it in place of the standard library (SR7-5).
   input pins    path -> sha256, relative to REPO, or to the run root when the preregistration says so (synthetic).
   runtime       the Python implementation and version, and the platform (which selects the live clock).
 """
 import hashlib
+import importlib.machinery
 import os
 import platform
 import sys
@@ -33,18 +40,51 @@ def runtime():
             "platform": sys.platform}
 
 
+def repo_relative(path, repo=None):
+    """The path's REPO-relative name if it lies in the repository, as named (abspath) or as resolved (realpath);
+    else None. A file reached through a symbolic link inside the repository keeps its repository name (SR7-4)."""
+    root = repo or REPO
+    for p, r in ((os.path.abspath(path), os.path.abspath(root)), (os.path.realpath(path), os.path.realpath(root))):
+        if p.startswith(r + os.sep):
+            return os.path.relpath(p, r)
+    return None
+
+
 def loaded_repo_modules(repo=None):
-    """REPO-relative source path -> sha256 for every module loaded from this repository in this process."""
-    root = os.path.realpath(repo or REPO)
+    """REPO-relative path -> sha256 for every module loaded from this repository in this process: source files,
+    sourceless bytecode and extension modules alike (SR7-4: only .py files were counted before)."""
     out = {}
     for m in list(sys.modules.values()):
         f = getattr(m, "__file__", None)
-        if not f or not f.endswith(".py"):
+        if not isinstance(f, str):
             continue
-        real = os.path.realpath(f)
-        if real.startswith(root + os.sep) and os.path.isfile(real):
-            out[os.path.relpath(real, root)] = sha_file(real)
+        rel = repo_relative(f, repo)
+        if rel is not None and os.path.isfile(f):
+            out[rel] = sha_file(f)
     return dict(sorted(out.items()))
+
+
+MODULE_SUFFIXES = sorted(set(importlib.machinery.SOURCE_SUFFIXES + importlib.machinery.BYTECODE_SUFFIXES +
+                             importlib.machinery.EXTENSION_SUFFIXES), key=len, reverse=True)
+
+
+def stdlib_shadows(repo=None):
+    """SR7-5: REPO-relative names of modules or packages, in this process's import directories inside the repository,
+    that carry a standard-library module's name. Those directories precede the standard library on sys.path, so any
+    later first import of that name (after the point-of-use check) would load the repository file instead."""
+    out = set()
+    for entry in dict.fromkeys(p for p in sys.path if p):
+        if repo_relative(os.path.join(entry, "x"), repo) is None or not os.path.isdir(entry):
+            continue
+        for n in os.listdir(entry):
+            full = os.path.join(entry, n)
+            name = next((n[:-len(s)] for s in MODULE_SUFFIXES if n.endswith(s)), None)
+            if name is None and os.path.isdir(full) and any(
+                    os.path.isfile(os.path.join(full, "__init__" + s)) for s in MODULE_SUFFIXES):
+                name = n
+            if name in sys.stdlib_module_names:
+                out.add(repo_relative(full, repo))
+    return sorted(out)
 
 
 def check_code(pins, repo=None):
@@ -63,6 +103,7 @@ def check_code(pins, repo=None):
             problems.append(f"UNPINNED_MODULE_LOADED {rel}")
         elif pins[rel] != got and f"CODE_PIN_MISMATCH {rel}" not in problems:
             problems.append(f"CODE_PIN_MISMATCH {rel}")
+    problems += [f"STDLIB_NAME_SHADOWED {rel}" for rel in stdlib_shadows(root)]
     return problems
 
 

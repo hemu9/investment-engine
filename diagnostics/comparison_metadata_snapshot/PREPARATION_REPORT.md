@@ -641,3 +641,16 @@ Later storage work would build on `storage_r2.py`.
   - Observation 2 is Q-CE.
   - Observation 4 was exercised in the previous campaign.
 - **Storage conventions 1–6** are unchanged. The binding now also pins the freeze, the authorization record and the candidate, and it pins every loaded module.
+
+## Self-review round 7 (appended 2026-11-03; synthetic, mocked I/O and hash-only)
+
+**Appended; nothing above is rewritten.** The consolidated account is `READINESS_REPORT.md` §9.
+
+- **Execution controls, tightened:**
+  - A live session always continues the recorded timeline (`--t0` is synthetic-only).
+  - Run and session IDs must be plain names, and an authorization ID must be one printable line.
+  - Documents with duplicated JSON keys are refused.
+- **Pins, tightened:** a loaded repository module counts whatever its file type, and also when it is reached through a symbolic link. A standard-library name in the repository's import directories is refused.
+- **Operator stops:** SIGHUP is handled as a clean stop, like SIGINT and SIGTERM.
+- **Candidate:** `candidate_preregistration_v3.json` (sha256 `20759943…`) supersedes version 2, which is kept unchanged. The census, configuration, reuse entries and input pins are unchanged; no body was parsed.
+- **Still missing before any run:** the D7 contact, the Q-TO choice, the E-1 flag change, a freeze, D10 and any accounting disposition.

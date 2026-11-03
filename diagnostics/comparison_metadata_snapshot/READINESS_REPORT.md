@@ -2,7 +2,7 @@
 
 **Status: ENGINEERING CHECKPOINT FOR OWNER REVIEW. AUTHORIZES NOTHING.** Written 2026-11-01 UTC on the draft PR #59 branch.
 
-> **Superseded in part on 2026-11-02:** see the addendum in §8, and `DECISION_PACKET.md`. §1–§7 are kept as written on 2026-11-01.
+> **Superseded in part on 2026-11-02 and 2026-11-03:** see the addenda in §8 and §9, and `DECISION_PACKET.md`. §1–§7 are kept as written on 2026-11-01, and §8 as written on 2026-11-02.
 
 This report keeps three things apart. They must not be read as one another:
 
@@ -359,3 +359,100 @@ With the real I/O, the verified run exits 4.
 3. **Approval of E-1:** setting `LIVE_EXECUTION_AVAILABLE = True` in the code to be frozen.
 4. **The freeze:** after these, the candidate is rebuilt (version 3) and the execution freeze built and reviewed. It records the D7 contact and the run ID, and its sha256 is printed.
 5. **D10:** an authorization record naming that sha256 and run ID, for M1a → M2 → M1b under the approved D6 limits (`DECISION_PACKET.md` §5).
+
+## 9. Addendum of 2026-11-03: self-review round 7
+
+**Appended. §1–§8 above are kept as written; §9.3 lists what in them no longer holds.** This addendum authorizes nothing. The decisions still needed are in `DECISION_PACKET.md`, revised 2026-11-03.
+
+| Question | Answer |
+|---|---|
+| **Engineering completion** | **Yes, synthetically**, as in §8. Seven more defects were found, reproduced and repaired. The remaining code change is still only the E-1 flag |
+| **Methodological adequacy** | **Not assessed.** No methodology, decision or authority document was changed |
+| **Permission to execute** | **No.** D7, Q-TO, E-1, a freeze and D10 are pending. `LIVE_EXECUTION_AVAILABLE = False` |
+
+### 9.1 Scope
+
+**What was done:** a further adversarial review of the code as committed at `1733e07`, on the same branch (draft PR #59) and under the same boundaries as §8.1:
+- no network access, collection or parsing of real issuer bodies;
+- no freeze, D7 or D10;
+- no change to `harness_r3.py`, `storage_r2.py`, `transport.py`, `clocked.py`, `writers.py`, any frozen artifact, the proposal, the protocol, ENGINE_SPEC or any gate.
+
+**Changed source files:** `pipeline.py`, `pins.py` and `prereg.py` (all pinned), plus test tooling (`acceptance_checks.py`, `pipeline_mutants.py`) and the new `reproduce_selfreview7.py`.
+
+### 9.2 Defects reproduced and repaired
+
+Each was reproduced against `1733e07`, in a temporary worktree, by `reproduce_selfreview7.py` (`output_reproduce_selfreview7.txt`: 7 of 7 reproduced). Each was then given a regression check and a negative control that reverts it.
+
+| Id | Defect (as reproduced) | Repair | Regression check / control |
+|---|---|---|---|
+| SR7-1 | `run --live --t0` was accepted. With t0 = last record + 100 s and an immediate restart, a retry reached the server 0.0 s after its 503 ended, in actual time, while the ledger showed a 100 s gap. The approved 2 s backoff was kept on the ledger only. Without `--t0` the retry waited 2.0 s | `--t0` is a synthetic-only test option: refused in live mode (exit 2). A live session always continues the recorded timeline | AC10a (refusal; and on the live path with doubles, an immediate restart waits 2.0 s in actual time) / NA7 |
+| SR7-2 | A freeze's run ID is used as a path component. A run ID of `../../../../SR7-ESCAPED-RUN` put the raw-file directory, and 5 stored bodies, beside the run root | Run IDs must be plain names (letters, digits, `.`, `_`, `-`, starting with a letter or digit, at most 100). Checked in every freeze at use, and by `prereg.py freeze` | AC10b / NA8 |
+| SR7-3 | Duplicate JSON keys in a freeze or an authorization record were accepted, last value wins. A freeze whose first `run_id` read `RUN-AS-READ-FIRST-BY-A-REVIEWER` ran as `RUN-SYNTHETIC-MAIN`; an authorization record whose first `execution_freeze_sha256` named another freeze passed `prepare` | A key given twice in any JSON object of a freeze or authorization record refuses it (`… DUPLICATE_KEY [...]`) | AC10c (top-level, inside the embedded candidate, and in the authorization record) / NA9 |
+| SR7-4 | The loaded-module rule counted only `.py` files, on resolved paths. A sourceless `.pyc` module and a module reached through a symbolic link that leads out of the repository were loaded from the repository and not reported | Every module loaded from the repository counts, whatever its file type, and under its repository path when reached through a symbolic link | AC10d (copied tree) / NA10 |
+| SR7-5 | Standard-library modules first imported after the point-of-use check are looked up in the repository's import directories first. The first live request's name resolution imports `encodings.idna`, which imports `stringprep` and `unicodedata` (confirmed locally with a numeric host, no resolution). A repository file `stringprep.py` passed the check and was then imported | A file or package in the repository's import directories that carries a standard-library module's name is refused at the point of use (`STDLIB_NAME_SHADOWED`) | AC10e (copied tree; run and render refused) / NA11 |
+| SR7-6 | SIGHUP (a closed terminal, or a dropped remote session) ended the process inside a request. The attempt had no end, and every later session sent nothing (`STOPPED: ACCOUNTING_UNKNOWN`): the outcome SR-S1 removed for SIGINT and SIGTERM | SIGHUP is a stop signal like SIGTERM: the attempt in flight completes and is recorded, then the session stops cleanly | AC9 SIGHUP / NA12 (and NA6 now covers all three signals) |
+| SR7-7 | A session ID or authorization ID with a line break was accepted and written into `report.md`, adding headings to the rendered report | Session IDs must be plain names (exit 2). An authorization ID must be one printable line of at most 200 characters (`AUTHORIZATION_ID_MALFORMED`) | AC10f / NA13 |
+
+**Test-design corrections along the way (no product defect):**
+- AC10c and AC10f first shared a root between cases, so under a negative control a later case was refused for an unrelated reason. Each case now has its own root.
+- AC10f first compared its "nothing written" snapshot after writing its own second record.
+
+### 9.3 Statements above that no longer hold
+
+- **§8.2 (point of use):** "every loaded repository module is pinned" now means whatever its file type, including modules reached through a symbolic link. Standard-library names in the repository's import directories are refused too.
+- **§8.2 (operator stops):** "the first SIGINT or SIGTERM" is now SIGINT, SIGTERM or SIGHUP.
+- **§8.4 and `DECISION_PACKET.md`:** the candidate is now `candidate_preregistration_v3.json`, sha256 `207599437497c25b64efd896f54e2da84c92ad6978ab1fdd44db498dcb3a1c0b`.
+  - Version 2 (`67a0b974…`) is kept unchanged. Its pins of `pipeline.py`, `pins.py` and `prereg.py` no longer match, so `prepare` on it now refuses.
+  - Version 3 differs from version 2 only in those three pins and in its `candidate_version`, `supersedes` and `disclosed_behaviour` fields (the `pins` entry extended, and a new `spacing` entry). The census, configuration, reuse entries, input pins, runtime and the 37-module closure list are unchanged.
+- **§8.7, step 4:** the candidate rebuilt after D7, Q-TO and E-1 is now version 4.
+- **§8.5:** superseded by §9.4.
+
+### 9.4 Tests and negative controls actually run (sweep on the final code)
+
+| Suite (recorded output) | Expectations | Negative controls, each caught on its intended check |
+|---|---|---|
+| `acceptance_checks.py` (`output_acceptance_20261103.txt`) | 59 (48 before, plus AC9 SIGHUP and AC10a–f) | 13: NA1–NA6 as before (NA6 now fails on all three signals), plus NA7–NA13, one reverting each of SR7-1 to SR7-7 |
+| `transport_checks.py` | 32 | 11 |
+| `integration_checks.py` | 37 | 5 |
+| `invariant_checks.py` | 21 | 2 |
+| `writers_checks.py` (`output_writers_20261103.txt`) | 54 | 8 |
+| `writers_review_checks.py` | 9 | 3 |
+| `selfreview_checks.py` | 7 | 5 |
+| `prereg_checks.py` | 17 | 3 |
+| `reproduce_selfreview7.py` (`output_reproduce_selfreview7.txt`) | 7 of 7 reproduced against `1733e07` | — |
+
+**Each suite ran on the final bytes.** Two cosmetic edits to test tooling came after a first complete sweep, so the whole sweep was run again. No stderr output was produced.
+
+**Unchanged and byte-identical to their recorded outputs:**
+- `transport_checks.py`, `integration_checks.py`, `invariant_checks.py`, `writers_review_checks.py`, `selfreview_checks.py` and `prereg_checks.py`, each against its `output_*_20261102.txt`;
+- the frozen `checks.py`, `checks_r2.py`, `checks_r3.py`, `storage_checks.py` and `storage_checks_r2.py`;
+- the reproductions `reproduce_r1.py`, `reproduce_r2.py`, `reproduce_storage_r1.py`, `reproduce_writers_r1.py`, `reproduce_timing.py`, `reproduce_controls.py`, and `reproduce_selfreview4.py` to `reproduce_selfreview6.py`.
+
+**Changed recorded outputs, with the reason:**
+- **`acceptance_checks.py`:** new checks and controls, and a header line naming the in-process checks. `output_acceptance.txt` stays the record of 2026-11-02.
+- **`writers_checks.py`:** only its printed digest line, and the digest quoted in NCW6, differ from `output_writers_20261102.txt`. Its synthetic run binding pins every source file in this directory, so changed or new sources change the ledger's sha256, the report's "Source ledger sha256" line, the manifest's binding and renderer lists, and the marker. `facts.jsonl`'s digest is unchanged; all 54 expectations and 8 controls hold.
+
+**Candidate checks:**
+- `prereg.py verify` reports UNCHANGED.
+- `prepare` on version 3 shows no refusals, and `{"NO_SUCH_CONCEPT": 6, "REUSED_BODY": 78}`.
+
+### 9.5 Limitations added
+
+**Bytecode cache.** Pins hash source files, but the interpreter may run its cached bytecode, which it validates by the source's modification time and size, not its content. A source change that kept both would run the cached code while the pin check passes. This is not a realistic accident, and deliberate tampering is outside what pins establish (§8.6).
+
+**Late imports.** Modules imported after the point-of-use check are not re-verified. The repository has no lazily imported module on the live path, and standard-library names are guarded by SR7-5. Anything else imported late, and any file changed after the check, is not detected.
+
+**Spacing (disclosed as N-5).** An attempt is timed from the moment its connection opens, including name resolution, connection and TLS set-up. Arrivals at the server can therefore differ from the recorded 0.2 s and 2 s/4 s intervals by set-up time. Requests are sequential, so the next cannot start before the previous has ended.
+
+**After a stop on SIGHUP,** the final summary may have no terminal to print to. The ledger records the stop either way.
+
+All of §8.6 still applies.
+
+### 9.6 The next authorization needed
+
+**Unchanged from §8.7, except that the candidate rebuilt in step 4 is version 4:**
+1. D7;
+2. Q-TO;
+3. E-1;
+4. the candidate (version 4) and the freeze, with a plain-name run ID;
+5. D10 naming the freeze's sha256 and run ID.

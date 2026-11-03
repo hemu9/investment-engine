@@ -1,6 +1,6 @@
 """Integrated acceptance checks for the metadata/snapshot slice after the timing repair and execution controls
-(2026-11-02). Synthetic only; network blocked; every run and render a fresh `pipeline.py` process, except AC9, which
-drives the live path in-process with injected test doubles.
+(2026-11-02; AC10 added 2026-11-03). Synthetic only; network blocked; every run and render a fresh `pipeline.py`
+process, except AC8 and the restart check of AC10, which drive the live path in-process with injected test doubles.
 
 Run from the repository root:  python3 -I diagnostics/comparison_metadata_snapshot/acceptance_checks.py
 
@@ -18,7 +18,12 @@ scale, guards) and invariant_checks.py (generated restarts, delivery mixes, cras
   AC6 artifact publication: closing the run, interrupted publication, residue, stale artifact sets;
   AC7 the final reports and marker: provenance, binding, renderer, unknowns, stopped work, disclosures;
   AC8 the live path with test doubles (scripted opener, fake clock and sleeper, test candidate deriver, temporary
-      approved root): every check of a real run runs unchanged; external network execution stays blocked.
+      approved root): every check of a real run runs unchanged; external network execution stays blocked;
+  AC9 an operator's SIGINT or SIGTERM inside a request (SR-S1), and SIGHUP (SR7-6);
+  AC10 self-review round 7 (2026-11-03): live --t0 refused and the backoff kept in actual time across an immediate
+      live restart; run IDs that are not plain names, and duplicate JSON keys, refused; loaded modules of any file
+      type or through a symbolic link counted; standard-library names in the repository's import directories refused;
+      session and authorization IDs that would add lines to the report refused.
 Expectations are hand-stated from the fixtures. Assertions read ledgers with storage_checks' independent reader,
 hash raw files and whole roots, and parse the artifacts. Temporary roots are removed.
 """
@@ -298,7 +303,8 @@ def ac4_death_in_request(ck):
 
 
 def copied_tree(modify):
-    """A copy of this directory's sources beside symlinks to the rest of the repository, with one file modified."""
+    """A copy of this directory's sources beside symlinks to the rest of the repository, with one file modified
+    (none when `modify` is None)."""
     d = tmp()
     rep = os.path.join(d, "repo")
     here = os.path.join(rep, "diagnostics", "comparison_metadata_snapshot")
@@ -309,8 +315,9 @@ def copied_tree(modify):
     os.symlink(os.path.join(REPO, "src"), os.path.join(rep, "src"))
     os.symlink(os.path.join(REPO, "diagnostics", "comparison_feasibility_pilot"),
                os.path.join(rep, "diagnostics", "comparison_feasibility_pilot"))
-    with open(os.path.join(here, modify), "ab") as f:
-        f.write(b"\n# a local change after the freeze was built\n")
+    if modify is not None:
+        with open(os.path.join(here, modify), "ab") as f:
+            f.write(b"\n# a local change after the freeze was built\n")
     return d, os.path.join(here, "pipeline.py")
 
 
@@ -594,7 +601,7 @@ def ac9_operator_stop(ck, mutant=None):
     A second signal aborts (fail closed, unknown consumption)."""
     page3 = FX2.purl(FX2.pname(9005, 3))
     body = dict(CAMP.main_cases()[4][1])[page3][0][1]
-    for sig in ("SIGINT", "SIGTERM"):
+    for sig in ("SIGINT", "SIGTERM", "SIGHUP"):                    # SIGHUP: SR7-6 (2026-11-03)
         root, fz, sc = fresh(script_over={page3: [("ok_after_signal", sig, body, {}, 0.05)]})
         try:
             rc, res = run(root, fz, sc, "S1", mutant=mutant)
@@ -626,6 +633,233 @@ def ac9_operator_stop(ck, mutant=None):
 
 
 # ------------------------------------------------------------------------------------------------------------
+AC10_MODULES = r"""
+import importlib, json, os, py_compile, sys
+SLICE, OUTSIDE, MUTANT = sys.argv[1], sys.argv[2], sys.argv[3]
+sys.path.insert(0, SLICE)
+import netblock, pipeline, pins as PN
+if MUTANT == "py_only_pins":                        # the 1733e07 rule: .py files only, resolved paths only
+    def loaded_repo_modules(repo=None):
+        root = os.path.realpath(repo or PN.REPO)
+        out = {}
+        for m in list(sys.modules.values()):
+            f = getattr(m, "__file__", None)
+            if not f or not f.endswith(".py"):
+                continue
+            real = os.path.realpath(f)
+            if real.startswith(root + os.sep) and os.path.isfile(real):
+                out[os.path.relpath(real, root)] = PN.sha_file(real)
+        return dict(sorted(out.items()))
+    PN.loaded_repo_modules = loaded_repo_modules
+pinned = PN.loaded_repo_modules()
+src = os.path.join(SLICE, "ac10_sourceless_probe.py")
+with open(src, "w") as f:
+    f.write("VALUE = 1\n")
+py_compile.compile(src, cfile=os.path.join(SLICE, "ac10_sourceless_probe.pyc"), doraise=True)
+os.remove(src)
+with open(os.path.join(OUTSIDE, "ac10_linked_probe.py"), "w") as f:
+    f.write("VALUE = 2\n")
+os.symlink(os.path.join(OUTSIDE, "ac10_linked_probe.py"), os.path.join(SLICE, "ac10_linked_probe.py"))
+importlib.invalidate_caches()
+import ac10_sourceless_probe, ac10_linked_probe
+print(json.dumps({"problems": PN.check_code(pinned, PN.REPO)}))
+"""
+
+
+def ac10_selfreview7(ck, mutant=None):
+    """Self-review round 7 (reproduce_selfreview7.py): SR7-1 live --t0, SR7-2 run ID as a path, SR7-3 duplicate
+    keys, SR7-4 loaded modules of any file type or through a symbolic link, SR7-5 standard-library names in the
+    repository's import directories, SR7-7 identifiers written into the report. (SR7-6, SIGHUP, is in AC9.)"""
+    import pipeline as PL
+    import transport_fakes as TF
+    # SR7-1 (a) refused as a test-only option in live mode, before any check
+    root, fz, sc = fresh()
+    try:
+        snap = SC.snapshot(root)
+        rc, res = pipe("run", "--root", root, "--prereg", fz, "--session", "S1", "--live", "--t0", 100, mutant=mutant)
+        ck.eq("AC10a --t0 in live mode is refused as a test-only option, nothing written",
+              (rc, (res or {}).get("refused"), SC.snapshot(root) == snap),
+              (2, ["TEST_OPTION_ONLY_IN_SYNTHETIC_MODE --t0"], True))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    # SR7-1 (b) on the live path with doubles, an immediate restart keeps the approved backoff in actual time
+    if mutant is None:
+        sub = SYN01_SUB
+        root, sfz, ssc = fresh(script_over={sub: [("status", 503, b"", {}, 0.05), ("ok", SYN01_BODY, {}, 0.05)]})
+        saved = dict(PL.LIVE_ENVIRONMENT)
+        try:
+            with open(os.path.join(root, "synthetic_candidate.json"), "rb") as f:
+                scand = json.loads(f.read())
+            cb = P.dump(dict(scand, artifact="candidate_preregistration", synthetic=False,
+                             status="TEST CANDIDATE FOR THE LIVE-WIRING CHECK. NOT A REAL CANDIDATE.",
+                             configuration=PL.APPROVED_CONFIGURATION, T=PL.H3.T.isoformat()))
+            lfz = write_json(os.path.join(root, "live_test_freeze.json"), P.make_freeze(
+                cb, "RUN-LIVE-WIRING-TEST", "Synthetic Live Wiring Check synthetic-contact@invalid.test"))
+            with open(lfz, "rb") as f:
+                fzb = f.read()
+            lauth = write_json(os.path.join(root, "live_test_authorization.json"), dict(CAMP.authorization_record(
+                fzb, "RUN-LIVE-WIRING-TEST", "TEST-LIVE-WIRING-NOT-AN-OWNER-DECISION"), synthetic=False))
+            script, _ = PL.decode_script(ssc)
+            clock = TF.FakeClock(0.0)                  # actual time, continuing across an immediate restart
+            opener, handler = TF.scripted_opener(script, clock)
+            arrivals, orig = [], handler.https_open
+
+            def https_open(req):
+                arrivals.append((req.full_url, clock()))
+                return orig(req)
+            handler.https_open = https_open
+            PL.LIVE_ENVIRONMENT.update(io=lambda a: (opener, clock, TF.FakeSleeper(clock), "FakeClock [AC10]"),
+                                       derive_candidate=lambda: json.loads(cb), approved_root=root)
+
+            def call(*argv):
+                buf = io.StringIO()
+                with contextlib.redirect_stdout(buf):
+                    rc_ = PL.main([str(a) for a in argv])
+                return rc_, json.loads(buf.getvalue().strip().splitlines()[-1])
+            base = ["run", "--root", root, "--prereg", lfz, "--authorization-record", lauth, "--live", "--stop-after", 1]
+            r1, r2 = call(*base, "--session", "S1"), call(*base, "--session", "S2")
+            end1 = recs_of(root, "attempt_end", url=sub, session="S1")
+            s2 = recs_of(root, "attempt_start", url=sub, session="S2")
+            got = [t for u, t in arrivals if u == sub]
+            ck.eq("AC10a an immediate live restart: the retry waits the approved 2 s backoff in actual time, and the "
+                  "ledger records the same interval",
+                  (r1[1].get("status"), r2[1].get("status"), len(got),
+                   round(got[1] - end1[0]["t"], 6) if len(got) > 1 and end1 else None,
+                   round(s2[0]["t"] - end1[0]["t"], 6) if s2 and end1 else None),
+                  ("STOPPED_CLEANLY", "STOPPED_CLEANLY", 2, 2.0, 2.0))
+        finally:
+            PL.LIVE_ENVIRONMENT.clear()
+            PL.LIVE_ENVIRONMENT.update(saved)
+            shutil.rmtree(root, ignore_errors=True)
+    # SR7-2 a run ID that is not a plain name
+    base = tmp()
+    try:
+        root = os.path.join(base, "root")
+        os.makedirs(root)
+        fz, sc = CAMP.build(root)
+        with open(fz, "rb") as f:
+            frz = json.loads(f.read())
+        frz["run_id"] = "../../../../SR7-ESCAPED-RUN"
+        write_json(fz, frz)
+        with open(fz, "rb") as f:
+            write_json(CAMP.auth_path(fz), CAMP.authorization_record(f.read(), frz["run_id"]))
+        snap = SC.snapshot(base)
+        rc, res = run(root, fz, sc, "S1", "--stop-after", 5, mutant=mutant)
+        ck.eq("AC10b a freeze whose run ID is not a plain name is refused; nothing written in or beside the run root",
+              (rc, (res or {}).get("refused"), SC.snapshot(base) == snap, sorted(os.listdir(base))),
+              (3, ["RUN_ID_NOT_A_PLAIN_NAME"], True, ["root"]))
+    finally:
+        shutil.rmtree(base, ignore_errors=True)
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rc = P.main(["prereg.py", "freeze", "--run-id", "../escape", "--user-agent-file", os.devnull,
+                     "--out", os.path.join(HERE, "tmp_acceptance_never_written.json")])
+    ck.eq("AC10b prereg.py freeze refuses a run ID that is not a plain name before anything else",
+          (rc, json.loads(buf.getvalue().strip().splitlines()[-1]).get("refused"),
+           os.path.exists(os.path.join(HERE, "tmp_acceptance_never_written.json"))),
+          (3, ["RUN_ID_NOT_A_PLAIN_NAME"], False))
+    # SR7-3 duplicate keys (each case in its own root, so that each is judged on its own)
+    def dup_top(fzb, ab):
+        return fzb.replace(b"{\n", b'{\n "run_id": "RUN-AS-READ-FIRST",\n', 1), None
+
+    def dup_nested(fzb, ab):
+        return fzb.replace(b' "candidate": {\n', b' "candidate": {\n  "synthetic": true,\n', 1), None
+
+    def dup_auth(fzb, ab):
+        return None, ab.replace(b"{\n", b'{\n "execution_freeze_sha256": "' + b"0" * 64 + b'",\n', 1)
+    for label, change, want in (
+            ("a freeze with a duplicated top-level key", dup_top,
+             ["PREREGISTRATION_UNREADABLE DUPLICATE_KEY ['run_id']"]),
+            ("a freeze with a duplicated key inside its embedded candidate", dup_nested,
+             ["PREREGISTRATION_UNREADABLE DUPLICATE_KEY ['synthetic']"]),
+            ("an authorization record with a duplicated key", dup_auth,
+             ["AUTHORIZATION_RECORD_UNREADABLE DUPLICATE_KEY ['execution_freeze_sha256']"])):
+        root, fz, sc = fresh()
+        try:
+            auth = CAMP.auth_path(fz)
+            with open(fz, "rb") as f:
+                fzb = f.read()
+            with open(auth, "rb") as f:
+                ab = f.read()
+            new_fz, new_ab = change(fzb, ab)
+            if new_fz is not None:                     # the authorization record names the changed freeze
+                with open(fz, "wb") as f:
+                    f.write(new_fz)
+                new_ab = P.dump(CAMP.authorization_record(new_fz, json.loads(fzb)["run_id"]))
+            with open(auth, "wb") as f:
+                f.write(new_ab)
+            snap = SC.snapshot(root)
+            rc, res = run(root, fz, sc, "S1", "--stop-after", 5, mutant=mutant)
+            ck.eq(f"AC10c {label} is refused; nothing written",
+                  (rc, (res or {}).get("refused"), SC.snapshot(root) == snap), (3, want, True))
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+    # SR7-4 loaded modules of any file type, and through a symbolic link, in a copied tree
+    d, _ = copied_tree(None)
+    try:
+        here = os.path.join(d, "repo", "diagnostics", "comparison_metadata_snapshot")
+        outside = os.path.join(d, "outside")
+        os.makedirs(outside)
+        p = subprocess.run([sys.executable, "-I", "-c", AC10_MODULES, here, outside, mutant or "-"],
+                           capture_output=True, text=True, timeout=600)
+        res = json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else {"stderr": p.stderr[-300:]}
+        rel = "diagnostics/comparison_metadata_snapshot/"
+        ck.eq("AC10d a sourceless module and a module reached through a symbolic link, loaded from the repository, "
+              "are reported unpinned",
+              res.get("problems"), [f"UNPINNED_MODULE_LOADED {rel}ac10_linked_probe.py",
+                                    f"UNPINNED_MODULE_LOADED {rel}ac10_sourceless_probe.pyc"])
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    # SR7-5 standard-library names in the repository's import directories, in a copied tree
+    root, fz, sc = fresh()
+    d, copy_pipe = copied_tree(None)
+    try:
+        here = os.path.dirname(copy_pipe)
+        with open(os.path.join(here, "stringprep.py"), "w") as f:
+            f.write("raise ImportError('a repository file named like a standard-library module')\n")
+        with open(os.path.join(here, "unicodedata.pyc"), "wb") as f:
+            f.write(b"")
+        entry = os.path.join(here, "pipeline_mutants.py") if mutant else copy_pipe
+        snap = SC.snapshot(root)
+        out_ = []
+        for cmd in (["run", "--root", root, "--prereg", fz, "--authorization-record", CAMP.auth_path(fz),
+                     "--session", "S1", "--synthetic", sc, "--stop-after", 5], ["render", "--root", root, "--prereg", fz]):
+            p = subprocess.run([sys.executable, "-I", entry] + ([mutant] if mutant else []) + [str(x) for x in cmd],
+                               capture_output=True, text=True, timeout=600)
+            res = json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else {}
+            out_.append((p.returncode, res.get("refused")))
+        rel = "diagnostics/comparison_metadata_snapshot/"
+        want = [f"STDLIB_NAME_SHADOWED {rel}stringprep.py", f"STDLIB_NAME_SHADOWED {rel}unicodedata.pyc"]
+        ck.eq("AC10e files named like standard-library modules in the repository's import directories: run and "
+              "render refused at the point of use, nothing written",
+              (out_, SC.snapshot(root) == snap), ([(3, want), (3, want)], True))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+        shutil.rmtree(root, ignore_errors=True)
+    # SR7-7 identifiers that would be written into the report with a line break (each case in its own root)
+    got = []
+    for case in ("session", "authorization"):
+        root, fz, sc = fresh()
+        try:
+            session, extra = "S1", []
+            if case == "session":
+                session = "S1\n\n## A heading added by the session ID"
+            else:
+                with open(fz, "rb") as f:
+                    fzb = f.read()
+                extra = ["--authorization-record", write_json(os.path.join(root, "x_auth_line_break.json"),
+                                                              CAMP.authorization_record(
+                    fzb, json.loads(fzb)["run_id"], "AUTH-1\n\n## A heading added by the authorization ID"))]
+            snap = SC.snapshot(root)
+            rc, res = run(root, fz, sc, session, *extra, "--stop-after", 3, mutant=mutant)
+            got += [rc, (res or {}).get("refused"), SC.snapshot(root) == snap]
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+    ck.eq("AC10f a session ID with a line break (usage error) and an authorization ID with a line break are refused; "
+          "nothing written", got, [2, ["SESSION_ID_NOT_A_PLAIN_NAME"], True, 3, ["AUTHORIZATION_ID_MALFORMED"], True])
+
+
+# ------------------------------------------------------------------------------------------------------------
 CONTROLS = [  # (label, mutant, scenario, intended check prefixes)
     ("NA1 pins, runtime and re-derivation not checked at the point of use", "no_point_of_use_pins", "ac5",
      ["AC5 a pinned runtime", "AC5 a code pin", "AC5 a loaded module", "AC5 prepare passed earlier"]),
@@ -637,7 +871,16 @@ CONTROLS = [  # (label, mutant, scenario, intended check prefixes)
      ["AC5 no authorization record", "AC5 an authorization record naming another"]),
     ("NA5 render without binding the preregistration to the run", "render_any_preregistration", "ac5",
      ["AC5 render with a preregistration that is not the run's"]),
-    ("NA6 no operator-stop handlers (SR-S1 reverted)", "no_stop_handlers", "ac9", ["AC9 SIGINT", "AC9 SIGTERM"]),
+    ("NA6 no operator-stop handlers (SR-S1 reverted)", "no_stop_handlers", "ac9",
+     ["AC9 SIGINT", "AC9 SIGTERM", "AC9 SIGHUP"]),
+    ("NA7 --t0 accepted in live mode (SR7-1 reverted)", "t0_in_live", "ac10", ["AC10a --t0"]),
+    ("NA8 any run ID accepted, including a path (SR7-2 reverted)", "any_run_id", "ac10",
+     ["AC10b a freeze whose run ID"]),
+    ("NA9 duplicate keys accepted, last value wins (SR7-3 reverted)", "duplicate_keys_last_wins", "ac10", ["AC10c"]),
+    ("NA10 only .py modules on resolved paths counted (SR7-4 reverted)", "py_only_pins", "ac10", ["AC10d"]),
+    ("NA11 standard-library names not checked (SR7-5 reverted)", "no_shadow_check", "ac10", ["AC10e"]),
+    ("NA12 SIGHUP not handled (SR7-6 reverted)", "no_sighup_handler", "ac9", ["AC9 SIGHUP"]),
+    ("NA13 session and authorization IDs of any text (SR7-7 reverted)", "any_identifier_text", "ac10", ["AC10f"]),
 ]
 
 
@@ -656,12 +899,13 @@ def main():
     ac7_reports(ck)
     ac8_live_with_doubles(ck)
     ac9_operator_stop(ck)
+    ac10_selfreview7(ck)
     lines, ok = [], True
     for label, mutant, scen, intended in CONTROLS:
         c2, exc = Checker(), None
         try:
-            {"ac2": ac2_timing, "ac5": ac5_refusals, "ac6": ac6_publication, "ac9": ac9_operator_stop}[scen](
-                c2, mutant=mutant)
+            {"ac2": ac2_timing, "ac5": ac5_refusals, "ac6": ac6_publication, "ac9": ac9_operator_stop,
+             "ac10": ac10_selfreview7}[scen](c2, mutant=mutant)
         except Exception as e:
             exc = f"{type(e).__name__}: {e}"
         hits = [f for f in c2.failures if any(f.startswith(p) for p in intended)]
@@ -674,8 +918,9 @@ def main():
         if d.startswith("tmp_acceptance_"):
             shutil.rmtree(os.path.join(HERE, d), ignore_errors=True)
     ck.eq("nothing created at the real run locations", [p for p in real if os.path.exists(p)], real_before)
-    out = ["Integrated acceptance checks (synthetic; fresh pipeline.py processes, AC8 in-process with test doubles;",
-           "network blocked). No real issuer, CIK or fact. Not collection; not an execution freeze; authorizes nothing.",
+    out = ["Integrated acceptance checks (synthetic; fresh pipeline.py processes, AC8 and the AC10a restart in-process",
+           "with test doubles; network blocked). No real issuer, CIK or fact. Not collection; not an execution freeze;",
+           "authorizes nothing.",
            "", f"Expectations checked: {ck.n}; not holding: {len(ck.failures)}"]
     out += [f"  NOT HOLDING {x}" for x in ck.failures]
     out += ["Negative controls (each must fail on its intended check, without an unrelated exception):"] + lines

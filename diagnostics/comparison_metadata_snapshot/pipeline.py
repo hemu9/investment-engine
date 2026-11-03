@@ -3,8 +3,8 @@
 Revision 2 (2026-11-02). One path for synthetic rehearsal and for a later authorized run; only the I/O differs.
 
   pipeline.py prepare --root R --prereg P [--authorization-record A]      checks only; writes nothing
-  pipeline.py run     --root R --prereg FREEZE --authorization-record A --session S [--t0 X] [--stop-after N]
-                      (--live | --synthetic SCRIPT.json [--storage-fault F])
+  pipeline.py run     --root R --prereg FREEZE --authorization-record A --session S [--stop-after N]
+                      (--live | --synthetic SCRIPT.json [--t0 X] [--storage-fault F])
   pipeline.py render  --root R --prereg FREEZE [--writer-fault F]
   pipeline.py verify-prereg
 
@@ -78,21 +78,37 @@ def live_io(authorization):
     return opener, clock, time.sleep, label
 
 
-# Everything a live run takes from its environment. live_checks.py replaces this mapping, in its own process only,
-# with test doubles (scripted opener, fake clock and sleeper, a test candidate deriver, a temporary approved root),
-# so that every other step of the live path runs unchanged with external network execution still blocked.
+# Everything a live run takes from its environment. acceptance_checks.py (AC8, AC10) replaces this mapping, in its own
+# process only, with test doubles (scripted opener, fake clock and sleeper, a test candidate deriver, a temporary
+# approved root), so that every other step of the live path runs unchanged with external network execution blocked.
 LIVE_ENVIRONMENT = {"io": live_io, "derive_candidate": lambda: P.build()[0], "approved_root": REPO}
 
 
+# Identifier forms (prereg.PLAIN_NAME): a run ID names a directory (SR7-2); a session ID is written into the report
+# (SR7-7). Two names, so that a negative control can relax one.
+RUN_ID_FORM = SESSION_ID_FORM = P.PLAIN_NAME
+
+# Options accepted in synthetic mode only. SR7-1: a live session's timeline always continues the ledger's; a later --t0
+# would put it ahead of actual time, so backoff and spacing carried from an earlier session would hold on the ledger
+# but not in fact.
+TEST_ONLY_OPTIONS = (("--storage-fault", "storage_fault"), ("--t0", "t0"))
+
+
+# SR-S1: SIGINT (Ctrl-C) and SIGTERM. SR7-6: SIGHUP too (the terminal closed, or a remote session dropped), whose
+# default action would otherwise end the process inside an attempt and leave its consumption unknown.
+STOP_SIGNALS = tuple(getattr(signal, n) for n in ("SIGINT", "SIGTERM", "SIGHUP") if hasattr(signal, n))
+
+
 def install_stop_handlers(run):
-    """SR-S1: the first SIGINT or SIGTERM asks the run to stop cleanly after the attempt in flight is recorded; a second
-    one aborts as before (fail closed: an attempt without an end stays unknown). -> a function restoring the previous
+    """The first stop signal asks the run to stop cleanly after the attempt in flight is recorded; a second one aborts
+    as before (fail closed: an attempt without an end stays unknown). After a stop on SIGHUP the final summary may
+    have no terminal to print to; the ledger records the stop either way. -> a function restoring the previous
     handlers."""
     def request_stop(signum, frame):
         run.stop_requested = signal.Signals(signum).name
-        signal.signal(signal.SIGINT, signal.default_int_handler)
-        signal.signal(signal.SIGTERM, signal.SIG_DFL)
-    previous = {s: signal.signal(s, request_stop) for s in (signal.SIGINT, signal.SIGTERM)}
+        for s in STOP_SIGNALS:
+            signal.signal(s, signal.default_int_handler if s == signal.SIGINT else signal.SIG_DFL)
+    previous = {s: signal.signal(s, request_stop) for s in STOP_SIGNALS}
     return lambda: [signal.signal(s, h) for s, h in previous.items()]
 
 
@@ -114,11 +130,27 @@ def real_location(root):
                                                                             "comparison_metadata_snapshot"))
 
 
+class DuplicateKeys(ValueError):
+    pass
+
+
+def no_duplicate_keys(pairs):
+    """SR7-3: a key given twice in one JSON object is refused, at any depth. json.loads would keep the last value, so
+    what a reviewer reads first need not be what runs."""
+    keys = [k for k, _ in pairs]
+    dup = sorted({k for k in keys if keys.count(k) > 1})
+    if dup:
+        raise DuplicateKeys(f"DUPLICATE_KEY {dup}")
+    return dict(pairs)
+
+
 def read_doc(path):
     try:
         with open(path, "rb") as f:
             data = f.read()
-        return json.loads(data), sha(data), None
+        return json.loads(data, object_pairs_hook=no_duplicate_keys), sha(data), None
+    except DuplicateKeys as e:
+        return None, None, str(e)
     except (OSError, ValueError) as e:
         return None, None, type(e).__name__
 
@@ -148,6 +180,8 @@ def check_freeze(freeze, mode):
         return ["FREEZE_INCONSISTENT: synthetic"]
     if not isinstance(freeze.get("run_id"), str) or not freeze["run_id"]:
         return ["FREEZE_INCONSISTENT: run_id"]
+    if not RUN_ID_FORM.fullmatch(freeze["run_id"]):              # SR7-2: it names the raw store's directory
+        return ["RUN_ID_NOT_A_PLAIN_NAME"]
     if mode == "live" and freeze["synthetic"]:
         return ["SYNTHETIC_FREEZE_CANNOT_RUN_LIVE"]
     if mode == "synthetic" and not freeze["synthetic"]:
@@ -170,7 +204,14 @@ def check_authorization(auth, freeze, freeze_sha):
         out_.append("AUTHORIZATION_SYNTHETIC_FLAG_DIFFERS")
     if not isinstance(auth.get("authorization_id"), str) or not auth["authorization_id"].strip():
         out_.append("AUTHORIZATION_ID_MISSING")
+    elif not authorization_id_form(auth["authorization_id"]):     # SR7-7: it is written into the report
+        out_.append("AUTHORIZATION_ID_MALFORMED")
     return out_
+
+
+def authorization_id_form(aid):
+    """One printable line of at most 200 characters: no line break or other control character."""
+    return aid.isprintable() and len(aid) <= 200
 
 
 def input_base(cand, root):
@@ -338,8 +379,12 @@ def cmd_run(a):
     mode = "live" if a.live else ("synthetic" if a.synthetic else None)
     if mode is None or (a.live and a.synthetic):
         return out({"status": "REFUSED", "refused": ["SELECT_EXACTLY_ONE_OF --live --synthetic"]}, 2)
-    if a.storage_fault and mode != "synthetic":
-        return out({"status": "REFUSED", "refused": ["TEST_OPTION_ONLY_IN_SYNTHETIC_MODE --storage-fault"]}, 2)
+    if mode != "synthetic":
+        for opt, attr in TEST_ONLY_OPTIONS:
+            if getattr(a, attr) is not None:
+                return out({"status": "REFUSED", "refused": [f"TEST_OPTION_ONLY_IN_SYNTHETIC_MODE {opt}"]}, 2)
+    if not SESSION_ID_FORM.fullmatch(a.session):
+        return out({"status": "REFUSED", "refused": ["SESSION_ID_NOT_A_PLAIN_NAME"]}, 2)
     ctx, refused = verify_for_run(a.prereg, a.authorization_record, a.root, mode)
     if refused:
         return out({"status": "REFUSED", "refused": refused}, 3)

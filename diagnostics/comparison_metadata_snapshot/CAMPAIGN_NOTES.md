@@ -144,3 +144,24 @@
 None of these was a product defect.
 
 **A regression found by the final sweep.** The SR-N1 change made `netblock` read `socket.socket.connect` at import. The older writer suites replace `socket.socket` with a plain function before importing it, so they crashed. The repair reads it with `getattr`, and the candidate was rebuilt (`67a0b974…`). Every suite was then rerun on the final bytes.
+
+## Self-review round 7 (2026-11-03)
+
+**Instruction:** the owner asked to continue working on the same campaign. The scope, boundaries and prohibitions of 2026-11-02 apply unchanged: no network, no collection, no real issuer parsing, no freeze, D7 or D10, no subagents.
+
+**What was done:** a further adversarial review of the final code of 2026-11-02 (`1733e07`). Seven defects were found and reproduced against `1733e07` in a temporary worktree (`reproduce_selfreview7.py`, `output_reproduce_selfreview7.txt`). Each was then repaired, given a regression check in `acceptance_checks.py` (AC9 SIGHUP, AC10a–f), and covered by a negative control that reverts it (NA7–NA13):
+- **SR7-1:** a live `--t0` above the recorded timeline let a retry skip the 2 s backoff in actual time, while the ledger showed it kept;
+- **SR7-2:** a run ID containing `../` put the raw store outside the run root;
+- **SR7-3:** duplicate JSON keys in a freeze or an authorization record were accepted, last value wins;
+- **SR7-4:** loaded modules that were not `.py` files, or were reached through a symbolic link leading out of the repository, escaped the loaded-module rule;
+- **SR7-5:** a repository file named like a standard-library module (`stringprep.py`) passed the point-of-use check and was then imported by the first live request's host-name encoding;
+- **SR7-6:** SIGHUP ended the process inside a request, leaving unknown consumption;
+- **SR7-7:** line breaks in a session ID or authorization ID added headings to `report.md`.
+
+**Candidate version 3** (`20759943…`) supersedes version 2, which is kept. Only the pins of `pipeline.py`, `pins.py` and `prereg.py` changed, plus the version, supersedes and disclosure fields.
+
+**Test-design corrections made along the way:**
+- AC10c and AC10f first shared a root between cases, so under a negative control a later case was refused for an unrelated reason. Each case now has its own root.
+- AC10f first compared its "nothing written" snapshot after the test had written its own second authorization file.
+
+None of these was a product defect.

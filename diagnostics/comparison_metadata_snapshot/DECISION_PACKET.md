@@ -1,9 +1,9 @@
 # Metadata and Snapshot Slice: Decision Packet for a Bounded Real Run
 
-**Status: FOR OWNER DECISION. AUTHORIZES NOTHING.** Written 2026-11-02 UTC on the draft PR #59 branch.
+**Status: FOR OWNER DECISION. AUTHORIZES NOTHING.** Written 2026-11-02 UTC on the draft PR #59 branch; revised 2026-11-03 after self-review round 7 (`READINESS_REPORT.md` §9).
 - **Scope:** M1a → M2 → M1b only, as preregistered.
-- **Basis:** the candidate preregistration `candidate_preregistration_v2.json`, sha256 `67a0b97474e6224851a7d4c345de123265d35c82263b2963404624527d5939cd`. It is **not** an execution freeze.
-- **Detail:** `READINESS_REPORT.md` §8. **Procedure:** `RUNBOOK.md`.
+- **Basis:** the candidate preregistration `candidate_preregistration_v3.json`, sha256 `207599437497c25b64efd896f54e2da84c92ad6978ab1fdd44db498dcb3a1c0b`. It is **not** an execution freeze. Version 2 (`67a0b974…`) is kept; only its pins of three changed source files differ, and no decision below changed with it.
+- **Detail:** `READINESS_REPORT.md` §8 and §9. **Procedure:** `RUNBOOK.md`.
 
 Passing the synthetic checks establishes neither real-data coverage, nor methodological adequacy, nor permission to collect.
 
@@ -14,7 +14,7 @@ Passing the synthetic checks establishes neither real-data coverage, nor methodo
 | 1 | **D7:** the SEC User-Agent contact | Owner | **Pending.** It must come from you; none is invented |
 | 2 | **Q-TO:** timeout semantics (§2) | Owner | **Open.** A provisional reading is implemented and labelled |
 | 3 | **E-1:** approve setting `transport.LIVE_EXECUTION_AVAILABLE = True` for the code to be frozen | Owner | **Pending.** It is the only code change left; it authorizes no run by itself |
-| 4 | Make the E-1 change and any change required by §2–§3, rebuild the candidate (version 3), and build the execution freeze with the D7 contact (`prereg.py freeze`) | Engineering, on instruction | **Not done.** No freeze exists |
+| 4 | Make the E-1 change and any change required by §2–§3, rebuild the candidate (version 4), and build the execution freeze with the D7 contact and a plain-name run ID (`prereg.py freeze`) | Engineering, on instruction | **Not done.** No freeze exists |
 | 5 | **D10:** an authorization record naming the freeze's sha256 and run ID (§5) | Owner | **Pending** |
 | 6 | Run per `RUNBOOK.md` §3 | Operator | Only after 1–5 |
 
@@ -35,7 +35,7 @@ Passing the synthetic checks establishes neither real-data coverage, nor methodo
 
 **No new approval is needed for these.** The recommendation is to acknowledge each as recorded.
 
-The candidate's `unresolved` field still lists these questions as they were first posed. Version 3, built after §1 steps 1–3, will record your answers and acknowledgements in place of that list.
+The candidate's `unresolved` field still lists these questions as they were first posed. Version 4, built after §1 steps 1–3, will record your answers and acknowledgements in place of that list.
 
 | Id | Behaviour | Basis |
 |---|---|---|
@@ -48,7 +48,9 @@ The candidate's `unresolved` field still lists these questions as they were firs
 | **N-2** | An attempt withdrawn immediately before dispatch, because the elapsed threshold was crossed while it was being recorded, is counted against the request limits | Conservative. Disclosed in the report |
 | **N-3** | Elapsed time runs per session from `session_start` to `session_stop`, measured on a clock that continues during system sleep. Preparation before the start, and gaps between sessions, are not counted | Proposal §5.5 ("elapsed time from each session's start and stop") |
 | **N-4** | Rendering publishes the run's artifacts once, and closes the run | Execution control: artifacts always describe the final ledger |
-| **U-1** | Unknown consumption (a process death inside an attempt) has no recovery disposition. The run stops and reports | Proposal §5.5. Stop-and-report is accepted. An operator's first Ctrl-C or SIGTERM now stops cleanly instead (SR-S1) |
+| **U-1** | Unknown consumption (a process death inside an attempt) has no recovery disposition. The run stops and reports | Proposal §5.5. Stop-and-report is accepted. An operator's first Ctrl-C or SIGTERM now stops cleanly instead (SR-S1), and so does SIGHUP, a closed terminal or dropped remote session (SR7-6, 2026-11-03) |
+| **N-5** | Pacing (0.2 s) runs from the observed start of the previous attempt, and backoff from the recorded end of the item's previous attempt, on the run's clock. An attempt starts when its connection opens (name resolution, connection and TLS set-up included), so arrivals at the server can differ from these intervals by set-up time | Proposal §5.2 ("at most 5 requests per second") read as attempts started per second; requests are sequential, so the next cannot start before the previous has ended. Disclosed (2026-11-03) |
+| **N-6** | A live session always continues the recorded timeline: `--t0` is refused in live mode | Execution control (SR7-1, 2026-11-03): a later t0 would put the timeline ahead of actual time, so the carried backoff and spacing would hold on the ledger but not in fact |
 
 ## 4. Disclosed limitations (no approval invented)
 
@@ -56,6 +58,8 @@ The candidate's `unresolved` field still lists these questions as they were firs
 - **Synthetic only.** Real response shapes, real SEC behaviour, TLS, DNS and real timing have never been exercised. The live path has run only with test doubles.
 - **Durability:** one local filesystem, and process deaths only. No power loss, OS crash, `F_FULLFSYNC` or concurrent writer. **Run one process at a time.**
 - **Pins** show unchanged bytes, not authorship. A file changed after the point-of-use check, or during a session, is not detected.
+- **Bytecode cache:** pins hash the source files. The interpreter may run its cached bytecode, which it validates by the source's modification time and size, not its content. A source change that keeps both would run the cached code while the pin check passes. This is not a realistic accident, and deliberate tampering is outside what pins establish.
+- **Standard-library names** in the repository's import directories are refused at the point of use (SR7-5). Modules imported only after that check are otherwise not re-verified.
 
 **Operating constraints:**
 - **Runtime:** a real run must use CPython 3.14.5 on darwin, the pinned runtime.
@@ -87,6 +91,8 @@ The candidate's `unresolved` field still lists these questions as they were firs
 
 **What `pipeline.py` checks, and what it doesn't:**
 - **It checks:**
-  - that `artifact`, `decision`, `execution_freeze_sha256`, `run_id`, `synthetic` and `authorization_id` agree with the freeze;
+  - that `artifact` and `decision` are as shown, and that `execution_freeze_sha256`, `run_id` and `synthetic` agree with the freeze;
+  - that `authorization_id` is present and is one printable line of at most 200 characters, because it is written into the report (2026-11-03);
+  - that no key appears twice (2026-11-03);
   - that the same record is used for every session of the run, through its sha256 in the run binding.
 - **It does not establish who wrote the record.** That rests on your decision being recorded where you choose, and on review.

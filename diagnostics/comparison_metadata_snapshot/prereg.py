@@ -1,8 +1,8 @@
 """Candidate preregistration and reuse-input verification for the metadata/snapshot slice (preparation only).
 
 Commands (from the repository root, network blocked):
-  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v2.json and
-                                                                       input_verification_v2.{json,md} (create-only)
+  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v3.json and
+                                                                       input_verification_v3.{json,md} (create-only)
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify   re-derives everything and reports changes
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash     prints the candidate's sha256
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id ID --user-agent-file F --out PATH
@@ -13,6 +13,13 @@ Version 2 (2026-11-02). Version 1 (candidate_preregistration.json, sha256 874db8
 unchanged as the record of dec43ae; its code pins no longer match, because the transport, pipeline, writers and this
 module changed and clocked.py and pins.py were added. Version 2 also pins every module of this repository that the
 operator entry point loads (measured by importing it in a fresh process), and the Python runtime.
+
+Version 3 (2026-11-03). Version 2 (candidate_preregistration_v2.json, sha256 67a0b974…, and input_verification_v2.*)
+is kept unchanged; its pins of pipeline.py, pins.py and this module no longer match after self-review round 7
+(reproduce_selfreview7.py): live --t0 refused, run and session IDs restricted to plain names, authorization IDs to one
+printable line, duplicate JSON keys refused, every loaded repository module counted whatever its file type,
+standard-library names refused in the repository's import directories, and SIGHUP handled as a clean stop. The
+census, configuration, reuse entries and input pins are unchanged.
 
 The candidate is NOT an execution freeze and authorizes no run (D7 and D10 pending). Inputs are read as recorded
 metadata only: the census from the Q2 study preregistration, and the reuse entries from the s0b3 fetch manifest.
@@ -30,6 +37,7 @@ approval record to cite, which avoids self-hashing):
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -41,13 +49,19 @@ import harness_r3 as H3  # noqa: E402
 import pins as PN  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-CANDIDATE = os.path.join(HERE, "candidate_preregistration_v2.json")
-VERIFICATION_JSON = os.path.join(HERE, "input_verification_v2.json")
-VERIFICATION_MD = os.path.join(HERE, "input_verification_v2.md")
-SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration.json",
-              "sha256": "874db81249fcc094590bb5bec79be78a528a7f00e1142131b877971a50d24bbb",
-              "why": "pinned code changed (timing repair and execution controls, 2026-11-02); module closure and "
-                     "runtime pins added"}
+CANDIDATE = os.path.join(HERE, "candidate_preregistration_v3.json")
+VERIFICATION_JSON = os.path.join(HERE, "input_verification_v3.json")
+VERIFICATION_MD = os.path.join(HERE, "input_verification_v3.md")
+SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v2.json",
+              "sha256": "67a0b97474e6224851a7d4c345de123265d35c82263b2963404624527d5939cd",
+              "why": "pinned code changed (self-review round 7, 2026-11-03: point-of-use pins, live --t0, run, session "
+                     "and authorization IDs, duplicate keys, SIGHUP); census, configuration, reuse entries and input "
+                     "pins unchanged",
+              "earlier": [{"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration.json",
+                           "sha256": "874db81249fcc094590bb5bec79be78a528a7f00e1142131b877971a50d24bbb"}]}
+# Plain names: a run ID names the raw store's directory (storage_r2.layout), so it is never a path (SR7-2); a session
+# ID is written into the rendered report, so it carries no line break or markup (SR7-7).
+PLAIN_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
 
 # Stated order (proposal "Census: the order is unchanged"; protocol §2.1). Verified against the recorded source.
 CENSUS_ORDER = ("AAPL", "AMGN", "DOW", "HD", "HON", "JNJ", "JPM", "MCD", "MRK", "SMG", "TRV", "UNH", "WMT")
@@ -163,10 +177,15 @@ def verify_entry(e):
 
 
 DISCLOSED = {
-    "pins": "Every session and every render re-verifies these pins, every loaded repository module and the runtime "
-            "at the point of use, and refuses on any difference before writing or dispatching. A change to the s0b3 "
-            "manifest therefore refuses the whole run, before proposal section 5.4 rule 1's per-item "
-            "MANIFEST_HASH_MISMATCH could apply. Hashes show unchanged bytes, not authorship.",
+    "pins": "Every session and every render re-verifies these pins, every loaded repository module (whatever its file "
+            "type) and the runtime at the point of use, and refuses on any difference before writing or "
+            "dispatching; a file named like a standard-library module in the repository's import directories is "
+            "refused too. A change to the s0b3 manifest therefore refuses the whole run, before proposal section "
+            "5.4 rule 1's per-item MANIFEST_HASH_MISMATCH could apply. Hashes show unchanged bytes, not authorship.",
+    "spacing": "Pacing (0.2 s) runs from the observed start of the previous attempt, and backoff from the recorded end "
+               "of the item's previous attempt, on the run's clock. An attempt starts when its connection is opened "
+               "(name resolution, connection and TLS set-up included), so the server's arrival times can differ "
+               "from these by set-up time. A live session always continues the recorded timeline (--t0 is refused).",
     "timeline": "Elapsed time is actual time within each session, from session_start to session_stop, including "
                 "waits, oversleeping, slow reads, processing and storage. Time before session_start and between "
                 "sessions is not counted (the approved measure is per session).",
@@ -246,7 +265,7 @@ def build():
                                                if os.path.isfile(os.path.join(REPO, rel))}),
         "code_pins_missing": [rel for rel in CODE if not os.path.isfile(os.path.join(REPO, rel))],
         "runtime": PN.runtime(),
-        "candidate_version": 2, "supersedes": SUPERSEDES,
+        "candidate_version": 3, "supersedes": SUPERSEDES,
         "disclosed_behaviour": DISCLOSED,
         "input_pins": dict({rel: sha_path(rel) for rel in DOCUMENTS},
                            **{SOURCES[k][0]: SOURCES[k][1] for k in SOURCES}),
@@ -347,6 +366,9 @@ def main(argv):
         ap.add_argument("--user-agent-file", required=True)
         ap.add_argument("--out", required=True)
         a = ap.parse_args(argv[2:])
+        if not PLAIN_NAME.fullmatch(a.run_id):
+            print(json.dumps({"status": "REFUSED", "refused": ["RUN_ID_NOT_A_PLAIN_NAME"]}))
+            return 3
         diffs = verify()
         if diffs:
             print(json.dumps({"status": "REFUSED", "refused": ["CANDIDATE_NOT_CURRENT"] + diffs}))
