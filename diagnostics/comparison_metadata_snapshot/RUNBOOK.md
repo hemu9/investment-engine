@@ -70,7 +70,9 @@ The freeze command refuses unless the candidate re-derives byte-for-byte, and re
 
 **Before the first live session (amended 2026-11-03; local checks only, no request is sent):**
 - the TLS trust store loads: `python3 -I -c "import ssl; print(ssl.create_default_context().cert_store_stats())"` must show `x509_ca` greater than 0, and the environment variables `SSL_CERT_FILE` and `SSL_CERT_DIR` must be unset (round 9: `prepare` and `run` on a live freeze now refuse otherwise);
-- the machine must not sleep during a session, because sleep counts toward elapsed time: prefix each `run` command with `caffeinate -i`.
+- the machine must not sleep during a session, because sleep counts toward elapsed time: prefix each `run` command with `caffeinate -i`;
+- the machine runs on mains power, because power loss is outside the storage guarantees (process deaths only);
+- the repository's volume has at least 1 GB free (`df -h .`). The run may store up to 200 MB of fresh bodies plus partial bodies, the ledger and the artifacts, and a full disk mid-session would end the process inside an attempt, leaving its consumption unknown.
 
 **First live session: one request; then bounded sessions** (amended 2026-11-03). Each attempt counts against the limits whatever its outcome, and a non-200 status other than 429 or 5xx is final for its item (proposal §5.2).
 - **S1:** run with `--stop-after 1`, then list what the attempts recorded:
