@@ -52,9 +52,26 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 APPROVED_CONFIGURATION = {k: (list(v) if isinstance(v, tuple) else v) for k, v in H3.D6_CONFIG.items()}
 
 
+def live_clock():
+    """A monotonic clock that keeps counting while the system sleeps or the process is suspended, so elapsed time is
+    never under-counted: CLOCK_BOOTTIME on Linux; CLOCK_MONOTONIC on macOS, which Apple documents as continuing to
+    increment while the system is asleep. Not time.monotonic: on macOS it is mach_absolute_time(), which stops during
+    sleep (self-review finding LC-1). Elsewhere, live execution is refused rather than measured with a clock that may
+    stop. -> (clock, label)."""
+    if sys.platform.startswith("linux") and hasattr(time, "CLOCK_BOOTTIME"):
+        cid, label = time.CLOCK_BOOTTIME, "clock_gettime(CLOCK_BOOTTIME) [linux; includes suspend]"
+    elif sys.platform == "darwin" and hasattr(time, "CLOCK_MONOTONIC"):
+        cid, label = time.CLOCK_MONOTONIC, "clock_gettime(CLOCK_MONOTONIC) [darwin; continues during sleep]"
+    else:
+        raise TR.LiveExecutionUnavailable(f"LIVE_CLOCK_UNAVAILABLE: no sleep-inclusive monotonic clock on {sys.platform}")
+    return (lambda: time.clock_gettime(cid)), label
+
+
 def live_io(authorization):
-    """The live opener, clock and sleeper. build_live_opener refuses until enabled by a reviewed change under D10."""
-    return TR.build_live_opener(authorization), time.monotonic, time.sleep
+    """The live opener, clock, sleeper and clock label. The clock is chosen first; build_live_opener then refuses until
+    enabled by a reviewed change under D10."""
+    clock, label = live_clock()
+    return TR.build_live_opener(authorization), clock, time.sleep, label
 
 
 # Everything a live run takes from its environment. live_checks.py replaces this mapping, in its own process only,
@@ -329,11 +346,12 @@ def cmd_run(a):
     handler, timing = None, {}
     if mode == "live":
         try:
-            opener, clock, sleeper = LIVE_ENVIRONMENT["io"](ctx["auth"])
+            opener, clock, sleeper, clock_label = LIVE_ENVIRONMENT["io"](ctx["auth"])
         except TR.LiveExecutionUnavailable as e:
             return out({"status": "REFUSED", "refused": [str(e)]}, 4)
     else:
         opener, clock, sleeper, handler, timing = synthetic_io(a.synthetic, a.t0, records)
+        clock_label = "FakeClock [synthetic test double]"
     tr = TR.SecTransport(opener=opener, user_agent=ctx["freeze"]["user_agent"], clock=clock)
     opened = ST2.open_run(a.root, binding, H3.accounting, a.session)        # first write happens only here
     if not opened["ok"]:
@@ -343,7 +361,7 @@ def cmd_run(a):
         apply_synthetic_delays(timing, clock, opened["ledger"], opened["store"])
         ST2.FAULT = a.storage_fault
     cases = [{"name": c["case"], "cik": c["cik"], "census_E": "see binding"} for c in cand["census"]["cases"]]
-    run = CL.ClockedRun(cases, tr, opened["ledger"], opened["store"], clock=clock, sleeper=sleeper,
+    run = CL.ClockedRun(cases, tr, opened["ledger"], opened["store"], clock=clock, sleeper=sleeper, clock_label=clock_label,
                         session=a.session, authorization=binding["authorization"], t0=a.t0,
                         config=cand["configuration"], reuse=reuse, stop_after_requests=a.stop_after)
     run.run()

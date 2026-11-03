@@ -9,7 +9,7 @@ authorization record, and they establish no authenticity: that rests on the owne
                 module is refused, not only a changed pinned file). The check reads the file on disk at the time of
                 the check; a change between import and check, or after the check, is not detectable here.
   input pins    path -> sha256, relative to REPO, or to the run root when the preregistration says so (synthetic).
-  runtime       the Python implementation and version.
+  runtime       the Python implementation and version, and the platform (which selects the live clock).
 """
 import hashlib
 import os
@@ -29,7 +29,8 @@ def sha_file(path):
 
 
 def runtime():
-    return {"implementation": platform.python_implementation(), "version": platform.python_version()}
+    return {"implementation": platform.python_implementation(), "version": platform.python_version(),
+            "platform": sys.platform}
 
 
 def loaded_repo_modules(repo=None):

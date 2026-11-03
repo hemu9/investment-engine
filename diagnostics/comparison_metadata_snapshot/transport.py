@@ -85,12 +85,17 @@ def live_handlers():
 
 
 def build_live_opener(authorization=None):
-    """Unavailable until D7 and D10. When enabled under D10 it is to return
-    urllib.request.build_opener(*live_handlers()) after the pipeline has verified the execution freeze, the
-    authorization record naming it, every pin and the D7 User-Agent (pipeline.verify_for_run)."""
+    """Refuses while LIVE_EXECUTION_AVAILABLE is False (D7 and D10 pending). Setting it True is the one remaining
+    code change; it changes this file's pin, so it must be made before the candidate and execution freeze that D10
+    cites are built, and reviewed with them. pipeline.verify_for_run has already verified the freeze, the
+    authorization record naming it, every pin, the runtime, the D7 User-Agent and the run location before this is
+    called; this function checks only that it was handed an authorization record. Certificate verification is
+    urllib's default; no redirect is followed and no proxy is taken from the environment."""
     if not LIVE_EXECUTION_AVAILABLE:
         raise LiveExecutionUnavailable("LIVE_EXECUTION_UNAVAILABLE: " + "; ".join(LIVE_BLOCKERS))
-    raise LiveExecutionUnavailable("LIVE_EXECUTION_UNAVAILABLE: enabling requires a reviewed change under D10")
+    if not (isinstance(authorization, dict) and authorization.get("decision") == "D10"):
+        raise LiveExecutionUnavailable("LIVE_EXECUTION_UNAVAILABLE: no D10 authorization record supplied")
+    return urllib.request.build_opener(*live_handlers())
 
 
 class SecTransport:

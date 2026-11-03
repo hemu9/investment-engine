@@ -261,6 +261,24 @@ def suite(ck):
         ck.eq("T13 live execution unavailable; network entry points blocked",
               (TR.LIVE_EXECUTION_AVAILABLE, live, [b for _, b in netblock.proof()]),
               (False, "LIVE_EXECUTION_UNAVAILABLE: " + "; ".join(TR.LIVE_BLOCKERS), [True] * 4))
+        # T13b the enabled branch, exercised in this process only by flipping the flag around the call (no request
+        # is made: the opener is built, inspected and discarded; network entry points stay blocked)
+        undo = patch(TR, "LIVE_EXECUTION_AVAILABLE", True)
+        try:
+            try:
+                TR.build_live_opener(None)
+                no_record = "BUILT"
+            except TR.LiveExecutionUnavailable as e:
+                no_record = str(e)
+            op = TR.build_live_opener({"decision": "D10"})
+            kinds = sorted(type(h).__name__ for h in op.handlers)
+            proxies = [h.proxies for h in op.handlers if isinstance(h, TR.urllib.request.ProxyHandler)]
+        finally:
+            undo()
+        # An empty ProxyHandler suppresses urllib's default (environment-reading) ProxyHandler and installs nothing.
+        ck.eq("T13b once enabled: refused without an authorization record; otherwise NoRedirect and no proxy handler",
+              (no_record, "NoRedirect" in kinds, "HTTPRedirectHandler" in kinds, proxies, TR.LIVE_EXECUTION_AVAILABLE),
+              ("LIVE_EXECUTION_UNAVAILABLE: no D10 authorization record supplied", True, False, [], False))
         # T14 an attempt that overruns 30 s in one read: timed out (provisional Q-TO reading), its actual elapsed time
         # recorded and accounted; the retry follows the approved backoff from the attempt's actual end.
         root = new()

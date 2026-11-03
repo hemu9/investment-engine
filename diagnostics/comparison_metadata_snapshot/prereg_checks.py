@@ -124,6 +124,46 @@ def suite(ck, mutant=None):
               ("CHANGED c.json: code_pins" in code_diff, "CHANGED c.json: configuration" in cfg_diff,
                "CHANGED v.json: entries" in inv_diff and "CHANGED v.json: counts" in inv_diff), (True, True, True))
         ck.eq("P12 network entry points blocked", [b for _, b in netblock.proof()], [True] * 4)
+        # P14 (2026-11-02) execution freeze tooling: the candidate embedded unchanged; refusals write nothing
+        import contextlib
+        import io
+        with open(P.CANDIDATE, "rb") as f:
+            cbytes = f.read()
+        ua = "Synthetic Freeze Check synthetic-contact@invalid.test"
+        fz = P.make_freeze(cbytes, "RUN-TEST", ua)
+        try:
+            P.make_freeze(cbytes.replace(b"\n", b"\n "), "RUN-TEST", ua)
+            noncanon = "ACCEPTED"
+        except ValueError:
+            noncanon = "REFUSED"
+        ck.eq("P14 a freeze embeds the candidate unchanged, names its sha256, and authorizes nothing",
+              (fz["candidate"] == json.loads(cbytes), fz["candidate_sha256"] == hashlib.sha256(cbytes).hexdigest(),
+               fz["authorizes_run"], fz["synthetic"], "AUTHORIZES NOTHING" in fz["status"], noncanon),
+              (True, True, False, False, True, "REFUSED"))
+
+        def cli(ua_text, out, verify=None):
+            uaf = os.path.join(tmp, "ua.txt")
+            with open(uaf, "w") as f:
+                f.write(ua_text)
+            saved_verify = P.verify
+            if verify is not None:
+                P.verify = verify
+            buf = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(buf):
+                    rc = P.main(["prereg.py", "freeze", "--run-id", "RUN-TEST", "--user-agent-file", uaf, "--out", out])
+            finally:
+                P.verify = saved_verify
+            return rc, json.loads(buf.getvalue().strip().splitlines()[-1]), os.path.exists(out)
+        out = os.path.join(tmp, "freeze.json")
+        got = [cli("investment-engine-research contact@example.com", out)[0::2],
+               cli(ua, out, verify=lambda: ["CHANGED c.json: code_pins"])[0::2]]
+        rc, res, made = cli(ua, out)
+        written = open(out, "rb").read() if made else b""
+        ck.eq("P14 freeze CLI: placeholder User-Agent and a stale candidate refused without writing; otherwise "
+              "create-only and equal to make_freeze", (got, rc, made, written == P.dump(fz),
+                                                       res.get("sha256") == hashlib.sha256(written).hexdigest()),
+              ([(3, False), (3, False)], 0, True, True, True))
     finally:
         P.CANDIDATE, P.VERIFICATION_JSON, P.VERIFICATION_MD = saved
         P.json.loads = orig_loads

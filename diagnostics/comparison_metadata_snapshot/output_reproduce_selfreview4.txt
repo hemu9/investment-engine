@@ -1,0 +1,8 @@
+Self-review reproduction LC-1 against pipeline.py at cf82ffb (read from git). Network blocked.
+
+cf82ffb live_io: def live_io(authorization): """The live opener, clock and sleeper. build_live_opener refuses until enabled by a reviewed change under D10.""" return TR.build_live_opener(authorization), time.monotonic, time.sleep
+platform darwin; time.monotonic implementation: mach_absolute_time()
+REPRODUCED  LC-1 the live elapsed-time clock is time.monotonic, which on darwin is mach_absolute_time() and does not advance while the system sleeps (Apple clock_gettime(3): CLOCK_UPTIME_RAW/mach time stop in sleep; CLOCK_MONOTONIC continues)
+
+Not simulated: a real system sleep. The repair (pipeline.live_clock) selects CLOCK_MONOTONIC on darwin and
+CLOCK_BOOTTIME on linux, refuses live execution elsewhere, and records the clock in each session_start.

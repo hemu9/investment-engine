@@ -512,7 +512,7 @@ def ac8_live_with_doubles(ck):
             clock = TF.FakeClock(0.0)
             opener, handler = TF.scripted_opener(script, clock)
             made.update(handler=handler, authorization=authorization)
-            return opener, clock, TF.FakeSleeper(clock)
+            return opener, clock, TF.FakeSleeper(clock), "FakeClock [live-wiring test double]"
         PL.LIVE_ENVIRONMENT.update(io=io_doubles, derive_candidate=lambda: json.loads(cb), approved_root=root)
 
         def call(*argv):
@@ -531,6 +531,13 @@ def ac8_live_with_doubles(ck):
               (0, "COMPLETED", 124, 0, ["Synthetic Live Wiring Check synthetic-contact@invalid.test"],
                "TEST-LIVE-WIRING-NOT-AN-OWNER-DECISION", "RESEARCH_RUN_RENDER", True))
         ck.eq("AC8 outcomes equal the synthetic rehearsal's", final_selections(rep), IC.FINALS)
+        clock, label = PL.live_clock()
+        t1, t2 = clock(), clock()
+        ck.eq("AC8 the live clock keeps counting during system sleep (not time.monotonic, which is mach_absolute_time "
+              "on macOS); each session records its clock",
+              (label.split(" ")[0], t2 >= t1, recs_of(root, "session_start")[0].get("clock")),
+              ({"darwin": "clock_gettime(CLOCK_MONOTONIC)", "linux": "clock_gettime(CLOCK_BOOTTIME)"}.get(sys.platform),
+               True, "FakeClock [live-wiring test double]"))
         # refusals specific to a real (non-synthetic) freeze, still with doubles
         def bad_freeze(label, change, want, root_=None, ua=None):
             c2 = json.loads(cb)

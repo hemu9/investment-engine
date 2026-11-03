@@ -50,9 +50,9 @@ def carried_dispatch(ledger, session):
 
 
 class ClockedRun(H3.Run):
-    def __init__(self, cases, transport, ledger, store, *, clock, sleeper, **kw):
+    def __init__(self, cases, transport, ledger, store, *, clock, sleeper, clock_label=None, **kw):
         super().__init__(cases, transport, ledger, store, **kw)
-        self.clock, self.sleeper = clock, sleeper
+        self.clock, self.sleeper, self.clock_label = clock, sleeper, clock_label
         self.t0, self.epoch, self.last_dispatch = self.now, None, None
 
     # -- time
@@ -78,6 +78,7 @@ class ClockedRun(H3.Run):
         self.observe()
         if type_ == "session_start":                 # harness_r3 records carried_dispatch from attempt_start only
             kw["carried_dispatch_observed"] = self.last_dispatch
+            kw["clock"] = self.clock_label
         super().log(type_, **kw)
 
     def blocked(self, case):
