@@ -73,6 +73,8 @@ elif name == "no_authorization_check":             # the authorization record no
 elif name == "render_any_preregistration":         # render without binding the preregistration to the run
     orig_render = PL.W.render
     PL.W.render = lambda root, ri=None, expected_freeze_sha256=None: orig_render(root, ri)
+elif name == "no_stop_handlers":                   # SR-S1 reverted: an operator signal ends the process mid-attempt
+    PL.install_stop_handlers = lambda run: (lambda: None)
 else:
     raise SystemExit(f"unknown mutant {name}")
 sys.exit(PL.main(sys.argv[1:]))

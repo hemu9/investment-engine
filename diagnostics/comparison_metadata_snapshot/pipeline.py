@@ -33,6 +33,7 @@ import base64
 import hashlib
 import json
 import os
+import signal
 import sys
 import time
 
@@ -81,6 +82,18 @@ def live_io(authorization):
 # with test doubles (scripted opener, fake clock and sleeper, a test candidate deriver, a temporary approved root),
 # so that every other step of the live path runs unchanged with external network execution still blocked.
 LIVE_ENVIRONMENT = {"io": live_io, "derive_candidate": lambda: P.build()[0], "approved_root": REPO}
+
+
+def install_stop_handlers(run):
+    """SR-S1: the first SIGINT or SIGTERM asks the run to stop cleanly after the attempt in flight is recorded; a second
+    one aborts as before (fail closed: an attempt without an end stays unknown). -> a function restoring the previous
+    handlers."""
+    def request_stop(signum, frame):
+        run.stop_requested = signal.Signals(signum).name
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+        signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    previous = {s: signal.signal(s, request_stop) for s in (signal.SIGINT, signal.SIGTERM)}
+    return lambda: [signal.signal(s, h) for s, h in previous.items()]
 
 
 def out(obj, code):
@@ -367,12 +380,17 @@ def cmd_run(a):
     run = CL.ClockedRun(cases, tr, opened["ledger"], opened["store"], clock=clock, sleeper=sleeper, clock_label=clock_label,
                         session=a.session, authorization=binding["authorization"], t0=a.t0,
                         config=cand["configuration"], reuse=reuse, stop_after_requests=a.stop_after)
-    run.run()
+    restore = install_stop_handlers(run)
+    try:
+        run.run()
+    finally:
+        restore()
     mine = [e for e in opened["ledger"] if e.get("session") == a.session]
     stops = [e["t"] for e in mine if e["type"] == "session_stop"]
     res = {"status": run.status, "session": a.session, "stop_t": stops[-1] if stops else None,
            "session_requests": sum(1 for e in mine if e["type"] == "attempt_start"),
-           "dispatched": sum(1 for e in mine if e["type"] == "transport_observation" and e.get("dispatched"))}
+           "dispatched": sum(1 for e in mine if e["type"] == "transport_observation" and e.get("dispatched")),
+           "operator_stop": run.stop_requested}
     if handler is not None:
         res["requests_by_url"] = {u: n for u, n in sorted(
             {u: sum(1 for x, _ in handler.requests if x == u) for u, _ in handler.requests}.items())}

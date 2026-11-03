@@ -29,6 +29,10 @@ only where time comes from:
 Timeout policy is separate (Q-TO, unresolved): the transport's provisional reading of the 30 s timeout decides when a
 read is cut, but whatever it decides, the time actually consumed is what is accounted.
 
+Operator stops (SR-S1): pipeline.py turns the first SIGINT or SIGTERM into `stop_requested`. The attempt in flight
+completes and is recorded; before the next dispatch (and again after any wait) the run records operator_stop and
+stops cleanly, so its consumption stays known and a later session can resume. A second signal aborts as before.
+
 Unknown consumption is unchanged: an attempt with no recorded end, or a session with no recorded stop, leaves the
 totals UNKNOWN and every later request STOPPED: ACCOUNTING_UNKNOWN. No recovery disposition is implemented.
 """
@@ -54,6 +58,7 @@ class ClockedRun(H3.Run):
         super().__init__(cases, transport, ledger, store, **kw)
         self.clock, self.sleeper, self.clock_label = clock, sleeper, clock_label
         self.t0, self.epoch, self.last_dispatch = self.now, None, None
+        self.stop_requested = None
 
     # -- time
     def observe(self):
@@ -92,6 +97,11 @@ class ClockedRun(H3.Run):
             return "LIMIT: ELAPSED"
         return None
 
+    def operator_stop(self):
+        if self.stop_requested:
+            self.log("operator_stop", signal=self.stop_requested)
+            raise H3.CleanStop()
+
     # -- acquisition (harness_r3.Run.acquire with time taken from the clock; every rule otherwise unchanged)
     def acquire(self, case, url, kind):
         if url in self.reuse:
@@ -118,6 +128,7 @@ class ClockedRun(H3.Run):
                 return why, None, None
             if self.stop_after is not None and self.session_requests >= self.stop_after:
                 raise H3.CleanStop()
+            self.operator_stop()
             target = self.observe()
             if done:
                 ends = [e["t"] for e in self.ledger if e["type"] == "attempt_end" and e["url"] == url]
@@ -126,6 +137,7 @@ class ClockedRun(H3.Run):
             if self.last_dispatch is not None:
                 target = max(target, self.last_dispatch + self.cfg["min_interval"])
             self.wait_until(target)
+            self.operator_stop()
             why = self.blocked(case) if RECHECK_AFTER_WAIT else None      # at the actual time, after the wait
             if why:
                 self.log("not_attempted", case=case, url=url, reason=why, scheduled_t=round(target, 6))

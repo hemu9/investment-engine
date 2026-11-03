@@ -588,6 +588,43 @@ def ac8_live_with_doubles(ck):
         shutil.rmtree(root, ignore_errors=True)
 
 
+def ac9_operator_stop(ck, mutant=None):
+    """SR-S1: an operator's Ctrl-C (SIGINT) or SIGTERM inside a request: the attempt completes and is recorded, the
+    session stops cleanly before the next dispatch, and a fresh-process session resumes to the uninterrupted result.
+    A second signal aborts (fail closed, unknown consumption)."""
+    page3 = FX2.purl(FX2.pname(9005, 3))
+    body = dict(CAMP.main_cases()[4][1])[page3][0][1]
+    for sig in ("SIGINT", "SIGTERM"):
+        root, fz, sc = fresh(script_over={page3: [("ok_after_signal", sig, body, {}, 0.05)]})
+        try:
+            rc, res = run(root, fz, sc, "S1", mutant=mutant)
+            obs = [o for o in recs_of(root, "transport_observation") if o.get("dispatched")]
+            ends = recs_of(root, "attempt_end", url=page3)
+            stops = recs_of(root, "operator_stop")
+            rc2, res2 = run(root, fz, sc, "S2")
+            pipe("render", "--root", root, "--prereg", fz)
+            man, rep = manifest(root)
+            ck.eq(f"AC9 {sig} inside a request: the attempt ends, the session stops cleanly before the next dispatch, "
+                  f"a fresh session resumes to the uninterrupted result",
+                  (rc, (res or {}).get("status"), (res or {}).get("operator_stop"), [e["outcome"] for e in ends],
+                   obs[-1]["url"] if obs else None, [s_["signal"] for s_ in stops], rc2, (res2 or {}).get("status"),
+                   final_selections(rep) == IC.FINALS if man else None,
+                   (man or {}).get("accounting", {}).get("permits_requests")),
+                  (0, "STOPPED_CLEANLY", sig, ["ok"], page3, [sig], 0, "COMPLETED", True, True))
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+    root, fz, sc = fresh(script_over={page3: [("ok_after_signal", "SIGINT,SIGINT", body, {}, 0.05)]})
+    try:
+        rc, res = run(root, fz, sc, "S1", mutant=mutant)
+        a = IC.ledger(root)[0]
+        import harness_r3 as H3
+        acct = H3.accounting(a, "X")
+        ck.eq("AC9 a second signal aborts inside the attempt: fail closed, unknown consumption kept",
+              (rc != 0, len(acct["unknown_bytes"]), acct["unknown_elapsed"]), (True, 1, ["session S1: no session_stop"]))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 # ------------------------------------------------------------------------------------------------------------
 CONTROLS = [  # (label, mutant, scenario, intended check prefixes)
     ("NA1 pins, runtime and re-derivation not checked at the point of use", "no_point_of_use_pins", "ac5",
@@ -600,6 +637,7 @@ CONTROLS = [  # (label, mutant, scenario, intended check prefixes)
      ["AC5 no authorization record", "AC5 an authorization record naming another"]),
     ("NA5 render without binding the preregistration to the run", "render_any_preregistration", "ac5",
      ["AC5 render with a preregistration that is not the run's"]),
+    ("NA6 no operator-stop handlers (SR-S1 reverted)", "no_stop_handlers", "ac9", ["AC9 SIGINT", "AC9 SIGTERM"]),
 ]
 
 
@@ -617,11 +655,13 @@ def main():
     ac6_publication(ck)
     ac7_reports(ck)
     ac8_live_with_doubles(ck)
+    ac9_operator_stop(ck)
     lines, ok = [], True
     for label, mutant, scen, intended in CONTROLS:
         c2, exc = Checker(), None
         try:
-            {"ac2": ac2_timing, "ac5": ac5_refusals, "ac6": ac6_publication}[scen](c2, mutant=mutant)
+            {"ac2": ac2_timing, "ac5": ac5_refusals, "ac6": ac6_publication, "ac9": ac9_operator_stop}[scen](
+                c2, mutant=mutant)
         except Exception as e:
             exc = f"{type(e).__name__}: {e}"
         hits = [f for f in c2.failures if any(f.startswith(p) for p in intended)]

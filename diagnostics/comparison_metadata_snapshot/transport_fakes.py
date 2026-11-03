@@ -93,6 +93,8 @@ class ScriptHandler(urllib.request.BaseHandler):
        ("connect_timeout", latency)  ("connect_refused",)        ("reset", body, fail_after, headers, latency)
        ("incomplete", partial, headers)  ("short", body, declared_length)
        ("die",)  the process dies inside the request, after dispatch (os._exit(77)): consumption is never recorded
+       ("ok_after_signal", signal_names, body, headers, latency)  the process receives each named signal (for example
+              "SIGINT", as an operator's Ctrl-C) inside the request, after dispatch; then the response is served
     Bodies may be bytes or Generated.
     """
     handler_order = 100
@@ -112,6 +114,11 @@ class ScriptHandler(urllib.request.BaseHandler):
         b = tuple(materialize(x) for x in b)
         if kind == "die":
             os._exit(77)
+        if kind == "ok_after_signal":
+            import signal
+            for name in b[1].split(","):
+                os.kill(os.getpid(), getattr(signal, name))
+            b, kind = ("ok",) + tuple(b[2:]), "ok"
         if kind == "connect_timeout":
             self.clock.advance(b[1])
             raise urllib.error.URLError(socket.timeout("timed out"))
