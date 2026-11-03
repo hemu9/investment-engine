@@ -1,0 +1,15 @@
+Reproduction of execution-control gaps against dec43ae (dec43ae13be3cc5180115d2d36d398bf59d3c3ec), run in a temporary worktree.
+Synthetic only; network blocked.
+
+REPRODUCED  EC-1 a preregistration pinning transport.py to a wrong hash still runs (pins not checked at use)
+    exit 0, status COMPLETED, requests 124
+REPRODUCED  EC-2 the run binding pins a few files while the entry point loads many unpinned repository modules
+    binding pins 8: ['diagnostics/comparison_feasibility_pilot/workflow_r3.py', 'harness_r3.py', 'pipeline.py', 'src/investment_engine/point_in_time/market_data.py', 'src/investment_engine/point_in_time/period_identity.py', 'storage_r2.py', 'transport.py', 'writers.py']; modules loaded 34; unpinned 26, e.g. ['diagnostics/comparison_metadata_snapshot/fixtures.py', 'diagnostics/comparison_metadata_snapshot/netblock.py', 'diagnostics/comparison_metadata_snapshot/slice_fixtures_r2.py', 'src/investment_engine/__init__.py']
+REPRODUCED  EC-4 render accepts another run's preregistration; the marker names no preregistration
+    render exit 0 WRITTEN; run RUN-SYNTHETIC-MAIN rendered with the preregistration of RUN-SYNTHETIC-OTHER; marker keys ['artifacts', 'format', 'permits_requests', 'rendered_by', 'run_completeness', 'source_ledger_sha256']
+REPRODUCED  EC-5 a session appends after publication; the published set still reports COMPLETE
+    session S2 exit 0 COMPLETED with 114 requests; artifact_set_status COMPLETE
+REPRODUCED  EC-6 a User-Agent refusal raised after the binding is written leaves a ledger (refusal with mutation)
+    exit 1; transport.UserAgentRefused: USER_AGENT_PLACEHOLDER; ledger records ['run_binding']
+
+5 of 5 reproduced.
