@@ -2,7 +2,7 @@ Manifest, facts and report writers: offline checks (synthetic only; network bloc
 Not collection, not a preregistration, no real issuer fact. Earlier artifacts verified byte-for-byte by
 storage_checks_r2.py and storage_checks.py on import.
 
-Artifact digests for the completed 12-case run (deterministic): manifest.json 0ffc0483e43cc560, facts.jsonl b255d37e1e2d873d, report.md 46000bc0d665e41c, artifacts.complete.json 9b848ef751f9ba31
+Artifact digests for the completed 12-case run (deterministic): manifest.json 43951599eb48a5be, facts.jsonl b255d37e1e2d873d, report.md 5243fada1890a29d, artifacts.complete.json 03ccc195dc187099
 
 Sample rendered case section (LS4):
 ### LS4 (CIK 84)
@@ -33,7 +33,7 @@ Negative controls (each must fail on its intended check, without an unrelated ex
   NCW3 numeric text converted through float: caught on its intended check (1 intended, 0 other; no exception); first: A FACT NUM fields keep exact JSON text: got [100.1, 100.1, 1.2345678901234567e+19, 1000.0, {'json_co
   NCW4 duplicate rows dropped: caught on its intended check (2 intended, 3 other; no exception); first: A FACT rows per case (no invented or dropped rows): got {'S01': 3, 'S03': 1, 'LS4': 1, 'M1': 1, 'M3'
   NCW5 row provenance dropped: caught on its intended check (2 intended, 0 other; no exception); first: A FACT NUM provenance: got [(None, None, None), (None, None, None), (None, None, None), (None, None,
-  NCW6 differing artifact replaced: caught on its intended check (1 intended, 0 other; no exception); first: G7 differing artifact refused; every file unchanged and nothing added: got ([], {'report.md': '46000
+  NCW6 differing artifact replaced: caught on its intended check (1 intended, 0 other; no exception); first: G7 differing artifact refused; every file unchanged and nothing added: got ([], {'report.md': '5243f
   NCW7 completion marker written first: caught on its intended check (1 intended, 1 other; no exception); first: G5 no marker before every artifact is in place; set incomplete: got (77, ['artifacts.complete.json',
   NCW8 rendering through the durable source ledger: caught on its intended check (1 intended, 0 other; no exception); first: A written; set complete (independent); source unchanged: got (['manifest.json', 'facts.jsonl', 'repo
 

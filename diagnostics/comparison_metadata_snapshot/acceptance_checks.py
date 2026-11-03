@@ -865,6 +865,13 @@ def ac10_selfreview7(ck, mutant=None):
             f.write("raise ImportError('a repository file named like a standard-library module')\n")
         with open(os.path.join(here, "unicodedata.pyc"), "wb") as f:
             f.write(b"")
+        import importlib.machinery
+        ext = "syslog" + importlib.machinery.EXTENSION_SUFFIXES[0]      # an extension-module name (never imported)
+        open(os.path.join(here, ext), "wb").close()
+        os.makedirs(os.path.join(here, "zipapp"))                         # a package carrying a standard-library name
+        open(os.path.join(here, "zipapp", "__init__.py"), "w").close()
+        os.makedirs(os.path.join(here, "test"))                           # not flagged: no __init__, so it cannot
+        open(os.path.join(here, "json.txt"), "w").close()                 # shadow; not flagged: not a module file
         entry = os.path.join(here, "pipeline_mutants.py") if mutant else copy_pipe
         snap = SC.snapshot(root)
         out_ = []
@@ -875,9 +882,10 @@ def ac10_selfreview7(ck, mutant=None):
             res = json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else {}
             out_.append((p.returncode, res.get("refused")))
         rel = "diagnostics/comparison_metadata_snapshot/"
-        want = [f"STDLIB_NAME_SHADOWED {rel}stringprep.py", f"STDLIB_NAME_SHADOWED {rel}unicodedata.pyc"]
-        ck.eq("AC10e files named like standard-library modules in the repository's import directories: run and "
-              "render refused at the point of use, nothing written",
+        want = [f"STDLIB_NAME_SHADOWED {rel}{n}" for n in ("stringprep.py", ext, "unicodedata.pyc", "zipapp")]
+        ck.eq("AC10e files and packages named like standard-library modules in the repository's import directories "
+              "(source, sourceless, extension, package; not a plain directory or a non-module file): run and render "
+              "refused at the point of use, nothing written",
               (out_, SC.snapshot(root) == snap), ([(3, want), (3, want)], True))
     finally:
         shutil.rmtree(d, ignore_errors=True)
