@@ -22,11 +22,16 @@ for a real freeze, that the candidate still re-derives from the recorded sources
 and that no artifact has been published for the run. A standalone `prereg.py verify` run earlier therefore cannot
 mask a later change. These are consistency checks: hashes show bytes are unchanged, not who wrote a document.
 
-LIVE EXECUTION IS UNAVAILABLE (D7, D10): with a valid freeze and authorization record, `run --live` still exits 4,
-because transport.build_live_opener refuses. `run --synthetic` accepts only a synthetic freeze and authorization
-record and a scripted response file, drives the real transport over mocked I/O with a fake clock, and refuses the
-repository's real run locations. Every command imports netblock first, so no command can open a network connection.
-Exit codes: 0 done, 2 usage, 3 refused, 4 live unavailable.
+Live execution is gated by transport.LIVE_EXECUTION_AVAILABLE (E-1). While it is False, `run --live` with a valid
+freeze and authorization record exits 4, because transport.build_live_opener refuses. Either way, a live run needs an
+execution freeze carrying the D7 User-Agent and a D10 authorization record naming it. `run --synthetic` accepts only
+a synthetic freeze and authorization record and a scripted response file, drives the real transport over mocked I/O
+with a fake clock, and refuses the repository's real run locations. Every command imports netblock first. The block is
+lifted only in a live session that has passed every check, once the enabled opener exists; no other command can open a
+network connection. Also refused at the point of use (2026-11-03): run and session IDs that are not plain names,
+documents with duplicated keys, standard-library names in the repository's import directories, a real document
+outside `python3 -I`, a live run with an environment-set or empty TLS trust store, and test hooks combined with the
+real live I/O. Exit codes: 0 done, 2 usage, 3 refused, 4 live unavailable.
 """
 import argparse
 import base64

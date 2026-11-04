@@ -1,4 +1,4 @@
-"""SEC transport for the metadata/snapshot slice (research only; standard library; LIVE EXECUTION UNAVAILABLE).
+"""SEC transport for the metadata/snapshot slice (research only; standard library; live execution gated by E-1).
 
 Revision 2 (2026-11-02). Revision 1 (dec43ae, sha256 95ebe5b9…) realized the harness's simulated schedule by sleeping
 until it and measured latency from it; when actual time ran ahead, it dispatched late while the ledger recorded the
@@ -22,9 +22,11 @@ The transport:
     bytes read, its observed dispatch and end clock values and true elapsed time. Retry-After is recorded but not
     obeyed: the approved backoff is 2 s then 4 s (Q-RA, settled by D6).
 
-Live execution is unavailable: `build_live_opener` refuses until D7 (a User-Agent contact) and D10 (collection
-authorization) are decided and this module is changed to enable it under that authorization. Importing this module
-performs no network access.
+Live execution is gated by LIVE_EXECUTION_AVAILABLE, the owner's decision E-1. While it is False, `build_live_opener`
+refuses outright. While it is True, it still refuses without a D10 authorization record, and pipeline.py has first
+verified the execution freeze (which carries the D7 User-Agent), the record naming it, every pin, the runtime, the TLS
+trust store and the run location. Neither state authorizes a run by itself. Importing this module performs no network
+access.
 """
 import http.client
 import os
@@ -86,12 +88,12 @@ def live_handlers():
 
 
 def build_live_opener(authorization=None):
-    """Refuses while LIVE_EXECUTION_AVAILABLE is False (D7 and D10 pending). Setting it True is the one remaining
-    code change; it changes this file's pin, so it must be made before the candidate and execution freeze that D10
-    cites are built, and reviewed with them. pipeline.verify_for_run has already verified the freeze, the
-    authorization record naming it, every pin, the runtime, the D7 User-Agent and the run location before this is
-    called; this function checks only that it was handed an authorization record. Certificate verification is
-    urllib's default; no redirect is followed and no proxy is taken from the environment."""
+    """Refuses while LIVE_EXECUTION_AVAILABLE is False. Setting it True is E-1, the owner's one-line change; it changes
+    this file's pin, so it is made before the candidate and execution freeze that D10 cites are built, and reviewed
+    with them. pipeline.verify_for_run has already verified the freeze, the authorization record naming it, every
+    pin, the runtime, the D7 User-Agent, the TLS trust store and the run location before this is called; this function
+    checks only that it was handed a D10 authorization record. Certificate verification is urllib's default; no
+    redirect is followed and no proxy is taken from the environment."""
     if not LIVE_EXECUTION_AVAILABLE:
         raise LiveExecutionUnavailable("LIVE_EXECUTION_UNAVAILABLE: " + "; ".join(LIVE_BLOCKERS))
     if not (isinstance(authorization, dict) and authorization.get("decision") == "D10"):

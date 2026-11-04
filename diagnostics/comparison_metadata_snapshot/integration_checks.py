@@ -376,8 +376,9 @@ def real_shaped_test_freeze(root):
 
 # SR10-1 (2026-11-03): IC7 reaches the real live I/O with the REAL candidate at the repository root, so it runs in a
 # driver that replaces netblock.lift and storage_r2.open_run with a raising sentinel. Nothing can be sent or written at
-# the real run location, whatever transport.LIVE_EXECUTION_AVAILABLE says; once live execution is enabled (E-1), IC7
-# stops at the sentinel and fails, and must be revised in that change. IC7b checks this with E-1 simulated in-process.
+# the real run location, whatever transport.LIVE_EXECUTION_AVAILABLE says. IC7 checks the committed state of the flag
+# (its expectation follows that state, so the owner's E-1 change needs no change here); IC7b and IC7c force each state
+# in-process, so both are always exercised.
 IC7_DRIVER = r"""
 import contextlib, io, json, sys
 SLICE, MODE = sys.argv[1], sys.argv[2]
@@ -389,8 +390,8 @@ def stop(*a, **k):
     raise Sentinel("TEST_SENTINEL: the network block would be lifted, or the run location written")
 netblock.lift = stop
 PL.ST2.open_run = stop
-if MODE == "e1_simulated":
-    PL.TR.LIVE_EXECUTION_AVAILABLE = True              # in this process only; the file is unchanged
+if MODE in ("flag_on", "flag_off"):                 # in this process only; the file is unchanged
+    PL.TR.LIVE_EXECUTION_AVAILABLE = MODE == "flag_on"
 buf = io.StringIO()
 try:
     with contextlib.redirect_stdout(buf):
@@ -421,20 +422,24 @@ def ic7_guards(ck, mutant=None):
         before = sorted(os.listdir(root))
         args = ["run", "--root", REPO, "--prereg", nonsyn, "--authorization-record", nonsyn_auth, "--session", "S1",
                 "--live"]
-        res = ic7_live("as_committed", *args)
-        ck.eq("IC7 a consistent real-shaped freeze passes every check, then live I/O refuses (exit 4); nothing written; "
-              "the network block untouched (sentinel driver)",
-              (res.get("rc"), (res.get("refused") or [""])[0].startswith("LIVE_EXECUTION_UNAVAILABLE"),
-               res.get("stopped"), res.get("blocked"), sorted(os.listdir(root)),
-               os.path.exists(os.path.join(REPO, OUT, "ledger.jsonl"))), (4, True, None, True, before, False))
-        res = ic7_live("e1_simulated", *args)
-        ck.eq("IC7b with live execution simulated as enabled (E-1), the same check stops at the sentinel: nothing sent "
-              "or written at the real run location",
-              (res.get("rc"), res.get("stopped"), res.get("blocked"),
-               os.path.exists(os.path.join(REPO, OUT, "ledger.jsonl")),
-               os.path.exists(os.path.join(REPO, "data", "comparison_metadata_snapshot"))),
-              (None, "TEST_SENTINEL: the network block would be lifted, or the run location written", True, False,
-               False))
+        sentinel = "TEST_SENTINEL: the network block would be lifted, or the run location written"
+        import transport as TR
+        enabled = TR.LIVE_EXECUTION_AVAILABLE
+
+        def observed(res):
+            return (res.get("rc"), (res.get("refused") or [""])[0].split(":")[0], res.get("stopped"), res.get("blocked"),
+                    sorted(os.listdir(root)), os.path.exists(os.path.join(REPO, OUT, "ledger.jsonl")),
+                    os.path.exists(os.path.join(REPO, "data", "comparison_metadata_snapshot")))
+        refused_off = (4, "LIVE_EXECUTION_UNAVAILABLE", None, True, before, False, False)
+        stopped_on = (None, "", sentinel, True, before, False, False)
+        ck.eq("IC7 a consistent real-shaped freeze passes every check and reaches the live I/O, which refuses while live "
+              "execution is unavailable (exit 4) and otherwise stops at the sentinel; nothing sent or written at the real "
+              "run location (committed state of the flag)", observed(ic7_live("as_committed", *args)),
+              stopped_on if enabled else refused_off)
+        ck.eq("IC7b with live execution forced on in-process (E-1), the same check stops at the sentinel: nothing sent "
+              "or written at the real run location", observed(ic7_live("flag_on", *args)), stopped_on)
+        ck.eq("IC7c with live execution forced off in-process, the same check is refused by the opener (exit 4); "
+              "nothing written", observed(ic7_live("flag_off", *args)), refused_off)
         rc, res = pipe("run", "--root", root, "--prereg", nonsyn, "--authorization-record", nonsyn_auth, "--session",
                        "S1", "--synthetic", script, mutant=mutant)
         ck.eq("IC7 synthetic mode refuses a non-synthetic preregistration",

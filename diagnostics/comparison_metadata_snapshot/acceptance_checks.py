@@ -599,8 +599,7 @@ def ac8_live_with_doubles(ck):
         ck.eq("AC8 with the real live I/O restored while the test candidate and location are still injected, the run is "
               "refused before the live I/O (SR10-1); nothing written; the network block untouched",
               (rc, (res.get("refused") or [""])[0].split(":")[0], SC.snapshot(live_root) == before,
-               PL.TR.LIVE_EXECUTION_AVAILABLE, [b for _, b in netblock.proof()]),
-              (3, "TEST_HOOKS_WITH_REAL_LIVE_IO", True, False, [True] * 4))
+               [b for _, b in netblock.proof()]), (3, "TEST_HOOKS_WITH_REAL_LIVE_IO", True, [True] * 4))
         shutil.rmtree(live_root, ignore_errors=True)
     finally:
         PL.LIVE_ENVIRONMENT.clear()

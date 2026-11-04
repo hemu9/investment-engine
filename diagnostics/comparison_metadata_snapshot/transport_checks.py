@@ -252,15 +252,19 @@ def suite(ck):
         r, tr, h, clock = run(root, s01["cases"], to_script(s01["specs"]), reuse=reuse)
         ck.eq("T12 refused reuse not fetched fresh", ([u for u, _ in h.requests].count(FX2.curl(1, FX2.REV)),
                                                       r.results["S01"]["concept_states"]["Revenues"]), (0, "REUSE_REFUSED"))
-        # T13 no live opener; imports and these checks open no connection
+        # T13 the live opener refuses without a D10 record, and outright while live execution is unavailable (E-1);
+        # imports and these checks open no connection. The expectation follows the committed state of the flag, so the
+        # owner's E-1 change needs no change here (2026-11-03).
+        flag0 = TR.LIVE_EXECUTION_AVAILABLE
         try:
             TR.build_live_opener({"D7": "x", "D10": "y"})
             live = "BUILT"
         except TR.LiveExecutionUnavailable as e:
             live = str(e)
-        ck.eq("T13 live execution unavailable; network entry points blocked",
-              (TR.LIVE_EXECUTION_AVAILABLE, live, [b for _, b in netblock.proof()]),
-              (False, "LIVE_EXECUTION_UNAVAILABLE: " + "; ".join(TR.LIVE_BLOCKERS), [True] * 4))
+        ck.eq("T13 the live opener refuses without a D10 record (outright while live execution is unavailable); network "
+              "entry points blocked", (live, [b for _, b in netblock.proof()]),
+              ("LIVE_EXECUTION_UNAVAILABLE: " + ("no D10 authorization record supplied" if flag0 else
+                                                 "; ".join(TR.LIVE_BLOCKERS)), [True] * 4))
         # T13b the enabled branch, exercised in this process only by flipping the flag around the call (no request
         # is made: the opener is built, inspected and discarded; network entry points stay blocked)
         undo = patch(TR, "LIVE_EXECUTION_AVAILABLE", True)
@@ -281,7 +285,7 @@ def suite(ck):
         import pipeline as PL
         calls, orig_build = [], TR.build_live_opener
         undo = [patch(TR, "build_live_opener", lambda a: (calls.append("opener"), orig_build(a))[1]),
-                patch(netblock, "lift", lambda: calls.append("lift"))]
+                patch(netblock, "lift", lambda: calls.append("lift")), patch(TR, "LIVE_EXECUTION_AVAILABLE", False)]
         try:
             try:
                 PL.live_io({"decision": "D10"})
@@ -297,7 +301,7 @@ def suite(ck):
                 u()
         ck.eq("T13c live I/O: with the flag off nothing is lifted; enabled, the block is lifted after the opener is built",
               (disabled, enabled, netblock.is_blocked(), TR.LIVE_EXECUTION_AVAILABLE), (["opener"], ["opener", "lift"],
-                                                                                       True, False))
+                                                                                       True, flag0))
         # T13d lift() restores the standard entry points and block() re-applies the block (nothing is called between)
         saved_cc = netblock._ORIGINAL["create_connection"]
         netblock.lift()
@@ -307,7 +311,7 @@ def suite(ck):
               (True, True))
         ck.eq("T13b once enabled: refused without an authorization record; otherwise NoRedirect and no proxy handler",
               (no_record, "NoRedirect" in kinds, "HTTPRedirectHandler" in kinds, proxies, TR.LIVE_EXECUTION_AVAILABLE),
-              ("LIVE_EXECUTION_UNAVAILABLE: no D10 authorization record supplied", True, False, [], False))
+              ("LIVE_EXECUTION_UNAVAILABLE: no D10 authorization record supplied", True, False, [], flag0))
         # T14 an attempt that overruns 30 s in one read: timed out (Q-TO reading A), its actual elapsed time
         # recorded and accounted; the retry follows the approved backoff from the attempt's actual end.
         root = new()

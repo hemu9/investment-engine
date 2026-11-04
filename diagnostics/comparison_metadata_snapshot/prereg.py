@@ -1,8 +1,8 @@
 """Candidate preregistration and reuse-input verification for the metadata/snapshot slice (preparation only).
 
 Commands (from the repository root, network blocked):
-  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v6.json and
-                                                                       input_verification_v6.{json,md} (create-only)
+  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v7.json and
+                                                                       input_verification_v7.{json,md} (create-only)
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify   re-derives everything and reports changes
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash     prints the candidate's sha256
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id ID --user-agent-file F --out PATH
@@ -38,6 +38,11 @@ acknowledged. It pins the Q-CB code (clocked.py, pipeline.py, writers.py, transp
 delegation, but this environment's permission system refused the change as a security weakening, so it was not made:
 live execution stays unavailable, and E-1 returns to the owner with D7 and D10.
 
+Version 7 (2026-11-03). Version 6 (sha256 b5b93937…) is kept unchanged. The module texts of transport.py and
+pipeline.py now hold in either state of LIVE_EXECUTION_AVAILABLE, and the checks that depended on it follow its
+committed state, so E-1 is now the one-line change of that flag (then a rebuilt candidate). The flag is unchanged
+(False). The census, configuration, reuse entries, input pins and recorded decisions are unchanged.
+
 The candidate is NOT an execution freeze and authorizes no run (D7 and D10 pending). Inputs are read as recorded
 metadata only: the census from the Q2 study preregistration, and the reuse entries from the s0b3 fetch manifest.
 Local raw files are checked for existence, size and sha256. No response body is parsed or interpreted. Nothing is
@@ -66,14 +71,16 @@ import harness_r3 as H3  # noqa: E402
 import pins as PN  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-CANDIDATE = os.path.join(HERE, "candidate_preregistration_v6.json")
-VERIFICATION_JSON = os.path.join(HERE, "input_verification_v6.json")
-VERIFICATION_MD = os.path.join(HERE, "input_verification_v6.md")
-SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v5.json",
-              "sha256": "101654d25b1973a94f99858b4145fed453a9bb06726a77d31f5db090828a634b",
-              "why": "owner questions decided under the owner's delegation (2026-11-03) and the Q-CB code; census, "
-                     "configuration, reuse entries and input pins unchanged",
-              "earlier": [{"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v4.json",
+CANDIDATE = os.path.join(HERE, "candidate_preregistration_v7.json")
+VERIFICATION_JSON = os.path.join(HERE, "input_verification_v7.json")
+VERIFICATION_MD = os.path.join(HERE, "input_verification_v7.md")
+SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v6.json",
+              "sha256": "b5b93937700c10ee1a083b48ed11250792b11346f4ffb94dc6bf722e5c9dc939",
+              "why": "module texts of transport.py and pipeline.py made true in either state of the live-execution "
+                     "flag (unchanged, False); census, configuration, reuse entries, input pins and decisions unchanged",
+              "earlier": [{"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v5.json",
+                           "sha256": "101654d25b1973a94f99858b4145fed453a9bb06726a77d31f5db090828a634b"},
+                          {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v4.json",
                            "sha256": "0e1fe7447ced3a66fdcf55e83f74fd6f24115e5086b9adf6ca9afb74febb88f2"},
                           {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v3.json",
                            "sha256": "207599437497c25b64efd896f54e2da84c92ad6978ab1fdd44db498dcb3a1c0b"},
@@ -304,7 +311,7 @@ def build():
                                                if os.path.isfile(os.path.join(REPO, rel))}),
         "code_pins_missing": [rel for rel in CODE if not os.path.isfile(os.path.join(REPO, rel))],
         "runtime": PN.runtime(),
-        "candidate_version": 6, "supersedes": SUPERSEDES,
+        "candidate_version": 7, "supersedes": SUPERSEDES,
         "disclosed_behaviour": DISCLOSED,
         "input_pins": dict({rel: sha_path(rel) for rel in DOCUMENTS},
                            **{SOURCES[k][0]: SOURCES[k][1] for k in SOURCES}),

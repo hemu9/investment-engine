@@ -29,6 +29,7 @@ MARKER = "E1SIM MARKER: netblock.lift() called; nothing restored"
 SUITES = ("transport_checks.py", "prereg_checks.py", "writers_review_checks.py", "writers_checks.py",
           "selfreview_checks.py", "invariant_checks.py", "integration_checks.py", "acceptance_checks.py")
 ALLOWED_CALLER = ("transport_checks.py", "netblock.lift()")   # T13d: a direct call, then block() at once
+MARKER_ARTIFACTS = ("T13d ",)       # holds only with the real lift(), which the simulation's marker replaces
 
 
 def simulate(wt):
@@ -70,7 +71,7 @@ def main(argv):
     lines = [f"E-1 simulation against {rev}: LIVE_EXECUTION_AVAILABLE set True, and netblock.lift() replaced by a marker "
              "that restores nothing, in a temporary worktree only. Nothing could be sent; the repository was not "
              "modified.", ""]
-    ok = True
+    ok, to_revise = True, []
     try:
         subprocess.run(["git", "-C", REPO, "worktree", "add", "-q", "--detach", wt, rev], check=True)
         sl = simulate(wt)
@@ -89,7 +90,10 @@ def main(argv):
                          + (f"{m.group(1)} expectations, {m.group(2)} not holding" if m else "no summary line")
                          + f"; netblock.lift() called {len(calls)} time(s)"
                          + (f", all from {sorted(k[0] for k in by)} (`{ALLOWED_CALLER[1]}`)" if calls and not other else ""))
-            lines += [f"    no longer holds: {f}" for f in failing]
+            lines += [f"    no longer holds: {f}" for f in failing if not f.startswith(MARKER_ARTIFACTS)]
+            lines += [f"    does not hold here only because the marker restores nothing (holds under a real E-1): {f}"
+                      for f in failing if f.startswith(MARKER_ARTIFACTS)]
+            to_revise += [f"{suite}: {f}" for f in failing if not f.startswith(MARKER_ARTIFACTS)]
             if not m:
                 ok = False
                 lines += [f"    output ends: {ln[:160]}" for ln in (p.stdout + p.stderr).strip().splitlines()[-2:]]
@@ -100,6 +104,7 @@ def main(argv):
         leftovers = [p_ for p_ in (os.path.join(wt, "diagnostics", "comparison_metadata_snapshot", "ledger.jsonl"),
                                    os.path.join(wt, "data", "comparison_metadata_snapshot")) if os.path.exists(p_)]
         ok = ok and not leftovers
+        lines += ["", f"Checks the E-1 change must revise: {len(to_revise)}" + ("" if to_revise else " (none)")]
         lines += ["", f"Created at the (worktree's) real run locations: {leftovers or 'nothing'}", "",
                   "Every suite ran to its end; netblock.lift() was called only by transport_checks T13d; nothing was "
                   "written at a real run location." if ok else
