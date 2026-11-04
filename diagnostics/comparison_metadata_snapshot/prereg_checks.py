@@ -142,19 +142,22 @@ def suite(ck, mutant=None):
                fz["authorizes_run"], fz["synthetic"], "AUTHORIZES NOTHING" in fz["status"], noncanon),
               (True, True, False, False, True, "REFUSED"))
 
-        def cli(ua_text, out, verify=None):
+        def cli(ua_text, out, verify=None, round11=None):
+            """P14 runs with the round-11 refusals stubbed (P15 checks them): this candidate is a temporary file, and
+            the live-execution flag follows its committed state. `round11` replaces freeze_refusals when given."""
             uaf = os.path.join(tmp, "ua.txt")
             with open(uaf, "w") as f:
                 f.write(ua_text)
-            saved_verify = P.verify
+            saved_verify, saved_r11 = P.verify, P.freeze_refusals
             if verify is not None:
                 P.verify = verify
+            P.freeze_refusals = round11 or (lambda cand, ua: [])
             buf = io.StringIO()
             try:
                 with contextlib.redirect_stdout(buf):
                     rc = P.main(["prereg.py", "freeze", "--run-id", "RUN-TEST", "--user-agent-file", uaf, "--out", out])
             finally:
-                P.verify = saved_verify
+                P.verify, P.freeze_refusals = saved_verify, saved_r11
             return rc, json.loads(buf.getvalue().strip().splitlines()[-1]), os.path.exists(out)
         out = os.path.join(tmp, "freeze.json")
         got = [cli("investment-engine-research contact@example.com", out)[0::2],
@@ -165,6 +168,62 @@ def suite(ck, mutant=None):
               "create-only and equal to make_freeze", (got, rc, made, written == P.dump(fz),
                                                        res.get("sha256") == hashlib.sha256(written).hexdigest()),
               ([(3, False), (3, False)], 0, True, True, True))
+        # P15 (2026-11-03, round 11) what freeze refuses: SR11-4 a contact with no e-mail address or at a reserved
+        # domain; SR11-2 code without live execution (both flag states forced); SR11-3 pinned files not committed
+        contacts = ["Synthetic Freeze Check", "Synthetic Freeze Check synthetic-contact@invalid.test",
+                    "Synthetic Freeze Check s@mail.example.com", "Synthetic Freeze Check s@EXAMPLE.ORG",
+                    "Synthetic Freeze Check s@host.local", "Synthetic Freeze Check s@host.nonexistent-tld"]
+        ck.eq("P15 SR11-4 a contact needs an e-mail address at a domain not reserved for documentation or testing",
+              [P.contact_problems(u) for u in contacts],
+              [["USER_AGENT_NO_EMAIL_ADDRESS"], ["USER_AGENT_RESERVED_DOMAIN invalid.test"],
+               ["USER_AGENT_RESERVED_DOMAIN mail.example.com"], ["USER_AGENT_RESERVED_DOMAIN example.org"],
+               ["USER_AGENT_RESERVED_DOMAIN host.local"], []])
+        import transport as TR
+        flag0 = TR.LIVE_EXECUTION_AVAILABLE
+        forced = []
+        try:
+            for state in (False, True):
+                TR.LIVE_EXECUTION_AVAILABLE = state
+                forced.append("LIVE_EXECUTION_UNAVAILABLE_IN_CODE" in P.freeze_refusals({}, contacts[-1]))
+        finally:
+            TR.LIVE_EXECUTION_AVAILABLE = flag0
+        ck.eq("P15 SR11-2 freeze refuses code without live execution (flag forced False, then True; restored)",
+              (forced, TR.LIVE_EXECUTION_AVAILABLE == flag0), ([True, False], True))
+        import subprocess
+        outside = tempfile.mkdtemp(prefix="prereg_p15_")                # outside the repository
+        g, nogit = os.path.join(outside, "git"), os.path.join(outside, "nogit")
+        os.makedirs(g)
+        os.makedirs(nogit)
+        def git(*a):
+            return subprocess.run(["git", "-C", g] + list(a), capture_output=True, text=True, check=True)
+        git("init", "-q")
+        for n, text in (("clean.py", "x = 1\n"), ("changed.py", "x = 1\n"), ("staged.py", "x = 1\n"),
+                        (".gitignore", "*.pyc\n")):
+            with open(os.path.join(g, n), "w") as f:
+                f.write(text)
+        git("add", "-A")
+        git("-c", "user.name=Prereg Check", "-c", "user.email=prereg-check@invalid.test", "commit", "-q", "-m", "P15")
+        for n, text in (("changed.py", "x = 2\n"), ("staged.py", "x = 2\n"), ("new.py", "x = 1\n"),
+                        ("ignored.pyc", "")):
+            with open(os.path.join(g, n), "w") as f:
+                f.write(text)
+        git("add", "staged.py")
+        names = ["changed.py", "clean.py", "ignored.pyc", "new.py", "staged.py"]
+        cand_now = json.loads(P.dump(cand))
+        ck.eq("P15 SR11-3 pinned files changed (staged or not), untracked or ignored are not committed; the paths "
+              "cover code and input pins, the candidate and its verification; outside git, the state is unknown",
+              (P.uncommitted(names, g), P.uncommitted(names, nogit),
+               set(P.pinned_paths(cand_now)) >= set(cand_now["code_pins"]) | set(cand_now["input_pins"]) |
+               {os.path.relpath(x, P.REPO) for x in (P.CANDIDATE, P.VERIFICATION_JSON, P.VERIFICATION_MD)}),
+              ([f"PINNED_FILE_NOT_COMMITTED {n}" for n in ("changed.py", "ignored.pyc", "new.py", "staged.py")],
+               ["GIT_STATE_UNKNOWN"], True))
+        shutil.rmtree(outside, ignore_errors=True)
+        out2 = os.path.join(tmp, "freeze_refused.json")
+        rc, res, made = cli(ua, out2, round11=P.freeze_refusals)
+        ck.eq("P15 the freeze CLI applies these refusals before writing anything (here: the temporary candidate is not "
+              "committed, and the test contact is at a reserved domain)",
+              (rc, made, "USER_AGENT_RESERVED_DOMAIN invalid.test" in res.get("refused", []),
+               any(r.startswith("PINNED_FILE_NOT_COMMITTED") for r in res.get("refused", []))), (3, False, True, True))
     finally:
         P.CANDIDATE, P.VERIFICATION_JSON, P.VERIFICATION_MD = saved
         P.json.loads = orig_loads
@@ -191,6 +250,11 @@ def other_vintage(orig):
 
 CONTROLS = [
     ("NP1 a reuse body parsed during the build", {"verify_entry": parse_bodies}, ["P1"]),
+    ("NP4 any contact accepted (SR11-4 reverted)", {"contact_problems": lambda o: lambda ua: []}, ["P15 SR11-4"]),
+    ("NP5 the live-execution flag not checked (SR11-2 reverted)", {"live_execution_available": lambda o: lambda: True},
+     ["P15 SR11-2"]),
+    ("NP6 commit state not checked (SR11-3 reverted)", {"uncommitted": lambda o: lambda paths, repo=None: []},
+     ["P15 SR11-3"]),
     ("NP2 another vintage substituted for the frozen s0b3 manifest", {"sha_path": other_vintage}, ["P13"]),
     ("NP3 outputs overwritten instead of create-only",
      {"write_create_or_verify": lambda o: lambda p, d: (open(p, "wb").write(d), "WRITTEN")[1]}, ["P10"]),

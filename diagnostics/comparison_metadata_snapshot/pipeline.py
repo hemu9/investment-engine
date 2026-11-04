@@ -30,8 +30,9 @@ with a fake clock, and refuses the repository's real run locations. Every comman
 lifted only in a live session that has passed every check, once the enabled opener exists; no other command can open a
 network connection. Also refused at the point of use (2026-11-03): run and session IDs that are not plain names,
 documents with duplicated keys, standard-library names in the repository's import directories, a real document
-outside `python3 -I`, a live run with an environment-set or empty TLS trust store, and test hooks combined with the
-real live I/O. Exit codes: 0 done, 2 usage, 3 refused, 4 live unavailable.
+outside `python3 -I`, a live run with an environment-set or empty TLS trust store, test hooks combined with the
+real live I/O, and (round 11) cached bytecode of a loaded repository module that was not compiled from its source.
+Exit codes: 0 done, 2 usage, 3 refused, 4 live unavailable.
 """
 import argparse
 import base64

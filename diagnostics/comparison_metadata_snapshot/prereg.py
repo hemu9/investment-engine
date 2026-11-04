@@ -1,13 +1,17 @@
 """Candidate preregistration and reuse-input verification for the metadata/snapshot slice (preparation only).
 
 Commands (from the repository root, network blocked):
-  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v7.json and
-                                                                       input_verification_v7.{json,md} (create-only)
+  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_vN.json and
+                                                                       input_verification_vN.{json,md} (create-only),
+                                                                       N = 8, or 9 once E-1 is made (see Version 8)
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify   re-derives everything and reports changes
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash     prints the candidate's sha256
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id ID --user-agent-file F --out PATH
           builds an execution freeze from the current candidate, which must re-derive byte-for-byte (create-only).
           A freeze authorizes nothing: only an owner's D10 record naming its sha256 does. Not run in this campaign.
+          It is refused (round 11, 2026-11-03) unless live execution is enabled in the code (E-1), every pinned file
+          is committed as it is, and the User-Agent holds an e-mail address at a domain not reserved for
+          documentation or testing. It prints the freeze's sha256 and the commit, for the D10 record.
 
 Version 2 (2026-11-02). Version 1 (candidate_preregistration.json, sha256 874db812…, and input_verification.*) is kept
 unchanged as the record of dec43ae; its code pins no longer match, because the transport, pipeline, writers and this
@@ -43,6 +47,14 @@ pipeline.py now hold in either state of LIVE_EXECUTION_AVAILABLE, and the checks
 committed state, so E-1 is now the one-line change of that flag (then a rebuilt candidate). The flag is unchanged
 (False). The census, configuration, reuse entries, input pins and recorded decisions are unchanged.
 
+Version 8 (2026-11-03, round 11). Version 7 (sha256 9075202a…) is kept unchanged; its pins of pins.py and this module no
+longer match after self-review round 11 (reproduce_selfreview11.py): the cached bytecode of every loaded repository
+source module is compared with its source at the point of use, and `freeze` refuses code without live execution, pinned
+files that are not committed, and a contact with no e-mail address or at a reserved domain. The candidate version now
+follows the committed state of transport.LIVE_EXECUTION_AVAILABLE: 8 while it is False, and 9 once the owner makes E-1,
+which then needs no other code change before `build`. Version 9 records E-1 as made and supersedes version 8 by the
+sha256 of the file on disk. The census, configuration, reuse entries, input pins and recorded decisions are unchanged.
+
 The candidate is NOT an execution freeze and authorizes no run (D7 and D10 pending). Inputs are read as recorded
 metadata only: the census from the Q2 study preregistration, and the reuse entries from the s0b3 fetch manifest.
 Local raw files are checked for existence, size and sha256. No response body is parsed or interpreted. Nothing is
@@ -69,25 +81,49 @@ import netblock  # noqa: E402,F401
 import slice_fixtures_r2  # noqa: E402,F401  (so `fixtures` resolves to this directory before the harness path)
 import harness_r3 as H3  # noqa: E402
 import pins as PN  # noqa: E402
+import transport as TR  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-CANDIDATE = os.path.join(HERE, "candidate_preregistration_v7.json")
-VERIFICATION_JSON = os.path.join(HERE, "input_verification_v7.json")
-VERIFICATION_MD = os.path.join(HERE, "input_verification_v7.md")
-SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v6.json",
-              "sha256": "b5b93937700c10ee1a083b48ed11250792b11346f4ffb94dc6bf722e5c9dc939",
-              "why": "module texts of transport.py and pipeline.py made true in either state of the live-execution "
-                     "flag (unchanged, False); census, configuration, reuse entries, input pins and decisions unchanged",
-              "earlier": [{"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v5.json",
-                           "sha256": "101654d25b1973a94f99858b4145fed453a9bb06726a77d31f5db090828a634b"},
-                          {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v4.json",
-                           "sha256": "0e1fe7447ced3a66fdcf55e83f74fd6f24115e5086b9adf6ca9afb74febb88f2"},
-                          {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v3.json",
-                           "sha256": "207599437497c25b64efd896f54e2da84c92ad6978ab1fdd44db498dcb3a1c0b"},
-                          {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v2.json",
-                           "sha256": "67a0b97474e6224851a7d4c345de123265d35c82263b2963404624527d5939cd"},
-                          {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration.json",
-                           "sha256": "874db81249fcc094590bb5bec79be78a528a7f00e1142131b877971a50d24bbb"}]}
+# The version follows the committed live-execution flag (E-1), read once at import: 8 while it is False, 9 once it is
+# True. E-1 therefore needs no other code change before `build`; tests that set the flag later leave this unchanged.
+LIVE_IN_CODE = TR.LIVE_EXECUTION_AVAILABLE is True
+VERSION = 9 if LIVE_IN_CODE else 8
+CANDIDATE = os.path.join(HERE, f"candidate_preregistration_v{VERSION}.json")
+VERIFICATION_JSON = os.path.join(HERE, f"input_verification_v{VERSION}.json")
+VERIFICATION_MD = os.path.join(HERE, f"input_verification_v{VERSION}.md")
+_D = "diagnostics/comparison_metadata_snapshot/"
+EARLIER = [{"file": _D + "candidate_preregistration_v7.json",
+            "sha256": "9075202acb872c9dc1831c94b7d21e69e665c9b816ee2cf7e54dd6c596914185"},
+           {"file": _D + "candidate_preregistration_v6.json",
+            "sha256": "b5b93937700c10ee1a083b48ed11250792b11346f4ffb94dc6bf722e5c9dc939"},
+           {"file": _D + "candidate_preregistration_v5.json",
+            "sha256": "101654d25b1973a94f99858b4145fed453a9bb06726a77d31f5db090828a634b"},
+           {"file": _D + "candidate_preregistration_v4.json",
+            "sha256": "0e1fe7447ced3a66fdcf55e83f74fd6f24115e5086b9adf6ca9afb74febb88f2"},
+           {"file": _D + "candidate_preregistration_v3.json",
+            "sha256": "207599437497c25b64efd896f54e2da84c92ad6978ab1fdd44db498dcb3a1c0b"},
+           {"file": _D + "candidate_preregistration_v2.json",
+            "sha256": "67a0b97474e6224851a7d4c345de123265d35c82263b2963404624527d5939cd"},
+           {"file": _D + "candidate_preregistration.json",
+            "sha256": "874db81249fcc094590bb5bec79be78a528a7f00e1142131b877971a50d24bbb"}]
+WHY = {8: "self-review round 11: cached bytecode compared with its source at the point of use; freeze refuses code "
+          "without live execution, uncommitted pinned files and a contact with no e-mail address or at a reserved "
+          "domain; the version follows the live-execution flag (unchanged, False); census, configuration, reuse "
+          "entries, input pins and decisions unchanged",
+       9: "E-1 made: transport.LIVE_EXECUTION_AVAILABLE is True in the pinned transport.py. Any other difference from "
+          "version 8 is in the code pins and is to be reviewed with the freeze"}
+
+
+def supersedes():
+    """Version 8 supersedes version 7 by its recorded sha256. Version 9 supersedes version 8 by the sha256 of the file
+    on disk (version 8 cannot record its own successor's predecessor hash in advance)."""
+    if VERSION == 8:
+        return dict(EARLIER[0], why=WHY[8], earlier=EARLIER[1:])
+    prev = _D + "candidate_preregistration_v8.json"
+    return {"file": prev, "sha256": sha_path(prev) if os.path.isfile(os.path.join(REPO, prev)) else "MISSING",
+            "why": WHY[9], "earlier": EARLIER}
+
+
 # Plain names: a run ID names the raw store's directory (storage_r2.layout), so it is never a path (SR7-2); a session
 # ID is written into the rendered report, so it carries no line break or markup (SR7-7).
 PLAIN_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
@@ -120,6 +156,8 @@ UNRESOLVED = {
            "weakening, so it was not made. It returns to the owner.",
     "D10": "Collection is not authorized. This candidate authorizes no run.",
 }
+if LIVE_IN_CODE:                                    # version 9: E-1 is read from the pinned code, not assumed
+    del UNRESOLVED["E-1"]
 OWNER_QUESTIONS = {
     "recorded_by": "Claude (claude-opus-5-5) on 2026-11-03, under the owner's delegation ('keep going ill let you make "
                    "the approvals'); not the owner personally. The owner may revise any entry before D10.",
@@ -218,7 +256,8 @@ def verify_entry(e):
 
 DISCLOSED = {
     "pins": "Every session and every render re-verifies these pins, every loaded repository module (whatever its file "
-            "type) and the runtime at the point of use, and refuses on any difference before writing or "
+            "type), the cached bytecode of each loaded source module, and the runtime at the point of use, and "
+            "refuses on any difference before writing or "
             "dispatching; a file named like a standard-library module in the repository's import directories is "
             "refused too. A change to the s0b3 manifest therefore refuses the whole run, before proposal section "
             "5.4 rule 1's per-item MANIFEST_HASH_MISMATCH could apply. Hashes show unchanged bytes, not authorship.",
@@ -258,6 +297,58 @@ def make_freeze(candidate_bytes, run_id, user_agent):
             "run_id": run_id, "user_agent": user_agent}
 
 
+# SR11-4: D7 is a real name and a monitored e-mail address (DECISION_PACKET.md section 2). Structural checks only.
+EMAIL_ADDRESS = re.compile(r"[A-Za-z0-9._%+-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+)")
+RESERVED_DOMAINS = ("example.com", "example.net", "example.org")              # RFC 2606
+RESERVED_TOP_LEVEL = ("example", "invalid", "localhost", "test", "local")     # RFC 2606, RFC 6761, RFC 6762
+
+
+def contact_problems(ua):
+    """An e-mail address must be present, and none may be at a domain reserved for documentation or testing, which
+    nobody can monitor. Whether the contact is the right one remains the owner's decision (D7)."""
+    domains = [m.group(1).lower() for m in EMAIL_ADDRESS.finditer(ua)]
+    if not domains:
+        return ["USER_AGENT_NO_EMAIL_ADDRESS"]
+    return [f"USER_AGENT_RESERVED_DOMAIN {d}" for d in domains if d.rsplit(".", 1)[-1] in RESERVED_TOP_LEVEL or
+            any(d == r or d.endswith("." + r) for r in RESERVED_DOMAINS)]
+
+
+def live_execution_available():
+    """SR11-2: transport.LIVE_EXECUTION_AVAILABLE as loaded now (E-1)."""
+    return TR.LIVE_EXECUTION_AVAILABLE is True
+
+
+def pinned_paths(candidate):
+    """REPO-relative paths whose bytes a freeze of this candidate fixes: code and input pins, the candidate and its
+    input verification."""
+    own = [os.path.relpath(p, REPO) for p in (CANDIDATE, VERIFICATION_JSON, VERIFICATION_MD)]
+    return sorted(set(candidate.get("code_pins") or {}) | set(candidate.get("input_pins") or {}) | set(own))
+
+
+def uncommitted(paths, repo=REPO):
+    """SR11-3: the paths not committed as they are (changed against HEAD, staged or not; untracked; or ignored), so
+    the bytes a freeze fixes are bytes a reviewer can read in a commit."""
+    p = subprocess.run(["git", "-C", repo, "status", "--porcelain=v1", "--untracked-files=all", "--ignored=matching",
+                        "--"] + list(paths), capture_output=True, text=True)
+    if p.returncode != 0:
+        return ["GIT_STATE_UNKNOWN"]
+    return sorted(f"PINNED_FILE_NOT_COMMITTED {ln[3:]}" for ln in p.stdout.splitlines() if ln.strip())
+
+
+def head_commit(repo=REPO):
+    p = subprocess.run(["git", "-C", repo, "rev-parse", "HEAD"], capture_output=True, text=True)
+    return p.stdout.strip() if p.returncode == 0 else None
+
+
+def freeze_refusals(candidate, ua):
+    """Round 11 (2026-11-03): what `freeze` refuses beyond a run ID that is not a plain name, a candidate that does
+    not re-derive, and a User-Agent that transport.validate_user_agent refuses."""
+    problems = contact_problems(ua)                                    # SR11-4
+    if not live_execution_available():                                 # SR11-2: E-1 comes before the freeze
+        problems.append("LIVE_EXECUTION_UNAVAILABLE_IN_CODE")
+    return problems + uncommitted(pinned_paths(candidate))             # SR11-3
+
+
 def build():
     problems = []
     for name, (rel, want) in SOURCES.items():
@@ -291,7 +382,9 @@ def build():
         "slice": "comparison metadata/snapshot slice, M1a -> M2 -> M1b only (proposal Revision 3 and section 9.1)",
         "decisions": {"recorded": ["D1", "D2 V-a", "D3 A1 upper bound only; FILED_ONLY permitted, labelled",
                                    "D4 VR-0", "D5 R1", "D6 configuration", "D8 storage and reporting",
-                                   "D9 offline preparation"], "pending": ["D7", "D10"]},
+                                   "D9 offline preparation"] +
+                     (["E-1 live execution enabled in the pinned code"] if LIVE_IN_CODE else []),
+                     "pending": ["D7", "D10"]},
         "T": H3.T.isoformat(),
         "step1_window_from": H3.STEP1_FROM.isoformat(),
         "configuration": {k: (list(v) if isinstance(v, tuple) else v) for k, v in H3.D6_CONFIG.items()},
@@ -311,7 +404,7 @@ def build():
                                                if os.path.isfile(os.path.join(REPO, rel))}),
         "code_pins_missing": [rel for rel in CODE if not os.path.isfile(os.path.join(REPO, rel))],
         "runtime": PN.runtime(),
-        "candidate_version": 7, "supersedes": SUPERSEDES,
+        "candidate_version": VERSION, "supersedes": supersedes(),
         "disclosed_behaviour": DISCLOSED,
         "input_pins": dict({rel: sha_path(rel) for rel in DOCUMENTS},
                            **{SOURCES[k][0]: SOURCES[k][1] for k in SOURCES}),
@@ -422,16 +515,21 @@ def main(argv):
             return 3
         with open(a.user_agent_file, "r", encoding="ascii") as f:
             ua = f.read().strip()
-        import transport as TR
         try:
             TR.validate_user_agent(ua)
         except TR.UserAgentRefused as e:
             print(json.dumps({"status": "REFUSED", "refused": [str(e)]}))
             return 3
         with open(CANDIDATE, "rb") as f:
-            freeze = make_freeze(f.read(), a.run_id, ua)
+            cbytes = f.read()
+        refused = freeze_refusals(json.loads(cbytes), ua)
+        if refused:
+            print(json.dumps({"status": "REFUSED", "refused": refused}))
+            return 3
+        freeze = make_freeze(cbytes, a.run_id, ua)
         res = write_create_or_verify(a.out, dump(freeze))
-        print(json.dumps({"status": res, "sha256": hashlib.sha256(dump(freeze)).hexdigest()}))
+        print(json.dumps({"status": res, "sha256": hashlib.sha256(dump(freeze)).hexdigest(), "run_id": a.run_id,
+                          "commit": head_commit()}))
         return 0 if res != "DIFFERS" else 2
     print(__doc__)
     return 2

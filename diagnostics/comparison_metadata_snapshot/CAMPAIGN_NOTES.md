@@ -209,3 +209,15 @@ None of these was a product defect.
 - The module texts hold in either state of the flag, and the checks follow its committed state; the flag itself is unchanged.
 - **Candidate version 7:** `9075202a…`.
 - **The E-1 simulation on `2e809a2`:** no check needs revising.
+
+## Self-review round 11 (appended 2026-11-03)
+
+- **Cached bytecode:** the point of use now compares the cached bytecode of each loaded repository source module with its source (SR11-1). Until now, an edit of the same size, made and undone within one second, could leave other code running while the pins matched.
+- **The freeze command** now refuses:
+  - code without live execution (SR11-2);
+  - pinned files that are not committed (SR11-3);
+  - a contact with no e-mail address, or at a reserved domain (SR11-4).
+- **E-1 needs no other code change:** the candidate version follows the flag (8 now, 9 after E-1).
+- **Candidate:** `candidate_preregistration_v8.json` (`bbc8d6e7…`).
+
+`READINESS_REPORT.md` §9.13 is the account.

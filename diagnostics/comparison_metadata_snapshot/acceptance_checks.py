@@ -1009,6 +1009,47 @@ def ac11_systemic_stop(ck, mutant=None):
         shutil.rmtree(root, ignore_errors=True)
 
 
+
+def ac12_cached_bytecode(ck, mutant=None):
+    """Self-review round 11 (reproduce_selfreview11.py, SR11-1): bytecode cached from other source of the same size and
+    modification time, in a copied tree. The interpreter would run it (it checks only those two numbers); the point of
+    use refuses it before anything is written. Here clocked.py's Q-CB item count, 3, is cached as 9."""
+    import importlib.util
+    import py_compile
+    root, fz, sc = fresh()
+    d, copy_pipe = copied_tree(None)
+    try:
+        here = os.path.dirname(copy_pipe)
+        cp = os.path.join(here, "clocked.py")
+        with open(cp, "rb") as f:
+            src = f.read()
+        st = os.stat(cp)
+        with open(cp, "wb") as f:
+            f.write(src.replace(b"\nSYSTEMIC_ITEMS = 3 ", b"\nSYSTEMIC_ITEMS = 9 ", 1))
+        os.utime(cp, ns=(st.st_atime_ns, st.st_mtime_ns))
+        py_compile.compile(cp, cfile=importlib.util.cache_from_source(cp), doraise=True,
+                           invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP)
+        with open(cp, "wb") as f:
+            f.write(src)
+        os.utime(cp, ns=(st.st_atime_ns, st.st_mtime_ns))
+        entry = os.path.join(here, "pipeline_mutants.py") if mutant else copy_pipe
+        snap = SC.snapshot(root)
+        got = []
+        for cmd in (["run", "--root", root, "--prereg", fz, "--authorization-record", CAMP.auth_path(fz),
+                     "--session", "S1", "--synthetic", sc, "--stop-after", 5], ["render", "--root", root, "--prereg", fz]):
+            p = subprocess.run([sys.executable, "-I", entry] + ([mutant] if mutant else []) + [str(x) for x in cmd],
+                               capture_output=True, text=True, timeout=600)
+            res = json.loads(p.stdout.strip().splitlines()[-1]) if p.stdout.strip() else {}
+            got.append((p.returncode, res.get("refused")))
+        want = ["CACHED_BYTECODE_MISMATCH diagnostics/comparison_metadata_snapshot/clocked.py"]
+        ck.eq("AC12 bytecode cached from other source of the same size and modification time: run and render refused "
+              "at the point of use, nothing written",
+              (got, SC.snapshot(root) == snap, src.count(b"\nSYSTEMIC_ITEMS = 3 ")), ([(3, want), (3, want)], True, 1))
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+        shutil.rmtree(root, ignore_errors=True)
+
+
 # ------------------------------------------------------------------------------------------------------------
 CONTROLS = [  # (label, mutant, scenario, intended check prefixes)
     ("NA1 pins, runtime and re-derivation not checked at the point of use", "no_point_of_use_pins", "ac5",
@@ -1038,6 +1079,7 @@ CONTROLS = [  # (label, mutant, scenario, intended check prefixes)
      ["AC10h"]),
     ("NA17 no stop after systemic failures (Q-CB reverted)", "no_systemic_stop", "ac11",
      ["AC11 three different", "AC11 the report"]),
+    ("NA18 cached bytecode not compared with its source (SR11-1 reverted)", "no_bytecode_check", "ac12", ["AC12"]),
 ]
 
 
@@ -1058,12 +1100,13 @@ def main():
     ac9_operator_stop(ck)
     ac10_selfreview7(ck)
     ac11_systemic_stop(ck)
+    ac12_cached_bytecode(ck)
     lines, ok = [], True
     for label, mutant, scen, intended in CONTROLS:
         c2, exc = Checker(), None
         try:
             {"ac2": ac2_timing, "ac5": ac5_refusals, "ac6": ac6_publication, "ac9": ac9_operator_stop,
-             "ac10": ac10_selfreview7, "ac11": ac11_systemic_stop}[scen](c2, mutant=mutant)
+             "ac10": ac10_selfreview7, "ac11": ac11_systemic_stop, "ac12": ac12_cached_bytecode}[scen](c2, mutant=mutant)
         except Exception as e:
             exc = f"{type(e).__name__}: {e}"
         hits = [f for f in c2.failures if any(f.startswith(p) for p in intended)]

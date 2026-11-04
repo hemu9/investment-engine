@@ -1,0 +1,12 @@
+Self-review reproduction, round 11, against 29a983b (temporary worktree; freezes written to a temporary directory). Offline; network blocked; nothing sent.
+
+REPRODUCED  SR11-1 bytecode cached from other source of the same size and modification time passes the point-of-use pin check, and runs
+    pin check problems: []; clocked.SYSTEMIC_ITEMS as loaded: 9; source: ['SYSTEMIC_ITEMS = 3                  # Q-CB: different items in a row']
+REPRODUCED  SR11-2 a freeze is built of code in which live execution is unavailable
+    transport.LIVE_EXECUTION_AVAILABLE in the frozen code: False; freeze (exit, status, file): (0, 'WRITTEN', True)
+REPRODUCED  SR11-3 a freeze is built of pinned files that differ from the commit
+    freeze (exit, status, file): (0, 'WRITTEN', True); changed or new against 29a983b: ['candidate_preregistration_v7.json', 'writers.py']
+REPRODUCED  SR11-4 a D7 User-Agent with no e-mail address, or at a reserved domain, is accepted
+    no address: (0, 'WRITTEN', True); @example.com: (0, 'WRITTEN', True); @invalid.test: (0, 'WRITTEN', True)
+
+4 of 4 reproduced.

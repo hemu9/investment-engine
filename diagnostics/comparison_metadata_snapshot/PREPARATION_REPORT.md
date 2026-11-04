@@ -680,3 +680,9 @@ Later storage work would build on `storage_r2.py`.
 `READINESS_REPORT.md` §9.11 and `DECISION_PACKET.md` §0 are the account.
 
 **E-1 reduced to one line (appended 2026-11-03).** E-1 is now only `LIVE_EXECUTION_AVAILABLE = True` in `transport.py`, plus a rebuilt candidate. No check needs revising: measured by `e1_simulation_checks.py` on `2e809a2`. The flag is unchanged, and the candidate is `candidate_preregistration_v7.json` (`9075202a…`).
+
+**Self-review round 11 (appended 2026-11-03).**
+- **Cached bytecode** is compared with its source at the point of use (SR11-1).
+- **`prereg.py freeze`** refuses code without live execution, uncommitted pinned files, and a contact with no e-mail address or at a reserved domain (SR11-2 to SR11-4).
+- **The candidate version follows the live-execution flag,** so E-1 is followed only by `prereg.py build`, which writes version 9.
+- **Candidate:** `candidate_preregistration_v8.json` (`bbc8d6e7…`). See `READINESS_REPORT.md` §9.13.

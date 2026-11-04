@@ -1,0 +1,1578 @@
+{
+ "artifact": "input_verification",
+ "counts": {
+  "VERIFIED": 78,
+  "VERIFIED_NO_BODY": 6
+ },
+ "disagreements_with_harness_verifier": [],
+ "entries": [
+  {
+   "case": "AAPL",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000320193.json",
+   "observed": {
+    "bytes": 163882,
+    "sha256": "2821703cf04e1138923243a87cc5148673feb9d3792a5b6a7747d1e1a093bf7f"
+   },
+   "recorded_bytes": 163882,
+   "recorded_sha256": "2821703cf04e1138923243a87cc5148673feb9d3792a5b6a7747d1e1a093bf7f",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000320193.json"
+  },
+  {
+   "case": "AAPL",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000320193_us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax.json",
+   "observed": {
+    "bytes": 18356,
+    "sha256": "4495f7a16b4ade43dfa8041ac6477074122cbd5b88033e3e0f68b3f919e7ffbf"
+   },
+   "recorded_bytes": 18356,
+   "recorded_sha256": "4495f7a16b4ade43dfa8041ac6477074122cbd5b88033e3e0f68b3f919e7ffbf",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "AAPL",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000320193_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 2252,
+    "sha256": "ae228f6e452e9dd051b876be882802379f3a8a1569297ba4a8474ee437308c05"
+   },
+   "recorded_bytes": 2252,
+   "recorded_sha256": "ae228f6e452e9dd051b876be882802379f3a8a1569297ba4a8474ee437308c05",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000320193/us-gaap/Revenues.json"
+  },
+  {
+   "case": "AMGN",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000318154.json",
+   "observed": {
+    "bytes": 158761,
+    "sha256": "d5fdc99c6d7c7fbe409f15e837164367159ed34bb5d76b31b36b8a79ccdc7dd6"
+   },
+   "recorded_bytes": 158761,
+   "recorded_sha256": "d5fdc99c6d7c7fbe409f15e837164367159ed34bb5d76b31b36b8a79ccdc7dd6",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000318154.json"
+  },
+  {
+   "case": "AMGN",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000318154_us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax.json",
+   "observed": {
+    "bytes": 10459,
+    "sha256": "a68dfcd4ebe646857b1f4b38698bc64f1905387c658a0df3e427430027da7ca9"
+   },
+   "recorded_bytes": 10459,
+   "recorded_sha256": "a68dfcd4ebe646857b1f4b38698bc64f1905387c658a0df3e427430027da7ca9",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000318154/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "AMGN",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000318154_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 24994,
+    "sha256": "7410652d07a5bd4e1e9392e0066b56397aeb4f2a2129b09f851a1c4ddf68efff"
+   },
+   "recorded_bytes": 24994,
+   "recorded_sha256": "7410652d07a5bd4e1e9392e0066b56397aeb4f2a2129b09f851a1c4ddf68efff",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000318154/us-gaap/Revenues.json"
+  },
+  {
+   "case": "DOW",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0001751788.json",
+   "observed": {
+    "bytes": 105558,
+    "sha256": "7450bcf9768fc62f2941eaa564d474db96e6a563f5388a9e4c0e2f5f5c2cce86"
+   },
+   "recorded_bytes": 105558,
+   "recorded_sha256": "7450bcf9768fc62f2941eaa564d474db96e6a563f5388a9e4c0e2f5f5c2cce86",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0001751788.json"
+  },
+  {
+   "case": "DOW",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": "REUSED_404_NO_BODY",
+    "state": "NO_SUCH_CONCEPT"
+   },
+   "http_status": 404,
+   "local_path": null,
+   "observed": null,
+   "recorded_bytes": null,
+   "recorded_sha256": null,
+   "status": "VERIFIED_NO_BODY",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0001751788/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "DOW",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0001751788_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 14102,
+    "sha256": "4bfb07f927dd6e55e20a05e11af9ef29f05b81249ce33c98a3473f008e3fe276"
+   },
+   "recorded_bytes": 14102,
+   "recorded_sha256": "4bfb07f927dd6e55e20a05e11af9ef29f05b81249ce33c98a3473f008e3fe276",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0001751788/us-gaap/Revenues.json"
+  },
+  {
+   "case": "HD",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000354950.json",
+   "observed": {
+    "bytes": 161373,
+    "sha256": "672ac7e954322732f26d909249186bfb4fef4157085d1f61634d447b2ccf0fba"
+   },
+   "recorded_bytes": 161373,
+   "recorded_sha256": "672ac7e954322732f26d909249186bfb4fef4157085d1f61634d447b2ccf0fba",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000354950.json"
+  },
+  {
+   "case": "HD",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000354950_us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax.json",
+   "observed": {
+    "bytes": 18822,
+    "sha256": "5aa48d19088e6c009528d52404bac5358794b78daff0b2be98a925f3ebd93ec2"
+   },
+   "recorded_bytes": 18822,
+   "recorded_sha256": "5aa48d19088e6c009528d52404bac5358794b78daff0b2be98a925f3ebd93ec2",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000354950/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "HD",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000354950_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 3709,
+    "sha256": "48b6a18ecbebd5c28423e69f0d741dcd0c69260057698c1a55578009835e61a9"
+   },
+   "recorded_bytes": 3709,
+   "recorded_sha256": "48b6a18ecbebd5c28423e69f0d741dcd0c69260057698c1a55578009835e61a9",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000354950/us-gaap/Revenues.json"
+  },
+  {
+   "case": "HON",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000773840.json",
+   "observed": {
+    "bytes": 159721,
+    "sha256": "4230b15ed3f245e947f48f8a51f7c8eac7aace0444b7f87f65662b63938bb41a"
+   },
+   "recorded_bytes": 159721,
+   "recorded_sha256": "4230b15ed3f245e947f48f8a51f7c8eac7aace0444b7f87f65662b63938bb41a",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000773840.json"
+  },
+  {
+   "case": "HON",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000773840_us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax.json",
+   "observed": {
+    "bytes": 21977,
+    "sha256": "aebe8c6d0cc62c7ea7bb28bbbc83a1d5b0bf0178e593678726a3b6180d0983fa"
+   },
+   "recorded_bytes": 21977,
+   "recorded_sha256": "aebe8c6d0cc62c7ea7bb28bbbc83a1d5b0bf0178e593678726a3b6180d0983fa",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000773840/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "HON",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000773840_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 9392,
+    "sha256": "e7702ca4458a5ba943d260d64d8360704e05d18aece0dda30e0eae40be67d655"
+   },
+   "recorded_bytes": 9392,
+   "recorded_sha256": "e7702ca4458a5ba943d260d64d8360704e05d18aece0dda30e0eae40be67d655",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000773840/us-gaap/Revenues.json"
+  },
+  {
+   "case": "JNJ",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000200406.json",
+   "observed": {
+    "bytes": 154758,
+    "sha256": "269cec583b49d64b87a61196490d6d2a685ce697346269d4d1f8fe9d673fbfb6"
+   },
+   "recorded_bytes": 154758,
+   "recorded_sha256": "269cec583b49d64b87a61196490d6d2a685ce697346269d4d1f8fe9d673fbfb6",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000200406.json"
+  },
+  {
+   "case": "JNJ",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000200406_us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax.json",
+   "observed": {
+    "bytes": 19985,
+    "sha256": "01221ce93e526bc43ef1e69be60e048651b3193976969f0238723c90ba8016a9"
+   },
+   "recorded_bytes": 19985,
+   "recorded_sha256": "01221ce93e526bc43ef1e69be60e048651b3193976969f0238723c90ba8016a9",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000200406/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "JNJ",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000200406_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 3220,
+    "sha256": "b8ba4c9aaae67656cbe83192594b08dbca8174a122721e5f54df89128a0de12a"
+   },
+   "recorded_bytes": 3220,
+   "recorded_sha256": "b8ba4c9aaae67656cbe83192594b08dbca8174a122721e5f54df89128a0de12a",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000200406/us-gaap/Revenues.json"
+  },
+  {
+   "case": "JPM",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617.json",
+   "observed": {
+    "bytes": 4642815,
+    "sha256": "7b1f16c9410289f653c333770550cbc0e8a29c159abb0bd363b806ba666fff15"
+   },
+   "recorded_bytes": 4642815,
+   "recorded_sha256": "7b1f16c9410289f653c333770550cbc0e8a29c159abb0bd363b806ba666fff15",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-001.json",
+   "observed": {
+    "bytes": 367746,
+    "sha256": "ab4a9ab295b0d3debc4898c35bd610ed4ce9f553a5fbd0fea052297fdbb9a549"
+   },
+   "recorded_bytes": 367746,
+   "recorded_sha256": "ab4a9ab295b0d3debc4898c35bd610ed4ce9f553a5fbd0fea052297fdbb9a549",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-001.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-002.json",
+   "observed": {
+    "bytes": 373548,
+    "sha256": "3caa1e18198e433cdbb0c30bc81278b59fb35ddf3823ed0cbcadd4dc00d13dcf"
+   },
+   "recorded_bytes": 373548,
+   "recorded_sha256": "3caa1e18198e433cdbb0c30bc81278b59fb35ddf3823ed0cbcadd4dc00d13dcf",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-002.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-003.json",
+   "observed": {
+    "bytes": 377439,
+    "sha256": "1d16ef8a3fb308f5a4baee0fc0237f3013d7c0fe75d75886ea00ade6f7f72eca"
+   },
+   "recorded_bytes": 377439,
+   "recorded_sha256": "1d16ef8a3fb308f5a4baee0fc0237f3013d7c0fe75d75886ea00ade6f7f72eca",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-003.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-004.json",
+   "observed": {
+    "bytes": 362778,
+    "sha256": "7ccc81a44debd09628d69ec000cd3c971098e5d432d7e47460eb44a1bebd543b"
+   },
+   "recorded_bytes": 362778,
+   "recorded_sha256": "7ccc81a44debd09628d69ec000cd3c971098e5d432d7e47460eb44a1bebd543b",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-004.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-005.json",
+   "observed": {
+    "bytes": 360753,
+    "sha256": "88c8bebee019ea1e6a9a8e91275acf1e92c7ede3abeb43eea408f88d5dabde61"
+   },
+   "recorded_bytes": 360753,
+   "recorded_sha256": "88c8bebee019ea1e6a9a8e91275acf1e92c7ede3abeb43eea408f88d5dabde61",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-005.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-006.json",
+   "observed": {
+    "bytes": 369750,
+    "sha256": "14ff08e7c843b5bdf25e631eaecff8aaca6927204db0dd504bf48f7641786bad"
+   },
+   "recorded_bytes": 369750,
+   "recorded_sha256": "14ff08e7c843b5bdf25e631eaecff8aaca6927204db0dd504bf48f7641786bad",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-006.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-007.json",
+   "observed": {
+    "bytes": 370132,
+    "sha256": "6d6150cbf30101437ff26dac8f5c6258c15889f1c39f7300f1c215b7906e12ce"
+   },
+   "recorded_bytes": 370132,
+   "recorded_sha256": "6d6150cbf30101437ff26dac8f5c6258c15889f1c39f7300f1c215b7906e12ce",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-007.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-008.json",
+   "observed": {
+    "bytes": 374386,
+    "sha256": "cc9f8691b87200a495b613bc05eb65c069526618d426606b493b9bde88e6eeb0"
+   },
+   "recorded_bytes": 374386,
+   "recorded_sha256": "cc9f8691b87200a495b613bc05eb65c069526618d426606b493b9bde88e6eeb0",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-008.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-009.json",
+   "observed": {
+    "bytes": 393583,
+    "sha256": "3b827f0adb8e41e34faa9b9b53bf7145777b65c533d089d29189f099e33f71dc"
+   },
+   "recorded_bytes": 393583,
+   "recorded_sha256": "3b827f0adb8e41e34faa9b9b53bf7145777b65c533d089d29189f099e33f71dc",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-009.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-010.json",
+   "observed": {
+    "bytes": 369601,
+    "sha256": "eb101f5d86e553fce0c3dd28e9d16df0574dd0a9148eb6b3690b08619d1024d9"
+   },
+   "recorded_bytes": 369601,
+   "recorded_sha256": "eb101f5d86e553fce0c3dd28e9d16df0574dd0a9148eb6b3690b08619d1024d9",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-010.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-011.json",
+   "observed": {
+    "bytes": 362125,
+    "sha256": "a22b51ed21a1f7e3d11c524aa3c638b11c388a847ac6c054a5b0383a63a60a2d"
+   },
+   "recorded_bytes": 362125,
+   "recorded_sha256": "a22b51ed21a1f7e3d11c524aa3c638b11c388a847ac6c054a5b0383a63a60a2d",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-011.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-012.json",
+   "observed": {
+    "bytes": 365413,
+    "sha256": "dea6d6af31bca33792fcc133eab50034ce82f4217b0173dbc58e6627f6034280"
+   },
+   "recorded_bytes": 365413,
+   "recorded_sha256": "dea6d6af31bca33792fcc133eab50034ce82f4217b0173dbc58e6627f6034280",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-012.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-013.json",
+   "observed": {
+    "bytes": 370783,
+    "sha256": "b531b31154318c428ba5ad2ea4ec4ff554d7f576bf0480d06b6a28bc7f275c34"
+   },
+   "recorded_bytes": 370783,
+   "recorded_sha256": "b531b31154318c428ba5ad2ea4ec4ff554d7f576bf0480d06b6a28bc7f275c34",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-013.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-014.json",
+   "observed": {
+    "bytes": 360185,
+    "sha256": "564cf914f15ad590cee1a68e2756d5673f74ed35caabf502e9dc941c6cdefa39"
+   },
+   "recorded_bytes": 360185,
+   "recorded_sha256": "564cf914f15ad590cee1a68e2756d5673f74ed35caabf502e9dc941c6cdefa39",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-014.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-015.json",
+   "observed": {
+    "bytes": 355286,
+    "sha256": "7ffc03e8541908cd5c246219b135aa6b6912c61566fd46c4f5201dcc3bc66530"
+   },
+   "recorded_bytes": 355286,
+   "recorded_sha256": "7ffc03e8541908cd5c246219b135aa6b6912c61566fd46c4f5201dcc3bc66530",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-015.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-016.json",
+   "observed": {
+    "bytes": 357728,
+    "sha256": "5211deb04de6a78356f61539a3dfb4b91281925c50687a8b24397d620764af57"
+   },
+   "recorded_bytes": 357728,
+   "recorded_sha256": "5211deb04de6a78356f61539a3dfb4b91281925c50687a8b24397d620764af57",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-016.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-017.json",
+   "observed": {
+    "bytes": 360185,
+    "sha256": "2ae3fa9d3df6b52a2ae0195aa27eca95ccafcb2fd411ece7485ac29050b8dbb5"
+   },
+   "recorded_bytes": 360185,
+   "recorded_sha256": "2ae3fa9d3df6b52a2ae0195aa27eca95ccafcb2fd411ece7485ac29050b8dbb5",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-017.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-018.json",
+   "observed": {
+    "bytes": 355143,
+    "sha256": "f80466010909a58dce8fa243807e7a8096d3dbb69b9b6497ff36021f3fba3475"
+   },
+   "recorded_bytes": 355143,
+   "recorded_sha256": "f80466010909a58dce8fa243807e7a8096d3dbb69b9b6497ff36021f3fba3475",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-018.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-019.json",
+   "observed": {
+    "bytes": 353158,
+    "sha256": "5aab37bd31c450d79e8d8a9ce49584814a8d818527eec5915c738559c5332250"
+   },
+   "recorded_bytes": 353158,
+   "recorded_sha256": "5aab37bd31c450d79e8d8a9ce49584814a8d818527eec5915c738559c5332250",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-019.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-020.json",
+   "observed": {
+    "bytes": 361552,
+    "sha256": "36912271d13234b907dd082050e4a93faadde9fea9c94341012d82ec36844306"
+   },
+   "recorded_bytes": 361552,
+   "recorded_sha256": "36912271d13234b907dd082050e4a93faadde9fea9c94341012d82ec36844306",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-020.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-021.json",
+   "observed": {
+    "bytes": 361578,
+    "sha256": "dec430614f27bd5860ab0adb3d7b1bef8c07197614794a716bae81209ef8e938"
+   },
+   "recorded_bytes": 361578,
+   "recorded_sha256": "dec430614f27bd5860ab0adb3d7b1bef8c07197614794a716bae81209ef8e938",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-021.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-022.json",
+   "observed": {
+    "bytes": 353238,
+    "sha256": "af3f28498bc3f40902a2593af03b9d1e3d103c058ceecd5cd40d21b249dca592"
+   },
+   "recorded_bytes": 353238,
+   "recorded_sha256": "af3f28498bc3f40902a2593af03b9d1e3d103c058ceecd5cd40d21b249dca592",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-022.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-023.json",
+   "observed": {
+    "bytes": 366214,
+    "sha256": "771d523106a656dbc7f693b72d4bdc55e698d584b54ef6c40ee6746407715817"
+   },
+   "recorded_bytes": 366214,
+   "recorded_sha256": "771d523106a656dbc7f693b72d4bdc55e698d584b54ef6c40ee6746407715817",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-023.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-024.json",
+   "observed": {
+    "bytes": 357419,
+    "sha256": "e6f6f25c069db0b557eb63fe3dc4df0676e5effe63f84fddb27c503097d7b643"
+   },
+   "recorded_bytes": 357419,
+   "recorded_sha256": "e6f6f25c069db0b557eb63fe3dc4df0676e5effe63f84fddb27c503097d7b643",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-024.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-025.json",
+   "observed": {
+    "bytes": 355324,
+    "sha256": "b3e10ec84632e28eec89b0d3bb1c00add3f98c04bf57076a0a3f503c3c709a76"
+   },
+   "recorded_bytes": 355324,
+   "recorded_sha256": "b3e10ec84632e28eec89b0d3bb1c00add3f98c04bf57076a0a3f503c3c709a76",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-025.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-026.json",
+   "observed": {
+    "bytes": 356206,
+    "sha256": "7466fa7841ada1f8b8ac709ec8d5de6ae45898815321fe7efaf336a057e21f70"
+   },
+   "recorded_bytes": 356206,
+   "recorded_sha256": "7466fa7841ada1f8b8ac709ec8d5de6ae45898815321fe7efaf336a057e21f70",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-026.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-027.json",
+   "observed": {
+    "bytes": 350712,
+    "sha256": "91af7f5094e14f08f10cb40d645e2d473778b2c435e505ce4edb35f70f6fddfc"
+   },
+   "recorded_bytes": 350712,
+   "recorded_sha256": "91af7f5094e14f08f10cb40d645e2d473778b2c435e505ce4edb35f70f6fddfc",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-027.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-028.json",
+   "observed": {
+    "bytes": 349495,
+    "sha256": "7aa9ce3eeebc6e1554df038e94f7652945ce3097e84e68742b48bbe31562cfa4"
+   },
+   "recorded_bytes": 349495,
+   "recorded_sha256": "7aa9ce3eeebc6e1554df038e94f7652945ce3097e84e68742b48bbe31562cfa4",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-028.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-029.json",
+   "observed": {
+    "bytes": 351201,
+    "sha256": "024cbd0d96f9e892f60de8f8a2c698372a37e8987fd33faf125e8b825730ebfd"
+   },
+   "recorded_bytes": 351201,
+   "recorded_sha256": "024cbd0d96f9e892f60de8f8a2c698372a37e8987fd33faf125e8b825730ebfd",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-029.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-030.json",
+   "observed": {
+    "bytes": 352908,
+    "sha256": "63a3e73ff08edf16a59c3742639f1a1a7f3a84ead8f02ceff30698e10bca2fb0"
+   },
+   "recorded_bytes": 352908,
+   "recorded_sha256": "63a3e73ff08edf16a59c3742639f1a1a7f3a84ead8f02ceff30698e10bca2fb0",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-030.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-031.json",
+   "observed": {
+    "bytes": 375047,
+    "sha256": "fadaece4808658f1e745fbf7cbce49ad4530be6c0be2fe56cbede5086e3e8957"
+   },
+   "recorded_bytes": 375047,
+   "recorded_sha256": "fadaece4808658f1e745fbf7cbce49ad4530be6c0be2fe56cbede5086e3e8957",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-031.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-032.json",
+   "observed": {
+    "bytes": 353291,
+    "sha256": "ac766e8f7dcbbfeb01ab2f50c2b822692f16b5c12e62fbd39ec03a13fca8a9d1"
+   },
+   "recorded_bytes": 353291,
+   "recorded_sha256": "ac766e8f7dcbbfeb01ab2f50c2b822692f16b5c12e62fbd39ec03a13fca8a9d1",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-032.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-033.json",
+   "observed": {
+    "bytes": 353162,
+    "sha256": "bc118eadaf7ef820ec98e2dcc906540950b9bbdcfefc9a51e0d6ae42d00dcd10"
+   },
+   "recorded_bytes": 353162,
+   "recorded_sha256": "bc118eadaf7ef820ec98e2dcc906540950b9bbdcfefc9a51e0d6ae42d00dcd10",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-033.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-034.json",
+   "observed": {
+    "bytes": 348870,
+    "sha256": "e535c9693e348f2a21e3ce12119a594520b21ed806b651743f196a85f6c98917"
+   },
+   "recorded_bytes": 348870,
+   "recorded_sha256": "e535c9693e348f2a21e3ce12119a594520b21ed806b651743f196a85f6c98917",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-034.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-035.json",
+   "observed": {
+    "bytes": 354671,
+    "sha256": "37f5ef5ac4a07fb55a6d27c613fef794895d24e40ec5ae2809578ea9c4ed9a7f"
+   },
+   "recorded_bytes": 354671,
+   "recorded_sha256": "37f5ef5ac4a07fb55a6d27c613fef794895d24e40ec5ae2809578ea9c4ed9a7f",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-035.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-036.json",
+   "observed": {
+    "bytes": 351855,
+    "sha256": "685bd534c745a49469421a52629ccea8ff3be4f33effc433ac7171fc3dba8f48"
+   },
+   "recorded_bytes": 351855,
+   "recorded_sha256": "685bd534c745a49469421a52629ccea8ff3be4f33effc433ac7171fc3dba8f48",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-036.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-037.json",
+   "observed": {
+    "bytes": 347630,
+    "sha256": "a19b500a7f289af7fae94faee5a624b2e562b9e299d6cd364a95888663452798"
+   },
+   "recorded_bytes": 347630,
+   "recorded_sha256": "a19b500a7f289af7fae94faee5a624b2e562b9e299d6cd364a95888663452798",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-037.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-038.json",
+   "observed": {
+    "bytes": 348284,
+    "sha256": "d79cb5102bfb770e38ad740065006e0485afda2825cc06e814c7823d8aa7e30d"
+   },
+   "recorded_bytes": 348284,
+   "recorded_sha256": "d79cb5102bfb770e38ad740065006e0485afda2825cc06e814c7823d8aa7e30d",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-038.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-039.json",
+   "observed": {
+    "bytes": 349908,
+    "sha256": "7ba6be2790c0ad802189f35308f48acbdfcef4b359bf514685f9d41def365930"
+   },
+   "recorded_bytes": 349908,
+   "recorded_sha256": "7ba6be2790c0ad802189f35308f48acbdfcef4b359bf514685f9d41def365930",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-039.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-040.json",
+   "observed": {
+    "bytes": 346524,
+    "sha256": "5b4c9873d8d34b2f6e4f50234c97d4a67bfab1a445cab53edf9a0a13ed944e2b"
+   },
+   "recorded_bytes": 346524,
+   "recorded_sha256": "5b4c9873d8d34b2f6e4f50234c97d4a67bfab1a445cab53edf9a0a13ed944e2b",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-040.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-041.json",
+   "observed": {
+    "bytes": 349244,
+    "sha256": "f112776f881348b6b29b4e31024315958951e3f8316ef1e343b4ad18aa3251d7"
+   },
+   "recorded_bytes": 349244,
+   "recorded_sha256": "f112776f881348b6b29b4e31024315958951e3f8316ef1e343b4ad18aa3251d7",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-041.json"
+  },
+  {
+   "case": "JPM",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000019617-submissions-042.json",
+   "observed": {
+    "bytes": 357094,
+    "sha256": "e2d2d38a29c79edf86fea7ec4817e6bad82dad55681faf6672d928798b8389d4"
+   },
+   "recorded_bytes": 357094,
+   "recorded_sha256": "e2d2d38a29c79edf86fea7ec4817e6bad82dad55681faf6672d928798b8389d4",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000019617-submissions-042.json"
+  },
+  {
+   "case": "JPM",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": "REUSED_404_NO_BODY",
+    "state": "NO_SUCH_CONCEPT"
+   },
+   "http_status": 404,
+   "local_path": null,
+   "observed": null,
+   "recorded_bytes": null,
+   "recorded_sha256": null,
+   "status": "VERIFIED_NO_BODY",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000019617/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "JPM",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000019617_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 18588,
+    "sha256": "184491062fbcf798cc291dee354ec4a4080fbc01b594063b5f91e8f73b934fd3"
+   },
+   "recorded_bytes": 18588,
+   "recorded_sha256": "184491062fbcf798cc291dee354ec4a4080fbc01b594063b5f91e8f73b934fd3",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000019617/us-gaap/Revenues.json"
+  },
+  {
+   "case": "MCD",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000063908.json",
+   "observed": {
+    "bytes": 158068,
+    "sha256": "5ca5bd9a4dbc4878d898899a2ae41a8da1a0a42e24fc280a7f84e47f126f454e"
+   },
+   "recorded_bytes": 158068,
+   "recorded_sha256": "5ca5bd9a4dbc4878d898899a2ae41a8da1a0a42e24fc280a7f84e47f126f454e",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000063908.json"
+  },
+  {
+   "case": "MCD",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": "REUSED_404_NO_BODY",
+    "state": "NO_SUCH_CONCEPT"
+   },
+   "http_status": 404,
+   "local_path": null,
+   "observed": null,
+   "recorded_bytes": null,
+   "recorded_sha256": null,
+   "status": "VERIFIED_NO_BODY",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000063908/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "MCD",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000063908_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 46080,
+    "sha256": "90bc2886335bff024fef037f5da24311a1f063774c2615bf3bfdaf446832f356"
+   },
+   "recorded_bytes": 46080,
+   "recorded_sha256": "90bc2886335bff024fef037f5da24311a1f063774c2615bf3bfdaf446832f356",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000063908/us-gaap/Revenues.json"
+  },
+  {
+   "case": "MRK",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000310158.json",
+   "observed": {
+    "bytes": 157164,
+    "sha256": "0f9ba38e887d135acc0ebd2284e587d0c8df27d1eb10274b52624de4b6f51d6a"
+   },
+   "recorded_bytes": 157164,
+   "recorded_sha256": "0f9ba38e887d135acc0ebd2284e587d0c8df27d1eb10274b52624de4b6f51d6a",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000310158.json"
+  },
+  {
+   "case": "MRK",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": "REUSED_404_NO_BODY",
+    "state": "NO_SUCH_CONCEPT"
+   },
+   "http_status": 404,
+   "local_path": null,
+   "observed": null,
+   "recorded_bytes": null,
+   "recorded_sha256": null,
+   "status": "VERIFIED_NO_BODY",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000310158/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "MRK",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000310158_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 19318,
+    "sha256": "5cbdf5590d4c747dfa616e87defa89787eee269778a0fc36e2a030fb8cd310b4"
+   },
+   "recorded_bytes": 19318,
+   "recorded_sha256": "5cbdf5590d4c747dfa616e87defa89787eee269778a0fc36e2a030fb8cd310b4",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000310158/us-gaap/Revenues.json"
+  },
+  {
+   "case": "SMG",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000825542.json",
+   "observed": {
+    "bytes": 161549,
+    "sha256": "5d5b06c4e68e123ada4a1404172a76b8637a377e0419dd578586f81e8d043c3e"
+   },
+   "recorded_bytes": 161549,
+   "recorded_sha256": "5d5b06c4e68e123ada4a1404172a76b8637a377e0419dd578586f81e8d043c3e",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000825542.json"
+  },
+  {
+   "case": "SMG",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000825542-submissions-001.json",
+   "observed": {
+    "bytes": 305810,
+    "sha256": "126e83403ad5a2e5a0adba059a144e98519f4cb2b9310af3a6e48ed1344bf93f"
+   },
+   "recorded_bytes": 305810,
+   "recorded_sha256": "126e83403ad5a2e5a0adba059a144e98519f4cb2b9310af3a6e48ed1344bf93f",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000825542-submissions-001.json"
+  },
+  {
+   "case": "SMG",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000825542_us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax.json",
+   "observed": {
+    "bytes": 20403,
+    "sha256": "5fdeb3bc671efc87d2e86cefba356116ae256989f6dc2ac23e8ada9a5c855c3c"
+   },
+   "recorded_bytes": 20403,
+   "recorded_sha256": "5fdeb3bc671efc87d2e86cefba356116ae256989f6dc2ac23e8ada9a5c855c3c",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000825542/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "SMG",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000825542_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 1843,
+    "sha256": "4a94cc6cf289d9f723b77041da8aa40627c6f1b155fb9eb94f506c8b60ac0cd9"
+   },
+   "recorded_bytes": 1843,
+   "recorded_sha256": "4a94cc6cf289d9f723b77041da8aa40627c6f1b155fb9eb94f506c8b60ac0cd9",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000825542/us-gaap/Revenues.json"
+  },
+  {
+   "case": "TRV",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000086312.json",
+   "observed": {
+    "bytes": 158493,
+    "sha256": "8907767ba0cc5829b86bedecb621d9b1467e8c4023825724bdf94e3ce14030df"
+   },
+   "recorded_bytes": 158493,
+   "recorded_sha256": "8907767ba0cc5829b86bedecb621d9b1467e8c4023825724bdf94e3ce14030df",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000086312.json"
+  },
+  {
+   "case": "TRV",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": "REUSED_404_NO_BODY",
+    "state": "NO_SUCH_CONCEPT"
+   },
+   "http_status": 404,
+   "local_path": null,
+   "observed": null,
+   "recorded_bytes": null,
+   "recorded_sha256": null,
+   "status": "VERIFIED_NO_BODY",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000086312/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "TRV",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000086312_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 51226,
+    "sha256": "893899d1c952171fc3444f5ead194959c1caee569ca05be0386c68f07d08e094"
+   },
+   "recorded_bytes": 51226,
+   "recorded_sha256": "893899d1c952171fc3444f5ead194959c1caee569ca05be0386c68f07d08e094",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000086312/us-gaap/Revenues.json"
+  },
+  {
+   "case": "UNH",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000731766.json",
+   "observed": {
+    "bytes": 157723,
+    "sha256": "94fb1cf4af39ab0f3b8370f724bb74cf918a0ab597b245e96dc9925f63ab1a5b"
+   },
+   "recorded_bytes": 157723,
+   "recorded_sha256": "94fb1cf4af39ab0f3b8370f724bb74cf918a0ab597b245e96dc9925f63ab1a5b",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000731766.json"
+  },
+  {
+   "case": "UNH",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000731766-submissions-001.json",
+   "observed": {
+    "bytes": 310687,
+    "sha256": "91576baa3d0d79f767a9dc9dc7d9fed108ebee328551a9b5faca5c4582af84cd"
+   },
+   "recorded_bytes": 310687,
+   "recorded_sha256": "91576baa3d0d79f767a9dc9dc7d9fed108ebee328551a9b5faca5c4582af84cd",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000731766-submissions-001.json"
+  },
+  {
+   "case": "UNH",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": "REUSED_404_NO_BODY",
+    "state": "NO_SUCH_CONCEPT"
+   },
+   "http_status": 404,
+   "local_path": null,
+   "observed": null,
+   "recorded_bytes": null,
+   "recorded_sha256": null,
+   "status": "VERIFIED_NO_BODY",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000731766/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "UNH",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000731766_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 40873,
+    "sha256": "3cdf1d3ab5a4505f3c9dac028d3815de3cc300d2b8700bd35a6a6b2dc5ccc885"
+   },
+   "recorded_bytes": 40873,
+   "recorded_sha256": "3cdf1d3ab5a4505f3c9dac028d3815de3cc300d2b8700bd35a6a6b2dc5ccc885",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000731766/us-gaap/Revenues.json"
+  },
+  {
+   "case": "WMT",
+   "group": "submissions",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000104169.json",
+   "observed": {
+    "bytes": 157938,
+    "sha256": "a610193531ac16e26d076cc832c7403e43789c302fe16488d07499f1e60aac83"
+   },
+   "recorded_bytes": 157938,
+   "recorded_sha256": "a610193531ac16e26d076cc832c7403e43789c302fe16488d07499f1e60aac83",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000104169.json"
+  },
+  {
+   "case": "WMT",
+   "group": "archive_pages",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/submissions/CIK0000104169-submissions-001.json",
+   "observed": {
+    "bytes": 313914,
+    "sha256": "7a164befa76316a5903706100782bd89b4abfa11df6b370b65b6f440617da0b4"
+   },
+   "recorded_bytes": 313914,
+   "recorded_sha256": "7a164befa76316a5903706100782bd89b4abfa11df6b370b65b6f440617da0b4",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/submissions/CIK0000104169-submissions-001.json"
+  },
+  {
+   "case": "WMT",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000104169_us-gaap_RevenueFromContractWithCustomerExcludingAssessedTax.json",
+   "observed": {
+    "bytes": 18902,
+    "sha256": "c931285a186918475d299c3647f8bc2f6bd4b35dd5c2e7f71071947a5994c860"
+   },
+   "recorded_bytes": 18902,
+   "recorded_sha256": "c931285a186918475d299c3647f8bc2f6bd4b35dd5c2e7f71071947a5994c860",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000104169/us-gaap/RevenueFromContractWithCustomerExcludingAssessedTax.json"
+  },
+  {
+   "case": "WMT",
+   "group": "revenue_concepts",
+   "harness_verify_reuse": {
+    "reason": null,
+    "state": "REUSED_BODY"
+   },
+   "http_status": 200,
+   "local_path": "data/s0b3_restatement_incidence/raw/20261011T014328Z/companyconcept/CIK0000104169_us-gaap_Revenues.json",
+   "observed": {
+    "bytes": 44772,
+    "sha256": "ab61dc5fcd54c19766d84c79b36692d01a0aa1e038bafab5d18d05515323323f"
+   },
+   "recorded_bytes": 44772,
+   "recorded_sha256": "ab61dc5fcd54c19766d84c79b36692d01a0aa1e038bafab5d18d05515323323f",
+   "status": "VERIFIED",
+   "url": "https://data.sec.gov/api/xbrl/companyconcept/CIK0000104169/us-gaap/Revenues.json"
+  }
+ ],
+ "groups_without_entries": [
+  {
+   "case": "AAPL",
+   "missing": [
+    "archive_pages"
+   ]
+  },
+  {
+   "case": "AMGN",
+   "missing": [
+    "archive_pages"
+   ]
+  },
+  {
+   "case": "DOW",
+   "missing": [
+    "archive_pages"
+   ]
+  },
+  {
+   "case": "HD",
+   "missing": [
+    "archive_pages"
+   ]
+  },
+  {
+   "case": "HON",
+   "missing": [
+    "archive_pages"
+   ]
+  },
+  {
+   "case": "JNJ",
+   "missing": [
+    "archive_pages"
+   ]
+  },
+  {
+   "case": "JPM",
+   "missing": []
+  },
+  {
+   "case": "MCD",
+   "missing": [
+    "archive_pages"
+   ]
+  },
+  {
+   "case": "MRK",
+   "missing": [
+    "archive_pages"
+   ]
+  },
+  {
+   "case": "SMG",
+   "missing": []
+  },
+  {
+   "case": "TRV",
+   "missing": [
+    "archive_pages"
+   ]
+  },
+  {
+   "case": "UNH",
+   "missing": []
+  },
+  {
+   "case": "WMT",
+   "missing": []
+  }
+ ],
+ "manifest_sha256_matches": true,
+ "status": "PREPARATION ONLY. NO BODY PARSED."
+}

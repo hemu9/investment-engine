@@ -115,6 +115,8 @@ elif name == "test_hooks_with_real_live_io":       # SR10-1 reverted: test hooks
 # -- owner decisions taken under delegation (2026-11-03) -----------------------------------------------------------
 elif name == "no_systemic_stop":                   # Q-CB reverted: no stop after systemic failures
     PL.CL.SYSTEMIC_STOP = False
+elif name == "no_bytecode_check":                  # SR11-1 reverted: cached bytecode not compared with its source
+    PL.PN.cached_bytecode_mismatches = lambda repo=None: []
 else:
     raise SystemExit(f"unknown mutant {name}")
 sys.exit(PL.main(sys.argv[1:]))

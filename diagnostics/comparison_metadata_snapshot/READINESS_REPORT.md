@@ -630,3 +630,46 @@ E-1 was approved under the delegation but refused by the permission system (§9.
 - **Acceptance and transport:** unchanged from their records.
 - **Writers:** the digest line only (`output_writers_20261103_r12.txt`).
 - **Every other suite, frozen suite and reproduction:** byte-identical.
+
+### 9.13 Self-review round 11: cached bytecode and the freeze command (2026-11-03)
+
+**Appended.** Nothing here authorizes anything. `LIVE_EXECUTION_AVAILABLE` is still False; no freeze, D7 or D10 exists.
+
+**Scope:** an adversarial review of the code at `29a983b`. It covered what the point of use cannot see, and the step between E-1 and D10: `prereg.py freeze`. Changed pinned files: `pins.py` and `prereg.py`. Changed test tooling: `prereg_checks.py`, `acceptance_checks.py`, `pipeline_mutants.py` and `e1_simulation_checks.py`. New: `reproduce_selfreview11.py`.
+
+**Defects reproduced and repaired.** `reproduce_selfreview11.py` reproduced each in a temporary worktree of `29a983b`, writing freezes only to a temporary directory (`output_reproduce_selfreview11.txt`: 4 of 4).
+
+| Id | Defect (as reproduced) | Repair | Regression check / control |
+|---|---|---|---|
+| SR11-1 | The interpreter runs a module's cached bytecode whenever the cache records the source's current modification time and size; it never compares content. With `clocked.py`'s Q-CB item count (3) cached as 9, under the same time and size, the point-of-use pin check found no problem, and 9 was the value loaded. This was the limitation §9.5 recorded as "not a realistic accident". It needs only an edit of the same size, made and undone within one second with the module imported in between, or a copy that keeps modification times | The point of use compares the cached bytecode of every loaded repository source module with the code compiled from the source's current bytes (`CACHED_BYTECODE_MISMATCH <file>`). A cache that records another time or size is skipped, because the interpreter recompiles from the source instead | AC12 (copied tree; run and render refused, nothing written) / NA18 |
+| SR11-2 | `prereg.py freeze` built a freeze of code in which live execution is unavailable. A D10 citing it could only be refused at run time (exit 4), and a new freeze and D10 would be needed | The freeze is refused while `transport.LIVE_EXECUTION_AVAILABLE` is not True (`LIVE_EXECUTION_UNAVAILABLE_IN_CODE`). E-1 comes first | P15 (both flag states forced, then restored) / NP5 |
+| SR11-3 | `prereg.py freeze` built a freeze of pinned files that differ from the commit (here `writers.py`, plus the candidate rebuilt over it). The frozen bytes need never be committed, so what a reviewer reads for D10 need not be what the freeze pins | The freeze is refused while any pinned path is changed against HEAD (staged or not), untracked or ignored (`PINNED_FILE_NOT_COMMITTED <path>`; `GIT_STATE_UNKNOWN` outside git). The pinned paths are the code and input pins, the candidate and its input verification. On success the command prints the sha256, the run ID and the commit, for the D10 record | P15 (a temporary git repository) / NP6 |
+| SR11-4 | `prereg.py freeze` accepted a D7 User-Agent with no e-mail address, or at a domain reserved for documentation or testing (`@example.com`, `@invalid.test`), which nobody can monitor | The freeze is refused without an e-mail address (`USER_AGENT_NO_EMAIL_ADDRESS`), or with one at a reserved domain: `example.com`, `example.net` and `example.org`, or the top-level names `example`, `invalid`, `localhost`, `test` and `local` (RFC 2606, RFC 6761, RFC 6762) (`USER_AGENT_RESERVED_DOMAIN <domain>`). This is structural only: whether the contact is right remains D7 | P15 / NP4 |
+
+**E-1 now needs no other code change.** From version 8, the candidate version follows the committed state of the flag, read when `prereg.py` is imported: 8 while it is False, 9 once it is True.
+- Version 9 records E-1 as made, from the pinned code, and drops it from `unresolved`.
+- It supersedes version 8 by the sha256 of the file on disk.
+- After the owner's one-line change, `prereg.py build` writes version 9 beside version 8. Nothing else is edited.
+- `e1_simulation_checks.py` now builds that way. It also tries `freeze` once after E-1, to a temporary path, and records what it refuses (§9.13 sweep).
+
+**Candidate version 8:** `candidate_preregistration_v8.json`, sha256 `bbc8d6e7232489e637b1e84d043e0b72ce22fd9dab5356b5d871088e66a13e77`. It is not a freeze. It differs from version 7 in the pins of `pins.py`, `pipeline.py` (its module text) and `prereg.py`, in its version and supersedes fields, and in the `pins` disclosure. The census, configuration, reuse entries, input pins, decisions and the 37-module closure list are unchanged.
+
+**Statements above that no longer hold:**
+- **§9.5 and `DECISION_PACKET.md` §4 (bytecode cache):** now checked at the point of use (SR11-1). What remains is in the limitations below.
+- **§9.12 and `DECISION_PACKET.md` §1:** the candidate built after E-1 is version 9, not 8, and it is built without any other code change.
+- **`RUNBOOK.md` §3:** the freeze command now refuses until E-1 is made and every pinned file is committed, and it checks the contact's shape.
+
+**Sweep on the final code** (every suite and reproduction run in fresh `python3 -I` processes; stderr empty; no temporary path or worktree left; nothing at a real run location):
+- **Acceptance:** 65 expectations, all holding (AC12 added). All 18 negative controls are caught on their intended checks (NA18 added) (`output_acceptance_20261103_r13.txt`).
+- **Preregistration tooling:** 21 expectations, all holding (P15 added: 4). All 6 controls are caught (NP4, NP5 and NP6 added) (`output_prereg_checks_20261103.txt`). Each new control also fails P15's CLI case or none, never with an exception.
+- **Writers:** the digest line only, because every slice source is pinned in the synthetic binding (`output_writers_20261103_r13.txt`).
+- **Integration** (39 expectations), **transport**, **invariants**, **self-review**, **writers review**, every frozen suite and every reproduction (rounds 1 to 10, and round 11's own): byte-identical to their recorded outputs.
+- **Candidate:** `prereg.py verify` reports UNCHANGED for version 8.
+
+**Limitations added:**
+- **The bytecode check reads the cache on disk at the time of the check.** A cache replaced after the check, or between import and check, is not detected. That is tampering, which pins do not establish (§8.6).
+- **Hash-based caches** are compared whenever present. The repository does not create them.
+- **The commit check is local.** It shows that the pinned files equal a local commit. It does not show that the commit was pushed or reviewed. D10 should cite the commit the freeze command prints, and it should be the reviewed PR head.
+- **The contact check is structural only.** A real-looking address that nobody monitors passes.
+
+**The next authorization needed** (`DECISION_PACKET.md` §1): D7; E-1, the one-line change; then, on instruction, `prereg.py build` (version 9), a commit and push, and the freeze with a plain-name run ID; then D10 naming the freeze's sha256, run ID and commit.

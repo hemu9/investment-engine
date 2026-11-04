@@ -2,9 +2,11 @@
 
 **Revision of 2026-11-02 (current), amended 2026-11-03.** The runbook of 2026-11-01 (dec43ae) is kept verbatim at the end as the dated record; its commands no longer run as written.
 
-**Amendments of 2026-11-03 (self-review rounds 7 to 10, `reproduce_selfreview7.py`, `reproduce_selfreview9.py` and `reproduce_selfreview10.py`; marked below):**
-- the candidate is now `candidate_preregistration_v7.json`. It records the owner questions decided on 2026-11-03 under the owner's delegation (`DECISION_PACKET.md` §0). Versions 6 to 2 are kept, but their pins of changed source files no longer match;
-- E-1 is now a one-line change for the owner: `LIVE_EXECUTION_AVAILABLE = True` in `transport.py`, then a rebuilt candidate. The module texts and checks follow the flag's state;
+**Amendments of 2026-11-03 (self-review rounds 7 to 11, `reproduce_selfreview7.py`, `reproduce_selfreview9.py`, `reproduce_selfreview10.py` and `reproduce_selfreview11.py`; marked below):**
+- the candidate is now `candidate_preregistration_v8.json` (round 11). It records the owner questions decided on 2026-11-03 under the owner's delegation (`DECISION_PACKET.md` §0). Versions 7 to 2 are kept, but their pins of changed source files no longer match;
+- E-1 is now a one-line change for the owner: `LIVE_EXECUTION_AVAILABLE = True` in `transport.py`, then `prereg.py build`. The module texts and checks follow the flag's state. (Round 11) the candidate version follows the flag, so the build writes version 9 with no other code change (`DECISION_PACKET.md` §1.1);
+- (round 11) every session and render compares the cached bytecode of each loaded repository source module with its source, and refuses a difference (`CACHED_BYTECODE_MISMATCH`, §4);
+- (round 11) `prereg.py freeze` refuses until E-1 is made and every pinned file is committed as it is. It also refuses a User-Agent with no e-mail address, or with one at a reserved domain (§3);
 - (Q-CB, decided 2026-11-03) a live session now stops itself cleanly after attempts on 3 different items in a row end in `timeout`, `connection` or HTTP 403 (§3). E-1 was approved under the same delegation, but the environment's permission system refused the change, so live execution remains unavailable;
 - (round 10) the check suites never send anything, whatever the live-execution flag says. Checks that reach the real live I/O stop at a sentinel before the network block could be lifted, and a test candidate or location is never combined with the real live I/O;
 - (round 9) a real candidate or freeze is refused unless the process was started with `python3 -I`, and a live run is refused when the TLS trust store is set through `SSL_CERT_FILE` or `SSL_CERT_DIR` or holds no CA certificate. The §3 pre-flight for the trust store is now also enforced;
@@ -16,13 +18,13 @@
 - §3 adds local pre-flight checks, a one-request first session and bounded later sessions. A systemic failure (no network, name resolution, the TLS trust store, a rejected User-Agent) would otherwise turn every remaining attempt into a counted failure (`DECISION_PACKET.md` Q-CB).
 
 **Status: NO RUN IS AUTHORIZED.**
-- **Pending:** D7 (the SEC User-Agent contact), the Q-TO decision, the E-1 enabling approval, an execution freeze and D10. See `DECISION_PACKET.md`.
+- **Pending:** D7 (the SEC User-Agent contact), the E-1 change (one line, the owner's), an execution freeze and D10. See `DECISION_PACKET.md`. (Amended 2026-11-03: Q-TO was decided under the owner's delegation, `DECISION_PACKET.md` §0.)
 - **Live execution is unavailable in code:** `transport.LIVE_EXECUTION_AVAILABLE = False`. With a valid freeze and authorization record, `run --live` exits 4 before anything is written.
 - **What this runbook does:** describes the offline commands available now, and the commands *proposed* for a later run.
 - **What it grants:** no authority. Engineering completion is not methodological adequacy, and neither is permission to execute.
 
 **Three documents, kept distinct:**
-- **Candidate** (`candidate_preregistration_v7.json`; amended 2026-11-03): reviewed inputs and pins. It is never executable.
+- **Candidate** (`candidate_preregistration_v8.json`, then version 9 after E-1; amended 2026-11-03): reviewed inputs and pins. It is never executable.
 - **Execution freeze:** the candidate embedded unchanged, plus the run ID and the D7 contact. It authorizes nothing.
 - **Authorization record:** the owner's D10, naming the freeze's sha256 (`DECISION_PACKET.md` §5).
 
@@ -72,6 +74,19 @@ python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id <R
 
 The freeze command refuses unless the candidate re-derives byte-for-byte, and refuses the placeholder User-Agent. It is create-only, and it prints the freeze's sha256 for D10. **The run ID must be a plain name** (amended 2026-11-03): letters, digits, `.`, `_` and `-`, starting with a letter or digit, at most 100 characters. It names the raw-file directory.
 
+**Order, and what the freeze command refuses (amended 2026-11-03, round 11):**
+1. E-1 is made (`DECISION_PACKET.md` §1.1).
+2. `prereg.py build` writes candidate version 9, and the suites run.
+3. The E-1 change and version 9 are committed and pushed.
+4. Only then does `freeze` run; the freeze file is committed afterwards.
+
+`freeze` refuses, writing nothing:
+- `LIVE_EXECUTION_UNAVAILABLE_IN_CODE`: E-1 has not been made.
+- `PINNED_FILE_NOT_COMMITTED <path>`: a pinned file, the candidate or its input verification is changed against HEAD (staged or not), untracked or ignored. `GIT_STATE_UNKNOWN`: git could not report.
+- `USER_AGENT_NO_EMAIL_ADDRESS`, `USER_AGENT_RESERVED_DOMAIN <domain>`: the D7 string has no e-mail address, or has one at a domain reserved for documentation or testing.
+
+On success it prints the sha256, the run ID and the commit. The D10 record cites the sha256 and run ID, and the commit should be the reviewed PR head.
+
 **Before the first live session (amended 2026-11-03; local checks only, no request is sent):**
 - the TLS trust store loads: `python3 -I -c "import ssl; print(ssl.create_default_context().cert_store_stats())"` must show `x509_ca` greater than 0, and the environment variables `SSL_CERT_FILE` and `SSL_CERT_DIR` must be unset (round 9: `prepare` and `run` on a live freeze now refuse otherwise);
 - the machine must not sleep during a session, because sleep counts toward elapsed time: prefix each `run` command with `caffeinate -i`;
@@ -110,6 +125,7 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root . 
 **Every session and every render re-verifies at the point of use,** whatever an earlier `verify` or `prepare` said:
 - the freeze, and the authorization record naming it and the run;
 - every code pin and every loaded repository module, whatever its file type; and (2026-11-03) that no file in the repository's import directories carries a standard-library module's name;
+- (round 11) that the cached bytecode of each loaded repository source module was compiled from that source;
 - the input pins and the runtime (CPython 3.14.5, darwin);
 - the approved D6 configuration and T, and the candidate's re-derivation from its recorded sources;
 - the User-Agent and the run location;
@@ -147,6 +163,7 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root . 
 | `AUTHORIZATION_ID_MALFORMED` (2026-11-03) | The authorization ID contains a line break or another control character, or exceeds 200 characters | Stop and report to the owner |
 | `AUTHORIZATION_RECORD_MISSING`, `…_MALFORMED`, `…_NAMES_ANOTHER_FREEZE`, `…_NAMES_ANOTHER_RUN`, `…_SYNTHETIC_FLAG_DIFFERS`, `AUTHORIZATION_ID_MISSING` | The D10 record does not match this freeze and run | Stop and report |
 | `CODE_PIN_MISMATCH <file>`, `CODE_PIN_MISSING_FILE <file>`, `UNPINNED_MODULE_LOADED <file>` | Source differs from the freeze | Stop and report. Never run modified code under an existing freeze |
+| `CACHED_BYTECODE_MISMATCH <file>` (2026-11-03, round 11) | The source matches its pin, but the interpreter would run cached bytecode compiled from other source | Stop and report. After review, deleting the `__pycache__` directory that holds it makes the interpreter recompile from the pinned source |
 | `STDLIB_NAME_SHADOWED <file>` (2026-11-03) | A file or package in the repository's import directories has a standard-library module's name; a later import would load it instead of the standard library | Stop and report. Do not delete it to proceed without review |
 | `ISOLATED_MODE_REQUIRED (python3 -I)` (2026-11-03, round 9) | A real candidate or freeze was checked in a process not started with `python3 -I` | Rerun the command exactly as written, with `-I` |
 | `TEST_HOOKS_WITH_REAL_LIVE_IO` (2026-11-03, round 10) | A test-substituted candidate deriver or run location was combined with the real live I/O. Only a test can cause this | Stop and report |

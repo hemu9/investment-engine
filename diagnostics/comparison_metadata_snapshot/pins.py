@@ -14,11 +14,18 @@ authorization record, and they establish no authenticity: that rests on the owne
                 that carries a standard-library module's name is refused, because an import made after the check
                 (the first live request imports `stringprep` and `unicodedata` to encode the host name) would load
                 it in place of the standard library (SR7-5).
+                Self-review round 11 (2026-11-03): the interpreter runs a source module's cached bytecode whenever the
+                cache records the source's current modification time and size, and never compares content, so an edit
+                of the same size made and undone within one second (or a copy that keeps modification times) can leave
+                other code running while the source matches its pin. The cached bytecode of every loaded repository
+                source module is therefore compared with the code compiled from the source's current bytes (SR11-1).
   input pins    path -> sha256, relative to REPO, or to the run root when the preregistration says so (synthetic).
   runtime       the Python implementation and version, and the platform (which selects the live clock).
 """
 import hashlib
 import importlib.machinery
+import importlib.util
+import marshal
 import os
 import platform
 import sys
@@ -87,6 +94,42 @@ def stdlib_shadows(repo=None):
     return sorted(out)
 
 
+
+def cached_bytecode_mismatches(repo=None):
+    """SR11-1: REPO-relative paths of loaded source modules whose cached bytecode differs from the code compiled from
+    the source's current bytes, where the interpreter would run that cache: a timestamp cache that records the source's
+    current modification time and size, or a hash-based cache. A cache that records another time or size is skipped:
+    the interpreter recompiles from the source instead. Code objects compare by content, not by file name."""
+    out = []
+    for m in list(sys.modules.values()):
+        spec = getattr(m, "__spec__", None)
+        origin, cached = getattr(spec, "origin", None), getattr(spec, "cached", None)
+        if not (isinstance(origin, str) and isinstance(cached, str)) or \
+                not origin.endswith(tuple(importlib.machinery.SOURCE_SUFFIXES)):
+            continue
+        rel = repo_relative(origin, repo)
+        if rel is None or not os.path.isfile(origin) or not os.path.isfile(cached):
+            continue
+        with open(cached, "rb") as f:
+            data = f.read()
+        if len(data) < 16 or data[:4] != importlib.util.MAGIC_NUMBER:
+            continue                                   # not a cache this interpreter reads
+        st = os.stat(origin)
+        if int.from_bytes(data[4:8], "little") == 0 and (
+                int.from_bytes(data[8:12], "little") != int(st.st_mtime) & 0xFFFFFFFF or
+                int.from_bytes(data[12:16], "little") != st.st_size & 0xFFFFFFFF):
+            continue                                   # stale by its own record: recompiled from the source
+        with open(origin, "rb") as f:
+            src = f.read()
+        try:
+            same = marshal.loads(data[16:]) == compile(src, origin, "exec", dont_inherit=True)
+        except Exception:
+            same = False
+        if not same:
+            out.append(rel)
+    return sorted(out)
+
+
 def check_code(pins, repo=None):
     root = repo or REPO
     problems = []
@@ -103,6 +146,7 @@ def check_code(pins, repo=None):
             problems.append(f"UNPINNED_MODULE_LOADED {rel}")
         elif pins[rel] != got and f"CODE_PIN_MISMATCH {rel}" not in problems:
             problems.append(f"CODE_PIN_MISMATCH {rel}")
+    problems += [f"CACHED_BYTECODE_MISMATCH {rel}" for rel in cached_bytecode_mismatches(root)]
     problems += [f"STDLIB_NAME_SHADOWED {rel}" for rel in stdlib_shadows(root)]
     return problems
 
