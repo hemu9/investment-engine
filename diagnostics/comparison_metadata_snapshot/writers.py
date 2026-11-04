@@ -329,6 +329,18 @@ def run_label(b):
     return "SYNTHETIC_PREPARATION_RENDER" if b.get("synthetic", True) else "RESEARCH_RUN_RENDER"
 
 
+def early_stops(recs):
+    """session -> why it stopped before its work was done: an operator's signal (SR-S1), or the Q-CB systemic-failure
+    stop with the items whose attempts failed in a row."""
+    out = {}
+    for e in recs:
+        if e["type"] == "operator_stop":
+            out[e["session"]] = {"by": "OPERATOR_SIGNAL", "signal": e.get("signal")}
+        elif e["type"] == "systemic_stop":
+            out[e["session"]] = {"by": "SYSTEMIC_FAILURE_STOP (Q-CB)", "items": e.get("items")}
+    return out
+
+
 def withdrawn_attempts(recs):
     return [(e["url"], e["attempt"], e["session"]) for e in recs
             if e["type"] == "attempt_end" and e.get("outcome") == WITHDRAWN]
@@ -353,7 +365,8 @@ def build_manifest(frozen, run):
             "run": {k: v for k, v in b.items() if k != "type"},
             "ledger": {"sha256": frozen["ledger_sha256"], "lines": frozen["ledger_lines"]},
             "sessions": [{"session": e["session"], "authorization": e["authorization"], "start_t": e["t"],
-                          "stop_t": stops.get(e["session"]), "closed": e["session"] in stops}
+                          "stop_t": stops.get(e["session"]), "closed": e["session"] in stops,
+                          "early_stop": early_stops(recs).get(e["session"])}
                          for e in recs if e["type"] == "session_start"],
             "accounting": {"known": {"aggregate_requests": acct["aggregate_requests"],
                                      "aggregate_bytes": acct["aggregate_bytes"],
@@ -522,8 +535,14 @@ def build_report(frozen, run, man):
     over = [(i.get("name") or i.get("concept") or i["url"], o["elapsed_s"]) for c in man["cases"] for i in c["items"]
             for o in i.get("transport_observations", []) if o.get("exceeded_timeout")]
     if over:
-        out.append(f"- Attempts that ran past the 30 s timeout under its provisional reading (Q-TO); their actual "
+        out.append(f"- Attempts that ran past the 30 s timeout under its decided reading (Q-TO A); their actual "
                    f"elapsed time is accounted in full: {over}")
+    for ses in man["sessions"]:
+        st = ses.get("early_stop")
+        if st:
+            out.append(f"- Session {ses['session']} stopped early: {st['by']}"
+                       + (f" {st['signal']}" if st.get("signal") else "")
+                       + (f"; attempts on these items failed in a row: {st['items']}" if st.get("items") else ""))
     wd = man["accounting"].get("withdrawn_before_dispatch") or []
     if wd:
         out.append(f"- Attempts withdrawn immediately before dispatch because a limit was reached after the attempt "

@@ -12,14 +12,15 @@ The transport:
   - sends the configured User-Agent (D7). It never invents one, and rejects the placeholder;
   - never follows a redirect: a 3xx is returned as its status, which the harness treats as a final UNAVAILABLE
     (proposal §5.2, "any other HTTP status is final"). Following one is a policy question (Q-RD), not decided here;
-  - applies the PROVISIONAL timeout reading (Q-TO, unresolved): 30 s passed to urllib (each blocking socket operation)
-    and a 30 s total per attempt checked before each read of the body, so a single blocking read can run past it
-    and is cut afterwards. Whatever this policy decides, the run accounts the time actually consumed;
+  - applies the timeout reading decided as Q-TO A (2026-11-03, under the owner's delegation): 30 s passed to urllib
+    (each blocking socket operation) and a 30 s total per attempt checked before each read of the body, so a single
+    blocking read can run past it and is cut afterwards. Whatever this policy decides, the run accounts the time
+    actually consumed;
   - returns an interrupted or timed-out body's received bytes so that they are counted, and preserves them as a
     create-only file under the run's partial/ directory, never as evidence;
   - reports each response's status, selected headers (Retry-After, Location, Content-Length, Content-Type, Date),
     bytes read, its observed dispatch and end clock values and true elapsed time. Retry-After is recorded but not
-    obeyed: the approved backoff is 2 s then 4 s (Q-RA, unresolved).
+    obeyed: the approved backoff is 2 s then 4 s (Q-RA, settled by D6).
 
 Live execution is unavailable: `build_live_opener` refuses until D7 (a User-Agent contact) and D10 (collection
 authorization) are decided and this module is changed to enable it under that authorization. Importing this module
@@ -36,7 +37,7 @@ LIVE_EXECUTION_AVAILABLE = False
 LIVE_BLOCKERS = ("D7: no SEC User-Agent contact has been decided", "D10: collection is not authorized")
 PLACEHOLDER_USER_AGENTS = frozenset({"investment-engine-research contact@example.com"})
 TIMEOUT_S = 30.0                      # D6, per attempt
-TIMEOUT_POLICY = ("PROVISIONAL (Q-TO unresolved): 30 s per blocking socket operation, and 30 s total per attempt "
+TIMEOUT_POLICY = ("Q-TO A (decided 2026-11-03): 30 s per blocking socket operation, and 30 s total per attempt "
                   "checked before each body read; a read in progress is not interrupted")
 CHUNK = 65536
 RECORDED_HEADERS = ("Retry-After", "Location", "Content-Length", "Content-Type", "Date")

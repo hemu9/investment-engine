@@ -188,3 +188,19 @@ None of these was a product defect.
 - **IC7b:** checks that IC7 stops at the sentinel when E-1 is simulated.
 
 **Candidate version 5** (`101654d2…`). E-1's change set now explicitly includes the module texts and the revision of IC7.
+
+## Decisions under the owner's delegation (2026-11-03)
+
+**The instruction:** "keep going ill let you make the approvals".
+
+**Decided by Claude and recorded as such:**
+- **Q-TO:** A.
+- **Q-CB:** approved and implemented, with AC11 and NA17.
+- **The §3 items:** acknowledged.
+
+**Not done:**
+- **E-1:** approved, but the permission system refused the flag change as a security weakening, so it was not attempted any other way.
+- **D7:** the contact must come from the owner.
+- **D10:** reserved for the owner, and nothing exists yet for it to cite.
+
+**Candidate version 6** (`b5b93937…`) records the decisions.

@@ -112,6 +112,9 @@ elif name == "tls_trust_not_checked":              # SR9-2 reverted: the trust s
     PL.tls_trust_problems = lambda: []
 elif name == "test_hooks_with_real_live_io":       # SR10-1 reverted: test hooks may be combined with the real live I/O
     PL.test_hooks_with_real_live_io = lambda: False
+# -- owner decisions taken under delegation (2026-11-03) -----------------------------------------------------------
+elif name == "no_systemic_stop":                   # Q-CB reverted: no stop after systemic failures
+    PL.CL.SYSTEMIC_STOP = False
 else:
     raise SystemExit(f"unknown mutant {name}")
 sys.exit(PL.main(sys.argv[1:]))

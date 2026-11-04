@@ -308,7 +308,7 @@ def suite(ck):
         ck.eq("T13b once enabled: refused without an authorization record; otherwise NoRedirect and no proxy handler",
               (no_record, "NoRedirect" in kinds, "HTTPRedirectHandler" in kinds, proxies, TR.LIVE_EXECUTION_AVAILABLE),
               ("LIVE_EXECUTION_UNAVAILABLE: no D10 authorization record supplied", True, False, [], False))
-        # T14 an attempt that overruns 30 s in one read: timed out (provisional Q-TO reading), its actual elapsed time
+        # T14 an attempt that overruns 30 s in one read: timed out (Q-TO reading A), its actual elapsed time
         # recorded and accounted; the retry follows the approved backoff from the attempt's actual end.
         root = new()
         r, tr, h, clock = run(root, s01["cases"], dict(to_script(s01["specs"]),
@@ -495,7 +495,7 @@ def main():
     out += ["Negative controls (each must fail on its intended check, without an unrelated exception):"] + lines
     good = ok and not ck.failures
     out += ["", "Limits: urllib runs for real above the socket layer; TLS, DNS, real servers, proxies and real",
-            "timing are not exercised. Under the provisional timeout reading (Q-TO, unresolved) a read that blocks past",
+            "timing are not exercised. Under the decided timeout reading (Q-TO A, 2026-11-03) a read that blocks past",
             "30 s is cut afterwards; whatever the reading, the actual elapsed time is accounted in full (T14, T14b).", "",
             "All expectations hold and every negative control is caught as intended." if good else "CHECKS DO NOT HOLD."]
     sys.stdout.write("\n".join(out) + "\n")

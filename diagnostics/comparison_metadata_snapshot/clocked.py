@@ -26,8 +26,15 @@ only where time comes from:
   - the scheduled time and the observed dispatch time are recorded separately (attempt_start.scheduled_t,
     transport_observation.dispatch_t).
 
-Timeout policy is separate (Q-TO, unresolved): the transport's provisional reading of the 30 s timeout decides when a
-read is cut, but whatever it decides, the time actually consumed is what is accounted.
+Timeout policy is separate (Q-TO, decided 2026-11-03 as reading A under the owner's delegation): the transport's reading
+of the 30 s timeout decides when a read is cut, but whatever it decides, the time actually consumed is what is accounted.
+
+Systemic-failure stop (Q-CB, decided 2026-11-03 under the owner's delegation): when attempts on 3 different items in a
+row end in a timeout, a connection failure or HTTP 403, the session records systemic_stop and stops cleanly, after the
+last item's recorded outcome and any final state (a 403 stays final under proposal section 5.2). Any other attempt
+outcome breaks the run of failures. No per-item rule, limit, retry or backoff changes; unattempted work resumes in a
+later session. It bounds what a local or systemic fault (no network, name resolution, TLS trust, or a rejected
+User-Agent) can consume.
 
 Operator stops (SR-S1): pipeline.py turns the first SIGINT or SIGTERM into `stop_requested`. The attempt in flight
 completes and is recorded; before the next dispatch (and again after any wait) the run records operator_stop and
@@ -41,6 +48,13 @@ import harness_r3 as H3
 WITHDRAWN = "WITHDRAWN_BEFORE_DISPATCH"
 RECHECK_AFTER_WAIT = True           # negative controls switch these off
 GATE_BEFORE_DISPATCH = True
+SYSTEMIC_STOP = True
+SYSTEMIC_ITEMS = 3                  # Q-CB: different items in a row
+SYSTEMIC_RULE = "Q-CB: attempts on 3 different items in a row ended in timeout, connection or HTTP 403"
+
+
+def systemic_outcome(outcome):
+    return outcome in ("timeout", "connection") or outcome == 403
 
 
 def carried_dispatch(ledger, session):
@@ -59,6 +73,7 @@ class ClockedRun(H3.Run):
         self.clock, self.sleeper, self.clock_label = clock, sleeper, clock_label
         self.t0, self.epoch, self.last_dispatch = self.now, None, None
         self.stop_requested = None
+        self.failure_streak, self.systemic_stop = [], None     # Q-CB
 
     # -- time
     def observe(self):
@@ -100,6 +115,17 @@ class ClockedRun(H3.Run):
     def operator_stop(self):
         if self.stop_requested:
             self.log("operator_stop", signal=self.stop_requested)
+            raise H3.CleanStop()
+
+    def note_outcome(self, url, outcome):
+        """Q-CB: extends the run of systemic failures, or ends it."""
+        self.failure_streak = self.failure_streak + [url] if systemic_outcome(outcome) else []
+
+    def systemic_stop_check(self):
+        items = list(dict.fromkeys(self.failure_streak))
+        if SYSTEMIC_STOP and len(items) >= SYSTEMIC_ITEMS:
+            self.systemic_stop = items
+            self.log("systemic_stop", items=items, rule=SYSTEMIC_RULE)
             raise H3.CleanStop()
 
     # -- acquisition (harness_r3.Run.acquire with time taken from the clock; every rule otherwise unchanged)
@@ -163,6 +189,7 @@ class ClockedRun(H3.Run):
             raw = self.store.put(url, body) if outcome == "ok" else None
             self.log("attempt_end", case=case, url=url, attempt=attempt, outcome=str(outcome), bytes=len(body),
                      sha256=H3.sha256_bytes(body), raw=raw)
+            self.note_outcome(url, outcome)
             if outcome == "ok":
                 self.raw_names[url] = raw
                 return "BODY", body, "FRESH"
@@ -170,7 +197,10 @@ class ClockedRun(H3.Run):
                 return self.final(case, url, "NO_SUCH_CONCEPT"), None, "FRESH"
             retryable = outcome in H3.RETRYABLE or (isinstance(outcome, int) and (outcome == 429 or 500 <= outcome < 600))
             if not retryable or attempt >= self.cfg["max_attempts"]:
-                return self.final(case, url, "UNAVAILABLE"), None, "FRESH"
+                state = self.final(case, url, "UNAVAILABLE")
+                self.systemic_stop_check()              # after the final state is recorded
+                return state, None, "FRESH"
+            self.systemic_stop_check()                  # before any retry
 
     def run(self):
         self.epoch = self.clock()

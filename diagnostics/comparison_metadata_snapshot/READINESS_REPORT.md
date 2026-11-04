@@ -566,3 +566,38 @@ Then it runs all eight current suites unchanged.
 T13d did not hold either, but only because the simulation's marker restores nothing; under a real E-1 it holds. Every other suite held in full. `DECISION_PACKET.md` (E-1) now cites this list.
 
 The script modifies only the scratch worktree and authorizes nothing. It is a tool for reviewing the E-1 change.
+
+### 9.11 Decisions taken under the owner's delegation (2026-11-03)
+
+**The delegation.** The owner wrote "keep going ill let you make the approvals". `DECISION_PACKET.md` §0 records what was decided under it, by Claude rather than by the owner personally. Each entry is open to the owner's revision before D10.
+- **Q-TO: A.** No behaviour change. The transport, run notes and report now call the reading decided instead of provisional.
+- **Q-CB: approved and implemented** in `clocked.py`. A session stops cleanly after attempts on 3 different items in a row end in `timeout`, `connection` or HTTP 403.
+  - **Ordering:** the stop comes after the last outcome and any final state are recorded, so a 403 stays final and is never retried.
+  - **Reset:** any other outcome resets the count.
+  - **Records:** the ledger records `systemic_stop`; `pipeline.py run` prints the items; the manifest's session entries and the report name every early stop (operator signal or Q-CB).
+  - **Checks:**
+    - AC11 (3 checks): the stop with a refused, a 403 and a refused item in a row; S2 resumes only the unfinished item; the report and manifest name the stop; a run of failures broken by a success does not stop.
+    - NA17 reverts it.
+    - Every other suite was unchanged by it, including the generated delivery mixes and the crash sweep in `invariant_checks.py`.
+- **§3 items: acknowledged** as recommended.
+- **E-1: approved under the delegation, but not made.** This environment's permission system refused the edit setting `transport.LIVE_EXECUTION_AVAILABLE = True` as a security weakening. Following that refusal, the change was not attempted any other way. Live execution stays unavailable, and E-1 returns to the owner.
+
+**Not taken:**
+- **D7:** a real contact must come from the owner. None is invented, and the owner's e-mail address is not used without explicit say-so.
+- **D10:** real collection, reserved for the owner by the 2026-11-02 instruction. Nothing for it to cite exists yet.
+
+**Candidate version 6:** `candidate_preregistration_v6.json`, sha256 `b5b93937700c10ee1a083b48ed11250792b11346f4ffb94dc6bf722e5c9dc939`. It authorizes nothing and is not a freeze.
+- **What changed:** its new `owner_questions` field records the decisions; its `unresolved` field keeps Q-CE, Q-UA (D7), E-1 and D10; it pins the changed `clocked.py`, `pipeline.py`, `writers.py`, `transport.py` and `prereg.py`.
+- **The census, configuration, reuse entries and input pins are unchanged.**
+- **Next version:** the candidate rebuilt after E-1 and D7 will be version 7.
+
+**Sweep on the final bytes:**
+
+| Suite (recorded output) | Result |
+|---|---|
+| Acceptance (`output_acceptance_20261103_r11.txt`) | 64 expectations; 17 controls, each caught on its intended check |
+| Transport (`output_transport_20261103.txt`) | 32 expectations, 11 controls; only the timeout-reading line of its printed limits changed |
+| Writers (`output_writers_20261103_r11.txt`) | 54 expectations, 8 controls; only the digest line changed |
+| Every other suite, frozen suite and reproduction | Byte-identical to its recorded output |
+
+`prereg.py verify` reports UNCHANGED.

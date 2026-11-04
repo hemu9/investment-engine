@@ -89,9 +89,10 @@ def suite(ck, mutant=None):
               ({"VERIFIED": 78, "VERIFIED_NO_BODY": 6}, [], True))
         own = hashlib.sha256(P.dump(cand)).hexdigest()
         ck.eq("P8 no self-hash: the candidate does not contain its own sha256", own in P.dump(cand).decode(), False)
-        ck.eq("P9 census E, fresh pages, D7 and D10 left unresolved",
-              (cand["census_E"]["status"], sorted(k for k in ("Q-CE", "Q-FP", "Q-UA", "D10") if k in cand["unresolved"])),
-              ("UNRESOLVED", ["D10", "Q-CE", "Q-FP", "Q-UA"]))
+        ck.eq("P9 census E, D7 and D10 left unresolved; fresh pages settled by D5 (owner questions, 2026-11-03)",
+              (cand["census_E"]["status"], sorted(k for k in ("Q-CE", "Q-FP", "Q-UA", "D10") if k in cand["unresolved"]),
+               cand["owner_questions"]["Q-FP"].startswith("SETTLED by D5")),
+              ("UNRESOLVED", ["D10", "Q-CE", "Q-UA"], True))
         # P10 create-only outputs, and change detection
         results = {os.path.basename(p): P.write_create_or_verify(p, d) for p, d in
                    ((P.CANDIDATE, P.dump(cand)), (P.VERIFICATION_JSON, P.dump(ver)))}

@@ -470,7 +470,7 @@ def cmd_run(a):
     res = {"status": run.status, "session": a.session, "stop_t": stops[-1] if stops else None,
            "session_requests": sum(1 for e in mine if e["type"] == "attempt_start"),
            "dispatched": sum(1 for e in mine if e["type"] == "transport_observation" and e.get("dispatched")),
-           "operator_stop": run.stop_requested}
+           "operator_stop": run.stop_requested, "systemic_stop": run.systemic_stop}
     if handler is not None:
         res["requests_by_url"] = {u: n for u, n in sorted(
             {u: sum(1 for x, _ in handler.requests if x == u) for u, _ in handler.requests}.items())}

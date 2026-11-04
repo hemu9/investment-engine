@@ -669,3 +669,12 @@ Later storage work would build on `storage_r2.py`.
 - **Candidate:** `candidate_preregistration_v5.json` (`101654d2…`) supersedes version 4, which is kept.
 
 `READINESS_REPORT.md` §9.9 is the account.
+
+## Decisions under the owner's delegation (appended 2026-11-03)
+
+- **Decided:** Q-TO A; Q-CB approved and implemented (a session stops cleanly after attempts on 3 different items in a row end in a timeout, a connection failure or HTTP 403).
+- **Acknowledged:** the §3 items.
+- **E-1:** approved, but the change was refused by this environment's permission system and not made. Live execution stays unavailable.
+- **Candidate:** `candidate_preregistration_v6.json` (`b5b93937…`).
+
+`READINESS_REPORT.md` §9.11 and `DECISION_PACKET.md` §0 are the account.

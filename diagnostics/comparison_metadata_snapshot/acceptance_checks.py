@@ -24,7 +24,8 @@ scale, guards) and invariant_checks.py (generated restarts, delivery mixes, cras
       live restart; run IDs that are not plain names, and duplicate JSON keys, refused; loaded modules of any file
       type or through a symbolic link counted; standard-library names in the repository's import directories refused;
       session and authorization IDs that would add lines to the report refused; and (round 9) a real document outside
-      python3 -I, and a live run with an environment-set or empty TLS trust store, refused.
+      python3 -I, and a live run with an environment-set or empty TLS trust store, refused;
+  AC11 the Q-CB systemic-failure stop (decided 2026-11-03 under the owner's delegation).
 Expectations are hand-stated from the fixtures. Assertions read ledgers with storage_checks' independent reader,
 hash raw files and whole roots, and parse the artifacts. Temporary roots are removed.
 """
@@ -167,7 +168,7 @@ def ac2_timing(ck, mutant=None):
         pipe("render", "--root", root, "--prereg", fz)
         man, rep = manifest(root)
         ck.eq("AC2a report: the overrun disclosed, the item limited, elapsed known",
-              (items(man)[("SYN01", "sub")]["state"], "ran past the 30 s timeout under its provisional reading" in rep,
+              (items(man)[("SYN01", "sub")]["state"], "ran past the 30 s timeout under its decided reading (Q-TO A)" in rep,
                man["accounting"]["known"]["closed_elapsed"]), ("LIMIT: ELAPSED", True, 40.05))
     finally:
         shutil.rmtree(root, ignore_errors=True)
@@ -971,6 +972,45 @@ def ac10_selfreview7(ck, mutant=None):
 
 
 # ------------------------------------------------------------------------------------------------------------
+def ac11_systemic_stop(ck, mutant=None):
+    """Q-CB (decided 2026-11-03 under the owner's delegation): attempts on 3 different items in a row ending in a
+    timeout, a connection failure or HTTP 403 stop the session cleanly; the 403 stays final; a later session resumes the
+    unfinished item; the report and manifest name the stop. A run of failures broken by another outcome does not stop."""
+    sub1, page3, sub4 = SYN01_SUB, FX2.purl(FX2.pname(9003, 2)), FX2.surl(9004)
+    body4 = dict(CAMP.main_cases()[3][1])[sub4][0][1]
+    root, fz, sc = fresh(script_over={sub1: [("connect_refused",)], page3: [("status", 403, b"", {}, 0.05)],
+                                      sub4: [("connect_refused",), ("ok", body4, {}, 0.05)]})
+    try:
+        rc, res = run(root, fz, sc, "S1", mutant=mutant)
+        stops = recs_of(root, "systemic_stop")
+        rc2, res2 = run(root, fz, sc, "S2", mutant=mutant)
+        pipe("render", "--root", root, "--prereg", fz, mutant=mutant)
+        man, rep = manifest(root)
+        s2 = (res2 or {}).get("requests_by_url") or {}
+        ck.eq("AC11 three different items failing in a row (refused, 403, refused) stop the session cleanly after the "
+              "last outcome is recorded; the 403 stays final; S2 resumes the unfinished item only",
+              ((res or {}).get("status"), (res or {}).get("systemic_stop"), [x.get("items") for x in stops],
+               (res or {}).get("dispatched"), (res2 or {}).get("status"), [s2.get(u, 0) for u in (sub1, page3, sub4)],
+               len(recs_of(root, "attempt_start", url=page3)), len(recs_of(root, "attempt_start", url=sub1))),
+              ("STOPPED_CLEANLY", [sub1, page3, sub4], [[sub1, page3, sub4]], 5, "COMPLETED", [0, 0, 1], 1, 3))
+        line = f"- Session S1 stopped early: SYSTEMIC_FAILURE_STOP (Q-CB); attempts on these items failed in a row: " \
+               f"{[sub1, page3, sub4]}"
+        ck.eq("AC11 the report and the manifest name the systemic stop",
+              (line in rep, [(x["session"], (x.get("early_stop") or {}).get("by")) for x in (man or {}).get("sessions", [])]),
+              (True, [("S1", "SYSTEMIC_FAILURE_STOP (Q-CB)"), ("S2", None)]))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+    root, fz, sc = fresh(script_over={sub1: [("connect_refused",)], sub4: [("connect_refused",)]})
+    try:
+        rc, res = run(root, fz, sc, "S1", mutant=mutant)
+        ck.eq("AC11 failures broken by another outcome (the item between them succeeds) do not stop the session",
+              ((res or {}).get("status"), (res or {}).get("systemic_stop"), recs_of(root, "systemic_stop")),
+              ("COMPLETED", None, []))
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+# ------------------------------------------------------------------------------------------------------------
 CONTROLS = [  # (label, mutant, scenario, intended check prefixes)
     ("NA1 pins, runtime and re-derivation not checked at the point of use", "no_point_of_use_pins", "ac5",
      ["AC5 a pinned runtime", "AC5 a code pin", "AC5 a loaded module", "AC5 prepare passed earlier"]),
@@ -997,6 +1037,8 @@ CONTROLS = [  # (label, mutant, scenario, intended check prefixes)
      ["AC10h"]),
     ("NA16 test hooks combined with the real live I/O (SR10-1 reverted)", "test_hooks_with_real_live_io", "ac10",
      ["AC10h"]),
+    ("NA17 no stop after systemic failures (Q-CB reverted)", "no_systemic_stop", "ac11",
+     ["AC11 three different", "AC11 the report"]),
 ]
 
 
@@ -1016,12 +1058,13 @@ def main():
     ac8_live_with_doubles(ck)
     ac9_operator_stop(ck)
     ac10_selfreview7(ck)
+    ac11_systemic_stop(ck)
     lines, ok = [], True
     for label, mutant, scen, intended in CONTROLS:
         c2, exc = Checker(), None
         try:
             {"ac2": ac2_timing, "ac5": ac5_refusals, "ac6": ac6_publication, "ac9": ac9_operator_stop,
-             "ac10": ac10_selfreview7}[scen](c2, mutant=mutant)
+             "ac10": ac10_selfreview7, "ac11": ac11_systemic_stop}[scen](c2, mutant=mutant)
         except Exception as e:
             exc = f"{type(e).__name__}: {e}"
         hits = [f for f in c2.failures if any(f.startswith(p) for p in intended)]

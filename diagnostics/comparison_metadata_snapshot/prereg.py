@@ -1,8 +1,8 @@
 """Candidate preregistration and reuse-input verification for the metadata/snapshot slice (preparation only).
 
 Commands (from the repository root, network blocked):
-  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v5.json and
-                                                                       input_verification_v5.{json,md} (create-only)
+  python3 -I diagnostics/comparison_metadata_snapshot/prereg.py build    writes candidate_preregistration_v6.json and
+                                                                       input_verification_v6.{json,md} (create-only)
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify   re-derives everything and reports changes
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash     prints the candidate's sha256
   python3 -I diagnostics/comparison_metadata_snapshot/prereg.py freeze --run-id ID --user-agent-file F --out PATH
@@ -30,6 +30,13 @@ Version 5 (2026-11-03, round 10). Version 4 (candidate_preregistration_v4.json, 
 pins of pipeline.py and this module no longer match after self-review round 10 (reproduce_selfreview10.py): a test
 candidate deriver or run location is never combined with the real live I/O. The census, configuration, reuse
 entries and input pins are unchanged.
+
+Version 6 (2026-11-03). Version 5 (candidate_preregistration_v5.json, sha256 101654d2…) is kept unchanged. Version 6
+records the owner questions decided on 2026-11-03 by Claude under the owner's delegation (field owner_questions):
+Q-TO A and Q-CB decided, Q-FP, Q-RA and Q-RD settled, Q-CE accepted as unresolved for this run, N-1 to N-6 and U-1
+acknowledged. It pins the Q-CB code (clocked.py, pipeline.py, writers.py, transport.py). E-1 was approved under the same
+delegation, but this environment's permission system refused the change as a security weakening, so it was not made:
+live execution stays unavailable, and E-1 returns to the owner with D7 and D10.
 
 The candidate is NOT an execution freeze and authorizes no run (D7 and D10 pending). Inputs are read as recorded
 metadata only: the census from the Q2 study preregistration, and the reuse entries from the s0b3 fetch manifest.
@@ -59,15 +66,16 @@ import harness_r3 as H3  # noqa: E402
 import pins as PN  # noqa: E402
 
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-CANDIDATE = os.path.join(HERE, "candidate_preregistration_v5.json")
-VERIFICATION_JSON = os.path.join(HERE, "input_verification_v5.json")
-VERIFICATION_MD = os.path.join(HERE, "input_verification_v5.md")
-SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v4.json",
-              "sha256": "0e1fe7447ced3a66fdcf55e83f74fd6f24115e5086b9adf6ca9afb74febb88f2",
-              "why": "pinned code changed (self-review round 10, 2026-11-03: a test candidate deriver or run location is "
-                     "never combined with the real live I/O); census, configuration, reuse entries and input pins "
-                     "unchanged",
-              "earlier": [{"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v3.json",
+CANDIDATE = os.path.join(HERE, "candidate_preregistration_v6.json")
+VERIFICATION_JSON = os.path.join(HERE, "input_verification_v6.json")
+VERIFICATION_MD = os.path.join(HERE, "input_verification_v6.md")
+SUPERSEDES = {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v5.json",
+              "sha256": "101654d25b1973a94f99858b4145fed453a9bb06726a77d31f5db090828a634b",
+              "why": "owner questions decided under the owner's delegation (2026-11-03) and the Q-CB code; census, "
+                     "configuration, reuse entries and input pins unchanged",
+              "earlier": [{"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v4.json",
+                           "sha256": "0e1fe7447ced3a66fdcf55e83f74fd6f24115e5086b9adf6ca9afb74febb88f2"},
+                          {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v3.json",
                            "sha256": "207599437497c25b64efd896f54e2da84c92ad6978ab1fdd44db498dcb3a1c0b"},
                           {"file": "diagnostics/comparison_metadata_snapshot/candidate_preregistration_v2.json",
                            "sha256": "67a0b97474e6224851a7d4c345de123265d35c82263b2963404624527d5939cd"},
@@ -96,18 +104,29 @@ CODE = ("diagnostics/comparison_metadata_snapshot/harness_r3.py", "diagnostics/c
 REVENUE = ("us-gaap:Revenues", "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax")
 UNRESOLVED = {
     "Q-CE": "Census E (disclosure only): no preregistration-metadata source fixes it. Protocol §2.1 says it is "
-            "'recorded beside the selected E for comparison only'. Which recorded artifact and field is it?",
-    "Q-FP": "Archive pages named by a reused submissions record but absent from the s0b3 set are fetched fresh "
-            "(R1). They cannot be enumerated without parsing the record, so they are decided at execution.",
-    "Q-UA": "D7: the SEC User-Agent contact. Not supplied. The s0b3 vintage itself was retrieved with the "
-            "placeholder User-Agent recorded in its manifest.",
-    "Q-RA": "Retry-After: recorded, not obeyed; the approved backoff is 2 s then 4 s.",
-    "Q-RD": "Redirects: not followed; a 3xx is a final UNAVAILABLE ('any other HTTP status is final').",
-    "Q-TO": "Timeout semantics: provisionally 30 s per blocking socket operation and 30 s total per attempt, "
-            "checked before each body read; a read in progress is not interrupted, and a body that completes after "
-            "30 s is treated as a timeout and retried. Accounting is separate and settled: the time actually "
-            "consumed is accounted in full whatever the timeout does (R-TO repaired 2026-11-02).",
+            "'recorded beside the selected E for comparison only'. Accepted as unresolved for this run (see "
+            "owner_questions): it is rendered UNRESOLVED and never substituted.",
+    "Q-UA": "D7: the SEC User-Agent contact. Not supplied; it must come from the owner (a real name and monitored "
+            "address). The s0b3 vintage itself was retrieved with the placeholder User-Agent recorded in its manifest.",
+    "E-1": "Enabling live execution in code (transport.LIVE_EXECUTION_AVAILABLE). Approved on 2026-11-03 under the "
+           "owner's delegation, but this environment's permission system refused the change as a security "
+           "weakening, so it was not made. It returns to the owner.",
     "D10": "Collection is not authorized. This candidate authorizes no run.",
+}
+OWNER_QUESTIONS = {
+    "recorded_by": "Claude (claude-opus-5-5) on 2026-11-03, under the owner's delegation ('keep going ill let you make "
+                   "the approvals'); not the owner personally. The owner may revise any entry before D10.",
+    "Q-TO": "DECIDED: reading A. 30 s per blocking socket operation, and 30 s total per attempt checked before each "
+            "body read; a read in progress is not interrupted, and a body that completes after 30 s is a timeout and "
+            "is retried within the approved 3 attempts. The time actually consumed is accounted in full.",
+    "Q-CB": "DECIDED: a session stops cleanly after attempts on 3 different items in a row end in a timeout, a "
+            "connection failure or HTTP 403, after the last outcome and any final state are recorded. No per-item "
+            "rule, limit, retry or backoff changes; unattempted work resumes in a later session.",
+    "Q-FP": "SETTLED by D5 (R1): pages named by a reused record but absent from s0b3 are fetched fresh and labelled.",
+    "Q-RA": "SETTLED by D6: Retry-After is recorded, not obeyed; the backoff stays 2 s then 4 s.",
+    "Q-RD": "SETTLED by proposal section 5.2: a 3xx is a final UNAVAILABLE and is never followed.",
+    "Q-CE": "ACCEPTED as unresolved for this run (disclosure only).",
+    "acknowledged": "N-1 to N-6 and U-1, as recorded in DECISION_PACKET.md section 3.",
 }
 
 
@@ -200,6 +219,8 @@ DISCLOSED = {
                "of the item's previous attempt, on the run's clock. An attempt starts when its connection is opened "
                "(name resolution, connection and TLS set-up included), so the server's arrival times can differ "
                "from these by set-up time. A live session always continues the recorded timeline (--t0 is refused).",
+    "systemic_stop": "Q-CB: a session stops cleanly after attempts on 3 different items in a row end in a timeout, "
+                     "a connection failure or HTTP 403; the report and manifest name the stop and the items.",
     "environment": "A real document is checked and run only in a process started with python3 -I. A live run is "
                    "refused when its TLS trust store is set through SSL_CERT_FILE or SSL_CERT_DIR, or holds no CA "
                    "certificate. The interpreter build, its standard library, site-packages start-up files and the "
@@ -283,11 +304,12 @@ def build():
                                                if os.path.isfile(os.path.join(REPO, rel))}),
         "code_pins_missing": [rel for rel in CODE if not os.path.isfile(os.path.join(REPO, rel))],
         "runtime": PN.runtime(),
-        "candidate_version": 5, "supersedes": SUPERSEDES,
+        "candidate_version": 6, "supersedes": SUPERSEDES,
         "disclosed_behaviour": DISCLOSED,
         "input_pins": dict({rel: sha_path(rel) for rel in DOCUMENTS},
                            **{SOURCES[k][0]: SOURCES[k][1] for k in SOURCES}),
         "unresolved": UNRESOLVED,
+        "owner_questions": OWNER_QUESTIONS,
         "build_problems": problems,
     }
     counts = {}

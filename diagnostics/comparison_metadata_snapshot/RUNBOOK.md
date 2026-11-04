@@ -3,7 +3,8 @@
 **Revision of 2026-11-02 (current), amended 2026-11-03.** The runbook of 2026-11-01 (dec43ae) is kept verbatim at the end as the dated record; its commands no longer run as written.
 
 **Amendments of 2026-11-03 (self-review rounds 7 to 10, `reproduce_selfreview7.py`, `reproduce_selfreview9.py` and `reproduce_selfreview10.py`; marked below):**
-- the candidate is now `candidate_preregistration_v5.json` (round 10). Versions 4, 3 and 2 are kept, but their pins of changed source files no longer match;
+- the candidate is now `candidate_preregistration_v6.json`. It records the owner questions decided on 2026-11-03 under the owner's delegation (`DECISION_PACKET.md` §0). Versions 5 to 2 are kept, but their pins of changed source files no longer match;
+- (Q-CB, decided 2026-11-03) a live session now stops itself cleanly after attempts on 3 different items in a row end in `timeout`, `connection` or HTTP 403 (§3). E-1 was approved under the same delegation, but the environment's permission system refused the change, so live execution remains unavailable;
 - (round 10) the check suites never send anything, whatever the live-execution flag says. Checks that reach the real live I/O stop at a sentinel before the network block could be lifted, and a test candidate or location is never combined with the real live I/O;
 - (round 9) a real candidate or freeze is refused unless the process was started with `python3 -I`, and a live run is refused when the TLS trust store is set through `SSL_CERT_FILE` or `SSL_CERT_DIR` or holds no CA certificate. The §3 pre-flight for the trust store is now also enforced;
 - `--t0` is refused in live mode: a live session always continues the recorded timeline;
@@ -20,7 +21,7 @@
 - **What it grants:** no authority. Engineering completion is not methodological adequacy, and neither is permission to execute.
 
 **Three documents, kept distinct:**
-- **Candidate** (`candidate_preregistration_v5.json`; amended 2026-11-03): reviewed inputs and pins. It is never executable.
+- **Candidate** (`candidate_preregistration_v6.json`; amended 2026-11-03): reviewed inputs and pins. It is never executable.
 - **Execution freeze:** the candidate embedded unchanged, plus the run ID and the D7 contact. It authorizes nothing.
 - **Authorization record:** the owner's D10, naming the freeze's sha256 (`DECISION_PACKET.md` §5).
 
@@ -34,7 +35,7 @@ All commands run from the repository root.
 |---|---|
 | Re-derive the candidate and the reuse inventory, and report any change | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify` |
 | Print the candidate's sha256 | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash` |
-| Check the candidate at the point of use: pins, loaded modules, runtime, configuration, re-derivation and reuse states. Writes nothing | `python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root <any temporary directory> --prereg diagnostics/comparison_metadata_snapshot/candidate_preregistration_v5.json` |
+| Check the candidate at the point of use: pins, loaded modules, runtime, configuration, re-derivation and reuse states. Writes nothing | `python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root <any temporary directory> --prereg diagnostics/comparison_metadata_snapshot/candidate_preregistration_v6.json` |
 | Integrated acceptance: 200 MB, timing, crashes, refusals, publication, live path with doubles, operator stops | `python3 -I diagnostics/comparison_metadata_snapshot/acceptance_checks.py` |
 | Earlier suites, revised for the new interface | `transport_checks.py`, `integration_checks.py`, `invariant_checks.py`, `selfreview_checks.py`, `writers_checks.py`, `writers_review_checks.py`, `prereg_checks.py` (same directory) |
 | Reproductions of this campaign's defects | `reproduce_timing.py`, `reproduce_controls.py`, `reproduce_selfreview4.py`, `reproduce_selfreview5.py`, `reproduce_selfreview6.py`, and (2026-11-03) `reproduce_selfreview7.py`, `reproduce_selfreview9.py` and `reproduce_selfreview10.py` |
@@ -85,6 +86,7 @@ The freeze command refuses unless the candidate re-derives byte-for-byte, and re
 
   Continue only if S1's attempt shows `ok`, or `404` for a companyconcept URL (a recorded `NO_SUCH_CONCEPT`).
 - **Later sessions:** add `--stop-after 50` and list the attempts again between sessions. Stop and report on any `403`, or on `timeout` or `connection` outcomes for two different items in a row.
+- **Automatic stop (Q-CB, 2026-11-03):** when attempts on 3 different items in a row end in `timeout`, `connection` or `403`, the session stops itself cleanly. It prints `"status": "STOPPED_CLEANLY"` and `"systemic_stop": [the items]`, and the ledger records `systemic_stop`. Stop and report. Start another session only after the cause (network, name resolution, TLS trust or a rejected User-Agent) is understood and fixed. The failed items keep their recorded outcomes, and a 403 stays final.
 
 **Then, from the repository root, which is the only approved live run location (D8):**
 
@@ -120,6 +122,7 @@ python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py render --root . 
 - any refusal;
 - `prepare` showing anything other than the expected states;
 - any `INCOMPLETE_RUN` with unknown consumption;
+- a session stopped by the systemic-failure stop (`systemic_stop`, Q-CB);
 - the end of M1b. Nothing beyond M1a → M2 → M1b is implemented or authorized.
 
 **Exit codes:** 0 done (including a clean stop), 2 usage, 3 refused, 4 live execution unavailable. A process killed inside an attempt exits non-zero, and its consumption stays unknown.
