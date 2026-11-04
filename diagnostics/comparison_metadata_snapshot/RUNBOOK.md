@@ -3,7 +3,8 @@
 **Revision of 2026-11-02 (current), amended 2026-11-03.** The runbook of 2026-11-01 (dec43ae) is kept verbatim at the end as the dated record; its commands no longer run as written.
 
 **Amendments of 2026-11-03 (self-review rounds 7 to 10, `reproduce_selfreview7.py`, `reproduce_selfreview9.py` and `reproduce_selfreview10.py`; marked below):**
-- the candidate is now `candidate_preregistration_v6.json`. It records the owner questions decided on 2026-11-03 under the owner's delegation (`DECISION_PACKET.md` §0). Versions 5 to 2 are kept, but their pins of changed source files no longer match;
+- the candidate is now `candidate_preregistration_v7.json`. It records the owner questions decided on 2026-11-03 under the owner's delegation (`DECISION_PACKET.md` §0). Versions 6 to 2 are kept, but their pins of changed source files no longer match;
+- E-1 is now a one-line change for the owner: `LIVE_EXECUTION_AVAILABLE = True` in `transport.py`, then a rebuilt candidate. The module texts and checks follow the flag's state;
 - (Q-CB, decided 2026-11-03) a live session now stops itself cleanly after attempts on 3 different items in a row end in `timeout`, `connection` or HTTP 403 (§3). E-1 was approved under the same delegation, but the environment's permission system refused the change, so live execution remains unavailable;
 - (round 10) the check suites never send anything, whatever the live-execution flag says. Checks that reach the real live I/O stop at a sentinel before the network block could be lifted, and a test candidate or location is never combined with the real live I/O;
 - (round 9) a real candidate or freeze is refused unless the process was started with `python3 -I`, and a live run is refused when the TLS trust store is set through `SSL_CERT_FILE` or `SSL_CERT_DIR` or holds no CA certificate. The §3 pre-flight for the trust store is now also enforced;
@@ -21,7 +22,7 @@
 - **What it grants:** no authority. Engineering completion is not methodological adequacy, and neither is permission to execute.
 
 **Three documents, kept distinct:**
-- **Candidate** (`candidate_preregistration_v6.json`; amended 2026-11-03): reviewed inputs and pins. It is never executable.
+- **Candidate** (`candidate_preregistration_v7.json`; amended 2026-11-03): reviewed inputs and pins. It is never executable.
 - **Execution freeze:** the candidate embedded unchanged, plus the run ID and the D7 contact. It authorizes nothing.
 - **Authorization record:** the owner's D10, naming the freeze's sha256 (`DECISION_PACKET.md` §5).
 
@@ -35,7 +36,7 @@ All commands run from the repository root.
 |---|---|
 | Re-derive the candidate and the reuse inventory, and report any change | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py verify` |
 | Print the candidate's sha256 | `python3 -I diagnostics/comparison_metadata_snapshot/prereg.py hash` |
-| Check the candidate at the point of use: pins, loaded modules, runtime, configuration, re-derivation and reuse states. Writes nothing | `python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root <any temporary directory> --prereg diagnostics/comparison_metadata_snapshot/candidate_preregistration_v6.json` |
+| Check the candidate at the point of use: pins, loaded modules, runtime, configuration, re-derivation and reuse states. Writes nothing | `python3 -I diagnostics/comparison_metadata_snapshot/pipeline.py prepare --root <any temporary directory> --prereg diagnostics/comparison_metadata_snapshot/candidate_preregistration_v7.json` |
 | Integrated acceptance: 200 MB, timing, crashes, refusals, publication, live path with doubles, operator stops | `python3 -I diagnostics/comparison_metadata_snapshot/acceptance_checks.py` |
 | Earlier suites, revised for the new interface | `transport_checks.py`, `integration_checks.py`, `invariant_checks.py`, `selfreview_checks.py`, `writers_checks.py`, `writers_review_checks.py`, `prereg_checks.py` (same directory) |
 | Reproductions of this campaign's defects | `reproduce_timing.py`, `reproduce_controls.py`, `reproduce_selfreview4.py`, `reproduce_selfreview5.py`, `reproduce_selfreview6.py`, and (2026-11-03) `reproduce_selfreview7.py`, `reproduce_selfreview9.py` and `reproduce_selfreview10.py` |

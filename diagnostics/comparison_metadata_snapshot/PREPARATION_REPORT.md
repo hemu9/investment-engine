@@ -678,3 +678,5 @@ Later storage work would build on `storage_r2.py`.
 - **Candidate:** `candidate_preregistration_v6.json` (`b5b93937…`).
 
 `READINESS_REPORT.md` §9.11 and `DECISION_PACKET.md` §0 are the account.
+
+**E-1 reduced to one line (appended 2026-11-03).** E-1 is now only `LIVE_EXECUTION_AVAILABLE = True` in `transport.py`, plus a rebuilt candidate. No check needs revising: measured by `e1_simulation_checks.py` on `2e809a2`. The flag is unchanged, and the candidate is `candidate_preregistration_v7.json` (`9075202a…`).

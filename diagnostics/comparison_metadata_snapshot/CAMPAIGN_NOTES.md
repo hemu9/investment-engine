@@ -204,3 +204,8 @@ None of these was a product defect.
 - **D10:** reserved for the owner, and nothing exists yet for it to cite.
 
 **Candidate version 6** (`b5b93937…`) records the decisions.
+
+**E-1 reduced to one line (2026-11-03).**
+- The module texts hold in either state of the flag, and the checks follow its committed state; the flag itself is unchanged.
+- **Candidate version 7:** `9075202a…`.
+- **The E-1 simulation on `2e809a2`:** no check needs revising.

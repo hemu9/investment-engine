@@ -601,3 +601,32 @@ The script modifies only the scratch worktree and authorizes nothing. It is a to
 | Every other suite, frozen suite and reproduction | Byte-identical to its recorded output |
 
 `prereg.py verify` reports UNCHANGED.
+
+### 9.12 E-1 reduced to one line (2026-11-03; the flag unchanged)
+
+E-1 was approved under the delegation but refused by the permission system (§9.11), so the owner will make it. It is now prepared without being made: `LIVE_EXECUTION_AVAILABLE` is still False.
+
+**What was prepared:**
+- **Module texts:** those of `transport.py` and `pipeline.py` now hold in either state of the flag. `pipeline.py`'s also lists the point-of-use refusals added on 2026-11-03.
+- **Checks:** the ones that assumed the flag is off now verify the right behaviour for its committed state:
+  - **T13:** the refusal it expects follows the flag.
+  - **T13b and T13c:** they force each state, and expect the original state restored.
+  - **IC7:** checks the committed state, with IC7b (forced on, stops at the sentinel) and the new IC7c (forced off, exit 4), so both states are always exercised.
+  - **AC8's final check:** no longer asserts the flag.
+- **The E-1 simulation:** it now separates T13d's marker artifact from the checks to revise.
+
+**Candidate version 7:** sha256 `9075202acb872c9dc1831c94b7d21e69e665c9b816ee2cf7e54dd6c596914185`. It is not a freeze. It changes only the pins of `pipeline.py`, `prereg.py` and `transport.py` and its version fields; the decisions are unchanged.
+
+**Measured on `2e809a2`** (`output_e1_simulation_r12.txt`), with the flag on in a scratch worktree and the network block kept in place:
+- every suite held, except T13d, and only because the simulation's marker restores nothing;
+- **no check needs revising;**
+- `netblock.lift()` was called only by T13d;
+- nothing was written at a real run location.
+
+**E-1 is therefore the one-line change, followed by a rebuilt candidate (version 8).**
+
+**Sweep on `2e809a2`:**
+- **Integration:** 39 expectations (IC7c added), 5 controls (`output_integration_20261103_r12.txt`).
+- **Acceptance and transport:** unchanged from their records.
+- **Writers:** the digest line only (`output_writers_20261103_r12.txt`).
+- **Every other suite, frozen suite and reproduction:** byte-identical.
