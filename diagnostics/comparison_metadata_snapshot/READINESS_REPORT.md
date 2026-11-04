@@ -543,3 +543,26 @@ The ledger listing command was run on a synthetic rehearsal ledger.
 | Every other suite, frozen suite and reproduction | Byte-identical to its recorded output |
 
 `prereg.py verify` reports UNCHANGED. Nothing was created at the real run locations.
+
+### 9.10 What the suites would do after E-1, measured (2026-11-03)
+
+`e1_simulation_checks.py` (`output_e1_simulation.txt`) checks out `4259a0e` into a scratch worktree. There only:
+- it sets `LIVE_EXECUTION_AVAILABLE = True`;
+- it replaces `netblock.lift()` with a marker that records its caller and restores nothing, so the network block stays in place;
+- it rebuilds the candidate and copies in the s0b3 bodies (hashed only).
+
+Then it runs all eight current suites unchanged.
+
+**What it measured:**
+- **Every suite ran to its end.**
+- **`netblock.lift()` was called 12 times, all from `transport_checks.py:303`.** That is T13d's deliberate direct call (lift, then re-block at once, with nothing in between), made in the main run and in each of the 11 negative-control reruns. **No other test path lifted the network block,** so after E-1 the suites still send nothing.
+- **Nothing was written at a real run location.**
+
+**The checks the E-1 change must revise,** all of which assert that live execution is off:
+- T13, T13b and T13c (transport);
+- IC7 (integration);
+- AC8's final check (acceptance).
+
+T13d did not hold either, but only because the simulation's marker restores nothing; under a real E-1 it holds. Every other suite held in full. `DECISION_PACKET.md` (E-1) now cites this list.
+
+The script modifies only the scratch worktree and authorizes nothing. It is a tool for reviewing the E-1 change.

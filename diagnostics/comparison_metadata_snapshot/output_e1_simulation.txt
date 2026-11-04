@@ -1,0 +1,20 @@
+E-1 simulation against 4259a0e: LIVE_EXECUTION_AVAILABLE set True, and netblock.lift() replaced by a marker that restores nothing, in a temporary worktree only. Nothing could be sent; the repository was not modified.
+
+transport_checks.py: exit 1; 32 expectations, 4 not holding; netblock.lift() called 12 time(s), all from ['transport_checks.py:303'] (`netblock.lift()`)
+    no longer holds: T13 live execution unavailable; network entry points blocked
+    no longer holds: T13b once enabled: refused without an authorization record; otherwise NoRedirect and no proxy handler
+    no longer holds: T13c live I/O: with the flag off nothing is lifted; enabled, the block is lifted after the opener is built
+    no longer holds: T13d lift restores and block re-applies, without any connection
+prereg_checks.py: exit 0; 17 expectations, 0 not holding; netblock.lift() called 0 time(s)
+writers_review_checks.py: exit 0; 9 expectations, 0 not holding; netblock.lift() called 0 time(s)
+writers_checks.py: exit 0; 54 expectations, 0 not holding; netblock.lift() called 0 time(s)
+selfreview_checks.py: exit 0; 7 expectations, 0 not holding; netblock.lift() called 0 time(s)
+invariant_checks.py: exit 0; 21 expectations, 0 not holding; netblock.lift() called 0 time(s)
+integration_checks.py: exit 1; 38 expectations, 1 not holding; netblock.lift() called 0 time(s)
+    no longer holds: IC7 a consistent real-shaped freeze passes every check, then live I/O refuses (exit 4); nothing written; the network block untouched (sentinel driver)
+acceptance_checks.py: exit 1; 61 expectations, 1 not holding; netblock.lift() called 0 time(s)
+    no longer holds: AC8 with the real live I/O restored while the test candidate and location are still injected, the run is refused before the live I/O (SR10-1); nothing
+
+Created at the (worktree's) real run locations: nothing
+
+Every suite ran to its end; netblock.lift() was called only by transport_checks T13d; nothing was written at a real run location.
