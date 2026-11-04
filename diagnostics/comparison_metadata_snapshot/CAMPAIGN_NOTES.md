@@ -221,3 +221,5 @@ None of these was a product defect.
 - **Candidate:** `candidate_preregistration_v8.json` (`bbc8d6e7…`).
 
 `READINESS_REPORT.md` §9.13 is the account.
+
+**E-1 simulated on `63f45ba` (appended 2026-11-03).** No check needs revising. `prereg.py build` wrote version 9 with no other change. `freeze` refused only the test contact and the uncommitted files, never the flag (`output_e1_simulation_r13.txt`).

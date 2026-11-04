@@ -673,3 +673,8 @@ E-1 was approved under the delegation but refused by the permission system (§9.
 - **The contact check is structural only.** A real-looking address that nobody monitors passes.
 
 **The next authorization needed** (`DECISION_PACKET.md` §1): D7; E-1, the one-line change; then, on instruction, `prereg.py build` (version 9), a commit and push, and the freeze with a plain-name run ID; then D10 naming the freeze's sha256, run ID and commit.
+
+**E-1 simulated on `63f45ba`** (`output_e1_simulation_r13.txt`; flag on in a scratch worktree, network block kept):
+- **The suites:** every suite ran to its end and held, except T13d, and only because the marker restores nothing. No check needs revising. `netblock.lift()` was called only by T13d (12 calls). Nothing was written at a real run location.
+- **The build:** `prereg.py build` wrote `candidate_preregistration_v9.json` beside version 8, with no other change.
+- **The freeze:** it was tried once, before any commit and with a reserved-domain test contact, and refused (exit 3, nothing written). It named only the contact and the uncommitted files: `transport.py`, the simulation's `netblock.py` marker, and version 9 and its verification. It did not name the flag.
