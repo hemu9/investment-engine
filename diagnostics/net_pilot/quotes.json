@@ -1,0 +1,272 @@
+[
+ {
+  "id": "Q01",
+  "accn": "0001477333-26-000035",
+  "document": "cloud-20260507.htm",
+  "quote": "On May 7, 2026, the Company announced a plan (the “Plan”) designed to further accelerate its evolution to an agentic AI-first operating model. As part of the Plan, the Company expects to reduce its current workforce by approximately 20%. The Company currently estimates that it will incur charges of between $140 million and $150 million in connection with the Plan, consisting primarily of cash expenditures for notice periods, severance payments, employee benefits and related costs of between $105 million and $110 million and non-cash expenses related to vesting of share-based awards of between $35 million and $40 million."
+ },
+ {
+  "id": "Q02",
+  "accn": "0001477333-26-000035",
+  "document": "cloud-20260507.htm",
+  "quote": "This Amendment is being filed solely to correct the omission of the Item Number (Item 2.05) in the EDGAR submission header of the Original Form 8-K."
+ },
+ {
+  "id": "Q03",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "On May 7, 2026, the Company announced a plan (the Plan) designed to further accelerate its evolution to an agentic AI-first operating model. The Plan reduced approximately 20% of the Company's workforce. The Company estimates total restructuring charges under the Plan to be up to $165 million, consisting of $125 million in cash expenditures for severance and employee benefits, $35 million in stock-based compensation and $5 million in other costs. These charges were included in restructuring and other charges on the Company's condensed consolidated statement of operations for the three and nine months ended September 30, 2026. As of September 30, 2026, the liability associated with the Plan was mostly included in accrued compensation on the Company's condensed consolidated balance sheet. The Plan was substantially completed as of September 30, 2026."
+ },
+ {
+  "id": "Q04",
+  "accn": "0001477333-26-000026",
+  "document": "cloud-20251231.htm",
+  "quote": "Furthermore, this Amendment does not change any previously reported financial results, nor does it reflect events occurring after the date of the 2025 Annual Report. Information not affected by this Amendment remains unchanged and reflects the disclosures made at the time the 2025 Annual Report was filed."
+ },
+ {
+  "id": "Q05",
+  "accn": "0001477333-26-000016",
+  "document": "cloud-20251231.htm",
+  "quote": "Today, our network spans more than 330 cities in over 125 countries worldwide and interconnects with over 13,000 networks globally, including major ISPs, cloud services, and enterprises."
+ },
+ {
+  "id": "Q06",
+  "accn": "0001477333-26-000016",
+  "document": "cloud-20251231.htm",
+  "quote": "We have chosen to utilize this idle capacity to create a free tier of service which has generated substantial global scale for us. In turn, this scale makes us attractive partners for Internet Service Providers (ISPs) globally, which reduces our co-location and bandwidth costs."
+ },
+ {
+  "id": "Q07",
+  "accn": "0001477333-26-000016",
+  "document": "cloud-20251231.htm",
+  "quote": "our ongoing deployment of graphics processing units (GPUs) across our global network of servers, which will help our customers build performant AI into their applications natively."
+ },
+ {
+  "id": "Q08",
+  "accn": "0001477333-26-000016",
+  "document": "cloud-20251231.htm",
+  "quote": "No single customer accounted for more than 10% of our revenue in the years ended December 31, 2023, 2024, or 2025."
+ },
+ {
+  "id": "Q09",
+  "accn": "0001477333-26-000016",
+  "document": "cloud-20251231.htm",
+  "quote": "We compete in the market for network services primarily across three categories:"
+ },
+ {
+  "id": "Q10",
+  "accn": "0001477333-26-000016",
+  "document": "cloud-20251231.htm",
+  "quote": "In addition, we believe we are increasingly competing with public cloud vendors for storage and compute workloads as more third-party developers utilize our serverless platform. Because of the efficiency of our Cloudflare Workers product, we are able to offer it at prices that are highly competitive with public cloud vendors, and because it is distributed across our entire network, it enables the development of applications that were not previously possible on the traditional public cloud."
+ },
+ {
+  "id": "Q11",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "The subscription and support term contracts for our contracted customers typically range from one to three years. Most of our contracts with contracted customers are non-cancelable over the contractual term. Customers may have the right to terminate their contracts for cause if we fail to perform in accordance with the contractual terms. For our pay-as-you-go customers, subscription and support term contracts are typically monthly."
+ },
+ {
+  "id": "Q12",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "Usage-based consideration is primarily related to fees charged for our customer’s use of excess bandwidth"
+ },
+ {
+  "id": "Q13",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "Cost of revenue increased by $79.0 million, or 54%, for the three months ended September 30, 2026 compared to the three months ended September 30, 2025. The increase in the cost of revenue was primarily due to an increase of $43.0 million in third-party technology services costs, an increase of $19.4 million in expenses related to operating in co-location facilities and network and bandwidth costs for operating our global network for our expanded customer base, as well as increased capacity to support our growth, and an increase of $10.1 million in depreciation expense due to an increase in server acquisitions and deployments."
+ },
+ {
+  "id": "Q14",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "Gross margin decreased to 71% from 74%, and 71% from 75%, respectively, for the three and nine months ended September 30, 2026, compared to the three and nine months ended September 30, 2025. The decrease in gross margin was primarily due to the increases in costs mentioned above."
+ },
+ {
+  "id": "Q15",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "In August 2026, the Company issued $2,500.0 million aggregate principal amount of 0% Convertible Senior Notes due 2031 (the 2031 Notes). The total proceeds from the issuance of the 2031 Notes, net of initial purchaser discounts and commissions and debt issuance costs, were $2,462.5 million. The 2031 Notes are senior unsecured obligations of the Company and will mature on August 15, 2031, unless earlier redeemed, repurchased, or converted, and are governed by the terms of the Indenture dated August 13, 2026 (the 2031 Indenture). The 2031 Notes do not bear regular cash interest. The 2031 Notes are convertible at an initial conversion rate of 2.0123 shares of the Company's Class A common stock per $1,000 principal amount of the 2031 Notes, which is equivalent to an initial conversion price of approximately $496.94 per share"
+ },
+ {
+  "id": "Q16",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "The 2030 Notes are convertible at an initial conversion rate of 4.0376 shares of the Company's Class A common stock per $1,000 principal amount of the 2030 Notes, which is equivalent to an initial conversion price of approximately $247.67 per share"
+ },
+ {
+  "id": "Q17",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "The 2031 Capped Calls each have an initial cap price of approximately $854.12 per share, subject to certain adjustments. The 2031 Capped Calls initially cover, subject to anti-dilution adjustments, approximately 5.0 million shares of the Company's Class A common stock."
+ },
+ {
+  "id": "Q18",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Third quarter revenue totaled $782.5 million, representing an increase of 39% year-over-year"
+ },
+ {
+  "id": "Q19",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Free cash flow was $82.1 million, or 10% of revenue, compared to $75.0 million, or 13% of revenue, in the third quarter of 2025."
+ },
+ {
+  "id": "Q20",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Cash, cash equivalents, and available-for-sale securities were $5,128.7 million as of September 30, 2026."
+ },
+ {
+  "id": "Q21",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "For the full year fiscal 2026, we expect: •Total revenue of $2,963.0 to $2,964.0 million"
+ },
+ {
+  "id": "Q22",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Delivered Current RPO year-over-year growth of 37%"
+ },
+ {
+  "id": "Q23",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "We have built the development platform for the AI-powered Internet—and as digital threats escalate, organizations of every size continue to rely on Cloudflare for protection."
+ },
+ {
+  "id": "Q24",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "Channel partners | $ | 247,442 | | | 32 | % | | $ | 149,859 | | | 27 | % | | $ | 658,055 | | | 31 | % | | $ | 392,829 | | | 25 | % Direct customers | 535,071 | | | 68 | % | | 412,168 | | | 73 | %"
+ },
+ {
+  "id": "Q25",
+  "accn": "0001477333-26-000026",
+  "document": "cloud-20251231.htm",
+  "quote": "All executive officers and directors as a group (11 persons)(8) | 2,349,703 | | * | | 35,362,026 | | 99.0 | % | | 51.4 | %"
+ },
+ {
+  "id": "Q26",
+  "accn": "0001477333-26-000016",
+  "document": "cloud-20251231.htm",
+  "quote": "As of December 31, 2025, our directors, executive officers, and holders of more than 5% of our common stock, and their respective affiliates, held in the aggregate 71.0% of the voting power of our capital stock"
+ },
+ {
+  "id": "Q27",
+  "accn": "0001477333-26-000016",
+  "document": "cloud-20251231.htm",
+  "quote": "Our Class B common stock has 10 votes per share and our Class A common stock has one vote per share."
+ },
+ {
+  "id": "Q28",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Class A common stock; $0.001 par value; 2,250,000 shares authorized as of September 30, 2026 and December 31, 2025; 324,942 and 317,319 shares issued and outstanding as of September 30, 2026 and December 31, 2025, respectively"
+ },
+ {
+  "id": "Q29",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Capitalized internal-use software | (31,720) | | | (21,158)"
+ },
+ {
+  "id": "Q30",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Weighted-average shares used in computing non-GAAP net income per share attributable to common stockholders, diluted | | 376,461 | | | 375,098"
+ },
+ {
+  "id": "Q31",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Total legal reserve and settlements | $ | 10,667"
+ },
+ {
+  "id": "Q32",
+  "accn": "0001477333-26-000016",
+  "document": "cloud-20251231.htm",
+  "quote": "Revenue increased by $498.3 million, or 30%, for the year ended December 31, 2025 compared to the year ended December 31, 2024. The increase in revenue was primarily due to the addition of new paying customers, which increased by 40% during the year ended December 31, 2025, as well as expansion within our existing paying customers, which was reflected by our dollar-based net retention rate of 120% for the three months ended December 31, 2025."
+ },
+ {
+  "id": "Q33",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Total stock-based compensation and related employer payroll taxes | $ | 174,103 | | | $ | 119,699 | | | $ | 442,153 | | | $ | 357,587"
+ },
+ {
+  "id": "Q34",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Class B common stock; $0.001 par value; 315,000 shares authorized as of September 30, 2026 and December 31, 2025; 33,298 and 34,568 shares issued and outstanding as of September 30, 2026 and December 31, 2025, respectively"
+ },
+ {
+  "id": "Q36",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "In June 2025, the Company issued $2,000.0 million aggregate principal amount of 0% Convertible Senior Notes due 2030 (the 2030 Notes, and together with the 2031 Notes, the Notes)"
+ },
+ {
+  "id": "Q37",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "2030 Capped Calls each have an initial cap price of approximately $469.73"
+ },
+ {
+  "id": "Q38",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Repayments of convertible senior notes | (1,293,750)"
+ },
+ {
+  "id": "Q39",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Free cash flow | $ | 82,080 | | | $ | 74,971 | | | $ | 222,538 | | | $ | 161,118"
+ },
+ {
+  "id": "Q40",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Revenue | $ | 782,513 | | | $ | 562,027 | | | $ | 2,118,329 | | | $ | 1,553,430"
+ },
+ {
+  "id": "Q41",
+  "accn": "0001477333-23-000017",
+  "document": "cloud-20221231.htm",
+  "quote": "dollar-based net retention rates remaining over 120% during the four quarters ended December 31, 2022"
+ },
+ {
+  "id": "Q42",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "United States | $ | 407,912 | | | 52 | % | | $ | 282,604 | | | 50 | % | | $ | 1,078,189 | | | 51 | % | | $ | 769,385 | | | 49 | % Europe, Middle East, and Africa | 202,235 | | | 26 | % | | 153,298 | | | 27 | % | | 564,952 | | | 27 | % | | 430,589 | | | 28 | % | Asia Pacific | 111,655 | | | 14 | % | | 84,667 | | | 15 | % | | 309,747 | | | 14 | % | | 233,206 | | | 15 | % | Other | 60,711 | | | 8 | %"
+ },
+ {
+  "id": "Q43",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Asset acquisitions and business combinations, net of cash acquired | (74,330) | | | (6,462)"
+ },
+ {
+  "id": "Q44",
+  "accn": "0001477333-26-000060",
+  "document": "q326exhibit991.htm",
+  "quote": "Weighted-average shares used in computing net loss per share attributable to common stockholders, basic | | 357,126 | | | 349,312 | | | 354,588 | | | 347,519"
+ },
+ {
+  "id": "Q45",
+  "accn": "0001477333-26-000026",
+  "document": "cloud-20251231.htm",
+  "quote": "Greater than 5% Stockholders: Capital World Investors(9) | 36,368,156 | | 11.4 | % | | — | | | * | | 5.5 | % Baillie Gifford & Co(10) | 16,823,947 | | 5.3 | % | | — | | | * | | 2.5 | % Morgan Stanley(11) | 16,803,415 | | 5.3 | % | | — | | | * | | 2.5 | % BlackRock, Inc.(12) | 16,649,551 | | 5.2 | %"
+ },
+ {
+  "id": "Q35",
+  "accn": "0001477333-26-000061",
+  "document": "cloud-20260930.htm",
+  "quote": "The increase in revenue was primarily due to the addition of new paying customers, including growth in paying customers with greater than $100,000 in annualized revenue, which increased to 5,006 as of September 30, 2026 from 4,009 as of September 30, 2025, as well as the expansion within our existing p"
+ }
+]
