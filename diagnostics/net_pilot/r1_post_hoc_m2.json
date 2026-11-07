@@ -1,0 +1,22 @@
+{
+  "rule_id": "NET_PILOT_M2_POST_HOC",
+  "status": "POST_HOC: defined after the price series was fetched and M-1 applied; not preregistered",
+  "price_source_sha256": "20a1038759a84c16683efb83427fbd02eaa38052425c76bc8e58eb7e707c8838",
+  "high_H": {
+    "date": "2026-10-09",
+    "close": "360.92999267578125"
+  },
+  "lowest_after_H": {
+    "date": "2026-11-05",
+    "close": "244.50999450683594"
+  },
+  "decline_exact_fraction": "11641999816894531/36092999267578125",
+  "decline_percent_rounded_2dp": "32.26",
+  "L": {
+    "date": "2026-11-06",
+    "close": "268.75"
+  },
+  "movement_in_progress_at_L": false,
+  "T2_america_new_york": "2026-10-09T16:00:00-04:00",
+  "T2_utc": "2026-10-09T20:00:00+00:00"
+}

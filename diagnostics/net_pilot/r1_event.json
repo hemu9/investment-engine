@@ -1,0 +1,53 @@
+{
+  "rule_id": "NET_PILOT_M1",
+  "preregistration": "diagnostics/net_pilot/R0_PREREGISTRATION.md",
+  "price_source": {
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/NET?period1=1567296000&period2=1794009600&interval=1d&events=split%7Cdiv",
+    "sha256": "20a1038759a84c16683efb83427fbd02eaa38052425c76bc8e58eb7e707c8838",
+    "fetched_at_utc": "2026-11-07T05:55:44.371743+00:00",
+    "basis": "provider close (split-adjusted); see splits",
+    "currency": "USD",
+    "exchange": "NYSE",
+    "instrument_type": "EQUITY"
+  },
+  "series": {
+    "first_session": "2019-09-13",
+    "last_completed_session_L": "2026-11-06",
+    "completed_sessions": 1798,
+    "fetch_date_america_new_york": "2026-11-07"
+  },
+  "window": {
+    "start": "2025-11-06",
+    "end": "2026-11-06",
+    "sessions": 252
+  },
+  "movement": {
+    "peak_P": {
+      "date": "2025-11-10",
+      "close": "240.52999877929688"
+    },
+    "trough_Q": {
+      "date": "2026-02-23",
+      "close": "160.19000244140625"
+    },
+    "decline_D_exact_fraction": "8033999633789063/24052999877929688",
+    "decline_D_percent_rounded_2dp": "33.40",
+    "calendar_days_P_to_Q": 105
+  },
+  "cutoff": {
+    "T_america_new_york": "2025-11-10T16:00:00-05:00",
+    "T_utc": "2025-11-10T21:00:00+00:00",
+    "during_window_end_utc": "2026-02-23T21:00:00+00:00",
+    "early_close_check": "not performed (R0 \u00a73: no holiday calendar)"
+  },
+  "disclosure": {
+    "L_close": "268.75",
+    "change_Q_to_L_exact_fraction": "1778647/2624553",
+    "series_highest_close": {
+      "date": "2026-10-09",
+      "close": "360.92999267578125"
+    },
+    "splits_reported": [],
+    "dividends_reported": []
+  }
+}

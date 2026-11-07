@@ -1,0 +1,11 @@
+[
+  {
+    "url": "https://query1.finance.yahoo.com/v8/finance/chart/NET?period1=1567296000&period2=1794009600&interval=1d&events=split%7Cdiv",
+    "user_agent": "Mozilla/5.0",
+    "fetched_at_utc": "2026-11-07T05:55:44.371743+00:00",
+    "http_status": 200,
+    "local_file": "data/net_pilot/raw/prices/NET_chart_1567296000_1794009600_20261107T055544Z.json",
+    "bytes": 189986,
+    "sha256": "20a1038759a84c16683efb83427fbd02eaa38052425c76bc8e58eb7e707c8838"
+  }
+]
