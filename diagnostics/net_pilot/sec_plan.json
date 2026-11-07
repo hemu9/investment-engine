@@ -1,0 +1,302 @@
+[
+  {
+    "accessionNumber": "0001477333-20-000010",
+    "form": "10-K",
+    "filingDate": "2020-03-04",
+    "reportDate": "2019-12-31",
+    "acceptanceDateTime": "2020-03-04T21:07:27.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20191231.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-21-000009",
+    "form": "10-K",
+    "filingDate": "2021-02-25",
+    "reportDate": "2020-12-31",
+    "acceptanceDateTime": "2021-02-25T21:26:35.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20201231.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-22-000008",
+    "form": "10-K",
+    "filingDate": "2022-03-01",
+    "reportDate": "2021-12-31",
+    "acceptanceDateTime": "2022-03-01T21:26:07.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20211231.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-23-000017",
+    "form": "10-K",
+    "filingDate": "2023-02-24",
+    "reportDate": "2022-12-31",
+    "acceptanceDateTime": "2023-02-24T21:46:22.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20221231.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-24-000004",
+    "form": "8-K",
+    "filingDate": "2024-02-08",
+    "reportDate": "2024-02-08",
+    "acceptanceDateTime": "2024-02-08T21:16:10.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20240208.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-24-000013",
+    "form": "10-K",
+    "filingDate": "2024-02-21",
+    "reportDate": "2023-12-31",
+    "acceptanceDateTime": "2024-02-21T22:07:15.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20231231.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-24-000048",
+    "form": "8-K",
+    "filingDate": "2024-05-02",
+    "reportDate": "2024-05-02",
+    "acceptanceDateTime": "2024-05-02T20:17:04.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20240502.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-24-000050",
+    "form": "10-Q",
+    "filingDate": "2024-05-02",
+    "reportDate": "2024-03-31",
+    "acceptanceDateTime": "2024-05-02T20:26:47.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20240331.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-24-000069",
+    "form": "8-K",
+    "filingDate": "2024-08-01",
+    "reportDate": "2024-08-01",
+    "acceptanceDateTime": "2024-08-01T20:17:45.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20240801.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-24-000070",
+    "form": "10-Q",
+    "filingDate": "2024-08-01",
+    "reportDate": "2024-06-30",
+    "acceptanceDateTime": "2024-08-01T20:23:56.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20240630.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-24-000083",
+    "form": "8-K",
+    "filingDate": "2024-11-07",
+    "reportDate": "2024-11-07",
+    "acceptanceDateTime": "2024-11-07T21:17:57.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20241107.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-24-000085",
+    "form": "10-Q",
+    "filingDate": "2024-11-07",
+    "reportDate": "2024-09-30",
+    "acceptanceDateTime": "2024-11-07T21:27:01.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20240930.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-25-000017",
+    "form": "8-K",
+    "filingDate": "2025-02-06",
+    "reportDate": "2025-02-06",
+    "acceptanceDateTime": "2025-02-06T21:18:46.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20250206.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-25-000043",
+    "form": "10-K",
+    "filingDate": "2025-02-20",
+    "reportDate": "2024-12-31",
+    "acceptanceDateTime": "2025-02-20T21:36:15.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20241231.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-25-000081",
+    "form": "8-K",
+    "filingDate": "2025-05-08",
+    "reportDate": "2025-05-08",
+    "acceptanceDateTime": "2025-05-08T20:18:39.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20250508.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-25-000082",
+    "form": "10-Q",
+    "filingDate": "2025-05-08",
+    "reportDate": "2025-03-31",
+    "acceptanceDateTime": "2025-05-08T20:21:43.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20250331.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-25-000136",
+    "form": "8-K",
+    "filingDate": "2025-07-31",
+    "reportDate": "2025-07-31",
+    "acceptanceDateTime": "2025-07-31T20:18:41.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20250731.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-25-000137",
+    "form": "10-Q",
+    "filingDate": "2025-07-31",
+    "reportDate": "2025-06-30",
+    "acceptanceDateTime": "2025-07-31T20:22:49.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20250630.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-25-000140",
+    "form": "8-K",
+    "filingDate": "2025-10-30",
+    "reportDate": "2025-10-30",
+    "acceptanceDateTime": "2025-10-30T20:16:10.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20251030.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-25-000141",
+    "form": "10-Q",
+    "filingDate": "2025-10-30",
+    "reportDate": "2025-09-30",
+    "acceptanceDateTime": "2025-10-30T20:24:26.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20250930.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-26-000008",
+    "form": "8-K",
+    "filingDate": "2026-02-10",
+    "reportDate": "2026-02-10",
+    "acceptanceDateTime": "2026-02-10T21:15:47.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20260210.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-26-000016",
+    "form": "10-K",
+    "filingDate": "2026-02-26",
+    "reportDate": "2025-12-31",
+    "acceptanceDateTime": "2026-02-26T21:17:11.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20251231.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-26-000026",
+    "form": "10-K/A",
+    "filingDate": "2026-04-29",
+    "reportDate": "2025-12-31",
+    "acceptanceDateTime": "2026-04-29T20:29:30.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20251231.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-26-000033",
+    "form": "8-K",
+    "filingDate": "2026-05-07",
+    "reportDate": "2026-05-07",
+    "acceptanceDateTime": "2026-05-07T20:21:23.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20260507.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-26-000035",
+    "form": "8-K/A",
+    "filingDate": "2026-05-07",
+    "reportDate": "2026-05-07",
+    "acceptanceDateTime": "2026-05-07T21:15:19.000Z",
+    "items": "2.02,2.05,7.01,9.01",
+    "primaryDocument": "cloud-20260507.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-26-000038",
+    "form": "10-Q",
+    "filingDate": "2026-05-08",
+    "reportDate": "2026-03-31",
+    "acceptanceDateTime": "2026-05-08T10:02:44.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20260331.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-26-000053",
+    "form": "8-K",
+    "filingDate": "2026-08-06",
+    "reportDate": "2026-08-06",
+    "acceptanceDateTime": "2026-08-06T20:20:52.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20260806.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-26-000054",
+    "form": "10-Q",
+    "filingDate": "2026-08-06",
+    "reportDate": "2026-06-30",
+    "acceptanceDateTime": "2026-08-06T20:24:31.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20260630.htm",
+    "kind": "PRIMARY"
+  },
+  {
+    "accessionNumber": "0001477333-26-000060",
+    "form": "8-K",
+    "filingDate": "2026-11-05",
+    "reportDate": "2026-11-05",
+    "acceptanceDateTime": "2026-11-05T21:18:21.000Z",
+    "items": "2.02,7.01,9.01",
+    "primaryDocument": "cloud-20261105.htm",
+    "kind": "EARNINGS_8K"
+  },
+  {
+    "accessionNumber": "0001477333-26-000061",
+    "form": "10-Q",
+    "filingDate": "2026-11-05",
+    "reportDate": "2026-09-30",
+    "acceptanceDateTime": "2026-11-05T21:21:33.000Z",
+    "items": "",
+    "primaryDocument": "cloud-20260930.htm",
+    "kind": "PRIMARY"
+  }
+]
