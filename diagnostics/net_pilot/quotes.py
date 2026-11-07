@@ -72,6 +72,15 @@ SPECS = [
     ("Q43", R326, "Asset acquisitions and business combinations, net of cash acquired | (74,330)", "(6,462)"),
     ("Q44", R326, "Weighted-average shares used in computing net loss per share attributable to common stockholders, basic | | 357,126", "347,519"),
     ("Q45", K25A, "Greater than 5% Stockholders: Capital World Investors", "BlackRock, Inc.(12) | 16,649,551 | | 5.2 | %"),
+    ("Q46", K25, "Outstanding as of December 31, 2023 | 10,894", "Outstanding as of December 31, 2025 | 10,331 | | | $ | 106.84"),
+    ("Q47", Q326, "2026 Notes | — | | | 6,762 | 2030 Notes | 8,075", "Total | 26,492 | | | 32,492"),
+    ("Q48", Q326, "the total unrecognized stock-based compensation expense related to unvested RSUs and PSUs was $1,122.3 million", "weighted-average period of 2.9 years."),
+    ("Q49", Q326, "Upon conversion, the Company will pay or deliver, as the case may be, cash, shares", "It is the Company’s current intent to settle the principal amount of 2031 Notes in cash."),
+    ("Q50", Q326, "The 2030 Capped Calls each have an initial strike price of approximately $247.67", "initial cap price of approximately $469.73 per share"),
+    ("Q51", R326, "Interest income | 45,363 | | | 42,529 | | | 125,461", "89,334"),
+    ("Q52", R326, "Net accretion of discounts and amortization of premiums on available-for-sale securities | (16,509)", "(21,544)"),
+    ("Q53", R326, "Stock-based compensation expense | 441,742", "327,829"),
+    ("Q54", Q326, "unrecognized stock-based compensation expense related to the Performance Options that is expected", "weighted-average period of 2.4 years."),
     ("Q35", Q326, "The increase in revenue was primarily due to the addition of new paying customers", "as well as the expansion within our existing p"),
 ]
 
