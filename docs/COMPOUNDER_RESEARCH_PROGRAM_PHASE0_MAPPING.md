@@ -129,3 +129,23 @@ Before and while writing this document, this session read only repository files.
 ## 9. Unchanged
 
 `ENGINE_SPEC.md`, `IMPLEMENTATION_PLAN.md`, every RFC, decision brief and dossier, all code, tests, schemas, diagnostics and canonical stores. Outputs remain `SHADOW_ONLY`; `methodology_v2.4` remains active and `methodology_v2.5` inactive; TTM valuation remains disabled; Q3, Q6 and the remaining Q7 items remain open, and Q2, Q4 and Q5 are resolved only for comparisons; S0c, S0d and S1–S8 remain gated; and the S0 gate is not passed.
+
+## 10. Delegated decisions (2026-11-07 UTC)
+
+**The instruction, as given.** On 2026-11-07 UTC, after reading §1–§9, the owner wrote: "figure this out keep going". Revision 1 above is preserved unchanged.
+
+**How it is read.** As delegation of the operational decisions the first slice needs, as on 2026-11-03 (Q-TO and Q-CB). These are **Claude's decisions, recorded as such and revisable by the owner.** The instruction is not read as an owner approval of methodology, a schema, a gate change or an influence promotion. `CLAUDE.md` requires explicit approval for those, and the brief says it is not one.
+
+| # | Decision (Claude, delegated) | Limits |
+|---|---|---|
+| DR-1 | (a) An Option A dossier for NET at `docs/research_dossiers/cloudflare-net-pilot/vNNN.md`, under the practice approved in design review §17 (versioning, attribution, time, search outcomes and handoffs) | Outside canonical stores. No claim creation or canonical-store write |
+| DR-3 | (a) The Yahoo chart endpoint, the same one the shipped producer uses, for dating the price movement (DR-7). D14's limitations are recorded | Not an authoritative price. No `PriceObservation` is stored |
+| DR-4 | (a) Offline diagnostic extraction into the dossier, in `diagnostics/net_pilot/` | No `MetricObservation`, no production code and no S0d |
+| DR-7 | (b) Keep the retrospective as illustrative, in a strict order: R0 freezes the event rule before any price is fetched; R1 fetches prices, dates the movement, and freezes T and the reconstruction rules; then filings are fetched. Each freeze is committed and pushed before the next step, so the GitHub server time records the order | Illustrative only; not a blind test or evidence of edge. Where no approved component exists, its question is answered `NOT_EVALUABLE` |
+| DR-8 | (c) Research status stays prose in the dossier | No persisted status, coverage or completion record |
+
+**Not decided under the delegation; they stay with the owner:**
+- **DR-2's SEC contact.** SEC's fair-access policy requires a real contact in the User-Agent. The placeholder uses a reserved domain, and the owner's account e-mail is not sent to an external service without the owner's explicit instruction. DR-2's bounded scope is otherwise as §5 proposes.
+- **DR-5, the valuation method.** It is methodology and would start gated S2, so it is not delegable.
+- **DR-6, independent review.** No subagent or API model call is made without the owner asking for one.
+- **Every gate:** S0c, S0d and S1–S8 stay gated, and outputs stay `SHADOW_ONLY`.
