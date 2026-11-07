@@ -1,0 +1,69 @@
+{
+ "status": "POST_HOC: computed after V1 results were seen; not part of the frozen method",
+ "grid_C_5y_irr_pT_by_sT_base_growth_y4": {
+  "p_T=0.20": {
+   "s_T=0.00": -0.1236,
+   "s_T=0.05": -0.1714,
+   "s_T=0.10": -0.2346,
+   "s_T=0.15": -0.3319,
+   "s_T=0.20": null
+  },
+  "p_T=0.25": {
+   "s_T=0.00": -0.0847,
+   "s_T=0.05": -0.1236,
+   "s_T=0.10": -0.1714,
+   "s_T=0.15": -0.2346,
+   "s_T=0.20": -0.3319
+  },
+  "p_T=0.30": {
+   "s_T=0.00": -0.0516,
+   "s_T=0.05": -0.0847,
+   "s_T=0.10": -0.1236,
+   "s_T=0.15": -0.1714,
+   "s_T=0.20": -0.2346
+  },
+  "p_T=0.35": {
+   "s_T=0.00": -0.0227,
+   "s_T=0.05": -0.0516,
+   "s_T=0.10": -0.0847,
+   "s_T=0.15": -0.1236,
+   "s_T=0.20": -0.1714
+  },
+  "p_T=0.40": {
+   "s_T=0.00": 0.003,
+   "s_T=0.05": -0.0227,
+   "s_T=0.10": -0.0516,
+   "s_T=0.15": -0.0847,
+   "s_T=0.20": -0.1236
+  }
+ },
+ "exit_yield_for_irr": {
+  "BASE": {
+   "irr_5y=0.00": 0.0115,
+   "irr_5y=0.08": 0.0077,
+   "irr_5y=0.10": 0.007
+  },
+  "BULL": {
+   "irr_5y=0.00": 0.0243,
+   "irr_5y=0.08": 0.0161,
+   "irr_5y=0.10": 0.0146
+  }
+ },
+ "sbc_not_charged_variant": {
+  "BEAR": {
+   "value_per_share_N": 75.93,
+   "irr_5y": -0.2176,
+   "note": "omits the economic cost of future grants; comparison only"
+  },
+  "BASE": {
+   "value_per_share_N": 191.88,
+   "irr_5y": -0.0633,
+   "note": "omits the economic cost of future grants; comparison only"
+  },
+  "BULL": {
+   "value_per_share_N": 361.45,
+   "irr_5y": 0.0592,
+   "note": "omits the economic cost of future grants; comparison only"
+  }
+ }
+}

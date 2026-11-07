@@ -6,12 +6,12 @@ C1  every manifest entry (prices and SEC) matches its local raw file (size, sha2
 C2  every quotation in quotes.json occurs verbatim in the deterministic,
     whitespace-normalized rendering of its hash-verified raw document
 C3  every text-metric match in extract_output.json does too
-C4  extract.py and price_event.py reproduce their committed outputs byte for byte
+C4  extract.py, price_event.py, valuation_v1.py and valuation_v1_posthoc.py reproduce their outputs byte for byte
 C5  cross-source reconciliations (XBRL company facts vs the earnings release),
     exact integer arithmetic in USD thousands or USD
 C6  internal identities in the XBRL annual table: GP = Revenue - CostOfRevenue;
     OpInc = GP - S&M - R&D - G&A (years without restructuring charges)
-C7  every quotation id (Qnn) cited in the dossier exists in quotes.json
+C7  every quotation id (Qnn) cited in any dossier version exists in quotes.json
 Exit status is non-zero if any check fails.
 """
 
@@ -65,7 +65,10 @@ def main() -> None:
         lf = f"data/net_pilot/raw/sec/filings/{t['accn']}/{t['document']}"
         ok("C3", t["quote"] in cache.setdefault(lf, norm_render(lf)), f"{t['metric']} {t['accn']}")
 
-    for out, fn in ((extract.OUT, extract.main), (price_event.EVENT_OUT, price_event.event)):
+    import valuation_v1
+    import valuation_v1_posthoc
+    for out, fn in ((extract.OUT, extract.main), (price_event.EVENT_OUT, price_event.event),
+                    (valuation_v1.OUT, valuation_v1.main), (valuation_v1_posthoc.OUT, valuation_v1_posthoc.main)):
         before = out.read_bytes()
         fn()
         ok("C4", out.read_bytes() == before, out.name)
@@ -92,9 +95,9 @@ def main() -> None:
             opx = g("SellingAndMarketingExpense") + g("ResearchAndDevelopmentExpense") + g("GeneralAndAdministrativeExpense")
             ok("C6", g("OperatingIncomeLoss") == g("GrossProfit") - opx, f"OpInc identity {y} ({g('OperatingIncomeLoss')} vs {g('GrossProfit') - opx})")
 
-    dossier = (sf.REPO / "docs" / "research_dossiers" / "cloudflare-net-pilot" / "v001.md").read_text()
-    for qid in sorted(set(re.findall(r"\bQ\d{2}\b", dossier))):
-        ok("C7", qid in quotes, f"dossier cites {qid}")
+    for dpath in sorted((sf.REPO / "docs" / "research_dossiers" / "cloudflare-net-pilot").glob("v*.md")):
+        for qid in sorted(set(re.findall(r"\bQ\d{2}\b", dpath.read_text()))):
+            ok("C7", qid in quotes, f"{dpath.name} cites {qid}")
 
     for c in sorted(COUNTS):
         print(f"{c}: {COUNTS[c]} checks, {sum(1 for f in FAIL if f.startswith(c))} failed")
