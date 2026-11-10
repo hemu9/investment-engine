@@ -1,0 +1,107 @@
+{
+ "note": "AI set for SQ-3 (owner, 2026-11-10: 'what stocks that are ai related not in our list and in our list...' and 'do ai beneficieries like amrc as well'). Membership is the author's judgment of AI exposure, revisable by the owner; it is a research set, not a ranking.",
+ "from_brief_universe": {
+  "Chips and chip equipment": [
+   "NVDA",
+   "AVGO",
+   "MU",
+   "AMAT",
+   "LRCX",
+   "KLAC",
+   "MPWR"
+  ],
+  "Networking and connectors": [
+   "ANET",
+   "APH"
+  ],
+  "Chip design software": [
+   "CDNS",
+   "SNPS"
+  ],
+  "Cloud and AI platforms": [
+   "GOOGL",
+   "AMZN",
+   "META",
+   "PLTR",
+   "NOW",
+   "SNOW",
+   "DDOG",
+   "MDB",
+   "NET",
+   "ESTC",
+   "IOT",
+   "APP"
+  ],
+  "Security software": [
+   "CRWD",
+   "PANW",
+   "ZS",
+   "FTNT"
+  ],
+  "Software and apps exposed to AI (priced as possible AI losers)": [
+   "ADBE",
+   "INTU",
+   "ADSK",
+   "PTC",
+   "DT",
+   "TEAM",
+   "WDAY",
+   "HUBS",
+   "GDDY",
+   "TTD",
+   "DUOL",
+   "RDDT",
+   "UBER",
+   "SHOP"
+  ],
+  "Data-centre construction and electrical": [
+   "FIX",
+   "HUBB"
+  ]
+ },
+ "added": {
+  "Chips, hardware and cloud (added)": [
+   "AMD",
+   "MRVL",
+   "QCOM",
+   "INTC",
+   "SMCI",
+   "DELL",
+   "HPE",
+   "CRWV",
+   "ORCL",
+   "IBM",
+   "CSCO",
+   "CIEN",
+   "COHR",
+   "LITE",
+   "JBL"
+  ],
+  "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)": [
+   "AMRC",
+   "CEG",
+   "VST",
+   "NRG",
+   "TLN",
+   "GEV",
+   "ETN",
+   "VRT",
+   "PWR",
+   "EME",
+   "MTZ",
+   "STRL",
+   "POWL",
+   "NVT",
+   "MOD",
+   "TT",
+   "BE",
+   "OKLO",
+   "SMR",
+   "NEE"
+  ]
+ },
+ "excluded": {
+  "MSFT": "Corpus V2 evaluation draw (owner, 2026-11-10); never requested",
+  "TSM, ASML, ARM": "20-F filers; not checked (owner's non-US accounting exclusion)"
+ }
+}
