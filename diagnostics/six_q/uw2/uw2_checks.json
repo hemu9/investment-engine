@@ -1,0 +1,93 @@
+{
+ "companies": {
+  "ADBE": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.083,
+    "change_usd_m": 709.0,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-08-29",
+    "from_usd_m": 6385.0,
+    "to": "2026-08-28",
+    "to_usd_m": 7094.0
+   },
+   "C2_ocf_over_net_income": {
+    "2023-12-01": 1.35,
+    "2024-11-29": 1.45,
+    "2025-11-28": 1.41
+   }
+  },
+  "FIX": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.889,
+    "change_usd_m": 2137.7,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-09-30",
+    "from_usd_m": 1734.3,
+    "to": "2026-09-30",
+    "to_usd_m": 3872.0
+   },
+   "C2_ocf_over_net_income": {
+    "2023-12-31": 1.98,
+    "2024-12-31": 1.63,
+    "2025-12-31": 1.16
+   }
+  },
+  "GDDY": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.081,
+    "change_usd_m": 118.1,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-09-30",
+    "from_usd_m": 2418.6,
+    "to": "2026-09-30",
+    "to_usd_m": 2536.7
+   },
+   "C2_ocf_over_net_income": {
+    "2023-12-31": 0.76,
+    "2024-12-31": 1.37,
+    "2025-12-31": 1.83
+   }
+  },
+  "IBM": {
+   "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+   "C2_ocf_over_net_income": {
+    "2023-12-31": 1.86,
+    "2024-12-31": 2.23,
+    "2025-12-31": 1.25
+   }
+  },
+  "INTU": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.008,
+    "change_usd_m": 53.0,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-07-31",
+    "from_usd_m": 1019.0,
+    "to": "2026-07-31",
+    "to_usd_m": 1072.0
+   },
+   "C2_ocf_over_net_income": {
+    "2024-07-31": 1.65,
+    "2025-07-31": 1.6,
+    "2026-07-31": 1.94
+   }
+  },
+  "TTD": {
+   "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+   "C2_ocf_over_net_income": {
+    "2023-12-31": 3.34,
+    "2024-12-31": 1.88,
+    "2025-12-31": 2.24
+   }
+  },
+  "UBER": {
+   "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+   "C2_ocf_over_net_income": {
+    "2023-12-31": 1.9,
+    "2024-12-31": 0.72,
+    "2025-12-31": 1.0
+   }
+  }
+ },
+ "status": "POST HOC data checks (not in UW2_RULES.md)"
+}

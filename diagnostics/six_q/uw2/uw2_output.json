@@ -1,0 +1,232 @@
+{
+ "companies": {
+  "ADBE": {
+   "S1_breakeven_yearly_change": -0.0935,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": 0.0332,
+   "S2_fiscal_years": [
+    "2023-12-01",
+    "2024-11-29",
+    "2025-11-28"
+   ],
+   "S2_mean3_usd_m": 6391.3,
+   "S2_owner_cash_fy_usd_m": [
+    5224.0,
+    6040.0,
+    7910.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.333,
+   "market_value_usd_b": 92.9979,
+   "owner_cash_used_usd_m": 8521.0,
+   "price": {
+    "close": 235.14,
+    "session": "2026-11-10 15:28 New York"
+   },
+   "price_source": "live",
+   "uw1_bear_return_10y": 0.0747,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Net cash",
+    "net_cash_usd_m": 873.0
+   }
+  },
+  "FIX": {
+   "S1_breakeven_yearly_change": -0.0467,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.1146,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 754.2,
+   "S2_owner_cash_fy_usd_m": [
+    531.8,
+    721.3,
+    1009.6
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 3.187,
+   "market_value_usd_b": 38.9365,
+   "owner_cash_used_usd_m": 2404.082,
+   "price": {
+    "close": 1107.66,
+    "session": "2026-11-10 15:28 New York"
+   },
+   "price_source": "live",
+   "uw1_bear_return_10y": 0.0188,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Net cash",
+    "net_cash_usd_m": 2108.472
+   }
+  },
+  "GDDY": {
+   "S1_breakeven_yearly_change": -0.1066,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": 0.0328,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 976.1,
+   "S2_owner_cash_fy_usd_m": [
+    709.3,
+    961.2,
+    1257.7
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.49,
+   "market_value_usd_b": 14.252,
+   "owner_cash_used_usd_m": 1454.2,
+   "price": {
+    "close": 113.39,
+    "session": "2026-11-10 15:28 New York"
+   },
+   "price_source": "live",
+   "uw1_bear_return_10y": 0.0913,
+   "uw1_flags": {
+    "Q2": "Insufficient history",
+    "debt": "Manageable debt",
+    "net_cash_usd_m": -2651.5
+   }
+  },
+  "IBM": {
+   "S1_breakeven_yearly_change": -0.0325,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.0151,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 11008.7,
+   "S2_owner_cash_fy_usd_m": [
+    11553.0,
+    11086.0,
+    10387.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.152,
+   "market_value_usd_b": 232.3784,
+   "owner_cash_used_usd_m": 12687.0,
+   "price": {
+    "close": 243.71,
+    "session": "2026-11-10 15:28 New York"
+   },
+   "price_source": "live",
+   "uw1_bear_return_10y": 0.0027,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Heavy debt",
+    "net_cash_usd_m": -61593.0
+   }
+  },
+  "INTU": {
+   "S1_breakeven_yearly_change": -0.0628,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.0127,
+   "S2_fiscal_years": [
+    "2024-07-31",
+    "2025-07-31",
+    "2026-07-31"
+   ],
+   "S2_mean3_usd_m": 4505.0,
+   "S2_owner_cash_fy_usd_m": [
+    2753.0,
+    4155.0,
+    6607.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.467,
+   "market_value_usd_b": 93.2728,
+   "owner_cash_used_usd_m": 6607.0,
+   "price": {
+    "close": 336.73,
+    "session": "2026-11-10 15:28 New York"
+   },
+   "price_source": "live",
+   "uw1_bear_return_10y": 0.0374,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Manageable debt",
+    "net_cash_usd_m": -2964.0
+   }
+  },
+  "TTD": {
+   "S1_breakeven_yearly_change": -0.0444,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.0941,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 170.5,
+   "S2_owner_cash_fy_usd_m": [
+    59.9,
+    146.5,
+    305.1
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 2.559,
+   "market_value_usd_b": 7.2105,
+   "owner_cash_used_usd_m": 436.321,
+   "price": {
+    "close": 15.34,
+    "session": "2026-11-10 15:29 New York"
+   },
+   "price_source": "live",
+   "uw1_bear_return_10y": 0.0161,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Unknown",
+    "net_cash_usd_m": null
+   }
+  },
+  "UBER": {
+   "S1_breakeven_yearly_change": -0.0401,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.0556,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 4821.0,
+   "S2_owner_cash_fy_usd_m": [
+    1427.0,
+    5099.0,
+    7937.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.733,
+   "market_value_usd_b": 143.2971,
+   "owner_cash_used_usd_m": 8356.0,
+   "price": {
+    "close": 69.89,
+    "session": "2026-11-10 15:29 New York"
+   },
+   "price_source": "live",
+   "uw1_bear_return_10y": 0.0112,
+   "uw1_flags": {
+    "Q2": "Diluting",
+    "debt": "Manageable debt",
+    "net_cash_usd_m": -5596.0
+   }
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "rules": "UW2_RULES.md",
+ "selection": [
+  "ADBE",
+  "FIX",
+  "GDDY",
+  "IBM",
+  "INTU",
+  "TTD",
+  "UBER"
+ ]
+}
