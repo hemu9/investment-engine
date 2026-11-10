@@ -22,6 +22,7 @@ python3 -I diagnostics/net_pilot/extract.py
 python3 -I diagnostics/net_pilot/quotes.py
 python3 -I diagnostics/net_pilot/drivers_v003.py       # dossier v003 §14 growth split and cost shares
 python3 -I diagnostics/net_pilot/test_drivers_v003.py  # synthetic checks of the split
+python3 -I diagnostics/net_pilot/retro.py              # NET-4 retrospectives at T1 and T2 → retro_output.json
 python3 -I diagnostics/net_pilot/source_check.py       # exit 0 only if every check passes
 ```
 

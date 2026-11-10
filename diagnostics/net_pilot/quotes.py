@@ -38,6 +38,10 @@ R325 = "0001477333-25-000140/q325exhibit991.htm"
 R425 = "0001477333-26-000008/q425exhibit991.htm"
 R126 = "0001477333-26-000033/q126exhibit991.htm"
 R226 = "0001477333-26-000053/q226exhibit991.htm"
+# Pre-cutoff documents used by the NET-4 retrospectives (T1 and T2).
+Q325 = "0001477333-25-000141/cloud-20250930.htm"
+K24 = "0001477333-25-000043/cloud-20241231.htm"
+Q226 = "0001477333-26-000054/cloud-20260630.htm"
 
 SPECS = [
     ("Q01", K8A, "On May 7, 2026, the Company announced a plan", "between $35 million and $40 million."),
@@ -113,6 +117,41 @@ SPECS = [
     ("Q70", R425, "Revenue | $ | 614,507", "459,946"),
     ("Q71", R126, "Revenue | $ | 639,755", "479,087"),
     ("Q72", R226, "Revenue | $ | 696,061", "512,316"),
+    # Added for NET-4 (2026-11-10). Each is cut from a document accepted at or before T1
+    # (Q73–Q96) or T2 (Q97–Q105); source_check C8 verifies this for every retrospective citation.
+    ("Q73", Q325, "To calculate dollar-based net retention rate for a quarter, we compare", "excludes Annualized Revenue from new customers in the current period."),
+    ("Q74", Q325, "Our dollar-based net retention rate excludes professional services", "an important source of incremental growth."),
+    ("Q75", Q325, "To measure Annualized Revenue at the end of a quarter, we take the sum of revenue", "multiply that amount by four."),
+    ("Q76", Q325, "The number of paying customers with Annualized Revenue greater than $100,000 was 4,009 and 3,265", "as of September 30, 2025 and September 30, 2024, respectively."),
+    ("Q77", Q325, "Cost of revenue increased by $50.3 million, or 52%,", "due to an increase in server acquisitions and deployments."),
+    ("Q78", Q325, "Gross margin decreased to 74% from 78%", "primarily due to the increases in costs mentioned above."),
+    ("Q79", Q325, "In June 2025, the Company issued $2,000.0 million aggregate principal amount", "(the 2030 Notes)."),
+    ("Q80", Q325, "The 2030 Notes are convertible at an initial conversion rate", "approximately $247.67 per share"),
+    ("Q81", Q325, "The 2030 Capped Calls each have an initial cap price of approximately $469.73", "approximately 8.1 million shares of the Company's Class A common stock."),
+    ("Q82", Q325, "It is the Company’s current intent to settle the principal amount of 2030 Notes in cash.", "2030 Notes in cash."),
+    ("Q83", Q325, "The subscription and support term contracts for our contracted customers typically range", "subscription and support term contracts are typically monthly."),
+    ("Q84", R325, "Free cash flow was $75.0 million", "in the third quarter of 2024."),
+    ("Q85", R325, "Free cash flow | $ | 74,971", "119,161"),
+    ("Q86", R325, "Cash, cash equivalents, and available-for-sale securities were $4,043.5 million", "as of September 30, 2025."),
+    ("Q87", R325, "For the full year fiscal 2025, we expect:", "Total revenue of $2,142.0 to $2,143.0 million"),
+    ("Q88", R325, "Class A common stock; $0.001 par value;", "September 30, 2025 and December 31, 2024, respectively"),
+    ("Q89", R325, "Class B common stock; $0.001 par value;", "September 30, 2025 and December 31, 2024, respectively"),
+    ("Q90", R325, "Stock-based compensation expense | 327,829", "243,969"),
+    ("Q91", R325, "Weighted-average shares used in computing non-GAAP net income per share attributable to common stockholders, diluted", "356,789"),
+    ("Q92", K24, "We have chosen to utilize this idle capacity", "reduces our co-location and bandwidth costs."),
+    ("Q93", K24, "In addition, we believe we are increasingly competing with public cloud vendors", "not previously possible on the traditional public cloud."),
+    ("Q94", K24, "As of December 31, 2024, our directors, executive officers, and holders of more than 5%", "approximately 52.8% of the voting power of our capital stock."),
+    ("Q95", R424, "Free cash flow | $ | 47,754", "119,464"),
+    ("Q96", K24, "Our Class B common stock has 10 votes per share", "one vote per share."),
+    ("Q97", R226, "Free cash flow was $56.4 million", "in the second quarter of 2025."),
+    ("Q98", R226, "Free cash flow | $ | 56,384", "86,147"),
+    ("Q99", R226, "Cash, cash equivalents, and available-for-sale securities were $4,162.8 million", "as of June 30, 2026."),
+    ("Q100", R226, "For the full year fiscal 2026, we expect:", "Total revenue of $2,864.0 to $2,870.0 million"),
+    ("Q101", R226, "Class A common stock; $0.001 par value;", "June 30, 2026 and December 31, 2025, respectively"),
+    ("Q102", R226, "Class B common stock; $0.001 par value;", "June 30, 2026 and December 31, 2025, respectively"),
+    ("Q103", Q226, "Cost of revenue increased by $67.9 million, or 53%,", "due to an increase in server acquisitions and deployments."),
+    ("Q104", Q226, "Gross margin decreased to 72% from 75%", "primarily due to the increases in costs mentioned above."),
+    ("Q105", R425, "Free cash flow | $ | 99,444", "166,915"),
 ]
 
 

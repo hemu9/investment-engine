@@ -12,7 +12,9 @@ C5  cross-source reconciliations (XBRL company facts vs the earnings release),
     exact integer arithmetic in USD thousands or USD
 C6  internal identities in the XBRL annual table: GP = Revenue - CostOfRevenue;
     OpInc = GP - S&M - R&D - G&A (years without restructuring charges)
-C7  every quotation id (Qnn) cited in any dossier version exists in quotes.json
+C7  every quotation id (Qnn or Qnnn) cited in any dossier-folder document exists in quotes.json
+C8  NET-4: inside each RESEARCH_AS_OF block of the retrospective, every quotation id and
+    accession number resolves to a document accepted at or before that block's cutoff
 Exit status is non-zero if any check fails.
 """
 
@@ -67,11 +69,12 @@ def main() -> None:
         ok("C3", t["quote"] in cache.setdefault(lf, norm_render(lf)), f"{t['metric']} {t['accn']}")
 
     import drivers_v003
+    import retro
     import valuation_v1
     import valuation_v1_posthoc
     for out, fn in ((extract.OUT, extract.main), (price_event.EVENT_OUT, price_event.event),
                     (valuation_v1.OUT, valuation_v1.main), (valuation_v1_posthoc.OUT, valuation_v1_posthoc.main),
-                    (drivers_v003.OUT, drivers_v003.main)):
+                    (drivers_v003.OUT, drivers_v003.main), (retro.OUT, retro.main)):
         before = out.read_bytes()
         fn()
         ok("C4", out.read_bytes() == before, out.name)
@@ -98,9 +101,24 @@ def main() -> None:
             opx = g("SellingAndMarketingExpense") + g("ResearchAndDevelopmentExpense") + g("GeneralAndAdministrativeExpense")
             ok("C6", g("OperatingIncomeLoss") == g("GrossProfit") - opx, f"OpInc identity {y} ({g('OperatingIncomeLoss')} vs {g('GrossProfit') - opx})")
 
-    for dpath in sorted((sf.REPO / "docs" / "research_dossiers" / "cloudflare-net-pilot").glob("v*.md")):
-        for qid in sorted(set(re.findall(r"\bQ\d{2}\b", dpath.read_text()))):
+    dossier_dir = sf.REPO / "docs" / "research_dossiers" / "cloudflare-net-pilot"
+    for dpath in sorted(dossier_dir.glob("*.md")):
+        for qid in sorted(set(re.findall(r"\bQ\d{2,3}\b", dpath.read_text()))):
             ok("C7", qid in quotes, f"{dpath.name} cites {qid}")
+
+    accepted = {r["accessionNumber"]: r["acceptanceDateTime"] for r in sf.filings()}
+    cutoffs = {"T1": json.loads(price_event.EVENT_OUT.read_text())["cutoff"]["T_utc"],
+               "T2": json.loads((sf.HERE / "r1_post_hoc_m2.json").read_text())["T2_utc"]}
+    retro_text = (dossier_dir / "net4-retrospective.md").read_text()
+    for name, t_utc in cutoffs.items():
+        t = retro.utc(t_utc)
+        block = re.search(rf"<!-- RESEARCH_AS_OF {name} BEGIN -->(.*?)<!-- RESEARCH_AS_OF {name} END -->", retro_text, re.S)
+        ok("C8", block is not None, f"{name} block present")
+        body = block.group(1) if block else ""
+        for qid in sorted(set(re.findall(r"\bQ\d{2,3}\b", body))):
+            ok("C8", qid in quotes and retro.utc(accepted[quotes[qid]["accn"]]) <= t, f"{name} cites {qid}")
+        for accn in sorted(set(re.findall(r"\b\d{10}-\d{2}-\d{6}\b", body))):
+            ok("C8", accn in accepted and retro.utc(accepted[accn]) <= t, f"{name} cites {accn}")
 
     for c in sorted(COUNTS):
         print(f"{c}: {COUNTS[c]} checks, {sum(1 for f in FAIL if f.startswith(c))} failed")
