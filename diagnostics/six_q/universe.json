@@ -1,0 +1,222 @@
+{
+ "source": "Owner's brief 'Compounder Research Library and Underwriting Engine', Part VI, Phase 8 (pasted 2026-11-06); the brief states 144 distinct ticker entries before validation",
+ "groups": [
+  {
+   "group": "Core companies",
+   "tickers": [
+    "DDOG",
+    "SNOW",
+    "HUBS",
+    "ADSK",
+    "INTA",
+    "GWRE",
+    "MDB",
+    "NOW",
+    "MSFT",
+    "GOOGL",
+    "AMZN",
+    "UBER",
+    "CRM",
+    "MNDY",
+    "NFLX",
+    "META"
+   ]
+  },
+  {
+   "group": "Cloud infrastructure and cybersecurity",
+   "tickers": [
+    "NET",
+    "CRWD",
+    "PANW",
+    "ZS",
+    "FTNT",
+    "RBRK",
+    "IOT",
+    "FROG",
+    "OKTA",
+    "CHKP",
+    "AKAM",
+    "S"
+   ]
+  },
+  {
+   "group": "Enterprise software",
+   "tickers": [
+    "VEEV",
+    "ADBE",
+    "INTU",
+    "TYL",
+    "PCTY",
+    "PTC",
+    "PLTR",
+    "DT",
+    "CFLT",
+    "TEAM",
+    "WDAY",
+    "WIX",
+    "GDDY",
+    "ESTC",
+    "WKL.AS"
+   ]
+  },
+  {
+   "group": "Commerce and digital platforms",
+   "tickers": [
+    "SHOP",
+    "MELI",
+    "SE",
+    "BKNG",
+    "ABNB",
+    "SPOT",
+    "TTD",
+    "DUOL",
+    "RDDT",
+    "DASH",
+    "ETSY",
+    "PINS",
+    "APP",
+    "CSGP"
+   ]
+  },
+  {
+   "group": "Semiconductors and infrastructure",
+   "tickers": [
+    "NVDA",
+    "AVGO",
+    "TSM",
+    "ASML",
+    "ANET",
+    "CDNS",
+    "SNPS",
+    "KLAC",
+    "LRCX",
+    "AMAT",
+    "MPWR",
+    "MU",
+    "ARM",
+    "GFS"
+   ]
+  },
+  {
+   "group": "Financial infrastructure",
+   "tickers": [
+    "V",
+    "MA",
+    "SPGI",
+    "MCO",
+    "MSCI",
+    "ICE",
+    "CME",
+    "FICO",
+    "VRSK",
+    "FDS",
+    "RELX",
+    "ADP",
+    "PAYX",
+    "BR",
+    "CBOE",
+    "IBKR",
+    "NDAQ",
+    "CPAY",
+    "EFX",
+    "TRU",
+    "EXPN.L"
+   ]
+  },
+  {
+   "group": "Serial acquirers, industrials, services",
+   "tickers": [
+    "CSU.TO",
+    "TOI.V",
+    "ROP",
+    "HEI",
+    "TDG",
+    "CPRT",
+    "CTAS",
+    "ROL",
+    "WCN",
+    "WM",
+    "ECL",
+    "AZO",
+    "ORLY",
+    "COST",
+    "NVR",
+    "FERG",
+    "LIN",
+    "APH",
+    "VMC",
+    "WSO",
+    "FIX",
+    "HUBB"
+   ]
+  },
+  {
+   "group": "Healthcare",
+   "tickers": [
+    "ISRG",
+    "IDXX",
+    "RMD",
+    "WST",
+    "DHR",
+    "TMO",
+    "LLY",
+    "NVO",
+    "SYK",
+    "MDT",
+    "ZTS",
+    "ALC",
+    "IQV"
+   ]
+  },
+  {
+   "group": "Consumer, travel, and insurance",
+   "tickers": [
+    "MCD",
+    "DPZ",
+    "CMG",
+    "SBUX",
+    "AXP",
+    "DECK",
+    "ULTA",
+    "MAR",
+    "HLT",
+    "RACE",
+    "BN",
+    "KNSL",
+    "PGR",
+    "AJG",
+    "BRO",
+    "AON",
+    "CB"
+   ]
+  }
+ ],
+ "excluded_before_any_fetch": {
+  "corpus_v2_evaluation_draw": {
+   "tickers": [
+    "MSFT",
+    "V",
+    "AXP",
+    "CRM"
+   ],
+   "reason": "Phase 0 B-10: reserved for the Corpus V2 evaluation draw; researching them would expose them. Owner chose to leave them out, 2026-11-10."
+  },
+  "financial_firms": {
+   "tickers": [
+    "PGR",
+    "CB",
+    "KNSL",
+    "AJG",
+    "BRO",
+    "AON",
+    "ICE",
+    "CME",
+    "CBOE",
+    "NDAQ",
+    "IBKR"
+   ],
+   "reason": "Phase 0 B-2: insurers, insurance brokers, exchanges and brokers; owner chose to leave them out, 2026-11-10."
+  }
+ },
+ "excluded_after_identity_check": "Non-US accounting: any ticker with no SEC filer match, or whose latest annual report is not a 10-K with USD us-gaap revenue facts (rule A-1 in SQ1_RULES.md). Owner chose to leave them out, 2026-11-10."
+}
