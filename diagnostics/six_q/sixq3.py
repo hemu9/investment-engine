@@ -404,7 +404,20 @@ def ai_set() -> dict[str, str]:
     return {t: g for part in ("from_brief_universe", "added") for g, ts in u[part].items() for t in ts}
 
 
+def intraday_price(chart: dict) -> tuple[str, float] | None:
+    """SQ3-AM-5: the provider's latest price and its time (meta.regularMarketPrice / regularMarketTime)."""
+    m = chart["chart"]["result"][0].get("meta", {})
+    if m.get("regularMarketPrice") is None or m.get("regularMarketTime") is None:
+        return None
+    t = dt.datetime.fromtimestamp(m["regularMarketTime"], dt.timezone.utc).astimezone(s1.NY)
+    return (t.strftime("%Y-%m-%d %H:%M New York"), float(m["regularMarketPrice"]))
+
+
 def main() -> None:
+    mode = sys.argv[1] if len(sys.argv) > 1 else "close"
+    global OUT, RESULTS
+    if mode == "intraday":
+        OUT, RESULTS = HERE / "sixq3_intraday_output.json", HERE / "SIXQ3_INTRADAY_RESULTS.md"
     br = s1.base_rates()
     cmap = s1.cik_map(json.loads(s1.load_verified("data/six_q/raw/sec/company_tickers.json")))
     run_date = dt.date(2026, 11, 10)
@@ -418,12 +431,17 @@ def main() -> None:
             continue
         cik = cmap.get(t)
         sf, cff = f"data/six_q/raw/sec/submissions/CIK{cik:010d}.json", f"data/six_q/raw/sec/companyfacts/CIK{cik:010d}.json"
-        pf = f"data/six_q/raw/prices/sq3/{t}.json"
+        pf = f"data/six_q/raw/prices/{'sq3_intraday' if mode == 'intraday' else 'sq3'}/{t}.json"
         if not (s1.has_file(sf) and s1.has_file(cff)):
             rows[t] = {"ticker": t, "status": "NOT_EVALUABLE: SEC files not retrieved"}
             continue
         sub, cf = json.loads(s1.load_verified(sf)), json.loads(s1.load_verified(cff))
-        price = completed_close(json.loads(s1.load_verified(pf)), s1.fetched_at(pf)) if s1.has_file(pf) else None
+        if not s1.has_file(pf):
+            price = None
+        elif mode == "intraday":
+            price = intraday_price(json.loads(s1.load_verified(pf)))
+        else:
+            price = completed_close(json.loads(s1.load_verified(pf)), s1.fetched_at(pf))
         if price is None:
             rows[t] = {"ticker": t, "name": sub.get("name"), "status": "NOT_EVALUABLE: price"}
             continue
@@ -431,7 +449,7 @@ def main() -> None:
         rows[t]["group"] = groups[t]
     for t in rows:
         rows[t].setdefault("group", groups[t])
-    out = {"rules": "diagnostics/six_q/SQ3_RULES.md", "influence": "SHADOW_ONLY", "price_side_only": True,
+    out = {"rules": "diagnostics/six_q/SQ3_RULES.md", "influence": "SHADOW_ONLY", "price_side_only": True, "price_mode": mode,
            "cpi": cpi, "companies": rows}
     OUT.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
     write_results(out)

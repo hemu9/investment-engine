@@ -17,3 +17,9 @@ They wrongly blocked the zero-debt inference for ANET, PLTR and TTD. The debt-li
 
 **SQ3-AM-4 (SBC concept).** Some issuers tag stock pay only in the equity statement, as `AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue` (EME: $20.6M for FY0). That concept is added as the last SBC fallback.
 - ETN and BE tag no SBC expense concept that is usable in this way, and stay `NOT_EVALUABLE`.
+
+**SQ3-AM-5 (owner instruction; price timing).** At about 15:30 New York on 2026-11-10 the owner wrote: "give me the link right now. not just at closing". The frozen price rule waits for the close (16:30 New York).
+- **Now:** a first version uses each company's latest provider price (`meta.regularMarketPrice`), labelled with its time. It is stored separately (`prices/sq3_intraday/`, `sixq3_intraday_output.json`).
+- **After the close:** the frozen rule is still run once the closes are fetched, and the same page is updated with them.
+- The Yahoo cap rises from 250 to 350 to allow both fetches.
+- **Data seen when made:** no SQ-3 result had been computed.

@@ -15,7 +15,7 @@ import sixq as s1  # noqa: E402
 import sixq3  # noqa: E402
 import sixq_fetch as f  # noqa: E402
 
-f.CAPS.update({"sec": 400, "yahoo": 250})
+f.CAPS.update({"sec": 400, "yahoo": 350})  # yahoo 350: SQ3-AM-5 (owner: live prices now, closes later)
 
 
 def sec() -> None:
@@ -43,5 +43,16 @@ def prices() -> None:
                    f"prices/sq3/{t}.json", f"price {t} (SQ-3 close 2026-11-10)", f.YAHOO_UA, exc)
 
 
+def intraday() -> None:
+    """SQ3-AM-5: the owner asked for the page now, before the close. The latest provider price, labelled with its time."""
+    exc = f._excluded_ciks()
+    now = dt.datetime.now(dt.timezone.utc)
+    p1, p2 = int((now - dt.timedelta(days=10)).timestamp()), int(now.timestamp())
+    for t in sorted(sixq3.ai_set()):
+        if not s1.has_file(f"data/six_q/raw/prices/sq3_intraday/{t}.json"):
+            f._get("yahoo", f"https://query1.finance.yahoo.com/v8/finance/chart/{t}?period1={p1}&period2={p2}&interval=1d",
+                   f"prices/sq3_intraday/{t}.json", f"price {t} intraday (SQ3-AM-5)", f.YAHOO_UA, exc)
+
+
 if __name__ == "__main__":
-    {"sec": sec, "prices": prices}[sys.argv[1]]()
+    {"sec": sec, "prices": prices, "intraday": intraday}[sys.argv[1]]()
