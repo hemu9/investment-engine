@@ -13,6 +13,7 @@ Offline, `SHADOW_ONLY` research tooling. Nothing here is production code, writes
 | `test_sixq.py` | Synthetic checks |
 | `SQ1_AMENDMENTS.md` | Post-freeze changes AM-1 to AM-6, each with what had been seen when it was made |
 | `SIXQ_RESULTS.md`, `SIXQ_READING.md` | The results table, and the model-written reading of it (INFERENCE) |
+| `SQ2_RULES.md`, `sixq2.py`, `test_sixq2.py`, `sixq2_output.json`, `SIXQ2_RESULTS.md`, `SIXQ2_READING.md` | SQ-2: the weak-spot fixes (frozen `961ff44`), its results, and the reading, including defects found after the run |
 | `manifest_sixq.json` | Every request: 249 SEC, 110 Yahoo, 2 BLS, 1 failed FRED |
 
 ```
