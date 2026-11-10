@@ -1,0 +1,213 @@
+{
+ "G1_share_change_after_adjustment": [
+  "2023: -1.1%",
+  "2024: -0.5%",
+  "2025: -0.5%",
+  "2026: -1.2%"
+ ],
+ "G1_tagged_split_ratios": [
+  [
+   "2021-06-03",
+   4
+  ],
+  [
+   "2021-07-19",
+   4
+  ],
+  [
+   "2024-05-31",
+   10
+  ],
+  [
+   "2024-06-30",
+   10
+  ]
+ ],
+ "G2_concepts": {
+  "capex": {
+   "fy0": "PaymentsToAcquireProductiveAssets",
+   "same": true,
+   "ytd": "PaymentsToAcquireProductiveAssets",
+   "ytd_days": 181
+  },
+  "dda": {
+   "fy0": "DepreciationDepletionAndAmortization",
+   "same": true,
+   "ytd": "DepreciationDepletionAndAmortization",
+   "ytd_days": 181
+  },
+  "gross_profit": {
+   "fy0": "GrossProfit",
+   "same": true,
+   "ytd": "GrossProfit",
+   "ytd_days": 181
+  },
+  "ocf": {
+   "fy0": "NetCashProvidedByUsedInOperatingActivities",
+   "same": true,
+   "ytd": "NetCashProvidedByUsedInOperatingActivities",
+   "ytd_days": 181
+  },
+  "operating_income": {
+   "fy0": "OperatingIncomeLoss",
+   "same": true,
+   "ytd": "OperatingIncomeLoss",
+   "ytd_days": 181
+  },
+  "revenue": {
+   "fy0": "Revenues",
+   "same": true,
+   "ytd": "Revenues",
+   "ytd_days": 181
+  },
+  "sbc": {
+   "fy0": "ShareBasedCompensation",
+   "same": true,
+   "ytd": "ShareBasedCompensation",
+   "ytd_days": 181
+  }
+ },
+ "G3_balances_usd_m": {
+  "AvailableForSaleSecuritiesDebtSecurities": 46900.0,
+  "CashAndCashEquivalentsAtCarryingValue": 22443.0,
+  "DebtCurrent": 1000.0,
+  "LongTermDebt": 33366.0,
+  "LongTermDebtCurrent": 1000.0,
+  "LongTermDebtNoncurrent": 32366.0
+ },
+ "G3_securities_concept_used": "AvailableForSaleSecuritiesDebtSecurities",
+ "G5_cyclical_revenue_falls_10pct": "none in the window",
+ "Q1_Q6": {
+  "close_2026_11_09|strict": {
+   "g_star_nominal": 0.1147,
+   "g_star_status": "solved",
+   "market_value_usd_b": 4339.0,
+   "owner_cash_yield": 0.0276,
+   "return_if_upper_quartile_growth": 0.0534,
+   "share_is_upper_bound": false,
+   "share_of_size_class_growing_that_fast": 0.082
+  },
+  "close_2026_11_09|upkeep": {
+   "g_star_nominal": 0.1111,
+   "g_star_status": "solved",
+   "market_value_usd_b": 4339.0,
+   "owner_cash_yield": 0.0284,
+   "return_if_upper_quartile_growth": 0.0571,
+   "share_is_upper_bound": false,
+   "share_of_size_class_growing_that_fast": 0.094
+  },
+  "today_intraday|strict": {
+   "g_star_nominal": 0.1074,
+   "g_star_status": "solved",
+   "market_value_usd_b": 4079.4,
+   "owner_cash_yield": 0.0294,
+   "return_if_upper_quartile_growth": 0.061,
+   "share_is_upper_bound": false,
+   "share_of_size_class_growing_that_fast": 0.1066
+  },
+  "today_intraday|upkeep": {
+   "g_star_nominal": 0.1038,
+   "g_star_status": "solved",
+   "market_value_usd_b": 4079.4,
+   "owner_cash_yield": 0.0303,
+   "return_if_upper_quartile_growth": 0.0647,
+   "share_is_upper_bound": false,
+   "share_of_size_class_growing_that_fast": 0.1186
+  }
+ },
+ "annual_history_split_adjusted": {
+  "2022-01-30": {
+   "diluted_shares_m_split_adjusted": 25350.0,
+   "gross_margin": 0.6493,
+   "operating_margin": 0.3731,
+   "owner_cash_per_share_strict": 0.242,
+   "owner_cash_strict_usd_b": 6.13,
+   "revenue_usd_b": 26.91,
+   "split_factor_applied": 10
+  },
+  "2023-01-29": {
+   "diluted_shares_m_split_adjusted": 25070.0,
+   "gross_margin": 0.5693,
+   "operating_margin": 0.1566,
+   "owner_cash_per_share_strict": 0.044,
+   "owner_cash_strict_usd_b": 1.1,
+   "revenue_usd_b": 26.97,
+   "split_factor_applied": 10
+  },
+  "2024-01-28": {
+   "diluted_shares_m_split_adjusted": 24940.0,
+   "gross_margin": 0.7272,
+   "operating_margin": 0.5412,
+   "owner_cash_per_share_strict": 0.941,
+   "owner_cash_strict_usd_b": 23.47,
+   "revenue_usd_b": 60.92,
+   "split_factor_applied": 10
+  },
+  "2025-01-26": {
+   "diluted_shares_m_split_adjusted": 24804.0,
+   "gross_margin": 0.7499,
+   "operating_margin": 0.6242,
+   "owner_cash_per_share_strict": 2.262,
+   "owner_cash_strict_usd_b": 56.12,
+   "revenue_usd_b": 130.5,
+   "split_factor_applied": 1
+  },
+  "2026-01-25": {
+   "diluted_shares_m_split_adjusted": 24514.0,
+   "gross_margin": 0.7107,
+   "operating_margin": 0.6038,
+   "owner_cash_per_share_strict": 3.683,
+   "owner_cash_strict_usd_b": 90.29,
+   "revenue_usd_b": 215.94,
+   "split_factor_applied": 1
+  }
+ },
+ "cash_and_securities_usd_m": 69343.0,
+ "context_hyperscaler_ttm_capex_usd_b": {
+  "AMZN": 215.2,
+  "GOOGL": 159.8,
+  "META": 104.4
+ },
+ "debt_usd_m": 33366.0,
+ "diluted_shares_m": 24285.0,
+ "latest_10k": {
+  "accessionNumber": "0001045810-26-000021",
+  "filingDate": "2026-02-25",
+  "form": "10-K",
+  "reportDate": "2026-01-25"
+ },
+ "latest_10q": {
+  "accessionNumber": "0001045810-26-000075",
+  "filingDate": "2026-08-26",
+  "form": "10-Q",
+  "reportDate": "2026-07-26"
+ },
+ "net_cash_usd_m": 35977.0,
+ "owner_cash_ttm_usd_m": {
+  "strict": 119765.0,
+  "upkeep": 123432.0
+ },
+ "prices": {
+  "close_2026_11_09": {
+   "at": "2026-11-09",
+   "price": 178.67
+  },
+  "today_intraday": {
+   "at": "2026-11-10T20:11:40+00:00",
+   "price": 167.98
+  }
+ },
+ "size_class": "Sales: >$50,000 Mn",
+ "size_class_real_10y_growth_median_pct": 1.17,
+ "size_class_real_10y_growth_upper_quartile_pct": 4.48,
+ "status": "SHADOW_ONLY; manual computation under NVDA_PLAN.md",
+ "ttm_usd_m": {
+  "capex": 7354.0,
+  "dda": 3687.0,
+  "gross_profit": 226241.0,
+  "ocf": 134360.0,
+  "operating_income": 197579.0,
+  "revenue": 302970.0,
+  "sbc": 7241.0
+ }
+}
