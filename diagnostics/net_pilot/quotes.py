@@ -26,6 +26,18 @@ Q326 = "0001477333-26-000061/cloud-20260930.htm"
 K22 = "0001477333-23-000017/cloud-20221231.htm"
 R326 = "0001477333-26-000060/q326exhibit991.htm"
 K8A = "0001477333-26-000035/cloud-20260507.htm"
+# Earnings-release exhibits used by v003 §14 (Q3 2026's is R326 above).
+R423 = "0001477333-24-000004/q423exhibit991.htm"
+R124 = "0001477333-24-000048/q124exhibit991.htm"
+R224 = "0001477333-24-000069/q224exhibit991.htm"
+R324 = "0001477333-24-000083/q324exhibit991.htm"
+R424 = "0001477333-25-000017/q424exhibit991.htm"
+R125 = "0001477333-25-000081/q125exhibit991.htm"
+R225 = "0001477333-25-000136/q225exhibit991.htm"
+R325 = "0001477333-25-000140/q325exhibit991.htm"
+R425 = "0001477333-26-000008/q425exhibit991.htm"
+R126 = "0001477333-26-000033/q126exhibit991.htm"
+R226 = "0001477333-26-000053/q226exhibit991.htm"
 
 SPECS = [
     ("Q01", K8A, "On May 7, 2026, the Company announced a plan", "between $35 million and $40 million."),
@@ -82,6 +94,25 @@ SPECS = [
     ("Q53", R326, "Stock-based compensation expense | 441,742", "327,829"),
     ("Q54", Q326, "unrecognized stock-based compensation expense related to the Performance Options that is expected", "weighted-average period of 2.4 years."),
     ("Q35", Q326, "The increase in revenue was primarily due to the addition of new paying customers", "as well as the expansion within our existing p"),
+    # Added for dossier v003 §14 (2026-11-09). Q01–Q54 are unchanged.
+    ("Q55", K25, "To calculate dollar-based net retention rate for a quarter, we compare", "excludes Annualized Revenue from new customers in the current period."),
+    ("Q56", K25, "Our dollar-based net retention rate excludes professional services", "an important source of incremental growth."),
+    ("Q57", K25, "To measure Annualized Revenue at the end of a quarter, we take the sum of revenue", "multiply that amount by four."),
+    ("Q58", K25, "While we continue to grow customers across all sizes, over time, our large customers", "an increasing share of our revenue."),
+    ("Q59", K25A, "No Annual Cash Bonus Program", "an annual cash bonus program for our named executive officers."),
+    ("Q60", K25A, "Each PSU award is comprised of six separate tranches", "within seven years of the February 5, 2025 grant date"),
+    ("Q61", K25A, "The Stock Price Goals and the percentage of total shares subject to the PSU awards", "43,778 | | 579.00"),
+    ("Q62", R423, "Revenue | $ | 362,473", "274,700"),
+    ("Q63", R124, "Revenue | $ | 378,602", "290,175"),
+    ("Q64", R224, "Revenue | $ | 400,996", "308,494"),
+    ("Q65", R324, "Revenue | $ | 430,082", "335,603"),
+    ("Q66", R424, "Revenue | $ | 459,946", "362,473"),
+    ("Q67", R125, "Revenue | $ | 479,087", "378,602"),
+    ("Q68", R225, "Revenue | $ | 512,316", "400,996"),
+    ("Q69", R325, "Revenue | $ | 562,027", "430,082"),
+    ("Q70", R425, "Revenue | $ | 614,507", "459,946"),
+    ("Q71", R126, "Revenue | $ | 639,755", "479,087"),
+    ("Q72", R226, "Revenue | $ | 696,061", "512,316"),
 ]
 
 

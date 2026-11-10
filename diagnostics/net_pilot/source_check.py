@@ -6,7 +6,8 @@ C1  every manifest entry (prices and SEC) matches its local raw file (size, sha2
 C2  every quotation in quotes.json occurs verbatim in the deterministic,
     whitespace-normalized rendering of its hash-verified raw document
 C3  every text-metric match in extract_output.json does too
-C4  extract.py, price_event.py, valuation_v1.py and valuation_v1_posthoc.py reproduce their outputs byte for byte
+C4  extract.py, price_event.py, valuation_v1.py, valuation_v1_posthoc.py and drivers_v003.py reproduce
+    their outputs byte for byte (drivers_v003.py also stops on a failed R-1/R-2 reconciliation)
 C5  cross-source reconciliations (XBRL company facts vs the earnings release),
     exact integer arithmetic in USD thousands or USD
 C6  internal identities in the XBRL annual table: GP = Revenue - CostOfRevenue;
@@ -65,10 +66,12 @@ def main() -> None:
         lf = f"data/net_pilot/raw/sec/filings/{t['accn']}/{t['document']}"
         ok("C3", t["quote"] in cache.setdefault(lf, norm_render(lf)), f"{t['metric']} {t['accn']}")
 
+    import drivers_v003
     import valuation_v1
     import valuation_v1_posthoc
     for out, fn in ((extract.OUT, extract.main), (price_event.EVENT_OUT, price_event.event),
-                    (valuation_v1.OUT, valuation_v1.main), (valuation_v1_posthoc.OUT, valuation_v1_posthoc.main)):
+                    (valuation_v1.OUT, valuation_v1.main), (valuation_v1_posthoc.OUT, valuation_v1_posthoc.main),
+                    (drivers_v003.OUT, drivers_v003.main)):
         before = out.read_bytes()
         fn()
         ok("C4", out.read_bytes() == before, out.name)

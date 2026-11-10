@@ -1,0 +1,212 @@
+{
+ "status": "SHADOW_ONLY; DERIVED from verified sources; written after V1 results were seen",
+ "identity": "D-SPLIT: revenue_t/revenue_{t-4} - 1 = (DBNR - 1) + new_t (approximate; see module docstring)",
+ "growth_split": [
+  {
+   "quarter": "Q4 2023",
+   "revenue_usd_k": 362473,
+   "revenue_prior_year_usd_k": 274700,
+   "source": "Q62",
+   "dbnr_pct": 115,
+   "growth": "0.3195",
+   "existing_customers_points": "0.1500",
+   "new_customers_points": "0.1695"
+  },
+  {
+   "quarter": "Q1 2024",
+   "revenue_usd_k": 378602,
+   "revenue_prior_year_usd_k": 290175,
+   "source": "Q63",
+   "dbnr_pct": 115,
+   "growth": "0.3047",
+   "existing_customers_points": "0.1500",
+   "new_customers_points": "0.1547"
+  },
+  {
+   "quarter": "Q2 2024",
+   "revenue_usd_k": 400996,
+   "revenue_prior_year_usd_k": 308494,
+   "source": "Q64",
+   "dbnr_pct": 112,
+   "growth": "0.2999",
+   "existing_customers_points": "0.1200",
+   "new_customers_points": "0.1799"
+  },
+  {
+   "quarter": "Q3 2024",
+   "revenue_usd_k": 430082,
+   "revenue_prior_year_usd_k": 335603,
+   "source": "Q65",
+   "dbnr_pct": 110,
+   "growth": "0.2815",
+   "existing_customers_points": "0.1000",
+   "new_customers_points": "0.1815"
+  },
+  {
+   "quarter": "Q4 2024",
+   "revenue_usd_k": 459946,
+   "revenue_prior_year_usd_k": 362473,
+   "source": "Q66",
+   "dbnr_pct": 111,
+   "growth": "0.2689",
+   "existing_customers_points": "0.1100",
+   "new_customers_points": "0.1589"
+  },
+  {
+   "quarter": "Q1 2025",
+   "revenue_usd_k": 479087,
+   "revenue_prior_year_usd_k": 378602,
+   "source": "Q67",
+   "dbnr_pct": 111,
+   "growth": "0.2654",
+   "existing_customers_points": "0.1100",
+   "new_customers_points": "0.1554"
+  },
+  {
+   "quarter": "Q2 2025",
+   "revenue_usd_k": 512316,
+   "revenue_prior_year_usd_k": 400996,
+   "source": "Q68",
+   "dbnr_pct": 114,
+   "growth": "0.2776",
+   "existing_customers_points": "0.1400",
+   "new_customers_points": "0.1376"
+  },
+  {
+   "quarter": "Q3 2025",
+   "revenue_usd_k": 562027,
+   "revenue_prior_year_usd_k": 430082,
+   "source": "Q69",
+   "dbnr_pct": 119,
+   "growth": "0.3068",
+   "existing_customers_points": "0.1900",
+   "new_customers_points": "0.1168"
+  },
+  {
+   "quarter": "Q4 2025",
+   "revenue_usd_k": 614507,
+   "revenue_prior_year_usd_k": 459946,
+   "source": "Q70",
+   "dbnr_pct": 120,
+   "growth": "0.3360",
+   "existing_customers_points": "0.2000",
+   "new_customers_points": "0.1360"
+  },
+  {
+   "quarter": "Q1 2026",
+   "revenue_usd_k": 639755,
+   "revenue_prior_year_usd_k": 479087,
+   "source": "Q71",
+   "dbnr_pct": 118,
+   "growth": "0.3354",
+   "existing_customers_points": "0.1800",
+   "new_customers_points": "0.1554"
+  },
+  {
+   "quarter": "Q2 2026",
+   "revenue_usd_k": 696061,
+   "revenue_prior_year_usd_k": 512316,
+   "source": "Q72",
+   "dbnr_pct": 120,
+   "growth": "0.3587",
+   "existing_customers_points": "0.2000",
+   "new_customers_points": "0.1587"
+  },
+  {
+   "quarter": "Q3 2026",
+   "revenue_usd_k": 782513,
+   "revenue_prior_year_usd_k": 562027,
+   "source": "Q40",
+   "dbnr_pct": 122,
+   "growth": "0.3923",
+   "existing_customers_points": "0.2200",
+   "new_customers_points": "0.1723"
+  }
+ ],
+ "growth_split_range_12q": {
+  "growth": [
+   "0.2654",
+   "0.3923"
+  ],
+  "existing_customers_points": [
+   "0.1000",
+   "0.2200"
+  ],
+  "new_customers_points": [
+   "0.1168",
+   "0.1815"
+  ]
+ },
+ "cost_share_of_revenue_gaap": {
+  "S&M": {
+   "2019": "0.5550",
+   "2020": "0.5054",
+   "2021": "0.4998",
+   "2022": "0.4776",
+   "2023": "0.4620",
+   "2024": "0.4467",
+   "2025": "0.4247",
+   "9M2025": "0.4311",
+   "9M2026": "0.4181"
+  },
+  "R&D": {
+   "2019": "0.3159",
+   "2020": "0.2950",
+   "2021": "0.2885",
+   "2022": "0.3059",
+   "2023": "0.2762",
+   "2024": "0.2524",
+   "2025": "0.2364",
+   "9M2025": "0.2386",
+   "9M2026": "0.2260"
+  },
+  "G&A": {
+   "2019": "0.2842",
+   "2020": "0.2129",
+   "2021": "0.1821",
+   "2022": "0.1843",
+   "2023": "0.1681",
+   "2024": "0.1668",
+   "2025": "0.1796",
+   "9M2025": "0.1806",
+   "9M2026": "0.1520"
+  },
+  "Cost of revenue": {
+   "2019": "0.2210",
+   "2020": "0.2344",
+   "2021": "0.2241",
+   "2022": "0.2385",
+   "2023": "0.2368",
+   "2024": "0.2268",
+   "2025": "0.2549",
+   "9M2025": "0.2514",
+   "9M2026": "0.2861"
+  }
+ },
+ "large_customers_10k_fy2025": {
+  "2023": 2756,
+  "2024": 3497,
+  "2025": 4298
+ },
+ "large_customers_yoy": {
+  "2024": "0.2689",
+  "2025": "0.2291"
+ },
+ "v1_growth_solve_in_split_terms": {
+  "status": "POST_HOC_ILLUSTRATION: not a forecast, not a method; mixes annual V1 growth with a quarterly identity",
+  "v1_constant_growth_for_0pct_5y_irr": "0.4851",
+  "new_points_needed_if_existing_at_12q_max": "0.2651",
+  "dbnr_needed_if_new_at_12q_max": "1.3036"
+ },
+ "reconciliations": [
+  "R-1 Q4 2024 prior-year column = Q4 2023 release",
+  "R-1 Q1 2025 prior-year column = Q1 2024 release",
+  "R-1 Q2 2025 prior-year column = Q2 2024 release",
+  "R-1 Q3 2025 prior-year column = Q3 2024 release",
+  "R-1 Q4 2025 prior-year column = Q4 2024 release",
+  "R-1 Q1 2026 prior-year column = Q1 2025 release",
+  "R-1 Q2 2026 prior-year column = Q2 2025 release",
+  "R-1 Q3 2026 prior-year column = Q3 2025 release",
+  "R-2 Q4 2025 release revenue = FY2025 XBRL - 9M2025 XBRL"
+ ]
+}
