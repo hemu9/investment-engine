@@ -1,0 +1,162 @@
+<title>AI Shortlist Underwriting</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column, like a utility's project brief; verdict cards in a 2-up grid that stacks on phones */
+:root {
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --ink: #18201d;
+  --muted: #56615c;
+  --line: #d9dfdb;
+  --accent: #1f6f5c;          /* grid-line green */
+  --accent-soft: #e3efea;
+  --bar-strict: #3c4a44;
+  --bar-upkeep: #8fb7a8;
+  --neg: #a6402b;  --neg-soft: #f6e4df;
+  --warn: #8a5a00; --warn-soft: #f5ead2;
+  --na: #4f5a8a;   --na-soft: #e6e8f3;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-data: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111614; --surface: #171e1b; --ink: #e6ece9; --muted: #9eaba5; --line: #2b3531;
+    --accent: #6cc3a8; --accent-soft: #1d2d27; --bar-strict: #c9d4cf; --bar-upkeep: #5f9c88;
+    --neg: #f08a73; --neg-soft: #3a211b; --warn: #e7b65a; --warn-soft: #33290f; --na: #a9b2e6; --na-soft: #22253a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111614; --surface: #171e1b; --ink: #e6ece9; --muted: #9eaba5; --line: #2b3531;
+  --accent: #6cc3a8; --accent-soft: #1d2d27; --bar-strict: #c9d4cf; --bar-upkeep: #5f9c88;
+  --neg: #f08a73; --neg-soft: #3a211b; --warn: #e7b65a; --warn-soft: #33290f; --na: #a9b2e6; --na-soft: #22253a;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 36px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.2; margin: 0; }
+h1 { font-size: 2rem; font-weight: 600; }
+h2 { font-size: 1.3rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font-family: var(--font-data); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.meta { display: flex; flex-wrap: wrap; gap: 8px 20px; font-family: var(--font-data); font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+header { display: flex; flex-direction: column; gap: 12px; }
+section { display: flex; flex-direction: column; gap: 14px; }
+.answer { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+.answer p { font-size: 1.05rem; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 620px) { .cards { grid-template-columns: 1fr; } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card .q { display: flex; gap: 10px; align-items: baseline; }
+.card .n { font-family: var(--font-data); font-size: 0.8rem; color: var(--muted); }
+.pill { align-self: flex-start; font-family: var(--font-data); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px; }
+.pill.neg { color: var(--neg); background: var(--neg-soft); }
+.pill.warn { color: var(--warn); background: var(--warn-soft); }
+.pill.na { color: var(--na); background: var(--na-soft); }
+.pill.ok { color: var(--accent); background: var(--accent-soft); }
+.card p { font-size: 0.95rem; color: var(--ink); }
+.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+figcaption { font-size: 0.85rem; color: var(--muted); }
+.chart-box { overflow-x: auto; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.85rem; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.table-box { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+tr:last-child td { border-bottom: none; }
+td.r { text-align: right; font-family: var(--font-data); white-space: nowrap; }
+ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; max-width: 65ch; }
+.note { font-size: 0.85rem; color: var(--muted); }
+a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+footer { border-top: 1px solid var(--line); padding-top: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+code { font-family: var(--font-data); font-size: 0.85em; word-break: break-word; }
+
+.tk { font-family: var(--font-data); font-size: 0.75rem; color: var(--muted); }
+.muted { color: var(--muted); font-size: 0.88rem; }
+table { min-width: 900px; }
+td .pill { white-space: nowrap; }
+tr.pass td { background: var(--accent-soft); }
+.key { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 20px; }
+@media (max-width: 700px) { .key { grid-template-columns: 1fr; } }
+.key div { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: 0.92rem; }
+.prose { display: flex; flex-direction: column; gap: 10px; }
+
+.co { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; }
+.co-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; }
+.co h3 { font-size: 1.2rem; }
+.co h4 { font-family: var(--font-body); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0; }
+.co p { max-width: none; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid2 > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+@media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+.lop { align-self: flex-start; color: var(--accent); background: var(--accent-soft); font-weight: 600; font-size: 0.85rem; padding: 3px 10px; border-radius: 999px; }
+.scen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .scen { grid-template-columns: 1fr; } }
+.sc { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.sc span { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.sc strong { font-family: var(--font-data); font-size: 1.4rem; }
+.sc small { color: var(--muted); font-size: 0.8rem; }
+.sc.ok strong { color: var(--accent); } .sc.warn strong { color: var(--warn); } .sc.neg strong { color: var(--neg); }
+td.okt { color: var(--accent); } td.warnt { color: var(--warn); } td.negt { color: var(--neg); }
+table.hist { min-width: 560px; }
+.q { background: var(--accent-soft); border-radius: 6px; padding: 10px 12px; }
+.cards-list { display: flex; flex-direction: column; gap: 16px; }
+</style>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Deeper underwriting · research only, not advice</div>
+    <h1>The 20 AI stocks whose price asks for ordinary growth</h1>
+    <div class="meta"><span>{{PRICE_LINE}}</span><span>From the <a href="https://claude.ai/artifact/XVFYv25pCMND28HnxSR3iL">AI stocks price check</a></span></div>
+  </header>
+
+  <section class="answer" aria-label="The answer">
+    <h2>The answer in brief</h2>
+    {{ANSWER}}
+  </section>
+
+  <section>
+    <h2>All 20 at a glance</h2>
+    <div class="table-box"><table>
+      <tr><th>Company</th><th>Type</th><th class="r">Price</th><th class="r">Bear</th><th class="r">Base</th><th class="r">Bull</th><th>Lopsided on price</th><th>Watch</th></tr>
+      {{ROWS}}
+    </table></div>
+    <p class="note">Bear, base and bull are yearly returns over ten years from today's price, with the same assumptions for every company. Bear: spare cash shrinks 3% a year and the business is valued at 14× cash at the end. Base: cash grows at the typical rate for companies its size; 20× at the end. Bull: cash grows at the rate of the top quarter for its size; 25×. "Lopsided in your favour on price" means the bear case still makes money and the bull case makes at least 15% a year. Green rows are lopsided.</p>
+  </section>
+
+  <section class="prose">
+    <h2>What stands out</h2>
+    {{PATTERNS}}
+  </section>
+
+  <section class="cards-list">
+    <h2>Company by company</h2>
+    {{CARDS}}
+  </section>
+
+  <section class="prose">
+    <h2>What this still doesn't tell you</h2>
+    <ul>
+      <li><strong>The independent backing test.</strong> The engine's definition of "asymmetric" needs proof that customers, partners and serious investors are committing real money, checked company by company and not double-counted. The filings show only signed future revenue and buybacks. The rest is not researched.</li>
+      <li><strong>Whether the advantage lasts.</strong> Numbers show past margins, not why competitors can't take them. That is question 3, and it's yours.</li>
+      <li><strong>Uniform scenarios.</strong> They treat every company alike on purpose, so a company with unusual prospects is under- or over-stated.</li>
+      <li><strong>The text quotes</strong> are taken automatically from each annual report and may not be the most representative sentence.</li>
+    </ul>
+    <p class="note">Research only. Not a recommendation to buy, hold or sell.</p>
+  </section>
+
+  <footer>
+    <div><strong>Sources:</strong> each company's latest 10-K, and SEC XBRL data for its 10-K and 10-Q filings · prices from Yahoo Finance (not an official exchange price) · growth history from <em>The Base Rate Book</em> (Credit Suisse, 2016).</div>
+    <div><strong>Full record:</strong> <code>diagnostics/six_q/uw1/</code> on branch <code>research/six-question-pass</code> (draft pull request #62): rules frozen before the 20 annual reports were downloaded, amendments, and every figure with its source.</div>
+  </footer>
+</div>

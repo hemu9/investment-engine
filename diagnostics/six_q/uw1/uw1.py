@@ -53,9 +53,10 @@ def sentence_at(text, pos):
 def sections(text):
     def heads(pat):
         return [m.start() for m in re.finditer(pat, text, re.I)]
-    i1 = [p for p in heads(r"Item\s*1\.\s*Business") if not re.search(r"Item\s*1A", text[p:p + 400], re.I)]
-    i1a = [p for p in heads(r"Item\s*1A\.\s*Risk\s*Factors") if not re.search(r"Item\s*1B", text[p:p + 400], re.I)]
-    i1b = heads(r"Item\s*1B\.")
+    # UW1-AM-1: headings also written "ITEM 1 - BUSINESS", "Item 1: Business", "Item 1 | Business"
+    i1 = [p for p in heads(r"Item\s*1\s*[.:\-–—|]?\s*\|?\s*Business") if not re.search(r"Item\s*1A", text[p:p + 400], re.I)]
+    i1a = [p for p in heads(r"Item\s*1A\s*[.:\-–—|]?\s*\|?\s*Risk\s*Factors") if not re.search(r"Item\s*1B", text[p:p + 400], re.I)]
+    i1b = heads(r"Item\s*1B\s*[.:\-–—|]?")
     b0 = i1[0] if i1 else None
     r0 = next((p for p in i1a if b0 is None or p > b0), None)
     r1 = next((p for p in i1b if r0 is not None and p > r0), None)
@@ -66,15 +67,24 @@ def describe(text, b0, r0):
     if b0 is None:
         return None
     seg = text[b0:(r0 or b0 + 20000)]
-    seg = re.sub(r"^Item\s*1\.\s*Business\.?\s*", "", seg, flags=re.I)
-    for para in re.split(r"(?<=[.])\s+(?=[A-Z])", seg):
-        pass
-    m = re.search(r"([A-Z][^|]{250,}?\.)\s", seg)
-    if not m:
-        return None
-    s = seg[m.start():m.start() + 700]
-    cut = s.rfind(". ")
-    return s[:cut + 1] if cut > 200 else s
+    seg = re.sub(r"^Item\s*1\s*[.:\-–—|]?\s*\|?\s*Business\.?\s*", "", seg, flags=re.I)
+    seg = re.sub(r"^(OVERVIEW|Overview|GENERAL|General|COMPANY OVERVIEW|Our Business|Our Mission)\s+", "", seg)
+    # UW1-AM-2: skip boilerplate sentences (definitions of "we", glossaries, incorporation history, fiscal-year notes)
+    boiler = re.compile(r"^(References to|Note:|Unless the context|As used in|In this (Annual )?Report|This Annual Report|We (were )?incorporated|.{0,140}(was|were) (incorporated|established|founded) in|.{0,80}(Delaware|California|New York) corporation|.{0,80}herein referred|We operate and report using|Our (fiscal|52)|.{0,40}fiscal years? consist|Table of Contents)", re.I)
+    seg = re.sub(r"^[^A-Z“\"]+", "", seg)  # drop a heading fragment such as "of the Company's Business"
+    seg = re.sub(r"^(Overview of the Company’s Business|Overview)\s+", "", seg)
+    sents = [x.strip() for x in re.split(r"(?<=[.])\s+(?=[A-Z“\"])", seg) if x.strip()]
+    keep, n = [], 0
+    for x in sents[:40]:
+        if "|" in x or boiler.search(x) or len(x) < 40 or re.search(r"fiscal (year|quarter)", x, re.I):
+            if keep:
+                break
+            continue
+        keep.append(x)
+        n += len(x)
+        if n >= 450:
+            break
+    return " ".join(keep)[:800] if keep else None
 
 
 def ai_info(text, b0, r0, r1):
