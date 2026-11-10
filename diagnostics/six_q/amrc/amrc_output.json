@@ -1,0 +1,12 @@
+{
+ "AMRC": {
+  "cik": "0001488139",
+  "name": "Ameresco, Inc.",
+  "sic": "Construction - Special Trade Contractors",
+  "status": "NOT_CHECKED: non-US accounting or no usable US GAAP facts (no USD us-gaap revenue fact in the latest 10-K)",
+  "ticker": "AMRC"
+ },
+ "influence": "SHADOW_ONLY",
+ "rules": "SQ-2 (961ff44) via AMRC_PLAN.md",
+ "run_date": "2026-11-10"
+}

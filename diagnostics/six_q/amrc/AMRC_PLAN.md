@@ -37,3 +37,19 @@ These follow review fix 6:
 **Outputs:** `amrc_output.json`, `AMRC_VALUATION.md` (the record) and a private summary page for the owner.
 
 **Status:** `SHADOW_ONLY`. Not a recommendation and not a trading signal. Any decision is the owner's.
+
+---
+
+## Amendments after the freeze (post-data; the plan above is unchanged)
+
+**AMRC-AM-1 (data gap).** SEC companyfacts holds **no facts** from Ameresco's FY2025 10-K (accession 0001628280-26-013574, filed 2026-03-03). Every other 10-K and 10-Q since 2025 is present.
+- **Why:** the submissions index shows that 10-K was filed **without XBRL** (`isXBRL` 0, `isInlineXBRL` 0), alone among Ameresco's 10-K and 10-Q filings since 2025. So no machine-readable FY2025 figures exist, and the route first considered here (reading inline XBRL from the document) is impossible. No extra request was made.
+- **Effect:** SQ-2's accounting gate stops ("no USD us-gaap revenue fact in the latest 10-K"), and B-2's TTM (FY0 + YTD − YTD) cannot be formed.
+- **Replacement:** nine months to 2026-09-30 and to 2025-09-30, both from the Q3 2026 10-Q (one accession, on the same basis after the 2026 recasts), plus annual FY2020–FY2024 from the 10-Ks that carry XBRL.
+- **Data seen when made:** the accession list, the gate failure and the XBRL flags. No AMRC value had been computed.
+
+**AMRC-AM-2 (compute2 not used for values).** Beyond the gate, SQ-2's first-concept rules would misread Ameresco.
+- **Capex:** they would take PaymentsToAcquirePropertyPlantAndEquipment (2.1 of 337.0 in 9M2026). The energy-asset purchases are tagged PaymentsToAcquireOtherProductiveAssets (334.9).
+- **Depreciation:** they would take `Depreciation` (1.5 of 91.0). The full charge is in DepreciationDepletionAndAmortization.
+- **Replacement:** `amrc_manual.py` computes capex = PaymentsToAcquireOtherProductiveAssets + PaymentsToAcquirePropertyPlantAndEquipment; depreciation = DepreciationDepletionAndAmortization; debt = every debt-like balance (G3); SBC = ShareBasedCompensation. Each value carries its concept, and the output is `amrc_manual.json`.
+- **Data seen when made:** the Q3 2026 10-Q's facts.
