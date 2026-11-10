@@ -24,7 +24,8 @@ YTD3 = ((80, 100), (160, 190), (245, 280))
 REV = ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues",
        "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"]
 OCF = ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"]
-SBC = ["ShareBasedCompensation", "AllocatedShareBasedCompensationExpense"]
+SBC = ["ShareBasedCompensation", "AllocatedShareBasedCompensationExpense",
+       "AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue"]  # last: SQ3-AM-4
 DEP = ["DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "Depreciation"]
 CAPEX_TOTAL = "PaymentsToAcquireProductiveAssets"
 CAPEX_PARTS = ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireOtherPropertyPlantAndEquipment",
@@ -33,7 +34,8 @@ GP, COGS, OPINC = ["GrossProfit"], ["CostOfRevenue", "CostOfGoodsAndServicesSold
 INT_EXP = ["InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt"]
 INT_ANY = ["InterestExpense", "InterestExpenseDebt", "InterestExpenseNonoperating", "InterestPaidNet"]
 DEBT_NONCUR = ["LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations", "LongTermNotesPayable", "SeniorLongTermNotes",
-               "UnsecuredLongTermDebt", "SecuredLongTermDebt", "LongTermLineOfCredit", "ConvertibleLongTermNotesPayable"]
+               "UnsecuredLongTermDebt", "SecuredLongTermDebt", "LongTermLineOfCredit", "ConvertibleLongTermNotesPayable",
+               "LongTermNotesAndLoans"]  # last: SQ3-AM-2
 DEBT_CUR = ["LongTermDebtCurrent", "DebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "NotesPayableCurrent"]
 CONV_NONCUR = ["ConvertibleDebtNoncurrent", "ConvertibleNotesPayable", "ConvertibleLongTermNotesPayable"]
 CONV_CUR = ["ConvertibleDebtCurrent", "ConvertibleNotesPayableCurrent"]
@@ -98,7 +100,8 @@ def ytd_multi(cf: dict, concepts: list[str], accn: str, cur_end: str) -> dict | 
 
 # ------------------------------------------------------------- splits (F1/F2)
 def split_events(cf: dict) -> list[tuple[str, float]]:
-    fs = sorted({(f["end"], f["val"]) for c in SPLIT for f in s1.unit_facts(cf, c, "pure") if f.get("val") and f["val"] > 1})
+    # SQ3-AM-3: ratios above 100 are treated as tagging errors (KLAC tags 10000 and 10 for one split)
+    fs = sorted({(f["end"], f["val"]) for c in SPLIT for f in s1.unit_facts(cf, c, "pure") if f.get("val") and 1 < f["val"] <= 100})
     ev: list[tuple[str, float]] = []
     for end, ratio in fs:
         if ev and ev[-1][1] == ratio and (d(end) - d(ev[-1][0])).days <= 90:
@@ -349,7 +352,7 @@ def compute3(ticker: str, sub: dict, cf: dict, price, deflator: float, br: dict,
         debt = sum(p["val"] for p in parts.values())
     else:
         debtlike = [c for c, v in cf.get("facts", {}).get("us-gaap", {}).items()
-                    if re.search(r"(Debt|Notes|Borrowing|LineOfCredit)", c) and not re.search(r"(FairValue|Fee|Cost|Interest|Proceeds|Repayment|Payment|Rate|Maturit|Covenant|Percentage|Instrument)", c)
+                    if re.search(r"(Debt|Notes|Borrowing|LineOfCredit)", c) and not re.search(r"(FairValue|Fee|Cost|Interest|Proceeds|Repayment|Payment|Rate|Maturit|Covenant|Percentage|Instrument|Securities|AvailableForSale|Capacity|Maximum|Remaining|Unused|Available|Receivable)", c)  # SQ3-AM-1
                     and any(f["accn"] == bs_acc and f["end"] == bs_end and "start" not in f and f["val"] > 0 for f in v.get("units", {}).get("USD", []))]
         int_pos = any((annual_last(cf, c).get(fy0) or {}).get("val", 0) > 0 for c in INT_ANY)
         if not debtlike and not int_pos:
