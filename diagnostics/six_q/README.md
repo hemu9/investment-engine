@@ -11,10 +11,13 @@ Offline, `SHADOW_ONLY` research tooling. Nothing here is production code, writes
 | `sixq_fetch.py` | Data collection with per-source caps; it refuses excluded companies |
 | `sixq.py` | Computation → `sixq_output.json`, `SIXQ_RESULTS.md` |
 | `test_sixq.py` | Synthetic checks |
+| `SQ1_AMENDMENTS.md` | Post-freeze changes AM-1 to AM-6, each with what had been seen when it was made |
+| `SIXQ_RESULTS.md`, `SIXQ_READING.md` | The results table, and the model-written reading of it (INFERENCE) |
+| `manifest_sixq.json` | Every request: 249 SEC, 110 Yahoo, 2 BLS, 1 failed FRED |
 
 ```
 python3 -I diagnostics/six_q/test_sixq.py
 python3 -I diagnostics/six_q/sixq_fetch.py tickers && python3 -I diagnostics/six_q/sixq_fetch.py sec
-python3 -I diagnostics/six_q/sixq_fetch.py cpi && python3 -I diagnostics/six_q/sixq_fetch.py prices
+python3 -I diagnostics/six_q/sixq_fetch.py bls && python3 -I diagnostics/six_q/sixq_fetch.py prices   # cpi (FRED) timed out: AM-2
 python3 -I diagnostics/six_q/sixq.py
 ```

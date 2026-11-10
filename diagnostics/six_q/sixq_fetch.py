@@ -26,8 +26,8 @@ import sixq  # noqa: E402
 RAW = sixq.REPO / "data" / "six_q" / "raw"
 SEC_UA = "investment-engine research she.i.engine@gmail.com"  # owner-supplied contact (2026-11-07), as in the NET pilot
 YAHOO_UA = "Mozilla/5.0"  # the shipped producer's header
-CAPS = {"sec": 300, "yahoo": 150, "fred": 2}
-SPACING = {"sec": 0.25, "yahoo": 0.5, "fred": 0.5}
+CAPS = {"sec": 300, "yahoo": 150, "fred": 2, "bls": 2}  # bls: amendment AM-2
+SPACING = {"sec": 0.25, "yahoo": 0.5, "fred": 0.5, "bls": 1.0}
 
 
 def _count(source: str) -> int:
@@ -41,19 +41,25 @@ def _forbidden(url: str, cik_of_excluded: set[int]) -> bool:
     return any(f"CIK{c:010d}" in url for c in cik_of_excluded)
 
 
-def _get(source: str, url: str, local_name: str, purpose: str, ua: str, cik_of_excluded: set[int]) -> bytes | None:
+def _get(source: str, url: str, local_name: str, purpose: str, ua: str, cik_of_excluded: set[int],
+         data: bytes | None = None) -> bytes | None:
     if _forbidden(url, cik_of_excluded):
         raise SystemExit(f"refusing an excluded company: {url}")
     if _count(source) >= CAPS[source]:
         raise SystemExit(f"{source} request cap {CAPS[source]} reached; refusing {url}")
     time.sleep(SPACING[source])
     at = dt.datetime.now(dt.timezone.utc)
-    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept-Encoding": "identity"})
+    headers = {"User-Agent": ua, "Accept-Encoding": "identity"}
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
             status, body = resp.status, resp.read()
     except urllib.error.HTTPError as exc:
         status, body = exc.code, exc.read()
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:  # amendment AM-1: record failed attempts
+        status, body = 0, f"{type(exc).__name__}: {exc}".encode()
     path = RAW / local_name
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(body)
@@ -97,6 +103,15 @@ def cpi() -> None:
     _get("fred", "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL", "fred/CPIAUCSL.csv", "FRED CPIAUCSL", "Mozilla/5.0", set())
 
 
+def bls() -> None:
+    """Amendment AM-2: CPI-U, all items, seasonally adjusted (BLS CUSR0000SA0; FRED republishes it as CPIAUCSL)."""
+    body = json.dumps({"seriesid": ["CUSR0000SA0"], "startyear": "2015", "endyear": "2015"}).encode()
+    _get("bls", "https://api.bls.gov/publicAPI/v1/timeseries/data/", "bls/CUSR0000SA0_2015.json", "BLS CPI-U SA 2015",
+         SEC_UA, set(), data=body)
+    _get("bls", "https://api.bls.gov/publicAPI/v1/timeseries/data/CUSR0000SA0", "bls/CUSR0000SA0_latest.json",
+         "BLS CPI-U SA latest", SEC_UA, set())
+
+
 def prices() -> None:
     cmap = sixq.cik_map(json.loads(sixq.load_verified("data/six_q/raw/sec/company_tickers.json")))
     run_date = sixq.fetched_at("data/six_q/raw/sec/company_tickers.json").date()
@@ -117,4 +132,4 @@ def prices() -> None:
 
 
 if __name__ == "__main__":
-    {"tickers": tickers, "sec": sec, "cpi": cpi, "prices": prices}[sys.argv[1]]()
+    {"tickers": tickers, "sec": sec, "cpi": cpi, "bls": bls, "prices": prices}[sys.argv[1]]()

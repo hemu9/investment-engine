@@ -34,7 +34,8 @@ CONCEPTS = {  # B-3, in order
     "REV": ["RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues",
             "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueNet"],
     "OCF": ["NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"],
-    "CAPEX": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"],
+    "CAPEX": ["PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets",
+              "PaymentsToAcquireOtherPropertyPlantAndEquipment", "PaymentsToAcquireOtherProductiveAssets"],  # last two: AM-3
     "SBC": ["ShareBasedCompensation", "AllocatedShareBasedCompensationExpense"],
     "DIL": ["WeightedAverageNumberOfDilutedSharesOutstanding"],
     "GP": ["GrossProfit"],
@@ -161,7 +162,7 @@ def ytd_pair(cf: dict, concepts: list[str], accn: str, cur_end: str, unit: str =
     ce = dt.date.fromisoformat(cur_end)
     for c in concepts:
         fs = [f for f in unit_facts(cf, c, unit) if f["accn"] == accn and days(f) is not None]
-        for lo, hi in YTD_WINDOWS:
+        for lo, hi in reversed(YTD_WINDOWS):  # AM-4: year-to-date = the longest window present
             cur = [f for f in fs if f["end"] == cur_end and lo <= days(f) <= hi]
             prior = [f for f in fs if lo <= days(f) <= hi and 355 <= (ce - dt.date.fromisoformat(f["end"])).days <= 375]
             if cur and prior:
@@ -293,6 +294,32 @@ def cpi_deflator(csv_bytes: bytes) -> dict:
     return {"deflator_to_2015": d, "latest_12_months": [last12[0][0], last12[-1][0]]}
 
 
+def bls_deflator(y2015_json: bytes, latest_json: bytes) -> dict:
+    """Amendment AM-2: B-5's deflator from BLS CUSR0000SA0 (the series FRED republishes as CPIAUCSL)."""
+    def rows(b):
+        d = json.loads(b)
+        if d.get("status") != "REQUEST_SUCCEEDED":
+            raise SystemExit("BLS request did not succeed")
+        out = []
+        for x in d["Results"]["series"][0]["data"]:
+            if not x["period"].startswith("M") or x["period"] == "M13":
+                continue
+            try:
+                out.append((x["year"], x["period"], float(x["value"])))
+            except ValueError:  # e.g. "-": "Data unavailable due to the 2025 lapse in appropriations"
+                skipped.append(f"{x['year']}-{x['period']}")
+        return out
+    skipped: list[str] = []
+    y2015 = [v for y, _, v in rows(y2015_json) if y == "2015"]
+    recent = sorted(rows(latest_json), key=lambda r: (r[0], r[1]))[-12:]
+    if len(y2015) != 12 or len(recent) != 12:
+        raise SystemExit("CPI series incomplete")
+    return {"deflator_to_2015": (sum(y2015) / 12) / (sum(v for _, _, v in recent) / 12),
+            "source": "BLS CUSR0000SA0 (amendment AM-2)",
+            "latest_12_months": [f"{recent[0][0]}-{recent[0][1]}", f"{recent[-1][0]}-{recent[-1][1]}"],
+            "unavailable_months_skipped": sorted(skipped)}
+
+
 def last_close(chart: dict, fetch_utc: dt.datetime) -> tuple[str, float] | None:
     res = chart["chart"]["result"][0]
     fetch_ny = fetch_utc.astimezone(NY).date()
@@ -347,6 +374,9 @@ def compute(ticker: str, sub: dict, cf: dict, price: tuple[str, float], deflator
             flags.append("DIL: latest quarter missing; FY0 annual used")
     if dil is None or dil["val"] <= 0:
         out["status"] = "NOT_EVALUABLE: diluted shares missing"
+        return out
+    if dil["val"] < 100_000:  # AM-5
+        out["status"] = f"NOT_EVALUABLE: implausible diluted share count {dil['val']} (likely a filer scaling error; not corrected)"
         return out
 
     oc = ttm["OCF"] - ttm["CAPEX"] - ttm["SBC"]
@@ -499,7 +529,8 @@ def main() -> None:
     ct = json.loads(load_verified("data/six_q/raw/sec/company_tickers.json"))
     cmap = cik_map(ct)
     run_date = fetched_at("data/six_q/raw/sec/company_tickers.json").date()
-    cpi = cpi_deflator(load_verified("data/six_q/raw/fred/CPIAUCSL.csv"))
+    cpi = bls_deflator(load_verified("data/six_q/raw/bls/CUSR0000SA0_2015.json"),
+                       load_verified("data/six_q/raw/bls/CUSR0000SA0_latest.json"))  # AM-2
     rows = {}
     ex = excluded()
     for g in universe()["groups"]:
@@ -542,14 +573,17 @@ def write_results(out: dict) -> None:
     lines = ["# SQ-1 six-question check: results", "",
              f"Rules: `SQ1_RULES.md` (frozen before any data). Run date {out['run_date']}. `SHADOW_ONLY`. "
              "Alphabetical; no score, no ranking; not a buy list. Q3's mechanism and Q5 are open for every company.", "",
-             f"Tickers: {len(cs)}. Checked: {len(inc)}. Not checked or not evaluable: {len(cs) - len(inc)}.", "",
+             f"Tickers: {len(cs)}. Checked: {len(inc)}. Not checked or not evaluable: {len(cs) - len(inc)}. "
+             "Post-freeze amendments: `SQ1_AMENDMENTS.md`; read `SIXQ_READING.md` before using any row.", "",
              "| Ticker | Q1 price assumes (share of size class) | Q2 cash/share | Q3 margins | Q4 survival | Q6 return at upper-quartile growth | Passes automated checks |",
              "|---|---|---|---|---|---|---|"]
+    am3 = {"ADP", "LLY", "ROP"}
     for t, r in inc.items():
         q1, q6 = r["Q1_price_assumes"], r["Q6_vs_index"]
+        tl = f"{t} (AM-3)" if t in am3 else t
         q1s = q1["verdict"] + (f" ({pct(q1['share_of_size_class_at_or_above'])}{' max' if q1.get('share_is_upper_bound') else ''})" if "share_of_size_class_at_or_above" in q1 else "")
         q6s = q6["verdict"] + (f" ({pct(q6['return_at_upper_quartile_growth'])})" if "return_at_upper_quartile_growth" in q6 else "")
-        lines.append(f"| {t} | {q1s} | {r['Q2_cash_per_share']['verdict']} | {r['Q3_advantage_evidence']['verdict']} | "
+        lines.append(f"| {tl} | {q1s} | {r['Q2_cash_per_share']['verdict']} | {r['Q3_advantage_evidence']['verdict']} | "
                      f"{r['Q4_survival']['verdict']} | {q6s} | {'yes' if r['passes_automated_checks'] else ''} |")
     lines += ["", "## Verdict counts", ""]
     for q in ("Q1_price_assumes", "Q2_cash_per_share", "Q3_advantage_evidence", "Q4_survival", "Q6_vs_index"):

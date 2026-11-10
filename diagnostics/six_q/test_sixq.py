@@ -72,6 +72,8 @@ class Facts(unittest.TestCase):
             fact(81, "2024-12-31", "2024-01-01", accn="K25"),  # restated later: as-first-reported keeps 80
             fact(60, "2026-09-30", "2026-01-01", accn="Q3", form="10-Q", filed="2026-11-01"),
             fact(50, "2025-09-30", "2025-01-01", accn="Q3", form="10-Q", filed="2026-11-01"),
+            fact(22, "2026-09-30", "2026-07-01", accn="Q3", form="10-Q", filed="2026-11-01"),  # 3-month columns
+            fact(18, "2025-09-30", "2025-07-01", accn="Q3", form="10-Q", filed="2026-11-01"),
         ]}}}}}
 
     def test_annual_as_first_reported(self):
@@ -80,6 +82,7 @@ class Facts(unittest.TestCase):
         self.assertEqual(a["2025-12-31"]["concept"], "Revenues")
 
     def test_ytd_pair_and_ttm(self):
+        # AM-4: the year-to-date (longest) window is used, not the 3-month one.
         p = s.ytd_pair(self.CF, ["Revenues"], "Q3", "2026-09-30")
         self.assertEqual((p["cur"], p["prior"]), (60, 50))
         self.assertEqual(100 + p["cur"] - p["prior"], 110)
