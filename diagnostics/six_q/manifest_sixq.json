@@ -5861,5 +5861,49 @@
   "local_file": "data/six_q/raw/sec/filings/uw1/VRT_10k.htm",
   "bytes": 2328444,
   "sha256": "4f6d26301b73f9d288609d2e1031bff33a90bd81e8c5ba313ca84cea59332e8c"
+ },
+ {
+  "n": 534,
+  "source": "sec",
+  "purpose": "submissions TTAN (owner addition)",
+  "url": "https://data.sec.gov/submissions/CIK0001638826.json",
+  "fetched_at_utc": "2026-11-10T20:41:47.703005+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/submissions/CIK0001638826.json",
+  "bytes": 54153,
+  "sha256": "a506f26524722082b34fea42a1f34fd54c069f77732a31992b7349ff3ca8da84"
+ },
+ {
+  "n": 535,
+  "source": "sec",
+  "purpose": "companyfacts TTAN (owner addition)",
+  "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001638826.json",
+  "fetched_at_utc": "2026-11-10T20:41:48.285954+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/companyfacts/CIK0001638826.json",
+  "bytes": 518464,
+  "sha256": "90c5601e0da675e040cb01df1b006977dc915d8ef38b62446c92591af9ba8987"
+ },
+ {
+  "n": 536,
+  "source": "sec",
+  "purpose": "10-K TTAN (owner addition)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1638826/000163882626000028/ttan-20260131.htm",
+  "fetched_at_utc": "2026-11-10T20:41:49.105189+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uw1/TTAN_10k.htm",
+  "bytes": 5326159,
+  "sha256": "c9f7b5f48bab47b3ae5e4b6ed8e3b67f92cd389fc66d7b84a7bd5a06a8e065b4"
+ },
+ {
+  "n": 537,
+  "source": "yahoo",
+  "purpose": "price TTAN (owner addition)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/TTAN?period1=1793479309&period2=1794343309&interval=1d",
+  "fetched_at_utc": "2026-11-10T20:41:50.107105+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/ttan/TTAN.json",
+  "bytes": 1896,
+  "sha256": "b3df6d2b2b0f7df0d8884689aebf7786beda7dced77f71ab5dcd4952edf9b180"
  }
 ]

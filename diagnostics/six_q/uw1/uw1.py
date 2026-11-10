@@ -118,6 +118,14 @@ def run():
     for t in SEL:
         sq = close.get(t) if close.get(t, {}).get("status") == "included" else live[t]
         price_src = "close" if sq is close.get(t) else "live"
+        out[t] = underwrite(t, sq, price_src, br)
+    OUT.write_text(json.dumps({"rules": "UW1_RULES.md", "influence": "SHADOW_ONLY", "companies": out}, indent=1, sort_keys=True) + "\n")
+    print(json.dumps({t: [v["price_source"], v["scenarios"]["bear"]["return_10y"], v["scenarios"]["base"]["return_10y"],
+                          v["scenarios"]["bull"]["return_10y"], v["lopsided_on_price"], v["sections_found"], v["ai_mentions"]] for t, v in out.items()}, indent=0))
+
+
+def underwrite(t, sq, price_src, br):
+    if True:
         sub, k, _ = tenk(t)
         cf = json.loads(s1.load_verified(f"data/six_q/raw/sec/companyfacts/CIK{CMAP[t]:010d}.json"))
         text = re.sub(r"\s+", " ", textify.render(s1.load_verified(f"data/six_q/raw/sec/filings/uw1/{t}_10k.htm")))
@@ -193,7 +201,7 @@ def run():
             r, st = s1.solve_r(oc_used, mv, g, y) if oc_used > 0 else (None, "no owner cash")
             scen[name] = {"growth": round(g, 4), "exit_yield": y, "return_10y": round(r, 4) if r is not None else None, "status": st}
         lopsided = (scen["bear"]["return_10y"] or -1) > 0 and (scen["bull"]["return_10y"] or 0) >= 0.15
-        out[t] = {"name": sub.get("name"), "group": sq["group"], "price": sq["price"], "price_source": price_src,
+        return {"name": sub.get("name"), "group": sq["group"], "price": sq["price"], "price_source": price_src,
                   "market_value_usd_b": sq["market_value_usd_b"], "ten_k": k, "sections_found": [b0 is not None, r0 is not None],
                   "description": describe(text, b0, r0), "ai_mentions": n_ai, "ai_business_sentence": ai_bus, "ai_risk_sentence": ai_risk,
                   "history": hist, "track": track, "backing": backing,
@@ -201,9 +209,6 @@ def run():
                   "cyclical": sq["cyclical"], "size_class": sq["size_class"], "scenarios": scen, "lopsided_on_price": lopsided,
                   "six_q": {"Q1": sq["Q1"], "Q2": sq["Q2"], "Q3": sq["Q3"], "Q4": sq["Q4"]["label"], "Q6": sq["Q6"]},
                   "concepts": {"revenue": c_rev, "ocf": c_ocf, "sbc": c_sbc, "gross": c_gp or c_cg, "opinc": c_oi}}
-    OUT.write_text(json.dumps({"rules": "UW1_RULES.md", "influence": "SHADOW_ONLY", "companies": out}, indent=1, sort_keys=True) + "\n")
-    print(json.dumps({t: [v["price_source"], v["scenarios"]["bear"]["return_10y"], v["scenarios"]["base"]["return_10y"],
-                          v["scenarios"]["bull"]["return_10y"], v["lopsided_on_price"], v["sections_found"], v["ai_mentions"]] for t, v in out.items()}, indent=0))
 
 
 if __name__ == "__main__":
