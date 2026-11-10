@@ -149,3 +149,21 @@ Before and while writing this document, this session read only repository files.
 - **DR-5, the valuation method.** It is methodology and would start gated S2, so it is not delegable.
 - **DR-6, independent review.** No subagent or API model call is made without the owner asking for one.
 - **Every gate:** S0c, S0d and S1–S8 stay gated, and outputs stay `SHADOW_ONLY`.
+
+## 11. Owner decisions recorded (2026-11-07 to 2026-11-10)
+
+§1 to §10 are unchanged. Each entry quotes the owner and records how it is applied.
+
+- **DR-2, SEC contact.** On 2026-11-07 the owner supplied she.i.engine@gmail.com for the SEC User-Agent.
+- **DR-6, review.** On 2026-11-07 the owner asked for "an indepdent agent review it". This produced NET-3: a same-model reviewer, so not independent and not blind (PR #61, `ac609ce`).
+- **DR-5, the valuation method. Resolved by the owner.**
+  - **The conflict.** On 2026-11-07 the owner wrote "ill trust you to figure what they use and apply it to this case". V1 read this as approval of a Claude-chosen method, but §10 lists DR-5 as not delegable. NET-3 (finding 3) reported the conflict.
+  - **The answer.** On 2026-11-10 the owner was asked how the rules for the six-question pass should be set. The owner chose "You set them, frozen first", an option that stated: "I publish the rules before any new data is downloaded, then run everything. You review results and can change the rules for a second run. This also settles the open question about whether I may choose the valuation method."
+  - **Applied as:** Claude may choose valuation rules for these research passes. V1 is included retroactively, which closes NET-3 finding 3 on this point. The rules must be frozen and pushed before the data they apply to is fetched, and they stay revisable by the owner.
+  - **Not affected:** it does not make any output P2, start S2 or change any gate. Outputs stay `SHADOW_ONLY`.
+- **Scaling.** On 2026-11-10 the owner asked to "do valuation based on the 6 questions for all companies". The owner chose to exclude three groups:
+  - MSFT, V, AXP and CRM (B-10);
+  - the eleven financial firms (B-2);
+  - companies that do not file US GAAP 10-Ks (B-1).
+
+  This approves the six-question screen (SQ-1, `diagnostics/six_q/` on branch `research/six-question-pass`) for the rest of the universe. It is not read as approval of the brief's full Part VI underwriting, status ladder (B-3) or Level 1 labels (B-4).
