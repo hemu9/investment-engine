@@ -1,0 +1,8 @@
+{
+ "note": "Owner-added tickers outside the brief's universe (universe.json unchanged).",
+ "additions": [
+  {"ticker": "AMRC", "cik": 1488139, "added": "2026-11-10", "by": "owner",
+   "quote": "let's add the company,  do the valuation of this and then give me the link to a easy to read summary",
+   "plan": "diagnostics/six_q/amrc/AMRC_PLAN.md"}
+ ]
+}
