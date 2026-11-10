@@ -10,6 +10,12 @@ Offline, `SHADOW_ONLY` research tooling for the Cloudflare pilot, under the deci
 | R1 | `R1_EVENT_AND_CUTOFFS.md`, `manifest_prices.json`, `r1_event.json`, `r1_post_hoc_m2.py`/`.json` | Dated movements and the frozen cutoffs T1 (rule) and T2 (post hoc, labelled), before any filing was read (pushed `88c88a8`, 2026-11-07T05:57:00Z) |
 | Collection | `sec_fetch.py`, `sec_plan.json`, `manifest_sec.json` | Selection rule S-1 and 47 SEC requests within a cap of 60 (`8be84da`) |
 | NET-1 | `textify.py`, `extract.py` → `extract_output.json`, `quotes.py` → `quotes.json`, `source_check.py` | Tables, ratios, text metrics and verbatim quotations for `docs/research_dossiers/cloudflare-net-pilot/v001.md`, plus acceptance checks C1–C7 |
+| NET-2 freeze | `V1_METHOD.md`, `valuation_v1.py`, `test_valuation_v1.py` | Case valuation method V1 and its scenario assumptions, frozen before any Cloudflare value (`58d7722`) |
+| NET-2 | `valuation_v1_output.json`, `valuation_v1_posthoc.py`/`.json` | V1 results and labelled post-hoc sensitivities; dossier v002 §13 (`6e8bcdc`) |
+| NET-3 | `net3_review/` | Same-model adversarial review, unedited, with the reviewer's scripts (`ac609ce`) |
+| v003 | `drivers_v003.py` → `drivers_v003_output.json`, `test_drivers_v003.py` | Growth split D-SPLIT and cost shares; dossier v003 §14 (`88acc80`) |
+| NET-4 | `retro.py` → `retro_output.json`; check C8 | `RESEARCH_AS_OF` retrospectives at T1 and T2, and present-day price against cash; `docs/research_dossiers/cloudflare-net-pilot/net4-retrospective.md` (`c363500`) |
+| v004 | quotations Q106–Q114 | NET-3 corrections, author responses and research status; dossier v004 |
 
 ## Run
 

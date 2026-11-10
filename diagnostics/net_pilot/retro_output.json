@@ -435,5 +435,212 @@
     "change_from_T_close": "-0.2554"
    }
   }
+ },
+ "L_present": {
+  "status": "PRESENT-DAY (as of L, the 2026-11-06 close); not a retrospective",
+  "semantics": "RESEARCH_AS_OF(T)",
+  "T_utc": "2026-11-06T21:00:00+00:00",
+  "price_at_T": {
+   "session": "2026-11-06",
+   "close": "268.75"
+  },
+  "admissible_collected_documents": 30,
+  "latest_10k": "0001477333-26-000016",
+  "latest_10q": "0001477333-26-000061",
+  "latest_10q_period_end": "2026-09-30",
+  "annual_years": [
+   "2019",
+   "2020",
+   "2021",
+   "2022",
+   "2023",
+   "2024",
+   "2025"
+  ],
+  "ttm": {
+   "revenue_usd_m": "2732.8360",
+   "sbc_usd_m": "565.3670",
+   "ocf_less_ppe_usd_m": "359.4790",
+   "company_fcf_usd_m": "321.9820",
+   "sources": [
+    "Q105",
+    "Q39"
+   ]
+  },
+  "ytd": {
+   "revenue_growth": "0.3636",
+   "gross_margin": {
+    "cur": "0.7139",
+    "prior": "0.7486"
+   },
+   "cost_share": {
+    "Cost of revenue": {
+     "cur": "0.2861",
+     "prior": "0.2514"
+    },
+    "S&M": {
+     "cur": "0.4181",
+     "prior": "0.4311"
+    },
+    "R&D": {
+     "cur": "0.2260",
+     "prior": "0.2386"
+    },
+    "G&A": {
+     "cur": "0.1520",
+     "prior": "0.1806"
+    }
+   },
+   "sbc_share": {
+    "cur": "0.2085",
+    "prior": "0.2110"
+   }
+  },
+  "shares_class_a_plus_b_k": 358240,
+  "share_sources": [
+   "Q28",
+   "Q34"
+  ],
+  "market_value_usd_m": "96277.0000",
+  "derived": {
+   "market_value_over_ttm_revenue": "35.2297",
+   "market_value_over_fy_guidance_mid": "32.4876",
+   "ttm_company_fcf_over_market_value": "0.0033",
+   "ttm_company_fcf_less_sbc_usd_m": "-243.3850",
+   "ttm_sbc_over_ttm_revenue": "0.2069",
+   "fy_guidance_mid_usd_m": "2963.5000",
+   "guidance_source": "Q21"
+  },
+  "balance_sheet": {
+   "cash_plus_afs_usd_m": "5128.7000",
+   "source": "Q20",
+   "convertible_debt_carrying_usd_m": "4441.9000"
+  },
+  "growth_split": [
+   {
+    "quarter": "Q4 2023",
+    "source": "Q62",
+    "dbnr_doc": "0001477333-24-000013",
+    "dbnr_pct": 115,
+    "growth": "0.3195",
+    "existing_points": "0.1500",
+    "new_points": "0.1695"
+   },
+   {
+    "quarter": "Q1 2024",
+    "source": "Q63",
+    "dbnr_doc": "0001477333-24-000050",
+    "dbnr_pct": 115,
+    "growth": "0.3047",
+    "existing_points": "0.1500",
+    "new_points": "0.1547"
+   },
+   {
+    "quarter": "Q2 2024",
+    "source": "Q64",
+    "dbnr_doc": "0001477333-24-000070",
+    "dbnr_pct": 112,
+    "growth": "0.2999",
+    "existing_points": "0.1200",
+    "new_points": "0.1799"
+   },
+   {
+    "quarter": "Q3 2024",
+    "source": "Q65",
+    "dbnr_doc": "0001477333-24-000085",
+    "dbnr_pct": 110,
+    "growth": "0.2815",
+    "existing_points": "0.1000",
+    "new_points": "0.1815"
+   },
+   {
+    "quarter": "Q4 2024",
+    "source": "Q66",
+    "dbnr_doc": "0001477333-25-000043",
+    "dbnr_pct": 111,
+    "growth": "0.2689",
+    "existing_points": "0.1100",
+    "new_points": "0.1589"
+   },
+   {
+    "quarter": "Q1 2025",
+    "source": "Q67",
+    "dbnr_doc": "0001477333-25-000082",
+    "dbnr_pct": 111,
+    "growth": "0.2654",
+    "existing_points": "0.1100",
+    "new_points": "0.1554"
+   },
+   {
+    "quarter": "Q2 2025",
+    "source": "Q68",
+    "dbnr_doc": "0001477333-25-000137",
+    "dbnr_pct": 114,
+    "growth": "0.2776",
+    "existing_points": "0.1400",
+    "new_points": "0.1376"
+   },
+   {
+    "quarter": "Q3 2025",
+    "source": "Q69",
+    "dbnr_doc": "0001477333-25-000141",
+    "dbnr_pct": 119,
+    "growth": "0.3068",
+    "existing_points": "0.1900",
+    "new_points": "0.1168"
+   },
+   {
+    "quarter": "Q4 2025",
+    "source": "Q70",
+    "dbnr_doc": "0001477333-26-000016",
+    "dbnr_pct": 120,
+    "growth": "0.3360",
+    "existing_points": "0.2000",
+    "new_points": "0.1360"
+   },
+   {
+    "quarter": "Q1 2026",
+    "source": "Q71",
+    "dbnr_doc": "0001477333-26-000038",
+    "dbnr_pct": 118,
+    "growth": "0.3354",
+    "existing_points": "0.1800",
+    "new_points": "0.1554"
+   },
+   {
+    "quarter": "Q2 2026",
+    "source": "Q72",
+    "dbnr_doc": "0001477333-26-000054",
+    "dbnr_pct": 120,
+    "growth": "0.3587",
+    "existing_points": "0.2000",
+    "new_points": "0.1587"
+   },
+   {
+    "quarter": "Q3 2026",
+    "source": "Q40",
+    "dbnr_doc": "0001477333-26-000061",
+    "dbnr_pct": 122,
+    "growth": "0.3923",
+    "existing_points": "0.2200",
+    "new_points": "0.1723"
+   }
+  ],
+  "rpo": {
+   "now_usd_m": "2,876.8",
+   "year_ago_usd_m": "2,143.1",
+   "growth": "0.3424",
+   "due_12m_pct": "65",
+   "sources": [
+    "0001477333-26-000061",
+    "0001477333-25-000141"
+   ]
+  },
+  "large_customers": {
+   "now": 5006,
+   "year_ago": 4009,
+   "growth": "0.2487",
+   "source": "text_metrics LARGE_CUSTOMERS_10Q 0001477333-26-000061"
+  }
  }
 }

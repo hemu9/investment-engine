@@ -51,6 +51,11 @@ CUTS = {
            "peak": m2["high_H"], "low": m2["lowest_after_H"],
            "ytd_days": range(180, 185), "fcf_fy": "Q105", "fcf_ytd": "Q98", "liquidity": "Q99",
            "guide": "Q100", "class_a": "Q101", "class_b": "Q102", "large": None},
+    # Not a retrospective: the same arithmetic on everything public at L, for dossier v004.
+    "L_present": {"status": "PRESENT-DAY (as of L, the 2026-11-06 close); not a retrospective",
+                  "T": "2026-11-06T21:00:00+00:00", "peak": {"date": r1["series"]["last_completed_session_L"], "close": r1["disclosure"]["L_close"]},
+                  "low": None, "ytd_days": range(270, 276), "fcf_fy": "Q105", "fcf_ytd": "Q39", "liquidity": "Q20",
+                  "guide": "Q21", "class_a": "Q28", "class_b": "Q34", "large": None},
 }
 
 
@@ -189,6 +194,8 @@ def build(name: str, cut: dict, ctx: dict) -> dict:
     for t in (rpo_now, rpo_prev):
         admissible(t["accn"])
 
+    if cut["low"] is None:
+        return out
     # ---- After the cutoff: disclosure for comparison only, never part of the reconstruction.
     ses = ctx["sessions"]
     low_day = dt.date.fromisoformat(cut["low"]["date"])

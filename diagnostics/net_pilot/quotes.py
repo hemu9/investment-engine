@@ -152,6 +152,16 @@ SPECS = [
     ("Q103", Q226, "Cost of revenue increased by $67.9 million, or 53%,", "due to an increase in server acquisitions and deployments."),
     ("Q104", Q226, "Gross margin decreased to 72% from 75%", "primarily due to the increases in costs mentioned above."),
     ("Q105", R425, "Free cash flow | $ | 99,444", "166,915"),
+    # Added for dossier v004 (2026-11-10): facts NET-3 reported, now cut from the filings themselves.
+    ("Q106", Q326, "Outstanding and unsettled RSUs and PSUs | 8,614", "10,331"),
+    ("Q107", Q326, "In October 2026, the Company entered into several large compute and co-location agreements", "contract terms ranging between 3 and 10 years."),
+    ("Q108", Q326, "Sales and marketing expenses increased by $101.7 million, or 43%,", "including an increase of $27.2 million in stock-based compensation expense."),
+    ("Q109", Q326, "The total purchase consideration included (i) $98.7 million in shares", "net of $11.3 million of cash acquired."),
+    ("Q110", Q326, "The premium paid for the purchase of the 2031 Capped Calls of $259.5 million", "reduction to additional paid-in capital"),
+    ("Q111", Q326, "The premium paid for the purchase of the 2030 Capped Calls of $283.4 million", "reduction to additional paid-in capital"),
+    ("Q112", K25, "As of December 31, 2025, the Company had federal and state net operating loss carryforwards of $1,859.1 million", "begin to expire in 2029 and 2027, respectively."),
+    ("Q113", K25, "The 2030 Capped Calls initially cover", "approximately 8.1 million shares of the Company's Class A common stock."),
+    ("Q114", K25, "It is the Company’s current intent to settle the principal amount of 2030 Notes in cash.", "2030 Notes in cash."),
 ]
 
 
