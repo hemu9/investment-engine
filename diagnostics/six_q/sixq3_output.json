@@ -1,0 +1,6261 @@
+{
+ "companies": {
+  "ADBE": {
+   "Q1": {
+    "strict": {
+     "growth_needed": -0.0285,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.926,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": -0.0285,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.926,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 4766.0,
+    "interest_cover": 35.6577,
+    "label": "Net cash",
+    "net_cash_usd_m": 873.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.244
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.244
+    }
+   },
+   "basis": "TTM to 2026-08-28",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "Revenues",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 766.0,
+   "flags": [],
+   "fy0_end": "2025-11-28",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 93.6148,
+   "name": "ADOBE INC.",
+   "not_screened_out": true,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 8521.0,
+    "upkeep": 8521.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 8521.0,
+    "upkeep": 8521.0
+   },
+   "price": {
+    "close": 236.7,
+    "session": "2026-11-10"
+   },
+   "shares_m": 395.5,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "ADBE",
+   "ttm_usd_m": {
+    "CAPEX": 214.0,
+    "OCF": 10806.0,
+    "REV": 25970.0,
+    "SBC": 2071.0
+   }
+  },
+  "ADSK": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0741,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.4005,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0741,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.4005,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 3494.0,
+    "interest_cover": 19.725,
+    "label": "Net cash",
+    "net_cash_usd_m": 661.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1309
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1309
+    }
+   },
+   "basis": "TTM to 2026-07-31",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 201.0,
+   "flags": [],
+   "fy0_end": "2026-01-31",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 54.8832,
+   "name": "Autodesk, Inc.",
+   "not_screened_out": true,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 2133.0,
+    "upkeep": 2133.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 2133.0,
+    "upkeep": 2133.0
+   },
+   "price": {
+    "close": 260.11,
+    "session": "2026-11-10"
+   },
+   "shares_m": 211.0,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "ADSK",
+   "ttm_usd_m": {
+    "CAPEX": 57.0,
+    "OCF": 2896.0,
+    "REV": 7790.0,
+    "SBC": 706.0
+   }
+  },
+  "AMAT": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1759,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0372,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1311,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0923,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 7743.0,
+    "interest_cover": 33.0,
+    "label": "Net cash",
+    "net_cash_usd_m": 1490.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.013
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0566
+    }
+   },
+   "basis": "TTM to 2026-07-26",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 527.0,
+   "flags": [],
+   "fy0_end": "2025-10-26",
+   "group": "Chips and chip equipment",
+   "market_value_usd_b": 298.024,
+   "name": "APPLIED MATERIALS INC /DE",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 4922.0,
+    "upkeep": 7168.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 4922.0,
+    "upkeep": 7168.0
+   },
+   "price": {
+    "close": 372.53,
+    "session": "2026-11-10"
+   },
+   "shares_m": 800.0,
+   "sic": "Semiconductors & Related Devices",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "AMAT",
+   "ttm_usd_m": {
+    "CAPEX": 2773.0,
+    "OCF": 8396.0,
+    "REV": 30837.0,
+    "SBC": 701.0
+   }
+  },
+  "AMD": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.3022,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.2688,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0005,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 7079.0,
+    "interest_cover": 46.8023,
+    "label": "Net cash",
+    "net_cash_usd_m": 8697.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.1003
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0744
+    }
+   },
+   "basis": "TTM to 2026-09-26",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 521.0,
+   "flags": [
+    "D&A: FY0 annual"
+   ],
+   "fy0_end": "2025-12-27",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 855.7638,
+   "name": "ADVANCED MICRO DEVICES INC",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 5057.0,
+    "upkeep": 6603.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 5057.0,
+    "upkeep": 6603.0
+   },
+   "price": {
+    "close": 515.21,
+    "session": "2026-11-10"
+   },
+   "shares_m": 1661.0,
+   "sic": "Semiconductors & Related Devices",
+   "size_class": "Sales: >$25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "AMD",
+   "ttm_usd_m": {
+    "CAPEX": 2067.0,
+    "OCF": 9123.0,
+    "REV": 45436.0,
+    "SBC": 1999.0
+   }
+  },
+  "AMRC": {
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "name": "Ameresco, Inc.",
+   "sic": "Construction - Special Trade Contractors",
+   "status": "NOT_CHECKED: latest 10-K has no machine-readable data",
+   "ticker": "AMRC"
+  },
+  "AMZN": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "growth_needed": 0.1347,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0349,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 181267.0,
+    "interest_cover": 23.2752,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -67041.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0334
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 79353.0,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Cloud and AI platforms",
+   "market_value_usd_b": 2960.3382,
+   "name": "AMAZON COM INC",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -66765.0,
+    "upkeep": 69074.0
+   },
+   "owner_cash_usd_m": {
+    "strict": -66765.0,
+    "upkeep": 69074.0
+   },
+   "price": {
+    "close": 270.87,
+    "session": "2026-11-10"
+   },
+   "shares_m": 10929.0,
+   "sic": "Retail-Catalog & Mail-Order Houses",
+   "size_class": "Sales: >$50,000 Mn",
+   "split_events": [
+    [
+     "2022-05-27",
+     20
+    ]
+   ],
+   "status": "included",
+   "ticker": "AMZN",
+   "ttm_usd_m": {
+    "CAPEX": 215192.0,
+    "OCF": 168300.0,
+    "REV": 797455.0,
+    "SBC": 19873.0
+   }
+  },
+  "ANET": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1786,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0421,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1771,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0443,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "no debt evident (no debt-like balance, no interest)",
+    "debt_usd_m": 0.0,
+    "interest_cover": null,
+    "label": "Net cash",
+    "net_cash_usd_m": 14359.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0229
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0243
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 72.6,
+   "flags": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Networking and connectors",
+   "market_value_usd_b": 236.03,
+   "name": "Arista Networks, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 3813.2,
+    "upkeep": 3860.1
+   },
+   "owner_cash_usd_m": {
+    "strict": 3813.2,
+    "upkeep": 3860.1
+   },
+   "price": {
+    "close": 185.02,
+    "session": "2026-11-10"
+   },
+   "shares_m": 1275.7,
+   "sic": "Computer Communications Equipment",
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "split_events": [
+    [
+     "2021-11-30",
+     4
+    ],
+    [
+     "2024-12-31",
+     4
+    ]
+   ],
+   "status": "included",
+   "ticker": "ANET",
+   "ttm_usd_m": {
+    "CAPEX": 119.5,
+    "OCF": 4371.9,
+    "REV": 9005.7,
+    "SBC": 439.2
+   }
+  },
+  "APH": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1314,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.092,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1314,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.092,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 17870.8,
+    "interest_cover": 11.9957,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -12569.4
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0563
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0563
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 1424.0,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Networking and connectors",
+   "market_value_usd_b": 206.5028,
+   "name": "AMPHENOL CORP /DE/",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 4954.2,
+    "upkeep": 4954.2
+   },
+   "owner_cash_usd_m": {
+    "strict": 4954.2,
+    "upkeep": 4954.2
+   },
+   "price": {
+    "close": 79.95,
+    "session": "2026-11-10"
+   },
+   "shares_m": 2582.9,
+   "sic": "Electronic Connectors",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [
+    [
+     "2014-10-02",
+     2
+    ],
+    [
+     "2015-03-31",
+     2
+    ],
+    [
+     "2015-06-30",
+     2
+    ],
+    [
+     "2021-03-04",
+     2
+    ],
+    [
+     "2024-06-11",
+     2
+    ],
+    [
+     "2026-09-02",
+     2
+    ]
+   ],
+   "status": "included",
+   "ticker": "APH",
+   "ttm_usd_m": {
+    "CAPEX": 1358.0,
+    "OCF": 6479.4,
+    "REV": 33046.9,
+    "SBC": 167.2
+   }
+  },
+  "APP": {
+   "group": "Cloud and AI platforms",
+   "name": "AppLovin Corp",
+   "sic": "Services-Computer Programming, Data Processing, Etc.",
+   "status": "NOT_EVALUABLE: missing FY0 CAPEX",
+   "ticker": "APP"
+  },
+  "AVGO": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1588,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0208,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1564,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0222,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 59419.0,
+    "interest_cover": 7.9389,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -35444.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0101
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0123
+    }
+   },
+   "basis": "TTM to 2026-08-02",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 632.0,
+   "flags": [],
+   "fy0_end": "2025-11-02",
+   "group": "Chips and chip equipment",
+   "market_value_usd_b": 1622.3863,
+   "name": "Broadcom Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 30921.0,
+    "upkeep": 31539.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 30921.0,
+    "upkeep": 31539.0
+   },
+   "price": {
+    "close": 331.98,
+    "session": "2026-11-10"
+   },
+   "shares_m": 4887.0,
+   "sic": "Semiconductors & Related Devices",
+   "size_class": "Sales: >$50,000 Mn",
+   "split_events": [
+    [
+     "2024-07-12",
+     10
+    ]
+   ],
+   "status": "included",
+   "ticker": "AVGO",
+   "ttm_usd_m": {
+    "CAPEX": 1250.0,
+    "OCF": 40653.0,
+    "REV": 89104.0,
+    "SBC": 8482.0
+   }
+  },
+  "BE": {
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "name": "Bloom Energy Corp",
+   "sic": "Electrical Industrial Apparatus",
+   "status": "NOT_EVALUABLE: missing FY0 SBC",
+   "ticker": "BE"
+  },
+  "CDNS": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.2014,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0307,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.2014,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0307,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 2483.242,
+    "interest_cover": 14.0142,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -950.559
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0057
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0057
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": null,
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 384.718,
+   "flags": [
+    "securities: total AFS (may include non-current)"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Chip design software",
+   "market_value_usd_b": 91.2932,
+   "name": "CADENCE DESIGN SYSTEMS INC",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 1220.636,
+    "upkeep": 1220.636
+   },
+   "owner_cash_usd_m": {
+    "strict": 1220.636,
+    "upkeep": 1220.636
+   },
+   "price": {
+    "close": 331.64,
+    "session": "2026-11-10"
+   },
+   "shares_m": 275.278,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "CDNS",
+   "ttm_usd_m": {
+    "CAPEX": 204.295,
+    "OCF": 1967.931,
+    "REV": 6132.096,
+    "SBC": 543.0
+   }
+  },
+  "CEG": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.228,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0094,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1885,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.029,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "label": "Unknown",
+    "why": "cash not tagged"
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0337
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0013
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": null,
+    "DEP": "DepreciationAmortizationAndAccretionNet",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "AllocatedShareBasedCompensationExpense"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 2601.0,
+   "flags": [
+    "ttm_basis: FY0 (YTD missing for REV, OCF, SBC, CAPEX)"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 84.0766,
+   "name": "Constellation Energy Corp",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 903.0,
+    "upkeep": 1251.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 903.0,
+    "upkeep": 1251.0
+   },
+   "price": {
+    "close": 267.76,
+    "session": "2026-11-10"
+   },
+   "shares_m": 314.0,
+   "sic": "Electric Services",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "CEG",
+   "ttm_usd_m": {
+    "CAPEX": 2949.0,
+    "OCF": 4237.0,
+    "REV": 22663.0,
+    "SBC": 385.0
+   }
+  },
+  "CIEN": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1862,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0403,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.166,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0668,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 3229.843,
+    "interest_cover": 10.5624,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -599.842
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0197
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0389
+    }
+   },
+   "basis": "TTM to 2026-08-01",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "Revenues",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 129.843,
+   "flags": [],
+   "fy0_end": "2025-11-01",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 39.7176,
+   "name": "CIENA CORP",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 602.355,
+    "upkeep": 712.833
+   },
+   "owner_cash_usd_m": {
+    "strict": 602.355,
+    "upkeep": 712.833
+   },
+   "price": {
+    "close": 272.1,
+    "session": "2026-11-10"
+   },
+   "shares_m": 145.967,
+   "sic": "Telephone & Telegraph Apparatus",
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "CIEN",
+   "ttm_usd_m": {
+    "CAPEX": 240.321,
+    "OCF": 1054.683,
+    "REV": 6020.894,
+    "SBC": 212.007
+   }
+  },
+  "COHR": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "Q2": "Negative",
+   "Q3": "Insufficient history",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 4000.598,
+    "interest_cover": null,
+    "label": "Debt and no cash generation",
+    "net_cash_usd_m": -2247.669
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": null,
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 521.895,
+   "flags": [
+    "D&A: FY0 annual"
+   ],
+   "fy0_end": "2026-06-30",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 43.3669,
+   "name": "COHERENT CORP.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -2050.343,
+    "upkeep": -797.728
+   },
+   "owner_cash_usd_m": {
+    "strict": -2050.343,
+    "upkeep": -797.728
+   },
+   "price": {
+    "close": 214.66,
+    "session": "2026-11-10"
+   },
+   "shares_m": 202.026,
+   "sic": "Optical Instruments & Lenses",
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "split_events": [
+    [
+     "2011-06-30",
+     2
+    ]
+   ],
+   "status": "included",
+   "ticker": "COHR",
+   "ttm_usd_m": {
+    "CAPEX": 1774.51,
+    "OCF": -59.122,
+    "REV": 7907.127,
+    "SBC": 216.711
+   }
+  },
+  "CRWD": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.4798,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.4798,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 746.216,
+    "interest_cover": -4.9896,
+    "label": "Net cash",
+    "net_cash_usd_m": 4267.631
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.1992
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.1992
+    }
+   },
+   "basis": "TTM to 2026-07-31",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": null,
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerIncludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": null,
+   "flags": [
+    "no D&A tag: upkeep basis = strict"
+   ],
+   "fy0_end": "2026-01-31",
+   "group": "Security software",
+   "market_value_usd_b": 235.7993,
+   "name": "CrowdStrike Holdings, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 364.714,
+    "upkeep": 364.714
+   },
+   "owner_cash_usd_m": {
+    "strict": 364.714,
+    "upkeep": 364.714
+   },
+   "price": {
+    "close": 225.76,
+    "session": "2026-11-10"
+   },
+   "shares_m": 1044.469,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "split_events": [
+    [
+     "2026-06-03",
+     4
+    ]
+   ],
+   "status": "included",
+   "ticker": "CRWD",
+   "ttm_usd_m": {
+    "CAPEX": 407.897,
+    "OCF": 2016.615,
+    "REV": 5396.145,
+    "SBC": 1244.004
+   }
+  },
+  "CRWV": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "growth_needed": -0.021,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.9309,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Insufficient history",
+   "Q3": "Variable margins",
+   "Q4": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: "
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2489
+    }
+   },
+   "basis": "TTM to 2026-06-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 3991.0,
+   "flags": [
+    "unexplained share change: 2024\u21922025 +100%"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 26.8502,
+   "name": "CoreWeave, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -14274.0,
+    "upkeep": 2301.0
+   },
+   "owner_cash_usd_m": {
+    "strict": -14274.0,
+    "upkeep": 2301.0
+   },
+   "price": {
+    "close": 48.73,
+    "session": "2026-11-10"
+   },
+   "shares_m": 551.0,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "split_events": [
+    [
+     "2025-03-31",
+     20
+    ]
+   ],
+   "status": "included",
+   "ticker": "CRWV",
+   "ttm_usd_m": {
+    "CAPEX": 20566.0,
+    "OCF": 6911.0,
+    "REV": 7590.0,
+    "SBC": 619.0
+   }
+  },
+  "CSCO": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1372,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0615,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1281,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0717,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Shrinking",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 22872.0,
+    "interest_cover": 10.4544,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -6954.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0427
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0518
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 700.0,
+   "flags": [],
+   "fy0_end": "2026-07-25",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 391.3241,
+   "name": "CISCO SYSTEMS, INC.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 8937.0,
+    "upkeep": 9647.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 8937.0,
+    "upkeep": 9647.0
+   },
+   "price": {
+    "close": 98.15,
+    "session": "2026-11-10"
+   },
+   "shares_m": 3987.0,
+   "sic": "Computer Communications Equipment",
+   "size_class": "Sales: >$25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "CSCO",
+   "ttm_usd_m": {
+    "CAPEX": 1410.0,
+    "OCF": 14177.0,
+    "REV": 63325.0,
+    "SBC": 3830.0
+   }
+  },
+  "DDOG": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.3117,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0021,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.3117,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0021,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 986.595,
+    "interest_cover": 7.9322,
+    "label": "Net cash",
+    "net_cash_usd_m": 4246.992
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0862
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0862
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 67.1,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Cloud and AI platforms",
+   "market_value_usd_b": 66.9025,
+   "name": "Datadog, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 366.844,
+    "upkeep": 366.844
+   },
+   "owner_cash_usd_m": {
+    "strict": 366.844,
+    "upkeep": 366.844
+   },
+   "price": {
+    "close": 178.4,
+    "session": "2026-11-10"
+   },
+   "shares_m": 375.014,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "DDOG",
+   "ttm_usd_m": {
+    "CAPEX": 41.011,
+    "OCF": 1267.515,
+    "REV": 4278.164,
+    "SBC": 859.66
+   }
+  },
+  "DELL": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1797,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0089,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1797,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0089,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 34466.0,
+    "interest_cover": 5.2237,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -22815.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0094
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0094
+    }
+   },
+   "basis": "TTM to 2026-07-31",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "Revenues",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": true,
+    "why": [
+     "fell 13.6% then recovered"
+    ]
+   },
+   "dep_ttm_usd_m": 3041.0,
+   "flags": [
+    "securities: total AFS (may include non-current)"
+   ],
+   "fy0_end": "2026-01-30",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 218.0158,
+   "name": "Dell Technologies Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "through-cycle mean of 5 years",
+   "owner_cash_ttm_usd_m": {
+    "strict": 7833.0,
+    "upkeep": 8384.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 3489.1091,
+    "upkeep": 3489.1091
+   },
+   "price": {
+    "close": 334.38,
+    "session": "2026-11-10"
+   },
+   "shares_m": 652.0,
+   "sic": "Electronic Computers",
+   "size_class": "Sales: >$50,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "DELL",
+   "ttm_usd_m": {
+    "CAPEX": 3592.0,
+    "OCF": 12152.0,
+    "REV": 151197.0,
+    "SBC": 727.0
+   }
+  },
+  "DT": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.147,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1455,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1427,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1558,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 1411.242,
+    "interest_cover": 306.7337,
+    "label": "Net cash",
+    "net_cash_usd_m": 720.885
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.07
+    },
+    "upkeep": {
+     "label": "Index-like if it does well",
+     "return_if_upper_quartile": 0.0743
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 18.582,
+   "flags": [],
+   "fy0_end": "2026-03-31",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 13.1197,
+   "name": "Dynatrace, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 276.078,
+    "upkeep": 286.23
+   },
+   "owner_cash_usd_m": {
+    "strict": 276.078,
+    "upkeep": 286.23
+   },
+   "price": {
+    "close": 43.49,
+    "session": "2026-11-10"
+   },
+   "shares_m": 301.671,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $1,250-2,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "DT",
+   "ttm_usd_m": {
+    "CAPEX": 28.734,
+    "OCF": 607.466,
+    "REV": 2181.655,
+    "SBC": 302.654
+   }
+  },
+  "DUOL": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0971,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.4227,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0915,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.458,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Insufficient history",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "no debt evident (no debt-like balance, no interest)",
+    "debt_usd_m": 0.0,
+    "interest_cover": null,
+    "label": "Net cash",
+    "net_cash_usd_m": 1239.607
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1299
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1362
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 16.526,
+   "flags": [
+    "unexplained share change: 2021\u21922022 +68%"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 7.8225,
+   "name": "Duolingo, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 250.429,
+    "upkeep": 262.631
+   },
+   "owner_cash_usd_m": {
+    "strict": 250.429,
+    "upkeep": 262.631
+   },
+   "price": {
+    "close": 156.67,
+    "session": "2026-11-10"
+   },
+   "shares_m": 49.93,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $700-1,250 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "DUOL",
+   "ttm_usd_m": {
+    "CAPEX": 28.728,
+    "OCF": 435.753,
+    "REV": 1182.296,
+    "SBC": 156.596
+   }
+  },
+  "EME": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0416,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.5864,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0374,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.6211,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: "
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1548
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1599
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "Revenues",
+    "SBC": "AdjustmentsToAdditionalPaidInCapitalSharebasedCompensationRequisiteServicePeriodRecognitionValue"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 75.904,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 28.5557,
+   "name": "EMCOR Group, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 1458.554,
+    "upkeep": 1511.583
+   },
+   "owner_cash_usd_m": {
+    "strict": 1458.554,
+    "upkeep": 1511.583
+   },
+   "price": {
+    "close": 645.39,
+    "session": "2026-11-10"
+   },
+   "shares_m": 44.2457,
+   "sic": "Electrical Work",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "EME",
+   "ttm_usd_m": {
+    "CAPEX": 128.933,
+    "OCF": 1611.035,
+    "REV": 19837.766,
+    "SBC": 23.548
+   }
+  },
+  "ESTC": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.3232,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0077,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.3177,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0084,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 571.195,
+    "interest_cover": -1.8989,
+    "label": "Net cash",
+    "net_cash_usd_m": 889.847
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0842
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.08
+    }
+   },
+   "basis": "TTM to 2026-07-31",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "AllocatedShareBasedCompensationExpense"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 3.0,
+   "flags": [],
+   "fy0_end": "2026-04-30",
+   "group": "Cloud and AI platforms",
+   "market_value_usd_b": 9.1299,
+   "name": "Elastic N.V.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 45.755,
+    "upkeep": 47.781
+   },
+   "owner_cash_usd_m": {
+    "strict": 45.755,
+    "upkeep": 47.781
+   },
+   "price": {
+    "close": 87.25,
+    "session": "2026-11-10"
+   },
+   "shares_m": 104.6402,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $1,250-2,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "ESTC",
+   "ttm_usd_m": {
+    "CAPEX": 5.026,
+    "OCF": 354.063,
+    "REV": 1802.156,
+    "SBC": 303.282
+   }
+  },
+  "ETN": {
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "name": "Eaton Corp plc",
+   "sic": "Misc Industrial & Commercial Machinery & Equipment",
+   "status": "NOT_EVALUABLE: missing FY0 SBC",
+   "ticker": "ETN"
+  },
+  "FIX": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0187,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.7766,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": -0.0043,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.8597,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 49.555,
+    "interest_cover": 145.9195,
+    "label": "Net cash",
+    "net_cash_usd_m": 2108.472
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1897
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2191
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "Revenues",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 62.4,
+   "flags": [
+    "D&A: FY0 annual"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Data-centre construction and electrical",
+   "market_value_usd_b": 38.8757,
+   "name": "COMFORT SYSTEMS USA INC",
+   "not_screened_out": true,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 2404.082,
+    "upkeep": 2907.209
+   },
+   "owner_cash_usd_m": {
+    "strict": 2404.082,
+    "upkeep": 2907.209
+   },
+   "price": {
+    "close": 1105.93,
+    "session": "2026-11-10"
+   },
+   "shares_m": 35.152,
+   "sic": "Electrical Work",
+   "size_class": "Sales: $7,000-12,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "FIX",
+   "ttm_usd_m": {
+    "CAPEX": 565.527,
+    "OCF": 3006.92,
+    "REV": 12543.357,
+    "SBC": 37.311
+   }
+  },
+  "FTNT": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1495,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0856,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1371,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1041,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 497.1,
+    "interest_cover": 103.7164,
+    "label": "Net cash",
+    "net_cash_usd_m": 4790.2
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.051
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0634
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 152.0,
+   "flags": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)",
+    "securities: total AFS (may include non-current)"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Security software",
+   "market_value_usd_b": 94.4816,
+   "name": "Fortinet, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 1946.3,
+    "upkeep": 2159.1
+   },
+   "owner_cash_usd_m": {
+    "strict": 1946.3,
+    "upkeep": 2159.1
+   },
+   "price": {
+    "close": 123.57,
+    "session": "2026-11-10"
+   },
+   "shares_m": 764.6,
+   "sic": "Computer Peripheral Equipment, NEC",
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "split_events": [
+    [
+     "2022-04-14",
+     5
+    ]
+   ],
+   "status": "included",
+   "ticker": "FTNT",
+   "ttm_usd_m": {
+    "CAPEX": 364.8,
+    "OCF": 2590.6,
+    "REV": 6799.6,
+    "SBC": 279.5
+   }
+  },
+  "GDDY": {
+   "Q1": {
+    "strict": {
+     "growth_needed": -0.0431,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.9734,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": -0.0431,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.9734,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Insufficient history",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 3771.3,
+    "interest_cover": 8.8774,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -2651.5
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2842
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2842
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": null,
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 77.0,
+   "flags": [
+    "cash includes restricted cash"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 14.22,
+   "name": "GoDaddy Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 1454.2,
+    "upkeep": 1454.2
+   },
+   "owner_cash_usd_m": {
+    "strict": 1454.2,
+    "upkeep": 1454.2
+   },
+   "price": {
+    "close": 113.13,
+    "session": "2026-11-10"
+   },
+   "shares_m": 125.696,
+   "sic": "Services-Computer Integrated Systems Design",
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "GDDY",
+   "ttm_usd_m": {
+    "CAPEX": 28.5,
+    "OCF": 1772.3,
+    "REV": 5180.6,
+    "SBC": 289.6
+   }
+  },
+  "GEV": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.182,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0141,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.161,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0348,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Insufficient history",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 2826.0,
+    "interest_cover": null,
+    "label": "Net cash",
+    "net_cash_usd_m": 13938.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0001
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0196
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "AllocatedShareBasedCompensationExpense"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 615.0,
+   "flags": [
+    "ttm_basis: FY0 (YTD missing for SBC)",
+    "cash includes restricted cash"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 219.983,
+   "name": "GE Vernova Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 3453.0,
+    "upkeep": 4115.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 3453.0,
+    "upkeep": 4115.0
+   },
+   "price": {
+    "close": 797.04,
+    "session": "2026-11-10"
+   },
+   "shares_m": 276.0,
+   "sic": "Electronic & Other Electrical Equipment (No Computer Equip)",
+   "size_class": "Sales: >$25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "GEV",
+   "ttm_usd_m": {
+    "CAPEX": 1277.0,
+    "OCF": 4987.0,
+    "REV": 38068.0,
+    "SBC": 257.0
+   }
+  },
+  "GOOGL": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "growth_needed": 0.0897,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1659,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 126118.0,
+    "interest_cover": 51.0325,
+    "label": "Net cash",
+    "net_cash_usd_m": 138980.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Index-like if it does well",
+     "return_if_upper_quartile": 0.0796
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "Depreciation",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "Revenues",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 27995.0,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Cloud and AI platforms",
+   "market_value_usd_b": 3554.3159,
+   "name": "Alphabet Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -10662.0,
+    "upkeep": 121147.0
+   },
+   "owner_cash_usd_m": {
+    "strict": -10662.0,
+    "upkeep": 121147.0
+   },
+   "price": {
+    "close": 287.38,
+    "session": "2026-11-10"
+   },
+   "shares_m": 12368.0,
+   "sic": "Services-Computer Programming, Data Processing, Etc.",
+   "size_class": "Sales: >$50,000 Mn",
+   "split_events": [
+    [
+     "2014-04-02",
+     2
+    ],
+    [
+     "2022-02-01",
+     20
+    ],
+    [
+     "2022-07-15",
+     20
+    ]
+   ],
+   "status": "included",
+   "ticker": "GOOGL",
+   "ttm_usd_m": {
+    "CAPEX": 159804.0,
+    "OCF": 179551.0,
+    "REV": 471098.0,
+    "SBC": 30409.0
+   }
+  },
+  "HPE": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0481,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.4779,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0481,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.4779,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Shrinking",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 19480.0,
+    "interest_cover": -0.398,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -13047.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1388
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1388
+    }
+   },
+   "basis": "TTM to 2026-07-31",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": null,
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "Revenues",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 3490.0,
+   "flags": [
+    "securities: total AFS (may include non-current)"
+   ],
+   "fy0_end": "2025-10-31",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 69.4506,
+   "name": "Hewlett Packard Enterprise Co",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 3361.0,
+    "upkeep": 3361.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 3361.0,
+    "upkeep": 3361.0
+   },
+   "price": {
+    "close": 47.93,
+    "session": "2026-11-10"
+   },
+   "shares_m": 1449.0,
+   "sic": "Computer & office Equipment",
+   "size_class": "Sales: >$25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "HPE",
+   "ttm_usd_m": {
+    "CAPEX": 2538.0,
+    "OCF": 6694.0,
+    "REV": 41871.0,
+    "SBC": 795.0
+   }
+  },
+  "HUBB": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0757,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.3885,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0757,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.3885,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Insufficient history",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 5118.9,
+    "interest_cover": null,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -4763.9
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1292
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1292
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 281.6,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Data-centre construction and electrical",
+   "market_value_usd_b": 23.2466,
+   "name": "HUBBELL INC",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 892.0,
+    "upkeep": 892.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 892.0,
+    "upkeep": 892.0
+   },
+   "price": {
+    "close": 437.79,
+    "session": "2026-11-10"
+   },
+   "shares_m": 53.1,
+   "sic": "Electronic Components & Accessories",
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "HUBB",
+   "ttm_usd_m": {
+    "CAPEX": 178.5,
+    "OCF": 1106.5,
+    "REV": 6593.7,
+    "SBC": 36.0
+   }
+  },
+  "HUBS": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0875,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.385,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0875,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.385,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: "
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1262
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1262
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 169.382,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 9.7579,
+   "name": "HUBSPOT INC",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 338.746,
+    "upkeep": 338.746
+   },
+   "owner_cash_usd_m": {
+    "strict": 338.746,
+    "upkeep": 338.746
+   },
+   "price": {
+    "close": 196.99,
+    "session": "2026-11-10"
+   },
+   "shares_m": 49.535,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $2,000-3,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "HUBS",
+   "ttm_usd_m": {
+    "CAPEX": 64.545,
+    "OCF": 907.037,
+    "REV": 3587.047,
+    "SBC": 503.746
+   }
+  },
+  "IBM": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0341,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.5219,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0341,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.5219,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Insufficient history",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 70826.0,
+    "interest_cover": null,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -61593.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1423
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1423
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": null,
+    "REV": "Revenues",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 2224.0,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 233.1651,
+   "name": "INTERNATIONAL BUSINESS MACHINES CORP",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 12687.0,
+    "upkeep": 12687.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 12687.0,
+    "upkeep": 12687.0
+   },
+   "price": {
+    "close": 244.53,
+    "session": "2026-11-10"
+   },
+   "shares_m": 953.5235,
+   "sic": "Computer & office Equipment",
+   "size_class": "Sales: >$50,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "IBM",
+   "ttm_usd_m": {
+    "CAPEX": 1175.0,
+    "OCF": 15831.0,
+    "REV": 69868.0,
+    "SBC": 1969.0
+   }
+  },
+  "INTC": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.3419,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.2277,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0026,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 50134.0,
+    "interest_cover": 1.4794,
+    "label": "Net cash",
+    "net_cash_usd_m": 3871.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.1294
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0406
+    }
+   },
+   "basis": "TTM to 2026-09-26",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 11719.0,
+   "flags": [],
+   "fy0_end": "2025-12-27",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 308.4959,
+   "name": "INTEL CORP",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 1336.0,
+    "upkeep": 3321.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 1336.0,
+    "upkeep": 3321.0
+   },
+   "price": {
+    "close": 58.13,
+    "session": "2026-11-10"
+   },
+   "shares_m": 5307.0,
+   "sic": "Semiconductors & Related Devices",
+   "size_class": "Sales: >$25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "INTC",
+   "ttm_usd_m": {
+    "CAPEX": 13704.0,
+    "OCF": 17472.0,
+    "REV": 59892.0,
+    "SBC": 2432.0
+   }
+  },
+  "INTU": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0036,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.8059,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0036,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.8059,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 7669.0,
+    "interest_cover": 22.9844,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -2964.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2017
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2017
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": null,
+    "DEP": "Depreciation",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 187.0,
+   "flags": [],
+   "fy0_end": "2026-07-31",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 94.3019,
+   "name": "INTUIT INC.",
+   "not_screened_out": true,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 6607.0,
+    "upkeep": 6607.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 6607.0,
+    "upkeep": 6607.0
+   },
+   "price": {
+    "close": 340.44,
+    "session": "2026-11-10"
+   },
+   "shares_m": 277.0,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "INTU",
+   "ttm_usd_m": {
+    "CAPEX": 175.0,
+    "OCF": 8838.0,
+    "REV": 21448.0,
+    "SBC": 2056.0
+   }
+  },
+  "IOT": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "Q2": "Negative",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "no debt evident (no debt-like balance, no interest)",
+    "debt_usd_m": 0.0,
+    "interest_cover": null,
+    "label": "Cash cushion, no cash generation",
+    "net_cash_usd_m": 291.392
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "basis": "TTM to 2026-08-01",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 29.846,
+   "flags": [
+    "unexplained share change: 2022\u21922023 +85%"
+   ],
+   "fy0_end": "2026-01-31",
+   "group": "Cloud and AI platforms",
+   "market_value_usd_b": 24.4748,
+   "name": "Samsara Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -75.147,
+    "upkeep": -72.097
+   },
+   "owner_cash_usd_m": {
+    "strict": -75.147,
+    "upkeep": -72.097
+   },
+   "price": {
+    "close": 41.45,
+    "session": "2026-11-10"
+   },
+   "shares_m": 590.4647,
+   "sic": "Services-Computer Integrated Systems Design",
+   "size_class": "Sales: $1,250-2,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "IOT",
+   "ttm_usd_m": {
+    "CAPEX": 32.896,
+    "OCF": 288.374,
+    "REV": 1847.552,
+    "SBC": 330.625
+   }
+  },
+  "JBL": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1175,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1119,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1021,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1726,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 3379.0,
+    "interest_cover": null,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -1640.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0627
+    },
+    "upkeep": {
+     "label": "Index-like if it does well",
+     "return_if_upper_quartile": 0.0788
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "AllocatedShareBasedCompensationExpense"
+   },
+   "cyclical": {
+    "flag": true,
+    "why": [
+     "fell 16.8% then recovered"
+    ]
+   },
+   "dep_ttm_usd_m": 681.0,
+   "flags": [],
+   "fy0_end": "2026-08-31",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 26.7058,
+   "name": "JABIL INC",
+   "not_screened_out": false,
+   "owner_cash_basis": "through-cycle mean of 5 years",
+   "owner_cash_ttm_usd_m": {
+    "strict": 1234.0,
+    "upkeep": 1234.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 720.3162,
+    "upkeep": 820.2366
+   },
+   "price": {
+    "close": 249.82,
+    "session": "2026-11-10"
+   },
+   "shares_m": 106.9,
+   "sic": "Printed Circuit Boards",
+   "size_class": "Sales: >$25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "JBL",
+   "ttm_usd_m": {
+    "CAPEX": 628.0,
+    "OCF": 2002.0,
+    "REV": 35954.0,
+    "SBC": 140.0
+   }
+  },
+  "KLAC": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1622,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0524,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1597,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0556,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Insufficient history",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 5723.289,
+    "interest_cover": null,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -1015.387
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0321
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0346
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": null,
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 394.386,
+   "flags": [
+    "securities: total AFS (may include non-current)"
+   ],
+   "fy0_end": "2026-06-30",
+   "group": "Chips and chip equipment",
+   "market_value_usd_b": 200.5797,
+   "name": "KLA CORP",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 3713.558,
+    "upkeep": 3793.979
+   },
+   "owner_cash_usd_m": {
+    "strict": 3713.558,
+    "upkeep": 3793.979
+   },
+   "price": {
+    "close": 152.99,
+    "session": "2026-11-10"
+   },
+   "shares_m": 1311.064,
+   "sic": "Optical Instruments & Lenses",
+   "size_class": "Sales: $7,000-12,000 Mn",
+   "split_events": [
+    [
+     "2026-06-11",
+     10
+    ]
+   ],
+   "status": "included",
+   "ticker": "KLAC",
+   "ttm_usd_m": {
+    "CAPEX": 474.807,
+    "OCF": 4512.427,
+    "REV": 14505.795,
+    "SBC": 324.062
+   }
+  },
+  "LITE": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "growth_needed": 0.5269,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0,
+     "status": "solved",
+     "upper_bound": true
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 2759.9,
+    "interest_cover": 24.0734,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -780.3
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.222
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": null,
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": true,
+    "why": [
+     "fell 23.1% then recovered"
+    ]
+   },
+   "dep_ttm_usd_m": 128.8,
+   "flags": [
+    "ttm_basis: FY0 (YTD missing for REV)"
+   ],
+   "fy0_end": "2026-06-27",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 43.6835,
+   "name": "Lumentum Holdings Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "through-cycle mean of 5 years",
+   "owner_cash_ttm_usd_m": {
+    "strict": 129.9,
+    "upkeep": 452.4
+   },
+   "owner_cash_usd_m": {
+    "strict": -54.9395,
+    "upkeep": 48.4012
+   },
+   "price": {
+    "close": 585.57,
+    "session": "2026-11-10"
+   },
+   "shares_m": 74.6,
+   "sic": "Communications Equipment, NEC",
+   "size_class": "Sales: $2,000-3,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "LITE",
+   "ttm_usd_m": {
+    "CAPEX": 451.3,
+    "OCF": 751.4,
+    "REV": 3014.0,
+    "SBC": 170.2
+   }
+  },
+  "LRCX": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1974,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0246,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1898,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0283,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 3735.444,
+    "interest_cover": 63.8631,
+    "label": "Net cash",
+    "net_cash_usd_m": 3701.94
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0068
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0002
+    }
+   },
+   "basis": "TTM to 2026-09-27",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": true,
+    "why": [
+     "fell 14.5% then recovered"
+    ]
+   },
+   "dep_ttm_usd_m": 461.961,
+   "flags": [],
+   "fy0_end": "2026-06-28",
+   "group": "Chips and chip equipment",
+   "market_value_usd_b": 279.2702,
+   "name": "LAM RESEARCH CORP",
+   "not_screened_out": false,
+   "owner_cash_basis": "through-cycle mean of 5 years",
+   "owner_cash_ttm_usd_m": {
+    "strict": 6133.528,
+    "upkeep": 6710.548
+   },
+   "owner_cash_usd_m": {
+    "strict": 3859.9006,
+    "upkeep": 4111.399
+   },
+   "price": {
+    "close": 222.39,
+    "session": "2026-11-10"
+   },
+   "shares_m": 1255.768,
+   "sic": "Special Industry Machinery, NEC",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [
+    [
+     "2024-10-02",
+     10
+    ]
+   ],
+   "status": "included",
+   "ticker": "LRCX",
+   "ttm_usd_m": {
+    "CAPEX": 1038.981,
+    "OCF": 7576.345,
+    "REV": 26127.935,
+    "SBC": 403.836
+   }
+  },
+  "MDB": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.3705,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0043,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.3705,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0043,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: "
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.1187
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.1187
+    }
+   },
+   "basis": "TTM to 2026-07-31",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 22.903,
+   "flags": [],
+   "fy0_end": "2026-01-31",
+   "group": "Cloud and AI platforms",
+   "market_value_usd_b": 27.2209,
+   "name": "MongoDB, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 94.628,
+    "upkeep": 94.628
+   },
+   "owner_cash_usd_m": {
+    "strict": 94.628,
+    "upkeep": 94.628
+   },
+   "price": {
+    "close": 331.98,
+    "session": "2026-11-10"
+   },
+   "shares_m": 81.9955,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $1,250-2,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "MDB",
+   "ttm_usd_m": {
+    "CAPEX": 7.603,
+    "OCF": 666.623,
+    "REV": 2782.77,
+    "SBC": 564.392
+   }
+  },
+  "META": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.5369,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0,
+     "status": "solved",
+     "upper_bound": true
+    },
+    "upkeep": {
+     "growth_needed": 0.0461,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.4335,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 83669.0,
+    "interest_cover": 71.4815,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -1220.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.2582
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1282
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 24920.0,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Cloud and AI platforms",
+   "market_value_usd_b": 1650.2965,
+   "name": "Meta Platforms, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 1706.0,
+    "upkeep": 81224.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 1706.0,
+    "upkeep": 81224.0
+   },
+   "price": {
+    "close": 641.39,
+    "session": "2026-11-10"
+   },
+   "shares_m": 2573.0,
+   "sic": "Services-Computer Programming, Data Processing, Etc.",
+   "size_class": "Sales: >$50,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "META",
+   "ttm_usd_m": {
+    "CAPEX": 104438.0,
+    "OCF": 133087.0,
+    "REV": 241605.0,
+    "SBC": 26943.0
+   }
+  },
+  "MOD": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "growth_needed": 0.2447,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0176,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 724.3,
+    "interest_cover": 11.2901,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -573.7
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0271
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 83.0,
+   "flags": [],
+   "fy0_end": "2026-03-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 5.5555,
+   "name": "MODINE MANUFACTURING CO",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -37.3,
+    "upkeep": 52.1
+   },
+   "owner_cash_usd_m": {
+    "strict": -37.3,
+    "upkeep": 52.1
+   },
+   "price": {
+    "close": 103.07,
+    "session": "2026-11-10"
+   },
+   "shares_m": 53.9,
+   "sic": "Motor Vehicle Parts & Accessories",
+   "size_class": "Sales: $2,000-3,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "MOD",
+   "ttm_usd_m": {
+    "CAPEX": 172.4,
+    "OCF": 162.5,
+    "REV": 3627.9,
+    "SBC": 27.4
+   }
+  },
+  "MPWR": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.3156,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0047,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.2599,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0144,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "no debt evident (no debt-like balance, no interest)",
+    "debt_usd_m": 0.0,
+    "interest_cover": null,
+    "label": "Net cash",
+    "net_cash_usd_m": 1091.234
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0842
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0399
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 65.243,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Chips and chip equipment",
+   "market_value_usd_b": 66.7722,
+   "name": "MONOLITHIC POWER SYSTEMS, INC.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 355.196,
+    "upkeep": 553.575
+   },
+   "owner_cash_usd_m": {
+    "strict": 355.196,
+    "upkeep": 553.575
+   },
+   "price": {
+    "close": 1357.6,
+    "session": "2026-11-10"
+   },
+   "shares_m": 49.184,
+   "sic": "Semiconductors & Related Devices",
+   "size_class": "Sales: $2,000-3,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "MPWR",
+   "ttm_usd_m": {
+    "CAPEX": 263.622,
+    "OCF": 872.984,
+    "REV": 3738.391,
+    "SBC": 254.166
+   }
+  },
+  "MRVL": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.2934,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0054,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.263,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0097,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 4962.9,
+    "interest_cover": 7.2149,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -1030.1
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0757
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0514
+    }
+   },
+   "basis": "TTM to 2026-08-01",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 221.7,
+   "flags": [
+    "D&A: FY0 annual"
+   ],
+   "fy0_end": "2026-01-31",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 142.2241,
+   "name": "Marvell Technology, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 901.2,
+    "upkeep": 1149.7
+   },
+   "owner_cash_usd_m": {
+    "strict": 901.2,
+    "upkeep": 1149.7
+   },
+   "price": {
+    "close": 154.39,
+    "session": "2026-11-10"
+   },
+   "shares_m": 921.2,
+   "sic": "Semiconductors & Related Devices",
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "MRVL",
+   "ttm_usd_m": {
+    "CAPEX": 470.2,
+    "OCF": 2200.3,
+    "REV": 9450.3,
+    "SBC": 828.9
+   }
+  },
+  "MTZ": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.125,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1067,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.125,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1067,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Shrinking",
+   "Q3": "Insufficient history",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 4168.465,
+    "interest_cover": null,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -3686.649
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0628
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0628
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": null,
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": null,
+    "REV": "Revenues",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 525.7,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 14.4346,
+   "name": "MASTEC INC",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 365.214,
+    "upkeep": 365.214
+   },
+   "owner_cash_usd_m": {
+    "strict": 365.214,
+    "upkeep": 365.214
+   },
+   "price": {
+    "close": 180.84,
+    "session": "2026-11-10"
+   },
+   "shares_m": 79.82,
+   "sic": "Water, Sewer, Pipeline, Comm & Power Line Construction",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "MTZ",
+   "ttm_usd_m": {
+    "CAPEX": 355.878,
+    "OCF": 760.512,
+    "REV": 17294.491,
+    "SBC": 39.42
+   }
+  },
+  "MU": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.2062,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0042,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1462,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0281,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 2792.0,
+    "interest_cover": 937.1698,
+    "label": "Net cash",
+    "net_cash_usd_m": 40642.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0331
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0221
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": true,
+    "why": [
+     "fell 49.5% then recovered"
+    ]
+   },
+   "dep_ttm_usd_m": 9503.0,
+   "flags": [],
+   "fy0_end": "2026-09-03",
+   "group": "Chips and chip equipment",
+   "market_value_usd_b": 828.8007,
+   "name": "MICRON TECHNOLOGY INC",
+   "not_screened_out": false,
+   "owner_cash_basis": "through-cycle mean of 5 years",
+   "owner_cash_ttm_usd_m": {
+    "strict": 57630.0,
+    "upkeep": 78839.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 10647.5574,
+    "upkeep": 17547.0168
+   },
+   "price": {
+    "close": 725.11,
+    "session": "2026-11-10"
+   },
+   "shares_m": 1143.0,
+   "sic": "Semiconductors & Related Devices",
+   "size_class": "Sales: >$50,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "MU",
+   "ttm_usd_m": {
+    "CAPEX": 30712.0,
+    "OCF": 89675.0,
+    "REV": 133188.0,
+    "SBC": 1333.0
+   }
+  },
+  "NEE": {
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "name": "NEXTERA ENERGY INC",
+   "sic": "Electric Services",
+   "status": "NOT_EVALUABLE: missing FY0 CAPEX",
+   "ticker": "NEE"
+  },
+  "NET": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "Q2": "Negative",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 4441.9,
+    "interest_cover": -31.8479,
+    "label": "Cash cushion, no cash generation",
+    "net_cash_usd_m": 686.793
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 243.131,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Cloud and AI platforms",
+   "market_value_usd_b": 109.2091,
+   "name": "Cloudflare, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -205.888,
+    "upkeep": -126.828
+   },
+   "owner_cash_usd_m": {
+    "strict": -205.888,
+    "upkeep": -126.828
+   },
+   "price": {
+    "close": 305.8,
+    "session": "2026-11-10"
+   },
+   "shares_m": 357.126,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $1,250-2,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "NET",
+   "ttm_usd_m": {
+    "CAPEX": 322.191,
+    "OCF": 681.67,
+    "REV": 2732.836,
+    "SBC": 565.367
+   }
+  },
+  "NOW": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1345,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0864,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1345,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0864,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 9624.0,
+    "interest_cover": null,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -5017.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0595
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0595
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 1267.0,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Cloud and AI platforms",
+   "market_value_usd_b": 103.8943,
+   "name": "ServiceNow, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 2427.0,
+    "upkeep": 2427.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 2427.0,
+    "upkeep": 2427.0
+   },
+   "price": {
+    "close": 99.61,
+    "session": "2026-11-10"
+   },
+   "shares_m": 1043.011,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $7,000-12,000 Mn",
+   "split_events": [
+    [
+     "2012-12-31",
+     2
+    ],
+    [
+     "2025-12-05",
+     5
+    ]
+   ],
+   "status": "included",
+   "ticker": "NOW",
+   "ttm_usd_m": {
+    "CAPEX": 584.0,
+    "OCF": 5334.0,
+    "REV": 15431.0,
+    "SBC": 2323.0
+   }
+  },
+  "NRG": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1221,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1187,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1221,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1187,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 23052.0,
+    "interest_cover": 2.3553,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -22871.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0658
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0658
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": null,
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 1812.0,
+   "flags": [
+    "securities: total AFS (may include non-current)"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 20.3931,
+   "name": "NRG ENERGY, INC.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 529.0,
+    "upkeep": 529.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 529.0,
+    "upkeep": 529.0
+   },
+   "price": {
+    "close": 97.11,
+    "session": "2026-11-10"
+   },
+   "shares_m": 210.0,
+   "sic": "Electric Services",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "NRG",
+   "ttm_usd_m": {
+    "CAPEX": 1479.0,
+    "OCF": 2168.0,
+    "REV": 34472.0,
+    "SBC": 160.0
+   }
+  },
+  "NVDA": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.108,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1044,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1045,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1164,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 33366.0,
+    "interest_cover": 425.8168,
+    "label": "Net cash",
+    "net_cash_usd_m": 35977.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0603
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.064
+    }
+   },
+   "basis": "TTM to 2026-07-26",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "Revenues",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 3687.0,
+   "flags": [
+    "securities: total AFS (may include non-current)"
+   ],
+   "fy0_end": "2026-01-25",
+   "group": "Chips and chip equipment",
+   "market_value_usd_b": 4101.4936,
+   "name": "NVIDIA CORP",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 119765.0,
+    "upkeep": 123432.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 119765.0,
+    "upkeep": 123432.0
+   },
+   "price": {
+    "close": 168.89,
+    "session": "2026-11-10"
+   },
+   "shares_m": 24285.0,
+   "sic": "Semiconductors & Related Devices",
+   "size_class": "Sales: >$50,000 Mn",
+   "split_events": [
+    [
+     "2021-07-19",
+     4
+    ],
+    [
+     "2024-06-30",
+     10
+    ]
+   ],
+   "status": "included",
+   "ticker": "NVDA",
+   "ttm_usd_m": {
+    "CAPEX": 7354.0,
+    "OCF": 134360.0,
+    "REV": 302970.0,
+    "SBC": 7241.0
+   }
+  },
+  "NVT": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0943,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.3144,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0824,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.3792,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 2181.4,
+    "interest_cover": null,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -1059.6
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1128
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1259
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 67.8,
+   "flags": [
+    "cash includes restricted cash"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 18.4467,
+   "name": "nVent Electric plc",
+   "not_screened_out": true,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 605.0,
+    "upkeep": 668.5
+   },
+   "owner_cash_usd_m": {
+    "strict": 605.0,
+    "upkeep": 668.5
+   },
+   "price": {
+    "close": 112.48,
+    "session": "2026-11-10"
+   },
+   "shares_m": 164.0,
+   "sic": "Special Industry Machinery (No Metalworking Machinery)",
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "NVT",
+   "ttm_usd_m": {
+    "CAPEX": 131.3,
+    "OCF": 773.9,
+    "REV": 5294.9,
+    "SBC": 37.6
+   }
+  },
+  "OKLO": {
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "name": "Oklo Inc.",
+   "sic": "Electric Services",
+   "status": "NOT_CHECKED: non-US accounting or no usable US GAAP facts (no USD us-gaap revenue fact in the latest 10-K)",
+   "ticker": "OKLO"
+  },
+  "ORCL": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "growth_needed": -0.0304,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.8659,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 125337.0,
+    "interest_cover": 4.5174,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -88260.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2235
+    }
+   },
+   "basis": "TTM to 2026-08-31",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": null,
+    "DEP": "Depreciation",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 9428.0,
+   "flags": [],
+   "fy0_end": "2026-05-31",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 353.94,
+   "name": "ORACLE CORP",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -33534.0,
+    "upkeep": 32698.0
+   },
+   "owner_cash_usd_m": {
+    "strict": -33534.0,
+    "upkeep": 32698.0
+   },
+   "price": {
+    "close": 117.98,
+    "session": "2026-11-10"
+   },
+   "shares_m": 3000.0,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: >$50,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "ORCL",
+   "ttm_usd_m": {
+    "CAPEX": 75660.0,
+    "OCF": 46940.0,
+    "REV": 71776.0,
+    "SBC": 4814.0
+   }
+  },
+  "PANW": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.2446,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0094,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.2446,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0094,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 1774.0,
+    "interest_cover": null,
+    "label": "Net cash",
+    "net_cash_usd_m": 1297.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.042
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.042
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 855.0,
+   "flags": [],
+   "fy0_end": "2026-07-31",
+   "group": "Security software",
+   "market_value_usd_b": 249.339,
+   "name": "Palo Alto Networks Inc",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 2339.0,
+    "upkeep": 2339.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 2339.0,
+    "upkeep": 2339.0
+   },
+   "price": {
+    "close": 326.36,
+    "session": "2026-11-10"
+   },
+   "shares_m": 764.0,
+   "sic": "Computer Peripheral Equipment, NEC",
+   "size_class": "Sales: $7,000-12,000 Mn",
+   "split_events": [
+    [
+     "2022-09-13",
+     3
+    ],
+    [
+     "2024-12-12",
+     2
+    ]
+   ],
+   "status": "included",
+   "ticker": "PANW",
+   "ttm_usd_m": {
+    "CAPEX": 440.0,
+    "OCF": 4553.0,
+    "REV": 11480.0,
+    "SBC": 1774.0
+   }
+  },
+  "PLTR": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.2797,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0069,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.2791,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.007,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "no debt evident (no debt-like balance, no interest)",
+    "debt_usd_m": 0.0,
+    "interest_cover": null,
+    "label": "Net cash",
+    "net_cash_usd_m": 10561.531
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0649
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0644
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 29.049,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Cloud and AI platforms",
+   "market_value_usd_b": 434.5302,
+   "name": "Palantir Technologies Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 3071.861,
+    "upkeep": 3086.053
+   },
+   "owner_cash_usd_m": {
+    "strict": 3071.861,
+    "upkeep": 3086.053
+   },
+   "price": {
+    "close": 168.82,
+    "session": "2026-11-10"
+   },
+   "shares_m": 2573.926,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "PLTR",
+   "ttm_usd_m": {
+    "CAPEX": 43.241,
+    "OCF": 4097.197,
+    "REV": 7288.26,
+    "SBC": 982.095
+   }
+  },
+  "POWL": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0511,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.7103,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0493,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.7214,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "no debt evident (no debt-like balance, no interest)",
+    "debt_usd_m": 0.0,
+    "interest_cover": null,
+    "label": "Net cash",
+    "net_cash_usd_m": 633.561
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1833
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1854
+    }
+   },
+   "basis": "TTM to 2026-06-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 8.546,
+   "flags": [],
+   "fy0_end": "2025-09-30",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 5.059,
+   "name": "POWELL INDUSTRIES INC",
+   "not_screened_out": true,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 238.718,
+    "upkeep": 242.327
+   },
+   "owner_cash_usd_m": {
+    "strict": 238.718,
+    "upkeep": 242.327
+   },
+   "price": {
+    "close": 138.21,
+    "session": "2026-11-10"
+   },
+   "shares_m": 36.604,
+   "sic": "Switchgear & Switchboard Apparatus",
+   "size_class": "Sales: $700-1,250 Mn",
+   "split_events": [
+    [
+     "2026-04-02",
+     3
+    ]
+   ],
+   "status": "included",
+   "ticker": "POWL",
+   "ttm_usd_m": {
+    "CAPEX": 12.155,
+    "OCF": 256.113,
+    "REV": 1157.522,
+    "SBC": 5.24
+   }
+  },
+  "PTC": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1019,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.304,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1019,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.304,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 1398.241,
+    "interest_cover": 17.1006,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -1046.787
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1104
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1104
+    }
+   },
+   "basis": "TTM to 2026-06-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 99.881,
+   "flags": [],
+   "fy0_end": "2025-09-30",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 22.5989,
+   "name": "PTC INC.",
+   "not_screened_out": true,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 694.826,
+    "upkeep": 694.826
+   },
+   "owner_cash_usd_m": {
+    "strict": 694.826,
+    "upkeep": 694.826
+   },
+   "price": {
+    "close": 196.55,
+    "session": "2026-11-10"
+   },
+   "shares_m": 114.978,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $2,000-3,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "PTC",
+   "ttm_usd_m": {
+    "CAPEX": 19.837,
+    "OCF": 955.321,
+    "REV": 2953.972,
+    "SBC": 240.658
+   }
+  },
+  "PWR": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1864,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.03,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.162,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0543,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Insufficient history",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 6991.077,
+    "interest_cover": 6.1639,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -4675.806
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0032
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0261
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment+PaymentsToAcquireOtherProductiveAssets",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 411.538,
+   "flags": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 88.2238,
+   "name": "QUANTA SERVICES, INC.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 1335.499,
+    "upkeep": 1636.485
+   },
+   "owner_cash_usd_m": {
+    "strict": 1335.499,
+    "upkeep": 1636.485
+   },
+   "price": {
+    "close": 583.14,
+    "session": "2026-11-10"
+   },
+   "shares_m": 151.291,
+   "sic": "Electrical Work",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "PWR",
+   "ttm_usd_m": {
+    "CAPEX": 712.524,
+    "OCF": 2229.97,
+    "REV": 28479.697,
+    "SBC": 181.947
+   }
+  },
+  "QCOM": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0795,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.2612,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.075,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.2829,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 12620.0,
+    "interest_cover": 12.566,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -4939.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1031
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1081
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "Revenues",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": true,
+    "why": [
+     "fell 19.0% then recovered"
+    ]
+   },
+   "dep_ttm_usd_m": 1630.0,
+   "flags": [],
+   "fy0_end": "2026-09-27",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 186.1977,
+   "name": "QUALCOMM INC/DE",
+   "not_screened_out": true,
+   "owner_cash_basis": "through-cycle mean of 5 years",
+   "owner_cash_ttm_usd_m": {
+    "strict": 5199.0,
+    "upkeep": 6063.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 6915.98,
+    "upkeep": 7183.1512
+   },
+   "price": {
+    "close": 173.53,
+    "session": "2026-11-10"
+   },
+   "shares_m": 1073.0,
+   "sic": "Radio & Tv Broadcasting & Communications Equipment",
+   "size_class": "Sales: >$25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "QCOM",
+   "ttm_usd_m": {
+    "CAPEX": 2494.0,
+    "OCF": 11145.0,
+    "REV": 43120.0,
+    "SBC": 3452.0
+   }
+  },
+  "RDDT": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0684,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.5095,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0684,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.5095,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Insufficient history",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "no debt evident (no debt-like balance, no interest)",
+    "debt_usd_m": 0.0,
+    "interest_cover": null,
+    "label": "Net cash",
+    "net_cash_usd_m": 3033.432
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1479
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1479
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 16.879,
+   "flags": [
+    "unexplained share change: 2023\u21922024 +146%"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 19.9176,
+   "name": "Reddit, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 812.344,
+    "upkeep": 812.344
+   },
+   "owner_cash_usd_m": {
+    "strict": 812.344,
+    "upkeep": 812.344
+   },
+   "price": {
+    "close": 98.67,
+    "session": "2026-11-10"
+   },
+   "shares_m": 201.8602,
+   "sic": "Services-Computer Processing & Data Preparation",
+   "size_class": "Sales: $2,000-3,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "RDDT",
+   "ttm_usd_m": {
+    "CAPEX": 6.617,
+    "OCF": 1204.733,
+    "REV": 3088.88,
+    "SBC": 385.772
+   }
+  },
+  "SHOP": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.2214,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0149,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.2214,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0149,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: "
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0222
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0222
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "Revenues",
+    "SBC": "AllocatedShareBasedCompensationExpense"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 28.0,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 189.2334,
+   "name": "SHOPIFY INC.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 2146.0,
+    "upkeep": 2146.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 2146.0,
+    "upkeep": 2146.0
+   },
+   "price": {
+    "close": 146.61,
+    "session": "2026-11-10"
+   },
+   "shares_m": 1290.7267,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $7,000-12,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "SHOP",
+   "ttm_usd_m": {
+    "CAPEX": 21.0,
+    "OCF": 2682.0,
+    "REV": 14167.0,
+    "SBC": 515.0
+   }
+  },
+  "SMCI": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "Q2": "Negative",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 4668.946,
+    "interest_cover": 18.4499,
+    "label": "Cash cushion, no cash generation",
+    "net_cash_usd_m": 2243.65
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 55.699,
+   "flags": [],
+   "fy0_end": "2026-06-30",
+   "group": "Chips, hardware and cloud (added)",
+   "market_value_usd_b": 20.8245,
+   "name": "Super Micro Computer, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -6920.9,
+    "upkeep": -6805.282
+   },
+   "owner_cash_usd_m": {
+    "strict": -6920.9,
+    "upkeep": -6805.282
+   },
+   "price": {
+    "close": 27.79,
+    "session": "2026-11-10"
+   },
+   "shares_m": 749.351,
+   "sic": "Electronic Computers",
+   "size_class": "Sales: >$25,000 Mn",
+   "split_events": [
+    [
+     "2024-09-30",
+     10
+    ]
+   ],
+   "status": "included",
+   "ticker": "SMCI",
+   "ttm_usd_m": {
+    "CAPEX": 171.317,
+    "OCF": -6326.384,
+    "REV": 53991.114,
+    "SBC": 423.199
+   }
+  },
+  "SMR": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "Q2": "Negative",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "no debt evident (no debt-like balance, no interest)",
+    "debt_usd_m": 0.0,
+    "interest_cover": null,
+    "label": "Cash cushion, no cash generation",
+    "net_cash_usd_m": 933.391
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "Depreciation",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 1.077,
+   "flags": [
+    "unexplained share change: 2024\u21922025 +76%"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 2.1426,
+   "name": "NUSCALE POWER Corp",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -630.267,
+    "upkeep": -628.93
+   },
+   "owner_cash_usd_m": {
+    "strict": -630.267,
+    "upkeep": -628.93
+   },
+   "price": {
+    "close": 5.22,
+    "session": "2026-11-10"
+   },
+   "shares_m": 410.4584,
+   "sic": "Fabricated Plate Work (Boiler Shops)",
+   "size_class": "Sales: $0-325 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "SMR",
+   "ttm_usd_m": {
+    "CAPEX": 2.414,
+    "OCF": -605.122,
+    "REV": 2.729,
+    "SBC": 22.731
+   }
+  },
+  "SNOW": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "Q2": "Negative",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 2283.985,
+    "interest_cover": -148.7555,
+    "label": "Cash cushion, no cash generation",
+    "net_cash_usd_m": 60.71
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "basis": "TTM to 2026-07-31",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 253.036,
+   "flags": [],
+   "fy0_end": "2026-01-31",
+   "group": "Cloud and AI platforms",
+   "market_value_usd_b": 103.2963,
+   "name": "Snowflake Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -446.648,
+    "upkeep": -446.648
+   },
+   "owner_cash_usd_m": {
+    "strict": -446.648,
+    "upkeep": -446.648
+   },
+   "price": {
+    "close": 295.76,
+    "session": "2026-11-10"
+   },
+   "shares_m": 349.257,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "split_events": [
+    [
+     "2018-11-30",
+     2
+    ]
+   ],
+   "status": "included",
+   "ticker": "SNOW",
+   "ttm_usd_m": {
+    "CAPEX": 57.979,
+    "OCF": 1253.253,
+    "REV": 5434.647,
+    "SBC": 1641.922
+   }
+  },
+  "SNPS": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.3007,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0047,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.3007,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0047,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Shrinking",
+   "Q3": "Steady margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 10037.36,
+    "interest_cover": 2.0481,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -6429.691
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0813
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0813
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment+PaymentsToAcquireOtherProductiveAssets",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 660.43,
+   "flags": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)"
+   ],
+   "fy0_end": "2025-10-31",
+   "group": "Chip design software",
+   "market_value_usd_b": 76.1935,
+   "name": "SYNOPSYS INC",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 455.86,
+    "upkeep": 455.86
+   },
+   "owner_cash_usd_m": {
+    "strict": 455.86,
+    "upkeep": 455.86
+   },
+   "price": {
+    "close": 459.95,
+    "session": "2026-11-10"
+   },
+   "shares_m": 165.656,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "SNPS",
+   "ttm_usd_m": {
+    "CAPEX": 169.454,
+    "OCF": 1518.608,
+    "REV": 7054.178,
+    "SBC": 893.294
+   }
+  },
+  "STRL": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0472,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.6405,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0359,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.7289,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 95.27,
+    "interest_cover": null,
+    "label": "Net cash",
+    "net_cash_usd_m": 121.667
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1667
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1803
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 98.418,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 8.9969,
+   "name": "STERLING INFRASTRUCTURE, INC.",
+   "not_screened_out": true,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 438.563,
+    "upkeep": 481.992
+   },
+   "owner_cash_usd_m": {
+    "strict": 438.563,
+    "upkeep": 481.992
+   },
+   "price": {
+    "close": 289.56,
+    "session": "2026-11-10"
+   },
+   "shares_m": 31.071,
+   "sic": "Heavy Construction Other Than Bldg Const - Contractors",
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "STRL",
+   "ttm_usd_m": {
+    "CAPEX": 141.847,
+    "OCF": 613.146,
+    "REV": 4313.394,
+    "SBC": 32.736
+   }
+  },
+  "TEAM": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.4895,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0,
+     "status": "solved",
+     "upper_bound": true
+    },
+    "upkeep": {
+     "growth_needed": 0.4895,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0,
+     "status": "solved",
+     "upper_bound": true
+    }
+   },
+   "Q2": "Shrinking",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 990.045,
+    "interest_cover": 5.3714,
+    "label": "Net cash",
+    "net_cash_usd_m": 130.459
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.2079
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.2079
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 155.989,
+   "flags": [],
+   "fy0_end": "2026-06-30",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 38.1679,
+   "name": "Atlassian Corp",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 55.105,
+    "upkeep": 55.105
+   },
+   "owner_cash_usd_m": {
+    "strict": 55.105,
+    "upkeep": 55.105
+   },
+   "price": {
+    "close": 148.6,
+    "session": "2026-11-10"
+   },
+   "shares_m": 256.85,
+   "sic": "Services-Prepackaged Software",
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "TEAM",
+   "ttm_usd_m": {
+    "CAPEX": 25.924,
+    "OCF": 1692.95,
+    "REV": 6911.905,
+    "SBC": 1611.921
+   }
+  },
+  "TLN": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "Q2": "Negative",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 9569.0,
+    "interest_cover": null,
+    "label": "Debt and no cash generation",
+    "net_cash_usd_m": -8330.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": null,
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 426.0,
+   "flags": [
+    "securities: total AFS (may include non-current)"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 17.3269,
+   "name": "Talen Energy Corp",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": -208.0,
+    "upkeep": -208.0
+   },
+   "owner_cash_usd_m": {
+    "strict": -208.0,
+    "upkeep": -208.0
+   },
+   "price": {
+    "close": 361.18,
+    "session": "2026-11-10"
+   },
+   "shares_m": 47.973,
+   "sic": "Electric Services",
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "TLN",
+   "ttm_usd_m": {
+    "CAPEX": 374.0,
+    "OCF": 770.0,
+    "REV": 4883.0,
+    "SBC": 604.0
+   }
+  },
+  "TT": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1097,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.169,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1094,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1702,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "label": "Unknown",
+    "why": "cash not tagged"
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Index-like if it does well",
+     "return_if_upper_quartile": 0.0787
+    },
+    "upkeep": {
+     "label": "Index-like if it does well",
+     "return_if_upper_quartile": 0.079
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquireProductiveAssets",
+    "COGS": null,
+    "DEP": "DepreciationAmortizationAndAccretionNet",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 376.3,
+   "flags": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)"
+   ],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 94.6424,
+   "name": "Trane Technologies plc",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 2724.9,
+    "upkeep": 2731.6
+   },
+   "owner_cash_usd_m": {
+    "strict": 2724.9,
+    "upkeep": 2731.6
+   },
+   "price": {
+    "close": 420.82,
+    "session": "2026-11-10"
+   },
+   "shares_m": 224.9,
+   "sic": "Auto Controls For Regulating Residential & Comml Environments",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "TT",
+   "ttm_usd_m": {
+    "CAPEX": 383.0,
+    "OCF": 3194.5,
+    "REV": 21321.9,
+    "SBC": 86.6
+   }
+  },
+  "TTD": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.022,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.8551,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": -0.0089,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.9278,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: "
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.204
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.244
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 126.471,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 7.2504,
+   "name": "Trade Desk, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 436.321,
+    "upkeep": 562.918
+   },
+   "owner_cash_usd_m": {
+    "strict": 436.321,
+    "upkeep": 562.918
+   },
+   "price": {
+    "close": 15.42,
+    "session": "2026-11-10"
+   },
+   "shares_m": 470.197,
+   "sic": "Services-Computer Programming, Data Processing, Etc.",
+   "size_class": "Sales: $2,000-3,000 Mn",
+   "split_events": [
+    [
+     "2021-06-16",
+     10
+    ]
+   ],
+   "status": "included",
+   "ticker": "TTD",
+   "ttm_usd_m": {
+    "CAPEX": 253.068,
+    "OCF": 1115.257,
+    "REV": 2986.67,
+    "SBC": 425.868
+   }
+  },
+  "UBER": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.026,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.6373,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.026,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.6373,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 15664.0,
+    "interest_cover": 14.012,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -5596.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1651
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1651
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": null,
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "Revenues",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 769.0,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 143.6252,
+   "name": "Uber Technologies, Inc",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 8356.0,
+    "upkeep": 8356.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 8356.0,
+    "upkeep": 8356.0
+   },
+   "price": {
+    "close": 70.05,
+    "session": "2026-11-10"
+   },
+   "shares_m": 2050.324,
+   "sic": "Services-Business Services, NEC",
+   "size_class": "Sales: >$25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "UBER",
+   "ttm_usd_m": {
+    "CAPEX": 314.0,
+    "OCF": 10735.0,
+    "REV": 56526.0,
+    "SBC": 2065.0
+   }
+  },
+  "VRT": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0692,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.4016,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0655,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.4313,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 2928.5,
+    "interest_cover": 73.1773,
+    "label": "Net cash",
+    "net_cash_usd_m": 584.4
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1295
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1338
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfGoodsAndServicesSold",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 419.7,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 76.2667,
+   "name": "Vertiv Holdings Co",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 3089.5,
+    "upkeep": 3188.1
+   },
+   "owner_cash_usd_m": {
+    "strict": 3089.5,
+    "upkeep": 3188.1
+   },
+   "price": {
+    "close": 194.22,
+    "session": "2026-11-10"
+   },
+   "shares_m": 392.6821,
+   "sic": "Electronic Components, NEC",
+   "size_class": "Sales: $7,000-12,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "VRT",
+   "ttm_usd_m": {
+    "CAPEX": 518.3,
+    "OCF": 3665.5,
+    "REV": 13116.6,
+    "SBC": 57.7
+   }
+  },
+  "VST": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1342,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.0885,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1108,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1645,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 21146.0,
+    "interest_cover": 3.8473,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -18403.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0535
+    },
+    "upkeep": {
+     "label": "Index-like if it does well",
+     "return_if_upper_quartile": 0.0775
+    }
+   },
+   "basis": "TTM to 2026-09-30",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": null,
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": true,
+    "why": [
+     "fell 11.7% then recovered"
+    ]
+   },
+   "dep_ttm_usd_m": 2103.0,
+   "flags": [],
+   "fy0_end": "2025-12-31",
+   "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+   "market_value_usd_b": 44.3195,
+   "name": "Vistra Corp.",
+   "not_screened_out": false,
+   "owner_cash_basis": "through-cycle mean of 5 years",
+   "owner_cash_ttm_usd_m": {
+    "strict": 2480.0,
+    "upkeep": 3532.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 1038.2068,
+    "upkeep": 1264.3232
+   },
+   "price": {
+    "close": 131.18,
+    "session": "2026-11-10"
+   },
+   "shares_m": 337.8527,
+   "sic": "Electric Services",
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "VST",
+   "ttm_usd_m": {
+    "CAPEX": 3155.0,
+    "OCF": 5762.0,
+    "REV": 20199.0,
+    "SBC": 127.0
+   }
+  },
+  "WDAY": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.123,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1172,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.122,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1221,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 2989.0,
+    "interest_cover": 9.8636,
+    "label": "Net cash",
+    "net_cash_usd_m": 414.0
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Index-like if it does well",
+     "return_if_upper_quartile": 0.0713
+    },
+    "upkeep": {
+     "label": "Index-like if it does well",
+     "return_if_upper_quartile": 0.0723
+    }
+   },
+   "basis": "TTM to 2026-07-31",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": null,
+    "DEP": "Depreciation",
+    "GP": null,
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 227.0,
+   "flags": [],
+   "fy0_end": "2026-01-31",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "market_value_usd_b": 46.5249,
+   "name": "Workday, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 1198.0,
+    "upkeep": 1208.0
+   },
+   "owner_cash_usd_m": {
+    "strict": 1198.0,
+    "upkeep": 1208.0
+   },
+   "price": {
+    "close": 188.89,
+    "session": "2026-11-10"
+   },
+   "shares_m": 246.307,
+   "sic": "Services-Computer Processing & Data Preparation",
+   "size_class": "Sales: $7,000-12,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "WDAY",
+   "ttm_usd_m": {
+    "CAPEX": 237.0,
+    "OCF": 3081.0,
+    "REV": 10155.0,
+    "SBC": 1646.0
+   }
+  },
+  "ZS": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.5454,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0,
+     "status": "solved",
+     "upper_bound": true
+    },
+    "upkeep": {
+     "growth_needed": 0.321,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0039,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 1696.355,
+    "interest_cover": -11.2996,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -768.001
+   },
+   "Q5": "Yours",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.2322
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0883
+    }
+   },
+   "basis": "FY0",
+   "concepts": {
+    "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+    "COGS": "CostOfRevenue",
+    "DEP": "DepreciationDepletionAndAmortization",
+    "GP": "GrossProfit",
+    "OCF": "NetCashProvidedByUsedInOperatingActivities",
+    "OPINC": "OperatingIncomeLoss",
+    "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "SBC": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "dep_ttm_usd_m": 148.544,
+   "flags": [],
+   "fy0_end": "2026-07-31",
+   "group": "Security software",
+   "market_value_usd_b": 31.2299,
+   "name": "Zscaler, Inc.",
+   "not_screened_out": false,
+   "owner_cash_basis": "TTM",
+   "owner_cash_ttm_usd_m": {
+    "strict": 30.427,
+    "upkeep": 159.187
+   },
+   "owner_cash_usd_m": {
+    "strict": 30.427,
+    "upkeep": 159.187
+   },
+   "price": {
+    "close": 194.92,
+    "session": "2026-11-10"
+   },
+   "shares_m": 160.219,
+   "sic": "Services-Computer Programming Services",
+   "size_class": "Sales: $2,000-3,000 Mn",
+   "split_events": [],
+   "status": "included",
+   "ticker": "ZS",
+   "ttm_usd_m": {
+    "CAPEX": 277.304,
+    "OCF": 1129.654,
+    "REV": 3352.523,
+    "SBC": 821.923
+   }
+  }
+ },
+ "cpi": {
+  "deflator_to_2015": 0.7178470502357975,
+  "latest_12_months": [
+   "2025-M09",
+   "2026-M09"
+  ],
+  "source": "BLS CUSR0000SA0 (amendment AM-2)",
+  "unavailable_months_skipped": [
+   "2025-M10"
+  ]
+ },
+ "influence": "SHADOW_ONLY",
+ "price_mode": "close",
+ "price_side_only": true,
+ "rules": "diagnostics/six_q/SQ3_RULES.md"
+}

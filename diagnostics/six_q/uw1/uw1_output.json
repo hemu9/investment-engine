@@ -5,7 +5,7 @@
    "ai_mentions": 162,
    "ai_risk_sentence": "For example, artificial intelligence (\u201cAI\u201d), including generative and agentic, enables users of all skill levels to create and provide new ways of marketing, creating and editing content and interacting with documents.",
    "backing": {
-    "buybacks_pct_of_market_value": 0.0999,
+    "buybacks_pct_of_market_value": 0.0993,
     "buybacks_ttm_usd_m": 9295.0,
     "dividends_ttm_usd_m": null,
     "rpo_growth": 0.0841,
@@ -83,7 +83,7 @@
     }
    },
    "lopsided_on_price": true,
-   "market_value_usd_b": 92.9979,
+   "market_value_usd_b": 93.6148,
    "name": "ADOBE INC.",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -91,27 +91,27 @@
     "upkeep": 8521.0
    },
    "price": {
-    "close": 235.14,
-    "session": "2026-11-10 15:28 New York"
+    "close": 236.7,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0523,
-     "return_10y": 0.1993,
+     "return_10y": 0.1982,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": 0.0747,
+     "return_10y": 0.0737,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.0898,
-     "return_10y": 0.2656,
+     "return_10y": 0.2645,
      "status": "solved"
     }
    },
@@ -122,16 +122,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": -0.0293,
+      "growth_needed": -0.0285,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.9269,
+      "share_of_size_class": 0.926,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": -0.0293,
+      "growth_needed": -0.0285,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.9269,
+      "share_of_size_class": 0.926,
       "status": "solved",
       "upper_bound": false
      }
@@ -142,11 +142,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.2451
+      "return_if_upper_quartile": 0.244
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.2451
+      "return_if_upper_quartile": 0.244
      }
     }
    },
@@ -169,7 +169,7 @@
    "ai_mentions": 44,
    "ai_risk_sentence": "\u2022Challenges relating to the proper management and governance of our use of AI in our offerings.",
    "backing": {
-    "buybacks_pct_of_market_value": 0.0291,
+    "buybacks_pct_of_market_value": 0.029,
     "buybacks_ttm_usd_m": 1591.0,
     "dividends_ttm_usd_m": null,
     "rpo_growth": null,
@@ -247,7 +247,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 54.7608,
+   "market_value_usd_b": 54.8832,
    "name": "Autodesk, Inc.",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -255,27 +255,27 @@
     "upkeep": 2133.0
    },
    "price": {
-    "close": 259.53,
-    "session": "2026-11-10 15:28 New York"
+    "close": 260.11,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0617,
-     "return_10y": 0.0865,
+     "return_10y": 0.0862,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0387,
+     "return_10y": -0.039,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.1021,
-     "return_10y": 0.1516,
+     "return_10y": 0.1513,
      "status": "solved"
     }
    },
@@ -286,16 +286,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0739,
+      "growth_needed": 0.0741,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.4026,
+      "share_of_size_class": 0.4005,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0739,
+      "growth_needed": 0.0741,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.4026,
+      "share_of_size_class": 0.4005,
       "status": "solved",
       "upper_bound": false
      }
@@ -306,11 +306,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1312
+      "return_if_upper_quartile": 0.1309
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1312
+      "return_if_upper_quartile": 0.1309
      }
     }
    },
@@ -411,7 +411,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 7.841,
+   "market_value_usd_b": 7.8225,
    "name": "Duolingo, Inc.",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -419,27 +419,27 @@
     "upkeep": 262.631
    },
    "price": {
-    "close": 157.04,
-    "session": "2026-11-10 15:28 New York"
+    "close": 156.67,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0848,
-     "return_10y": 0.0863,
+     "return_10y": 0.0866,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0615,
+     "return_10y": -0.0612,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.1247,
-     "return_10y": 0.1503,
+     "return_10y": 0.1506,
      "status": "solved"
     }
    },
@@ -450,16 +450,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0974,
+      "growth_needed": 0.0971,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.421,
+      "share_of_size_class": 0.4227,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0918,
+      "growth_needed": 0.0915,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.4562,
+      "share_of_size_class": 0.458,
       "status": "solved",
       "upper_bound": false
      }
@@ -470,11 +470,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1296
+      "return_if_upper_quartile": 0.1299
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1359
+      "return_if_upper_quartile": 0.1362
      }
     }
    },
@@ -572,7 +572,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 28.5086,
+   "market_value_usd_b": 28.5557,
    "name": "EMCOR Group, Inc.",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -580,27 +580,27 @@
     "upkeep": 1511.583
    },
    "price": {
-    "close": 644.33,
-    "session": "2026-11-10 15:27 New York"
+    "close": 645.39,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0523,
-     "return_10y": 0.1123,
+     "return_10y": 0.1121,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0055,
+     "return_10y": -0.0058,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.0898,
-     "return_10y": 0.1754,
+     "return_10y": 0.1751,
      "status": "solved"
     }
    },
@@ -611,16 +611,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0414,
+      "growth_needed": 0.0416,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.588,
+      "share_of_size_class": 0.5864,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0372,
+      "growth_needed": 0.0374,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.6227,
+      "share_of_size_class": 0.6211,
       "status": "solved",
       "upper_bound": false
      }
@@ -631,11 +631,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.155
+      "return_if_upper_quartile": 0.1548
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1601
+      "return_if_upper_quartile": 0.1599
      }
     }
    },
@@ -658,7 +658,7 @@
    "ai_mentions": 4,
    "ai_risk_sentence": "Moreover, if we do not employ new technologies as quickly or efficiently as our competitors, or if our competitors develop or utilize more cost-effective or customer-preferred technologies (such as data analytics, artificial intelligence and other new and emerging technologies) that give them a competitive advantage in the proposal bidding and selection process, it could have a material adverse effect on our ability to win and retain business from customers.",
    "backing": {
-    "buybacks_pct_of_market_value": 0.0112,
+    "buybacks_pct_of_market_value": 0.0113,
     "buybacks_ttm_usd_m": 437.7,
     "dividends_ttm_usd_m": 105.5,
     "rpo_growth": null,
@@ -736,7 +736,7 @@
     }
    },
    "lopsided_on_price": true,
-   "market_value_usd_b": 38.9365,
+   "market_value_usd_b": 38.8757,
    "name": "COMFORT SYSTEMS USA INC",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -744,27 +744,27 @@
     "upkeep": 2907.209
    },
    "price": {
-    "close": 1107.66,
-    "session": "2026-11-10 15:28 New York"
+    "close": 1105.93,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0569,
-     "return_10y": 0.1441,
+     "return_10y": 0.1443,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": 0.0188,
+     "return_10y": 0.019,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.0958,
-     "return_10y": 0.2101,
+     "return_10y": 0.2103,
      "status": "solved"
     }
    },
@@ -775,16 +775,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0189,
+      "growth_needed": 0.0187,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.776,
+      "share_of_size_class": 0.7766,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": -0.0041,
+      "growth_needed": -0.0043,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.859,
+      "share_of_size_class": 0.8597,
       "status": "solved",
       "upper_bound": false
      }
@@ -795,11 +795,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1895
+      "return_if_upper_quartile": 0.1897
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.2189
+      "return_if_upper_quartile": 0.2191
      }
     }
    },
@@ -822,7 +822,7 @@
    "ai_mentions": 136,
    "ai_risk_sentence": "\u2022Our use, development, adoption, deployment and maintenance of AI and other new and evolving technologies may present significant risks, which could result in increased costs, litigation, reputational harm and liability.",
    "backing": {
-    "buybacks_pct_of_market_value": 0.1069,
+    "buybacks_pct_of_market_value": 0.1072,
     "buybacks_ttm_usd_m": 1523.9,
     "dividends_ttm_usd_m": null,
     "rpo_growth": 0.05,
@@ -888,7 +888,7 @@
     }
    },
    "lopsided_on_price": true,
-   "market_value_usd_b": 14.252,
+   "market_value_usd_b": 14.22,
    "name": "GoDaddy Inc.",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -896,27 +896,27 @@
     "upkeep": 1454.2
    },
    "price": {
-    "close": 113.39,
-    "session": "2026-11-10 15:28 New York"
+    "close": 113.13,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0652,
-     "return_10y": 0.2331,
+     "return_10y": 0.2335,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": 0.0913,
+     "return_10y": 0.0917,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.106,
-     "return_10y": 0.3047,
+     "return_10y": 0.3051,
      "status": "solved"
     }
    },
@@ -927,16 +927,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": -0.0428,
+      "growth_needed": -0.0431,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.9732,
+      "share_of_size_class": 0.9734,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": -0.0428,
+      "growth_needed": -0.0431,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.9732,
+      "share_of_size_class": 0.9734,
       "status": "solved",
       "upper_bound": false
      }
@@ -947,11 +947,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.2838
+      "return_if_upper_quartile": 0.2842
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.2838
+      "return_if_upper_quartile": 0.2842
      }
     }
    },
@@ -1046,7 +1046,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 69.3202,
+   "market_value_usd_b": 69.4506,
    "name": "Hewlett Packard Enterprise Co",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -1054,27 +1054,27 @@
     "upkeep": 3361.0
    },
    "price": {
-    "close": 47.84,
-    "session": "2026-11-10 15:28 New York"
+    "close": 47.93,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.045,
-     "return_10y": 0.0968,
+     "return_10y": 0.0965,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0123,
+     "return_10y": -0.0125,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.0824,
-     "return_10y": 0.1592,
+     "return_10y": 0.1589,
      "status": "solved"
     }
    },
@@ -1085,16 +1085,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0479,
+      "growth_needed": 0.0481,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.4795,
+      "share_of_size_class": 0.4779,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0479,
+      "growth_needed": 0.0481,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.4795,
+      "share_of_size_class": 0.4779,
       "status": "solved",
       "upper_bound": false
      }
@@ -1105,11 +1105,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1391
+      "return_if_upper_quartile": 0.1388
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1391
+      "return_if_upper_quartile": 0.1388
      }
     }
    },
@@ -1132,7 +1132,7 @@
    "ai_mentions": 8,
    "ai_risk_sentence": "Advancements in, and increased adoption of, artificial intelligence (AI), machine learning, automation, and other advanced technologies may result in a long-term competitive disadvantage.",
    "backing": {
-    "buybacks_pct_of_market_value": 0.0087,
+    "buybacks_pct_of_market_value": 0.0088,
     "buybacks_ttm_usd_m": 203.5,
     "dividends_ttm_usd_m": null,
     "rpo_growth": null,
@@ -1204,7 +1204,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 23.2721,
+   "market_value_usd_b": 23.2466,
    "name": "HUBBELL INC",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -1212,27 +1212,27 @@
     "upkeep": 892.0
    },
    "price": {
-    "close": 438.27,
-    "session": "2026-11-10 15:28 New York"
+    "close": 437.79,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0617,
-     "return_10y": 0.0844,
+     "return_10y": 0.0846,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0406,
+     "return_10y": -0.0404,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.1021,
-     "return_10y": 0.1494,
+     "return_10y": 0.1496,
      "status": "solved"
     }
    },
@@ -1243,16 +1243,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0758,
+      "growth_needed": 0.0757,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.3874,
+      "share_of_size_class": 0.3885,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0758,
+      "growth_needed": 0.0757,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.3874,
+      "share_of_size_class": 0.3885,
       "status": "solved",
       "upper_bound": false
      }
@@ -1263,11 +1263,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.129
+      "return_if_upper_quartile": 0.1292
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.129
+      "return_if_upper_quartile": 0.1292
      }
     }
    },
@@ -1290,7 +1290,7 @@
    "ai_mentions": 151,
    "ai_risk_sentence": "Our current and potential competitors may develop and market new technologies including as a result of new or better use of evolving AI technologies, whether through greater investments in AI development, access to higher quality training datasets, or more advanced AI models, that render our existing or future products less competitive, or obsolete.",
    "backing": {
-    "buybacks_pct_of_market_value": 0.1017,
+    "buybacks_pct_of_market_value": 0.1013,
     "buybacks_ttm_usd_m": 988.4,
     "dividends_ttm_usd_m": null,
     "rpo_growth": 0.2857,
@@ -1365,7 +1365,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 9.7178,
+   "market_value_usd_b": 9.7579,
    "name": "HUBSPOT INC",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -1373,27 +1373,27 @@
     "upkeep": 338.746
    },
    "price": {
-    "close": 196.18,
-    "session": "2026-11-10 15:28 New York"
+    "close": 196.99,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0696,
-     "return_10y": 0.081,
+     "return_10y": 0.0805,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0516,
+     "return_10y": -0.052,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.1115,
-     "return_10y": 0.1473,
+     "return_10y": 0.1467,
      "status": "solved"
     }
    },
@@ -1404,16 +1404,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.087,
+      "growth_needed": 0.0875,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.3877,
+      "share_of_size_class": 0.385,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.087,
+      "growth_needed": 0.0875,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.3877,
+      "share_of_size_class": 0.385,
       "status": "solved",
       "upper_bound": false
      }
@@ -1424,11 +1424,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1268
+      "return_if_upper_quartile": 0.1262
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1268
+      "return_if_upper_quartile": 0.1262
      }
     }
    },
@@ -1523,7 +1523,7 @@
     }
    },
    "lopsided_on_price": true,
-   "market_value_usd_b": 232.3784,
+   "market_value_usd_b": 233.1651,
    "name": "INTERNATIONAL BUSINESS MACHINES CORP",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -1531,27 +1531,27 @@
     "upkeep": 12687.0
    },
    "price": {
-    "close": 243.71,
-    "session": "2026-11-10 15:28 New York"
+    "close": 244.53,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.037,
-     "return_10y": 0.1039,
+     "return_10y": 0.1034,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": 0.0027,
+     "return_10y": 0.0023,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.071,
-     "return_10y": 0.1627,
+     "return_10y": 0.1622,
      "status": "solved"
     }
    },
@@ -1562,16 +1562,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0337,
+      "growth_needed": 0.0341,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.5248,
+      "share_of_size_class": 0.5219,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0337,
+      "growth_needed": 0.0341,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.5248,
+      "share_of_size_class": 0.5219,
       "status": "solved",
       "upper_bound": false
      }
@@ -1582,11 +1582,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1428
+      "return_if_upper_quartile": 0.1423
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1428
+      "return_if_upper_quartile": 0.1423
      }
     }
    },
@@ -1609,7 +1609,7 @@
    "ai_mentions": 107,
    "ai_risk_sentence": "Our competitors and other third parties may introduce superior products and services, successfully use and deploy new technologies such as AI that may reduce customer demand for our products or services, reduce prices, have greater technical, marketing and other resources, have greater name recognition, have larger installed bases of customers, have well-established relationships with our current and potential customers and partners, advertise aggressively or beat us to market with new products ",
    "backing": {
-    "buybacks_pct_of_market_value": 0.058,
+    "buybacks_pct_of_market_value": 0.0574,
     "buybacks_ttm_usd_m": 5412.0,
     "dividends_ttm_usd_m": 1347.0,
     "rpo_growth": null,
@@ -1681,7 +1681,7 @@
     }
    },
    "lopsided_on_price": true,
-   "market_value_usd_b": 93.2728,
+   "market_value_usd_b": 94.3019,
    "name": "INTUIT INC.",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -1689,27 +1689,27 @@
     "upkeep": 6607.0
    },
    "price": {
-    "close": 336.73,
-    "session": "2026-11-10 15:28 New York"
+    "close": 340.44,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0523,
-     "return_10y": 0.159,
+     "return_10y": 0.1573,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": 0.0374,
+     "return_10y": 0.0359,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.0898,
-     "return_10y": 0.2239,
+     "return_10y": 0.2222,
      "status": "solved"
     }
    },
@@ -1720,16 +1720,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0023,
+      "growth_needed": 0.0036,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.8112,
+      "share_of_size_class": 0.8059,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0023,
+      "growth_needed": 0.0036,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.8112,
+      "share_of_size_class": 0.8059,
       "status": "solved",
       "upper_bound": false
      }
@@ -1740,11 +1740,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.2034
+      "return_if_upper_quartile": 0.2017
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.2034
+      "return_if_upper_quartile": 0.2017
      }
     }
    },
@@ -1845,7 +1845,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 18.4885,
+   "market_value_usd_b": 18.4467,
    "name": "nVent Electric plc",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -1853,27 +1853,27 @@
     "upkeep": 668.5
    },
    "price": {
-    "close": 112.73,
-    "session": "2026-11-10 15:28 New York"
+    "close": 112.48,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0652,
-     "return_10y": 0.0682,
+     "return_10y": 0.0684,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0587,
+     "return_10y": -0.0585,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.106,
-     "return_10y": 0.1328,
+     "return_10y": 0.1331,
      "status": "solved"
     }
    },
@@ -1884,16 +1884,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0945,
+      "growth_needed": 0.0943,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.3129,
+      "share_of_size_class": 0.3144,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0827,
+      "growth_needed": 0.0824,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.3777,
+      "share_of_size_class": 0.3792,
       "status": "solved",
       "upper_bound": false
      }
@@ -1904,11 +1904,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1125
+      "return_if_upper_quartile": 0.1128
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1256
+      "return_if_upper_quartile": 0.1259
      }
     }
    },
@@ -2009,7 +2009,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 5.0717,
+   "market_value_usd_b": 5.059,
    "name": "POWELL INDUSTRIES INC",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -2017,27 +2017,27 @@
     "upkeep": 242.327
    },
    "price": {
-    "close": 138.56,
-    "session": "2026-11-10 15:27 New York"
+    "close": 138.21,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0848,
-     "return_10y": 0.1377,
+     "return_10y": 0.138,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0159,
+     "return_10y": -0.0156,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.1247,
-     "return_10y": 0.204,
+     "return_10y": 0.2043,
      "status": "solved"
     }
    },
@@ -2048,16 +2048,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0514,
+      "growth_needed": 0.0511,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.7084,
+      "share_of_size_class": 0.7103,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0496,
+      "growth_needed": 0.0493,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.7196,
+      "share_of_size_class": 0.7214,
       "status": "solved",
       "upper_bound": false
      }
@@ -2068,11 +2068,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1829
+      "return_if_upper_quartile": 0.1833
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1851
+      "return_if_upper_quartile": 0.1854
      }
     }
    },
@@ -2095,7 +2095,7 @@
    "ai_mentions": 18,
    "ai_risk_sentence": "10 Table of Contents Our use of artificial intelligence (\u201cAI\u201d) technology and the incorporation of AI technology into our products carries risks and challenges that could adversely affect our business, financial condition, results of operations, and prospects.",
    "backing": {
-    "buybacks_pct_of_market_value": 0.0621,
+    "buybacks_pct_of_market_value": 0.062,
     "buybacks_ttm_usd_m": 1401.2,
     "dividends_ttm_usd_m": null,
     "rpo_growth": 0.047,
@@ -2173,7 +2173,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 22.5656,
+   "market_value_usd_b": 22.5989,
    "name": "PTC INC.",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -2181,27 +2181,27 @@
     "upkeep": 694.826
    },
    "price": {
-    "close": 196.26,
-    "session": "2026-11-10 15:28 New York"
+    "close": 196.55,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0696,
-     "return_10y": 0.0654,
+     "return_10y": 0.0652,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0655,
+     "return_10y": -0.0657,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.1115,
-     "return_10y": 0.1309,
+     "return_10y": 0.1307,
      "status": "solved"
     }
    },
@@ -2212,16 +2212,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.1018,
+      "growth_needed": 0.1019,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.305,
+      "share_of_size_class": 0.304,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.1018,
+      "growth_needed": 0.1019,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.305,
+      "share_of_size_class": 0.304,
       "status": "solved",
       "upper_bound": false
      }
@@ -2232,11 +2232,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1105
+      "return_if_upper_quartile": 0.1104
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1105
+      "return_if_upper_quartile": 0.1104
      }
     }
    },
@@ -2339,7 +2339,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 186.2299,
+   "market_value_usd_b": 186.1977,
    "name": "QUALCOMM INC/DE",
    "owner_cash_basis": "through-cycle mean of 5 years",
    "owner_cash_used_usd_m": {
@@ -2347,10 +2347,10 @@
     "upkeep": 7183.1512
    },
    "price": {
-    "close": 173.56,
-    "session": "2026-11-10 15:28 New York"
+    "close": 173.53,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
@@ -2361,7 +2361,7 @@
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0443,
+     "return_10y": -0.0442,
      "status": "solved"
     },
     "bull": {
@@ -2380,14 +2380,14 @@
      "strict": {
       "growth_needed": 0.0795,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.2611,
+      "share_of_size_class": 0.2612,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
       "growth_needed": 0.075,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.2828,
+      "share_of_size_class": 0.2829,
       "status": "solved",
       "upper_bound": false
      }
@@ -2487,7 +2487,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 19.7601,
+   "market_value_usd_b": 19.9176,
    "name": "Reddit, Inc.",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -2495,27 +2495,27 @@
     "upkeep": 812.344
    },
    "price": {
-    "close": 97.89,
-    "session": "2026-11-10 15:28 New York"
+    "close": 98.67,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0696,
-     "return_10y": 0.1024,
+     "return_10y": 0.1014,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0323,
+     "return_10y": -0.0333,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.1115,
-     "return_10y": 0.1697,
+     "return_10y": 0.1686,
      "status": "solved"
     }
    },
@@ -2526,16 +2526,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0675,
+      "growth_needed": 0.0684,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.5169,
+      "share_of_size_class": 0.5095,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0675,
+      "growth_needed": 0.0684,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.5169,
+      "share_of_size_class": 0.5095,
       "status": "solved",
       "upper_bound": false
      }
@@ -2546,11 +2546,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.149
+      "return_if_upper_quartile": 0.1479
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.149
+      "return_if_upper_quartile": 0.1479
      }
     }
    },
@@ -2573,7 +2573,7 @@
    "ai_mentions": 8,
    "ai_risk_sentence": "We use artificial intelligence (\u201cAI\u201d) technologies in our business, and the deployment, use, and maintenance of these technologies involve significant technological and legal risks.",
    "backing": {
-    "buybacks_pct_of_market_value": 0.0146,
+    "buybacks_pct_of_market_value": 0.0148,
     "buybacks_ttm_usd_m": 132.9,
     "dividends_ttm_usd_m": null,
     "rpo_growth": 0.5721,
@@ -2651,7 +2651,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 9.0858,
+   "market_value_usd_b": 8.9969,
    "name": "STERLING INFRASTRUCTURE, INC.",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -2659,27 +2659,27 @@
     "upkeep": 481.992
    },
    "price": {
-    "close": 292.42,
-    "session": "2026-11-10 15:28 New York"
+    "close": 289.56,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0652,
-     "return_10y": 0.119,
+     "return_10y": 0.1203,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0128,
+     "return_10y": -0.0116,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.106,
-     "return_10y": 0.1859,
+     "return_10y": 0.1873,
      "status": "solved"
     }
    },
@@ -2690,16 +2690,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0484,
+      "growth_needed": 0.0472,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.6314,
+      "share_of_size_class": 0.6405,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0371,
+      "growth_needed": 0.0359,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.7197,
+      "share_of_size_class": 0.7289,
       "status": "solved",
       "upper_bound": false
      }
@@ -2710,11 +2710,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1653
+      "return_if_upper_quartile": 0.1667
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1789
+      "return_if_upper_quartile": 0.1803
      }
     }
    },
@@ -2737,7 +2737,7 @@
    "ai_mentions": 40,
    "ai_risk_sentence": "Additionally, the impact of AI on our industry is still emerging and uncertain.",
    "backing": {
-    "buybacks_pct_of_market_value": 0.0921,
+    "buybacks_pct_of_market_value": 0.0916,
     "buybacks_ttm_usd_m": 664.2,
     "dividends_ttm_usd_m": null,
     "rpo_growth": null,
@@ -2812,7 +2812,7 @@
     }
    },
    "lopsided_on_price": true,
-   "market_value_usd_b": 7.2105,
+   "market_value_usd_b": 7.2504,
    "name": "Trade Desk, Inc.",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -2820,27 +2820,27 @@
     "upkeep": 562.918
    },
    "price": {
-    "close": 15.34,
-    "session": "2026-11-10 15:29 New York"
+    "close": 15.42,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0696,
-     "return_10y": 0.156,
+     "return_10y": 0.1552,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": 0.0161,
+     "return_10y": 0.0154,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.1115,
-     "return_10y": 0.2257,
+     "return_10y": 0.2249,
      "status": "solved"
     }
    },
@@ -2851,16 +2851,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0213,
+      "growth_needed": 0.022,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.8567,
+      "share_of_size_class": 0.8551,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": -0.0096,
+      "growth_needed": -0.0089,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.9294,
+      "share_of_size_class": 0.9278,
       "status": "solved",
       "upper_bound": false
      }
@@ -2871,11 +2871,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.2048
+      "return_if_upper_quartile": 0.204
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.2449
+      "return_if_upper_quartile": 0.244
      }
     }
    },
@@ -2898,7 +2898,7 @@
    "ai_mentions": 24,
    "ai_risk_sentence": "\u2022Our growing use of artificial intelligence (\u201cAI\u201d) and machine learning may present additional risks, including risks associated with algorithm development or use, the tools and data sets used, and/or a complex, developing regulatory environment.",
    "backing": {
-    "buybacks_pct_of_market_value": 0.0432,
+    "buybacks_pct_of_market_value": 0.0431,
     "buybacks_ttm_usd_m": 6191.0,
     "dividends_ttm_usd_m": null,
     "rpo_growth": -0.0687,
@@ -2970,7 +2970,7 @@
     }
    },
    "lopsided_on_price": true,
-   "market_value_usd_b": 143.2971,
+   "market_value_usd_b": 143.6252,
    "name": "Uber Technologies, Inc",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -2978,27 +2978,27 @@
     "upkeep": 8356.0
    },
    "price": {
-    "close": 69.89,
-    "session": "2026-11-10 15:29 New York"
+    "close": 70.05,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.045,
-     "return_10y": 0.1222,
+     "return_10y": 0.1219,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": 0.0112,
+     "return_10y": 0.0109,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.0824,
-     "return_10y": 0.1856,
+     "return_10y": 0.1853,
      "status": "solved"
     }
    },
@@ -3009,16 +3009,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.0258,
+      "growth_needed": 0.026,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.6392,
+      "share_of_size_class": 0.6373,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0258,
+      "growth_needed": 0.026,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.6392,
+      "share_of_size_class": 0.6373,
       "status": "solved",
       "upper_bound": false
      }
@@ -3029,11 +3029,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1654
+      "return_if_upper_quartile": 0.1651
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1654
+      "return_if_upper_quartile": 0.1651
      }
     }
    },
@@ -3134,7 +3134,7 @@
     }
    },
    "lopsided_on_price": false,
-   "market_value_usd_b": 76.1136,
+   "market_value_usd_b": 76.2667,
    "name": "Vertiv Holdings Co",
    "owner_cash_basis": "TTM",
    "owner_cash_used_usd_m": {
@@ -3142,27 +3142,27 @@
     "upkeep": 3188.1
    },
    "price": {
-    "close": 193.83,
-    "session": "2026-11-10 15:29 New York"
+    "close": 194.22,
+    "session": "2026-11-10"
    },
-   "price_source": "live",
+   "price_source": "close",
    "scenarios": {
     "base": {
      "exit_yield": 0.05,
      "growth": 0.0569,
-     "return_10y": 0.0866,
+     "return_10y": 0.0863,
      "status": "solved"
     },
     "bear": {
      "exit_yield": 0.07,
      "growth": -0.03,
-     "return_10y": -0.0338,
+     "return_10y": -0.0341,
      "status": "solved"
     },
     "bull": {
      "exit_yield": 0.04,
      "growth": 0.0958,
-     "return_10y": 0.1501,
+     "return_10y": 0.1498,
      "status": "solved"
     }
    },
@@ -3173,16 +3173,16 @@
    "six_q": {
     "Q1": {
      "strict": {
-      "growth_needed": 0.069,
+      "growth_needed": 0.0692,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.4035,
+      "share_of_size_class": 0.4016,
       "status": "solved",
       "upper_bound": false
      },
      "upkeep": {
-      "growth_needed": 0.0653,
+      "growth_needed": 0.0655,
       "label": "Price needs common growth",
-      "share_of_size_class": 0.4332,
+      "share_of_size_class": 0.4313,
       "status": "solved",
       "upper_bound": false
      }
@@ -3193,11 +3193,11 @@
     "Q6": {
      "strict": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.1298
+      "return_if_upper_quartile": 0.1295
      },
      "upkeep": {
       "label": "Beats 10% if it does well",
-      "return_if_upper_quartile": 0.134
+      "return_if_upper_quartile": 0.1338
      }
     }
    },
