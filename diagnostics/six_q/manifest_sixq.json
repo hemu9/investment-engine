@@ -9073,5 +9073,60 @@
   "local_file": "data/six_q/raw/sec/filings/uw1/XYL_10k.htm",
   "bytes": 3537251,
   "sha256": "c753f0f3ef91cac48a9e31e1c1ba2497f6627b608b0de1f9d0ab3c81a2847b0f"
+ },
+ {
+  "n": 826,
+  "source": "sec",
+  "purpose": "insider-transactions data-set page (BK-1)",
+  "url": "https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets",
+  "fetched_at_utc": "2026-11-11T06:52:40.677443+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/insider_page.html",
+  "bytes": 131585,
+  "sha256": "6408e06da95e153b1259db5133bc0b067a2d95f38ec1560a598210ed028bb6fb"
+ },
+ {
+  "n": 827,
+  "source": "sec",
+  "purpose": "Form 3/4/5 data set 2025q4 (BK-1)",
+  "url": "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/2025q4_form345.zip",
+  "fetched_at_utc": "2026-11-11T06:52:41.223174+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/2025q4_form345.zip",
+  "bytes": 8309708,
+  "sha256": "6af26a68f5834eab96dff2c568530d9213638d3e6c9d1256e4f6c9f8af1d2d28"
+ },
+ {
+  "n": 828,
+  "source": "sec",
+  "purpose": "Form 3/4/5 data set 2026q1 (BK-1)",
+  "url": "https://www.sec.gov/files/structureddata/data/insider-transactions-data-sets/2026q1_form345.zip",
+  "fetched_at_utc": "2026-11-11T06:52:41.973134+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/2026q1_form345.zip",
+  "bytes": 13874904,
+  "sha256": "3dcb680593f5829bc951cb0969e858b60fc21a6835b094838218093a849592d6"
+ },
+ {
+  "n": 829,
+  "source": "sec",
+  "purpose": "Form 3/4/5 data set 2026q2 (BK-1)",
+  "url": "https://www.sec.gov/files/datastandardsinnovation/data/insider-transactions-data-sets/2026q2_form345.zip",
+  "fetched_at_utc": "2026-11-11T06:52:42.749192+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/2026q2_form345.zip",
+  "bytes": 11498860,
+  "sha256": "11f1b2bbbdcbe6347a34437c02d04202fda0eca1dbb023726e4b56504b802e27"
+ },
+ {
+  "n": 830,
+  "source": "sec",
+  "purpose": "Form 3/4/5 data set 2026q3 (BK-1)",
+  "url": "https://www.sec.gov/files/datastandardsinnovation/data/insider-transactions-data-sets/2026q3_form345.zip",
+  "fetched_at_utc": "2026-11-11T06:52:43.629348+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/2026q3_form345.zip",
+  "bytes": 8660776,
+  "sha256": "a4e6a681cfcfa43a3d9e4ca9cfec1fd26a59d0a01eac7e9f7b5a0122092c90f3"
  }
 ]

@@ -1,0 +1,218 @@
+"""Owner page: every "lopsided on price" company from UW-1 (AI set, close) and BS-1 (blind spots), with UW-2 stress tests and
+BK-1 insider trades. Every number comes from the stored outputs. Alphabetical; no ranking, scores or new labels.
+
+    python3 -I diagnostics/six_q/cand/cand_page.py OUT.html
+"""
+
+import datetime as dt
+import html
+import json
+import sys
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+SQ = HERE.parent
+sys.path[:0] = [str(SQ), str(SQ / "uw1"), str(SQ / "bs1")]
+import ai_page  # noqa: E402
+import bs1_page  # noqa: E402
+import uw1_page as up  # noqa: E402
+
+NAMES = {**ai_page.NAMES, **bs1_page.NAMES, "TTAN": "ServiceTitan"}
+TODAY = dt.date(2026, 11, 10)
+
+
+def pc(x, dp=1, sign=True):
+    if x is None:
+        return "—"
+    q = (Decimal(str(abs(x))) * 100).quantize(Decimal(1).scaleb(-dp), rounding=ROUND_HALF_UP)
+    return ("−" if x < 0 else "+" if sign else "") + f"{q}%"
+
+
+def usd(v):
+    if v is None:
+        return "—"
+    v = float(v)
+    return f"${v / 1e9:,.1f}B" if v >= 1e9 else f"${v / 1e6:,.1f}M" if v >= 1e6 else f"${v / 1e3:,.0f}K" if v >= 1e3 else f"${v:,.0f}"
+
+
+def role(p):
+    rel = (p.get("relationship") or "").replace("TenPercentOwner", "10% owner").replace(",", ", ")
+    title = (p.get("title") or "").strip()
+    title = (title.title() if title.isupper() else title).replace(" (Pao)", "").replace("Ceo", "CEO").replace("Cfo", "CFO")
+    return title if title and title.lower() != "see remarks" else rel or "insider"
+
+
+def load():
+    uw1 = json.loads((SQ / "uw1" / "uw1_output.json").read_text())["companies"]
+    uw2 = json.loads((SQ / "uw2" / "uw2_output.json").read_text())["companies"]
+    ck = json.loads((SQ / "uw2" / "uw2_checks.json").read_text())["companies"]
+    bs = json.loads((SQ / "bs1" / "bs1_output.json").read_text())["companies"]
+    bk = json.loads((SQ / "bk1" / "bk1_output.json").read_text())
+    c = {}
+    for t, r in uw1.items():
+        if r["lopsided_on_price"]:
+            c[t] = {"pass": "AI stocks", "group": r["group"], "price": r["price"], "mv_b": r["market_value_usd_b"], "backing": r["backing"],
+                    "uw2": uw2[t], "checks": ck[t], "debt": r["debt"]["label"], "dc": None}
+    for t, r in bs.items():
+        if t != "NTNX" and r.get("lopsided_on_price"):
+            c[t] = {"pass": "AI blind spots", "group": r["group"], "price": r["price"], "mv_b": r["market_value_usd_b"], "backing": r["backing"],
+                    "uw2": r["uw2"], "checks": r["uw2_checks"], "debt": r["debt"]["label"], "dc": r["data_center_mentions"]}
+    return c, bk
+
+
+def q1_labels():
+    out = {}
+    for t, r in json.loads((SQ / "sixq3_output.json").read_text())["companies"].items():
+        out[t] = r
+    for t, r in json.loads((SQ / "bs1" / "bs1_sq3.json").read_text()).items():
+        out.setdefault(t, r)
+    out["TTAN"] = json.loads((SQ / "ttan" / "ttan_output.json").read_text())["sq3"]
+    return out
+
+
+def main(out_path):
+    C, BK = load()
+    B = BK["companies"]
+    Q = q1_labels()
+    order = sorted(C, key=lambda t: NAMES.get(t, t))
+    surv = [t for t in order if C[t]["uw2"]["uw1_bear_return_10y"] > 0 and (C[t]["uw2"]["S2_bear_return_from_mean3"] or -1) > 0]
+    w0, w1 = BK["window_filing_dates"]
+    def nm(ts):
+        n = [html.escape(NAMES.get(t, t)) for t in ts]
+        return " and ".join(n) if len(n) <= 2 else ", ".join(n[:-1]) + " and " + n[-1]
+    words = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five"}
+
+    def rpo(b):
+        d = b.get("rpo_latest_date")
+        if not b.get("rpo_latest_usd_m") or not d or (TODAY - dt.date.fromisoformat(d)).days > 400:
+            return "—"
+        return f"{usd(b['rpo_latest_usd_m'] * 1e6)} ({d[:7]})" + (f", {pc(b['rpo_growth'], 0)} in a year" if b.get("rpo_growth") is not None else "")
+
+    rows = []
+    for t in order:
+        c, b = C[t], B[t]
+        u2, p, s = c["uw2"], b["purchases"], b["sales"]
+        buys = f"{usd(p['value_usd'])} by {p['n_people']} ({p['latest']})" if p["n_transactions"] else "none"
+        sells = f"{usd(s['value_usd'])} by {s['n_people']}" if s["n_transactions"] else "none"
+        bb = pc(c["backing"]["buybacks_pct_of_market_value"], 1, False) if c["backing"].get("buybacks_pct_of_market_value") else "—"
+        rows.append(f"<tr{' class=\"pass\"' if t in surv else ''}><td><a href='#{t}'><strong>{html.escape(NAMES.get(t, t))}</strong></a> <span class='tk'>{t}</span>"
+                    f"<br><span class='muted'>{html.escape(c['pass'])}</span></td><td class='r'>${c['price']['close']:,.2f}</td>"
+                    f"<td class='r'>{pc(u2['uw1_bear_return_10y'])}</td><td class='r{' negt' if (u2['S2_bear_return_from_mean3'] or 0) < 0 else ''}'>{pc(u2['S2_bear_return_from_mean3'])}</td>"
+                    f"<td>{buys}</td><td>{sells}</td><td class='r'>{bb}</td><td>{rpo(c['backing'])}</td></tr>")
+    cards = []
+    for t in order:
+        c, b = C[t], B[t]
+        u2, ck = c["uw2"], c["checks"]
+        c1 = ck["C1_prepayments"]
+        facts = [
+            f"If spare cash shrinks 3% a year: {pc(u2['uw1_bear_return_10y'])} a year. It could shrink {pc(-u2['S1_breakeven_yearly_change'], 1, False)} a year before you'd only get your money back.",
+            f"Starting from its three-year average spare cash ({usd(u2['S2_mean3_usd_m'] * 1e6)} against {usd(u2['owner_cash_used_usd_m'] * 1e6)} in the last 12 months): {pc(u2['S2_bear_return_from_mean3'])} a year.",
+            (f"Customer prepayments {'rose' if c1['change_usd_m'] >= 0 else 'fell'} by an amount equal to {pc(abs(c1['change_over_ttm_owner_cash']), 0, False)} of its spare cash in the year to {c1['to'][:7]}."
+             if isinstance(c1, dict) else "Customer prepayments: not reported."),
+            f"Debt: {html.escape(c['debt'])} (as the screen labels it).",
+        ]
+        if c["dc"] is not None:
+            facts.append("“Data center” " + ("never appears" if c["dc"] == 0 else "appears once" if c["dc"] == 1 else f"appears {c['dc']} times") + " in its annual report.")
+        p = b["purchases"]
+        if p["n_transactions"]:
+            who = "; ".join(f"{html.escape(n.title() if n.isupper() else n)} ({html.escape(role(q))}) {usd(q['value'])} on {q['latest']}" for n, q in p["people"].items())
+            facts.append(f"<strong>Insiders bought</strong> {usd(p['value_usd'])} on the open market: {who}.")
+        else:
+            facts.append("<strong>No insider bought</strong> on the open market in the period covered.")
+        s = b["sales"]
+        facts.append(f"Insiders sold {usd(s['value_usd'])} ({s['n_people']} people). Sales are often pre-planned or for taxes, so they're context, not a signal." if s["n_transactions"] else "No insider sales in the period.")
+        if c["backing"].get("buybacks_ttm_usd_m"):
+            facts.append(f"The company bought back {usd(c['backing']['buybacks_ttm_usd_m'] * 1e6)} of its own shares in the last 12 months ({pc(c['backing']['buybacks_pct_of_market_value'], 1, False)} of its market value). That's management's decision too, so it isn't separate backing from insider buying.")
+        if rpo(c["backing"]) != "—":
+            facts.append(f"Signed future revenue from customers: {rpo(c['backing'])}. This is a customer commitment, a separate source from management.")
+        if b["forms4_after_window"]:
+            facts.append(f"{b['forms4_after_window']} insider filings came in after {w1} and aren't covered yet.")
+        cards.append(f"<article class='co' id='{t}'><div class='co-head'><h3>{html.escape(NAMES.get(t, t))} <span class='tk'>{t}</span></h3>"
+                     f"<span class='meta'>${c['price']['close']:,.2f} · market value ${c['mv_b']:,.1f}B · {html.escape(c['group'])}</span></div>"
+                     f"{'<p class=\"lop\">Makes money in both stress tests</p>' if t in surv else ''}"
+                     f"<ul>{''.join(f'<li>{x}</li>' for x in facts)}</ul></article>")
+    # insider buying across everything screened
+    ib = sorted((t for t, r in B.items() if r["purchases"]["n_transactions"]), key=lambda t: NAMES.get(t, t))
+    lab = lambda t: up_label(Q.get(t))  # noqa: E731
+    irows = "".join(
+        f"<tr{' class=\"pass\"' if t in C else ''}><td><strong>{html.escape(NAMES.get(t, t))}</strong> <span class='tk'>{t}</span></td><td>{html.escape(lab(t))}</td>"
+        f"<td>{'Yes' if t in C else ''}</td><td class='r'>{usd(B[t]['purchases']['value_usd'])}</td><td class='r'>{B[t]['purchases']['n_people']}</td>"
+        f"<td>{html.escape(', '.join(sorted({role(q) for q in B[t]['purchases']['people'].values()})))}</td><td>{B[t]['purchases']['latest']}</td></tr>" for t in ib)
+    ttd = B["TTD"]["purchases"] if "TTD" in B else None
+    tpl = (SQ / "uw1" / "uw1_template.html").read_text()
+    style = tpl[tpl.index("<style>"):tpl.index("</style>") + 8]
+    surv_buy = [t for t in surv if B[t]["purchases"]["n_transactions"]]
+    surv_nobuy = [t for t in surv if not B[t]["purchases"]["n_transactions"]]
+    page = f'''<title>Asymmetric Candidates</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+{style}
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Research shortlist · not advice, not a buy list</div>
+    <h1>The potential asymmetric opportunities, in one place</h1>
+    <div class="meta"><span>Closing prices, 10 Nov 2026</span><span>Insider trades filed {w0} to {w1}</span><span><a href="https://claude.ai/artifact/XVFYv25pCMND28HnxSR3iL">AI stocks</a> · <a href="https://claude.ai/artifact/VJwqupzRdsSTwGjmkMSNKQ">AI blind spots</a> · <a href="https://claude.ai/artifact/1Sc2iuLN9vxC9LCQS4jQD6">stress test</a></span></div>
+  </header>
+  <section class="answer" aria-label="The answer">
+    <h2>The answer in brief</h2>
+    <p>Across everything screened so far, <strong>{len(C)} companies look lopsided in your favour on price</strong>. If their spare cash shrinks 3% a year, you still make money, and in a good case at least 15% a year.</p>
+    <p><strong>{words.get(len(surv), str(len(surv)))} still make{'s' if len(surv) == 1 else ''} money when pushed harder: {nm(surv)}.</strong> The pushing means starting from their three-year average cash instead of the last 12 months.</p>
+    <p><strong>Insider money is mixed.</strong> {('Insiders bought at ' + nm(surv_buy) + '. ') if surv_buy else ''}{('No insider bought at ' + nm(surv_nobuy) + '. ') if surv_nobuy else ''}Among the rest, the biggest bets came from the bosses of The Trade Desk and Uber. Both companies lose money in the harder test, because their cash has only recently grown.</p>
+    <p>Still missing for every one: their own worst case, which may be worse than shrinking 3% a year; evidence from customers and outside investors; and an independent check of this work. <strong>Treat this as a list of what to research next, not what to buy.</strong></p>
+  </section>
+  <section>
+    <h2>The {len(C)}, side by side</h2>
+    <div class="table-box"><table style="min-width:900px">
+      <tr><th>Company</th><th class="r">Price</th><th class="r">Yearly return if cash shrinks 3% a year</th><th class="r">Same, from 3-year average cash</th><th>Insiders bought</th><th>Insiders sold</th><th class="r">Buybacks, last 12 months</th><th>Signed future revenue</th></tr>
+      {"".join(rows)}
+    </table></div>
+    <p class="note">Green rows make money in both tests. Returns are yearly over ten years from today's price, valued at 14 times spare cash at the end. Insider trades are open-market buys and sales by officers, directors and 10% owners, from SEC Forms 4 filed {w0} to {w1}; filings since then aren't included yet. Buybacks and signed future revenue are as tagged in each company's filings; signed future revenue is shown only if reported in the past 400 days. Alphabetical.</p>
+  </section>
+  <section class="cards-list">
+    <h2>Company by company</h2>
+    {"".join(cards)}
+  </section>
+  <section>
+    <h2>Insider buying across all {len(B)} companies screened</h2>
+    <div class="table-box"><table style="min-width:760px">
+      <tr><th>Company</th><th>What today's price needs</th><th>Lopsided on price</th><th class="r">Bought</th><th class="r">People</th><th>Who</th><th>Latest</th></tr>
+      {irows}
+    </table></div>
+    <p class="note">{len(ib)} of {len(B)} companies had at least one open-market insider purchase between {w0} and {w1}. Alphabetical. “What today's price needs” is the strict-basis growth label from the price screen, at the 10 Nov close.</p>
+  </section>
+  <section class="prose">
+    <h2>How to read insider buying</h2>
+    <ul>
+      <li><strong>It's real money, but it isn't independent.</strong> Officers and directors buying, and the company buying back its own shares, are both decisions by management. They count as one source of backing, not two.</li>
+      <li><strong>Insiders can be early or wrong.</strong> {('The Trade Desk’s CEO bought ' + usd(ttd['value_usd']) + ' of shares in March 2026 at about $23–25. It closed at $' + f"{C['TTD']['price']['close']:,.2f}" + ' on 10 November.') if ttd and 'TTD' in C else ''}</li>
+      <li><strong>Sales say little.</strong> Most are pre-planned or for taxes, so they're shown only as context.</li>
+      <li><strong>Small buys matter less than large ones.</strong> A director buying $100K is a weaker signal than a CEO buying millions. The amounts are shown so you can judge.</li>
+    </ul>
+    <h2>Before acting on any of these</h2>
+    <ul>
+      <li>Each company's own worst case. For example, does AI cut Adobe's and GoDaddy's paying customers or prices faster than about 9–11% a year? Is AECOM's link to AI spending real? Its annual report mentions data centres once.</li>
+      <li>Evidence from customers and outside investors, checked company by company.</li>
+      <li>An independent check of these passes. The last one found real errors.</li>
+    </ul>
+    <p class="note">Research only. Not a recommendation to buy, hold or sell.</p>
+  </section>
+  <footer>
+    <div><strong>Sources:</strong> SEC filings (XBRL data, 10-Ks, and the Form 3/4/5 insider data sets for 2025Q4–2026Q3) · prices from Yahoo Finance (not an official exchange price) · growth history from <em>The Base Rate Book</em> (Credit Suisse, 2016).</div>
+    <div><strong>Full record:</strong> <code>diagnostics/six_q/</code> (uw1, uw2, bs1, bk1, cand) on branch <code>research/six-question-pass</code> (draft pull request #62). Each pass's rules were fixed before its data was fetched.</div>
+  </footer>
+</div>'''
+    Path(out_path).write_text(page)
+    print("written", out_path, len(page), "candidates", order, "survivors", surv, "insider-buy companies", len(ib))
+
+
+def up_label(r):
+    if not r or r.get("status") != "included":
+        return "—"
+    return bs1_page.short_label(((r.get("Q1") or {}).get("strict") or {}).get("label"))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])
