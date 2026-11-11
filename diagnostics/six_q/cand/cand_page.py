@@ -216,6 +216,11 @@ def main(out_path):
     <p>Taken from their latest quarterly and annual reports, with every figure checked word for word against the filing:</p>
     <ul>{own_numbers(C)}</ul>
   </section>
+  <section class="prose">
+    <h2>What to watch at their next reports</h2>
+    <p>These are the figures that would show whether the market's AI fear is coming true. They show direction only, with no pass or fail line. Report timing is each company's usual pattern, not a confirmed date.</p>
+    <ul>{watch(C, surv)}</ul>
+  </section>
   <section>
     <h2>Insider buying across all {len(B)} companies screened</h2>
     <div class="table-box"><table style="min-width:760px">
@@ -355,6 +360,34 @@ def sw_note():
     return ("Our spare-cash figure doesn't count money spent building software. Deducting it where companies report it separately: " + "; ".join(parts)
             + f". The other {len(S) - len(tagged)} don't report it separately. "
             + ("No result changes sign." if not flips else "Results that change sign: " + ", ".join(html.escape(NAMES.get(t, t)) for t in flips) + "."))
+
+
+def watch(C, surv):
+    """What to watch at the survivors' next reports: directions only, no thresholds; latest values from dd1_checked.json."""
+    R = json.loads((SQ / "dd1" / "dd1_checked.json").read_text())["checked"]
+    g = lambda t, m: sorted((r for r in R if r["t"] == t and r["metric"].startswith(m)), key=lambda r: r["period_end"])  # noqa: E731
+    out = []
+    if "ADBE" in surv:
+        a = g("ADBE", "Total Adobe ARR")
+        q2 = next(r for r in a if r.get("acquired_usd_b"))
+        org = (a[-1]["value_usd_b"] - q2["acquired_usd_b"]) / a[-1]["prior_year_usd_b"] - 1
+        hc = g("ADBE", "Hosting and data-centre costs")[-1]
+        bb = C["ADBE"]["backing"]
+        out.append(f"""<li><strong>Adobe.</strong> It usually reports its fiscal fourth quarter, which ends in late November, in mid-December. Watch:
+          <ul><li>Total ARR growth excluding Semrush: about {pc(org, 1, False)} in the latest quarter (our arithmetic). Steady slowing toward zero would be the AI fear showing up. Holding steady would argue against it.</li>
+          <li>Hosting and data-centre costs: the latest quarter added {hc['value_pts']} points to the rise in subscription costs. If AI computing keeps getting more expensive faster than revenue grows, margins shrink.</li>
+          <li>Buybacks: {pc(bb['buybacks_pct_of_market_value'], 1, False)} of its market value in the last 12 months. A sharp cut would mean less cash to spare, or less confidence.</li>
+          <li>Insider buying or selling in new Forms 4.</li></ul></li>""")
+    if "GDDY" in surv:
+        q = g("GDDY", "ARR, bookings, ARPU, customers")[-1]
+        ac = g("GDDY", "Applications and Commerce")[-1]
+        out.append(f"""<li><strong>GoDaddy.</strong> It usually reports its fourth quarter in mid-February. Watch:
+          <ul><li>Paying customers: {q['customers_k'] / 1000:.2f}M at {q['period_end'][:7]}. A falling count would suggest AI website tools are taking customers.</li>
+          <li>Revenue per customer: ${q['arpu'][0]}, up from ${q['arpu'][1]} a year earlier. If that growth fades while customers stay flat, growth stalls.</li>
+          <li>ARR growth: {pc(q['arr_usd_m'][0] / q['arr_usd_m'][1] - 1, 1, False)} in the latest quarter, slowing over the past three quarters.</li>
+          <li>Applications and commerce revenue: {pc(ac['yoy'], 1, False)} growth in the latest quarter.</li>
+          <li>Insider buying. So far there has been none, only small, regular sales.</li></ul></li>""")
+    return "".join(out)
 
 
 def up_label(r):
