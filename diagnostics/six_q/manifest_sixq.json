@@ -9128,5 +9128,104 @@
   "local_file": "data/six_q/raw/sec/insider/2026q3_form345.zip",
   "bytes": 8660776,
   "sha256": "a4e6a681cfcfa43a3d9e4ca9cfec1fd26a59d0a01eac7e9f7b5a0122092c90f3"
+ },
+ {
+  "n": 831,
+  "source": "sec",
+  "purpose": "10-Q ADBE 2026-02-27 (DD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000056/adbe-20260227.htm",
+  "fetched_at_utc": "2026-11-11T06:56:36.050303+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/dd1/ADBE_10q_2026-02-27.htm",
+  "bytes": 1375672,
+  "sha256": "f20fa09aefc2762b9e999338f1338beeffa98ea1b3838ebb5595a5e1a878dc1f"
+ },
+ {
+  "n": 832,
+  "source": "sec",
+  "purpose": "10-Q ADBE 2026-05-29 (DD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000112/adbe-20260529.htm",
+  "fetched_at_utc": "2026-11-11T06:56:36.609997+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/dd1/ADBE_10q_2026-05-29.htm",
+  "bytes": 1662308,
+  "sha256": "3a8b761c725e9eb1f08fce3fe31c0a57e85f93d430f00c7419da9d699563f8b9"
+ },
+ {
+  "n": 833,
+  "source": "sec",
+  "purpose": "10-Q ADBE 2026-08-28 (DD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/adbe-20260828.htm",
+  "fetched_at_utc": "2026-11-11T06:56:37.100387+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/dd1/ADBE_10q_2026-08-28.htm",
+  "bytes": 1641555,
+  "sha256": "657cd71f2e619017598f763b1b53ef7ca4cde5ed94b8cc5f200d7bca12a7b527"
+ },
+ {
+  "n": 834,
+  "source": "sec",
+  "purpose": "10-Q GDDY 2026-03-31 (DD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000037/gddy-20260331.htm",
+  "fetched_at_utc": "2026-11-11T06:56:37.640572+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/dd1/GDDY_10q_2026-03-31.htm",
+  "bytes": 1539153,
+  "sha256": "f2b3a3ad609d5c11a97082f539fa17b3187aeb5cd062b3925920428655240f33"
+ },
+ {
+  "n": 835,
+  "source": "sec",
+  "purpose": "10-Q GDDY 2026-06-30 (DD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000088/gddy-20260630.htm",
+  "fetched_at_utc": "2026-11-11T06:56:38.219909+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/dd1/GDDY_10q_2026-06-30.htm",
+  "bytes": 1866845,
+  "sha256": "e9b93a7f8c5ab7a34906861417eb38649ef2eb1e38bfa3c20291715698d5bd79"
+ },
+ {
+  "n": 836,
+  "source": "sec",
+  "purpose": "10-Q GDDY 2026-09-30 (DD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000120/gddy-20260930.htm",
+  "fetched_at_utc": "2026-11-11T06:56:38.700410+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/dd1/GDDY_10q_2026-09-30.htm",
+  "bytes": 1915205,
+  "sha256": "a6ca72b38fbc88e289889e1f319dbd5aa2359710aec08059635205caf9b3d952"
+ },
+ {
+  "n": 837,
+  "source": "sec",
+  "purpose": "10-Q ACM 2026-01-02 (DD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/868857/000086885726000011/acm-20260102.htm",
+  "fetched_at_utc": "2026-11-11T06:56:39.215749+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/dd1/ACM_10q_2026-01-02.htm",
+  "bytes": 1419680,
+  "sha256": "ac05fba74bbf49894e41bd666ce4522cd96aada9c7d0ea23f00743376803df8d"
+ },
+ {
+  "n": 838,
+  "source": "sec",
+  "purpose": "10-Q ACM 2026-04-03 (DD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/868857/000086885726000014/acm-20260403.htm",
+  "fetched_at_utc": "2026-11-11T06:56:39.756433+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/dd1/ACM_10q_2026-04-03.htm",
+  "bytes": 1778907,
+  "sha256": "d5f17f77de0a8254eb7ce4b18926328acc64277b0fe7a7b404913813c2298a5c"
+ },
+ {
+  "n": 839,
+  "source": "sec",
+  "purpose": "10-Q ACM 2026-07-03 (DD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/868857/000086885726000021/acm-20260703.htm",
+  "fetched_at_utc": "2026-11-11T06:56:40.416196+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/dd1/ACM_10q_2026-07-03.htm",
+  "bytes": 1863828,
+  "sha256": "00dab65ad08df7c46239ea35ade3325f23b7facd253c99a4ea3c1720dbd2c205"
  }
 ]

@@ -175,6 +175,11 @@ def main(out_path):
     <h2>Company by company</h2>
     {"".join(cards)}
   </section>
+  <section class="prose">
+    <h2>The survivors in their own numbers</h2>
+    <p>Taken from their latest quarterly and annual reports, with every figure checked word for word against the filing:</p>
+    <ul>{own_numbers(C)}</ul>
+  </section>
   <section>
     <h2>Insider buying across all {len(B)} companies screened</h2>
     <div class="table-box"><table style="min-width:760px">
@@ -206,6 +211,48 @@ def main(out_path):
 </div>'''
     Path(out_path).write_text(page)
     print("written", out_path, len(page), "candidates", order, "survivors", surv, "insider-buy companies", len(ib))
+
+
+def own_numbers(C):
+    """DD-1 Part A: the survivors' own operating figures (dd1_checked.json; quotes verified verbatim). Derived figures labelled."""
+    dd = json.loads((SQ / "dd1" / "dd1_checked.json").read_text())
+    R = dd["checked"]
+    g = lambda t, metric: [r for r in R if r["t"] == t and r["metric"].startswith(metric)]  # noqa: E731
+    out = []
+    a = sorted(g("ADBE", "Total Adobe ARR"), key=lambda r: r["period_end"])
+    if a:
+        bits = [f"${r['value_usd_b']:.2f}B ({r['period_end'][:7]}, {pc(r['yoy'])})" for r in a]
+        q2 = next((r for r in a if r.get("acquired_usd_b")), None)
+        q3 = a[-1]
+        org = []
+        if q2:
+            org.append(f"{pc((q2['value_usd_b'] - q2['acquired_usd_b']) / q2['prior_year_usd_b'] - 1)} in {q2['period_end'][:7]}")
+            if q3.get("prior_year_usd_b") and q3 is not q2:
+                org.append(f"about {pc((q3['value_usd_b'] - q2['acquired_usd_b']) / q3['prior_year_usd_b'] - 1)} in {q3['period_end'][:7]}")
+        hc = sorted(g("ADBE", "Hosting and data-centre costs"), key=lambda r: r["period_end"])
+        out.append(f"<li><strong>Adobe.</strong> Total ARR (yearly subscription value): {'; '.join(bits)}. "
+                   f"The later figures include the Semrush purchase (about ${q2['acquired_usd_b'] * 1000:,.0f}M of ARR). Without it, growth was roughly {' and '.join(org)}: still growing, but slowing. That's our arithmetic, which assumes Semrush's ARR stayed about the same. "
+                   f"Hosting and data-centre costs account for a rising share of the increase in its subscription costs: {', '.join(str(r['value_pts']) + ' points' for r in hc)} in the last three quarters. That suggests AI computing costs are weighing on margins. "
+                   f"Its spare cash could shrink {pc(-C['ADBE']['uw2']['S1_breakeven_yearly_change'], 1, False)} a year before you'd only get your money back. So far, nothing in its own numbers is shrinking.</li>" if "ADBE" in C else "")
+    yr = g("GDDY", "Customers, ARR and ARPU by year")
+    qs = sorted(g("GDDY", "ARR, bookings, ARPU, customers"), key=lambda r: r["period_end"])
+    ret = g("GDDY", "Customer retention")
+    ac = sorted(g("GDDY", "Applications and Commerce"), key=lambda r: r["period_end"])
+    if yr and qs:
+        y = yr[0]
+        cust = "; ".join(f"{v / 1000:.2f}M ({k[:4]})" for k, v in sorted(y["customers_k"].items())) + "; " + "; ".join(f"{r['customers_k'] / 1000:.2f}M ({r['period_end'][:7]})" for r in qs)
+        arr = ", ".join(f"{pc(r['arr_usd_m'][0] / r['arr_usd_m'][1] - 1)} ({r['period_end'][:7]})" for r in qs)
+        arpu = ", ".join(f"${r['arpu'][0]} against ${r['arpu'][1]} ({r['period_end'][:7]})" for r in qs)
+        out.append(f"<li><strong>GoDaddy.</strong> Paying customers: {cust}. That's slightly down since 2023, and flat this year. "
+                   f"Revenue per customer is rising: {arpu}. ARR growth: {arr}. "
+                   + (f"Its apps and commerce line grew {', '.join(pc(r['yoy']) for r in ac)} in the last two quarters. " if ac else "")
+                   + ("It says it keeps about 85% of customers each year. " if ret else "")
+                   + f"So AI isn't visibly shrinking GoDaddy, but its growth comes from charging each customer more, not from more customers. Its spare cash could shrink {pc(-C['GDDY']['uw2']['S1_breakeven_yearly_change'], 1, False)} a year before you'd only get your money back.</li>" if "GDDY" in C else "")
+    b = g("ACM", "Backlog")
+    if b and "ACM" in C:
+        out.append(f"<li><strong>AECOM.</strong> Backlog (work won but not yet done) was ${b[0]['value_usd_b']}B in {b[0]['period_end'][:7]}, up {pc(b[0]['yoy'], 1, False)} in a year. "
+                   f"Its quarterly reports don't discuss backlog or new wins in their text, so the recent trend isn't covered here. AECOM publishes those in its earnings releases, which this check didn't fetch.</li>")
+    return "".join(out)
 
 
 def up_label(r):

@@ -22,3 +22,14 @@ Everything else in `DD1_PLAN.md` is unchanged:
 - no validation state.
 
 The S1 rates are now the close-based ones: ADBE −9.3%, GDDY −10.7%, ACM −5.5% a year.
+
+## DD1-AM-2: extraction fixes (made after the first extraction was seen)
+
+The first extraction is kept unedited as `dd1_extract_v1.json`. It had two mechanical defects:
+
+1. **Decimals split sentences.** The splitter ended a sentence at every "." not followed by a capital letter, so "grew 11.5%" became a fragment starting "5% year-over-year growth". That loses exactly the figures Part A records, such as ARR and growth rates.
+   - **Fix:** split only at ".", ";" or "•" followed by whitespace and then a capital letter, an opening quote or a bullet.
+2. **Long chunks were dropped.** Chunks over 1,200 characters, usually tables rendered without full stops, were discarded. That is why AECOM's backlog tables gave zero results.
+   - **Fix:** for a chunk over 1,200 characters, a 700-character window centred on each keyword occurrence is extracted instead. Overlapping windows are merged.
+
+The keywords, the documents, the recording rule and the provenance check are unchanged. Nothing new was fetched.
