@@ -119,7 +119,7 @@ def main(out_path):
         rows.append(f"<tr{' class=\"pass\"' if t in surv else ''}><td><a href='#{t}'><strong>{html.escape(NAMES.get(t, t))}</strong></a> <span class='tk'>{t}</span>"
                     f"<br><span class='muted'>{html.escape(c['pass'])}</span></td><td class='r'>${c['price']['close']:,.2f}</td>"
                     f"<td class='r'>{pc(u2['uw1_bear_return_10y'])}</td><td class='r{' negt' if (u2['S2_bear_return_from_mean3'] or 0) < 0 else ''}'>{pc(u2['S2_bear_return_from_mean3'])}</td>"
-                    f"<td>{buys}</td><td>{sells}</td><td class='r'>{bb}</td><td>{rpo(c['backing'])}</td></tr>")
+                    f"<td class='r'>{vh_cell(t)}</td><td>{buys}</td><td>{sells}</td><td class='r'>{bb}</td><td>{rpo(c['backing'])}</td></tr>")
     cards = []
     for t in order:
         c, b = C[t], B[t]
@@ -129,6 +129,8 @@ def main(out_path):
         if c["stale"] and t in RC:
             facts.append(f"<strong>Checked separately on its latest 12 months:</strong> spare cash is about {usd(RC[t]['owner_cash_m_recheck'] * 1e6)}, not {usd(RC[t]['owner_cash_m_stored'] * 1e6)}. "
                          f"In the 3%-shrinking case it would return about {pc(RC[t]['bear_recheck_at_stored_mv'])} a year, not {pc(RC[t]['bear_stored'])}. The figures below use the year-old numbers.")
+        if vh_line(t):
+            facts.append(vh_line(t))
         facts += [
             f"If spare cash shrinks 3% a year: {pc(u2['uw1_bear_return_10y'])} a year. It could shrink {pc(-u2['S1_breakeven_yearly_change'], 1, False)} a year before you'd only get your money back.",
             f"Starting from its three-year average spare cash ({usd(u2['S2_mean3_usd_m'] * 1e6)} against {usd(u2['owner_cash_used_usd_m'] * 1e6)} {'in the year-old figures' if c['stale'] else 'in the last 12 months'}): {pc(u2['S2_bear_return_from_mean3'])} a year.",
@@ -199,11 +201,11 @@ def main(out_path):
   <section>
     <h2>The {len(C)}, side by side</h2>
     <div class="table-box"><table style="min-width:900px">
-      <tr><th>Company</th><th class="r">Price</th><th class="r">Yearly return if cash shrinks 3% a year</th><th class="r">Same, from 3-year average cash</th><th>Insiders bought</th><th>Insiders sold</th><th class="r">Buybacks, last 12 months</th><th>Signed future revenue</th></tr>
+      <tr><th>Company</th><th class="r">Price</th><th class="r">Yearly return if cash shrinks 3% a year</th><th class="r">Same, from 3-year average cash</th><th class="r">Price ÷ spare cash: today (past range)</th><th>Insiders bought</th><th>Insiders sold</th><th class="r">Buybacks, last 12 months</th><th>Signed future revenue</th></tr>
       {"".join(rows)}
     </table></div>
     <p class="note"><strong>Software-spending check:</strong> {sw_note()}</p>
-    <p class="note">Green rows make money in both tests. Returns are yearly over ten years from today's price, valued at 14 times spare cash at the end. Insider trades are open-market buys and sales by officers, directors and 10% owners, from SEC Forms 4 filed {w0} to {w1}; filings since then aren't included yet. Buybacks and signed future revenue are as tagged in each company's filings; signed future revenue is shown only if reported in the past 400 days. Alphabetical.</p>
+    <p class="note">Green rows make money in both tests. Returns are yearly over ten years from today's price, valued at 14 times spare cash at the end. Insider trades are open-market buys and sales by officers, directors and 10% owners, from SEC Forms 4 filed {w0} to {w1}; filings since then aren't included yet. “Price ÷ spare cash” compares today's price with the company's own past. The past values use the price on the day each annual report was filed, when its numbers became public, so a lower number today means the market now pays less for each dollar of spare cash than it used to. That isn't automatically a bargain: it can mean the market expects the business to shrink. Buybacks and signed future revenue are as tagged in each company's filings; signed future revenue is shown only if reported in the past 400 days. Alphabetical.</p>
   </section>
   <section class="cards-list">
     <h2>Company by company</h2>
@@ -316,6 +318,28 @@ def debt_text(t, c):
     if ie and oi and ie["start"] == oi["start"] and ie["end"] == oi["end"] and ie["val_m"] > 5 and tot:
         txt += f" Operating profit covered interest about {oi['val_m'] / ie['val_m']:.1f} times from {ie['start'][:7]} to {ie['end'][:7]}."
     return txt + " (Checked after the fact, from its filings.)"
+
+
+VH = json.loads((SQ / "vh1" / "vh1_output.json").read_text())["companies"] if (SQ / "vh1" / "vh1_output.json").exists() else {}
+
+
+def vh_cell(t):
+    v = VH.get(t)
+    if not v or not v["today_multiple"]:
+        return "—"
+    rng = f" ({v['past_low']:.0f}×–{v['past_high']:.0f}×)" if v["n_past"] else ""
+    extra = f"<br><span class='muted'>{v['today_multiple_12m_recheck']:.0f}× on its latest 12 months</span>" if v.get("today_multiple_12m_recheck") else ""
+    return f"{v['today_multiple']:.0f}×{rng}{extra}"
+
+
+def vh_line(t):
+    v = VH.get(t)
+    if not v or not v["years"]:
+        return ""
+    yrs = "; ".join(f"{y['fy_end'][:4]}: {('%.0f×' % y['multiple']) if y['multiple'] else 'no spare cash'}" for y in v["years"])
+    return (f"<strong>Against its own past:</strong> today's price is {v['today_multiple']:.0f}× its spare cash. On the day each annual report came out, it was {yrs}"
+            + (f" (middle value {v['past_median']:.0f}×)." if v["n_past"] else ".")
+            + (f" On its latest 12 months it's {v['today_multiple_12m_recheck']:.0f}×." if v.get("today_multiple_12m_recheck") else ""))
 
 
 def sw_note():

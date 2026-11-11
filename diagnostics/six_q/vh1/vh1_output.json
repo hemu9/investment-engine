@@ -1,0 +1,716 @@
+{
+ "companies": {
+  "ACM": {
+   "n_past": 6,
+   "past_high": 50.6,
+   "past_low": 20.7,
+   "past_median": 22.7,
+   "today_multiple": 15.1,
+   "today_multiple_12m_recheck": 58.3,
+   "years": [
+    {
+     "filed": "2020-11-19",
+     "fy_end": "2020-09-30",
+     "multiple": 50.6,
+     "owner_cash_per_share": 0.997,
+     "price": 50.47,
+     "price_date": "2020-11-19"
+    },
+    {
+     "filed": "2021-11-17",
+     "fy_end": "2021-09-30",
+     "multiple": 20.7,
+     "owner_cash_per_share": 3.4987,
+     "price": 72.46,
+     "price_date": "2021-11-17"
+    },
+    {
+     "filed": "2022-11-17",
+     "fy_end": "2022-09-30",
+     "multiple": 20.9,
+     "owner_cash_per_share": 3.7713,
+     "price": 78.67,
+     "price_date": "2022-11-17"
+    },
+    {
+     "filed": "2023-11-15",
+     "fy_end": "2023-09-30",
+     "multiple": 22.4,
+     "owner_cash_per_share": 3.8862,
+     "price": 87.11,
+     "price_date": "2023-11-15"
+    },
+    {
+     "filed": "2024-11-19",
+     "fy_end": "2024-09-30",
+     "multiple": 23.0,
+     "owner_cash_per_share": 4.737,
+     "price": 108.83,
+     "price_date": "2024-11-19"
+    },
+    {
+     "filed": "2025-11-19",
+     "fy_end": "2025-09-30",
+     "multiple": 24.2,
+     "owner_cash_per_share": 4.6769,
+     "price": 113.03,
+     "price_date": "2025-11-19"
+    }
+   ]
+  },
+  "ADBE": {
+   "n_past": 6,
+   "past_high": 52.4,
+   "past_low": 16.4,
+   "past_median": 35.9,
+   "today_multiple": 11.0,
+   "years": [
+    {
+     "filed": "2021-01-15",
+     "fy_end": "2020-11-27",
+     "multiple": 50.6,
+     "owner_cash_per_share": 9.0608,
+     "price": 458.08,
+     "price_date": "2021-01-15"
+    },
+    {
+     "filed": "2022-01-21",
+     "fy_end": "2021-12-03",
+     "multiple": 41.4,
+     "owner_cash_per_share": 12.0852,
+     "price": 499.91,
+     "price_date": "2022-01-21"
+    },
+    {
+     "filed": "2023-01-17",
+     "fy_end": "2022-12-02",
+     "multiple": 27.2,
+     "owner_cash_per_share": 12.6481,
+     "price": 344.38,
+     "price_date": "2023-01-17"
+    },
+    {
+     "filed": "2024-01-17",
+     "fy_end": "2023-12-01",
+     "multiple": 52.4,
+     "owner_cash_per_share": 11.3788,
+     "price": 596.1,
+     "price_date": "2024-01-17"
+    },
+    {
+     "filed": "2025-01-13",
+     "fy_end": "2024-11-29",
+     "multiple": 30.4,
+     "owner_cash_per_share": 13.4312,
+     "price": 408.5,
+     "price_date": "2025-01-13"
+    },
+    {
+     "filed": "2026-01-15",
+     "fy_end": "2025-11-28",
+     "multiple": 16.4,
+     "owner_cash_per_share": 18.5246,
+     "price": 304.09,
+     "price_date": "2026-01-15"
+    }
+   ]
+  },
+  "EQT": {
+   "n_past": 6,
+   "past_high": 67.3,
+   "past_low": 6.4,
+   "past_median": 12.2,
+   "today_multiple": 17.6,
+   "years": [
+    {
+     "filed": "2021-02-17",
+     "fy_end": "2020-12-31",
+     "multiple": 10.5,
+     "owner_cash_per_share": 1.8261,
+     "price": 19.17,
+     "price_date": "2021-02-17"
+    },
+    {
+     "filed": "2022-02-10",
+     "fy_end": "2021-12-31",
+     "multiple": 12.1,
+     "owner_cash_per_share": 1.7919,
+     "price": 21.67,
+     "price_date": "2022-02-10"
+    },
+    {
+     "filed": "2023-02-16",
+     "fy_end": "2022-12-31",
+     "multiple": 6.4,
+     "owner_cash_per_share": 4.9691,
+     "price": 31.83,
+     "price_date": "2023-02-16"
+    },
+    {
+     "filed": "2024-02-14",
+     "fy_end": "2023-12-31",
+     "multiple": 12.3,
+     "owner_cash_per_share": 2.6861,
+     "price": 32.96,
+     "price_date": "2024-02-14"
+    },
+    {
+     "filed": "2025-02-19",
+     "fy_end": "2024-12-31",
+     "multiple": 67.3,
+     "owner_cash_per_share": 0.8063,
+     "price": 54.24,
+     "price_date": "2025-02-19"
+    },
+    {
+     "filed": "2026-02-18",
+     "fy_end": "2025-12-31",
+     "multiple": 13.0,
+     "owner_cash_per_share": 4.5098,
+     "price": 58.63,
+     "price_date": "2026-02-18"
+    }
+   ]
+  },
+  "EXE": {
+   "n_past": 4,
+   "past_high": 436.7,
+   "past_low": 5.1,
+   "past_median": 18.2,
+   "today_multiple": 8.0,
+   "years": [
+    {
+     "filed": "2021-03-01",
+     "fy_end": "2020-12-31",
+     "multiple": 436.7,
+     "owner_cash_per_share": 0.1023,
+     "price": 44.67,
+     "price_date": "2021-03-01"
+    },
+    {
+     "filed": "2023-02-22",
+     "fy_end": "2022-12-31",
+     "multiple": 5.1,
+     "owner_cash_per_share": 15.6206,
+     "price": 79.7,
+     "price_date": "2023-02-22"
+    },
+    {
+     "filed": "2024-02-21",
+     "fy_end": "2023-12-31",
+     "multiple": 23.1,
+     "owner_cash_per_share": 3.623,
+     "price": 83.85,
+     "price_date": "2024-02-21"
+    },
+    {
+     "filed": "2025-02-26",
+     "fy_end": "2024-12-31",
+     "multiple": null,
+     "owner_cash_per_share": -0.1911,
+     "price": 102.43,
+     "price_date": "2025-02-26"
+    },
+    {
+     "filed": "2026-02-18",
+     "fy_end": "2025-12-31",
+     "multiple": 13.3,
+     "owner_cash_per_share": 7.4593,
+     "price": 99.52,
+     "price_date": "2026-02-18"
+    }
+   ]
+  },
+  "FIX": {
+   "n_past": 6,
+   "past_high": 48.2,
+   "past_low": 9.0,
+   "past_median": 18.7,
+   "today_multiple": 16.2,
+   "years": [
+    {
+     "filed": "2021-02-25",
+     "fy_end": "2020-12-31",
+     "multiple": 9.0,
+     "owner_cash_per_share": 6.9532,
+     "price": 62.62,
+     "price_date": "2021-02-25"
+    },
+    {
+     "filed": "2022-02-23",
+     "fy_end": "2021-12-31",
+     "multiple": 20.9,
+     "owner_cash_per_share": 4.0392,
+     "price": 84.39,
+     "price_date": "2022-02-23"
+    },
+    {
+     "filed": "2023-02-22",
+     "fy_end": "2022-12-31",
+     "multiple": 18.4,
+     "owner_cash_per_share": 6.7314,
+     "price": 123.9,
+     "price_date": "2023-02-22"
+    },
+    {
+     "filed": "2024-02-22",
+     "fy_end": "2023-12-31",
+     "multiple": 16.7,
+     "owner_cash_per_share": 14.8152,
+     "price": 247.85,
+     "price_date": "2024-02-22"
+    },
+    {
+     "filed": "2025-02-20",
+     "fy_end": "2024-12-31",
+     "multiple": 19.0,
+     "owner_cash_per_share": 20.1632,
+     "price": 382.13,
+     "price_date": "2025-02-20"
+    },
+    {
+     "filed": "2026-02-19",
+     "fy_end": "2025-12-31",
+     "multiple": 48.2,
+     "owner_cash_per_share": 28.5105,
+     "price": 1373.52,
+     "price_date": "2026-02-19"
+    }
+   ]
+  },
+  "GDDY": {
+   "n_past": 3,
+   "past_high": 26.7,
+   "past_low": 8.8,
+   "past_median": 24.4,
+   "today_multiple": 9.8,
+   "years": [
+    {
+     "filed": "2021-02-19",
+     "fy_end": "2020-12-31",
+     "multiple": null,
+     "owner_cash_per_share": null,
+     "price": 84.61,
+     "price_date": "2021-02-19"
+    },
+    {
+     "filed": "2022-02-17",
+     "fy_end": "2021-12-31",
+     "multiple": null,
+     "owner_cash_per_share": null,
+     "price": 83.05,
+     "price_date": "2022-02-17"
+    },
+    {
+     "filed": "2023-02-16",
+     "fy_end": "2022-12-31",
+     "multiple": null,
+     "owner_cash_per_share": null,
+     "price": 79.42,
+     "price_date": "2023-02-16"
+    },
+    {
+     "filed": "2024-02-29",
+     "fy_end": "2023-12-31",
+     "multiple": 24.4,
+     "owner_cash_per_share": 4.6833,
+     "price": 114.15,
+     "price_date": "2024-02-29"
+    },
+    {
+     "filed": "2025-02-20",
+     "fy_end": "2024-12-31",
+     "multiple": 26.7,
+     "owner_cash_per_share": 6.6159,
+     "price": 176.57,
+     "price_date": "2025-02-20"
+    },
+    {
+     "filed": "2026-02-25",
+     "fy_end": "2025-12-31",
+     "multiple": 8.8,
+     "owner_cash_per_share": 8.9439,
+     "price": 79.12,
+     "price_date": "2026-02-25"
+    }
+   ]
+  },
+  "IBM": {
+   "n_past": 6,
+   "past_high": 21.8,
+   "past_low": 7.1,
+   "past_median": 14.6,
+   "today_multiple": 18.4,
+   "years": [
+    {
+     "filed": "2021-02-23",
+     "fy_end": "2020-12-31",
+     "multiple": 7.1,
+     "owner_cash_per_share": 16.3312,
+     "price": 115.4,
+     "price_date": "2021-02-23"
+    },
+    {
+     "filed": "2022-02-22",
+     "fy_end": "2021-12-31",
+     "multiple": 11.5,
+     "owner_cash_per_share": 10.78,
+     "price": 123.92,
+     "price_date": "2022-02-22"
+    },
+    {
+     "filed": "2023-02-28",
+     "fy_end": "2022-12-31",
+     "multiple": 14.6,
+     "owner_cash_per_share": 8.8812,
+     "price": 129.3,
+     "price_date": "2023-02-28"
+    },
+    {
+     "filed": "2024-02-26",
+     "fy_end": "2023-12-31",
+     "multiple": 14.7,
+     "owner_cash_per_share": 12.5294,
+     "price": 184.13,
+     "price_date": "2024-02-26"
+    },
+    {
+     "filed": "2025-02-25",
+     "fy_end": "2024-12-31",
+     "multiple": 21.8,
+     "owner_cash_per_share": 11.8293,
+     "price": 257.75,
+     "price_date": "2025-02-25"
+    },
+    {
+     "filed": "2026-02-24",
+     "fy_end": "2025-12-31",
+     "multiple": 20.9,
+     "owner_cash_per_share": 10.949,
+     "price": 229.32,
+     "price_date": "2026-02-24"
+    }
+   ]
+  },
+  "IESC": {
+   "n_past": 5,
+   "past_high": 18.9,
+   "past_low": 5.8,
+   "past_median": 15.4,
+   "today_multiple": 16.3,
+   "years": [
+    {
+     "filed": "2020-12-07",
+     "fy_end": "2020-09-30",
+     "multiple": 6.4,
+     "owner_cash_per_share": 3.2558,
+     "price": 20.96,
+     "price_date": "2020-12-07"
+    },
+    {
+     "filed": "2021-12-03",
+     "fy_end": "2021-09-30",
+     "multiple": 18.9,
+     "owner_cash_per_share": 1.2805,
+     "price": 24.25,
+     "price_date": "2021-12-03"
+    },
+    {
+     "filed": "2022-12-06",
+     "fy_end": "2022-09-30",
+     "multiple": null,
+     "owner_cash_per_share": -0.8025,
+     "price": 17.98,
+     "price_date": "2022-12-06"
+    },
+    {
+     "filed": "2023-12-07",
+     "fy_end": "2023-09-30",
+     "multiple": 5.8,
+     "owner_cash_per_share": 6.4597,
+     "price": 37.35,
+     "price_date": "2023-12-07"
+    },
+    {
+     "filed": "2024-11-22",
+     "fy_end": "2024-09-30",
+     "multiple": 15.4,
+     "owner_cash_per_share": 8.999,
+     "price": 139.01,
+     "price_date": "2024-11-22"
+    },
+    {
+     "filed": "2025-11-21",
+     "fy_end": "2025-09-30",
+     "multiple": 18.2,
+     "owner_cash_per_share": 10.2024,
+     "price": 185.6,
+     "price_date": "2025-11-21"
+    }
+   ]
+  },
+  "INTU": {
+   "n_past": 6,
+   "past_high": 64.3,
+   "past_low": 13.2,
+   "past_median": 49.5,
+   "today_multiple": 14.3,
+   "years": [
+    {
+     "filed": "2021-09-08",
+     "fy_end": "2021-07-31",
+     "multiple": 63.4,
+     "owner_cash_per_share": 8.9524,
+     "price": 567.59,
+     "price_date": "2021-09-08"
+    },
+    {
+     "filed": "2022-09-02",
+     "fy_end": "2022-07-31",
+     "multiple": 49.2,
+     "owner_cash_per_share": 8.5352,
+     "price": 420.06,
+     "price_date": "2022-09-02"
+    },
+    {
+     "filed": "2023-09-01",
+     "fy_end": "2023-07-31",
+     "multiple": 49.8,
+     "owner_cash_per_share": 11.0389,
+     "price": 549.6,
+     "price_date": "2023-09-01"
+    },
+    {
+     "filed": "2024-09-04",
+     "fy_end": "2024-07-31",
+     "multiple": 64.3,
+     "owner_cash_per_share": 9.6937,
+     "price": 623.1,
+     "price_date": "2024-09-04"
+    },
+    {
+     "filed": "2025-09-03",
+     "fy_end": "2025-07-31",
+     "multiple": 45.5,
+     "owner_cash_per_share": 14.682,
+     "price": 668.68,
+     "price_date": "2025-09-03"
+    },
+    {
+     "filed": "2026-09-09",
+     "fy_end": "2026-07-31",
+     "multiple": 13.2,
+     "owner_cash_per_share": 23.852,
+     "price": 313.94,
+     "price_date": "2026-09-09"
+    }
+   ]
+  },
+  "SANM": {
+   "n_past": 4,
+   "past_high": 28.3,
+   "past_low": 11.7,
+   "past_median": 23.5,
+   "today_multiple": 17.0,
+   "years": [
+    {
+     "filed": "2021-11-12",
+     "fy_end": "2021-10-02",
+     "multiple": 11.7,
+     "owner_cash_per_share": 3.4296,
+     "price": 40.13,
+     "price_date": "2021-11-12"
+    },
+    {
+     "filed": "2022-11-10",
+     "fy_end": "2022-10-01",
+     "multiple": 28.3,
+     "owner_cash_per_share": 2.4178,
+     "price": 68.46,
+     "price_date": "2022-11-10"
+    },
+    {
+     "filed": "2023-11-16",
+     "fy_end": "2023-09-30",
+     "multiple": null,
+     "owner_cash_per_share": -0.1104,
+     "price": 48.67,
+     "price_date": "2023-11-16"
+    },
+    {
+     "filed": "2024-11-27",
+     "fy_end": "2024-09-28",
+     "multiple": 26.1,
+     "owner_cash_per_share": 3.0118,
+     "price": 78.67,
+     "price_date": "2024-11-27"
+    },
+    {
+     "filed": "2025-11-13",
+     "fy_end": "2025-09-27",
+     "multiple": 20.8,
+     "owner_cash_per_share": 7.4288,
+     "price": 154.54,
+     "price_date": "2025-11-13"
+    }
+   ]
+  },
+  "SNDK": {
+   "n_past": 1,
+   "past_high": 24.6,
+   "past_low": 24.6,
+   "past_median": 24.6,
+   "today_multiple": 7.7,
+   "years": [
+    {
+     "filed": "2025-08-21",
+     "fy_end": "2023-06-30",
+     "multiple": null,
+     "owner_cash_per_share": -7.5655,
+     "price": 45.5,
+     "price_date": "2025-08-21"
+    },
+    {
+     "filed": "2025-08-21",
+     "fy_end": "2024-06-28",
+     "multiple": null,
+     "owner_cash_per_share": -4.3034,
+     "price": 45.5,
+     "price_date": "2025-08-21"
+    },
+    {
+     "filed": "2025-08-21",
+     "fy_end": "2025-06-27",
+     "multiple": null,
+     "owner_cash_per_share": -2.0828,
+     "price": 45.5,
+     "price_date": "2025-08-21"
+    },
+    {
+     "filed": "2026-08-17",
+     "fy_end": "2026-07-03",
+     "multiple": 24.6,
+     "owner_cash_per_share": 72.6581,
+     "price": 1786.85,
+     "price_date": "2026-08-17"
+    }
+   ]
+  },
+  "TTD": {
+   "n_past": 4,
+   "past_high": 632.0,
+   "past_low": 38.5,
+   "past_median": 224.4,
+   "today_multiple": 16.6,
+   "years": [
+    {
+     "filed": "2021-02-19",
+     "fy_end": "2020-12-31",
+     "multiple": 201.9,
+     "owner_cash_per_share": 0.4475,
+     "price": 90.33,
+     "price_date": "2021-02-19"
+    },
+    {
+     "filed": "2022-02-16",
+     "fy_end": "2021-12-31",
+     "multiple": null,
+     "owner_cash_per_share": -0.0275,
+     "price": 80.91,
+     "price_date": "2022-02-16"
+    },
+    {
+     "filed": "2023-02-15",
+     "fy_end": "2022-12-31",
+     "multiple": null,
+     "owner_cash_per_share": -0.0681,
+     "price": 66.3,
+     "price_date": "2023-02-15"
+    },
+    {
+     "filed": "2024-02-15",
+     "fy_end": "2023-12-31",
+     "multiple": 632.0,
+     "owner_cash_per_share": 0.1198,
+     "price": 75.71,
+     "price_date": "2024-02-15"
+    },
+    {
+     "filed": "2025-02-21",
+     "fy_end": "2024-12-31",
+     "multiple": 246.9,
+     "owner_cash_per_share": 0.2919,
+     "price": 72.06,
+     "price_date": "2025-02-21"
+    },
+    {
+     "filed": "2026-02-27",
+     "fy_end": "2025-12-31",
+     "multiple": 38.5,
+     "owner_cash_per_share": 0.6181,
+     "price": 23.82,
+     "price_date": "2026-02-27"
+    }
+   ]
+  },
+  "UBER": {
+   "n_past": 3,
+   "past_high": 119.3,
+   "past_low": 18.7,
+   "past_median": 33.5,
+   "today_multiple": 17.2,
+   "years": [
+    {
+     "filed": "2021-03-01",
+     "fy_end": "2020-12-31",
+     "multiple": null,
+     "owner_cash_per_share": -2.3891,
+     "price": 54.4,
+     "price_date": "2021-03-01"
+    },
+    {
+     "filed": "2022-02-24",
+     "fy_end": "2021-12-31",
+     "multiple": null,
+     "owner_cash_per_share": -1.0082,
+     "price": 34.87,
+     "price_date": "2022-02-24"
+    },
+    {
+     "filed": "2023-02-21",
+     "fy_end": "2022-12-31",
+     "multiple": null,
+     "owner_cash_per_share": -0.7104,
+     "price": 34.2,
+     "price_date": "2023-02-21"
+    },
+    {
+     "filed": "2024-02-15",
+     "fy_end": "2023-12-31",
+     "multiple": 119.3,
+     "owner_cash_per_share": 0.6822,
+     "price": 81.39,
+     "price_date": "2024-02-15"
+    },
+    {
+     "filed": "2025-02-14",
+     "fy_end": "2024-12-31",
+     "multiple": 33.5,
+     "owner_cash_per_share": 2.3711,
+     "price": 79.42,
+     "price_date": "2025-02-14"
+    },
+    {
+     "filed": "2026-02-13",
+     "fy_end": "2025-12-31",
+     "multiple": 18.7,
+     "owner_cash_per_share": 3.7444,
+     "price": 69.99,
+     "price_date": "2026-02-13"
+    }
+   ]
+  }
+ },
+ "influence": "SHADOW_ONLY (descriptive)",
+ "plan": "VH1_PLAN.md"
+}

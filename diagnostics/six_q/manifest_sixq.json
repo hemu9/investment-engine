@@ -9359,5 +9359,148 @@
   "local_file": "data/six_q/raw/sec/filings/uw1/FTNT_10k.htm",
   "bytes": 2693203,
   "sha256": "4e1620e9c96659441cbc8751a8a18340b4fc49cc496ea590c601463be0118e16"
+ },
+ {
+  "n": 852,
+  "source": "yahoo",
+  "purpose": "price ACM since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/ACM?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:17.478775+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/ACM.json",
+  "bytes": 210425,
+  "sha256": "56146ea87858f55bdecee6e8821ce7eae82d75f4a4ed70cef4c85dfe7cf05019"
+ },
+ {
+  "n": 853,
+  "source": "yahoo",
+  "purpose": "price ADBE since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/ADBE?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:18.243317+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/ADBE.json",
+  "bytes": 207350,
+  "sha256": "ad47c6f3f7b81ad170e5c6389ab7d1700851cdcbfbb1c25f6fa4543cebf4b48c"
+ },
+ {
+  "n": 854,
+  "source": "yahoo",
+  "purpose": "price EQT since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/EQT?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:18.993290+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/EQT.json",
+  "bytes": 215342,
+  "sha256": "34e57f372331d054b3d271937666c49cb6c93a062a7c4b535ca75e71a046e3b0"
+ },
+ {
+  "n": 855,
+  "source": "yahoo",
+  "purpose": "price EXE since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/EXE?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:19.718679+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/EXE.json",
+  "bytes": 153435,
+  "sha256": "1ba18295a465d23370ae2cf8272b6d2bc05ff58925e4ab2e2f3015888a17e630"
+ },
+ {
+  "n": 856,
+  "source": "yahoo",
+  "purpose": "price FIX since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/FIX?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:20.401361+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/FIX.json",
+  "bytes": 208546,
+  "sha256": "7ba2f7f5c3eb96485485331067ddb78b5de190e4b1669f63ae3a48abb68db354"
+ },
+ {
+  "n": 857,
+  "source": "yahoo",
+  "purpose": "price GDDY since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/GDDY?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:21.127299+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/GDDY.json",
+  "bytes": 209192,
+  "sha256": "f3fcdeb280980afab5483cafa378e0980cef29dedbdf577e91d6d0629b604f4a"
+ },
+ {
+  "n": 858,
+  "source": "yahoo",
+  "purpose": "price IBM since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/IBM?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:21.827634+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/IBM.json",
+  "bytes": 216505,
+  "sha256": "b4a67c212c6228d1658f4d3f3dcce09e5f3d32bd543fd5698bbbd15dde5ca451"
+ },
+ {
+  "n": 859,
+  "source": "yahoo",
+  "purpose": "price IESC since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/IESC?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:22.597659+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/IESC.json",
+  "bytes": 207742,
+  "sha256": "aeeb86e26452e96f31076d02eaa2bd4843ee06b3d5143a24004497867d6995a7"
+ },
+ {
+  "n": 860,
+  "source": "yahoo",
+  "purpose": "price INTU since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/INTU?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:23.309242+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/INTU.json",
+  "bytes": 208515,
+  "sha256": "6abc6170f8645efa5796d7032819d8dee8b19d808b33008973fb215941ad5e9f"
+ },
+ {
+  "n": 861,
+  "source": "yahoo",
+  "purpose": "price SANM since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/SANM?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:24.025676+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/SANM.json",
+  "bytes": 210667,
+  "sha256": "969c0a5c480cd05250881d2f5a680db5f1846dcc48726ffe90b55168f033e1dc"
+ },
+ {
+  "n": 862,
+  "source": "yahoo",
+  "purpose": "price SNDK since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/SNDK?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:24.752901+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/SNDK.json",
+  "bytes": 45912,
+  "sha256": "772e0ca6e46a08932edd8c5ced5bf2cfb7737f6ad21a60ee9eea04fbc30afa73"
+ },
+ {
+  "n": 863,
+  "source": "yahoo",
+  "purpose": "price TTD since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/TTD?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:25.410374+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/TTD.json",
+  "bytes": 212679,
+  "sha256": "09de0dd45a2f6b61988a32bd10a85a7afe408ec2bc6b680da9fd27c088162a2f"
+ },
+ {
+  "n": 864,
+  "source": "yahoo",
+  "purpose": "price UBER since 2019 (VH-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/UBER?period1=1546300800&period2=1794381856&interval=1d",
+  "fetched_at_utc": "2026-11-11T07:24:26.124116+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/vh1/UBER.json",
+  "bytes": 201460,
+  "sha256": "978e42c381fd3015d0eb2d9ba3b1b1ebed04703f4dbbe74711b170afa6edb5b7"
  }
 ]
