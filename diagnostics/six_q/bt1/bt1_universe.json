@@ -1,0 +1,14623 @@
+{
+ "threshold_2015usd": 5000000000.0,
+ "max_union": 700,
+ "dates": {
+  "2017-11-10": [
+   [
+    1800,
+    20592.0,
+    "ABBOTT LABORATORIES"
+   ],
+   [
+    2969,
+    7409.8,
+    "AIR PRODUCTS AND CHEMICALS, INC."
+   ],
+   [
+    4281,
+    12238.9,
+    "Howmet Aerospace Inc."
+   ],
+   [
+    4904,
+    16175.1,
+    "AMERICAN ELECTRIC POWER COMPANY, INC."
+   ],
+   [
+    4977,
+    22276.7,
+    "Aflac Incorporated"
+   ],
+   [
+    5272,
+    51711.6,
+    "AMERICAN INTERNATIONAL GROUP, INC."
+   ],
+   [
+    5513,
+    10908.3,
+    "UNUM GROUP"
+   ],
+   [
+    6201,
+    39677.1,
+    "AMERICAN AIRLINES GROUP INC."
+   ],
+   [
+    6769,
+    5299.8,
+    "APACHE CORPORATION"
+   ],
+   [
+    6951,
+    10689.5,
+    "APPLIED MATERIALS INC /DE"
+   ],
+   [
+    7084,
+    61565.7,
+    "ARCHER-DANIELS-MIDLAND CO"
+   ],
+   [
+    7536,
+    23527.1,
+    "ARROW ELECTRONICS, INC."
+   ],
+   [
+    8670,
+    11521.8,
+    "Automatic     Data Processing, Inc."
+   ],
+   [
+    8818,
+    6010.3,
+    "AVERY DENNISON CORPORATION"
+   ],
+   [
+    8858,
+    16531.1,
+    "AVNET, INC."
+   ],
+   [
+    8868,
+    5646.1,
+    "AVON PRODUCTS, INC."
+   ],
+   [
+    9389,
+    8947.6,
+    "Ball Corporation"
+   ],
+   [
+    10456,
+    10035.8,
+    "Baxter International Inc."
+   ],
+   [
+    10795,
+    12326.8,
+    "BECTON, DICKINSON AND COMPANY"
+   ],
+   [
+    11544,
+    7558.4,
+    "W. R. BERKLEY CORP"
+   ],
+   [
+    12927,
+    92325.9,
+    "BOEING CO"
+   ],
+   [
+    14272,
+    19183.9,
+    "BRISTOL-MYERS SQUIBB COMPANY"
+   ],
+   [
+    15511,
+    19036.7,
+    "BNSF RAILWAY CO"
+   ],
+   [
+    15615,
+    5070.4,
+    "MASTEC INC"
+   ],
+   [
+    16918,
+    7950.4,
+    "CONSTELLATION BRANDS,\u00a0INC."
+   ],
+   [
+    18230,
+    38054.7,
+    "CATERPILLAR INC"
+   ],
+   [
+    18926,
+    17251.4,
+    "LUMEN TECHNOLOGIES,\u00a0INC."
+   ],
+   [
+    19617,
+    95360.4,
+    "JPMORGAN CHASE & CO"
+   ],
+   [
+    20286,
+    5380.8,
+    "CINCINNATI FINANCIAL CORP"
+   ],
+   [
+    20520,
+    8784.7,
+    "FRONTIER COMMUNICATIONS PARENT, INC."
+   ],
+   [
+    21076,
+    5688.9,
+    "CLOROX CO /DE/"
+   ],
+   [
+    21175,
+    9248.8,
+    "CNA FINANCIAL CORPORATION"
+   ],
+   [
+    21344,
+    41339.1,
+    "COCA COLA CO"
+   ],
+   [
+    21665,
+    15004.8,
+    "COLGATE-PALMOLIVE COMPANY"
+   ],
+   [
+    23082,
+    7511.8,
+    "COMPUTER SCIENCES CORP"
+   ],
+   [
+    23217,
+    7728.9,
+    "CONAGRA BRANDS, INC."
+   ],
+   [
+    24545,
+    6514.8,
+    "MOLSON COORS BEVERAGE COMPANY"
+   ],
+   [
+    24741,
+    9272.5,
+    "CORNING INC /NY"
+   ],
+   [
+    26172,
+    17289.9,
+    "CUMMINS INC."
+   ],
+   [
+    26780,
+    5753.1,
+    "DANA INC"
+   ],
+   [
+    27419,
+    69391.6,
+    "TARGET CORP"
+   ],
+   [
+    27904,
+    39142.9,
+    "DELTA AIR LINES, INC."
+   ],
+   [
+    28917,
+    6337.7,
+    "DILLARD\u2019S,\u00a0INC."
+   ],
+   [
+    29534,
+    21711.4,
+    "DOLLAR GENERAL CORPORATION"
+   ],
+   [
+    29669,
+    6747.5,
+    "RR Donnelley & Sons Co"
+   ],
+   [
+    29905,
+    6709.3,
+    "DOVER Corp"
+   ],
+   [
+    29915,
+    47555.3,
+    "DOW CHEMICAL CO /DE/"
+   ],
+   [
+    29989,
+    15224.0,
+    "OMNICOM GROUP INC."
+   ],
+   [
+    30554,
+    24286.2,
+    "DUPONT E I DE NEMOURS & CO"
+   ],
+   [
+    31462,
+    12988.2,
+    "ECOLAB INC."
+   ],
+   [
+    32604,
+    14340.3,
+    "EMERSON ELECTRIC CO"
+   ],
+   [
+    34088,
+    198117.1,
+    "Exxon Mobil Corporation"
+   ],
+   [
+    36104,
+    21041.3,
+    "US BANCORP \\DE\\"
+   ],
+   [
+    36270,
+    5229.6,
+    "M&T BANK CORPORATION"
+   ],
+   [
+    37996,
+    149900.2,
+    "Ford Motor Co"
+   ],
+   [
+    38009,
+    10772.5,
+    "Ford Motor Credit Co LLC"
+   ],
+   [
+    38777,
+    6535.2,
+    "FRANKLIN RESOURCES, INC."
+   ],
+   [
+    39911,
+    15321.8,
+    "GAP, INC"
+   ],
+   [
+    40533,
+    30178.5,
+    "GENERAL DYNAMICS CORPORATION"
+   ],
+   [
+    40545,
+    117973.8,
+    "General Electric Company"
+   ],
+   [
+    40704,
+    15424.3,
+    "GENERAL MILLS INC"
+   ],
+   [
+    40729,
+    5369.0,
+    "Ally Financial Inc."
+   ],
+   [
+    40987,
+    15147.7,
+    "GENUINE PARTS CO"
+   ],
+   [
+    42582,
+    14968.3,
+    "GOODYEAR TIRE & RUBBER CO /OH/"
+   ],
+   [
+    45012,
+    15688.2,
+    "HALLIBURTON COMPANY"
+   ],
+   [
+    47111,
+    7347.1,
+    "HERSHEY CO"
+   ],
+   [
+    47217,
+    47634.3,
+    "HP\u00a0INC."
+   ],
+   [
+    48039,
+    10403.8,
+    "HOLLYFRONTIER CORP"
+   ],
+   [
+    48465,
+    9404.0,
+    "HORMEL FOODS CORPORATION"
+   ],
+   [
+    49071,
+    53698.4,
+    "Humana Inc."
+   ],
+   [
+    49826,
+    13428.8,
+    "ILLINOIS TOOL WORKS INC."
+   ],
+   [
+    50863,
+    58643.8,
+    "INTEL CORP"
+   ],
+   [
+    51143,
+    78918.8,
+    "INTERNATIONAL BUSINESS MACHINES CORPORATION"
+   ],
+   [
+    51434,
+    19251.0,
+    "INTERNATIONAL PAPER CO /NEW/"
+   ],
+   [
+    51644,
+    8942.9,
+    "INTERPUBLIC GROUP OF COMPANIES, INC."
+   ],
+   [
+    52795,
+    7527.4,
+    "ANIXTER INTERNATIONAL INC"
+   ],
+   [
+    52988,
+    10826.9,
+    "Jacobs Solutions Inc."
+   ],
+   [
+    53669,
+    36404.6,
+    "JOHNSON CONTROLS INC"
+   ],
+   [
+    55067,
+    12802.7,
+    "KELLOGG COMPANY"
+   ],
+   [
+    55785,
+    18058.1,
+    "KIMBERLY-CLARK CORPORATION"
+   ],
+   [
+    56873,
+    113893.6,
+    "The Kroger Co."
+   ],
+   [
+    59478,
+    18083.6,
+    "ELI LILLY AND COMPANY"
+   ],
+   [
+    59558,
+    13163.2,
+    "Lincoln National Corporation"
+   ],
+   [
+    60086,
+    12941.0,
+    "LOEWS CORPORATION"
+   ],
+   [
+    60667,
+    64203.3,
+    "LOWE\u2019S\u00a0COMPANIES, INC"
+   ],
+   [
+    62709,
+    13045.7,
+    "Marsh & McLennan Companies, Inc."
+   ],
+   [
+    62996,
+    7268.9,
+    "Masco Corporation"
+   ],
+   [
+    63276,
+    5388.4,
+    "MATTEL INC /DE/"
+   ],
+   [
+    63908,
+    24313.8,
+    "MCDONALDS CORP"
+   ],
+   [
+    64040,
+    5590.2,
+    "S&P Global Inc."
+   ],
+   [
+    64803,
+    175324.0,
+    "CVS HEALTH CORPORATION"
+   ],
+   [
+    65984,
+    10709.9,
+    "ENTERGY CORPORATION"
+   ],
+   [
+    66740,
+    29732.2,
+    "3M COMPANY"
+   ],
+   [
+    68505,
+    5962.4,
+    "Motorola Solutions, Inc."
+   ],
+   [
+    68622,
+    8798.5,
+    "QWEST CORPORATION"
+   ],
+   [
+    70318,
+    20806.3,
+    "TENET HEALTHCARE CORP"
+   ],
+   [
+    70858,
+    82653.5,
+    "Bank of America Corporation"
+   ],
+   [
+    70866,
+    6461.1,
+    "NCR VOYIX CORPORATION"
+   ],
+   [
+    72333,
+    14572.3,
+    "NORDSTROM, INC."
+   ],
+   [
+    72741,
+    7543.5,
+    "EVERSOURCE ENERGY"
+   ],
+   [
+    72903,
+    10968.0,
+    "XCEL ENERGY INC"
+   ],
+   [
+    72971,
+    87162.3,
+    "WELLS FARGO & COMPANY/MN"
+   ],
+   [
+    73309,
+    16005.3,
+    "NUCOR CORP"
+   ],
+   [
+    74260,
+    5826.7,
+    "OLD REPUBLIC INTERNATIONAL CORPORATION"
+   ],
+   [
+    74303,
+    5481.1,
+    "OLIN Corp"
+   ],
+   [
+    75252,
+    9601.7,
+    "Owens & Minor, Inc."
+   ],
+   [
+    75362,
+    16820.1,
+    "PACCAR Inc"
+   ],
+   [
+    75677,
+    5706.7,
+    "PACKAGING CORP OF AMERICA"
+   ],
+   [
+    76334,
+    11218.6,
+    "Parker-Hannifin Corp"
+   ],
+   [
+    77476,
+    62013.1,
+    "PepsiCo, Inc."
+   ],
+   [
+    78003,
+    52162.9,
+    "PFIZER INC"
+   ],
+   [
+    78239,
+    8100.4,
+    "PVH CORP. /DE/"
+   ],
+   [
+    79879,
+    14091.4,
+    "PPG INDUSTRIES INC"
+   ],
+   [
+    80424,
+    64481.8,
+    "PROCTER & GAMBLE CO"
+   ],
+   [
+    81061,
+    33845.2,
+    "PUBLIX SUPER MARKETS, INC."
+   ],
+   [
+    84129,
+    22640.6,
+    "Rite Aid Corporation"
+   ],
+   [
+    85961,
+    6673.6,
+    "RYDER SYSTEM, INC."
+   ],
+   [
+    86312,
+    27279.3,
+    "Travelers Companies,\u00a0Inc."
+   ],
+   [
+    87347,
+    27462.0,
+    "SCHLUMBERGER LIMITED/NV"
+   ],
+   [
+    88121,
+    5311.7,
+    "Seaboard Corporation"
+   ],
+   [
+    89800,
+    11707.2,
+    "SHERWIN WILLIAMS CO"
+   ],
+   [
+    91419,
+    7299.8,
+    "J M SMUCKER Co"
+   ],
+   [
+    92122,
+    19647.0,
+    "The Southern Company"
+   ],
+   [
+    92380,
+    20169.4,
+    "SOUTHWEST AIRLINES CO."
+   ],
+   [
+    93410,
+    113039.4,
+    "Chevron Corp"
+   ],
+   [
+    93556,
+    11448.4,
+    "STANLEY BLACK\u00a0& DECKER, INC."
+   ],
+   [
+    93751,
+    10162.2,
+    "STATE STREET CORP"
+   ],
+   [
+    95521,
+    10775.4,
+    "SUPERVALU INC"
+   ],
+   [
+    97476,
+    13202.7,
+    "TEXAS INSTRUMENTS INCORPORATED"
+   ],
+   [
+    97745,
+    18045.3,
+    "THERMO FISHER SCIENTIFIC INC."
+   ],
+   [
+    100493,
+    36419.4,
+    "TYSON FOODS, INC."
+   ],
+   [
+    100517,
+    36100.5,
+    "United Airlines Holdings, Inc."
+   ],
+   [
+    100885,
+    19691.4,
+    "UNION PACIFIC CORPORATION"
+   ],
+   [
+    101829,
+    56527.6,
+    "RTX CORPORATION"
+   ],
+   [
+    101830,
+    32929.7,
+    "SPRINT CORP"
+   ],
+   [
+    103379,
+    10888.2,
+    "V. F. Corporation"
+   ],
+   [
+    104169,
+    479792.3,
+    "Walmart Inc."
+   ],
+   [
+    105634,
+    7457.0,
+    "EMCOR Group, Inc."
+   ],
+   [
+    106535,
+    6285.3,
+    "WEYERHAEUSER COMPANY"
+   ],
+   [
+    106640,
+    20458.7,
+    "WHIRLPOOL CORP /DE/"
+   ],
+   [
+    107263,
+    7405.2,
+    "Williams Companies, Inc."
+   ],
+   [
+    108772,
+    10636.2,
+    "XEROX CORP"
+   ],
+   [
+    109198,
+    32768.4,
+    "THE TJX COMPANIES, INC."
+   ],
+   [
+    200406,
+    70990.3,
+    "Johnson\u00a0& Johnson"
+   ],
+   [
+    202058,
+    5917.0,
+    "L3HARRIS TECHNOLOGIES, INC."
+   ],
+   [
+    205402,
+    6305.1,
+    "GRAYBAR ELECTRIC COMPANY, INC."
+   ],
+   [
+    217346,
+    13615.4,
+    "TEXTRON INC."
+   ],
+   [
+    277135,
+    10010.1,
+    "W.W. Grainger, Inc."
+   ],
+   [
+    277948,
+    10930.5,
+    "CSX CORPORATION"
+   ],
+   [
+    310158,
+    39308.8,
+    "Merck\u00a0& Co., Inc."
+   ],
+   [
+    310764,
+    11183.3,
+    "STRYKER CORP"
+   ],
+   [
+    313616,
+    16671.1,
+    "DANAHER CORPORATION"
+   ],
+   [
+    315189,
+    26310.6,
+    "DEERE & CO"
+   ],
+   [
+    315213,
+    5184.7,
+    "ROBERT HALF INC."
+   ],
+   [
+    316709,
+    7384.4,
+    "SCHWAB CHARLES CORP"
+   ],
+   [
+    318154,
+    22703.3,
+    "Amgen Inc."
+   ],
+   [
+    320187,
+    33920.1,
+    "NIKE, Inc."
+   ],
+   [
+    320193,
+    212940.3,
+    "Apple Inc."
+   ],
+   [
+    350698,
+    21338.6,
+    "AUTONATION, INC."
+   ],
+   [
+    352915,
+    9644.0,
+    "UNIVERSAL HEALTH SERVICES, INC."
+   ],
+   [
+    354950,
+    93411.1,
+    "HOME DEPOT, INC."
+   ],
+   [
+    355999,
+    5301.8,
+    "ESSENDANT INC"
+   ],
+   [
+    701221,
+    39171.6,
+    "CIGNA CORP"
+   ],
+   [
+    701985,
+    12416.6,
+    "Bath & Body Works, Inc."
+   ],
+   [
+    702165,
+    9764.3,
+    "NORFOLK SOUTHERN CORPORATION"
+   ],
+   [
+    707549,
+    7913.3,
+    "LAM RESEARCH CORPORATION"
+   ],
+   [
+    713676,
+    14972.2,
+    "PNC FINANCIAL SERVICES GROUP, INC."
+   ],
+   [
+    715957,
+    11590.1,
+    "DOMINION ENERGY, INC"
+   ],
+   [
+    718877,
+    6525.3,
+    "ACTIVISION BLIZZARD, INC."
+   ],
+   [
+    719955,
+    5020.2,
+    "Williams-Sonoma, Inc."
+   ],
+   [
+    720005,
+    5452.0,
+    "RAYMOND JAMES FINANCIAL, INC."
+   ],
+   [
+    721371,
+    120024.9,
+    "Cardinal Health, Inc."
+   ],
+   [
+    723125,
+    12243.8,
+    "Micron Technology, Inc."
+   ],
+   [
+    723254,
+    5256.8,
+    "Cintas Corporation"
+   ],
+   [
+    723612,
+    8550.6,
+    "AVIS BUDGET GROUP, INC."
+   ],
+   [
+    726865,
+    12188.5,
+    "THE LINCOLN NATIONAL LIFE INSURANCE COMPANY"
+   ],
+   [
+    726958,
+    7412.6,
+    "CASEY'S GENERAL STORES, INC."
+   ],
+   [
+    727920,
+    5967.4,
+    "EQUITABLE FINANCIAL LIFE INSURANCE COMPANY"
+   ],
+   [
+    728535,
+    6473.4,
+    "J.B. HUNT TRANSPORT SERVICES, INC."
+   ],
+   [
+    731766,
+    182526.7,
+    "UnitedHealth Group Incorporated"
+   ],
+   [
+    732712,
+    124403.4,
+    "Verizon Communications Inc."
+   ],
+   [
+    732717,
+    161736.2,
+    "AT&T INC."
+   ],
+   [
+    739708,
+    6181.7,
+    "IHEARTCOMMUNICATIONS, INC."
+   ],
+   [
+    745732,
+    12705.7,
+    "ROSS STORES, INC."
+   ],
+   [
+    746515,
+    6021.7,
+    "EXPEDITORS INTERNATIONAL OF WASHINGTON, INC."
+   ],
+   [
+    749098,
+    35988.9,
+    "Magna International Inc."
+   ],
+   [
+    759944,
+    5189.2,
+    "CITIZENS FINANCIAL GROUP INC/RI"
+   ],
+   [
+    764180,
+    25421.8,
+    "ALTRIA GROUP, INC."
+   ],
+   [
+    764478,
+    38909.9,
+    "BEST BUY CO., INC."
+   ],
+   [
+    766421,
+    5856.8,
+    "ALASKA AIR GROUP, INC."
+   ],
+   [
+    768835,
+    5129.0,
+    "BIG LOTS, INC."
+   ],
+   [
+    773840,
+    38810.1,
+    "HONEYWELL INTERNATIONAL INC"
+   ],
+   [
+    773910,
+    8341.3,
+    "Anadarko Petroleum Corp"
+   ],
+   [
+    775158,
+    6200.6,
+    "Oshkosh Corporation"
+   ],
+   [
+    775368,
+    6054.3,
+    "ALLEGHANY CORP /DE"
+   ],
+   [
+    777491,
+    5130.6,
+    "CH2M HILL COMPANIES LTD"
+   ],
+   [
+    783325,
+    7378.8,
+    "WEC ENERGY GROUP, INC."
+   ],
+   [
+    788784,
+    8853.8,
+    "PUBLIC SERVICE ENTERPRISE GROUP INC"
+   ],
+   [
+    789460,
+    26677.7,
+    "WORLD KINECT CORPORATION"
+   ],
+   [
+    789570,
+    9359.6,
+    "MGM Resorts International"
+   ],
+   [
+    790703,
+    25906.5,
+    "TECH DATA CORP"
+   ],
+   [
+    791519,
+    18018.6,
+    "STAPLES INC"
+   ],
+   [
+    793952,
+    5921.4,
+    "Harley-Davidson, Inc."
+   ],
+   [
+    794323,
+    8070.7,
+    "LEVEL 3 PARENT, LLC"
+   ],
+   [
+    794367,
+    25583.8,
+    "Macy's, Inc."
+   ],
+   [
+    796343,
+    5781.2,
+    "ADOBE INC."
+   ],
+   [
+    797468,
+    9963.7,
+    "OCCIDENTAL PETROLEUM CORP /DE/"
+   ],
+   [
+    798354,
+    5436.1,
+    "FISERV INC"
+   ],
+   [
+    800240,
+    10883.1,
+    "The ODP Corporation"
+   ],
+   [
+    800459,
+    6825.2,
+    "HARMAN INTERNATIONAL INDUSTRIES INC /DE/"
+   ],
+   [
+    802481,
+    9754.9,
+    "PILGRIMS PRIDE CORP"
+   ],
+   [
+    804269,
+    8870.6,
+    "General Motors Financial Company, Inc."
+   ],
+   [
+    804328,
+    23259.2,
+    "QUALCOMM INC/DE"
+   ],
+   [
+    808362,
+    13102.9,
+    "Baker Hughes Holdings LLC"
+   ],
+   [
+    808450,
+    8009.5,
+    "NAVISTAR INTERNATIONAL CORP"
+   ],
+   [
+    811156,
+    6318.9,
+    "CMS ENERGY CORPORATION"
+   ],
+   [
+    812074,
+    6618.1,
+    "O-I GLASS, INC."
+   ],
+   [
+    812233,
+    6618.1,
+    "OWENS-ILLINOIS GROUP, INC."
+   ],
+   [
+    813762,
+    7286.7,
+    "ICAHN ENTERPRISES L.P."
+   ],
+   [
+    813828,
+    13001.2,
+    "Paramount Global"
+   ],
+   [
+    814453,
+    13098.0,
+    "NEWELL BRANDS INC."
+   ],
+   [
+    815097,
+    16183.9,
+    "Carnival Corporation"
+   ],
+   [
+    815917,
+    6549.0,
+    "JONES FINANCIAL COMPANIES LLLP"
+   ],
+   [
+    816284,
+    11088.5,
+    "CELGENE CORP /DE/"
+   ],
+   [
+    818686,
+    21628.9,
+    "TEVA PHARMACEUTICAL INDUSTRIES LIMITED"
+   ],
+   [
+    820027,
+    11690.8,
+    "AMERIPRISE FINANCIAL INC"
+   ],
+   [
+    820313,
+    6207.7,
+    "AMPHENOL CORPORATION"
+   ],
+   [
+    821189,
+    7554.9,
+    "EOG RESOURCES, INC."
+   ],
+   [
+    822416,
+    7580.5,
+    "PULTEGROUP, INC."
+   ],
+   [
+    823277,
+    29975.4,
+    "CHS Inc."
+   ],
+   [
+    823768,
+    13438.7,
+    "WASTE MANAGEMENT INC"
+   ],
+   [
+    827052,
+    11720.5,
+    "EDISON INTERNATIONAL"
+   ],
+   [
+    829224,
+    21049.1,
+    "Starbucks Corporation"
+   ],
+   [
+    831001,
+    69911.0,
+    "Citigroup Inc."
+   ],
+   [
+    831259,
+    14644.4,
+    "Freeport-McMoRan Inc."
+   ],
+   [
+    832988,
+    6328.2,
+    "SIGNET JEWELERS LIMITED"
+   ],
+   [
+    833444,
+    20576.2,
+    "JOHNSON CONTROLS INTERNATIONAL PLC"
+   ],
+   [
+    834071,
+    11105.3,
+    "TOYOTA MOTOR CREDIT CORPORATION"
+   ],
+   [
+    842162,
+    18325.4,
+    "LEAR CORPORATION"
+   ],
+   [
+    850209,
+    7668.8,
+    "Foot Locker, Inc."
+   ],
+   [
+    851968,
+    8847.0,
+    "MOHAWK INDUSTRIES, INC."
+   ],
+   [
+    858877,
+    48630.7,
+    "CISCO SYSTEMS, INC."
+   ],
+   [
+    860730,
+    40970.8,
+    "HCA Healthcare, Inc."
+   ],
+   [
+    861884,
+    8505.6,
+    "RELIANCE, INC."
+   ],
+   [
+    865436,
+    15527.2,
+    "WHOLE FOODS MARKET INC"
+   ],
+   [
+    866374,
+    23564.3,
+    "FLEX LTD."
+   ],
+   [
+    866787,
+    10502.6,
+    "AUTOZONE INC"
+   ],
+   [
+    871763,
+    19408.1,
+    "MANPOWERGROUP INC."
+   ],
+   [
+    874761,
+    10152.3,
+    "AES CORP"
+   ],
+   [
+    874766,
+    16087.1,
+    "The Hartford Insurance Group, Inc."
+   ],
+   [
+    875045,
+    11305.5,
+    "BIOGEN INC."
+   ],
+   [
+    875159,
+    10414.1,
+    "XL GROUP LTD"
+   ],
+   [
+    877422,
+    7637.8,
+    "SpartanNash Company"
+   ],
+   [
+    878560,
+    6395.7,
+    "CalAtlantic Group, Inc."
+   ],
+   [
+    880266,
+    7317.8,
+    "AGCO CORP /DE"
+   ],
+   [
+    882095,
+    30009.7,
+    "GILEAD SCIENCES, INC."
+   ],
+   [
+    882184,
+    12005.3,
+    "HORTON D R INC /DE/"
+   ],
+   [
+    883980,
+    11439.0,
+    "FIRST DATA CORP"
+   ],
+   [
+    884614,
+    5614.5,
+    "UGI CORP /PA/"
+   ],
+   [
+    884887,
+    8390.1,
+    "ROYAL CARIBBEAN CRUISES LTD."
+   ],
+   [
+    884905,
+    10402.2,
+    "PRAXAIR INC"
+   ],
+   [
+    885590,
+    9552.9,
+    "Bausch Health Companies Inc."
+   ],
+   [
+    885639,
+    19434.7,
+    "KOHL\u2019S CORP"
+   ],
+   [
+    885725,
+    8962.4,
+    "BOSTON SCIENTIFIC CORPORATION"
+   ],
+   [
+    886158,
+    12062.9,
+    "20230930-DK-BUTTERFLY-1, INC."
+   ],
+   [
+    891024,
+    5523.1,
+    "PATTERSON COMPANIES, INC."
+   ],
+   [
+    895126,
+    8596.1,
+    "EXPAND ENERGY CORPORATION"
+   ],
+   [
+    897723,
+    6400.1,
+    "SANMINA CORPORATION"
+   ],
+   [
+    898173,
+    8485.6,
+    "O Reilly Automotive Inc"
+   ],
+   [
+    898174,
+    11377.3,
+    "REINSURANCE GROUP OF AMERICA INC"
+   ],
+   [
+    898293,
+    18123.4,
+    "Jabil Inc."
+   ],
+   [
+    899051,
+    36931.0,
+    "ALLSTATE CORP"
+   ],
+   [
+    906163,
+    5749.7,
+    "NVR, Inc."
+   ],
+   [
+    908255,
+    8957.5,
+    "BorgWarner Inc."
+   ],
+   [
+    909281,
+    8806.8,
+    "ONEOK Partners LP"
+   ],
+   [
+    909832,
+    117233.2,
+    "COSTCO WHOLESALE CORP /NEW"
+   ],
+   [
+    911421,
+    5354.1,
+    "PartnerRe Ltd."
+   ],
+   [
+    913760,
+    14570.2,
+    "StoneX Group Inc."
+   ],
+   [
+    915389,
+    8895.3,
+    "EASTMAN CHEMICAL CO"
+   ],
+   [
+    916457,
+    6856.1,
+    "CALPINE CORP"
+   ],
+   [
+    918160,
+    5808.9,
+    "AK STEEL HOLDING CORP"
+   ],
+   [
+    920148,
+    9433.3,
+    "LABCORP HOLDINGS INC."
+   ],
+   [
+    920760,
+    10813.0,
+    "LENNAR CORP /NEW/"
+   ],
+   [
+    922224,
+    7422.9,
+    "PPL Corporation"
+   ],
+   [
+    927066,
+    10573.5,
+    "DAVITA INC."
+   ],
+   [
+    927628,
+    25181.9,
+    "CAPITAL\u00a0ONE\u00a0FINANCIAL\u00a0CORP"
+   ],
+   [
+    927653,
+    196048.4,
+    "McKESSON CORPORATION"
+   ],
+   [
+    929008,
+    7244.2,
+    "WESCO INTERNATIONAL INC"
+   ],
+   [
+    931336,
+    7613.7,
+    "DEAN FOODS COMPANY"
+   ],
+   [
+    932696,
+    5416.9,
+    "INSIGHT ENTERPRISES, INC."
+   ],
+   [
+    932787,
+    6885.7,
+    "STMicroelectronics N.V."
+   ],
+   [
+    934612,
+    19580.8,
+    "BURLINGTON NORTHERN SANTA FE, LLC"
+   ],
+   [
+    935703,
+    20459.9,
+    "DOLLAR TREE, INC."
+   ],
+   [
+    936340,
+    10497.0,
+    "DTE Energy Co"
+   ],
+   [
+    936402,
+    11254.0,
+    "SHIRE PLC"
+   ],
+   [
+    936468,
+    46698.2,
+    "LOCKHEED MARTIN CORPORATION"
+   ],
+   [
+    937834,
+    36033.3,
+    "Metropolitan Life Insurance Co"
+   ],
+   [
+    940944,
+    7080.5,
+    "DARDEN RESTAURANTS INC"
+   ],
+   [
+    1000228,
+    11426.8,
+    "HENRY SCHEIN INC"
+   ],
+   [
+    1001039,
+    54935.8,
+    "WALT DISNEY CO/"
+   ],
+   [
+    1001082,
+    15021.9,
+    "DISH Network Corporation"
+   ],
+   [
+    1001250,
+    11121.1,
+    "The Estee Lauder Companies Inc."
+   ],
+   [
+    1001838,
+    5312.5,
+    "SOUTHERN COPPER CORP/"
+   ],
+   [
+    1002047,
+    5449.9,
+    "NetApp, Inc."
+   ],
+   [
+    1002910,
+    6000.0,
+    "AMEREN CORPORATION"
+   ],
+   [
+    1004980,
+    17444.9,
+    "PG&E CORPORATION"
+   ],
+   [
+    1005414,
+    11395.6,
+    "TOYS R US INC"
+   ],
+   [
+    1011006,
+    5104.4,
+    "YAHOO INC"
+   ],
+   [
+    1011659,
+    5211.9,
+    "MUFG Americas Holdings Corporation"
+   ],
+   [
+    1012569,
+    21553.8,
+    "Energy Transfer, LP"
+   ],
+   [
+    1013871,
+    8803.4,
+    "NRG Energy,\u00a0Inc"
+   ],
+   [
+    1018724,
+    134285.1,
+    "AMAZON.COM, INC."
+   ],
+   [
+    1019849,
+    19866.7,
+    "Penske Automotive Group, Inc."
+   ],
+   [
+    1021860,
+    7160.3,
+    "NOV INC."
+   ],
+   [
+    1022079,
+    7123.7,
+    "Quest Diagnostics Incorporated"
+   ],
+   [
+    1022671,
+    7679.8,
+    "STEEL DYNAMICS, INC."
+   ],
+   [
+    1023128,
+    8569.6,
+    "LITHIA MOTORS INC"
+   ],
+   [
+    1024478,
+    5805.9,
+    "Rockwell Automation, Inc."
+   ],
+   [
+    1024725,
+    8489.4,
+    "TENNECO INC"
+   ],
+   [
+    1027884,
+    8492.0,
+    "CHICAGO BRIDGE & IRON CO N V"
+   ],
+   [
+    1031203,
+    10751.4,
+    "Group 1 Automotive, Inc"
+   ],
+   [
+    1031296,
+    14379.8,
+    "FIRSTENERGY CORP"
+   ],
+   [
+    1032208,
+    10055.6,
+    "SEMPRA"
+   ],
+   [
+    1034670,
+    7822.5,
+    "Autoliv, Inc."
+   ],
+   [
+    1035002,
+    74712.1,
+    "VALERO ENERGY CORP/TX"
+   ],
+   [
+    1037038,
+    6569.5,
+    "Ralph Lauren Corporation"
+   ],
+   [
+    1037976,
+    12828.6,
+    "Jones Lang LaSalle Incorporated"
+   ],
+   [
+    1039101,
+    9094.7,
+    "L3 TECHNOLOGIES, INC."
+   ],
+   [
+    1039684,
+    8809.3,
+    "ONEOK, Inc."
+   ],
+   [
+    1041061,
+    6276.5,
+    "YUM! BRANDS, INC."
+   ],
+   [
+    1042046,
+    6416.7,
+    "AMERICAN FINANCIAL GROUP, INC."
+   ],
+   [
+    1042642,
+    14571.3,
+    "DISH DBS Corporation"
+   ],
+   [
+    1043277,
+    12979.9,
+    "C.H. ROBINSON WORLDWIDE, INC."
+   ],
+   [
+    1043509,
+    9610.0,
+    "SONIC AUTOMOTIVE, INC."
+   ],
+   [
+    1045810,
+    6823.5,
+    "NVIDIA CORP"
+   ],
+   [
+    1046257,
+    5632.6,
+    "INGREDION INCORPORATED"
+   ],
+   [
+    1047122,
+    23822.1,
+    "RAYTHEON CO/"
+   ],
+   [
+    1047862,
+    11923.9,
+    "Consolidated Edison, Inc"
+   ],
+   [
+    1048286,
+    15214.2,
+    "MARRIOTT INTERNATIONAL INC /MD/"
+   ],
+   [
+    1048911,
+    59564.1,
+    "FedEx Corporation"
+   ],
+   [
+    1050915,
+    7555.6,
+    "Quanta Services, Inc."
+   ],
+   [
+    1051512,
+    5090.5,
+    "TELEPHONE AND DATA SYSTEMS, INC."
+   ],
+   [
+    1053507,
+    5713.3,
+    "AMERICAN TOWER CORP /MA/"
+   ],
+   [
+    1058290,
+    13318.2,
+    "Cognizant Technology Solutions Corporation"
+   ],
+   [
+    1060391,
+    11213.3,
+    "Republic Services, Inc."
+   ],
+   [
+    1061219,
+    22734.2,
+    "ENTERPRISE PRODUCTS PARTNERS L.P."
+   ],
+   [
+    1063761,
+    5367.2,
+    "SIMON PROPERTY GROUP, INC."
+   ],
+   [
+    1065088,
+    9181.6,
+    "eBay Inc."
+   ],
+   [
+    1065280,
+    8720.2,
+    "Netflix, Inc."
+   ],
+   [
+    1065696,
+    8476.6,
+    "LKQ CORPORATION"
+   ],
+   [
+    1067701,
+    5689.9,
+    "UNITED RENTALS, INC."
+   ],
+   [
+    1067983,
+    212421.8,
+    "BERKSHIRE HATHAWAY INC"
+   ],
+   [
+    1070423,
+    19929.4,
+    "PLAINS ALL AMERICAN PIPELINE LP"
+   ],
+   [
+    1070750,
+    5362.0,
+    "HOST HOTELS & RESORTS, INC."
+   ],
+   [
+    1071739,
+    40098.8,
+    "CENTENE CORPORATION"
+   ],
+   [
+    1075531,
+    10608.6,
+    "Booking Holdings Inc."
+   ],
+   [
+    1081316,
+    17204.0,
+    "BERKSHIRE HATHAWAY ENERGY COMPANY"
+   ],
+   [
+    1089063,
+    7822.8,
+    "DICK'S SPORTING GOODS, INC."
+   ],
+   [
+    1090012,
+    6668.5,
+    "DEVON ENERGY CORP/DE"
+   ],
+   [
+    1090727,
+    60839.0,
+    "United Parcel Service, Inc."
+   ],
+   [
+    1091587,
+    24617.0,
+    "ABB Ltd"
+   ],
+   [
+    1091667,
+    28640.0,
+    "Charter Communications, Inc."
+   ],
+   [
+    1095073,
+    5721.8,
+    "Everest Group, Ltd."
+   ],
+   [
+    1096343,
+    5541.8,
+    "MARKEL GROUP INC."
+   ],
+   [
+    1099219,
+    60026.3,
+    "METLIFE INC"
+   ],
+   [
+    1103982,
+    25598.6,
+    "MONDELEZ INTERNATIONAL, INC."
+   ],
+   [
+    1105705,
+    28951.1,
+    "TIME WARNER INC."
+   ],
+   [
+    1108109,
+    18207.2,
+    "COMMUNITY HEALTH SYSTEMS, INC."
+   ],
+   [
+    1109357,
+    30973.5,
+    "EXELON CORPORATION"
+   ],
+   [
+    1110646,
+    5430.1,
+    "NETEASE, INC."
+   ],
+   [
+    1110783,
+    13333.0,
+    "MONSANTO CO /NEW/"
+   ],
+   [
+    1122304,
+    62364.6,
+    "AETNA INC /PA/"
+   ],
+   [
+    1124198,
+    18798.3,
+    "FLUOR CORPORATION"
+   ],
+   [
+    1124610,
+    7004.2,
+    "VMWARE LLC"
+   ],
+   [
+    1126328,
+    12239.0,
+    "PRINCIPAL FINANCIAL GROUP, INC."
+   ],
+   [
+    1130310,
+    7433.8,
+    "CENTERPOINT ENERGY INC"
+   ],
+   [
+    1133421,
+    24396.8,
+    "NORTHROP GRUMMAN CORP /DE/"
+   ],
+   [
+    1136869,
+    7572.4,
+    "ZIMMER BIOMET HOLDINGS, INC."
+   ],
+   [
+    1136893,
+    8720.5,
+    "Fidelity National Information Services, Inc."
+   ],
+   [
+    1137411,
+    5193.2,
+    "ROCKWELL COLLINS INC"
+   ],
+   [
+    1137774,
+    58043.4,
+    "PRUDENTIAL FINANCIAL INC"
+   ],
+   [
+    1137789,
+    11020.3,
+    "Seagate Technology Holdings plc"
+   ],
+   [
+    1138118,
+    17151.7,
+    "CBRE GROUP, INC."
+   ],
+   [
+    1140536,
+    7788.3,
+    "WILLIS TOWERS WATSON PLC"
+   ],
+   [
+    1140859,
+    145011.9,
+    "Cencora, Inc."
+   ],
+   [
+    1141391,
+    10641.1,
+    "Mastercard Inc"
+   ],
+   [
+    1144519,
+    42144.9,
+    "BUNGELTD"
+   ],
+   [
+    1144967,
+    6458.9,
+    "HDFC BANK LIMITED"
+   ],
+   [
+    1144980,
+    6446.1,
+    "ASBURY AUTOMOTIVE GROUP,\u00a0INC"
+   ],
+   [
+    1156039,
+    83800.9,
+    "Elevance Health, Inc."
+   ],
+   [
+    1158449,
+    9447.9,
+    "ADVANCE AUTO PARTS, INC."
+   ],
+   [
+    1158463,
+    6501.6,
+    "JETBLUE AIRWAYS CORP"
+   ],
+   [
+    1161154,
+    31394.1,
+    "Energy Transfer Operating, L.P."
+   ],
+   [
+    1163165,
+    24055.1,
+    "ConocoPhillips"
+   ],
+   [
+    1163302,
+    10132.6,
+    "United States Steel Corp"
+   ],
+   [
+    1164727,
+    6627.0,
+    "NEWMONT CORPORATION"
+   ],
+   [
+    1166003,
+    14436.0,
+    "XPO, INC."
+   ],
+   [
+    1166126,
+    12756.3,
+    "OLD COPPER COMPANY, INC."
+   ],
+   [
+    1166691,
+    79725.6,
+    "Comcast Corporation"
+   ],
+   [
+    1170010,
+    15676.4,
+    "CARMAX, INC."
+   ],
+   [
+    1177394,
+    13885.9,
+    "TD SYNNEX CORPORATION"
+   ],
+   [
+    1179929,
+    17559.5,
+    "MOLINA HEALTHCARE, INC."
+   ],
+   [
+    1219601,
+    8180.3,
+    "CROWN HOLDINGS, INC."
+   ],
+   [
+    1254699,
+    8573.3,
+    "QVC, Inc."
+   ],
+   [
+    1262823,
+    5012.5,
+    "Westlake Corporation"
+   ],
+   [
+    1267238,
+    7437.5,
+    "Assurant, Inc."
+   ],
+   [
+    1271833,
+    28640.0,
+    "CCO Holdings, LLC"
+   ],
+   [
+    1275283,
+    12346.5,
+    "REYNOLDS AMERICAN INC"
+   ],
+   [
+    1276187,
+    31394.1,
+    "ENERGY TRANSFER LP"
+   ],
+   [
+    1276520,
+    8264.3,
+    "GENWORTH FINANCIAL INC"
+   ],
+   [
+    1279363,
+    14058.9,
+    "WELLCARE HEALTH PLANS, INC."
+   ],
+   [
+    1282266,
+    5319.6,
+    "WINDSTREAM HOLDINGS, INC."
+   ],
+   [
+    1283699,
+    37020.8,
+    "T-MOBILE US, INC."
+   ],
+   [
+    1300514,
+    11267.2,
+    "LAS VEGAS SANDS CORP."
+   ],
+   [
+    1304280,
+    9471.0,
+    "NOVELIS INC."
+   ],
+   [
+    1306830,
+    5321.6,
+    "CELANESE CORPORATION"
+   ],
+   [
+    1307954,
+    7423.9,
+    "Huntsman Corporation"
+   ],
+   [
+    1308161,
+    26984.0,
+    "TWENTY-FIRST CENTURY FOX, INC."
+   ],
+   [
+    1310067,
+    21860.9,
+    "SEARS HOLDINGS CORP"
+   ],
+   [
+    1316835,
+    6287.6,
+    "BUILDERS FIRSTSOURCE, INC."
+   ],
+   [
+    1318084,
+    14347.6,
+    "Core-Mark Holding Company, LLC"
+   ],
+   [
+    1318605,
+    6912.5,
+    "Tesla, Inc."
+   ],
+   [
+    1320695,
+    6097.8,
+    "TreeHouse Foods, Inc."
+   ],
+   [
+    1323468,
+    8136.5,
+    "GLOBAL PARTNERS LP"
+   ],
+   [
+    1324424,
+    8664.2,
+    "Expedia Group, Inc."
+   ],
+   [
+    1326160,
+    22458.4,
+    "DUKE ENERGY CORPORATION"
+   ],
+   [
+    1326380,
+    7865.3,
+    "GameStop Corp."
+   ],
+   [
+    1326801,
+    27292.1,
+    "Meta Platforms, Inc."
+   ],
+   [
+    1329099,
+    10034.1,
+    "Baidu, Inc."
+   ],
+   [
+    1331875,
+    7166.2,
+    "FIDELITY NATIONAL FINANCIAL, INC."
+   ],
+   [
+    1333986,
+    11615.8,
+    "Equitable Holdings, Inc."
+   ],
+   [
+    1335258,
+    7728.4,
+    "LIVE NATION ENTERTAINMENT, INC."
+   ],
+   [
+    1336920,
+    6954.9,
+    "LEIDOS HOLDINGS, INC."
+   ],
+   [
+    1338065,
+    6806.7,
+    "DCP MIDSTREAM, LP"
+   ],
+   [
+    1339947,
+    12331.7,
+    "VIACOM INC."
+   ],
+   [
+    1341439,
+    37319.0,
+    "Oracle Corporation"
+   ],
+   [
+    1355096,
+    10513.8,
+    "QVC GROUP, INC."
+   ],
+   [
+    1359841,
+    5952.8,
+    "Hanesbrands Inc."
+   ],
+   [
+    1364742,
+    12107.6,
+    "BLACKROCK FINANCE, INC."
+   ],
+   [
+    1364885,
+    6707.9,
+    "Spirit AeroSystems Holdings,\u00a0Inc."
+   ],
+   [
+    1365135,
+    5355.0,
+    "THE WESTERN UNION COMPANY"
+   ],
+   [
+    1365555,
+    5382.2,
+    "AMTRUST FINANCIAL SERVICES, INC."
+   ],
+   [
+    1370946,
+    5606.0,
+    "Owens Corning"
+   ],
+   [
+    1376986,
+    10483.1,
+    "TENNESSEE VALLEY AUTHORITY"
+   ],
+   [
+    1378453,
+    5382.9,
+    "TravelCenters of America Inc."
+   ],
+   [
+    1378789,
+    5087.7,
+    "AerCap Holdings\u00a0N.V."
+   ],
+   [
+    1378992,
+    6407.8,
+    "Berry Global Group, Inc."
+   ],
+   [
+    1379661,
+    6607.2,
+    "TARGA RESOURCES PARTNERS LP"
+   ],
+   [
+    1381531,
+    5026.3,
+    "Domtar Corporation"
+   ],
+   [
+    1385157,
+    11209.9,
+    "TE CONNECTIVITY LTD."
+   ],
+   [
+    1389170,
+    6607.2,
+    "TARGA RESOURCES CORP."
+   ],
+   [
+    1393818,
+    5081.9,
+    "Blackstone Inc."
+   ],
+   [
+    1398987,
+    5737.3,
+    "Anywhere Real Estate Inc."
+   ],
+   [
+    1400891,
+    6172.8,
+    "IHEARTMEDIA,\u00a0INC."
+   ],
+   [
+    1402057,
+    13806.9,
+    "CDW CORP"
+   ],
+   [
+    1413329,
+    74015.0,
+    "Philip Morris International Inc."
+   ],
+   [
+    1413447,
+    9379.1,
+    "NXP Semiconductors N.V."
+   ],
+   [
+    1418135,
+    6359.4,
+    "Keurig Dr Pepper Inc."
+   ],
+   [
+    1437107,
+    6415.7,
+    "Warner Bros. Discovery, Inc."
+   ],
+   [
+    1443646,
+    5736.8,
+    "Booz Allen Hamilton Holding Corporation"
+   ],
+   [
+    1457737,
+    6181.7,
+    "iHeartMedia Capital I, LLC"
+   ],
+   [
+    1466258,
+    13339.8,
+    "TRANE TECHNOLOGIES PLC"
+   ],
+   [
+    1467373,
+    34362.2,
+    "Accenture plc"
+   ],
+   [
+    1467858,
+    147317.0,
+    "GENERAL MOTORS COMPANY"
+   ],
+   [
+    1472787,
+    5506.1,
+    "FIRST AMERICAN FINANCIAL CORPORATION"
+   ],
+   [
+    1478242,
+    6791.9,
+    "IQVIA HOLDINGS INC."
+   ],
+   [
+    1483096,
+    7397.3,
+    "WILLIAMS PARTNERS L.P."
+   ],
+   [
+    1489393,
+    28817.8,
+    "LYONDELLBASELL INDUSTRIES N.V."
+   ],
+   [
+    1492633,
+    6230.0,
+    "Nielsen Holdings plc"
+   ],
+   [
+    1494319,
+    7972.7,
+    "Univar Solutions Inc."
+   ],
+   [
+    1501585,
+    6979.5,
+    "HUNTINGTON INGALLS INDUSTRIES, INC."
+   ],
+   [
+    1504461,
+    12548.2,
+    "NGL Energy Partners LP"
+   ],
+   [
+    1506307,
+    12894.6,
+    "KINDER MORGAN, INC."
+   ],
+   [
+    1510295,
+    62485.1,
+    "Marathon Petroleum Corporation"
+   ],
+   [
+    1521332,
+    12120.4,
+    "APTIV PLC"
+   ],
+   [
+    1529192,
+    8048.8,
+    "Vipshop Holdings Limited"
+   ],
+   [
+    1531152,
+    12196.0,
+    "BJ\u2019S WHOLESALE CLUB HOLDINGS, INC."
+   ],
+   [
+    1532063,
+    99032.4,
+    "Express Scripts Holding Co."
+   ],
+   [
+    1534504,
+    15721.2,
+    "PBF ENERGY INC."
+   ],
+   [
+    1534701,
+    83224.2,
+    "Phillips 66"
+   ],
+   [
+    1535929,
+    8678.0,
+    "Voya Financial, Inc."
+   ],
+   [
+    1549802,
+    36996.4,
+    "JD.com, Inc."
+   ],
+   [
+    1551152,
+    25317.1,
+    "ABBVIE INC."
+   ],
+   [
+    1551182,
+    19499.9,
+    "EATON CORPORATION plc"
+   ],
+   [
+    1552275,
+    9861.0,
+    "SUNOCO LP"
+   ],
+   [
+    1560385,
+    5210.0,
+    "LIBERTY MEDIA CORPORATION"
+   ],
+   [
+    1562039,
+    10967.0,
+    "CST BRANDS, INC."
+   ],
+   [
+    1564708,
+    8188.2,
+    "NEWS CORPORATION"
+   ],
+   [
+    1567094,
+    24780.9,
+    "CNH INDUSTRIAL N.V."
+   ],
+   [
+    1570585,
+    13559.3,
+    "Liberty Global Ltd."
+   ],
+   [
+    1571996,
+    61386.0,
+    "Dell Technologies Inc."
+   ],
+   [
+    1573516,
+    11449.5,
+    "MURPHY USA INC."
+   ],
+   [
+    1577552,
+    22706.2,
+    "Alibaba Group Holding Limited"
+   ],
+   [
+    1578845,
+    14388.2,
+    "ALLERGAN PLC"
+   ],
+   [
+    1579298,
+    5521.0,
+    "BURLINGTON STORES, INC."
+   ],
+   [
+    1581990,
+    19929.4,
+    "PLAINS GP HOLDINGS LP"
+   ],
+   [
+    1584509,
+    14235.4,
+    "Aramark"
+   ],
+   [
+    1585364,
+    5214.5,
+    "Perrigo Company plc"
+   ],
+   [
+    1585689,
+    6493.7,
+    "Hilton Worldwide Holdings Inc."
+   ],
+   [
+    1591588,
+    6699.1,
+    "A-Mark Precious Metals, Inc."
+   ],
+   [
+    1593936,
+    5132.2,
+    "Michaels Companies, Inc."
+   ],
+   [
+    1599489,
+    8222.4,
+    "VERITIV CORPORATION"
+   ],
+   [
+    1603923,
+    5677.1,
+    "Weatherford International plc"
+   ],
+   [
+    1613103,
+    29338.2,
+    "Medtronic plc"
+   ],
+   [
+    1618673,
+    15903.2,
+    "Performance Food Group Company"
+   ],
+   [
+    1618921,
+    115882.4,
+    "WALGREENS BOOTS ALLIANCE, INC."
+   ],
+   [
+    1619762,
+    5089.4,
+    "INTERNATIONAL GAME TECHNOLOGY PLC"
+   ],
+   [
+    1623613,
+    10938.3,
+    "MYLAN II B.V."
+   ],
+   [
+    1627223,
+    5332.4,
+    "The Chemours Company"
+   ],
+   [
+    1628369,
+    6137.9,
+    "Cushman & Wakefield plc"
+   ],
+   [
+    1633917,
+    10706.3,
+    "PayPal Holdings, Inc."
+   ],
+   [
+    1634997,
+    5942.7,
+    "Avangrid, Inc."
+   ],
+   [
+    1636023,
+    13994.4,
+    "WestRock CO"
+   ],
+   [
+    1637459,
+    25970.9,
+    "Kraft Heinz Co"
+   ],
+   [
+    1645494,
+    6743.7,
+    "ARRIS INTERNATIONAL PLC"
+   ],
+   [
+    1645590,
+    29901.0,
+    "HEWLETT PACKARD ENTERPRISE COMPANY"
+   ],
+   [
+    1646972,
+    58931.3,
+    "Albertsons Companies, Inc."
+   ],
+   [
+    1647339,
+    34362.2,
+    "ACCENTURE HOLDINGS PLC"
+   ],
+   [
+    1649338,
+    13074.3,
+    "Broadcom Ltd"
+   ],
+   [
+    1649345,
+    13074.3,
+    "Broadcom Cayman L.P."
+   ],
+   [
+    1652044,
+    89142.2,
+    "ALPHABET INC."
+   ],
+   [
+    1657853,
+    8692.8,
+    "HERTZ GLOBAL HOLDINGS, INC"
+   ],
+   [
+    1659166,
+    6146.4,
+    "Fortive Corp"
+   ],
+   [
+    1665918,
+    22632.2,
+    "US FOODS HOLDING CORP."
+   ],
+   [
+    1666700,
+    47555.3,
+    "DuPont de Nemours, Inc."
+   ],
+   [
+    1670541,
+    16579.9,
+    "ADIENT PLC"
+   ],
+   [
+    1673358,
+    6986.5,
+    "Yum China Holdings, Inc."
+   ],
+   [
+    1675149,
+    9201.4,
+    "Alcoa Corp"
+   ],
+   [
+    1677703,
+    6327.8,
+    "CONDUENT INC"
+   ],
+   [
+    1681459,
+    9084.5,
+    "TechnipFMC plc"
+   ],
+   [
+    1688568,
+    7511.8,
+    "DXC TECHNOLOGY COMPANY"
+   ],
+   [
+    1701605,
+    13102.9,
+    "Baker Hughes Co"
+   ],
+   [
+    1702780,
+    5941.9,
+    "Altice USA, Inc."
+   ],
+   [
+    1707925,
+    10402.2,
+    "LINDE PLC"
+   ],
+   [
+    1730168,
+    13074.3,
+    "Broadcom Inc."
+   ],
+   [
+    1732845,
+    13994.4,
+    "WestRock Company"
+   ],
+   [
+    1739940,
+    39339.4,
+    "The Cigna Group"
+   ],
+   [
+    1744489,
+    54935.8,
+    "Walt Disney Co"
+   ],
+   [
+    1751788,
+    35810.2,
+    "Dow Inc."
+   ]
+  ],
+  "2018-11-09": [
+   [
+    1800,
+    26482.7,
+    "ABBOTT LABORATORIES"
+   ],
+   [
+    2488,
+    5152.5,
+    "ADVANCED MICRO DEVICES, INC"
+   ],
+   [
+    2969,
+    7916.4,
+    "AIR PRODUCTS AND CHEMICALS, INC."
+   ],
+   [
+    3570,
+    5458.0,
+    "CHENIERE ENERGY, INC."
+   ],
+   [
+    4281,
+    12530.7,
+    "Howmet Aerospace Inc."
+   ],
+   [
+    4447,
+    5212.4,
+    "HESS CORPORATION"
+   ],
+   [
+    4904,
+    14914.0,
+    "AMERICAN ELECTRIC POWER COMPANY, INC."
+   ],
+   [
+    4977,
+    20949.3,
+    "Aflac Incorporated"
+   ],
+   [
+    5272,
+    47879.7,
+    "AMERICAN INTERNATIONAL GROUP, INC."
+   ],
+   [
+    5513,
+    10912.9,
+    "UNUM GROUP"
+   ],
+   [
+    6201,
+    41210.2,
+    "AMERICAN AIRLINES GROUP INC."
+   ],
+   [
+    6281,
+    5072.6,
+    "Analog Devices, Inc."
+   ],
+   [
+    6769,
+    6210.2,
+    "APACHE CORPORATION"
+   ],
+   [
+    6951,
+    14211.2,
+    "APPLIED MATERIALS INC /DE"
+   ],
+   [
+    7084,
+    58813.2,
+    "ARCHER-DANIELS-MIDLAND CO"
+   ],
+   [
+    7536,
+    25675.0,
+    "ARROW ELECTRONICS, INC."
+   ],
+   [
+    8670,
+    11962.2,
+    "Automatic     Data Processing, Inc."
+   ],
+   [
+    8818,
+    6394.7,
+    "AVERY DENNISON CORPORATION"
+   ],
+   [
+    8858,
+    16862.3,
+    "AVNET, INC."
+   ],
+   [
+    8868,
+    5526.3,
+    "AVON PRODUCTS, INC."
+   ],
+   [
+    9389,
+    10619.2,
+    "Ball Corporation"
+   ],
+   [
+    10456,
+    10233.4,
+    "Baxter International Inc."
+   ],
+   [
+    10795,
+    11692.4,
+    "BECTON, DICKINSON AND COMPANY"
+   ],
+   [
+    11544,
+    7430.2,
+    "W. R. BERKLEY CORP"
+   ],
+   [
+    12927,
+    90891.2,
+    "BOEING CO"
+   ],
+   [
+    14272,
+    20087.8,
+    "BRISTOL-MYERS SQUIBB COMPANY"
+   ],
+   [
+    15511,
+    20059.8,
+    "BNSF RAILWAY CO"
+   ],
+   [
+    15615,
+    6388.1,
+    "MASTEC INC"
+   ],
+   [
+    16732,
+    5643.7,
+    "THE CAMPBELL'S COMPANY"
+   ],
+   [
+    16918,
+    8046.4,
+    "CONSTELLATION BRANDS,\u00a0INC."
+   ],
+   [
+    18230,
+    43956.1,
+    "CATERPILLAR INC"
+   ],
+   [
+    18926,
+    17071.2,
+    "LUMEN TECHNOLOGIES,\u00a0INC."
+   ],
+   [
+    19411,
+    5645.2,
+    "MAGELLAN HEALTH INC"
+   ],
+   [
+    19617,
+    97369.3,
+    "JPMORGAN CHASE & CO"
+   ],
+   [
+    20286,
+    5542.1,
+    "CINCINNATI FINANCIAL CORP"
+   ],
+   [
+    20520,
+    8825.6,
+    "FRONTIER COMMUNICATIONS PARENT, INC."
+   ],
+   [
+    21076,
+    5775.2,
+    "CLOROX CO /DE/"
+   ],
+   [
+    21175,
+    9225.9,
+    "CNA FINANCIAL CORPORATION"
+   ],
+   [
+    21344,
+    35012.5,
+    "COCA COLA CO"
+   ],
+   [
+    21665,
+    14942.1,
+    "COLGATE-PALMOLIVE COMPANY"
+   ],
+   [
+    23217,
+    7675.4,
+    "CONAGRA BRANDS, INC."
+   ],
+   [
+    24545,
+    13025.3,
+    "MOLSON COORS BEVERAGE COMPANY"
+   ],
+   [
+    24741,
+    9780.9,
+    "CORNING INC /NY"
+   ],
+   [
+    26172,
+    19751.4,
+    "CUMMINS INC."
+   ],
+   [
+    26780,
+    6970.2,
+    "DANA INC"
+   ],
+   [
+    27419,
+    70305.5,
+    "TARGET CORP"
+   ],
+   [
+    27904,
+    39877.9,
+    "DELTA AIR LINES, INC."
+   ],
+   [
+    28917,
+    6209.9,
+    "DILLARD\u2019S,\u00a0INC."
+   ],
+   [
+    29534,
+    22693.5,
+    "DOLLAR GENERAL CORPORATION"
+   ],
+   [
+    29669,
+    6709.7,
+    "RR Donnelley & Sons Co"
+   ],
+   [
+    29905,
+    7571.1,
+    "DOVER Corp"
+   ],
+   [
+    29915,
+    53669.4,
+    "DOW CHEMICAL CO /DE/"
+   ],
+   [
+    29989,
+    14767.7,
+    "OMNICOM GROUP INC."
+   ],
+   [
+    31462,
+    13379.9,
+    "ECOLAB INC."
+   ],
+   [
+    32604,
+    14758.4,
+    "EMERSON ELECTRIC CO"
+   ],
+   [
+    34088,
+    236268.9,
+    "Exxon Mobil Corporation"
+   ],
+   [
+    36104,
+    21176.5,
+    "US BANCORP \\DE\\"
+   ],
+   [
+    36270,
+    5445.6,
+    "M&T BANK CORPORATION"
+   ],
+   [
+    37996,
+    151583.0,
+    "FORD MOTOR CO"
+   ],
+   [
+    38009,
+    11000.2,
+    "Ford Motor Credit Co LLC"
+   ],
+   [
+    38777,
+    6180.5,
+    "FRANKLIN RESOURCES, INC."
+   ],
+   [
+    39911,
+    15329.8,
+    "GAP, INC"
+   ],
+   [
+    40533,
+    29947.1,
+    "GENERAL DYNAMICS CORPORATION"
+   ],
+   [
+    40545,
+    109442.7,
+    "General Electric Company"
+   ],
+   [
+    40704,
+    15219.0,
+    "GENERAL MILLS INC"
+   ],
+   [
+    40729,
+    5574.0,
+    "Ally Financial Inc."
+   ],
+   [
+    40987,
+    13919.6,
+    "GENUINE PARTS CO"
+   ],
+   [
+    42582,
+    14867.7,
+    "GOODYEAR TIRE & RUBBER CO /OH/"
+   ],
+   [
+    45012,
+    19937.0,
+    "HALLIBURTON COMPANY"
+   ],
+   [
+    46080,
+    5037.2,
+    "Hasbro, Inc."
+   ],
+   [
+    47111,
+    7266.5,
+    "HERSHEY CO"
+   ],
+   [
+    47217,
+    50331.7,
+    "HP\u00a0INC."
+   ],
+   [
+    48039,
+    13779.2,
+    "HOLLYFRONTIER CORP"
+   ],
+   [
+    48465,
+    8863.9,
+    "HORMEL FOODS CORPORATION"
+   ],
+   [
+    49071,
+    51986.1,
+    "Humana Inc."
+   ],
+   [
+    49826,
+    13839.9,
+    "ILLINOIS TOOL WORKS INC."
+   ],
+   [
+    50863,
+    60682.1,
+    "INTEL CORP"
+   ],
+   [
+    51143,
+    76517.6,
+    "INTERNATIONAL BUSINESS MACHINES CORPORATION"
+   ],
+   [
+    51434,
+    21022.8,
+    "INTERNATIONAL PAPER CO /NEW/"
+   ],
+   [
+    51644,
+    8747.9,
+    "INTERPUBLIC GROUP OF COMPANIES, INC."
+   ],
+   [
+    52795,
+    7664.8,
+    "ANIXTER INTERNATIONAL INC"
+   ],
+   [
+    52988,
+    9690.8,
+    "Jacobs Solutions Inc."
+   ],
+   [
+    55067,
+    12428.2,
+    "Kellanova"
+   ],
+   [
+    55135,
+    5196.4,
+    "KELLY SERVICES, INC."
+   ],
+   [
+    55785,
+    17740.3,
+    "KIMBERLY-CLARK CORPORATION"
+   ],
+   [
+    56873,
+    119196.5,
+    "The Kroger Co."
+   ],
+   [
+    59478,
+    19312.2,
+    "ELI LILLY AND COMPANY"
+   ],
+   [
+    59558,
+    13784.8,
+    "Lincoln National Corporation"
+   ],
+   [
+    60086,
+    13280.0,
+    "LOEWS CORPORATION"
+   ],
+   [
+    60667,
+    66346.1,
+    "LOWE\u2019S\u00a0COMPANIES, INC"
+   ],
+   [
+    62709,
+    13559.5,
+    "Marsh\u00a0& McLennan Companies, Inc."
+   ],
+   [
+    62996,
+    7390.8,
+    "Masco Corporation"
+   ],
+   [
+    63908,
+    22064.5,
+    "MCDONALDS CORP"
+   ],
+   [
+    64040,
+    5862.2,
+    "S&P Global Inc."
+   ],
+   [
+    64803,
+    178665.3,
+    "CVS HEALTH CORPORATION"
+   ],
+   [
+    65984,
+    10707.7,
+    "ENTERGY CORPORATION"
+   ],
+   [
+    66740,
+    30608.4,
+    "3M COMPANY"
+   ],
+   [
+    68505,
+    6168.7,
+    "Motorola Solutions, Inc."
+   ],
+   [
+    68622,
+    8266.8,
+    "QWEST CORPORATION"
+   ],
+   [
+    70318,
+    19930.2,
+    "TENET HEALTHCARE CORP"
+   ],
+   [
+    70858,
+    84240.1,
+    "Bank of America Corporation"
+   ],
+   [
+    70866,
+    6300.2,
+    "NCR VOYIX CORPORATION"
+   ],
+   [
+    72333,
+    14965.3,
+    "NORDSTROM, INC."
+   ],
+   [
+    72741,
+    7495.2,
+    "EVERSOURCE ENERGY"
+   ],
+   [
+    72903,
+    11026.3,
+    "XCEL ENERGY INC"
+   ],
+   [
+    72971,
+    85461.3,
+    "WELLS FARGO & COMPANY/MN"
+   ],
+   [
+    73124,
+    5197.3,
+    "NORTHERN TRUST CORPORATION"
+   ],
+   [
+    73309,
+    19581.6,
+    "NUCOR CORP"
+   ],
+   [
+    74260,
+    6055.6,
+    "OLD REPUBLIC INTERNATIONAL CORPORATION"
+   ],
+   [
+    74303,
+    6060.8,
+    "OLIN Corp"
+   ],
+   [
+    75252,
+    9009.6,
+    "Owens & Minor, Inc."
+   ],
+   [
+    75362,
+    18811.9,
+    "PACCAR Inc"
+   ],
+   [
+    75677,
+    6231.4,
+    "PACKAGING CORP OF AMERICA"
+   ],
+   [
+    76334,
+    11630.9,
+    "Parker-Hannifin Corp"
+   ],
+   [
+    77476,
+    61420.8,
+    "PepsiCo, Inc."
+   ],
+   [
+    78003,
+    50805.5,
+    "PFIZER INC"
+   ],
+   [
+    78239,
+    8619.5,
+    "PVH CORP. /DE/"
+   ],
+   [
+    79879,
+    14259.5,
+    "PPG INDUSTRIES INC"
+   ],
+   [
+    80424,
+    62903.1,
+    "PROCTER & GAMBLE CO"
+   ],
+   [
+    81061,
+    33682.9,
+    "PUBLIX SUPER MARKETS, INC."
+   ],
+   [
+    84129,
+    20815.9,
+    "Rite Aid Corporation"
+   ],
+   [
+    85961,
+    7038.9,
+    "RYDER SYSTEM, INC."
+   ],
+   [
+    86312,
+    27944.7,
+    "Travelers Companies,\u00a0Inc."
+   ],
+   [
+    87347,
+    29431.7,
+    "SCHLUMBERGER LIMITED/NV"
+   ],
+   [
+    88121,
+    5616.6,
+    "Seaboard Corporation"
+   ],
+   [
+    89800,
+    14487.5,
+    "SHERWIN WILLIAMS CO"
+   ],
+   [
+    91419,
+    7113.4,
+    "J M SMUCKER Co"
+   ],
+   [
+    91576,
+    6099.1,
+    "KeyCorp"
+   ],
+   [
+    91767,
+    5016.3,
+    "SONOCO PRODUCTS COMPANY"
+   ],
+   [
+    92122,
+    22268.1,
+    "The Southern Company"
+   ],
+   [
+    92380,
+    20469.7,
+    "SOUTHWEST AIRLINES CO."
+   ],
+   [
+    93410,
+    137027.7,
+    "Chevron Corp"
+   ],
+   [
+    93556,
+    12537.1,
+    "STANLEY BLACK\u00a0& DECKER, INC."
+   ],
+   [
+    93751,
+    10892.8,
+    "STATE STREET CORP"
+   ],
+   [
+    95521,
+    13688.1,
+    "SUPERVALU INC"
+   ],
+   [
+    96021,
+    53537.1,
+    "SYSCO CORP"
+   ],
+   [
+    97476,
+    14465.4,
+    "TEXAS INSTRUMENTS INCORPORATED"
+   ],
+   [
+    97745,
+    20225.1,
+    "THERMO FISHER SCIENTIFIC INC."
+   ],
+   [
+    100493,
+    36992.7,
+    "TYSON FOODS, INC."
+   ],
+   [
+    100517,
+    36532.5,
+    "United Airlines Holdings, Inc."
+   ],
+   [
+    100885,
+    20536.5,
+    "UNION PACIFIC CORPORATION"
+   ],
+   [
+    101829,
+    57855.0,
+    "RTX CORPORATION"
+   ],
+   [
+    101830,
+    31332.6,
+    "SPRINT CORP"
+   ],
+   [
+    103379,
+    11347.0,
+    "V. F. Corporation"
+   ],
+   [
+    104169,
+    483769.9,
+    "Walmart Inc."
+   ],
+   [
+    105634,
+    7432.4,
+    "EMCOR Group, Inc."
+   ],
+   [
+    106040,
+    19963.1,
+    "WESTERN DIGITAL CORP"
+   ],
+   [
+    106535,
+    6957.6,
+    "WEYERHAEUSER COMPANY"
+   ],
+   [
+    106640,
+    20549.0,
+    "WHIRLPOOL CORP /DE/"
+   ],
+   [
+    107263,
+    7765.0,
+    "Williams Companies, Inc."
+   ],
+   [
+    108772,
+    9925.0,
+    "XEROX CORP"
+   ],
+   [
+    109198,
+    34676.7,
+    "THE TJX COMPANIES, INC."
+   ],
+   [
+    110621,
+    5145.4,
+    "RPM INTERNATIONAL INC/DE/"
+   ],
+   [
+    200406,
+    73917.7,
+    "Johnson\u00a0& Johnson"
+   ],
+   [
+    202058,
+    5977.2,
+    "L3HARRIS TECHNOLOGIES, INC."
+   ],
+   [
+    205402,
+    6411.6,
+    "GRAYBAR ELECTRIC COMPANY, INC."
+   ],
+   [
+    217346,
+    13727.7,
+    "TEXTRON INC."
+   ],
+   [
+    277135,
+    10079.7,
+    "W.W. Grainger, Inc."
+   ],
+   [
+    277948,
+    11030.1,
+    "CSX CORPORATION"
+   ],
+   [
+    310158,
+    38793.0,
+    "Merck\u00a0& Co., Inc."
+   ],
+   [
+    310764,
+    12031.8,
+    "STRYKER CORP"
+   ],
+   [
+    313616,
+    17722.6,
+    "DANAHER CORPORATION"
+   ],
+   [
+    315189,
+    28753.0,
+    "DEERE & CO"
+   ],
+   [
+    315213,
+    5092.3,
+    "ROBERT HALF INC."
+   ],
+   [
+    316709,
+    8332.5,
+    "SCHWAB CHARLES CORP"
+   ],
+   [
+    318154,
+    22092.2,
+    "Amgen Inc."
+   ],
+   [
+    320187,
+    35191.4,
+    "NIKE, Inc."
+   ],
+   [
+    320193,
+    221641.0,
+    "Apple Inc."
+   ],
+   [
+    350698,
+    20821.3,
+    "AUTONATION, INC."
+   ],
+   [
+    352915,
+    10065.1,
+    "UNIVERSAL HEALTH SERVICES, INC."
+   ],
+   [
+    354950,
+    97561.7,
+    "HOME DEPOT, INC."
+   ],
+   [
+    701221,
+    40237.5,
+    "CIGNA CORP"
+   ],
+   [
+    701985,
+    12213.6,
+    "Bath & Body Works, Inc."
+   ],
+   [
+    702165,
+    10201.5,
+    "NORFOLK SOUTHERN CORPORATION"
+   ],
+   [
+    707549,
+    10710.1,
+    "LAM RESEARCH CORPORATION"
+   ],
+   [
+    713676,
+    15788.1,
+    "PNC FINANCIAL SERVICES GROUP, INC."
+   ],
+   [
+    715957,
+    12169.1,
+    "DOMINION ENERGY, INC"
+   ],
+   [
+    718877,
+    6784.6,
+    "ACTIVISION BLIZZARD, INC."
+   ],
+   [
+    719955,
+    5117.1,
+    "Williams-Sonoma, Inc."
+   ],
+   [
+    720005,
+    6308.9,
+    "RAYMOND JAMES FINANCIAL, INC."
+   ],
+   [
+    721371,
+    125670.7,
+    "Cardinal Health, Inc."
+   ],
+   [
+    723125,
+    19648.9,
+    "Micron Technology, Inc."
+   ],
+   [
+    723254,
+    6262.1,
+    "Cintas Corporation"
+   ],
+   [
+    723612,
+    8554.9,
+    "AVIS BUDGET GROUP, INC."
+   ],
+   [
+    726865,
+    12712.5,
+    "THE LINCOLN NATIONAL LIFE INSURANCE COMPANY"
+   ],
+   [
+    726958,
+    8113.2,
+    "CASEY'S GENERAL STORES, INC."
+   ],
+   [
+    727920,
+    8155.6,
+    "EQUITABLE FINANCIAL LIFE INSURANCE COMPANY"
+   ],
+   [
+    728535,
+    6951.4,
+    "J.B. HUNT TRANSPORT SERVICES, INC."
+   ],
+   [
+    730263,
+    7006.9,
+    "THOR Industries, Inc."
+   ],
+   [
+    731766,
+    194495.9,
+    "UnitedHealth Group Incorporated"
+   ],
+   [
+    732712,
+    121859.3,
+    "Verizon Communications Inc."
+   ],
+   [
+    732717,
+    155228.2,
+    "AT&T INC."
+   ],
+   [
+    733076,
+    5606.0,
+    "Brighthouse Life Insurance Company"
+   ],
+   [
+    739708,
+    5966.6,
+    "IHEARTCOMMUNICATIONS, INC."
+   ],
+   [
+    745732,
+    13666.5,
+    "ROSS STORES, INC."
+   ],
+   [
+    746515,
+    6691.7,
+    "EXPEDITORS INTERNATIONAL OF WASHINGTON, INC."
+   ],
+   [
+    749098,
+    35376.1,
+    "MAGNA INTERNATIONAL INC"
+   ],
+   [
+    759944,
+    5518.0,
+    "CITIZENS FINANCIAL GROUP INC/RI"
+   ],
+   [
+    764180,
+    24728.8,
+    "ALTRIA GROUP, INC."
+   ],
+   [
+    764478,
+    40754.8,
+    "BEST BUY CO., INC."
+   ],
+   [
+    766421,
+    7670.2,
+    "ALASKA AIR GROUP, INC."
+   ],
+   [
+    768835,
+    5090.0,
+    "BIG LOTS, INC."
+   ],
+   [
+    771497,
+    5273.0,
+    "ABM INDUSTRIES INCORPORATED"
+   ],
+   [
+    773840,
+    39191.4,
+    "HONEYWELL INTERNATIONAL INC"
+   ],
+   [
+    773910,
+    11513.6,
+    "Anadarko Petroleum Corp"
+   ],
+   [
+    775158,
+    6603.4,
+    "Oshkosh Corporation"
+   ],
+   [
+    775368,
+    6211.8,
+    "ALLEGHANY CORP /DE"
+   ],
+   [
+    783325,
+    7395.2,
+    "WEC ENERGY GROUP, INC."
+   ],
+   [
+    788784,
+    8792.8,
+    "PUBLIC SERVICE ENTERPRISE GROUP INC"
+   ],
+   [
+    789460,
+    32579.4,
+    "WORLD KINECT CORPORATION"
+   ],
+   [
+    789570,
+    10439.8,
+    "MGM Resorts International"
+   ],
+   [
+    790703,
+    32485.0,
+    "TECH DATA CORP"
+   ],
+   [
+    793952,
+    5460.2,
+    "Harley-Davidson, Inc."
+   ],
+   [
+    794170,
+    5622.4,
+    "Toll Brothers, Inc."
+   ],
+   [
+    794323,
+    8002.8,
+    "LEVEL 3 PARENT, LLC"
+   ],
+   [
+    794367,
+    24112.9,
+    "Macy's, Inc."
+   ],
+   [
+    796343,
+    7059.7,
+    "ADOBE INC."
+   ],
+   [
+    797468,
+    12093.7,
+    "OCCIDENTAL PETROLEUM CORP /DE/"
+   ],
+   [
+    798354,
+    5507.3,
+    "FISERV INC"
+   ],
+   [
+    800240,
+    9900.8,
+    "The ODP Corporation"
+   ],
+   [
+    802481,
+    10411.2,
+    "PILGRIMS PRIDE CORP"
+   ],
+   [
+    804269,
+    11748.5,
+    "General Motors Financial Company, Inc."
+   ],
+   [
+    804328,
+    21520.7,
+    "QUALCOMM INC/DE"
+   ],
+   [
+    808362,
+    16687.3,
+    "Baker Hughes Holdings LLC"
+   ],
+   [
+    808450,
+    8286.1,
+    "NAVISTAR INTERNATIONAL CORP"
+   ],
+   [
+    811156,
+    6364.9,
+    "CMS ENERGY CORPORATION"
+   ],
+   [
+    812074,
+    6641.5,
+    "O-I GLASS, INC."
+   ],
+   [
+    812233,
+    6641.5,
+    "OWENS-ILLINOIS GROUP, INC."
+   ],
+   [
+    813762,
+    12201.0,
+    "ICAHN ENTERPRISES L.P."
+   ],
+   [
+    813828,
+    25656.1,
+    "Paramount Global"
+   ],
+   [
+    814453,
+    14253.9,
+    "NEWELL BRANDS INC."
+   ],
+   [
+    815097,
+    16930.0,
+    "Carnival Corporation"
+   ],
+   [
+    815917,
+    7345.4,
+    "JONES FINANCIAL COMPANIES LLLP"
+   ],
+   [
+    816284,
+    12572.3,
+    "CELGENE CORP /DE/"
+   ],
+   [
+    818686,
+    21643.5,
+    "TEVA PHARMACEUTICAL INDUSTRIES LIMITED"
+   ],
+   [
+    820027,
+    11776.6,
+    "AMERIPRISE FINANCIAL INC"
+   ],
+   [
+    820313,
+    6779.1,
+    "AMPHENOL CORPORATION"
+   ],
+   [
+    821189,
+    10837.1,
+    "EOG RESOURCES, INC."
+   ],
+   [
+    822416,
+    8293.6,
+    "PULTEGROUP, INC."
+   ],
+   [
+    823277,
+    30976.2,
+    "CHS Inc."
+   ],
+   [
+    823768,
+    14005.2,
+    "WASTE MANAGEMENT INC"
+   ],
+   [
+    827052,
+    11911.9,
+    "EDISON INTERNATIONAL"
+   ],
+   [
+    829224,
+    21645.3,
+    "Starbucks Corporation"
+   ],
+   [
+    831001,
+    70044.4,
+    "Citigroup Inc."
+   ],
+   [
+    831259,
+    15859.7,
+    "Freeport-McMoRan Inc."
+   ],
+   [
+    832988,
+    6045.9,
+    "SIGNET JEWELERS LIMITED"
+   ],
+   [
+    833444,
+    29172.6,
+    "JOHNSON CONTROLS INTERNATIONAL PLC"
+   ],
+   [
+    842162,
+    19789.1,
+    "LEAR CORPORATION"
+   ],
+   [
+    850209,
+    7524.2,
+    "Foot Locker, Inc."
+   ],
+   [
+    851968,
+    9176.9,
+    "MOHAWK INDUSTRIES, INC."
+   ],
+   [
+    858877,
+    46414.9,
+    "CISCO SYSTEMS, INC."
+   ],
+   [
+    860730,
+    42169.4,
+    "HCA Healthcare, Inc."
+   ],
+   [
+    861884,
+    9399.0,
+    "RELIANCE, INC."
+   ],
+   [
+    865436,
+    15499.0,
+    "WHOLE FOODS MARKET INC"
+   ],
+   [
+    866374,
+    24598.4,
+    "FLEX LTD."
+   ],
+   [
+    866787,
+    10528.0,
+    "AUTOZONE INC"
+   ],
+   [
+    868857,
+    17600.4,
+    "AECOM"
+   ],
+   [
+    871763,
+    20337.6,
+    "MANPOWERGROUP INC."
+   ],
+   [
+    872589,
+    5677.7,
+    "REGENERON PHARMACEUTICALS, INC."
+   ],
+   [
+    874761,
+    10181.2,
+    "AES CORP"
+   ],
+   [
+    874766,
+    16593.5,
+    "The Hartford Insurance Group, Inc."
+   ],
+   [
+    875045,
+    11867.3,
+    "BIOGEN INC."
+   ],
+   [
+    875159,
+    10952.9,
+    "XL GROUP LTD"
+   ],
+   [
+    877422,
+    7858.9,
+    "SpartanNash Company"
+   ],
+   [
+    880266,
+    8031.4,
+    "AGCO CORP /DE"
+   ],
+   [
+    882095,
+    25242.2,
+    "GILEAD SCIENCES, INC."
+   ],
+   [
+    882184,
+    13624.3,
+    "HORTON D R INC /DE/"
+   ],
+   [
+    883980,
+    11652.8,
+    "FIRST DATA CORP"
+   ],
+   [
+    884614,
+    5918.0,
+    "UGI CORP /PA/"
+   ],
+   [
+    884887,
+    8487.1,
+    "ROYAL CARIBBEAN CRUISES LTD."
+   ],
+   [
+    884905,
+    11058.2,
+    "PRAXAIR INC"
+   ],
+   [
+    885590,
+    8435.0,
+    "Bausch Health Companies Inc."
+   ],
+   [
+    885639,
+    19418.7,
+    "KOHL\u2019S CORP"
+   ],
+   [
+    885725,
+    8748.3,
+    "BOSTON SCIENTIFIC CORPORATION"
+   ],
+   [
+    886158,
+    11940.2,
+    "20230930-DK-BUTTERFLY-1, INC."
+   ],
+   [
+    891024,
+    5284.6,
+    "PATTERSON COMPANIES, INC."
+   ],
+   [
+    895126,
+    9706.5,
+    "EXPAND ENERGY CORPORATION"
+   ],
+   [
+    896878,
+    5023.9,
+    "INTUIT INC."
+   ],
+   [
+    897723,
+    6641.1,
+    "SANMINA CORPORATION"
+   ],
+   [
+    898173,
+    8680.4,
+    "O Reilly Automotive Inc"
+   ],
+   [
+    898174,
+    12101.4,
+    "REINSURANCE GROUP OF AMERICA INC"
+   ],
+   [
+    898293,
+    18431.7,
+    "Jabil Inc."
+   ],
+   [
+    899051,
+    38101.7,
+    "ALLSTATE CORP"
+   ],
+   [
+    906163,
+    6097.0,
+    "NVR, Inc."
+   ],
+   [
+    908255,
+    9474.4,
+    "BorgWarner Inc."
+   ],
+   [
+    908937,
+    5245.4,
+    "SIRIUS XM HOLDINGS INC."
+   ],
+   [
+    909832,
+    124751.2,
+    "COSTCO WHOLESALE CORP /NEW"
+   ],
+   [
+    911421,
+    5486.8,
+    "PartnerRe Ltd."
+   ],
+   [
+    913760,
+    28449.0,
+    "StoneX Group Inc."
+   ],
+   [
+    915389,
+    9232.7,
+    "EASTMAN CHEMICAL CO"
+   ],
+   [
+    916365,
+    7016.0,
+    "TRACTOR SUPPLY CO /DE/"
+   ],
+   [
+    916457,
+    8543.3,
+    "CALPINE CORP"
+   ],
+   [
+    918160,
+    5879.1,
+    "AK STEEL HOLDING CORP"
+   ],
+   [
+    920148,
+    9966.6,
+    "LABCORP HOLDINGS INC."
+   ],
+   [
+    920760,
+    12227.5,
+    "LENNAR CORP /NEW/"
+   ],
+   [
+    922224,
+    7200.3,
+    "PPL Corporation"
+   ],
+   [
+    927066,
+    10516.4,
+    "DAVITA INC."
+   ],
+   [
+    927628,
+    26334.8,
+    "CAPITAL\u00a0ONE\u00a0FINANCIAL\u00a0CORP"
+   ],
+   [
+    927653,
+    201455.5,
+    "McKESSON CORPORATION"
+   ],
+   [
+    929008,
+    7424.7,
+    "WESCO INTERNATIONAL INC"
+   ],
+   [
+    931015,
+    5248.7,
+    "POLARIS INC."
+   ],
+   [
+    931336,
+    7536.8,
+    "DEAN FOODS COMPANY"
+   ],
+   [
+    932696,
+    6481.6,
+    "INSIGHT ENTERPRISES, INC."
+   ],
+   [
+    932787,
+    8070.5,
+    "STMicroelectronics N.V."
+   ],
+   [
+    934612,
+    20678.6,
+    "BURLINGTON NORTHERN SANTA FE, LLC"
+   ],
+   [
+    935703,
+    21508.7,
+    "DOLLAR TREE, INC."
+   ],
+   [
+    936340,
+    12189.4,
+    "DTE Energy Co"
+   ],
+   [
+    936402,
+    14658.4,
+    "SHIRE PLC"
+   ],
+   [
+    936468,
+    49357.1,
+    "LOCKHEED MARTIN CORPORATION"
+   ],
+   [
+    937834,
+    35992.0,
+    "Metropolitan Life Insurance Co"
+   ],
+   [
+    940944,
+    7812.5,
+    "DARDEN RESTAURANTS INC"
+   ],
+   [
+    947484,
+    5441.0,
+    "Arch Capital Group Ltd."
+   ],
+   [
+    1000228,
+    12048.8,
+    "HENRY SCHEIN INC"
+   ],
+   [
+    1001039,
+    53310.7,
+    "WALT DISNEY CO/"
+   ],
+   [
+    1001082,
+    13914.7,
+    "DISH Network Corporation"
+   ],
+   [
+    1001250,
+    11432.3,
+    "The Estee Lauder Companies Inc."
+   ],
+   [
+    1001838,
+    6434.1,
+    "SOUTHERN COPPER CORP/"
+   ],
+   [
+    1002047,
+    5722.9,
+    "NetApp, Inc."
+   ],
+   [
+    1002910,
+    5969.5,
+    "AMEREN CORPORATION"
+   ],
+   [
+    1004980,
+    16567.4,
+    "PG&E CORPORATION"
+   ],
+   [
+    1011659,
+    5041.3,
+    "MUFG Americas Holdings Corporation"
+   ],
+   [
+    1013871,
+    8773.4,
+    "NRG Energy,\u00a0Inc"
+   ],
+   [
+    1018724,
+    171974.5,
+    "AMAZON.COM, INC."
+   ],
+   [
+    1019849,
+    20678.5,
+    "Penske Automotive Group, Inc."
+   ],
+   [
+    1020859,
+    8967.3,
+    "UNITED NATURAL FOODS,\u00a0INC."
+   ],
+   [
+    1021860,
+    7062.1,
+    "NOV INC."
+   ],
+   [
+    1022079,
+    7156.8,
+    "Quest Diagnostics Incorporated"
+   ],
+   [
+    1022671,
+    9222.8,
+    "STEEL DYNAMICS, INC."
+   ],
+   [
+    1023128,
+    9752.4,
+    "LITHIA MOTORS INC"
+   ],
+   [
+    1024305,
+    7396.9,
+    "COTY INC."
+   ],
+   [
+    1024478,
+    6102.2,
+    "Rockwell Automation, Inc."
+   ],
+   [
+    1024725,
+    8966.8,
+    "TENNECO INC"
+   ],
+   [
+    1027884,
+    6452.3,
+    "CHICAGO BRIDGE & IRON CO N V"
+   ],
+   [
+    1031203,
+    10755.3,
+    "Group 1 Automotive, Inc"
+   ],
+   [
+    1031296,
+    13552.7,
+    "FIRSTENERGY CORP"
+   ],
+   [
+    1032208,
+    9320.7,
+    "SEMPRA"
+   ],
+   [
+    1034670,
+    7867.3,
+    "Autoliv, Inc."
+   ],
+   [
+    1035002,
+    90867.1,
+    "VALERO ENERGY CORP/TX"
+   ],
+   [
+    1037038,
+    5977.5,
+    "Ralph Lauren Corporation"
+   ],
+   [
+    1037976,
+    13974.5,
+    "Jones Lang LaSalle Incorporated"
+   ],
+   [
+    1038357,
+    5274.3,
+    "PIONEER NATURAL RESOURCES CO"
+   ],
+   [
+    1039101,
+    9255.9,
+    "L3 TECHNOLOGIES, INC."
+   ],
+   [
+    1039684,
+    11770.7,
+    "ONEOK, Inc."
+   ],
+   [
+    1041061,
+    5683.3,
+    "YUM! BRANDS, INC."
+   ],
+   [
+    1042046,
+    6637.6,
+    "AMERICAN FINANCIAL GROUP, INC."
+   ],
+   [
+    1042642,
+    13543.5,
+    "DISH DBS Corporation"
+   ],
+   [
+    1042773,
+    6384.3,
+    "CENTERPOINT ENERGY RESOURCES CORP"
+   ],
+   [
+    1043277,
+    14376.9,
+    "C.H. ROBINSON WORLDWIDE, INC."
+   ],
+   [
+    1043509,
+    9540.4,
+    "SONIC AUTOMOTIVE, INC."
+   ],
+   [
+    1045810,
+    9392.2,
+    "NVIDIA CORP"
+   ],
+   [
+    1046257,
+    6037.2,
+    "INGREDION INCORPORATED"
+   ],
+   [
+    1047122,
+    24508.4,
+    "RAYTHEON CO/"
+   ],
+   [
+    1047862,
+    11634.4,
+    "Consolidated Edison, Inc"
+   ],
+   [
+    1048286,
+    19774.6,
+    "MARRIOTT INTERNATIONAL INC /MD/"
+   ],
+   [
+    1048911,
+    63282.1,
+    "FedEx Corporation"
+   ],
+   [
+    1050915,
+    9152.9,
+    "Quanta Services, Inc."
+   ],
+   [
+    1053507,
+    6443.2,
+    "AMERICAN TOWER CORP /MA/"
+   ],
+   [
+    1058290,
+    14319.4,
+    "Cognizant Technology Solutions Corporation"
+   ],
+   [
+    1060391,
+    11671.3,
+    "Republic Services, Inc."
+   ],
+   [
+    1061219,
+    28272.9,
+    "ENTERPRISE PRODUCTS PARTNERS L.P."
+   ],
+   [
+    1062231,
+    6058.4,
+    "AMERICAN AXLE & MANUFACTURING HOLDINGS, INC"
+   ],
+   [
+    1063761,
+    5344.3,
+    "SIMON PROPERTY GROUP, INC."
+   ],
+   [
+    1065088,
+    9598.2,
+    "eBay Inc."
+   ],
+   [
+    1065280,
+    11305.4,
+    "Netflix, Inc."
+   ],
+   [
+    1065696,
+    9414.4,
+    "LKQ CORPORATION"
+   ],
+   [
+    1067701,
+    6421.0,
+    "UNITED RENTALS, INC."
+   ],
+   [
+    1067983,
+    231985.6,
+    "BERKSHIRE HATHAWAY INC"
+   ],
+   [
+    1070423,
+    25354.4,
+    "PLAINS ALL AMERICAN PIPELINE LP"
+   ],
+   [
+    1070750,
+    5208.6,
+    "HOST HOTELS & RESORTS, INC."
+   ],
+   [
+    1071739,
+    46779.4,
+    "CENTENE CORPORATION"
+   ],
+   [
+    1075531,
+    12261.0,
+    "Booking Holdings Inc."
+   ],
+   [
+    1081316,
+    17997.4,
+    "BERKSHIRE HATHAWAY ENERGY COMPANY"
+   ],
+   [
+    1089063,
+    8305.9,
+    "DICK'S SPORTING GOODS, INC."
+   ],
+   [
+    1090012,
+    6285.7,
+    "DEVON ENERGY CORP/DE"
+   ],
+   [
+    1090727,
+    64379.5,
+    "United Parcel Service, Inc."
+   ],
+   [
+    1091587,
+    24361.4,
+    "ABB Ltd"
+   ],
+   [
+    1091667,
+    40203.7,
+    "Charter Communications, Inc."
+   ],
+   [
+    1095073,
+    6402.9,
+    "Everest Group, Ltd."
+   ],
+   [
+    1096343,
+    5860.9,
+    "MARKEL GROUP INC."
+   ],
+   [
+    1097864,
+    5359.5,
+    "ON SEMICONDUCTOR CORP"
+   ],
+   [
+    1099219,
+    60244.1,
+    "METLIFE INC"
+   ],
+   [
+    1101215,
+    5293.4,
+    "BREAD FINANCIAL HOLDINGS, INC."
+   ],
+   [
+    1103982,
+    25038.2,
+    "MONDELEZ INTERNATIONAL, INC."
+   ],
+   [
+    1105705,
+    30235.2,
+    "TIME WARNER INC."
+   ],
+   [
+    1108109,
+    14844.5,
+    "COMMUNITY HEALTH SYSTEMS, INC."
+   ],
+   [
+    1109357,
+    32446.4,
+    "EXELON CORPORATION"
+   ],
+   [
+    1110646,
+    8039.9,
+    "NETEASE, INC."
+   ],
+   [
+    1110783,
+    14155.1,
+    "MONSANTO CO /NEW/"
+   ],
+   [
+    1122304,
+    58529.9,
+    "AETNA INC /PA/"
+   ],
+   [
+    1124198,
+    14316.1,
+    "FLUOR CORPORATION"
+   ],
+   [
+    1124610,
+    8059.9,
+    "VMWARE LLC"
+   ],
+   [
+    1126328,
+    13626.4,
+    "PRINCIPAL FINANCIAL GROUP, INC."
+   ],
+   [
+    1130310,
+    5510.2,
+    "CENTERPOINT ENERGY INC"
+   ],
+   [
+    1133421,
+    25142.7,
+    "NORTHROP GRUMMAN CORP /DE/"
+   ],
+   [
+    1136869,
+    7544.8,
+    "ZIMMER BIOMET HOLDINGS, INC."
+   ],
+   [
+    1136893,
+    8380.9,
+    "Fidelity National Information Services, Inc."
+   ],
+   [
+    1137411,
+    6596.0,
+    "ROCKWELL COLLINS INC"
+   ],
+   [
+    1137774,
+    57711.9,
+    "PRUDENTIAL FINANCIAL INC"
+   ],
+   [
+    1137789,
+    10813.5,
+    "Seagate Technology Holdings plc"
+   ],
+   [
+    1138118,
+    18011.7,
+    "CBRE GROUP, INC."
+   ],
+   [
+    1140536,
+    7930.3,
+    "WILLIS TOWERS WATSON PLC"
+   ],
+   [
+    1140859,
+    148071.2,
+    "Cencora, Inc."
+   ],
+   [
+    1141391,
+    12083.1,
+    "Mastercard Inc"
+   ],
+   [
+    1144519,
+    44277.1,
+    "BUNGELTD"
+   ],
+   [
+    1144967,
+    7549.2,
+    "HDFC BANK LIMITED"
+   ],
+   [
+    1144980,
+    6242.6,
+    "ASBURY AUTOMOTIVE GROUP,\u00a0INC"
+   ],
+   [
+    1156039,
+    87057.6,
+    "Elevance Health, Inc."
+   ],
+   [
+    1158449,
+    9063.3,
+    "ADVANCE AUTO PARTS, INC."
+   ],
+   [
+    1158463,
+    6779.7,
+    "JETBLUE AIRWAYS CORP"
+   ],
+   [
+    1161154,
+    39180.7,
+    "Energy Transfer Operating, L.P."
+   ],
+   [
+    1163165,
+    31504.7,
+    "ConocoPhillips"
+   ],
+   [
+    1163302,
+    11844.2,
+    "United States Steel Corp"
+   ],
+   [
+    1164727,
+    7134.6,
+    "NEWMONT CORPORATION"
+   ],
+   [
+    1166003,
+    14871.5,
+    "XPO, INC."
+   ],
+   [
+    1166126,
+    12446.6,
+    "OLD COPPER COMPANY, INC."
+   ],
+   [
+    1166691,
+    82212.5,
+    "Comcast Corporation"
+   ],
+   [
+    1170010,
+    16553.1,
+    "CARMAX, INC."
+   ],
+   [
+    1174922,
+    5869.1,
+    "WYNN RESORTS, LIMITED"
+   ],
+   [
+    1177394,
+    16481.1,
+    "TD SYNNEX CORPORATION"
+   ],
+   [
+    1179060,
+    5549.5,
+    "ENLINK MIDSTREAM PARTNERS, LP"
+   ],
+   [
+    1179929,
+    19224.4,
+    "MOLINA HEALTHCARE, INC."
+   ],
+   [
+    1219601,
+    8409.9,
+    "CROWN HOLDINGS, INC."
+   ],
+   [
+    1254699,
+    8480.5,
+    "QVC, Inc."
+   ],
+   [
+    1262823,
+    7774.7,
+    "Westlake Corporation"
+   ],
+   [
+    1267238,
+    6202.5,
+    "Assurant, Inc."
+   ],
+   [
+    1271833,
+    40200.8,
+    "CCO Holdings, LLC"
+   ],
+   [
+    1276187,
+    39180.7,
+    "ENERGY TRANSFER LP"
+   ],
+   [
+    1276520,
+    7264.1,
+    "GENWORTH FINANCIAL INC"
+   ],
+   [
+    1279363,
+    16443.9,
+    "WELLCARE HEALTH PLANS, INC."
+   ],
+   [
+    1282266,
+    5659.0,
+    "WINDSTREAM HOLDINGS, INC."
+   ],
+   [
+    1283699,
+    39259.1,
+    "T-MOBILE US, INC."
+   ],
+   [
+    1300514,
+    12455.3,
+    "LAS VEGAS SANDS CORP."
+   ],
+   [
+    1304280,
+    11082.3,
+    "NOVELIS INC."
+   ],
+   [
+    1306830,
+    5936.6,
+    "CELANESE CORPORATION"
+   ],
+   [
+    1307954,
+    7936.1,
+    "Huntsman Corporation"
+   ],
+   [
+    1308161,
+    27556.0,
+    "TWENTY-FIRST CENTURY FOX, INC."
+   ],
+   [
+    1310067,
+    16148.8,
+    "SEARS HOLDINGS CORP"
+   ],
+   [
+    1316835,
+    6801.2,
+    "BUILDERS FIRSTSOURCE, INC."
+   ],
+   [
+    1318084,
+    15168.0,
+    "Core-Mark Holding Company, LLC"
+   ],
+   [
+    1318605,
+    11369.5,
+    "Tesla, Inc."
+   ],
+   [
+    1318742,
+    5217.4,
+    "NCL CORPORATION\u00a0LTD."
+   ],
+   [
+    1320695,
+    6098.2,
+    "TreeHouse Foods, Inc."
+   ],
+   [
+    1323468,
+    8625.1,
+    "GLOBAL PARTNERS LP"
+   ],
+   [
+    1324424,
+    9726.8,
+    "Expedia Group, Inc."
+   ],
+   [
+    1326380,
+    8264.0,
+    "GameStop Corp."
+   ],
+   [
+    1326801,
+    39306.4,
+    "Meta Platforms, Inc."
+   ],
+   [
+    1329099,
+    12602.3,
+    "Baidu, Inc."
+   ],
+   [
+    1331875,
+    7409.2,
+    "FIDELITY NATIONAL FINANCIAL, INC."
+   ],
+   [
+    1333986,
+    12018.3,
+    "Equitable Holdings, Inc."
+   ],
+   [
+    1335258,
+    9366.3,
+    "LIVE NATION ENTERTAINMENT, INC."
+   ],
+   [
+    1336920,
+    9833.1,
+    "LEIDOS HOLDINGS, INC."
+   ],
+   [
+    1338065,
+    8181.7,
+    "DCP MIDSTREAM, LP"
+   ],
+   [
+    1339947,
+    12823.7,
+    "VIACOM INC."
+   ],
+   [
+    1341439,
+    38078.5,
+    "Oracle Corporation"
+   ],
+   [
+    1351051,
+    5195.7,
+    "GENESIS HEALTHCARE, INC."
+   ],
+   [
+    1355096,
+    10059.4,
+    "QVC GROUP, INC."
+   ],
+   [
+    1359841,
+    6257.1,
+    "Hanesbrands Inc."
+   ],
+   [
+    1364742,
+    13149.5,
+    "BLACKROCK FINANCE, INC."
+   ],
+   [
+    1364885,
+    6751.7,
+    "Spirit AeroSystems Holdings,\u00a0Inc."
+   ],
+   [
+    1365135,
+    5341.3,
+    "THE WESTERN UNION COMPANY"
+   ],
+   [
+    1365555,
+    5761.6,
+    "AMTRUST FINANCIAL SERVICES, INC."
+   ],
+   [
+    1370946,
+    6172.5,
+    "Owens Corning"
+   ],
+   [
+    1376139,
+    5789.7,
+    "CVR ENERGY, INC."
+   ],
+   [
+    1376986,
+    10383.3,
+    "TENNESSEE VALLEY AUTHORITY"
+   ],
+   [
+    1378453,
+    5140.8,
+    "TravelCenters of America Inc."
+   ],
+   [
+    1378992,
+    6860.0,
+    "Berry Global Group, Inc."
+   ],
+   [
+    1379661,
+    8522.9,
+    "TARGA RESOURCES PARTNERS LP"
+   ],
+   [
+    1381640,
+    5109.8,
+    "MELCO RESORTS & ENTERTAINMENT LIMITED"
+   ],
+   [
+    1385157,
+    11781.4,
+    "TE CONNECTIVITY PLC"
+   ],
+   [
+    1389170,
+    8522.9,
+    "TARGA RESOURCES CORP."
+   ],
+   [
+    1390777,
+    15028.2,
+    "Bank of New York Mellon Corp"
+   ],
+   [
+    1393818,
+    6908.3,
+    "Blackstone Inc."
+   ],
+   [
+    1398987,
+    5617.6,
+    "Anywhere Real Estate Inc."
+   ],
+   [
+    1402057,
+    14688.3,
+    "CDW CORP"
+   ],
+   [
+    1403568,
+    5689.6,
+    "ULTA BEAUTY, INC."
+   ],
+   [
+    1413329,
+    75511.1,
+    "Philip Morris International Inc."
+   ],
+   [
+    1413447,
+    8949.4,
+    "NXP Semiconductors N.V."
+   ],
+   [
+    1418135,
+    6468.4,
+    "Keurig Dr Pepper Inc."
+   ],
+   [
+    1437107,
+    6645.3,
+    "Warner Bros. Discovery, Inc."
+   ],
+   [
+    1443646,
+    5963.3,
+    "Booz Allen Hamilton Holding Corporation"
+   ],
+   [
+    1457737,
+    5966.6,
+    "iHeartMedia Capital I, LLC"
+   ],
+   [
+    1466258,
+    13727.3,
+    "TRANE TECHNOLOGIES PLC"
+   ],
+   [
+    1467373,
+    34978.5,
+    "Accenture plc"
+   ],
+   [
+    1467858,
+    140765.6,
+    "GENERAL MOTORS COMPANY"
+   ],
+   [
+    1472787,
+    5581.2,
+    "FIRST AMERICAN FINANCIAL CORPORATION"
+   ],
+   [
+    1478242,
+    9416.4,
+    "IQVIA HOLDINGS INC."
+   ],
+   [
+    1483096,
+    7744.7,
+    "WILLIAMS PARTNERS L.P."
+   ],
+   [
+    1489393,
+    33341.8,
+    "LYONDELLBASELL INDUSTRIES N.V."
+   ],
+   [
+    1492633,
+    6354.3,
+    "Nielsen Holdings plc"
+   ],
+   [
+    1494319,
+    7980.3,
+    "Univar Solutions Inc."
+   ],
+   [
+    1498301,
+    5431.2,
+    "Mahwah Bergen Retail Group, Inc."
+   ],
+   [
+    1501585,
+    7194.5,
+    "HUNTINGTON INGALLS INDUSTRIES, INC."
+   ],
+   [
+    1504461,
+    16347.3,
+    "NGL Energy Partners LP"
+   ],
+   [
+    1506307,
+    13251.0,
+    "KINDER MORGAN, INC."
+   ],
+   [
+    1510295,
+    72257.6,
+    "Marathon Petroleum Corporation"
+   ],
+   [
+    1513761,
+    5217.4,
+    "NORWEGIAN CRUISE LINE HOLDINGS\u00a0LTD."
+   ],
+   [
+    1519751,
+    5108.3,
+    "Fortune Brands Innovations, Inc."
+   ],
+   [
+    1521332,
+    12457.2,
+    "APTIV PLC"
+   ],
+   [
+    1527469,
+    8496.9,
+    "ATHENE HOLDING LTD"
+   ],
+   [
+    1529192,
+    10835.2,
+    "Vipshop Holdings Limited"
+   ],
+   [
+    1530950,
+    5052.7,
+    "Post Holdings, Inc."
+   ],
+   [
+    1531152,
+    12332.1,
+    "BJ\u2019S WHOLESALE CLUB HOLDINGS, INC."
+   ],
+   [
+    1532063,
+    96750.1,
+    "Express Scripts Holding Co."
+   ],
+   [
+    1534504,
+    21065.0,
+    "PBF ENERGY INC."
+   ],
+   [
+    1534701,
+    98963.7,
+    "Phillips 66"
+   ],
+   [
+    1535929,
+    7779.5,
+    "Voya Financial, Inc."
+   ],
+   [
+    1543151,
+    7669.3,
+    "UBER TECHNOLOGIES, INC."
+   ],
+   [
+    1549802,
+    53844.7,
+    "JD.com, Inc."
+   ],
+   [
+    1551152,
+    27281.4,
+    "ABBVIE INC."
+   ],
+   [
+    1551182,
+    19728.1,
+    "EATON CORPORATION plc"
+   ],
+   [
+    1552275,
+    11334.7,
+    "SUNOCO LP"
+   ],
+   [
+    1555280,
+    5131.2,
+    "Zoetis Inc."
+   ],
+   [
+    1560385,
+    7342.5,
+    "LIBERTY MEDIA CORPORATION"
+   ],
+   [
+    1564708,
+    7869.4,
+    "NEWS CORPORATION"
+   ],
+   [
+    1566011,
+    21051.2,
+    "PBF HOLDING COMPANY LLC"
+   ],
+   [
+    1567094,
+    26783.4,
+    "CNH INDUSTRIAL N.V."
+   ],
+   [
+    1570585,
+    10902.9,
+    "Liberty Global Ltd."
+   ],
+   [
+    1571996,
+    76421.9,
+    "Dell Technologies Inc."
+   ],
+   [
+    1573516,
+    12401.7,
+    "MURPHY USA INC."
+   ],
+   [
+    1577552,
+    38576.4,
+    "Alibaba Group Holding Limited"
+   ],
+   [
+    1578845,
+    15412.7,
+    "ALLERGAN PLC"
+   ],
+   [
+    1579298,
+    5907.7,
+    "BURLINGTON STORES, INC."
+   ],
+   [
+    1581990,
+    25354.4,
+    "PLAINS GP HOLDINGS LP"
+   ],
+   [
+    1584509,
+    14120.7,
+    "Aramark"
+   ],
+   [
+    1585689,
+    7861.7,
+    "Hilton Worldwide Holdings Inc."
+   ],
+   [
+    1591588,
+    6758.1,
+    "A-Mark Precious Metals, Inc."
+   ],
+   [
+    1592000,
+    5549.5,
+    "EnLink Midstream, LLC"
+   ],
+   [
+    1593936,
+    5184.4,
+    "Michaels Companies, Inc."
+   ],
+   [
+    1599489,
+    8087.6,
+    "VERITIV CORPORATION"
+   ],
+   [
+    1603923,
+    5510.2,
+    "Weatherford International plc"
+   ],
+   [
+    1613103,
+    28960.9,
+    "Medtronic plc"
+   ],
+   [
+    1618673,
+    16206.6,
+    "Performance Food Group Company"
+   ],
+   [
+    1618921,
+    114298.3,
+    "WALGREENS BOOTS ALLIANCE, INC."
+   ],
+   [
+    1623613,
+    11513.3,
+    "MYLAN II B.V."
+   ],
+   [
+    1627223,
+    5978.2,
+    "The Chemours Company"
+   ],
+   [
+    1628369,
+    6694.6,
+    "Cushman & Wakefield plc"
+   ],
+   [
+    1633917,
+    12660.3,
+    "PayPal Holdings, Inc."
+   ],
+   [
+    1634997,
+    5765.5,
+    "Avangrid, Inc."
+   ],
+   [
+    1636023,
+    14367.5,
+    "WestRock CO"
+   ],
+   [
+    1637459,
+    25212.3,
+    "Kraft Heinz Co"
+   ],
+   [
+    1645494,
+    6395.3,
+    "ARRIS INTERNATIONAL PLC"
+   ],
+   [
+    1645590,
+    27914.7,
+    "HEWLETT PACKARD ENTERPRISE COMPANY"
+   ],
+   [
+    1646972,
+    57939.7,
+    "Albertsons Companies, Inc."
+   ],
+   [
+    1647339,
+    35547.7,
+    "ACCENTURE HOLDINGS PLC"
+   ],
+   [
+    1649338,
+    17051.8,
+    "Broadcom Ltd"
+   ],
+   [
+    1652044,
+    107183.1,
+    "ALPHABET INC."
+   ],
+   [
+    1657853,
+    8511.4,
+    "HERTZ GLOBAL HOLDINGS, INC"
+   ],
+   [
+    1659166,
+    6435.5,
+    "Fortive Corp"
+   ],
+   [
+    1665918,
+    23347.3,
+    "US FOODS HOLDING CORP."
+   ],
+   [
+    1666700,
+    60414.3,
+    "DuPont de Nemours, Inc."
+   ],
+   [
+    1669600,
+    9945.3,
+    "LIBERTY EXPEDIA HOLDINGS, INC."
+   ],
+   [
+    1670541,
+    15676.0,
+    "ADIENT PLC"
+   ],
+   [
+    1673358,
+    7511.7,
+    "Yum China Holdings, Inc."
+   ],
+   [
+    1675149,
+    11266.0,
+    "Alcoa Corp"
+   ],
+   [
+    1677703,
+    5822.5,
+    "CONDUENT INC"
+   ],
+   [
+    1678531,
+    7560.3,
+    "ENVISION HEALTHCARE CORP"
+   ],
+   [
+    1681459,
+    14558.2,
+    "TechnipFMC plc"
+   ],
+   [
+    1685040,
+    6615.4,
+    "Brighthouse Financial, Inc."
+   ],
+   [
+    1688568,
+    21013.1,
+    "DXC TECHNOLOGY COMPANY"
+   ],
+   [
+    1692819,
+    5250.1,
+    "Vistra Corp."
+   ],
+   [
+    1694426,
+    7026.4,
+    "DELEK US HOLDINGS, INC."
+   ],
+   [
+    1701605,
+    16687.3,
+    "Baker Hughes Co"
+   ],
+   [
+    1702780,
+    8998.7,
+    "Altice USA, Inc."
+   ],
+   [
+    1707925,
+    10981.8,
+    "LINDE PLC"
+   ],
+   [
+    1730168,
+    17051.8,
+    "Broadcom Inc."
+   ],
+   [
+    1732845,
+    14367.5,
+    "WestRock Company"
+   ],
+   [
+    1739940,
+    40421.2,
+    "The Cigna Group"
+   ],
+   [
+    1744489,
+    53310.7,
+    "Walt Disney Co"
+   ],
+   [
+    1748790,
+    8799.5,
+    "AMCOR PLC"
+   ],
+   [
+    1751788,
+    42281.5,
+    "Dow Inc."
+   ],
+   [
+    1754301,
+    9592.4,
+    "Fox Corp"
+   ],
+   [
+    1770450,
+    9660.1,
+    "XEROX HOLDINGS CORPORATION"
+   ]
+  ],
+  "2019-11-08": [
+   [
+    1800,
+    28861.2,
+    "Abbott Laboratories"
+   ],
+   [
+    2488,
+    6111.5,
+    "ADVANCED MICRO DEVICES, INC"
+   ],
+   [
+    2969,
+    8428.8,
+    "AIR PRODUCTS AND CHEMICALS, INC."
+   ],
+   [
+    3570,
+    7538.6,
+    "CHENIERE ENERGY, INC."
+   ],
+   [
+    4281,
+    13227.2,
+    "Howmet Aerospace Inc."
+   ],
+   [
+    4447,
+    6103.0,
+    "HESS CORPORATION"
+   ],
+   [
+    4904,
+    15286.4,
+    "AMERICAN ELECTRIC POWER COMPANY, INC."
+   ],
+   [
+    4977,
+    20536.4,
+    "Aflac Incorporated"
+   ],
+   [
+    5272,
+    44728.4,
+    "AMERICAN INTERNATIONAL GROUP, INC."
+   ],
+   [
+    5513,
+    10947.3,
+    "UNUM GROUP"
+   ],
+   [
+    6201,
+    42040.3,
+    "AMERICAN AIRLINES GROUP INC."
+   ],
+   [
+    6281,
+    5875.2,
+    "Analog Devices, Inc."
+   ],
+   [
+    6769,
+    7328.1,
+    "APACHE CORPORATION"
+   ],
+   [
+    6951,
+    15767.1,
+    "APPLIED MATERIALS INC /DE"
+   ],
+   [
+    7084,
+    60728.6,
+    "ARCHER-DANIELS-MIDLAND CO"
+   ],
+   [
+    7536,
+    28010.6,
+    "ARROW ELECTRONICS, INC."
+   ],
+   [
+    8670,
+    12528.9,
+    "Automatic     Data Processing, Inc."
+   ],
+   [
+    8818,
+    6757.1,
+    "AVERY DENNISON CORPORATION"
+   ],
+   [
+    8858,
+    18422.7,
+    "AVNET, INC."
+   ],
+   [
+    8868,
+    5258.5,
+    "Avon Products, Inc."
+   ],
+   [
+    9389,
+    10981.8,
+    "BALL Corp"
+   ],
+   [
+    10456,
+    10475.9,
+    "Baxter International Inc."
+   ],
+   [
+    10795,
+    15085.6,
+    "BECTON, DICKINSON AND COMPANY"
+   ],
+   [
+    11544,
+    7259.8,
+    "W. R. BERKLEY CORP"
+   ],
+   [
+    12927,
+    95449.3,
+    "BOEING CO"
+   ],
+   [
+    14272,
+    21294.3,
+    "BRISTOL-MYERS SQUIBB COMPANY"
+   ],
+   [
+    15615,
+    6521.5,
+    "MASTEC INC"
+   ],
+   [
+    16732,
+    6243.6,
+    "THE CAMPBELL'S COMPANY"
+   ],
+   [
+    16918,
+    8385.5,
+    "CONSTELLATION BRANDS,\u00a0INC."
+   ],
+   [
+    18230,
+    51649.7,
+    "CATERPILLAR INC"
+   ],
+   [
+    18926,
+    21312.3,
+    "LUMEN TECHNOLOGIES,\u00a0INC."
+   ],
+   [
+    19411,
+    6903.5,
+    "MAGELLAN HEALTH INC"
+   ],
+   [
+    19617,
+    102675.5,
+    "JPMORGAN CHASE & CO"
+   ],
+   [
+    20286,
+    5103.4,
+    "CINCINNATI FINANCIAL CORP"
+   ],
+   [
+    20520,
+    8127.5,
+    "FRONTIER COMMUNICATIONS PARENT, INC."
+   ],
+   [
+    21076,
+    5780.2,
+    "CLOROX CO /DE/"
+   ],
+   [
+    21175,
+    9565.0,
+    "CNA FINANCIAL CORPORATION"
+   ],
+   [
+    21344,
+    32374.3,
+    "COCA COLA CO"
+   ],
+   [
+    21665,
+    14671.3,
+    "COLGATE-PALMOLIVE COMPANY"
+   ],
+   [
+    23217,
+    9002.9,
+    "CONAGRA BRANDS, INC."
+   ],
+   [
+    24545,
+    12589.2,
+    "MOLSON COORS BEVERAGE COMPANY"
+   ],
+   [
+    24741,
+    10656.1,
+    "CORNING INC /NY"
+   ],
+   [
+    26172,
+    22436.4,
+    "CUMMINS INC."
+   ],
+   [
+    26780,
+    7685.8,
+    "DANA INC"
+   ],
+   [
+    27419,
+    71125.2,
+    "TARGET CORPORATION"
+   ],
+   [
+    27904,
+    41943.1,
+    "DELTA AIR LINES, INC."
+   ],
+   [
+    28917,
+    6138.2,
+    "DILLARD\u2019S,\u00a0INC."
+   ],
+   [
+    29534,
+    24186.3,
+    "DOLLAR GENERAL CORPORATION"
+   ],
+   [
+    29669,
+    5382.2,
+    "RR Donnelley & Sons Co"
+   ],
+   [
+    29905,
+    6599.6,
+    "DOVER Corp"
+   ],
+   [
+    29915,
+    56893.7,
+    "DOW CHEMICAL CO /DE/"
+   ],
+   [
+    29989,
+    14431.7,
+    "OMNICOM GROUP INC."
+   ],
+   [
+    31462,
+    11535.9,
+    "ECOLAB INC."
+   ],
+   [
+    32604,
+    16430.6,
+    "EMERSON ELECTRIC CO"
+   ],
+   [
+    34088,
+    273918.3,
+    "Exxon Mobil Corporation"
+   ],
+   [
+    36104,
+    21366.1,
+    "US BANCORP \\DE\\"
+   ],
+   [
+    36270,
+    5595.5,
+    "M&T BANK CORPORATION"
+   ],
+   [
+    37996,
+    151336.0,
+    "FORD MOTOR CO"
+   ],
+   [
+    38009,
+    11686.8,
+    "Ford Motor Credit Co LLC"
+   ],
+   [
+    38777,
+    5964.3,
+    "FRANKLIN RESOURCES, INC."
+   ],
+   [
+    39911,
+    15649.1,
+    "GAP, INC"
+   ],
+   [
+    40533,
+    34161.0,
+    "GENERAL DYNAMICS CORPORATION"
+   ],
+   [
+    40545,
+    107168.2,
+    "General Electric Company"
+   ],
+   [
+    40704,
+    15918.3,
+    "GENERAL MILLS INC"
+   ],
+   [
+    40729,
+    5478.1,
+    "Ally Financial Inc."
+   ],
+   [
+    40987,
+    15886.6,
+    "GENUINE PARTS CO"
+   ],
+   [
+    42582,
+    14606.2,
+    "GOODYEAR TIRE & RUBBER CO /OH/"
+   ],
+   [
+    45012,
+    22647.8,
+    "HALLIBURTON COMPANY"
+   ],
+   [
+    47111,
+    7353.6,
+    "HERSHEY CO"
+   ],
+   [
+    47217,
+    55189.1,
+    "HP\u00a0INC."
+   ],
+   [
+    48039,
+    16720.1,
+    "HOLLYFRONTIER CORP"
+   ],
+   [
+    48465,
+    9009.8,
+    "HORMEL FOODS CORPORATION"
+   ],
+   [
+    49071,
+    53716.7,
+    "Humana Inc."
+   ],
+   [
+    49826,
+    13938.9,
+    "ILLINOIS TOOL WORKS INC."
+   ],
+   [
+    50863,
+    66870.3,
+    "INTEL CORP"
+   ],
+   [
+    51143,
+    75122.4,
+    "INTERNATIONAL BUSINESS MACHINES CORPORATION"
+   ],
+   [
+    51434,
+    21997.5,
+    "INTERNATIONAL PAPER CO /NEW/"
+   ],
+   [
+    51644,
+    9169.0,
+    "INTERPUBLIC GROUP OF COMPANIES, INC."
+   ],
+   [
+    52795,
+    7928.6,
+    "ANIXTER INTERNATIONAL INC"
+   ],
+   [
+    52988,
+    14143.3,
+    "Jacobs Solutions Inc."
+   ],
+   [
+    55067,
+    12786.4,
+    "KELLOGG COMPANY"
+   ],
+   [
+    55135,
+    5204.3,
+    "KELLY SERVICES INC"
+   ],
+   [
+    55785,
+    17448.1,
+    "KIMBERLY-CLARK CORPORATION"
+   ],
+   [
+    56873,
+    115010.7,
+    "The Kroger Co."
+   ],
+   [
+    59478,
+    20286.6,
+    "ELI LILLY & Co"
+   ],
+   [
+    59558,
+    15501.9,
+    "Lincoln National Corporation"
+   ],
+   [
+    60086,
+    13276.3,
+    "LOEWS CORPORATION"
+   ],
+   [
+    60667,
+    67305.4,
+    "LOWES COMPANIES INC"
+   ],
+   [
+    62709,
+    14110.6,
+    "Marsh & McLennan Companies, Inc."
+   ],
+   [
+    62996,
+    6280.4,
+    "Masco Corporation"
+   ],
+   [
+    63754,
+    5005.1,
+    "McCORMICK\u00a0& COMPANY, INCORPORATED"
+   ],
+   [
+    63908,
+    20064.4,
+    "MCDONALDS CORP"
+   ],
+   [
+    64040,
+    5906.7,
+    "S&P Global Inc."
+   ],
+   [
+    64803,
+    183654.5,
+    "CVS HEALTH CORPORATION"
+   ],
+   [
+    65984,
+    10391.3,
+    "ENTERGY CORPORATION"
+   ],
+   [
+    66740,
+    30925.4,
+    "3M COMPANY"
+   ],
+   [
+    68505,
+    6930.7,
+    "Motorola Solutions, Inc."
+   ],
+   [
+    68622,
+    7923.7,
+    "QWEST CORPORATION"
+   ],
+   [
+    70318,
+    17284.8,
+    "TENET HEALTHCARE CORP"
+   ],
+   [
+    70858,
+    85909.8,
+    "Bank of America Corporation"
+   ],
+   [
+    70866,
+    6045.4,
+    "NCR VOYIX CORPORATION"
+   ],
+   [
+    72333,
+    14969.6,
+    "NORDSTROM, INC."
+   ],
+   [
+    72741,
+    7997.0,
+    "EVERSOURCE ENERGY"
+   ],
+   [
+    72903,
+    10889.3,
+    "XCEL ENERGY INC"
+   ],
+   [
+    72971,
+    81556.7,
+    "WELLS FARGO & COMPANY/MN"
+   ],
+   [
+    73124,
+    5625.6,
+    "NORTHERN TRUST CORPORATION"
+   ],
+   [
+    73309,
+    23659.9,
+    "NUCOR CORP"
+   ],
+   [
+    74260,
+    5907.4,
+    "OLD REPUBLIC INTERNATIONAL CORPORATION"
+   ],
+   [
+    74303,
+    6556.1,
+    "OLIN CORPORATION"
+   ],
+   [
+    75252,
+    8889.4,
+    "Owens & Minor, Inc."
+   ],
+   [
+    75362,
+    22176.6,
+    "PACCAR Inc"
+   ],
+   [
+    75677,
+    6620.8,
+    "PACKAGING CORP OF AMERICA"
+   ],
+   [
+    76334,
+    13499.4,
+    "Parker-Hannifin Corp"
+   ],
+   [
+    77476,
+    61030.7,
+    "PepsiCo, Inc."
+   ],
+   [
+    78003,
+    38532.9,
+    "PFIZER INC"
+   ],
+   [
+    78239,
+    9114.6,
+    "PVH CORP."
+   ],
+   [
+    79879,
+    14510.8,
+    "PPG INDUSTRIES INC"
+   ],
+   [
+    80424,
+    63079.8,
+    "PROCTER & GAMBLE CO"
+   ],
+   [
+    81061,
+    34352.3,
+    "PUBLIX SUPER MARKETS, INC."
+   ],
+   [
+    84129,
+    20424.6,
+    "RITE AID CORP"
+   ],
+   [
+    85961,
+    7941.6,
+    "RYDER SYSTEM, INC."
+   ],
+   [
+    86312,
+    28581.8,
+    "Travelers Companies,\u00a0Inc."
+   ],
+   [
+    87347,
+    30972.6,
+    "SCHLUMBERGER LIMITED/NV"
+   ],
+   [
+    88121,
+    6213.4,
+    "Seaboard Corporation"
+   ],
+   [
+    89800,
+    16550.0,
+    "SHERWIN WILLIAMS CO"
+   ],
+   [
+    91419,
+    7397.9,
+    "The J. M. Smucker Company"
+   ],
+   [
+    91576,
+    6092.6,
+    "KeyCorp"
+   ],
+   [
+    91767,
+    5220.7,
+    "SONOCO PRODUCTS COMPANY"
+   ],
+   [
+    92122,
+    23823.9,
+    "The Southern Company"
+   ],
+   [
+    92380,
+    20731.8,
+    "SOUTHWEST AIRLINES CO."
+   ],
+   [
+    93410,
+    157000.1,
+    "Chevron Corp"
+   ],
+   [
+    93556,
+    13197.4,
+    "STANLEY BLACK\u00a0& DECKER, INC."
+   ],
+   [
+    93751,
+    11449.9,
+    "STATE STREET CORP"
+   ],
+   [
+    94845,
+    5262.4,
+    "LEVI STRAUSS\u00a0& CO."
+   ],
+   [
+    96021,
+    56738.9,
+    "SYSCO CORP"
+   ],
+   [
+    97476,
+    14897.8,
+    "TEXAS INSTRUMENTS INCORPORATED"
+   ],
+   [
+    97745,
+    22990.4,
+    "THERMO FISHER SCIENTIFIC INC."
+   ],
+   [
+    100493,
+    37803.3,
+    "TYSON FOODS, INC."
+   ],
+   [
+    100517,
+    38984.1,
+    "United Airlines Holdings, Inc."
+   ],
+   [
+    100790,
+    5140.2,
+    "Union Carbide Corporation"
+   ],
+   [
+    100885,
+    21550.1,
+    "UNION PACIFIC CORPORATION"
+   ],
+   [
+    101778,
+    6212.5,
+    "Marathon Oil Corporation"
+   ],
+   [
+    101829,
+    32752.7,
+    "RTX CORPORATION"
+   ],
+   [
+    101830,
+    31713.6,
+    "SPRINT CORP"
+   ],
+   [
+    103379,
+    9690.5,
+    "V. F. Corporation"
+   ],
+   [
+    104169,
+    485524.2,
+    "Walmart Inc."
+   ],
+   [
+    105634,
+    7674.1,
+    "EMCOR Group, Inc."
+   ],
+   [
+    106040,
+    15638.7,
+    "WESTERN DIGITAL CORP"
+   ],
+   [
+    106535,
+    7056.3,
+    "WEYERHAEUSER COMPANY"
+   ],
+   [
+    106640,
+    19855.9,
+    "WHIRLPOOL CORP /DE/"
+   ],
+   [
+    107263,
+    8198.3,
+    "Williams Companies, Inc."
+   ],
+   [
+    108772,
+    9278.1,
+    "XEROX CORP"
+   ],
+   [
+    109198,
+    36784.8,
+    "THE TJX COMPANIES, INC."
+   ],
+   [
+    110621,
+    5252.1,
+    "RPM INTERNATIONAL INC/DE/"
+   ],
+   [
+    200406,
+    77000.7,
+    "Johnson\u00a0& Johnson"
+   ],
+   [
+    202058,
+    6419.2,
+    "L3HARRIS TECHNOLOGIES, INC."
+   ],
+   [
+    205402,
+    6798.1,
+    "GRAYBAR ELECTRIC COMPANY, INC."
+   ],
+   [
+    217346,
+    13187.6,
+    "TEXTRON INC."
+   ],
+   [
+    277135,
+    10591.0,
+    "W.W. Grainger, Inc."
+   ],
+   [
+    277948,
+    11562.2,
+    "CSX CORPORATION"
+   ],
+   [
+    310158,
+    39919.4,
+    "Merck\u00a0& Co., Inc."
+   ],
+   [
+    310764,
+    12837.4,
+    "STRYKER CORP"
+   ],
+   [
+    313616,
+    18776.1,
+    "DANAHER CORPORATION"
+   ],
+   [
+    315189,
+    35260.6,
+    "DEERE & CO"
+   ],
+   [
+    315213,
+    5474.6,
+    "ROBERT HALF INC."
+   ],
+   [
+    316709,
+    9563.1,
+    "SCHWAB CHARLES CORP"
+   ],
+   [
+    318154,
+    22413.7,
+    "Amgen Inc."
+   ],
+   [
+    320187,
+    36920.8,
+    "NIKE, Inc."
+   ],
+   [
+    320193,
+    250683.4,
+    "Apple Inc."
+   ],
+   [
+    350698,
+    20210.6,
+    "AUTONATION, INC."
+   ],
+   [
+    352915,
+    10167.5,
+    "UNIVERSAL HEALTH SERVICES, INC."
+   ],
+   [
+    354950,
+    102128.0,
+    "HOME DEPOT, INC."
+   ],
+   [
+    701985,
+    12493.8,
+    "Bath & Body Works, Inc."
+   ],
+   [
+    702165,
+    10814.7,
+    "NORFOLK SOUTHERN CORPORATION"
+   ],
+   [
+    708819,
+    6328.6,
+    "MCDERMOTT INTERNATIONAL INC"
+   ],
+   [
+    713676,
+    15281.0,
+    "PNC FINANCIAL SERVICES GROUP, INC."
+   ],
+   [
+    715957,
+    10570.2,
+    "DOMINION ENERGY, INC"
+   ],
+   [
+    718877,
+    7078.9,
+    "ACTIVISION BLIZZARD, INC."
+   ],
+   [
+    719955,
+    5353.2,
+    "Williams-Sonoma, Inc."
+   ],
+   [
+    720005,
+    7056.3,
+    "RAYMOND JAMES FINANCIAL, INC."
+   ],
+   [
+    721371,
+    129128.0,
+    "Cardinal Health, Inc."
+   ],
+   [
+    723125,
+    28684.7,
+    "Micron Technology, Inc."
+   ],
+   [
+    723254,
+    6505.3,
+    "Cintas Corporation"
+   ],
+   [
+    723612,
+    8611.7,
+    "AVIS BUDGET GROUP, INC."
+   ],
+   [
+    726865,
+    14495.7,
+    "THE LINCOLN NATIONAL LIFE INSURANCE COMPANY"
+   ],
+   [
+    726958,
+    8827.8,
+    "CASEY'S GENERAL STORES, INC."
+   ],
+   [
+    727920,
+    6529.6,
+    "EQUITABLE FINANCIAL LIFE INSURANCE COMPANY"
+   ],
+   [
+    728535,
+    8131.2,
+    "J.B. HUNT TRANSPORT SERVICES, INC."
+   ],
+   [
+    730263,
+    7861.3,
+    "THOR Industries, Inc."
+   ],
+   [
+    731766,
+    213544.6,
+    "UnitedHealth Group Incorporated"
+   ],
+   [
+    732712,
+    123515.8,
+    "Verizon Communications Inc."
+   ],
+   [
+    732717,
+    161169.1,
+    "AT&T INC."
+   ],
+   [
+    733076,
+    7666.0,
+    "Brighthouse Life Insurance Company"
+   ],
+   [
+    745732,
+    14142.3,
+    "ROSS STORES, INC."
+   ],
+   [
+    746515,
+    7681.4,
+    "EXPEDITORS INTERNATIONAL OF WASHINGTON, INC."
+   ],
+   [
+    749098,
+    38534.8,
+    "MAGNA INTERNATIONAL INC"
+   ],
+   [
+    753308,
+    14535.4,
+    "NEXTERA ENERGY, INC."
+   ],
+   [
+    759944,
+    5783.9,
+    "CITIZENS FINANCIAL GROUP INC/RI"
+   ],
+   [
+    764180,
+    23940.0,
+    "ALTRIA GROUP, INC."
+   ],
+   [
+    764478,
+    40471.6,
+    "BEST BUY CO.,\u00a0INC."
+   ],
+   [
+    766421,
+    7800.0,
+    "ALASKA AIR GROUP, INC."
+   ],
+   [
+    771497,
+    6080.5,
+    "ABM INDUSTRIES INCORPORATED"
+   ],
+   [
+    773840,
+    39455.1,
+    "HONEYWELL INTERNATIONAL INC"
+   ],
+   [
+    773910,
+    13255.5,
+    "Anadarko Petroleum Corp"
+   ],
+   [
+    775158,
+    7272.9,
+    "Oshkosh Corporation"
+   ],
+   [
+    775368,
+    6500.5,
+    "ALLEGHANY CORP /DE"
+   ],
+   [
+    783325,
+    7248.3,
+    "WEC ENERGY GROUP, INC."
+   ],
+   [
+    788784,
+    9151.6,
+    "PUBLIC SERVICE ENTERPRISE GROUP INC"
+   ],
+   [
+    789460,
+    37518.6,
+    "WORLD KINECT CORPORATION"
+   ],
+   [
+    789570,
+    11102.7,
+    "MGM Resorts International"
+   ],
+   [
+    790703,
+    35148.2,
+    "TECH DATA CORP"
+   ],
+   [
+    793952,
+    5395.9,
+    "Harley-Davidson, Inc."
+   ],
+   [
+    794170,
+    6742.2,
+    "Toll Brothers, Inc."
+   ],
+   [
+    794323,
+    7476.3,
+    "LEVEL 3 PARENT, LLC"
+   ],
+   [
+    794367,
+    23569.0,
+    "Macy's, Inc."
+   ],
+   [
+    796343,
+    8523.0,
+    "ADOBE INC."
+   ],
+   [
+    797468,
+    16823.3,
+    "OCCIDENTAL PETROLEUM CORP /DE/"
+   ],
+   [
+    798354,
+    5496.1,
+    "FISERV INC"
+   ],
+   [
+    800240,
+    10396.6,
+    "The ODP Corporation"
+   ],
+   [
+    802481,
+    10323.7,
+    "PILGRIMS PRIDE CORP"
+   ],
+   [
+    804269,
+    13229.1,
+    "General Motors Financial Company, Inc."
+   ],
+   [
+    804328,
+    21341.5,
+    "QUALCOMM INC/DE"
+   ],
+   [
+    804753,
+    5065.0,
+    "CERNER Corp"
+   ],
+   [
+    808362,
+    21592.6,
+    "Baker Hughes Holdings LLC"
+   ],
+   [
+    808450,
+    9674.5,
+    "NAVISTAR INTERNATIONAL CORP"
+   ],
+   [
+    811156,
+    6487.1,
+    "CMS ENERGY CORPORATION"
+   ],
+   [
+    812074,
+    6490.9,
+    "O-I GLASS, INC."
+   ],
+   [
+    812233,
+    6490.9,
+    "OWENS-ILLINOIS GROUP, INC."
+   ],
+   [
+    813762,
+    11115.8,
+    "ICAHN ENTERPRISES L.P."
+   ],
+   [
+    813828,
+    24941.4,
+    "Paramount Global"
+   ],
+   [
+    814453,
+    9583.9,
+    "NEWELL BRANDS INC."
+   ],
+   [
+    815097,
+    17820.9,
+    "Carnival Corporation"
+   ],
+   [
+    815917,
+    8111.5,
+    "JONES FINANCIAL COMPANIES LLLP"
+   ],
+   [
+    816284,
+    14423.1,
+    "CELGENE CORPORATION"
+   ],
+   [
+    818686,
+    17245.2,
+    "TEVA PHARMACEUTICAL INDUSTRIES LIMITED"
+   ],
+   [
+    820027,
+    12198.4,
+    "AMERIPRISE FINANCIAL INC"
+   ],
+   [
+    820313,
+    7741.5,
+    "AMPHENOL CORPORATION"
+   ],
+   [
+    821189,
+    16305.5,
+    "EOG RESOURCES, INC."
+   ],
+   [
+    822416,
+    9616.3,
+    "PULTEGROUP, INC."
+   ],
+   [
+    823277,
+    30848.4,
+    "CHS Inc."
+   ],
+   [
+    823768,
+    14076.7,
+    "WASTE MANAGEMENT INC"
+   ],
+   [
+    827052,
+    11946.4,
+    "EDISON INTERNATIONAL"
+   ],
+   [
+    827054,
+    5049.2,
+    "MICROCHIP TECHNOLOGY INC"
+   ],
+   [
+    829224,
+    23331.6,
+    "Starbucks Corporation"
+   ],
+   [
+    831001,
+    68763.7,
+    "Citigroup Inc."
+   ],
+   [
+    831259,
+    17881.4,
+    "Freeport-McMoRan Inc."
+   ],
+   [
+    832988,
+    5896.4,
+    "SIGNET JEWELERS LIMITED"
+   ],
+   [
+    833444,
+    29637.1,
+    "JOHNSON CONTROLS INTERNATIONAL PLC"
+   ],
+   [
+    842162,
+    19961.1,
+    "LEAR CORPORATION"
+   ],
+   [
+    850209,
+    7493.3,
+    "Foot Locker, Inc."
+   ],
+   [
+    851968,
+    9423.1,
+    "MOHAWK INDUSTRIES, INC."
+   ],
+   [
+    858339,
+    7919.9,
+    "CAESARS HOLDINGS, INC."
+   ],
+   [
+    858877,
+    46560.4,
+    "CISCO SYSTEMS, INC."
+   ],
+   [
+    860730,
+    44056.4,
+    "HCA Healthcare, Inc."
+   ],
+   [
+    861884,
+    10886.9,
+    "RELIANCE, INC."
+   ],
+   [
+    866374,
+    24739.4,
+    "FLEX LTD."
+   ],
+   [
+    866787,
+    10591.1,
+    "AUTOZONE INC"
+   ],
+   [
+    868857,
+    13099.1,
+    "AECOM"
+   ],
+   [
+    871763,
+    20756.5,
+    "MANPOWERGROUP INC."
+   ],
+   [
+    874761,
+    10133.2,
+    "AES CORP"
+   ],
+   [
+    874766,
+    17890.8,
+    "The Hartford Insurance Group, Inc."
+   ],
+   [
+    875045,
+    12697.6,
+    "BIOGEN INC."
+   ],
+   [
+    877422,
+    7611.8,
+    "SpartanNash Company"
+   ],
+   [
+    880266,
+    8826.9,
+    "AGCO CORP /DE"
+   ],
+   [
+    882095,
+    20884.7,
+    "GILEAD SCIENCES, INC."
+   ],
+   [
+    882184,
+    15165.9,
+    "HORTON D R INC /DE/"
+   ],
+   [
+    883980,
+    8964.7,
+    "FIRST DATA CORP"
+   ],
+   [
+    884614,
+    7221.6,
+    "UGI CORP /PA/"
+   ],
+   [
+    884887,
+    8960.8,
+    "ROYAL CARIBBEAN CRUISES LTD."
+   ],
+   [
+    885590,
+    7909.5,
+    "Bausch Health Companies Inc."
+   ],
+   [
+    885639,
+    19093.3,
+    "KOHL\u2019S CORP"
+   ],
+   [
+    885725,
+    9271.5,
+    "BOSTON SCIENTIFIC CORPORATION"
+   ],
+   [
+    886158,
+    11353.5,
+    "BED BATH & BEYOND INC"
+   ],
+   [
+    891024,
+    5261.5,
+    "PATTERSON COMPANIES, INC."
+   ],
+   [
+    895126,
+    9466.9,
+    "EXPAND ENERGY CORPORATION"
+   ],
+   [
+    896878,
+    5686.7,
+    "INTUIT INC."
+   ],
+   [
+    897723,
+    6710.9,
+    "SANMINA CORPORATION"
+   ],
+   [
+    898173,
+    9001.0,
+    "O Reilly Automotive Inc"
+   ],
+   [
+    898174,
+    12153.1,
+    "REINSURANCE GROUP OF AMERICA INC"
+   ],
+   [
+    898293,
+    20854.9,
+    "Jabil Inc."
+   ],
+   [
+    899051,
+    37579.6,
+    "ALLSTATE CORP"
+   ],
+   [
+    906163,
+    6761.5,
+    "NVR, Inc."
+   ],
+   [
+    908255,
+    9938.8,
+    "BorgWarner Inc."
+   ],
+   [
+    908937,
+    5447.0,
+    "SIRIUS XM HOLDINGS INC."
+   ],
+   [
+    909832,
+    133627.3,
+    "COSTCO WHOLESALE CORP /NEW"
+   ],
+   [
+    911421,
+    5276.4,
+    "PartnerRe Ltd."
+   ],
+   [
+    913760,
+    26071.8,
+    "StoneX Group Inc."
+   ],
+   [
+    914208,
+    5015.7,
+    "Invesco Ltd."
+   ],
+   [
+    915389,
+    9581.1,
+    "EASTMAN CHEMICAL CO"
+   ],
+   [
+    916365,
+    7466.9,
+    "TRACTOR SUPPLY CO /DE/"
+   ],
+   [
+    916457,
+    9311.1,
+    "CALPINE CORP"
+   ],
+   [
+    918160,
+    6435.4,
+    "AK STEEL HOLDING CORP"
+   ],
+   [
+    920148,
+    10697.1,
+    "LABCORP HOLDINGS INC."
+   ],
+   [
+    920760,
+    19416.7,
+    "LENNAR CORP /NEW/"
+   ],
+   [
+    922224,
+    7347.9,
+    "PPL Corporation"
+   ],
+   [
+    927066,
+    10764.5,
+    "DAVITA INC."
+   ],
+   [
+    927628,
+    26499.7,
+    "CAPITAL\u00a0ONE\u00a0FINANCIAL\u00a0CORP"
+   ],
+   [
+    927653,
+    202286.3,
+    "McKESSON CORPORATION"
+   ],
+   [
+    929008,
+    7717.5,
+    "WESCO INTERNATIONAL INC"
+   ],
+   [
+    931015,
+    5737.2,
+    "POLARIS INC."
+   ],
+   [
+    931336,
+    7319.9,
+    "DEAN FOODS COMPANY"
+   ],
+   [
+    932696,
+    6682.6,
+    "INSIGHT ENTERPRISES, INC."
+   ],
+   [
+    932787,
+    9121.4,
+    "STMicroelectronics N.V."
+   ],
+   [
+    934612,
+    22515.7,
+    "BURLINGTON NORTHERN SANTA FE, LLC"
+   ],
+   [
+    935703,
+    21541.9,
+    "DOLLAR TREE, INC."
+   ],
+   [
+    936468,
+    50743.6,
+    "LOCKHEED MARTIN CORPORATION"
+   ],
+   [
+    937834,
+    39793.9,
+    "Metropolitan Life Insurance Co"
+   ],
+   [
+    940944,
+    8032.6,
+    "DARDEN RESTAURANTS INC"
+   ],
+   [
+    947484,
+    5144.6,
+    "Arch Capital Group Ltd."
+   ],
+   [
+    1000228,
+    12460.8,
+    "HENRY SCHEIN INC"
+   ],
+   [
+    1001039,
+    56097.1,
+    "WALT DISNEY CO/"
+   ],
+   [
+    1001082,
+    12856.5,
+    "DISH Network Corporation"
+   ],
+   [
+    1001250,
+    12914.8,
+    "The Estee Lauder Companies Inc."
+   ],
+   [
+    1001838,
+    6698.3,
+    "SOUTHERN COPPER CORP/"
+   ],
+   [
+    1002047,
+    5800.9,
+    "NetApp, Inc."
+   ],
+   [
+    1002910,
+    5937.8,
+    "AMEREN CORPORATION"
+   ],
+   [
+    1004980,
+    15818.1,
+    "PG&E CORPORATION"
+   ],
+   [
+    1005011,
+    5690.9,
+    "GRAPHIC PACKAGING INTERNATIONAL, LLC"
+   ],
+   [
+    1011659,
+    5176.1,
+    "MUFG Americas Holdings Corporation"
+   ],
+   [
+    1012019,
+    5197.1,
+    "Rush Enterprises, Inc."
+   ],
+   [
+    1013871,
+    8945.9,
+    "NRG Energy,\u00a0Inc"
+   ],
+   [
+    1018724,
+    219811.8,
+    "AMAZON.COM, INC."
+   ],
+   [
+    1019849,
+    21505.9,
+    "Penske Automotive Group, Inc."
+   ],
+   [
+    1020859,
+    9652.5,
+    "UNITED NATURAL FOODS,\u00a0INC."
+   ],
+   [
+    1021860,
+    7978.4,
+    "NOV INC."
+   ],
+   [
+    1022079,
+    7108.2,
+    "Quest Diagnostics Incorporated"
+   ],
+   [
+    1022671,
+    11158.1,
+    "STEEL DYNAMICS, INC."
+   ],
+   [
+    1023128,
+    11157.7,
+    "LITHIA MOTORS INC"
+   ],
+   [
+    1024305,
+    6457.7,
+    "COTY INC."
+   ],
+   [
+    1024478,
+    6291.7,
+    "Rockwell Automation, Inc."
+   ],
+   [
+    1024725,
+    11102.6,
+    "TENNECO INC"
+   ],
+   [
+    1031203,
+    10950.1,
+    "Group 1 Automotive, Inc"
+   ],
+   [
+    1031296,
+    10628.8,
+    "FIRSTENERGY CORP"
+   ],
+   [
+    1032208,
+    9534.8,
+    "SEMPRA"
+   ],
+   [
+    1034670,
+    8191.0,
+    "Autoliv, Inc."
+   ],
+   [
+    1035002,
+    110462.3,
+    "VALERO ENERGY CORP/TX"
+   ],
+   [
+    1037038,
+    5958.6,
+    "Ralph Lauren Corporation"
+   ],
+   [
+    1037976,
+    15402.2,
+    "Jones Lang LaSalle Incorporated"
+   ],
+   [
+    1038357,
+    8886.4,
+    "PIONEER NATURAL RESOURCES CO"
+   ],
+   [
+    1039101,
+    9668.9,
+    "L3 TECHNOLOGIES, INC."
+   ],
+   [
+    1039684,
+    11886.2,
+    "ONEOK, Inc."
+   ],
+   [
+    1041061,
+    5368.7,
+    "YUM! BRANDS, INC."
+   ],
+   [
+    1042046,
+    6748.6,
+    "AMERICAN FINANCIAL GROUP, INC."
+   ],
+   [
+    1042642,
+    12611.9,
+    "DISH DBS Corporation"
+   ],
+   [
+    1043277,
+    15697.4,
+    "C.H. ROBINSON WORLDWIDE, INC."
+   ],
+   [
+    1043509,
+    9392.9,
+    "SONIC AUTOMOTIVE, INC."
+   ],
+   [
+    1045810,
+    11058.2,
+    "NVIDIA CORP"
+   ],
+   [
+    1046257,
+    5935.9,
+    "INGREDION INCORPORATED"
+   ],
+   [
+    1047122,
+    25538.9,
+    "RAYTHEON CO/"
+   ],
+   [
+    1047862,
+    11644.4,
+    "Consolidated Edison, Inc"
+   ],
+   [
+    1048286,
+    19592.6,
+    "MARRIOTT INTERNATIONAL INC /MD/"
+   ],
+   [
+    1048911,
+    65780.2,
+    "FedEx Corporation"
+   ],
+   [
+    1050915,
+    10544.2,
+    "Quanta Services, Inc."
+   ],
+   [
+    1051470,
+    5068.5,
+    "Crown Castle Inc."
+   ],
+   [
+    1053507,
+    7022.4,
+    "AMERICAN TOWER CORP /MA/"
+   ],
+   [
+    1058290,
+    15219.7,
+    "Cognizant Technology Solutions Corporation"
+   ],
+   [
+    1060391,
+    11230.4,
+    "Republic Services, Inc."
+   ],
+   [
+    1061219,
+    34483.0,
+    "ENTERPRISE PRODUCTS PARTNERS L.P."
+   ],
+   [
+    1062231,
+    6862.2,
+    "AMERICAN AXLE & MANUFACTURING HOLDINGS, INC"
+   ],
+   [
+    1063761,
+    5328.3,
+    "SIMON PROPERTY GROUP, INC."
+   ],
+   [
+    1064728,
+    5268.4,
+    "PEABODY ENERGY CORPORATION"
+   ],
+   [
+    1065088,
+    8164.4,
+    "eBay Inc."
+   ],
+   [
+    1065280,
+    14907.6,
+    "Netflix, Inc."
+   ],
+   [
+    1065696,
+    11209.9,
+    "LKQ CORPORATION"
+   ],
+   [
+    1067701,
+    7595.2,
+    "UNITED RENTALS, INC."
+   ],
+   [
+    1067983,
+    233922.4,
+    "BERKSHIRE HATHAWAY INC"
+   ],
+   [
+    1070423,
+    32143.0,
+    "PLAINS ALL AMERICAN PIPELINE LP"
+   ],
+   [
+    1070750,
+    5213.9,
+    "HOST HOTELS & RESORTS, INC."
+   ],
+   [
+    1071739,
+    56740.8,
+    "CENTENE CORPORATION"
+   ],
+   [
+    1075531,
+    13711.4,
+    "Booking Holdings Inc."
+   ],
+   [
+    1081316,
+    18676.1,
+    "BERKSHIRE HATHAWAY ENERGY COMPANY"
+   ],
+   [
+    1089063,
+    7962.9,
+    "DICK'S SPORTING GOODS, INC."
+   ],
+   [
+    1090012,
+    8396.5,
+    "DEVON ENERGY CORP/DE"
+   ],
+   [
+    1090727,
+    67826.4,
+    "United Parcel Service, Inc."
+   ],
+   [
+    1091587,
+    26108.9,
+    "ABB Ltd"
+   ],
+   [
+    1091667,
+    41184.2,
+    "Charter Communications, Inc."
+   ],
+   [
+    1095073,
+    6948.2,
+    "Everest Group, Ltd."
+   ],
+   [
+    1096343,
+    6457.2,
+    "MARKEL GROUP INC."
+   ],
+   [
+    1097864,
+    5548.3,
+    "ON SEMICONDUCTOR CORP"
+   ],
+   [
+    1099219,
+    64126.5,
+    "METLIFE INC"
+   ],
+   [
+    1101215,
+    5348.5,
+    "BREAD FINANCIAL HOLDINGS, INC."
+   ],
+   [
+    1103982,
+    24481.7,
+    "MONDELEZ INTERNATIONAL, INC."
+   ],
+   [
+    1108109,
+    13360.3,
+    "COMMUNITY HEALTH SYSTEMS, INC."
+   ],
+   [
+    1109357,
+    33958.0,
+    "EXELON CORPORATION"
+   ],
+   [
+    1110646,
+    9219.1,
+    "NETEASE, INC."
+   ],
+   [
+    1113169,
+    5071.0,
+    "PRICE T ROWE GROUP INC"
+   ],
+   [
+    1116132,
+    5688.7,
+    "Tapestry, Inc."
+   ],
+   [
+    1124198,
+    17792.6,
+    "FLUOR CORPORATION"
+   ],
+   [
+    1124610,
+    9073.3,
+    "VMWARE LLC"
+   ],
+   [
+    1124941,
+    6058.0,
+    "Beacon Roofing Supply, Inc."
+   ],
+   [
+    1126328,
+    13437.9,
+    "PRINCIPAL FINANCIAL GROUP, INC."
+   ],
+   [
+    1130310,
+    5929.3,
+    "CENTERPOINT ENERGY INC"
+   ],
+   [
+    1133421,
+    28405.3,
+    "NORTHROP GRUMMAN CORP /DE/"
+   ],
+   [
+    1136869,
+    7487.5,
+    "ZIMMER BIOMET HOLDINGS, INC."
+   ],
+   [
+    1136893,
+    7950.1,
+    "Fidelity National Information Services, Inc."
+   ],
+   [
+    1137411,
+    8178.5,
+    "ROCKWELL COLLINS INC"
+   ],
+   [
+    1137774,
+    59455.4,
+    "PRUDENTIAL FINANCIAL INC"
+   ],
+   [
+    1137789,
+    9806.7,
+    "Seagate Technology Holdings plc"
+   ],
+   [
+    1138118,
+    20142.0,
+    "CBRE GROUP, INC."
+   ],
+   [
+    1140536,
+    8035.0,
+    "WILLIS TOWERS WATSON PLC"
+   ],
+   [
+    1140859,
+    158510.8,
+    "Cencora, Inc."
+   ],
+   [
+    1141391,
+    20605.3,
+    "Mastercard Inc"
+   ],
+   [
+    1144519,
+    43174.8,
+    "BUNGELTD"
+   ],
+   [
+    1144967,
+    8124.9,
+    "HDFC BANK LIMITED"
+   ],
+   [
+    1144980,
+    6488.4,
+    "ASBURY AUTOMOTIVE GROUP,\u00a0INC"
+   ],
+   [
+    1156039,
+    86933.8,
+    "Elevance Health, Inc."
+   ],
+   [
+    1157806,
+    5605.6,
+    "ENCANA CORP"
+   ],
+   [
+    1158449,
+    9042.7,
+    "ADVANCE AUTO PARTS, INC."
+   ],
+   [
+    1158463,
+    7228.0,
+    "JETBLUE AIRWAYS CORP"
+   ],
+   [
+    1161154,
+    51050.3,
+    "Energy Transfer Operating, L.P."
+   ],
+   [
+    1163165,
+    36552.7,
+    "ConocoPhillips"
+   ],
+   [
+    1163302,
+    13382.0,
+    "United States Steel Corp"
+   ],
+   [
+    1164727,
+    6845.8,
+    "NEWMONT CORPORATION"
+   ],
+   [
+    1166003,
+    16308.9,
+    "XPO, INC."
+   ],
+   [
+    1166126,
+    11344.2,
+    "OLD COPPER COMPANY, INC."
+   ],
+   [
+    1166691,
+    89201.0,
+    "Comcast Corporation"
+   ],
+   [
+    1170010,
+    17152.8,
+    "CARMAX, INC."
+   ],
+   [
+    1174922,
+    6340.5,
+    "WYNN RESORTS, LIMITED"
+   ],
+   [
+    1177394,
+    18927.9,
+    "TD SYNNEX CORPORATION"
+   ],
+   [
+    1179060,
+    7266.7,
+    "ENLINK MIDSTREAM PARTNERS, LP"
+   ],
+   [
+    1179929,
+    17829.4,
+    "MOLINA HEALTHCARE, INC."
+   ],
+   [
+    1219601,
+    10524.9,
+    "CROWN HOLDINGS, INC."
+   ],
+   [
+    1254699,
+    10648.6,
+    "QVC, Inc."
+   ],
+   [
+    1262823,
+    8150.2,
+    "Westlake Corporation"
+   ],
+   [
+    1267238,
+    7605.2,
+    "Assurant, Inc."
+   ],
+   [
+    1271833,
+    41171.0,
+    "CCO Holdings, LLC"
+   ],
+   [
+    1276187,
+    51050.3,
+    "ENERGY TRANSFER LP"
+   ],
+   [
+    1276520,
+    7457.4,
+    "GENWORTH FINANCIAL INC"
+   ],
+   [
+    1279363,
+    19268.0,
+    "WELLCARE HEALTH PLANS, INC."
+   ],
+   [
+    1282266,
+    5392.3,
+    "WINDSTREAM HOLDINGS, INC."
+   ],
+   [
+    1283699,
+    40878.4,
+    "T-MOBILE US, INC."
+   ],
+   [
+    1285785,
+    9049.0,
+    "Mosaic Co"
+   ],
+   [
+    1300514,
+    12958.2,
+    "LAS VEGAS SANDS CORP."
+   ],
+   [
+    1304280,
+    11634.0,
+    "NOVELIS INC."
+   ],
+   [
+    1306830,
+    6753.3,
+    "CELANESE CORPORATION"
+   ],
+   [
+    1307954,
+    7177.1,
+    "Huntsman Corporation"
+   ],
+   [
+    1308161,
+    28693.2,
+    "TWENTY-FIRST CENTURY FOX, INC."
+   ],
+   [
+    1316835,
+    7291.1,
+    "BUILDERS FIRSTSOURCE, INC."
+   ],
+   [
+    1318084,
+    15474.8,
+    "Core-Mark Holding Company, LLC"
+   ],
+   [
+    1318605,
+    20256.3,
+    "Tesla, Inc."
+   ],
+   [
+    1318742,
+    5715.2,
+    "NCL CORPORATION\u00a0LTD."
+   ],
+   [
+    1320695,
+    5485.8,
+    "TreeHouse Foods, Inc."
+   ],
+   [
+    1323468,
+    11961.1,
+    "GLOBAL PARTNERS LP"
+   ],
+   [
+    1324424,
+    10592.9,
+    "Expedia Group, Inc."
+   ],
+   [
+    1326160,
+    22423.2,
+    "DUKE ENERGY CORPORATION"
+   ],
+   [
+    1326380,
+    7820.1,
+    "GameStop Corp."
+   ],
+   [
+    1326801,
+    52703.0,
+    "Meta Platforms, Inc."
+   ],
+   [
+    1329099,
+    14040.8,
+    "Baidu, Inc."
+   ],
+   [
+    1331875,
+    7167.6,
+    "FIDELITY NATIONAL FINANCIAL, INC."
+   ],
+   [
+    1333986,
+    11391.4,
+    "Equitable Holdings, Inc."
+   ],
+   [
+    1335258,
+    10182.1,
+    "LIVE NATION ENTERTAINMENT, INC."
+   ],
+   [
+    1336920,
+    9621.7,
+    "LEIDOS HOLDINGS, INC."
+   ],
+   [
+    1338065,
+    9270.6,
+    "DCP MIDSTREAM, LP"
+   ],
+   [
+    1339947,
+    12216.3,
+    "VIACOM INC."
+   ],
+   [
+    1341439,
+    37288.0,
+    "Oracle Corporation"
+   ],
+   [
+    1355096,
+    13280.1,
+    "QVC GROUP, INC."
+   ],
+   [
+    1359841,
+    6422.0,
+    "Hanesbrands Inc."
+   ],
+   [
+    1364742,
+    13400.9,
+    "BLACKROCK FINANCE, INC."
+   ],
+   [
+    1364885,
+    6816.5,
+    "Spirit AeroSystems Holdings,\u00a0Inc."
+   ],
+   [
+    1365135,
+    5276.1,
+    "THE WESTERN UNION COMPANY"
+   ],
+   [
+    1370946,
+    6660.8,
+    "Owens Corning"
+   ],
+   [
+    1376139,
+    6724.0,
+    "CVR ENERGY, INC."
+   ],
+   [
+    1376986,
+    10602.3,
+    "TENNESSEE VALLEY AUTHORITY"
+   ],
+   [
+    1378453,
+    5882.3,
+    "TravelCenters of America Inc."
+   ],
+   [
+    1378992,
+    7427.2,
+    "Berry Global Group, Inc."
+   ],
+   [
+    1379661,
+    9895.4,
+    "TARGA RESOURCES PARTNERS LP"
+   ],
+   [
+    1381531,
+    5148.7,
+    "Domtar Corporation"
+   ],
+   [
+    1383650,
+    6066.2,
+    "CHENIERE ENERGY PARTNERS, L.P."
+   ],
+   [
+    1385157,
+    13202.7,
+    "TE CONNECTIVITY PLC"
+   ],
+   [
+    1389170,
+    9895.4,
+    "TARGA RESOURCES CORP."
+   ],
+   [
+    1390777,
+    15471.7,
+    "Bank of New York Mellon Corp"
+   ],
+   [
+    1393818,
+    6449.6,
+    "Blackstone Inc."
+   ],
+   [
+    1398987,
+    5737.7,
+    "Anywhere Real Estate Inc."
+   ],
+   [
+    1402057,
+    15328.7,
+    "CDW CORP"
+   ],
+   [
+    1403568,
+    6339.5,
+    "ULTA BEAUTY, INC."
+   ],
+   [
+    1408075,
+    5690.9,
+    "Graphic Packaging Holding Co"
+   ],
+   [
+    1411579,
+    5154.2,
+    "AMC ENTERTAINMENT HOLDINGS,\u00a0INC."
+   ],
+   [
+    1413329,
+    75341.4,
+    "Philip Morris International Inc."
+   ],
+   [
+    1413447,
+    8878.9,
+    "NXP Semiconductors N.V."
+   ],
+   [
+    1418135,
+    7024.2,
+    "Keurig Dr Pepper Inc."
+   ],
+   [
+    1437107,
+    9960.5,
+    "Warner Bros. Discovery, Inc."
+   ],
+   [
+    1443646,
+    6327.6,
+    "Booz Allen Hamilton Holding Corporation"
+   ],
+   [
+    1466258,
+    11650.8,
+    "TRANE TECHNOLOGIES PLC"
+   ],
+   [
+    1467373,
+    38691.0,
+    "Accenture plc"
+   ],
+   [
+    1467858,
+    138793.1,
+    "GENERAL MOTORS COMPANY"
+   ],
+   [
+    1472787,
+    5425.1,
+    "FIRST AMERICAN FINANCIAL CORPORATION"
+   ],
+   [
+    1478242,
+    9827.4,
+    "IQVIA HOLDINGS INC."
+   ],
+   [
+    1489393,
+    36814.2,
+    "LYONDELLBASELL INDUSTRIES N.V."
+   ],
+   [
+    1492633,
+    6149.2,
+    "Nielsen Holdings plc"
+   ],
+   [
+    1492691,
+    5044.0,
+    "Knight-Swift Transportation Holdings Inc."
+   ],
+   [
+    1494319,
+    8147.8,
+    "Univar Solutions Inc."
+   ],
+   [
+    1498301,
+    5253.9,
+    "Mahwah Bergen Retail Group, Inc."
+   ],
+   [
+    1499200,
+    5783.0,
+    "Sabine Pass Liquefaction, LLC"
+   ],
+   [
+    1501585,
+    7717.0,
+    "HUNTINGTON INGALLS INDUSTRIES, INC."
+   ],
+   [
+    1504461,
+    22668.5,
+    "NGL Energy Partners LP"
+   ],
+   [
+    1506307,
+    13349.9,
+    "KINDER MORGAN, INC."
+   ],
+   [
+    1506983,
+    16045.6,
+    "GLUCOTRACK, INC."
+   ],
+   [
+    1510295,
+    81252.8,
+    "Marathon Petroleum Corporation"
+   ],
+   [
+    1513761,
+    5715.2,
+    "NORWEGIAN CRUISE LINE HOLDINGS\u00a0LTD."
+   ],
+   [
+    1519751,
+    5177.1,
+    "Fortune Brands Innovations, Inc."
+   ],
+   [
+    1521332,
+    13624.6,
+    "APTIV PLC"
+   ],
+   [
+    1527469,
+    6264.4,
+    "ATHENE HOLDING LTD"
+   ],
+   [
+    1527508,
+    5010.0,
+    "PACTIV EVERGREEN INC."
+   ],
+   [
+    1529192,
+    11603.3,
+    "Vipshop Holdings Limited"
+   ],
+   [
+    1530950,
+    5905.9,
+    "Post Holdings, Inc."
+   ],
+   [
+    1531152,
+    12277.1,
+    "BJ\u2019S WHOLESALE CLUB HOLDINGS, INC."
+   ],
+   [
+    1534504,
+    25659.8,
+    "PBF ENERGY INC."
+   ],
+   [
+    1534701,
+    105203.1,
+    "Phillips 66"
+   ],
+   [
+    1535929,
+    6759.0,
+    "Voya Financial, Inc."
+   ],
+   [
+    1543151,
+    9847.2,
+    "UBER TECHNOLOGIES, INC."
+   ],
+   [
+    1549802,
+    63425.2,
+    "JD.com, Inc."
+   ],
+   [
+    1551152,
+    30914.1,
+    "ABBVIE INC."
+   ],
+   [
+    1551182,
+    20395.8,
+    "EATON CORPORATION plc"
+   ],
+   [
+    1552000,
+    6611.7,
+    "MPLX LP"
+   ],
+   [
+    1552275,
+    16039.9,
+    "SUNOCO LP"
+   ],
+   [
+    1555280,
+    5498.0,
+    "Zoetis Inc."
+   ],
+   [
+    1560385,
+    7588.6,
+    "LIBERTY MEDIA CORPORATION"
+   ],
+   [
+    1564708,
+    8517.4,
+    "NEWS CORPORATION"
+   ],
+   [
+    1566011,
+    25638.9,
+    "PBF HOLDING COMPANY LLC"
+   ],
+   [
+    1567094,
+    28038.2,
+    "CNH INDUSTRIAL N.V."
+   ],
+   [
+    1570585,
+    11286.5,
+    "Liberty Global Ltd."
+   ],
+   [
+    1571996,
+    85533.2,
+    "Dell Technologies Inc."
+   ],
+   [
+    1573097,
+    5707.5,
+    "HD SUPPLY HOLDINGS, INC."
+   ],
+   [
+    1573516,
+    13556.5,
+    "MURPHY USA INC."
+   ],
+   [
+    1577552,
+    52999.4,
+    "Alibaba Group Holding Limited"
+   ],
+   [
+    1578845,
+    14901.0,
+    "ALLERGAN PLC"
+   ],
+   [
+    1579298,
+    6294.1,
+    "BURLINGTON STORES, INC."
+   ],
+   [
+    1581990,
+    32143.0,
+    "PLAINS GP HOLDINGS LP"
+   ],
+   [
+    1584509,
+    14903.1,
+    "Aramark"
+   ],
+   [
+    1585689,
+    8406.0,
+    "Hilton Worldwide Holdings Inc."
+   ],
+   [
+    1591588,
+    7179.2,
+    "A-Mark Precious Metals, Inc."
+   ],
+   [
+    1592000,
+    7266.7,
+    "EnLink Midstream, LLC"
+   ],
+   [
+    1599489,
+    8208.0,
+    "VERITIV CORPORATION"
+   ],
+   [
+    1603923,
+    5421.5,
+    "Weatherford International plc"
+   ],
+   [
+    1610092,
+    5184.2,
+    "DIPLOMAT PHARMACY, INC."
+   ],
+   [
+    1613103,
+    28841.4,
+    "Medtronic plc"
+   ],
+   [
+    1616707,
+    6398.6,
+    "WAYFAIR INC."
+   ],
+   [
+    1618673,
+    18635.0,
+    "Performance Food Group Co"
+   ],
+   [
+    1618755,
+    5056.2,
+    "RESTAURANT BRANDS INTERNATIONAL LIMITED PARTNERSHIP"
+   ],
+   [
+    1618756,
+    5056.2,
+    "RESTAURANT BRANDS INTERNATIONAL INC."
+   ],
+   [
+    1618921,
+    124152.0,
+    "WALGREENS BOOTS ALLIANCE, INC."
+   ],
+   [
+    1623613,
+    10792.0,
+    "MYLAN II B.V."
+   ],
+   [
+    1627223,
+    6265.3,
+    "The Chemours Company"
+   ],
+   [
+    1628369,
+    7758.4,
+    "Cushman & Wakefield plc"
+   ],
+   [
+    1633917,
+    14583.5,
+    "PayPal Holdings, Inc."
+   ],
+   [
+    1634997,
+    6113.4,
+    "Avangrid, Inc."
+   ],
+   [
+    1637459,
+    24793.2,
+    "Kraft Heinz Co"
+   ],
+   [
+    1645494,
+    6364.1,
+    "ARRIS International plc"
+   ],
+   [
+    1645590,
+    29119.8,
+    "HEWLETT PACKARD ENTERPRISE COMPANY"
+   ],
+   [
+    1646972,
+    57135.8,
+    "Albertsons Companies, Inc."
+   ],
+   [
+    1652044,
+    129137.4,
+    "ALPHABET INC."
+   ],
+   [
+    1657853,
+    8970.4,
+    "HERTZ GLOBAL HOLDINGS,\u00a0INC"
+   ],
+   [
+    1659166,
+    6090.4,
+    "Fortive Corp"
+   ],
+   [
+    1665918,
+    22817.7,
+    "US FOODS HOLDING CORP."
+   ],
+   [
+    1666700,
+    15458.5,
+    "DUPONT DE NEMOURS, INC."
+   ],
+   [
+    1669600,
+    10806.2,
+    "LIBERTY EXPEDIA HOLDINGS, INC."
+   ],
+   [
+    1670541,
+    16459.9,
+    "ADIENT PLC"
+   ],
+   [
+    1673358,
+    7942.5,
+    "Yum China Holdings, Inc."
+   ],
+   [
+    1675149,
+    12650.5,
+    "Alcoa Corp"
+   ],
+   [
+    1677703,
+    5090.2,
+    "CONDUENT INC"
+   ],
+   [
+    1681459,
+    11848.1,
+    "TechnipFMC plc"
+   ],
+   [
+    1685040,
+    8461.7,
+    "Brighthouse Financial, Inc."
+   ],
+   [
+    1688568,
+    19587.8,
+    "DXC Technology Co"
+   ],
+   [
+    1692819,
+    9247.0,
+    "Vistra Corp."
+   ],
+   [
+    1694426,
+    9658.6,
+    "DELEK US HOLDINGS, INC."
+   ],
+   [
+    1701605,
+    21592.6,
+    "Baker Hughes Co"
+   ],
+   [
+    1702780,
+    9029.5,
+    "Altice USA, Inc."
+   ],
+   [
+    1707925,
+    14003.0,
+    "LINDE PLC"
+   ],
+   [
+    1722482,
+    5535.1,
+    "Avantor, Inc."
+   ],
+   [
+    1730168,
+    19677.5,
+    "Broadcom Inc."
+   ],
+   [
+    1732845,
+    15370.8,
+    "WestRock Company"
+   ],
+   [
+    1739940,
+    45918.6,
+    "The Cigna Group"
+   ],
+   [
+    1744489,
+    56097.1,
+    "WALT DISNEY CO/"
+   ],
+   [
+    1748790,
+    8795.9,
+    "AMCOR PLC"
+   ],
+   [
+    1751788,
+    46819.0,
+    "Dow Inc."
+   ],
+   [
+    1754301,
+    9583.0,
+    "Fox Corp"
+   ],
+   [
+    1755672,
+    13484.9,
+    "Corteva, Inc."
+   ],
+   [
+    1770450,
+    9119.5,
+    "XEROX HOLDINGS CORPORATION"
+   ],
+   [
+    1781335,
+    12189.9,
+    "OTIS WORLDWIDE CORPORATION"
+   ],
+   [
+    1783180,
+    17852.1,
+    "CARRIER GLOBAL CORPORATION"
+   ],
+   [
+    1790982,
+    7024.2,
+    "ARCONIC CORPORATION"
+   ],
+   [
+    1792044,
+    10792.0,
+    "VIATRIS INC."
+   ],
+   [
+    1792580,
+    5605.6,
+    "Ovintiv Inc."
+   ]
+  ],
+  "2020-11-10": [
+   [
+    1800,
+    29576.5,
+    "Abbott Laboratories"
+   ],
+   [
+    2488,
+    6239.9,
+    "ADVANCED MICRO DEVICES, INC."
+   ],
+   [
+    2969,
+    8268.2,
+    "AIR PRODUCTS AND CHEMICALS, INC."
+   ],
+   [
+    3570,
+    9020.2,
+    "CHENIERE ENERGY, INC."
+   ],
+   [
+    4281,
+    6580.2,
+    "HOWMET AEROSPACE INC."
+   ],
+   [
+    4447,
+    6035.1,
+    "Hess Corporation"
+   ],
+   [
+    4904,
+    14426.1,
+    "AMERICAN ELECTRIC POWER CO INC."
+   ],
+   [
+    4977,
+    20679.6,
+    "Aflac Incorporated"
+   ],
+   [
+    5272,
+    46116.8,
+    "American International Group, Inc."
+   ],
+   [
+    5513,
+    11123.5,
+    "Unum Group"
+   ],
+   [
+    6201,
+    42429.0,
+    "American Airlines Group Inc."
+   ],
+   [
+    6281,
+    5554.0,
+    "Analog Devices, Inc."
+   ],
+   [
+    6769,
+    6074.9,
+    "APACHE CORPORATION"
+   ],
+   [
+    6951,
+    13542.3,
+    "APPLIED MATERIALS INC /DE"
+   ],
+   [
+    7084,
+    59939.1,
+    "ARCHER-DANIELS-MIDLAND CO"
+   ],
+   [
+    7536,
+    26807.3,
+    "ARROW ELECTRONICS INC"
+   ],
+   [
+    8670,
+    13080.8,
+    "Automatic     Data Processing, Inc."
+   ],
+   [
+    8818,
+    6554.3,
+    "AVERY DENNISON CORPORATION"
+   ],
+   [
+    8858,
+    16347.8,
+    "Avnet, Inc."
+   ],
+   [
+    9389,
+    10636.9,
+    "Ball Corp"
+   ],
+   [
+    10456,
+    10533.1,
+    "Baxter International Inc."
+   ],
+   [
+    10795,
+    16028.6,
+    "BECTON, DICKINSON AND COMPANY"
+   ],
+   [
+    11544,
+    7325.7,
+    "W. R. BERKLEY CORP"
+   ],
+   [
+    12927,
+    70973.7,
+    "BOEING CO"
+   ],
+   [
+    14272,
+    24237.6,
+    "BRISTOL-MYERS SQUIBB COMPANY"
+   ],
+   [
+    15615,
+    6659.1,
+    "MasTec, Inc."
+   ],
+   [
+    16732,
+    7515.6,
+    "CAMPBELL SOUP CO"
+   ],
+   [
+    16918,
+    8448.2,
+    "CONSTELLATION BRANDS, INC."
+   ],
+   [
+    18230,
+    49875.1,
+    "CATERPILLAR INC"
+   ],
+   [
+    18926,
+    19892.6,
+    "Lumen Technologies, Inc."
+   ],
+   [
+    19617,
+    107277.8,
+    "JPMorgan Chase & Co"
+   ],
+   [
+    20286,
+    7345.9,
+    "Cincinnati Financial Corporation"
+   ],
+   [
+    20520,
+    7515.6,
+    "FRONTIER COMMUNICATIONS PARENT, INC."
+   ],
+   [
+    21076,
+    5760.7,
+    "CLOROX CO /DE/"
+   ],
+   [
+    21175,
+    9981.5,
+    "CNA FINANCIAL CORPORATION"
+   ],
+   [
+    21344,
+    34547.3,
+    "COCA COLA CO"
+   ],
+   [
+    21665,
+    14548.1,
+    "COLGATE-PALMOLIVE COMPANY"
+   ],
+   [
+    22444,
+    5403.8,
+    "COMMERCIAL METALS Co"
+   ],
+   [
+    23217,
+    10247.9,
+    "CONAGRA BRANDS INC."
+   ],
+   [
+    24545,
+    12060.0,
+    "MOLSON COORS BEVERAGE COMPANY"
+   ],
+   [
+    24741,
+    10663.8,
+    "CORNING INC /NY"
+   ],
+   [
+    26172,
+    21851.4,
+    "CUMMINS INC."
+   ],
+   [
+    26780,
+    7991.1,
+    "Dana Inc."
+   ],
+   [
+    27419,
+    72413.4,
+    "TARGET CORP"
+   ],
+   [
+    27904,
+    43577.7,
+    "DELTA AIR LINES, INC."
+   ],
+   [
+    28917,
+    5880.4,
+    "DILLARD'S,\u00a0INC."
+   ],
+   [
+    29534,
+    25729.2,
+    "DOLLAR GENERAL CORPORATION"
+   ],
+   [
+    29669,
+    5073.9,
+    "RR Donnelley & Sons Co"
+   ],
+   [
+    29905,
+    6615.8,
+    "Dover Corporation"
+   ],
+   [
+    29989,
+    13862.8,
+    "OMNICOM GROUP INC."
+   ],
+   [
+    31462,
+    11645.6,
+    "ECOLAB INC."
+   ],
+   [
+    32604,
+    17031.7,
+    "EMERSON ELECTRIC CO"
+   ],
+   [
+    34088,
+    245609.8,
+    "Exxon Mobil Corporation"
+   ],
+   [
+    36270,
+    5740.2,
+    "M&T BANK CORPORATION"
+   ],
+   [
+    37996,
+    144526.5,
+    "Ford Motor Co"
+   ],
+   [
+    38009,
+    11702.1,
+    "FORD MOTOR CREDIT CO LLC"
+   ],
+   [
+    38777,
+    5353.2,
+    "FRANKLIN RESOURCES, INC."
+   ],
+   [
+    39911,
+    15187.8,
+    "GAP, INC"
+   ],
+   [
+    40533,
+    36479.3,
+    "GENERAL DYNAMICS CORPORATION"
+   ],
+   [
+    40545,
+    83639.0,
+    "GENERAL ELECTRIC COMPANY"
+   ],
+   [
+    40704,
+    16340.7,
+    "GENERAL MILLS, INC."
+   ],
+   [
+    40729,
+    5927.5,
+    "ALLY FINANCIAL INC."
+   ],
+   [
+    40987,
+    16243.9,
+    "GENUINE PARTS CO"
+   ],
+   [
+    42582,
+    13669.3,
+    "THE GOODYEAR TIRE & RUBBER COMPANY"
+   ],
+   [
+    45012,
+    20773.3,
+    "HALLIBURTON COMPANY"
+   ],
+   [
+    47111,
+    7403.6,
+    "HERSHEY CO"
+   ],
+   [
+    47217,
+    54469.5,
+    "HP\u00a0INC."
+   ],
+   [
+    48039,
+    16210.9,
+    "HOLLYFRONTIER CORP"
+   ],
+   [
+    48465,
+    8804.5,
+    "HORMEL FOODS CORPORATION"
+   ],
+   [
+    49071,
+    60154.2,
+    "HUMANA INC."
+   ],
+   [
+    49826,
+    13079.7,
+    "ILLINOIS TOOL WORKS INC"
+   ],
+   [
+    50863,
+    66714.9,
+    "INTEL CORPORATION"
+   ],
+   [
+    51143,
+    53503.5,
+    "INTERNATIONAL BUSINESS MACHINES CORPORATION"
+   ],
+   [
+    51434,
+    16980.7,
+    "INTERNATIONAL PAPER COMPANY"
+   ],
+   [
+    51644,
+    9475.6,
+    "INTERPUBLIC GROUP OF COMPANIES, INC."
+   ],
+   [
+    52795,
+    8200.3,
+    "ANIXTER INTERNATIONAL INC"
+   ],
+   [
+    52988,
+    11808.6,
+    "Jacobs Engineering Group Inc."
+   ],
+   [
+    55067,
+    12587.4,
+    "Kellogg Company"
+   ],
+   [
+    55785,
+    17104.0,
+    "KIMBERLY-CLARK CORPORATION"
+   ],
+   [
+    56873,
+    113364.8,
+    "THE KROGER CO."
+   ],
+   [
+    59478,
+    20691.2,
+    "ELI LILLY AND COMPANY"
+   ],
+   [
+    59558,
+    15999.0,
+    "LINCOLN NATIONAL CORPORATION"
+   ],
+   [
+    60086,
+    13841.7,
+    "LOEWS CORP"
+   ],
+   [
+    60667,
+    66884.5,
+    "LOWES COMPANIES INC"
+   ],
+   [
+    62709,
+    15437.2,
+    "Marsh\u00a0& McLennan Companies, Inc."
+   ],
+   [
+    62996,
+    6217.7,
+    "MASCO CORPORATION"
+   ],
+   [
+    63908,
+    19805.8,
+    "McDONALD\u2019S\u00a0CORPORATION"
+   ],
+   [
+    64040,
+    6210.3,
+    "S&P Global Inc."
+   ],
+   [
+    64803,
+    238043.2,
+    "CVS HEALTH CORPORATION"
+   ],
+   [
+    65984,
+    10085.0,
+    "ENTERGY CORPORATION"
+   ],
+   [
+    66740,
+    29791.6,
+    "3M COMPANY"
+   ],
+   [
+    68505,
+    7311.6,
+    "MOTOROLA SOLUTIONS,\u00a0INC."
+   ],
+   [
+    68622,
+    7464.6,
+    "QWEST CORPORATION"
+   ],
+   [
+    70318,
+    17130.9,
+    "TENET HEALTHCARE CORP"
+   ],
+   [
+    70858,
+    84587.4,
+    "Bank of America Corporation"
+   ],
+   [
+    70866,
+    6410.5,
+    "NCR CORPORATION"
+   ],
+   [
+    72333,
+    14391.5,
+    "Nordstrom, Inc."
+   ],
+   [
+    72741,
+    7904.4,
+    "EVERSOURCE ENERGY"
+   ],
+   [
+    72971,
+    78857.3,
+    "WELLS FARGO & COMPANY/MN"
+   ],
+   [
+    73124,
+    5630.0,
+    "NORTHERN TRUST CORPORATION"
+   ],
+   [
+    73309,
+    20940.9,
+    "NUCOR CORPORATION"
+   ],
+   [
+    74260,
+    6916.2,
+    "OLD REPUBLIC INTERNATIONAL CORPORATION"
+   ],
+   [
+    74303,
+    5664.3,
+    "OLIN CORPORATION"
+   ],
+   [
+    75252,
+    8539.0,
+    "OWENS\u00a0& MINOR, INC"
+   ],
+   [
+    75362,
+    23732.1,
+    "PACCAR Inc"
+   ],
+   [
+    75677,
+    6456.2,
+    "PACKAGING CORP OF AMERICA"
+   ],
+   [
+    76334,
+    13275.6,
+    "PARKER-HANNIFIN CORPORATION"
+   ],
+   [
+    77476,
+    62261.3,
+    "PepsiCo, Inc."
+   ],
+   [
+    78003,
+    37920.8,
+    "PFIZER INC"
+   ],
+   [
+    78239,
+    9186.1,
+    "PVH CORP."
+   ],
+   [
+    79879,
+    14041.0,
+    "PPG INDUSTRIES, INC."
+   ],
+   [
+    80424,
+    62746.2,
+    "THE PROCTER & GAMBLE COMPANY"
+   ],
+   [
+    81061,
+    35656.7,
+    "PUBLIX SUPER MARKETS, INC."
+   ],
+   [
+    84129,
+    20328.6,
+    "RITE AID CORP"
+   ],
+   [
+    85961,
+    8274.6,
+    "RYDER SYSTEM, INC."
+   ],
+   [
+    86312,
+    29277.0,
+    "Travelers Companies,\u00a0Inc."
+   ],
+   [
+    87347,
+    30515.6,
+    "SCHLUMBERGER LIMITED/NV"
+   ],
+   [
+    88121,
+    6341.0,
+    "SEABOARD CORPORATION"
+   ],
+   [
+    89800,
+    16594.9,
+    "SHERWIN WILLIAMS CO"
+   ],
+   [
+    91419,
+    7231.9,
+    "THE J. M. SMUCKER COMPANY"
+   ],
+   [
+    91576,
+    5933.1,
+    "KeyCorp"
+   ],
+   [
+    91767,
+    5099.9,
+    "SONOCO PRODUCTS COMPANY"
+   ],
+   [
+    92122,
+    20947.5,
+    "The Southern Company"
+   ],
+   [
+    92380,
+    20791.8,
+    "SOUTHWEST AIRLINES CO."
+   ],
+   [
+    93410,
+    135827.1,
+    "Chevron Corp"
+   ],
+   [
+    93556,
+    11970.9,
+    "STANLEY BLACK\u00a0& DECKER, INC."
+   ],
+   [
+    93751,
+    10898.4,
+    "STATE STREET CORPORATION"
+   ],
+   [
+    94845,
+    5342.6,
+    "LEVI STRAUSS\u00a0& CO."
+   ],
+   [
+    96021,
+    49034.5,
+    "Sysco Corporation"
+   ],
+   [
+    97476,
+    13333.7,
+    "TEXAS INSTRUMENTS INCORPORATED"
+   ],
+   [
+    97745,
+    23678.6,
+    "THERMO FISHER SCIENTIFIC INC."
+   ],
+   [
+    100493,
+    39311.4,
+    "TYSON FOODS, INC."
+   ],
+   [
+    100517,
+    40103.1,
+    "United Airlines Holdings, Inc."
+   ],
+   [
+    100885,
+    20124.3,
+    "UNION PACIFIC CORPORATION"
+   ],
+   [
+    101829,
+    42040.6,
+    "RAYTHEON TECHNOLOGIES CORPORATION"
+   ],
+   [
+    103379,
+    9723.4,
+    "V. F. Corporation"
+   ],
+   [
+    104169,
+    485738.8,
+    "WALMART INC."
+   ],
+   [
+    105634,
+    8505.3,
+    "EMCOR Group, Inc."
+   ],
+   [
+    106535,
+    6075.9,
+    "WEYERHAEUSER COMPANY"
+   ],
+   [
+    106640,
+    18929.4,
+    "WHIRLPOOL CORP /DE/"
+   ],
+   [
+    107263,
+    7602.7,
+    "Williams Companies, Inc."
+   ],
+   [
+    109198,
+    38673.6,
+    "The TJX Companies, Inc."
+   ],
+   [
+    110621,
+    5105.2,
+    "RPM INTERNATIONAL INC/DE/"
+   ],
+   [
+    200406,
+    76072.5,
+    "JOHNSON & JOHNSON"
+   ],
+   [
+    202058,
+    11918.1,
+    "L3HARRIS TECHNOLOGIES, INC."
+   ],
+   [
+    205402,
+    6975.0,
+    "GRAYBAR ELECTRIC COMPANY, INC."
+   ],
+   [
+    217346,
+    12635.6,
+    "Textron Inc."
+   ],
+   [
+    277135,
+    10648.1,
+    "W.W. Grainger, Inc."
+   ],
+   [
+    277948,
+    11066.2,
+    "CSX CORPORATION"
+   ],
+   [
+    310158,
+    36267.0,
+    "Merck\u00a0& Co., Inc."
+   ],
+   [
+    310764,
+    13798.2,
+    "STRYKER CORP"
+   ],
+   [
+    310826,
+    5312.9,
+    "PROTECTIVE LIFE INSURANCE CO"
+   ],
+   [
+    313616,
+    16604.3,
+    "DANAHER CORPORATION"
+   ],
+   [
+    315189,
+    36394.0,
+    "DEERE & CO"
+   ],
+   [
+    315213,
+    5631.3,
+    "ROBERT HALF INTERNATIONAL INC."
+   ],
+   [
+    316709,
+    9938.9,
+    "SCHWAB CHARLES CORP"
+   ],
+   [
+    318154,
+    21657.7,
+    "Amgen Inc."
+   ],
+   [
+    320187,
+    34674.3,
+    "NIKE, Inc."
+   ],
+   [
+    320193,
+    241193.3,
+    "Apple Inc."
+   ],
+   [
+    350698,
+    19779.2,
+    "AUTONATION, INC."
+   ],
+   [
+    352915,
+    10548.2,
+    "UNIVERSAL HEALTH SERVICES, INC."
+   ],
+   [
+    354950,
+    102183.7,
+    "HOME DEPOT, INC."
+   ],
+   [
+    701985,
+    5010.7,
+    "BATH & BODY WORKS, INC."
+   ],
+   [
+    702165,
+    10471.9,
+    "NORFOLK SOUTHERN CORPORATION"
+   ],
+   [
+    707549,
+    9311.9,
+    "LAM RESEARCH CORPORATION"
+   ],
+   [
+    708819,
+    7815.9,
+    "MCDERMOTT INTERNATIONAL INC"
+   ],
+   [
+    712515,
+    5133.1,
+    "ELECTRONIC ARTS INC."
+   ],
+   [
+    713676,
+    15610.5,
+    "PNC FINANCIAL SERVICES GROUP, INC"
+   ],
+   [
+    715957,
+    13350.4,
+    "DOMINION ENERGY, INC."
+   ],
+   [
+    718877,
+    6015.6,
+    "ACTIVISION BLIZZARD,\u00a0INC."
+   ],
+   [
+    719955,
+    5467.7,
+    "WILLIAMS-SONOMA, INC."
+   ],
+   [
+    720005,
+    7437.7,
+    "RAYMOND JAMES FINANCIAL, INC."
+   ],
+   [
+    721371,
+    134916.7,
+    "Cardinal Health, Inc."
+   ],
+   [
+    723125,
+    21698.4,
+    "Micron Technology, Inc."
+   ],
+   [
+    723254,
+    6568.2,
+    "Cintas Corp"
+   ],
+   [
+    723612,
+    8502.9,
+    "AVIS BUDGET GROUP, INC."
+   ],
+   [
+    726865,
+    15010.7,
+    "THE LINCOLN NATIONAL LIFE INSURANCE COMPANY"
+   ],
+   [
+    726958,
+    8505.9,
+    "CASEY\u2019S GENERAL STORES, INC."
+   ],
+   [
+    728535,
+    8496.6,
+    "HUNT J B TRANSPORT SERVICES INC"
+   ],
+   [
+    730263,
+    7291.0,
+    "THOR Industries, Inc."
+   ],
+   [
+    731766,
+    224488.9,
+    "UnitedHealth Group Incorporated"
+   ],
+   [
+    732712,
+    122247.7,
+    "Verizon Communications Inc."
+   ],
+   [
+    732717,
+    167974.3,
+    "AT&T INC."
+   ],
+   [
+    733076,
+    5216.5,
+    "Brighthouse Life Insurance Company"
+   ],
+   [
+    745732,
+    14869.0,
+    "Ross Stores, Inc."
+   ],
+   [
+    746515,
+    7363.0,
+    "EXPEDITORS INTERNATIONAL OF WASHINGTON, INC."
+   ],
+   [
+    749098,
+    36554.4,
+    "MAGNA INTERNATIONAL INC"
+   ],
+   [
+    753308,
+    16223.3,
+    "NEXTERA ENERGY INC"
+   ],
+   [
+    759944,
+    6017.5,
+    "CITIZENS FINANCIAL GROUP INC/RI"
+   ],
+   [
+    764180,
+    23278.1,
+    "ALTRIA GROUP, INC."
+   ],
+   [
+    764478,
+    40454.4,
+    "BEST\u00a0BUY CO., INC."
+   ],
+   [
+    766421,
+    8140.4,
+    "ALASKA AIR GROUP, INC."
+   ],
+   [
+    771497,
+    6024.5,
+    "ABM INDUSTRIES INC"
+   ],
+   [
+    773840,
+    34030.9,
+    "Honeywell International Inc."
+   ],
+   [
+    775158,
+    7770.5,
+    "Oshkosh Corporation"
+   ],
+   [
+    775368,
+    8381.2,
+    "ALLEGHANY CORP /DE"
+   ],
+   [
+    783325,
+    6974.3,
+    "WEC ENERGY GROUP, INC."
+   ],
+   [
+    788784,
+    9340.9,
+    "Public Service Enterprise Group Incorporated"
+   ],
+   [
+    789460,
+    34132.9,
+    "WORLD FUEL SERVICES CORPORATION"
+   ],
+   [
+    789570,
+    11958.6,
+    "MGM Resorts International"
+   ],
+   [
+    790703,
+    34299.2,
+    "TECH DATA CORP"
+   ],
+   [
+    794170,
+    6697.0,
+    "TOLL BROTHERS, INC."
+   ],
+   [
+    794323,
+    7205.9,
+    "LEVEL 3 PARENT, LLC"
+   ],
+   [
+    794367,
+    22768.3,
+    "Macy's, Inc."
+   ],
+   [
+    796343,
+    10356.0,
+    "ADOBE INC."
+   ],
+   [
+    797468,
+    19385.5,
+    "Occidental Petroleum Corporation"
+   ],
+   [
+    798354,
+    9443.8,
+    "Fiserv, Inc."
+   ],
+   [
+    800240,
+    8961.8,
+    "The ODP Corporation"
+   ],
+   [
+    802481,
+    10576.9,
+    "PILGRIM\u2019S PRIDE CORPORATION"
+   ],
+   [
+    804269,
+    13492.2,
+    "General Motors Financial Company, Inc."
+   ],
+   [
+    804328,
+    22502.2,
+    "QUALCOMM INC/DE"
+   ],
+   [
+    804753,
+    5277.3,
+    "CERNER CORPORATION"
+   ],
+   [
+    808362,
+    22098.9,
+    "Baker Hughes Holdings LLC"
+   ],
+   [
+    808450,
+    10430.2,
+    "NAVISTAR INTERNATIONAL CORP"
+   ],
+   [
+    811156,
+    6140.8,
+    "CMS\u00a0ENERGY CORPORATION"
+   ],
+   [
+    812074,
+    6202.9,
+    "O-I GLASS, INC."
+   ],
+   [
+    813762,
+    8337.9,
+    "ICAHN ENTERPRISES\u00a0L.P."
+   ],
+   [
+    813828,
+    25028.4,
+    "VIACOMCBS INC."
+   ],
+   [
+    814453,
+    9006.3,
+    "NEWELL BRANDS INC."
+   ],
+   [
+    815097,
+    19305.7,
+    "Carnival Corporation"
+   ],
+   [
+    815917,
+    8831.0,
+    "JONES FINANCIAL COMPANIES LLLP"
+   ],
+   [
+    818686,
+    15655.0,
+    "TEVA PHARMACEUTICAL INDUSTRIES LIMITED"
+   ],
+   [
+    820027,
+    12147.1,
+    "AMERIPRISE FINANCIAL, INC."
+   ],
+   [
+    820313,
+    7625.3,
+    "AMPHENOL CORPORATION"
+   ],
+   [
+    821026,
+    7419.4,
+    "THE ANDERSONS, INC."
+   ],
+   [
+    821189,
+    16112.1,
+    "EOG RESOURCES, INC."
+   ],
+   [
+    821483,
+    5007.5,
+    "PAR PACIFIC HOLDINGS, INC."
+   ],
+   [
+    822416,
+    9467.9,
+    "PULTEGROUP INC/MI/"
+   ],
+   [
+    823277,
+    29573.2,
+    "CHS Inc."
+   ],
+   [
+    823768,
+    14327.5,
+    "Waste Management, Inc"
+   ],
+   [
+    827052,
+    11446.2,
+    "EDISON INTERNATIONAL"
+   ],
+   [
+    829224,
+    24574.7,
+    "Starbucks Corporation"
+   ],
+   [
+    831001,
+    69590.6,
+    "Citigroup Inc"
+   ],
+   [
+    831259,
+    13351.3,
+    "Freeport-McMoRan Inc."
+   ],
+   [
+    832988,
+    5689.4,
+    "SIGNET JEWELERS LIMITED"
+   ],
+   [
+    833444,
+    22219.4,
+    "JOHNSON CONTROLS INTERNATIONAL PLC"
+   ],
+   [
+    842162,
+    18365.1,
+    "LEAR CORP"
+   ],
+   [
+    850209,
+    7421.0,
+    "FOOT LOCKER, INC."
+   ],
+   [
+    851968,
+    9243.3,
+    "MOHAWK INDUSTRIES, INC."
+   ],
+   [
+    858339,
+    8104.2,
+    "CAESARS HOLDINGS, INC."
+   ],
+   [
+    858877,
+    48117.4,
+    "CISCO SYSTEMS, INC."
+   ],
+   [
+    860730,
+    47590.8,
+    "HCA Healthcare, Inc."
+   ],
+   [
+    861884,
+    10173.2,
+    "RELIANCE STEEL & ALUMINUM CO"
+   ],
+   [
+    866374,
+    22443.8,
+    "FLEX LTD."
+   ],
+   [
+    866787,
+    10998.2,
+    "AUTOZONE INC"
+   ],
+   [
+    868857,
+    12647.2,
+    "AECOM"
+   ],
+   [
+    871763,
+    19341.4,
+    "MANPOWERGROUP INC."
+   ],
+   [
+    872589,
+    6079.2,
+    "REGENERON PHARMACEUTICALS, INC."
+   ],
+   [
+    874761,
+    9445.7,
+    "THE AES CORPORATION"
+   ],
+   [
+    874766,
+    19226.9,
+    "THE HARTFORD FINANCIAL SERVICES GROUP, INC."
+   ],
+   [
+    875045,
+    13329.0,
+    "BIOGEN INC."
+   ],
+   [
+    877422,
+    7913.3,
+    "SPARTANNASH COMPANY"
+   ],
+   [
+    880266,
+    8381.8,
+    "AGCO CORP /DE"
+   ],
+   [
+    882095,
+    20811.3,
+    "GILEAD SCIENCES, INC."
+   ],
+   [
+    882184,
+    16309.4,
+    "D.R. Horton, Inc."
+   ],
+   [
+    884614,
+    6786.0,
+    "UGI Corp"
+   ],
+   [
+    884887,
+    10151.8,
+    "ROYAL CARIBBEAN CRUISES LTD"
+   ],
+   [
+    885590,
+    7973.5,
+    "Bausch Health Companies Inc."
+   ],
+   [
+    885639,
+    18516.8,
+    "KOHL\u2019S CORP"
+   ],
+   [
+    885725,
+    9951.8,
+    "BOSTON SCIENTIFIC CORPORATION"
+   ],
+   [
+    886158,
+    10344.5,
+    "BED BATH & BEYOND INC."
+   ],
+   [
+    891024,
+    5089.5,
+    "PATTERSON COMPANIES, INC."
+   ],
+   [
+    895126,
+    7909.6,
+    "CHESAPEAKE ENERGY CORPORATION"
+   ],
+   [
+    896878,
+    6289.1,
+    "INTUIT INC"
+   ],
+   [
+    897723,
+    7633.2,
+    "SANMINA CORPORATION"
+   ],
+   [
+    898173,
+    9409.5,
+    "O Reilly Automotive Inc"
+   ],
+   [
+    898174,
+    13256.8,
+    "REINSURANCE GROUP OF AMERICA, INCORPORATED"
+   ],
+   [
+    898293,
+    23437.9,
+    "Jabil Inc."
+   ],
+   [
+    899051,
+    38510.4,
+    "ALLSTATE CORP"
+   ],
+   [
+    906163,
+    6849.6,
+    "NVR, Inc."
+   ],
+   [
+    908255,
+    9426.2,
+    "BorgWarner Inc."
+   ],
+   [
+    908937,
+    7225.4,
+    "SIRIUS XM HOLDINGS INC."
+   ],
+   [
+    909832,
+    141562.7,
+    "COSTCO WHOLESALE CORP /NEW"
+   ],
+   [
+    911421,
+    7301.2,
+    "PartnerRe Ltd."
+   ],
+   [
+    913760,
+    30497.0,
+    "StoneX Group Inc."
+   ],
+   [
+    914208,
+    5671.1,
+    "Invesco Ltd."
+   ],
+   [
+    914748,
+    5806.1,
+    "EVEREST REINSURANCE HOLDINGS, INC."
+   ],
+   [
+    915389,
+    8596.5,
+    "EASTMAN CHEMICAL CO"
+   ],
+   [
+    916365,
+    7742.6,
+    "TRACTOR SUPPLY CO /DE/"
+   ],
+   [
+    916457,
+    9337.2,
+    "CALPINE CORP"
+   ],
+   [
+    918160,
+    5895.5,
+    "AK STEEL HOLDING CORP"
+   ],
+   [
+    920148,
+    10711.8,
+    "LABORATORY CORPORATION OF AMERICA HOLDINGS"
+   ],
+   [
+    920760,
+    20635.6,
+    "LENNAR CORP /NEW/"
+   ],
+   [
+    922224,
+    5193.3,
+    "PPL Corporation"
+   ],
+   [
+    927066,
+    10557.6,
+    "DAVITA INC."
+   ],
+   [
+    927628,
+    26507.0,
+    "CAPITAL\u00a0ONE\u00a0FINANCIAL\u00a0CORP"
+   ],
+   [
+    927653,
+    214194.9,
+    "McKESSON CORPORATION"
+   ],
+   [
+    929008,
+    7749.1,
+    "WESCO INTERNATIONAL INC"
+   ],
+   [
+    931015,
+    6287.7,
+    "POLARIS INC."
+   ],
+   [
+    931336,
+    6794.0,
+    "DEAN FOODS COMPANY"
+   ],
+   [
+    932696,
+    7167.2,
+    "INSIGHT ENTERPRISES, INC."
+   ],
+   [
+    932787,
+    8858.9,
+    "STMicroelectronics N.V."
+   ],
+   [
+    934612,
+    21799.5,
+    "BURLINGTON NORTHERN SANTA FE, LLC"
+   ],
+   [
+    935703,
+    21888.3,
+    "DOLLAR TREE, INC."
+   ],
+   [
+    936468,
+    55448.5,
+    "LOCKHEED MARTIN CORPORATION"
+   ],
+   [
+    937834,
+    33604.5,
+    "Metropolitan Life Insurance Co"
+   ],
+   [
+    940944,
+    7237.4,
+    "DARDEN RESTAURANTS, INC."
+   ],
+   [
+    943452,
+    7601.8,
+    "WESTINGHOUSE AIR BRAKE TECHNOLOGIES CORP"
+   ],
+   [
+    947484,
+    6420.7,
+    "ARCH CAPITAL GROUP LTD."
+   ],
+   [
+    1000228,
+    9257.3,
+    "HENRY SCHEIN INC"
+   ],
+   [
+    1001082,
+    11873.3,
+    "DISH Network Corporation"
+   ],
+   [
+    1001250,
+    13778.7,
+    "The Estee Lauder Companies Inc."
+   ],
+   [
+    1001838,
+    6754.1,
+    "SOUTHERN COPPER CORP/"
+   ],
+   [
+    1002047,
+    5017.2,
+    "NetApp, Inc."
+   ],
+   [
+    1002910,
+    5478.8,
+    "Ameren Corporation"
+   ],
+   [
+    1004980,
+    15879.4,
+    "PG&E CORP"
+   ],
+   [
+    1005011,
+    5710.7,
+    "GRAPHIC PACKAGING INTERNATIONAL, LLC"
+   ],
+   [
+    1011659,
+    5375.0,
+    "MUFG Americas Holdings Corporation"
+   ],
+   [
+    1012019,
+    5386.0,
+    "RUSH ENTERPRISES INC \\TX\\"
+   ],
+   [
+    1013871,
+    9104.5,
+    "NRG Energy,\u00a0Inc"
+   ],
+   [
+    1018724,
+    260056.8,
+    "AMAZON.COM, INC."
+   ],
+   [
+    1019849,
+    21488.4,
+    "Penske Automotive Group, Inc."
+   ],
+   [
+    1020859,
+    20711.1,
+    "UNITED NATURAL FOODS, INC."
+   ],
+   [
+    1021860,
+    7860.4,
+    "NOV INC."
+   ],
+   [
+    1022079,
+    7162.4,
+    "Quest Diagnostics Inc"
+   ],
+   [
+    1022671,
+    9701.5,
+    "Steel Dynamics, Inc."
+   ],
+   [
+    1023128,
+    11748.2,
+    "LITHIA MOTORS INC"
+   ],
+   [
+    1024305,
+    5829.2,
+    "Coty Inc."
+   ],
+   [
+    1024478,
+    6206.4,
+    "ROCKWELL AUTOMATION, INC"
+   ],
+   [
+    1024725,
+    16177.0,
+    "TENNECO INC"
+   ],
+   [
+    1031203,
+    10751.8,
+    "Group 1 Automotive, Inc"
+   ],
+   [
+    1031296,
+    10230.0,
+    "FIRSTENERGY CORP"
+   ],
+   [
+    1032208,
+    10039.0,
+    "SEMPRA ENERGY"
+   ],
+   [
+    1034670,
+    7924.4,
+    "AUTOLIV, INC."
+   ],
+   [
+    1035002,
+    100421.4,
+    "VALERO ENERGY CORP/TX"
+   ],
+   [
+    1037038,
+    5710.4,
+    "RALPH LAUREN CORPORATION"
+   ],
+   [
+    1037976,
+    16671.3,
+    "Jones Lang LaSalle Incorporated"
+   ],
+   [
+    1038357,
+    8965.5,
+    "PIONEER NATURAL RESOURCES CO"
+   ],
+   [
+    1039684,
+    9422.8,
+    "ONEOK, Inc."
+   ],
+   [
+    1041061,
+    5188.7,
+    "YUM! BRANDS, INC."
+   ],
+   [
+    1042046,
+    5759.7,
+    "AMERICAN FINANCIAL GROUP, INC."
+   ],
+   [
+    1042642,
+    11702.0,
+    "DISH DBS Corporation"
+   ],
+   [
+    1043277,
+    14192.6,
+    "C.H. ROBINSON WORLDWIDE, INC."
+   ],
+   [
+    1043509,
+    9691.6,
+    "SONIC AUTOMOTIVE, INC."
+   ],
+   [
+    1045810,
+    10121.5,
+    "NVIDIA CORP"
+   ],
+   [
+    1046257,
+    5756.0,
+    "INGREDION INCORPORATED"
+   ],
+   [
+    1047122,
+    27047.5,
+    "RAYTHEON CO/"
+   ],
+   [
+    1047862,
+    11656.7,
+    "Consolidated Edison, Inc."
+   ],
+   [
+    1048286,
+    19442.0,
+    "MARRIOTT INTERNATIONAL INC /MD/"
+   ],
+   [
+    1048911,
+    64167.4,
+    "FedEx Corporation"
+   ],
+   [
+    1050915,
+    11228.5,
+    "Quanta Services, Inc."
+   ],
+   [
+    1051470,
+    5342.6,
+    "CROWN CASTLE INTERNATIONAL CORP"
+   ],
+   [
+    1053507,
+    7027.3,
+    "American Tower Corporation"
+   ],
+   [
+    1058090,
+    5178.8,
+    "CHIPOTLE MEXICAN GRILL,\u00a0INC."
+   ],
+   [
+    1058290,
+    15558.6,
+    "COGNIZANT TECHNOLOGY SOLUTIONS CORPORATION"
+   ],
+   [
+    1060391,
+    11303.5,
+    "REPUBLIC SERVICES, INC."
+   ],
+   [
+    1061219,
+    30397.1,
+    "ENTERPRISE PRODUCTS PARTNERS L.P."
+   ],
+   [
+    1062231,
+    6054.4,
+    "AMERICAN AXLE & MANUFACTURING HOLDINGS, INC"
+   ],
+   [
+    1063761,
+    5335.3,
+    "SIMON PROPERTY GROUP,\u00a0INC."
+   ],
+   [
+    1065088,
+    6887.0,
+    "eBay Inc."
+   ],
+   [
+    1065280,
+    18686.0,
+    "Netflix, Inc."
+   ],
+   [
+    1065696,
+    11593.7,
+    "LKQ CORPORATION"
+   ],
+   [
+    1067701,
+    8668.8,
+    "United Rentals, Inc."
+   ],
+   [
+    1067983,
+    236040.8,
+    "BERKSHIRE HATHAWAY INC"
+   ],
+   [
+    1070423,
+    31212.7,
+    "PLAINS ALL AMERICAN PIPELINE LP"
+   ],
+   [
+    1070750,
+    5070.0,
+    "HOST HOTELS & RESORTS, INC."
+   ],
+   [
+    1071739,
+    69193.8,
+    "Centene Corporation"
+   ],
+   [
+    1075531,
+    13966.9,
+    "Booking Holdings Inc."
+   ],
+   [
+    1081316,
+    18396.3,
+    "BERKSHIRE HATHAWAY ENERGY COMPANY"
+   ],
+   [
+    1089063,
+    8112.3,
+    "DICK'S SPORTING GOODS,\u00a0INC."
+   ],
+   [
+    1090012,
+    6187.1,
+    "DEVON ENERGY CORP/DE"
+   ],
+   [
+    1090727,
+    68688.6,
+    "United Parcel Service, Inc."
+   ],
+   [
+    1091587,
+    25936.9,
+    "ABB Ltd"
+   ],
+   [
+    1091667,
+    42425.3,
+    "Charter Communications, Inc."
+   ],
+   [
+    1095073,
+    7630.7,
+    "EVEREST RE GROUP, LTD."
+   ],
+   [
+    1096343,
+    8831.2,
+    "MARKEL CORPORATION"
+   ],
+   [
+    1097864,
+    5115.3,
+    "ON SEMICONDUCTOR CORP"
+   ],
+   [
+    1099219,
+    64541.0,
+    "MetLife, Inc."
+   ],
+   [
+    1101215,
+    5174.1,
+    "BREAD FINANCIAL HOLDINGS, INC."
+   ],
+   [
+    1101239,
+    5156.4,
+    "EQUINIX, INC."
+   ],
+   [
+    1103982,
+    23980.8,
+    "Mondelez International, Inc."
+   ],
+   [
+    1108109,
+    12246.3,
+    "COMMUNITY HEALTH SYSTEMS, INC."
+   ],
+   [
+    1109357,
+    15504.8,
+    "EXELON CORPORATION"
+   ],
+   [
+    1110646,
+    7888.7,
+    "NETEASE, INC."
+   ],
+   [
+    1113169,
+    5208.1,
+    "PRICE T ROWE GROUP INC"
+   ],
+   [
+    1124198,
+    14327.0,
+    "FLUOR CORPORATION"
+   ],
+   [
+    1124610,
+    10022.3,
+    "VMWARE, INC."
+   ],
+   [
+    1124941,
+    5558.7,
+    "BEACON ROOFING SUPPLY, INC."
+   ],
+   [
+    1126328,
+    15038.6,
+    "PRINCIPAL FINANCIAL GROUP,\u00a0INC"
+   ],
+   [
+    1130310,
+    7012.2,
+    "CenterPoint Energy, Inc."
+   ],
+   [
+    1133421,
+    31372.2,
+    "NORTHROP GRUMMAN CORP /DE/"
+   ],
+   [
+    1136869,
+    6452.8,
+    "ZIMMER BIOMET HOLDINGS, INC."
+   ],
+   [
+    1136893,
+    9579.2,
+    "Fidelity National Information Services, Inc."
+   ],
+   [
+    1137774,
+    60079.1,
+    "Prudential Financial, Inc."
+   ],
+   [
+    1138118,
+    22150.9,
+    "CBRE GROUP, INC."
+   ],
+   [
+    1140536,
+    7759.4,
+    "WILLIS TOWERS WATSON PLC"
+   ],
+   [
+    1140859,
+    166487.4,
+    "AMERISOURCEBERGEN CORP"
+   ],
+   [
+    1141391,
+    23157.6,
+    "Mastercard Incorporated"
+   ],
+   [
+    1144519,
+    38138.7,
+    "BUNGE LIMITED"
+   ],
+   [
+    1144967,
+    8289.6,
+    "HDFC BANK LIMITED"
+   ],
+   [
+    1144980,
+    6684.3,
+    "ASBURY AUTOMOTIVE GROUP,\u00a0INC"
+   ],
+   [
+    1156039,
+    96610.3,
+    "ANTHEM, INC."
+   ],
+   [
+    1158449,
+    9000.7,
+    "ADVANCE AUTO PARTS, INC."
+   ],
+   [
+    1158463,
+    7503.5,
+    "JETBLUE AIRWAYS CORP"
+   ],
+   [
+    1161154,
+    50258.0,
+    "Energy Transfer Operating, L.P."
+   ],
+   [
+    1163165,
+    33994.8,
+    "ConocoPhillips"
+   ],
+   [
+    1163302,
+    11993.2,
+    "United States Steel Corp"
+   ],
+   [
+    1164727,
+    9029.4,
+    "NEWMONT CORPORATION"
+   ],
+   [
+    1166003,
+    9901.8,
+    "XPO Logistics, Inc."
+   ],
+   [
+    1166126,
+    10352.3,
+    "OLD COPPER COMPANY, INC."
+   ],
+   [
+    1166691,
+    100994.3,
+    "COMCAST CORPORATION"
+   ],
+   [
+    1170010,
+    18837.6,
+    "CARMAX, INC."
+   ],
+   [
+    1174922,
+    6128.8,
+    "WYNN RESORTS, LIMITED"
+   ],
+   [
+    1177394,
+    17678.7,
+    "TD SYNNEX CORPORATION"
+   ],
+   [
+    1179060,
+    5611.3,
+    "ENLINK MIDSTREAM PARTNERS, LP"
+   ],
+   [
+    1179929,
+    15601.3,
+    "MOLINA HEALTHCARE, INC."
+   ],
+   [
+    1219601,
+    10814.0,
+    "CROWN HOLDINGS, INC."
+   ],
+   [
+    1254699,
+    10184.5,
+    "QVC,\u00a0Inc."
+   ],
+   [
+    1262823,
+    7525.8,
+    "Westlake Corporation"
+   ],
+   [
+    1267238,
+    8871.0,
+    "Assurant, Inc."
+   ],
+   [
+    1271833,
+    42417.9,
+    "CCO Holdings, LLC"
+   ],
+   [
+    1276187,
+    50258.0,
+    "ENERGY TRANSFER LP"
+   ],
+   [
+    1276520,
+    7142.9,
+    "GENWORTH FINANCIAL, INC."
+   ],
+   [
+    1283699,
+    41715.2,
+    "T-MOBILE US, INC."
+   ],
+   [
+    1285785,
+    8256.6,
+    "Mosaic Co"
+   ],
+   [
+    1300514,
+    11242.3,
+    "LAS VEGAS SANDS CORP."
+   ],
+   [
+    1304280,
+    10398.7,
+    "Novelis Inc."
+   ],
+   [
+    1306830,
+    5837.6,
+    "CELANESE CORPORATION"
+   ],
+   [
+    1307954,
+    6301.1,
+    "Huntsman Corporation"
+   ],
+   [
+    1316835,
+    6749.3,
+    "BUILDERS FIRSTSOURCE, INC."
+   ],
+   [
+    1318084,
+    15454.3,
+    "Core-Mark Holding Company, LLC"
+   ],
+   [
+    1318605,
+    22784.9,
+    "Tesla, Inc."
+   ],
+   [
+    1318742,
+    5990.9,
+    "NCL CORPORATION\u00a0LTD."
+   ],
+   [
+    1320414,
+    5056.0,
+    "SELECT MEDICAL HOLDINGS CORP"
+   ],
+   [
+    1323468,
+    12127.4,
+    "Global Partners\u00a0LP"
+   ],
+   [
+    1324424,
+    11186.7,
+    "EXPEDIA GROUP, INC."
+   ],
+   [
+    1326160,
+    22571.7,
+    "DUKE ENERGY CORPORATION"
+   ],
+   [
+    1326380,
+    5994.3,
+    "GameStop Corp."
+   ],
+   [
+    1326801,
+    65539.4,
+    "Meta Platforms, Inc."
+   ],
+   [
+    1329099,
+    14303.4,
+    "Baidu, Inc."
+   ],
+   [
+    1331875,
+    7851.2,
+    "FIDELITY NATIONAL FINANCIAL, INC."
+   ],
+   [
+    1333986,
+    8917.3,
+    "Equitable Holdings, Inc."
+   ],
+   [
+    1335258,
+    10705.5,
+    "LIVE NATION ENTERTAINMENT, INC."
+   ],
+   [
+    1336920,
+    10284.7,
+    "Leidos Holdings, Inc."
+   ],
+   [
+    1338065,
+    7068.7,
+    "DCP MIDSTREAM, LP"
+   ],
+   [
+    1339947,
+    11901.4,
+    "VIACOM INC."
+   ],
+   [
+    1341439,
+    36217.8,
+    "Oracle Corporation"
+   ],
+   [
+    1355096,
+    12476.2,
+    "QURATE RETAIL, INC."
+   ],
+   [
+    1357615,
+    5227.6,
+    "KBR, Inc."
+   ],
+   [
+    1359841,
+    5956.9,
+    "Hanesbrands Inc."
+   ],
+   [
+    1364742,
+    13478.3,
+    "BlackRock, Inc."
+   ],
+   [
+    1364885,
+    7289.5,
+    "Spirit AeroSystems Holdings,\u00a0Inc."
+   ],
+   [
+    1370946,
+    6637.7,
+    "Owens Corning"
+   ],
+   [
+    1376139,
+    5899.7,
+    "CVR Energy,\u00a0Inc"
+   ],
+   [
+    1376986,
+    10492.3,
+    "TENNESSEE VALLEY AUTHORITY"
+   ],
+   [
+    1378453,
+    5671.1,
+    "TravelCenters of America Inc."
+   ],
+   [
+    1378992,
+    8230.3,
+    "Berry Global Group, Inc."
+   ],
+   [
+    1379661,
+    8038.5,
+    "TARGA RESOURCES PARTNERS LP"
+   ],
+   [
+    1381640,
+    5318.3,
+    "MELCO RESORTS & ENTERTAINMENT LIMITED"
+   ],
+   [
+    1383650,
+    6339.1,
+    "Cheniere Energy Partners, L.P."
+   ],
+   [
+    1385157,
+    12466.9,
+    "TE CONNECTIVITY LTD."
+   ],
+   [
+    1389170,
+    8038.5,
+    "TARGA RESOURCES CORP."
+   ],
+   [
+    1390777,
+    15261.0,
+    "THE BANK OF NEW YORK MELLON CORPORATION"
+   ],
+   [
+    1393818,
+    6802.9,
+    "Blackstone Inc"
+   ],
+   [
+    1397911,
+    5214.5,
+    "LPL Financial Holdings Inc."
+   ],
+   [
+    1398987,
+    5441.8,
+    "REALOGY HOLDINGS CORP."
+   ],
+   [
+    1402057,
+    16716.9,
+    "CDW CORP"
+   ],
+   [
+    1403568,
+    6858.4,
+    "ULTA BEAUTY,\u00a0INC."
+   ],
+   [
+    1408075,
+    5710.6,
+    "Graphic Packaging Holding Co"
+   ],
+   [
+    1411579,
+    5098.8,
+    "AMC ENTERTAINMENT HOLDINGS,\u00a0INC."
+   ],
+   [
+    1413329,
+    72236.4,
+    "PHILIP MORRIS INTERNATIONAL INC."
+   ],
+   [
+    1413447,
+    8229.4,
+    "NXP Semiconductors N.V."
+   ],
+   [
+    1418135,
+    10308.8,
+    "Keurig Dr Pepper Inc."
+   ],
+   [
+    1437107,
+    10331.0,
+    "Discovery, Inc."
+   ],
+   [
+    1443646,
+    6919.3,
+    "Booz Allen Hamilton Holding Corporation"
+   ],
+   [
+    1466258,
+    12122.0,
+    "TRANE TECHNOLOGIES PLC"
+   ],
+   [
+    1467373,
+    40062.3,
+    "Accenture plc"
+   ],
+   [
+    1467858,
+    127225.0,
+    "GENERAL MOTORS COMPANY"
+   ],
+   [
+    1472787,
+    5749.5,
+    "FIRST AMERICAN FINANCIAL CORPORATION"
+   ],
+   [
+    1478242,
+    10279.1,
+    "IQVIA HOLDINGS INC."
+   ],
+   [
+    1489393,
+    32193.5,
+    "LyondellBasell Industries N.V."
+   ],
+   [
+    1494319,
+    8609.4,
+    "Univar Solutions Inc."
+   ],
+   [
+    1499200,
+    6047.1,
+    "Sabine Pass Liquefaction, LLC"
+   ],
+   [
+    1501585,
+    8249.8,
+    "HUNTINGTON INGALLS INDUSTRIES, INC."
+   ],
+   [
+    1504461,
+    7030.7,
+    "NGL Energy Partners LP"
+   ],
+   [
+    1506307,
+    12245.4,
+    "Kinder Morgan, Inc."
+   ],
+   [
+    1510295,
+    103039.3,
+    "Marathon Petroleum Corporation"
+   ],
+   [
+    1513761,
+    5990.9,
+    "NORWEGIAN CRUISE LINE HOLDINGS\u00a0LTD."
+   ],
+   [
+    1517228,
+    7736.3,
+    "CommScope Holding Company, Inc."
+   ],
+   [
+    1519751,
+    5344.1,
+    "Fortune Brands Home & Security, Inc."
+   ],
+   [
+    1521332,
+    13309.6,
+    "APTIV PLC"
+   ],
+   [
+    1527469,
+    15071.9,
+    "ATHENE HOLDING LTD"
+   ],
+   [
+    1529192,
+    12383.3,
+    "Vipshop Holdings Limited"
+   ],
+   [
+    1530721,
+    5146.0,
+    "CAPRI HOLDINGS LTD"
+   ],
+   [
+    1530950,
+    5266.6,
+    "Post Holdings, Inc."
+   ],
+   [
+    1531152,
+    12228.4,
+    "BJ\u2019S WHOLESALE CLUB HOLDINGS, INC."
+   ],
+   [
+    1534504,
+    22720.2,
+    "PBF ENERGY INC."
+   ],
+   [
+    1534701,
+    99465.6,
+    "Phillips 66"
+   ],
+   [
+    1535929,
+    6932.5,
+    "Voya Financial, Inc."
+   ],
+   [
+    1543151,
+    12051.6,
+    "UBER TECHNOLOGIES, INC."
+   ],
+   [
+    1549802,
+    76819.5,
+    "JD.com, Inc."
+   ],
+   [
+    1551152,
+    30839.1,
+    "AbbVie\u00a0Inc."
+   ],
+   [
+    1551182,
+    19829.5,
+    "EATON CORPORATION plc"
+   ],
+   [
+    1552000,
+    8381.4,
+    "MPLX LP"
+   ],
+   [
+    1552275,
+    15385.3,
+    "SUNOCO LP"
+   ],
+   [
+    1555280,
+    5803.3,
+    "Zoetis Inc."
+   ],
+   [
+    1560385,
+    9541.2,
+    "LIBERTY MEDIA CORPORATION"
+   ],
+   [
+    1564708,
+    9339.1,
+    "NEWS CORPORATION"
+   ],
+   [
+    1566011,
+    22683.8,
+    "PBF HOLDING COMPANY LLC"
+   ],
+   [
+    1567094,
+    26030.5,
+    "CNH INDUSTRIAL N.V."
+   ],
+   [
+    1570585,
+    10699.5,
+    "Liberty Global Ltd."
+   ],
+   [
+    1571123,
+    5913.6,
+    "Science ApplicationsInternational Corporation"
+   ],
+   [
+    1571996,
+    78627.4,
+    "Dell Technologies Inc."
+   ],
+   [
+    1573097,
+    5697.6,
+    "HD SUPPLY HOLDINGS, INC."
+   ],
+   [
+    1573516,
+    13010.7,
+    "MURPHY USA INC."
+   ],
+   [
+    1575515,
+    5223.8,
+    "Sprouts Farmers Market, Inc."
+   ],
+   [
+    1577552,
+    66733.4,
+    "Alibaba Group Holding Limited"
+   ],
+   [
+    1578845,
+    14915.2,
+    "ALLERGAN PLC"
+   ],
+   [
+    1579298,
+    6754.8,
+    "BURLINGTON STORES, INC."
+   ],
+   [
+    1581990,
+    31212.7,
+    "PLAINS GP HOLDINGS LP"
+   ],
+   [
+    1584509,
+    15043.5,
+    "Aramark"
+   ],
+   [
+    1585689,
+    8762.4,
+    "Hilton Worldwide Holdings Inc."
+   ],
+   [
+    1592000,
+    5611.3,
+    "ENLINK MIDSTREAM, LLC"
+   ],
+   [
+    1599489,
+    7100.6,
+    "VERITIV CORPORATION"
+   ],
+   [
+    1613103,
+    26803.7,
+    "Medtronic plc"
+   ],
+   [
+    1616707,
+    8461.2,
+    "Wayfair\u00a0Inc."
+   ],
+   [
+    1618673,
+    23256.2,
+    "Performance Food Group Company"
+   ],
+   [
+    1618755,
+    5194.2,
+    "RESTAURANT BRANDS INTERNATIONAL LIMITED PARTNERSHIP"
+   ],
+   [
+    1618756,
+    5194.2,
+    "RESTAURANT BRANDS INTERNATIONAL INC."
+   ],
+   [
+    1618921,
+    111314.1,
+    "WALGREENS BOOTS ALLIANCE, INC."
+   ],
+   [
+    1623613,
+    10661.5,
+    "MYLAN II B.V."
+   ],
+   [
+    1627223,
+    5122.9,
+    "The Chemours Company"
+   ],
+   [
+    1628369,
+    8112.6,
+    "Cushman & Wakefield plc"
+   ],
+   [
+    1633917,
+    16475.5,
+    "PayPal Holdings, Inc."
+   ],
+   [
+    1634997,
+    5873.8,
+    "Avangrid, Inc."
+   ],
+   [
+    1637459,
+    23154.8,
+    "Kraft Heinz Co"
+   ],
+   [
+    1645590,
+    27009.5,
+    "HEWLETT PACKARD ENTERPRISE CO"
+   ],
+   [
+    1646972,
+    57898.8,
+    "Albertsons Companies, Inc."
+   ],
+   [
+    1652044,
+    150048.9,
+    "Alphabet Inc."
+   ],
+   [
+    1657853,
+    9065.6,
+    "HERTZ GLOBAL HOLDINGS,\u00a0INC"
+   ],
+   [
+    1665918,
+    24046.7,
+    "US FOODS HOLDING CORP."
+   ],
+   [
+    1666700,
+    14309.9,
+    "DUPONT DE NEMOURS, INC."
+   ],
+   [
+    1670541,
+    15320.4,
+    "Adient plc"
+   ],
+   [
+    1673358,
+    8135.8,
+    "Yum China Holdings, Inc."
+   ],
+   [
+    1675149,
+    9671.9,
+    "ALCOA CORP"
+   ],
+   [
+    1681459,
+    6443.2,
+    "TechnipFMC plc"
+   ],
+   [
+    1685040,
+    6075.9,
+    "Brighthouse Financial, Inc."
+   ],
+   [
+    1688568,
+    18148.8,
+    "DXC TECHNOLOGY CO"
+   ],
+   [
+    1692819,
+    10947.5,
+    "Vistra Corp."
+   ],
+   [
+    1694426,
+    8619.9,
+    "DELEK US HOLDINGS, INC."
+   ],
+   [
+    1701605,
+    22098.9,
+    "Baker Hughes Company"
+   ],
+   [
+    1702780,
+    9048.8,
+    "Altice USA, Inc."
+   ],
+   [
+    1707925,
+    26168.7,
+    "LINDE PLC"
+   ],
+   [
+    1722482,
+    5599.6,
+    "Avantor, Inc."
+   ],
+   [
+    1730168,
+    20948.5,
+    "Broadcom Inc."
+   ],
+   [
+    1732845,
+    16954.7,
+    "WestRock Company"
+   ],
+   [
+    1739940,
+    142362.8,
+    "Cigna Corporation"
+   ],
+   [
+    1744489,
+    64528.9,
+    "WALT DISNEY CO/"
+   ],
+   [
+    1748790,
+    8768.2,
+    "AMCOR PLC"
+   ],
+   [
+    1751788,
+    39817.6,
+    "Dow Inc."
+   ],
+   [
+    1754301,
+    10558.1,
+    "Fox Corp"
+   ],
+   [
+    1755672,
+    12835.9,
+    "Corteva, Inc."
+   ],
+   [
+    1770450,
+    8404.6,
+    "XEROX HOLDINGS CORPORATION"
+   ],
+   [
+    1781335,
+    12161.0,
+    "OTIS WORLDWIDE CORPORATION"
+   ],
+   [
+    1783180,
+    17250.5,
+    "CARRIER GLOBAL CORPORATION"
+   ],
+   [
+    1790982,
+    6746.1,
+    "ARCONIC CORPORATION"
+   ],
+   [
+    1792044,
+    10661.5,
+    "VIATRIS INC."
+   ],
+   [
+    1792580,
+    6501.4,
+    "Ovintiv Inc."
+   ],
+   [
+    1821825,
+    7209.6,
+    "Organon & Co."
+   ],
+   [
+    1834584,
+    5815.6,
+    "COUPANG, INC."
+   ],
+   [
+    1852244,
+    5649.4,
+    "GXO Logistics, Inc."
+   ],
+   [
+    1856437,
+    6961.2,
+    "VICTORIA'S SECRET & CO."
+   ],
+   [
+    1867072,
+    18799.6,
+    "Kyndryl Holdings, Inc."
+   ],
+   [
+    1915657,
+    16210.9,
+    "HF SINCLAIR CORP"
+   ]
+  ],
+  "2021-11-10": [
+   [
+    1800,
+    31686.2,
+    "Abbott Laboratories"
+   ],
+   [
+    2488,
+    8938.8,
+    "ADVANCED MICRO DEVICES, INC."
+   ],
+   [
+    2969,
+    8108.6,
+    "AIR PRODUCTS AND CHEMICALS, INC."
+   ],
+   [
+    3570,
+    8567.9,
+    "CHENIERE ENERGY, INC."
+   ],
+   [
+    4904,
+    13659.0,
+    "AMERICAN ELECTRIC POWER CO INC."
+   ],
+   [
+    4977,
+    20277.2,
+    "Aflac Incorporated"
+   ],
+   [
+    5272,
+    40043.6,
+    "American International Group, Inc."
+   ],
+   [
+    5513,
+    12050.9,
+    "Unum Group"
+   ],
+   [
+    6201,
+    15873.3,
+    "American Airlines Group Inc."
+   ],
+   [
+    6281,
+    5130.0,
+    "Analog Devices, Inc."
+   ],
+   [
+    6951,
+    15749.7,
+    "APPLIED MATERIALS INC /DE"
+   ],
+   [
+    7084,
+    58921.8,
+    "ARCHER-DANIELS-MIDLAND CO"
+   ],
+   [
+    7536,
+    26252.6,
+    "ARROW ELECTRONICS, INC"
+   ],
+   [
+    8670,
+    13358.1,
+    "AUTOMATIC DATA PROCESSING, INC."
+   ],
+   [
+    8818,
+    6382.9,
+    "AVERY DENNISON CORPORATION"
+   ],
+   [
+    9389,
+    10786.4,
+    "Ball Corp"
+   ],
+   [
+    10456,
+    10687.5,
+    "Baxter International Inc."
+   ],
+   [
+    10795,
+    14716.9,
+    "BECTON, DICKINSON AND COMPANY"
+   ],
+   [
+    11544,
+    7415.2,
+    "W. R. BERKLEY CORP"
+   ],
+   [
+    12927,
+    53248.0,
+    "BOEING CO"
+   ],
+   [
+    14272,
+    38928.4,
+    "BRISTOL-MYERS SQUIBB COMPANY"
+   ],
+   [
+    15615,
+    5787.3,
+    "MasTec, Inc."
+   ],
+   [
+    16058,
+    5237.1,
+    "CACI International Inc"
+   ],
+   [
+    16732,
+    7957.3,
+    "CAMPBELL SOUP COMPANY"
+   ],
+   [
+    16918,
+    8565.8,
+    "CONSTELLATION BRANDS, INC."
+   ],
+   [
+    18230,
+    38223.4,
+    "CATERPILLAR INC"
+   ],
+   [
+    18926,
+    18963.4,
+    "Lumen Technologies, Inc."
+   ],
+   [
+    19617,
+    109824.1,
+    "JPMorgan Chase & Co"
+   ],
+   [
+    20286,
+    6899.8,
+    "Cincinnati Financial Corporation"
+   ],
+   [
+    20520,
+    6550.9,
+    "FRONTIER COMMUNICATIONS PARENT, INC."
+   ],
+   [
+    21076,
+    6153.6,
+    "THE CLOROX COMPANY"
+   ],
+   [
+    21175,
+    9895.5,
+    "CNA FINANCIAL CORPORATION"
+   ],
+   [
+    21344,
+    30226.8,
+    "COCA COLA CO"
+   ],
+   [
+    21665,
+    15080.4,
+    "COLGATE-PALMOLIVE COMPANY"
+   ],
+   [
+    22444,
+    5014.1,
+    "Commercial Metals Company"
+   ],
+   [
+    23217,
+    10240.4,
+    "CONAGRA BRANDS INC."
+   ],
+   [
+    24545,
+    10734.0,
+    "MOLSON COORS BEVERAGE COMPANY"
+   ],
+   [
+    24741,
+    10348.7,
+    "CORNING INC /NY"
+   ],
+   [
+    26172,
+    18138.4,
+    "CUMMINS INC."
+   ],
+   [
+    26780,
+    6506.1,
+    "Dana Inc."
+   ],
+   [
+    27419,
+    85662.1,
+    "TARGET CORPORATION"
+   ],
+   [
+    27904,
+    15651.7,
+    "DELTA AIR LINES, INC."
+   ],
+   [
+    29534,
+    30897.7,
+    "DOLLAR GENERAL CORPORATION"
+   ],
+   [
+    29905,
+    6119.5,
+    "Dover Corporation"
+   ],
+   [
+    29989,
+    12059.1,
+    "OMNICOM GROUP INC."
+   ],
+   [
+    31462,
+    10794.8,
+    "ECOLAB INC."
+   ],
+   [
+    32604,
+    15367.9,
+    "EMERSON ELECTRIC CO."
+   ],
+   [
+    34088,
+    166178.6,
+    "Exxon Mobil Corporation"
+   ],
+   [
+    36270,
+    5452.0,
+    "M&T BANK CORPORATION"
+   ],
+   [
+    37996,
+    116409.8,
+    "Ford Motor Co"
+   ],
+   [
+    38009,
+    10494.3,
+    "FORD MOTOR CREDIT CO LLC"
+   ],
+   [
+    38777,
+    5096.5,
+    "FRANKLIN RESOURCES, INC."
+   ],
+   [
+    39911,
+    12634.9,
+    "GAP, INC"
+   ],
+   [
+    40533,
+    34723.2,
+    "GENERAL DYNAMICS CORPORATION"
+   ],
+   [
+    40545,
+    53126.2,
+    "General Electric Co"
+   ],
+   [
+    40704,
+    16596.6,
+    "GENERAL MILLS, INC."
+   ],
+   [
+    40729,
+    6121.5,
+    "ALLY FINANCIAL INC."
+   ],
+   [
+    40987,
+    15141.3,
+    "GENUINE PARTS CO"
+   ],
+   [
+    42582,
+    11280.8,
+    "THE GOODYEAR TIRE & RUBBER COMPANY"
+   ],
+   [
+    45012,
+    13225.5,
+    "HALLIBURTON COMPANY"
+   ],
+   [
+    46080,
+    5004.0,
+    "Hasbro, Inc."
+   ],
+   [
+    47111,
+    7461.7,
+    "HERSHEY CO"
+   ],
+   [
+    47217,
+    51856.3,
+    "HP Inc."
+   ],
+   [
+    48039,
+    10239.5,
+    "HOLLYFRONTIER CORP"
+   ],
+   [
+    48465,
+    8797.3,
+    "HORMEL FOODS CORPORATION"
+   ],
+   [
+    49071,
+    70641.2,
+    "HUMANA INC."
+   ],
+   [
+    49826,
+    11512.4,
+    "ILLINOIS TOOL WORKS INC"
+   ],
+   [
+    50863,
+    71293.0,
+    "INTEL CORPORATION"
+   ],
+   [
+    51143,
+    50520.5,
+    "INTERNATIONAL BUSINESS MACHINES CORPORATION"
+   ],
+   [
+    51434,
+    16082.1,
+    "INTERNATIONAL PAPER COMPANY"
+   ],
+   [
+    51644,
+    8296.0,
+    "INTERPUBLIC GROUP OF COMPANIES, INC."
+   ],
+   [
+    52988,
+    12421.6,
+    "Jacobs Solutions Inc."
+   ],
+   [
+    55067,
+    12607.5,
+    "Kellogg Company"
+   ],
+   [
+    55785,
+    17524.1,
+    "KIMBERLY-CLARK CORPORATION"
+   ],
+   [
+    56873,
+    121311.8,
+    "THE KROGER CO."
+   ],
+   [
+    59478,
+    22468.0,
+    "ELI LILLY AND COMPANY"
+   ],
+   [
+    59558,
+    15966.7,
+    "Lincoln National Corporation"
+   ],
+   [
+    60086,
+    11520.7,
+    "LOEWS CORP"
+   ],
+   [
+    60667,
+    82032.7,
+    "LOWES COMPANIES INC"
+   ],
+   [
+    62709,
+    15769.9,
+    "Marsh\u00a0& McLennan Companies, Inc."
+   ],
+   [
+    62996,
+    6581.2,
+    "MASCO CORPORATION"
+   ],
+   [
+    63754,
+    5128.4,
+    "MCCORMICK & CO INC"
+   ],
+   [
+    63908,
+    17586.2,
+    "McDONALD\u2019S\u00a0CORPORATION"
+   ],
+   [
+    64040,
+    6813.7,
+    "S&P Global Inc."
+   ],
+   [
+    64803,
+    246020.4,
+    "CVS HEALTH CORP"
+   ],
+   [
+    65984,
+    9259.8,
+    "ENTERGY CORPORATION"
+   ],
+   [
+    66740,
+    29466.9,
+    "3M COMPANY"
+   ],
+   [
+    67716,
+    5065.6,
+    "MDU RESOURCES GROUP INC"
+   ],
+   [
+    68505,
+    6788.1,
+    "MOTOROLA SOLUTIONS,\u00a0INC."
+   ],
+   [
+    68622,
+    6695.6,
+    "QWEST CORPORATION"
+   ],
+   [
+    70318,
+    16150.7,
+    "TENET HEALTHCARE CORP"
+   ],
+   [
+    70858,
+    78307.3,
+    "Bank of America Corporation"
+   ],
+   [
+    70866,
+    5683.0,
+    "NCR CORPORATION"
+   ],
+   [
+    72333,
+    9810.4,
+    "Nordstrom, Inc."
+   ],
+   [
+    72741,
+    8152.7,
+    "EVERSOURCE ENERGY"
+   ],
+   [
+    73124,
+    5585.7,
+    "NORTHERN TRUST CORPORATION"
+   ],
+   [
+    73309,
+    18439.4,
+    "NUCOR CORPORATION"
+   ],
+   [
+    74260,
+    6561.0,
+    "OLD REPUBLIC INTERNATIONAL CORPORATION"
+   ],
+   [
+    74303,
+    5271.9,
+    "OLIN CORPORATION"
+   ],
+   [
+    75252,
+    7764.2,
+    "OWENS\u00a0& MINOR, INC"
+   ],
+   [
+    75362,
+    17147.3,
+    "PACCAR Inc"
+   ],
+   [
+    75677,
+    6096.1,
+    "PACKAGING CORP OF AMERICA"
+   ],
+   [
+    76334,
+    12539.3,
+    "PARKER-HANNIFIN CORPORATION"
+   ],
+   [
+    77476,
+    64430.8,
+    "PepsiCo, Inc."
+   ],
+   [
+    78003,
+    38134.6,
+    "PFIZER INC"
+   ],
+   [
+    78239,
+    6530.4,
+    "PVH CORP."
+   ],
+   [
+    79879,
+    12666.1,
+    "PPG INDUSTRIES, INC."
+   ],
+   [
+    80424,
+    64960.0,
+    "PROCTER & GAMBLE CO"
+   ],
+   [
+    81061,
+    41387.6,
+    "PUBLIX SUPER MARKETS, INC."
+   ],
+   [
+    84129,
+    22013.4,
+    "RITE AID CORP"
+   ],
+   [
+    85961,
+    7709.1,
+    "RYDER SYSTEM, INC."
+   ],
+   [
+    86312,
+    29281.0,
+    "Travelers Companies,\u00a0Inc."
+   ],
+   [
+    87347,
+    21608.5,
+    "SCHLUMBERGER LIMITED/NV"
+   ],
+   [
+    88121,
+    6524.4,
+    "SEABOARD CORPORATION"
+   ],
+   [
+    89800,
+    16811.5,
+    "THE SHERWIN-WILLIAMS COMPANY"
+   ],
+   [
+    91419,
+    7327.1,
+    "THE J. M. SMUCKER COMPANY"
+   ],
+   [
+    91576,
+    6148.1,
+    "KeyCorp"
+   ],
+   [
+    92122,
+    19315.9,
+    "The Southern Company"
+   ],
+   [
+    92380,
+    8284.1,
+    "SOUTHWEST AIRLINES CO."
+   ],
+   [
+    93410,
+    86697.6,
+    "Chevron Corp"
+   ],
+   [
+    93556,
+    11673.6,
+    "Stanley Black & Decker, Inc."
+   ],
+   [
+    93751,
+    10715.0,
+    "STATE STREET CORPORATION"
+   ],
+   [
+    96223,
+    6299.6,
+    "JEFFERIES FINANCIAL GROUP INC."
+   ],
+   [
+    97476,
+    13240.1,
+    "TEXAS INSTRUMENTS INCORPORATED"
+   ],
+   [
+    97745,
+    29498.0,
+    "THERMO FISHER SCIENTIFIC INC."
+   ],
+   [
+    100493,
+    39539.1,
+    "TYSON FOODS, INC."
+   ],
+   [
+    100517,
+    14058.6,
+    "United Airlines Holdings, Inc."
+   ],
+   [
+    100885,
+    17883.9,
+    "UNION PACIFIC CORPORATION"
+   ],
+   [
+    101829,
+    51809.6,
+    "RAYTHEON TECHNOLOGIES CORPORATION"
+   ],
+   [
+    103379,
+    8458.8,
+    "V. F. CORPORATION"
+   ],
+   [
+    104169,
+    511944.5,
+    "WALMART INC."
+   ],
+   [
+    105634,
+    8054.4,
+    "EMCOR Group, Inc."
+   ],
+   [
+    106040,
+    15323.1,
+    "WESTERN DIGITAL CORPORATION"
+   ],
+   [
+    106535,
+    6896.1,
+    "WEYERHAEUSER COMPANY"
+   ],
+   [
+    106640,
+    17813.4,
+    "WHIRLPOOL CORP /DE/"
+   ],
+   [
+    107263,
+    7067.3,
+    "Williams Companies, Inc."
+   ],
+   [
+    109198,
+    29423.8,
+    "The TJX Companies, Inc."
+   ],
+   [
+    110621,
+    5590.8,
+    "RPM INTERNATIONAL INC/DE/"
+   ],
+   [
+    200406,
+    75611.8,
+    "JOHNSON & JOHNSON"
+   ],
+   [
+    202058,
+    16658.0,
+    "L3HARRIS TECHNOLOGIES, INC."
+   ],
+   [
+    205402,
+    6652.3,
+    "GRAYBAR ELECTRIC COMPANY, INC."
+   ],
+   [
+    217346,
+    10667.4,
+    "Textron Inc."
+   ],
+   [
+    277135,
+    10801.0,
+    "W.W. Grainger, Inc."
+   ],
+   [
+    277948,
+    9689.5,
+    "CSX CORPORATION"
+   ],
+   [
+    310158,
+    38012.8,
+    "Merck\u00a0& Co., Inc."
+   ],
+   [
+    310764,
+    13139.4,
+    "STRYKER CORP"
+   ],
+   [
+    310826,
+    5647.3,
+    "PROTECTIVE LIFE INSURANCE CO"
+   ],
+   [
+    315189,
+    32539.5,
+    "DEERE & CO"
+   ],
+   [
+    316709,
+    10704.0,
+    "SCHWAB CHARLES CORP"
+   ],
+   [
+    318154,
+    23277.6,
+    "Amgen Inc."
+   ],
+   [
+    319201,
+    5316.2,
+    "KLA CORP"
+   ],
+   [
+    320187,
+    40777.9,
+    "NIKE, Inc."
+   ],
+   [
+    320193,
+    251339.0,
+    "Apple Inc."
+   ],
+   [
+    350698,
+    18668.6,
+    "AUTONATION, INC."
+   ],
+   [
+    352915,
+    10583.0,
+    "UNIVERSAL HEALTH SERVICES, INC."
+   ],
+   [
+    354950,
+    120956.6,
+    "HOME DEPOT, INC."
+   ],
+   [
+    701985,
+    5890.8,
+    "BATH & BODY WORKS, INC."
+   ],
+   [
+    702165,
+    8962.6,
+    "NORFOLK SOUTHERN CORPORATION"
+   ],
+   [
+    707549,
+    13391.3,
+    "LAM RESEARCH CORPORATION"
+   ],
+   [
+    712515,
+    5153.8,
+    "ELECTRONIC ARTS INC."
+   ],
+   [
+    713676,
+    15474.1,
+    "PNC FINANCIAL SERVICES GROUP, INC"
+   ],
+   [
+    715957,
+    10912.7,
+    "DOMINION ENERGY, INC."
+   ],
+   [
+    718877,
+    7403.3,
+    "ACTIVISION BLIZZARD,\u00a0INC."
+   ],
+   [
+    719955,
+    6210.5,
+    "WILLIAMS-SONOMA, INC."
+   ],
+   [
+    720005,
+    7478.4,
+    "RAYMOND JAMES FINANCIAL, INC."
+   ],
+   [
+    721371,
+    140011.5,
+    "Cardinal Health, Inc."
+   ],
+   [
+    723125,
+    19625.3,
+    "Micron Technology, Inc."
+   ],
+   [
+    723254,
+    6515.5,
+    "Cintas Corp"
+   ],
+   [
+    726865,
+    15167.4,
+    "The Lincoln National Life Insurance Company"
+   ],
+   [
+    726958,
+    7972.1,
+    "CASEY\u2019S GENERAL STORES, INC."
+   ],
+   [
+    727920,
+    7133.2,
+    "EQUITABLE FINANCIAL LIFE INSURANCE COMPANY"
+   ],
+   [
+    728535,
+    8823.0,
+    "J.B. HUNT TRANSPORT SERVICES, INC."
+   ],
+   [
+    730263,
+    7478.4,
+    "THOR Industries, Inc."
+   ],
+   [
+    731766,
+    235431.8,
+    "UnitedHealth Group Incorporated"
+   ],
+   [
+    732712,
+    117460.9,
+    "Verizon Communications Inc."
+   ],
+   [
+    732717,
+    130972.9,
+    "AT&T INC."
+   ],
+   [
+    733076,
+    6914.4,
+    "Brighthouse Life Insurance Company"
+   ],
+   [
+    745732,
+    11473.6,
+    "Ross Stores, Inc."
+   ],
+   [
+    746515,
+    8775.2,
+    "EXPEDITORS INTERNATIONAL OF WASHINGTON, INC."
+   ],
+   [
+    749098,
+    29890.8,
+    "Magna International Inc."
+   ],
+   [
+    753308,
+    15564.8,
+    "NEXTERA ENERGY INC"
+   ],
+   [
+    759944,
+    6322.0,
+    "CITIZENS FINANCIAL GROUP INC/RI"
+   ],
+   [
+    764180,
+    23945.0,
+    "ALTRIA GROUP, INC."
+   ],
+   [
+    764478,
+    43271.9,
+    "BEST\u00a0BUY CO., INC."
+   ],
+   [
+    768835,
+    5675.8,
+    "BIG LOTS, INC."
+   ],
+   [
+    771497,
+    5482.1,
+    "ABM INDUSTRIES INC"
+   ],
+   [
+    773840,
+    29881.6,
+    "Honeywell International Inc."
+   ],
+   [
+    775158,
+    6277.9,
+    "Oshkosh Corporation"
+   ],
+   [
+    775368,
+    8145.6,
+    "ALLEGHANY CORP /DE"
+   ],
+   [
+    783325,
+    6630.3,
+    "WEC ENERGY GROUP, INC."
+   ],
+   [
+    788784,
+    8792.3,
+    "Public Service Enterprise Group Incorporated"
+   ],
+   [
+    789460,
+    18639.5,
+    "WORLD FUEL SERVICES CORPORATION"
+   ],
+   [
+    794170,
+    6480.1,
+    "TOLL BROTHERS, INC."
+   ],
+   [
+    794323,
+    7263.3,
+    "LEVEL 3 PARENT, LLC"
+   ],
+   [
+    794367,
+    15881.6,
+    "Macy's, Inc."
+   ],
+   [
+    796343,
+    11781.6,
+    "ADOBE INC."
+   ],
+   [
+    797468,
+    16305.5,
+    "Occidental Petroleum Corporation"
+   ],
+   [
+    798354,
+    13598.1,
+    "Fiserv, Inc."
+   ],
+   [
+    800240,
+    8123.0,
+    "The ODP Corporation"
+   ],
+   [
+    802481,
+    11071.0,
+    "PILGRIM\u2019S PRIDE CORPORATION"
+   ],
+   [
+    804269,
+    12663.3,
+    "General Motors Financial Company, Inc."
+   ],
+   [
+    804328,
+    21544.4,
+    "QUALCOMM INC/DE"
+   ],
+   [
+    804753,
+    5041.0,
+    "CERNER CORPORATION"
+   ],
+   [
+    808362,
+    18957.0,
+    "Baker Hughes Holdings LLC"
+   ],
+   [
+    808450,
+    6869.6,
+    "NAVISTAR INTERNATIONAL CORP"
+   ],
+   [
+    811156,
+    5876.2,
+    "CMS\u00a0ENERGY CORPORATION"
+   ],
+   [
+    812074,
+    5576.8,
+    "O-I GLASS, INC."
+   ],
+   [
+    813762,
+    5606.1,
+    "ICAHN ENTERPRISES\u00a0L.P."
+   ],
+   [
+    813828,
+    23150.3,
+    "Paramount Global"
+   ],
+   [
+    814453,
+    8592.7,
+    "NEWELL BRANDS INC."
+   ],
+   [
+    815097,
+    5122.6,
+    "Carnival Corporation"
+   ],
+   [
+    815556,
+    5170.5,
+    "FASTENAL CO"
+   ],
+   [
+    815917,
+    9306.8,
+    "JONES FINANCIAL COMPANIES LLLP"
+   ],
+   [
+    818686,
+    15252.6,
+    "TEVA PHARMACEUTICAL INDUSTRIES LIMITED"
+   ],
+   [
+    820027,
+    10948.4,
+    "AMERIPRISE FINANCIAL, INC."
+   ],
+   [
+    820313,
+    7872.9,
+    "AMPHENOL CORPORATION"
+   ],
+   [
+    821026,
+    7383.8,
+    "THE ANDERSONS, INC."
+   ],
+   [
+    821189,
+    10100.6,
+    "EOG RESOURCES, INC."
+   ],
+   [
+    822416,
+    10104.4,
+    "PULTEGROUP INC/MI/"
+   ],
+   [
+    823277,
+    26008.1,
+    "CHS Inc."
+   ],
+   [
+    823768,
+    13933.2,
+    "Waste Management, Inc"
+   ],
+   [
+    827052,
+    12431.7,
+    "EDISON INTERNATIONAL"
+   ],
+   [
+    829224,
+    21532.5,
+    "Starbucks Corporation"
+   ],
+   [
+    831001,
+    69126.8,
+    "Citigroup\u00a0Inc"
+   ],
+   [
+    831259,
+    12999.3,
+    "Freeport-McMoRan Inc."
+   ],
+   [
+    833444,
+    20432.9,
+    "JOHNSON CONTROLS INTERNATIONAL PLC"
+   ],
+   [
+    842162,
+    15606.4,
+    "LEAR CORP"
+   ],
+   [
+    850209,
+    6916.3,
+    "FOOT LOCKER, INC."
+   ],
+   [
+    851968,
+    8745.7,
+    "MOHAWK INDUSTRIES, INC."
+   ],
+   [
+    858877,
+    45138.7,
+    "CISCO SYSTEMS, INC."
+   ],
+   [
+    860730,
+    47182.3,
+    "HCA Healthcare, Inc."
+   ],
+   [
+    861884,
+    8068.0,
+    "RELIANCE STEEL & ALUMINUM CO"
+   ],
+   [
+    866374,
+    22087.3,
+    "FLEX LTD."
+   ],
+   [
+    866787,
+    11565.5,
+    "AUTOZONE,\u00a0INC"
+   ],
+   [
+    868857,
+    12122.2,
+    "AECOM"
+   ],
+   [
+    871763,
+    16481.3,
+    "MANPOWERGROUP INC."
+   ],
+   [
+    872589,
+    7779.7,
+    "REGENERON PHARMACEUTICALS, INC."
+   ],
+   [
+    874761,
+    8844.5,
+    "THE AES CORPORATION"
+   ],
+   [
+    874766,
+    18790.3,
+    "THE HARTFORD FINANCIAL SERVICES GROUP, INC."
+   ],
+   [
+    875045,
+    12309.5,
+    "BIOGEN INC."
+   ],
+   [
+    875320,
+    5681.8,
+    "VERTEX PHARMACEUTICALS INC / MA"
+   ],
+   [
+    877422,
+    8559.2,
+    "SPARTANNASH COMPANY"
+   ],
+   [
+    880266,
+    8377.2,
+    "AGCO CORP /DE"
+   ],
+   [
+    882095,
+    22604.6,
+    "GILEAD SCIENCES, INC."
+   ],
+   [
+    882184,
+    18596.3,
+    "D.R. Horton, Inc."
+   ],
+   [
+    884614,
+    6005.3,
+    "UGI CORP"
+   ],
+   [
+    885590,
+    7349.3,
+    "Bausch Health Companies Inc."
+   ],
+   [
+    885639,
+    14608.0,
+    "KOHL\u2019S CORP"
+   ],
+   [
+    885725,
+    9076.1,
+    "BOSTON SCIENTIFIC CORPORATION"
+   ],
+   [
+    886158,
+    8453.5,
+    "BED BATH & BEYOND INC."
+   ],
+   [
+    891024,
+    5412.9,
+    "PATTERSON COMPANIES, INC."
+   ],
+   [
+    896878,
+    7030.7,
+    "INTUIT INC"
+   ],
+   [
+    897723,
+    6363.4,
+    "Sanmina Corporation"
+   ],
+   [
+    898173,
+    10624.8,
+    "O Reilly Automotive Inc"
+   ],
+   [
+    898174,
+    13363.7,
+    "REINSURANCE GROUP OF AMERICA, INCORPORATED"
+   ],
+   [
+    898293,
+    24964.1,
+    "JABIL INC"
+   ],
+   [
+    899051,
+    38370.8,
+    "ALLSTATE CORP"
+   ],
+   [
+    899866,
+    5557.4,
+    "ALEXION PHARMACEUTICALS, INC."
+   ],
+   [
+    906163,
+    6900.6,
+    "NVR, Inc."
+   ],
+   [
+    908255,
+    9306.8,
+    "BorgWarner Inc."
+   ],
+   [
+    908937,
+    7361.2,
+    "SIRIUS XM HOLDINGS INC."
+   ],
+   [
+    909832,
+    152682.1,
+    "COSTCO WHOLESALE CORP /NEW"
+   ],
+   [
+    911421,
+    6743.5,
+    "PartnerRe Ltd."
+   ],
+   [
+    912752,
+    5441.3,
+    "SINCLAIR BROADCAST GROUP,\u00a0INC."
+   ],
+   [
+    913760,
+    49568.8,
+    "StoneX Group Inc."
+   ],
+   [
+    914208,
+    5626.8,
+    "Invesco Ltd."
+   ],
+   [
+    914748,
+    6242.4,
+    "EVEREST REINSURANCE HOLDINGS, INC."
+   ],
+   [
+    915389,
+    7757.7,
+    "EASTMAN CHEMICAL CO"
+   ],
+   [
+    916365,
+    9723.7,
+    "TRACTOR SUPPLY CO /DE/"
+   ],
+   [
+    920148,
+    12798.4,
+    "LABORATORY CORPORATION OF AMERICA HOLDINGS"
+   ],
+   [
+    920760,
+    20590.2,
+    "LENNAR CORP /NEW/"
+   ],
+   [
+    922224,
+    5011.9,
+    "PPL Corporation"
+   ],
+   [
+    927066,
+    10575.4,
+    "DAVITA INC."
+   ],
+   [
+    927628,
+    26114.9,
+    "CAPITAL\u00a0ONE\u00a0FINANCIAL\u00a0CORP"
+   ],
+   [
+    927653,
+    218115.5,
+    "McKESSON CORPORATION"
+   ],
+   [
+    929008,
+    11285.4,
+    "WESCO International, Inc."
+   ],
+   [
+    931015,
+    5751.1,
+    "POLARIS INC."
+   ],
+   [
+    932696,
+    7636.4,
+    "INSIGHT ENTERPRISES, INC."
+   ],
+   [
+    932787,
+    9356.3,
+    "STMicroelectronics N.V."
+   ],
+   [
+    934612,
+    19107.1,
+    "BURLINGTON NORTHERN SANTA FE, LLC"
+   ],
+   [
+    935703,
+    23355.7,
+    "DOLLAR TREE, INC."
+   ],
+   [
+    936468,
+    59876.7,
+    "LOCKHEED MARTIN CORPORATION"
+   ],
+   [
+    937834,
+    32331.7,
+    "Metropolitan Life Insurance Co"
+   ],
+   [
+    940944,
+    6588.6,
+    "DARDEN RESTAURANTS, INC."
+   ],
+   [
+    943452,
+    6918.1,
+    "WESTINGHOUSE AIR BRAKE TECHNOLOGIES CORPORATION"
+   ],
+   [
+    947484,
+    7790.2,
+    "ARCH CAPITAL GROUP LTD."
+   ],
+   [
+    1000228,
+    9264.7,
+    "HENRY SCHEIN INC"
+   ],
+   [
+    1001082,
+    14185.4,
+    "DISH Network Corporation"
+   ],
+   [
+    1001250,
+    13087.2,
+    "Estee Lauder Companies Inc"
+   ],
+   [
+    1001838,
+    7310.8,
+    "SOUTHERN COPPER CORP/"
+   ],
+   [
+    1002047,
+    5259.1,
+    "NetApp, Inc."
+   ],
+   [
+    1002910,
+    5304.8,
+    "Ameren Corporation"
+   ],
+   [
+    1004980,
+    16909.7,
+    "PG&E CORP"
+   ],
+   [
+    1005011,
+    6006.1,
+    "GRAPHIC PACKAGING INTERNATIONAL, LLC"
+   ],
+   [
+    1011659,
+    5477.0,
+    "MUFG Americas Holdings Corporation"
+   ],
+   [
+    1013871,
+    8325.3,
+    "NRG Energy,\u00a0Inc"
+   ],
+   [
+    1018724,
+    353470.4,
+    "AMAZON.COM, INC."
+   ],
+   [
+    1019849,
+    18717.9,
+    "Penske Automotive Group, Inc."
+   ],
+   [
+    1020859,
+    24316.7,
+    "UNITED NATURAL FOODS,\u00a0INC."
+   ],
+   [
+    1021860,
+    5575.8,
+    "NOV INC."
+   ],
+   [
+    1022079,
+    8640.3,
+    "Quest Diagnostics Inc"
+   ],
+   [
+    1022671,
+    8790.9,
+    "Steel Dynamics, Inc."
+   ],
+   [
+    1023128,
+    12018.3,
+    "LITHIA MOTORS INC"
+   ],
+   [
+    1024478,
+    5795.4,
+    "Rockwell Automation, Inc"
+   ],
+   [
+    1024725,
+    14080.6,
+    "TENNECO INC"
+   ],
+   [
+    1031203,
+    9705.3,
+    "Group 1 Automotive, Inc"
+   ],
+   [
+    1031296,
+    9879.0,
+    "FIRSTENERGY CORP"
+   ],
+   [
+    1032208,
+    10410.1,
+    "SEMPRA ENERGY"
+   ],
+   [
+    1034670,
+    6818.3,
+    "AUTOLIV, INC."
+   ],
+   [
+    1035002,
+    59431.8,
+    "VALERO ENERGY CORP/TX"
+   ],
+   [
+    1037976,
+    15189.3,
+    "Jones Lang LaSalle Incorporated"
+   ],
+   [
+    1038357,
+    6431.0,
+    "PIONEER NATURAL RESOURCES CO"
+   ],
+   [
+    1039684,
+    7821.1,
+    "ONEOK, Inc."
+   ],
+   [
+    1041061,
+    5174.8,
+    "YUM! BRANDS, INC."
+   ],
+   [
+    1042046,
+    5281.9,
+    "AMERICAN FINANCIAL GROUP, INC."
+   ],
+   [
+    1042642,
+    11653.1,
+    "DISH DBS Corporation"
+   ],
+   [
+    1043277,
+    14838.8,
+    "C.H. ROBINSON WORLDWIDE, INC."
+   ],
+   [
+    1043509,
+    8942.4,
+    "SONIC AUTOMOTIVE, INC."
+   ],
+   [
+    1045810,
+    15267.2,
+    "NVIDIA CORP"
+   ],
+   [
+    1046257,
+    5481.5,
+    "INGREDION INCORPORATED"
+   ],
+   [
+    1047862,
+    11212.1,
+    "Consolidated Edison, Inc."
+   ],
+   [
+    1048286,
+    9678.5,
+    "MARRIOTT INTERNATIONAL INC /MD/"
+   ],
+   [
+    1048911,
+    76870.7,
+    "FedEx Corporation"
+   ],
+   [
+    1050915,
+    10256.9,
+    "Quanta Services, Inc."
+   ],
+   [
+    1051470,
+    5347.0,
+    "CROWN CASTLE INC"
+   ],
+   [
+    1053507,
+    7362.6,
+    "American Tower Corporation"
+   ],
+   [
+    1058090,
+    5479.4,
+    "CHIPOTLE MEXICAN GRILL,\u00a0INC."
+   ],
+   [
+    1058290,
+    15246.1,
+    "COGNIZANT TECHNOLOGY SOLUTIONS CORPORATION"
+   ],
+   [
+    1060391,
+    11015.9,
+    "REPUBLIC SERVICES, INC."
+   ],
+   [
+    1061219,
+    24903.6,
+    "ENTERPRISE PRODUCTS PARTNERS L.P."
+   ],
+   [
+    1065088,
+    8143.1,
+    "eBay Inc."
+   ],
+   [
+    1065280,
+    22885.8,
+    "Netflix, Inc."
+   ],
+   [
+    1065696,
+    10647.2,
+    "LKQ CORPORATION"
+   ],
+   [
+    1067701,
+    7809.9,
+    "United Rentals, Inc."
+   ],
+   [
+    1067983,
+    224845.9,
+    "BERKSHIRE HATHAWAY INC"
+   ],
+   [
+    1070423,
+    21323.7,
+    "PLAINS ALL AMERICAN PIPELINE LP"
+   ],
+   [
+    1071739,
+    101734.1,
+    "Centene Corporation"
+   ],
+   [
+    1075531,
+    6222.2,
+    "Booking Holdings Inc."
+   ],
+   [
+    1081316,
+    19183.1,
+    "BERKSHIRE HATHAWAY ENERGY COMPANY"
+   ],
+   [
+    1084580,
+    5632.9,
+    "JEFFERIES GROUP LLC"
+   ],
+   [
+    1089063,
+    8774.9,
+    "DICK'S SPORTING GOODS,\u00a0INC."
+   ],
+   [
+    1090727,
+    77483.2,
+    "United Parcel Service, Inc."
+   ],
+   [
+    1091587,
+    23927.6,
+    "ABB Ltd"
+   ],
+   [
+    1091667,
+    44036.4,
+    "Charter Communications, Inc."
+   ],
+   [
+    1095073,
+    8787.7,
+    "EVEREST RE GROUP, LTD."
+   ],
+   [
+    1096343,
+    8913.2,
+    "MARKEL CORPORATION"
+   ],
+   [
+    1099219,
+    62114.4,
+    "MetLife, Inc."
+   ],
+   [
+    1101239,
+    5492.1,
+    "EQUINIX, INC."
+   ],
+   [
+    1103982,
+    24336.9,
+    "Mondelez International, Inc."
+   ],
+   [
+    1108109,
+    10793.7,
+    "COMMUNITY HEALTH SYSTEMS, INC."
+   ],
+   [
+    1109357,
+    15256.2,
+    "EXELON CORPORATION"
+   ],
+   [
+    1110646,
+    10336.8,
+    "NETEASE, INC."
+   ],
+   [
+    1113169,
+    5682.7,
+    "PRICE T ROWE GROUP INC"
+   ],
+   [
+    1123360,
+    6796.8,
+    "GLOBAL PAYMENTS INC"
+   ],
+   [
+    1124198,
+    14455.1,
+    "FLUOR CORPORATION"
+   ],
+   [
+    1124610,
+    10773.6,
+    "VMWARE, INC."
+   ],
+   [
+    1124941,
+    5417.2,
+    "BEACON ROOFING SUPPLY, INC."
+   ],
+   [
+    1126328,
+    13497.1,
+    "PRINCIPAL FINANCIAL GROUP,\u00a0INC"
+   ],
+   [
+    1130310,
+    6791.7,
+    "CenterPoint Energy, Inc."
+   ],
+   [
+    1133421,
+    33692.2,
+    "NORTHROP GRUMMAN CORP /DE/"
+   ],
+   [
+    1136869,
+    5610.2,
+    "ZIMMER BIOMET HOLDINGS, INC."
+   ],
+   [
+    1136893,
+    11492.3,
+    "Fidelity National Information Services, Inc."
+   ],
+   [
+    1137774,
+    52218.0,
+    "Prudential Financial, Inc."
+   ],
+   [
+    1137789,
+    9621.8,
+    "Seagate Technology Holdings plc"
+   ],
+   [
+    1138118,
+    21814.7,
+    "CBRE GROUP, INC."
+   ],
+   [
+    1140536,
+    7887.7,
+    "WILLIS TOWERS WATSON PLC"
+   ],
+   [
+    1140859,
+    173862.1,
+    "AMERISOURCEBERGEN CORP"
+   ],
+   [
+    1141391,
+    21622.2,
+    "Mastercard Incorporated"
+   ],
+   [
+    1144519,
+    37908.5,
+    "BUNGE LIMITED"
+   ],
+   [
+    1144967,
+    9794.6,
+    "HDFC BANK LIMITED"
+   ],
+   [
+    1144980,
+    6529.7,
+    "ASBURY AUTOMOTIVE GROUP,\u00a0INC"
+   ],
+   [
+    1156039,
+    111578.3,
+    "Elevance Health, Inc."
+   ],
+   [
+    1158449,
+    9253.1,
+    "ADVANCE AUTO PARTS, INC."
+   ],
+   [
+    1161154,
+    35665.3,
+    "Energy Transfer Operating, L.P."
+   ],
+   [
+    1163165,
+    17198.2,
+    "ConocoPhillips"
+   ],
+   [
+    1163302,
+    8918.6,
+    "United States Steel Corp"
+   ],
+   [
+    1164727,
+    10526.4,
+    "NEWMONT CORPORATION"
+   ],
+   [
+    1166003,
+    5647.3,
+    "XPO, Inc."
+   ],
+   [
+    1166691,
+    94820.6,
+    "COMCAST CORPORATION"
+   ],
+   [
+    1170010,
+    17350.3,
+    "CARMAX, INC."
+   ],
+   [
+    1177394,
+    18290.6,
+    "TD SYNNEX CORPORATION"
+   ],
+   [
+    1179929,
+    17783.2,
+    "MOLINA HEALTHCARE, INC."
+   ],
+   [
+    1180262,
+    5073.9,
+    "HERBALIFE NUTRITION LTD."
+   ],
+   [
+    1219601,
+    8599.1,
+    "CROWN HOLDINGS, INC."
+   ],
+   [
+    1254699,
+    10503.5,
+    "QVC,\u00a0Inc."
+   ],
+   [
+    1262823,
+    6870.5,
+    "Westlake Corporation"
+   ],
+   [
+    1267238,
+    8787.3,
+    "Assurant, Inc."
+   ],
+   [
+    1271833,
+    44028.2,
+    "CCO Holdings, LLC"
+   ],
+   [
+    1276187,
+    35665.3,
+    "ENERGY TRANSFER LP"
+   ],
+   [
+    1276520,
+    7584.6,
+    "GENWORTH FINANCIAL, INC."
+   ],
+   [
+    1283699,
+    62622.6,
+    "T-MOBILE US, INC."
+   ],
+   [
+    1285785,
+    7948.7,
+    "Mosaic Co"
+   ],
+   [
+    1304280,
+    11239.6,
+    "Novelis Inc."
+   ],
+   [
+    1306830,
+    5177.6,
+    "CELANESE CORPORATION"
+   ],
+   [
+    1316835,
+    7836.3,
+    "BUILDERS FIRSTSOURCE, INC."
+   ],
+   [
+    1318084,
+    15526.2,
+    "Core-Mark Holding Company, LLC"
+   ],
+   [
+    1318605,
+    28873.6,
+    "Tesla, Inc."
+   ],
+   [
+    1320414,
+    5064.7,
+    "SELECT MEDICAL HOLDINGS CORP"
+   ],
+   [
+    1323468,
+    7619.0,
+    "Global Partners\u00a0LP"
+   ],
+   [
+    1326160,
+    21289.9,
+    "DUKE ENERGY CORPORATION"
+   ],
+   [
+    1326801,
+    78707.4,
+    "Meta Platforms, Inc."
+   ],
+   [
+    1328581,
+    5012.6,
+    "Boise Cascade Company"
+   ],
+   [
+    1329099,
+    15024.6,
+    "Baidu, Inc."
+   ],
+   [
+    1331875,
+    9868.1,
+    "FIDELITY NATIONAL FINANCIAL, INC."
+   ],
+   [
+    1333986,
+    11366.9,
+    "Equitable Holdings, Inc."
+   ],
+   [
+    1336920,
+    11258.8,
+    "Leidos Holdings, Inc."
+   ],
+   [
+    1338065,
+    5770.0,
+    "DCP MIDSTREAM, LP"
+   ],
+   [
+    1341439,
+    37061.5,
+    "Oracle Corporation"
+   ],
+   [
+    1355096,
+    12980.1,
+    "QURATE RETAIL, INC."
+   ],
+   [
+    1357615,
+    5280.1,
+    "KBR, Inc."
+   ],
+   [
+    1359841,
+    5609.9,
+    "Hanesbrands Inc."
+   ],
+   [
+    1364742,
+    14836.9,
+    "BlackRock, Inc."
+   ],
+   [
+    1370946,
+    6459.4,
+    "Owens Corning"
+   ],
+   [
+    1376986,
+    9383.7,
+    "TENNESSEE VALLEY AUTHORITY"
+   ],
+   [
+    1378992,
+    10720.5,
+    "BERRY GLOBAL GROUP, INC."
+   ],
+   [
+    1379661,
+    7562.9,
+    "TARGA RESOURCES PARTNERS LP"
+   ],
+   [
+    1383650,
+    5646.3,
+    "Cheniere Energy Partners, L.P."
+   ],
+   [
+    1385157,
+    11144.4,
+    "TE CONNECTIVITY LTD."
+   ],
+   [
+    1389170,
+    7562.9,
+    "TARGA RESOURCES CORP."
+   ],
+   [
+    1390777,
+    14473.4,
+    "THE BANK OF NEW YORK MELLON CORPORATION"
+   ],
+   [
+    1393818,
+    5586.8,
+    "Blackstone Inc"
+   ],
+   [
+    1397911,
+    5375.9,
+    "LPL Financial Holdings Inc."
+   ],
+   [
+    1398987,
+    5695.8,
+    "Anywhere Real Estate Inc."
+   ],
+   [
+    1402057,
+    16908.4,
+    "CDW CORP"
+   ],
+   [
+    1403568,
+    5632.6,
+    "ULTA BEAUTY,\u00a0INC."
+   ],
+   [
+    1408075,
+    6006.2,
+    "Graphic Packaging Holding Co"
+   ],
+   [
+    1413329,
+    69626.7,
+    "PHILIP MORRIS INTERNATIONAL INC."
+   ],
+   [
+    1413447,
+    7884.9,
+    "NXP Semiconductors N.V."
+   ],
+   [
+    1418135,
+    10637.1,
+    "Keurig Dr Pepper Inc."
+   ],
+   [
+    1437107,
+    9770.1,
+    "Warner Bros. Discovery, Inc."
+   ],
+   [
+    1443646,
+    7195.4,
+    "Booz Allen Hamilton Holding Corporation"
+   ],
+   [
+    1466258,
+    11403.2,
+    "TRANE TECHNOLOGIES PLC"
+   ],
+   [
+    1467373,
+    40584.7,
+    "Accenture plc"
+   ],
+   [
+    1467858,
+    112144.2,
+    "GENERAL MOTORS COMPANY"
+   ],
+   [
+    1472787,
+    6487.8,
+    "FIRST AMERICAN FINANCIAL CORPORATION"
+   ],
+   [
+    1478242,
+    10400.0,
+    "IQVIA HOLDINGS INC."
+   ],
+   [
+    1489393,
+    25409.9,
+    "LYONDELLBASELL INDUSTRIES N.V."
+   ],
+   [
+    1494319,
+    7567.2,
+    "Univar Solutions Inc."
+   ],
+   [
+    1499200,
+    5362.5,
+    "Sabine Pass Liquefaction, LLC"
+   ],
+   [
+    1501585,
+    8570.7,
+    "HUNTINGTON INGALLS INDUSTRIES, INC."
+   ],
+   [
+    1506307,
+    10712.2,
+    "Kinder Morgan, Inc."
+   ],
+   [
+    1510295,
+    63887.9,
+    "Marathon Petroleum Corporation"
+   ],
+   [
+    1512673,
+    8695.7,
+    "BLOCK, INC."
+   ],
+   [
+    1517228,
+    7723.7,
+    "CommScope Holding Company, Inc."
+   ],
+   [
+    1519751,
+    5576.1,
+    "Fortune Brands Home & Security, Inc."
+   ],
+   [
+    1521332,
+    11962.9,
+    "APTIV PLC"
+   ],
+   [
+    1527469,
+    13517.5,
+    "ATHENE HOLDING LTD"
+   ],
+   [
+    1529192,
+    14292.6,
+    "VIPSHOP HOLDINGS LIMITED"
+   ],
+   [
+    1531152,
+    14127.3,
+    "BJ\u2019S WHOLESALE CLUB HOLDINGS, INC."
+   ],
+   [
+    1534504,
+    13839.7,
+    "PBF ENERGY INC."
+   ],
+   [
+    1534701,
+    58714.9,
+    "Phillips 66"
+   ],
+   [
+    1535929,
+    7003.2,
+    "Voya Financial, Inc."
+   ],
+   [
+    1543151,
+    10198.6,
+    "UBER TECHNOLOGIES, INC."
+   ],
+   [
+    1549802,
+    104649.4,
+    "JD.com, Inc."
+   ],
+   [
+    1551152,
+    41937.0,
+    "AbbVie\u00a0Inc."
+   ],
+   [
+    1551182,
+    16350.3,
+    "EATON CORPORATION plc"
+   ],
+   [
+    1552000,
+    6930.0,
+    "MPLX LP"
+   ],
+   [
+    1552275,
+    9805.8,
+    "SUNOCO LP"
+   ],
+   [
+    1555280,
+    6111.5,
+    "Zoetis Inc."
+   ],
+   [
+    1560385,
+    8572.5,
+    "LIBERTY MEDIA CORPORATION"
+   ],
+   [
+    1562476,
+    5611.8,
+    "TAYLOR MORRISON HOME CORP"
+   ],
+   [
+    1564708,
+    8247.5,
+    "NEWS CORPORATION"
+   ],
+   [
+    1566011,
+    13774.8,
+    "PBF HOLDING COMPANY LLC"
+   ],
+   [
+    1567094,
+    13531.3,
+    "CNH INDUSTRIAL N.V."
+   ],
+   [
+    1570585,
+    10570.7,
+    "Liberty Global plc"
+   ],
+   [
+    1571123,
+    6460.3,
+    "Science Applications International Corporation"
+   ],
+   [
+    1571996,
+    79352.9,
+    "Dell Technologies Inc."
+   ],
+   [
+    1573516,
+    10313.3,
+    "MURPHY USA INC."
+   ],
+   [
+    1575515,
+    5922.6,
+    "Sprouts Farmers Market, Inc."
+   ],
+   [
+    1577552,
+    100237.1,
+    "Alibaba Group Holding Limited"
+   ],
+   [
+    1578735,
+    5083.5,
+    "NATIONAL GENERAL HOLDINGS CORP."
+   ],
+   [
+    1579298,
+    5277.4,
+    "BURLINGTON STORES, INC."
+   ],
+   [
+    1581990,
+    21323.7,
+    "PLAINS GP HOLDINGS LP"
+   ],
+   [
+    1584509,
+    11746.4,
+    "Aramark"
+   ],
+   [
+    1591588,
+    5000.0,
+    "A-Mark Precious Metals, Inc."
+   ],
+   [
+    1599489,
+    5809.9,
+    "VERITIV CORPORATION"
+   ],
+   [
+    1613103,
+    27574.4,
+    "Medtronic plc"
+   ],
+   [
+    1616707,
+    12950.8,
+    "Wayfair\u00a0Inc."
+   ],
+   [
+    1618921,
+    111683.6,
+    "WALGREENS BOOTS ALLIANCE, INC."
+   ],
+   [
+    1628369,
+    7181.5,
+    "Cushman & Wakefield plc"
+   ],
+   [
+    1633917,
+    19642.7,
+    "PayPal Holdings, Inc."
+   ],
+   [
+    1634997,
+    5786.4,
+    "Avangrid, Inc."
+   ],
+   [
+    1637459,
+    23974.3,
+    "Kraft Heinz Co"
+   ],
+   [
+    1645590,
+    24704.0,
+    "HEWLETT PACKARD ENTERPRISE CO"
+   ],
+   [
+    1646972,
+    63806.8,
+    "Albertsons Companies, Inc."
+   ],
+   [
+    1652044,
+    167117.1,
+    "Alphabet Inc."
+   ],
+   [
+    1665918,
+    20952.9,
+    "US FOODS HOLDING CORP."
+   ],
+   [
+    1666700,
+    13127.5,
+    "DUPONT DE NEMOURS, INC."
+   ],
+   [
+    1670541,
+    11600.3,
+    "Adient plc"
+   ],
+   [
+    1673358,
+    7565.4,
+    "Yum China Holdings, Inc."
+   ],
+   [
+    1675149,
+    8502.0,
+    "ALCOA CORP"
+   ],
+   [
+    1681459,
+    5979.3,
+    "TechnipFMC plc"
+   ],
+   [
+    1685040,
+    7785.1,
+    "Brighthouse Financial, Inc."
+   ],
+   [
+    1688568,
+    16232.2,
+    "DXC TECHNOLOGY CO"
+   ],
+   [
+    1690820,
+    5115.3,
+    "CARVANA CO."
+   ],
+   [
+    1692819,
+    10476.9,
+    "Vistra Corp."
+   ],
+   [
+    1694426,
+    6685.3,
+    "DELEK US HOLDINGS, INC."
+   ],
+   [
+    1701605,
+    18957.0,
+    "Baker Hughes Company"
+   ],
+   [
+    1702780,
+    9059.3,
+    "Altice USA, Inc."
+   ],
+   [
+    1707925,
+    24943.0,
+    "LINDE PLC"
+   ],
+   [
+    1722482,
+    5853.8,
+    "Avantor, Inc."
+   ],
+   [
+    1730168,
+    21871.2,
+    "Broadcom Inc."
+   ],
+   [
+    1732845,
+    16094.7,
+    "WESTROCK COMPANY"
+   ],
+   [
+    1737806,
+    8347.8,
+    "Pinduoduo\u00a0Inc."
+   ],
+   [
+    1739940,
+    146859.1,
+    "The Cigna Group"
+   ],
+   [
+    1744489,
+    59867.6,
+    "WALT DISNEY CO/"
+   ],
+   [
+    1748790,
+    11415.4,
+    "AMCOR PLC"
+   ],
+   [
+    1751788,
+    35288.1,
+    "Dow Inc."
+   ],
+   [
+    1754301,
+    11264.3,
+    "FOX CORPORATION"
+   ],
+   [
+    1755672,
+    13016.7,
+    "Corteva, Inc."
+   ],
+   [
+    1766502,
+    6542.9,
+    "CHEWY, INC."
+   ],
+   [
+    1770450,
+    6429.2,
+    "XEROX HOLDINGS CORPORATION"
+   ],
+   [
+    1781335,
+    11679.1,
+    "OTIS WORLDWIDE CORPORATION"
+   ],
+   [
+    1783180,
+    15982.3,
+    "CARRIER GLOBAL CORPORATION"
+   ],
+   [
+    1790982,
+    5195.9,
+    "ARCONIC CORPORATION"
+   ],
+   [
+    1792044,
+    10937.5,
+    "VIATRIS INC."
+   ],
+   [
+    1792580,
+    5573.1,
+    "Ovintiv Inc."
+   ],
+   [
+    1809587,
+    9889.7,
+    "KE Holdings\u00a0Inc."
+   ],
+   [
+    1817358,
+    5208.9,
+    "Academy Sports and Outdoors, Inc."
+   ],
+   [
+    1821825,
+    5980.5,
+    "Organon & Co."
+   ],
+   [
+    1832433,
+    18256.6,
+    "Ferguson plc"
+   ],
+   [
+    1834584,
+    10957.0,
+    "COUPANG, INC."
+   ],
+   [
+    1852244,
+    5672.0,
+    "GXO Logistics, Inc."
+   ],
+   [
+    1867072,
+    17718.2,
+    "Kyndryl Holdings, Inc"
+   ],
+   [
+    1868275,
+    16116.9,
+    "CONSTELLATION ENERGY CORPORATION"
+   ],
+   [
+    1889539,
+    13790.4,
+    "Corebridge Financial, Inc."
+   ],
+   [
+    1915657,
+    10239.5,
+    "HF SINCLAIR CORP"
+   ]
+  ]
+ },
+ "union": [
+  1800,
+  2488,
+  2969,
+  3570,
+  4281,
+  4447,
+  4904,
+  4977,
+  5272,
+  5513,
+  6201,
+  6281,
+  6769,
+  6951,
+  7084,
+  7536,
+  8670,
+  8818,
+  8858,
+  8868,
+  9389,
+  10456,
+  10795,
+  11544,
+  12927,
+  14272,
+  15511,
+  15615,
+  16058,
+  16732,
+  16918,
+  18230,
+  18926,
+  19411,
+  19617,
+  20286,
+  20520,
+  21076,
+  21175,
+  21344,
+  21665,
+  22444,
+  23082,
+  23217,
+  24545,
+  24741,
+  26172,
+  26780,
+  27419,
+  27904,
+  28917,
+  29534,
+  29669,
+  29905,
+  29915,
+  29989,
+  30554,
+  31462,
+  32604,
+  34088,
+  36104,
+  36270,
+  37996,
+  38009,
+  38777,
+  39911,
+  40533,
+  40545,
+  40704,
+  40729,
+  40987,
+  42582,
+  45012,
+  46080,
+  47111,
+  47217,
+  48039,
+  48465,
+  49071,
+  49826,
+  50863,
+  51143,
+  51434,
+  51644,
+  52795,
+  52988,
+  53669,
+  55067,
+  55135,
+  55785,
+  56873,
+  59478,
+  59558,
+  60086,
+  60667,
+  62709,
+  62996,
+  63276,
+  63754,
+  63908,
+  64040,
+  64803,
+  65984,
+  66740,
+  67716,
+  68505,
+  68622,
+  70318,
+  70858,
+  70866,
+  72333,
+  72741,
+  72903,
+  72971,
+  73124,
+  73309,
+  74260,
+  74303,
+  75252,
+  75362,
+  75677,
+  76334,
+  77476,
+  78003,
+  78239,
+  79879,
+  80424,
+  81061,
+  84129,
+  85961,
+  86312,
+  87347,
+  88121,
+  89800,
+  91419,
+  91576,
+  91767,
+  92122,
+  92380,
+  93410,
+  93556,
+  93751,
+  94845,
+  95521,
+  96021,
+  96223,
+  97476,
+  97745,
+  100493,
+  100517,
+  100790,
+  100885,
+  101778,
+  101829,
+  101830,
+  103379,
+  104169,
+  105634,
+  106040,
+  106535,
+  106640,
+  107263,
+  108772,
+  109198,
+  110621,
+  200406,
+  202058,
+  205402,
+  217346,
+  277135,
+  277948,
+  310158,
+  310764,
+  310826,
+  313616,
+  315189,
+  315213,
+  316709,
+  318154,
+  319201,
+  320187,
+  320193,
+  350698,
+  352915,
+  354950,
+  355999,
+  701221,
+  701985,
+  702165,
+  707549,
+  708819,
+  712515,
+  713676,
+  715957,
+  718877,
+  719955,
+  720005,
+  721371,
+  723125,
+  723254,
+  723612,
+  726865,
+  726958,
+  727920,
+  728535,
+  730263,
+  731766,
+  732712,
+  732717,
+  733076,
+  739708,
+  745732,
+  746515,
+  749098,
+  753308,
+  759944,
+  764180,
+  764478,
+  766421,
+  768835,
+  771497,
+  773840,
+  773910,
+  775158,
+  775368,
+  777491,
+  783325,
+  788784,
+  789460,
+  789570,
+  790703,
+  791519,
+  793952,
+  794170,
+  794323,
+  794367,
+  796343,
+  797468,
+  798354,
+  800240,
+  800459,
+  802481,
+  804269,
+  804328,
+  804753,
+  808362,
+  808450,
+  811156,
+  812074,
+  812233,
+  813762,
+  813828,
+  814453,
+  815097,
+  815556,
+  815917,
+  816284,
+  818686,
+  820027,
+  820313,
+  821026,
+  821189,
+  821483,
+  822416,
+  823277,
+  823768,
+  827052,
+  827054,
+  829224,
+  831001,
+  831259,
+  832988,
+  833444,
+  834071,
+  842162,
+  850209,
+  851968,
+  858339,
+  858877,
+  860730,
+  861884,
+  865436,
+  866374,
+  866787,
+  868857,
+  871763,
+  872589,
+  874761,
+  874766,
+  875045,
+  875159,
+  875320,
+  877422,
+  878560,
+  880266,
+  882095,
+  882184,
+  883980,
+  884614,
+  884887,
+  884905,
+  885590,
+  885639,
+  885725,
+  886158,
+  891024,
+  895126,
+  896878,
+  897723,
+  898173,
+  898174,
+  898293,
+  899051,
+  899866,
+  906163,
+  908255,
+  908937,
+  909281,
+  909832,
+  911421,
+  912752,
+  913760,
+  914208,
+  914748,
+  915389,
+  916365,
+  916457,
+  918160,
+  920148,
+  920760,
+  922224,
+  927066,
+  927628,
+  927653,
+  929008,
+  931015,
+  931336,
+  932696,
+  932787,
+  934612,
+  935703,
+  936340,
+  936402,
+  936468,
+  937834,
+  940944,
+  943452,
+  947484,
+  1000228,
+  1001039,
+  1001082,
+  1001250,
+  1001838,
+  1002047,
+  1002910,
+  1004980,
+  1005011,
+  1005414,
+  1011006,
+  1011659,
+  1012019,
+  1012569,
+  1013871,
+  1018724,
+  1019849,
+  1020859,
+  1021860,
+  1022079,
+  1022671,
+  1023128,
+  1024305,
+  1024478,
+  1024725,
+  1027884,
+  1031203,
+  1031296,
+  1032208,
+  1034670,
+  1035002,
+  1037038,
+  1037976,
+  1038357,
+  1039101,
+  1039684,
+  1041061,
+  1042046,
+  1042642,
+  1042773,
+  1043277,
+  1043509,
+  1045810,
+  1046257,
+  1047122,
+  1047862,
+  1048286,
+  1048911,
+  1050915,
+  1051470,
+  1051512,
+  1053507,
+  1058090,
+  1058290,
+  1060391,
+  1061219,
+  1062231,
+  1063761,
+  1064728,
+  1065088,
+  1065280,
+  1065696,
+  1067701,
+  1067983,
+  1070423,
+  1070750,
+  1071739,
+  1075531,
+  1081316,
+  1084580,
+  1089063,
+  1090012,
+  1090727,
+  1091587,
+  1091667,
+  1095073,
+  1096343,
+  1097864,
+  1099219,
+  1101215,
+  1101239,
+  1103982,
+  1105705,
+  1108109,
+  1109357,
+  1110646,
+  1110783,
+  1113169,
+  1116132,
+  1122304,
+  1123360,
+  1124198,
+  1124610,
+  1124941,
+  1126328,
+  1130310,
+  1133421,
+  1136869,
+  1136893,
+  1137411,
+  1137774,
+  1137789,
+  1138118,
+  1140536,
+  1140859,
+  1141391,
+  1144519,
+  1144967,
+  1144980,
+  1156039,
+  1157806,
+  1158449,
+  1158463,
+  1161154,
+  1163165,
+  1163302,
+  1164727,
+  1166003,
+  1166126,
+  1166691,
+  1170010,
+  1174922,
+  1177394,
+  1179060,
+  1179929,
+  1180262,
+  1219601,
+  1254699,
+  1262823,
+  1267238,
+  1271833,
+  1275283,
+  1276187,
+  1276520,
+  1279363,
+  1282266,
+  1283699,
+  1285785,
+  1300514,
+  1304280,
+  1306830,
+  1307954,
+  1308161,
+  1310067,
+  1316835,
+  1318084,
+  1318605,
+  1318742,
+  1320414,
+  1320695,
+  1323468,
+  1324424,
+  1326160,
+  1326380,
+  1326801,
+  1328581,
+  1329099,
+  1331875,
+  1333986,
+  1335258,
+  1336920,
+  1338065,
+  1339947,
+  1341439,
+  1351051,
+  1355096,
+  1357615,
+  1359841,
+  1364742,
+  1364885,
+  1365135,
+  1365555,
+  1370946,
+  1376139,
+  1376986,
+  1378453,
+  1378789,
+  1378992,
+  1379661,
+  1381531,
+  1381640,
+  1383650,
+  1385157,
+  1389170,
+  1390777,
+  1393818,
+  1397911,
+  1398987,
+  1400891,
+  1402057,
+  1403568,
+  1408075,
+  1411579,
+  1413329,
+  1413447,
+  1418135,
+  1437107,
+  1443646,
+  1457737,
+  1466258,
+  1467373,
+  1467858,
+  1472787,
+  1478242,
+  1483096,
+  1489393,
+  1492633,
+  1492691,
+  1494319,
+  1498301,
+  1499200,
+  1501585,
+  1504461,
+  1506307,
+  1506983,
+  1510295,
+  1512673,
+  1513761,
+  1517228,
+  1519751,
+  1521332,
+  1527469,
+  1527508,
+  1529192,
+  1530721,
+  1530950,
+  1531152,
+  1532063,
+  1534504,
+  1534701,
+  1535929,
+  1543151,
+  1549802,
+  1551152,
+  1551182,
+  1552000,
+  1552275,
+  1555280,
+  1560385,
+  1562039,
+  1562476,
+  1564708,
+  1566011,
+  1567094,
+  1570585,
+  1571123,
+  1571996,
+  1573097,
+  1573516,
+  1575515,
+  1577552,
+  1578735,
+  1578845,
+  1579298,
+  1581990,
+  1584509,
+  1585364,
+  1585689,
+  1591588,
+  1592000,
+  1593936,
+  1599489,
+  1603923,
+  1610092,
+  1613103,
+  1616707,
+  1618673,
+  1618755,
+  1618756,
+  1618921,
+  1619762,
+  1623613,
+  1627223,
+  1628369,
+  1633917,
+  1634997,
+  1636023,
+  1637459,
+  1645494,
+  1645590,
+  1646972,
+  1647339,
+  1649338,
+  1649345,
+  1652044,
+  1657853,
+  1659166,
+  1665918,
+  1666700,
+  1669600,
+  1670541,
+  1673358,
+  1675149,
+  1677703,
+  1678531,
+  1681459,
+  1685040,
+  1688568,
+  1690820,
+  1692819,
+  1694426,
+  1701605,
+  1702780,
+  1707925,
+  1722482,
+  1730168,
+  1732845,
+  1737806,
+  1739940,
+  1744489,
+  1748790,
+  1751788,
+  1754301,
+  1755672,
+  1766502,
+  1770450,
+  1781335,
+  1783180,
+  1790982,
+  1792044,
+  1792580,
+  1809587,
+  1817358,
+  1821825,
+  1832433,
+  1834584,
+  1852244,
+  1856437,
+  1867072,
+  1868275,
+  1889539,
+  1915657
+ ]
+}

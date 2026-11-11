@@ -325,8 +325,10 @@ def check():
         cf = json.loads(s1.load_verified(f"data/six_q/raw/sec/companyfacts/CIK{cik:010d}.json"))
         sq = s4.compute4(t, rebuilt_sub(cf, sub_now), cf, (ref["price"]["session"], ref["price"]["close"]), defl, br, END)
         rows += 1
-        a = (ref.get("status"), ref.get("basis"), str(ref.get("Q1")), ref.get("Q2"), str((ref.get("Q4") or {}).get("label")))
-        b = (sq.get("status"), sq.get("basis"), str(sq.get("Q1")), sq.get("Q2"), str((sq.get("Q4") or {}).get("label")))
+        key = lambda r: (r.get("status"), r.get("basis"),  # noqa: E731
+                         tuple((((r.get("Q1") or {}).get(x) or {}).get("label"), ((r.get("Q1") or {}).get(x) or {}).get("growth_needed")) for x in ("strict", "upkeep")),
+                         r.get("Q2"), (r.get("Q4") or {}).get("label"), r.get("market_value_usd_b"))
+        a, b = key(ref), key(sq)
         if a != b:
             diffs.append({"ticker": t, "sq4": a, "rebuilt": b})
     (HERE / "bt1_check.json").write_text(json.dumps({"check": "plan §6.1 rebuilt filings at 2026-11-10", "rows": rows, "differences": diffs}, indent=1) + "\n")

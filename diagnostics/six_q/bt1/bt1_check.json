@@ -1,0 +1,43 @@
+{
+ "check": "plan \u00a76.1 rebuilt filings at 2026-11-10",
+ "rows": 72,
+ "differences": [
+  {
+   "ticker": "CEG",
+   "sq4": [
+    "included",
+    "FY0",
+    [
+     [
+      "Price needs exceptional growth",
+      0.228
+     ],
+     [
+      "Price needs rare growth",
+      0.1885
+     ]
+    ],
+    "Growing",
+    "Unknown",
+    84.0766
+   ],
+   "rebuilt": [
+    "included",
+    "FY0",
+    [
+     [
+      "Price needs exceptional growth",
+      0.228
+     ],
+     [
+      "Price needs rare growth",
+      0.1885
+     ]
+    ],
+    "Growing",
+    "Heavy debt",
+    84.0766
+   ]
+  }
+ ]
+}
