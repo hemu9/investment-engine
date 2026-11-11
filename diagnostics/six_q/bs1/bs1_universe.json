@@ -1,0 +1,21 @@
+{
+ "note": "BS-1 blind-spot set (owner, 2026-11-10: 'let's look for assymetric oppurtunities in the ai computing demand given the recent valuation resets. software, hardware are all good. think of beneficiary blindspots i havent mentioned'). Chosen by Claude from how AI computing demand reaches each business, before any of these companies' prices or filings were fetched for this pass. Each mechanism is Claude's INFERENCE, to be tested, not a fact. None is in the SQ-3 AI set. Not a ranking.",
+ "groups": {
+  "Gas to fuel the power build-out": {"mechanism": "New data-centre power is mostly gas-fired, so it needs gas production and pipelines", "tickers": ["EQT", "EXE", "KMI", "WMB"]},
+  "Gas power plants, gensets and turbine parts": {"mechanism": "Builders of gas plants, on-site generators and backup gensets, and makers of turbine parts", "tickers": ["AGX", "BKR", "CAT", "CMI", "GNRC", "HWM", "WWD"]},
+  "Nuclear fuel and components": {"mechanism": "Restarts, uprates and new reactors for data-centre power need fuel and components", "tickers": ["BWXT", "LEU"]},
+  "Copper, cable and electrical distribution": {"mechanism": "Data centres and grid upgrades use large amounts of copper, cable and electrical gear, much of it sold through distributors", "tickers": ["BDC", "FCX", "SCCO", "WCC"]},
+  "Fibre, optics and connectivity parts": {"mechanism": "AI clusters need far more fibre, optical modules and high-speed links per server than ordinary computing", "tickers": ["ALAB", "CRDO", "FN", "GLW", "LUMN"]},
+  "Memory and data storage": {"mechanism": "Training data, model checkpoints and inference logs drive demand for flash and disk storage", "tickers": ["NTAP", "SNDK", "STX", "WDC"]},
+  "Chip test, packaging and materials": {"mechanism": "AI chips and high-bandwidth memory need more testing, advanced packaging, specialty materials and gases per chip", "tickers": ["AMKR", "ENTG", "FORM", "LIN", "MKSI", "ONTO", "TER"]},
+  "Power and memory-interface chips": {"mechanism": "AI servers draw far more power per rack, and need memory-interface chips", "tickers": ["ON", "RMBS", "VICR"]},
+  "Server, rack and circuit-board makers": {"mechanism": "Contract manufacturers and board makers assemble AI racks and servers", "tickers": ["CLS", "FLEX", "SANM", "TTMI"]},
+  "Cooling, water and climate equipment": {"mechanism": "AI racks run hot, and need chillers, liquid cooling, cooling towers and water treatment", "tickers": ["AAON", "CARR", "ECL", "JCI", "SPXC", "XYL"]},
+  "Engineers, electrical contractors and equipment rental": {"mechanism": "Designing and building data centres and power lines needs engineers, electricians and rented equipment", "tickers": ["ACM", "IESC", "J", "MYRG", "PRIM", "URI"]},
+  "Construction materials": {"mechanism": "Data-centre campuses use large amounts of aggregates and cement", "tickers": ["MLM", "VMC"]},
+  "Power-and-land owners turning into AI hosts": {"mechanism": "Former bitcoin miners own powered sites and grid connections that AI tenants want", "tickers": ["APLD", "CIFR", "CORZ", "IREN", "WULF"]},
+  "Utilities and solar or storage facing data-centre load": {"mechanism": "Data-centre load growth means rate-base growth for utilities, and contracts for solar and battery storage", "tickers": ["D", "ETR", "FLNC", "FSLR"]},
+  "Edge, inference and AI-infrastructure software": {"mechanism": "Running AI models close to users, and managing private AI infrastructure", "tickers": ["AKAM", "DOCN", "NTNX"]}
+ },
+ "dropped_before_data": {"PSTG": "not in the SEC ticker map on disk (data/six_q/raw/sec/company_tickers.json); not guessed"}
+}
