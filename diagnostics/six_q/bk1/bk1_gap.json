@@ -1,0 +1,99 @@
+{
+ "amendment": "BK1-AM-1",
+ "after": "2026-09-30",
+ "companies": {
+  "ADBE": {
+   "forms4_read": 7,
+   "purchases": [],
+   "sales": []
+  },
+  "GDDY": {
+   "forms4_read": 4,
+   "purchases": [],
+   "sales": [
+    {
+     "filing_date": "2026-11-04",
+     "accession": "0001609711-26-000124",
+     "owner": "Sine Jared F.",
+     "roles": [
+      "isOfficer"
+     ],
+     "title": "Chief Strategy & Legal Officer",
+     "code": "S",
+     "date": "2026-11-02",
+     "shares": 1000.0,
+     "price": 117.8,
+     "value": 117800.0,
+     "plan_10b5_1": "1"
+    },
+    {
+     "filing_date": "2026-11-04",
+     "accession": "0001609711-26-000123",
+     "owner": "Bhutani Amanpal Singh",
+     "roles": [
+      "isDirector",
+      "isOfficer"
+     ],
+     "title": "Chief Executive Officer",
+     "code": "S",
+     "date": "2026-11-02",
+     "shares": 4500.0,
+     "price": 117.8,
+     "value": 530100.0,
+     "plan_10b5_1": "1"
+    },
+    {
+     "filing_date": "2026-10-05",
+     "accession": "0001609711-26-000112",
+     "owner": "Sine Jared F.",
+     "roles": [
+      "isOfficer"
+     ],
+     "title": "Chief Strategy & Legal Officer",
+     "code": "S",
+     "date": "2026-10-01",
+     "shares": 1000.0,
+     "price": 97.5,
+     "value": 97500.0,
+     "plan_10b5_1": "1"
+    },
+    {
+     "filing_date": "2026-10-05",
+     "accession": "0001609711-26-000112",
+     "owner": "Sine Jared F.",
+     "roles": [
+      "isOfficer"
+     ],
+     "title": "Chief Strategy & Legal Officer",
+     "code": "S",
+     "date": "2026-10-02",
+     "shares": 644.0,
+     "price": 96.88,
+     "value": 62390.72,
+     "plan_10b5_1": "1"
+    },
+    {
+     "filing_date": "2026-10-05",
+     "accession": "0001609711-26-000111",
+     "owner": "Bhutani Amanpal Singh",
+     "roles": [
+      "isDirector",
+      "isOfficer"
+     ],
+     "title": "Chief Executive Officer",
+     "code": "S",
+     "date": "2026-10-01",
+     "shares": 4500.0,
+     "price": 97.5,
+     "value": 438750.0,
+     "plan_10b5_1": "1"
+    }
+   ]
+  },
+  "ACM": {
+   "forms4_read": 0,
+   "purchases": [],
+   "sales": []
+  }
+ }
+}

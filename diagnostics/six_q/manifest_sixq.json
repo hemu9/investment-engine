@@ -9227,5 +9227,126 @@
   "local_file": "data/six_q/raw/sec/filings/dd1/ACM_10q_2026-07-03.htm",
   "bytes": 1863828,
   "sha256": "00dab65ad08df7c46239ea35ade3325f23b7facd253c99a4ea3c1720dbd2c205"
+ },
+ {
+  "n": 840,
+  "source": "sec",
+  "purpose": "Form 4 ADBE 2026-10-19 (BK1-AM-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000170/wk-form4_1792446782.xml",
+  "fetched_at_utc": "2026-11-11T07:01:48.218076+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/gap/ADBE_0000796343-26-000170.xml",
+  "bytes": 13097,
+  "sha256": "320f71ece661bb400b43a8afefe44099b6dded54b20c192087be1ea65cf1ed97"
+ },
+ {
+  "n": 841,
+  "source": "sec",
+  "purpose": "Form 4 ADBE 2026-10-19 (BK1-AM-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000169/wk-form4_1792446766.xml",
+  "fetched_at_utc": "2026-11-11T07:01:48.702785+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/gap/ADBE_0000796343-26-000169.xml",
+  "bytes": 21419,
+  "sha256": "9dd40862a3170ea7ad0581b934b38a0d1666d789a71dcb5f01de521842bd37d9"
+ },
+ {
+  "n": 842,
+  "source": "sec",
+  "purpose": "Form 4 ADBE 2026-10-19 (BK1-AM-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000168/wk-form4_1792446756.xml",
+  "fetched_at_utc": "2026-11-11T07:01:49.072786+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/gap/ADBE_0000796343-26-000168.xml",
+  "bytes": 22301,
+  "sha256": "494005442604780edc74db125d729e28e8b645930a200731c91a2ed6b310a251"
+ },
+ {
+  "n": 843,
+  "source": "sec",
+  "purpose": "Form 4 ADBE 2026-10-19 (BK1-AM-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000167/wk-form4_1792446745.xml",
+  "fetched_at_utc": "2026-11-11T07:01:49.428108+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/gap/ADBE_0000796343-26-000167.xml",
+  "bytes": 26243,
+  "sha256": "6663157010c6d1f23e809e430cdd861a0402e35d2db3e23f3671fdb2821d5a34"
+ },
+ {
+  "n": 844,
+  "source": "sec",
+  "purpose": "Form 4 ADBE 2026-10-19 (BK1-AM-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000166/wk-form4_1792446735.xml",
+  "fetched_at_utc": "2026-11-11T07:01:49.826507+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/gap/ADBE_0000796343-26-000166.xml",
+  "bytes": 23378,
+  "sha256": "9b9d26c8ef21d69e4f2efa58462d5b570d46a13992b02b4a0594be815e548389"
+ },
+ {
+  "n": 845,
+  "source": "sec",
+  "purpose": "Form 4 ADBE 2026-10-19 (BK1-AM-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000165/wk-form4_1792446720.xml",
+  "fetched_at_utc": "2026-11-11T07:01:50.257417+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/gap/ADBE_0000796343-26-000165.xml",
+  "bytes": 6806,
+  "sha256": "30f099a3955257c41871d8df6d3f9962173cef8a8f348531c7345320020f637c"
+ },
+ {
+  "n": 846,
+  "source": "sec",
+  "purpose": "Form 4 ADBE 2026-10-19 (BK1-AM-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000164/wk-form4_1792446710.xml",
+  "fetched_at_utc": "2026-11-11T07:01:50.630110+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/gap/ADBE_0000796343-26-000164.xml",
+  "bytes": 26260,
+  "sha256": "e492f68ccaa27e4df679bd8816e6ba5de0757905324d2dea19f36ad228345027"
+ },
+ {
+  "n": 847,
+  "source": "sec",
+  "purpose": "Form 4 GDDY 2026-11-04 (BK1-AM-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000124/wk-form4_1793832597.xml",
+  "fetched_at_utc": "2026-11-11T07:01:51.017366+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/gap/GDDY_0001609711-26-000124.xml",
+  "bytes": 3338,
+  "sha256": "7e37eeef7af65558dac9e77df0b430799d91b39acfebed9e72fa61c6d93e1b45"
+ },
+ {
+  "n": 848,
+  "source": "sec",
+  "purpose": "Form 4 GDDY 2026-11-04 (BK1-AM-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000123/wk-form4_1793832576.xml",
+  "fetched_at_utc": "2026-11-11T07:01:51.371968+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/gap/GDDY_0001609711-26-000123.xml",
+  "bytes": 3336,
+  "sha256": "23f8045ce0cb2d071e7e3b48b8453018b1f6b9165a6c2f7bdce060fa5fe53514"
+ },
+ {
+  "n": 849,
+  "source": "sec",
+  "purpose": "Form 4 GDDY 2026-10-05 (BK1-AM-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000112/wk-form4_1791240190.xml",
+  "fetched_at_utc": "2026-11-11T07:01:51.745035+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/gap/GDDY_0001609711-26-000112.xml",
+  "bytes": 5080,
+  "sha256": "773899115dfa57409a127e2f69686897a33e1217c751c6231c5e2fb3c9285b37"
+ },
+ {
+  "n": 850,
+  "source": "sec",
+  "purpose": "Form 4 GDDY 2026-10-05 (BK1-AM-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000111/wk-form4_1791240169.xml",
+  "fetched_at_utc": "2026-11-11T07:01:52.124974+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/insider/gap/GDDY_0001609711-26-000111.xml",
+  "bytes": 3335,
+  "sha256": "a95082da6164b5f44a77dab6a92e18babdd968b88b62ea962b38c0f385f0b2b6"
  }
 ]

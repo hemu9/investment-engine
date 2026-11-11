@@ -73,6 +73,8 @@ def q1_labels():
 
 def main(out_path):
     C, BK = load()
+    gf = SQ / "bk1" / "bk1_gap.json"
+    GAP = json.loads(gf.read_text())["companies"] if gf.exists() else {}
     B = BK["companies"]
     Q = q1_labels()
     order = sorted(C, key=lambda t: NAMES.get(t, t))
@@ -126,7 +128,14 @@ def main(out_path):
             facts.append(f"The company bought back {usd(c['backing']['buybacks_ttm_usd_m'] * 1e6)} of its own shares in the last 12 months ({pc(c['backing']['buybacks_pct_of_market_value'], 1, False)} of its market value). That's management's decision too, so it isn't separate backing from insider buying.")
         if rpo(c["backing"]) != "—":
             facts.append(f"Signed future revenue from customers: {rpo(c['backing'])}. This is a customer commitment, a separate source from management.")
-        if b["forms4_after_window"]:
+        if t in GAP:
+            gp = GAP[t]
+            gs = sum(r["value"] or 0 for r in gp["sales"])
+            facts.append(f"<strong>Since {w1}</strong>, all {gp['forms4_read']} newer insider filing{'s' if gp['forms4_read'] != 1 else ''} read: "
+                         + ("no open-market buys" if not gp["purchases"] else f"{len(gp['purchases'])} open-market buys ({usd(sum(r['value'] or 0 for r in gp['purchases']))})")
+                         + ("" if not gp["sales"] else f"; {len(gp['sales'])} sales ({usd(gs)}) by {', '.join(sorted({html.escape((r['title'] or 'insider')) for r in gp['sales']}))}") + "."
+                         if gp["forms4_read"] else f"<strong>Since {w1}</strong>: no newer insider filings.")
+        elif b["forms4_after_window"]:
             facts.append(f"{b['forms4_after_window']} insider filings came in after {w1} and aren't covered yet.")
         cards.append(f"<article class='co' id='{t}'><div class='co-head'><h3>{html.escape(NAMES.get(t, t))} <span class='tk'>{t}</span></h3>"
                      f"<span class='meta'>${c['price']['close']:,.2f} · market value ${c['mv_b']:,.1f}B · {html.escape(c['group'])}</span></div>"
