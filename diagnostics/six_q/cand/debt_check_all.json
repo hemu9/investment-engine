@@ -1,0 +1,574 @@
+{
+ "status": "POST HOC debt facts for SQ-3 'Unknown' debt labels",
+ "companies": {
+  "ACM": {
+   "screen_why": "cash not tagged",
+   "debt": {
+    "DebtAndCapitalLeaseObligations": {
+     "val_m": 2745.2,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    },
+    "DebtCurrent": {
+     "val_m": 62.8,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    },
+    "ShortTermBorrowings": {
+     "val_m": 2.6,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    },
+    "LongTermDebtAndCapitalLeaseObligations": {
+     "val_m": 2652.0,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 1012.9,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "InterestExpenseNonoperating": {
+     "val_m": 143.5,
+     "end": "2026-06-30",
+     "start": "2025-10-01",
+     "form": "10-Q"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 393.8,
+     "end": "2026-06-30",
+     "start": "2025-10-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "CAT": {
+   "screen_why": "debt-like balance or interest present but no usable debt concept: ",
+   "debt": {
+    "LongTermDebtNoncurrent": {
+     "val_m": 30696.0,
+     "end": "2025-12-31",
+     "start": null,
+     "form": "10-K"
+    },
+    "ShortTermBorrowings": {
+     "val_m": 5514.0,
+     "end": "2025-12-31",
+     "start": null,
+     "form": "10-K"
+    }
+   },
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 7929.0,
+     "end": "2026-09-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "OperatingIncomeLoss": {
+     "val_m": 11594.0,
+     "end": "2026-09-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "CEG": {
+   "screen_why": "cash not tagged",
+   "debt": {
+    "DebtAndCapitalLeaseObligations": {
+     "val_m": 19111.0,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    },
+    "LongTermDebt": {
+     "val_m": 7403.0,
+     "end": "2025-12-31",
+     "start": null,
+     "form": "10-K"
+    },
+    "LongTermDebtNoncurrent": {
+     "val_m": 19111.0,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    },
+    "LongTermDebtCurrent": {
+     "val_m": 363.0,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    },
+    "ShortTermBorrowings": {
+     "val_m": 5226.0,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 697.0,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "InterestExpenseNonoperating": {
+     "val_m": 536.0,
+     "end": "2026-06-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 2912.0,
+     "end": "2026-06-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "CRWV": {
+   "screen_why": "debt-like balance or interest present but no usable debt concept: ",
+   "debt": {
+    "LongTermDebt": {
+     "val_m": 24859.0,
+     "end": "2026-03-31",
+     "start": null,
+     "form": "10-Q"
+    },
+    "LongTermDebtNoncurrent": {
+     "val_m": 17312.0,
+     "end": "2026-03-31",
+     "start": null,
+     "form": "10-Q"
+    },
+    "LongTermDebtCurrent": {
+     "val_m": 7547.0,
+     "end": "2026-03-31",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 5524.0,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "OperatingIncomeLoss": {
+     "val_m": -193.0,
+     "end": "2026-06-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "EME": {
+   "screen_why": "debt-like balance or interest present but no usable debt concept: ",
+   "debt": {},
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 774.8,
+     "end": "2026-09-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "InterestExpense": {
+     "val_m": 12.0,
+     "end": "2025-12-31",
+     "start": "2025-01-01",
+     "form": "10-K"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 1497.0,
+     "end": "2026-09-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "HUBS": {
+   "screen_why": "debt-like balance or interest present but no usable debt concept: ",
+   "debt": {},
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 1121.3,
+     "end": "2026-09-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "InterestExpenseNonoperating": {
+     "val_m": 1.1,
+     "end": "2026-09-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 143.2,
+     "end": "2026-09-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "IESC": {
+   "screen_why": "debt-like balance or interest present but no usable debt concept: ",
+   "debt": {
+    "LongTermDebtNoncurrent": {
+     "val_m": 0.0,
+     "end": "2026-03-31",
+     "start": null,
+     "form": "10-Q"
+    },
+    "ShortTermBorrowings": {
+     "val_m": 35.0,
+     "end": "2026-03-31",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 77.3,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "InterestExpense": {
+     "val_m": 3.0,
+     "end": "2026-06-30",
+     "start": "2025-10-01",
+     "form": "10-Q"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 388.5,
+     "end": "2026-06-30",
+     "start": "2025-10-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "JCI": {
+   "screen_why": "cash not tagged",
+   "debt": {
+    "LongTermDebt": {
+     "val_m": 9195.0,
+     "end": "2025-09-30",
+     "start": null,
+     "form": "10-K"
+    },
+    "ShortTermBorrowings": {
+     "val_m": 882.0,
+     "end": "2026-03-31",
+     "start": null,
+     "form": "10-Q"
+    },
+    "LongTermDebtAndCapitalLeaseObligations": {
+     "val_m": 8613.0,
+     "end": "2026-03-31",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 698.0,
+     "end": "2026-03-31",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "InterestExpense": {
+     "val_m": 102.0,
+     "end": "2026-03-31",
+     "start": "2025-10-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "MDB": {
+   "screen_why": "debt-like balance or interest present but no usable debt concept: ",
+   "debt": {},
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 1002.4,
+     "end": "2026-07-31",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "InterestExpense": {
+     "val_m": 1.8,
+     "end": "2026-07-31",
+     "start": "2026-02-01",
+     "form": "10-Q"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 3.6,
+     "end": "2026-07-31",
+     "start": "2026-02-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "RMBS": {
+   "screen_why": "debt-like balance or interest present but no usable debt concept: ",
+   "debt": {},
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 110.5,
+     "end": "2026-09-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "InterestExpenseNonoperating": {
+     "val_m": 0.9,
+     "end": "2026-09-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 218.1,
+     "end": "2026-09-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "SHOP": {
+   "screen_why": "debt-like balance or interest present but no usable debt concept: ",
+   "debt": {},
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 1868.0,
+     "end": "2026-09-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "OperatingIncomeLoss": {
+     "val_m": 1438.0,
+     "end": "2026-09-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "SNDK": {
+   "screen_why": "debt-like balance or interest present but no usable debt concept: ",
+   "debt": {
+    "LongTermDebt": {
+     "val_m": 0.0,
+     "end": "2026-07-03",
+     "start": null,
+     "form": "10-K"
+    },
+    "LongTermDebtNoncurrent": {
+     "val_m": 0.0,
+     "end": "2026-07-03",
+     "start": null,
+     "form": "10-K"
+    },
+    "LongTermDebtCurrent": {
+     "val_m": 0.0,
+     "end": "2026-07-03",
+     "start": null,
+     "form": "10-K"
+    }
+   },
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 5136.0,
+     "end": "2026-10-02",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "InterestExpenseNonoperating": {
+     "val_m": 2.0,
+     "end": "2026-10-02",
+     "start": "2026-07-04",
+     "form": "10-Q"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 8780.0,
+     "end": "2026-10-02",
+     "start": "2026-07-04",
+     "form": "10-Q"
+    }
+   }
+  },
+  "TT": {
+   "screen_why": "cash not tagged",
+   "debt": {
+    "LongTermDebt": {
+     "val_m": 4615.1,
+     "end": "2025-12-31",
+     "start": null,
+     "form": "10-K"
+    },
+    "LongTermDebtNoncurrent": {
+     "val_m": 3924.5,
+     "end": "2026-09-30",
+     "start": null,
+     "form": "10-Q"
+    },
+    "DebtCurrent": {
+     "val_m": 293.1,
+     "end": "2026-09-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 1763.3,
+     "end": "2025-12-31",
+     "start": null,
+     "form": "10-K"
+    }
+   },
+   "flows": {
+    "InterestExpense": {
+     "val_m": 161.1,
+     "end": "2026-09-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 3343.5,
+     "end": "2026-09-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "TTD": {
+   "screen_why": "debt-like balance or interest present but no usable debt concept: ",
+   "debt": {},
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 1229.3,
+     "end": "2026-09-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "InterestExpenseNonoperating": {
+     "val_m": 1.5,
+     "end": "2026-09-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 260.8,
+     "end": "2026-09-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    }
+   }
+  },
+  "WDC": {
+   "screen_why": "debt-like balance or interest present but no usable debt concept: LongTermDebtCurrent",
+   "debt": {
+    "LongTermDebt": {
+     "val_m": 1052.0,
+     "end": "2026-07-03",
+     "start": null,
+     "form": "10-K"
+    },
+    "LongTermDebtNoncurrent": {
+     "val_m": 0.0,
+     "end": "2026-07-03",
+     "start": null,
+     "form": "10-K"
+    },
+    "LongTermDebtCurrent": {
+     "val_m": 789.0,
+     "end": "2026-10-02",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "cash": {
+    "CashAndCashEquivalentsAtCarryingValue": {
+     "val_m": 1314.0,
+     "end": "2026-10-02",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "flows": {
+    "InterestExpenseNonoperating": {
+     "val_m": 11.0,
+     "end": "2026-10-02",
+     "start": "2026-07-04",
+     "form": "10-Q"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 2046.0,
+     "end": "2026-10-02",
+     "start": "2026-07-04",
+     "form": "10-Q"
+    }
+   }
+  },
+  "WMB": {
+   "screen_why": "cash not tagged",
+   "debt": {
+    "LongTermDebtAndCapitalLeaseObligations": {
+     "val_m": 28121.0,
+     "end": "2026-06-30",
+     "start": null,
+     "form": "10-Q"
+    }
+   },
+   "cash": {},
+   "flows": {
+    "InterestExpenseNonoperating": {
+     "val_m": 747.0,
+     "end": "2026-06-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    },
+    "OperatingIncomeLoss": {
+     "val_m": 2503.0,
+     "end": "2026-06-30",
+     "start": "2026-01-01",
+     "form": "10-Q"
+    }
+   }
+  }
+ }
+}

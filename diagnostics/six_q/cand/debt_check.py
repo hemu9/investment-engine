@@ -30,17 +30,29 @@ def latest(g, c, instant=True):
     return {"val_m": round(x["val"] / 1e6, 1), "end": x["end"], "start": x.get("start"), "form": x["form"]}
 
 
-def main():
-    C, _ = cand_page.load()
+def unknown_everywhere():
+    """Every company with SQ-3 Q4 "Unknown" in the SQ-3 close run or BS-1 (for the "all" record)."""
     out = {}
-    for t in sorted(C):
-        if C[t]["debt"] != "Unknown":
-            continue
+    for path in (SQ / "sixq3_output.json", SQ / "bs1" / "bs1_sq3.json"):
+        o = json.loads(path.read_text())
+        o = o.get("companies", o)
+        for t, r in o.items():
+            if r.get("status") == "included" and isinstance(r.get("Q4"), dict) and r["Q4"].get("label") == "Unknown" and t != "NTNX":
+                out[t] = r["Q4"].get("why")
+    return out
+
+
+def main():
+    allmode = len(sys.argv) > 1 and sys.argv[1] == "all"
+    C, _ = cand_page.load()
+    U = unknown_everywhere() if allmode else {t: None for t in C if C[t]["debt"] == "Unknown"}
+    out = {}
+    for t in sorted(U):
         g = json.loads(s1.load_verified(f"data/six_q/raw/sec/companyfacts/CIK{uw1.CMAP[t]:010d}.json"))["facts"]["us-gaap"]
-        out[t] = {"debt": {c: v for c in DEBT if (v := latest(g, c))}, "cash": {c: v for c in CASH if (v := latest(g, c))},
+        out[t] = {"screen_why": U[t], "debt": {c: v for c in DEBT if (v := latest(g, c))}, "cash": {c: v for c in CASH if (v := latest(g, c))},
                   "flows": {c: v for c in FLOW if (v := latest(g, c, instant=False))}}
         print(t, json.dumps(out[t])[:400])
-    (HERE / "debt_check.json").write_text(json.dumps({"status": "POST HOC debt facts for SQ-3 'Unknown' debt labels", "companies": out}, indent=1) + "\n")
+    (HERE / ("debt_check_all.json" if allmode else "debt_check.json")).write_text(json.dumps({"status": "POST HOC debt facts for SQ-3 'Unknown' debt labels", "companies": out}, indent=1) + "\n")
 
 
 if __name__ == "__main__":
