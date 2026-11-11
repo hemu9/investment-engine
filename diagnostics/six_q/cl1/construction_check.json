@@ -1,0 +1,10 @@
+{
+ "flagged": {
+  "AEP": {
+   "capex_concept": "PaymentsToAcquireProductiveAssets",
+   "capex_used_usd_m": 3453.0,
+   "construction_fy_usd_m": 8453.0
+  }
+ },
+ "status": "POST HOC D12 check"
+}
