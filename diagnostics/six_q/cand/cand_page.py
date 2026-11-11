@@ -53,11 +53,11 @@ def load():
     for t, r in uw1.items():
         if r["lopsided_on_price"]:
             c[t] = {"pass": "AI stocks", "group": r["group"], "price": r["price"], "mv_b": r["market_value_usd_b"], "backing": r["backing"],
-                    "uw2": uw2[t], "checks": ck[t], "debt": r["debt"]["label"], "dc": None}
+                    "uw2": uw2[t], "checks": ck[t], "debt": r["debt"]["label"], "dc": None, "history": r["history"]}
     for t, r in bs.items():
         if t != "NTNX" and r.get("lopsided_on_price"):
             c[t] = {"pass": "AI blind spots", "group": r["group"], "price": r["price"], "mv_b": r["market_value_usd_b"], "backing": r["backing"],
-                    "uw2": r["uw2"], "checks": r["uw2_checks"], "debt": r["debt"]["label"], "dc": r["data_center_mentions"]}
+                    "uw2": r["uw2"], "checks": r["uw2_checks"], "debt": r["debt"]["label"], "dc": r["data_center_mentions"], "history": r["history"]}
     sq3 = json.loads((SQ / "sixq3_output.json").read_text())["companies"]
     bsq = json.loads((SQ / "bs1" / "bs1_sq3.json").read_text())
     for t in c:
@@ -129,6 +129,11 @@ def main(out_path):
         if c["stale"] and t in RC:
             facts.append(f"<strong>Checked separately on its latest 12 months:</strong> spare cash is about {usd(RC[t]['owner_cash_m_recheck'] * 1e6)}, not {usd(RC[t]['owner_cash_m_stored'] * 1e6)}. "
                          f"In the 3%-shrinking case it would return about {pc(RC[t]['bear_recheck_at_stored_mv'])} a year, not {pc(RC[t]['bear_stored'])}. The figures below use the year-old numbers.")
+        ps = [(e[:4], h["owner_cash_per_share"], h.get("shares_m_split_adj")) for e, h in sorted(c["history"].items()) if h.get("owner_cash_per_share") is not None]
+        if ps:
+            facts.append("Spare cash per share, by fiscal year: " + "; ".join(f"{y}: {'−' if v < 0 else ''}${abs(v):,.2f}" for y, v, _ in ps)
+                         + (f". Shares went from {ps[0][2]:,.1f}M to {ps[-1][2]:,.1f}M, adjusted for splits" if ps[0][2] and ps[-1][2] and len(ps) > 1 else "") + "."
+                         + (" (Only these years have a reported share count.)" if len(ps) < len(c["history"]) else ""))
         if vh_line(t):
             facts.append(vh_line(t))
         facts += [
