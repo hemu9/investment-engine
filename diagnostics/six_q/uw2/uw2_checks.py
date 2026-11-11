@@ -34,10 +34,9 @@ def annual(cf, c):
     return out
 
 
-def main():
-    u2 = json.loads((HERE / "uw2_output.json").read_text())
-    res = {}
-    for t in u2["selection"]:
+def check(t, owner_cash_used_usd_m):
+    """C1 and C2 for one company (also used by BS-1, where they are frozen in BS1_PLAN.md)."""
+    if True:
         cf = json.loads(s1.load_verified(f"data/six_q/raw/sec/companyfacts/CIK{uw1.CMAP[t]:010d}.json"))
         c1 = None
         for c in ("ContractWithCustomerLiabilityCurrent", "ContractWithCustomerLiability"):
@@ -49,11 +48,20 @@ def main():
             if prev and (dt.date.today() - dt.date.fromisoformat(last)).days < 400:
                 c1 = {"concept": c, "from": prev, "to": last, "from_usd_m": round(pts[prev] / 1e6, 1), "to_usd_m": round(pts[last] / 1e6, 1),
                       "change_usd_m": round((pts[last] - pts[prev]) / 1e6, 1),
-                      "change_over_ttm_owner_cash": round((pts[last] - pts[prev]) / 1e6 / u2["companies"][t]["owner_cash_used_usd_m"], 3)}
+                      "change_over_ttm_owner_cash": round((pts[last] - pts[prev]) / 1e6 / owner_cash_used_usd_m, 3)}
                 break
         ocf, ni = annual(cf, "NetCashProvidedByUsedInOperatingActivities"), annual(cf, "NetIncomeLoss")
         c2 = {e: round(ocf[e] / ni[e], 2) for e in sorted(set(ocf) & set(ni))[-3:] if ni[e] > 0}
-        res[t] = {"C1_prepayments": c1 or "no current customer-prepayment concept within the last 400 days", "C2_ocf_over_net_income": c2}
+        return {"C1_prepayments": c1 or "no current customer-prepayment concept within the last 400 days", "C2_ocf_over_net_income": c2}
+
+
+def main():
+    u2 = json.loads((HERE / "uw2_output.json").read_text())
+    res = {}
+    for t in u2["selection"]:
+        res[t] = check(t, u2["companies"][t]["owner_cash_used_usd_m"])
+        c1, c2 = res[t]["C1_prepayments"], res[t]["C2_ocf_over_net_income"]
+        c1 = c1 if isinstance(c1, dict) else None
         print(t, c1 and (c1["from"], c1["from_usd_m"], c1["to"], c1["to_usd_m"], c1["change_over_ttm_owner_cash"]) or "C1 n/a", c2)
     (HERE / "uw2_checks.json").write_text(json.dumps({"status": "POST HOC data checks (not in UW2_RULES.md)", "companies": res},
                                                      indent=1, sort_keys=True) + "\n")

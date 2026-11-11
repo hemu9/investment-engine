@@ -54,7 +54,9 @@ def render(raw: bytes) -> str:
     p.feed(raw.decode("utf-8", errors="replace"))
     text = "".join(p.out).replace("\xa0", " ")
     text = re.sub(r"[ \t]+", " ", text)
-    text = re.sub(r"( ?\| ?)+\n", "\n", text)
+    # Same matches as the original r"( ?\| ?)+\n" once spaces are collapsed (line above), but cannot backtrack
+    # exponentially on a long run of "|" not followed by a newline (GNRC's FY2025 10-K hung). Checked identical on 85 stored documents.
+    text = re.sub(r" ?\|(?: ?\|)*+ ?\n", "\n", text)
     text = re.sub(r"\n\s*\n+", "\n\n", text)
     return text.strip() + "\n"
 

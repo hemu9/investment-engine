@@ -1,0 +1,327 @@
+{
+ "companies": {
+  "ACM": {
+   "cover_date": "2026-08-07",
+   "cover_m": 128.696,
+   "ratio": 1.0359,
+   "used_m": 133.311
+  },
+  "AGX": {
+   "cover_date": "2026-08-28",
+   "cover_m": 14.03,
+   "ratio": 1.0096,
+   "used_m": 14.164
+  },
+  "AKAM": {
+   "cover_date": "2026-11-02",
+   "cover_m": 144.229,
+   "ratio": 1.0481,
+   "used_m": 151.166
+  },
+  "ALAB": {
+   "cover_date": "2026-10-31",
+   "cover_m": 174.782,
+   "ratio": 1.0532,
+   "used_m": 184.077
+  },
+  "AMKR": {
+   "cover_date": "2026-10-20",
+   "cover_m": 247.81,
+   "ratio": 1.0026,
+   "used_m": 248.454
+  },
+  "APLD": {
+   "cover_date": "2026-10-06",
+   "cover_m": 302.387,
+   "ratio": 0.9642,
+   "used_m": 291.5576
+  },
+  "BDC": {
+   "cover_date": "2026-10-22",
+   "cover_m": 39.1,
+   "ratio": 0.9995,
+   "used_m": 39.08
+  },
+  "BWXT": {
+   "cover_date": "2026-10-30",
+   "cover_m": 91.625,
+   "ratio": 1.0025,
+   "used_m": 91.856
+  },
+  "CARR": {
+   "cover_date": "2026-10-15",
+   "cover_m": 818.16,
+   "ratio": 1.0044,
+   "used_m": 821.8
+  },
+  "CAT": {
+   "cover_date": "2026-09-30",
+   "cover_m": 457.594,
+   "ratio": 1.0072,
+   "used_m": 460.9
+  },
+  "CLS": {
+   "cover_date": "2026-10-21",
+   "cover_m": 126.112,
+   "ratio": 0.9658,
+   "used_m": 121.8
+  },
+  "CMI": {
+   "cover_date": "2026-09-30",
+   "cover_m": 137.078,
+   "ratio": 1.0118,
+   "used_m": 138.7
+  },
+  "CRDO": {
+   "cover_date": "2026-08-25",
+   "cover_m": 187.952,
+   "ratio": 1.0342,
+   "used_m": 194.378
+  },
+  "DOCN": {
+   "cover_date": "2026-10-29",
+   "cover_m": 117.997,
+   "ratio": 0.9719,
+   "used_m": 114.682
+  },
+  "ECL": {
+   "cover_date": "2026-09-30",
+   "cover_m": 280.468,
+   "ratio": 1.0058,
+   "used_m": 282.1
+  },
+  "ENTG": {
+   "cover_date": "2026-10-26",
+   "cover_m": 152.8,
+   "ratio": 1.0072,
+   "used_m": 153.9
+  },
+  "EQT": {
+   "cover_date": "2026-10-20",
+   "cover_m": 625.549,
+   "ratio": 1.0058,
+   "used_m": 629.172
+  },
+  "EXE": {
+   "cover_date": "2026-10-20",
+   "cover_m": 230.957,
+   "ratio": 1.0033,
+   "used_m": 231.731
+  },
+  "FCX": {
+   "cover_date": "2026-10-31",
+   "cover_m": 1434.936,
+   "ratio": 1.0056,
+   "used_m": 1443.0
+  },
+  "FLEX": {
+   "cover_date": "2026-10-23",
+   "cover_m": 369.461,
+   "ratio": 1.0231,
+   "used_m": 378.0
+  },
+  "FLNC": {
+   "ratio": null,
+   "why": "no cover-page share count"
+  },
+  "FN": {
+   "cover_date": "2026-10-23",
+   "cover_m": 35.718,
+   "ratio": 1.0144,
+   "used_m": 36.233
+  },
+  "FORM": {
+   "cover_date": "2026-10-28",
+   "cover_m": 78.403,
+   "ratio": 1.0133,
+   "used_m": 79.447
+  },
+  "FSLR": {
+   "cover_date": "2026-10-23",
+   "cover_m": 107.481,
+   "ratio": 1.0021,
+   "used_m": 107.702
+  },
+  "GNRC": {
+   "cover_date": "2026-10-30",
+   "cover_m": 58.989,
+   "ratio": 1.0097,
+   "used_m": 59.5627
+  },
+  "HWM": {
+   "cover_date": "2026-10-26",
+   "cover_m": 397.66,
+   "ratio": 1.021,
+   "used_m": 406.0
+  },
+  "IESC": {
+   "cover_date": "2026-07-27",
+   "cover_m": 19.924,
+   "ratio": 1.0137,
+   "used_m": 20.1977
+  },
+  "J": {
+   "cover_date": "2026-07-24",
+   "cover_m": 117.039,
+   "ratio": 1.0159,
+   "used_m": 118.898
+  },
+  "JCI": {
+   "cover_date": "2026-03-31",
+   "cover_m": 610.116,
+   "ratio": 1.0721,
+   "used_m": 654.1
+  },
+  "LEU": {
+   "cover_date": "2022-03-01",
+   "cover_m": 13.674,
+   "ratio": 1.4572,
+   "used_m": 19.925
+  },
+  "LIN": {
+   "cover_date": "2026-09-30",
+   "cover_m": 459.084,
+   "ratio": 1.0075,
+   "used_m": 462.512
+  },
+  "LUMN": {
+   "cover_date": "2026-10-30",
+   "cover_m": 1031.043,
+   "ratio": 0.9745,
+   "used_m": 1004.773
+  },
+  "MKSI": {
+   "cover_date": "2026-10-27",
+   "cover_m": 67.62,
+   "ratio": 1.0722,
+   "used_m": 72.5
+  },
+  "MLM": {
+   "cover_date": "2026-10-30",
+   "cover_m": 71.118,
+   "ratio": 0.8521,
+   "used_m": 60.6
+  },
+  "MYRG": {
+   "cover_date": "2026-10-23",
+   "cover_m": 15.57,
+   "ratio": 1.0097,
+   "used_m": 15.721
+  },
+  "NTAP": {
+   "cover_date": "2026-08-28",
+   "cover_m": 196.419,
+   "ratio": 1.0182,
+   "used_m": 200.0
+  },
+  "NTNX": {
+   "cover_date": "2026-08-31",
+   "cover_m": 270.57,
+   "ratio": 0.0011,
+   "used_m": 0.2922
+  },
+  "ON": {
+   "cover_date": "2026-10-28",
+   "cover_m": 389.284,
+   "ratio": 1.0206,
+   "used_m": 397.3
+  },
+  "ONTO": {
+   "cover_date": "2026-10-30",
+   "cover_m": 49.084,
+   "ratio": 1.0035,
+   "used_m": 49.256
+  },
+  "PRIM": {
+   "cover_date": "2026-10-30",
+   "cover_m": 52.529,
+   "ratio": 1.0299,
+   "used_m": 54.1
+  },
+  "RMBS": {
+   "cover_date": "2026-09-30",
+   "cover_m": 107.096,
+   "ratio": 1.0158,
+   "used_m": 108.788
+  },
+  "SANM": {
+   "cover_date": "2026-07-20",
+   "cover_m": 53.597,
+   "ratio": 1.0287,
+   "used_m": 55.133
+  },
+  "SNDK": {
+   "cover_date": "2026-10-26",
+   "cover_m": 142.289,
+   "ratio": 1.0823,
+   "used_m": 154.0
+  },
+  "SPXC": {
+   "cover_date": "2026-10-23",
+   "cover_m": 50.102,
+   "ratio": 1.0108,
+   "used_m": 50.645
+  },
+  "STX": {
+   "cover_date": "2026-10-26",
+   "cover_m": 229.561,
+   "ratio": 1.0106,
+   "used_m": 232.0
+  },
+  "TER": {
+   "cover_date": "2026-10-26",
+   "cover_m": 156.125,
+   "ratio": 1.0088,
+   "used_m": 157.502
+  },
+  "TTMI": {
+   "cover_date": "2026-10-23",
+   "cover_m": 105.376,
+   "ratio": 1.022,
+   "used_m": 107.699
+  },
+  "VICR": {
+   "cover_date": "2015-04-24",
+   "cover_m": 26.979,
+   "ratio": 1.7647,
+   "used_m": 47.609
+  },
+  "VMC": {
+   "cover_date": "2026-10-20",
+   "cover_m": 128.344,
+   "ratio": 1.009,
+   "used_m": 129.5
+  },
+  "WCC": {
+   "cover_date": "2026-10-28",
+   "cover_m": 48.67,
+   "ratio": 1.0129,
+   "used_m": 49.3
+  },
+  "WDC": {
+   "cover_date": "2026-10-15",
+   "cover_m": 374.323,
+   "ratio": 1.0259,
+   "used_m": 384.0
+  },
+  "WMB": {
+   "cover_date": "2026-07-30",
+   "cover_m": 1223.167,
+   "ratio": 1.0015,
+   "used_m": 1225.0
+  },
+  "WWD": {
+   "cover_date": "2026-07-28",
+   "cover_m": 59.046,
+   "ratio": 1.0334,
+   "used_m": 61.018
+  },
+  "XYL": {
+   "cover_date": "2026-10-23",
+   "cover_m": 229.335,
+   "ratio": 1.0162,
+   "used_m": 233.04
+  }
+ },
+ "status": "POST HOC data check (BS1-AM-2)"
+}

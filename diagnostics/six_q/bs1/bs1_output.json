@@ -1,0 +1,3651 @@
+{
+ "companies": {
+  "ACM": {
+   "ai_business_sentence": "In addition, our industry is poised to capitalize on the benefits of AI and innovation.",
+   "ai_mentions": 19,
+   "ai_risk_sentence": "We may use artificial intelligence, machine learning, data science and similar technologies in our business, and challenges with properly managing such technologies could result in reputational harm, competitive harm, and legal liability, and adversely affect our business, financial condition and results of operations.",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0412,
+    "buybacks_ttm_usd_m": 388.4,
+    "dividends_ttm_usd_m": 133.6,
+    "rpo_growth": 0.1397,
+    "rpo_latest_date": "2026-06-30",
+    "rpo_latest_usd_m": 20400.0
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 1,
+   "debt": {
+    "label": "Unknown",
+    "why": "cash not tagged"
+   },
+   "description": "For clarity of presentation, we present all periods as if the year ended on September 30.",
+   "group": "Engineers, electrical contractors and equipment rental",
+   "history": {
+    "2020-09-30": {
+     "gross_margin": 0.0536,
+     "operating_margin": 0.0288,
+     "owner_cash_per_share": 0.997,
+     "owner_cash_usd_m": 160.8,
+     "revenue_usd_m": 13240.0,
+     "shares_m_split_adj": 161.29
+    },
+    "2021-09-30": {
+     "gross_margin": 0.0598,
+     "operating_margin": 0.0472,
+     "owner_cash_per_share": 3.4987,
+     "owner_cash_usd_m": 523.7,
+     "revenue_usd_m": 13340.9,
+     "shares_m_split_adj": 149.68
+    },
+    "2022-09-30": {
+     "gross_margin": 0.0645,
+     "operating_margin": 0.0492,
+     "owner_cash_per_share": 3.7713,
+     "owner_cash_usd_m": 538.1,
+     "revenue_usd_m": 13148.2,
+     "shares_m_split_adj": 142.7
+    },
+    "2023-09-30": {
+     "gross_margin": 0.0658,
+     "operating_margin": 0.0225,
+     "owner_cash_per_share": 3.8862,
+     "owner_cash_usd_m": 544.5,
+     "revenue_usd_m": 14378.5,
+     "shares_m_split_adj": 140.11
+    },
+    "2024-09-30": {
+     "gross_margin": 0.0673,
+     "operating_margin": 0.0514,
+     "owner_cash_per_share": 4.737,
+     "owner_cash_usd_m": 646.4,
+     "revenue_usd_m": 16105.5,
+     "shares_m_split_adj": 136.45
+    },
+    "2025-09-30": {
+     "gross_margin": 0.0754,
+     "operating_margin": 0.0636,
+     "owner_cash_per_share": 4.6769,
+     "owner_cash_usd_m": 623.5,
+     "revenue_usd_m": 16139.6,
+     "shares_m_split_adj": 133.31
+    }
+   },
+   "lopsided_on_price": true,
+   "market_value_usd_b": 9.4158,
+   "name": "AECOM",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 623.488,
+    "upkeep": 623.488
+   },
+   "price": {
+    "close": 70.63,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0569,
+     "return_10y": 0.1544,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": 0.0282,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.0958,
+     "return_10y": 0.2207,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0105,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.8064,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0105,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.8064,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": "Unknown",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.2001
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.2001
+     }
+    }
+   },
+   "size_class": "Sales: $7,000-12,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0000868857-25-000013",
+    "filingDate": "2025-11-19",
+    "form": "10-K",
+    "reportDate": "2025-09-30"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.3623,
+    "revenue_cagr": 0.0404,
+    "share_count_cagr": -0.0374,
+    "years": 5.0
+   },
+   "uw2": {
+    "S1_breakeven_yearly_change": -0.0549,
+    "S1_status": "solved",
+    "S2_bear_return_from_mean3": 0.0241,
+    "S2_fiscal_years": [
+     "2023-09-30",
+     "2024-09-30",
+     "2025-09-30"
+    ],
+    "S2_mean3_usd_m": 604.8,
+    "S2_owner_cash_fy_usd_m": [
+     544.5,
+     646.4,
+     623.5
+    ],
+    "S2_status": "solved",
+    "S2_ttm_over_mean3": 1.031,
+    "market_value_usd_b": 9.4158,
+    "owner_cash_used_usd_m": 623.488,
+    "price": {
+     "close": 70.63,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "price_source": "close",
+    "uw1_bear_return_10y": 0.0282,
+    "uw1_flags": {
+     "Q2": "Growing",
+     "debt": "Unknown",
+     "net_cash_usd_m": null
+    }
+   },
+   "uw2_checks": {
+    "C1_prepayments": {
+     "change_over_ttm_owner_cash": -0.057,
+     "change_usd_m": -35.8,
+     "concept": "ContractWithCustomerLiabilityCurrent",
+     "from": "2025-06-30",
+     "from_usd_m": 1165.0,
+     "to": "2026-06-30",
+     "to_usd_m": 1129.3
+    },
+    "C2_ocf_over_net_income": {
+     "2023-09-30": 12.58,
+     "2024-09-30": 2.06,
+     "2025-09-30": 1.46
+    }
+   },
+   "valuation_reset": {
+    "below_high": 0.4721,
+    "high_close_370d": 133.8,
+    "n_days": 253
+   }
+  },
+  "AGX": {
+   "ai_business_sentence": null,
+   "ai_mentions": 13,
+   "ai_risk_sentence": "We may use artificial intelligence, machine learning, and similar technologies (\u201cAI\u201d), including AI-enabled features in third-party products, to support our business processes.",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0029,
+    "buybacks_ttm_usd_m": 12.5,
+    "dividends_ttm_usd_m": 28.1,
+    "rpo_growth": -0.2929,
+    "rpo_latest_date": "2021-01-31",
+    "rpo_latest_usd_m": 552.5
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": true,
+    "why": [
+     "fell 10.7% then recovered"
+    ]
+   },
+   "data_center_mentions": 8,
+   "debt": {
+    "debt_basis": "no debt evident (no debt-like balance, no interest)",
+    "debt_usd_m": 0.0,
+    "interest_cover": null,
+    "label": "Net cash",
+    "net_cash_usd_m": 547.889
+   },
+   "description": "Argan, Inc. (\u201cArgan\u201d) is primarily an engineering and construction firm that conducts its operations through its wholly-owned subsidiaries across three distinct reportable business segments: Power, Industrial, and Teledata. Argan and these consolidated subsidiaries are hereinafter collectively referred to as the \u201cCompany.\u201d Through the Power segment, we provide a full range of engineering, procurement, construction, commissioning, maintenance, project development, and technical consulting services to the power generation market.",
+   "group": "Gas power plants, gensets and turbine parts",
+   "history": {
+    "2021-01-31": {
+     "gross_margin": 0.1583,
+     "operating_margin": 0.0587,
+     "owner_cash_per_share": 10.8296,
+     "owner_cash_usd_m": 171.4,
+     "revenue_usd_m": 392.2,
+     "shares_m_split_adj": 15.82
+    },
+    "2022-01-31": {
+     "gross_margin": 0.1958,
+     "operating_margin": 0.0874,
+     "owner_cash_per_share": 1.4789,
+     "owner_cash_usd_m": 23.5,
+     "revenue_usd_m": 509.4,
+     "shares_m_split_adj": 15.91
+    },
+    "2023-01-31": {
+     "gross_margin": 0.1898,
+     "operating_margin": 0.0916,
+     "owner_cash_per_share": -2.6376,
+     "owner_cash_usd_m": -37.4,
+     "revenue_usd_m": 455.0,
+     "shares_m_split_adj": 14.18
+    },
+    "2024-01-31": {
+     "gross_margin": 0.141,
+     "operating_margin": 0.0636,
+     "owner_cash_per_share": 8.0932,
+     "owner_cash_usd_m": 109.6,
+     "revenue_usd_m": 573.3,
+     "shares_m_split_adj": 13.55
+    },
+    "2025-01-31": {
+     "gross_margin": 0.1613,
+     "operating_margin": 0.1009,
+     "owner_cash_per_share": 11.2571,
+     "owner_cash_usd_m": 156.5,
+     "revenue_usd_m": 874.2,
+     "shares_m_split_adj": 13.91
+    },
+    "2026-01-31": {
+     "gross_margin": 0.205,
+     "operating_margin": 0.1426,
+     "owner_cash_per_share": 28.4848,
+     "owner_cash_usd_m": 403.0,
+     "revenue_usd_m": 944.6,
+     "shares_m_split_adj": 14.15
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 4.3115,
+   "name": "ARGAN INC",
+   "owner_cash_basis": "through-cycle mean of 5 years",
+   "owner_cash_used_usd_m": {
+    "strict": 132.2248,
+    "upkeep": 133.8043
+   },
+   "price": {
+    "close": 304.4,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0848,
+     "return_10y": 0.0812,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.066,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.1247,
+     "return_10y": 0.145,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.1022,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3909,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.1008,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3997,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": "Net cash",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1243
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1258
+     }
+    }
+   },
+   "size_class": "Sales: $700-1,250 Mn",
+   "ten_k": {
+    "accessionNumber": "0001104659-26-035216",
+    "filingDate": "2026-03-26",
+    "form": "10-K",
+    "reportDate": "2026-01-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.2134,
+    "revenue_cagr": 0.1922,
+    "share_count_cagr": -0.0221,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.6188,
+    "high_close_370d": 798.55,
+    "n_days": 253
+   }
+  },
+  "BDC": {
+   "ai_business_sentence": "Automation Solutions The Automation Solutions segment at Belden provides digitization and automation solutions as building blocks to enable IT/OT convergence, including physical AI, in demanding vertical markets.",
+   "ai_mentions": 14,
+   "ai_risk_sentence": "Computer hacking, malware, phishing, and spamming attacks against online networking platforms have become more prevalent, more recently enhanced by the use of artificial intelligence (\u201cAI\u201d) tools.",
+   "backing": {
+    "buybacks_pct_of_market_value": null,
+    "buybacks_ttm_usd_m": null,
+    "dividends_ttm_usd_m": 7.8,
+    "rpo_growth": null,
+    "rpo_latest_date": null,
+    "rpo_latest_usd_m": null
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "Revenues",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 5,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 3050.41,
+    "interest_cover": null,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -2669.704
+   },
+   "description": "Belden Inc. (the Company, us, we, or our) is a leading global supplier of complete connection solutions that unlock untold possibilities for our customers, their customers and the world. We advance ideas and technologies that enable a safer, smarter and more prosperous future. Throughout our 120-plus year history we have evolved as a company, but making connections remains our purpose. Our business is organized around two global businesses, Smart Infrastructure Solutions and Automation Solutions, both of which benefit from favorable secular trends which we expect to drive future growth.",
+   "group": "Copper, cable and electrical distribution",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.3285,
+     "operating_margin": 0.0857,
+     "owner_cash_per_share": 1.4046,
+     "owner_cash_usd_m": 63.1,
+     "revenue_usd_m": 1752.2,
+     "shares_m_split_adj": 44.94
+    },
+    "2021-12-31": {
+     "gross_margin": 0.3354,
+     "operating_margin": 0.1146,
+     "owner_cash_per_share": 3.4435,
+     "owner_cash_usd_m": 156.2,
+     "revenue_usd_m": 2301.3,
+     "shares_m_split_adj": 45.36
+    },
+    "2022-12-31": {
+     "gross_margin": 0.3515,
+     "operating_margin": 0.1394,
+     "owner_cash_per_share": 3.4247,
+     "owner_cash_usd_m": 152.5,
+     "revenue_usd_m": 2606.5,
+     "shares_m_split_adj": 44.54
+    },
+    "2023-12-31": {
+     "gross_margin": 0.3801,
+     "operating_margin": 0.1264,
+     "owner_cash_per_share": 4.2438,
+     "owner_cash_usd_m": 181.9,
+     "revenue_usd_m": 2512.1,
+     "shares_m_split_adj": 42.86
+    },
+    "2024-12-31": {
+     "gross_margin": 0.3747,
+     "operating_margin": 0.1083,
+     "owner_cash_per_share": 4.7324,
+     "owner_cash_usd_m": 195.4,
+     "revenue_usd_m": 2461.0,
+     "shares_m_split_adj": 41.3
+    },
+    "2025-12-31": {
+     "gross_margin": 0.3798,
+     "operating_margin": 0.1163,
+     "owner_cash_per_share": 4.6923,
+     "owner_cash_usd_m": 188.7,
+     "revenue_usd_m": 2715.2,
+     "shares_m_split_adj": 40.21
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 4.0995,
+   "name": "BELDEN INC.",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 191.904,
+    "upkeep": 191.904
+   },
+   "price": {
+    "close": 104.9,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0696,
+     "return_10y": 0.1198,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0166,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.1115,
+     "return_10y": 0.1879,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.052,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.6373,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.052,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.6373,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": "Heavy debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1672
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1672
+     }
+    }
+   },
+   "size_class": "Sales: $2,000-3,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0000913142-26-000009",
+    "filingDate": "2026-02-17",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.2729,
+    "revenue_cagr": 0.0916,
+    "share_count_cagr": -0.022,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.3049,
+    "high_close_370d": 150.91,
+    "n_days": 253
+   }
+  },
+  "CAT": {
+   "ai_business_sentence": null,
+   "ai_mentions": 2,
+   "ai_risk_sentence": null,
+   "backing": {
+    "buybacks_pct_of_market_value": 0.03,
+    "buybacks_ttm_usd_m": 8085.0,
+    "dividends_ttm_usd_m": 2854.0,
+    "rpo_growth": 1.1956,
+    "rpo_latest_date": "2026-09-30",
+    "rpo_latest_usd_m": 49400.0
+   },
+   "concepts": {
+    "gross": "CostOfRevenue",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "Revenues",
+    "sbc": "AllocatedShareBasedCompensationExpense"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 6,
+   "debt": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: "
+   },
+   "description": "Originally organized as Caterpillar Tractor Co. in 1925 in the State of California, our company was reorganized as Caterpillar Inc. in 1986 in the State of Delaware. As used herein, the term \u201cCaterpillar,\u201d \u201cwe,\u201d \u201cus,\u201d \u201cour\u201d or \u201cthe company\u201d refers to Caterpillar Inc. and its subsidiaries unless designated or identified otherwise. Overview With 2025 sales and revenues of $67.589 billion, Caterpillar Inc. is shaping the future as the world\u2019s leading manufacturer of construction and mining equipment, off-highway diesel and natural gas engines, industrial gas turbines and diesel-electric locomotives.",
+   "group": "Gas power plants, gensets and turbine parts",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.3034,
+     "operating_margin": 0.1091,
+     "owner_cash_per_share": 9.3821,
+     "owner_cash_usd_m": 5147.0,
+     "revenue_usd_m": 41748.0,
+     "shares_m_split_adj": 548.6
+    },
+    "2021-12-31": {
+     "gross_margin": 0.3033,
+     "operating_margin": 0.1349,
+     "owner_cash_per_share": 10.7657,
+     "owner_cash_usd_m": 5905.0,
+     "revenue_usd_m": 50971.0,
+     "shares_m_split_adj": 548.5
+    },
+    "2022-12-31": {
+     "gross_margin": 0.3042,
+     "operating_margin": 0.133,
+     "owner_cash_per_share": 11.8345,
+     "owner_cash_usd_m": 6277.0,
+     "revenue_usd_m": 59427.0,
+     "shares_m_split_adj": 530.4
+    },
+    "2023-12-31": {
+     "gross_margin": 0.3623,
+     "operating_margin": 0.1933,
+     "owner_cash_per_share": 21.5732,
+     "owner_cash_usd_m": 11080.0,
+     "revenue_usd_m": 67060.0,
+     "shares_m_split_adj": 513.6
+    },
+    "2024-12-31": {
+     "gross_margin": 0.3797,
+     "operating_margin": 0.2017,
+     "owner_cash_per_share": 20.0736,
+     "owner_cash_usd_m": 9824.0,
+     "revenue_usd_m": 64809.0,
+     "shares_m_split_adj": 489.4
+    },
+    "2025-12-31": {
+     "gross_margin": 0.3379,
+     "operating_margin": 0.165,
+     "owner_cash_per_share": 18.3697,
+     "owner_cash_usd_m": 8676.0,
+     "revenue_usd_m": 67589.0,
+     "shares_m_split_adj": 472.3
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 269.4283,
+   "name": "CATERPILLAR INC",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 11007.0,
+    "upkeep": 11493.0
+   },
+   "price": {
+    "close": 584.57,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.037,
+     "return_10y": 0.0654,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0331,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.071,
+     "return_10y": 0.1228,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0682,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2702,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0631,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.308,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": "Unknown",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.103
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1088
+     }
+    }
+   },
+   "size_class": "Sales: >$50,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0000018230-26-000008",
+    "filingDate": "2026-02-13",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.1438,
+    "revenue_cagr": 0.1012,
+    "share_count_cagr": -0.0295,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.4511,
+    "high_close_370d": 1064.9,
+    "n_days": 253
+   }
+  },
+  "CMI": {
+   "ai_business_sentence": null,
+   "ai_mentions": 20,
+   "ai_risk_sentence": "Increasing use of AI may increase these risks.",
+   "backing": {
+    "buybacks_pct_of_market_value": null,
+    "buybacks_ttm_usd_m": null,
+    "dividends_ttm_usd_m": 1131.0,
+    "rpo_growth": 0.1667,
+    "rpo_latest_date": "2025-12-31",
+    "rpo_latest_usd_m": 6300.0
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "Revenues",
+    "sbc": "AllocatedShareBasedCompensationExpense"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 6,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 7136.0,
+    "interest_cover": 12.234,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -2951.0
+   },
+   "description": "In 2001, we changed our name to Cummins Inc. We are a global power leader committed to powering a more prosperous world. Since 1919, we have delivered innovative solutions that move people, goods and economies forward. Our five reportable segments - Engine, Components, Distribution, Power Systems and Accelera - offer a broad portfolio, including advanced diesel, electric and hybrid powertrains; integrated power generation systems; critical components such as aftertreatment, turbochargers, fuel systems, controls, transmissions, axles and brakes; and zero emissions technologies like battery and electric powertrain systems.",
+   "group": "Gas power plants, gensets and turbine parts",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.247,
+     "operating_margin": 0.1145,
+     "owner_cash_per_share": 14.5235,
+     "owner_cash_usd_m": 2164.0,
+     "revenue_usd_m": 19811.0,
+     "shares_m_split_adj": 149.0
+    },
+    "2021-12-31": {
+     "gross_margin": 0.2371,
+     "operating_margin": 0.1127,
+     "owner_cash_per_share": 10.1851,
+     "owner_cash_usd_m": 1486.0,
+     "revenue_usd_m": 24021.0,
+     "shares_m_split_adj": 145.9
+    },
+    "2022-12-31": {
+     "gross_margin": 0.2393,
+     "operating_margin": 0.1043,
+     "owner_cash_per_share": 7.1188,
+     "owner_cash_usd_m": 1013.0,
+     "revenue_usd_m": 28074.0,
+     "shares_m_split_adj": 142.3
+    },
+    "2023-12-31": {
+     "gross_margin": 0.2422,
+     "operating_margin": 0.0517,
+     "owner_cash_per_share": 18.7386,
+     "owner_cash_usd_m": 2674.0,
+     "revenue_usd_m": 34065.0,
+     "shares_m_split_adj": 142.7
+    },
+    "2024-12-31": {
+     "gross_margin": 0.2475,
+     "operating_margin": 0.11,
+     "owner_cash_per_share": 1.2868,
+     "owner_cash_usd_m": 179.0,
+     "revenue_usd_m": 34102.0,
+     "shares_m_split_adj": 139.1
+    },
+    "2025-12-31": {
+     "gross_margin": 0.2529,
+     "operating_margin": 0.1195,
+     "owner_cash_per_share": 16.5321,
+     "owner_cash_usd_m": 2293.0,
+     "revenue_usd_m": 33670.0,
+     "shares_m_split_adj": 138.7
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 62.9948,
+   "name": "CUMMINS INC",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 2293.0,
+    "upkeep": 2423.0
+   },
+   "price": {
+    "close": 454.18,
+    "session": "2026-11-10 16:02 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0523,
+     "return_10y": 0.0675,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0466,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.0898,
+     "return_10y": 0.1287,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0819,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2819,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0754,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.312,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": "Manageable debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1086
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1159
+     }
+    }
+   },
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0000026172-26-000009",
+    "filingDate": "2026-02-10",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.0262,
+    "revenue_cagr": 0.1119,
+    "share_count_cagr": -0.0142,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.3758,
+    "high_close_370d": 727.59,
+    "n_days": 253
+   }
+  },
+  "EQT": {
+   "ai_business_sentence": null,
+   "ai_mentions": 0,
+   "ai_risk_sentence": null,
+   "backing": {
+    "buybacks_pct_of_market_value": null,
+    "buybacks_ttm_usd_m": null,
+    "dividends_ttm_usd_m": 412.5,
+    "rpo_growth": -0.0889,
+    "rpo_latest_date": "2026-09-30",
+    "rpo_latest_usd_m": 10616.8
+   },
+   "concepts": {
+    "gross": "CostOfGoodsAndServicesSold",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "Revenues",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": true,
+    "why": [
+     "fell 23.7% then recovered"
+    ]
+   },
+   "data_center_mentions": 3,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 5552.552,
+    "interest_cover": 11.1617,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -5473.837
+   },
+   "description": "We are a vertically integrated natural gas company with upstream, gathering and transmission operations focused in the Appalachian Basin. As of December 31, 2025, we had 28.0 Tcfe of proved natural gas, NGLs and oil reserves across approximately 2.3 million gross acres and approximately 2,945 miles of pipeline infrastructure. In addition, we own an investment in Series A of Mountain Valley Pipeline, LLC (MVP A), which owns the Mountain Valley Pipeline (MVP Mainline), a 303-mile-long pipeline that spans from Wetzel County, West Virginia to Pittsylvania County, Virginia.",
+   "group": "Gas to fuel the power build-out",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.4407,
+     "operating_margin": -0.2869,
+     "owner_cash_per_share": 1.8261,
+     "owner_cash_usd_m": 475.9,
+     "revenue_usd_m": 3058.8,
+     "shares_m_split_adj": 260.61
+    },
+    "2021-12-31": {
+     "gross_margin": 0.3663,
+     "operating_margin": -0.4441,
+     "owner_cash_per_share": 1.7919,
+     "owner_cash_usd_m": 579.2,
+     "revenue_usd_m": 3064.7,
+     "shares_m_split_adj": 323.2
+    },
+    "2022-12-31": {
+     "gross_margin": 0.7176,
+     "operating_margin": 0.3625,
+     "owner_cash_per_share": 4.9691,
+     "owner_cash_usd_m": 2019.9,
+     "revenue_usd_m": 7497.7,
+     "shares_m_split_adj": 406.5
+    },
+    "2023-12-31": {
+     "gross_margin": 0.6878,
+     "operating_margin": 0.335,
+     "owner_cash_per_share": 2.6861,
+     "owner_cash_usd_m": 1110.0,
+     "revenue_usd_m": 6908.9,
+     "shares_m_split_adj": 413.22
+    },
+    "2024-12-31": {
+     "gross_margin": 0.6367,
+     "operating_margin": 0.13,
+     "owner_cash_per_share": 0.8063,
+     "owner_cash_usd_m": 414.9,
+     "revenue_usd_m": 5273.3,
+     "shares_m_split_adj": 514.59
+    },
+    "2025-12-31": {
+     "gross_margin": 0.8228,
+     "operating_margin": 0.3759,
+     "owner_cash_per_share": 4.5098,
+     "owner_cash_usd_m": 2776.7,
+     "revenue_usd_m": 8644.2,
+     "shares_m_split_adj": 615.72
+    }
+   },
+   "lopsided_on_price": true,
+   "market_value_usd_b": 32.7169,
+   "name": "EQT Corp",
+   "owner_cash_basis": "through-cycle mean of 5 years",
+   "owner_cash_used_usd_m": {
+    "strict": 1857.7286,
+    "upkeep": 1967.4337
+   },
+   "price": {
+    "close": 52.0,
+    "session": "2026-11-10 16:02 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0617,
+     "return_10y": 0.1376,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": 0.0078,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.1021,
+     "return_10y": 0.205,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.029,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.7604,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0221,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.8008,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Diluting",
+    "Q3": "Variable margins",
+    "Q4": "Manageable debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1843
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1929
+     }
+    }
+   },
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0000033213-26-000018",
+    "filingDate": "2026-02-18",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.1982,
+    "revenue_cagr": 0.231,
+    "share_count_cagr": 0.1877,
+    "years": 5.0
+   },
+   "uw2": {
+    "S1_breakeven_yearly_change": -0.037,
+    "S1_status": "solved",
+    "S2_bear_return_from_mean3": -0.0246,
+    "S2_fiscal_years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "S2_mean3_usd_m": 1433.9,
+    "S2_owner_cash_fy_usd_m": [
+     1110.0,
+     414.9,
+     2776.7
+    ],
+    "S2_status": "solved",
+    "S2_ttm_over_mean3": 1.296,
+    "market_value_usd_b": 32.7169,
+    "owner_cash_used_usd_m": 1857.7286,
+    "price": {
+     "close": 52.0,
+     "session": "2026-11-10 16:02 New York"
+    },
+    "price_source": "close",
+    "uw1_bear_return_10y": 0.0078,
+    "uw1_flags": {
+     "Q2": "Diluting",
+     "debt": "Manageable debt",
+     "net_cash_usd_m": -5473.837
+    }
+   },
+   "uw2_checks": {
+    "C1_prepayments": {
+     "change_over_ttm_owner_cash": -0.01,
+     "change_usd_m": -17.9,
+     "concept": "ContractWithCustomerLiabilityCurrent",
+     "from": "2024-12-31",
+     "from_usd_m": 24.2,
+     "to": "2025-12-31",
+     "to_usd_m": 6.2
+    },
+    "C2_ocf_over_net_income": {
+     "2023-12-31": 1.83,
+     "2024-12-31": 12.26,
+     "2025-12-31": 2.51
+    }
+   },
+   "valuation_reset": {
+    "below_high": 0.2345,
+    "high_close_370d": 67.93,
+    "n_days": 253
+   }
+  },
+  "EXE": {
+   "ai_business_sentence": null,
+   "ai_mentions": 1,
+   "ai_risk_sentence": "Both the frequency and magnitude of cyberattacks is expected to increase as attackers are becoming more sophisticated and artificial intelligence proliferates.",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0442,
+    "buybacks_ttm_usd_m": 900.0,
+    "dividends_ttm_usd_m": 548.0,
+    "rpo_growth": null,
+    "rpo_latest_date": null,
+    "rpo_latest_usd_m": null
+   },
+   "concepts": {
+    "gross": null,
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "Revenues",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": true,
+    "why": [
+     "fell 25.7% then recovered",
+     "fell 51.4% then recovered"
+    ]
+   },
+   "data_center_mentions": 0,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 4632.0,
+    "interest_cover": 17.4488,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -4514.0
+   },
+   "description": "Our operations are located in Louisiana and Texas in the Haynesville and Bossier Shales (\u201cHaynesville\u201d), in Pennsylvania in the Marcellus Shale (\u201cNortheast Appalachia\u201d) and in West Virginia and Ohio in the Marcellus and Utica Shales (\u201cSouthwest Appalachia\u201d) and include working interests in approximately 6,600 gross natural gas and oil wells. On October 1, 2024, we completed the Southwestern Merger, creating a premier energy company that we believe is underpinned by a leading natural gas portfolio adjacent to the highest demand markets, premium inventory, a resilient financial foundation and an investment grade balance sheet.",
+   "group": "Gas to fuel the power build-out",
+   "history": {
+    "2020-12-31": {
+     "operating_margin": -1.6609,
+     "owner_cash_per_share": 0.1023,
+     "owner_cash_usd_m": 1.0,
+     "revenue_usd_m": 5240.0,
+     "shares_m_split_adj": 9.77
+    },
+    "2022-12-31": {
+     "operating_margin": 0.3219,
+     "owner_cash_per_share": 15.6206,
+     "owner_cash_usd_m": 2280.0,
+     "revenue_usd_m": 11743.0,
+     "shares_m_split_adj": 145.96
+    },
+    "2023-12-31": {
+     "operating_margin": 0.3603,
+     "owner_cash_per_share": 3.623,
+     "owner_cash_usd_m": 518.0,
+     "revenue_usd_m": 8721.0,
+     "shares_m_split_adj": 142.98
+    },
+    "2024-12-31": {
+     "operating_margin": -0.1896,
+     "owner_cash_per_share": -0.1911,
+     "owner_cash_usd_m": -30.0,
+     "revenue_usd_m": 4235.0,
+     "shares_m_split_adj": 156.99
+    },
+    "2025-12-31": {
+     "operating_margin": 0.2038,
+     "owner_cash_per_share": 7.4593,
+     "owner_cash_usd_m": 1793.0,
+     "revenue_usd_m": 12124.0,
+     "shares_m_split_adj": 240.37
+    }
+   },
+   "lopsided_on_price": true,
+   "market_value_usd_b": 20.3784,
+   "name": "EXPAND ENERGY Corp",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 2547.0,
+    "upkeep": 2644.0
+   },
+   "price": {
+    "close": 87.94,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0569,
+     "return_10y": 0.2588,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": 0.1246,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.0958,
+     "return_10y": 0.3289,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": -0.0687,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.9749,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": -0.0735,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.979,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Insufficient history",
+    "Q3": "Variable margins",
+    "Q4": "Manageable debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.3084
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.3156
+     }
+    }
+   },
+   "size_class": "Sales: $7,000-12,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0000895126-26-000011",
+    "filingDate": "2026-02-18",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 1.3584,
+    "revenue_cagr": 0.1827,
+    "share_count_cagr": 0.8977,
+    "years": 5.0
+   },
+   "uw2": {
+    "S1_breakeven_yearly_change": -0.1318,
+    "S1_status": "solved",
+    "S2_bear_return_from_mean3": -0.0437,
+    "S2_fiscal_years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "S2_mean3_usd_m": 760.3,
+    "S2_owner_cash_fy_usd_m": [
+     518.0,
+     -30.0,
+     1793.0
+    ],
+    "S2_status": "solved",
+    "S2_ttm_over_mean3": 3.35,
+    "market_value_usd_b": 20.3784,
+    "owner_cash_used_usd_m": 2547.0,
+    "price": {
+     "close": 87.94,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "price_source": "close",
+    "uw1_bear_return_10y": 0.1246,
+    "uw1_flags": {
+     "Q2": "Insufficient history",
+     "debt": "Manageable debt",
+     "net_cash_usd_m": -4514.0
+    }
+   },
+   "uw2_checks": {
+    "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+    "C2_ocf_over_net_income": {
+     "2023-12-31": 0.98,
+     "2025-12-31": 2.52
+    }
+   },
+   "valuation_reset": {
+    "below_high": 0.2844,
+    "high_close_370d": 122.89,
+    "n_days": 253
+   }
+  },
+  "GNRC": {
+   "ai_business_sentence": "The recent introduction of our large-megawatt diesel generator line-up has substantially increased our served addressable market, allowing us to participate in the supply-constrained data center market which is expected to grow significantly over the coming years due to the mass adoption of artificial intelligence.",
+   "ai_mentions": 11,
+   "ai_risk_sentence": "The increasing use and development of artificial intelligence has created significant demand for the build out of data center infrastructure, which includes backup power generation.",
+   "backing": {
+    "buybacks_pct_of_market_value": null,
+    "buybacks_ttm_usd_m": null,
+    "dividends_ttm_usd_m": null,
+    "rpo_growth": 0.1792,
+    "rpo_latest_date": "2025-09-30",
+    "rpo_latest_usd_m": 211.4
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 40,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 1268.67,
+    "interest_cover": 7.3212,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -874.999
+   },
+   "description": "Founded in 1959, Generac is a leading global designer, manufacturer, and provider of a wide range of energy technology solutions. Generac provides power generation equipment, energy storage systems, energy management devices & solutions, and other power products and services serving the residential, commercial, data center, telecom, rental, and industrial markets. The Company\u2019s broad portfolio of energy technology offerings for homes and businesses enables its mission to Power a Smarter World and lead the evolution to more resilient, efficient, and innovative energy solutions.",
+   "group": "Gas power plants, gensets and turbine parts",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.3853,
+     "operating_margin": 0.1928,
+     "owner_cash_per_share": 6.331,
+     "owner_cash_usd_m": 403.5,
+     "revenue_usd_m": 2485.2,
+     "shares_m_split_adj": 63.74
+    },
+    "2021-12-31": {
+     "gross_margin": 0.3639,
+     "operating_margin": 0.193,
+     "owner_cash_per_share": 4.3143,
+     "owner_cash_usd_m": 277.2,
+     "revenue_usd_m": 3737.2,
+     "shares_m_split_adj": 64.25
+    },
+    "2022-12-31": {
+     "gross_margin": 0.3334,
+     "operating_margin": 0.1241,
+     "owner_cash_per_share": -0.8836,
+     "owner_cash_usd_m": -57.2,
+     "revenue_usd_m": 4564.7,
+     "shares_m_split_adj": 64.68
+    },
+    "2023-12-31": {
+     "gross_margin": 0.3394,
+     "operating_margin": 0.096,
+     "owner_cash_per_share": 5.7545,
+     "owner_cash_usd_m": 357.1,
+     "revenue_usd_m": 4022.7,
+     "shares_m_split_adj": 62.06
+    },
+    "2024-12-31": {
+     "gross_margin": 0.3877,
+     "operating_margin": 0.1249,
+     "owner_cash_per_share": 9.2016,
+     "owner_cash_usd_m": 555.3,
+     "revenue_usd_m": 4295.8,
+     "shares_m_split_adj": 60.35
+    },
+    "2025-12-31": {
+     "gross_margin": 0.3829,
+     "operating_margin": 0.0687,
+     "owner_cash_per_share": 3.6808,
+     "owner_cash_usd_m": 218.2,
+     "revenue_usd_m": 4209.1,
+     "shares_m_split_adj": 59.28
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 10.8273,
+   "name": "GENERAC HOLDINGS INC.",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 363.166,
+    "upkeep": 363.166
+   },
+   "price": {
+    "close": 181.78,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0652,
+     "return_10y": 0.0713,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0559,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.106,
+     "return_10y": 0.136,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0916,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.329,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0916,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.329,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Shrinking",
+    "Q3": "Variable margins",
+    "Q4": "Manageable debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1157
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1157
+     }
+    }
+   },
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "ten_k": {
+    "accessionNumber": "0001437749-26-004568",
+    "filingDate": "2026-02-18",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": -0.1028,
+    "revenue_cagr": 0.1111,
+    "share_count_cagr": -0.0144,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.3849,
+    "high_close_370d": 295.54,
+    "n_days": 253
+   }
+  },
+  "IESC": {
+   "ai_business_sentence": null,
+   "ai_mentions": 0,
+   "ai_risk_sentence": null,
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0056,
+    "buybacks_ttm_usd_m": 19.6,
+    "dividends_ttm_usd_m": null,
+    "rpo_growth": 1.1631,
+    "rpo_latest_date": "2026-06-30",
+    "rpo_latest_usd_m": 2801.6
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "Revenues",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 28,
+   "debt": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: "
+   },
+   "description": "IES Holdings, Inc. designs and installs integrated electrical and technology systems and provides infrastructure products and services to a variety of end markets, including data centers, residential housing and commercial and industrial facilities. Our operations are organized into four business segments, based upon the nature of our services: \u2022Communications \u2013 Nationwide provider of technology infrastructure services, including the design, build, and maintenance of the communications infrastructure within data centers for co-location and managed hosting customers, for both large corporations and independent businesses. \u2022Residential \u2013 Regional provider of electrical installation services for single-family housing and multi-family apartment complexes, as well as heating, ventilation and ai",
+   "group": "Engineers, electrical contractors and equipment rental",
+   "history": {
+    "2020-09-30": {
+     "gross_margin": 0.1914,
+     "operating_margin": 0.0421,
+     "owner_cash_per_share": 3.2558,
+     "owner_cash_usd_m": 68.7,
+     "revenue_usd_m": 1190.9,
+     "shares_m_split_adj": 21.09
+    },
+    "2021-09-30": {
+     "gross_margin": 0.1874,
+     "operating_margin": 0.0557,
+     "owner_cash_per_share": 1.2805,
+     "owner_cash_usd_m": 27.0,
+     "revenue_usd_m": 1536.5,
+     "shares_m_split_adj": 21.09
+    },
+    "2022-09-30": {
+     "gross_margin": 0.1472,
+     "operating_margin": 0.0258,
+     "owner_cash_per_share": -0.8025,
+     "owner_cash_usd_m": -16.8,
+     "revenue_usd_m": 2166.8,
+     "shares_m_split_adj": 20.89
+    },
+    "2023-09-30": {
+     "gross_margin": 0.187,
+     "operating_margin": 0.0672,
+     "owner_cash_per_share": 6.4597,
+     "owner_cash_usd_m": 131.9,
+     "revenue_usd_m": 2377.2,
+     "shares_m_split_adj": 20.41
+    },
+    "2024-09-30": {
+     "gross_margin": 0.2415,
+     "operating_margin": 0.1043,
+     "owner_cash_per_share": 8.999,
+     "owner_cash_usd_m": 183.7,
+     "revenue_usd_m": 2884.4,
+     "shares_m_split_adj": 20.41
+    },
+    "2025-09-30": {
+     "gross_margin": 0.2549,
+     "operating_margin": 0.1138,
+     "owner_cash_per_share": 10.2024,
+     "owner_cash_usd_m": 205.9,
+     "revenue_usd_m": 3371.5,
+     "shares_m_split_adj": 20.18
+    }
+   },
+   "lopsided_on_price": true,
+   "market_value_usd_b": 3.4827,
+   "name": "IES Holdings, Inc.",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 213.749,
+    "upkeep": 298.817
+   },
+   "price": {
+    "close": 172.43,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0696,
+     "return_10y": 0.1581,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": 0.018,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.1115,
+     "return_10y": 0.2279,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0196,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.8607,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": -0.0212,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.9567,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": "Unknown",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.2069
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.2606
+     }
+    }
+   },
+   "size_class": "Sales: $2,000-3,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0001048268-25-000174",
+    "filingDate": "2025-11-21",
+    "form": "10-K",
+    "reportDate": "2025-09-30"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.2567,
+    "revenue_cagr": 0.2314,
+    "share_count_cagr": -0.0088,
+    "years": 5.0
+   },
+   "uw2": {
+    "S1_breakeven_yearly_change": -0.046,
+    "S1_status": "solved",
+    "S2_bear_return_from_mean3": -0.0086,
+    "S2_fiscal_years": [
+     "2023-09-30",
+     "2024-09-30",
+     "2025-09-30"
+    ],
+    "S2_mean3_usd_m": 173.8,
+    "S2_owner_cash_fy_usd_m": [
+     131.9,
+     183.7,
+     205.9
+    ],
+    "S2_status": "solved",
+    "S2_ttm_over_mean3": 1.23,
+    "market_value_usd_b": 3.4827,
+    "owner_cash_used_usd_m": 213.749,
+    "price": {
+     "close": 172.43,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "price_source": "close",
+    "uw1_bear_return_10y": 0.018,
+    "uw1_flags": {
+     "Q2": "Growing",
+     "debt": "Unknown",
+     "net_cash_usd_m": null
+    }
+   },
+   "uw2_checks": {
+    "C1_prepayments": {
+     "change_over_ttm_owner_cash": 0.949,
+     "change_usd_m": 202.8,
+     "concept": "ContractWithCustomerLiabilityCurrent",
+     "from": "2025-06-30",
+     "from_usd_m": 154.8,
+     "to": "2026-06-30",
+     "to_usd_m": 357.6
+    },
+    "C2_ocf_over_net_income": {
+     "2023-09-30": 1.42,
+     "2024-09-30": 1.07,
+     "2025-09-30": 0.94
+    }
+   },
+   "valuation_reset": {
+    "below_high": 0.5656,
+    "high_close_370d": 396.98,
+    "n_days": 253
+   }
+  },
+  "MKSI": {
+   "ai_business_sentence": "Due in part to these demand shifts, including AI-related demand and trade restrictions, our semiconductor market revenue sequentially increased 13% in 2025, sequentially increased 1% in 2024, but sequentially decreased 28% in 2023.",
+   "ai_mentions": 30,
+   "ai_risk_sentence": "Further, the use of AI by us, our customers, suppliers and other business partners and third-party providers may introduce vulnerabilities into our IT systems and data.",
+   "backing": {
+    "buybacks_pct_of_market_value": null,
+    "buybacks_ttm_usd_m": null,
+    "dividends_ttm_usd_m": 66.0,
+    "rpo_growth": null,
+    "rpo_latest_date": null,
+    "rpo_latest_usd_m": null
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 1,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 3777.0,
+    "interest_cover": 5.0819,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -3266.0
+   },
+   "description": "We enable technologies that transform our world. We deliver foundational technology solutions to leading edge semiconductor manufacturing, electronics and packaging, and specialty industrial applications. We apply our broad science and engineering capabilities to create instruments, subsystems, systems, process control solutions and specialty chemicals technology that improve process performance, optimize productivity and enable unique innovations for many of the world\u2019s leading technology and industrial companies.",
+   "group": "Chip test, packaging and materials",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.4502,
+     "operating_margin": 0.1948,
+     "owner_cash_per_share": 7.1971,
+     "owner_cash_usd_m": 398.0,
+     "revenue_usd_m": 2330.0,
+     "shares_m_split_adj": 55.3
+    },
+    "2021-12-31": {
+     "gross_margin": 0.4678,
+     "operating_margin": 0.2369,
+     "owner_cash_per_share": 9.2639,
+     "owner_cash_usd_m": 516.0,
+     "revenue_usd_m": 2950.0,
+     "shares_m_split_adj": 55.7
+    },
+    "2022-12-31": {
+     "gross_margin": 0.4361,
+     "operating_margin": 0.1739,
+     "owner_cash_per_share": 5.3422,
+     "owner_cash_usd_m": 320.0,
+     "revenue_usd_m": 3547.0,
+     "shares_m_split_adj": 59.9
+    },
+    "2023-12-31": {
+     "gross_margin": 0.4533,
+     "operating_margin": -0.429,
+     "owner_cash_per_share": 2.6647,
+     "owner_cash_usd_m": 178.0,
+     "revenue_usd_m": 3622.0,
+     "shares_m_split_adj": 66.8
+    },
+    "2024-12-31": {
+     "gross_margin": 0.4763,
+     "operating_margin": 0.1389,
+     "owner_cash_per_share": 5.355,
+     "owner_cash_usd_m": 362.0,
+     "revenue_usd_m": 3586.0,
+     "shares_m_split_adj": 67.6
+    },
+    "2025-12-31": {
+     "gross_margin": 0.4673,
+     "operating_margin": 0.1343,
+     "owner_cash_per_share": 6.5288,
+     "owner_cash_usd_m": 442.0,
+     "revenue_usd_m": 3931.0,
+     "shares_m_split_adj": 67.7
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 15.4766,
+   "name": "MKS INC",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 494.0,
+    "upkeep": 494.0
+   },
+   "price": {
+    "close": 213.47,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0652,
+     "return_10y": 0.0651,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0615,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.106,
+     "return_10y": 0.1295,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0975,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2968,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0975,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2968,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Diluting",
+    "Q3": "Variable margins",
+    "Q4": "Heavy debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1092
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1092
+     }
+    }
+   },
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "ten_k": {
+    "accessionNumber": "0001193125-26-066820",
+    "filingDate": "2026-02-24",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": -0.0193,
+    "revenue_cagr": 0.1103,
+    "share_count_cagr": 0.0413,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.5201,
+    "high_close_370d": 444.8,
+    "n_days": 253
+   }
+  },
+  "MLM": {
+   "ai_business_sentence": null,
+   "ai_mentions": 2,
+   "ai_risk_sentence": "Cyber threats are rapidly evolving as threat actors have become increasingly sophisticated and carry out direct large-scale, complex attacks against a company and are reportedly using artificial intelligence to increase the virulence of attacks.",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0062,
+    "buybacks_ttm_usd_m": 200.0,
+    "dividends_ttm_usd_m": 211.0,
+    "rpo_growth": -0.0267,
+    "rpo_latest_date": "2026-09-30",
+    "rpo_latest_usd_m": 219.0
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 3,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 12823.0,
+    "interest_cover": 6.2478,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -12683.0
+   },
+   "description": "PART I ITEM 1 \u2013 BUSINESS General Martin Marietta Materials, Inc. (the Company or Martin Marietta) is a leading natural resource-based building materials company. The Company supplies aggregates (crushed stone, sand and gravel) through its network of approximately 400 quarries, mines and distribution yards in 28 states, Canada and The Bahamas. In 2025, aggregates generated 88% of the Company\u2019s total reportable segment gross profit. As of December 31, 2025, Martin Marietta also provides other building materials, namely, cement, ready mixed concrete, asphalt and paving services in targeted markets where the Company has a notable aggregates position.",
+   "group": "Construction materials",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.2649,
+     "operating_margin": 0.2126,
+     "owner_cash_per_share": 15.1138,
+     "owner_cash_usd_m": 943.1,
+     "revenue_usd_m": 4729.9,
+     "shares_m_split_adj": 62.4
+    },
+    "2021-12-31": {
+     "gross_margin": 0.2491,
+     "operating_margin": 0.1799,
+     "owner_cash_per_share": 15.9058,
+     "owner_cash_usd_m": 995.7,
+     "revenue_usd_m": 5414.0,
+     "shares_m_split_adj": 62.6
+    },
+    "2022-12-31": {
+     "gross_margin": 0.231,
+     "operating_margin": 0.1959,
+     "owner_cash_per_share": 13.728,
+     "owner_cash_usd_m": 858.0,
+     "revenue_usd_m": 6161.0,
+     "shares_m_split_adj": 62.5
+    },
+    "2023-12-31": {
+     "gross_margin": 0.2982,
+     "operating_margin": 0.2278,
+     "owner_cash_per_share": 22.0129,
+     "owner_cash_usd_m": 1367.0,
+     "revenue_usd_m": 5851.0,
+     "shares_m_split_adj": 62.1
+    },
+    "2024-12-31": {
+     "gross_margin": 0.2889,
+     "operating_margin": 0.4378,
+     "owner_cash_per_share": 20.487,
+     "owner_cash_usd_m": 1262.0,
+     "revenue_usd_m": 5662.0,
+     "shares_m_split_adj": 61.6
+    },
+    "2025-12-31": {
+     "gross_margin": 0.3072,
+     "operating_margin": 0.2337,
+     "owner_cash_per_share": 26.2211,
+     "owner_cash_usd_m": 1589.0,
+     "revenue_usd_m": 6150.0,
+     "shares_m_split_adj": 60.6
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 32.0095,
+   "name": "MARTIN MARIETTA MATERIALS INC",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 1589.0,
+    "upkeep": 1589.0
+   },
+   "price": {
+    "close": 528.21,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0652,
+     "return_10y": 0.1228,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0093,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.106,
+     "return_10y": 0.1899,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.045,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.6575,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.045,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.6575,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": "Heavy debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1693
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1693
+     }
+    }
+   },
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "ten_k": {
+    "accessionNumber": "0001193125-26-059193",
+    "filingDate": "2026-02-19",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.1165,
+    "revenue_cagr": 0.0539,
+    "share_count_cagr": -0.0058,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.2541,
+    "high_close_370d": 708.11,
+    "n_days": 253
+   }
+  },
+  "NTAP": {
+   "ai_business_sentence": "We are well positioned to enable Intelligent Data Infrastructure for our customers and help them realize the full promise of artificial intelligence (AI) providing solutions that connect, protect, and activate data across every data environment\u2014on-premises, in the cloud, and at the edge.",
+   "ai_mentions": 87,
+   "ai_risk_sentence": "The rapid emergence of generative artificial intelligence (GenAI), including agentic AI, is reshaping demand patterns for storage and data management infrastructure in ways that are still evolving.",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0241,
+    "buybacks_ttm_usd_m": 850.0,
+    "dividends_ttm_usd_m": 411.0,
+    "rpo_growth": 0.0785,
+    "rpo_latest_date": "2021-07-30",
+    "rpo_latest_usd_m": 3904.0
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 13,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 2488.0,
+    "interest_cover": 15.3578,
+    "label": "Net cash",
+    "net_cash_usd_m": 1088.0
+   },
+   "description": "NetApp, Inc. (NetApp, we, us, or the Company), headquartered in San Jose, California, is a global leader in Intelligent Data Infrastructure. Since our founding in 1992, we have transformed from a pioneering storage hardware provider into a software-driven, cloud-centric data infrastructure company. Our flagship ONTAP\u00ae data management software, together with a comprehensive portfolio of all-flash, hybrid-flash, and cloud-native solutions, forms the backbone of digital transformation for thousands of enterprises worldwide.",
+   "group": "Memory and data storage",
+   "history": {
+    "2021-04-30": {
+     "gross_margin": 0.6642,
+     "operating_margin": 0.1795,
+     "owner_cash_per_share": 4.3097,
+     "owner_cash_usd_m": 974.0,
+     "revenue_usd_m": 5744.0,
+     "shares_m_split_adj": 226.0
+    },
+    "2022-04-29": {
+     "gross_margin": 0.6679,
+     "operating_margin": 0.1831,
+     "owner_cash_per_share": 3.2314,
+     "owner_cash_usd_m": 740.0,
+     "revenue_usd_m": 6318.0,
+     "shares_m_split_adj": 229.0
+    },
+    "2023-04-28": {
+     "gross_margin": 0.6616,
+     "operating_margin": 0.16,
+     "owner_cash_per_share": 2.5273,
+     "owner_cash_usd_m": 556.0,
+     "revenue_usd_m": 6362.0,
+     "shares_m_split_adj": 220.0
+    },
+    "2024-04-26": {
+     "gross_margin": 0.7072,
+     "operating_margin": 0.1937,
+     "owner_cash_per_share": 5.507,
+     "owner_cash_usd_m": 1173.0,
+     "revenue_usd_m": 6268.0,
+     "shares_m_split_adj": 213.0
+    },
+    "2025-04-25": {
+     "gross_margin": 0.7019,
+     "operating_margin": 0.2034,
+     "owner_cash_per_share": 4.555,
+     "owner_cash_usd_m": 952.0,
+     "revenue_usd_m": 6572.0,
+     "shares_m_split_adj": 209.0
+    },
+    "2026-04-24": {
+     "gross_margin": 0.7074,
+     "operating_margin": 0.2417,
+     "owner_cash_per_share": 7.398,
+     "owner_cash_usd_m": 1487.0,
+     "revenue_usd_m": 6925.0,
+     "shares_m_split_adj": 201.0
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 35.198,
+   "name": "NetApp, Inc.",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 1253.0,
+    "upkeep": 1321.0
+   },
+   "price": {
+    "close": 175.99,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0617,
+     "return_10y": 0.075,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0491,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.1021,
+     "return_10y": 0.1395,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0846,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3408,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0783,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3732,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": "Net cash",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1192
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1262
+     }
+    }
+   },
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0001193125-26-259683",
+    "filingDate": "2026-06-05",
+    "form": "10-K",
+    "reportDate": "2026-04-24"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.1145,
+    "revenue_cagr": 0.0382,
+    "share_count_cagr": -0.0233,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.2642,
+    "high_close_370d": 239.18,
+    "n_days": 253
+   }
+  },
+  "NTNX": {
+   "ai_business_sentence": "(\"we,\" \"us,\" \"our,\" or \"Nutanix\") is a hybrid cloud and AI platform company, offering organizations a unified infrastructure software platform to run applications, data, and AI anywhere.",
+   "ai_mentions": 171,
+   "ai_risk_sentence": "competition, technological change and shifts in customer preferences, including developments relating to cloud computing, AI and virtualization technologies, and our ability to maintain or improve our competitive position and market share; \u2022 our ability to capitalize on opportunities arising from changes within the VMware ecosystem following Broadcom\u2019s acquisition of VMware; \u2022 our ability to attract, retain and expand customers, maintain renewals and increase customer adoption of our platform, p",
+   "backing": {
+    "buybacks_pct_of_market_value": 27.9505,
+    "buybacks_ttm_usd_m": 483.5,
+    "dividends_ttm_usd_m": null,
+    "rpo_growth": null,
+    "rpo_latest_date": null,
+    "rpo_latest_usd_m": null
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 14,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 1348.711,
+    "interest_cover": null,
+    "label": "Net cash",
+    "net_cash_usd_m": 1012.752
+   },
+   "description": "Nutanix, Inc. (\"we,\" \"us,\" \"our,\" or \"Nutanix\") is a hybrid cloud and AI platform company, offering organizations a unified infrastructure software platform to run applications, data, and AI anywhere. Our vision is to simplify the deployment and operation of hybrid computing infrastructure and AI factories to support the increasingly distributed landscape of apps and data, including agentic AI, while freeing organizations to modernize their infrastructure and focus on business goals.",
+   "group": "Edge, inference and AI-infrastructure software",
+   "history": {
+    "2021-07-31": {
+     "gross_margin": 0.7907,
+     "operating_margin": -0.4748,
+     "owner_cash_per_share": -2503.9448,
+     "owner_cash_usd_m": -517.0,
+     "revenue_usd_m": 1394.4,
+     "shares_m_split_adj": 0.21
+    },
+    "2022-07-31": {
+     "gross_margin": 0.7968,
+     "operating_margin": -0.2903,
+     "owner_cash_per_share": -1472.6453,
+     "owner_cash_usd_m": -324.8,
+     "revenue_usd_m": 1580.8,
+     "shares_m_split_adj": 0.22
+    },
+    "2023-07-31": {
+     "gross_margin": 0.8217,
+     "operating_margin": -0.1112,
+     "owner_cash_per_share": -449.0776,
+     "owner_cash_usd_m": -104.7,
+     "revenue_usd_m": 1862.9,
+     "shares_m_split_adj": 0.23
+    },
+    "2024-07-31": {
+     "gross_margin": 0.8492,
+     "operating_margin": 0.0035,
+     "owner_cash_per_share": 1078.0533,
+     "owner_cash_usd_m": 263.8,
+     "revenue_usd_m": 2148.8,
+     "shares_m_split_adj": 0.24
+    },
+    "2025-07-31": {
+     "gross_margin": 0.8681,
+     "operating_margin": 0.068,
+     "owner_cash_per_share": 1355.3419,
+     "owner_cash_usd_m": 398.6,
+     "revenue_usd_m": 2537.9,
+     "shares_m_split_adj": 0.29
+    },
+    "2026-07-31": {
+     "gross_margin": 0.868,
+     "operating_margin": 0.096,
+     "owner_cash_per_share": 1653.101,
+     "owner_cash_usd_m": 483.0,
+     "revenue_usd_m": 2853.5,
+     "shares_m_split_adj": 0.29
+    }
+   },
+   "lopsided_on_price": true,
+   "market_value_usd_b": 0.0173,
+   "name": "Nutanix, Inc.",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 483.008,
+    "upkeep": 488.381
+   },
+   "price": {
+    "close": 59.29,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0696,
+     "return_10y": 1.0,
+     "status": "at_or_above_bound"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": 1.0,
+     "status": "at_or_above_bound"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.1115,
+     "return_10y": 1.0,
+     "status": "at_or_above_bound"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": -0.5,
+      "label": "Price needs common growth",
+      "share_of_size_class": 1.0,
+      "status": "at_or_below_bound",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": -0.5,
+      "label": "Price needs common growth",
+      "share_of_size_class": 1.0,
+      "status": "at_or_below_bound",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Diluting",
+    "Q3": "Variable margins",
+    "Q4": "Net cash",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 1.0
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 1.0
+     }
+    }
+   },
+   "size_class": "Sales: $2,000-3,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0001193125-26-394793",
+    "filingDate": "2026-09-18",
+    "form": "10-K",
+    "reportDate": "2026-07-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": null,
+    "revenue_cagr": 0.154,
+    "share_count_cagr": 0.0667,
+    "years": 5.0
+   },
+   "uw2": {
+    "S1_breakeven_yearly_change": -0.5,
+    "S1_status": "at_or_below_bound",
+    "S2_bear_return_from_mean3": 1.0,
+    "S2_fiscal_years": [
+     "2024-07-31",
+     "2025-07-31",
+     "2026-07-31"
+    ],
+    "S2_mean3_usd_m": 381.8,
+    "S2_owner_cash_fy_usd_m": [
+     263.8,
+     398.6,
+     483.0
+    ],
+    "S2_status": "at_or_above_bound",
+    "S2_ttm_over_mean3": 1.265,
+    "market_value_usd_b": 0.0173,
+    "owner_cash_used_usd_m": 483.008,
+    "price": {
+     "close": 59.29,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "price_source": "close",
+    "uw1_bear_return_10y": 1.0,
+    "uw1_flags": {
+     "Q2": "Diluting",
+     "debt": "Net cash",
+     "net_cash_usd_m": 1012.752
+    }
+   },
+   "uw2_checks": {
+    "C1_prepayments": {
+     "change_over_ttm_owner_cash": 0.399,
+     "change_usd_m": 192.6,
+     "concept": "ContractWithCustomerLiabilityCurrent",
+     "from": "2025-07-31",
+     "from_usd_m": 1054.0,
+     "to": "2026-07-31",
+     "to_usd_m": 1246.6
+    },
+    "C2_ocf_over_net_income": {
+     "2025-07-31": 4.36,
+     "2026-07-31": 0.61
+    }
+   },
+   "valuation_reset": {
+    "below_high": 0.2055,
+    "high_close_370d": 74.63,
+    "n_days": 253
+   }
+  },
+  "ON": {
+   "ai_business_sentence": "We offer intelligent power and intelligent sensing solutions that drive electrification, energy efficiency, safety, and automation in automotive, industrial, and other end-markets, including AI data center.",
+   "ai_mentions": 51,
+   "ai_risk_sentence": "Our power technologies designed for AI use may not capture market share as expected, and issues related to the responsible use of AI may adversely affect our business.",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.042,
+    "buybacks_ttm_usd_m": 1160.6,
+    "dividends_ttm_usd_m": null,
+    "rpo_growth": -0.321,
+    "rpo_latest_date": "2026-10-02",
+    "rpo_latest_usd_m": 5500.0
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 17,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 4504.7,
+    "interest_cover": 13.6042,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -137.0
+   },
+   "description": "ON Semiconductor Corporation, together with its wholly and majority-owned subsidiaries, which operate under the onsemiTM brand (\"onsemi,\" \"we,\" \"us,\" \"our,\" or the \"Company\"), was incorporated under the laws of the State of Delaware in 1992. We offer intelligent power and intelligent sensing solutions that drive electrification, energy efficiency, safety, and automation in automotive, industrial, and other end-markets, including AI data center. Our intelligent power technologies enable the electrification of drivetrain in the automotive industry to allow for lighter and longer-range electric vehicles and empower efficient fast-charging systems.",
+   "group": "Power and memory-interface chips",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.3265,
+     "operating_margin": 0.0664,
+     "owner_cash_per_share": 1.0339,
+     "owner_cash_usd_m": 433.0,
+     "revenue_usd_m": 5255.0,
+     "shares_m_split_adj": 418.8
+    },
+    "2021-12-31": {
+     "gross_margin": 0.4027,
+     "operating_margin": 0.191,
+     "owner_cash_per_share": 2.7853,
+     "owner_cash_usd_m": 1236.1,
+     "revenue_usd_m": 6739.8,
+     "shares_m_split_adj": 443.8
+    },
+    "2022-12-31": {
+     "gross_margin": 0.4897,
+     "operating_margin": 0.2834,
+     "owner_cash_per_share": 3.3385,
+     "owner_cash_usd_m": 1496.3,
+     "revenue_usd_m": 8326.2,
+     "shares_m_split_adj": 448.2
+    },
+    "2023-12-31": {
+     "gross_margin": 0.4706,
+     "operating_margin": 0.3076,
+     "owner_cash_per_share": 0.7102,
+     "owner_cash_usd_m": 317.3,
+     "revenue_usd_m": 8253.0,
+     "shares_m_split_adj": 446.8
+    },
+    "2024-12-31": {
+     "gross_margin": 0.4541,
+     "operating_margin": 0.2496,
+     "owner_cash_per_share": 2.4874,
+     "owner_cash_usd_m": 1076.3,
+     "revenue_usd_m": 7082.3,
+     "shares_m_split_adj": 432.7
+    },
+    "2025-12-31": {
+     "gross_margin": 0.3309,
+     "operating_margin": 0.014,
+     "owner_cash_per_share": 3.0945,
+     "owner_cash_usd_m": 1274.3,
+     "revenue_usd_m": 5995.4,
+     "shares_m_split_adj": 411.8
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 27.6561,
+   "name": "ON SEMICONDUCTOR CORP",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 1467.0,
+    "upkeep": 1467.0
+   },
+   "price": {
+    "close": 69.61,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0617,
+     "return_10y": 0.128,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.001,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.1021,
+     "return_10y": 0.195,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0371,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.6954,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0371,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.6954,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": "Manageable debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1743
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1743
+     }
+    }
+   },
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0001097864-26-000006",
+    "filingDate": "2026-02-09",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.2452,
+    "revenue_cagr": 0.0267,
+    "share_count_cagr": -0.0034,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.4803,
+    "high_close_370d": 133.93,
+    "n_days": 253
+   }
+  },
+  "RMBS": {
+   "ai_business_sentence": "Business Overview Rambus is a global semiconductor company providing industry-leading chips and silicon IP for data-intensive computing systems, focusing on data center and artificial intelligence (\u201cAI\u201d) infrastructure.",
+   "ai_mentions": 46,
+   "ai_risk_sentence": "Our target customers are companies that develop and market high volume business and consumer products in semiconductors, computing, data centers, networks, artificial intelligence (\u201cAI\u201d), tablets, handheld devices, mobile applications, gaming and graphics, high-definition televisions, cryptography and data security.",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0159,
+    "buybacks_ttm_usd_m": 139.6,
+    "dividends_ttm_usd_m": null,
+    "rpo_growth": 0.795,
+    "rpo_latest_date": "2026-09-30",
+    "rpo_latest_usd_m": 42.9
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerIncludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 18,
+   "debt": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: "
+   },
+   "description": "Rambus is a global semiconductor company providing industry-leading chips and silicon IP for data-intensive computing systems, focusing on data center and artificial intelligence (\u201cAI\u201d) infrastructure. As a pioneer with over three decades of advanced semiconductor design experience, Rambus is at the forefront of enabling the next era of AI-driven computing, addressing the critical challenges of signal and power integrity at increasingly extreme data rates in the data center, edge and client markets.",
+   "group": "Power and memory-interface chips",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.7534,
+     "operating_margin": -0.1788,
+     "owner_cash_per_share": 1.1474,
+     "owner_cash_usd_m": 130.0,
+     "revenue_usd_m": 246.3,
+     "shares_m_split_adj": 113.25
+    },
+    "2021-12-31": {
+     "gross_margin": 0.7856,
+     "operating_margin": 0.074,
+     "owner_cash_per_share": 1.4621,
+     "owner_cash_usd_m": 167.9,
+     "revenue_usd_m": 328.3,
+     "shares_m_split_adj": 114.86
+    },
+    "2022-12-31": {
+     "gross_margin": 0.7635,
+     "operating_margin": 0.1692,
+     "owner_cash_per_share": 1.6202,
+     "owner_cash_usd_m": 177.4,
+     "revenue_usd_m": 454.8,
+     "shares_m_split_adj": 109.47
+    },
+    "2023-12-31": {
+     "gross_margin": 0.7757,
+     "operating_margin": 0.3332,
+     "owner_cash_per_share": 1.1501,
+     "owner_cash_usd_m": 127.5,
+     "revenue_usd_m": 461.1,
+     "shares_m_split_adj": 110.89
+    },
+    "2024-12-31": {
+     "gross_margin": 0.8022,
+     "operating_margin": 0.3288,
+     "owner_cash_per_share": 1.4217,
+     "owner_cash_usd_m": 155.0,
+     "revenue_usd_m": 556.6,
+     "shares_m_split_adj": 109.04
+    },
+    "2025-12-31": {
+     "gross_margin": 0.7959,
+     "operating_margin": 0.3677,
+     "owner_cash_per_share": 2.5533,
+     "owner_cash_usd_m": 278.9,
+     "revenue_usd_m": 707.6,
+     "shares_m_split_adj": 109.23
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 8.7857,
+   "name": "RAMBUS INC",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 254.026,
+    "upkeep": 275.677
+   },
+   "price": {
+    "close": 80.76,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0958,
+     "return_10y": 0.0856,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0725,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.1359,
+     "return_10y": 0.1495,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.1092,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.4058,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0995,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.4738,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": "Unknown",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1286
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1394
+     }
+    }
+   },
+   "size_class": "Sales: $325-700 Mn",
+   "ten_k": {
+    "accessionNumber": "0001193125-26-057101",
+    "filingDate": "2026-02-18",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.1735,
+    "revenue_cagr": 0.235,
+    "share_count_cagr": -0.0072,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.5268,
+    "high_close_370d": 170.66,
+    "n_days": 253
+   }
+  },
+  "SANM": {
+   "ai_business_sentence": "Next generation semiconductor emulation and fabrication equipment supporting current and next generation artificial intelligence (\u201cAI\u201d) solutions.",
+   "ai_mentions": 12,
+   "ai_risk_sentence": null,
+   "backing": {
+    "buybacks_pct_of_market_value": null,
+    "buybacks_ttm_usd_m": null,
+    "dividends_ttm_usd_m": null,
+    "rpo_growth": null,
+    "rpo_latest_date": null,
+    "rpo_latest_usd_m": null
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 14,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 2172.31,
+    "interest_cover": 5.6108,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -327.368
+   },
+   "description": "Sanmina Corporation (\u201cwe\u201d or \u201cSanmina\u201d or the \u201cCompany\u201d) is a leading global provider of integrated manufacturing solutions, components, products and repair, logistics and after-market services. We provide these comprehensive offerings primarily to original equipment manufacturers (\u201cOEMs\u201d) in the following industries: industrial, medical, defense and aerospace, automotive, communications networks and cloud infrastructure. Our customer-focused organization with 39,000 employees, including 4,000 temporary employees, supports our customers from 20 countries on four continents.",
+   "group": "Server, rack and circuit-board makers",
+   "history": {
+    "2021-10-02": {
+     "gross_margin": 0.0781,
+     "operating_margin": 0.038,
+     "owner_cash_per_share": 3.4296,
+     "owner_cash_usd_m": 230.1,
+     "revenue_usd_m": 6738.4,
+     "shares_m_split_adj": 67.08
+    },
+    "2022-10-01": {
+     "gross_margin": 0.0786,
+     "operating_margin": 0.0441,
+     "owner_cash_per_share": 2.4178,
+     "owner_cash_usd_m": 152.6,
+     "revenue_usd_m": 7919.6,
+     "shares_m_split_adj": 63.12
+    },
+    "2023-09-30": {
+     "gross_margin": 0.0832,
+     "operating_margin": 0.051,
+     "owner_cash_per_share": -0.1104,
+     "owner_cash_usd_m": -6.6,
+     "revenue_usd_m": 8935.0,
+     "shares_m_split_adj": 59.81
+    },
+    "2024-09-28": {
+     "gross_margin": 0.0846,
+     "operating_margin": 0.0443,
+     "owner_cash_per_share": 3.0118,
+     "owner_cash_usd_m": 171.6,
+     "revenue_usd_m": 7568.3,
+     "shares_m_split_adj": 56.97
+    },
+    "2025-09-27": {
+     "gross_margin": 0.0881,
+     "operating_margin": 0.0436,
+     "owner_cash_per_share": 7.4288,
+     "owner_cash_usd_m": 409.9,
+     "revenue_usd_m": 8128.4,
+     "shares_m_split_adj": 55.18
+    }
+   },
+   "lopsided_on_price": true,
+   "market_value_usd_b": 8.5693,
+   "name": "SANMINA CORP",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 505.413,
+    "upkeep": 647.851
+   },
+   "price": {
+    "close": 155.43,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0569,
+     "return_10y": 0.1375,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": 0.0127,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.0958,
+     "return_10y": 0.2032,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0244,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.7561,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": -0.0057,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.8645,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": "Manageable debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1827
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.2209
+     }
+    }
+   },
+   "size_class": "Sales: $7,000-12,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0000897723-25-000042",
+    "filingDate": "2025-11-13",
+    "form": "10-K",
+    "reportDate": "2025-09-27"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.214,
+    "revenue_cagr": 0.0482,
+    "share_count_cagr": -0.0478,
+    "years": 4.0
+   },
+   "uw2": {
+    "S1_breakeven_yearly_change": -0.0414,
+    "S1_status": "solved",
+    "S2_bear_return_from_mean3": -0.0999,
+    "S2_fiscal_years": [
+     "2023-09-30",
+     "2024-09-28",
+     "2025-09-27"
+    ],
+    "S2_mean3_usd_m": 191.6,
+    "S2_owner_cash_fy_usd_m": [
+     -6.6,
+     171.6,
+     409.9
+    ],
+    "S2_status": "solved",
+    "S2_ttm_over_mean3": 2.637,
+    "market_value_usd_b": 8.5693,
+    "owner_cash_used_usd_m": 505.413,
+    "price": {
+     "close": 155.43,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "price_source": "close",
+    "uw1_bear_return_10y": 0.0127,
+    "uw1_flags": {
+     "Q2": "Growing",
+     "debt": "Manageable debt",
+     "net_cash_usd_m": -327.368
+    }
+   },
+   "uw2_checks": {
+    "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+    "C2_ocf_over_net_income": {
+     "2023-09-30": 0.76,
+     "2024-09-28": 1.53,
+     "2025-09-27": 2.52
+    }
+   },
+   "valuation_reset": {
+    "below_high": 0.4502,
+    "high_close_370d": 282.72,
+    "n_days": 253
+   }
+  },
+  "SNDK": {
+   "ai_business_sentence": "With a differentiated innovation engine driving advancements in storage and semiconductor technologies, our broad and ever-expanding portfolio delivers powerful flash storage solutions for artificial intelligence (\u201cAI\u201d) workloads in datacenters, edge devices, and consumer applications.",
+   "ai_mentions": 47,
+   "ai_risk_sentence": "\u2022We may be adversely affected by risks and challenges associated with the use of artificial intelligence (\u201cAI\u201d).",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0719,
+    "buybacks_ttm_usd_m": 9524.0,
+    "dividends_ttm_usd_m": null,
+    "rpo_growth": null,
+    "rpo_latest_date": "2026-10-02",
+    "rpo_latest_usd_m": 88900.0
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 4,
+   "debt": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: "
+   },
+   "description": "Separation from Western Digital Corporation Prior to February 21, 2025, we were wholly owned by Western Digital Corporation (\u201cWDC\u201d). As of February 21, 2025, we separated from WDC (the \u201cseparation\u201d) and became a standalone publicly traded company, trading under the stock symbol \u201cSNDK\u201d on the Nasdaq Global Select Market. For more information about the separation, see Part II, Item 7., Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations and Part II, Item 8., Note 1, Organization, Basis of Presentation and Summary of Significant Accounting Policies of the Notes to Consolidated Financial Statements included in this Annual Report on Form 10-K.",
+   "group": "Memory and data storage",
+   "history": {
+    "2023-06-30": {
+     "gross_margin": 0.0707,
+     "operating_margin": -0.3344,
+     "owner_cash_per_share": -7.5655,
+     "owner_cash_usd_m": -1097.0,
+     "revenue_usd_m": 6086.0,
+     "shares_m_split_adj": 145.0
+    },
+    "2024-06-28": {
+     "gross_margin": 0.1609,
+     "operating_margin": -0.0702,
+     "owner_cash_per_share": -4.3034,
+     "owner_cash_usd_m": -624.0,
+     "revenue_usd_m": 6663.0,
+     "shares_m_split_adj": 145.0
+    },
+    "2025-06-27": {
+     "gross_margin": 0.3007,
+     "operating_margin": -0.1872,
+     "owner_cash_per_share": -2.0828,
+     "owner_cash_usd_m": -302.0,
+     "revenue_usd_m": 7355.0,
+     "shares_m_split_adj": 145.0
+    },
+    "2026-07-03": {
+     "gross_margin": 0.7147,
+     "operating_margin": 0.6119,
+     "owner_cash_per_share": 72.6581,
+     "owner_cash_usd_m": 11262.0,
+     "revenue_usd_m": 20248.0,
+     "shares_m_split_adj": 155.0
+    }
+   },
+   "lopsided_on_price": true,
+   "market_value_usd_b": 132.4385,
+   "name": "Sandisk Corp",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 17095.0,
+    "upkeep": 17120.0
+   },
+   "price": {
+    "close": 859.99,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0523,
+     "return_10y": 0.2589,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": 0.1302,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.0898,
+     "return_10y": 0.3272,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": -0.0729,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.9754,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": -0.0731,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.9756,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Diluting",
+    "Q3": "Variable margins",
+    "Q4": "Unknown",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.3069
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.3071
+     }
+    }
+   },
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0001628280-26-057406",
+    "filingDate": "2026-08-17",
+    "form": "10-K",
+    "reportDate": "2026-07-03"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": null,
+    "revenue_cagr": 0.4911,
+    "share_count_cagr": 0.0224,
+    "years": 3.0
+   },
+   "uw2": {
+    "S1_breakeven_yearly_change": -0.1359,
+    "S1_status": "solved",
+    "S2_bear_return_from_mean3": -0.0839,
+    "S2_fiscal_years": [
+     "2024-06-28",
+     "2025-06-27",
+     "2026-07-03"
+    ],
+    "S2_mean3_usd_m": 3445.3,
+    "S2_owner_cash_fy_usd_m": [
+     -624.0,
+     -302.0,
+     11262.0
+    ],
+    "S2_status": "solved",
+    "S2_ttm_over_mean3": 4.962,
+    "market_value_usd_b": 132.4385,
+    "owner_cash_used_usd_m": 17095.0,
+    "price": {
+     "close": 859.99,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "price_source": "close",
+    "uw1_bear_return_10y": 0.1302,
+    "uw1_flags": {
+     "Q2": "Diluting",
+     "debt": "Unknown",
+     "net_cash_usd_m": null
+    }
+   },
+   "uw2_checks": {
+    "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+    "C2_ocf_over_net_income": {
+     "2026-07-03": 1.02
+    }
+   },
+   "valuation_reset": {
+    "below_high": 0.6317,
+    "high_close_370d": 2335.0,
+    "n_days": 253
+   }
+  },
+  "SPXC": {
+   "ai_business_sentence": null,
+   "ai_mentions": 1,
+   "ai_risk_sentence": "Despite our implementation of security measures, cybersecurity threats, such as malicious software, ransomware, phishing attacks, computer viruses, and attempts to gain unauthorized access, cannot be completely mitigated and may become more virulent due to further development through the application of artificial intelligence.",
+   "backing": {
+    "buybacks_pct_of_market_value": null,
+    "buybacks_ttm_usd_m": null,
+    "dividends_ttm_usd_m": null,
+    "rpo_growth": -0.5517,
+    "rpo_latest_date": "2026-09-26",
+    "rpo_latest_usd_m": 152.9
+   },
+   "concepts": {
+    "gross": "CostOfGoodsAndServicesSold",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 6,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 1334.7,
+    "interest_cover": 11.4548,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -1215.5
+   },
+   "description": "All currency and share, except per share, amounts are in millions) Forward-Looking Information Some of the statements in this document and any documents incorporated by reference, including any statements as to operational and financial projections, constitute \u201cforward-looking statements\u201d within the meaning of Section 21E of the Securities Exchange Act of 1934, as amended (the \u201cExchange Act\u201d) and Section 27A of the Securities Act of 1933, as amended.",
+   "group": "Cooling, water and climate equipment",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.3506,
+     "operating_margin": 0.0859,
+     "owner_cash_per_share": 2.1391,
+     "owner_cash_usd_m": 97.9,
+     "revenue_usd_m": 1128.1,
+     "shares_m_split_adj": 45.77
+    },
+    "2021-12-31": {
+     "gross_margin": 0.3541,
+     "operating_margin": 0.0604,
+     "owner_cash_per_share": 3.2735,
+     "owner_cash_usd_m": 152.2,
+     "revenue_usd_m": 1219.5,
+     "shares_m_split_adj": 46.49
+    },
+    "2022-12-31": {
+     "gross_margin": 0.3586,
+     "operating_margin": 0.0349,
+     "owner_cash_per_share": -3.5395,
+     "owner_cash_usd_m": -163.6,
+     "revenue_usd_m": 1460.9,
+     "shares_m_split_adj": 46.22
+    },
+    "2023-12-31": {
+     "gross_margin": 0.3848,
+     "operating_margin": 0.1274,
+     "owner_cash_per_share": 3.6729,
+     "owner_cash_usd_m": 171.2,
+     "revenue_usd_m": 1741.2,
+     "shares_m_split_adj": 46.61
+    },
+    "2024-12-31": {
+     "gross_margin": 0.4029,
+     "operating_margin": 0.1554,
+     "owner_cash_per_share": 4.9471,
+     "owner_cash_usd_m": 232.9,
+     "revenue_usd_m": 1983.9,
+     "shares_m_split_adj": 47.08
+    },
+    "2025-12-31": {
+     "gross_margin": 0.4051,
+     "operating_margin": 0.1547,
+     "owner_cash_per_share": 4.6278,
+     "owner_cash_usd_m": 224.5,
+     "revenue_usd_m": 2265.1,
+     "shares_m_split_adj": 48.51
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 7.6028,
+   "name": "SPX Technologies, Inc.",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 209.4,
+    "upkeep": 217.6
+   },
+   "price": {
+    "close": 150.12,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0769,
+     "return_10y": 0.0595,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0778,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.118,
+     "return_10y": 0.1236,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.115,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2684,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.1104,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2962,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": "Heavy debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1032
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1081
+     }
+    }
+   },
+   "size_class": "Sales: $1,250-2,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0000088205-26-000008",
+    "filingDate": "2026-02-25",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.1669,
+    "revenue_cagr": 0.1496,
+    "share_count_cagr": 0.0117,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.3908,
+    "high_close_370d": 246.41,
+    "n_days": 253
+   }
+  },
+  "WDC": {
+   "ai_business_sentence": "HDDs are critical components in the worldwide data infrastructure market, powering the AI-driven digital economy.",
+   "ai_mentions": 51,
+   "ai_risk_sentence": "The impact of generative AI on the storage and data management markets and regulation thereof is still unfolding and could evolve unpredictably, and it could be difficult to accurately forecast related demands.",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0274,
+    "buybacks_ttm_usd_m": 3040.0,
+    "dividends_ttm_usd_m": 196.0,
+    "rpo_growth": -0.6667,
+    "rpo_latest_date": "2022-12-30",
+    "rpo_latest_usd_m": 17.0
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 12,
+   "debt": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: LongTermDebtCurrent"
+   },
+   "description": "We are a leading developer, manufacturer, and provider of data storage devices and solutions based on hard disk drive (\u201cHDD\u201d) technology. HDDs are critical components in the worldwide data infrastructure market, powering the AI-driven digital economy. HDDs provide reliable, cost-effective, high-capacity storage needs for a wide range of applications, ranging from cloud data centers, enterprise storage systems, edge computing, and smart video to client and consumer devices.",
+   "group": "Memory and data storage",
+   "history": {
+    "2021-07-02": {
+     "gross_margin": 0.2672,
+     "operating_margin": 0.0721,
+     "owner_cash_per_share": 1.4045,
+     "owner_cash_usd_m": 434.0,
+     "revenue_usd_m": 16922.0,
+     "shares_m_split_adj": 309.0
+    },
+    "2022-07-01": {
+     "gross_margin": 0.3126,
+     "operating_margin": 0.1272,
+     "owner_cash_per_share": 1.3671,
+     "owner_cash_usd_m": 432.0,
+     "revenue_usd_m": 18793.0,
+     "shares_m_split_adj": 316.0
+    },
+    "2023-06-30": {
+     "gross_margin": 0.2224,
+     "operating_margin": -0.0876,
+     "owner_cash_per_share": -4.8648,
+     "owner_cash_usd_m": -1547.0,
+     "revenue_usd_m": 6255.0,
+     "shares_m_split_adj": 318.0
+    },
+    "2024-06-28": {
+     "gross_margin": 0.2807,
+     "operating_margin": -0.0638,
+     "owner_cash_per_share": -3.3006,
+     "owner_cash_usd_m": -1076.0,
+     "revenue_usd_m": 6317.0,
+     "shares_m_split_adj": 326.0
+    },
+    "2025-06-27": {
+     "gross_margin": 0.3878,
+     "operating_margin": 0.2452,
+     "owner_cash_per_share": 2.8245,
+     "owner_cash_usd_m": 1014.0,
+     "revenue_usd_m": 9520.0,
+     "shares_m_split_adj": 359.0
+    },
+    "2026-07-03": {
+     "gross_margin": 0.4885,
+     "operating_margin": 0.3447,
+     "owner_cash_per_share": 8.6345,
+     "owner_cash_usd_m": 3307.0,
+     "revenue_usd_m": 12919.0,
+     "shares_m_split_adj": 383.0
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 111.0528,
+   "name": "WESTERN DIGITAL CORP",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 4059.0,
+    "upkeep": 4240.0
+   },
+   "price": {
+    "close": 289.2,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0569,
+     "return_10y": 0.0731,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0461,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.0958,
+     "return_10y": 0.136,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0814,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3203,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0763,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3456,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Diluting",
+    "Q3": "Variable margins",
+    "Q4": "Unknown",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1158
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1216
+     }
+    }
+   },
+   "size_class": "Sales: $7,000-12,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0001628280-26-057139",
+    "filingDate": "2026-08-14",
+    "form": "10-K",
+    "reportDate": "2026-07-03"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.4377,
+    "revenue_cagr": -0.0525,
+    "share_count_cagr": 0.0439,
+    "years": 5.0
+   },
+   "valuation_reset": {
+    "below_high": 0.6125,
+    "high_close_370d": 746.23,
+    "n_days": 253
+   }
+  },
+  "XYL": {
+   "ai_business_sentence": "13 We have competitively differentiated approaches to talent development, with a strong focus on developing skills for strategically important capabilities, such as product management, artificial intelligence and leadership competence.",
+   "ai_mentions": 17,
+   "ai_risk_sentence": "or host country laws, regulations or policies, including those related to tax, water quality, the environment, energy efficiency, infrastructure, data transmission, security or privacy, labor, and artificial intelligence (\u201cAI\u201d), as well as potential negative consequences from the interpretation, application and enforcement of such measures; \u2022theft, compromise, misappropriation or challenges in protecting our technology, intellectual property or data, including from cybersecurity and AI threats.",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0701,
+    "buybacks_ttm_usd_m": 1581.0,
+    "dividends_ttm_usd_m": 405.0,
+    "rpo_growth": 0.6121,
+    "rpo_latest_date": "2026-09-30",
+    "rpo_latest_usd_m": 3192.0
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "data_center_mentions": 1,
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 3473.0,
+    "interest_cover": 36.1053,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -2765.0
+   },
+   "description": "Business Overview Xylem is a leading global water technology company with 2025 revenues of $9.0 billion and approximately 22,000 employees worldwide. We design, manufacture and service engineered products and solutions across a wide variety of critical applications, primarily in the water sector. Our broad portfolio of products, services and solutions addresses customer needs of scarcity, resilience, quality, and affordability across the water cycle, from the delivery, treatment, measurement and use of drinking water, to the collection, testing, analysis and treatment of wastewater, to the return of water to the environment.",
+   "group": "Cooling, water and climate equipment",
+   "history": {
+    "2021-12-31": {
+     "gross_margin": 0.3802,
+     "operating_margin": 0.1126,
+     "owner_cash_per_share": 1.6361,
+     "owner_cash_usd_m": 297.0,
+     "revenue_usd_m": 5195.0,
+     "shares_m_split_adj": 181.53
+    },
+    "2022-12-31": {
+     "gross_margin": 0.3774,
+     "operating_margin": 0.1126,
+     "owner_cash_per_share": 1.9395,
+     "owner_cash_usd_m": 351.0,
+     "revenue_usd_m": 5522.0,
+     "shares_m_split_adj": 180.98
+    },
+    "2023-12-31": {
+     "gross_margin": 0.369,
+     "operating_margin": 0.0885,
+     "owner_cash_per_share": 2.3192,
+     "owner_cash_usd_m": 506.0,
+     "revenue_usd_m": 7364.0,
+     "shares_m_split_adj": 218.18
+    },
+    "2024-12-31": {
+     "gross_margin": 0.3751,
+     "operating_margin": 0.1178,
+     "owner_cash_per_share": 3.6383,
+     "owner_cash_usd_m": 886.0,
+     "revenue_usd_m": 8562.0,
+     "shares_m_split_adj": 243.52
+    },
+    "2025-12-31": {
+     "gross_margin": 0.3846,
+     "operating_margin": 0.1354,
+     "owner_cash_per_share": 3.5124,
+     "owner_cash_usd_m": 857.0,
+     "revenue_usd_m": 9035.0,
+     "shares_m_split_adj": 243.99
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 22.5676,
+   "name": "Xylem Inc.",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 866.0,
+    "upkeep": 866.0
+   },
+   "price": {
+    "close": 96.84,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0617,
+     "return_10y": 0.0846,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0404,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.1021,
+     "return_10y": 0.1496,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0757,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3885,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0757,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3885,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Diluting",
+    "Q3": "Steady margins",
+    "Q4": "Heavy debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1292
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1292
+     }
+    }
+   },
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0001524472-26-000012",
+    "filingDate": "2026-02-25",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.2105,
+    "revenue_cagr": 0.1484,
+    "share_count_cagr": 0.0767,
+    "years": 4.0
+   },
+   "valuation_reset": {
+    "below_high": 0.36,
+    "high_close_370d": 151.31,
+    "n_days": 253
+   }
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "plan": "BS1_PLAN.md"
+}
