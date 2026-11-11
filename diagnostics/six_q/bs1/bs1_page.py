@@ -140,7 +140,7 @@ def main(out_path):
                          f"Starting from its three-year average cash ({m(u2['S2_mean3_usd_m'])} against {m(u2['owner_cash_used_usd_m'])} in the last 12 months), the shrinking case returns {pc(u2['S2_bear_return_from_mean3'], 1, True)} a year.")
             extra.append((f"Customer prepayments {'rose' if c1['change_usd_m'] >= 0 else 'fell'} " + m(abs(c1["change_usd_m"])) + f" in the year to {c1['to'][:7]}, equal to {pc(abs(c1['change_over_ttm_owner_cash']))} of its last-12-month spare cash.")
                          if isinstance(c1, dict) else "Customer prepayments: no current figure in its filings.")
-            extra.append("Operating cash as a multiple of profit, last three years: " + ", ".join(f"{x:.2f}×" for x in ck["C2_ocf_over_net_income"].values()) + ".")
+            extra.append("Operating cash as a multiple of profit (profitable years only): " + ", ".join(f"{k[:4]} {x:.2f}×" for k, x in ck["C2_ocf_over_net_income"].items()) + ".")
         c = c.replace("<p class=\"q\">", "<ul>" + "".join(f"<li>{x}</li>" for x in extra) + "</ul>\n  <p class=\"q\">", 1)
         cards.append(c)
     # "What stands out": one line per lopsided company, every number from the stored files

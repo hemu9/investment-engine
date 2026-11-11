@@ -1,0 +1,2004 @@
+{
+ "companies": {
+  "ACM": {
+   "Q1_after": [
+    "Price needs rare growth",
+    "Price needs rare growth"
+   ],
+   "Q1_before": [
+    "Price needs common growth",
+    "Price needs common growth"
+   ],
+   "basis_after": "TTM to 2026-07-03",
+   "basis_before": "FY0",
+   "flags_after": [],
+   "owner_cash_after_m": 161.587,
+   "owner_cash_before_m": 623.488,
+   "source": "BS-1",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.1713,
+      "label": "Price needs rare growth",
+      "share_of_size_class": 0.0413,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.1713,
+      "label": "Price needs rare growth",
+      "share_of_size_class": 0.0413,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": {
+     "label": "Unknown",
+     "why": "cash not tagged"
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.0234
+     },
+     "upkeep": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.0234
+     }
+    },
+    "basis": "TTM to 2026-07-03",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "COGS": "CostOfRevenue",
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 214.986,
+    "flags": [],
+    "fy0_end": "2025-09-30",
+    "group": "Engineers, electrical contractors and equipment rental",
+    "market_value_usd_b": 9.4158,
+    "name": "AECOM",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 161.587,
+     "upkeep": 161.587
+    },
+    "owner_cash_usd_m": {
+     "strict": 161.587,
+     "upkeep": 161.587
+    },
+    "price": {
+     "close": 70.63,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "shares_m": 133.311,
+    "sic": "Services-Engineering Services",
+    "size_class": "Sales: $7,000-12,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "ACM",
+    "ttm_usd_m": {
+     "CAPEX": 161.915,
+     "OCF": 365.364,
+     "REV": 15393.461,
+     "SBC": 41.862
+    }
+   }
+  },
+  "AMKR": {
+   "Q1_after": [
+    "Price needs above-average growth",
+    "Price needs common growth"
+   ],
+   "Q1_before": [
+    "Price needs above-average growth",
+    "Price needs common growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for SBC)"
+   ],
+   "owner_cash_after_m": 170.893,
+   "owner_cash_before_m": 170.893,
+   "source": "BS-1",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.1533,
+      "label": "Price needs above-average growth",
+      "share_of_size_class": 0.0799,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0427,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.6508,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Shrinking",
+    "Q3": "Variable margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 2467.235,
+     "interest_cover": 6.1951,
+     "label": "Manageable debt",
+     "net_cash_usd_m": -91.039
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.0472
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1676
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "COGS": "CostOfGoodsAndServicesSold",
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 642.008,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for SBC)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Chip test, packaging and materials",
+    "market_value_usd_b": 8.5642,
+    "name": "AMKOR TECHNOLOGY, INC.",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 170.893,
+     "upkeep": 433.499
+    },
+    "owner_cash_usd_m": {
+     "strict": 170.893,
+     "upkeep": 433.499
+    },
+    "price": {
+     "close": 34.47,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "shares_m": 248.454,
+    "sic": "Semiconductors & Related Devices",
+    "size_class": "Sales: $4,500-7,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "AMKR",
+    "ttm_usd_m": {
+     "CAPEX": 904.614,
+     "OCF": 1095.606,
+     "REV": 6707.981,
+     "SBC": 20.099
+    }
+   }
+  },
+  "ANET": {
+   "Q1_after": [
+    "Price needs rare growth",
+    "Price needs rare growth"
+   ],
+   "Q1_before": [
+    "Price needs rare growth",
+    "Price needs rare growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)"
+   ],
+   "owner_cash_after_m": 3813.2,
+   "owner_cash_before_m": 3813.2,
+   "source": "SQ-3",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.1786,
+      "label": "Price needs rare growth",
+      "share_of_size_class": 0.0421,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.1771,
+      "label": "Price needs rare growth",
+      "share_of_size_class": 0.0443,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": {
+     "debt_basis": "no debt evident (no debt-like balance, no interest)",
+     "debt_usd_m": 0.0,
+     "interest_cover": null,
+     "label": "Net cash",
+     "net_cash_usd_m": 14359.0
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.0229
+     },
+     "upkeep": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.0243
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquireProductiveAssets",
+     "COGS": "CostOfGoodsAndServicesSold",
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 72.6,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for CAPEX)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Networking and connectors",
+    "market_value_usd_b": 236.03,
+    "name": "Arista Networks, Inc.",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 3813.2,
+     "upkeep": 3860.1
+    },
+    "owner_cash_usd_m": {
+     "strict": 3813.2,
+     "upkeep": 3860.1
+    },
+    "price": {
+     "close": 185.02,
+     "session": "2026-11-10"
+    },
+    "shares_m": 1275.7,
+    "sic": "Computer Communications Equipment",
+    "size_class": "Sales: $4,500-7,000 Mn",
+    "split_events": [
+     [
+      "2021-11-30",
+      4
+     ],
+     [
+      "2024-12-31",
+      4
+     ]
+    ],
+    "status": "included",
+    "ticker": "ANET",
+    "ttm_usd_m": {
+     "CAPEX": 119.5,
+     "OCF": 4371.9,
+     "REV": 9005.7,
+     "SBC": 439.2
+    }
+   }
+  },
+  "BWXT": {
+   "Q1_after": [
+    "Price needs above-average growth",
+    "Price needs common growth"
+   ],
+   "Q1_before": [
+    "Price needs above-average growth",
+    "Price needs common growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)"
+   ],
+   "owner_cash_after_m": 269.219,
+   "owner_cash_before_m": 269.219,
+   "source": "BS-1",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.1356,
+      "label": "Price needs above-average growth",
+      "share_of_size_class": 0.1445,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.1063,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2792,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 2021.883,
+     "interest_cover": 9.1492,
+     "label": "Heavy debt",
+     "net_cash_usd_m": -1453.357
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Index-like if it does well",
+      "return_if_upper_quartile": 0.0748
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1056
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquireProductiveAssets",
+     "COGS": "CostOfRevenue",
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": null,
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 109.186,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for CAPEX)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Nuclear fuel and components",
+    "market_value_usd_b": 11.6326,
+    "name": "BWX Technologies, Inc.",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 269.219,
+     "upkeep": 344.59
+    },
+    "owner_cash_usd_m": {
+     "strict": 269.219,
+     "upkeep": 344.59
+    },
+    "price": {
+     "close": 126.64,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "shares_m": 91.856,
+    "sic": "Engines & Turbines",
+    "size_class": "Sales: $2,000-3,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "BWXT",
+    "ttm_usd_m": {
+     "CAPEX": 184.557,
+     "OCF": 479.848,
+     "REV": 3198.425,
+     "SBC": 26.072
+    }
+   }
+  },
+  "CEG": {
+   "Q1_after": [
+    "Price needs exceptional growth",
+    "Price needs rare growth"
+   ],
+   "Q1_before": [
+    "Price needs exceptional growth",
+    "Price needs rare growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for REV, OCF, SBC, CAPEX)"
+   ],
+   "owner_cash_after_m": 903.0,
+   "owner_cash_before_m": 903.0,
+   "source": "SQ-3",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.228,
+      "label": "Price needs exceptional growth",
+      "share_of_size_class": 0.0094,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.1885,
+      "label": "Price needs rare growth",
+      "share_of_size_class": 0.029,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": {
+     "label": "Unknown",
+     "why": "cash not tagged"
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": -0.0337
+     },
+     "upkeep": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.0013
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "COGS": null,
+     "DEP": "DepreciationAmortizationAndAccretionNet",
+     "GP": null,
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "AllocatedShareBasedCompensationExpense"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 2601.0,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for REV, OCF, SBC, CAPEX)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+    "market_value_usd_b": 84.0766,
+    "name": "Constellation Energy Corp",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 903.0,
+     "upkeep": 1251.0
+    },
+    "owner_cash_usd_m": {
+     "strict": 903.0,
+     "upkeep": 1251.0
+    },
+    "price": {
+     "close": 267.76,
+     "session": "2026-11-10"
+    },
+    "shares_m": 314.0,
+    "sic": "Electric Services",
+    "size_class": "Sales: $12,000-25,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "CEG",
+    "ttm_usd_m": {
+     "CAPEX": 2949.0,
+     "OCF": 4237.0,
+     "REV": 22663.0,
+     "SBC": 385.0
+    }
+   }
+  },
+  "CMI": {
+   "Q1_after": [
+    "Price needs common growth",
+    "Price needs common growth"
+   ],
+   "Q1_before": [
+    "Price needs common growth",
+    "Price needs common growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for REV, SBC)"
+   ],
+   "owner_cash_after_m": 2293.0,
+   "owner_cash_before_m": 2293.0,
+   "source": "BS-1",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0819,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2819,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0754,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.312,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 7136.0,
+     "interest_cover": 12.234,
+     "label": "Manageable debt",
+     "net_cash_usd_m": -2951.0
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1086
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1159
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "COGS": "CostOfRevenue",
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "Revenues",
+     "SBC": "AllocatedShareBasedCompensationExpense"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 1105.0,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for REV, SBC)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Gas power plants, gensets and turbine parts",
+    "market_value_usd_b": 62.9948,
+    "name": "CUMMINS INC",
+    "not_screened_out": true,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 2293.0,
+     "upkeep": 2423.0
+    },
+    "owner_cash_usd_m": {
+     "strict": 2293.0,
+     "upkeep": 2423.0
+    },
+    "price": {
+     "close": 454.18,
+     "session": "2026-11-10 16:02 New York"
+    },
+    "shares_m": 138.7,
+    "sic": "Engines & Turbines",
+    "size_class": "Sales: $12,000-25,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "CMI",
+    "ttm_usd_m": {
+     "CAPEX": 1235.0,
+     "OCF": 3621.0,
+     "REV": 33670.0,
+     "SBC": 93.0
+    }
+   }
+  },
+  "FCX": {
+   "Q1_after": [
+    "Price needs rare growth",
+    "Price needs common growth"
+   ],
+   "Q1_before": [
+    "Price needs rare growth",
+    "Price needs common growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)"
+   ],
+   "owner_cash_after_m": 995.0,
+   "owner_cash_before_m": 995.0,
+   "source": "BS-1",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.2204,
+      "label": "Price needs rare growth",
+      "share_of_size_class": 0.0132,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0791,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2935,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Shrinking",
+    "Q3": "Variable margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 9398.0,
+     "interest_cover": null,
+     "label": "Manageable debt",
+     "net_cash_usd_m": -5063.0
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": -0.0271
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1118
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquireProductiveAssets",
+     "COGS": "CostOfRevenue",
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": null,
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 2244.0,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for CAPEX)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Copper, cable and electrical distribution",
+    "market_value_usd_b": 87.0273,
+    "name": "FREEPORT-MCMORAN INC",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 995.0,
+     "upkeep": 3245.0
+    },
+    "owner_cash_usd_m": {
+     "strict": 995.0,
+     "upkeep": 3245.0
+    },
+    "price": {
+     "close": 60.31,
+     "session": "2026-11-10 16:03 New York"
+    },
+    "shares_m": 1443.0,
+    "sic": "Metal Mining",
+    "size_class": "Sales: $12,000-25,000 Mn",
+    "split_events": [
+     [
+      "2011-06-30",
+      2
+     ],
+     [
+      "2011-09-30",
+      2
+     ]
+    ],
+    "status": "included",
+    "ticker": "FCX",
+    "ttm_usd_m": {
+     "CAPEX": 4494.0,
+     "OCF": 5610.0,
+     "REV": 25186.0,
+     "SBC": 121.0
+    }
+   }
+  },
+  "FLEX": {
+   "Q1_after": [
+    "Price needs above-average growth",
+    "Price needs common growth"
+   ],
+   "Q1_before": [
+    "Price needs above-average growth",
+    "Price needs common growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for SBC)"
+   ],
+   "owner_cash_after_m": 910.0,
+   "owner_cash_before_m": 910.0,
+   "source": "BS-1",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0985,
+      "label": "Price needs above-average growth",
+      "share_of_size_class": 0.2144,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0776,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2996,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 5213.0,
+     "interest_cover": 6.3628,
+     "label": "Manageable debt",
+     "net_cash_usd_m": -2130.0
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Index-like if it does well",
+      "return_if_upper_quartile": 0.0905
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1134
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "COGS": "CostOfGoodsAndServicesSold",
+     "DEP": "Depreciation",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 457.0,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for SBC)"
+    ],
+    "fy0_end": "2026-03-31",
+    "group": "Server, rack and circuit-board makers",
+    "market_value_usd_b": 28.762,
+    "name": "FLEX LTD.",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 910.0,
+     "upkeep": 1086.0
+    },
+    "owner_cash_usd_m": {
+     "strict": 910.0,
+     "upkeep": 1086.0
+    },
+    "price": {
+     "close": 76.09,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "shares_m": 378.0,
+    "sic": "Printed Circuit Boards",
+    "size_class": "Sales: $12,000-25,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "FLEX",
+    "ttm_usd_m": {
+     "CAPEX": 633.0,
+     "OCF": 1685.0,
+     "REV": 27914.0,
+     "SBC": 142.0
+    }
+   }
+  },
+  "FTNT": {
+   "Q1_after": [
+    "Price needs common growth",
+    "Price needs common growth"
+   ],
+   "Q1_before": [
+    "Price needs above-average growth",
+    "Price needs above-average growth"
+   ],
+   "basis_after": "TTM to 2026-09-30",
+   "basis_before": "FY0",
+   "flags_after": [
+    "securities: total AFS (may include non-current)"
+   ],
+   "owner_cash_after_m": 3243.9,
+   "owner_cash_before_m": 1946.3,
+   "source": "SQ-3",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0854,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3365,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0854,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3365,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 497.1,
+     "interest_cover": 103.7164,
+     "label": "Net cash",
+     "net_cash_usd_m": 4790.2
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1183
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1183
+     }
+    },
+    "basis": "TTM to 2026-09-30",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquireProductiveAssets",
+     "COGS": "CostOfGoodsAndServicesSold",
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 160.1,
+    "flags": [
+     "securities: total AFS (may include non-current)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Security software",
+    "market_value_usd_b": 91.7631,
+    "name": "Fortinet, Inc.",
+    "not_screened_out": true,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 3243.9,
+     "upkeep": 3243.9
+    },
+    "owner_cash_usd_m": {
+     "strict": 3243.9,
+     "upkeep": 3243.9
+    },
+    "price": {
+     "close": 123.57,
+     "session": "2026-11-10"
+    },
+    "shares_m": 742.6,
+    "sic": "Computer Peripheral Equipment, NEC",
+    "size_class": "Sales: $4,500-7,000 Mn",
+    "split_events": [
+     [
+      "2022-04-14",
+      5
+     ]
+    ],
+    "status": "included",
+    "ticker": "FTNT",
+    "ttm_usd_m": {
+     "CAPEX": 138.6,
+     "OCF": 3686.9,
+     "REV": 7880.9,
+     "SBC": 304.4
+    }
+   }
+  },
+  "GEV": {
+   "Q1_after": [
+    "Price needs rare growth",
+    "Price needs rare growth"
+   ],
+   "Q1_before": [
+    "Price needs rare growth",
+    "Price needs rare growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for SBC)",
+    "cash includes restricted cash"
+   ],
+   "owner_cash_after_m": 3453.0,
+   "owner_cash_before_m": 3453.0,
+   "source": "SQ-3",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.182,
+      "label": "Price needs rare growth",
+      "share_of_size_class": 0.0141,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.161,
+      "label": "Price needs rare growth",
+      "share_of_size_class": 0.0348,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Insufficient history",
+    "Q3": "Variable margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 2826.0,
+     "interest_cover": null,
+     "label": "Net cash",
+     "net_cash_usd_m": 13938.0
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": -0.0001
+     },
+     "upkeep": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.0196
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquireProductiveAssets",
+     "COGS": "CostOfGoodsAndServicesSold",
+     "DEP": "Depreciation",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "AllocatedShareBasedCompensationExpense"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 615.0,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for SBC)",
+     "cash includes restricted cash"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+    "market_value_usd_b": 219.983,
+    "name": "GE Vernova Inc.",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 3453.0,
+     "upkeep": 4115.0
+    },
+    "owner_cash_usd_m": {
+     "strict": 3453.0,
+     "upkeep": 4115.0
+    },
+    "price": {
+     "close": 797.04,
+     "session": "2026-11-10"
+    },
+    "shares_m": 276.0,
+    "sic": "Electronic & Other Electrical Equipment (No Computer Equip)",
+    "size_class": "Sales: >$25,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "GEV",
+    "ttm_usd_m": {
+     "CAPEX": 1277.0,
+     "OCF": 4987.0,
+     "REV": 38068.0,
+     "SBC": 257.0
+    }
+   }
+  },
+  "HWM": {
+   "Q1_after": [
+    "Price needs rare growth",
+    "Price needs above-average growth"
+   ],
+   "Q1_before": [
+    "Price needs rare growth",
+    "Price needs above-average growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for SBC)"
+   ],
+   "owner_cash_after_m": 1358.0,
+   "owner_cash_before_m": 1358.0,
+   "source": "BS-1",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.1854,
+      "label": "Price needs rare growth",
+      "share_of_size_class": 0.0384,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.1712,
+      "label": "Price needs above-average growth",
+      "share_of_size_class": 0.0531,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 4443.0,
+     "interest_cover": null,
+     "label": "Manageable debt",
+     "net_cash_usd_m": -3936.0
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.0165
+     },
+     "upkeep": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.0299
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "COGS": null,
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": null,
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 283.0,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for SBC)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Gas power plants, gensets and turbine parts",
+    "market_value_usd_b": 88.9343,
+    "name": "Howmet Aerospace Inc.",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 1358.0,
+     "upkeep": 1528.0
+    },
+    "owner_cash_usd_m": {
+     "strict": 1358.0,
+     "upkeep": 1528.0
+    },
+    "price": {
+     "close": 219.05,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "shares_m": 406.0,
+    "sic": "Rolling Drawing & Extruding of  Nonferrous Metals",
+    "size_class": "Sales: $4,500-7,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "HWM",
+    "ttm_usd_m": {
+     "CAPEX": 453.0,
+     "OCF": 1884.0,
+     "REV": 8252.0,
+     "SBC": 73.0
+    }
+   }
+  },
+  "JCI": {
+   "Q1_after": [
+    "Price needs above-average growth",
+    "Price needs above-average growth"
+   ],
+   "Q1_before": [
+    "Price needs above-average growth",
+    "Price needs above-average growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for REV, OCF, SBC, CAPEX)"
+   ],
+   "owner_cash_after_m": 1980.0,
+   "owner_cash_before_m": 1980.0,
+   "source": "BS-1",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.1447,
+      "label": "Price needs above-average growth",
+      "share_of_size_class": 0.0756,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.1447,
+      "label": "Price needs above-average growth",
+      "share_of_size_class": 0.0756,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Insufficient history",
+    "Q4": {
+     "label": "Unknown",
+     "why": "cash not tagged"
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.043
+     },
+     "upkeep": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.043
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquireProductiveAssets",
+     "COGS": "CostOfGoodsAndServicesSold",
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations",
+     "OPINC": null,
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 865.0,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for REV, OCF, SBC, CAPEX)"
+    ],
+    "fy0_end": "2025-09-30",
+    "group": "Cooling, water and climate equipment",
+    "market_value_usd_b": 92.3066,
+    "name": "Johnson Controls International plc",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 1980.0,
+     "upkeep": 1980.0
+    },
+    "owner_cash_usd_m": {
+     "strict": 1980.0,
+     "upkeep": 1980.0
+    },
+    "price": {
+     "close": 141.12,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "shares_m": 654.1,
+    "sic": "Air-Cond & Warm Air Heatg Equip & Comm & Indl Refrig Equip",
+    "size_class": "Sales: $12,000-25,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "JCI",
+    "ttm_usd_m": {
+     "CAPEX": 434.0,
+     "OCF": 2554.0,
+     "REV": 23596.0,
+     "SBC": 140.0
+    }
+   }
+  },
+  "LEU": {
+   "Q1_after": [
+    "Price needs above-average growth",
+    "Price needs common growth"
+   ],
+   "Q1_before": [
+    "Price needs above-average growth",
+    "Price needs common growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for SBC)"
+   ],
+   "owner_cash_after_m": 25.6,
+   "owner_cash_before_m": 25.6,
+   "source": "BS-1",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.2176,
+      "label": "Price needs above-average growth",
+      "share_of_size_class": 0.2068,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.1785,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2874,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Diluting",
+    "Q3": "Variable margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 1178.8,
+     "interest_cover": 3.5857,
+     "label": "Net cash",
+     "net_cash_usd_m": 1057.3
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Index-like if it does well",
+      "return_if_upper_quartile": 0.0793
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1182
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "COGS": "CostOfGoodsAndServicesSold",
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "AllocatedShareBasedCompensationExpense"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 9.9,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for SBC)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Nuclear fuel and components",
+    "market_value_usd_b": 2.1892,
+    "name": "CENTRUS ENERGY CORP",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 25.6,
+     "upkeep": 35.4
+    },
+    "owner_cash_usd_m": {
+     "strict": 25.6,
+     "upkeep": 35.4
+    },
+    "price": {
+     "close": 109.87,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "shares_m": 19.925,
+    "sic": "Mining & Quarrying of  Nonmetallic Minerals (No Fuels)",
+    "size_class": "Sales: $0-325 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "LEU",
+    "ttm_usd_m": {
+     "CAPEX": 19.7,
+     "OCF": 51.0,
+     "REV": 448.7,
+     "SBC": 5.7
+    }
+   }
+  },
+  "LITE": {
+   "Q1_after": [
+    "Can't be priced on today's cash",
+    "Price needs exceptional growth"
+   ],
+   "Q1_before": [
+    "Can't be priced on today's cash",
+    "Price needs exceptional growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for REV)"
+   ],
+   "owner_cash_after_m": -54.9395,
+   "owner_cash_before_m": -54.9395,
+   "source": "SQ-3",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "label": "Can't be priced on today's cash"
+     },
+     "upkeep": {
+      "growth_needed": 0.5269,
+      "label": "Price needs exceptional growth",
+      "share_of_size_class": 0.0,
+      "status": "solved",
+      "upper_bound": true
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 2759.9,
+     "interest_cover": 24.0734,
+     "label": "Heavy debt",
+     "net_cash_usd_m": -780.3
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Can't be priced on today's cash"
+     },
+     "upkeep": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": -0.222
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+     "COGS": null,
+     "DEP": "Depreciation",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": true,
+     "why": [
+      "fell 23.1% then recovered"
+     ]
+    },
+    "dep_ttm_usd_m": 128.8,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for REV)"
+    ],
+    "fy0_end": "2026-06-27",
+    "group": "Chips, hardware and cloud (added)",
+    "market_value_usd_b": 43.6835,
+    "name": "Lumentum Holdings Inc.",
+    "not_screened_out": false,
+    "owner_cash_basis": "through-cycle mean of 5 years",
+    "owner_cash_ttm_usd_m": {
+     "strict": 129.9,
+     "upkeep": 452.4
+    },
+    "owner_cash_usd_m": {
+     "strict": -54.9395,
+     "upkeep": 48.4012
+    },
+    "price": {
+     "close": 585.57,
+     "session": "2026-11-10"
+    },
+    "shares_m": 74.6,
+    "sic": "Communications Equipment, NEC",
+    "size_class": "Sales: $2,000-3,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "LITE",
+    "ttm_usd_m": {
+     "CAPEX": 451.3,
+     "OCF": 751.4,
+     "REV": 3014.0,
+     "SBC": 170.2
+    }
+   }
+  },
+  "MLM": {
+   "Q1_after": [
+    "Price needs common growth",
+    "Price needs common growth"
+   ],
+   "Q1_before": [
+    "Price needs common growth",
+    "Price needs common growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)"
+   ],
+   "owner_cash_after_m": 1589.0,
+   "owner_cash_before_m": 1589.0,
+   "source": "BS-1",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.045,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.6575,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.045,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.6575,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 12823.0,
+     "interest_cover": 6.2478,
+     "label": "Heavy debt",
+     "net_cash_usd_m": -12683.0
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1693
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1693
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquireProductiveAssets",
+     "COGS": "CostOfGoodsAndServicesSold",
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 637.0,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for CAPEX)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Construction materials",
+    "market_value_usd_b": 32.0095,
+    "name": "MARTIN MARIETTA MATERIALS INC",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 1589.0,
+     "upkeep": 1589.0
+    },
+    "owner_cash_usd_m": {
+     "strict": 1589.0,
+     "upkeep": 1589.0
+    },
+    "price": {
+     "close": 528.21,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "shares_m": 60.6,
+    "sic": "Mining & Quarrying of  Nonmetallic Minerals (No Fuels)",
+    "size_class": "Sales: $3,000-4,500 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "MLM",
+    "ttm_usd_m": {
+     "CAPEX": 150.0,
+     "OCF": 1785.0,
+     "REV": 6150.0,
+     "SBC": 46.0
+    }
+   }
+  },
+  "PWR": {
+   "Q1_after": [
+    "Price needs rare growth",
+    "Price needs above-average growth"
+   ],
+   "Q1_before": [
+    "Price needs rare growth",
+    "Price needs above-average growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)"
+   ],
+   "owner_cash_after_m": 1335.499,
+   "owner_cash_before_m": 1335.499,
+   "source": "SQ-3",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.1864,
+      "label": "Price needs rare growth",
+      "share_of_size_class": 0.03,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.162,
+      "label": "Price needs above-average growth",
+      "share_of_size_class": 0.0543,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Insufficient history",
+    "Q3": "Steady margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 6991.077,
+     "interest_cover": 6.1639,
+     "label": "Manageable debt",
+     "net_cash_usd_m": -4675.806
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.0032
+     },
+     "upkeep": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": 0.0261
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment+PaymentsToAcquireOtherProductiveAssets",
+     "COGS": "CostOfGoodsAndServicesSold",
+     "DEP": "Depreciation",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 411.538,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for CAPEX)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+    "market_value_usd_b": 88.2238,
+    "name": "QUANTA SERVICES, INC.",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 1335.499,
+     "upkeep": 1636.485
+    },
+    "owner_cash_usd_m": {
+     "strict": 1335.499,
+     "upkeep": 1636.485
+    },
+    "price": {
+     "close": 583.14,
+     "session": "2026-11-10"
+    },
+    "shares_m": 151.291,
+    "sic": "Electrical Work",
+    "size_class": "Sales: $12,000-25,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "PWR",
+    "ttm_usd_m": {
+     "CAPEX": 712.524,
+     "OCF": 2229.97,
+     "REV": 28479.697,
+     "SBC": 181.947
+    }
+   }
+  },
+  "SNPS": {
+   "Q1_after": [
+    "Price needs exceptional growth",
+    "Price needs exceptional growth"
+   ],
+   "Q1_before": [
+    "Price needs exceptional growth",
+    "Price needs exceptional growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)"
+   ],
+   "owner_cash_after_m": 455.86,
+   "owner_cash_before_m": 455.86,
+   "source": "SQ-3",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.3007,
+      "label": "Price needs exceptional growth",
+      "share_of_size_class": 0.0047,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.3007,
+      "label": "Price needs exceptional growth",
+      "share_of_size_class": 0.0047,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Shrinking",
+    "Q3": "Steady margins",
+    "Q4": {
+     "debt_basis": "tagged",
+     "debt_usd_m": 10037.36,
+     "interest_cover": 2.0481,
+     "label": "Heavy debt",
+     "net_cash_usd_m": -6429.691
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": -0.0813
+     },
+     "upkeep": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": -0.0813
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment+PaymentsToAcquireOtherProductiveAssets",
+     "COGS": "CostOfRevenue",
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": "GrossProfit",
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 660.43,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for CAPEX)"
+    ],
+    "fy0_end": "2025-10-31",
+    "group": "Chip design software",
+    "market_value_usd_b": 76.1935,
+    "name": "SYNOPSYS INC",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 455.86,
+     "upkeep": 455.86
+    },
+    "owner_cash_usd_m": {
+     "strict": 455.86,
+     "upkeep": 455.86
+    },
+    "price": {
+     "close": 459.95,
+     "session": "2026-11-10"
+    },
+    "shares_m": 165.656,
+    "sic": "Services-Prepackaged Software",
+    "size_class": "Sales: $4,500-7,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "SNPS",
+    "ttm_usd_m": {
+     "CAPEX": 169.454,
+     "OCF": 1518.608,
+     "REV": 7054.178,
+     "SBC": 893.294
+    }
+   }
+  },
+  "TT": {
+   "Q1_after": [
+    "Price needs above-average growth",
+    "Price needs above-average growth"
+   ],
+   "Q1_before": [
+    "Price needs above-average growth",
+    "Price needs above-average growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for CAPEX)"
+   ],
+   "owner_cash_after_m": 2724.9,
+   "owner_cash_before_m": 2724.9,
+   "source": "SQ-3",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.1097,
+      "label": "Price needs above-average growth",
+      "share_of_size_class": 0.169,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.1094,
+      "label": "Price needs above-average growth",
+      "share_of_size_class": 0.1702,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": {
+     "label": "Unknown",
+     "why": "cash not tagged"
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Index-like if it does well",
+      "return_if_upper_quartile": 0.0787
+     },
+     "upkeep": {
+      "label": "Index-like if it does well",
+      "return_if_upper_quartile": 0.079
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquireProductiveAssets",
+     "COGS": null,
+     "DEP": "DepreciationAmortizationAndAccretionNet",
+     "GP": null,
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 376.3,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for CAPEX)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Power, grid, cooling and construction: AI beneficiaries like Ameresco (added)",
+    "market_value_usd_b": 94.6424,
+    "name": "Trane Technologies plc",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 2724.9,
+     "upkeep": 2731.6
+    },
+    "owner_cash_usd_m": {
+     "strict": 2724.9,
+     "upkeep": 2731.6
+    },
+    "price": {
+     "close": 420.82,
+     "session": "2026-11-10"
+    },
+    "shares_m": 224.9,
+    "sic": "Auto Controls For Regulating Residential & Comml Environments",
+    "size_class": "Sales: $12,000-25,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "TT",
+    "ttm_usd_m": {
+     "CAPEX": 383.0,
+     "OCF": 3194.5,
+     "REV": 21321.9,
+     "SBC": 86.6
+    }
+   }
+  },
+  "WMB": {
+   "Q1_after": [
+    "Price needs exceptional growth",
+    "Price needs common growth"
+   ],
+   "Q1_before": [
+    "Price needs exceptional growth",
+    "Price needs common growth"
+   ],
+   "basis_after": "FY0",
+   "basis_before": "FY0",
+   "flags_after": [
+    "ttm_basis: FY0 (YTD missing for REV, OCF, SBC, CAPEX)"
+   ],
+   "owner_cash_after_m": 381.0,
+   "owner_cash_before_m": 381.0,
+   "source": "BS-1",
+   "sq3_after": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.3339,
+      "label": "Price needs exceptional growth",
+      "share_of_size_class": 0.0016,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0654,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.4323,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": {
+     "label": "Unknown",
+     "why": "cash not tagged"
+    },
+    "Q5": "Yours",
+    "Q6": {
+     "strict": {
+      "label": "Below index if it does well",
+      "return_if_upper_quartile": -0.1118
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1339
+     }
+    },
+    "basis": "FY0",
+    "concepts": {
+     "CAPEX": "PaymentsToAcquireProductiveAssets",
+     "COGS": null,
+     "DEP": "DepreciationDepletionAndAmortization",
+     "GP": null,
+     "OCF": "NetCashProvidedByUsedInOperatingActivities",
+     "OPINC": "OperatingIncomeLoss",
+     "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+     "SBC": "ShareBasedCompensation"
+    },
+    "cyclical": {
+     "flag": false,
+     "why": []
+    },
+    "dep_ttm_usd_m": 2347.0,
+    "flags": [
+     "ttm_basis: FY0 (YTD missing for REV, OCF, SBC, CAPEX)"
+    ],
+    "fy0_end": "2025-12-31",
+    "group": "Gas to fuel the power build-out",
+    "market_value_usd_b": 82.6385,
+    "name": "WILLIAMS COMPANIES, INC.",
+    "not_screened_out": false,
+    "owner_cash_basis": "TTM",
+    "owner_cash_ttm_usd_m": {
+     "strict": 381.0,
+     "upkeep": 3458.0
+    },
+    "owner_cash_usd_m": {
+     "strict": 381.0,
+     "upkeep": 3458.0
+    },
+    "price": {
+     "close": 67.46,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "shares_m": 1225.0,
+    "sic": "Natural Gas Transmission",
+    "size_class": "Sales: $7,000-12,000 Mn",
+    "split_events": [],
+    "status": "included",
+    "ticker": "WMB",
+    "ttm_usd_m": {
+     "CAPEX": 5424.0,
+     "OCF": 5898.0,
+     "REV": 14899.0,
+     "SBC": 93.0
+    }
+   }
+  }
+ },
+ "influence": "SHADOW_ONLY (sensitivity)",
+ "plan": "TF1_PLAN.md"
+}

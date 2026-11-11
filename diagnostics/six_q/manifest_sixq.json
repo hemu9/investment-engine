@@ -9348,5 +9348,16 @@
   "local_file": "data/six_q/raw/sec/insider/gap/GDDY_0001609711-26-000111.xml",
   "bytes": 3335,
   "sha256": "a95082da6164b5f44a77dab6a92e18babdd968b88b62ea962b38c0f385f0b2b6"
+ },
+ {
+  "n": 851,
+  "source": "sec",
+  "purpose": "10-K FTNT (TF-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1262039/000126203926000007/ftnt-20251231.htm",
+  "fetched_at_utc": "2026-11-11T07:10:26.014345+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uw1/FTNT_10k.htm",
+  "bytes": 2693203,
+  "sha256": "4e1620e9c96659441cbc8751a8a18340b4fc49cc496ea590c601463be0118e16"
  }
 ]

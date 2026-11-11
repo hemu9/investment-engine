@@ -1,0 +1,631 @@
+{
+ "companies": {
+  "CMI": {
+   "ai_business_sentence": null,
+   "ai_mentions": 20,
+   "ai_risk_sentence": "Increasing use of AI may increase these risks.",
+   "backing": {
+    "buybacks_pct_of_market_value": null,
+    "buybacks_ttm_usd_m": null,
+    "dividends_ttm_usd_m": 1131.0,
+    "rpo_growth": 0.1667,
+    "rpo_latest_date": "2025-12-31",
+    "rpo_latest_usd_m": 6300.0
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "Revenues",
+    "sbc": "AllocatedShareBasedCompensationExpense"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 7136.0,
+    "interest_cover": 12.234,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -2951.0
+   },
+   "description": "In 2001, we changed our name to Cummins Inc. We are a global power leader committed to powering a more prosperous world. Since 1919, we have delivered innovative solutions that move people, goods and economies forward. Our five reportable segments - Engine, Components, Distribution, Power Systems and Accelera - offer a broad portfolio, including advanced diesel, electric and hybrid powertrains; integrated power generation systems; critical components such as aftertreatment, turbochargers, fuel systems, controls, transmissions, axles and brakes; and zero emissions technologies like battery and electric powertrain systems.",
+   "group": "Gas power plants, gensets and turbine parts",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.247,
+     "operating_margin": 0.1145,
+     "owner_cash_per_share": 14.5235,
+     "owner_cash_usd_m": 2164.0,
+     "revenue_usd_m": 19811.0,
+     "shares_m_split_adj": 149.0
+    },
+    "2021-12-31": {
+     "gross_margin": 0.2371,
+     "operating_margin": 0.1127,
+     "owner_cash_per_share": 10.1851,
+     "owner_cash_usd_m": 1486.0,
+     "revenue_usd_m": 24021.0,
+     "shares_m_split_adj": 145.9
+    },
+    "2022-12-31": {
+     "gross_margin": 0.2393,
+     "operating_margin": 0.1043,
+     "owner_cash_per_share": 7.1188,
+     "owner_cash_usd_m": 1013.0,
+     "revenue_usd_m": 28074.0,
+     "shares_m_split_adj": 142.3
+    },
+    "2023-12-31": {
+     "gross_margin": 0.2422,
+     "operating_margin": 0.0517,
+     "owner_cash_per_share": 18.7386,
+     "owner_cash_usd_m": 2674.0,
+     "revenue_usd_m": 34065.0,
+     "shares_m_split_adj": 142.7
+    },
+    "2024-12-31": {
+     "gross_margin": 0.2475,
+     "operating_margin": 0.11,
+     "owner_cash_per_share": 1.2868,
+     "owner_cash_usd_m": 179.0,
+     "revenue_usd_m": 34102.0,
+     "shares_m_split_adj": 139.1
+    },
+    "2025-12-31": {
+     "gross_margin": 0.2529,
+     "operating_margin": 0.1195,
+     "owner_cash_per_share": 16.5321,
+     "owner_cash_usd_m": 2293.0,
+     "revenue_usd_m": 33670.0,
+     "shares_m_split_adj": 138.7
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 62.9948,
+   "name": "CUMMINS INC",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 2293.0,
+    "upkeep": 2423.0
+   },
+   "price": {
+    "close": 454.18,
+    "session": "2026-11-10 16:02 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0523,
+     "return_10y": 0.0675,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0466,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.0898,
+     "return_10y": 0.1287,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0819,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.2819,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0754,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.312,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Steady margins",
+    "Q4": "Manageable debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1086
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1159
+     }
+    }
+   },
+   "size_class": "Sales: $12,000-25,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0000026172-26-000009",
+    "filingDate": "2026-02-10",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.0262,
+    "revenue_cagr": 0.1119,
+    "share_count_cagr": -0.0142,
+    "years": 5.0
+   },
+   "uw2": {
+    "S1_breakeven_yearly_change": 0.0141,
+    "S1_status": "solved",
+    "S2_bear_return_from_mean3": -0.079,
+    "S2_fiscal_years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "S2_mean3_usd_m": 1715.3,
+    "S2_owner_cash_fy_usd_m": [
+     2674.0,
+     179.0,
+     2293.0
+    ],
+    "S2_status": "solved",
+    "S2_ttm_over_mean3": 1.337,
+    "market_value_usd_b": 62.9948,
+    "owner_cash_used_usd_m": 2293.0,
+    "price": {
+     "close": 454.18,
+     "session": "2026-11-10 16:02 New York"
+    },
+    "price_source": "close",
+    "uw1_bear_return_10y": -0.0466,
+    "uw1_flags": {
+     "Q2": "Growing",
+     "debt": "Manageable debt",
+     "net_cash_usd_m": -2951.0
+    }
+   },
+   "uw2_checks": {
+    "C1_prepayments": {
+     "change_over_ttm_owner_cash": 0.039,
+     "change_usd_m": 90.0,
+     "concept": "ContractWithCustomerLiabilityCurrent",
+     "from": "2025-09-30",
+     "from_usd_m": 1600.0,
+     "to": "2026-09-30",
+     "to_usd_m": 1690.0
+    },
+    "C2_ocf_over_net_income": {
+     "2008-12-31": 1.31,
+     "2009-12-31": 2.66,
+     "2010-12-31": 0.97
+    }
+   }
+  },
+  "FTNT": {
+   "ai_business_sentence": "Our integrated platform, the Fortinet Security Fabric, spans secure networking, unified Secure Access Service Edge (\u201cSASE\u201d) and artificial intelligence (\u201cAI\u201d)-driven security operations (\u201cSecOps\u201d).",
+   "ai_mentions": 85,
+   "ai_risk_sentence": "Moreover, the threat landscape continues to evolve as a result of new technologies, including AI, and malicious parties may use AI to help attack our solutions, systems, and our customers.",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0112,
+    "buybacks_ttm_usd_m": 1030.0,
+    "dividends_ttm_usd_m": null,
+    "rpo_growth": 0.1875,
+    "rpo_latest_date": "2026-09-30",
+    "rpo_latest_usd_m": 7980.0
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 497.1,
+    "interest_cover": 103.7164,
+    "label": "Net cash",
+    "net_cash_usd_m": 4790.2
+   },
+   "description": "Fortinet is a leader in cybersecurity, driving the convergence of networking and security. Our mission is to secure people, devices and data everywhere. Our integrated platform, the Fortinet Security Fabric, spans secure networking, unified Secure Access Service Edge (\u201cSASE\u201d) and artificial intelligence (\u201cAI\u201d)-driven security operations (\u201cSecOps\u201d). As of December 31, 2025, our end-customers were located in over 100 countries and included enterprises across a wide variety of market verticals, including financial services, retail, healthcare and operational technology (\u201cOT\u201d) market verticals, communication and security service providers, and government organizations.",
+   "group": "Security software",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.7803,
+     "operating_margin": 0.205,
+     "owner_cash_per_share": 0.9139,
+     "owner_cash_usd_m": 766.1,
+     "revenue_usd_m": 2594.4,
+     "shares_m_split_adj": 838.3
+    },
+    "2021-12-31": {
+     "gross_margin": 0.7657,
+     "operating_margin": 0.1946,
+     "owner_cash_per_share": 1.1923,
+     "owner_cash_usd_m": 995.9,
+     "revenue_usd_m": 3342.2,
+     "shares_m_split_adj": 835.3
+    },
+    "2022-12-31": {
+     "gross_margin": 0.7544,
+     "operating_margin": 0.2195,
+     "owner_cash_per_share": 1.53,
+     "owner_cash_usd_m": 1232.1,
+     "revenue_usd_m": 4417.4,
+     "shares_m_split_adj": 805.3
+    },
+    "2023-12-31": {
+     "gross_margin": 0.7668,
+     "operating_margin": 0.234,
+     "owner_cash_per_share": 1.8807,
+     "owner_cash_usd_m": 1482.4,
+     "revenue_usd_m": 5304.8,
+     "shares_m_split_adj": 788.2
+    },
+    "2024-12-31": {
+     "gross_margin": 0.8056,
+     "operating_margin": 0.3028,
+     "owner_cash_per_share": 2.1004,
+     "owner_cash_usd_m": 1621.3,
+     "revenue_usd_m": 5955.8,
+     "shares_m_split_adj": 771.9
+    },
+    "2025-12-31": {
+     "gross_margin": 0.8046,
+     "operating_margin": 0.3066,
+     "owner_cash_per_share": 2.5455,
+     "owner_cash_usd_m": 1946.3,
+     "revenue_usd_m": 6799.6,
+     "shares_m_split_adj": 764.6
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 91.7631,
+   "name": "Fortinet, Inc.",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 3243.9,
+    "upkeep": 3243.9
+   },
+   "price": {
+    "close": 123.57,
+    "session": "2026-11-10"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0617,
+     "return_10y": 0.0741,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0499,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.1021,
+     "return_10y": 0.1386,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.0854,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3365,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.0854,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.3365,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": "Net cash",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1183
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1183
+     }
+    }
+   },
+   "size_class": "Sales: $4,500-7,000 Mn",
+   "ten_k": {
+    "accessionNumber": "0001262039-26-000007",
+    "filingDate": "2026-02-25",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.2274,
+    "revenue_cagr": 0.2126,
+    "share_count_cagr": -0.0182,
+    "years": 5.0
+   },
+   "uw2": {
+    "S1_breakeven_yearly_change": 0.0174,
+    "S1_status": "solved",
+    "S2_bear_return_from_mean3": -0.1201,
+    "S2_fiscal_years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "S2_mean3_usd_m": 1683.3,
+    "S2_owner_cash_fy_usd_m": [
+     1482.4,
+     1621.3,
+     1946.3
+    ],
+    "S2_status": "solved",
+    "S2_ttm_over_mean3": 1.927,
+    "market_value_usd_b": 91.7631,
+    "owner_cash_used_usd_m": 3243.9,
+    "price": {
+     "close": 123.57,
+     "session": "2026-11-10"
+    },
+    "price_source": "close",
+    "uw1_bear_return_10y": -0.0499,
+    "uw1_flags": {
+     "Q2": "Growing",
+     "debt": "Net cash",
+     "net_cash_usd_m": 4790.2
+    }
+   },
+   "uw2_checks": {
+    "C1_prepayments": {
+     "change_over_ttm_owner_cash": 0.154,
+     "change_usd_m": 500.5,
+     "concept": "ContractWithCustomerLiabilityCurrent",
+     "from": "2025-09-30",
+     "from_usd_m": 3460.5,
+     "to": "2026-09-30",
+     "to_usd_m": 3961.0
+    },
+    "C2_ocf_over_net_income": {
+     "2023-12-31": 1.69,
+     "2024-12-31": 1.29,
+     "2025-12-31": 1.4
+    }
+   }
+  },
+  "MLM": {
+   "ai_business_sentence": null,
+   "ai_mentions": 2,
+   "ai_risk_sentence": "Cyber threats are rapidly evolving as threat actors have become increasingly sophisticated and carry out direct large-scale, complex attacks against a company and are reportedly using artificial intelligence to increase the virulence of attacks.",
+   "backing": {
+    "buybacks_pct_of_market_value": 0.0062,
+    "buybacks_ttm_usd_m": 200.0,
+    "dividends_ttm_usd_m": 211.0,
+    "rpo_growth": -0.0267,
+    "rpo_latest_date": "2026-09-30",
+    "rpo_latest_usd_m": 219.0
+   },
+   "concepts": {
+    "gross": "GrossProfit",
+    "ocf": "NetCashProvidedByUsedInOperatingActivities",
+    "opinc": "OperatingIncomeLoss",
+    "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "sbc": "ShareBasedCompensation"
+   },
+   "cyclical": {
+    "flag": false,
+    "why": []
+   },
+   "debt": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 12823.0,
+    "interest_cover": 6.2478,
+    "label": "Heavy debt",
+    "net_cash_usd_m": -12683.0
+   },
+   "description": "PART I ITEM 1 \u2013 BUSINESS General Martin Marietta Materials, Inc. (the Company or Martin Marietta) is a leading natural resource-based building materials company. The Company supplies aggregates (crushed stone, sand and gravel) through its network of approximately 400 quarries, mines and distribution yards in 28 states, Canada and The Bahamas. In 2025, aggregates generated 88% of the Company\u2019s total reportable segment gross profit. As of December 31, 2025, Martin Marietta also provides other building materials, namely, cement, ready mixed concrete, asphalt and paving services in targeted markets where the Company has a notable aggregates position.",
+   "group": "Construction materials",
+   "history": {
+    "2020-12-31": {
+     "gross_margin": 0.2649,
+     "operating_margin": 0.2126,
+     "owner_cash_per_share": 15.1138,
+     "owner_cash_usd_m": 943.1,
+     "revenue_usd_m": 4729.9,
+     "shares_m_split_adj": 62.4
+    },
+    "2021-12-31": {
+     "gross_margin": 0.2491,
+     "operating_margin": 0.1799,
+     "owner_cash_per_share": 15.9058,
+     "owner_cash_usd_m": 995.7,
+     "revenue_usd_m": 5414.0,
+     "shares_m_split_adj": 62.6
+    },
+    "2022-12-31": {
+     "gross_margin": 0.231,
+     "operating_margin": 0.1959,
+     "owner_cash_per_share": 13.728,
+     "owner_cash_usd_m": 858.0,
+     "revenue_usd_m": 6161.0,
+     "shares_m_split_adj": 62.5
+    },
+    "2023-12-31": {
+     "gross_margin": 0.2982,
+     "operating_margin": 0.2278,
+     "owner_cash_per_share": 22.0129,
+     "owner_cash_usd_m": 1367.0,
+     "revenue_usd_m": 5851.0,
+     "shares_m_split_adj": 62.1
+    },
+    "2024-12-31": {
+     "gross_margin": 0.2889,
+     "operating_margin": 0.4378,
+     "owner_cash_per_share": 20.487,
+     "owner_cash_usd_m": 1262.0,
+     "revenue_usd_m": 5662.0,
+     "shares_m_split_adj": 61.6
+    },
+    "2025-12-31": {
+     "gross_margin": 0.3072,
+     "operating_margin": 0.2337,
+     "owner_cash_per_share": 26.2211,
+     "owner_cash_usd_m": 1589.0,
+     "revenue_usd_m": 6150.0,
+     "shares_m_split_adj": 60.6
+    }
+   },
+   "lopsided_on_price": false,
+   "market_value_usd_b": 32.0095,
+   "name": "MARTIN MARIETTA MATERIALS INC",
+   "owner_cash_basis": "TTM",
+   "owner_cash_used_usd_m": {
+    "strict": 1589.0,
+    "upkeep": 1589.0
+   },
+   "price": {
+    "close": 528.21,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "scenarios": {
+    "base": {
+     "exit_yield": 0.05,
+     "growth": 0.0652,
+     "return_10y": 0.1228,
+     "status": "solved"
+    },
+    "bear": {
+     "exit_yield": 0.07,
+     "growth": -0.03,
+     "return_10y": -0.0093,
+     "status": "solved"
+    },
+    "bull": {
+     "exit_yield": 0.04,
+     "growth": 0.106,
+     "return_10y": 0.1899,
+     "status": "solved"
+    }
+   },
+   "sections_found": [
+    true,
+    true
+   ],
+   "six_q": {
+    "Q1": {
+     "strict": {
+      "growth_needed": 0.045,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.6575,
+      "status": "solved",
+      "upper_bound": false
+     },
+     "upkeep": {
+      "growth_needed": 0.045,
+      "label": "Price needs common growth",
+      "share_of_size_class": 0.6575,
+      "status": "solved",
+      "upper_bound": false
+     }
+    },
+    "Q2": "Growing",
+    "Q3": "Variable margins",
+    "Q4": "Heavy debt",
+    "Q6": {
+     "strict": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1693
+     },
+     "upkeep": {
+      "label": "Beats 10% if it does well",
+      "return_if_upper_quartile": 0.1693
+     }
+    }
+   },
+   "size_class": "Sales: $3,000-4,500 Mn",
+   "ten_k": {
+    "accessionNumber": "0001193125-26-059193",
+    "filingDate": "2026-02-19",
+    "form": "10-K",
+    "reportDate": "2025-12-31"
+   },
+   "track": {
+    "owner_cash_per_share_cagr": 0.1165,
+    "revenue_cagr": 0.0539,
+    "share_count_cagr": -0.0058,
+    "years": 5.0
+   },
+   "uw2": {
+    "S1_breakeven_yearly_change": -0.0215,
+    "S1_status": "solved",
+    "S2_bear_return_from_mean3": -0.0244,
+    "S2_fiscal_years": [
+     "2023-12-31",
+     "2024-12-31",
+     "2025-12-31"
+    ],
+    "S2_mean3_usd_m": 1406.0,
+    "S2_owner_cash_fy_usd_m": [
+     1367.0,
+     1262.0,
+     1589.0
+    ],
+    "S2_status": "solved",
+    "S2_ttm_over_mean3": 1.13,
+    "market_value_usd_b": 32.0095,
+    "owner_cash_used_usd_m": 1589.0,
+    "price": {
+     "close": 528.21,
+     "session": "2026-11-10 16:00 New York"
+    },
+    "price_source": "close",
+    "uw1_bear_return_10y": -0.0093,
+    "uw1_flags": {
+     "Q2": "Growing",
+     "debt": "Heavy debt",
+     "net_cash_usd_m": -12683.0
+    }
+   },
+   "uw2_checks": {
+    "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+    "C2_ocf_over_net_income": {
+     "2023-12-31": 1.31,
+     "2024-12-31": 0.73,
+     "2025-12-31": 1.57
+    }
+   }
+  }
+ },
+ "influence": "SHADOW_ONLY (sensitivity)",
+ "plan": "TF1_PLAN.md"
+}
