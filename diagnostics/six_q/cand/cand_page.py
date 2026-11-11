@@ -169,6 +169,7 @@ def main(out_path):
       <tr><th>Company</th><th class="r">Price</th><th class="r">Yearly return if cash shrinks 3% a year</th><th class="r">Same, from 3-year average cash</th><th>Insiders bought</th><th>Insiders sold</th><th class="r">Buybacks, last 12 months</th><th>Signed future revenue</th></tr>
       {"".join(rows)}
     </table></div>
+    <p class="note"><strong>Software-spending check:</strong> {sw_note()}</p>
     <p class="note">Green rows make money in both tests. Returns are yearly over ten years from today's price, valued at 14 times spare cash at the end. Insider trades are open-market buys and sales by officers, directors and 10% owners, from SEC Forms 4 filed {w0} to {w1}; filings since then aren't included yet. Buybacks and signed future revenue are as tagged in each company's filings; signed future revenue is shown only if reported in the past 400 days. Alphabetical.</p>
   </section>
   <section class="cards-list">
@@ -253,6 +254,21 @@ def own_numbers(C):
         out.append(f"<li><strong>AECOM.</strong> Backlog (work won but not yet done) was ${b[0]['value_usd_b']}B in {b[0]['period_end'][:7]}, up {pc(b[0]['yoy'], 1, False)} in a year. "
                    f"Its quarterly reports don't discuss backlog or new wins in their text, so the recent trend isn't covered here. AECOM publishes those in its earnings releases, which this check didn't fetch.</li>")
     return "".join(out)
+
+
+def sw_note():
+    """SW-1 sensitivity (sw1_output.json): capitalised software deducted from spare cash."""
+    f = SQ / "sw1" / "sw1_output.json"
+    if not f.exists():
+        return "not run."
+    S = json.loads(f.read_text())["companies"]
+    tagged = [t for t, r in sorted(S.items(), key=lambda x: NAMES.get(x[0], x[0])) if not r.get("status")]
+    sgn = lambda x: None if x is None else x > 0  # noqa: E731
+    flips = [t for t in tagged if any(sgn(S[t][k]["unadjusted"]) != sgn(S[t][k]["adjusted"]) for k in ("bear", "S2"))]
+    parts = [f"{html.escape(NAMES.get(t, t))} ({usd(S[t]['ttm_software_usd_m'] * 1e6)}, {pc(S[t]['share_of_owner_cash'], 1, False)} of spare cash; shrinking case {pc(S[t]['bear']['unadjusted'])} → {pc(S[t]['bear']['adjusted'])})" for t in tagged]
+    return ("Our spare-cash figure doesn't count money spent building software. Deducting it where companies report it separately: " + "; ".join(parts)
+            + f". The other {len(S) - len(tagged)} don't report it separately. "
+            + ("No result changes sign." if not flips else "Results that change sign: " + ", ".join(html.escape(NAMES.get(t, t)) for t in flips) + "."))
 
 
 def up_label(r):

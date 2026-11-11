@@ -1,0 +1,119 @@
+{
+ "companies": {
+  "ACM": {
+   "concept": null,
+   "status": "none tagged",
+   "ttm_software_usd_m": null
+  },
+  "ADBE": {
+   "concept": null,
+   "status": "none tagged",
+   "ttm_software_usd_m": null
+  },
+  "EQT": {
+   "concept": null,
+   "status": "none tagged",
+   "ttm_software_usd_m": null
+  },
+  "EXE": {
+   "concept": null,
+   "status": "none tagged",
+   "ttm_software_usd_m": null
+  },
+  "FIX": {
+   "concept": null,
+   "status": "none tagged",
+   "ttm_software_usd_m": null
+  },
+  "GDDY": {
+   "concept": null,
+   "status": "none tagged",
+   "ttm_software_usd_m": null
+  },
+  "IBM": {
+   "concept": null,
+   "status": "none tagged",
+   "ttm_software_usd_m": null
+  },
+  "IESC": {
+   "concept": null,
+   "status": "none tagged",
+   "ttm_software_usd_m": null
+  },
+  "INTU": {
+   "S1": {
+    "adjusted": -0.0607,
+    "unadjusted": -0.0615
+   },
+   "S2": {
+    "adjusted": -0.0154,
+    "unadjusted": -0.0141
+   },
+   "adj_owner_cash_usd_m": 6561.0,
+   "bear": {
+    "adjusted": 0.0349,
+    "unadjusted": 0.0359
+   },
+   "concept": "PaymentsToDevelopSoftware",
+   "owner_cash_usd_m": 6607.0,
+   "share_of_owner_cash": 0.007,
+   "software_by_year_usd_m": [
+    59.0,
+    40.0,
+    46.0
+   ],
+   "ttm_software_usd_m": 46.0,
+   "years": [
+    "2024-07-31",
+    "2025-07-31",
+    "2026-07-31"
+   ]
+  },
+  "SANM": {
+   "concept": null,
+   "status": "none tagged",
+   "ttm_software_usd_m": null
+  },
+  "SNDK": {
+   "concept": null,
+   "status": "none tagged",
+   "ttm_software_usd_m": null
+  },
+  "TTD": {
+   "S1": {
+    "adjusted": -0.0396,
+    "unadjusted": -0.0437
+   },
+   "S2": {
+    "adjusted": -0.1009,
+    "unadjusted": -0.0947
+   },
+   "adj_owner_cash_usd_m": 421.1,
+   "bear": {
+    "adjusted": 0.0107,
+    "unadjusted": 0.0154
+   },
+   "concept": "PaymentsToDevelopSoftware",
+   "owner_cash_usd_m": 436.3,
+   "share_of_owner_cash": 0.0349,
+   "software_by_year_usd_m": [
+    8.2,
+    8.8,
+    12.8
+   ],
+   "ttm_software_usd_m": 15.2,
+   "years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ]
+  },
+  "UBER": {
+   "concept": null,
+   "status": "none tagged",
+   "ttm_software_usd_m": null
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "plan": "SW1_PLAN.md"
+}
