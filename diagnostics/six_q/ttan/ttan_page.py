@@ -22,6 +22,8 @@ up.SHORT["Owner addition: software for trade contractors"] = "Software for trade
 def main(out_path):
     o = json.loads((HERE / "ttan_output.json").read_text())
     uw, ill, sq = o["uw1"], o["illustration"], o["sq3"]
+    rf = json.loads((HERE / "ttan_review2_facts.json").read_text())  # review-2 corrections (SQ_REVIEW_2_TTAN.md F1-F4)
+    gr = rf["F4_revenue_growth_fy"]
     uw = dict(uw)
     if uw.get("ai_risk_sentence") and uw["ai_risk_sentence"].rstrip()[-1] not in ".!?":
         uw["ai_risk_sentence"] = uw["ai_risk_sentence"].rstrip() + " …"  # display only: the extraction cut it off
@@ -30,7 +32,9 @@ def main(out_path):
                         "(stock splits allowed for). Share counts before the December 2024 listing leave out pre-listing shares, "
                         "so the per-share column and the share-count growth can't be compared across years.</p>")
     card = card.replace("<li>debt can&#x27;t be determined from its filings</li>",
-                        "<li>debt can&#x27;t be determined from its filings</li><li>too recently listed to judge cash per share</li>")
+                        "<li>debt marked unknown by a screening rule, though its 10-K says it has none</li><li>too recently listed to judge cash per share</li>")
+    assert "<h4>Debt</h4><p>Unknown</p>" in card
+    card = card.replace("<h4>Debt</h4><p>Unknown</p>", "<h4>Debt</h4><p>None at its last year-end, per its 10-K. The screen's rule marks it unknown (see “Read with care”).</p>")
     card = re.sub(r"<h4>Ten-year scenarios from today's price</h4>\s*<div class=\"scen\">.*?</div>\s*</div>",
                   "<h4>Ten-year scenarios from today's price</h4><p class='muted'>Not computed: the scenarios grow today's spare cash, "
                   "and ServiceTitan's is below zero. See \"What the price needs\" above.</p>", card, flags=re.S)
@@ -62,7 +66,8 @@ def main(out_path):
       <li>Gross margin rose from {p(h['2023-01-31']['gross_margin'])} to {p(h['2026-01-31']['gross_margin'])}.</li>
       <li>Revenue grew {p(ill['latest_fy_revenue_growth'])} last year, to {m(sq['ttm_usd_m']['REV'])} over the last 12 months.</li>
     </ul>
-    <p>Before stock pay the business produces cash, about {p(ill['cash_before_stock_pay_margin_ttm'])} of revenue. Stock pay costs about {p(ill['sbc_share_of_revenue_ttm'])} of revenue. That's the same pattern as Cloudflare.</p>
+    <p>But growth is slowing: revenue grew {", ".join(p(gr[k]) for k in sorted(gr))} in its last three years, and {p(rf['F4_revenue_growth_h1_to_2026_07_31'])} in the latest half-year.</p>
+    <p>Before stock pay the business produces cash, about {p(ill['cash_before_stock_pay_margin_ttm'])} of revenue ({p(rf['F3_cash_before_stock_pay_with_software'])} counting what it spends building its own software). Stock pay costs about {p(ill['sbc_share_of_revenue_ttm'])} of revenue. That's the same pattern as Cloudflare.</p>
     <p><strong>The price is a bet that fast growth lasts for many years and that stock pay shrinks.</strong> It isn't lopsided in your favour on today's numbers. It isn't a sell call either.</p>
   </section>
   <section>
@@ -72,6 +77,7 @@ def main(out_path):
       <tr><th>If revenue grows at</th><th class="r">Growth</th><th class="r">Revenue in ten years</th><th class="r">Spare cash it must keep, as a share of revenue</th></tr>
       {rows}
     </table></div>
+    <p class="note"><strong>The real hurdle is higher.</strong> Market value counts only shares already issued. At 31 Jan 2026 ServiceTitan also had {rf['F2_antidilutive_at_2026_01_31_m']:.1f}M shares' worth of options and stock awards outstanding, up to {p(rf['F2_need_scale_high'] - 1)} more shares. Counting them, the spare cash needed rises to about {m(rf['F2_need_year10_low_usd_m'])}–{m(rf['F2_need_year10_high_usd_m'])}, and each share of revenue in the table rises by the same {p(rf['F2_need_scale_low'] - 1)}–{p(rf['F2_need_scale_high'] - 1)}. Future stock pay would raise it further. Cash paid out along the way is ignored.</p>
     <p class="note">Today that share is {p(ill['owner_cash_margin_ttm'])}. Very few companies keep growing about 25% a year for ten years. This table is simple arithmetic added after the plan was frozen, and is labelled that way in the record.</p>
   </section>
   <section class="cards-list">
@@ -81,7 +87,9 @@ def main(out_path):
     <h2>Read with care</h2>
     <ul>
       <li><strong>Too new to judge share-count history.</strong> ServiceTitan listed in December 2024. Share counts before then don't include all of its pre-listing shares, so its cash-per-share history can't be read.</li>
-      <li><strong>Debt is marked unknown</strong> because its filings report interest costs but no debt figure. Interest fell to $0.4M over the last six months with no interest paid, which suggests little or no debt now, against {m(479.5)} of cash. That's an inference.</li>
+      <li><strong>No debt.</strong> Its 10-K says: “{html.escape(rf['F1_quote'])}” It also reports debt as zero, and it holds {m(479.5)} of cash. The screen still marks debt “unknown”, because a fixed screening rule won't call debt zero when interest was paid during the year; here, the interest was on a loan repaid during the year. The rule and the filing disagree. The rule is left unchanged, and the conflict is recorded.</li>
+      <li><strong>Spare cash leaves out money spent building its own software</strong>: {m(rf['F3_capitalised_software_ttm_usd_m'])} over 12 months, about five times its equipment spending. Counting it, spare cash is {m(rf['F3_owner_cash_with_software_usd_m'])} and cash before stock pay is about {p(rf['F3_cash_before_stock_pay_with_software'])} of revenue.</li>
+      <li><strong>Independently checked.</strong> A different AI model re-did the numbers from the filings without seeing ours. It found them correct. It also found three main issues, now corrected on this page: debt, the share count behind the hurdle, and software spending. Its smaller points are in the record.</li>
       <li><strong>Live price.</strong> The price is from mid-afternoon on 10 Nov 2026, not the close.</li>
       <li><strong>Not covered:</strong> whether its customers, partners and serious investors are committing real money (the independent backing test), and whether its advantage lasts.</li>
     </ul>

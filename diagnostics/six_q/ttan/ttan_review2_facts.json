@@ -1,0 +1,24 @@
+{
+ "F1_debt_at_2026_01_31_usd": {
+  "LongTermDebt": 0,
+  "ShortTermBorrowings": 0
+ },
+ "F1_quote": "As of January 31, 2026, we did not have any outstanding indebtedness.",
+ "F2_antidilutive_at_2026_01_31_m": 16.443,
+ "F2_antidilutive_excl_performance_rsus_m": 9.299,
+ "F2_need_scale_high": 1.1715,
+ "F2_need_scale_low": 1.097,
+ "F2_need_year10_high_usd_m": 1197.5,
+ "F2_need_year10_low_usd_m": 1121.4,
+ "F2_shares_m": 95.8632,
+ "F3_capitalised_software_ttm_usd_m": 19.9,
+ "F3_cash_before_stock_pay_with_software": 0.1098,
+ "F3_owner_cash_with_software_usd_m": -102.3,
+ "F4_revenue_growth_fy": {
+  "2024-01-31": 0.3134,
+  "2025-01-31": 0.2566,
+  "2026-01-31": 0.245
+ },
+ "F4_revenue_growth_h1_to_2026_07_31": 0.2267,
+ "status": "Facts for the review-2 page corrections (SQ_REVIEW_2_TTAN.md F1-F4); arithmetic on data already on disk"
+}
