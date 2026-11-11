@@ -1,0 +1,309 @@
+{
+ "candidates": {
+  "ACM": {
+   "S1_breakeven_yearly_change": -0.0549,
+   "S2_bear_from_mean3": 0.0241,
+   "bear_return_10y": 0.0282,
+   "figures_basis": "FY0",
+   "group": "Engineers, electrical contractors and equipment rental",
+   "insider_purchase_people": 3,
+   "insider_purchases_usd": 699391.0,
+   "insider_sales_usd": 3216024.0,
+   "market_value_usd_b": 9.4158,
+   "price": {
+    "close": 70.63,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_to_owner_cash_past_median": 22.7,
+   "price_to_owner_cash_today": 15.1,
+   "recheck_12m_owner_cash_usd_m": 161.6,
+   "source_pass": "AI blind spots",
+   "stale_figures": true,
+   "survivor_on_current_figures": false
+  },
+  "ADBE": {
+   "S1_breakeven_yearly_change": -0.0927,
+   "S2_bear_from_mean3": 0.0323,
+   "bear_return_10y": 0.0737,
+   "figures_basis": "TTM to 2026-08-28",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "insider_purchase_people": 1,
+   "insider_purchases_usd": 1945100.0,
+   "insider_sales_usd": 50772611.0,
+   "market_value_usd_b": 93.6148,
+   "price": {
+    "close": 236.7,
+    "session": "2026-11-10"
+   },
+   "price_to_owner_cash_past_median": 35.9,
+   "price_to_owner_cash_today": 11.0,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI stocks",
+   "stale_figures": false,
+   "survivor_on_current_figures": true
+  },
+  "EQT": {
+   "S1_breakeven_yearly_change": -0.037,
+   "S2_bear_from_mean3": -0.0246,
+   "bear_return_10y": 0.0078,
+   "figures_basis": "TTM to 2026-09-30",
+   "group": "Gas to fuel the power build-out",
+   "insider_purchase_people": 0,
+   "insider_purchases_usd": 0,
+   "insider_sales_usd": 24279579.0,
+   "market_value_usd_b": 32.7169,
+   "price": {
+    "close": 52.0,
+    "session": "2026-11-10 16:02 New York"
+   },
+   "price_to_owner_cash_past_median": 12.2,
+   "price_to_owner_cash_today": 17.6,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI blind spots",
+   "stale_figures": false,
+   "survivor_on_current_figures": false
+  },
+  "EXE": {
+   "S1_breakeven_yearly_change": -0.1318,
+   "S2_bear_from_mean3": -0.0437,
+   "bear_return_10y": 0.1246,
+   "figures_basis": "TTM to 2026-09-30",
+   "group": "Gas to fuel the power build-out",
+   "insider_purchase_people": 3,
+   "insider_purchases_usd": 876540.0,
+   "insider_sales_usd": 0,
+   "market_value_usd_b": 20.3784,
+   "price": {
+    "close": 87.94,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_to_owner_cash_past_median": 18.2,
+   "price_to_owner_cash_today": 8.0,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI blind spots",
+   "stale_figures": false,
+   "survivor_on_current_figures": false
+  },
+  "FIX": {
+   "S1_breakeven_yearly_change": -0.0469,
+   "S2_bear_from_mean3": -0.1145,
+   "bear_return_10y": 0.019,
+   "figures_basis": "TTM to 2026-09-30",
+   "group": "Data-centre construction and electrical",
+   "insider_purchase_people": 0,
+   "insider_purchases_usd": 0,
+   "insider_sales_usd": 185177129.0,
+   "market_value_usd_b": 38.8757,
+   "price": {
+    "close": 1105.93,
+    "session": "2026-11-10"
+   },
+   "price_to_owner_cash_past_median": 18.7,
+   "price_to_owner_cash_today": 16.2,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI stocks",
+   "stale_figures": false,
+   "survivor_on_current_figures": false
+  },
+  "GDDY": {
+   "S1_breakeven_yearly_change": -0.1069,
+   "S2_bear_from_mean3": 0.0331,
+   "bear_return_10y": 0.0917,
+   "figures_basis": "TTM to 2026-09-30",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "insider_purchase_people": 0,
+   "insider_purchases_usd": 0,
+   "insider_sales_usd": 13189962.0,
+   "market_value_usd_b": 14.22,
+   "price": {
+    "close": 113.13,
+    "session": "2026-11-10"
+   },
+   "price_to_owner_cash_past_median": 24.4,
+   "price_to_owner_cash_today": 9.8,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI stocks",
+   "stale_figures": false,
+   "survivor_on_current_figures": true
+  },
+  "IBM": {
+   "S1_breakeven_yearly_change": -0.0321,
+   "S2_bear_from_mean3": -0.0156,
+   "bear_return_10y": 0.0023,
+   "figures_basis": "TTM to 2026-09-30",
+   "group": "Chips, hardware and cloud (added)",
+   "insider_purchase_people": 3,
+   "insider_purchases_usd": 417157.0,
+   "insider_sales_usd": 5758000.0,
+   "market_value_usd_b": 233.1651,
+   "price": {
+    "close": 244.53,
+    "session": "2026-11-10"
+   },
+   "price_to_owner_cash_past_median": 14.6,
+   "price_to_owner_cash_today": 18.4,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI stocks",
+   "stale_figures": false,
+   "survivor_on_current_figures": false
+  },
+  "IESC": {
+   "S1_breakeven_yearly_change": -0.046,
+   "S2_bear_from_mean3": -0.0086,
+   "bear_return_10y": 0.018,
+   "figures_basis": "TTM to 2026-06-30",
+   "group": "Engineers, electrical contractors and equipment rental",
+   "insider_purchase_people": 0,
+   "insider_purchases_usd": 0,
+   "insider_sales_usd": 255792771.0,
+   "market_value_usd_b": 3.4827,
+   "price": {
+    "close": 172.43,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_to_owner_cash_past_median": 15.4,
+   "price_to_owner_cash_today": 16.3,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI blind spots",
+   "stale_figures": false,
+   "survivor_on_current_figures": false
+  },
+  "INTU": {
+   "S1_breakeven_yearly_change": -0.0615,
+   "S2_bear_from_mean3": -0.0141,
+   "bear_return_10y": 0.0359,
+   "figures_basis": "FY0",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "insider_purchase_people": 1,
+   "insider_purchases_usd": 541672.0,
+   "insider_sales_usd": 358532863.0,
+   "market_value_usd_b": 94.3019,
+   "price": {
+    "close": 340.44,
+    "session": "2026-11-10"
+   },
+   "price_to_owner_cash_past_median": 49.5,
+   "price_to_owner_cash_today": 14.3,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI stocks",
+   "stale_figures": false,
+   "survivor_on_current_figures": false
+  },
+  "SANM": {
+   "S1_breakeven_yearly_change": -0.0414,
+   "S2_bear_from_mean3": -0.0999,
+   "bear_return_10y": 0.0127,
+   "figures_basis": "TTM to 2026-06-27",
+   "group": "Server, rack and circuit-board makers",
+   "insider_purchase_people": 1,
+   "insider_purchases_usd": 99722.0,
+   "insider_sales_usd": 43047994.0,
+   "market_value_usd_b": 8.5693,
+   "price": {
+    "close": 155.43,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_to_owner_cash_past_median": 23.5,
+   "price_to_owner_cash_today": 17.0,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI blind spots",
+   "stale_figures": false,
+   "survivor_on_current_figures": false
+  },
+  "SNDK": {
+   "S1_breakeven_yearly_change": -0.1359,
+   "S2_bear_from_mean3": -0.0839,
+   "bear_return_10y": 0.1302,
+   "figures_basis": "TTM to 2026-10-02",
+   "group": "Memory and data storage",
+   "insider_purchase_people": 0,
+   "insider_purchases_usd": 0,
+   "insider_sales_usd": 132728810.0,
+   "market_value_usd_b": 132.4385,
+   "price": {
+    "close": 859.99,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_to_owner_cash_past_median": 24.6,
+   "price_to_owner_cash_today": 7.7,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI blind spots",
+   "stale_figures": false,
+   "survivor_on_current_figures": false
+  },
+  "TTD": {
+   "S1_breakeven_yearly_change": -0.0437,
+   "S2_bear_from_mean3": -0.0947,
+   "bear_return_10y": 0.0154,
+   "figures_basis": "TTM to 2026-09-30",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "insider_purchase_people": 1,
+   "insider_purchases_usd": 148101266.0,
+   "insider_sales_usd": 5789929.0,
+   "market_value_usd_b": 7.2504,
+   "price": {
+    "close": 15.42,
+    "session": "2026-11-10"
+   },
+   "price_to_owner_cash_past_median": 224.4,
+   "price_to_owner_cash_today": 16.6,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI stocks",
+   "stale_figures": false,
+   "survivor_on_current_figures": false
+  },
+  "UBER": {
+   "S1_breakeven_yearly_change": -0.0398,
+   "S2_bear_from_mean3": -0.0559,
+   "bear_return_10y": 0.0109,
+   "figures_basis": "TTM to 2026-09-30",
+   "group": "Software and apps exposed to AI (priced as possible AI losers)",
+   "insider_purchase_people": 4,
+   "insider_purchases_usd": 16913488.0,
+   "insider_sales_usd": 5852058.0,
+   "market_value_usd_b": 143.6252,
+   "price": {
+    "close": 70.05,
+    "session": "2026-11-10"
+   },
+   "price_to_owner_cash_past_median": 33.5,
+   "price_to_owner_cash_today": 17.2,
+   "recheck_12m_owner_cash_usd_m": null,
+   "source_pass": "AI stocks",
+   "stale_figures": false,
+   "survivor_on_current_figures": false
+  }
+ },
+ "definition": {
+  "candidates": "UW-1/BS-1 'lopsided on price' (bear > 0 and bull >= 15%)",
+  "survivor": "candidate whose UW-2 S2 (bear restarted from the 3-fiscal-year mean) is also > 0, on current (non-stale) figures"
+ },
+ "git_head_at_snapshot": "902a6652888ad5a7a70cf171d482a22290591f09",
+ "how_to_evaluate_later": "compare each candidate's total return from the 2026-11-10 close with ^SP500TR over the same window; survivors vs other candidates; report all, including losses",
+ "influence": "SHADOW_ONLY; not a buy list; no validation state",
+ "input_sha256": {
+  "bk1/bk1_gap.json": "356eb332a7d7e308e5afa023211952b721a8107b77b98a2733375e7b64eb0a8f",
+  "bk1/bk1_output.json": "a5996c9f8487e8ca88b65bfef66473e752cf467972a20fe7e8e151b658e358f6",
+  "bs1/bs1_output.json": "9ebcda51bc4d6c2d71ccb024ba440afcabe3ea0a0062d7b5239b3838109e3e38",
+  "bs1/bs1_sq3.json": "1392344c02328a6f05ff2cb4c95960543dfc914d184dfa087500b10927207e46",
+  "cand/recheck_survivors.json": "045f858f06bd42a9cf14aa50a2fbe1f3db7764c3b182394c61f680b3f8480c29",
+  "dd1/dd1_checked.json": "6ab31736c37ea0dd9628b039f6078a96e85ace3efaa83601c8da37ff91e2dce0",
+  "sixq3_output.json": "a1d14adc40459ee1a8c970fc400090bb358451dd92f79d6f2fbed865f1a772a0",
+  "uw1/uw1_output.json": "17d76083ac708a9f967eab1876e2106494f00afbdbea757020399fdea353609b",
+  "uw2/uw2_checks.json": "359e53f115a3496135b720fa89e97841c30d339f2b926ae8db9f93419f04e2df",
+  "uw2/uw2_output.json": "1599209c3dcc3db59907adc2ef4723c645c32cf0d3b610119fc17afb1bd07b3e",
+  "vh1/vh1_output.json": "54dfad70c556a390121c0675fd6c17355fa18778c7d5977cbb5f2f6e25108d25"
+ },
+ "known_defects": "diagnostics/six_q/OPEN_DEFECTS.md (D1-D10)",
+ "not_researched": [
+  "company-specific bear cases",
+  "customer and outside-investor validation evidence",
+  "independent review of passes after review 2"
+ ],
+ "semantics": "RESEARCH_AS_OF(2026-11-10 close): prices are 2026-11-10 closes; filings as fetched on 2026-11-10 (manifest)",
+ "snapshot_date": "2026-11-10",
+ "survivors": [
+  "ADBE",
+  "GDDY"
+ ]
+}
