@@ -1,0 +1,15 @@
+{
+ "note": "Recorded by Claude from ck1_extract.json (CK1_PLAN.md step 6). SOURCE: company earnings release (6-K, 2026-11-02, unaudited). Quotes are verified verbatim against the normalised release text (ck1_check.py).",
+ "records": [
+  {"metric": "Q3 2026 total revenues", "numbers": ["$670 million", "1 percent decrease"], "quote": "Total Revenues: $670 million, a 1 percent decrease year over year"},
+  {"metric": "Q3 2026 security subscriptions revenues", "numbers": ["$339 million", "11 percent increase"], "quote": "Security Subscriptions Revenues: $339 million, an 11 percent increase year over year"},
+  {"metric": "RPO", "numbers": ["$2.5 billion", "5 percent increase"], "quote": "Remaining Performance Obligation (RPO)*: $2.5 billion, a 5 percent increase year over year."},
+  {"metric": "Q3 2026 buybacks", "numbers": ["2.5 million", "$325 million"], "quote": "During the third quarter of 2026, the company repurchased approximately 2.5 million shares for a total of approximately $325 million."},
+  {"metric": "Products and licenses revenue (Q3 2026, Q3 2025, 9M 2026, 9M 2025)", "numbers": ["105.5", "130.4", "329.7", "376.4"], "quote": "Products and licenses | $ | 105.5 | $ | 130.4 | $ | 329.7 | $ | 376.4"},
+  {"metric": "Revenues (Q3 2026, Q3 2025, 9M 2026, 9M 2025)", "numbers": ["669.8", "677.5", "2,011.8", "1,980.5"], "quote": "Revenues | $ | 669.8 | $ | 677.5 | $ | 2,011.8 | $ | 1,980.5", "nine_months": [2011.8, 1980.5]},
+  {"metric": "Operating cash flow (Q3 2026, Q3 2025, 9M 2026, 9M 2025)", "numbers": ["264.3", "240.6", "881.0", "923.8"], "quote": "Net cash provided by operating activities | $ | 264.3 | $ | 240.6 | $ | 881.0 | $ | 923.8", "nine_months": [881.0, 923.8]},
+  {"metric": "Capex (9M)", "numbers": ["22.9", "19.4"], "quote": "Purchases of property and equipment | | (6.4 | ) | | (5.9 | ) | | (22.9 | ) | | (19.4 | )", "nine_months": [22.9, 19.4]},
+  {"metric": "Stock-based compensation (Q3 2026, Q3 2025, 9M 2026, 9M 2025)", "numbers": ["54.8", "62.1", "170.5", "149.2"], "quote": "Stock-based compensation | | 54.8 | | 62.1 | | 170.5 | | 149.2", "nine_months": [170.5, 149.2]},
+  {"metric": "CEO comment", "numbers": ["11 percent"], "quote": "Security subscriptions revenue grew 11 percent year over year, supported by strong demand for Email, CTEM, and AI Security,” said Nadav Zafrir, CEO of Check Point Software."}
+ ]
+}

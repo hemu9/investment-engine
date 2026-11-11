@@ -1,0 +1,359 @@
+{
+ "insiders": {
+  "forms4_after_window": 2,
+  "purchase_detail": [],
+  "purchases_n": 0,
+  "purchases_usd": 0,
+  "sales_n": 7,
+  "sales_usd": 12219404,
+  "sellers": [
+   "Chelouche Yoav",
+   "Golan Roei",
+   "Kremer Nataly",
+   "Seddik Sherif",
+   "Shavit Shenhav Tal",
+   "UNGERMAN JERRY T"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.0206,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.8808,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.0204,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.8812,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Growing",
+  "Q3": "Steady margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 1972.1,
+   "interest_cover": null,
+   "label": "Net cash",
+   "net_cash_usd_m": 517.1
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.2132
+   },
+   "upkeep": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.2135
+   }
+  },
+  "basis": "FY0",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": "CostOfGoodsAndServicesSold",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": null,
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 24.8,
+  "flags": [],
+  "fy0_end": "2025-12-31",
+  "group": "Owner addition: cybersecurity software",
+  "market_value_usd_b": 15.8902,
+  "name": "CHECK POINT SOFTWARE TECHNOLOGIES LTD",
+  "not_screened_out": true,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 967.2,
+   "upkeep": 969.0
+  },
+  "owner_cash_usd_m": {
+   "strict": 967.2,
+   "upkeep": 969.0
+  },
+  "price": {
+   "close": 144.57,
+   "session": "2026-11-10"
+  },
+  "shares_m": 109.9138,
+  "sic": "Services-Prepackaged Software",
+  "size_class": "Sales: $1,250-2,000 Mn",
+  "split_events": [],
+  "sq4": {
+   "notes": [],
+   "share_scale_basis": "cover-page count 2025-12-31",
+   "share_scale_ratio": 1.0409
+  },
+  "status": "included",
+  "ticker": "CHKP",
+  "ttm_usd_m": {
+   "CAPEX": 26.6,
+   "OCF": 1199.4,
+   "REV": 2725.4,
+   "SBC": 205.6
+  }
+ },
+ "uw": {
+  "ai_business_sentence": null,
+  "ai_mentions": 132,
+  "ai_risk_sentence": null,
+  "backing": {
+   "buybacks_pct_of_market_value": 0.0881,
+   "buybacks_ttm_usd_m": 1400.0,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": 0.0843,
+   "rpo_latest_date": "2025-12-31",
+   "rpo_latest_usd_m": 2728.3
+  },
+  "concepts": {
+   "gross": "CostOfGoodsAndServicesSold",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 1972.1,
+   "interest_cover": null,
+   "label": "Net cash",
+   "net_cash_usd_m": 517.1
+  },
+  "description": null,
+  "group": "Owner addition: cybersecurity software",
+  "history": {
+   "2020-12-31": {
+    "gross_margin": 0.8903,
+    "operating_margin": 0.4379,
+    "owner_cash_per_share": 7.249,
+    "owner_cash_usd_m": 1029.2,
+    "revenue_usd_m": 2064.9,
+    "shares_m_split_adj": 141.98
+   },
+   "2021-12-31": {
+    "gross_margin": 0.8809,
+    "operating_margin": 0.4188,
+    "owner_cash_per_share": 7.9614,
+    "owner_cash_usd_m": 1067.7,
+    "revenue_usd_m": 2166.8,
+    "shares_m_split_adj": 134.11
+   },
+   "2022-12-31": {
+    "gross_margin": 0.8694,
+    "operating_margin": 0.3795,
+    "owner_cash_per_share": 7.4799,
+    "owner_cash_usd_m": 945.0,
+    "revenue_usd_m": 2329.9,
+    "shares_m_split_adj": 126.34
+   },
+   "2023-12-31": {
+    "gross_margin": 0.883,
+    "operating_margin": 0.3723,
+    "owner_cash_per_share": 7.385,
+    "owner_cash_usd_m": 874.0,
+    "revenue_usd_m": 2414.7,
+    "shares_m_split_adj": 118.35
+   },
+   "2024-12-31": {
+    "gross_margin": 0.8755,
+    "operating_margin": 0.3415,
+    "owner_cash_per_share": 7.7464,
+    "owner_cash_usd_m": 878.5,
+    "revenue_usd_m": 2565.0,
+    "shares_m_split_adj": 113.41
+   },
+   "2025-12-31": {
+    "gross_margin": 0.8672,
+    "operating_margin": 0.3049,
+    "owner_cash_per_share": 8.7996,
+    "owner_cash_usd_m": 967.2,
+    "revenue_usd_m": 2725.4,
+    "shares_m_split_adj": 109.91
+   }
+  },
+  "lopsided_on_price": true,
+  "market_value_usd_b": 15.8902,
+  "name": "CHECK POINT SOFTWARE TECHNOLOGIES LTD",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 967.2,
+   "upkeep": 969.0
+  },
+  "price": {
+   "close": 144.57,
+   "session": "2026-11-10"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0769,
+    "return_10y": 0.1654,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": 0.0169,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.118,
+    "return_10y": 0.2343,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   false,
+   false
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0206,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.8808,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0204,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.8812,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": "Net cash",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2132
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2135
+    }
+   }
+  },
+  "size_class": "Sales: $1,250-2,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0001178913-26-001932"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": 0.0395,
+   "revenue_cagr": 0.0571,
+   "share_count_cagr": -0.0499,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": -0.0451,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": 0.0084,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 906.6,
+   "S2_owner_cash_fy_usd_m": [
+    874.0,
+    878.5,
+    967.2
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.067,
+   "market_value_usd_b": 15.8902,
+   "owner_cash_used_usd_m": 967.2,
+   "price": {
+    "close": 144.57,
+    "session": "2026-11-10"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": 0.0169,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Net cash",
+    "net_cash_usd_m": 517.1
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+   "C2_ocf_over_net_income": {
+    "2023-12-31": 1.24,
+    "2024-12-31": 1.24,
+    "2025-12-31": 1.13
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-04-02",
+    "fy": "2020",
+    "multiple": 15.9,
+    "ocps": 7.249,
+    "price": 115.6
+   },
+   {
+    "filed": "2022-04-14",
+    "fy": "2021",
+    "multiple": 17.9,
+    "ocps": 7.9614,
+    "price": 142.78
+   },
+   {
+    "filed": "2023-04-27",
+    "fy": "2022",
+    "multiple": 17.1,
+    "ocps": 7.4799,
+    "price": 128.07
+   },
+   {
+    "filed": "2024-04-02",
+    "fy": "2023",
+    "multiple": 22.2,
+    "ocps": 7.385,
+    "price": 164.25
+   },
+   {
+    "filed": "2025-03-17",
+    "fy": "2024",
+    "multiple": 29.7,
+    "ocps": 7.7464,
+    "price": 230.39
+   },
+   {
+    "filed": "2026-03-31",
+    "fy": "2025",
+    "multiple": 16.2,
+    "ocps": 8.7996,
+    "price": 142.85
+   }
+  ],
+  "past_high": 29.7,
+  "past_low": 15.9,
+  "past_median": 17.5,
+  "today": 16.4
+ }
+}

@@ -28708,5 +28708,60 @@
   "local_file": "data/six_q/raw/prices/bt1/DINO.json",
   "bytes": 269902,
   "sha256": "702ff305a970145d321d51c707683d2599d77ed3efe537b30342ef1030a678cf"
+ },
+ {
+  "n": 2611,
+  "source": "sec",
+  "purpose": "20-F CHKP 2026-03-31 (CK-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1015922/000117891326001932/zk2634942.htm",
+  "fetched_at_utc": "2026-11-11T20:15:50.630795+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uw1/CHKP_10k.htm",
+  "bytes": 3167135,
+  "sha256": "63ebbe86b6aad38555634ef29fbf7dcb779ad584984fc05d2930b3fa32702d81"
+ },
+ {
+  "n": 2612,
+  "source": "sec",
+  "purpose": "6-K index CHKP 2026-11-02 (CK-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1015922/000117891326004953/index.json",
+  "fetched_at_utc": "2026-11-11T20:15:51.726202+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ck1/CHKP_6k_2026-11-02_index.json",
+  "bytes": 563,
+  "sha256": "4a46c1005443a00f9b1dd32ef0541210bd37c6f27718281419146902a7d5d6da"
+ },
+ {
+  "n": 2613,
+  "source": "sec",
+  "purpose": "6-K index CHKP 2026-09-14 (CK-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1015922/000117891326004498/index.json",
+  "fetched_at_utc": "2026-11-11T20:15:52.117087+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ck1/CHKP_6k_2026-09-14_index.json",
+  "bytes": 562,
+  "sha256": "5d256c3f8f3bc68f6ba1997c4c663377d4ede35a18d8f6052edcec1bdc1921e7"
+ },
+ {
+  "n": 2614,
+  "source": "yahoo",
+  "purpose": "price CHKP since 2019 (CK-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/CHKP?period1=1546300800&period2=1794428152&interval=1d",
+  "fetched_at_utc": "2026-11-11T20:15:52.838066+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/ck1/CHKP.json",
+  "bytes": 214070,
+  "sha256": "61c0ce21c6e610cc2e26ba0987371803fb7e53f06416f19e836be2f4facf0271"
+ },
+ {
+  "n": 2615,
+  "source": "sec",
+  "purpose": "6-K primary document (earnings release) CHKP 2026-11-02 (CK-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1015922/000117891326004953/zk2636310.htm",
+  "fetched_at_utc": "2026-11-11T20:16:07.732113+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ck1/CHKP_6k_2026-11-02_ex.htm",
+  "bytes": 180227,
+  "sha256": "65911cbbb6e27e1f0af038e3e3806476d9fbb9949cd3ec410938fd9b85f42543"
  }
 ]
