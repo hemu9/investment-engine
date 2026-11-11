@@ -1,0 +1,26 @@
+{
+ "note": "CL-1 map of companies by how increasing cloud-compute demand reaches them (Claude's INFERENCE, frozen before any CL-1 data; revisable by the owner). Direct = sells cloud compute or the chips, servers, networking, storage, buildings or infrastructure software it runs on. Indirect = supplies the power, fuel, cooling, construction, materials, chip-making equipment or transport behind it. Cloud USERS (software and internet companies that pay for compute) are left out. 'new' = not screened before CL-1.",
+ "direct": {
+  "Cloud platforms": {"existing": ["AMZN", "GOOGL", "ORCL", "IBM", "CRWV"], "new": []},
+  "Chips": {"existing": ["NVDA", "AMD", "AVGO", "MRVL", "INTC", "QCOM", "MU", "MPWR", "RMBS"], "new": ["LSCC", "SITM", "MTSI", "SMTC"]},
+  "Servers, boards and contract manufacturing": {"existing": ["DELL", "HPE", "SMCI", "JBL", "CLS", "FLEX", "SANM", "TTMI"], "new": ["SNX", "PENG"]},
+  "Networking, optics and connectors": {"existing": ["ANET", "CSCO", "CIEN", "COHR", "LITE", "APH", "ALAB", "CRDO", "FN", "GLW"], "new": ["TEL", "AAOI"]},
+  "Storage": {"existing": ["NTAP", "SNDK", "STX", "WDC"], "new": []},
+  "Data-centre real estate": {"existing": [], "new": ["EQIX", "DLR", "IRM", "AMT"]},
+  "Cloud infrastructure software and edge": {"existing": ["SNOW", "DDOG", "MDB", "NET", "ESTC", "DT", "NTNX", "DOCN", "AKAM"], "new": ["GTLB", "FROG", "CVLT", "FSLY", "TWLO"]},
+  "Cloud security": {"existing": ["CRWD", "PANW", "ZS", "FTNT", "CHKP"], "new": ["OKTA", "S", "RBRK"]},
+  "Cloud resellers, distributors and services": {"existing": [], "new": ["CDW", "NSIT", "ARW", "AVT", "KD", "ACN"]}
+ },
+ "indirect": {
+  "Chip equipment, test, packaging and materials": {"existing": ["AMAT", "LRCX", "KLAC", "TER", "FORM", "ONTO", "MKSI", "ENTG", "AMKR", "LIN"], "new": ["KLIC"]},
+  "Chip design software": {"existing": ["CDNS", "SNPS"], "new": []},
+  "Power generation, fuel and on-site power": {"existing": ["CEG", "VST", "NRG", "TLN", "GEV", "NEE", "BE", "OKLO", "SMR", "EQT", "EXE", "KMI", "WMB", "BWXT", "LEU", "AGX", "BKR", "CAT", "CMI", "GNRC", "HWM", "WWD", "FSLR", "FLNC", "AMRC"], "new": []},
+  "Utilities serving data-centre load": {"existing": ["D", "ETR"], "new": ["AEP", "SO", "DUK", "XEL", "PPL", "EXC"]},
+  "Grid, electrical, power-chip and cooling equipment": {"existing": ["ETN", "VRT", "NVT", "HUBB", "POWL", "MOD", "TT", "AAON", "CARR", "JCI", "SPXC", "XYL", "ECL", "WCC", "BDC", "ON", "VICR"], "new": []},
+  "Builders, engineers and equipment rental": {"existing": ["PWR", "EME", "FIX", "MTZ", "STRL", "IESC", "MYRG", "PRIM", "ACM", "J", "URI"], "new": []},
+  "Materials": {"existing": ["FCX", "SCCO", "MLM", "VMC"], "new": []},
+  "Network transport": {"existing": ["LUMN"], "new": ["CCOI"]},
+  "Power-and-land hosts (former bitcoin miners)": {"existing": ["APLD", "CIFR", "CORZ", "IREN", "WULF"], "new": []}
+ },
+ "dropped_before_data": {"CFLT": "not in the SEC ticker map (acquired)"}
+}
