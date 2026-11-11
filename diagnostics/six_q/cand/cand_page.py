@@ -58,7 +58,21 @@ def load():
         if t != "NTNX" and r.get("lopsided_on_price"):
             c[t] = {"pass": "AI blind spots", "group": r["group"], "price": r["price"], "mv_b": r["market_value_usd_b"], "backing": r["backing"],
                     "uw2": r["uw2"], "checks": r["uw2_checks"], "debt": r["debt"]["label"], "dc": r["data_center_mentions"]}
+    sq3 = json.loads((SQ / "sixq3_output.json").read_text())["companies"]
+    bsq = json.loads((SQ / "bs1" / "bs1_sq3.json").read_text())
+    for t in c:
+        r = sq3.get(t) if t in sq3 else bsq[t]
+        c[t]["basis"], c[t]["fy0"] = r.get("basis"), r.get("fy0_end")
+        c[t]["stale"] = any("ttm_basis: FY0 (YTD missing" in f for f in r.get("flags", []))
     return c, bk
+
+
+def figures_text(c):
+    if c["basis"] and c["basis"].startswith("TTM to "):
+        return f"Figures used: the last 12 months to {c['basis'][7:14]}."
+    if c["stale"]:
+        return f"Figures used: its fiscal year to {c['fy0'][:7]}. The screen couldn't read its later quarterly reports."
+    return f"Figures used: its fiscal year to {c['fy0'][:7]}, its latest reported period."
 
 
 def q1_labels():
@@ -78,7 +92,11 @@ def main(out_path):
     B = BK["companies"]
     Q = q1_labels()
     order = sorted(C, key=lambda t: NAMES.get(t, t))
-    surv = [t for t in order if C[t]["uw2"]["uw1_bear_return_10y"] > 0 and (C[t]["uw2"]["S2_bear_return_from_mean3"] or -1) > 0]
+    surv_all = [t for t in order if C[t]["uw2"]["uw1_bear_return_10y"] > 0 and (C[t]["uw2"]["S2_bear_return_from_mean3"] or -1) > 0]
+    surv = [t for t in surv_all if not C[t]["stale"]]
+    surv_stale = [t for t in surv_all if C[t]["stale"]]
+    rcf = HERE / "recheck_survivors.json"
+    RC = json.loads(rcf.read_text())["companies"] if rcf.exists() else {}
     w0, w1 = BK["window_filing_dates"]
     def nm(ts):
         n = [html.escape(NAMES.get(t, t)) for t in ts]
@@ -107,9 +125,13 @@ def main(out_path):
         c, b = C[t], B[t]
         u2, ck = c["uw2"], c["checks"]
         c1 = ck["C1_prepayments"]
-        facts = [
+        facts = [figures_text(c)]
+        if c["stale"] and t in RC:
+            facts.append(f"<strong>Checked separately on its latest 12 months:</strong> spare cash is about {usd(RC[t]['owner_cash_m_recheck'] * 1e6)}, not {usd(RC[t]['owner_cash_m_stored'] * 1e6)}. "
+                         f"In the 3%-shrinking case it would return about {pc(RC[t]['bear_recheck_at_stored_mv'])} a year, not {pc(RC[t]['bear_stored'])}. The figures below use the year-old numbers.")
+        facts += [
             f"If spare cash shrinks 3% a year: {pc(u2['uw1_bear_return_10y'])} a year. It could shrink {pc(-u2['S1_breakeven_yearly_change'], 1, False)} a year before you'd only get your money back.",
-            f"Starting from its three-year average spare cash ({usd(u2['S2_mean3_usd_m'] * 1e6)} against {usd(u2['owner_cash_used_usd_m'] * 1e6)} in the last 12 months): {pc(u2['S2_bear_return_from_mean3'])} a year.",
+            f"Starting from its three-year average spare cash ({usd(u2['S2_mean3_usd_m'] * 1e6)} against {usd(u2['owner_cash_used_usd_m'] * 1e6)} {'in the year-old figures' if c['stale'] else 'in the last 12 months'}): {pc(u2['S2_bear_return_from_mean3'])} a year.",
             (f"Customer prepayments {'rose' if c1['change_usd_m'] >= 0 else 'fell'} by an amount equal to {pc(abs(c1['change_over_ttm_owner_cash']), 0, False)} of its spare cash in the year to {c1['to'][:7]}."
              if isinstance(c1, dict) else "Customer prepayments: not reported."),
             debt_text(t, c),
@@ -140,6 +162,7 @@ def main(out_path):
         cards.append(f"<article class='co' id='{t}'><div class='co-head'><h3>{html.escape(NAMES.get(t, t))} <span class='tk'>{t}</span></h3>"
                      f"<span class='meta'>${c['price']['close']:,.2f} · market value ${c['mv_b']:,.1f}B · {html.escape(c['group'])}</span></div>"
                      f"{'<p class=\"lop\">Makes money in both stress tests</p>' if t in surv else ''}"
+                     f"{'<p class=\"lop\" style=\"background:var(--warn-bg,#fff4d6)\">Passes both tests only on year-old figures</p>' if t in surv_stale else ''}"
                      f"<ul>{''.join(f'<li>{x}</li>' for x in facts)}</ul></article>")
     # insider buying across everything screened
     ib = sorted((t for t, r in B.items() if r["purchases"]["n_transactions"]), key=lambda t: NAMES.get(t, t))
@@ -168,7 +191,8 @@ def main(out_path):
   <section class="answer" aria-label="The answer">
     <h2>The answer in brief</h2>
     <p>Across everything screened so far, <strong>{len(C)} companies look lopsided in your favour on price</strong>. If their spare cash shrinks 3% a year, you still make money, and in a good case at least 15% a year.</p>
-    <p><strong>{words.get(len(surv), str(len(surv)))} still make{'s' if len(surv) == 1 else ''} money when pushed harder: {nm(surv)}.</strong> The pushing means starting from their three-year average cash instead of the last 12 months. {"; ".join(html.escape(NAMES.get(t, t)) + "'s spare cash could fall by about " + pc(1 - (1 + C[t]['uw2']['S1_breakeven_yearly_change']) ** 10, 0, False) + " over ten years" for t in surv)}, and a buyer at today's price would still get their money back (about 14 times spare cash at the end).</p>
+    <p><strong>{words.get(len(surv), str(len(surv)))} still make{'s' if len(surv) == 1 else ''} money when pushed harder, on up-to-date figures: {nm(surv)}.</strong> The pushing means starting from their three-year average cash instead of the last 12 months. {"; ".join(html.escape(NAMES.get(t, t)) + "'s spare cash could fall by about " + pc(1 - (1 + C[t]['uw2']['S1_breakeven_yearly_change']) ** 10, 0, False) + " over ten years" for t in surv)}, and a buyer at today's price would still get their money back (about 14 times spare cash at the end).</p>
+    {"".join(f"<p><strong>{html.escape(NAMES.get(t, t))} also passed, but only on figures for its fiscal year to {C[t]['fy0'][:7]}.</strong> The screen couldn't read its later quarterly reports. Checked separately on its latest 12 months, its spare cash is about {usd(RC[t]['owner_cash_m_recheck'] * 1e6)}, not {usd(RC[t]['owner_cash_m_stored'] * 1e6)}, and the 3%-shrinking case loses about {pc(-RC[t]['bear_recheck_at_stored_mv'], 0, False)} a year. So it isn't a survivor on current numbers.</p>" for t in surv_stale if t in RC)}
     <p><strong>Insider money is mixed.</strong> {('Insiders bought at ' + nm(surv_buy) + '. ') if surv_buy else ''}{('No insider bought at ' + nm(surv_nobuy) + '. ') if surv_nobuy else ''}Among the rest, the biggest bets came from the bosses of The Trade Desk and Uber. Both companies lose money in the harder test, because their cash has only recently grown.</p>
     <p>Still missing for every one: their own worst case, which may be worse than shrinking 3% a year; evidence from customers and outside investors; and an independent check of this work. <strong>Treat this as a list of what to research next, not what to buy.</strong></p>
   </section>

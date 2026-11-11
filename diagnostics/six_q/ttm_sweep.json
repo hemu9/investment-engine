@@ -1,0 +1,1264 @@
+{
+ "status": "POST HOC TTM sweep (D1)",
+ "companies": {
+  "SQ-3 close:ADBE": {
+   "stored_owner_cash_ttm_m": 8521.0,
+   "recheck_owner_cash_ttm_m": 8521.0,
+   "recheck_window_end": [
+    "2026-08-28"
+   ],
+   "fy0_end": "2025-11-28",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:ADSK": {
+   "stored_owner_cash_ttm_m": 2133.0,
+   "recheck_owner_cash_ttm_m": 2133.0,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-01-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:AMAT": {
+   "stored_owner_cash_ttm_m": 4922.0,
+   "recheck_owner_cash_ttm_m": 4922.0,
+   "recheck_window_end": [
+    "2026-07-26"
+   ],
+   "fy0_end": "2025-10-26",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:AMD": {
+   "stored_owner_cash_ttm_m": 5057.0,
+   "recheck_owner_cash_ttm_m": 5057.0,
+   "recheck_window_end": [
+    "2026-09-26"
+   ],
+   "fy0_end": "2025-12-27",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:AMZN": {
+   "stored_owner_cash_ttm_m": -66765.0,
+   "recheck_owner_cash_ttm_m": -66765.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:ANET": {
+   "stored_owner_cash_ttm_m": 3813.2,
+   "recheck_owner_cash_ttm_m": 4607.3,
+   "recheck_window_end": [
+    "2025-12-31",
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.1724,
+   "flag": true
+  },
+  "SQ-3 close:APH": {
+   "stored_owner_cash_ttm_m": 4954.2,
+   "recheck_owner_cash_ttm_m": 4954.2,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:AVGO": {
+   "stored_owner_cash_ttm_m": 30921.0,
+   "recheck_owner_cash_ttm_m": 30921.0,
+   "recheck_window_end": [
+    "2026-08-02"
+   ],
+   "fy0_end": "2025-11-02",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:CDNS": {
+   "stored_owner_cash_ttm_m": 1220.6,
+   "recheck_owner_cash_ttm_m": 1220.6,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:CEG": {
+   "stored_owner_cash_ttm_m": 903.0,
+   "recheck_owner_cash_ttm_m": -76.0,
+   "recheck_window_end": [
+    "2025-12-31",
+    "2026-06-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 1.0842,
+   "flag": true
+  },
+  "SQ-3 close:CIEN": {
+   "stored_owner_cash_ttm_m": 602.4,
+   "recheck_owner_cash_ttm_m": 602.4,
+   "recheck_window_end": [
+    "2026-08-01"
+   ],
+   "fy0_end": "2025-11-01",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:COHR": {
+   "stored_owner_cash_ttm_m": -2050.3,
+   "recheck_owner_cash_ttm_m": -2050.3,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2026-06-30",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:CRWD": {
+   "stored_owner_cash_ttm_m": 364.7,
+   "recheck_owner_cash_ttm_m": 364.7,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-01-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:CRWV": {
+   "stored_owner_cash_ttm_m": -14274.0,
+   "recheck_owner_cash_ttm_m": -14274.0,
+   "recheck_window_end": [
+    "2026-06-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:CSCO": {
+   "stored_owner_cash_ttm_m": 8937.0,
+   "recheck_owner_cash_ttm_m": 8937.0,
+   "recheck_window_end": [
+    "2026-07-25"
+   ],
+   "fy0_end": "2026-07-25",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:DDOG": {
+   "stored_owner_cash_ttm_m": 366.8,
+   "recheck_owner_cash_ttm_m": 366.8,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:DELL": {
+   "stored_owner_cash_ttm_m": 7833.0,
+   "recheck_owner_cash_ttm_m": 7833.0,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-01-30",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:DT": {
+   "stored_owner_cash_ttm_m": 276.1,
+   "recheck_owner_cash_ttm_m": 276.1,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2026-03-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:DUOL": {
+   "stored_owner_cash_ttm_m": 250.4,
+   "recheck_owner_cash_ttm_m": 250.4,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:EME": {
+   "stored_owner_cash_ttm_m": 1458.6,
+   "recheck_owner_cash_ttm_m": 1458.6,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:ESTC": {
+   "stored_owner_cash_ttm_m": 45.8,
+   "recheck_owner_cash_ttm_m": 45.8,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-04-30",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:FIX": {
+   "stored_owner_cash_ttm_m": 2404.1,
+   "recheck_owner_cash_ttm_m": 2404.1,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:FTNT": {
+   "stored_owner_cash_ttm_m": 1946.3,
+   "recheck_owner_cash_ttm_m": 3243.9,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.4,
+   "flag": true
+  },
+  "SQ-3 close:GDDY": {
+   "stored_owner_cash_ttm_m": 1454.2,
+   "recheck_owner_cash_ttm_m": 1454.2,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:GEV": {
+   "stored_owner_cash_ttm_m": 3453.0,
+   "recheck_owner_cash_ttm_m": 16858.0,
+   "recheck_window_end": [
+    "2025-12-31",
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.7952,
+   "flag": true
+  },
+  "SQ-3 close:GOOGL": {
+   "stored_owner_cash_ttm_m": -10662.0,
+   "recheck_owner_cash_ttm_m": -10662.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:HPE": {
+   "stored_owner_cash_ttm_m": 3361.0,
+   "recheck_owner_cash_ttm_m": 3361.0,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2025-10-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:HUBB": {
+   "stored_owner_cash_ttm_m": 892.0,
+   "recheck_owner_cash_ttm_m": 892.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:HUBS": {
+   "stored_owner_cash_ttm_m": 338.7,
+   "recheck_owner_cash_ttm_m": 338.7,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:IBM": {
+   "stored_owner_cash_ttm_m": 12687.0,
+   "recheck_owner_cash_ttm_m": 12687.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:INTC": {
+   "stored_owner_cash_ttm_m": 1336.0,
+   "recheck_owner_cash_ttm_m": 1336.0,
+   "recheck_window_end": [
+    "2026-09-26"
+   ],
+   "fy0_end": "2025-12-27",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:INTU": {
+   "stored_owner_cash_ttm_m": 6607.0,
+   "recheck_owner_cash_ttm_m": 6607.0,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-07-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:IOT": {
+   "stored_owner_cash_ttm_m": -75.1,
+   "recheck_owner_cash_ttm_m": -75.1,
+   "recheck_window_end": [
+    "2026-08-01"
+   ],
+   "fy0_end": "2026-01-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:JBL": {
+   "stored_owner_cash_ttm_m": 1234.0,
+   "recheck_owner_cash_ttm_m": 1234.0,
+   "recheck_window_end": [
+    "2026-08-31"
+   ],
+   "fy0_end": "2026-08-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:KLAC": {
+   "stored_owner_cash_ttm_m": 3713.6,
+   "recheck_owner_cash_ttm_m": 3713.6,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2026-06-30",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:LITE": {
+   "stored_owner_cash_ttm_m": 129.9,
+   "recheck_owner_cash_ttm_m": 96.0,
+   "recheck_window_end": [
+    "2026-09-26"
+   ],
+   "fy0_end": "2026-06-27",
+   "rel_diff": 0.261,
+   "flag": true
+  },
+  "SQ-3 close:LRCX": {
+   "stored_owner_cash_ttm_m": 6133.5,
+   "recheck_owner_cash_ttm_m": 6133.5,
+   "recheck_window_end": [
+    "2026-09-27"
+   ],
+   "fy0_end": "2026-06-28",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:MDB": {
+   "stored_owner_cash_ttm_m": 94.6,
+   "recheck_owner_cash_ttm_m": 94.6,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-01-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:META": {
+   "stored_owner_cash_ttm_m": 1706.0,
+   "recheck_owner_cash_ttm_m": 1706.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:MOD": {
+   "stored_owner_cash_ttm_m": -37.3,
+   "recheck_owner_cash_ttm_m": -37.3,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2026-03-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:MPWR": {
+   "stored_owner_cash_ttm_m": 355.2,
+   "recheck_owner_cash_ttm_m": 355.2,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:MRVL": {
+   "stored_owner_cash_ttm_m": 901.2,
+   "recheck_owner_cash_ttm_m": 901.2,
+   "recheck_window_end": [
+    "2026-08-01"
+   ],
+   "fy0_end": "2026-01-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:MTZ": {
+   "stored_owner_cash_ttm_m": 365.2,
+   "recheck_owner_cash_ttm_m": 365.2,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:MU": {
+   "stored_owner_cash_ttm_m": 57630.0,
+   "recheck_owner_cash_ttm_m": 57630.0,
+   "recheck_window_end": [
+    "2026-09-03"
+   ],
+   "fy0_end": "2026-09-03",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:NET": {
+   "stored_owner_cash_ttm_m": -205.9,
+   "recheck_owner_cash_ttm_m": -205.9,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:NOW": {
+   "stored_owner_cash_ttm_m": 2427.0,
+   "recheck_owner_cash_ttm_m": 2427.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:NRG": {
+   "stored_owner_cash_ttm_m": 529.0,
+   "recheck_owner_cash_ttm_m": 529.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:NVDA": {
+   "stored_owner_cash_ttm_m": 119765.0,
+   "recheck_owner_cash_ttm_m": 119765.0,
+   "recheck_window_end": [
+    "2026-07-26"
+   ],
+   "fy0_end": "2026-01-25",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:NVT": {
+   "stored_owner_cash_ttm_m": 605.0,
+   "recheck_owner_cash_ttm_m": 605.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:ORCL": {
+   "stored_owner_cash_ttm_m": -33534.0,
+   "recheck_owner_cash_ttm_m": -33534.0,
+   "recheck_window_end": [
+    "2026-08-31"
+   ],
+   "fy0_end": "2026-05-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:PANW": {
+   "stored_owner_cash_ttm_m": 2339.0,
+   "recheck_owner_cash_ttm_m": 2339.0,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-07-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:PLTR": {
+   "stored_owner_cash_ttm_m": 3071.9,
+   "recheck_owner_cash_ttm_m": 3071.9,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:POWL": {
+   "stored_owner_cash_ttm_m": 238.7,
+   "recheck_owner_cash_ttm_m": 238.7,
+   "recheck_window_end": [
+    "2026-06-30"
+   ],
+   "fy0_end": "2025-09-30",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:PTC": {
+   "stored_owner_cash_ttm_m": 694.8,
+   "recheck_owner_cash_ttm_m": 694.8,
+   "recheck_window_end": [
+    "2026-06-30"
+   ],
+   "fy0_end": "2025-09-30",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:PWR": {
+   "status": "recheck could not compute CAPEX (PaymentsToAcquirePropertyPlantAndEquipment+PaymentsToAcquireOtherProductiveAssets)"
+  },
+  "SQ-3 close:QCOM": {
+   "stored_owner_cash_ttm_m": 5199.0,
+   "recheck_owner_cash_ttm_m": 5199.0,
+   "recheck_window_end": [
+    "2026-09-27"
+   ],
+   "fy0_end": "2026-09-27",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:RDDT": {
+   "stored_owner_cash_ttm_m": 812.3,
+   "recheck_owner_cash_ttm_m": 812.3,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:SHOP": {
+   "stored_owner_cash_ttm_m": 2146.0,
+   "recheck_owner_cash_ttm_m": 2146.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:SMCI": {
+   "stored_owner_cash_ttm_m": -6920.9,
+   "recheck_owner_cash_ttm_m": -6920.9,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2026-06-30",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:SMR": {
+   "stored_owner_cash_ttm_m": -630.3,
+   "recheck_owner_cash_ttm_m": -630.3,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:SNOW": {
+   "stored_owner_cash_ttm_m": -446.6,
+   "recheck_owner_cash_ttm_m": -446.6,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-01-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:SNPS": {
+   "status": "recheck could not compute CAPEX (PaymentsToAcquirePropertyPlantAndEquipment+PaymentsToAcquireOtherProductiveAssets)"
+  },
+  "SQ-3 close:STRL": {
+   "stored_owner_cash_ttm_m": 438.6,
+   "recheck_owner_cash_ttm_m": 438.6,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:TEAM": {
+   "stored_owner_cash_ttm_m": 55.1,
+   "recheck_owner_cash_ttm_m": 55.1,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2026-06-30",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:TLN": {
+   "stored_owner_cash_ttm_m": -208.0,
+   "recheck_owner_cash_ttm_m": -208.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:TT": {
+   "stored_owner_cash_ttm_m": 2724.9,
+   "recheck_owner_cash_ttm_m": 3705.5,
+   "recheck_window_end": [
+    "2025-12-31",
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.2646,
+   "flag": true
+  },
+  "SQ-3 close:TTD": {
+   "stored_owner_cash_ttm_m": 436.3,
+   "recheck_owner_cash_ttm_m": 436.3,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:UBER": {
+   "stored_owner_cash_ttm_m": 8356.0,
+   "recheck_owner_cash_ttm_m": 8356.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:VRT": {
+   "stored_owner_cash_ttm_m": 3089.5,
+   "recheck_owner_cash_ttm_m": 3089.5,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:VST": {
+   "stored_owner_cash_ttm_m": 2480.0,
+   "recheck_owner_cash_ttm_m": 2480.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:WDAY": {
+   "stored_owner_cash_ttm_m": 1198.0,
+   "recheck_owner_cash_ttm_m": 1198.0,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-01-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "SQ-3 close:ZS": {
+   "stored_owner_cash_ttm_m": 30.4,
+   "recheck_owner_cash_ttm_m": 30.4,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-07-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:ACM": {
+   "stored_owner_cash_ttm_m": 623.5,
+   "recheck_owner_cash_ttm_m": 161.6,
+   "recheck_window_end": [
+    "2026-06-30"
+   ],
+   "fy0_end": "2025-09-30",
+   "rel_diff": 0.7408,
+   "flag": true
+  },
+  "BS-1:AGX": {
+   "stored_owner_cash_ttm_m": 536.8,
+   "recheck_owner_cash_ttm_m": 536.8,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-01-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:AKAM": {
+   "stored_owner_cash_ttm_m": 19.1,
+   "recheck_owner_cash_ttm_m": 19.1,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:ALAB": {
+   "stored_owner_cash_ttm_m": 107.8,
+   "recheck_owner_cash_ttm_m": 107.8,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:AMKR": {
+   "stored_owner_cash_ttm_m": 170.9,
+   "recheck_owner_cash_ttm_m": -176.2,
+   "recheck_window_end": [
+    "2025-12-31",
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 1.9701,
+   "flag": true
+  },
+  "BS-1:APLD": {
+   "stored_owner_cash_ttm_m": -4726.6,
+   "recheck_owner_cash_ttm_m": -4726.6,
+   "recheck_window_end": [
+    "2026-08-31"
+   ],
+   "fy0_end": "2026-05-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:BDC": {
+   "stored_owner_cash_ttm_m": 191.9,
+   "recheck_owner_cash_ttm_m": 191.9,
+   "recheck_window_end": [
+    "2026-09-27"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:BWXT": {
+   "stored_owner_cash_ttm_m": 269.2,
+   "recheck_owner_cash_ttm_m": 358.9,
+   "recheck_window_end": [
+    "2025-12-31",
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.2499,
+   "flag": true
+  },
+  "BS-1:CARR": {
+   "stored_owner_cash_ttm_m": 2319.0,
+   "recheck_owner_cash_ttm_m": 2319.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:CAT": {
+   "stored_owner_cash_ttm_m": 11007.0,
+   "recheck_owner_cash_ttm_m": 11007.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:CLS": {
+   "stored_owner_cash_ttm_m": 461.3,
+   "recheck_owner_cash_ttm_m": 461.3,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:CMI": {
+   "stored_owner_cash_ttm_m": 2293.0,
+   "recheck_owner_cash_ttm_m": 3369.0,
+   "recheck_window_end": [
+    "2025-12-31",
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.3194,
+   "flag": true
+  },
+  "BS-1:CRDO": {
+   "stored_owner_cash_ttm_m": 203.4,
+   "recheck_owner_cash_ttm_m": 203.4,
+   "recheck_window_end": [
+    "2026-08-01"
+   ],
+   "fy0_end": "2026-05-02",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:DOCN": {
+   "stored_owner_cash_ttm_m": 132.8,
+   "recheck_owner_cash_ttm_m": 132.8,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:ECL": {
+   "stored_owner_cash_ttm_m": 1652.0,
+   "recheck_owner_cash_ttm_m": 1652.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:ENTG": {
+   "stored_owner_cash_ttm_m": 542.3,
+   "recheck_owner_cash_ttm_m": 542.3,
+   "recheck_window_end": [
+    "2026-09-26"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:EQT": {
+   "stored_owner_cash_ttm_m": 3718.3,
+   "recheck_owner_cash_ttm_m": 3718.3,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:EXE": {
+   "stored_owner_cash_ttm_m": 2547.0,
+   "recheck_owner_cash_ttm_m": 2547.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:FCX": {
+   "stored_owner_cash_ttm_m": 995.0,
+   "recheck_owner_cash_ttm_m": 1768.0,
+   "recheck_window_end": [
+    "2026-03-31",
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.4372,
+   "flag": true
+  },
+  "BS-1:FLEX": {
+   "stored_owner_cash_ttm_m": 910.0,
+   "recheck_owner_cash_ttm_m": 641.0,
+   "recheck_window_end": [
+    "2026-03-31",
+    "2026-09-25"
+   ],
+   "fy0_end": "2026-03-31",
+   "rel_diff": 0.2956,
+   "flag": true
+  },
+  "BS-1:FLNC": {
+   "stored_owner_cash_ttm_m": -133.5,
+   "recheck_owner_cash_ttm_m": -133.5,
+   "recheck_window_end": [
+    "2026-06-30"
+   ],
+   "fy0_end": "2025-09-30",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:FN": {
+   "stored_owner_cash_ttm_m": -227.3,
+   "recheck_owner_cash_ttm_m": -227.3,
+   "recheck_window_end": [
+    "2026-09-25"
+   ],
+   "fy0_end": "2026-06-26",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:FORM": {
+   "stored_owner_cash_ttm_m": 145.8,
+   "recheck_owner_cash_ttm_m": 145.8,
+   "recheck_window_end": [
+    "2026-09-26"
+   ],
+   "fy0_end": "2025-12-27",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:FSLR": {
+   "stored_owner_cash_ttm_m": 207.4,
+   "recheck_owner_cash_ttm_m": 207.4,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:GNRC": {
+   "stored_owner_cash_ttm_m": 363.2,
+   "recheck_owner_cash_ttm_m": 363.2,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:HWM": {
+   "stored_owner_cash_ttm_m": 1358.0,
+   "recheck_owner_cash_ttm_m": 1857.0,
+   "recheck_window_end": [
+    "2025-12-31",
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.2687,
+   "flag": true
+  },
+  "BS-1:IESC": {
+   "stored_owner_cash_ttm_m": 213.7,
+   "recheck_owner_cash_ttm_m": 213.7,
+   "recheck_window_end": [
+    "2026-06-30"
+   ],
+   "fy0_end": "2025-09-30",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:J": {
+   "stored_owner_cash_ttm_m": 574.1,
+   "recheck_owner_cash_ttm_m": 574.1,
+   "recheck_window_end": [
+    "2026-06-26"
+   ],
+   "fy0_end": "2025-09-26",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:JCI": {
+   "stored_owner_cash_ttm_m": 1980.0,
+   "recheck_owner_cash_ttm_m": 2519.0,
+   "recheck_window_end": [
+    "2026-03-31"
+   ],
+   "fy0_end": "2025-09-30",
+   "rel_diff": 0.214,
+   "flag": true
+  },
+  "BS-1:LEU": {
+   "stored_owner_cash_ttm_m": 25.6,
+   "recheck_owner_cash_ttm_m": -301.2,
+   "recheck_window_end": [
+    "2025-12-31",
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 1.085,
+   "flag": true
+  },
+  "BS-1:LIN": {
+   "stored_owner_cash_ttm_m": 4945.0,
+   "recheck_owner_cash_ttm_m": 4945.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:LUMN": {
+   "stored_owner_cash_ttm_m": -1049.0,
+   "recheck_owner_cash_ttm_m": -1049.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:MKSI": {
+   "stored_owner_cash_ttm_m": 494.0,
+   "recheck_owner_cash_ttm_m": 494.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:MLM": {
+   "stored_owner_cash_ttm_m": 1589.0,
+   "recheck_owner_cash_ttm_m": 1322.0,
+   "recheck_window_end": [
+    "2025-12-31",
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.168,
+   "flag": true
+  },
+  "BS-1:MYRG": {
+   "stored_owner_cash_ttm_m": 118.7,
+   "recheck_owner_cash_ttm_m": 118.7,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:NTAP": {
+   "stored_owner_cash_ttm_m": 1253.0,
+   "recheck_owner_cash_ttm_m": 1253.0,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-04-24",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:ON": {
+   "stored_owner_cash_ttm_m": 1467.0,
+   "recheck_owner_cash_ttm_m": 1467.0,
+   "recheck_window_end": [
+    "2026-10-02"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:ONTO": {
+   "stored_owner_cash_ttm_m": 214.6,
+   "recheck_owner_cash_ttm_m": 214.6,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2026-01-03",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:PRIM": {
+   "stored_owner_cash_ttm_m": 16.4,
+   "recheck_owner_cash_ttm_m": 16.4,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:RMBS": {
+   "stored_owner_cash_ttm_m": 254.0,
+   "recheck_owner_cash_ttm_m": 254.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:SANM": {
+   "stored_owner_cash_ttm_m": 505.4,
+   "recheck_owner_cash_ttm_m": 505.4,
+   "recheck_window_end": [
+    "2026-06-27"
+   ],
+   "fy0_end": "2025-09-27",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:SNDK": {
+   "stored_owner_cash_ttm_m": 17095.0,
+   "recheck_owner_cash_ttm_m": 17095.0,
+   "recheck_window_end": [
+    "2026-10-02"
+   ],
+   "fy0_end": "2026-07-03",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:SPXC": {
+   "stored_owner_cash_ttm_m": 209.4,
+   "recheck_owner_cash_ttm_m": 209.4,
+   "recheck_window_end": [
+    "2026-09-26"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:STX": {
+   "stored_owner_cash_ttm_m": 3933.0,
+   "recheck_owner_cash_ttm_m": 3933.0,
+   "recheck_window_end": [
+    "2026-10-02"
+   ],
+   "fy0_end": "2026-07-03",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:TER": {
+   "stored_owner_cash_ttm_m": 944.8,
+   "recheck_owner_cash_ttm_m": 944.8,
+   "recheck_window_end": [
+    "2026-09-27"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:TTMI": {
+   "stored_owner_cash_ttm_m": -59.0,
+   "recheck_owner_cash_ttm_m": -59.0,
+   "recheck_window_end": [
+    "2026-09-28"
+   ],
+   "fy0_end": "2025-12-29",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:VICR": {
+   "stored_owner_cash_ttm_m": 33.1,
+   "recheck_owner_cash_ttm_m": 33.1,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:VMC": {
+   "stored_owner_cash_ttm_m": 734.7,
+   "recheck_owner_cash_ttm_m": 734.7,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:WCC": {
+   "stored_owner_cash_ttm_m": 348.7,
+   "recheck_owner_cash_ttm_m": 348.7,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:WDC": {
+   "stored_owner_cash_ttm_m": 4059.0,
+   "recheck_owner_cash_ttm_m": 4059.0,
+   "recheck_window_end": [
+    "2026-10-02"
+   ],
+   "fy0_end": "2026-07-03",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:WMB": {
+   "stored_owner_cash_ttm_m": 381.0,
+   "recheck_owner_cash_ttm_m": 487.0,
+   "recheck_window_end": [
+    "2025-12-31",
+    "2026-06-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.2177,
+   "flag": true
+  },
+  "BS-1:WWD": {
+   "stored_owner_cash_ttm_m": 341.7,
+   "recheck_owner_cash_ttm_m": 341.7,
+   "recheck_window_end": [
+    "2026-06-30"
+   ],
+   "fy0_end": "2025-09-30",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "BS-1:XYL": {
+   "stored_owner_cash_ttm_m": 866.0,
+   "recheck_owner_cash_ttm_m": 866.0,
+   "recheck_window_end": [
+    "2026-09-30"
+   ],
+   "fy0_end": "2025-12-31",
+   "rel_diff": 0.0,
+   "flag": false
+  },
+  "TTAN:TTAN": {
+   "stored_owner_cash_ttm_m": -82.4,
+   "recheck_owner_cash_ttm_m": -82.4,
+   "recheck_window_end": [
+    "2026-07-31"
+   ],
+   "fy0_end": "2026-01-31",
+   "rel_diff": 0.0,
+   "flag": false
+  }
+ }
+}

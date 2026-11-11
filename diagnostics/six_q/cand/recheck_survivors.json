@@ -1,0 +1,80 @@
+{
+ "status": "POST HOC independent-code recheck",
+ "companies": {
+  "ADBE": {
+   "price": 236.7,
+   "cover_shares_m": 389.2,
+   "cover_date": "2026-09-18",
+   "mv_b_recheck": 92.12,
+   "mv_b_stored": 93.6148,
+   "ttm_window": [
+    "2025-11-28",
+    "2026-08-28"
+   ],
+   "concepts": [
+    "NetCashProvidedByUsedInOperatingActivities",
+    "PaymentsToAcquirePropertyPlantAndEquipment",
+    "ShareBasedCompensation"
+   ],
+   "ocf_m": 10806.0,
+   "capex_m": 214.0,
+   "sbc_m": 2071.0,
+   "owner_cash_m_recheck": 8521.0,
+   "owner_cash_m_stored": 8521.0,
+   "bear_recheck": 0.0761,
+   "bear_stored": 0.0737,
+   "bear_recheck_at_stored_mv": 0.0737,
+   "stored_basis": "TTM to 2026-08-28"
+  },
+  "GDDY": {
+   "price": 113.13,
+   "cover_shares_m": 121.27,
+   "cover_date": "2026-10-23",
+   "mv_b_recheck": 13.72,
+   "mv_b_stored": 14.22,
+   "ttm_window": [
+    "2025-12-31",
+    "2026-09-30"
+   ],
+   "concepts": [
+    "NetCashProvidedByUsedInOperatingActivities",
+    "PaymentsToAcquirePropertyPlantAndEquipment",
+    "ShareBasedCompensation"
+   ],
+   "ocf_m": 1772.3,
+   "capex_m": 28.5,
+   "sbc_m": 289.6,
+   "owner_cash_m_recheck": 1454.2,
+   "owner_cash_m_stored": 1454.2,
+   "bear_recheck": 0.0973,
+   "bear_stored": 0.0917,
+   "bear_recheck_at_stored_mv": 0.0917,
+   "stored_basis": "TTM to 2026-09-30"
+  },
+  "ACM": {
+   "price": 70.63,
+   "cover_shares_m": 128.7,
+   "cover_date": "2026-08-07",
+   "mv_b_recheck": 9.09,
+   "mv_b_stored": 9.4158,
+   "ttm_window": [
+    "2025-09-30",
+    "2026-06-30"
+   ],
+   "concepts": [
+    "NetCashProvidedByUsedInOperatingActivities",
+    "PaymentsToAcquirePropertyPlantAndEquipment",
+    "ShareBasedCompensation"
+   ],
+   "ocf_m": 365.4,
+   "capex_m": 161.9,
+   "sbc_m": 41.9,
+   "owner_cash_m_recheck": 161.6,
+   "owner_cash_m_stored": 623.488,
+   "bear_recheck": -0.1232,
+   "bear_stored": 0.0282,
+   "bear_recheck_at_stored_mv": -0.1267,
+   "stored_basis": "FY0"
+  }
+ }
+}

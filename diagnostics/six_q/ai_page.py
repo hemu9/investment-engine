@@ -97,6 +97,12 @@ def main(out_path: str) -> None:
     passed = [t for t, r in cs.items() if r.get("not_screened_out")]
     pass_html = ", ".join(f"{html.escape(NAMES.get(t, t))} ({t})" for t in sorted(passed, key=lambda x: NAMES.get(x, x))) or "None"
     closes = sorted({r["price"]["session"] for r in cs.values() if r.get("status") == "included"})
+    stale = sorted((t for t, r in cs.items() if r.get("status") == "included" and any("ttm_basis: FY0 (YTD missing" in f for f in r.get("flags", []))),
+                   key=lambda x: NAMES.get(x, x))
+    if stale:  # figures basis disclosure (see OPEN_DEFECTS.md D10)
+        sections.insert(0, '<p class="note"><strong>Figures note:</strong> for ' + ", ".join(html.escape(NAMES.get(t, t)) for t in stale)
+                        + ", the screen uses the last full fiscal year, not the last 12 months, because it couldn't read every item in their latest quarterly report."
+                        + " Their results may be out of date in either direction.</p>")
     page = (tpl.replace("{{TABLES}}", "\n".join(sections)).replace("{{PASSED}}", pass_html)
             .replace("{{N_PASSED}}", str(len(passed))).replace("{{N_TOTAL}}", str(len(cs)))
             .replace("{{N_CHECKED}}", str(sum(1 for r in cs.values() if r["status"] == "included")))

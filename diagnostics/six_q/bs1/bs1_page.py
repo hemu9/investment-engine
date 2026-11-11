@@ -86,7 +86,12 @@ def main(out_path):
     ev = [t for t in allt if SQ[t].get("status") == "included" and t not in BAD]
     green = [t for t in ev if lab(SQ[t], "strict") == lab(SQ[t], "upkeep") == GREEN]
     lop = sorted((t for t in UW if UW[t].get("lopsided_on_price")), key=lambda t: NAMES[t])
-    both = [t for t in lop if UW[t]["uw2"]["uw1_bear_return_10y"] > 0 and (UW[t]["uw2"]["S2_bear_return_from_mean3"] or -1) > 0]
+    both_all = [t for t in lop if UW[t]["uw2"]["uw1_bear_return_10y"] > 0 and (UW[t]["uw2"]["S2_bear_return_from_mean3"] or -1) > 0]
+    stale = {t for t in allt if any("ttm_basis: FY0 (YTD missing" in f for f in SQ[t].get("flags", []))}
+    both = [t for t in both_all if t not in stale]
+    both_stale = [t for t in both_all if t in stale]
+    rcf = HERE.parent / "cand" / "recheck_survivors.json"
+    RC = json.loads(rcf.read_text())["companies"] if rcf.exists() else {}
     resets = [SQ[t]["valuation_reset"]["below_high"] for t in allt if SQ[t].get("valuation_reset")]
     med = statistics.median(resets)
     nm = lambda ts: ", ".join(html.escape(NAMES[t]) for t in ts) or "none"  # noqa: E731
@@ -119,7 +124,12 @@ def main(out_path):
         if "scenarios" not in w:
             continue
         c = up.card(t, w)
-        extra = [f"“Data center” appears {w['data_center_mentions']} times in its annual report (a measure of emphasis, not of how much of its sales come from AI)."]
+        bas = SQ[t].get("basis") or ""
+        extra = [("Figures used: the last 12 months to " + bas[7:14] + "." if bas.startswith("TTM to ") else
+                  f"Figures used: its fiscal year to {SQ[t]['fy0_end'][:7]}" + (". The screen couldn't read its later quarterly reports." if any("ttm_basis: FY0 (YTD missing" in f for f in SQ[t].get("flags", [])) else ", its latest reported period."))]
+        if t in RC and any("ttm_basis: FY0 (YTD missing" in f for f in SQ[t].get("flags", [])):
+            extra.append(f"<strong>Checked separately on its latest 12 months:</strong> spare cash is about {m(RC[t]['owner_cash_m_recheck'])}, not {m(RC[t]['owner_cash_m_stored'])}. In the shrinking case it would return about {pc(RC[t]['bear_recheck_at_stored_mv'], 1, True)} a year.")
+        extra += [f"“Data center” appears {w['data_center_mentions']} times in its annual report (a measure of emphasis, not of how much of its sales come from AI)."]
         vr = w.get("valuation_reset") or {}
         if vr:
             extra.append(f"The price is {pc(vr['below_high'])} below its highest close of the past year (${vr['high_close_370d']:,.2f}).")
@@ -165,8 +175,9 @@ def main(out_path):
     <h2>The answer in brief</h2>
     <p>These are businesses that AI spending reaches indirectly: the gas, power gear, copper, fibre, storage, cooling, builders and materials behind the data centres. None was in our earlier AI list.</p>
     <p><strong>The reset is real.</strong> The typical company here is {pc(med)} below its highest close of the past year. Many peaked in late June 2026 and roughly halved since.</p>
-    <p>At today's prices, <strong>{len(green)} of the {len(ev)}</strong> we could check ask only for ordinary growth. Of those, <strong>{len(lop)} look lopsided in your favour on price</strong>. <strong>{("Only one still makes money in both stress tests: " + nm(both)) if len(both) == 1 else (str(len(both)) + " still make money in both stress tests: " + nm(both))}.</strong></p>
-    <p>{(nm(both) + "'s own annual report mentions data centres " + {0: "not at all", 1: "only once"}.get(UW[both[0]]['data_center_mentions'], str(UW[both[0]]['data_center_mentions']) + " times") + ", so on its own evidence its link to AI spending is thin. ") if len(both) == 1 else ""}The other {len(lop) - len(both)} lose money when the test starts from their three-year average cash instead of the last 12 months.</p>
+    <p>At today's prices, <strong>{len(green)} of the {len(ev)}</strong> we could check ask only for ordinary growth. Of those, <strong>{len(lop)} look lopsided in your favour on price</strong>. <strong>{("Only one still makes money in both stress tests on up-to-date figures: " + nm(both)) if len(both) == 1 else ("None still makes money in both stress tests on up-to-date figures" if not both else str(len(both)) + " still make money in both stress tests on up-to-date figures: " + nm(both))}.</strong></p>
+    {"".join(f"<p><strong>{html.escape(NAMES[t])} passed both tests, but only on figures for its fiscal year to {SQ[t]['fy0_end'][:7]}.</strong> The screen couldn't read its later quarterly reports. Checked separately on its latest 12 months, its spare cash is about {m(RC[t]['owner_cash_m_recheck'])}, not {m(RC[t]['owner_cash_m_stored'])}, and the 3%-shrinking case loses about {pc(-RC[t]['bear_recheck_at_stored_mv'])} a year. So it isn't a survivor on current numbers.</p>" for t in both_stale if t in RC)}
+    <p>The other {len(lop) - len(both_all)} lose money when the test starts from their three-year average cash instead of the last 12 months.</p>
     <p>That's a list to research, not a buy list. We haven't checked who is putting real money behind them, or how much of each business really depends on AI.</p>
   </section>
   <section>
@@ -175,7 +186,7 @@ def main(out_path):
       <tr><th>Company</th><th class="r">Price</th><th class="r">From 1-year high</th><th>What today's price needs</th><th>Lopsided on price</th><th class="r">Stress: shrinking case / from 3-year average</th></tr>
       {"".join(rows)}
     </table></div>
-    <p class="note">“What today's price needs” compares the growth implied by today's price with how often companies of its size have grown that fast. Green means growth most companies manage. “Lopsided on price” means that if spare cash shrinks 3% a year and the business ends up valued at 14× cash, you still make money, and in the best case at least 15% a year. It was only tested where the price needs ordinary growth. The stress column gives the yearly return in that shrinking case, then the same case starting from its three-year average cash. Green rows are lopsided. The groups are our guesses about how AI demand reaches each business; they're to be tested, not facts. {n_bad} companies couldn't be checked, including {nm_bad} (a data error in its share count); the reason is shown in each row.</p>
+    <p class="note">“What today's price needs” compares the growth implied by today's price with how often companies of its size have grown that fast. Green means growth most companies manage. “Lopsided on price” means that if spare cash shrinks 3% a year and the business ends up valued at 14× cash, you still make money, and in the best case at least 15% a year. It was only tested where the price needs ordinary growth. The stress column gives the yearly return in that shrinking case, then the same case starting from its three-year average cash. Green rows are lopsided. The groups are our guesses about how AI demand reaches each business; they're to be tested, not facts. {n_bad} companies couldn't be checked, including {nm_bad} (a data error in its share count); the reason is shown in each row.{(" <strong>Figures note:</strong> for " + nm(sorted(stale & set(ev), key=lambda t: NAMES[t])) + ", the screen uses the last full fiscal year, not the last 12 months, because it couldn't read every item in their latest quarterly report. Their results may be out of date in either direction.") if stale & set(ev) else ""}</p>
   </section>
   <section class="prose">
     <h2>The {len(lop)} lopsided on price, under stress</h2>
