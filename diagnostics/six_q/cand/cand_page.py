@@ -112,7 +112,7 @@ def main(out_path):
             f"Starting from its three-year average spare cash ({usd(u2['S2_mean3_usd_m'] * 1e6)} against {usd(u2['owner_cash_used_usd_m'] * 1e6)} in the last 12 months): {pc(u2['S2_bear_return_from_mean3'])} a year.",
             (f"Customer prepayments {'rose' if c1['change_usd_m'] >= 0 else 'fell'} by an amount equal to {pc(abs(c1['change_over_ttm_owner_cash']), 0, False)} of its spare cash in the year to {c1['to'][:7]}."
              if isinstance(c1, dict) else "Customer prepayments: not reported."),
-            f"Debt: {html.escape(c['debt'])} (as the screen labels it).",
+            debt_text(t, c),
         ]
         if c["dc"] is not None:
             facts.append("“Data center” " + ("never appears" if c["dc"] == 0 else "appears once" if c["dc"] == 1 else f"appears {c['dc']} times") + " in its annual report.")
@@ -168,7 +168,7 @@ def main(out_path):
   <section class="answer" aria-label="The answer">
     <h2>The answer in brief</h2>
     <p>Across everything screened so far, <strong>{len(C)} companies look lopsided in your favour on price</strong>. If their spare cash shrinks 3% a year, you still make money, and in a good case at least 15% a year.</p>
-    <p><strong>{words.get(len(surv), str(len(surv)))} still make{'s' if len(surv) == 1 else ''} money when pushed harder: {nm(surv)}.</strong> The pushing means starting from their three-year average cash instead of the last 12 months.</p>
+    <p><strong>{words.get(len(surv), str(len(surv)))} still make{'s' if len(surv) == 1 else ''} money when pushed harder: {nm(surv)}.</strong> The pushing means starting from their three-year average cash instead of the last 12 months. {"; ".join(html.escape(NAMES.get(t, t)) + "'s spare cash could fall by about " + pc(1 - (1 + C[t]['uw2']['S1_breakeven_yearly_change']) ** 10, 0, False) + " over ten years" for t in surv)}, and a buyer at today's price would still get their money back (about 14 times spare cash at the end).</p>
     <p><strong>Insider money is mixed.</strong> {('Insiders bought at ' + nm(surv_buy) + '. ') if surv_buy else ''}{('No insider bought at ' + nm(surv_nobuy) + '. ') if surv_nobuy else ''}Among the rest, the biggest bets came from the bosses of The Trade Desk and Uber. Both companies lose money in the harder test, because their cash has only recently grown.</p>
     <p>Still missing for every one: their own worst case, which may be worse than shrinking 3% a year; evidence from customers and outside investors; and an independent check of this work. <strong>Treat this as a list of what to research next, not what to buy.</strong></p>
   </section>
@@ -263,6 +263,35 @@ def own_numbers(C):
         out.append(f"<li><strong>AECOM.</strong> Backlog (work won but not yet done) was ${b[0]['value_usd_b']}B in {b[0]['period_end'][:7]}, up {pc(b[0]['yoy'], 1, False)} in a year. "
                    f"Its quarterly reports don't discuss backlog or new wins in their text, so the recent trend isn't covered here. AECOM publishes those in its earnings releases, which this check didn't fetch.</li>")
     return "".join(out)
+
+
+def debt_text(t, c):
+    """Screen's debt label; for "Unknown", the tagged facts from debt_check.json (post hoc, no label assigned)."""
+    if c["debt"] != "Unknown":
+        return f"Debt: {html.escape(c['debt'])} (as the screen labels it)."
+    f = HERE / "debt_check.json"
+    d = json.loads(f.read_text())["companies"].get(t) if f.exists() else None
+    if not d:
+        return "Debt: unknown (the screen couldn't read it)."
+    D = d["debt"]
+    if "DebtAndCapitalLeaseObligations" in D:
+        tot, end = D["DebtAndCapitalLeaseObligations"]["val_m"], D["DebtAndCapitalLeaseObligations"]["end"]
+    elif D:
+        parts = [D[k] for k in ("LongTermDebt", "LongTermDebtNoncurrent", "ShortTermBorrowings", "LongTermDebtCurrent") if k in D]
+        lt = D.get("LongTermDebt") or D.get("LongTermDebtNoncurrent")
+        tot = (lt["val_m"] if lt else 0) + (D["ShortTermBorrowings"]["val_m"] if "ShortTermBorrowings" in D else 0)
+        end = max(x["end"] for x in parts)
+    else:
+        tot, end = None, None
+    cash = d["cash"].get("CashAndCashEquivalentsAtCarryingValue")
+    txt = "Debt: the screen couldn't read it. " + (f"Its filings show {usd(tot * 1e6) if tot else '$0'} of debt ({end[:7]})" if tot is not None else "Its filings show no debt")
+    txt += f" and {usd(cash['val_m'] * 1e6)} of cash ({cash['end'][:7]})." if cash else "."
+    fl = d["flows"]
+    ie = fl.get("InterestExpenseNonoperating") or fl.get("InterestExpense")
+    oi = fl.get("OperatingIncomeLoss")
+    if ie and oi and ie["start"] == oi["start"] and ie["end"] == oi["end"] and ie["val_m"] > 5 and tot:
+        txt += f" Operating profit covered interest about {oi['val_m'] / ie['val_m']:.1f} times from {ie['start'][:7]} to {ie['end'][:7]}."
+    return txt + " (Checked after the fact, from its filings.)"
 
 
 def sw_note():
