@@ -1,4 +1,4 @@
-# Known defects in the six-question code (as of 2026-11-10)
+# Known defects in the six-question code (as of 2026-11-10; SQ-4 status added)
 
 Most of these were found while checking results. None of the frozen rules has been changed: each defect is handled by withholding or labelling, or by a check run after the fact, and recorded where it was found. Fixing them in a future version (for example an SQ-4) would need the owner's approval or new frozen rules.
 
@@ -26,3 +26,16 @@ There are 16 Unknown labels, 8 in SQ-3 at the close and 8 in BS-1.
 | No standard debt concept tagged, so the label stands on the tags alone | EME, HUBS, MDB, RMBS, SHOP, TTD |
 
 The SQ-3 Q4 labels are unchanged. These are facts for the reader.
+
+## SQ-4 status (owner-approved fixes; `SQ4_RULES.md`, `SQ4_RESULTS.md`)
+
+| # | Status |
+|---|---|
+| D1 | **Fixed in SQ-4** (date-aligned lookups) |
+| D2 | **Fixed in SQ-4** (owner-approved rule change). TTAN now reads as zero debt |
+| D3 | **Fixed in SQ-4** (owner-approved gate). NTNX is withheld at the screen |
+| D4 | **Fixed in SQ-4** (owner-approved). Stale RPO is removed in `underwrite4` |
+| D7 | **Fixed in SQ-4** (`price_for_run`) |
+| D9 | **Fixed** (`textsplit.py`; DD-1 and GD-1 output byte-identical) |
+| D10 | (a) The basis is shown on the pages. (b) **The bridge is in SQ-4** (owner-approved) and refuses mismatched concepts. 13 companies remain on fiscal-year figures, for the reasons in `SQ4_RESULTS.md` |
+| **D11 (new)** | **SEC companyfacts can lag the submissions file:** the newest 10-Q (CEG, JCI, WMB) isn't in companyfacts yet, so those companies fall back to fiscal-year figures. **Open.** A fix would mean using the latest 10-Q present in companyfacts, which is a rule change needing the owner's approval |

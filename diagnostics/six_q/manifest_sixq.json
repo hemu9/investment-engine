@@ -9546,5 +9546,16 @@
   "local_file": "data/six_q/raw/sec/filings/gd1/GDDY_ex991.htm",
   "bytes": 315717,
   "sha256": "ac3f0b0c09c8ce21313a9cdca836f2c031dbc32a5c9907ca88faa325074bed1f"
+ },
+ {
+  "n": 869,
+  "source": "sec",
+  "purpose": "10-K BWXT (SQ-4 rerun)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1486957/000148695726000007/bwxt-20251231.htm",
+  "fetched_at_utc": "2026-11-11T07:44:29.905054+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uw1/BWXT_10k.htm",
+  "bytes": 3018820,
+  "sha256": "84fdfc2fa45ee82266a40a70329e33cc963b9346645bff1996dc269690cb6493"
  }
 ]
