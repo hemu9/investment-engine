@@ -387,6 +387,32 @@ def watch(C, surv):
           <li>ARR growth: {pc(q['arr_usd_m'][0] / q['arr_usd_m'][1] - 1, 1, False)} in the latest quarter, slowing over the past three quarters.</li>
           <li>Applications and commerce revenue: {pc(ac['yoy'], 1, False)} growth in the latest quarter.</li>
           <li>Insider buying. So far there has been none, only small, regular sales.</li></ul></li>""")
+    gf = SQ / "gd1" / "gd1_checked.json"
+    if gf.exists():
+        G = json.loads(gf.read_text())["checked"]
+        gg = lambda t, m: next((r for r in G if r["t"] == t and r["metric"].startswith(m)), None)  # noqa: E731
+        add = {}
+        if "ADBE" in surv:
+            arr, q4, fy = gg("ADBE", "FY2026 total Adobe ending ARR"), gg("ADBE", "Q4 FY2026 total revenue"), gg("ADBE", "FY2026 total revenue")
+            lead = gg("ADBE", "Leadership")
+            bits = []
+            if arr:
+                bits.append(f"total ARR up {pc(arr['value'], 1, False)} by the end of fiscal 2026, including Semrush, against 11.5% a year earlier")
+            if q4:
+                bits.append(f"fourth-quarter revenue of ${q4['low_usd_b']:.2f}B–${q4['high_usd_b']:.2f}B")
+            if fy:
+                bits.append(f"full-year revenue of ${fy['low_usd_b']:.3f}B–${fy['high_usd_b']:.3f}B (targets raised)")
+            add["ADBE"] = (f"<li><em>What Adobe itself expects</em> (its forecast in the {arr['release'] if arr else ''} earnings release; a forecast, not a fact): " + "; ".join(bits) + ". "
+                           + ("In the same release, chair and CEO Shantanu Narayen says he is confident that “Anil will build on this momentum to drive Adobe's next chapter”. That suggests a leadership change, though the release text we read doesn't spell it out (our reading). The finance chief quoted is “interim CFO”. Changes at the top are a reason to re-check the picture at the next report." if lead else "") + "</li>")
+        if "GDDY" in surv:
+            rv, sg, fc, ev = gg("GDDY", "FY2026 revenue outlook"), gg("GDDY", "FY2026 segment growth"), gg("GDDY", "FY2026 free cash flow"), gg("GDDY", "Investor Night")
+            add["GDDY"] = (f"<li><em>What GoDaddy itself expects</em> (its forecast in the {rv['release'] if rv else ''} earnings release; a forecast, not a fact): "
+                           + (f"2026 revenue near the top of ${rv['low_usd_b']:.3f}B–${rv['high_usd_b']:.3f}B, about 6% growth; " if rv else "")
+                           + ("applications and commerce up about 10% and its core business up about 4%; " if sg else "")
+                           + (f"free cash flow of about ${fc['value_usd_b']:.1f}B. " if fc else "")
+                           + ("<strong>Next checkpoint: its investor night on 1 December 2026</strong>, which it says will “refresh select financial targets”." if ev else "") + "</li>")
+        out = [o.replace("<li>Insider buying or selling in new Forms 4.</li></ul></li>", "<li>Insider buying or selling in new Forms 4.</li>" + add.get("ADBE", "") + "</ul></li>")
+               .replace("<li>Insider buying. So far there has been none, only small, regular sales.</li></ul></li>", "<li>Insider buying. So far there has been none, only small, regular sales.</li>" + add.get("GDDY", "") + "</ul></li>") for o in out]
     return "".join(out)
 
 

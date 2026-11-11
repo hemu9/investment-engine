@@ -1,0 +1,107 @@
+{
+ "checked": [
+  {
+   "t": "ADBE",
+   "release": "2026-09-10",
+   "metric": "Q4 FY2026 total revenue target",
+   "low_usd_b": 6.8,
+   "high_usd_b": 6.85,
+   "numbers": [
+    "6.80",
+    "6.85"
+   ],
+   "quote": "Total revenue | $6.80 billion to $6.85 billion"
+  },
+  {
+   "t": "ADBE",
+   "release": "2026-09-10",
+   "metric": "FY2026 total revenue target (updated)",
+   "low_usd_b": 26.576,
+   "high_usd_b": 26.626,
+   "numbers": [
+    "26.576",
+    "26.626"
+   ],
+   "quote": "Total revenue | $26.576 billion to $26.626 billion"
+  },
+  {
+   "t": "ADBE",
+   "release": "2026-09-10",
+   "metric": "FY2026 total Adobe ending ARR growth target",
+   "value": 0.102,
+   "numbers": [
+    "10.2%"
+   ],
+   "quote": "Total Adobe ending ARR growth | 10.2% year over year"
+  },
+  {
+   "t": "ADBE",
+   "release": "2026-09-10",
+   "metric": "Targets raised",
+   "numbers": [],
+   "quote": "\u201cAdobe delivered double-digit revenue and EPS growth in Q3 and we're raising full year revenue and EPS targets,\u201d said Steve Day, senior vice president and interim CFO, Adobe."
+  },
+  {
+   "t": "ADBE",
+   "release": "2026-09-10",
+   "metric": "Leadership: chair and CEO's statement about 'Anil' (succession implied, not stated; Claude's reading)",
+   "numbers": [],
+   "quote": "said Shantanu Narayen, chair and CEO, Adobe. \u201cReaching a landmark of more than one billion monthly active users is a defining moment for Adobe, and I have confidence that Anil will build on this momentum to drive Adobe's next chapter of growth and innovation in the AI era.\u201d"
+  },
+  {
+   "t": "GDDY",
+   "release": "2026-10-29",
+   "metric": "FY2026 revenue outlook",
+   "low_usd_b": 5.215,
+   "high_usd_b": 5.255,
+   "numbers": [
+    "5.215",
+    "5.255"
+   ],
+   "quote": "For the full year ending December 31, 2026, GoDaddy expects to finish toward the higher end of its revenue range of $5.215 billion to $5.255 billion."
+  },
+  {
+   "t": "GDDY",
+   "release": "2026-10-29",
+   "metric": "FY2026 revenue growth at midpoint",
+   "value": 0.06,
+   "numbers": [
+    "6%",
+    "4.951"
+   ],
+   "quote": "This represents year-over-year growth of 6% at the midpoint, versus the $4.951 billion of revenue generated for the full year ended December 31, 2025."
+  },
+  {
+   "t": "GDDY",
+   "release": "2026-10-29",
+   "metric": "FY2026 segment growth outlook",
+   "numbers": [
+    "10%",
+    "4%"
+   ],
+   "quote": "Within total revenue, GoDaddy expects full year A&C revenue growth of approximately 10% and Core revenue growth of approximately 4%."
+  },
+  {
+   "t": "GDDY",
+   "release": "2026-10-29",
+   "metric": "FY2026 free cash flow target",
+   "value_usd_b": 1.8,
+   "numbers": [
+    "1.8",
+    "1.6"
+   ],
+   "quote": "For the full year ending December 31, 2026, GoDaddy reaffirms its free cash flow target of approximately $1.8 billion, versus the $1.6 billion of free cash flow generated in 2025."
+  },
+  {
+   "t": "GDDY",
+   "release": "2026-10-29",
+   "metric": "Investor Night (company-announced date)",
+   "date": "2026-12-01",
+   "numbers": [
+    "December 1, 2026"
+   ],
+   "quote": "GoDaddy will hold an in-person Investor Night on December 1, 2026 at its Tempe, Arizona headquarters, during which leaders will discuss GoDaddy's strategy and AI transformation, as well as refresh select financial targets and provide demonstrations of recently launched experiences."
+  }
+ ],
+ "dropped": []
+}

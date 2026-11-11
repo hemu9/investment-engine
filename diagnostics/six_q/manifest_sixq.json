@@ -9502,5 +9502,49 @@
   "local_file": "data/six_q/raw/prices/vh1/UBER.json",
   "bytes": 201460,
   "sha256": "978e42c381fd3015d0eb2d9ba3b1b1ebed04703f4dbbe74711b170afa6edb5b7"
+ },
+ {
+  "n": 865,
+  "source": "sec",
+  "purpose": "8-K index ADBE 2026-09-10 (GD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000147/index.json",
+  "fetched_at_utc": "2026-11-11T07:29:08.177620+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/gd1/ADBE_8k_index.json",
+  "bytes": 1870,
+  "sha256": "1332ced822ff8788ce0f73244c5d51b6997e62ef45227529133278d1fc4ef45b"
+ },
+ {
+  "n": 866,
+  "source": "sec",
+  "purpose": "8-K ex99.1 ADBE 2026-09-10 (GD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000147/adbeex991q326.htm",
+  "fetched_at_utc": "2026-11-11T07:29:08.631036+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/gd1/ADBE_ex991.htm",
+  "bytes": 296868,
+  "sha256": "24da9b5927cdb491c398249a90eb2c6ef2a28fee050a2b89bafba8955ae973a4"
+ },
+ {
+  "n": 867,
+  "source": "sec",
+  "purpose": "8-K index GDDY 2026-10-29 (GD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000117/index.json",
+  "fetched_at_utc": "2026-11-11T07:29:09.075977+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/gd1/GDDY_8k_index.json",
+  "bytes": 1908,
+  "sha256": "78385466a99919c4b0befd8acdfcc9c3370357fdcb28ed9a216d8252ddef5ca0"
+ },
+ {
+  "n": 868,
+  "source": "sec",
+  "purpose": "8-K ex99.1 GDDY 2026-10-29 (GD-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1609711/000160971126000117/gddyex991-20260930xq3earni.htm",
+  "fetched_at_utc": "2026-11-11T07:29:09.436542+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/gd1/GDDY_ex991.htm",
+  "bytes": 315717,
+  "sha256": "ac3f0b0c09c8ce21313a9cdca836f2c031dbc32a5c9907ca88faa325074bed1f"
  }
 ]
