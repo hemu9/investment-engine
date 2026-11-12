@@ -3,6 +3,7 @@
 Stages (run from the repository root):
   python3 -I -B diagnostics/six_q/an2/flags_pit.py repro   reproduce an1_output.json's numeric flags on current data -> an2_t_repro.json
   python3 -I -B diagnostics/six_q/an2/flags_pit.py run     flags at each BT-1 date T, outcomes -> an2_t_output.json (refuses without repro)
+  python3 -I -B diagnostics/six_q/an2/flags_pit.py run --revfix   sensitivity after review 4 C1 (post-hoc, labelled) -> an2_t_output_revfix.json
 
 Definitions are AN-1's (AN1_PLAN.md table, an1.py), re-typed here with the dates as parameters; the helper functions
 (latest_instant, quarter_rev, growth, debt_total, rc.ttm, s3.split_events) are imported from the same modules AN-1 uses.
@@ -39,6 +40,24 @@ d = an1.d
 usd = an1.usd
 
 
+REVFIX = False  # review 4 C1 sensitivity (post-hoc, labelled): latest revenue quarter across AN-1's concepts, and B1-B4 need it current
+
+
+def quarter_rev_latest(g):
+    """Like an1.quarter_rev, but takes the concept whose latest quarter (with a year-ago match) is the most recent."""
+    best = None
+    for i, c in enumerate(an1.REV):
+        xs = [x for x in usd(g, c) if x.get("start") and 80 <= (d(x["end"]) - d(x["start"])).days <= 100]
+        if not xs:
+            continue
+        last = max(xs, key=lambda x: (x["end"], x["filed"]))
+        prev = [x for x in xs if 355 <= (d(last["end"]) - d(x["end"])).days <= 375]
+        if prev and (best is None or last["end"] > best["end"]):
+            p = max(prev, key=lambda x: x["filed"])
+            best = {"concept": c, "end": last["end"], "val": last["val"], "prev": p["val"]}
+    return best
+
+
 def latest_end(g, concepts):
     ends = [x["end"] for c in concepts for x in g.get(c, {}).get("units", {}).get("USD", [])]
     return max(ends) if ends else ""
@@ -50,7 +69,7 @@ def numeric_flags(cf, T):
     b6_from = (T - dt.timedelta(days=B6_DAYS)).isoformat()
     g = cf["facts"].get("us-gaap", {})
     flags, cov = {}, {}
-    q = an1.quarter_rev(g)
+    q = quarter_rev_latest(g) if REVFIX else an1.quarter_rev(g)
     ann_rev = q["val"] * 4 if q else None
     rg = an1.growth(q["val"], q["prev"]) if q else None
     assets = an1.latest_instant(g, ["Assets"])
@@ -107,6 +126,10 @@ def numeric_flags(cf, T):
     cov["B9"] = bool(dt_ and assets)
     if dt_ and assets and dt_["prev"] > 0 and dt_["val"] / dt_["prev"] - 1 >= 0.50 and (dt_["val"] - dt_["prev"]) >= 0.10 * assets["val"]:
         flags["B9"] = {"debt_usd_m": round(dt_["val"] / 1e6, 1), "year_ago_usd_m": round(dt_["prev"] / 1e6, 1), "end": dt_["end"]}
+    if REVFIX and q:
+        for k in ("B1", "B2", "B3", "B4"):
+            if k in flags:
+                flags[k]["end"] = min(flags[k]["end"], q["end"])
     stale = {k: flags.pop(k) for k in [k for k in flags if k != "B6" and (flags[k].get("end") or "") < current]}
     return flags, cov, stale
 
@@ -149,13 +172,24 @@ def run():
     tk = bt1.tickers()
     spx = bt1.chart("SP500TR")
     rows, status = [], {}
-    cache = {}
     for t, members in U["dates"].items():
-        T = dt.date.fromisoformat(t)
-        st = status.setdefault(t, {"universe": len(members), "financial_or_reit": 0, "no_sic": 0, "no_companyfacts": 0, "no_price_history": 0,
-                                   "price_later_than_7_days": 0, "scored": 0, "error": 0})
+        status[t] = {"universe": len(members), "financial_or_reit": 0, "no_sic": 0, "no_companyfacts": 0, "no_price_history": 0,
+                     "price_chart_unreadable": 0, "price_later_than_7_days": 0, "scored": 0, "error": 0}
+    by_cik = {}
+    for t, members in U["dates"].items():
         for cik, _, name in members:
-            sic = sic_of(cik)
+            by_cik.setdefault(cik, []).append((t, name))
+    for cik in sorted(by_cik):
+        sic = sic_of(cik)
+        ticker = tk.get(cik)
+        cf, ch, chart_err = None, None, None
+        if ticker:
+            try:
+                ch = bt1.chart(ticker)
+            except Exception as exc:  # unreadable chart (BT-1 recorded these as errors)
+                chart_err = f"{type(exc).__name__}: {exc}"
+        for t, name in by_cik[cik]:
+            T, st = dt.date.fromisoformat(t), status[t]
             if sic is None:
                 st["no_sic"] += 1
                 continue
@@ -165,8 +199,9 @@ def run():
             if not s1.has_file(f"data/six_q/raw/sec/companyfacts/CIK{cik:010d}.json"):
                 st["no_companyfacts"] += 1
                 continue
-            ticker = tk.get(cik)
-            ch = bt1.chart(ticker) if ticker else None
+            if chart_err:
+                st["price_chart_unreadable"] += 1
+                continue
             if ch is None:
                 st["no_price_history"] += 1
                 continue
@@ -175,10 +210,8 @@ def run():
                 st["price_later_than_7_days"] += 1
                 continue
             try:
-                if cik not in cache:
-                    cache.clear()
-                    cache[cik] = load_cf(cik)
-                fl, cov, stale = numeric_flags(bt1.pit_cf(cache[cik], T), T)
+                cf = cf or load_cf(cik)
+                fl, cov, stale = numeric_flags(bt1.pit_cf(cf, T), T)
             except Exception as exc:  # reported, not hidden
                 st["error"] += 1
                 print("error", t, cik, type(exc).__name__, exc)
@@ -192,6 +225,8 @@ def run():
                 o[f"xs{yrs}"] = None if rr is None or bb is None else rr - bb
             rows.append(o)
             st["scored"] += 1
+    rows.sort(key=lambda x: (x["T"], x["cik"]))
+    for t, st in status.items():
         print(t, st, flush=True)
 
     def summarise(sel):
@@ -235,7 +270,8 @@ def run():
     rep["robustness"] = cuts
     rep["pooled_n_by_flag"] = pooled_n
     rep["N_without_any_computable_flag"] = sum(1 for x in rows if not x["flags"] and not x["coverage_any"])
-    (HERE / "an2_t_output.json").write_text(json.dumps({"plan": "AN2_PLAN.md Part T", "influence": "SHADOW_ONLY (evaluation of a research filter)",
+    (HERE / ("an2_t_output_revfix.json" if REVFIX else "an2_t_output.json")).write_text(json.dumps({"plan": "AN2_PLAN.md Part T", "influence": "SHADOW_ONLY (evaluation of a research filter)",
+                                                       "revenue_rule": "latest quarter across concepts, B1-B4 need it current (review 4 C1 sensitivity, post-hoc)" if REVFIX else "AN-1 as frozen (first concept with a year-ago match)",
                                                        "status_by_date": status, "report": rep, "rows": rows}, indent=1, default=str) + "\n")
     print(json.dumps({g: {k: v for k, v in s.items() if k != "worst5"} for g, s in rep["pooled"].items()}, indent=1, default=str))
     print(json.dumps(cuts, indent=1, default=str))
@@ -243,4 +279,5 @@ def run():
 
 
 if __name__ == "__main__":
+    REVFIX = "--revfix" in sys.argv
     {"repro": repro, "run": run}[sys.argv[1]]()
