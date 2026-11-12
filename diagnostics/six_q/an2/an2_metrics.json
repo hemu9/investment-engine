@@ -1,0 +1,81 @@
+{
+ "note": "AN-2 Part R. One category per company (AN2_PLAN categories), with verbatim quotes from the filing named in 'docs' of an2_extract.json. Verified by an2_check.py against the same rendered text (whitespace collapsed). SHADOW_ONLY: research leads, not buy or sell calls; no validation state assigned. 'flag_notes' are post-hoc observations about how a flag fired; they do not change any AN-1 rule.",
+ "companies": {
+  "1144879": {"name": "Applied Digital Corp.", "label": "Applied Digital (APLD)", "category": "financing-heavy growth",
+   "summary": "Building AI data centres with borrowed money and new shares: a $1.59 billion note issue in the quarter, receivables doubled in three months, and the share count up 14% in a year.",
+   "quotes": [
+    {"doc": "periodic", "supports": "B9 debt", "text": "The aggregate principal amount of notes sold in the offering was $1.59 billion."},
+    {"doc": "periodic", "supports": "B2 receivables", "text": "Accounts receivable | 114,110 | | | 56,309"},
+    {"doc": "periodic", "supports": "B8 shares", "text": "Basic and diluted weighted average number of shares outstanding | 291,557,618 | | | 255,892,902"}]},
+  "913142": {"name": "BELDEN INC.", "label": "Belden (BDC)", "category": "explained",
+   "summary": "All three flags trace to one deal: Belden bought Ruckus Networks on 1 July 2026 for $1.87 billion, paid for with a $1.85 billion term loan; the acquired receivables and inventory came with it.",
+   "quotes": [
+    {"doc": "periodic", "supports": "B1, B2", "text": "On July 1, 2026, we acquired certain entities that comprise Ruckus Networks (“Ruckus”) for $1,869.6 million, net of cash acquired, and accounted for it as a business combination."},
+    {"doc": "periodic", "supports": "B9 debt", "text": "On July 1, 2026, we entered into a Term Loan Credit Facility (Term Loan B) with a principal amount of $1,850.0 million to fund the purchase of Ruckus."},
+    {"doc": "periodic", "supports": "B2 receivables", "text": "The preliminary fair value of acquired receivables is $146.5 million, which is equivalent to its gross contractual amount."}]},
+  "1868275": {"name": "Constellation Energy Corp", "label": "Constellation Energy (CEG)", "category": "explained",
+   "summary": "The Calpine acquisition (January 2026) explains the flags: about 50 million new shares plus $4.3 billion cash, and Calpine's receivables, contracts and debt joined the balance sheet.",
+   "quotes": [
+    {"doc": "periodic", "supports": "B2, B4, B9", "text": "On January 7, 2026 (the Acquisition Date), we acquired all of the outstanding equity interests in Calpine in a cash and stock transaction."},
+    {"doc": "periodic", "supports": "B8 shares", "text": "Represents the fair value of approximately 50 million shares of CEG Parent common stock issued in connection with the acquisition"}]},
+  "1769628": {"name": "CoreWeave, Inc.", "label": "CoreWeave (CRWV)", "category": "financing-heavy growth",
+   "summary": "Growth paid for with debt: $4.0 billion of convertible notes in April 2026 and long-term recourse debt up from $14.6 billion to $25.2 billion in six months; customer prepayments also rose.",
+   "quotes": [
+    {"doc": "periodic", "supports": "B9 debt, B8 shares", "text": "In April 2026, the Company issued $4.0 billion in aggregate principal amount of convertible senior notes due on October 1, 2032"},
+    {"doc": "periodic", "supports": "B9 debt", "text": "Recourse debt, non-current | 25,170 | | | 14,608"},
+    {"doc": "periodic", "supports": "B3 prepayments", "text": "Deferred revenue, current | 2,686 | | | 1,709"}]},
+  "1062231": {"name": "Dauch Corp", "label": "Dauch (DCH, formerly American Axle)", "category": "explained",
+   "summary": "The Dowlais acquisition (February 2026) explains the flags: about 117 million new shares (the share count roughly doubled) plus cash and debt, and Dowlais's inventory joined.",
+   "quotes": [
+    {"doc": "periodic", "supports": "B1, B9", "text": "On February 3, 2026, we completed our previously announced acquisition of Dowlais Group plc"},
+    {"doc": "periodic", "supports": "B8 shares", "text": "resulting in the issuance of approximately 117 million shares"}]},
+  "1506983": {"name": "Glucotrack, Inc.", "label": "Glucotrack", "category": "distress",
+   "summary": "The company itself says there is substantial doubt it can continue, and Nasdaq staff moved to delist it over the $1 minimum bid price; the share count rose about tenfold in a year.",
+   "quotes": [
+    {"doc": "periodic", "supports": "B5, B7", "text": "these conditions raise substantial doubt about the Company’s ability to continue as a going concern"},
+    {"doc": "periodic", "supports": "A5", "text": "notifying the Company that it no longer complied with Nasdaq Listing Rule 5550(a)(2), which requires a minimum bid price of $1.00 per share"}]},
+  "1591588": {"name": "Gold.com, Inc.", "label": "Gold.com (GOLD, formerly A-Mark)", "category": "governance",
+   "summary": "The governance flag is an auditor change: Grant Thornton was dismissed and KPMG engaged, with no disagreements disclosed and clean prior opinions; the reason for the change is not stated. Inventory is precious metal held for trading, and basic weighted shares rose 18% in a year (the filing extract does not say why).",
+   "quotes": [
+    {"doc": "auditor_8k", "supports": "A1", "text": "dismissed Grant Thornton LLP (“Grant Thornton”) as the Company’s independent registered accounting firm, effective as of that date."},
+    {"doc": "auditor_8k", "supports": "A1", "text": "there have been no disagreements with Grant Thornton on any matter of accounting principles or practices, financial statement disclosure, or auditing scope or procedure"},
+    {"doc": "auditor_8k", "supports": "A1", "text": "the Audit Committee approved the engagement of KPMG LLP (“KPMG”) to serve as the Company’s independent registered public accounting firm for the fiscal year ending June 30, 2027."},
+    {"doc": "periodic", "supports": "B1 inventory", "text": "Our inventory consists of the precious metals that the Company has physically received, and inventory held by third-parties"},
+    {"doc": "periodic", "supports": "B8 shares", "text": "Basic weighted-average shares of common stock outstanding 29,216 24,697"}]},
+  "1800667": {"name": "JFrog Ltd", "label": "JFrog (FROG)", "category": "demand signal",
+   "summary": "The company attributes the rise in deferred revenue and receivables to higher sales; remaining contracted revenue is $812 million. The share flag is mostly an accounting effect of turning profitable (see flag notes).",
+   "quotes": [
+    {"doc": "periodic", "supports": "B3, B4", "text": "The increases in deferred revenue, accounts receivable, and deferred contract acquisition costs were driven by higher sales."},
+    {"doc": "periodic", "supports": "B4", "text": "the aggregate amount of the transaction price allocated to remaining performance obligations was $812.4 million"}],
+   "flag_notes": [
+    {"flag": "B8", "note": "Diluted weighted shares rose 10.4% (117.3M to 129.5M) but basic rose 5.5% (117.3M to 123.7M). A year ago the quarter was a loss, so diluted equalled basic; this quarter was profitable, so options and awards enter the diluted count. Most of the flag is that switch, not new shares.",
+     "quote": {"doc": "periodic", "text": "Weighted-average shares used in computing net income (loss) per share, diluted 129,461,337 117,263,245"}}]},
+  "1822966": {"name": "NUSCALE POWER Corp", "label": "NuScale Power (SMR)", "category": "financing-heavy growth",
+   "summary": "A company with almost no revenue (sales fell) that funds its spending by selling shares. The profit-versus-cash flag comes from paying $259.9 million in 2026 to ENTRA1 for a cost booked in 2025. 'Growth' here is spending, not sales.",
+   "quotes": [
+    {"doc": "periodic", "supports": "B8 shares", "text": "net cash provided by financing activities consisted of proceeds from the utilization of our at-the-market programs"},
+    {"doc": "periodic", "supports": "B7", "text": "Our cash used in operations increased during the nine months ended September 30, 2026, primarily due to the payment to ENTRA1 of $259.9 million, lower collections from customers and prepayments to vendors for the manufacture of the LLM."},
+    {"doc": "periodic", "supports": "B3", "text": "Revenue decreased $28.8 million during the nine months ended September 30, 2026 as compared to the nine months ended September 30, 2025"}],
+   "flag_notes": [
+    {"flag": "B8", "note": "Class A weighted shares rose from 147.7M to 410.5M (+178%), but Class B shares (economically exchangeable into Class A) fell from 130.8M to 19.3M as holders exchanged them. Class A plus Class B went from about 278.5M to 429.8M, about +54%. The dilution is real but the flag's figure overstates it.",
+     "quote": {"doc": "periodic", "text": "Shares of Class B common stock | | 19,332,018 | | | 130,817,571"}}]},
+  "1045810": {"name": "NVIDIA CORP", "label": "NVIDIA (NVDA)", "category": "earnings-quality question",
+   "summary": "Receivables are growing faster than sales because NVIDIA is giving some large customers longer to pay, and it has more than doubled its supply commitments in one quarter. Both are bets that demand holds; neither is a problem yet.",
+   "quotes": [
+    {"doc": "periodic", "supports": "B2, B7", "text": "an increase in accounts receivable due to extended payment terms on large multi-quarter agreements with certain investment-grade customers"},
+    {"doc": "periodic", "supports": "B1", "text": "We have significantly increased our supply and capacity commitments from $119 billion last quarter to $279 billion as of July 26, 2026 to meet future demand."}]},
+  "80420": {"name": "POWELL INDUSTRIES INC", "label": "Powell Industries (POWL)", "category": "demand signal",
+   "summary": "Customers are paying ahead: contract liabilities rose from $298 million to $466 million, which the company attributes to strong bookings and billing milestones.",
+   "quotes": [
+    {"doc": "periodic", "supports": "B3, B4", "text": "Our net contract billing position remained a net liability at both June 30, 2026 and September 30, 2025, primarily due to strong bookings and favorable contract billing milestones."},
+    {"doc": "periodic", "supports": "B3", "text": "Contract liabilities | (466,362) | | | (297,949)"}]},
+  "1616533": {"name": "Penguin Solutions, Inc.", "label": "Penguin Solutions (PENG)", "category": "earnings-quality question",
+   "summary": "Growth is tying up cash: the company says inventories and receivables rose and hurt operating cash flow, and that AI projects can need big component purchases before customers pay.",
+   "quotes": [
+    {"doc": "periodic", "supports": "B1, B2, B7", "text": "Our business growth in 2026 contributed to increases in inventories and accounts receivable, which increased our working capital requirements and negatively affected our cash flows from operating activities."},
+    {"doc": "periodic", "supports": "B1, B2", "text": "Large AI infrastructure deployments may also require substantial upfront purchases of high-cost components and other expenditures before customer payment is received."}],
+   "flag_notes": [
+    {"flag": "B8", "note": "Diluted shares in the latest quarter were 64.0M against 54.4M a year earlier (+18%), while basic were 55.6M against 52.6M (+6%). The difference is the convertible notes and equity awards entering the diluted count in a profitable quarter: possible future dilution rather than shares already issued.",
+     "quote": {"doc": "periodic", "text": "Dilutive effect of equity plans and Convertible Senior Notes"}}]}
+ }
+}

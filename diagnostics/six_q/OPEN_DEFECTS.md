@@ -50,3 +50,12 @@ The SQ-3 Q4 labels are unchanged. These are facts for the reader.
 | D15 | Rule F6 takes `LongTermDebt` alone when it is tagged, even when `DebtCurrent` is tagged separately (ADBE, MU, NRG, PTC, QCOM) | **Open.** It changes ADBE's sign (net debt about $0.72B, not net cash). Rule conflict, not resolved; shown on the candidates page |
 | D16 | The D2 zero-debt rule can be fooled by debt under a concept outside its list, such as `ConvertibleDebt` with zero interest paid | **Open, constructed case only.** Only TTAN passes D2 today, correctly |
 | D17 | The D3 public-float fallback has no age limit and can wrongly withhold a company after a large price fall or with a very small float | **Open, constructed case only.** Only NTNX is gated today |
+
+## Found while reading the AN-1 flagged filings (AN-2 Part R, 2026-11-11; `an2/AN2_R_RESULTS.md`)
+
+These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule change needing the owner's approval.
+
+| # | Defect | Status |
+|---|---|---|
+| D18 | **B8 (heavy dilution) uses diluted weighted shares.** When a loss-making quarter a year ago is compared with a profitable quarter now, options, awards and convertibles enter the diluted count, so the flag can fire without many new shares. JFrog: diluted +10.4%, basic +5.5%. Penguin: diluted about +18%, basic about +6%. For dual-class companies (NuScale), Class B exchanges into Class A overstate the rise (+178% on Class A against about +54% combined) | **Open.** Three of the nine B8 flags among the 12 multi-flag companies are affected |
+| D19 | **Numeric flags have no acquisition marker.** Three of the 12 multi-flag companies (Belden, Constellation, Dauch) were flagged because a large acquisition brought in receivables, inventory, debt and new shares. Their flags are true but explained by the deal | **Open.** A deal marker (for example, a business-combination fact in the period) would be a rule change |

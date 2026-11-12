@@ -31018,5 +31018,148 @@
   "local_file": "data/six_q/raw/sec/filings/bx1/BSX_ex991.htm",
   "bytes": 331992,
   "sha256": "a6bc1d43b6e1a8a177645aba560fd6c2b3a33d00e0f4d536b21cb7bc537dc465"
+ },
+ {
+  "n": 2821,
+  "source": "sec",
+  "purpose": "10-Q Applied Digital Corp. 2026-10-07 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1144879/000114487926000059/apld-20260831.htm",
+  "fetched_at_utc": "2026-11-12T07:08:19.578300+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK1144879_periodic_2026-10-07.htm",
+  "bytes": 1712878,
+  "sha256": "e5f7c13639c0f3c2ff403e864b676664acee0219a98a4fab5b0d05db7da7a55b"
+ },
+ {
+  "n": 2822,
+  "source": "sec",
+  "purpose": "10-Q BELDEN INC. 2026-10-29 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/913142/000091314226000042/bdc-20260927.htm",
+  "fetched_at_utc": "2026-11-12T07:08:20.232063+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK913142_periodic_2026-10-29.htm",
+  "bytes": 1223495,
+  "sha256": "67f71cde51e05aa4cfb9ad00709ab23cf69a29015e617430f7d2fd36cc4920f1"
+ },
+ {
+  "n": 2823,
+  "source": "sec",
+  "purpose": "10-Q Constellation Energy Corp 2026-11-09 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1868275/000186827526000119/ceg-20260930.htm",
+  "fetched_at_utc": "2026-11-12T07:08:20.768238+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK1868275_periodic_2026-11-09.htm",
+  "bytes": 3807888,
+  "sha256": "1e14b3ac4d0e08bce3f8f41d3315ff366467874c4460e94749324293c31106f0"
+ },
+ {
+  "n": 2824,
+  "source": "sec",
+  "purpose": "10-Q CoreWeave, Inc. 2026-08-12 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000366/crwv-20260630.htm",
+  "fetched_at_utc": "2026-11-12T07:08:21.465720+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK1769628_periodic_2026-08-12.htm",
+  "bytes": 2197636,
+  "sha256": "8347436ea8e58f465e227d79794f7abccf370e12ea08f123a12792b41d0432b9"
+ },
+ {
+  "n": 2825,
+  "source": "sec",
+  "purpose": "10-Q Dauch Corp 2026-11-06 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1062231/000106223126000154/dch-20260930.htm",
+  "fetched_at_utc": "2026-11-12T07:08:22.077580+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK1062231_periodic_2026-11-06.htm",
+  "bytes": 1998413,
+  "sha256": "5f110ad24de826fb6b95688cd8ff9fff04f483ca29b335eed7876a2a26e5c8b5"
+ },
+ {
+  "n": 2826,
+  "source": "sec",
+  "purpose": "10-Q Glucotrack, Inc. 2026-08-14 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1506983/000149315226038317/form10-q.htm",
+  "fetched_at_utc": "2026-11-12T07:08:22.670796+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK1506983_periodic_2026-08-14.htm",
+  "bytes": 1022483,
+  "sha256": "e6c91cf55918682b0ddce36367cfe8138f699f793ff9d8e24137cf31d3b924d9"
+ },
+ {
+  "n": 2827,
+  "source": "sec",
+  "purpose": "10-Q Gold.com, Inc. 2026-11-05 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1591588/000119312526449473/gold-20260930.htm",
+  "fetched_at_utc": "2026-11-12T07:08:23.277373+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK1591588_periodic_2026-11-05.htm",
+  "bytes": 6376435,
+  "sha256": "55367cc33519c3c87c297f5f10e0e77737902f2503b47fd43452b2c7ff5a7c5a"
+ },
+ {
+  "n": 2828,
+  "source": "sec",
+  "purpose": "8-K Gold.com, Inc. 2026-09-18 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1591588/000119312526395292/gold-20260914.htm",
+  "fetched_at_utc": "2026-11-12T07:08:23.904386+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK1591588_auditor_8k_2026-09-18.htm",
+  "bytes": 55247,
+  "sha256": "100e5e672cb5fc4db56167c94ad5d17ea0946582fc438929b369ab6ca22f54be"
+ },
+ {
+  "n": 2829,
+  "source": "sec",
+  "purpose": "10-Q JFrog Ltd 2026-11-06 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1800667/000119312526451981/frog-20260930.htm",
+  "fetched_at_utc": "2026-11-12T07:08:24.422583+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK1800667_periodic_2026-11-06.htm",
+  "bytes": 4314564,
+  "sha256": "8cc5744f789ed4a1274dd0bf8ae3c72ecbc47f0282ed7479c95ac6d9750eb2c0"
+ },
+ {
+  "n": 2830,
+  "source": "sec",
+  "purpose": "10-Q NUSCALE POWER Corp 2026-11-05 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1822966/000182296626000091/smr-20260930.htm",
+  "fetched_at_utc": "2026-11-12T07:08:25.042371+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK1822966_periodic_2026-11-05.htm",
+  "bytes": 990172,
+  "sha256": "f77d3f5a4aab1732e7535ac3c4c66cdb48d03ce37c1a68ee92a73b1f04e1cd22"
+ },
+ {
+  "n": 2831,
+  "source": "sec",
+  "purpose": "10-Q NVIDIA CORP 2026-08-26 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm",
+  "fetched_at_utc": "2026-11-12T07:08:25.802424+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK1045810_periodic_2026-08-26.htm",
+  "bytes": 1517164,
+  "sha256": "3c136cf151d872295d2d7478ee03b053e78ef5ee8720a5b683b4255e37a3a272"
+ },
+ {
+  "n": 2832,
+  "source": "sec",
+  "purpose": "10-Q POWELL INDUSTRIES INC 2026-08-04 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/80420/000008042026000107/powl-20260630.htm",
+  "fetched_at_utc": "2026-11-12T07:08:26.368860+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK80420_periodic_2026-08-04.htm",
+  "bytes": 1052054,
+  "sha256": "92cd01f4f0d0b26963af833a8e12e6d6343d35b48704ccacdf4d2d864d30f902"
+ },
+ {
+  "n": 2833,
+  "source": "sec",
+  "purpose": "10-K Penguin Solutions, Inc. 2026-10-20 (AN-2 R)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1616533/000161653326000050/peng-20260828.htm",
+  "fetched_at_utc": "2026-11-12T07:08:26.964478+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/an2/CIK1616533_periodic_2026-10-20.htm",
+  "bytes": 2706560,
+  "sha256": "170cf88c0bfdfdf4785b7556ca0ca31dfb3334526f20cc975331acb6cc1a40c2"
  }
 ]
