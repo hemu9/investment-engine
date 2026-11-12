@@ -117,7 +117,7 @@ def main(out_path):
         sells = f"{usd(s['value_usd'])} by {s['n_people']}" if s["n_transactions"] else "none"
         bb = pc(c["backing"]["buybacks_pct_of_market_value"], 1, False) if c["backing"].get("buybacks_pct_of_market_value") else "—"
         rows.append(f"<tr{' class=\"pass\"' if t in surv else ''}><td><a href='#{t}'><strong>{html.escape(NAMES.get(t, t))}</strong></a> <span class='tk'>{t}</span>"
-                    f"<br><span class='muted'>{html.escape(c['pass'])}</span></td><td class='r'>${c['price']['close']:,.2f}</td>"
+                    f"<br><span class='muted'>{html.escape(c['pass'])}{' · year-old figures, see below' if c['stale'] else ''}</span></td><td class='r'>${c['price']['close']:,.2f}</td>"
                     f"<td class='r'>{pc(u2['uw1_bear_return_10y'])}</td><td class='r{' negt' if (u2['S2_bear_return_from_mean3'] or 0) < 0 else ''}'>{pc(u2['S2_bear_return_from_mean3'])}</td>"
                     f"<td class='r'>{vh_cell(t)}</td><td>{buys}</td><td>{sells}</td><td class='r'>{bb}</td><td>{rpo(c['backing'])}</td></tr>")
     cards = []
@@ -163,7 +163,7 @@ def main(out_path):
             facts.append(f"<strong>Since {w1}</strong>, all {gp['forms4_read']} newer insider filing{'s' if gp['forms4_read'] != 1 else ''} read: "
                          + ("no open-market buys" if not gp["purchases"] else f"{len(gp['purchases'])} open-market buys ({usd(sum(r['value'] or 0 for r in gp['purchases']))})")
                          + ("" if not gp["sales"] else f"; {len(gp['sales'])} sales ({usd(gs)}) by {', '.join(sorted({html.escape((r['title'] or 'insider')) for r in gp['sales']}))}") + "."
-                         if gp["forms4_read"] else f"<strong>Since {w1}</strong>: no newer insider filings.")
+                         if gp["forms4_read"] else f"<strong>Since {w1}</strong>: no newer Forms 4 (other insider forms, such as Form 3 or Form 144 notices, weren't read).")
         elif b["forms4_after_window"]:
             facts.append(f"{b['forms4_after_window']} insider filings came in after {w1} and aren't covered yet.")
         cards.append(f"<article class='co' id='{t}'><div class='co-head'><h3>{html.escape(NAMES.get(t, t))} <span class='tk'>{t}</span></h3>"
@@ -200,6 +200,7 @@ def main(out_path):
     <p>Across everything screened so far, <strong>{len(C)} companies look lopsided in your favour on price</strong>. If their spare cash shrinks 3% a year, you still make money, and in a good case at least 15% a year.</p>
     <p><strong>{words.get(len(surv), str(len(surv)))} still make{'s' if len(surv) == 1 else ''} money when pushed harder, on up-to-date figures: {nm(surv)}.</strong> The pushing means starting from their three-year average cash instead of the last 12 months. {"; ".join(html.escape(NAMES.get(t, t)) + "'s spare cash could fall by about " + pc(1 - (1 + C[t]['uw2']['S1_breakeven_yearly_change']) ** 10, 0, False) + " over ten years" for t in surv)}, and a buyer at today's price would still get their money back (about 14 times spare cash at the end).</p>
     {"".join(f"<p><strong>{html.escape(NAMES.get(t, t))} also passed, but only on figures for its fiscal year to {C[t]['fy0'][:7]}.</strong> The screen couldn't read its later quarterly reports. Checked separately on its latest 12 months, its spare cash is about {usd(RC[t]['owner_cash_m_recheck'] * 1e6)}, not {usd(RC[t]['owner_cash_m_stored'] * 1e6)}, and the 3%-shrinking case loses about {pc(-RC[t]['bear_recheck_at_stored_mv'], 0, False)} a year. So it isn't a survivor on current numbers.</p>" for t in surv_stale if t in RC)}
+    <p><strong>Possibly missing from this list:</strong> the independent review recomputed the companies still on year-old figures. On its own 12-month figures, GE Vernova would also count as lopsided. It's not a survivor, though, and its cash is mostly customer deposits, like Comfort Systems'. Cummins sits right on the line.</p>
     <p><strong>Insider money is mixed.</strong> {('Insiders bought at ' + nm(surv_buy) + '. ') if surv_buy else ''}{('No insider bought at ' + nm(surv_nobuy) + '. ') if surv_nobuy else ''}Among the rest, the biggest bets came from the bosses of The Trade Desk and Uber. Both companies lose money in the harder test, because their cash has only recently grown.</p>
     <p>Still missing for every one: their own worst case, which may be worse than shrinking 3% a year; evidence from customers and outside investors; and an independent check of this work. <strong>Treat this as a list of what to research next, not what to buy.</strong></p>
   </section>
@@ -217,8 +218,12 @@ def main(out_path):
     {"".join(cards)}
   </section>
   <section class="prose">
+    <h2>Does this screen pick winners?</h2>
+    {bt1_section()}
+  </section>
+  <section class="prose">
     <h2>The survivors in their own numbers</h2>
-    <p>Taken from their latest quarterly and annual reports, with every figure checked word for word against the filing:</p>
+    <p>Taken from their latest quarterly and annual reports. Every quote was checked word for word against the filing, and the independent review checked the figures against the quotes by hand:</p>
     <ul>{own_numbers(C)}</ul>
   </section>
   <section class="prose">
@@ -232,7 +237,7 @@ def main(out_path):
       <tr><th>Company</th><th>What today's price needs</th><th>Lopsided on price</th><th class="r">Bought</th><th class="r">People</th><th>Who</th><th>Latest</th></tr>
       {irows}
     </table></div>
-    <p class="note">{len(ib)} of {len(B)} companies had at least one open-market insider purchase between {w0} and {w1}. Alphabetical. “What today's price needs” is the strict-basis growth label from the price screen, at the 10 Nov close.</p>
+    <p class="note">{len(ib)} of {len(B)} companies had at least one open-market insider purchase reported in Forms 4 filed between {w0} and {w1}. A few of those trades are older (late filings). Alphabetical. “What today's price needs” is the strict-basis growth label from the price screen, at the 10 Nov close.</p>
   </section>
   <section class="prose">
     <h2>How to read insider buying</h2>
@@ -278,7 +283,7 @@ def own_numbers(C):
         hc = sorted(g("ADBE", "Hosting and data-centre costs"), key=lambda r: r["period_end"])
         out.append(f"<li><strong>Adobe.</strong> Total ARR (yearly subscription value): {'; '.join(bits)}. "
                    f"The later figures include the Semrush purchase (about ${q2['acquired_usd_b'] * 1000:,.0f}M of ARR). Without it, growth was roughly {' and '.join(org)}: still growing, but slowing. That's our arithmetic, which assumes Semrush's ARR stayed about the same. "
-                   f"Hosting and data-centre costs account for a rising share of the increase in its subscription costs: {', '.join(str(r['value_pts']) + ' points' for r in hc)} in the last three quarters. That suggests AI computing costs are weighing on margins. "
+                   f"Hosting and data-centre costs added {', '.join(str(r['value_pts']) + ' points' for r in hc)} to the year-on-year growth of its subscription costs in the last three quarters. Those costs are growing quickly, which suggests AI computing is weighing on margins (our reading). "
                    f"Its spare cash could shrink {pc(-C['ADBE']['uw2']['S1_breakeven_yearly_change'], 1, False)} a year before you'd only get your money back. So far, nothing in its own numbers is shrinking.</li>" if "ADBE" in C else "")
     yr = g("GDDY", "Customers, ARR and ARPU by year")
     qs = sorted(g("GDDY", "ARR, bookings, ARPU, customers"), key=lambda r: r["period_end"])
@@ -304,7 +309,8 @@ def own_numbers(C):
 def debt_text(t, c):
     """Screen's debt label; for "Unknown", the tagged facts from debt_check.json (post hoc, no label assigned)."""
     if c["debt"] != "Unknown":
-        return f"Debt: {html.escape(c['debt'])} (as the screen labels it)."
+        extra = d15_note(t)
+        return f"Debt: {html.escape(c['debt'])} (as the screen labels it).{extra}"
     f = HERE / "debt_check.json"
     d = json.loads(f.read_text())["companies"].get(t) if f.exists() else None
     if not d:
@@ -346,10 +352,47 @@ def vh_line(t):
     v = VH.get(t)
     if not v or not v["years"]:
         return ""
-    yrs = "; ".join(f"{y['fy_end'][:4]}: {('%.0f×' % y['multiple']) if y['multiple'] else 'no spare cash'}" for y in v["years"])
+    yrs = "; ".join(f"{y['fy_end'][:4]}: {('%.0f×' % y['multiple']) if y['multiple'] else ('no per-share figure' if y.get('owner_cash_per_share') is None else 'no spare cash')}" for y in v["years"])
     return (f"<strong>Against its own past:</strong> today's price is {v['today_multiple']:.0f}× its spare cash. On the day each annual report came out, it was {yrs}"
             + (f" (middle value {v['past_median']:.0f}×)." if v["n_past"] else ".")
             + (f" On its latest 12 months it's {v['today_multiple_12m_recheck']:.0f}×." if v.get("today_multiple_12m_recheck") else ""))
+
+
+def d15_note(t):
+    """Review 3 M1 / D15: the screen's rule takes LongTermDebt alone; show separately tagged current debt (facts on disk)."""
+    import sixq as s1
+    import uw1
+    g = json.loads(s1.load_verified(f"data/six_q/raw/sec/companyfacts/CIK{uw1.CMAP[t]:010d}.json"))["facts"]["us-gaap"]
+    def last(c):
+        xs = [x for x in g.get(c, {}).get("units", {}).get("USD", []) if not x.get("start")]
+        return max(xs, key=lambda x: (x["end"], x["filed"])) if xs else None
+    ltd, cur = last("LongTermDebt"), last("DebtCurrent")
+    if not ltd or not cur or ltd["end"] != cur["end"] or cur["val"] <= 0:
+        return ""
+    cash = last("CashAndCashEquivalentsAtCarryingValue")
+    sti = last("ShortTermInvestments")
+    if not cash or cash["end"] != ltd["end"]:
+        return ""
+    net = cash["val"] + (sti["val"] if sti and sti["end"] == ltd["end"] else 0) - ltd["val"] - cur["val"]
+    return (f" But its filings also show {usd(cur['val'])} of current debt that the screen's rule doesn't add ({ltd['end'][:7]}). "
+            f"Counting it, it has {'net cash' if net >= 0 else 'net debt'} of about {usd(abs(net))}. (Found by the independent review.)")
+
+
+def bt1_section():
+    """Reviewed BT-1 result (bt1_output.json robustness cuts; BT1_RESULTS.md)."""
+    f = SQ / "bt1" / "bt1_output.json"
+    if not f.exists():
+        return "<p>Not tested yet.</p>"
+    R = json.loads(f.read_text())["report"]["robustness"]
+    lab = {"B_lopsided_vs_green_not_lopsided": "Lopsided on price, against green but not lopsided", "C_survivor_vs_lopsided_not_survivor": "Survived both stress tests, against lopsided but not survivors"}
+    rows = "".join(f"<tr><td>{lab[g]}</td><td class='r'>{pc(R[g]['pooled'][0])} vs {pc(R[g]['pooled'][1])}</td><td class='r'>{pc(R[g]['each_company_once'][0])} vs {pc(R[g]['each_company_once'][1])}</td></tr>" for g in lab)
+    return ("<p>We ran the screen as it would have run on five past dates (Nov 2017 to Nov 2021), using only information public at each date, on about 680 large companies. "
+            "Then we compared each group's next five years with the S&P 500. An independent reviewer checked it, and we corrected what it found.</p>"
+            "<p><strong>No group showed a consistent edge.</strong> Depending on how the data is cut, each group sometimes did a little better and sometimes a little worse than its comparison group. "
+            "That includes the companies that survived both stress tests.</p>"
+            "<div class='table-box'><table style='min-width:520px'><tr><th>Five-year return minus the S&P 500, middle value</th><th class='r'>All dates pooled</th><th class='r'>Each company counted once</th></tr>" + rows + "</table></div>"
+            "<p class='note'>The test has real limits. Companies that later failed or were acquired mostly can't be measured. About a third of the inputs were year-old figures. And the five-year windows overlap. "
+            "So it's evidence the test found no edge, not proof there is none. <strong>What it means for this page:</strong> passing these screens is a reason to research a company, not evidence it will beat the market.</p>")
 
 
 def sw_note():
@@ -402,7 +445,7 @@ def watch(C, surv):
             lead = gg("ADBE", "Leadership")
             bits = []
             if arr:
-                bits.append(f"total ARR up {pc(arr['value'], 1, False)} by the end of fiscal 2026, including Semrush, against 11.5% a year earlier")
+                bits.append(f"total ARR up {pc(arr['value'], 1, False)} by the end of fiscal 2026, against 11.5% a year earlier. That target presumably includes Semrush (our inference; the release doesn't say)")
             if q4:
                 bits.append(f"fourth-quarter revenue of ${q4['low_usd_b']:.2f}B–${q4['high_usd_b']:.2f}B")
             if fy:

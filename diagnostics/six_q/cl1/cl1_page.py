@@ -119,7 +119,7 @@ def main(out_path):
     <p><strong>Direct beneficiaries</strong> sell the computing, or what it runs on: cloud platforms, chips, servers, networking and optics, storage, data-centre buildings, and cloud infrastructure and security software. <strong>Indirect beneficiaries</strong> supply what's behind it: power, fuel, grid and cooling equipment, construction, materials, chip-making equipment and network transport. Software and internet companies that <em>buy</em> computing are left out. They pay for the demand rather than gain from it.</p>
     <p><strong>Most have reset.</strong> The typical direct beneficiary is {pc(med.get('direct'))} below its highest close of the past year; the typical indirect one, {pc(med.get('indirect'))}.</p>
     <p><strong>At today's prices, {len(lop)} look lopsided in your favour on price:</strong> {nm(lop)}. {surv_txt} The rest lose money when the test starts from their three-year average cash.</p>
-    <p>None of this has been checked for backing (who is putting real money in). In our historical test of this screen (a draft, under independent review), companies that passed did no better than others. <strong>This is a map for research, not a buy list.</strong></p>
+    <p>None of this has been checked for backing (who is putting real money in). In our historical test of this screen (since independently reviewed), companies that passed showed no consistent edge. <strong>This is a map for research, not a buy list.</strong></p>
   </section>
   <section>
     <h2>The map</h2>
@@ -135,6 +135,14 @@ def main(out_path):
       <li><strong>Data-centre landlords</strong> (Equinix, Digital Realty, Iron Mountain, American Tower) are property trusts, which this screen doesn't value. Only their price moves are shown.</li>
       <li><strong>Utilities</strong> usually spend more on building than they bring in, so most can't be priced on today's cash. American Electric Power's result is withheld: the screen missed most of its construction spending. That's a newly found data issue, now recorded.</li>
       <li><strong>Check Point's</strong> result uses its 2025 figures (it files a 20-F). Its latest quarter was weaker. See <a href="https://claude.ai/artifact/Kb1gsfXZJXfabFRMJhaErK">its page</a>.</li>
+      <li><strong>Independent review.</strong> The screening code behind this page (SQ-4) was checked by an independent reviewer after the page first went up; it should have been checked first. Its corrections:
+        <ul>
+          <li>Fortinet's spare cash is overstated by about 4–7%, because two of its spending figures came from different filings. It still needs only ordinary growth, and it still isn't lopsided.</li>
+          <li>GE Vernova shows “rare growth” on year-old figures. On its latest 12 months (the reviewer's figures), it would count as lopsided on price. It's not a survivor, though, and its recent cash is mostly customer deposits.</li>
+          <li>Cummins is borderline on the same basis.</li>
+          <li>Nothing else on this page changes.</li>
+        </ul></li>
+      <li><strong>Does the screen pick winners?</strong> Our historical test, reviewed, found no consistent edge for companies that pass it. See the <a href="https://claude.ai/artifact/9r6NN4m8NuThG3xYXnCUEs">candidates page</a>.</li>
       <li><strong>Earlier pages</strong> cover many of these companies in more detail: the AI stocks and blind-spot pages, and the candidates page.</li>
       <li><strong>Not covered:</strong> backing evidence, each company's own worst case, and an independent check of this pass.</li>
     </ul>

@@ -71,7 +71,7 @@ def main(out_path):
     <p>Our rough 12-month estimate puts spare cash at about {m(ap['owner_cash_m'])}, against {m(ap['fy2025_owner_cash_m'])} in 2025. On that, the shrinking case returns about {pc(ap['bear_return_10y'])} a year, and spare cash could shrink only about {pc(-ap['S1_breakeven'], 1, False)} a year before you'd just get your money back.</p>
     <p><strong>It's cheap against its own past.</strong> Today's price is {vh['today']:.0f}× its spare cash (about {ap['price_to_owner_cash']:.0f}× on the 12-month estimate), against {vh['past_low']:.0f}–{vh['past_high']:.0f}× when each annual report since 2020 came out.</p>
     <p><strong>The company is buying back hard</strong>: {m(bb['buybacks_ttm_usd_m'])} in the last 12 months, {pc(bb['buybacks_pct_of_market_value'], 1, False)} of its market value. Its share count has fallen about {pc(-uw['track']['share_count_cagr'], 1, False)} a year. <strong>No insider bought on the open market</strong> in the year to September; {len(ins['sellers'])} sold {m(ins['sales_usd'] / 1e6)}.</p>
-    <p>So it's a cheap, cash-rich, shrinking-share-count company whose growth has stalled. The price is lopsided on paper, but the stress margins are thin. In our historical test (a draft, not yet reviewed), companies that passed these screens did no better than others. This is a starting point for research, not a buy or sell call.</p>
+    <p>So it's a cheap, cash-rich, shrinking-share-count company whose growth has stalled. The price is lopsided on paper, but the stress margins are thin. In our historical test, since independently reviewed, companies that passed these screens showed no consistent edge. This is a starting point for research, not a buy or sell call.</p>
   </section>
   <section>
     <h2>The latest quarter, in the company's own words</h2>
@@ -97,7 +97,7 @@ def main(out_path):
       <li><strong>Year-old figures.</strong> Companies filing 20-Fs don't file quarterly data, so the screen runs on fiscal 2025. That's why the latest quarter is shown separately above.</li>
       <li><strong>Debt.</strong> It has {m(o['sq']['Q4']['debt_usd_m'])} of convertible notes (bonds that can turn into shares). The screen's net-cash figure, {m(o['sq']['Q4']['net_cash_usd_m'])}, counts cash and short-term investments only. It leaves out about $1.3B of longer-term bond holdings.</li>
       <li><strong>Insider data</strong> covers Forms 4 filed from Oct 2025 to Sep 2026. {ins['forms4_after_window']} later filings aren't read yet.</li>
-      <li><strong>Our historical test</strong> of this screen (draft, under independent review) found no consistent edge for companies that pass it. Treat passing as “worth a look”, not “likely to beat the market”.</li>
+      <li><strong>Our historical test</strong> of this screen, since independently reviewed, found no consistent edge for companies that pass it. Treat passing as “worth a look”, not “likely to beat the market”.</li>
       <li><strong>Not covered:</strong> whether customers and outside investors are committing real money (the backing test), and whether cloud and AI-native rivals are taking its firewall business.</li>
     </ul>
     <p class="note">Research only. Not a recommendation to buy, hold or sell.</p>
