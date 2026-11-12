@@ -1,0 +1,1738 @@
+{
+ "funds": {
+  "CIBR": {
+   "buckets": {
+    "covered": 0.8078,
+    "excluded (never researched)": 0.0165,
+    "financial or REIT (not screened)": 0.0,
+    "not evaluable": 0.0,
+    "not matched (smaller, foreign or not in our data)": 0.1722
+   },
+   "equity_weight": 0.9964,
+   "holdings_date": "2026-06-30",
+   "lookthrough_owner_cash_yield": 0.0191,
+   "lopsided_weight": 0.0534,
+   "matched_sample": [
+    [
+     "CROWDSTRIKE HOLDINGS INC",
+     "CRWD",
+     "SQ-4",
+     0.08294
+    ],
+    [
+     "ALPHABET INC",
+     "GOOGL",
+     "IN-1 A",
+     0.01866
+    ],
+    [
+     "RUBRIK INC",
+     "RBRK",
+     "CL-1",
+     0.02667
+    ],
+    [
+     "CLOUDFLARE INC",
+     "NET",
+     "SQ-4",
+     0.04029
+    ],
+    [
+     "FASTLY INC",
+     "FSLY",
+     "CL-1",
+     0.00486
+    ],
+    [
+     "INTERNATIONAL BUSINESS MACHINES CORP",
+     "IBM",
+     "IN-1 A",
+     0.01876
+    ],
+    [
+     "JFROG LTD",
+     "FROG",
+     "CL-1",
+     0.02184
+    ],
+    [
+     "CISCO SYSTEMS INC",
+     "CSCO",
+     "IN-1 A",
+     0.07749
+    ],
+    [
+     "DATADOG INC",
+     "DDOG",
+     "SQ-4",
+     0.02091
+    ],
+    [
+     "ARISTA NETWORKS INC",
+     "ANET",
+     "SQ-4",
+     0.02116
+    ],
+    [
+     "CHECK POINT SOFTWARE TECHNOLOGIES LTD",
+     "CHKP",
+     "CK-1",
+     0.02145
+    ],
+    [
+     "SENTINELONE INC",
+     "S",
+     "CL-1",
+     0.01051
+    ],
+    [
+     "DYNATRACE INC",
+     "DT",
+     "SQ-4",
+     0.02048
+    ],
+    [
+     "FORTINET INC",
+     "FTNT",
+     "SQ-4",
+     0.08846
+    ],
+    [
+     "PALO ALTO NETWORKS INC",
+     "PANW",
+     "SQ-4",
+     0.09618
+    ]
+   ],
+   "n_holdings": 44,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.125,
+    "Price needs above-average growth": 0.1768,
+    "Price needs common growth": 0.2414,
+    "Price needs exceptional growth": 0.3474,
+    "Price needs rare growth": 0.1093
+   },
+   "price_to_owner_cash": 52.4,
+   "reset": {
+    "below_high": 0.1397,
+    "close": 94.63,
+    "high": 110.0
+   },
+   "series_name": "First Trust Nasdaq Cybersecurity ETF",
+   "survivor_weight": 0.0214,
+   "top10_weight": 0.5806
+  },
+  "COPX": {
+   "buckets": {
+    "covered": 0.0476,
+    "excluded (never researched)": 0.0,
+    "financial or REIT (not screened)": 0.0,
+    "not evaluable": 0.0508,
+    "not matched (smaller, foreign or not in our data)": 0.9002
+   },
+   "equity_weight": 0.9987,
+   "holdings_date": "2026-07-31",
+   "lookthrough_owner_cash_yield": 0.0114,
+   "lopsided_weight": 0.0,
+   "matched_sample": [
+    [
+     "FREEPORT-MCMORAN INC.",
+     "FCX",
+     "IN-1 A",
+     0.04758
+    ]
+   ],
+   "n_holdings": 63,
+   "needs_mix_of_covered": {
+    "Price needs rare growth": 1.0
+   },
+   "price_to_owner_cash": 87.5,
+   "reset": {
+    "below_high": 0.2445,
+    "close": 72.87,
+    "high": 96.45
+   },
+   "series_name": "Global X Copper Miners ETF",
+   "survivor_weight": 0.0,
+   "top10_weight": 0.5034
+  },
+  "GRID": {
+   "buckets": {
+    "covered": 0.3558,
+    "excluded (never researched)": 0.0,
+    "financial or REIT (not screened)": 0.0,
+    "not evaluable": 0.0852,
+    "not matched (smaller, foreign or not in our data)": 0.5547
+   },
+   "equity_weight": 0.9957,
+   "holdings_date": "2026-06-30",
+   "lookthrough_owner_cash_yield": 0.0183,
+   "lopsided_weight": 0.0095,
+   "matched_sample": [
+    [
+     "QUALCOMM INC",
+     "QCOM",
+     "IN-1 A",
+     0.00694
+    ],
+    [
+     "QUANTA SERVICES INC",
+     "PWR",
+     "IN-1 A",
+     0.08104
+    ],
+    [
+     "CISCO SYSTEMS INC",
+     "CSCO",
+     "IN-1 A",
+     0.01669
+    ],
+    [
+     "HONEYWELL INTERNATIONAL INC",
+     "HON",
+     "IN-1 A",
+     0.0027
+    ],
+    [
+     "GE VERNOVA INC",
+     "GEV",
+     "SQ-4",
+     0.01061
+    ],
+    [
+     "APTIV PLC",
+     "APTV",
+     "IN-1 A",
+     0.013
+    ],
+    [
+     "PRIMORIS SERVICES CORP",
+     "PRIM",
+     "SQ-4",
+     0.00016
+    ],
+    [
+     "ANALOG DEVICES INC",
+     "ADI",
+     "IN-1 A",
+     0.00698
+    ],
+    [
+     "ORACLE CORP",
+     "ORCL",
+     "IN-1 A",
+     0.01036
+    ],
+    [
+     "NVENT ELECTRIC PLC",
+     "NVT",
+     "SQ-4",
+     0.02869
+    ],
+    [
+     "MYR GROUP INC",
+     "MYRG",
+     "SQ-4",
+     0.00762
+    ],
+    [
+     "BELDEN INC",
+     "BDC",
+     "SQ-4",
+     0.00012
+    ],
+    [
+     "MASTEC INC",
+     "MTZ",
+     "IN-1 A",
+     0.00097
+    ],
+    [
+     "HUBBELL INC",
+     "HUBB",
+     "SQ-4",
+     0.02609
+    ],
+    [
+     "GENERAC HOLDINGS INC",
+     "GNRC",
+     "SQ-4",
+     0.00062
+    ]
+   ],
+   "n_holdings": 123,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.0892,
+    "Price needs above-average growth": 0.3702,
+    "Price needs common growth": 0.2475,
+    "Price needs exceptional growth": 0.008,
+    "Price needs rare growth": 0.285
+   },
+   "price_to_owner_cash": 54.6,
+   "reset": {
+    "below_high": 0.2023,
+    "close": 159.39,
+    "high": 199.8
+   },
+   "series_name": "First Trust NASDAQ Clean Edge Smart Grid Infrastructure Index Fund",
+   "survivor_weight": 0.0,
+   "top10_weight": 0.5836
+  },
+  "IGV": {
+   "buckets": {
+    "covered": 0.6197,
+    "excluded (never researched)": 0.1288,
+    "financial or REIT (not screened)": 0.0,
+    "not evaluable": 0.0226,
+    "not matched (smaller, foreign or not in our data)": 0.2284
+   },
+   "equity_weight": 0.9995,
+   "holdings_date": "2026-06-30",
+   "lookthrough_owner_cash_yield": 0.0074,
+   "lopsided_weight": 0.0586,
+   "matched_sample": [
+    [
+     "ServiceTitan, Inc.",
+     "TTAN",
+     "SQ-4",
+     0.00157
+    ],
+    [
+     "Oracle Corp.",
+     "ORCL",
+     "IN-1 A",
+     0.06261
+    ],
+    [
+     "Cadence Design Systems, Inc.",
+     "CDNS",
+     "SQ-4",
+     0.03914
+    ],
+    [
+     "Crowdstrike Holdings, Inc.",
+     "CRWD",
+     "SQ-4",
+     0.07284
+    ],
+    [
+     "Intuit, Inc.",
+     "INTU",
+     "IN-1 A",
+     0.02729
+    ],
+    [
+     "NCR Voyix Corp.",
+     "VYX",
+     "IN-1 A",
+     0.00043
+    ],
+    [
+     "Zscaler, Inc.",
+     "ZS",
+     "SQ-4",
+     0.00549
+    ],
+    [
+     "Gitlab, Inc.",
+     "GTLB",
+     "CL-1",
+     0.00167
+    ],
+    [
+     "PTC, Inc.",
+     "PTC",
+     "SQ-4",
+     0.00496
+    ],
+    [
+     "Adobe, Inc.",
+     "ADBE",
+     "IN-1 A",
+     0.03133
+    ],
+    [
+     "Autodesk, Inc.",
+     "ADSK",
+     "SQ-4",
+     0.01552
+    ],
+    [
+     "Datadog, Inc.",
+     "DDOG",
+     "SQ-4",
+     0.03257
+    ],
+    [
+     "Dynatrace, Inc.",
+     "DT",
+     "SQ-4",
+     0.00489
+    ],
+    [
+     "HubSpot, Inc.",
+     "HUBS",
+     "SQ-4",
+     0.00354
+    ],
+    [
+     "Palantir Technologies, Inc.",
+     "PLTR",
+     "SQ-4",
+     0.07705
+    ]
+   ],
+   "n_holdings": 111,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.1256,
+    "Price needs above-average growth": 0.0891,
+    "Price needs common growth": 0.1917,
+    "Price needs exceptional growth": 0.5303,
+    "Price needs rare growth": 0.0632
+   },
+   "price_to_owner_cash": 135.4,
+   "reset": {
+    "below_high": 0.1095,
+    "close": 100.33,
+    "high": 112.67
+   },
+   "series_name": "iShares Expanded Tech-Software Sector ETF",
+   "survivor_weight": 0.0313,
+   "top10_weight": 0.6291
+  },
+  "IVV": {
+   "buckets": {
+    "covered": 0.7067,
+    "excluded (never researched)": 0.0646,
+    "financial or REIT (not screened)": 0.0681,
+    "not evaluable": 0.0498,
+    "not matched (smaller, foreign or not in our data)": 0.1093
+   },
+   "equity_weight": 0.9983,
+   "holdings_date": "2026-06-30",
+   "lookthrough_owner_cash_yield": 0.0209,
+   "lopsided_weight": 0.0174,
+   "matched_sample": [
+    [
+     "Oracle Corp.",
+     "ORCL",
+     "IN-1 A",
+     0.00385
+    ],
+    [
+     "Kraft Heinz Co. (The)",
+     "KHC",
+     "IN-1 A",
+     0.00031
+    ],
+    [
+     "Cadence Design Systems, Inc.",
+     "CDNS",
+     "SQ-4",
+     0.0016
+    ],
+    [
+     "Lam Research Corp.",
+     "LRCX",
+     "IN-1 A",
+     0.00839
+    ],
+    [
+     "Archer-Daniels-Midland Co.",
+     "ADM",
+     "IN-1 A",
+     0.00057
+    ],
+    [
+     "Vulcan Materials Co.",
+     "VMC",
+     "SQ-4",
+     0.00059
+    ],
+    [
+     "Alphabet, Inc.",
+     "GOOGL",
+     "IN-1 A",
+     0.03245
+    ],
+    [
+     "Expeditors International of Washington, Inc.",
+     "EXPD",
+     "IN-1 A",
+     0.00033
+    ],
+    [
+     "Walmart, Inc.",
+     "WMT",
+     "IN-1 A",
+     0.00769
+    ],
+    [
+     "PayPal Holdings, Inc.",
+     "PYPL",
+     "IN-1 A",
+     0.00059
+    ],
+    [
+     "Crowdstrike Holdings, Inc.",
+     "CRWD",
+     "SQ-4",
+     0.00301
+    ],
+    [
+     "Waste Management, Inc.",
+     "WM",
+     "IN-1 A",
+     0.00128
+    ],
+    [
+     "Microchip Technology, Inc.",
+     "MCHP",
+     "IN-1 A",
+     0.00076
+    ],
+    [
+     "Amphenol Corp.",
+     "APH",
+     "IN-1 A",
+     0.00336
+    ],
+    [
+     "Baxter International, Inc.",
+     "BAX",
+     "IN-1 A",
+     0.00017
+    ]
+   ],
+   "n_holdings": 508,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.1897,
+    "Price needs above-average growth": 0.2533,
+    "Price needs common growth": 0.1981,
+    "Price needs exceptional growth": 0.1569,
+    "Price needs rare growth": 0.202
+   },
+   "price_to_owner_cash": 47.8,
+   "reset": {
+    "below_high": 0.0373,
+    "close": 753.37,
+    "high": 782.54
+   },
+   "series_name": "iShares Core S&P 500 ETF",
+   "survivor_weight": 0.0015,
+   "top10_weight": 0.3636
+  },
+  "IWM": {
+   "buckets": {
+    "covered": 0.0564,
+    "excluded (never researched)": 0.0,
+    "financial or REIT (not screened)": 0.0054,
+    "not evaluable": 0.0038,
+    "not matched (smaller, foreign or not in our data)": 0.9324
+   },
+   "equity_weight": 0.9979,
+   "holdings_date": "2026-06-30",
+   "lookthrough_owner_cash_yield": 0.0182,
+   "lopsided_weight": 0.0,
+   "matched_sample": [
+    [
+     "Group 1 Automotive, Inc.",
+     "GPI",
+     "IN-1 A",
+     0.00106
+    ],
+    [
+     "ServiceTitan, Inc.",
+     "TTAN",
+     "SQ-4",
+     0.00136
+    ],
+    [
+     "Fluence Energy, Inc.",
+     "FLNC",
+     "SQ-4",
+     0.00055
+    ],
+    [
+     "Polaris, Inc.",
+     "PII",
+     "IN-1 A",
+     0.00116
+    ],
+    [
+     "Dauch Corp.",
+     "DCH",
+     "IN-1 A",
+     0.0004
+    ],
+    [
+     "United Natural Foods, Inc.",
+     "UNFI",
+     "IN-1 A",
+     0.00088
+    ],
+    [
+     "Harley-Davidson, Inc.",
+     "HOG",
+     "IN-1 A",
+     0.00034
+    ],
+    [
+     "JFrog Ltd.",
+     "FROG",
+     "CL-1",
+     0.00307
+    ],
+    [
+     "NCR Voyix Corp.",
+     "VYX",
+     "IN-1 A",
+     0.00036
+    ],
+    [
+     "JetBlue Airways Corp.",
+     "JBLU",
+     "IN-1 A",
+     0.00061
+    ],
+    [
+     "Community Health Systems, Inc.",
+     "CYH",
+     "IN-1 A",
+     0.00014
+    ],
+    [
+     "Fluor Corp.",
+     "FLR",
+     "IN-1 A",
+     0.00233
+    ],
+    [
+     "Conduent, Inc.",
+     "CNDT",
+     "IN-1 A",
+     7e-05
+    ],
+    [
+     "Capri Holdings Ltd.",
+     "CPRI",
+     "IN-1 A",
+     0.0007
+    ],
+    [
+     "Kelly Services, Inc.",
+     "KELYA",
+     "IN-1 A",
+     0.00012
+    ]
+   ],
+   "n_holdings": 2017,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.246,
+    "Price needs above-average growth": 0.1421,
+    "Price needs common growth": 0.478,
+    "Price needs exceptional growth": 0.1339
+   },
+   "price_to_owner_cash": 54.9,
+   "reset": {
+    "below_high": 0.0803,
+    "close": 280.58,
+    "high": 305.09
+   },
+   "series_name": "iShares Russell 2000 ETF",
+   "survivor_weight": 0.0,
+   "top10_weight": 0.2014
+  },
+  "PAVE": {
+   "buckets": {
+    "covered": 0.5916,
+    "excluded (never researched)": 0.0,
+    "financial or REIT (not screened)": 0.0,
+    "not evaluable": 0.0287,
+    "not matched (smaller, foreign or not in our data)": 0.3786
+   },
+   "equity_weight": 0.9989,
+   "holdings_date": "2026-08-31",
+   "lookthrough_owner_cash_yield": 0.0049,
+   "lopsided_weight": 0.0,
+   "matched_sample": [
+    [
+     "AECOM",
+     "ACM",
+     "IN-1 A",
+     0.0051
+    ],
+    [
+     "ALCOA CORPORATION",
+     "AA",
+     "IN-1 A",
+     0.00777
+    ],
+    [
+     "ARGAN, INC.",
+     "AGX",
+     "SQ-4",
+     0.00352
+    ],
+    [
+     "BUILDERS FIRSTSOURCE, INC.",
+     "BLDR",
+     "IN-1 A",
+     0.00421
+    ],
+    [
+     "COMMERCIAL METALS COMPANY",
+     "CMC",
+     "IN-1 A",
+     0.0044
+    ],
+    [
+     "CSX Corporation",
+     "CSX",
+     "IN-1 A",
+     0.0301
+    ],
+    [
+     "DEERE & COMPANY",
+     "DE",
+     "IN-1 A",
+     0.03384
+    ],
+    [
+     "EMCOR GROUP, INC.",
+     "EME",
+     "IN-1 A",
+     0.01925
+    ],
+    [
+     "EMERSON ELECTRIC CO.",
+     "EMR",
+     "IN-1 A",
+     0.03316
+    ],
+    [
+     "FASTENAL COMPANY",
+     "FAST",
+     "IN-1 A",
+     0.03362
+    ],
+    [
+     "FORTIVE CORPORATION",
+     "FTV",
+     "IN-1 A",
+     0.01056
+    ],
+    [
+     "HOWMET AEROSPACE INC.",
+     "HWM",
+     "IN-1 A",
+     0.02689
+    ],
+    [
+     "HUBBELL INCORPORATED",
+     "HUBB",
+     "SQ-4",
+     0.01412
+    ],
+    [
+     "JACOBS SOLUTIONS INC.",
+     "J",
+     "IN-1 A",
+     0.01036
+    ],
+    [
+     "MARTIN MARIETTA MATERIALS, INC.",
+     "MLM",
+     "SQ-4",
+     0.01837
+    ]
+   ],
+   "n_holdings": 100,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.0611,
+    "Price needs above-average growth": 0.4206,
+    "Price needs common growth": 0.3772,
+    "Price needs exceptional growth": 0.0042,
+    "Price needs rare growth": 0.1369
+   },
+   "price_to_owner_cash": 204.6,
+   "reset": {
+    "below_high": 0.1119,
+    "close": 53.28,
+    "high": 59.99
+   },
+   "series_name": "Global X U.S. Infrastructure Development ETF",
+   "survivor_weight": 0.0,
+   "top10_weight": 0.3174
+  },
+  "QQQM": {
+   "buckets": {
+    "covered": 0.8233,
+    "excluded (never researched)": 0.06,
+    "financial or REIT (not screened)": 0.0,
+    "not evaluable": 0.0224,
+    "not matched (smaller, foreign or not in our data)": 0.0926
+   },
+   "equity_weight": 0.9984,
+   "holdings_date": "2026-08-31",
+   "lookthrough_owner_cash_yield": 0.0187,
+   "lopsided_weight": 0.0197,
+   "matched_sample": [
+    [
+     "Honeywell International Inc.",
+     "HON",
+     "IN-1 A",
+     0.00298
+    ],
+    [
+     "Adobe Inc.",
+     "ADBE",
+     "IN-1 A",
+     0.0052
+    ],
+    [
+     "Teradyne, Inc.",
+     "TER",
+     "SQ-4",
+     0.00241
+    ],
+    [
+     "Cisco Systems, Inc.",
+     "CSCO",
+     "IN-1 A",
+     0.01915
+    ],
+    [
+     "KLA Corp.",
+     "KLAC",
+     "IN-1 A",
+     0.01008
+    ],
+    [
+     "Netflix, Inc.",
+     "NFLX",
+     "IN-1 A",
+     0.01501
+    ],
+    [
+     "Ross Stores, Inc.",
+     "ROST",
+     "IN-1 A",
+     0.00324
+    ],
+    [
+     "Astera Labs, Inc.",
+     "ALAB",
+     "SQ-4",
+     0.00224
+    ],
+    [
+     "Western Digital Corp.",
+     "WDC",
+     "IN-1 A",
+     0.00683
+    ],
+    [
+     "Tesla, Inc.",
+     "TSLA",
+     "IN-1 A",
+     0.02928
+    ],
+    [
+     "Synopsys, Inc.",
+     "SNPS",
+     "SQ-4",
+     0.0037
+    ],
+    [
+     "Regeneron Pharmaceuticals, Inc.",
+     "REGN",
+     "IN-1 A",
+     0.00362
+    ],
+    [
+     "Costco Wholesale Corp.",
+     "COST",
+     "IN-1 A",
+     0.01842
+    ],
+    [
+     "Gilead Sciences, Inc.",
+     "GILD",
+     "IN-1 A",
+     0.00799
+    ],
+    [
+     "Alphabet Inc.",
+     "GOOGL",
+     "IN-1 A",
+     0.03149
+    ]
+   ],
+   "n_holdings": 106,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.1691,
+    "Price needs above-average growth": 0.1889,
+    "Price needs common growth": 0.1474,
+    "Price needs exceptional growth": 0.2685,
+    "Price needs rare growth": 0.2261
+   },
+   "price_to_owner_cash": 53.5,
+   "reset": {
+    "below_high": 0.1116,
+    "close": 277.87,
+    "high": 312.76
+   },
+   "series_name": "Invesco NASDAQ 100 ETF",
+   "survivor_weight": 0.0052,
+   "top10_weight": 0.463
+  },
+  "RSP": {
+   "buckets": {
+    "covered": 0.5249,
+    "excluded (never researched)": 0.0273,
+    "financial or REIT (not screened)": 0.0811,
+    "not evaluable": 0.0635,
+    "not matched (smaller, foreign or not in our data)": 0.3059
+   },
+   "equity_weight": 1.0027,
+   "holdings_date": "2026-07-31",
+   "lookthrough_owner_cash_yield": 0.0347,
+   "lopsided_weight": 0.0209,
+   "matched_sample": [
+    [
+     "MGM Resorts International",
+     "MGM",
+     "IN-1 A",
+     0.00184
+    ],
+    [
+     "Archer-Daniels-Midland Co.",
+     "ADM",
+     "IN-1 A",
+     0.00188
+    ],
+    [
+     "Boeing Co. (The)",
+     "BA",
+     "IN-1 A",
+     0.002
+    ],
+    [
+     "Ford Motor Co.",
+     "F",
+     "IN-1 A",
+     0.00198
+    ],
+    [
+     "Medtronic PLC",
+     "MDT",
+     "IN-1 A",
+     0.00206
+    ],
+    [
+     "General Electric Co.",
+     "GE",
+     "IN-1 A",
+     0.00218
+    ],
+    [
+     "Honeywell International Inc.",
+     "HON",
+     "IN-1 A",
+     0.00224
+    ],
+    [
+     "Adobe Inc.",
+     "ADBE",
+     "IN-1 A",
+     0.00207
+    ],
+    [
+     "United Airlines Holdings, Inc.",
+     "UAL",
+     "IN-1 A",
+     0.00228
+    ],
+    [
+     "Teradyne, Inc.",
+     "TER",
+     "SQ-4",
+     0.00204
+    ],
+    [
+     "Block, Inc.",
+     "XYZ",
+     "IN-1 A",
+     0.00236
+    ],
+    [
+     "CVS Health Corp.",
+     "CVS",
+     "IN-1 A",
+     0.00206
+    ],
+    [
+     "Cisco Systems, Inc.",
+     "CSCO",
+     "IN-1 A",
+     0.00189
+    ],
+    [
+     "Southwest Airlines Co.",
+     "LUV",
+     "IN-1 A",
+     0.0021
+    ],
+    [
+     "Eli Lilly and Co.",
+     "LLY",
+     "IN-1 A",
+     0.00196
+    ]
+   ],
+   "n_holdings": 508,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.1025,
+    "Price needs above-average growth": 0.216,
+    "Price needs common growth": 0.5386,
+    "Price needs exceptional growth": 0.0664,
+    "Price needs rare growth": 0.0765
+   },
+   "price_to_owner_cash": 28.8,
+   "reset": {
+    "below_high": 0.011,
+    "close": 220.88,
+    "high": 223.33
+   },
+   "series_name": "Invesco S&P 500 Equal Weight ETF",
+   "survivor_weight": 0.0041,
+   "top10_weight": 0.063
+  },
+  "SKYY": {
+   "buckets": {
+    "covered": 0.6606,
+    "excluded (never researched)": 0.0486,
+    "financial or REIT (not screened)": 0.0,
+    "not evaluable": 0.0384,
+    "not matched (smaller, foreign or not in our data)": 0.252
+   },
+   "equity_weight": 0.9995,
+   "holdings_date": "2026-06-30",
+   "lookthrough_owner_cash_yield": -0.0231,
+   "lopsided_weight": 0.0632,
+   "matched_sample": [
+    [
+     "GITLAB INC",
+     "GTLB",
+     "CL-1",
+     0.01928
+    ],
+    [
+     "WORKDAY INC",
+     "WDAY",
+     "SQ-4",
+     0.00547
+    ],
+    [
+     "SNOWFLAKE INC",
+     "SNOW",
+     "SQ-4",
+     0.00651
+    ],
+    [
+     "ARISTA NETWORKS INC",
+     "ANET",
+     "SQ-4",
+     0.04177
+    ],
+    [
+     "SERVICENOW INC",
+     "NOW",
+     "SQ-4",
+     0.01565
+    ],
+    [
+     "DATADOG INC",
+     "DDOG",
+     "SQ-4",
+     0.00688
+    ],
+    [
+     "ORACLE CORP",
+     "ORCL",
+     "IN-1 A",
+     0.02545
+    ],
+    [
+     "TRADE DESK INC (THE)",
+     "TTD",
+     "SQ-4",
+     0.00548
+    ],
+    [
+     "MONGODB INC",
+     "MDB",
+     "SQ-4",
+     0.03271
+    ],
+    [
+     "AMAZON.COM INC",
+     "AMZN",
+     "IN-1 A",
+     0.03453
+    ],
+    [
+     "DELL TECHNOLOGIES INC",
+     "DELL",
+     "IN-1 A",
+     0.0201
+    ],
+    [
+     "ALPHABET INC",
+     "GOOGL",
+     "IN-1 A",
+     0.03685
+    ],
+    [
+     "SERVICETITAN INC",
+     "TTAN",
+     "SQ-4",
+     0.01916
+    ],
+    [
+     "RUBRIK INC",
+     "RBRK",
+     "CL-1",
+     0.02002
+    ],
+    [
+     "HEWLETT PACKARD ENTERPRISE COMPANY",
+     "HPE",
+     "IN-1 A",
+     0.02055
+    ]
+   ],
+   "n_holdings": 65,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.3928,
+    "Price needs above-average growth": 0.1625,
+    "Price needs common growth": 0.1776,
+    "Price needs exceptional growth": 0.1754,
+    "Price needs rare growth": 0.0918
+   },
+   "price_to_owner_cash": null,
+   "reset": {
+    "below_high": 0.1426,
+    "close": 149.95,
+    "high": 174.89
+   },
+   "series_name": "First Trust Cloud Computing ETF",
+   "survivor_weight": 0.0155,
+   "top10_weight": 0.3618
+  },
+  "SMH": {
+   "buckets": {
+    "covered": 0.8189,
+    "excluded (never researched)": 0.0,
+    "financial or REIT (not screened)": 0.0,
+    "not evaluable": 0.0,
+    "not matched (smaller, foreign or not in our data)": 0.1806
+   },
+   "equity_weight": 0.9995,
+   "holdings_date": "2026-06-30",
+   "lookthrough_owner_cash_yield": 0.0177,
+   "lopsided_weight": 0.0,
+   "matched_sample": [
+    [
+     "Advanced Micro Devices Inc",
+     "AMD",
+     "IN-1 A",
+     0.05629
+    ],
+    [
+     "Analog Devices Inc",
+     "ADI",
+     "IN-1 A",
+     0.04
+    ],
+    [
+     "Applied Materials Inc",
+     "AMAT",
+     "IN-1 A",
+     0.0574
+    ],
+    [
+     "Astera Labs Inc",
+     "ALAB",
+     "SQ-4",
+     0.01274
+    ],
+    [
+     "Broadcom Inc",
+     "AVGO",
+     "IN-1 A",
+     0.0528
+    ],
+    [
+     "Cadence Design Systems Inc",
+     "CDNS",
+     "SQ-4",
+     0.02151
+    ],
+    [
+     "Intel Corp",
+     "INTC",
+     "IN-1 A",
+     0.05147
+    ],
+    [
+     "KLA Corp",
+     "KLAC",
+     "IN-1 A",
+     0.05574
+    ],
+    [
+     "Lam Research Corp",
+     "LRCX",
+     "IN-1 A",
+     0.05313
+    ],
+    [
+     "Marvell Technology Inc",
+     "MRVL",
+     "SQ-4",
+     0.04664
+    ],
+    [
+     "Microchip Technology Inc",
+     "MCHP",
+     "IN-1 A",
+     0.00898
+    ],
+    [
+     "Micron Technology Inc",
+     "MU",
+     "IN-1 A",
+     0.05674
+    ],
+    [
+     "Monolithic Power Systems Inc",
+     "MPWR",
+     "SQ-4",
+     0.01219
+    ],
+    [
+     "NVIDIA Corp",
+     "NVDA",
+     "IN-1 A",
+     0.17549
+    ],
+    [
+     "ON Semiconductor Corp",
+     "ON",
+     "IN-1 A",
+     0.00578
+    ]
+   ],
+   "n_holdings": 26,
+   "needs_mix_of_covered": {
+    "Price needs above-average growth": 0.3312,
+    "Price needs common growth": 0.0637,
+    "Price needs exceptional growth": 0.3102,
+    "Price needs rare growth": 0.2949
+   },
+   "price_to_owner_cash": 56.5,
+   "reset": {
+    "below_high": 0.277,
+    "close": 483.63,
+    "high": 668.91
+   },
+   "series_name": "VanEck Semiconductor ETF",
+   "survivor_weight": 0.0,
+   "top10_weight": 0.7024
+  },
+  "SRVR": {
+   "buckets": {
+    "covered": 0.0441,
+    "excluded (never researched)": 0.0,
+    "financial or REIT (not screened)": 0.4113,
+    "not evaluable": 0.0028,
+    "not matched (smaller, foreign or not in our data)": 0.5407
+   },
+   "equity_weight": 0.9989,
+   "holdings_date": "2026-07-31",
+   "lookthrough_owner_cash_yield": -0.0442,
+   "lopsided_weight": 0.0,
+   "matched_sample": [
+    [
+     "Vertiv Holdings Co",
+     "VRT",
+     "SQ-4",
+     0.00727
+    ],
+    [
+     "BWX Technologies Inc",
+     "BWXT",
+     "SQ-4",
+     0.00535
+    ],
+    [
+     "Centrus Energy Corp",
+     "LEU",
+     "SQ-4",
+     0.00974
+    ],
+    [
+     "Constellation Energy Corp",
+     "CEG",
+     "IN-1 A",
+     0.00531
+    ],
+    [
+     "Fluor Corp",
+     "FLR",
+     "IN-1 A",
+     0.00302
+    ],
+    [
+     "GE Vernova Inc",
+     "GEV",
+     "SQ-4",
+     0.00442
+    ],
+    [
+     "NuScale Power Corp",
+     "SMR",
+     "SQ-4",
+     0.00898
+    ]
+   ],
+   "n_holdings": 67,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.2037,
+    "Price needs above-average growth": 0.2209,
+    "Price needs common growth": 0.2861,
+    "Price needs exceptional growth": 0.189,
+    "Price needs rare growth": 0.1003
+   },
+   "price_to_owner_cash": null,
+   "reset": {
+    "below_high": 0.2003,
+    "close": 28.58,
+    "high": 35.74
+   },
+   "series_name": "Pacer Data & Infrastructure Real Estate ETF",
+   "survivor_weight": 0.0,
+   "top10_weight": 0.7822
+  },
+  "URA": {
+   "buckets": {
+    "covered": 0.0649,
+    "excluded (never researched)": 0.0,
+    "financial or REIT (not screened)": 0.0,
+    "not evaluable": 0.0,
+    "not matched (smaller, foreign or not in our data)": 0.9292
+   },
+   "equity_weight": 0.9941,
+   "holdings_date": "2026-07-31",
+   "lookthrough_owner_cash_yield": -0.1314,
+   "lopsided_weight": 0.0,
+   "matched_sample": [
+    [
+     "Nuscale Power Corp",
+     "SMR",
+     "SQ-4",
+     0.03037
+    ],
+    [
+     "CENTRUS ENERGY CORP.",
+     "LEU",
+     "SQ-4",
+     0.03456
+    ]
+   ],
+   "n_holdings": 87,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.4678,
+    "Price needs above-average growth": 0.5322
+   },
+   "price_to_owner_cash": null,
+   "reset": {
+    "below_high": 0.4637,
+    "close": 33.15,
+    "high": 61.81
+   },
+   "series_name": "Global X Uranium ETF",
+   "survivor_weight": 0.0,
+   "top10_weight": 0.6296
+  },
+  "USMV": {
+   "buckets": {
+    "covered": 0.5902,
+    "excluded (never researched)": 0.0748,
+    "financial or REIT (not screened)": 0.0507,
+    "not evaluable": 0.059,
+    "not matched (smaller, foreign or not in our data)": 0.223
+   },
+   "equity_weight": 0.9977,
+   "holdings_date": "2026-07-31",
+   "lookthrough_owner_cash_yield": 0.0313,
+   "lopsided_weight": 0.0265,
+   "matched_sample": [
+    [
+     "PALANTIR TECHNOLOGIES INC.",
+     "PLTR",
+     "SQ-4",
+     0.0085
+    ],
+    [
+     "Northrop Grumman Corporation",
+     "NOC",
+     "IN-1 A",
+     0.00764
+    ],
+    [
+     "CISCO SYSTEMS, INC.",
+     "CSCO",
+     "IN-1 A",
+     0.01463
+    ],
+    [
+     "CENCORA, INC.",
+     "COR",
+     "IN-1 A",
+     0.01247
+    ],
+    [
+     "THE WILLIAMS COMPANIES, INC.",
+     "WMB",
+     "IN-1 A",
+     0.0044
+    ],
+    [
+     "AMGEN INC.",
+     "AMGN",
+     "IN-1 A",
+     0.00332
+    ],
+    [
+     "NVIDIA CORPORATION",
+     "NVDA",
+     "IN-1 A",
+     0.01325
+    ],
+    [
+     "HCA HEALTHCARE, INC.",
+     "HCA",
+     "IN-1 A",
+     0.00153
+    ],
+    [
+     "AUTODESK, INC.",
+     "ADSK",
+     "SQ-4",
+     0.00639
+    ],
+    [
+     "JOHNSON & JOHNSON",
+     "JNJ",
+     "IN-1 A",
+     0.01538
+    ],
+    [
+     "GE VERNOVA INC.",
+     "GEV",
+     "SQ-4",
+     0.00635
+    ],
+    [
+     "CARDINAL HEALTH, INC.",
+     "CAH",
+     "IN-1 A",
+     0.00089
+    ],
+    [
+     "RTX CORPORATION",
+     "RTX",
+     "IN-1 A",
+     0.00148
+    ],
+    [
+     "BOSTON SCIENTIFIC CORPORATION",
+     "BSX",
+     "IN-1 A",
+     0.00238
+    ],
+    [
+     "PTC INC.",
+     "PTC",
+     "SQ-4",
+     0.00502
+    ]
+   ],
+   "n_holdings": 169,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.1012,
+    "Price needs above-average growth": 0.2927,
+    "Price needs common growth": 0.4077,
+    "Price needs exceptional growth": 0.1072,
+    "Price needs rare growth": 0.0912
+   },
+   "price_to_owner_cash": 32.0,
+   "reset": {
+    "below_high": 0.0123,
+    "close": 103.21,
+    "high": 104.5
+   },
+   "series_name": "iShares MSCI USA Min Vol Factor ETF",
+   "survivor_weight": 0.0055,
+   "top10_weight": 0.1513
+  },
+  "VTV": {
+   "buckets": {
+    "covered": 0.5552,
+    "excluded (never researched)": 0.0301,
+    "financial or REIT (not screened)": 0.1526,
+    "not evaluable": 0.1176,
+    "not matched (smaller, foreign or not in our data)": 0.1393
+   },
+   "equity_weight": 0.9948,
+   "holdings_date": "2026-06-30",
+   "lookthrough_owner_cash_yield": 0.0349,
+   "lopsided_weight": 0.0187,
+   "matched_sample": [
+    [
+     "United Airlines Holdings Inc",
+     "UAL",
+     "IN-1 A",
+     0.00165
+    ],
+    [
+     "General Motors Co",
+     "GM",
+     "IN-1 A",
+     0.0026
+    ],
+    [
+     "eBay Inc",
+     "EBAY",
+     "IN-1 A",
+     0.00185
+    ],
+    [
+     "Duke Energy Corp",
+     "DUK",
+     "CL-1",
+     0.00368
+    ],
+    [
+     "Waste Management Inc",
+     "WM",
+     "IN-1 A",
+     0.00335
+    ],
+    [
+     "Thermo Fisher Scientific Inc",
+     "TMO",
+     "IN-1 A",
+     0.00697
+    ],
+    [
+     "Dow Inc",
+     "DOW",
+     "IN-1 A",
+     0.00037
+    ],
+    [
+     "Zimmer Biomet Holdings Inc",
+     "ZBH",
+     "IN-1 A",
+     0.00031
+    ],
+    [
+     "Uber Technologies Inc",
+     "UBER",
+     "IN-1 A",
+     0.00275
+    ],
+    [
+     "Medtronic PLC",
+     "MDT",
+     "IN-1 A",
+     0.00376
+    ],
+    [
+     "Procter & Gamble Co/The",
+     "PG",
+     "IN-1 A",
+     0.01277
+    ],
+    [
+     "CSX Corp",
+     "CSX",
+     "IN-1 A",
+     0.0033
+    ],
+    [
+     "S&P Global Inc",
+     "SPGI",
+     "IN-1 A",
+     0.00439
+    ],
+    [
+     "Westinghouse Air Brake Technologies Corp",
+     "WAB",
+     "IN-1 A",
+     0.00171
+    ],
+    [
+     "Quest Diagnostics Inc",
+     "DGX",
+     "IN-1 A",
+     0.00088
+    ]
+   ],
+   "n_holdings": 326,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.0461,
+    "Price needs above-average growth": 0.3087,
+    "Price needs common growth": 0.455,
+    "Price needs exceptional growth": 0.1613,
+    "Price needs rare growth": 0.0289
+   },
+   "price_to_owner_cash": 28.7,
+   "reset": {
+    "below_high": 0.0143,
+    "close": 227.68,
+    "high": 230.98
+   },
+   "series_name": "VANGUARD VALUE INDEX FUND",
+   "survivor_weight": 0.0016,
+   "top10_weight": 0.236
+  },
+  "XLU": {
+   "buckets": {
+    "covered": 0.5228,
+    "excluded (never researched)": 0.0,
+    "financial or REIT (not screened)": 0.0,
+    "not evaluable": 0.3824,
+    "not matched (smaller, foreign or not in our data)": 0.0914
+   },
+   "equity_weight": 0.9967,
+   "holdings_date": "2026-06-30",
+   "lookthrough_owner_cash_yield": -0.0502,
+   "lopsided_weight": 0.0,
+   "matched_sample": [
+    [
+     "AES Corp/The",
+     "AES",
+     "IN-1 A",
+     0.00736
+    ],
+    [
+     "Ameren Corp",
+     "AEE",
+     "IN-1 A",
+     0.02203
+    ],
+    [
+     "American Electric Power Co Inc",
+     "AEP",
+     "CL-1",
+     0.05241
+    ],
+    [
+     "Constellation Energy Corp",
+     "CEG",
+     "IN-1 A",
+     0.0559
+    ],
+    [
+     "Duke Energy Corp",
+     "DUK",
+     "CL-1",
+     0.06948
+    ],
+    [
+     "Edison International",
+     "EIX",
+     "IN-1 A",
+     0.02017
+    ],
+    [
+     "Eversource Energy",
+     "ES",
+     "IN-1 A",
+     0.01914
+    ],
+    [
+     "NRG Energy Inc",
+     "NRG",
+     "IN-1 A",
+     0.0217
+    ],
+    [
+     "PG&E Corp",
+     "PCG",
+     "IN-1 A",
+     0.02608
+    ],
+    [
+     "PPL Corp",
+     "PPL",
+     "CL-1",
+     0.01925
+    ],
+    [
+     "Public Service Enterprise Group Inc",
+     "PEG",
+     "IN-1 A",
+     0.02848
+    ],
+    [
+     "Sempra",
+     "SREA",
+     "IN-1 A",
+     0.04267
+    ],
+    [
+     "Southern Co/The",
+     "SO",
+     "CL-1",
+     0.07597
+    ],
+    [
+     "Vistra Corp",
+     "VST",
+     "IN-1 A",
+     0.0354
+    ],
+    [
+     "WEC Energy Group Inc",
+     "WEC",
+     "IN-1 A",
+     0.02678
+    ]
+   ],
+   "n_holdings": 36,
+   "needs_mix_of_covered": {
+    "Can't be priced on today's cash": 0.6836,
+    "Price needs above-average growth": 0.1092,
+    "Price needs common growth": 0.1002,
+    "Price needs exceptional growth": 0.1069
+   },
+   "price_to_owner_cash": null,
+   "reset": {
+    "below_high": 0.0838,
+    "close": 43.73,
+    "high": 47.73
+   },
+   "series_name": "State Street(R) Utilities Select Sector SPDR(R) ETF",
+   "survivor_weight": 0.0,
+   "top10_weight": 0.5753
+  }
+ },
+ "influence": "SHADOW_ONLY (descriptive)",
+ "plan": "EF1_PLAN.md"
+}
