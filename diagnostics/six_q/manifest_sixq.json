@@ -30941,5 +30941,49 @@
   "local_file": "data/six_q/raw/prices/ef1/COPX.json",
   "bytes": 27900,
   "sha256": "e6d7b74f4943b7554b0420728405c5ccff62e71aaa132d84d77674c58960813e"
+ },
+ {
+  "n": 2814,
+  "source": "sec",
+  "purpose": "8-K index VISN 2026-11-05 (VN-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1517228/000119312526448564/index.json",
+  "fetched_at_utc": "2026-11-12T04:44:40.553048+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/vn1/VISN_8k_2026-11-05_index.json",
+  "bytes": 1566,
+  "sha256": "49c4359e88a0d7dad469e73cc5804c3190232499cd33b9e2ca3351a6a886a7c7"
+ },
+ {
+  "n": 2815,
+  "source": "sec",
+  "purpose": "8-K ex99.1 VISN 2026-11-05 (VN-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1517228/000119312526448564/visn-ex99_1.htm",
+  "fetched_at_utc": "2026-11-12T04:44:41.093383+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/vn1/VISN_8k_2026-11-05.htm",
+  "bytes": 1429999,
+  "sha256": "8fff2e58c771d4451049f5277b770c924a6dc60db1fd6e90f34d6f26cff4f50b"
+ },
+ {
+  "n": 2816,
+  "source": "sec",
+  "purpose": "8-K index VISN 2026-11-09 (VN-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1517228/000119312526452515/index.json",
+  "fetched_at_utc": "2026-11-12T04:44:41.913146+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/vn1/VISN_8k_2026-11-09_index.json",
+  "bytes": 1668,
+  "sha256": "383641c4f8e8808931ee5291013bc950e786cd63f2f380dfa5f48de650458f63"
+ },
+ {
+  "n": 2817,
+  "source": "sec",
+  "purpose": "8-K primary VISN 2026-11-09 (VN-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1517228/000119312526452515/visn-20261104.htm",
+  "fetched_at_utc": "2026-11-12T04:44:42.342044+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/vn1/VISN_8k_2026-11-09.htm",
+  "bytes": 58592,
+  "sha256": "9258ae281d988cfda72e46ad8299db0e1fb27caa09e756c3eb490794e324becf"
  }
 ]
