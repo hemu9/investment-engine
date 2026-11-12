@@ -31161,5 +31161,27 @@
   "local_file": "data/six_q/raw/sec/filings/an2/CIK1616533_periodic_2026-10-20.htm",
   "bytes": 2706560,
   "sha256": "170cf88c0bfdfdf4785b7556ca0ca31dfb3334526f20cc975331acb6cc1a40c2"
+ },
+ {
+  "n": 2834,
+  "source": "sec-rescan-2026-11-11",
+  "purpose": "AN-1 re-scan 2026-11-11 submissions CIK796343",
+  "url": "https://data.sec.gov/submissions/CIK0000796343.json",
+  "fetched_at_utc": "2026-11-12T07:17:36.762539+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/rescan/2026-11-11/submissions/CIK0000796343.json",
+  "bytes": 161886,
+  "sha256": "6123f46732dcf4665213439fb2ccfe9faab048df9e901faba05a8fd8372bac5f"
+ },
+ {
+  "n": 2835,
+  "source": "sec-rescan-2026-11-11",
+  "purpose": "AN-1 re-scan 2026-11-11 companyfacts CIK796343",
+  "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000796343.json",
+  "fetched_at_utc": "2026-11-12T07:17:37.637220+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/rescan/2026-11-11/companyfacts/CIK0000796343.json",
+  "bytes": 4334956,
+  "sha256": "86a5689aa9aa7b0f9e95be21b48b0305376e014c8dbf3b8bb3b4b131f1b6a0c4"
  }
 ]
