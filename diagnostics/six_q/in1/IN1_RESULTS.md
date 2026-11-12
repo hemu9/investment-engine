@@ -1,0 +1,23 @@
+# IN-1 results
+
+**Plan:** `IN1_PLAN.md` (8c97491). `SHADOW_ONLY`. **Not independently reviewed.**
+
+## Part A: broad screen today
+`in1_screen.json`. 680 BT-1 universe companies at the 2026-11-10 close: 380 evaluated, 224 green on both bases, 158 with no price (no ticker today).
+
+## Part B: insider buying since 2026-07-01
+`in1_recent.json`. 77 companies had open-market purchases dated 2026-07-01 or later in Forms 4 filed to 2026-09-30. At 22 of them, two or more officers or directors bought. Several of the largest totals are 10%-owner purchases (for example RSG and LEN), shown separately on the page.
+
+## Part C: point-in-time test (`in1_test.json`)
+Data: 20 Form 3/4/5 data sets, 2016q4–2021q3 (SEC count 1792 of 2,400). The 2021 date lacks filings from 2021-10-01 to 2021-11-10. Universe: BT-1's, priced within 7 days after T.
+
+| Group vs G0 | All rows | Each company once | Without 2018 | Relative to each date's median | Share beating the index |
+|---|---|---|---|---|---|
+| G1: at least one officer or director bought | -36.7% (n=915) vs -32.0% (n=1306) | -32.1% vs -28.3% | -36.5% vs -32.1% | -2.6% vs +1.4% | +35.1% vs +36.0% |
+| G2: two or more | -38.4% (n=453) vs -32.0% (n=1306) | -36.7% vs -28.3% | -36.0% vs -32.1% | -2.6% vs +1.4% | +34.9% vs +36.0% |
+
+By date (5-year median excess, G1 vs G0): 2017-11-10: -22.2% vs -15.2%; 2018-11-09: -40.8% vs -31.1%; 2019-11-08: -54.2% vs -45.1%; 2020-11-10: -31.9% vs -43.9%; 2021-11-10: -45.4% vs -31.8%.
+
+**Reading.** In this sample, companies with officer or director open-market buying in the prior 12 months did **not** do better over five years. They did slightly worse on every robustness cut, and better on only 1 of 5 dates (G1). This is evidence against using insider buying alone as a signal for large companies. It is not proof.
+
+**Limits.** The same as BT-1: survivorship (no ticker means unknown), overlapping windows, and large companies only. There is no size weighting of purchases. The analysis has not been independently reviewed.

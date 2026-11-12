@@ -1,0 +1,1569 @@
+{
+ "companies": {
+  "100493": {
+   "buyers": {
+    "Schomburger Jeffrey K": {
+     "relationship": "Director,Officer",
+     "title": "President & CEO Elect",
+     "value": 1001675
+    }
+   },
+   "cik": 100493,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-09-04",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "TYSON FOODS, INC.",
+   "ticker": "TSN",
+   "value_usd": 1001675
+  },
+  "1031203": {
+   "buyers": {
+    "Conifer Management, L.L.C.": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 187264612
+    }
+   },
+   "cik": 1031203,
+   "forms4_after_2026_09_30": 3,
+   "latest": "2026-09-30",
+   "n_buyers_officer_director": 0,
+   "n_trades": 104,
+   "name": "GROUP 1 AUTOMOTIVE INC",
+   "ticker": "GPI",
+   "value_usd": 187264612
+  },
+  "103379": {
+   "buyers": {
+    "Carucci Richard": {
+     "relationship": "Director",
+     "title": "",
+     "value": 294600
+    },
+    "Darrell Bracken": {
+     "relationship": "Director,Officer",
+     "title": "President & Chief Exec Officer",
+     "value": 492752
+    }
+   },
+   "cik": 103379,
+   "forms4_after_2026_09_30": 1,
+   "latest": "2026-08-13",
+   "n_buyers_officer_director": 2,
+   "n_trades": 2,
+   "name": "V F CORP",
+   "ticker": "VFC",
+   "value_usd": 787352
+  },
+  "1047862": {
+   "buyers": {
+    "Miller Joseph": {
+     "relationship": "Officer",
+     "title": "VP & Controller",
+     "value": 111
+    }
+   },
+   "cik": 1047862,
+   "forms4_after_2026_09_30": 1,
+   "latest": "2026-09-15",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "CONSOLIDATED EDISON INC",
+   "ticker": "ED",
+   "value_usd": 111
+  },
+  "1053507": {
+   "buyers": {
+    "Kalathur Rajesh": {
+     "relationship": "Director",
+     "title": "",
+     "value": 500733
+    }
+   },
+   "cik": 1053507,
+   "forms4_after_2026_09_30": 4,
+   "latest": "2026-08-21",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "AMERICAN TOWER CORP /MA/",
+   "ticker": "AMT",
+   "value_usd": 500733
+  },
+  "1060391": {
+   "buyers": {
+    "CASCADE INVESTMENT, L.L.C.": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 1380322221
+    },
+    "GATES WILLIAM H III": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 1380322221
+    }
+   },
+   "cik": 1060391,
+   "forms4_after_2026_09_30": 25,
+   "latest": "2026-09-11",
+   "n_buyers_officer_director": 0,
+   "n_trades": 86,
+   "name": "REPUBLIC SERVICES, INC.",
+   "ticker": "RSG",
+   "value_usd": 1380322221
+  },
+  "1067983": {
+   "buyers": {
+    "O'Sullivan Michael J.": {
+     "relationship": "Officer",
+     "title": "See Remarks",
+     "value": 250072
+    }
+   },
+   "cik": 1067983,
+   "forms4_after_2026_09_30": 4,
+   "latest": "2026-08-12",
+   "n_buyers_officer_director": 1,
+   "n_trades": 3,
+   "name": "BERKSHIRE HATHAWAY INC",
+   "ticker": "BRK-B",
+   "value_usd": 250072
+  },
+  "1083301": {
+   "buyers": {
+    "Bucella Michael C.": {
+     "relationship": "Director",
+     "title": "",
+     "value": 189962
+    }
+   },
+   "cik": 1083301,
+   "forms4_after_2026_09_30": 3,
+   "latest": "2026-09-15",
+   "n_buyers_officer_director": 1,
+   "n_trades": 3,
+   "name": "TERAWULF INC.",
+   "ticker": "WULF",
+   "value_usd": 189962
+  },
+  "1089063": {
+   "buyers": {
+    "Barrenechea Mark J": {
+     "relationship": "Director",
+     "title": "",
+     "value": 2222240
+    },
+    "COLOMBO WILLIAM J": {
+     "relationship": "Director",
+     "title": "",
+     "value": 907102
+    },
+    "Eddy Robert W.": {
+     "relationship": "Director",
+     "title": "",
+     "value": 514800
+    },
+    "Fitzgerald Larry Jr.": {
+     "relationship": "Director",
+     "title": "",
+     "value": 244906
+    },
+    "Gupta Navdeep": {
+     "relationship": "Officer",
+     "title": "EVP, Chief Financial Officer",
+     "value": 999983
+    },
+    "MATHRANI SANDEEP": {
+     "relationship": "Director",
+     "title": "",
+     "value": 199779
+    }
+   },
+   "cik": 1089063,
+   "forms4_after_2026_09_30": 3,
+   "latest": "2026-09-23",
+   "n_buyers_officer_director": 6,
+   "n_trades": 8,
+   "name": "DICK'S SPORTING GOODS, INC.",
+   "ticker": "DKS",
+   "value_usd": 5088811
+  },
+  "1090012": {
+   "buyers": {
+    "Gaspar Clay M": {
+     "relationship": "Director,Officer",
+     "title": "PRESIDENT AND CEO",
+     "value": 199876
+    }
+   },
+   "cik": 1090012,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-09-14",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "DEVON ENERGY CORP/DE",
+   "ticker": "DVN",
+   "value_usd": 199876
+  },
+  "1101215": {
+   "buyers": {
+    "McCarthy Dennis James": {
+     "relationship": "Officer",
+     "title": "EVP, Chief Revenue Officer",
+     "value": 1718
+    }
+   },
+   "cik": 1101215,
+   "forms4_after_2026_09_30": 2,
+   "latest": "2026-09-14",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "BREAD FINANCIAL HOLDINGS, INC.",
+   "ticker": "BFH",
+   "value_usd": 1718
+  },
+  "1116942": {
+   "buyers": {
+    "Geveden Rex D": {
+     "relationship": "Director",
+     "title": "",
+     "value": 524500
+    },
+    "Roks Edwin": {
+     "relationship": "Director,Officer",
+     "title": "President and CEO",
+     "value": 1117700
+    }
+   },
+   "cik": 1116942,
+   "forms4_after_2026_09_30": 4,
+   "latest": "2026-08-25",
+   "n_buyers_officer_director": 2,
+   "n_trades": 2,
+   "name": "TTM TECHNOLOGIES INC",
+   "ticker": "TTMI",
+   "value_usd": 1642200
+  },
+  "1130310": {
+   "buyers": {
+    "Fitch Laurie Lee": {
+     "relationship": "Director",
+     "title": "",
+     "value": 40700
+    }
+   },
+   "cik": 1130310,
+   "forms4_after_2026_09_30": 2,
+   "latest": "2026-08-17",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "CENTERPOINT ENERGY INC",
+   "ticker": "CNP",
+   "value_usd": 40700
+  },
+  "1136893": {
+   "buyers": {
+    "Goldstein Jeffrey A": {
+     "relationship": "Director",
+     "title": "",
+     "value": 57367
+    }
+   },
+   "cik": 1136893,
+   "forms4_after_2026_09_30": 4,
+   "latest": "2026-07-15",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "Fidelity National Information Services, Inc.",
+   "ticker": "FIS",
+   "value_usd": 57367
+  },
+  "1156039": {
+   "buyers": {
+    "BOUDREAUX GAIL": {
+     "relationship": "Director,Officer",
+     "title": "President and CEO",
+     "value": 1002230
+    },
+    "PERU RAMIRO G": {
+     "relationship": "Director",
+     "title": "",
+     "value": 366050
+    }
+   },
+   "cik": 1156039,
+   "forms4_after_2026_09_30": 3,
+   "latest": "2026-07-17",
+   "n_buyers_officer_director": 2,
+   "n_trades": 3,
+   "name": "Elevance Health, Inc.",
+   "ticker": "ELV",
+   "value_usd": 1368280
+  },
+  "1254699": {
+   "buyers": {
+    "GOLDENTREE ASSET MANAGEMENT LP": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 51021980
+    },
+    "GoldenTree Asset Management LLC": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 51021980
+    },
+    "Tananbaum Steven A.": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 51021980
+    }
+   },
+   "cik": 1254699,
+   "forms4_after_2026_09_30": 5,
+   "latest": "2026-09-24",
+   "n_buyers_officer_director": 0,
+   "n_trades": 23,
+   "name": "QVC Group, Inc.",
+   "ticker": "QVCG",
+   "value_usd": 51021980
+  },
+  "1276187": {
+   "buyers": {
+    "Perry James Richard": {
+     "relationship": "Director",
+     "title": "",
+     "value": 250030
+    },
+    "WARREN KELCY L": {
+     "relationship": "Director",
+     "title": "",
+     "value": 21263520
+    }
+   },
+   "cik": 1276187,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-08-19",
+   "n_buyers_officer_director": 2,
+   "n_trades": 3,
+   "name": "Energy Transfer LP",
+   "ticker": "ET",
+   "value_usd": 21513550
+  },
+  "1306830": {
+   "buyers": {
+    "Duffie Ashley B": {
+     "relationship": "Officer",
+     "title": "SVP & GC",
+     "value": 27360
+    },
+    "Kyrish Chuck": {
+     "relationship": "Officer",
+     "title": "SVP & CFO",
+     "value": 104701
+    },
+    "Murray Mark Christopher": {
+     "relationship": "Officer",
+     "title": "SVP - Acetyls",
+     "value": 98005
+    }
+   },
+   "cik": 1306830,
+   "forms4_after_2026_09_30": 1,
+   "latest": "2026-08-14",
+   "n_buyers_officer_director": 3,
+   "n_trades": 5,
+   "name": "Celanese Corp",
+   "ticker": "CE",
+   "value_usd": 230066
+  },
+  "1307954": {
+   "buyers": {
+    "Huntsman Peter R": {
+     "relationship": "Director,Officer",
+     "title": "Chairman, President  & CEO",
+     "value": 981000
+    }
+   },
+   "cik": 1307954,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-08-03",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "Huntsman CORP",
+   "ticker": "HUN",
+   "value_usd": 981000
+  },
+  "1323468": {
+   "buyers": {
+    "Global GP LLC": {
+     "relationship": "Other",
+     "title": "",
+     "value": 1271750
+    }
+   },
+   "cik": 1323468,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-09-21",
+   "n_buyers_officer_director": 0,
+   "n_trades": 5,
+   "name": "GLOBAL PARTNERS LP",
+   "ticker": "GLP",
+   "value_usd": 1271750
+  },
+  "1326380": {
+   "buyers": {
+    "Attal Alain": {
+     "relationship": "Director",
+     "title": "",
+     "value": 501975
+    },
+    "Cheng Lawrence": {
+     "relationship": "Director",
+     "title": "",
+     "value": 1034000
+    },
+    "Cohen Ryan": {
+     "relationship": "Director,Officer",
+     "title": "President, CEO and Chairman",
+     "value": 57342494
+    },
+    "Grube James": {
+     "relationship": "Director",
+     "title": "",
+     "value": 196076
+    }
+   },
+   "cik": 1326380,
+   "forms4_after_2026_09_30": 6,
+   "latest": "2026-09-29",
+   "n_buyers_officer_director": 4,
+   "n_trades": 8,
+   "name": "GameStop Corp.",
+   "ticker": "GME",
+   "value_usd": 59074545
+  },
+  "1361538": {
+   "buyers": {
+    "MCCALLISTER TERRY D": {
+     "relationship": "Director",
+     "title": "",
+     "value": 1690
+    }
+   },
+   "cik": 1361538,
+   "forms4_after_2026_09_30": 8,
+   "latest": "2026-07-15",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "Primoris Services Corp",
+   "ticker": "PRIM",
+   "value_usd": 1690
+  },
+  "1393818": {
+   "buyers": {
+    "Porat Ruth": {
+     "relationship": "Director",
+     "title": "",
+     "value": 62446
+    }
+   },
+   "cik": 1393818,
+   "forms4_after_2026_09_30": 4,
+   "latest": "2026-08-10",
+   "n_buyers_officer_director": 1,
+   "n_trades": 3,
+   "name": "Blackstone Inc.",
+   "ticker": "BX",
+   "value_usd": 62446
+  },
+  "1404655": {
+   "buyers": {
+    "Dischler Gerald": {
+     "relationship": "Director",
+     "title": "",
+     "value": 199735
+    }
+   },
+   "cik": 1404655,
+   "forms4_after_2026_09_30": 7,
+   "latest": "2026-08-10",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "HUBSPOT INC",
+   "ticker": "HUBS",
+   "value_usd": 199735
+  },
+  "1418135": {
+   "buyers": {
+    "Alt Aaron E": {
+     "relationship": "Director",
+     "title": "",
+     "value": 250247
+    }
+   },
+   "cik": 1418135,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-08-25",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "Keurig Dr Pepper Inc.",
+   "ticker": "KDP",
+   "value_usd": 250247
+  },
+  "1488139": {
+   "buyers": {
+    "Cox Brian C": {
+     "relationship": "Director",
+     "title": "",
+     "value": 1095364
+    },
+    "Miller Jennifer L": {
+     "relationship": "Director",
+     "title": "",
+     "value": 41920
+    },
+    "Sakellaris George P": {
+     "relationship": "Director,Officer,TenPercentOwner",
+     "title": "Chief Executive Officer",
+     "value": 574887
+    },
+    "Sutton Joseph W.": {
+     "relationship": "Director",
+     "title": "",
+     "value": 202439
+    }
+   },
+   "cik": 1488139,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-08-28",
+   "n_buyers_officer_director": 4,
+   "n_trades": 13,
+   "name": "Ameresco, Inc.",
+   "ticker": "AMRC",
+   "value_usd": 1914610
+  },
+  "1504461": {
+   "buyers": {
+    "COLLINGSWORTH JAMES M": {
+     "relationship": "Director",
+     "title": "",
+     "value": 224096
+    },
+    "RAYMOND JOHN T": {
+     "relationship": "Director",
+     "title": "",
+     "value": 5525908
+    }
+   },
+   "cik": 1504461,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-08-27",
+   "n_buyers_officer_director": 2,
+   "n_trades": 6,
+   "name": "NGL Energy Partners LP",
+   "ticker": "NGL-PC",
+   "value_usd": 5750003
+  },
+  "1517228": {
+   "buyers": {
+    "Gilstrap Charles A": {
+     "relationship": "Officer",
+     "title": "SVP, Treasury, Tax & CAO",
+     "value": 107500
+    }
+   },
+   "cik": 1517228,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-08-10",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "Vistance Networks, Inc.",
+   "ticker": "VISN",
+   "value_usd": 107500
+  },
+  "1519751": {
+   "buyers": {
+    "Singh Jesse G": {
+     "relationship": "Director,Officer",
+     "title": "Chief Executive Officer",
+     "value": 2015306
+    }
+   },
+   "cik": 1519751,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-08-07",
+   "n_buyers_officer_director": 1,
+   "n_trades": 3,
+   "name": "Fortune Brands Innovations, Inc.",
+   "ticker": "FBIN",
+   "value_usd": 2015306
+  },
+  "1521332": {
+   "buyers": {
+    "Agnevall Hakan": {
+     "relationship": "Director",
+     "title": "",
+     "value": 199178
+    },
+    "CLARK KEVIN P": {
+     "relationship": "Director,Officer",
+     "title": "Chair and CEO",
+     "value": 2502679
+    },
+    "MEISTER PAUL M": {
+     "relationship": "Director",
+     "title": "",
+     "value": 4999515
+    },
+    "Mahoney Sean O": {
+     "relationship": "Director",
+     "title": "",
+     "value": 552700
+    }
+   },
+   "cik": 1521332,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-08-13",
+   "n_buyers_officer_director": 4,
+   "n_trades": 6,
+   "name": "Aptiv PLC",
+   "ticker": "APTV",
+   "value_usd": 8254072
+  },
+  "1543151": {
+   "buyers": {
+    "KHOSROWSHAHI DARA": {
+     "relationship": "Director,Officer",
+     "title": "Chief Executive Officer",
+     "value": 10005360
+    },
+    "Macdonald Andrew": {
+     "relationship": "Officer",
+     "title": "See Remarks",
+     "value": 5307883
+    }
+   },
+   "cik": 1543151,
+   "forms4_after_2026_09_30": 9,
+   "latest": "2026-09-10",
+   "n_buyers_officer_director": 2,
+   "n_trades": 3,
+   "name": "Uber Technologies, Inc",
+   "ticker": "UBER",
+   "value_usd": 15313243
+  },
+  "1551182": {
+   "buyers": {
+    "Johnson Gerald": {
+     "relationship": "Director",
+     "title": "",
+     "value": 92162
+    }
+   },
+   "cik": 1551182,
+   "forms4_after_2026_09_30": 2,
+   "latest": "2026-08-13",
+   "n_buyers_officer_director": 1,
+   "n_trades": 2,
+   "name": "Eaton Corp plc",
+   "ticker": "ETN",
+   "value_usd": 92162
+  },
+  "1571123": {
+   "buyers": {
+    "Cush C. David": {
+     "relationship": "Director",
+     "title": "",
+     "value": 132500
+    }
+   },
+   "cik": 1571123,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-09-22",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "Science Applications International Corp",
+   "ticker": "SAIC",
+   "value_usd": 132500
+  },
+  "1577552": {
+   "buyers": {
+    "Tsai Joseph C": {
+     "relationship": "Director",
+     "title": "",
+     "value": 20707200
+    },
+    "Wu Yongming": {
+     "relationship": "Director,Officer",
+     "title": "Chief Executive Officer",
+     "value": 4984000
+    }
+   },
+   "cik": 1577552,
+   "forms4_after_2026_09_30": 3,
+   "latest": "2026-08-25",
+   "n_buyers_officer_director": 2,
+   "n_trades": 3,
+   "name": "Alibaba Group Holding Ltd",
+   "ticker": "BABA",
+   "value_usd": 25691200
+  },
+  "1591588": {
+   "buyers": {
+    "Devasini Giancarlo": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 3930000
+    },
+    "TPM, S.A. de C.V.": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 3930000
+    },
+    "Tether Global Investments Fund, S.I.C.A.F., S.A.": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 3930000
+    }
+   },
+   "cik": 1591588,
+   "forms4_after_2026_09_30": 3,
+   "latest": "2026-09-03",
+   "n_buyers_officer_director": 0,
+   "n_trades": 1,
+   "name": "Gold.com, Inc.",
+   "ticker": "GOLD",
+   "value_usd": 3930000
+  },
+  "1627223": {
+   "buyers": {
+    "CRANSTON MARY B": {
+     "relationship": "Director",
+     "title": "",
+     "value": 94980
+    },
+    "Cowan Alister": {
+     "relationship": "Director",
+     "title": "",
+     "value": 203060
+    },
+    "Dignam Denise": {
+     "relationship": "Director,Officer",
+     "title": "Chief Executive Officer",
+     "value": 50501
+    },
+    "Familiar Calderon Gerardo": {
+     "relationship": "Officer",
+     "title": "See Remarks",
+     "value": 30051
+    },
+    "Foley Michael Robert": {
+     "relationship": "Officer",
+     "title": "See Remarks",
+     "value": 30000
+    },
+    "HOSTETTER SHANE": {
+     "relationship": "Officer",
+     "title": "Chief Financial Officer",
+     "value": 50049
+    },
+    "Martinko Joseph T.": {
+     "relationship": "Officer",
+     "title": "See Remarks",
+     "value": 30009
+    }
+   },
+   "cik": 1627223,
+   "forms4_after_2026_09_30": 1,
+   "latest": "2026-08-12",
+   "n_buyers_officer_director": 7,
+   "n_trades": 7,
+   "name": "Chemours Co",
+   "ticker": "CC",
+   "value_usd": 488649
+  },
+  "1646972": {
+   "buyers": {
+    "MCCOLLAM SHARON": {
+     "relationship": "Officer",
+     "title": "President & CFO",
+     "value": 103320
+    },
+    "MORRIS SUSAN": {
+     "relationship": "Director,Officer",
+     "title": "Chief Executive Officer",
+     "value": 450097
+    },
+    "Moriarty Thomas M": {
+     "relationship": "Officer",
+     "title": "EVP, M&A and Corporate Affairs",
+     "value": 1962455
+    }
+   },
+   "cik": 1646972,
+   "forms4_after_2026_09_30": 28,
+   "latest": "2026-07-31",
+   "n_buyers_officer_director": 3,
+   "n_trades": 4,
+   "name": "Albertsons Companies, Inc.",
+   "ticker": "ACI",
+   "value_usd": 2515872
+  },
+  "1681459": {
+   "buyers": {
+    "Mullins Eric D.": {
+     "relationship": "Director",
+     "title": "",
+     "value": 499971
+    }
+   },
+   "cik": 1681459,
+   "forms4_after_2026_09_30": 3,
+   "latest": "2026-08-14",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "TechnipFMC plc",
+   "ticker": "FTI",
+   "value_usd": 499971
+  },
+  "1690820": {
+   "buyers": {
+    "MAROONE MICHAEL E": {
+     "relationship": "Director",
+     "title": "",
+     "value": 1544981
+    }
+   },
+   "cik": 1690820,
+   "forms4_after_2026_09_30": 21,
+   "latest": "2026-07-31",
+   "n_buyers_officer_director": 1,
+   "n_trades": 2,
+   "name": "CARVANA CO.",
+   "ticker": "CVNA",
+   "value_usd": 1544981
+  },
+  "1692819": {
+   "buyers": {
+    "BURKE JAMES A": {
+     "relationship": "Director,Officer",
+     "title": "President and CEO",
+     "value": 1173069
+    }
+   },
+   "cik": 1692819,
+   "forms4_after_2026_09_30": 2,
+   "latest": "2026-09-01",
+   "n_buyers_officer_director": 1,
+   "n_trades": 3,
+   "name": "Vistra Corp.",
+   "ticker": "VST",
+   "value_usd": 1173069
+  },
+  "1702780": {
+   "buyers": {
+    "MILFAM LLC": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 2457330
+    },
+    "SUBIN NEIL S": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 2457330
+    }
+   },
+   "cik": 1702780,
+   "forms4_after_2026_09_30": 2,
+   "latest": "2026-08-25",
+   "n_buyers_officer_director": 0,
+   "n_trades": 8,
+   "name": "Optimum Communications, Inc.",
+   "ticker": "OPTU",
+   "value_usd": 2457330
+  },
+  "1707925": {
+   "buyers": {
+    "Reynolds Paula Rosput": {
+     "relationship": "Director",
+     "title": "",
+     "value": 47912
+    }
+   },
+   "cik": 1707925,
+   "forms4_after_2026_09_30": 4,
+   "latest": "2026-08-18",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "LINDE PLC",
+   "ticker": "LIN",
+   "value_usd": 47912
+  },
+  "1754301": {
+   "buyers": {
+    "MURDOCH LACHLAN K": {
+     "relationship": "Director,Officer",
+     "title": "Executive Chair, CEO",
+     "value": 10274977
+    }
+   },
+   "cik": 1754301,
+   "forms4_after_2026_09_30": 10,
+   "latest": "2026-09-15",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "Fox Corp",
+   "ticker": "FOXA",
+   "value_usd": 10274977
+  },
+  "1839341": {
+   "buyers": {
+    "CRAIN ELIZABETH": {
+     "relationship": "Director",
+     "title": "",
+     "value": 109980
+    },
+    "Weiss Eric Stanton": {
+     "relationship": "Director",
+     "title": "",
+     "value": 232310
+    }
+   },
+   "cik": 1839341,
+   "forms4_after_2026_09_30": 8,
+   "latest": "2026-09-15",
+   "n_buyers_officer_director": 2,
+   "n_trades": 3,
+   "name": "Core Scientific, Inc./tx",
+   "ticker": "CORZ",
+   "value_usd": 342290
+  },
+  "1868275": {
+   "buyers": {
+    "CRANDALL ROGER W": {
+     "relationship": "Director",
+     "title": "",
+     "value": 417930
+    }
+   },
+   "cik": 1868275,
+   "forms4_after_2026_09_30": 2,
+   "latest": "2026-08-11",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "Constellation Energy Corp",
+   "ticker": "CEG",
+   "value_usd": 417930
+  },
+  "1868941": {
+   "buyers": {
+    "BULLS HERMAN E": {
+     "relationship": "Director",
+     "title": "",
+     "value": 73600
+    },
+    "von Heynitz Harald": {
+     "relationship": "Director",
+     "title": "",
+     "value": 51520
+    }
+   },
+   "cik": 1868941,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-09-21",
+   "n_buyers_officer_director": 2,
+   "n_trades": 2,
+   "name": "Fluence Energy, Inc.",
+   "ticker": "FLNC",
+   "value_usd": 125120
+  },
+  "1889539": {
+   "buyers": {
+    "NIPPON LIFE INSURANCE CO": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 123793368
+    }
+   },
+   "cik": 1889539,
+   "forms4_after_2026_09_30": 26,
+   "latest": "2026-09-28",
+   "n_buyers_officer_director": 0,
+   "n_trades": 16,
+   "name": "Corebridge Financial, Inc.",
+   "ticker": "CRBG",
+   "value_usd": 123793368
+  },
+  "18926": {
+   "buyers": {
+    "Johnson Kathleen E": {
+     "relationship": "Director,Officer",
+     "title": "Chief Executive Officer",
+     "value": 613000
+    }
+   },
+   "cik": 18926,
+   "forms4_after_2026_09_30": 2,
+   "latest": "2026-08-06",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "Lumen Technologies, Inc.",
+   "ticker": "LUMN",
+   "value_usd": 613000
+  },
+  "1915657": {
+   "buyers": {
+    "MYERS FRANKLIN": {
+     "relationship": "Director,Officer",
+     "title": "CEO",
+     "value": 1279500
+    }
+   },
+   "cik": 1915657,
+   "forms4_after_2026_09_30": 3,
+   "latest": "2026-08-11",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "HF Sinclair Corp",
+   "ticker": "DINO",
+   "value_usd": 1279500
+  },
+  "20286": {
+   "buyers": {
+    "Debbink Dirk J": {
+     "relationship": "Director",
+     "title": "",
+     "value": 171640
+    }
+   },
+   "cik": 20286,
+   "forms4_after_2026_09_30": 3,
+   "latest": "2026-08-25",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "CINCINNATI FINANCIAL CORP",
+   "ticker": "CINF",
+   "value_usd": 171640
+  },
+  "22444": {
+   "buyers": {
+    "MATT PETER R": {
+     "relationship": "Director,Officer",
+     "title": "President and CEO",
+     "value": 504499
+    },
+    "McPherson John R": {
+     "relationship": "Director",
+     "title": "",
+     "value": 99969
+    }
+   },
+   "cik": 22444,
+   "forms4_after_2026_09_30": 25,
+   "latest": "2026-08-13",
+   "n_buyers_officer_director": 2,
+   "n_trades": 2,
+   "name": "COMMERCIAL METALS Co",
+   "ticker": "CMC",
+   "value_usd": 604468
+  },
+  "23217": {
+   "buyers": {
+    "Brase John P": {
+     "relationship": "Director,Officer",
+     "title": "President and CEO",
+     "value": 510650
+    }
+   },
+   "cik": 23217,
+   "forms4_after_2026_09_30": 1,
+   "latest": "2026-07-17",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "CONAGRA BRANDS INC.",
+   "ticker": "CAG",
+   "value_usd": 510650
+  },
+  "31462": {
+   "buyers": {
+    "Green Eric Mark": {
+     "relationship": "Director",
+     "title": "",
+     "value": 1020807
+    }
+   },
+   "cik": 31462,
+   "forms4_after_2026_09_30": 16,
+   "latest": "2026-09-11",
+   "n_buyers_officer_director": 1,
+   "n_trades": 2,
+   "name": "ECOLAB INC.",
+   "ticker": "ECL",
+   "value_usd": 1020807
+  },
+  "50863": {
+   "buyers": {
+    "TAN LIP BU": {
+     "relationship": "Director,Officer",
+     "title": "CEO",
+     "value": 9999985
+    }
+   },
+   "cik": 50863,
+   "forms4_after_2026_09_30": 2,
+   "latest": "2026-08-11",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "INTEL CORP",
+   "ticker": "INTC",
+   "value_usd": 9999985
+  },
+  "63754": {
+   "buyers": {
+    "Conway Michael Aaron": {
+     "relationship": "Director",
+     "title": "",
+     "value": 55231
+    }
+   },
+   "cik": 63754,
+   "forms4_after_2026_09_30": 4,
+   "latest": "2026-07-23",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "MCCORMICK & CO INC",
+   "ticker": "MKC",
+   "value_usd": 55231
+  },
+  "65984": {
+   "buyers": {
+    "Ropp Ralph Lewis": {
+     "relationship": "Director",
+     "title": "",
+     "value": 106080
+    }
+   },
+   "cik": 65984,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-08-06",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "ENTERGY CORP /DE/",
+   "ticker": "ETR",
+   "value_usd": 106080
+  },
+  "73124": {
+   "buyers": {
+    "Moritz Robert Edward Jr.": {
+     "relationship": "Director",
+     "title": "",
+     "value": 45790
+    }
+   },
+   "cik": 73124,
+   "forms4_after_2026_09_30": 20,
+   "latest": "2026-07-29",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "NORTHERN TRUST CORP",
+   "ticker": "NTRS",
+   "value_usd": 45790
+  },
+  "764180": {
+   "buyers": {
+    "McQUADE KATHRYN B.": {
+     "relationship": "Director",
+     "title": "",
+     "value": 101430
+    }
+   },
+   "cik": 764180,
+   "forms4_after_2026_09_30": 1,
+   "latest": "2026-09-09",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "ALTRIA GROUP, INC.",
+   "ticker": "MO",
+   "value_usd": 101430
+  },
+  "766421": {
+   "buyers": {
+    "MINICUCCI BENITO": {
+     "relationship": "Director,Officer",
+     "title": "CEO AND PRESIDENT",
+     "value": 1001500
+    }
+   },
+   "cik": 766421,
+   "forms4_after_2026_09_30": 5,
+   "latest": "2026-08-20",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "ALASKA AIR GROUP, INC.",
+   "ticker": "ALK",
+   "value_usd": 1001500
+  },
+  "78003": {
+   "buyers": {
+    "BLAYLOCK RONALD E": {
+     "relationship": "Director",
+     "title": "",
+     "value": 998821
+    },
+    "BOURLA ALBERT": {
+     "relationship": "Director,Officer",
+     "title": "Chairman & CEO",
+     "value": 1000920
+    },
+    "Buckley Mortimer J": {
+     "relationship": "Director",
+     "title": "",
+     "value": 960369
+    }
+   },
+   "cik": 78003,
+   "forms4_after_2026_09_30": 4,
+   "latest": "2026-08-12",
+   "n_buyers_officer_director": 3,
+   "n_trades": 3,
+   "name": "PFIZER INC",
+   "ticker": "PFE",
+   "value_usd": 2960110
+  },
+  "78239": {
+   "buyers": {
+    "Larsson Stefan": {
+     "relationship": "Director,Officer",
+     "title": "Chief Executive Officer",
+     "value": 1000052
+    }
+   },
+   "cik": 78239,
+   "forms4_after_2026_09_30": 1,
+   "latest": "2026-09-11",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "PVH CORP. /DE/",
+   "ticker": "PVH",
+   "value_usd": 1000052
+  },
+  "793952": {
+   "buyers": {
+    "Littleton Gayle": {
+     "relationship": "Officer",
+     "title": "CLO, CCO, CAO & Corp Sec",
+     "value": 197850
+    },
+    "NOVA DANIEL J": {
+     "relationship": "Director",
+     "title": "",
+     "value": 982800
+    },
+    "Starrs Artie": {
+     "relationship": "Director,Officer",
+     "title": "President & CEO",
+     "value": 258900
+    }
+   },
+   "cik": 793952,
+   "forms4_after_2026_09_30": 2,
+   "latest": "2026-08-11",
+   "n_buyers_officer_director": 3,
+   "n_trades": 3,
+   "name": "HARLEY-DAVIDSON, INC.",
+   "ticker": "HOG",
+   "value_usd": 1439550
+  },
+  "798354": {
+   "buyers": {
+    "FRITZ LANCE M": {
+     "relationship": "Director",
+     "title": "",
+     "value": 519500
+    }
+   },
+   "cik": 798354,
+   "forms4_after_2026_09_30": 10,
+   "latest": "2026-08-07",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "FISERV INC",
+   "ticker": "FISV",
+   "value_usd": 519500
+  },
+  "79879": {
+   "buyers": {
+    "Hefel Juliane M.": {
+     "relationship": "Officer",
+     "title": "Sr. VP, Ind Coatings & Sp Prod",
+     "value": 1409
+    }
+   },
+   "cik": 79879,
+   "forms4_after_2026_09_30": 24,
+   "latest": "2026-09-11",
+   "n_buyers_officer_director": 1,
+   "n_trades": 2,
+   "name": "PPG INDUSTRIES INC",
+   "ticker": "PPG",
+   "value_usd": 1409
+  },
+  "811156": {
+   "buyers": {
+    "MADDIPATI SRIKANTH": {
+     "relationship": "Officer",
+     "title": "EVP/CFO",
+     "value": 14492
+    }
+   },
+   "cik": 811156,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-07-31",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "CMS ENERGY CORP",
+   "ticker": "CMS",
+   "value_usd": 14492
+  },
+  "824142": {
+   "buyers": {
+    "Shaub Matthew": {
+     "relationship": "Officer",
+     "title": "Executive Vice President",
+     "value": 34924
+    },
+    "Stewart David Raymond": {
+     "relationship": "Director",
+     "title": "",
+     "value": 74660
+    }
+   },
+   "cik": 824142,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-09-15",
+   "n_buyers_officer_director": 2,
+   "n_trades": 2,
+   "name": "AAON, INC.",
+   "ticker": "AAON",
+   "value_usd": 109584
+  },
+  "880266": {
+   "buyers": {
+    "De Lange Bob": {
+     "relationship": "Director",
+     "title": "",
+     "value": 100710
+    }
+   },
+   "cik": 880266,
+   "forms4_after_2026_09_30": 1,
+   "latest": "2026-08-14",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "AGCO CORP /DE",
+   "ticker": "AGCO",
+   "value_usd": 100710
+  },
+  "885725": {
+   "buyers": {
+    "Habiger David C": {
+     "relationship": "Director",
+     "title": "",
+     "value": 156831
+    },
+    "LUDWIG EDWARD J": {
+     "relationship": "Director",
+     "title": "",
+     "value": 227400
+    },
+    "Mahoney Michael F": {
+     "relationship": "Director,Officer",
+     "title": "Chairman, President & CEO",
+     "value": 9000979
+    },
+    "Morano Susan E": {
+     "relationship": "Director",
+     "title": "",
+     "value": 100409
+    }
+   },
+   "cik": 885725,
+   "forms4_after_2026_09_30": 2,
+   "latest": "2026-08-25",
+   "n_buyers_officer_director": 4,
+   "n_trades": 6,
+   "name": "BOSTON SCIENTIFIC CORP",
+   "ticker": "BSX",
+   "value_usd": 9485619
+  },
+  "898293": {
+   "buyers": {
+    "Tyagarajan N. V.": {
+     "relationship": "Director",
+     "title": "",
+     "value": 149815
+    }
+   },
+   "cik": 898293,
+   "forms4_after_2026_09_30": 33,
+   "latest": "2026-07-17",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "JABIL INC",
+   "ticker": "JBL",
+   "value_usd": 149815
+  },
+  "906163": {
+   "buyers": {
+    "Oliver George": {
+     "relationship": "Director",
+     "title": "",
+     "value": 405185
+    }
+   },
+   "cik": 906163,
+   "forms4_after_2026_09_30": 1,
+   "latest": "2026-08-07",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "NVR INC",
+   "ticker": "NVR",
+   "value_usd": 405185
+  },
+  "908255": {
+   "buyers": {
+    "Kalathur Rajesh": {
+     "relationship": "Director",
+     "title": "",
+     "value": 500639
+    }
+   },
+   "cik": 908255,
+   "forms4_after_2026_09_30": 0,
+   "latest": "2026-08-19",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "BORGWARNER INC",
+   "ticker": "BWA",
+   "value_usd": 500639
+  },
+  "913760": {
+   "buyers": {
+    "Thamodaran Dhamu R.": {
+     "relationship": "Director",
+     "title": "",
+     "value": 161200
+    }
+   },
+   "cik": 913760,
+   "forms4_after_2026_09_30": 10,
+   "latest": "2026-08-10",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "StoneX Group Inc.",
+   "ticker": "SNEX",
+   "value_usd": 161200
+  },
+  "916365": {
+   "buyers": {
+    "Hawaux Andre J": {
+     "relationship": "Director",
+     "title": "",
+     "value": 100264
+    },
+    "Lawton III Harry A": {
+     "relationship": "Director,Officer",
+     "title": "President & CEO",
+     "value": 501524
+    },
+    "MORRIS EDNA": {
+     "relationship": "Director",
+     "title": "",
+     "value": 50606
+    }
+   },
+   "cik": 916365,
+   "forms4_after_2026_09_30": 4,
+   "latest": "2026-08-04",
+   "n_buyers_officer_director": 3,
+   "n_trades": 4,
+   "name": "TRACTOR SUPPLY CO /DE/",
+   "ticker": "TSCO",
+   "value_usd": 652394
+  },
+  "91767": {
+   "buyers": {
+    "Coker R. Howard": {
+     "relationship": "Officer",
+     "title": "President & CEO",
+     "value": 249446
+    }
+   },
+   "cik": 91767,
+   "forms4_after_2026_09_30": 10,
+   "latest": "2026-08-07",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "SONOCO PRODUCTS CO",
+   "ticker": "SON",
+   "value_usd": 249446
+  },
+  "920760": {
+   "buyers": {
+    "BERKSHIRE HATHAWAY INC": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 402660529
+    },
+    "BUFFETT WARREN E": {
+     "relationship": "TenPercentOwner",
+     "title": "",
+     "value": 402660529
+    }
+   },
+   "cik": 920760,
+   "forms4_after_2026_09_30": 9,
+   "latest": "2026-09-30",
+   "n_buyers_officer_director": 0,
+   "n_trades": 30,
+   "name": "LENNAR CORP /NEW/",
+   "ticker": "LEN",
+   "value_usd": 402660529
+  },
+  "929008": {
+   "buyers": {
+    "Castillo Daniel J": {
+     "relationship": "Officer",
+     "title": "EVP & GM, EES",
+     "value": 351254
+    }
+   },
+   "cik": 929008,
+   "forms4_after_2026_09_30": 21,
+   "latest": "2026-08-04",
+   "n_buyers_officer_director": 1,
+   "n_trades": 1,
+   "name": "WESCO INTERNATIONAL INC",
+   "ticker": "WCC",
+   "value_usd": 351254
+  },
+  "96223": {
+   "buyers": {
+    "SUMITOMO MITSUI FINANCIAL GROUP, INC.": {
+     "relationship": "Director",
+     "title": "",
+     "value": 642749900
+    }
+   },
+   "cik": 96223,
+   "forms4_after_2026_09_30": 3,
+   "latest": "2026-07-15",
+   "n_buyers_officer_director": 1,
+   "n_trades": 2,
+   "name": "Jefferies Financial Group Inc.",
+   "ticker": "JEF",
+   "value_usd": 642749900
+  }
+ },
+ "window": "trades dated 2026-07-01 or later, in Forms 4 filed to 2026-09-30"
+}
