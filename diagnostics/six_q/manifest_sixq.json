@@ -30985,5 +30985,38 @@
   "local_file": "data/six_q/raw/sec/filings/vn1/VISN_8k_2026-11-09.htm",
   "bytes": 58592,
   "sha256": "9258ae281d988cfda72e46ad8299db0e1fb27caa09e756c3eb490794e324becf"
+ },
+ {
+  "n": 2818,
+  "source": "sec",
+  "purpose": "10-K BSX (BX-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/885725/000088572526000010/bsx-20251231.htm",
+  "fetched_at_utc": "2026-11-12T04:48:21.623485+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uw1/BSX_10k.htm",
+  "bytes": 3187735,
+  "sha256": "22782f09a8c0380b4d8d8aef5798f032300785bc80377d2c8bba582cf4577ca6"
+ },
+ {
+  "n": 2819,
+  "source": "sec",
+  "purpose": "8-K index BSX 2026-10-28 (BX-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/885725/000088572526000066/index.json",
+  "fetched_at_utc": "2026-11-12T04:48:22.391334+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/bx1/BSX_8k_2026-10-28_index.json",
+  "bytes": 1872,
+  "sha256": "961407937a0320ffd2170a37109fafebc88ea412e5d0b1719be2b2f692a478aa"
+ },
+ {
+  "n": 2820,
+  "source": "sec",
+  "purpose": "8-K earnings release BSX 2026-10-28 (BX-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/885725/000088572526000066/earningsrelease_live.htm",
+  "fetched_at_utc": "2026-11-12T04:48:43.460020+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/bx1/BSX_ex991.htm",
+  "bytes": 331992,
+  "sha256": "a6bc1d43b6e1a8a177645aba560fd6c2b3a33d00e0f4d536b21cb7bc537dc465"
  }
 ]

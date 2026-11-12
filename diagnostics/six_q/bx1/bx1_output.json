@@ -1,0 +1,276 @@
+{
+ "below_high": 0.5742,
+ "debt_facts_usd_m": {
+  "CashAndCashEquivalentsAtCarryingValue": 609.0,
+  "CommercialPaper": null,
+  "DebtCurrent": 1044.0,
+  "LongTermDebt": 4808.0,
+  "LongTermDebtCurrent": 0.0,
+  "LongTermDebtNoncurrent": null,
+  "ShortTermBorrowings": null
+ },
+ "high_370d": 104.98,
+ "recheck": {
+  "owner_cash_m": 3018.0,
+  "stored_m": 3018.0,
+  "window": [
+   "2025-12-31",
+   "2026-09-30"
+  ]
+ },
+ "uw": {
+  "ai_business_sentence": null,
+  "ai_mentions": 7,
+  "ai_risk_sentence": "Digital technologies, including artificial intelligence (AI) and machine learning capabilities, have and may continue to increase in their applicability and importance to various aspects of our business, operating and competitive environments, research and development (R&D) pipeline and product portfolio.",
+  "backing": {
+   "buybacks_pct_of_market_value": null,
+   "buybacks_ttm_usd_m": null,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": null,
+   "rpo_latest_date": null,
+   "rpo_latest_usd_m": null
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 11953.0,
+   "interest_cover": 10.4853,
+   "label": "Heavy debt",
+   "net_cash_usd_m": -11344.0
+  },
+  "description": "Our Company Boston Scientific Corporation is a global developer, manufacturer and marketer of medical devices that are used in a broad range of interventional medical specialties. Our mission is to transform lives through innovative medical solutions that improve the health of patients around the world. As a medical technology leader for more than 45 years, we have advanced the practice of less-invasive medicine by helping physicians and other medical professionals diagnose and treat a wide range of diseases and medical conditions and improve patients\u2019 quality of life by providing alternatives to surgery and other medical procedures that are typically traumatic to the body.",
+  "group": "Owner addition: medical devices",
+  "history": {
+   "2020-12-31": {
+    "gross_margin": 0.6505,
+    "operating_margin": -0.0081,
+    "owner_cash_per_share": 0.679,
+    "owner_cash_usd_m": 962.0,
+    "revenue_usd_m": 9913.0,
+    "shares_m_split_adj": 1416.7
+   },
+   "2021-12-31": {
+    "gross_margin": 0.6878,
+    "operating_margin": 0.1009,
+    "owner_cash_per_share": 0.7825,
+    "owner_cash_usd_m": 1122.0,
+    "revenue_usd_m": 11888.0,
+    "shares_m_split_adj": 1433.8
+   },
+   "2022-12-31": {
+    "gross_margin": 0.6881,
+    "operating_margin": 0.13,
+    "owner_cash_per_share": 0.4987,
+    "owner_cash_usd_m": 718.0,
+    "revenue_usd_m": 12682.0,
+    "shares_m_split_adj": 1439.7
+   },
+   "2023-12-31": {
+    "gross_margin": 0.6949,
+    "operating_margin": 0.1645,
+    "owner_cash_per_share": 1.0653,
+    "owner_cash_usd_m": 1559.0,
+    "revenue_usd_m": 14240.0,
+    "shares_m_split_adj": 1463.5
+   },
+   "2024-12-31": {
+    "gross_margin": 0.6861,
+    "operating_margin": 0.1554,
+    "owner_cash_per_share": 1.601,
+    "owner_cash_usd_m": 2379.0,
+    "revenue_usd_m": 16747.0,
+    "shares_m_split_adj": 1485.9
+   },
+   "2025-12-31": {
+    "gross_margin": 0.6901,
+    "operating_margin": 0.18,
+    "owner_cash_per_share": 2.2476,
+    "owner_cash_usd_m": 3359.0,
+    "revenue_usd_m": 20074.0,
+    "shares_m_split_adj": 1494.5
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 64.9044,
+  "name": "BOSTON SCIENTIFIC CORP",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 3018.0,
+   "upkeep": 3018.0
+  },
+  "price": {
+   "close": 44.7,
+   "session": "2026-11-10 16:00 New York"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0523,
+    "return_10y": 0.0994,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.0174,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.0898,
+    "return_10y": 0.1619,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0528,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.4953,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0528,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.4953,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": "Heavy debt",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1416
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1416
+    }
+   }
+  },
+  "size_class": "Sales: $12,000-25,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0000885725-26-000010",
+   "filingDate": "2026-02-17",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": 0.2705,
+   "revenue_cagr": 0.1516,
+   "share_count_cagr": 0.0108,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": -0.0139,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.0432,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 2432.3,
+   "S2_owner_cash_fy_usd_m": [
+    1559.0,
+    2379.0,
+    3359.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.241,
+   "market_value_usd_b": 64.9044,
+   "owner_cash_used_usd_m": 3018.0,
+   "price": {
+    "close": 44.7,
+    "session": "2026-11-10 16:00 New York"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.0174,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Heavy debt",
+    "net_cash_usd_m": -11344.0
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.014,
+    "change_usd_m": 43.0,
+    "concept": "ContractWithCustomerLiability",
+    "from": "2025-09-30",
+    "from_usd_m": 668.0,
+    "to": "2026-09-30",
+    "to_usd_m": 711.0
+   },
+   "C2_ocf_over_net_income": {}
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-02-23",
+    "fy": "2020",
+    "multiple": 57.1,
+    "ocps": 0.679,
+    "price": 38.75
+   },
+   {
+    "filed": "2022-02-23",
+    "fy": "2021",
+    "multiple": 55.9,
+    "ocps": 0.7825,
+    "price": 43.71
+   },
+   {
+    "filed": "2023-02-23",
+    "fy": "2022",
+    "multiple": 94.6,
+    "ocps": 0.4987,
+    "price": 47.18
+   },
+   {
+    "filed": "2024-02-20",
+    "fy": "2023",
+    "multiple": 62.2,
+    "ocps": 1.0653,
+    "price": 66.22
+   },
+   {
+    "filed": "2025-02-18",
+    "fy": "2024",
+    "multiple": 65.8,
+    "ocps": 1.601,
+    "price": 105.35
+   },
+   {
+    "filed": "2026-02-17",
+    "fy": "2025",
+    "multiple": 33.9,
+    "ocps": 2.2476,
+    "price": 76.29
+   }
+  ],
+  "past_median": 59.650000000000006,
+  "today": 21.5
+ }
+}
