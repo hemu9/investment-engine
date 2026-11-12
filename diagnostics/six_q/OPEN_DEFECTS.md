@@ -59,3 +59,11 @@ These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule 
 |---|---|---|
 | D18 | **B8 (heavy dilution) uses diluted weighted shares.** When a loss-making quarter a year ago is compared with a profitable quarter now, options, awards and convertibles enter the diluted count, so the flag can fire without many new shares. JFrog: diluted +10.4%, basic +5.5%. Penguin: diluted about +18%, basic about +6%. For dual-class companies (NuScale), Class B exchanges into Class A overstate the rise (+178% on Class A against about +54% combined) | **Open.** Three of the nine B8 flags among the 12 multi-flag companies are affected |
 | D19 | **Numeric flags have no acquisition marker.** Three of the 12 multi-flag companies (Belden, Constellation, Dauch) were flagged because a large acquisition brought in receivables, inventory, debt and new shares. Their flags are true but explained by the deal | **Open.** A deal marker (for example, a business-combination fact in the period) would be a rule change |
+
+## Found by review 4 (2026-11-12; `review/SQ_REVIEW_4.md`)
+
+| # | Defect | Status |
+|---|---|---|
+| D20 | `bt1.tickers()` takes the first SEC ticker per company, which can be a note or preferred share (Sempra → SREA). It affects BT-1, IN-1 and EF-1 | **Open.** Effect measured as small: EF-1 RSP 28.8× → 27.3× without Sempra; IN-1 Part C unchanged in direction. A fix is a rule change |
+| D21 | AN-1's `quarter_rev` (and `latest_instant`) take the first concept with any data, even years-old data. 17 B1–B4 flags rest on an old revenue quarter, 12 of them false; ADP's cash collapse is missed | **Open.** Marked on the page. "Corrected" sensitivity is in AN-2 Part T. A fix (AN1-AM-2) needs the owner's yes |
+| D22 | AN1-AM-1, the date filter on number flags, was made after the output was seen and hides 38 flags, some of them recent and real | **Open: owner decision.** All 38 are listed on the page |

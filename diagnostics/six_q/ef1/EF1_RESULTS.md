@@ -38,3 +38,10 @@
 - Coverage below 40% is not read.
 - Excluded companies (MSFT, V, AXP, CRM) are 2.7% to 12.9% of the broad and tech funds. Their weight is shown, and they are not valued.
 - Strict owner cash counts heavy builders negative, which pulls down IVV, QQQM, SKYY and XLU.
+
+## Corrections after review 4 (2026-11-12; `review/SQ_REVIEW_4_RESPONSE.md`)
+
+- "Broad funds are within 1–4% of their highs" applies to four of the six broad funds (IVV, RSP, VTV, USMV). QQQM is 11% below its high and IWM 8% below. The page words this correctly.
+- **Sempra is valued on a notes ticker (SREA).** Without it: RSP 27.3×, VTV 27.0×, IVV 46.3×. The conclusions are unchanged (D20).
+- **The "excluded" column covers 15 companies:** the 4 named plus 11 financial firms.
+- **Name-matching misses** move IVV from 47.8× to 47.5× and RSP from 28.8× to 28.4×.

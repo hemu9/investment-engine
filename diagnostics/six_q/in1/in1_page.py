@@ -122,7 +122,8 @@ def main(out_path):
   <section class="answer" aria-label="The answer">
     <h2>The answer in brief</h2>
     <p><strong>{len(items)} companies</strong> had insiders buying shares on the open market since 1 July, across the ~800 companies we've looked at. At <strong>{n2}</strong> of them, two or more officers or directors bought. Some of the biggest dollar amounts come from large outside holders, not from the company's own management. The table keeps the two apart.</p>
-    <p><strong>But in our historical test, insider buying didn't point to better results.</strong> We checked every large company at five past dates (2017–2021) using only what was public then. Companies where officers or directors had bought in the previous year did slightly <em>worse</em> over the next five years than companies where no insider bought. That held when we counted each company only once, and when we measured relative to each date's typical result. It did better on only {better(g1)} of the 5 dates.</p>
+    <p><strong>But in our historical test, there was no sign that insider buying helped.</strong> We checked large companies at five past dates (2017–2021) using only what was public then. Where officers or directors had bought in the previous year, the middle five-year result was a little lower than where no insider bought (−36.7% against −32.0% relative to the index), but the average was a little higher (+1.9% against −3.4%). The share that beat the index was about the same (35% against 36%). A gap that flips sign between the middle and the average is noise, not a finding. Insider-buying companies did better on only {better(g1)} of the 5 dates.</p>
+    <p class="note">Corrected after independent review 4 (2026-11-12). This page used to say insider-bought companies did “slightly worse … on every robustness cut”. The middle values are right, but the averages point the other way, and resampling companies puts the middle gap anywhere from −16 to +5 points.</p>
     <p><strong>So insider buying is worth knowing, but it isn't a signal on its own.</strong> Insiders often buy after their stock has fallen, and sometimes the fall was deserved. The Trade Desk's CEO bought $148M at $23–25 in March; it closed at $15.42 on 10 November. Use it as one piece of backing, alongside the price tests and each company's own numbers.</p>
   </section>
   <section>
@@ -131,7 +132,7 @@ def main(out_path):
       <tr><th>Five-year return minus the S&P 500, middle value: insiders bought vs no insider bought</th><th class="r">All dates pooled</th><th class="r">Each company once</th><th class="r">Relative to each date's middle</th><th class="r">Dates where buying did better</th></tr>
       {trows}
     </table></div>
-    <p class="note">About 680 large US companies (revenue of $5B or more in 2015 dollars) at five dates, Nov 2017 to Nov 2021. “Bought” means an open-market purchase by an officer or director reported in the 12 months before each date. Ten-percent owners who aren't officers or directors are left out. Returns include dividends.</p>
+    <p class="note">Large US companies (revenue of $5B or more in 2015 dollars) at five dates, Nov 2017 to Nov 2021: 512 different companies were measured, 402 to 466 per date. Companies with no current ticker (mostly ones that no longer trade, plus a few that trade under a new SEC number, such as Exxon Mobil) could not be measured. “Bought” means an open-market purchase by an officer or director reported in the 12 months before each date. Ten-percent owners who aren't officers or directors are left out. Returns include dividends.</p>
     <p class="note"><strong>Limits:</strong>
       <ul>
         <li>Companies that later failed or were taken over mostly can't be measured.</li>

@@ -1,0 +1,138 @@
+{
+ "1035983": {
+  "name": "COMFORT SYSTEMS USA INC",
+  "old_revenue_end": "2021-03-31",
+  "flags": {
+   "B3": "still raised"
+  },
+  "corrected": {
+   "B3": {
+    "change_usd_m": 2137.7,
+    "share_of_annual_revenue": 0.142,
+    "end": "2026-09-30",
+    "concept": "ContractWithCustomerLiabilityCurrent"
+   }
+  }
+ },
+ "1045810": {
+  "name": "NVIDIA CORP",
+  "old_revenue_end": "2020-01-26",
+  "flags": {
+   "B1": "not raised",
+   "B2": "not raised",
+   "B3": "not raised",
+   "B4": "not raised"
+  },
+  "corrected": {}
+ },
+ "1086222": {
+  "name": "AKAMAI TECHNOLOGIES INC",
+  "old_revenue_end": "2018-03-31",
+  "flags": {
+   "B4": "still raised"
+  },
+  "corrected": {
+   "B4": {
+    "change": 3.146,
+    "rpo_usd_m": 19900.0,
+    "prev_usd_m": 4800.0,
+    "end": "2026-09-30"
+   }
+  }
+ },
+ "1175454": {
+  "name": "CORPAY, INC.",
+  "old_revenue_end": "2018-03-31",
+  "flags": {
+   "B3": "still raised"
+  },
+  "corrected": {
+   "B3": {
+    "change_usd_m": 4569.3,
+    "share_of_annual_revenue": 0.827,
+    "end": "2026-09-30",
+    "concept": "ContractWithCustomerLiabilityCurrent"
+   }
+  }
+ },
+ "1389170": {
+  "name": "Targa Resources Corp.",
+  "old_revenue_end": "2024-06-30",
+  "flags": {
+   "B2": "not raised"
+  },
+  "corrected": {}
+ },
+ "1633978": {
+  "name": "Lumentum Holdings Inc.",
+  "old_revenue_end": "2025-03-29",
+  "flags": {
+   "B1": "not raised"
+  },
+  "corrected": {}
+ },
+ "1652044": {
+  "name": "Alphabet Inc.",
+  "old_revenue_end": "2025-03-31",
+  "flags": {
+   "B4": "still raised"
+  },
+  "corrected": {
+   "B4": {
+    "change": 2.6,
+    "rpo_usd_m": 567700.0,
+    "prev_usd_m": 157700.0,
+    "end": "2026-09-30"
+   }
+  }
+ },
+ "217346": {
+  "name": "TEXTRON INC",
+  "old_revenue_end": "2020-07-04",
+  "flags": {
+   "B1": "not raised"
+  },
+  "corrected": {}
+ },
+ "913142": {
+  "name": "BELDEN INC.",
+  "old_revenue_end": "2018-12-31",
+  "flags": {
+   "B1": "not raised",
+   "B2": "not raised"
+  },
+  "corrected": {}
+ },
+ "936468": {
+  "name": "LOCKHEED MARTIN CORP",
+  "old_revenue_end": "2018-06-24",
+  "flags": {
+   "B4": "still raised"
+  },
+  "corrected": {
+   "B4": {
+    "change": 0.63,
+    "rpo_usd_m": 292000.0,
+    "prev_usd_m": 179100.0,
+    "end": "2026-09-27"
+   }
+  }
+ },
+ "9389": {
+  "name": "BALL Corp",
+  "old_revenue_end": "2018-06-30",
+  "flags": {
+   "B1": "not raised"
+  },
+  "corrected": {}
+ },
+ "97210": {
+  "name": "TERADYNE, INC",
+  "old_revenue_end": "2020-12-31",
+  "flags": {
+   "B1": "not raised",
+   "B2": "not raised"
+  },
+  "corrected": {}
+ }
+}

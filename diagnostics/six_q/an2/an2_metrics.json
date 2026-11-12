@@ -8,7 +8,7 @@
     {"doc": "periodic", "supports": "B2 receivables", "text": "Accounts receivable | 114,110 | | | 56,309"},
     {"doc": "periodic", "supports": "B8 shares", "text": "Basic and diluted weighted average number of shares outstanding | 291,557,618 | | | 255,892,902"}]},
   "913142": {"name": "BELDEN INC.", "label": "Belden (BDC)", "category": "explained",
-   "summary": "All three flags trace to one deal: Belden bought Ruckus Networks on 1 July 2026 for $1.87 billion, paid for with a $1.85 billion term loan; the acquired receivables and inventory came with it.",
+   "summary": "The debt flag traces to one deal: Belden bought Ruckus Networks on 1 July 2026 for $1.87 billion, paid for with a $1.85 billion term loan. (Its inventory and receivables flags were false; see review 4.)",
    "quotes": [
     {"doc": "periodic", "supports": "B1, B2", "text": "On July 1, 2026, we acquired certain entities that comprise Ruckus Networks (“Ruckus”) for $1,869.6 million, net of cash acquired, and accounted for it as a business combination."},
     {"doc": "periodic", "supports": "B9 debt", "text": "On July 1, 2026, we entered into a Term Loan Credit Facility (Term Loan B) with a principal amount of $1,850.0 million to fund the purchase of Ruckus."},

@@ -21,3 +21,16 @@ By date (5-year median excess, G1 vs G0): 2017-11-10: -22.2% vs -15.2%; 2018-11-
 **Reading.** In this sample, companies with officer or director open-market buying in the prior 12 months did **not** do better over five years. They did slightly worse on every robustness cut, and better on only 1 of 5 dates (G1). This is evidence against using insider buying alone as a signal for large companies. It is not proof.
 
 **Limits.** The same as BT-1: survivorship (no ticker means unknown), overlapping windows, and large companies only. There is no size weighting of purchases. The analysis has not been independently reviewed.
+
+## Correction after review 4 (2026-11-12)
+
+The "Reading" paragraph above says insider-bought companies "did slightly worse on every robustness cut". That overstates it.
+- The middle values are as reported: −36.7% (n=915) against −32.0% (n=1,306).
+- **The averages point the other way:** +1.9% against −3.4% (recomputed from `in1_test.json`).
+- The share beating the index is level: 35.1% against 36.0%.
+- The robustness cuts reuse the same rows, so they are not independent confirmations.
+- Review 4 resampled companies 2,000 times. The middle gap's 95% range was −16.4 to +4.5 points.
+
+**Supportable reading:** no evidence that insider buying alone helped large companies. The page now says this.
+
+Also corrected on the page: 512 companies were measured (402–466 per date), not "about 680".

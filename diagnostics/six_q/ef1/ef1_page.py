@@ -61,9 +61,9 @@ def main(out_path):
   </header>
   <section class="answer" aria-label="The answer">
     <h2>The answer in brief</h2>
-    <p><strong>No fund looks lopsided in your favour the way a few single companies do.</strong> A fund holds dozens or hundreds of companies, so its price reflects their average. The S&P 500 fund's holdings, weighted as it holds them, are priced at about {ivv['price_to_owner_cash']:.0f}× their spare cash. Compare about 10–11× for Adobe and GoDaddy.</p>
+    <p><strong>No fund looks lopsided in your favour the way a few single companies do.</strong> A fund holds dozens or hundreds of companies, so its price reflects their average. The S&P 500 fund's holdings, weighted as it holds them, are priced at about {ivv['price_to_owner_cash']:.0f}× their spare cash (based on the {pc(ivv['buckets']['covered'])} of the fund we could check). Compare about 10–11× for Adobe and GoDaddy.</p>
     <p><strong>Broad funds have barely reset.</strong> The S&P 500 fund is {pc(ivv['reset']['below_high'])} below its 1-year high, and the equal-weight and value funds {pc(rsp['reset']['below_high'])}. The falls were concentrated in AI-related companies. Theme funds have reset more: semiconductors {pc(F['SMH']['reset']['below_high'])}, smart grid {pc(F['GRID']['reset']['below_high'])}, uranium {pc(F['URA']['reset']['below_high'])} and copper miners {pc(F['COPX']['reset']['below_high'])}. Even so, the semiconductor fund still costs about {F['SMH']['price_to_owner_cash']:.0f}× the spare cash of its holdings.</p>
-    <p><strong>The cheapest broad funds on this measure are the equal-weight S&P 500 and large value funds.</strong> They're about {rsp['price_to_owner_cash']:.0f}× and {vtv['price_to_owner_cash']:.0f}× their holdings' spare cash respectively, against {ivv['price_to_owner_cash']:.0f}× for the regular S&P 500 fund. Mainly, our reading is, because they hold less of the largest, most expensive companies. That's a fact about price, not a forecast: in our historical test, cheapness on these measures didn't reliably lead to better returns.</p>
+    <p><strong>The cheapest broad funds on this measure are the equal-weight S&P 500 and large value funds.</strong> They're about {rsp['price_to_owner_cash']:.0f}× and {vtv['price_to_owner_cash']:.0f}× their holdings' spare cash respectively ({pc(rsp['buckets']['covered'])} and {pc(vtv['buckets']['covered'])} of each fund checked), against {ivv['price_to_owner_cash']:.0f}× for the regular S&P 500 fund ({pc(ivv['buckets']['covered'])} checked). Mainly, our reading is, because they hold less of the largest, most expensive companies. That's a fact about price, not a forecast: in our historical test, cheapness on these measures didn't reliably lead to better returns.</p>
     <p>A broad index fund is the usual core holding for most investors, and the yardstick for anything you pick yourself: in our test, the typical large company trailed the S&P 500 by about 30 points over five years.</p>
   </section>
   <section>
@@ -77,14 +77,15 @@ def main(out_path):
         <li><strong>Look-through spare-cash yield</strong> adds up the spare cash (operating cash minus investment spending minus stock pay) of the holdings we've checked, weighted as the fund holds them, as a share of their market value. Higher means cheaper.</li>
         <li><strong>Negative values:</strong> big spenders (cloud platforms and utilities) count negative, because they spend more than they bring in.</li>
         <li><strong>Coverage:</strong> only holdings we've screened count, so the figure is shown with coverage. Rows below 40% are greyed out.</li>
-        <li><strong>Excluded and financials:</strong> four companies set aside for the evaluation draw (Microsoft, Visa, American Express, Salesforce) and financial firms are never valued. Their weight is shown.</li>
+        <li><strong>Excluded and financials:</strong> 15 companies are never researched: four set aside for the evaluation draw (Microsoft, Visa, American Express, Salesforce) and eleven financial firms (insurers, brokers and exchanges). Other financial firms and REITs are not screened. The “excluded” column covers all 15, so for most funds it is mainly the eleven financial firms.</li>
         <li><strong>Holdings dates:</strong> holdings come from each fund's latest public quarterly filing, so they're a few months old.</li>
       </ul></p>
   </section>
   <section class="prose">
     <h2>Read with care</h2>
     <ul>
-      <li><strong>Matching is by company name,</strong> because most fund filings don't list tickers. A few holdings may be matched wrongly or missed. The record lists the matches.</li>
+      <li><strong>Matching is by company name,</strong> because most fund filings don't list tickers. Independent review 4 found a few misses (McDonald's, TJX, Lowe's, Williams, Marriott, PulteGroup, Charter; Linde lands in “not evaluable”). Fixing them moves the S&amp;P 500 fund from about 48× to 47.5× and the equal-weight fund from about 29× to 28.4×. The record keeps only a sample of matches, not all of them.</li>
+      <li><strong>One wrong price, found by review 4:</strong> Sempra is valued using a ticker (SREA) that belongs to one of its notes, not its shares. That makes it look like a large cash-burner. Without it, the equal-weight fund is 27.3×, value 27.0× and S&amp;P 500 46.3×. The conclusions don't change.</li>
       <li><strong>Unit-trust ETFs,</strong> such as SPY and QQQ, don't file holdings this way. Their open-ended equivalents (IVV and QQQM) are used instead.</li>
       <li><strong>Uranium, copper, small-company and REIT funds</strong> are mostly outside our data. Their coverage is too low to read their look-through numbers.</li>
       <li><strong>Our historical test</strong> found no consistent edge from these price measures. Treat this as a description of what you'd be paying for, not a prediction.</li>

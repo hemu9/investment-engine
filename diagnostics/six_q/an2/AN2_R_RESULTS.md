@@ -29,3 +29,11 @@ These are post-hoc observations from 12 companies, chosen because they had the m
 ## Per company
 
 The verified quotes for each company are in `an2_metrics.json` under `quotes`; the flag-mechanics notes are under `flag_notes`.
+
+## After review 4 (2026-11-12)
+
+Review 4 (C1) found that some B1–B4 flags compared the latest balance sheet with a revenue quarter from years earlier. Re-checked with the current quarter (`an2_c1_current.json`):
+- **NVIDIA:** B1, B2, B3 and B4 are not raised. Only B7 stands, so NVIDIA would not have three flags. Its filing still says what the quotes show: longer payment terms for some large customers, and supply commitments up from $119B to $279B. With current revenue, receivables grew about 21 points faster than sales, under the 30-point cut-off.
+- **Belden:** B1 and B2 are not raised. Only the debt flag (B9) stands, and the Ruckus deal explains it.
+
+The categories describe what the filings say, and they stand. Two of the twelve companies were on the list only because of the fault.

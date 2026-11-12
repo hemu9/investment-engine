@@ -1,0 +1,103 @@
+ERR: []
+
+#### B1: theirs 27, mine 21; theirs-only 6, mine-only 0
+   THEIRS ONLY NVIDIA CORP NVDA {"concept": "InventoryNet", "end": "2026-07-26", "growth": 1.11, "revenue_growth": 0.408, "value_usd_m": 31575.0} | q_end theirs 2020-01-26 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-07-26 | b9 
+   THEIRS ONLY Lumentum Holdings Inc. LITE {"concept": "InventoryNet", "end": "2026-09-26", "growth": 0.519, "revenue_growth": 0.16, "value_usd_m": 807.7} | q_end theirs 2025-03-29 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-09-26 | b9 
+   THEIRS ONLY TEXTRON INC TXT {"concept": "InventoryNet", "end": "2026-10-03", "growth": 0.089, "revenue_growth": -0.234, "value_usd_m": 4861.0} | q_end theirs 2020-07-04 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-10-03 | b9 
+   THEIRS ONLY BELDEN INC. BDC {"concept": "InventoryNet", "end": "2026-09-27", "growth": 0.409, "revenue_growth": 0.083, "value_usd_m": 555.1} | q_end theirs 2018-12-31 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-09-27 | b9 
+   THEIRS ONLY BALL Corp BALL {"concept": "InventoryNet", "end": "2026-09-30", "growth": 0.425, "revenue_growth": 0.086, "value_usd_m": 2645.0} | q_end theirs 2018-06-30 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-09-30 | b9 
+   THEIRS ONLY TERADYNE, INC TER {"concept": "InventoryNet", "end": "2026-09-27", "growth": 0.568, "revenue_growth": 0.159, "value_usd_m": 575.0} | q_end theirs 2020-12-31 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-09-27 | b9 
+
+#### B2: theirs 18, mine 15; theirs-only 4, mine-only 1
+   THEIRS ONLY NVIDIA CORP NVDA {"concept": "AccountsReceivableNetCurrent", "end": "2026-07-26", "growth": 1.268, "revenue_growth": 0.408, "value_usd_m": 63059.0} | q_end theirs 2020-01-26 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-07-26 | b9 
+   THEIRS ONLY Targa Resources Corp. TRGP {"concept": "AccountsReceivableNetCurrent", "end": "2026-09-30", "growth": 0.548, "revenue_growth": 0.121, "value_usd_m": 2179.6} | q_end theirs 2024-06-30 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-09-30 | b9 
+   THEIRS ONLY BELDEN INC. BDC {"concept": "ReceivablesNetCurrent", "end": "2026-09-27", "growth": 0.483, "revenue_growth": 0.083, "value_usd_m": 684.4} | q_end theirs 2018-12-31 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-09-27 | b9 
+   THEIRS ONLY TERADYNE, INC TER {"concept": "AccountsReceivableNetCurrent", "end": "2026-09-27", "growth": 0.871, "revenue_growth": 0.159, "value_usd_m": 1110.8} | q_end theirs 2020-12-31 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-09-27 | b9 
+   MINE ONLY   EXXON MOBIL CORP None (0.334, 0.024, '2026-03-31', '2026-03-31') | q_end theirs 2023-06-30 mine 2026-03-31 | b9 
+
+#### B3: theirs 17, mine 16; theirs-only 1, mine-only 0
+   THEIRS ONLY NVIDIA CORP NVDA {"change_usd_m": 3636.0, "concept": "ContractWithCustomerLiabilityCurrent", "end": "2026-07-26", "share_of_annual_revenue": 0.293} | q_end theirs 2020-01-26 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-07-26 | b9 
+
+#### B4: theirs 25, mine 24; theirs-only 1, mine-only 0
+   THEIRS ONLY NVIDIA CORP NVDA {"change": 0.684, "end": "2026-07-26", "prev_usd_m": 1900.0, "rpo_usd_m": 3200.0} | q_end theirs 2020-01-26 RevenueFromContractWithCustomerExcludingAssessedTax mine 2026-07-26 | b9 
+
+#### B5: theirs 12, mine 13; theirs-only 0, mine-only 1
+   MINE ONLY   AUTOMATIC DATA PROCESSING INC ADP (3327000000, 7944100000, '2026-09-30') | q_end theirs 2026-09-30 mine 2026-09-30 | b9 
+
+#### B6: theirs 55, mine 55; theirs-only 0, mine-only 0
+
+#### B7: theirs 11, mine 11; theirs-only 0, mine-only 0
+
+#### B8: theirs 25, mine 25; theirs-only 0, mine-only 0
+
+#### B9: theirs 37, mine 37; theirs-only 0, mine-only 0
+
+companies where an1.py's revenue quarter is older than the newest available: 54
+    ('HALLIBURTON CO', '2011-06-30', 'Revenues', '2026-09-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('COMMERCIAL METALS Co', '2011-11-30', 'Revenues', '2026-05-31', 'RevenueFromContractWithCustomerIncludingAssessedTax', ['B9'])
+    ('NEXTERA ENERGY INC', '2013-09-30', 'Revenues', '2026-03-31', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('Kraft Heinz Co', '2014-12-27', 'Revenues', '2026-09-26', 'RevenueFromContractWithCustomerIncludingAssessedTax', ['A5', 'B6'])
+    ('TJX COMPANIES INC /DE/', '2015-08-01', 'Revenues', '2026-08-01', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('Duke Energy CORP', '2017-06-30', 'Revenues', '2026-03-31', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('HUNT J B TRANSPORT SERVICES INC', '2017-12-31', 'Revenues', '2026-09-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('AKAMAI TECHNOLOGIES INC', '2018-03-31', 'Revenues', '2026-09-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', ['B4', 'B9'])
+    ('CORPAY, INC.', '2018-03-31', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', ['B3'])
+    ('NCL CORP Ltd.', '2018-03-31', 'Revenues', '2026-09-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('Norwegian Cruise Line Holdings Ltd.', '2018-03-31', 'Revenues', '2026-09-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('LOCKHEED MARTIN CORP', '2018-06-24', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-27', 'Revenues', ['B4'])
+    ('Murphy USA Inc.', '2018-06-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('OWENS-ILLINOIS GROUP INC', '2018-06-30', 'Revenues', '2019-09-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('BALL Corp', '2018-06-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', ['B1'])
+    ('JACOBS SOLUTIONS INC.', '2018-09-28', 'Revenues', '2026-06-26', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('FLUOR CORP', '2018-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', [])
+    ('WYNN RESORTS LTD', '2018-09-30', 'Revenues', '2026-09-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('AbbVie Inc.', '2018-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', [])
+    ('CORNING INC /NY', '2018-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', [])
+    ('BELDEN INC.', '2018-12-31', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-27', 'Revenues', ['B1', 'B2', 'B9'])
+    ('Performance Food Group Co', '2019-03-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-26', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('MAGELLAN HEALTH INC', '2019-03-31', 'Revenues', '2021-09-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('XCEL ENERGY INC', '2019-03-31', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2019-09-30', 'Revenues', [])
+    ('NEW RITE AID, LLC', '2019-06-01', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2023-09-02', 'Revenues', [])
+    ('Uber Technologies, Inc', '2019-06-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', [])
+    ('Booking Holdings Inc.', '2019-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', ['B6'])
+    ('CVS HEALTH Corp', '2019-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', ['B6'])
+    ('APACHE CORP', '2019-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2021-06-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('NVIDIA CORP', '2020-01-26', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-07-26', 'Revenues', ['B1', 'B2', 'B3', 'B4', 'B7'])
+    ('PayPal Holdings, Inc.', '2020-03-31', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', [])
+    ('AerCap Holdings N.V.', '2020-06-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2025-06-30', 'Revenues', [])
+    ('RYDER SYSTEM INC', '2020-06-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', [])
+    ('TEXTRON INC', '2020-07-04', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-10-03', 'Revenues', ['B1'])
+    ('COPART INC', '2020-07-31', 'Revenues', '2026-04-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('TERADYNE, INC', '2020-12-31', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-27', 'Revenues', ['B1', 'B2'])
+    ('COMFORT SYSTEMS USA INC', '2021-03-31', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', ['B3'])
+    ('FIRSTENERGY CORP', '2021-06-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-03-31', 'Revenues', [])
+    ('PG&E Corp', '2021-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-06-30', 'Revenues', [])
+    ('Weatherford International plc', '2021-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+    ('Kyndryl Holdings, Inc.', '2021-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', ['B9'])
+    ('BERKSHIRE HATHAWAY ENERGY CO', '2022-06-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-03-31', 'Revenues', [])
+    ('Mastercard Inc', '2022-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', [])
+    ('HESS CORP', '2022-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2025-03-31', 'Revenues', [])
+    ('PFIZER INC', '2022-10-02', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-27', 'Revenues', [])
+    ('EXXON MOBIL CORP', '2023-06-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-03-31', 'Revenues', ['A5'])
+    ('ASBURY AUTOMOTIVE GROUP INC', '2024-03-31', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', [])
+    ('Targa Resources Corp.', '2024-06-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', ['B2'])
+    ('EQT Corp', '2024-06-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', [])
+    ('ENTERGY CORP /DE/', '2024-09-30', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-03-31', 'Revenues', [])
+    ('GENERAL ELECTRIC CO', '2024-12-31', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', [])
+    ('Lumentum Holdings Inc.', '2025-03-29', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-26', 'RevenueFromContractWithCustomerIncludingAssessedTax', ['B1', 'B8'])
+    ('Alphabet Inc.', '2025-03-31', 'RevenueFromContractWithCustomerExcludingAssessedTax', '2026-09-30', 'Revenues', ['B4'])
+    ('BEST BUY CO INC', '2025-05-03', 'Revenues', '2026-08-01', 'RevenueFromContractWithCustomerIncludingAssessedTax', [])
+
+B1-B4 flags in the final output that rest on a revenue quarter ending before 2026-03-31: 12
+    ('COMFORT SYSTEMS USA INC', '2021-03-31', ['B3'])
+    ('NVIDIA CORP', '2020-01-26', ['B1', 'B2', 'B3', 'B4'])
+    ('AKAMAI TECHNOLOGIES INC', '2018-03-31', ['B4'])
+    ('CORPAY, INC.', '2018-03-31', ['B3'])
+    ('Targa Resources Corp.', '2024-06-30', ['B2'])
+    ('Lumentum Holdings Inc.', '2025-03-29', ['B1'])
+    ('Alphabet Inc.', '2025-03-31', ['B4'])
+    ('TEXTRON INC', '2020-07-04', ['B1'])
+    ('BELDEN INC.', '2018-12-31', ['B1', 'B2'])
+    ('LOCKHEED MARTIN CORP', '2018-06-24', ['B4'])
+    ('BALL Corp', '2018-06-30', ['B1'])
+    ('TERADYNE, INC', '2020-12-31', ['B1', 'B2'])
