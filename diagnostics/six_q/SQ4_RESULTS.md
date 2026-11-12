@@ -35,3 +35,12 @@
 - FIX's 2018 RPO and UBER's 2023 RPO are removed (D4).
 
 **Conclusion.** The fixes do not change the shortlist or the survivors. They confirm the AECOM correction already shown to the owner.
+
+## Addendum after review 3, Part 2
+
+- **Count correction:** **14**, not 13, companies stay on fiscal-year figures: AMKR, ANET, CEG, CMI, FCX, GEV, HWM, JCI, LEU, MLM, PWR, SNPS, TT and WMB.
+- **FTNT (D13):** its 12-month capex pairs figures from two filings. Corrected owner cash is about $3,127M (bear about −5.4%). Still not lopsided.
+- **Omitted from `SQ4_CHANGES.md`** (no label changes):
+  - market-value changes: LITE +36%, ACM −3.6%, FTNT −2.9%, FLEX −1.1%, BWXT +0.1%;
+  - D&A bridges: FIX and CARR.
+- **Possibly missing from the shortlist:** on 12-month figures (the reviewer's sensitivity), GEV would be lopsided, though not a survivor; CMI is on the line.

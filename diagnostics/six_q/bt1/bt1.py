@@ -354,12 +354,16 @@ def outcomes():
     S = json.loads((HERE / "bt1_screen.json").read_text())
     spx = chart("SP500TR")
     rows = []
+    late = []
     for t, res in S.items():
         for r in res:
             if r.get("status") != "included":
                 continue
             ch = chart(r["ticker"])
             start = dt.date.fromisoformat(r["price_day"])
+            if (start - dt.date.fromisoformat(t)).days > 7:  # BT1-AM-1: no price at T (chart starts later) -> unknown, not scored
+                late.append((t, r["ticker"], r["price_day"]))
+                continue
             o = {"T": t, **r}
             for yrs in (5, 3):
                 rr, why = window_return(ch, start, yrs)
@@ -387,7 +391,27 @@ def outcomes():
     for scope in ["pooled"] + sorted(S):
         sel = rows if scope == "pooled" else [x for x in rows if x["T"] == scope]
         rep[scope] = {g: {"in": summarise([x for x in sel if a(x)]), "vs": summarise([x for x in sel if b(x)])} for g, (a, b) in groups.items()}
-    unknown = {t: sum(1 for r in res if r.get("status", "").startswith(("no price", "companyfacts"))) for t, res in S.items()}
+    unknown = {t: sum(1 for r in res if r.get("status", "").startswith(("no price", "companyfacts"))) + sum(1 for x in late if x[0] == t) for t, res in S.items()}
+    # robustness cuts (review 3, BT-1 M2): each company once (first date it is in the group); without 2018; demeaned by date
+    def once(sel):
+        seen, out = set(), []
+        for x in sorted(sel, key=lambda x: x["T"]):
+            if x["cik"] not in seen:
+                seen.add(x["cik"]); out.append(x)
+        return out
+    meds = {t: statistics.median([x["xs5"] for x in rows if x["T"] == t and x["xs5"] is not None]) for t in S}
+    def demeaned(sel):
+        v = [x["xs5"] - meds[x["T"]] for x in sel if x["xs5"] is not None]
+        return statistics.median(v) if v else None
+    cuts = {}
+    for g, (a, b) in groups.items():
+        ins, vs = [x for x in rows if a(x)], [x for x in rows if b(x)]
+        cuts[g] = {"pooled": (summarise(ins)["median_xs5"], summarise(vs)["median_xs5"]),
+                   "each_company_once": (summarise(once(ins))["median_xs5"], summarise(once(vs))["median_xs5"], len(once(ins)), len(once(vs))),
+                   "without_2018": (summarise([x for x in ins if x["T"] != "2018-11-09"])["median_xs5"], summarise([x for x in vs if x["T"] != "2018-11-09"])["median_xs5"]),
+                   "demeaned_by_date": (demeaned(ins), demeaned(vs))}
+    rep["robustness"] = cuts
+    rep["late_price_rows_excluded"] = late
     (HERE / "bt1_output.json").write_text(json.dumps({"plan": "BT1_PLAN.md", "influence": "SHADOW_ONLY (evaluation of the filter)", "rows": rows,
                                                       "report": rep, "unknown_by_date": unknown}, indent=1, default=str) + "\n")
     print(json.dumps(rep["pooled"], indent=1, default=str))

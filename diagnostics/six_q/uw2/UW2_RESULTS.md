@@ -43,3 +43,5 @@ These were run on all seven after S2 showed large TTM-to-mean ratios.
 - Backing (validation) evidence.
 - Independent review of SQ-3, UW-1 or UW-2.
 - Closing prices. UW-2 is rerun when UW-1 is rerun at the close.
+
+> **Note (review 3, m8).** The figures above are at live prices. The closing-price rerun (`CLOSE_REFRESH_2026-11-10.md`) gives the same 7 lopsided companies and the same survivors, ADBE and GDDY.

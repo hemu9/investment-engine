@@ -53,3 +53,5 @@
 - Company-specific bear cases. Commodity and memory cycles are larger than −3% a year.
 - Independent review.
 - The Nutanix-type share-count defect has not been checked for in earlier passes.
+
+> **Correction (2026-11-10, `5f929c8`; confirmed by review 3).** AECOM passed both tests only on fiscal-2025 figures (D10). On its latest 12 months its bear case is about −12.3% to −12.7%. It is not a survivor, and under SQ-4 it is "rare growth". BS-1 therefore has **no** survivor on current figures.

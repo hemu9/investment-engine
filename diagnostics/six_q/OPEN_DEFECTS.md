@@ -8,7 +8,7 @@ Most of these were found while checking results. None of the frozen rules has be
 | D2 | Rule F6 blocks the zero-debt inference whenever the last fiscal year shows any interest expense | Debt-free companies that repaid a loan mid-year show as Unknown (TTAN) | Review 2, F1 | **Open.** Conflict recorded, not resolved |
 | D3 | No check on share-count scale | A share count 1,000× too small in the SEC data (NTNX) gives absurd valuations | BS1-AM-2 | **Open.** Swept with `share_scale_check.py`; only NTNX affected, withheld |
 | D4 | UW-1's "signed future revenue" (RPO) takes the latest tagged value with no age limit | Values from 2018 (FIX) and 2023 (UBER) appear as current | BK-1 results | **Open.** The candidates page hides RPO older than 400 days |
-| D5 | Owner cash leaves out capitalised software | Material for TTAN (5× capex); immaterial for the 13 lopsided companies | Review 2, F3; SW-1 | **Open.** Sensitivity shown (SW-1) |
+| D5 | Owner cash leaves out capitalised software | Material for TTAN (5× capex); for the 13 lopsided companies only INTU and TTD tag it (immaterial); for the other 11 it is not determined | Review 2, F3; SW-1 | **Open.** Sensitivity shown (SW-1) |
 | D6 | Owner cash includes working-capital swings, such as customer prepayments | FIX's and IESC's results lean on prepayment builds | UW-2 checks; BS-1 | **Open.** The C1 check is shown wherever stress tests run |
 | D7 | `completed_close` falls back to the prior day when Yahoo's daily bar has a null close late in the evening | Prices one day stale | BS1-AM-1 | **Handled for BS-1** by the closing print in the price file's metadata |
 | D8 | The text reader's table-border regex backtracked exponentially | The GNRC run hung for 85 minutes | BS-1 | **Fixed.** Identical output on 85 stored documents |
@@ -40,3 +40,13 @@ The SQ-3 Q4 labels are unchanged. These are facts for the reader.
 | D10 | (a) The basis is shown on the pages. (b) **The bridge is in SQ-4** (owner-approved) and refuses mismatched concepts. 13 companies remain on fiscal-year figures, for the reasons in `SQ4_RESULTS.md` |
 | **D11 (new)** | **SEC companyfacts can lag the submissions file:** the newest 10-Q (CEG, JCI, WMB) isn't in companyfacts yet, so those companies fall back to fiscal-year figures. **Open.** A fix would mean using the latest 10-Q present in companyfacts, which is a rule change needing the owner's approval |
 | **D12 (new, CL-1)** | **Utilities' construction spending is missed.** AEP tags most of its capex as `PaymentsForConstructionInProcess`, which is not in the capex concepts, so its owner cash is overstated and it looks falsely green. **Open.** AEP is withheld on the CL-1 page; `cl1/construction_check.py` flags only AEP in the map. A fix (adding the concept to capex) would be a rule change needing the owner's approval |
+
+## Found by review 3 (2026-11-11; `review/SQ_REVIEW_3*.md`)
+
+| # | Defect | Status |
+|---|---|---|
+| D13 | The SQ-4 by-date fallback can pair a current year-to-date figure with a prior-year figure from a **different filing** whose line meant something else (FTNT capex) | **Open.** FTNT's owner cash is overstated by 3.6–6.6%; labels unchanged. A fix changes D1 and needs the owner's approval |
+| D14 | The debt-like-balance scan in `sixq3.py` still needs exact dates, so after D1 a date-mismatched company with untagged debt could read "no debt evident" | **Open, latent:** no case today |
+| D15 | Rule F6 takes `LongTermDebt` alone when it is tagged, even when `DebtCurrent` is tagged separately (ADBE, MU, NRG, PTC, QCOM) | **Open.** It changes ADBE's sign (net debt about $0.72B, not net cash). Rule conflict, not resolved; shown on the candidates page |
+| D16 | The D2 zero-debt rule can be fooled by debt under a concept outside its list, such as `ConvertibleDebt` with zero interest paid | **Open, constructed case only.** Only TTAN passes D2 today, correctly |
+| D17 | The D3 public-float fallback has no age limit and can wrongly withhold a company after a large price fall or with a very small float | **Open, constructed case only.** Only NTNX is gated today |

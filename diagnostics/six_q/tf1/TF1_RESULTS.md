@@ -14,3 +14,5 @@
 - MLM: bear −0.93%.
 
 **Net effect on the candidates list.** None, beyond AECOM's removal, which is already applied. No company becomes lopsided in the sensitivity.
+
+> **Review 3 (m15 / SQ-4 M1).** FTNT's $3,244M pairs capex from two filings. On the latest filing's own pair it is about $3,127M, bear about −5.4%. The conclusion is unchanged.
