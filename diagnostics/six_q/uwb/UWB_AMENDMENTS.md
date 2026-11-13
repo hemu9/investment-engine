@@ -32,3 +32,7 @@ Industry targets come from the latest `vm/bench_<date>.json`. Market value uses 
 - **Cross-check:** the 13D/A of 2026-10-06 states 40,279,686 post-split shares. That gives market value = $174.17 × 40.28M ≈ $7.02B, against ≈ $7.04B here; the difference is weighted diluted versus outstanding shares and the shares issued for DBM.
 - **Disclosure:** the factor is in the run record (`price_factor`) and on the page. Nothing on disk changes.
 - **Discarded run.** A first IES run used an earlier form of this option, which injected a cover-page share count. It had no effect, because the screen uses weighted diluted shares. Its uncommitted record was deleted before any commit or publication.
+
+## UWB-AM-4 (2026-11-13): results catalog
+
+After each run, `uwb.py` rebuilds `catalog/CATALOG.md` and `catalog.json`. After publishing a page, link it with `catalog.py link RUN_FILE URL`. Nothing else changes.

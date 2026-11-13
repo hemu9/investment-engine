@@ -504,6 +504,9 @@ def main():
     rec.write_text(json.dumps(o, indent=1, sort_keys=True, default=str) + "\n")
     Path(a.out).write_text(page(o))
     print("record", rec.relative_to(REPO), "| page", a.out)
+    sys.path.insert(0, str(SQ / "catalog"))
+    import catalog  # UWB-AM-4: keep the results catalog current after every run
+    catalog.build()
     print(summary(o))
 
 
