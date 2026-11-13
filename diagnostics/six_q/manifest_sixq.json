@@ -31447,5 +31447,16 @@
   "local_file": "data/six_q/raw/sec/filings/kv1/KVYO_ex991.htm",
   "bytes": 373188,
   "sha256": "96fd76fde88eaf90fa577da268c1426fb313a3ca05a85f59bff216ed80684384"
+ },
+ {
+  "n": 2860,
+  "source": "yahoo",
+  "purpose": "price ADBE since 2019 with events (UW-B)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/ADBE?period1=1546300800&period2=1794600273&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-13T20:04:34.131030+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/uwb/2026-11-13/ADBE.json",
+  "bytes": 207687,
+  "sha256": "6c61220619dd3c23806325606c592679e56bfbe7c3b624da1f85c8a798887748"
  }
 ]

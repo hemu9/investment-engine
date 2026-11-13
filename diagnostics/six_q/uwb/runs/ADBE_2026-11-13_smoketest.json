@@ -1,0 +1,490 @@
+{
+ "asymmetric": {
+  "answer": true,
+  "lopsided_on_price": true,
+  "survives_stress": true
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 9295.0,
+  "window_end": "2026-08-28"
+ },
+ "cik": 796343,
+ "d15_note": " But its filings also show $1.6B of current debt that the screen's rule doesn't add (2026-08). Counting it, it has net debt of about $724.0M. (Found by the independent review.)",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-05-30",
+   428.9
+  ],
+  [
+   "2025-08-29",
+   424.1
+  ],
+  [
+   "2026-02-27",
+   410.8
+  ],
+  [
+   "2026-05-29",
+   402.5
+  ],
+  [
+   "2026-08-28",
+   395.5
+  ]
+ ],
+ "exchange": "Nasdaq",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-10T20:36:10.626202+00:00",
+   "file": "data/six_q/raw/sec/filings/uw1/ADBE_10k.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-12T07:17:37.637220+00:00",
+   "file": "data/six_q/raw/sec/rescan/2026-11-11/companyfacts/CIK0000796343.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T20:04:34.131030+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-13/ADBE.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-11T07:29:08.631036+00:00",
+   "file": "data/six_q/raw/sec/filings/gd1/ADBE_ex991.htm"
+  },
+  "release_note": "8-K of 2026-09-10, adbeex991q326.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-12T07:17:36.762539+00:00",
+   "file": "data/six_q/raw/sec/rescan/2026-11-11/submissions/CIK0000796343.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 7,
+  "purchases_n": 1,
+  "purchases_usd": 1945100,
+  "sales_n": 20,
+  "sales_usd": 50772611,
+  "sellers": [
+   "Durn Daniel",
+   "Forusz Jillian",
+   "NARAYEN SHANTANU"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "ADOBE INC.",
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   224.57000732421875
+  ],
+  "high": [
+   "2021-11-19",
+   688.3699951171875
+  ],
+  "last": [
+   "2026-11-13",
+   243.19000244140625
+  ],
+  "low": [
+   "2026-06-25",
+   193.41000366210938
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.4079,
+  "owner_cash_margin_ttm": 0.3281,
+  "owner_cash_needed_year10_usd_m": 12235.0,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0523,
+    "owner_cash_margin_needed": 0.283,
+    "revenue_y10_usd_m": 43238.2
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.0898,
+    "owner_cash_margin_needed": 0.1994,
+    "revenue_y10_usd_m": 61367.7
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.1053,
+    "owner_cash_margin_needed": 0.1731,
+    "revenue_y10_usd_m": 70662.1
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.0797,
+  "ttm_revenue_usd_m": 25970.0
+ },
+ "recheck": {
+  "owner_cash_m": 8521.0,
+  "stored_m": 8521.0,
+  "window": [
+   "2025-11-28",
+   "2026-08-28"
+  ]
+ },
+ "release_sentences": [
+  "\u201cWe are expanding our user base through a freemium strategy and deepening engagement with agentic experiences to deliver long-term durable growth.\u201d Third Quarter FY2026 Financial Highlights \u2022Adobe achieved record revenue of $6.76 billion in its third quarter of FY2026, which represents 13% year-over-year growth, or 12% in constant currency.",
+  "\u2022Total Adobe Annualized Recurring Revenue (\u201cARR\u201d) exiting the quarter was $27.50 billion.",
+  "Third Quarter FY2026 Customer Group Highlights \u2022Total Customer Group subscription revenue was $6.56 billion, which represents 14% year-over-year growth, or 13% in constant currency.",
+  "\u2022Business Professionals & Consumers subscription revenue was $1.91 billion, which represents 16% year-over-year growth, or 15% in constant currency."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "Services-Prepackaged Software",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": -0.0276,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.925,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": -0.0276,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.925,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Growing",
+  "Q3": "Steady margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 4766.0,
+   "interest_cover": 35.6577,
+   "label": "Net cash",
+   "net_cash_usd_m": 873.0
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.2427
+   },
+   "upkeep": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.2427
+   }
+  },
+  "basis": "TTM to 2026-08-28",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": "CostOfRevenue",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "Revenues",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 766.0,
+  "flags": [],
+  "fy0_end": "2025-11-28",
+  "group": "Owner addition: services-prepackaged software",
+  "market_value_usd_b": 94.3426,
+  "name": "ADOBE INC.",
+  "not_screened_out": true,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 8521.0,
+   "upkeep": 8521.0
+  },
+  "owner_cash_usd_m": {
+   "strict": 8521.0,
+   "upkeep": 8521.0
+  },
+  "price": {
+   "close": 238.54,
+   "session": "2026-11-12"
+  },
+  "shares_m": 395.5,
+  "sic": "Services-Prepackaged Software",
+  "size_class": "Sales: $12,000-25,000 Mn",
+  "split_events": [],
+  "sq4": {
+   "notes": [],
+   "share_scale_basis": "cover-page count 2026-09-18",
+   "share_scale_ratio": 1.0162
+  },
+  "status": "included",
+  "ticker": "ADBE",
+  "ttm_usd_m": {
+   "CAPEX": 214.0,
+   "OCF": 10806.0,
+   "REV": 25970.0,
+   "SBC": 2071.0
+  }
+ },
+ "ticker": "ADBE",
+ "uw": {
+  "ai_business_sentence": "In the artificial intelligence (\u201cAI\u201d) era, we are harnessing the power of AI across our solutions by bringing together our commercially safe first-party and leading partner AI models best suited for the job; deploying conversational and agentic capabilities across offerings; ensuring ubiquity on all surfaces; delivering trusted and secure solutions; and expanding our global presence.",
+  "ai_mentions": 162,
+  "ai_risk_sentence": "For example, artificial intelligence (\u201cAI\u201d), including generative and agentic, enables users of all skill levels to create and provide new ways of marketing, creating and editing content and interacting with documents.",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.0985,
+   "buybacks_ttm_usd_m": 9295.0,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": 0.0841,
+   "rpo_latest_date": "2026-08-28",
+   "rpo_latest_usd_m": 22160.0
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "Revenues",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 4766.0,
+   "interest_cover": 35.6577,
+   "label": "Net cash",
+   "net_cash_usd_m": 873.0
+  },
+  "description": "Adobe\u2019s mission is to empower everyone to create. We build innovative platforms and tools that unleash creativity, productivity and personalized customer experiences. For over four decades, our innovations have transformed how people everywhere engage across all types of media. Adobe\u2019s solutions are the foundation of digital experiences, starting with the first creative spark, to the creation and development of all content and media, to the personalized delivery across every channel.",
+  "group": "Owner addition: services-prepackaged software",
+  "history": {
+   "2020-11-27": {
+    "gross_margin": 0.8662,
+    "operating_margin": 0.3293,
+    "owner_cash_per_share": 9.0608,
+    "owner_cash_usd_m": 4399.0,
+    "revenue_usd_m": 12868.0,
+    "shares_m_split_adj": 485.5
+   },
+   "2021-12-03": {
+    "gross_margin": 0.8818,
+    "operating_margin": 0.3676,
+    "owner_cash_per_share": 12.0852,
+    "owner_cash_usd_m": 5813.0,
+    "revenue_usd_m": 15785.0,
+    "shares_m_split_adj": 481.0
+   },
+   "2022-12-02": {
+    "gross_margin": 0.877,
+    "operating_margin": 0.3464,
+    "owner_cash_per_share": 12.6481,
+    "owner_cash_usd_m": 5956.0,
+    "revenue_usd_m": 17606.0,
+    "shares_m_split_adj": 470.9
+   },
+   "2023-12-01": {
+    "gross_margin": 0.8787,
+    "operating_margin": 0.3426,
+    "owner_cash_per_share": 11.3788,
+    "owner_cash_usd_m": 5224.0,
+    "revenue_usd_m": 19409.0,
+    "shares_m_split_adj": 459.1
+   },
+   "2024-11-29": {
+    "gross_margin": 0.8904,
+    "operating_margin": 0.3135,
+    "owner_cash_per_share": 13.4312,
+    "owner_cash_usd_m": 6040.0,
+    "revenue_usd_m": 21505.0,
+    "shares_m_split_adj": 449.7
+   },
+   "2025-11-28": {
+    "gross_margin": 0.8927,
+    "operating_margin": 0.3663,
+    "owner_cash_per_share": 18.5246,
+    "owner_cash_usd_m": 7910.0,
+    "revenue_usd_m": 23769.0,
+    "shares_m_split_adj": 427.0
+   }
+  },
+  "lopsided_on_price": true,
+  "market_value_usd_b": 94.3426,
+  "name": "ADOBE INC.",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 8521.0,
+   "upkeep": 8521.0
+  },
+  "price": {
+   "close": 238.54,
+   "session": "2026-11-12"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0523,
+    "return_10y": 0.1969,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": 0.0725,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.0898,
+    "return_10y": 0.2632,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": -0.0276,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.925,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": -0.0276,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.925,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": "Net cash",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2427
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2427
+    }
+   }
+  },
+  "size_class": "Sales: $12,000-25,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0000796343-26-000003",
+   "filingDate": "2026-01-15",
+   "form": "10-K",
+   "reportDate": "2025-11-28"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": 0.1537,
+   "revenue_cagr": 0.1305,
+   "share_count_cagr": -0.0253,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": -0.0918,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": 0.0313,
+   "S2_fiscal_years": [
+    "2023-12-01",
+    "2024-11-29",
+    "2025-11-28"
+   ],
+   "S2_mean3_usd_m": 6391.3,
+   "S2_owner_cash_fy_usd_m": [
+    5224.0,
+    6040.0,
+    7910.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.333,
+   "market_value_usd_b": 94.3426,
+   "owner_cash_used_usd_m": 8521.0,
+   "price": {
+    "close": 238.54,
+    "session": "2026-11-12"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": 0.0725,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Net cash",
+    "net_cash_usd_m": 873.0
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.083,
+    "change_usd_m": 709.0,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-08-29",
+    "from_usd_m": 6385.0,
+    "to": "2026-08-28",
+    "to_usd_m": 7094.0
+   },
+   "C2_ocf_over_net_income": {
+    "2023-12-01": 1.35,
+    "2024-11-29": 1.45,
+    "2025-11-28": 1.41
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-01-15",
+    "fy": "2020",
+    "multiple": 50.6,
+    "ocps": 9.0608,
+    "price": 458.08
+   },
+   {
+    "filed": "2022-01-21",
+    "fy": "2021",
+    "multiple": 41.4,
+    "ocps": 12.0852,
+    "price": 499.91
+   },
+   {
+    "filed": "2023-01-17",
+    "fy": "2022",
+    "multiple": 27.2,
+    "ocps": 12.6481,
+    "price": 344.38
+   },
+   {
+    "filed": "2024-01-17",
+    "fy": "2023",
+    "multiple": 52.4,
+    "ocps": 11.3788,
+    "price": 596.1
+   },
+   {
+    "filed": "2025-01-13",
+    "fy": "2024",
+    "multiple": 30.4,
+    "ocps": 13.4312,
+    "price": 408.5
+   },
+   {
+    "filed": "2026-01-15",
+    "fy": "2025",
+    "multiple": 16.4,
+    "ocps": 18.5246,
+    "price": 304.09
+   }
+  ],
+  "past_high": 52.4,
+  "past_low": 16.4,
+  "past_median": 35.9,
+  "today": 11.1
+ }
+}

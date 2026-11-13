@@ -1,0 +1,479 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks_ttm_usd_m": 0.0,
+ "cik": 1835830,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-06-30",
+   284.9
+  ],
+  [
+   "2025-09-30",
+   300.8
+  ],
+  [
+   "2026-03-31",
+   305.8
+  ],
+  [
+   "2026-06-30",
+   296.9
+  ],
+  [
+   "2026-09-30",
+   286.5
+  ]
+ ],
+ "exchange": "NYSE",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-13T19:56:05.149501+00:00",
+   "file": "data/six_q/raw/sec/filings/uw1/KVYO_10k.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-13T19:56:04.389838+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0001835830.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T19:56:06.554185+00:00",
+   "file": "data/six_q/raw/prices/kv1/KVYO.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-13T19:56:40.940644+00:00",
+   "file": "data/six_q/raw/sec/filings/kv1/KVYO_ex991.htm"
+  },
+  "release_note": "8-K of 2026-11-04, confidentialfiscalq32026ea.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-13T19:56:03.717119+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0001835830.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 3,
+  "purchases_n": 1,
+  "purchases_usd": 300311,
+  "sales_n": 96,
+  "sales_usd": 204119176,
+  "sellers": [
+   "Bialecki Andrew",
+   "Edmond Landon",
+   "Galvin Carmel",
+   "Hallen Ed",
+   "Rowland Stephen Eric",
+   "SUMMIT INVESTORS GE IX/VC IV (UK), L.P.",
+   "SUMMIT INVESTORS GE IX/VC IV, LLC",
+   "SUMMIT PARTNERS L P",
+   "St. Ledger Susan",
+   "Summit Partners Co-Invest (Kiwi), LP",
+   "Summit Partners Growth Equity Fund IX-A, L.P.",
+   "Summit Partners Growth Equity Fund IX-B, L.P.",
+   "Whalen Amanda"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "Klaviyo, Inc.",
+ "price_history": {
+  "first": [
+   "2023-09-20",
+   32.7599983215332
+  ],
+  "high": [
+   "2025-02-10",
+   49.189998626708984
+  ],
+  "last": [
+   "2026-11-13",
+   22.299999237060547
+  ],
+  "low": [
+   "2026-06-22",
+   12.859999656677246
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.1673,
+  "owner_cash_margin_ttm": 0.0492,
+  "owner_cash_needed_year10_usd_m": 792.8,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0848,
+    "owner_cash_margin_needed": 0.2396,
+    "revenue_y10_usd_m": 3308.5
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.1247,
+    "owner_cash_margin_needed": 0.167,
+    "revenue_y10_usd_m": 4747.8
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.3163,
+    "owner_cash_margin_needed": 0.0346,
+    "revenue_y10_usd_m": 22885.9
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.1181,
+  "ttm_revenue_usd_m": 1465.983
+ },
+ "recheck": {
+  "owner_cash_m": 72.2,
+  "stored_m": 72.15,
+  "window": [
+   "2025-12-31",
+   "2026-09-30"
+  ]
+ },
+ "release_sentences": [
+  "We provide the engine that fuels our customers\u2019 growth: a B2C CRM that integrates data and decisioning with purpose-built agents for marketing and customer service.",
+  "\u201cQ3 was another strong quarter with revenue up 25% year-over-year, and solid profitability.",
+  "Share Repurchase Authorization Today, Klaviyo also announced that its board of directors has authorized a new share repurchase program under which the company may repurchase up to $300 million of its Series A common stock.",
+  "The new program follows the completion of Klaviyo\u2019s prior $500 million share repurchase authorization, which was completed in October.",
+  "PT) today to discuss the results for its third quarter ended September 30, 2026 and its outlook for its fourth quarter and fiscal year ending December 31, 2026.",
+  "Customers Generating Over $50,000, $250,000, and $500,000 of ARR."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "Services-Prepackaged Software",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.2165,
+    "label": "Price needs rare growth",
+    "share_of_size_class": 0.0491,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.2165,
+    "label": "Price needs rare growth",
+    "share_of_size_class": 0.0491,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Diluting",
+  "Q3": "Variable margins",
+  "Q4": {
+   "debt_basis": "no debt evident (no debt-like balance, no interest)",
+   "debt_usd_m": 0.0,
+   "interest_cover": null,
+   "label": "Net cash",
+   "net_cash_usd_m": 705.439
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": 0.0103
+   },
+   "upkeep": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": 0.0103
+   }
+  },
+  "basis": "TTM to 2026-09-30",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": "CostOfGoodsAndServicesSold",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 31.784,
+  "flags": [],
+  "fy0_end": "2025-12-31",
+  "group": "Owner addition: services-prepackaged software",
+  "market_value_usd_b": 6.1133,
+  "name": "Klaviyo, Inc.",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 72.15,
+   "upkeep": 72.15
+  },
+  "owner_cash_usd_m": {
+   "strict": 72.15,
+   "upkeep": 72.15
+  },
+  "price": {
+   "close": 21.34,
+   "session": "2026-11-12"
+  },
+  "shares_m": 286.4721,
+  "sic": "Services-Prepackaged Software",
+  "size_class": "Sales: $700-1,250 Mn",
+  "split_events": [],
+  "sq4": {
+   "notes": [],
+   "share_scale_basis": "public float 2025-06-30",
+   "share_scale_ratio": 1.2736
+  },
+  "status": "included",
+  "ticker": "KVYO",
+  "ttm_usd_m": {
+   "CAPEX": 28.664,
+   "OCF": 273.967,
+   "REV": 1465.983,
+   "SBC": 173.153
+  }
+ },
+ "ticker": "KVYO",
+ "uw": {
+  "ai_business_sentence": "Built for the AI era and open by design, Klaviyo populates consumer profiles with data from first-party systems using over 350 third-party integrations.",
+  "ai_mentions": 125,
+  "ai_risk_sentence": "Overall growth of our revenue depends on several factors, including our ability to: \u2022expand subscriptions to our platform for our existing customers; \u2022increase the number of products we sell; \u2022improve the functionality of our products and our platform and achieve and/or maintain market acceptance for them; \u2022retain existing customers; \u2022attract new customers; \u2022succeed in selling our products in new verticals and in markets outside the United States; \u2022keep pace with technological developments, incl",
+  "backing": {
+   "buybacks_pct_of_market_value": null,
+   "buybacks_ttm_usd_m": null,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": 0.6324,
+   "rpo_latest_date": "2026-09-30",
+   "rpo_latest_usd_m": 352.1
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "no debt evident (no debt-like balance, no interest)",
+   "debt_usd_m": 0.0,
+   "interest_cover": null,
+   "label": "Net cash",
+   "net_cash_usd_m": 705.439
+  },
+  "description": "Klaviyo is a B2C CRM that helps consumer companies create smarter, stronger, and more valuable customer experiences. We unify the data, intelligence, and actions that define a consumer relationship into an infrastructure built for autonomy and scale. Over 193,000 businesses, from emerging creators to global enterprises, rely on our Klaviyo Data Platform (\u201cKDP\u201d) as the product to turn real-time consumer data into personalized, revenue-driving experiences across marketing, service and beyond.",
+  "group": "Owner addition: services-prepackaged software",
+  "history": {
+   "2021-12-31": {
+    "gross_margin": 0.7086,
+    "operating_margin": -0.2726,
+    "owner_cash_per_share": -0.3215,
+    "owner_cash_usd_m": -71.0,
+    "revenue_usd_m": 290.6,
+    "shares_m_split_adj": 220.87
+   },
+   "2022-12-31": {
+    "gross_margin": 0.7292,
+    "operating_margin": -0.1164,
+    "owner_cash_per_share": -0.2009,
+    "owner_cash_usd_m": -46.2,
+    "revenue_usd_m": 472.7,
+    "shares_m_split_adj": 229.86
+   },
+   "2023-12-31": {
+    "gross_margin": 0.7452,
+    "operating_margin": -0.4736,
+    "owner_cash_per_share": -0.9267,
+    "owner_cash_usd_m": -225.1,
+    "revenue_usd_m": 698.1,
+    "shares_m_split_adj": 242.89
+   },
+   "2024-12-31": {
+    "gross_margin": 0.7639,
+    "operating_margin": -0.0897,
+    "owner_cash_per_share": 0.0932,
+    "owner_cash_usd_m": 24.8,
+    "revenue_usd_m": 937.5,
+    "shares_m_split_adj": 266.34
+   },
+   "2025-12-31": {
+    "gross_margin": 0.7467,
+    "operating_margin": -0.0549,
+    "owner_cash_per_share": 0.1598,
+    "owner_cash_usd_m": 46.5,
+    "revenue_usd_m": 1234.0,
+    "shares_m_split_adj": 290.9
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 6.1133,
+  "name": "Klaviyo, Inc.",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 72.15,
+   "upkeep": 72.15
+  },
+  "price": {
+   "close": 21.34,
+   "session": "2026-11-12"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0848,
+    "return_10y": -0.0286,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.1626,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.1247,
+    "return_10y": 0.0297,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.2165,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0491,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.2165,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0491,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": "Net cash",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0103
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0103
+    }
+   }
+  },
+  "size_class": "Sales: $700-1,250 Mn",
+  "ten_k": {
+   "accessionNumber": "0001835830-26-000007",
+   "filingDate": "2026-02-10",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": null,
+   "revenue_cagr": 0.4355,
+   "share_count_cagr": 0.0713,
+   "years": 4.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 0.1432,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": null,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": -51.3,
+   "S2_owner_cash_fy_usd_m": [
+    -225.1,
+    24.8,
+    46.5
+   ],
+   "S2_status": "three-year mean not positive or not available",
+   "S2_ttm_over_mean3": null,
+   "market_value_usd_b": 6.1133,
+   "owner_cash_used_usd_m": 72.15,
+   "price": {
+    "close": 21.34,
+    "session": "2026-11-12"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.1626,
+   "uw1_flags": {
+    "Q2": "Diluting",
+    "debt": "Net cash",
+    "net_cash_usd_m": 705.439
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.525,
+    "change_usd_m": 37.9,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-09-30",
+    "from_usd_m": 87.9,
+    "to": "2026-09-30",
+    "to_usd_m": 125.8
+   },
+   "C2_ocf_over_net_income": {}
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2024-02-29",
+    "fy": "2021",
+    "multiple": null,
+    "ocps": -0.3215,
+    "price": 26.5
+   },
+   {
+    "filed": "2024-02-29",
+    "fy": "2022",
+    "multiple": null,
+    "ocps": -0.2009,
+    "price": 26.5
+   },
+   {
+    "filed": "2024-02-29",
+    "fy": "2023",
+    "multiple": null,
+    "ocps": -0.9267,
+    "price": 26.5
+   },
+   {
+    "filed": "2025-02-19",
+    "fy": "2024",
+    "multiple": 504.3,
+    "ocps": 0.0932,
+    "price": 47.0
+   },
+   {
+    "filed": "2026-02-10",
+    "fy": "2025",
+    "multiple": 132.2,
+    "ocps": 0.1598,
+    "price": 21.12
+   }
+  ],
+  "past_high": 504.3,
+  "past_low": 132.2,
+  "past_median": 318.25,
+  "today": 84.7
+ }
+}
