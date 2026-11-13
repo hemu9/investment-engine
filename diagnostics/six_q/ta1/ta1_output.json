@@ -1,0 +1,495 @@
+{
+ "plan": "TA1_PLAN.md",
+ "stage1_counts": {
+  "T1": 99,
+  "T2": 26,
+  "T3": 219,
+  "T6": 119,
+  "stage1": 4
+ },
+ "stage1_skipped": {
+  "no ticker or no price on disk": 152,
+  "financial or REIT": 103,
+  "no annual revenue": 14
+ },
+ "evaluated": 565,
+ "companies": [
+  {
+   "cik": 1021860,
+   "ticker": "NOV",
+   "name": "NOV Inc.",
+   "sic": 3533,
+   "years_with_margin": 10,
+   "normal_margin": 0.056021306166242554,
+   "trough_margin": -0.02400093207503204,
+   "ttm_margin": 0.022787432385775117,
+   "quarters": [
+    {
+     "end": "2026-09-30",
+     "margin": 0.0637915543575921,
+     "year_ago": 0.04917279411764706
+    },
+    {
+     "end": "2026-06-30",
+     "margin": 0.09044048734770384,
+     "year_ago": 0.06535648994515539
+    }
+   ],
+   "price": {
+    "date": "2026-11-10",
+    "close": 17.68000030517578,
+    "file": "data/six_q/raw/prices/bt1/NOV.json"
+   },
+   "split_factor": 1.0,
+   "mv_usd_m": 6364.800109863281,
+   "net_debt_usd_m": 649.0,
+   "rev12_usd_m": 8689.0,
+   "normal_oc_usd_m": 486.76912927848156,
+   "mult_normal": 13.075603457634157,
+   "mult_ttm": 32.1454551003196,
+   "g_base": 0.061657762413576345,
+   "base_return_on_normal": 0.18185189342585917,
+   "T1": true,
+   "T2": true,
+   "T3": true,
+   "T6": true,
+   "stage1": true,
+   "insiders": {
+    "officer_director_buyers": [
+     "Kendall Christian S"
+    ],
+    "purchases_usd": 1012200,
+    "sales_n": 6,
+    "sales_usd": 4637000
+   },
+   "d13": [],
+   "f13": {
+    "holders_q1": 450,
+    "holders_q2": 475,
+    "shares_q1": 358861183.0,
+    "shares_q2": 387340025.0,
+    "active_net_change": 28658434.0,
+    "top_active_buyers": [
+     [
+      24961023.0,
+      "First Eagle Investment Management, LLC"
+     ],
+     [
+      7948785.0,
+      "PRICE T ROWE ASSOCIATES INC /MD/"
+     ],
+     [
+      2955985.0,
+      "AQR CAPITAL MANAGEMENT LLC"
+     ],
+     [
+      2876610.0,
+      "TWO SIGMA INVESTMENTS, LP"
+     ],
+     [
+      1761079.0,
+      "Bridgewater Associates, LP"
+     ]
+    ],
+    "top_active_sellers": [
+     [
+      -3307327.0,
+      "FIRST TRUST ADVISORS LP"
+     ],
+     [
+      -1692752.0,
+      "Oldfield Partners LLP"
+     ],
+     [
+      -1683795.0,
+      "AMERIPRISE FINANCIAL INC"
+     ],
+     [
+      -1392546.0,
+      "GOLDMAN SACHS GROUP INC"
+     ],
+     [
+      -1159362.0,
+      "PZENA INVESTMENT MANAGEMENT LLC"
+     ]
+    ]
+   },
+   "vote": {
+    "parsed": true,
+    "meeting_8k": "2026-05-22",
+    "for": 314865718,
+    "against": 5039993,
+    "for_share": 0.9842453797269033,
+    "quote": "advisory basis, of the compensation of the Company\u2019s named executive officers. The following is a summary of the voting results for each matter presented to the Company\u2019s stockholders: 1. Election of directors: FOR AGAINST ABSTAIN BROKER NON-VOTES Jose A. Bayardo 314,865,718 5,039,993 87,694 17,668,499 Sanjay K. Chowbey 319,458,446 420,126 114,833 17,668,499 Marcela E. Donadio 313,999,052 5,887,94"
+   },
+   "trust_signals": {
+    "insider_buyers": true,
+    "activist_13d": false,
+    "active_13f_adding": true
+   },
+   "revolt": false,
+   "candidate": true
+  },
+  {
+   "cik": 1158449,
+   "ticker": "AAP",
+   "name": "ADVANCE AUTO PARTS INC",
+   "sic": 5531,
+   "years_with_margin": 10,
+   "normal_margin": 0.0359659406182727,
+   "trough_margin": -0.03883269387280549,
+   "ttm_margin": 0.006047214792417723,
+   "quarters": [
+    {
+     "end": "2026-10-10",
+     "margin": 0.023359840954274354,
+     "year_ago": 0.010805500982318271
+    },
+    {
+     "end": "2026-07-18",
+     "margin": 0.0505,
+     "year_ago": 0.010945273631840797
+    }
+   ],
+   "price": {
+    "date": "2026-11-10",
+    "close": 45.880001068115234,
+    "file": "data/six_q/raw/prices/bt1/AAP.json"
+   },
+   "split_factor": 1.0,
+   "mv_usd_m": 2794.0920650482176,
+   "net_debt_usd_m": 303.0,
+   "rev12_usd_m": 8599.0,
+   "normal_oc_usd_m": 309.27112337652693,
+   "mult_normal": 9.034442124900574,
+   "mult_ttm": 53.73253971246572,
+   "g_base": 0.061657762413576345,
+   "base_return_on_normal": 0.2429466734628155,
+   "T1": true,
+   "T2": true,
+   "T3": true,
+   "T6": true,
+   "stage1": true,
+   "insiders": {
+    "officer_director_buyers": [],
+    "purchases_usd": 0,
+    "sales_n": 1,
+    "sales_usd": 390762
+   },
+   "d13": [],
+   "f13": {
+    "holders_q1": 343,
+    "holders_q2": 362,
+    "shares_q1": 73935621.0,
+    "shares_q2": 75507864.0,
+    "active_net_change": -367471.0,
+    "top_active_buyers": [
+     [
+      1122900.0,
+      "Maple Rock Capital Partners Inc."
+     ],
+     [
+      1066801.0,
+      "GOLDMAN SACHS GROUP INC"
+     ],
+     [
+      505786.0,
+      "MORGAN STANLEY"
+     ],
+     [
+      443865.0,
+      "PRICE T ROWE ASSOCIATES INC /MD/"
+     ],
+     [
+      350000.0,
+      "Rivermont Capital Management LP"
+     ]
+    ],
+    "top_active_sellers": [
+     [
+      -1271261.0,
+      "FMR LLC"
+     ],
+     [
+      -800750.0,
+      "Legion Partners Asset Management, LLC"
+     ],
+     [
+      -735052.0,
+      "AMERIPRISE FINANCIAL INC"
+     ],
+     [
+      -700000.0,
+      "Dorsal Capital Management, LP"
+     ],
+     [
+      -600499.0,
+      "FULLER & THALER ASSET MANAGEMENT, INC."
+     ]
+    ]
+   },
+   "vote": {
+    "parsed": true,
+    "meeting_8k": "2026-05-22",
+    "for": 51110772,
+    "against": 1131507,
+    "for_share": 0.9783411631027812,
+    "quote": "non-binding advisory vote to approve the compensation of the Company\u2019s named executive officers, and (3) ratification of the appointment of Deloitte and Touche LLP as the Company\u2019s independent registered public accounting firm for 2026. All nominees were elected to the Board of Directors with the following vote counts: FOR AGAINST ABSTAIN Carla J. Bailo 51,110,772 1,131,507 18,681 John F. Ferraro "
+   },
+   "trust_signals": {
+    "insider_buyers": false,
+    "activist_13d": false,
+    "active_13f_adding": false
+   },
+   "revolt": false,
+   "candidate": false
+  },
+  {
+   "cik": 1489393,
+   "ticker": "LYB",
+   "name": "LyondellBasell Industries N.V.",
+   "sic": 2860,
+   "years_with_margin": 10,
+   "normal_margin": 0.0848498541789163,
+   "trough_margin": 0.009717109408682386,
+   "ttm_margin": 0.07236265799023901,
+   "quarters": [
+    {
+     "end": "2026-09-30",
+     "margin": 0.1255441816684316,
+     "year_ago": -0.0946033389413744
+    },
+    {
+     "end": "2026-06-30",
+     "margin": 0.16813773564345647,
+     "year_ago": 0.03721598328545312
+    }
+   ],
+   "price": {
+    "date": "2026-11-10",
+    "close": 60.599998474121094,
+    "file": "data/six_q/raw/prices/bt1/LYB.json"
+   },
+   "split_factor": 1.0,
+   "mv_usd_m": 22543.199432373047,
+   "net_debt_usd_m": 7010.0,
+   "rev12_usd_m": 31964.0,
+   "normal_oc_usd_m": 2712.1407389748806,
+   "mult_normal": 8.311957822990335,
+   "mult_ttm": 9.746303256538281,
+   "g_base": 0.052260972989564225,
+   "base_return_on_normal": 0.2460113104012257,
+   "T1": true,
+   "T2": true,
+   "T3": true,
+   "T6": true,
+   "stage1": true,
+   "insiders": {
+    "officer_director_buyers": [
+     "Foley Kimberly A"
+    ],
+    "purchases_usd": 246593,
+    "sales_n": 7,
+    "sales_usd": 26997708
+   },
+   "d13": [
+    {
+     "filed": "2026-11-05",
+     "form": "SCHEDULE 13D/A",
+     "holder": "LYB Holdco LLC",
+     "item4": "The information set forth in Item 5(c) of this amendment to Schedule 13D is incorporated herein by reference."
+    },
+    {
+     "filed": "2025-06-13",
+     "form": "SCHEDULE 13D/A",
+     "holder": "LYB Holdco LLC",
+     "item4": null
+    },
+    {
+     "filed": "2025-06-11",
+     "form": "SCHEDULE 13D/A",
+     "holder": "LYB Holdco LLC",
+     "item4": null
+    }
+   ],
+   "f13": {
+    "holders_q1": 922,
+    "holders_q2": 879,
+    "shares_q1": 246404801.0,
+    "shares_q2": 242675745.0,
+    "active_net_change": -10440149.0,
+    "top_active_buyers": [
+     [
+      4998764.0,
+      "AQR CAPITAL MANAGEMENT LLC"
+     ],
+     [
+      3852404.0,
+      "NORGES BANK"
+     ],
+     [
+      3196533.0,
+      "Man Group plc"
+     ],
+     [
+      3102264.0,
+      "Davis Selected Advisers"
+     ],
+     [
+      2835116.0,
+      "Qube Research & Technologies Ltd"
+     ]
+    ],
+    "top_active_sellers": [
+     [
+      -16839152.0,
+      "Dodge & Cox"
+     ],
+     [
+      -8593971.0,
+      "Capital Research Global Investors"
+     ],
+     [
+      -2835183.0,
+      "Holocene Advisors, LP"
+     ],
+     [
+      -2752460.0,
+      "Capital International Investors"
+     ],
+     [
+      -2259373.0,
+      "AGF MANAGEMENT LTD"
+     ]
+    ]
+   },
+   "vote": {
+    "parsed": true,
+    "meeting_8k": "2026-05-22",
+    "for": 257609478,
+    "against": 8749875,
+    "for_share": 0.9671501116763863,
+    "quote": "advisory resolution approving the compensation of the Company\u2019s Named Executive Officers was approved based on the following votes: FOR AGAINST ABSTAIN BROKER NON-VOTES | 257,609,478 | | 8,749,875 | | 465,012 | | 18,331,870 Proposal 7 The authorization of the Board to repurchase up to 10% of the Company\u2019s issued share capital, at prices ranging from the nominal value of the shares up to 110% of th"
+   },
+   "trust_signals": {
+    "insider_buyers": true,
+    "activist_13d": true,
+    "active_13f_adding": false
+   },
+   "revolt": false,
+   "candidate": true
+  },
+  {
+   "cik": 1530721,
+   "ticker": "CPRI",
+   "name": "Capri Holdings Ltd",
+   "sic": 3100,
+   "years_with_margin": 10,
+   "normal_margin": 0.08639698359502604,
+   "trough_margin": -0.0057570523891767415,
+   "ttm_margin": 0.04442483083259782,
+   "quarters": [
+    {
+     "end": "2026-09-26",
+     "margin": 0.012360939431396786,
+     "year_ago": -0.014018691588785047
+    },
+    {
+     "end": "2026-06-27",
+     "margin": 0.022106631989596878,
+     "year_ago": 0.020075282308657464
+    }
+   ],
+   "price": {
+    "date": "2026-11-10",
+    "close": 21.729999542236328,
+    "file": "data/six_q/raw/prices/bt1/CPRI.json"
+   },
+   "split_factor": 1.0,
+   "mv_usd_m": 2398.1620373203737,
+   "net_debt_usd_m": 355.0,
+   "rev12_usd_m": 3399.0,
+   "normal_oc_usd_m": 293.6633472394935,
+   "mult_normal": 8.16636485235109,
+   "mult_ttm": 15.881867796823666,
+   "g_base": 0.0696421853625171,
+   "base_return_on_normal": 0.2712604391965082,
+   "T1": true,
+   "T2": true,
+   "T3": true,
+   "T6": true,
+   "stage1": true,
+   "insiders": {
+    "officer_director_buyers": [
+     "IDOL JOHN D"
+    ],
+    "purchases_usd": 988900,
+    "sales_n": 3,
+    "sales_usd": 2316079
+   },
+   "d13": [],
+   "f13": {
+    "holders_q1": 308,
+    "holders_q2": 288,
+    "shares_q1": 118502922.0,
+    "shares_q2": 112894287.0,
+    "active_net_change": -7525198.0,
+    "top_active_buyers": [
+     [
+      3535006.0,
+      "NORGES BANK"
+     ],
+     [
+      2098315.0,
+      "ARROWSTREET CAPITAL, LIMITED PARTNERSHIP"
+     ],
+     [
+      1130075.0,
+      "HRT FINANCIAL LP"
+     ],
+     [
+      890501.0,
+      "AQR CAPITAL MANAGEMENT LLC"
+     ],
+     [
+      888948.0,
+      "MORGAN STANLEY"
+     ]
+    ],
+    "top_active_sellers": [
+     [
+      -3115000.0,
+      "Cartenna Capital, LP"
+     ],
+     [
+      -3100000.0,
+      "Greenvale Capital LLP"
+     ],
+     [
+      -2738728.0,
+      "FMR LLC"
+     ],
+     [
+      -1001204.0,
+      "Davidson Kempner Capital Management LP"
+     ],
+     [
+      -929731.0,
+      "Walleye Capital LLC"
+     ]
+    ]
+   },
+   "vote": {
+    "parsed": false,
+    "meeting_8k": "2026-07-30"
+   },
+   "trust_signals": {
+    "insider_buyers": true,
+    "activist_13d": false,
+    "active_13f_adding": false
+   },
+   "revolt": false,
+   "candidate": true
+  }
+ ]
+}

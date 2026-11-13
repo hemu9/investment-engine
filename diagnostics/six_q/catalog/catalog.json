@@ -126,6 +126,19 @@
    "auto": true,
    "superseded": null
   },
+  "CPRI": {
+   "ticker": "CPRI",
+   "name": "Capri Holdings Ltd",
+   "date": "2026-11-13",
+   "pass": "UW-B page builder",
+   "verdict": "Lopsided on price; fails stress",
+   "summary": "Price $21.46 (2026-11-13 16:00 New York); 15.7\u00d7 owner cash; bear/base/bull +2.3%/+16.4%/+23.4%; type CYCLICAL VM-Y +27.4%",
+   "record": "diagnostics/six_q/uwb/runs/CPRI_2026-11-13.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/Rknp1rbT5VrknkYvYPBaSR",
+   "auto": true,
+   "superseded": null
+  },
   "FIX": {
    "ticker": "FIX",
    "name": "Comfort Systems USA",
@@ -210,6 +223,19 @@
    "record": "diagnostics/six_q/kv1/KV1_RESULTS.md",
    "commit": "569725c",
    "page": "https://claude.ai/artifact/HWTomMWDeTm89UiqB4cecE"
+  },
+  "NOV": {
+   "ticker": "NOV",
+   "name": "NOV Inc.",
+   "date": "2026-11-13",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $18.09 (2026-11-13 16:00 New York); 32.9\u00d7 owner cash; bear/base/bull \u22126.7%/+5.5%/+11.9%; type CYCLICAL VM-Y +17.8%",
+   "record": "diagnostics/six_q/uwb/runs/NOV_2026-11-13.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/15oPHpmGnUq379eKeHXbTQ",
+   "auto": true,
+   "superseded": null
   },
   "ROK": {
    "ticker": "ROK",
@@ -391,6 +417,19 @@
    "record": "diagnostics/six_q/ck1/CK1_RESULTS.md",
    "commit": "38ab431",
    "page": "https://claude.ai/artifact/Kb1gsfXZJXfabFRMJhaErK"
+  },
+  {
+   "ticker": "CPRI",
+   "name": "Capri Holdings Ltd",
+   "date": "2026-11-13",
+   "pass": "UW-B page builder",
+   "verdict": "Lopsided on price; fails stress",
+   "summary": "Price $21.46 (2026-11-13 16:00 New York); 15.7\u00d7 owner cash; bear/base/bull +2.3%/+16.4%/+23.4%; type CYCLICAL VM-Y +27.4%",
+   "record": "diagnostics/six_q/uwb/runs/CPRI_2026-11-13.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/Rknp1rbT5VrknkYvYPBaSR",
+   "auto": true,
+   "superseded": null
   },
   {
    "ticker": "FIX",
@@ -589,6 +628,19 @@
    "record": "diagnostics/net_pilot/",
    "commit": "6e8bcdc",
    "page": null
+  },
+  {
+   "ticker": "NOV",
+   "name": "NOV Inc.",
+   "date": "2026-11-13",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $18.09 (2026-11-13 16:00 New York); 32.9\u00d7 owner cash; bear/base/bull \u22126.7%/+5.5%/+11.9%; type CYCLICAL VM-Y +17.8%",
+   "record": "diagnostics/six_q/uwb/runs/NOV_2026-11-13.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/15oPHpmGnUq379eKeHXbTQ",
+   "auto": true,
+   "superseded": null
   },
   {
    "ticker": "NVDA",
@@ -804,6 +856,13 @@
    "finding": "Jabil and 7 robotics companies: none lopsided at today's prices; closest ZBRA; SYM needs manual route",
    "record": "diagnostics/six_q/rb1/RB1_SELECTION.md",
    "page": "https://claude.ai/artifact/MJqMt5tW6DK3oEgUe9TPGw"
+  },
+  {
+   "name": "TA-1 trustworthy turnaround screen",
+   "date": "2026-11-13",
+   "finding": "565 checked; 4 pass the hard tests; candidates NOV (strongest), CPRI, LYB (weak signals); AAP dropped after a 13F restatement fix",
+   "record": "diagnostics/six_q/ta1/TA1_RESULTS.md",
+   "page": "https://claude.ai/artifact/AhbNZQEV13sjJM5pgewzVv"
   }
  ],
  "corrections": [
