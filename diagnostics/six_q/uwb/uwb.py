@@ -201,6 +201,7 @@ def compute(t, cik, files, run_date):
     out["asymmetric"] = {"lopsided_on_price": bool(r["lopsided_on_price"]),
                          "survives_stress": (u2["uw1_bear_return_10y"] or -1) > 0 and (u2["S2_bear_return_from_mean3"] or -1) > 0}
     out["asymmetric"]["answer"] = out["asymmetric"]["lopsided_on_price"] and out["asymmetric"]["survives_stress"]
+    out["vm"] = vm_view(cf, sub, sq, price, cpi, br, run_date)
     if files.get("release"):
         tx = re.sub(r"\s+", " ", textify.render(s1.load_verified(files["release"])))
         sents = release_sentences(tx)
@@ -222,6 +223,59 @@ def buybacks_window(g, rc, fy_end, cur_end):
         x = max(ytd, key=lambda x: x["filed"])
         return {"usd_m": round(x["val"] / 1e6, 1), "basis": f"year to date ({x['start']} to {x['end']})", "window_end": end}
     return {"usd_m": None, "basis": "not determinable from the tags", "window_end": None}
+
+
+TYPE_WORDS = {"DEFAULT": "a steady business (no special type applies)", "CYCLICAL": "cyclical (revenue fell 10% or more in at least one of the last 10 years)",
+              "FAST_GROWER": "a fast grower (revenue up 20%+ a year over three years, thin owner cash)", "UTILITY": "a regulated utility",
+              "COMMODITY": "a commodity producer", "CONTRACTED_INFRA": "contract-backed infrastructure (backlog of 3+ years' revenue, heavy debt or leases)",
+              "BANK": "a bank", "INSURER": "an insurer", "REIT": "a REIT", "OTHER_FINANCIAL": "a financial company (no method)",
+              "PRE_REVENUE": "pre-revenue (out of scope)"}
+METHOD_WORDS = {"VM-D": "average owner-cash margin of the last three years, applied to current revenue",
+                "VM-Y": "median owner-cash margin over the last 6-10 years (mid-cycle), applied to current revenue",
+                "VM-K": "median owner-cash margin over 8-10 years (mid-cycle), applied to current revenue",
+                "VM-F": "a 10-year path: growth fades from its recent rate to its industry's, and the owner-cash margin moves to mature companies' level in its industry",
+                "VM-T": "the fast-grower path, with revenue at least its backlog spread over five years",
+                "VM-U": "dividend yield plus growth of the assets it earns on", "VM-B": "return on tangible equity against price ÷ tangible book",
+                "VM-I": "return on equity against price ÷ book", "VM-R": "operating cash yield plus modest growth"}
+
+
+def vm_view(cf, sub, sq, price, cpi, br, run_date):
+    """UWB-AM-2 (VM_PLAN section 5): the company's type and type method beside today's method, with the type's test verdict."""
+    sys.path.insert(0, str(SQ / "vm"))
+    import vm
+    bf = sorted((SQ / "vm").glob("bench_*.json"))
+    bench = json.loads(bf[-1].read_text()) if bf else None
+    m = vm.metrics(cf, run_date, sub.get("sic"), price[1], cpi["deflator_to_2015"], br, shares_override=sq["shares_m"] * 1e6)
+    if m.get("status") != "ok":
+        return {"status": m.get("status")}
+    typ, flags = vm.classify(m)
+    e = vm.estimates(m, typ, flags, bench)
+    ev = json.loads((SQ / "vm" / "vm_eval.json").read_text())["report"]["by_type"].get(typ, {})
+    return {"status": "ok", "type": typ, "flags": flags, "method": e["method"], "est": e["est"], "G0": e["G0"], "inputs": e["inputs"],
+            "bench": bf[-1].name if bf else None, "test_paired": ev.get("paired_vs_G0"), "test_alone": ev.get("alone")}
+
+
+def vm_section(v):
+    if not v or v.get("status") != "ok":
+        return "<p class='note'>Not available for this company.</p>"
+    est = v["est"]["r"] if v.get("est") else None
+    g0 = v["G0"]["r"] if v.get("G0") else None
+    code = (v["method"] or "").split(" ")[0]
+    meth = METHOD_WORDS.get(code, "no method for this type")
+    acq = " It is also flagged as an <strong>acquirer</strong> (acquisitions at least half of operating cash over three years), so average acquisition spending is subtracted." if "ACQUIRER" in v["flags"] and "VM-A" in (v["method"] or "") else ""
+    tp, ta = v.get("test_paired") or {}, v.get("test_alone") or {}
+    tgt = ""
+    if code in ("VM-F", "VM-T"):
+        tgt = f" Targets used: growth fading to {pc(v['inputs']['g_ind'], 1, False)} a year and an owner-cash margin of {pc(v['inputs']['m_ind'], 1, False)} by year 10 ({html.escape(v['bench'] or '')})."
+    return (f"<p>By our type rules, this is <strong>{html.escape(TYPE_WORDS.get(v['type'], v['type']))}</strong>. "
+            f"The method for that type values it on {html.escape(meth)}.{acq}{tgt}</p>"
+            f"<div class='table-box'><table style='min-width:480px'><tr><th>Base-case yearly return over 10 years at today's price</th><th class='r'>Estimate</th></tr>"
+            f"<tr><td>Type method ({html.escape(v['method'] or '—')})</td><td class='r'><strong>{pc(est)}</strong></td></tr>"
+            f"<tr><td>Today's method on the same inputs (12-month owner cash, typical growth for its size)</td><td class='r'>{pc(g0)}</td></tr></table></div>"
+            f"<p class='note'><strong>How much to trust it:</strong> in our historical test (VM-1, 2017–2021), this type's method was "
+            f"<em>{html.escape(tp.get('verdict', 'not tested'))}</em> against today's method (n {tp.get('n', 0)}), and "
+            f"<em>{html.escape(ta.get('verdict', 'not tested'))}</em> on its own. Today's method itself was not shown to predict five-year results. "
+            f"Read both numbers as framings of what the price assumes, not forecasts.</p>")
 
 
 def vh(r, closes, g):
@@ -379,6 +433,10 @@ def page(o):
     <h2>The latest results release, in the company's words</h2>
     <p class="note">Sentences picked automatically by fixed rules (numbers plus keywords), each checked word for word against the release.</p>
     {rel_html}
+  </section>
+  <section>
+    <h2>Valuation by company type</h2>
+    {vm_section(o.get("vm"))}
   </section>
   <section class="cards-list">
     {card}

@@ -14,3 +14,12 @@ The acceptance run passed: every KV-1 figure was reproduced exactly, with 0 new 
    - The 40–400 character limit is unchanged, so the release's very long first headline block is still not picked.
 
 Both change only what the page shows. The acceptance comparison is rerun after the change (`runs/KVYO_2026-11-13_acceptance2.json`).
+
+## UWB-AM-2 (2026-11-13): "valuation by company type" section (VM_PLAN section 5, owner-approved)
+
+Each run now adds a `vm` block to its record, and a page section showing:
+- the company's VM-1 type and flags;
+- the type method's base-case 10-year return, beside today's method on the same inputs;
+- the type's historical-test verdicts from `vm/vm_eval.json`.
+
+Industry targets come from the latest `vm/bench_<date>.json`. Market value uses the screen's share count, so the section agrees with the rest of the page. No existing label or figure changes.
