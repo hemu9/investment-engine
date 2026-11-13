@@ -23,3 +23,12 @@ Each run now adds a `vm` block to its record, and a page section showing:
 - the type's historical-test verdicts from `vm/vm_eval.json`.
 
 Industry targets come from the latest `vm/bench_<date>.json`. Market value uses the screen's share count, so the section agrees with the rest of the page. No existing label or figure changes.
+
+## UWB-AM-3 (2026-11-13): disclosed split correction (defect D24)
+
+`--price-factor F:SOURCE` multiplies the run price by F, giving a price per pre-split share. It is for when the share counts in the latest filings predate a stock split. The screen's share count is the latest quarter's weighted diluted shares, so a split after that quarter would otherwise halve or double the market value.
+
+- **First use:** IES Holdings, F = 2. The price data records a 2:1 split on 2026-08-24, and the latest 10-Q (quarter to 2026-06-30) counts are pre-split.
+- **Cross-check:** the 13D/A of 2026-10-06 states 40,279,686 post-split shares. That gives market value = $174.17 × 40.28M ≈ $7.02B, against ≈ $7.04B here; the difference is weighted diluted versus outstanding shares and the shares issued for DBM.
+- **Disclosure:** the factor is in the run record (`price_factor`) and on the page. Nothing on disk changes.
+- **Discarded run.** A first IES run used an earlier form of this option, which injected a cover-page share count. It had no effect, because the screen uses weighted diluted shares. Its uncommitted record was deleted before any commit or publication.

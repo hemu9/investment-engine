@@ -1,0 +1,702 @@
+{
+ "periods": [
+  "2026-03-31",
+  "2026-06-30"
+ ],
+ "cusip": {
+  "q1": {
+   "FIX": "199908104",
+   "SANM": "801056102",
+   "IESC": "44951W106"
+  },
+  "q2": {
+   "FIX": "199908104",
+   "SANM": "801056102",
+   "IESC": "44951W106"
+  }
+ },
+ "cusip_name_counts": {
+  "q1": {
+   "FIX|199908104|COMFORT SYS USA INC": 1396,
+   "SANM|801056102|SANMINA CORP": 588,
+   "IESC|44951W106|IES HOLDINGS INC": 431,
+   "FIX|199908104|COMFORT SYSTEMS USA INC": 147,
+   "FIX|199908104|COMFORT SYS USA INC COM": 112,
+   "SANM|801056102|SANMINA CORP COM": 47,
+   "SANM|801056102|SANMINA CORPORATION": 40,
+   "IESC|44951W106|IES HOLDINGS INC COM": 35,
+   "FIX|199908104|COMFORT SYSTEMS USA  INC": 19,
+   "IESC|44951W106|IES HLDGS INC": 18,
+   "FIX|199908104|COMFORT SYSTEMS USA": 18,
+   "FIX|199908104|COMFORT SYSTEMS USA, INC.": 9
+  },
+  "q2": {
+   "FIX|199908104|COMFORT SYS USA INC": 1616,
+   "SANM|801056102|SANMINA CORP": 747,
+   "IESC|44951W106|IES HOLDINGS INC": 554,
+   "FIX|199908104|COMFORT SYSTEMS USA INC": 150,
+   "FIX|199908104|COMFORT SYS USA INC COM": 116,
+   "SANM|801056102|SANMINA CORP COM": 48,
+   "SANM|801056102|SANMINA CORPORATION": 38,
+   "IESC|44951W106|IES HOLDINGS INC COM": 29,
+   "FIX|199908104|COMFORT SYSTEMS USA  INC": 21,
+   "FIX|199908104|COMFORT SYSTEMS USA": 17,
+   "FIX|199908104|COMFORT SYSTEMS USA, INC.": 13,
+   "IESC|44951W106|IES HLDGS INC": 9
+  }
+ },
+ "filings_used": {
+  "q1": 8760,
+  "q2": 8889
+ },
+ "companies": {
+  "FIX": {
+   "holders_q1": 1184,
+   "holders_q2": 1341,
+   "new": 258,
+   "exited": 101,
+   "increased": 488,
+   "decreased": 478,
+   "shares_q1": 32337747.0,
+   "shares_q2": 32563398.0,
+   "top15_q2": [
+    {
+     "cik": "0002012383",
+     "name": "BlackRock, Inc.",
+     "shares_q2": 3397683.0,
+     "shares_q1": 3512927.0,
+     "change": -115244.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0002100119",
+     "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+     "shares_q2": 2297509.0,
+     "shares_q1": 2285949.0,
+     "change": 11560.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0002100121",
+     "name": "VANGUARD PORTFOLIO MANAGEMENT LLC",
+     "shares_q2": 1866170.0,
+     "shares_q1": 1881184.0,
+     "change": -15014.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0000315066",
+     "name": "FMR LLC",
+     "shares_q2": 1659799.0,
+     "shares_q1": 1449517.0,
+     "change": 210282.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000093751",
+     "name": "STATE STREET CORP",
+     "shares_q2": 1537139.0,
+     "shares_q1": 1471879.0,
+     "change": 65260.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0001214717",
+     "name": "GEODE CAPITAL MANAGEMENT, LLC",
+     "shares_q2": 1151350.0,
+     "shares_q1": 1238619.0,
+     "change": -87269.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0001167557",
+     "name": "AQR CAPITAL MANAGEMENT LLC",
+     "shares_q2": 1059017.0,
+     "shares_q1": 1116230.0,
+     "change": -57213.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000019617",
+     "name": "JPMORGAN CHASE & CO",
+     "shares_q2": 838417.0,
+     "shares_q1": 889891.0,
+     "change": -51474.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0001422849",
+     "name": "Capital World Investors",
+     "shares_q2": 720244.0,
+     "shares_q1": 865780.0,
+     "change": -145536.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000914208",
+     "name": "Invesco Ltd.",
+     "shares_q2": 658314.0,
+     "shares_q1": 606580.0,
+     "change": 51734.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0001374170",
+     "name": "NORGES BANK",
+     "shares_q2": 471564.0,
+     "shares_q1": 0,
+     "change": 471564.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000895421",
+     "name": "MORGAN STANLEY",
+     "shares_q2": 430085.0,
+     "shares_q1": 460135.0,
+     "change": -30050.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0001125816",
+     "name": "FIRST TRUST ADVISORS LP",
+     "shares_q2": 375090.0,
+     "shares_q1": 415886.0,
+     "change": -40796.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0001177719",
+     "name": "WESTFIELD CAPITAL MANAGEMENT CO LP",
+     "shares_q2": 355433.0,
+     "shares_q1": 620915.0,
+     "change": -265482.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0001056288",
+     "name": "FEDERATED HERMES, INC.",
+     "shares_q2": 341485.0,
+     "shares_q1": 267030.0,
+     "change": 74455.0,
+     "label": "other manager"
+    }
+   ],
+   "largest_buyers": [
+    {
+     "name": "NORGES BANK",
+     "change": 471564.0,
+     "shares_q2": 471564.0
+    },
+    {
+     "name": "MASSACHUSETTS FINANCIAL SERVICES CO /MA/",
+     "change": 220548.0,
+     "shares_q2": 220776.0
+    },
+    {
+     "name": "FMR LLC",
+     "change": 210282.0,
+     "shares_q2": 1659799.0
+    },
+    {
+     "name": "PRICE T ROWE ASSOCIATES INC /MD/",
+     "change": 163502.0,
+     "shares_q2": 324671.0
+    },
+    {
+     "name": "Amundi",
+     "change": 156069.0,
+     "shares_q2": 292904.0
+    },
+    {
+     "name": "DZ BANK AG Deutsche Zentral Genossenschafts Bank, Frankfurt am Main",
+     "change": 122961.0,
+     "shares_q2": 207953.0
+    },
+    {
+     "name": "AMERICAN CENTURY COMPANIES INC",
+     "change": 111755.0,
+     "shares_q2": 162875.0
+    },
+    {
+     "name": "Jupiter Topco LLC",
+     "change": 93950.0,
+     "shares_q2": 93950.0
+    }
+   ],
+   "largest_sellers": [
+    {
+     "name": "WESTFIELD CAPITAL MANAGEMENT CO LP",
+     "change": -265482.0,
+     "shares_q2": 355433.0
+    },
+    {
+     "name": "Capital International Investors",
+     "change": -250439.0,
+     "shares_q2": 141392.0
+    },
+    {
+     "name": "Hood River Capital Management LLC",
+     "change": -249385.0,
+     "shares_q2": 0
+    },
+    {
+     "name": "Capital World Investors",
+     "change": -145536.0,
+     "shares_q2": 720244.0
+    },
+    {
+     "name": "SG Americas Securities, LLC",
+     "change": -123629.0,
+     "shares_q2": 29829.0
+    },
+    {
+     "name": "JANUS HENDERSON GROUP PLC",
+     "change": -115378.0,
+     "shares_q2": 0
+    },
+    {
+     "name": "BlackRock, Inc.",
+     "change": -115244.0,
+     "shares_q2": 3397683.0
+    },
+    {
+     "name": "FULLER & THALER ASSET MANAGEMENT, INC.",
+     "change": -111363.0,
+     "shares_q2": 130833.0
+    }
+   ]
+  },
+  "SANM": {
+   "holders_q1": 451,
+   "holders_q2": 573,
+   "new": 180,
+   "exited": 58,
+   "increased": 144,
+   "decreased": 206,
+   "shares_q1": 52965424.0,
+   "shares_q2": 50287215.0,
+   "top15_q2": [
+    {
+     "cik": "0000315066",
+     "name": "FMR LLC",
+     "shares_q2": 8032556.0,
+     "shares_q1": 7256500.0,
+     "change": 776056.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0002012383",
+     "name": "BlackRock, Inc.",
+     "shares_q2": 5495109.0,
+     "shares_q1": 8592515.0,
+     "change": -3097406.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0002100121",
+     "name": "VANGUARD PORTFOLIO MANAGEMENT LLC",
+     "shares_q2": 3051029.0,
+     "shares_q1": 4025518.0,
+     "change": -974489.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0002100119",
+     "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+     "shares_q2": 2327693.0,
+     "shares_q1": 2352192.0,
+     "change": -24499.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0000914208",
+     "name": "Invesco Ltd.",
+     "shares_q2": 2166769.0,
+     "shares_q1": 2415360.0,
+     "change": -248591.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0000093751",
+     "name": "STATE STREET CORP",
+     "shares_q2": 1696291.0,
+     "shares_q1": 2160618.0,
+     "change": -464327.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0001595888",
+     "name": "JANE STREET GROUP, LLC",
+     "shares_q2": 1521491.0,
+     "shares_q1": 133440.0,
+     "change": 1388051.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000354204",
+     "name": "DIMENSIONAL FUND ADVISORS LP",
+     "shares_q2": 1342197.0,
+     "shares_q1": 2177163.0,
+     "change": -834966.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0001214717",
+     "name": "GEODE CAPITAL MANAGEMENT, LLC",
+     "shares_q2": 1206012.0,
+     "shares_q1": 1531350.0,
+     "change": -325338.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0000002488",
+     "name": "ADVANCED MICRO DEVICES INC",
+     "shares_q2": 1151052.0,
+     "shares_q1": 1151052.0,
+     "change": 0.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000895421",
+     "name": "MORGAN STANLEY",
+     "shares_q2": 881557.0,
+     "shares_q1": 944084.0,
+     "change": -62527.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0001009207",
+     "name": "D. E. Shaw & Co., Inc.",
+     "shares_q2": 846681.0,
+     "shares_q1": 116250.0,
+     "change": 730431.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000850529",
+     "name": "Fisher Asset Management, LLC",
+     "shares_q2": 767697.0,
+     "shares_q1": 833845.0,
+     "change": -66148.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000070858",
+     "name": "BANK OF AMERICA CORP /DE/",
+     "shares_q2": 746848.0,
+     "shares_q1": 945382.0,
+     "change": -198534.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0001535323",
+     "name": "Allianz Asset Management GmbH",
+     "shares_q2": 699776.0,
+     "shares_q1": 752772.0,
+     "change": -52996.0,
+     "label": "other manager"
+    }
+   ],
+   "largest_buyers": [
+    {
+     "name": "JANE STREET GROUP, LLC",
+     "change": 1388051.0,
+     "shares_q2": 1521491.0
+    },
+    {
+     "name": "FMR LLC",
+     "change": 776056.0,
+     "shares_q2": 8032556.0
+    },
+    {
+     "name": "D. E. Shaw & Co., Inc.",
+     "change": 730431.0,
+     "shares_q2": 846681.0
+    },
+    {
+     "name": "NORGES BANK",
+     "change": 662307.0,
+     "shares_q2": 662307.0
+    },
+    {
+     "name": "SUSQUEHANNA INTERNATIONAL GROUP, LLP",
+     "change": 446988.0,
+     "shares_q2": 470065.0
+    },
+    {
+     "name": "Alyeska Investment Group, L.P.",
+     "change": 395764.0,
+     "shares_q2": 504067.0
+    },
+    {
+     "name": "HRT FINANCIAL LP",
+     "change": 379172.0,
+     "shares_q2": 398002.0
+    },
+    {
+     "name": "Capital World Investors",
+     "change": 364259.0,
+     "shares_q2": 364259.0
+    }
+   ],
+   "largest_sellers": [
+    {
+     "name": "BlackRock, Inc.",
+     "change": -3097406.0,
+     "shares_q2": 5495109.0
+    },
+    {
+     "name": "VANGUARD PORTFOLIO MANAGEMENT LLC",
+     "change": -974489.0,
+     "shares_q2": 3051029.0
+    },
+    {
+     "name": "DIMENSIONAL FUND ADVISORS LP",
+     "change": -834966.0,
+     "shares_q2": 1342197.0
+    },
+    {
+     "name": "STATE STREET CORP",
+     "change": -464327.0,
+     "shares_q2": 1696291.0
+    },
+    {
+     "name": "GEODE CAPITAL MANAGEMENT, LLC",
+     "change": -325338.0,
+     "shares_q2": 1206012.0
+    },
+    {
+     "name": "Global Alpha Capital Management Ltd.",
+     "change": -306225.0,
+     "shares_q2": 296337.0
+    },
+    {
+     "name": "FULLER & THALER ASSET MANAGEMENT, INC.",
+     "change": -304548.0,
+     "shares_q2": 394130.0
+    },
+    {
+     "name": "Nuveen, LLC",
+     "change": -273075.0,
+     "shares_q2": 194248.0
+    }
+   ]
+  },
+  "IESC": {
+   "holders_q1": 342,
+   "holders_q2": 410,
+   "new": 109,
+   "exited": 41,
+   "increased": 118,
+   "decreased": 141,
+   "shares_q1": 19138652.0,
+   "shares_q2": 19294259.0,
+   "top15_q2": [
+    {
+     "cik": "0001056581",
+     "name": "GENDELL JEFFREY L",
+     "shares_q2": 10293528.0,
+     "shares_q1": 10340248.0,
+     "change": -46720.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000315066",
+     "name": "FMR LLC",
+     "shares_q2": 2245587.0,
+     "shares_q1": 2371745.0,
+     "change": -126158.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0002012383",
+     "name": "BlackRock, Inc.",
+     "shares_q2": 883520.0,
+     "shares_q1": 709571.0,
+     "change": 173949.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0000354204",
+     "name": "DIMENSIONAL FUND ADVISORS LP",
+     "shares_q2": 420423.0,
+     "shares_q1": 457949.0,
+     "change": -37526.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0002100119",
+     "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+     "shares_q2": 401936.0,
+     "shares_q1": 398929.0,
+     "change": 3007.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0002100121",
+     "name": "VANGUARD PORTFOLIO MANAGEMENT LLC",
+     "shares_q2": 380318.0,
+     "shares_q1": 392569.0,
+     "change": -12251.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0001125816",
+     "name": "FIRST TRUST ADVISORS LP",
+     "shares_q2": 346730.0,
+     "shares_q1": 349163.0,
+     "change": -2433.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000093751",
+     "name": "STATE STREET CORP",
+     "shares_q2": 274069.0,
+     "shares_q1": 207544.0,
+     "change": 66525.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0001214717",
+     "name": "GEODE CAPITAL MANAGEMENT, LLC",
+     "shares_q2": 266996.0,
+     "shares_q1": 295842.0,
+     "change": -28846.0,
+     "label": "index/passive-heavy"
+    },
+    {
+     "cik": "0001562230",
+     "name": "Capital International Investors",
+     "shares_q2": 205596.0,
+     "shares_q1": 0,
+     "change": 205596.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0001610520",
+     "name": "UBS Group AG",
+     "shares_q2": 198559.0,
+     "shares_q1": 178399.0,
+     "change": 20160.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0001894571",
+     "name": "Pertento Partners LLP",
+     "shares_q2": 168457.0,
+     "shares_q1": 231239.0,
+     "change": -62782.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000895421",
+     "name": "MORGAN STANLEY",
+     "shares_q2": 154221.0,
+     "shares_q1": 177590.0,
+     "change": -23369.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000906304",
+     "name": "ROYCE & ASSOCIATES LP",
+     "shares_q2": 149029.0,
+     "shares_q1": 149029.0,
+     "change": 0.0,
+     "label": "other manager"
+    },
+    {
+     "cik": "0000314984",
+     "name": "Thrivent Financial for Lutherans",
+     "shares_q2": 144735.0,
+     "shares_q1": 152667.0,
+     "change": -7932.0,
+     "label": "other manager"
+    }
+   ],
+   "largest_buyers": [
+    {
+     "name": "Capital International Investors",
+     "change": 205596.0,
+     "shares_q2": 205596.0
+    },
+    {
+     "name": "BlackRock, Inc.",
+     "change": 173949.0,
+     "shares_q2": 883520.0
+    },
+    {
+     "name": "NORGES BANK",
+     "change": 107286.0,
+     "shares_q2": 107286.0
+    },
+    {
+     "name": "STATE STREET CORP",
+     "change": 66525.0,
+     "shares_q2": 274069.0
+    },
+    {
+     "name": "HRT FINANCIAL LP",
+     "change": 44581.0,
+     "shares_q2": 44581.0
+    },
+    {
+     "name": "Invesco Ltd.",
+     "change": 44079.0,
+     "shares_q2": 121781.0
+    },
+    {
+     "name": "BNP PARIBAS FINANCIAL MARKETS",
+     "change": 43643.0,
+     "shares_q2": 45707.0
+    },
+    {
+     "name": "GOLDMAN SACHS GROUP INC",
+     "change": 38395.0,
+     "shares_q2": 107112.0
+    }
+   ],
+   "largest_sellers": [
+    {
+     "name": "FMR LLC",
+     "change": -126158.0,
+     "shares_q2": 2245587.0
+    },
+    {
+     "name": "Pertento Partners LLP",
+     "change": -62782.0,
+     "shares_q2": 168457.0
+    },
+    {
+     "name": "GENDELL JEFFREY L",
+     "change": -46720.0,
+     "shares_q2": 10293528.0
+    },
+    {
+     "name": "CONGRESS ASSET MANAGEMENT CO",
+     "change": -43513.0,
+     "shares_q2": 0
+    },
+    {
+     "name": "Parsifal Capital Management, LP",
+     "change": -41096.0,
+     "shares_q2": 48971.0
+    },
+    {
+     "name": "FRANKLIN RESOURCES INC",
+     "change": -38660.0,
+     "shares_q2": 126514.0
+    },
+    {
+     "name": "DIMENSIONAL FUND ADVISORS LP",
+     "change": -37526.0,
+     "shares_q2": 420423.0
+    },
+    {
+     "name": "AltraVue Capital, LLC",
+     "change": -33450.0,
+     "shares_q2": 96317.0
+    }
+   ]
+  }
+ }
+}

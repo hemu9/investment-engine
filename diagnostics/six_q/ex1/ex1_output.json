@@ -1,0 +1,1249 @@
+{
+ "plan": "EX1_PLAN.md",
+ "influence": "SHADOW_ONLY",
+ "companies": {
+  "FIX": {
+   "run": "FIX_2026-11-13.json",
+   "verdict": {
+    "answer": false,
+    "lopsided_on_price": true,
+    "survives_stress": false
+   },
+   "price": {
+    "close": 1128.09,
+    "session": "2026-11-12"
+   },
+   "price_factor": null,
+   "mv_b": 39.6546,
+   "owner_cash_m": 2404.082,
+   "multiple": 16.5,
+   "scenarios": {
+    "base": 0.1415,
+    "bear": 0.0163,
+    "bull": 0.2073
+   },
+   "S1": -0.0446,
+   "S2": -0.1165,
+   "ttm_over_mean3": 3.187,
+   "prepayments": {
+    "from": "2025-09-30",
+    "to": "2026-09-30",
+    "change_usd_m": 2137.7,
+    "share_of_owner_cash": 0.889,
+    "owner_cash_excl_prepayment_build_usd_m": 266.4
+   },
+   "vm": {
+    "G0": {
+     "r": 0.15630938927518934,
+     "status": "solved"
+    },
+    "bench": "bench_2026-11-13.json",
+    "est": {
+     "r": -0.08897222141029165,
+     "status": "solved"
+    },
+    "flags": [],
+    "inputs": {
+     "g_base": 0.0696421853625171,
+     "g_ind": 0.19219499237851356,
+     "m_ind": 0.080099319835404
+    },
+    "method": "VM-D",
+    "status": "ok",
+    "test_alone": {
+     "n": 706,
+     "range95": [
+      -0.10960679016852445,
+      0.11637099229172974
+     ],
+     "rho": 0.004025955450854657,
+     "verdict": "not shown to be informative"
+    },
+    "test_paired": {
+     "difference": -0.03818568682701792,
+     "n": 494,
+     "range95": [
+      -0.1311602221148955,
+      0.05123024907003772
+     ],
+     "rho_G0": 0.05525483652523311,
+     "rho_method": 0.01706914969821519,
+     "verdict": "not distinguishable"
+    },
+    "type": "DEFAULT"
+   },
+   "insiders": {
+    "forms4_after_window": 0,
+    "purchases_n": 0,
+    "purchases_usd": 0,
+    "sales_n": 30,
+    "sales_usd": 185177129,
+    "sellers": [
+     "ANDERSON DARCY",
+     "BULLS HERMAN E",
+     "GEORGE WILLIAM III",
+     "Hardy Rhoman J",
+     "Howell Laura Finley",
+     "Lane Brian E.",
+     "MYERS FRANKLIN",
+     "Mercado, Pablo G.",
+     "Reed Terrence",
+     "SANDBROOK WILLIAM J",
+     "Shaeff Julie",
+     "Skidmore Constance Ellen"
+    ],
+    "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+   },
+   "buybacks": {
+    "basis": "12 months",
+    "usd_m": 437.7,
+    "window_end": "2026-09-30"
+   },
+   "votes": {
+    "source": "FIX_507_2026-05-21.htm",
+    "missing": [],
+    "say_on_pay_for_share": 0.9641,
+    "directors": [
+     {
+      "name": "Cindy L. Wallis-Lage",
+      "for_share": 0.8922
+     },
+     {
+      "name": "Herman E. Bulls",
+      "for_share": 0.9315
+     }
+    ],
+    "quotes": {
+     "pay": "Advisory vote regarding approval of the compensation paid by the Company to its named executive officers: | Votes For Votes For as a Percentage of Votes Cast | Votes Against | Votes Abstain | 28,296,391 | 96.41% | 1,053,045 | 83,323",
+     "directors": [
+      "Cindy L. Wallis-Lage | 26,260,153 | 89.22% | 3,172,606",
+      "Herman E. Bulls | 27,416,615 | 93.15% | 2,016,144"
+     ]
+    }
+   },
+   "holders13": {
+    "13D": [],
+    "13G": [
+     {
+      "file": "FIX_13G_0000102909-26-000114_primary_doc.xml",
+      "event": "12/31/2025",
+      "holder": "The Vanguard Group",
+      "percent": "12.21"
+     },
+     {
+      "file": "FIX_13G_0000102909-26-001010_primary_doc.xml",
+      "event": "03/13/2026",
+      "holder": "The Vanguard Group",
+      "percent": "0"
+     },
+     {
+      "file": "FIX_13G_0000315066-25-002706_primary_doc.xml",
+      "event": "09/30/2025",
+      "holder": "FMR LLC",
+      "percent": "5.4"
+     },
+     {
+      "file": "FIX_13G_0000315066-26-001137_primary_doc.xml",
+      "event": "03/31/2026",
+      "holder": "FMR LLC",
+      "percent": "4.1"
+     },
+     {
+      "file": "FIX_13G_0001422849-25-000100_primary_doc.xml",
+      "event": "09/30/2025",
+      "holder": "Capital World Investors",
+      "percent": "5.1"
+     },
+     {
+      "file": "FIX_13G_0001422849-26-000031_primary_doc.xml",
+      "event": "12/31/2025",
+      "holder": "Capital World Investors",
+      "percent": "4.7"
+     },
+     {
+      "file": "FIX_13G_0002012383-25-002996_primary_doc.xml",
+      "event": "11/30/2025",
+      "holder": "BlackRock, Inc.",
+      "percent": "10.8"
+     },
+     {
+      "file": "FIX_13G_0002012383-26-000750_primary_doc.xml",
+      "event": "12/31/2025",
+      "holder": "BlackRock, Inc.",
+      "percent": "8.3"
+     },
+     {
+      "file": "FIX_13G_0002052113-25-001588_primary_doc.xml",
+      "event": "03/31/2025",
+      "holder": "BlackRock, Inc.",
+      "percent": "9.4"
+     },
+     {
+      "file": "FIX_13G_0002100119-26-000334_primary_doc.xml",
+      "event": "03/31/2026",
+      "holder": "Vanguard Capital Management",
+      "percent": "7.49"
+     },
+     {
+      "file": "FIX_13G_0002100121-26-000186_primary_doc.xml",
+      "event": "03/31/2026",
+      "holder": "Vanguard Portfolio Management",
+      "percent": "5.37"
+     }
+    ]
+   },
+   "f13": {
+    "holders_q1": 1184,
+    "holders_q2": 1341,
+    "new": 258,
+    "exited": 101,
+    "increased": 488,
+    "decreased": 478,
+    "shares_q1": 32337747.0,
+    "shares_q2": 32563398.0,
+    "top15_q2": [
+     {
+      "cik": "0002012383",
+      "name": "BlackRock, Inc.",
+      "shares_q2": 3397683.0,
+      "shares_q1": 3512927.0,
+      "change": -115244.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0002100119",
+      "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+      "shares_q2": 2297509.0,
+      "shares_q1": 2285949.0,
+      "change": 11560.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0002100121",
+      "name": "VANGUARD PORTFOLIO MANAGEMENT LLC",
+      "shares_q2": 1866170.0,
+      "shares_q1": 1881184.0,
+      "change": -15014.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0000315066",
+      "name": "FMR LLC",
+      "shares_q2": 1659799.0,
+      "shares_q1": 1449517.0,
+      "change": 210282.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000093751",
+      "name": "STATE STREET CORP",
+      "shares_q2": 1537139.0,
+      "shares_q1": 1471879.0,
+      "change": 65260.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0001214717",
+      "name": "GEODE CAPITAL MANAGEMENT, LLC",
+      "shares_q2": 1151350.0,
+      "shares_q1": 1238619.0,
+      "change": -87269.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0001167557",
+      "name": "AQR CAPITAL MANAGEMENT LLC",
+      "shares_q2": 1059017.0,
+      "shares_q1": 1116230.0,
+      "change": -57213.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000019617",
+      "name": "JPMORGAN CHASE & CO",
+      "shares_q2": 838417.0,
+      "shares_q1": 889891.0,
+      "change": -51474.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0001422849",
+      "name": "Capital World Investors",
+      "shares_q2": 720244.0,
+      "shares_q1": 865780.0,
+      "change": -145536.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000914208",
+      "name": "Invesco Ltd.",
+      "shares_q2": 658314.0,
+      "shares_q1": 606580.0,
+      "change": 51734.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0001374170",
+      "name": "NORGES BANK",
+      "shares_q2": 471564.0,
+      "shares_q1": 0,
+      "change": 471564.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000895421",
+      "name": "MORGAN STANLEY",
+      "shares_q2": 430085.0,
+      "shares_q1": 460135.0,
+      "change": -30050.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0001125816",
+      "name": "FIRST TRUST ADVISORS LP",
+      "shares_q2": 375090.0,
+      "shares_q1": 415886.0,
+      "change": -40796.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0001177719",
+      "name": "WESTFIELD CAPITAL MANAGEMENT CO LP",
+      "shares_q2": 355433.0,
+      "shares_q1": 620915.0,
+      "change": -265482.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0001056288",
+      "name": "FEDERATED HERMES, INC.",
+      "shares_q2": 341485.0,
+      "shares_q1": 267030.0,
+      "change": 74455.0,
+      "label": "other manager"
+     }
+    ],
+    "largest_buyers": [
+     {
+      "name": "NORGES BANK",
+      "change": 471564.0,
+      "shares_q2": 471564.0
+     },
+     {
+      "name": "MASSACHUSETTS FINANCIAL SERVICES CO /MA/",
+      "change": 220548.0,
+      "shares_q2": 220776.0
+     },
+     {
+      "name": "FMR LLC",
+      "change": 210282.0,
+      "shares_q2": 1659799.0
+     },
+     {
+      "name": "PRICE T ROWE ASSOCIATES INC /MD/",
+      "change": 163502.0,
+      "shares_q2": 324671.0
+     },
+     {
+      "name": "Amundi",
+      "change": 156069.0,
+      "shares_q2": 292904.0
+     },
+     {
+      "name": "DZ BANK AG Deutsche Zentral Genossenschafts Bank, Frankfurt am Main",
+      "change": 122961.0,
+      "shares_q2": 207953.0
+     },
+     {
+      "name": "AMERICAN CENTURY COMPANIES INC",
+      "change": 111755.0,
+      "shares_q2": 162875.0
+     },
+     {
+      "name": "Jupiter Topco LLC",
+      "change": 93950.0,
+      "shares_q2": 93950.0
+     }
+    ],
+    "largest_sellers": [
+     {
+      "name": "WESTFIELD CAPITAL MANAGEMENT CO LP",
+      "change": -265482.0,
+      "shares_q2": 355433.0
+     },
+     {
+      "name": "Capital International Investors",
+      "change": -250439.0,
+      "shares_q2": 141392.0
+     },
+     {
+      "name": "Hood River Capital Management LLC",
+      "change": -249385.0,
+      "shares_q2": 0
+     },
+     {
+      "name": "Capital World Investors",
+      "change": -145536.0,
+      "shares_q2": 720244.0
+     },
+     {
+      "name": "SG Americas Securities, LLC",
+      "change": -123629.0,
+      "shares_q2": 29829.0
+     },
+     {
+      "name": "JANUS HENDERSON GROUP PLC",
+      "change": -115378.0,
+      "shares_q2": 0
+     },
+     {
+      "name": "BlackRock, Inc.",
+      "change": -115244.0,
+      "shares_q2": 3397683.0
+     },
+     {
+      "name": "FULLER & THALER ASSET MANAGEMENT, INC.",
+      "change": -111363.0,
+      "shares_q2": 130833.0
+     }
+    ]
+   },
+   "q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 49.555,
+    "interest_cover": 145.9195,
+    "label": "Net cash",
+    "net_cash_usd_m": 2108.472
+   },
+   "d15": ""
+  },
+  "SANM": {
+   "run": "SANM_2026-11-13.json",
+   "verdict": {
+    "answer": false,
+    "lopsided_on_price": true,
+    "survives_stress": false
+   },
+   "price": {
+    "close": 164.48,
+    "session": "2026-11-12"
+   },
+   "price_factor": null,
+   "mv_b": 9.0683,
+   "owner_cash_m": 505.413,
+   "multiple": 17.9,
+   "scenarios": {
+    "base": 0.1295,
+    "bear": 0.0054,
+    "bull": 0.1948
+   },
+   "S1": -0.0348,
+   "S2": -0.1058,
+   "ttm_over_mean3": 2.637,
+   "prepayments": null,
+   "vm": {
+    "G0": {
+     "r": 0.12948410194446225,
+     "status": "solved"
+    },
+    "bench": "bench_2026-11-13.json",
+    "est": {
+     "r": 0.06593368355443452,
+     "status": "solved"
+    },
+    "flags": [],
+    "inputs": {
+     "g_base": 0.05687427071178508,
+     "g_ind": 0.1046367018211416,
+     "m_ind": 0.10710572659183977
+    },
+    "method": "VM-Y",
+    "status": "ok",
+    "test_alone": {
+     "n": 407,
+     "range95": [
+      -0.2155063802486291,
+      0.04599920938264833
+     ],
+     "rho": -0.0882294203795218,
+     "verdict": "not shown to be informative"
+    },
+    "test_paired": {
+     "difference": -0.08755663439922828,
+     "n": 224,
+     "range95": [
+      -0.2504266504458632,
+      0.1081553617544534
+     ],
+     "rho_G0": -0.06709911760576426,
+     "rho_method": -0.15465575200499254,
+     "verdict": "not distinguishable"
+    },
+    "type": "CYCLICAL"
+   },
+   "insiders": {
+    "forms4_after_window": 0,
+    "purchases_n": 1,
+    "purchases_usd": 99722,
+    "sales_n": 20,
+    "sales_usd": 43047994,
+    "sellers": [
+     "Faust Jonathan P",
+     "Hedley David V III",
+     "Johnson Susan A",
+     "Licata Joseph G Jr",
+     "Mason Charlie",
+     "REID ALAN McWILLIAMS",
+     "SOLA JURE",
+     "Sankaran Mythili",
+     "Venkatesh Vishnu"
+    ],
+    "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+   },
+   "buybacks": {
+    "basis": "not determinable from the tags",
+    "usd_m": null,
+    "window_end": null
+   },
+   "votes": {
+    "source": "SANM_507_2026-03-12.htm",
+    "missing": [],
+    "say_on_pay_for_share": 0.8139,
+    "directors": [
+     {
+      "name": "Mythili Sankaran",
+      "for_share": 0.5689
+     },
+     {
+      "name": "Joseph G. Licata",
+      "for_share": 0.8146
+     },
+     {
+      "name": "Susan A. Johnson",
+      "for_share": 0.8345
+     },
+     {
+      "name": "David V. Hedley III",
+      "for_share": 0.8355
+     }
+    ],
+    "independent_chair_proposal_for_share": 0.1189,
+    "quotes": {
+     "pay": "To approve, on an advisory (non-binding) basis, the compensation of the Company\u2019s named executive officers. | For | Against | Abstain | Broker Non- Votes | | 39,455,563 | | 9,020,980 | | 27,182",
+     "directors": [
+      "Mythili Sankaran | | 27,580,680 | | 20,896,872",
+      "Joseph G. Licata | | 39,495,174 | | 8,990,753",
+      "Susan A. Johnson | | 40,455,204 | | 8,023,528",
+      "David V. Hedley III | | 40,504,828 | | 7,975,501"
+     ],
+     "other": "\u201cProposal 5 \u2013 Independent Board Chairman,\u201d requesting that the Board of Directors adopt a policy in order that two separate people hold the office of the Chairman and the office of the CEO. | For | Against | Abstain | Broker Non- Votes | | 5,761,319 | | 42,678,217"
+    }
+   },
+   "holders13": {
+    "13D": [],
+    "13G": [
+     {
+      "file": "SANM_13G_0000102909-26-000285_primary_doc.xml",
+      "event": "12/31/2025",
+      "holder": "The Vanguard Group",
+      "percent": "12.43"
+     },
+     {
+      "file": "SANM_13G_0000102909-26-002205_primary_doc.xml",
+      "event": "03/13/2026",
+      "holder": "The Vanguard Group",
+      "percent": "0"
+     },
+     {
+      "file": "SANM_13G_0000315066-25-001565_primary_doc.xml",
+      "event": "03/31/2025",
+      "holder": "FMR LLC",
+      "percent": "5.8"
+     },
+     {
+      "file": "SANM_13G_0000315066-25-001677_primary_doc.xml",
+      "event": "06/30/2025",
+      "holder": "FMR LLC",
+      "percent": "10.9"
+     },
+     {
+      "file": "SANM_13G_0000315066-25-002830_primary_doc.xml",
+      "event": "09/30/2025",
+      "holder": "FMR LLC",
+      "percent": "14.2"
+     },
+     {
+      "file": "SANM_13G_0000315066-26-000515_primary_doc.xml",
+      "event": "12/31/2025",
+      "holder": "FMR LLC",
+      "percent": "12.6"
+     },
+     {
+      "file": "SANM_13G_0000315066-26-002149_primary_doc.xml",
+      "event": "06/30/2026",
+      "holder": "FMR LLC",
+      "percent": "15.0"
+     },
+     {
+      "file": "SANM_13G_0000354204-25-001330_primary_doc.xml",
+      "event": "09/30/2025",
+      "holder": "Dimensional Fund Advisors LP",
+      "percent": "4.7"
+     },
+     {
+      "file": "SANM_13G_0002012383-26-001969_primary_doc.xml",
+      "event": "06/30/2026",
+      "holder": "BlackRock, Inc.",
+      "percent": "9.3"
+     },
+     {
+      "file": "SANM_13G_0002100119-26-001026_primary_doc.xml",
+      "event": "03/31/2026",
+      "holder": "Vanguard Capital Management",
+      "percent": "5.05"
+     },
+     {
+      "file": "SANM_13G_0002100121-26-000714_primary_doc.xml",
+      "event": "03/31/2026",
+      "holder": "Vanguard Portfolio Management",
+      "percent": "7.43"
+     },
+     {
+      "file": "SANM_13G_0002100121-26-000967_primary_doc.xml",
+      "event": "06/30/2026",
+      "holder": "Vanguard Portfolio Management",
+      "percent": "5.71"
+     }
+    ]
+   },
+   "f13": {
+    "holders_q1": 451,
+    "holders_q2": 573,
+    "new": 180,
+    "exited": 58,
+    "increased": 144,
+    "decreased": 206,
+    "shares_q1": 52965424.0,
+    "shares_q2": 50287215.0,
+    "top15_q2": [
+     {
+      "cik": "0000315066",
+      "name": "FMR LLC",
+      "shares_q2": 8032556.0,
+      "shares_q1": 7256500.0,
+      "change": 776056.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0002012383",
+      "name": "BlackRock, Inc.",
+      "shares_q2": 5495109.0,
+      "shares_q1": 8592515.0,
+      "change": -3097406.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0002100121",
+      "name": "VANGUARD PORTFOLIO MANAGEMENT LLC",
+      "shares_q2": 3051029.0,
+      "shares_q1": 4025518.0,
+      "change": -974489.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0002100119",
+      "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+      "shares_q2": 2327693.0,
+      "shares_q1": 2352192.0,
+      "change": -24499.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0000914208",
+      "name": "Invesco Ltd.",
+      "shares_q2": 2166769.0,
+      "shares_q1": 2415360.0,
+      "change": -248591.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0000093751",
+      "name": "STATE STREET CORP",
+      "shares_q2": 1696291.0,
+      "shares_q1": 2160618.0,
+      "change": -464327.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0001595888",
+      "name": "JANE STREET GROUP, LLC",
+      "shares_q2": 1521491.0,
+      "shares_q1": 133440.0,
+      "change": 1388051.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000354204",
+      "name": "DIMENSIONAL FUND ADVISORS LP",
+      "shares_q2": 1342197.0,
+      "shares_q1": 2177163.0,
+      "change": -834966.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0001214717",
+      "name": "GEODE CAPITAL MANAGEMENT, LLC",
+      "shares_q2": 1206012.0,
+      "shares_q1": 1531350.0,
+      "change": -325338.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0000002488",
+      "name": "ADVANCED MICRO DEVICES INC",
+      "shares_q2": 1151052.0,
+      "shares_q1": 1151052.0,
+      "change": 0.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000895421",
+      "name": "MORGAN STANLEY",
+      "shares_q2": 881557.0,
+      "shares_q1": 944084.0,
+      "change": -62527.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0001009207",
+      "name": "D. E. Shaw & Co., Inc.",
+      "shares_q2": 846681.0,
+      "shares_q1": 116250.0,
+      "change": 730431.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000850529",
+      "name": "Fisher Asset Management, LLC",
+      "shares_q2": 767697.0,
+      "shares_q1": 833845.0,
+      "change": -66148.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000070858",
+      "name": "BANK OF AMERICA CORP /DE/",
+      "shares_q2": 746848.0,
+      "shares_q1": 945382.0,
+      "change": -198534.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0001535323",
+      "name": "Allianz Asset Management GmbH",
+      "shares_q2": 699776.0,
+      "shares_q1": 752772.0,
+      "change": -52996.0,
+      "label": "other manager"
+     }
+    ],
+    "largest_buyers": [
+     {
+      "name": "JANE STREET GROUP, LLC",
+      "change": 1388051.0,
+      "shares_q2": 1521491.0
+     },
+     {
+      "name": "FMR LLC",
+      "change": 776056.0,
+      "shares_q2": 8032556.0
+     },
+     {
+      "name": "D. E. Shaw & Co., Inc.",
+      "change": 730431.0,
+      "shares_q2": 846681.0
+     },
+     {
+      "name": "NORGES BANK",
+      "change": 662307.0,
+      "shares_q2": 662307.0
+     },
+     {
+      "name": "SUSQUEHANNA INTERNATIONAL GROUP, LLP",
+      "change": 446988.0,
+      "shares_q2": 470065.0
+     },
+     {
+      "name": "Alyeska Investment Group, L.P.",
+      "change": 395764.0,
+      "shares_q2": 504067.0
+     },
+     {
+      "name": "HRT FINANCIAL LP",
+      "change": 379172.0,
+      "shares_q2": 398002.0
+     },
+     {
+      "name": "Capital World Investors",
+      "change": 364259.0,
+      "shares_q2": 364259.0
+     }
+    ],
+    "largest_sellers": [
+     {
+      "name": "BlackRock, Inc.",
+      "change": -3097406.0,
+      "shares_q2": 5495109.0
+     },
+     {
+      "name": "VANGUARD PORTFOLIO MANAGEMENT LLC",
+      "change": -974489.0,
+      "shares_q2": 3051029.0
+     },
+     {
+      "name": "DIMENSIONAL FUND ADVISORS LP",
+      "change": -834966.0,
+      "shares_q2": 1342197.0
+     },
+     {
+      "name": "STATE STREET CORP",
+      "change": -464327.0,
+      "shares_q2": 1696291.0
+     },
+     {
+      "name": "GEODE CAPITAL MANAGEMENT, LLC",
+      "change": -325338.0,
+      "shares_q2": 1206012.0
+     },
+     {
+      "name": "Global Alpha Capital Management Ltd.",
+      "change": -306225.0,
+      "shares_q2": 296337.0
+     },
+     {
+      "name": "FULLER & THALER ASSET MANAGEMENT, INC.",
+      "change": -304548.0,
+      "shares_q2": 394130.0
+     },
+     {
+      "name": "Nuveen, LLC",
+      "change": -273075.0,
+      "shares_q2": 194248.0
+     }
+    ]
+   },
+   "q4": {
+    "debt_basis": "tagged",
+    "debt_usd_m": 2172.31,
+    "interest_cover": 5.6108,
+    "label": "Manageable debt",
+    "net_cash_usd_m": -327.368
+   },
+   "d15": " But its filings also show $215.0M of current debt that the screen's rule doesn't add (2026-06). Counting it, it has net debt of about $542.4M. (Found by the independent review.)"
+  },
+  "IESC": {
+   "run": "IESC_2026-11-13_split_corrected.json",
+   "verdict": {
+    "answer": false,
+    "lopsided_on_price": false,
+    "survives_stress": false
+   },
+   "price": {
+    "close": 348.34,
+    "session": "2026-11-12"
+   },
+   "price_factor": {
+    "factor": 2.0,
+    "source": "The price data records a 2-for-1 split on 2026-08-24; IES's 13D/A of 2026-10-06 (Tontine, Amendment No. 33) states 40,279,686 shares outstanding after the split"
+   },
+   "mv_b": 7.0357,
+   "owner_cash_m": 213.749,
+   "multiple": 32.9,
+   "scenarios": {
+    "base": 0.0638,
+    "bear": -0.067,
+    "bull": 0.1292
+   },
+   "S1": 0.0347,
+   "S2": -0.0894,
+   "ttm_over_mean3": 1.23,
+   "prepayments": {
+    "from": "2025-06-30",
+    "to": "2026-06-30",
+    "change_usd_m": 202.8,
+    "share_of_owner_cash": 0.949,
+    "owner_cash_excl_prepayment_build_usd_m": 10.9
+   },
+   "vm": {
+    "G0": {
+     "r": 0.06375750662683044,
+     "status": "solved"
+    },
+    "bench": "bench_2026-11-13.json",
+    "est": {
+     "r": 0.0779690058211836,
+     "status": "solved"
+    },
+    "flags": [],
+    "inputs": {
+     "g_base": 0.0696421853625171,
+     "g_ind": 0.19219499237851356,
+     "m_ind": 0.080099319835404
+    },
+    "method": "VM-D",
+    "status": "ok",
+    "test_alone": {
+     "n": 706,
+     "range95": [
+      -0.10960679016852445,
+      0.11637099229172974
+     ],
+     "rho": 0.004025955450854657,
+     "verdict": "not shown to be informative"
+    },
+    "test_paired": {
+     "difference": -0.03818568682701792,
+     "n": 494,
+     "range95": [
+      -0.1311602221148955,
+      0.05123024907003772
+     ],
+     "rho_G0": 0.05525483652523311,
+     "rho_method": 0.01706914969821519,
+     "verdict": "not distinguishable"
+    },
+    "type": "DEFAULT"
+   },
+   "insiders": {
+    "forms4_after_window": 6,
+    "purchases_n": 0,
+    "purchases_usd": 0,
+    "sales_n": 144,
+    "sales_usd": 255792771,
+    "sellers": [
+     "Allen Matthew Michael",
+     "Cleveland Todd M",
+     "GENDELL JEFFREY L ET AL",
+     "Gendell David B.",
+     "Koshkin Joe D",
+     "McLauchlin Tracy",
+     "Newman Mary K",
+     "Simmes Matthew J",
+     "TONTINE ASSET ASSOCIATES, L.L.C.",
+     "TONTINE CAPITAL MANAGEMENT LLC",
+     "TONTINE CAPITAL OVERSEAS MASTER FUND II, L.P.",
+     "TONTINE CAPITAL PARTNERS L P",
+     "TONTINE MANAGEMENT LLC",
+     "Tontine Associates, LLC",
+     "Tontine Capital Overseas GP, LLC"
+    ],
+    "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+   },
+   "buybacks": {
+    "basis": "12 months",
+    "usd_m": 19.6,
+    "window_end": "2026-06-30"
+   },
+   "votes": {
+    "source": "IESC_507_2026-02-20.htm",
+    "missing": [],
+    "say_on_pay_for_share": 0.928,
+    "directors": [
+     {
+      "name": "Joe D. Koshkin",
+      "for_share": 0.9662
+     },
+     {
+      "name": "Todd M. Cleveland",
+      "for_share": 0.9719
+     }
+    ],
+    "quotes": {
+     "pay": "Approval, by advisory vote, of the compensation of the Company\u2019s named executive officers, as described in the proxy statement for the Annual Meeting: | 16,424,769 | | 1,275,174 | | 9,569",
+     "directors": [
+      "Joe D. Koshkin | | 17,111,245 | | 598,267",
+      "Todd M. Cleveland | | 17,211,450 | | 498,062"
+     ]
+    }
+   },
+   "holders13": {
+    "13D": [
+     {
+      "file": "IESC_13D_0001104659-25-090877_primary_doc.xml",
+      "event": "09/15/2025",
+      "holder": "Tontine Capital Partners, L.P.",
+      "percent": "28.3",
+      "item4_start": "In the last 60 days, in the transactions described in the table below, TCP 2 has sold a total of 145,837 shares of Common Stock. Transaction Number of Weighted Low High Date Shares Average Price Per Share 8/13/2025 1,710 $355.45 $355.24 $355.97 8/27/2025 21,464 $359.80 $359.74 $360.58 8/28/2025 10,000 $360.40 $360.40 $360.40 8/28/2025 8,016 $362.64 $362.16 $362.76 8/28/2025 3,972 $363.33 $363.16 $364.12 8/28/2025 2,8",
+      "item5c": "TCP 2 sold a total of 145,837 shares of Common Stock in the last 60 days. Please see the table in Item 4 for descriptions of such transactions. None of TCP, TCM, TM, TAA, TA, TCO, or Mr. Gendell have engaged in any transactions in Common Stock in the last 60 days."
+     },
+     {
+      "file": "IESC_13D_0001104659-26-002521_primary_doc.xml",
+      "event": "01/07/2026",
+      "holder": "Tontine Capital Partners, L.P.",
+      "percent": "27.8",
+      "item4_start": "As of December 26, 2025, as disclosed in the Company's Definitive Proxy Statement on Schedule 14A filed on January 7, 2026, the Company had 19,927,493 shares of Common Stock outstanding. This represents an increase of 73,030 shares of Common Stock outstanding as compared to the 19,854,463 shares of Common Stock outstanding as of July 31, 2025, as reported in the Company's Quarterly Report on Form 10-Q filed on August",
+      "item5c": "In the last 60 days, TCP 2 sold a total of 100,000 shares of Common Stock and TCP sold a total of 82,094 shares of Common Stock. Please see the tables in Item 4 for descriptions of such transactions. In the last 60 days, Mr. Gendell was granted PSUs, had PSUs vest, and had Common Stock withheld to satisfy tax withholding obligations resulting from the vesting of PSUs, as described in detail in Item 4. None of TCM, TM"
+     },
+     {
+      "file": "IESC_13D_0001104659-26-114099_primary_doc.xml",
+      "event": "10/05/2026",
+      "holder": "Tontine Capital Partners, L.P.",
+      "percent": "27.2",
+      "item4_start": "On October 5, 2026, in connection with the closing of the Company's acquisition of DBM Global, Inc., the Company issued 430,974 shares of Common Stock as part of the consideration for such acquisition, resulting in 40,279,686 shares of Common Stock outstanding, based on 39,848,712 shares outstanding as of July 27, 2026, as disclosed in the Company's Quarterly Report on Form 10-Q for the quarter ended June 30, 2026 fi",
+      "item5c": "None of the Reporting Persons has effected any transactions in the Company's Common Stock in the last 60 days."
+     }
+    ],
+    "13G": [
+     {
+      "file": "IESC_13G_0000315066-25-001049_primary_doc.xml",
+      "event": "03/31/2025",
+      "holder": "FMR LLC",
+      "percent": "10.6"
+     },
+     {
+      "file": "IESC_13G_0000315066-25-002062_primary_doc.xml",
+      "event": "06/30/2025",
+      "holder": "FMR LLC",
+      "percent": "12.0"
+     },
+     {
+      "file": "IESC_13G_0000315066-25-002764_primary_doc.xml",
+      "event": "09/30/2025",
+      "holder": "FMR LLC",
+      "percent": "10.4"
+     },
+     {
+      "file": "IESC_13G_0000315066-26-001225_primary_doc.xml",
+      "event": "03/31/2026",
+      "holder": "FMR LLC",
+      "percent": "11.9"
+     }
+    ]
+   },
+   "f13": {
+    "holders_q1": 342,
+    "holders_q2": 410,
+    "new": 109,
+    "exited": 41,
+    "increased": 118,
+    "decreased": 141,
+    "shares_q1": 19138652.0,
+    "shares_q2": 19294259.0,
+    "top15_q2": [
+     {
+      "cik": "0001056581",
+      "name": "GENDELL JEFFREY L",
+      "shares_q2": 10293528.0,
+      "shares_q1": 10340248.0,
+      "change": -46720.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000315066",
+      "name": "FMR LLC",
+      "shares_q2": 2245587.0,
+      "shares_q1": 2371745.0,
+      "change": -126158.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0002012383",
+      "name": "BlackRock, Inc.",
+      "shares_q2": 883520.0,
+      "shares_q1": 709571.0,
+      "change": 173949.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0000354204",
+      "name": "DIMENSIONAL FUND ADVISORS LP",
+      "shares_q2": 420423.0,
+      "shares_q1": 457949.0,
+      "change": -37526.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0002100119",
+      "name": "VANGUARD CAPITAL MANAGEMENT LLC",
+      "shares_q2": 401936.0,
+      "shares_q1": 398929.0,
+      "change": 3007.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0002100121",
+      "name": "VANGUARD PORTFOLIO MANAGEMENT LLC",
+      "shares_q2": 380318.0,
+      "shares_q1": 392569.0,
+      "change": -12251.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0001125816",
+      "name": "FIRST TRUST ADVISORS LP",
+      "shares_q2": 346730.0,
+      "shares_q1": 349163.0,
+      "change": -2433.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000093751",
+      "name": "STATE STREET CORP",
+      "shares_q2": 274069.0,
+      "shares_q1": 207544.0,
+      "change": 66525.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0001214717",
+      "name": "GEODE CAPITAL MANAGEMENT, LLC",
+      "shares_q2": 266996.0,
+      "shares_q1": 295842.0,
+      "change": -28846.0,
+      "label": "index/passive-heavy"
+     },
+     {
+      "cik": "0001562230",
+      "name": "Capital International Investors",
+      "shares_q2": 205596.0,
+      "shares_q1": 0,
+      "change": 205596.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0001610520",
+      "name": "UBS Group AG",
+      "shares_q2": 198559.0,
+      "shares_q1": 178399.0,
+      "change": 20160.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0001894571",
+      "name": "Pertento Partners LLP",
+      "shares_q2": 168457.0,
+      "shares_q1": 231239.0,
+      "change": -62782.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000895421",
+      "name": "MORGAN STANLEY",
+      "shares_q2": 154221.0,
+      "shares_q1": 177590.0,
+      "change": -23369.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000906304",
+      "name": "ROYCE & ASSOCIATES LP",
+      "shares_q2": 149029.0,
+      "shares_q1": 149029.0,
+      "change": 0.0,
+      "label": "other manager"
+     },
+     {
+      "cik": "0000314984",
+      "name": "Thrivent Financial for Lutherans",
+      "shares_q2": 144735.0,
+      "shares_q1": 152667.0,
+      "change": -7932.0,
+      "label": "other manager"
+     }
+    ],
+    "largest_buyers": [
+     {
+      "name": "Capital International Investors",
+      "change": 205596.0,
+      "shares_q2": 205596.0
+     },
+     {
+      "name": "BlackRock, Inc.",
+      "change": 173949.0,
+      "shares_q2": 883520.0
+     },
+     {
+      "name": "NORGES BANK",
+      "change": 107286.0,
+      "shares_q2": 107286.0
+     },
+     {
+      "name": "STATE STREET CORP",
+      "change": 66525.0,
+      "shares_q2": 274069.0
+     },
+     {
+      "name": "HRT FINANCIAL LP",
+      "change": 44581.0,
+      "shares_q2": 44581.0
+     },
+     {
+      "name": "Invesco Ltd.",
+      "change": 44079.0,
+      "shares_q2": 121781.0
+     },
+     {
+      "name": "BNP PARIBAS FINANCIAL MARKETS",
+      "change": 43643.0,
+      "shares_q2": 45707.0
+     },
+     {
+      "name": "GOLDMAN SACHS GROUP INC",
+      "change": 38395.0,
+      "shares_q2": 107112.0
+     }
+    ],
+    "largest_sellers": [
+     {
+      "name": "FMR LLC",
+      "change": -126158.0,
+      "shares_q2": 2245587.0
+     },
+     {
+      "name": "Pertento Partners LLP",
+      "change": -62782.0,
+      "shares_q2": 168457.0
+     },
+     {
+      "name": "GENDELL JEFFREY L",
+      "change": -46720.0,
+      "shares_q2": 10293528.0
+     },
+     {
+      "name": "CONGRESS ASSET MANAGEMENT CO",
+      "change": -43513.0,
+      "shares_q2": 0
+     },
+     {
+      "name": "Parsifal Capital Management, LP",
+      "change": -41096.0,
+      "shares_q2": 48971.0
+     },
+     {
+      "name": "FRANKLIN RESOURCES INC",
+      "change": -38660.0,
+      "shares_q2": 126514.0
+     },
+     {
+      "name": "DIMENSIONAL FUND ADVISORS LP",
+      "change": -37526.0,
+      "shares_q2": 420423.0
+     },
+     {
+      "name": "AltraVue Capital, LLC",
+      "change": -33450.0,
+      "shares_q2": 96317.0
+     }
+    ]
+   },
+   "q4": {
+    "label": "Unknown",
+    "why": "debt-like balance or interest present but no usable debt concept: "
+   },
+   "d15": ""
+  }
+ },
+ "verbatim_check": {
+  "missing": []
+ }
+}

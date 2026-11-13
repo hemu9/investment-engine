@@ -81,3 +81,9 @@ These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule 
 | # | Defect | Status |
 |---|---|---|
 | D23 | **BT-1's screen deflates revenue the wrong way.** `bt1.run_one` passes CPI(T) ÷ CPI(2015) (about 1.07) as the deflator, and `sixq3` multiplies revenue by it. So BT-1's size classes used revenue about 15% too high in 2015 dollars, where it should have been about 7% lower. `bt1.universe()` divides correctly | **Open.** It may move some BT-1 companies into a larger, slower-growing size class, which changes Q1 and Q6 and the scenarios. A fix and rerun of BT-1 needs the owner's yes. VM-1 uses the correct direction |
+
+## Found in EX-1 (2026-11-13)
+
+| # | Defect | Status |
+|---|---|---|
+| D24 | **A stock split after the latest filing halves (or multiplies) market value.** The screen takes shares from the latest cover page and the price from Yahoo. Yahoo's price is post-split; the cover count is not. IES Holdings split 2-for-1 on 2026-08-21/24, and SQ-4 and UW-B used its 2026-07-27 count of 20.2M against a post-split price. That gave a market value of $3.5B; the true figure is about $7.0B. The D3 share-scale check passed (ratio 1.01) because it compares against the same filing | **Open.** IES results in BS-1, CL-1 and UW-B on or after 2026-08-24 are affected. EX-1 recomputes IES with the 13D's count (UWB-AM-3). A general fix, adjusting cover counts for split events in the price data after the cover date, is a rule change needing the owner's yes |

@@ -154,7 +154,7 @@ def fetched(lf):
     return s1.fetched_at(lf).isoformat()
 
 
-def compute(t, cik, files, run_date):
+def compute(t, cik, files, run_date, price_factor=None):
     import cand_page
     import recheck_survivors as rc
     import uw1
@@ -167,6 +167,8 @@ def compute(t, cik, files, run_date):
     cpi = s1.bls_deflator(s1.load_verified(RAW + "bls/CUSR0000SA0_2015.json"), s1.load_verified(RAW + "bls/CUSR0000SA0_latest.json"))
     chart = json.loads(s1.load_verified(files["price"]))
     price = s4.price_for_run(chart, s1.fetched_at(files["price"]), run_date)
+    if price_factor:  # UWB-AM-3: price per pre-split share, so it matches the filed (pre-split) share counts
+        price = (price[0], price[1] * price_factor["factor"])
     sq = s4.compute4(t, sub, cf, price, cpi["deflator_to_2015"], br, run_date)
     group = "Owner addition: " + (sub.get("sicDescription") or "company").lower()
     sq["group"] = group
@@ -187,7 +189,7 @@ def compute(t, cik, files, run_date):
     import ck1
     ck1.CIK, ck1.sub = cik, (lambda: sub)
     ins = ck1.insiders()
-    out = {"rules": "UWB_RULES.md", "rules_commit": rules_commit(), "influence": "SHADOW_ONLY", "ticker": t, "cik": cik, "name": sub.get("name"),
+    out = {"rules": "UWB_RULES.md", "rules_commit": rules_commit(), "price_factor": price_factor, "influence": "SHADOW_ONLY", "ticker": t, "cik": cik, "name": sub.get("name"),
            "exchange": (sub.get("exchanges") or [""])[0], "sic": sub.get("sicDescription"), "run_date": run_date.isoformat(),
            "files": {k: ({"file": v, "fetched_utc": fetched(v)} if k != "release_note" and v else v) for k, v in files.items()},
            "sq": sq, "uw": r, "d15_note": cand_page.d15_note(t),
@@ -393,7 +395,7 @@ def page(o):
     past = "; ".join(f"{x['fy']}: {x['multiple']:.0f}×" for x in vhx["past"] if x["multiple"]) or "none with positive owner cash"
     rel = o.get("release_sentences") or []
     rel_html = ("<ul>" + "".join(f"<li>“{html.escape(s)}”</li>" for s in rel) + "</ul>") if rel else "<p class='note'>No results release was read.</p>"
-    care = [f"<strong>Data:</strong> SEC data fetched {o['files']['companyfacts']['fetched_utc'][:10]}; price {html.escape(str(sq['price']))}; latest results release: {html.escape(o['files']['release_note'])}."]
+    care = ([f"<strong>Split correction:</strong> prices on this page are per pre-split share (the market price × {o['price_factor']['factor']:g}), because the share counts in the latest filings predate a stock split. {html.escape(o['price_factor']['source'])}. Without this, the market value would be wrong by that factor (UWB-AM-3, defect D24)."] if o.get("price_factor") else []) + [f"<strong>Data:</strong> SEC data fetched {o['files']['companyfacts']['fetched_utc'][:10]}; price {html.escape(str(sq['price']))}; latest results release: {html.escape(o['files']['release_note'])}."]
     if sq.get("Q2") == "Diluting" and len(sh) >= 5 and sh[-1][1] < sh[0][1]:
         care.append("<strong>“Diluting” on the card</strong> describes the fiscal-year history. The diluted share count has fallen over the last year (see above).")
     if not uw["backing"].get("buybacks_ttm_usd_m") and bk["usd_m"]:
@@ -472,6 +474,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--tag", default="")
     ap.add_argument("--run-date", default=None)
+    ap.add_argument("--price-factor", default=None, help="UWB-AM-3: FACTOR:source, price per pre-split share when filed share counts predate a split")
     a = ap.parse_args()
     t = a.ticker.upper()
     run_date = dt.date.fromisoformat(a.run_date) if a.run_date else now_utc().astimezone(s1.NY).date()
@@ -488,7 +491,11 @@ def main():
         files = gather(t, cik)
         load0, has0 = redirect(t, cik, files)
         try:
-            o = compute(t, cik, files, run_date)
+            pf = None
+            if a.price_factor:
+                fac, src = a.price_factor.split(":", 1)
+                pf = {"factor": float(fac), "source": src}
+            o = compute(t, cik, files, run_date, pf)
         finally:
             s1.load_verified, s1.has_file = load0, has0
     except Stop as e:

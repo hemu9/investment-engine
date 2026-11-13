@@ -1,0 +1,544 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": true,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 437.7,
+  "window_end": "2026-09-30"
+ },
+ "cik": 1035983,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-06-30",
+   35.4
+  ],
+  [
+   "2025-09-30",
+   35.4
+  ],
+  [
+   "2026-03-31",
+   35.3
+  ],
+  [
+   "2026-06-30",
+   35.3
+  ],
+  [
+   "2026-09-30",
+   35.2
+  ]
+ ],
+ "exchange": "NYSE",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-10T20:36:12.957677+00:00",
+   "file": "data/six_q/raw/sec/filings/uw1/FIX_10k.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-10T05:02:03.356832+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0001035983.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T20:28:03.829223+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-13/FIX.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-13T20:28:02.985104+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/FIX_release_2026-10-22.htm"
+  },
+  "release_note": "8-K of 2026-10-22, fix-ex99d1.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-10T05:02:02.227506+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0001035983.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 0,
+  "purchases_n": 0,
+  "purchases_usd": 0,
+  "sales_n": 30,
+  "sales_usd": 185177129,
+  "sellers": [
+   "ANDERSON DARCY",
+   "BULLS HERMAN E",
+   "GEORGE WILLIAM III",
+   "Hardy Rhoman J",
+   "Howell Laura Finley",
+   "Lane Brian E.",
+   "MYERS FRANKLIN",
+   "Mercado, Pablo G.",
+   "Reed Terrence",
+   "SANDBROOK WILLIAM J",
+   "Shaeff Julie",
+   "Skidmore Constance Ellen"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "COMFORT SYSTEMS USA INC",
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   43.459999084472656
+  ],
+  "high": [
+   "2026-06-22",
+   2066.510009765625
+  ],
+  "last": [
+   "2026-11-13",
+   1106.3399658203125
+  ],
+  "low": [
+   "2020-04-21",
+   29.469999313354492
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.1946,
+  "owner_cash_margin_ttm": 0.1917,
+  "owner_cash_needed_year10_usd_m": 5142.7,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0569,
+    "owner_cash_margin_needed": 0.2357,
+    "revenue_y10_usd_m": 21814.9
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.0958,
+    "owner_cash_margin_needed": 0.1642,
+    "revenue_y10_usd_m": 31313.1
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.2951,
+    "owner_cash_margin_needed": 0.0309,
+    "revenue_y10_usd_m": 166564.6
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.003,
+  "ttm_revenue_usd_m": 12543.357
+ },
+ "recheck": {
+  "owner_cash_m": 2404.1,
+  "stored_m": 2404.082,
+  "window": [
+   "2025-12-31",
+   "2026-09-30"
+  ]
+ },
+ "release_sentences": [
+  "Revenue for the third quarter of 2026 was $3.77 billion compared to $2.45 billion in 2025.",
+  "As compared to the same quarter last year, Comfort Systems USA is reporting a 50% increase in revenue and a 70% jump in per share earnings.",
+  "Our teams continue their superb execution, providing great outcomes for our customers and communities.\u201d \u200b Backlog as of September 30, 2026 was $17.81 billion as compared to $14.06 billion as of June 30, 2026 and $9.38 billion as of September 30, 2025.",
+  "The Company also reported revenue of $9.90 billion for the nine months ended September 30, 2026, as compared to $6.46 billion in 2025."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "Electrical Work",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.0211,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.768,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": -0.0013,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.8486,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Growing",
+  "Q3": "Variable margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 49.555,
+   "interest_cover": 145.9195,
+   "label": "Net cash",
+   "net_cash_usd_m": 2108.472
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.1868
+   },
+   "upkeep": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.2151
+   }
+  },
+  "basis": "TTM to 2026-09-30",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": "CostOfRevenue",
+   "DEP": "DepreciationAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "Revenues",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 77.938,
+  "flags": [
+   "SQ-4: D10b bridge DepreciationAndAmortization->Depreciation (FY 62400000 vs 62379000)"
+  ],
+  "fy0_end": "2025-12-31",
+  "group": "Owner addition: electrical work",
+  "market_value_usd_b": 39.6546,
+  "name": "COMFORT SYSTEMS USA INC",
+  "not_screened_out": true,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 2404.082,
+   "upkeep": 2891.671
+  },
+  "owner_cash_usd_m": {
+   "strict": 2404.082,
+   "upkeep": 2891.671
+  },
+  "price": {
+   "close": 1128.09,
+   "session": "2026-11-12"
+  },
+  "shares_m": 35.152,
+  "sic": "Electrical Work",
+  "size_class": "Sales: $7,000-12,000 Mn",
+  "split_events": [],
+  "sq4": {
+   "notes": [
+    "D10b bridge DepreciationAndAmortization->Depreciation (FY 62400000 vs 62379000)"
+   ],
+   "share_scale_basis": "cover-page count 2026-10-16",
+   "share_scale_ratio": 1.0047
+  },
+  "status": "included",
+  "ticker": "FIX",
+  "ttm_usd_m": {
+   "CAPEX": 565.527,
+   "OCF": 3006.92,
+   "REV": 12543.357,
+   "SBC": 37.311
+  }
+ },
+ "ticker": "FIX",
+ "uw": {
+  "ai_business_sentence": null,
+  "ai_mentions": 4,
+  "ai_risk_sentence": "Moreover, if we do not employ new technologies as quickly or efficiently as our competitors, or if our competitors develop or utilize more cost-effective or customer-preferred technologies (such as data analytics, artificial intelligence and other new and emerging technologies) that give them a competitive advantage in the proposal bidding and selection process, it could have a material adverse effect on our ability to win and retain business from customers.",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.011,
+   "buybacks_ttm_usd_m": 437.7,
+   "dividends_ttm_usd_m": 105.5,
+   "rpo_growth": null,
+   "rpo_latest_date": null,
+   "rpo_latest_usd_m": null,
+   "rpo_removed": "SQ-4 D4: RPO dated 2018-09-30 is more than 400 days old"
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "Revenues",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 49.555,
+   "interest_cover": 145.9195,
+   "label": "Net cash",
+   "net_cash_usd_m": 2108.472
+  },
+  "description": "We provide mechanical and electrical contracting services. Our mechanical segment principally includes heating, ventilation and air conditioning (\u201cHVAC\u201d), plumbing, piping and controls, as well as off-site construction, monitoring and fire protection. Our electrical segment includes installation and servicing of electrical systems. We build, install, maintain, repair and replace mechanical, electrical and plumbing (\u201cMEP\u201d) systems through our 50 operating units with 190 locations in 142 cities throughout the United States.",
+  "group": "Owner addition: electrical work",
+  "history": {
+   "2020-12-31": {
+    "gross_margin": 0.1915,
+    "operating_margin": 0.0667,
+    "owner_cash_per_share": 6.9532,
+    "owner_cash_usd_m": 255.4,
+    "revenue_usd_m": 2856.7,
+    "shares_m_split_adj": 36.74
+   },
+   "2021-12-31": {
+    "gross_margin": 0.1832,
+    "operating_margin": 0.0613,
+    "owner_cash_per_share": 4.0392,
+    "owner_cash_usd_m": 147.2,
+    "revenue_usd_m": 3073.6,
+    "shares_m_split_adj": 36.45
+   },
+   "2022-12-31": {
+    "gross_margin": 0.1791,
+    "operating_margin": 0.0613,
+    "owner_cash_per_share": 6.7314,
+    "owner_cash_usd_m": 242.6,
+    "revenue_usd_m": 4140.4,
+    "shares_m_split_adj": 36.05
+   },
+   "2023-12-31": {
+    "gross_margin": 0.1902,
+    "operating_margin": 0.0804,
+    "owner_cash_per_share": 14.8152,
+    "owner_cash_usd_m": 531.8,
+    "revenue_usd_m": 5206.8,
+    "shares_m_split_adj": 35.9
+   },
+   "2024-12-31": {
+    "gross_margin": 0.2101,
+    "operating_margin": 0.1066,
+    "owner_cash_per_share": 20.1632,
+    "owner_cash_usd_m": 721.3,
+    "revenue_usd_m": 7027.5,
+    "shares_m_split_adj": 35.77
+   },
+   "2025-12-31": {
+    "gross_margin": 0.2413,
+    "operating_margin": 0.1444,
+    "owner_cash_per_share": 28.5105,
+    "owner_cash_usd_m": 1009.6,
+    "revenue_usd_m": 9101.6,
+    "shares_m_split_adj": 35.41
+   }
+  },
+  "lopsided_on_price": true,
+  "market_value_usd_b": 39.6546,
+  "name": "COMFORT SYSTEMS USA INC",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 2404.082,
+   "upkeep": 2891.671
+  },
+  "price": {
+   "close": 1128.09,
+   "session": "2026-11-12"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0569,
+    "return_10y": 0.1415,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": 0.0163,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.0958,
+    "return_10y": 0.2073,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0211,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.768,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": -0.0013,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.8486,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": "Net cash",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1868
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2151
+    }
+   }
+  },
+  "size_class": "Sales: $7,000-12,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0001104659-26-017530",
+   "filingDate": "2026-02-19",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": 0.3261,
+   "revenue_cagr": 0.2609,
+   "share_count_cagr": -0.0073,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": -0.0446,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.1165,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 754.2,
+   "S2_owner_cash_fy_usd_m": [
+    531.8,
+    721.3,
+    1009.6
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 3.187,
+   "market_value_usd_b": 39.6546,
+   "owner_cash_used_usd_m": 2404.082,
+   "price": {
+    "close": 1128.09,
+    "session": "2026-11-12"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": 0.0163,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Net cash",
+    "net_cash_usd_m": 2108.472
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.889,
+    "change_usd_m": 2137.7,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-09-30",
+    "from_usd_m": 1734.3,
+    "to": "2026-09-30",
+    "to_usd_m": 3872.0
+   },
+   "C2_ocf_over_net_income": {
+    "2023-12-31": 1.98,
+    "2024-12-31": 1.63,
+    "2025-12-31": 1.16
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-02-25",
+    "fy": "2020",
+    "multiple": 9.0,
+    "ocps": 6.9532,
+    "price": 62.62
+   },
+   {
+    "filed": "2022-02-23",
+    "fy": "2021",
+    "multiple": 20.9,
+    "ocps": 4.0392,
+    "price": 84.39
+   },
+   {
+    "filed": "2023-02-22",
+    "fy": "2022",
+    "multiple": 18.4,
+    "ocps": 6.7314,
+    "price": 123.9
+   },
+   {
+    "filed": "2024-02-22",
+    "fy": "2023",
+    "multiple": 16.7,
+    "ocps": 14.8152,
+    "price": 247.85
+   },
+   {
+    "filed": "2025-02-20",
+    "fy": "2024",
+    "multiple": 19.0,
+    "ocps": 20.1632,
+    "price": 382.13
+   },
+   {
+    "filed": "2026-02-19",
+    "fy": "2025",
+    "multiple": 48.2,
+    "ocps": 28.5105,
+    "price": 1373.52
+   }
+  ],
+  "past_high": 48.2,
+  "past_low": 9.0,
+  "past_median": 18.7,
+  "today": 16.5
+ },
+ "vm": {
+  "G0": {
+   "r": 0.15630938927518934,
+   "status": "solved"
+  },
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": -0.08897222141029165,
+   "status": "solved"
+  },
+  "flags": [],
+  "inputs": {
+   "g_base": 0.0696421853625171,
+   "g_ind": 0.19219499237851356,
+   "m_ind": 0.080099319835404
+  },
+  "method": "VM-D",
+  "status": "ok",
+  "test_alone": {
+   "n": 706,
+   "range95": [
+    -0.10960679016852445,
+    0.11637099229172974
+   ],
+   "rho": 0.004025955450854657,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.03818568682701792,
+   "n": 494,
+   "range95": [
+    -0.1311602221148955,
+    0.05123024907003772
+   ],
+   "rho_G0": 0.05525483652523311,
+   "rho_method": 0.01706914969821519,
+   "verdict": "not distinguishable"
+  },
+  "type": "DEFAULT"
+ }
+}

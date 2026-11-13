@@ -1,0 +1,511 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": true,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "not determinable from the tags",
+  "usd_m": null,
+  "window_end": null
+ },
+ "cik": 897723,
+ "d15_note": " But its filings also show $215.0M of current debt that the screen's rule doesn't add (2026-06). Counting it, it has net debt of about $542.4M. (Found by the independent review.)",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-03-29",
+   55.5
+  ],
+  [
+   "2025-06-28",
+   54.5
+  ],
+  [
+   "2025-12-27",
+   55.5
+  ],
+  [
+   "2026-03-28",
+   55.1
+  ],
+  [
+   "2026-06-27",
+   55.1
+  ]
+ ],
+ "exchange": "Nasdaq",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-11T01:33:15.810537+00:00",
+   "file": "data/six_q/raw/sec/filings/uw1/SANM_10k.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-11T01:30:03.635308+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0000897723.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T20:28:09.996892+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-13/SANM.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-13T20:28:09.090196+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/SANM_release_2026-11-09.htm"
+  },
+  "release_note": "8-K of 2026-11-09, sanmina_exx991xoctober32026.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-11T01:30:03.113686+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0000897723.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 0,
+  "purchases_n": 1,
+  "purchases_usd": 99722,
+  "sales_n": 20,
+  "sales_usd": 43047994,
+  "sellers": [
+   "Faust Jonathan P",
+   "Hedley David V III",
+   "Johnson Susan A",
+   "Licata Joseph G Jr",
+   "Mason Charlie",
+   "REID ALAN McWILLIAMS",
+   "SOLA JURE",
+   "Sankaran Mythili",
+   "Venkatesh Vishnu"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "SANMINA CORP",
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   24.049999237060547
+  ],
+  "high": [
+   "2026-06-03",
+   282.7200012207031
+  ],
+  "last": [
+   "2026-11-13",
+   157.72999572753906
+  ],
+  "low": [
+   "2020-03-16",
+   18.739999771118164
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.0466,
+  "owner_cash_margin_ttm": 0.0396,
+  "owner_cash_needed_year10_usd_m": 1176.0,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0569,
+    "owner_cash_margin_needed": 0.053,
+    "revenue_y10_usd_m": 22197.5
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.0958,
+    "owner_cash_margin_needed": 0.0369,
+    "revenue_y10_usd_m": 31862.4
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.074,
+    "owner_cash_margin_needed": 0.0451,
+    "revenue_y10_usd_m": 26063.5
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.007,
+  "ttm_revenue_usd_m": 12763.372
+ },
+ "recheck": {
+  "owner_cash_m": 505.4,
+  "stored_m": 505.413,
+  "window": [
+   "2025-09-27",
+   "2026-06-27"
+  ]
+ },
+ "release_sentences": [
+  "Revenue grew 79%, non-GAAP operating profit increased 130%, and non-GAAP diluted earnings per share more than doubled compared to a year ago.",
+  "At the midpoint of our full-year outlook, revenue is projected to grow about 27% and our non-GAAP diluted earnings per share about 24%."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "Printed Circuit Boards",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.0312,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.7046,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.0012,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.8396,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Growing",
+  "Q3": "Steady margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 2172.31,
+   "interest_cover": 5.6108,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -327.368
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.1743
+   },
+   "upkeep": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.2119
+   }
+  },
+  "basis": "TTM to 2026-06-27",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": "CostOfGoodsAndServicesSold",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 164.47,
+  "flags": [],
+  "fy0_end": "2025-09-27",
+  "group": "Owner addition: printed circuit boards",
+  "market_value_usd_b": 9.0683,
+  "name": "SANMINA CORP",
+  "not_screened_out": true,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 505.413,
+   "upkeep": 647.851
+  },
+  "owner_cash_usd_m": {
+   "strict": 505.413,
+   "upkeep": 647.851
+  },
+  "price": {
+   "close": 164.48,
+   "session": "2026-11-12"
+  },
+  "shares_m": 55.133,
+  "sic": "Printed Circuit Boards",
+  "size_class": "Sales: $7,000-12,000 Mn",
+  "split_events": [],
+  "sq4": {
+   "notes": [],
+   "share_scale_basis": "cover-page count 2026-07-20",
+   "share_scale_ratio": 1.0287
+  },
+  "status": "included",
+  "ticker": "SANM",
+  "ttm_usd_m": {
+   "CAPEX": 306.908,
+   "OCF": 901.056,
+   "REV": 12763.372,
+   "SBC": 88.735
+  }
+ },
+ "ticker": "SANM",
+ "uw": {
+  "ai_business_sentence": "Next generation semiconductor emulation and fabrication equipment supporting current and next generation artificial intelligence (\u201cAI\u201d) solutions.",
+  "ai_mentions": 12,
+  "ai_risk_sentence": null,
+  "backing": {
+   "buybacks_pct_of_market_value": null,
+   "buybacks_ttm_usd_m": null,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": null,
+   "rpo_latest_date": null,
+   "rpo_latest_usd_m": null
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 2172.31,
+   "interest_cover": 5.6108,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -327.368
+  },
+  "description": "Sanmina Corporation (\u201cwe\u201d or \u201cSanmina\u201d or the \u201cCompany\u201d) is a leading global provider of integrated manufacturing solutions, components, products and repair, logistics and after-market services. We provide these comprehensive offerings primarily to original equipment manufacturers (\u201cOEMs\u201d) in the following industries: industrial, medical, defense and aerospace, automotive, communications networks and cloud infrastructure. Our customer-focused organization with 39,000 employees, including 4,000 temporary employees, supports our customers from 20 countries on four continents.",
+  "group": "Owner addition: printed circuit boards",
+  "history": {
+   "2021-10-02": {
+    "gross_margin": 0.0781,
+    "operating_margin": 0.038,
+    "owner_cash_per_share": 3.4296,
+    "owner_cash_usd_m": 230.1,
+    "revenue_usd_m": 6738.4,
+    "shares_m_split_adj": 67.08
+   },
+   "2022-10-01": {
+    "gross_margin": 0.0786,
+    "operating_margin": 0.0441,
+    "owner_cash_per_share": 2.4178,
+    "owner_cash_usd_m": 152.6,
+    "revenue_usd_m": 7919.6,
+    "shares_m_split_adj": 63.12
+   },
+   "2023-09-30": {
+    "gross_margin": 0.0832,
+    "operating_margin": 0.051,
+    "owner_cash_per_share": -0.1104,
+    "owner_cash_usd_m": -6.6,
+    "revenue_usd_m": 8935.0,
+    "shares_m_split_adj": 59.81
+   },
+   "2024-09-28": {
+    "gross_margin": 0.0846,
+    "operating_margin": 0.0443,
+    "owner_cash_per_share": 3.0118,
+    "owner_cash_usd_m": 171.6,
+    "revenue_usd_m": 7568.3,
+    "shares_m_split_adj": 56.97
+   },
+   "2025-09-27": {
+    "gross_margin": 0.0881,
+    "operating_margin": 0.0436,
+    "owner_cash_per_share": 7.4288,
+    "owner_cash_usd_m": 409.9,
+    "revenue_usd_m": 8128.4,
+    "shares_m_split_adj": 55.18
+   }
+  },
+  "lopsided_on_price": true,
+  "market_value_usd_b": 9.0683,
+  "name": "SANMINA CORP",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 505.413,
+   "upkeep": 647.851
+  },
+  "price": {
+   "close": 164.48,
+   "session": "2026-11-12"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0569,
+    "return_10y": 0.1295,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": 0.0054,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.0958,
+    "return_10y": 0.1948,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0312,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.7046,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0012,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.8396,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": "Manageable debt",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1743
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2119
+    }
+   }
+  },
+  "size_class": "Sales: $7,000-12,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0000897723-25-000042",
+   "filingDate": "2025-11-13",
+   "form": "10-K",
+   "reportDate": "2025-09-27"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": 0.214,
+   "revenue_cagr": 0.0482,
+   "share_count_cagr": -0.0478,
+   "years": 4.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": -0.0348,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.1058,
+   "S2_fiscal_years": [
+    "2023-09-30",
+    "2024-09-28",
+    "2025-09-27"
+   ],
+   "S2_mean3_usd_m": 191.6,
+   "S2_owner_cash_fy_usd_m": [
+    -6.6,
+    171.6,
+    409.9
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 2.637,
+   "market_value_usd_b": 9.0683,
+   "owner_cash_used_usd_m": 505.413,
+   "price": {
+    "close": 164.48,
+    "session": "2026-11-12"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": 0.0054,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Manageable debt",
+    "net_cash_usd_m": -327.368
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+   "C2_ocf_over_net_income": {
+    "2023-09-30": 0.76,
+    "2024-09-28": 1.53,
+    "2025-09-27": 2.52
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-11-12",
+    "fy": "2021",
+    "multiple": 11.7,
+    "ocps": 3.4296,
+    "price": 40.13
+   },
+   {
+    "filed": "2022-11-10",
+    "fy": "2022",
+    "multiple": 28.3,
+    "ocps": 2.4178,
+    "price": 68.46
+   },
+   {
+    "filed": "2023-11-16",
+    "fy": "2023",
+    "multiple": null,
+    "ocps": -0.1104,
+    "price": 48.67
+   },
+   {
+    "filed": "2024-11-27",
+    "fy": "2024",
+    "multiple": 26.1,
+    "ocps": 3.0118,
+    "price": 78.67
+   },
+   {
+    "filed": "2025-11-13",
+    "fy": "2025",
+    "multiple": 20.8,
+    "ocps": 7.4288,
+    "price": 154.54
+   }
+  ],
+  "past_high": 28.3,
+  "past_low": 11.7,
+  "past_median": 23.450000000000003,
+  "today": 17.9
+ },
+ "vm": {
+  "G0": {
+   "r": 0.12948410194446225,
+   "status": "solved"
+  },
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": 0.06593368355443452,
+   "status": "solved"
+  },
+  "flags": [],
+  "inputs": {
+   "g_base": 0.05687427071178508,
+   "g_ind": 0.1046367018211416,
+   "m_ind": 0.10710572659183977
+  },
+  "method": "VM-Y",
+  "status": "ok",
+  "test_alone": {
+   "n": 407,
+   "range95": [
+    -0.2155063802486291,
+    0.04599920938264833
+   ],
+   "rho": -0.0882294203795218,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.08755663439922828,
+   "n": 224,
+   "range95": [
+    -0.2504266504458632,
+    0.1081553617544534
+   ],
+   "rho_G0": -0.06709911760576426,
+   "rho_method": -0.15465575200499254,
+   "verdict": "not distinguishable"
+  },
+  "type": "CYCLICAL"
+ }
+}
