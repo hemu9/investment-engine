@@ -2391,16 +2391,16 @@
   "BS-1:IESC": {
    "Q1": {
     "strict": {
-     "growth_needed": 0.0196,
+     "growth_needed": 0.1022,
      "label": "Price needs common growth",
-     "share_of_size_class": 0.8607,
+     "share_of_size_class": 0.3028,
      "status": "solved",
      "upper_bound": false
     },
     "upkeep": {
-     "growth_needed": -0.0212,
+     "growth_needed": 0.0624,
      "label": "Price needs common growth",
-     "share_of_size_class": 0.9567,
+     "share_of_size_class": 0.5563,
      "status": "solved",
      "upper_bound": false
     }
@@ -2415,11 +2415,11 @@
    "Q6": {
     "strict": {
      "label": "Beats 10% if it does well",
-     "return_if_upper_quartile": 0.2069
+     "return_if_upper_quartile": 0.1101
     },
     "upkeep": {
      "label": "Beats 10% if it does well",
-     "return_if_upper_quartile": 0.2606
+     "return_if_upper_quartile": 0.1549
     }
    },
    "basis": "TTM to 2026-06-30",
@@ -2437,11 +2437,12 @@
     "flag": false,
     "why": []
    },
+   "d24_split_factor": 2.0,
    "dep_ttm_usd_m": 57.957,
    "flags": [],
    "fy0_end": "2025-09-30",
    "group": "Engineers, electrical contractors and equipment rental",
-   "market_value_usd_b": 3.4827,
+   "market_value_usd_b": 6.9654,
    "name": "IES Holdings, Inc.",
    "not_screened_out": false,
    "owner_cash_basis": "TTM",
@@ -2454,7 +2455,7 @@
     "upkeep": 298.817
    },
    "price": {
-    "close": 172.43,
+    "close": 344.86,
     "session": "2026-11-10 16:00 New York"
    },
    "shares_m": 20.1977,
@@ -2463,7 +2464,9 @@
    "split_events": [],
    "sq4": {
     "D2": "debt facts missing or positive since the last 10-K",
-    "notes": [],
+    "notes": [
+     "D24 split adjustment \u00d72 (price per pre-split share; splits after the share-count date 2026-06-30: 2026-08-24 2:1)"
+    ],
     "share_scale_basis": "cover-page count 2026-07-27",
     "share_scale_ratio": 1.0137
    },

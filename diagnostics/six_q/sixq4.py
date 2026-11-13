@@ -12,6 +12,7 @@ SHADOW_ONLY. Never a validation classification.
 from __future__ import annotations
 
 import contextlib
+import json
 import datetime as dt
 import sys
 from pathlib import Path
@@ -180,7 +181,61 @@ def zero_debt(cf, fy0, q10):
     return True, f"latest debt tagged 0 ({max(facts)[3]} {max(facts)[0]}); year-to-date interest paid 0"
 
 
-def compute4(ticker, sub, cf, price, deflator, br, run_date):
+_SPLIT_CACHE = {}
+
+
+def clean_ratio(num, den):
+    """FX-1 D24: whole-number ratios up to 50 on each side, not 1 (spin-off adjustments such as 1907:2000 and small stock dividends excluded)."""
+    return float(num).is_integer() and float(den).is_integer() and 0 < num <= 50 and 0 < den <= 50 and num != den
+
+
+def chart_splits(ticker):
+    """Split events from the newest price chart on disk for this ticker: [(date, ratio)]."""
+    if ticker in _SPLIT_CACHE:
+        return _SPLIT_CACHE[ticker]
+    name = f"/{str(ticker).replace('/', '_')}.json"
+    best = None
+    for e in s1.manifest():
+        if e["http_status"] == 200 and e["source"] == "yahoo" and e["local_file"].endswith(name) and (best is None or e["fetched_at_utc"] > best["fetched_at_utc"]):
+            best = e
+    out = []
+    if best:
+        try:
+            r = json.loads(s1.load_verified(best["local_file"]))["chart"]["result"][0]
+            for k, v in ((r.get("events") or {}).get("splits") or {}).items():
+                out.append((dt.datetime.fromtimestamp(int(k), s1.NY).date(), v["numerator"], v["denominator"]))
+        except (KeyError, IndexError, TypeError, ValueError):
+            out = []
+    _SPLIT_CACHE[ticker] = out
+    return out
+
+
+def compute4(ticker, sub, cf, price, deflator, br, run_date, _d24=True):
+    """SQ-4 screen. FX-1 D24: if a clean split falls after the share-count date and on or before the price date, the price is restated
+    per pre-split share (the basis of the filed share counts) and the screen is rerun; a note records the factor."""
+    out = _compute4(ticker, sub, cf, price, deflator, br, run_date)
+    if not _d24 or out.get("status") != "included":
+        return out
+    basis = str(out.get("basis") or "")
+    share_end = basis[7:17] if basis.startswith("TTM to ") else out.get("fy0_end")
+    if not share_end:
+        return out
+    pdate = dt.date.fromisoformat(str(price[0])[:10])
+    f = 1.0
+    used = []
+    for d0, num, den in chart_splits(ticker):
+        if d(share_end) < d0 <= pdate and clean_ratio(num, den):
+            f *= num / den
+            used.append(f"{d0} {num:g}:{den:g}")
+    if f == 1.0:
+        return out
+    out2 = _compute4(ticker, sub, cf, (price[0], price[1] * f), deflator, br, run_date)
+    out2.setdefault("sq4", {}).setdefault("notes", []).append(f"D24 split adjustment ×{f:g} (price per pre-split share; splits after the share-count date {share_end}: {', '.join(used)})")
+    out2["d24_split_factor"] = f
+    return out2
+
+
+def _compute4(ticker, sub, cf, price, deflator, br, run_date):
     NOTES.clear()
     with patched():
         out = s3.compute3(ticker, sub, cf, price, deflator, br, run_date)

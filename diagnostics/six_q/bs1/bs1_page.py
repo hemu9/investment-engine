@@ -179,6 +179,7 @@ def main(out_path):
     {"".join(f"<p><strong>{html.escape(NAMES[t])} passed both tests, but only on figures for its fiscal year to {SQ[t]['fy0_end'][:7]}.</strong> The screen couldn't read its later quarterly reports. Checked separately on its latest 12 months, its spare cash is about {m(RC[t]['owner_cash_m_recheck'])}, not {m(RC[t]['owner_cash_m_stored'])}, and the 3%-shrinking case loses about {pc(-RC[t]['bear_recheck_at_stored_mv'])} a year. So it isn't a survivor on current numbers.</p>" for t in both_stale if t in RC)}
     <p>The other {len(lop) - len(both_all)} lose money when the test starts from their three-year average cash instead of the last 12 months.</p>
     <p>That's a list to research, not a buy list. We haven't checked who is putting real money behind them, or how much of each business really depends on AI.</p>
+    <p class="note"><strong>Correction (13 Nov 2026): IES Holdings is not lopsided on price.</strong> IES split its stock 2-for-1 in August 2026, after its last quarterly report, and this page paired the post-split price with the pre-split share count. That halved its market value (about $3.5B shown against about $7.0B real). Corrected, it is about 33× its spare cash and is not lopsided: the shrinking case loses about 7% a year. The rest of this page is unchanged. Details: <a href="https://claude.ai/artifact/Jj1XFMVLDc2CPeepFz6fea">contractors page</a> (defect D24, now fixed in the screen).</p>
   </section>
   <section>
     <h2>All {len(allt)}, by group</h2>

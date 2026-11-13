@@ -367,7 +367,7 @@ def run_one(cik, T, br, months, tk):
     pa = price_after(ch, T)
     if pa is None:
         return {"cik": cik, "ticker": t, "status": "no price after T"}
-    defl = cpi_avg(months, T) / (sum(v for (y, _), v in months.items() if y == 2015) / 12)
+    defl = (sum(v for (y, _), v in months.items() if y == 2015) / 12) / cpi_avg(months, T)  # FX-1 D23: CPI(2015) / CPI(T), as bt1.universe()
     sq = s4.compute4(t or str(cik), sub_t, cf_t, (pa[0].isoformat(), pa[1]), defl, br, T)
     rec = {"cik": cik, "ticker": t, "status": sq.get("status"), "price_day": pa[0].isoformat()}
     if sq.get("status") != "included":
