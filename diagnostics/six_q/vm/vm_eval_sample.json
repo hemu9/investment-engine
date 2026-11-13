@@ -1,0 +1,291 @@
+{
+ "plan": "VM_PLAN.md",
+ "influence": "SHADOW_ONLY",
+ "report": {
+  "by_type": {
+   "BANK": {
+    "rows": 5,
+    "with_outcome": 5,
+    "coverage_G0": 0.0,
+    "coverage_method": 1.0,
+    "methods": [
+     "VM-B"
+    ],
+    "paired_vs_G0": {
+     "n": 0,
+     "verdict": "too few to judge"
+    },
+    "alone": {
+     "n": 5,
+     "verdict": "too few to judge"
+    }
+   },
+   "CONTRACTED_INFRA": {
+    "rows": 1,
+    "with_outcome": 1,
+    "coverage_G0": 0.0,
+    "coverage_method": 1.0,
+    "methods": [
+     "VM-T"
+    ],
+    "paired_vs_G0": {
+     "n": 0,
+     "verdict": "too few to judge"
+    },
+    "alone": {
+     "n": 1,
+     "verdict": "too few to judge"
+    }
+   },
+   "CYCLICAL": {
+    "rows": 76,
+    "with_outcome": 76,
+    "coverage_G0": 0.408,
+    "coverage_method": 0.75,
+    "methods": [
+     "VM-D (12-month fallback)",
+     "VM-Y",
+     "VM-Y + VM-A"
+    ],
+    "paired_vs_G0": {
+     "n": 21,
+     "verdict": "too few to judge"
+    },
+    "alone": {
+     "n": 57,
+     "rho": 0.14268118760534163,
+     "range95": [
+      -0.22243785929419616,
+      0.40725858632323036
+     ],
+     "verdict": "not shown to be informative"
+    }
+   },
+   "DEFAULT": {
+    "rows": 93,
+    "with_outcome": 93,
+    "coverage_G0": 0.667,
+    "coverage_method": 0.667,
+    "methods": [
+     "VM-D",
+     "VM-D (12-month fallback)",
+     "VM-D + VM-A"
+    ],
+    "paired_vs_G0": {
+     "n": 46,
+     "rho_method": 0.11200246837395865,
+     "rho_G0": 0.1628818265967294,
+     "difference": -0.050879358222770746,
+     "range95": [
+      -0.29170934974143986,
+      0.1829422562238848
+     ],
+     "verdict": "not distinguishable"
+    },
+    "alone": {
+     "n": 62,
+     "rho": 0.039662553512969025,
+     "range95": [
+      -0.31064873407216403,
+      0.3859481514001241
+     ],
+     "verdict": "not shown to be informative"
+    }
+   },
+   "FAST_GROWER": {
+    "rows": 1,
+    "with_outcome": 1,
+    "coverage_G0": 1.0,
+    "coverage_method": 1.0,
+    "methods": [
+     "VM-F"
+    ],
+    "paired_vs_G0": {
+     "n": 1,
+     "verdict": "too few to judge"
+    },
+    "alone": {
+     "n": 1,
+     "verdict": "too few to judge"
+    }
+   },
+   "INSURER": {
+    "rows": 30,
+    "with_outcome": 30,
+    "coverage_G0": 0.267,
+    "coverage_method": 1.0,
+    "methods": [
+     "VM-I"
+    ],
+    "paired_vs_G0": {
+     "n": 8,
+     "verdict": "too few to judge"
+    },
+    "alone": {
+     "n": 30,
+     "rho": 0.7018909899888766,
+     "range95": [
+      -0.004149473402885434,
+      0.9023411371237459
+     ],
+     "verdict": "not shown to be informative"
+    }
+   },
+   "UTILITY": {
+    "rows": 9,
+    "with_outcome": 9,
+    "coverage_G0": 0.111,
+    "coverage_method": 0.556,
+    "methods": [
+     "VM-U"
+    ],
+    "paired_vs_G0": {
+     "n": 0,
+     "verdict": "too few to judge"
+    },
+    "alone": {
+     "n": 5,
+     "verdict": "too few to judge"
+    }
+   }
+  },
+  "G1_vs_G0_nonfinancial": {
+   "n": 95,
+   "rho_method": 0.09839301212239984,
+   "rho_G0": 0.1056020605280103,
+   "difference": -0.0072090484056104576,
+   "range95": [
+    -0.044789759426483805,
+    0.05240918513830433
+   ],
+   "verdict": "not distinguishable"
+  },
+  "G0_alone_nonfinancial": {
+   "n": 95,
+   "rho": 0.1056020605280103,
+   "range95": [
+    -0.24750043184201712,
+    0.3982603313401951
+   ],
+   "verdict": "not shown to be informative"
+  },
+  "ACQUIRER_flagged_paired": {
+   "n": 2,
+   "verdict": "too few to judge"
+  },
+  "check_owner_cash_vs_bt1": {
+   "compared": 101,
+   "agree_within_1pct": 87
+  },
+  "status_by_date": {
+   "2017-11-10": {
+    "universe": 52,
+    "no_price": 9,
+    "no_facts": 0,
+    "no_metrics": 6,
+    "rows": 37
+   },
+   "2018-11-09": {
+    "universe": 56,
+    "no_price": 9,
+    "no_facts": 0,
+    "no_metrics": 7,
+    "rows": 40
+   },
+   "2019-11-08": {
+    "universe": 55,
+    "no_price": 8,
+    "no_facts": 0,
+    "no_metrics": 1,
+    "rows": 46
+   },
+   "2020-11-10": {
+    "universe": 53,
+    "no_price": 5,
+    "no_facts": 0,
+    "no_metrics": 1,
+    "rows": 47
+   },
+   "2021-11-10": {
+    "universe": 48,
+    "no_price": 2,
+    "no_facts": 0,
+    "no_metrics": 1,
+    "rows": 45
+   }
+  }
+ },
+ "benchmarks": {
+  "2017-11-10": {
+   "universe": {
+    "g_ind": 0.005789751869918369,
+    "m_ind": 0.08717535429718387,
+    "n": 30
+   },
+   "by_sic2": {
+    "28": {
+     "g_ind": -0.004168128759096279,
+     "n_g": 6,
+     "m_ind": 0.09264175382697801,
+     "n_m": 6
+    }
+   }
+  },
+  "2018-11-09": {
+   "universe": {
+    "g_ind": 0.023787855831314264,
+    "m_ind": 0.08719813548870406,
+    "n": 33
+   },
+   "by_sic2": {
+    "28": {
+     "g_ind": 0.024461026934628705,
+     "n_g": 6,
+     "m_ind": 0.1536171864889349,
+     "n_m": 5
+    }
+   }
+  },
+  "2019-11-08": {
+   "universe": {
+    "g_ind": 0.034022540241952504,
+    "m_ind": 0.0940775837282115,
+    "n": 39
+   },
+   "by_sic2": {
+    "28": {
+     "g_ind": 0.02234178317545743,
+     "n_g": 6
+    }
+   }
+  },
+  "2020-11-10": {
+   "universe": {
+    "g_ind": 0.025477662135592105,
+    "m_ind": 0.10392806046172329,
+    "n": 40
+   },
+   "by_sic2": {
+    "28": {
+     "g_ind": 0.02187873444648758,
+     "n_g": 6
+    }
+   }
+  },
+  "2021-11-10": {
+   "universe": {
+    "g_ind": 0.03235844739821392,
+    "m_ind": 0.11541944293685615,
+    "n": 38
+   },
+   "by_sic2": {
+    "28": {
+     "g_ind": 0.03737766490302019,
+     "n_g": 6,
+     "m_ind": 0.12191799482359351,
+     "n_m": 5
+    }
+   }
+  }
+ }
+}

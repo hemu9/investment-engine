@@ -75,3 +75,9 @@ These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule 
 | D20 | **Fixed by BT1-AM-3** (owner-approved). Preferreds and notes are skipped. Known gap: PartnerRe's PREJF, a preferred with a plain name, which affects IN-1 Part C only |
 | D21 | **Fixed by AN1-AM-2** (owner-approved, revenue and balance-sheet lookups). 12 false flags removed; ADP B5 and Exxon B2 added |
 | D22 | **Resolved: the owner approved keeping AN1-AM-1.** The hidden flags stay listed on the page |
+
+## Found while building VM-1 (2026-11-13)
+
+| # | Defect | Status |
+|---|---|---|
+| D23 | **BT-1's screen deflates revenue the wrong way.** `bt1.run_one` passes CPI(T) ÷ CPI(2015) (about 1.07) as the deflator, and `sixq3` multiplies revenue by it. So BT-1's size classes used revenue about 15% too high in 2015 dollars, where it should have been about 7% lower. `bt1.universe()` divides correctly | **Open.** It may move some BT-1 companies into a larger, slower-growing size class, which changes Q1 and Q6 and the scenarios. A fix and rerun of BT-1 needs the owner's yes. VM-1 uses the correct direction |
