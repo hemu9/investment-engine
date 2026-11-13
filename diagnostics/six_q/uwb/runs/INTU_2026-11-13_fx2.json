@@ -1,0 +1,550 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": true,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 5412.0,
+  "window_end": "2026-07-31"
+ },
+ "cik": 896878,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-01-31",
+   283.0
+  ],
+  [
+   "2025-04-30",
+   282.0
+  ],
+  [
+   "2025-10-31",
+   281.0
+  ],
+  [
+   "2026-01-31",
+   280.0
+  ],
+  [
+   "2026-04-30",
+   276.0
+  ]
+ ],
+ "exchange": "Nasdaq",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-10T20:36:16.910432+00:00",
+   "file": "data/six_q/raw/sec/filings/uw1/INTU_10k.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-10T05:02:21.880334+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0000896878.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T22:19:39.165081+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-13/INTU.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-13T22:19:38.123085+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/INTU_release_2026-08-25.htm"
+  },
+  "release_note": "8-K of 2026-08-25, fy26q4earningspressrelease.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-10T05:02:21.289983+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0000896878.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 9,
+  "purchases_n": 2,
+  "purchases_usd": 541672,
+  "sales_n": 119,
+  "sales_usd": 358532863,
+  "sellers": [
+   "Aujla Sandeep",
+   "COOK SCOTT D",
+   "DALZELL RICHARD L",
+   "Goodarzi Sasan K",
+   "Hotz Lauren D"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "INTUIT INC.",
+ "prepayments_d6": {
+  "bear_return_10y_ex_prepayments": 0.03330576654183204,
+  "change_usd_m": 53.0,
+  "concept": "ContractWithCustomerLiabilityCurrent",
+  "from": "2025-07-31",
+  "owner_cash_ex_prepayments_usd_m": 6508.0,
+  "to": "2026-07-31"
+ },
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   194.47000122070312
+  ],
+  "high": [
+   "2025-07-30",
+   807.3900146484375
+  ],
+  "last": [
+   "2026-11-13",
+   341.70001220703125
+  ],
+  "low": [
+   "2019-01-03",
+   188.52000427246094
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.4018,
+  "owner_cash_margin_ttm": 0.3059,
+  "owner_cash_needed_year10_usd_m": 12275.0,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0523,
+    "owner_cash_margin_needed": 0.3437,
+    "revenue_y10_usd_m": 35709.4
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.0898,
+    "owner_cash_margin_needed": 0.2422,
+    "revenue_y10_usd_m": 50682.1
+   },
+   {
+    "case": "Its fiscal 2026 growth kept up",
+    "growth": 0.139,
+    "owner_cash_margin_needed": 0.1558,
+    "revenue_y10_usd_m": 78799.0
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.0959,
+  "ttm_revenue_usd_m": 21448.0
+ },
+ "recheck": {
+  "owner_cash_m": 6607.0,
+  "stored_m": 6561.0,
+  "window": [
+   "2026-07-31",
+   null
+  ]
+ },
+ "release_sentences": [
+  "\u201cWe surpassed $20 billion in revenue for the full year with growth fueled by our Big Bets which collectively grew 34 percent and represented 30 percent of full-year revenue,\u201d said Sasan Goodarzi, Intuit\u2019s chairman and chief executive officer.",
+  "Looking ahead, we're focused on scaling our Big Bets, accelerating customer growth, and making deliberate choices to create a stronger foundation for durable long-term growth.\u201d Financial Highlights For the full year: \u2022Total revenue increased 14 percent to $21.4 billion.",
+  "\u2022Global Business Solutions revenue increased 16 percent to $12.9 billion, and Online Ecosystem revenue increased 19 percent to $9.9 billion.",
+  "\u2022Consumer revenue increased 11 percent to $8.6 billion.",
+  "For the fourth quarter: \u2022Total revenue increased 14 percent to $4.4 billion.",
+  "\u2022Global Business Solutions revenue increased 14 percent to $3.4 billion, and Online Ecosystem revenue increased 17 percent to $2.6 billion."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "Services-Prepackaged Software",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.0049,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.8008,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.0043,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.8033,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Growing",
+  "Q3": "Steady margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 7669.0,
+   "interest_cover": 22.9844,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -2964.0
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.2
+   },
+   "upkeep": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.2008
+   }
+  },
+  "basis": "FY0",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment+PaymentsToDevelopSoftware",
+   "COGS": null,
+   "DEP": "Depreciation",
+   "GP": null,
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 187.0,
+  "flags": [
+   "SQ-4: FX-2 D5 software capex PaymentsToDevelopSoftware"
+  ],
+  "fy0_end": "2026-07-31",
+  "group": "Owner addition: services-prepackaged software",
+  "market_value_usd_b": 94.6509,
+  "name": "INTUIT INC.",
+  "not_screened_out": true,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 6561.0,
+   "upkeep": 6595.0
+  },
+  "owner_cash_usd_m": {
+   "strict": 6561.0,
+   "upkeep": 6595.0
+  },
+  "prepayments_d6": {
+   "bear_return_10y_ex_prepayments": 0.03330576654183204,
+   "change_usd_m": 53.0,
+   "concept": "ContractWithCustomerLiabilityCurrent",
+   "from": "2025-07-31",
+   "owner_cash_ex_prepayments_usd_m": 6508.0,
+   "to": "2026-07-31"
+  },
+  "price": {
+   "close": 341.7,
+   "session": "2026-11-13 16:00 New York"
+  },
+  "shares_m": 277.0,
+  "sic": "Services-Prepackaged Software",
+  "size_class": "Sales: $12,000-25,000 Mn",
+  "split_events": [],
+  "sq4": {
+   "fx2": {},
+   "notes": [
+    "FX-2 D5 software capex PaymentsToDevelopSoftware"
+   ],
+   "share_scale_basis": "cover-page count 2026-08-31",
+   "share_scale_ratio": 1.0365
+  },
+  "status": "included",
+  "ticker": "INTU",
+  "ttm_usd_m": {
+   "CAPEX": 221.0,
+   "OCF": 8838.0,
+   "REV": 21448.0,
+   "SBC": 2056.0
+  }
+ },
+ "ticker": "INTU",
+ "uw": {
+  "ai_business_sentence": "Serving approximately 93 million consumers, small and mid-market businesses, and accountants worldwide, Intuit\u2019s platform brings the power of artificial intelligence (AI) and human intelligence together to fuel customers\u2019 success.",
+  "ai_mentions": 107,
+  "ai_risk_sentence": "Our competitors and other third parties may introduce superior products and services, successfully use and deploy new technologies such as AI that may reduce customer demand for our products or services, reduce prices, have greater technical, marketing and other resources, have greater name recognition, have larger installed bases of customers, have well-established relationships with our current and potential customers and partners, advertise aggressively or beat us to market with new products ",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.0572,
+   "buybacks_ttm_usd_m": 5412.0,
+   "dividends_ttm_usd_m": 1347.0,
+   "rpo_growth": null,
+   "rpo_latest_date": null,
+   "rpo_latest_usd_m": null
+  },
+  "concepts": {
+   "gross": null,
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 7669.0,
+   "interest_cover": 22.9844,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -2964.0
+  },
+  "description": "BACKGROUND Overview and Mission Intuit is a global financial technology platform with a mission to power prosperity around the world. Serving approximately 93 million consumers, small and mid-market businesses, and accountants worldwide, Intuit\u2019s platform brings the power of artificial intelligence (AI) and human intelligence together to fuel customers\u2019 success. With TurboTax, Credit Karma, QuickBooks, Mailchimp, Intuit Enterprise Suite, and Intuit Accountant Suite, we help put more money in customers\u2019 pockets, save them time by eliminating work, and help ensure that they have complete confidence in every financial decision they make.",
+  "group": "Owner addition: services-prepackaged software",
+  "history": {
+   "2021-07-31": {
+    "operating_margin": 0.2595,
+    "owner_cash_per_share": 8.6886,
+    "owner_cash_usd_m": 2372.0,
+    "revenue_usd_m": 9633.0,
+    "shares_m_split_adj": 273.0
+   },
+   "2022-07-31": {
+    "operating_margin": 0.202,
+    "owner_cash_per_share": 8.2817,
+    "owner_cash_usd_m": 2352.0,
+    "revenue_usd_m": 12726.0,
+    "shares_m_split_adj": 284.0
+   },
+   "2023-07-31": {
+    "operating_margin": 0.2186,
+    "owner_cash_per_share": 10.8622,
+    "owner_cash_usd_m": 3074.0,
+    "revenue_usd_m": 14368.0,
+    "shares_m_split_adj": 283.0
+   },
+   "2024-07-31": {
+    "operating_margin": 0.2229,
+    "owner_cash_per_share": 9.4859,
+    "owner_cash_usd_m": 2694.0,
+    "revenue_usd_m": 16285.0,
+    "shares_m_split_adj": 284.0
+   },
+   "2025-07-31": {
+    "operating_margin": 0.2614,
+    "owner_cash_per_share": 14.5406,
+    "owner_cash_usd_m": 4115.0,
+    "revenue_usd_m": 18831.0,
+    "shares_m_split_adj": 283.0
+   },
+   "2026-07-31": {
+    "operating_margin": 0.2743,
+    "owner_cash_per_share": 23.6859,
+    "owner_cash_usd_m": 6561.0,
+    "revenue_usd_m": 21448.0,
+    "shares_m_split_adj": 277.0
+   }
+  },
+  "lopsided_on_price": true,
+  "market_value_usd_b": 94.6509,
+  "name": "INTUIT INC.",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 6561.0,
+   "upkeep": 6595.0
+  },
+  "price": {
+   "close": 341.7,
+   "session": "2026-11-13 16:00 New York"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0523,
+    "return_10y": 0.1557,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": 0.0344,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.0898,
+    "return_10y": 0.2205,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0049,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.8008,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0043,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.8033,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": "Manageable debt",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2008
+    }
+   }
+  },
+  "size_class": "Sales: $12,000-25,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0000896878-26-000037",
+   "filingDate": "2026-09-09",
+   "form": "10-K",
+   "reportDate": "2026-07-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": 0.2221,
+   "revenue_cagr": 0.1736,
+   "share_count_cagr": 0.0029,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": -0.0603,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.0159,
+   "S2_fiscal_years": [
+    "2024-07-31",
+    "2025-07-31",
+    "2026-07-31"
+   ],
+   "S2_mean3_usd_m": 4456.7,
+   "S2_owner_cash_fy_usd_m": [
+    2694.0,
+    4115.0,
+    6561.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.472,
+   "market_value_usd_b": 94.6509,
+   "owner_cash_used_usd_m": 6561.0,
+   "price": {
+    "close": 341.7,
+    "session": "2026-11-13 16:00 New York"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": 0.0344,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Manageable debt",
+    "net_cash_usd_m": -2964.0
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.008,
+    "change_usd_m": 53.0,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-07-31",
+    "from_usd_m": 1019.0,
+    "to": "2026-07-31",
+    "to_usd_m": 1072.0
+   },
+   "C2_ocf_over_net_income": {
+    "2024-07-31": 1.65,
+    "2025-07-31": 1.6,
+    "2026-07-31": 1.94
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-09-08",
+    "fy": "2021",
+    "multiple": 65.3,
+    "ocps": 8.6886,
+    "price": 567.59
+   },
+   {
+    "filed": "2022-09-02",
+    "fy": "2022",
+    "multiple": 50.7,
+    "ocps": 8.2817,
+    "price": 420.06
+   },
+   {
+    "filed": "2023-09-01",
+    "fy": "2023",
+    "multiple": 50.6,
+    "ocps": 10.8622,
+    "price": 549.6
+   },
+   {
+    "filed": "2024-09-04",
+    "fy": "2024",
+    "multiple": 65.7,
+    "ocps": 9.4859,
+    "price": 623.1
+   },
+   {
+    "filed": "2025-09-03",
+    "fy": "2025",
+    "multiple": 46.0,
+    "ocps": 14.5406,
+    "price": 668.68
+   },
+   {
+    "filed": "2026-09-09",
+    "fy": "2026",
+    "multiple": 13.3,
+    "ocps": 23.6859,
+    "price": 313.94
+   }
+  ],
+  "past_high": 65.7,
+  "past_low": 13.3,
+  "past_median": 50.650000000000006,
+  "today": 14.4
+ },
+ "vm": {
+  "G0": {
+   "r": 0.15678070767498575,
+   "status": "solved"
+  },
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": 0.11639385354709664,
+   "status": "solved"
+  },
+  "flags": [],
+  "inputs": {
+   "g_base": 0.052260972989564225,
+   "g_ind": 0.13645189195144858,
+   "m_ind": 0.1438942234436607
+  },
+  "method": "VM-D",
+  "status": "ok",
+  "test_alone": {
+   "n": 706,
+   "range95": [
+    -0.10960679016852445,
+    0.11637099229172974
+   ],
+   "rho": 0.004025955450854657,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.03818568682701792,
+   "n": 494,
+   "range95": [
+    -0.1311602221148955,
+    0.05123024907003772
+   ],
+   "rho_G0": 0.05525483652523311,
+   "rho_method": 0.01706914969821519,
+   "verdict": "not distinguishable"
+  },
+  "type": "DEFAULT"
+ }
+}

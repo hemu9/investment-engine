@@ -202,6 +202,13 @@ def compute(t, cik, files, run_date, price_factor=None):
     u2 = r["uw2"]
     out["asymmetric"] = {"lopsided_on_price": bool(r["lopsided_on_price"]),
                          "survives_stress": (u2["uw1_bear_return_10y"] or -1) > 0 and (u2["S2_bear_return_from_mean3"] or -1) > 0}
+    pp = sq.get("prepayments_d6")  # FX-2 D6: the shrinking case must also hold on owner cash excluding the prepayment change
+    if pp:
+        oc_ex = pp["owner_cash_ex_prepayments_usd_m"] * 1e6
+        r_ex = s1.solve_r(oc_ex, sq["market_value_usd_b"] * 1e9, -0.03, 0.07)[0] if oc_ex > 0 else None
+        pp["bear_return_10y_ex_prepayments"] = r_ex
+        out["asymmetric"]["survives_stress"] = out["asymmetric"]["survives_stress"] and (r_ex or -1) > 0
+    out["prepayments_d6"] = pp
     out["asymmetric"]["answer"] = out["asymmetric"]["lopsided_on_price"] and out["asymmetric"]["survives_stress"]
     out["vm"] = vm_view(cf, sub, sq, price, cpi, br, run_date)
     if files.get("release"):
@@ -360,7 +367,10 @@ def page(o):
         p1.append(f"Owner cash over the past 12 months was {m(oc)}, against a market value of {m(mv)}: about {vhx['today']:.0f}× (a {pc(oc / mv, 1, False)} yield).")
     if sc["bear"]["return_10y"] is not None:
         p1.append(f"Over ten years, the bad case returns about {pc(sc['bear']['return_10y'])} a year, the typical case {pc(sc['base']['return_10y'])} and the good case {pc(sc['bull']['return_10y'])}.")
-    p1.append("To count as lopsided, the bad case has to make money and the good case has to reach 15% a year. To survive the stress test, the bad case must also make money starting from its three-year average owner cash.")
+    p1.append("To count as lopsided, the bad case has to make money and the good case has to reach 15% a year. To survive the stress test, the bad case must also make money starting from its three-year average owner cash, and from owner cash without the year's change in customer prepayments.")
+    pp = o.get("prepayments_d6")
+    if pp:
+        p1.append(f"Customer prepayments changed by {m(pp['change_usd_m'])} over the year ({pp['from']} to {pp['to']}). Without that, owner cash would be {m(pp['owner_cash_ex_prepayments_usd_m'])}, and the bad case would return {pc(pp.get('bear_return_10y_ex_prepayments')) if pp.get('bear_return_10y_ex_prepayments') is not None else 'nothing computable'} a year.")
     if u2.get("S1_status") == "solved" and oc > 0:
         s1x = u2["S1_breakeven_yearly_change"]
         p1.append(f"Owner cash would have to grow about {pc(s1x, 0, False)} a year just to get your money back." if s1x > 0

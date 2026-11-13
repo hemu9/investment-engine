@@ -87,3 +87,11 @@ These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule 
 | # | Defect | Status |
 |---|---|---|
 | D24 | **A stock split after the latest filing halves (or multiplies) market value.** The screen takes shares from the latest cover page and the price from Yahoo. Yahoo's price is post-split; the cover count is not. IES Holdings split 2-for-1 on 2026-08-21/24, and SQ-4 and UW-B used its 2026-07-27 count of 20.2M against a post-split price. That gave a market value of $3.5B; the true figure is about $7.0B. The D3 share-scale check passed (ratio 1.01) because it compares against the same filing | **Open.** IES results in BS-1, CL-1 and UW-B on or after 2026-08-24 are affected. EX-1 recomputes IES with the 13D's count (UWB-AM-3). A general fix, adjusting cover counts for split events in the price data after the cover date, is a rule change needing the owner's yes |
+
+### Status after FX-1 and FX-2 (2026-11-13)
+
+| # | Status |
+|---|---|
+| D5, D6, D13, D14, D15, D16, D17 | **Fixed in the framework** (FX-2, `fx1/FX2_RESULTS.md`). Earlier outputs not rerun |
+| D23 | **Fixed in code** (`bt1.run_one`). BT-1 not rerun, at the owner's request |
+| D24 | **Fixed in the framework** (FX-1: clean splits after the share-count date restate the price per pre-split share). SQ-4 rerun (only IESC changed); cloud map republished; blind-spots note added |

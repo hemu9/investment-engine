@@ -36,7 +36,11 @@ EQUIV = {
 }
 for _c in s3.DEP:
     EQUIV[_c] = [x for x in s3.DEP if x != _c]
-DEBT_ALL = ["LongTermDebt", *s3.DEBT_NONCUR, *s3.DEBT_CUR, "ShortTermBorrowings"]
+DEBT_ALL = ["LongTermDebt", *s3.DEBT_NONCUR, *s3.DEBT_CUR, "ShortTermBorrowings",
+            *s3.CONV_NONCUR, *s3.CONV_CUR, "ConvertibleDebt", "ConvertibleSeniorNotesPayable", "SeniorNotes", "NotesPayable"]  # FX-2 D16
+SOFTWARE = ["PaymentsToDevelopSoftware", "PaymentsForSoftware", "PaymentsToAcquireSoftware"]  # FX-2 D5 (as SW-1)
+DEBTLIKE_RE = r"(Debt|Notes|Borrowing|LineOfCredit)"
+DEBTLIKE_NOT = r"(FairValue|Fee|Cost|Interest|Proceeds|Repayment|Payment|Rate|Maturit|Covenant|Percentage|Instrument|Securities|AvailableForSale|Capacity|Maximum|Remaining|Unused|Available|Receivable)"
 
 _ORIG = {"instant": s1.instant, "quarter_value": s1.quarter_value, "ytd_one": s3.ytd_one}
 NOTES: list[str] = []
@@ -99,7 +103,8 @@ def _ytd_by_date(cf, concept, cur_end):
     if not cur:
         return None
     c = max(cur, key=lambda x: (x["end"], x["filed"]))
-    prior = [x for x in fs if 350 <= (d(c["end"]) - d(x["end"])).days <= 380 and abs(s1.days(x) - s1.days(c)) <= 10]
+    prior = [x for x in fs if 350 <= (d(c["end"]) - d(x["end"])).days <= 380 and abs(s1.days(x) - s1.days(c)) <= 10
+             and x["accn"] == c["accn"]]  # FX-2 D13: the comparative column of the same filing
     if not prior:
         return None
     p = max(prior, key=lambda x: x["filed"])
@@ -136,13 +141,31 @@ def ytd_one4(cf, concept, accn, cur_end):
     return None
 
 
+_CAPEX_ORIG = s3.capex_pick
+
+
+def capex_pick4(cf, fy0_end):
+    """FX-2 D5: capex plus capitalised software for every year where both exist; software concepts join the parts list."""
+    parts, a = _CAPEX_ORIG(cf, fy0_end)
+    if not parts:
+        return parts, a
+    for c in SOFTWARE:
+        sw = s3.annual_last(cf, c)
+        if fy0_end in sw:
+            a = {e: {**v, "val": v["val"] + sw[e]["val"], "concept": v.get("concept", "") + "+" + c} for e, v in a.items() if e in sw}
+            parts = parts + [c]
+            NOTES.append(f"FX-2 D5 software capex {c}")
+            break
+    return parts, a
+
+
 @contextlib.contextmanager
 def patched():
-    s1.instant, s1.quarter_value, s3.ytd_one = instant4, quarter_value4, ytd_one4
+    s1.instant, s1.quarter_value, s3.ytd_one, s3.capex_pick = instant4, quarter_value4, ytd_one4, capex_pick4
     try:
         yield
     finally:
-        s1.instant, s1.quarter_value, s3.ytd_one = _ORIG["instant"], _ORIG["quarter_value"], _ORIG["ytd_one"]
+        s1.instant, s1.quarter_value, s3.ytd_one, s3.capex_pick = _ORIG["instant"], _ORIG["quarter_value"], _ORIG["ytd_one"], _CAPEX_ORIG
 
 
 # ------------------------------------------------------------------ D3: share-scale gate
@@ -159,8 +182,9 @@ def share_scale(cf, shares, mv, run_date):
     pf = dei.get("EntityPublicFloat", {}).get("units", {}).get("USD", [])
     if pf:
         x = max(pf, key=lambda x: (x["end"], x["accn"]))
-        if x["val"] > 0:
+        if x["val"] > 0 and (run_date - d(x["end"])).days <= 400:  # FX-2 D17
             return mv / x["val"], f"public float {x['end']}"
+        return None, f"public float {x['end']} older than 400 days: no check (FX-2 D17)"
     return None, "no cover-page count or public float"
 
 
@@ -273,16 +297,93 @@ def _compute4(ticker, sub, cf, price, deflator, br, run_date):
                     out["not_screened_out"] = (all(out["Q1"][b].get("label") == "Price needs common growth" for b in out["Q1"])
                                                and all(out["Q6"][b].get("label") == "Beats 10% if it does well" for b in out["Q6"])
                                                and out["Q2"] == "Growing" and out["Q4"].get("label") in ("Net cash", "Manageable debt"))
+        fx2_post(out, cf)
+        notes = list(NOTES)
         if notes:
             out["flags"].append("SQ-4: " + "; ".join(sorted(set(n.split(" for ")[0].split(" to ~")[0] for n in notes))))
     return out
+
+
+def _bs_end(out):
+    b = str(out.get("basis") or "")
+    return b[7:17] if b.startswith("TTM to ") else out.get("fy0_end")
+
+
+def _inst_near(cf, concept, end):
+    xs = [f for f in s1.unit_facts(cf, concept, "USD") if "start" not in f and near(f["end"], end)]
+    return max(xs, key=lambda f: (f["filed"], -abs((d(f["end"]) - d(end)).days)))["val"] if xs else None
+
+
+def q4_label(net, ou, cover):
+    if ou > 0:
+        return "Net cash" if net >= 0 else ("Manageable debt" if -net <= 3 * ou and (cover is None or cover >= 3) else "Heavy debt")
+    return "Cash cushion, no cash generation" if net >= 0 else "Debt and no cash generation"
+
+
+def fx2_post(out, cf):
+    """FX-2 D14, D15 and D6 (FX2_PLAN.md)."""
+    import re
+    end = _bs_end(out)
+    q4 = out.get("Q4") or {}
+    fx = out.setdefault("sq4", {}).setdefault("fx2", {})
+    if not end:
+        return
+    # D14: "no debt evident" re-checked with the D1 date window
+    if str(q4.get("debt_basis", "")).startswith("no debt evident"):
+        hits = [c for c, v in cf.get("facts", {}).get("us-gaap", {}).items() if re.search(DEBTLIKE_RE, c) and not re.search(DEBTLIKE_NOT, c)
+                and any("start" not in f and near(f["end"], end) and f["val"] > 0 for f in v.get("units", {}).get("USD", []))]
+        if hits:
+            out["Q4"] = {"label": "Unknown", "why": "FX-2 D14: debt-like balance near the balance-sheet date: " + ", ".join(hits[:3])}
+            fx["D14"] = hits[:5]
+            q4 = out["Q4"]
+    # D15: current debt alongside LongTermDebt
+    if q4.get("debt_usd_m") is not None and q4.get("debt_basis") == "tagged":
+        ltd = _inst_near(cf, "LongTermDebt", end)
+        if ltd and abs(ltd / 1e6 - q4["debt_usd_m"]) <= max(1.0, 0.5 * q4["debt_usd_m"]):
+            nc, lc, dc = (_inst_near(cf, c, end) for c in ("LongTermDebtNoncurrent", "LongTermDebtCurrent", "DebtCurrent"))
+            stb, cp = (_inst_near(cf, c, end) or 0 for c in ("ShortTermBorrowings", "CommercialPaper"))
+            base = q4["debt_usd_m"] * 1e6 - stb - cp  # SQ-3 added these to LongTermDebt
+            add, case = None, None
+            if nc and abs(nc - ltd) <= 0.01 * ltd:
+                add, case = (dc if dc is not None else (lc or 0) + stb + cp), "a: long-term figure excludes current portion"
+            elif lc and ltd >= (nc or 0) + lc - 0.01 * ltd and nc:
+                add, case = max((dc or 0) - lc, 0) + stb + cp, "b: long-term figure includes current portion"
+            elif dc:
+                add, case = dc, "c: ambiguous; current debt added (conservative)"
+            if add is not None:
+                debt = base + add
+                cash = q4["net_cash_usd_m"] * 1e6 + q4["debt_usd_m"] * 1e6
+                net = cash - debt
+                if abs(debt / 1e6 - q4["debt_usd_m"]) > 0.5:
+                    out["Q4"] = {**q4, "label": q4_label(net, out["owner_cash_usd_m"]["upkeep"] * 1e6, q4.get("interest_cover")),
+                                 "net_cash_usd_m": s1.r4(net / 1e6), "debt_usd_m": s1.r4(debt / 1e6), "debt_basis": "tagged; FX-2 D15 " + case}
+                    fx["D15"] = {"case": case, "debt_before_usd_m": q4["debt_usd_m"], "debt_after_usd_m": s1.r4(debt / 1e6)}
+    # D6: customer prepayments over 12 months
+    for c in ("ContractWithCustomerLiabilityCurrent", "ContractWithCustomerLiability"):
+        xs = [f for f in s1.unit_facts(cf, c, "USD") if "start" not in f]
+        now = [f for f in xs if near(f["end"], end)]
+        if not now:
+            continue
+        n = max(now, key=lambda f: f["filed"])
+        ago = [f for f in xs if 350 <= (d(n["end"]) - d(f["end"])).days <= 380]
+        if not ago:
+            continue
+        a = max(ago, key=lambda f: f["filed"])
+        ch = n["val"] - a["val"]
+        out["prepayments_d6"] = {"concept": c, "from": a["end"], "to": n["end"], "change_usd_m": s1.r4(ch / 1e6),
+                                 "owner_cash_ex_prepayments_usd_m": s1.r4(out["owner_cash_usd_m"]["strict"] - ch / 1e6)}
+        break
 
 
 # ------------------------------------------------------------------ D4: stale RPO in UW-1 backing
 def underwrite4(t, sq, price_src, br, run_date):
     sys.path.insert(0, str(Path(__file__).resolve().parent / "uw1"))
     import uw1
-    r = uw1.underwrite(t, sq, price_src, br)
+    s3.capex_pick = capex_pick4  # FX-2 D5 in the fiscal-year history as well
+    try:
+        r = uw1.underwrite(t, sq, price_src, br)
+    finally:
+        s3.capex_pick = _CAPEX_ORIG
     b = r["backing"]
     if b.get("rpo_latest_date") and (run_date - d(b["rpo_latest_date"])).days > 400:
         b["rpo_removed"] = f"SQ-4 D4: RPO dated {b['rpo_latest_date']} is more than 400 days old"

@@ -1,0 +1,560 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 19.6,
+  "window_end": "2026-06-30"
+ },
+ "cik": 1048268,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-03-31",
+   20.2
+  ],
+  [
+   "2025-06-30",
+   20.1
+  ],
+  [
+   "2025-12-31",
+   20.2
+  ],
+  [
+   "2026-03-31",
+   20.2
+  ],
+  [
+   "2026-06-30",
+   20.2
+  ]
+ ],
+ "exchange": "Nasdaq",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-11T01:33:08.679815+00:00",
+   "file": "data/six_q/raw/sec/filings/uw1/IESC_10k.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-11T01:29:40.165683+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0001048268.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T20:28:16.023244+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-13/IESC.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-13T20:28:15.169927+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/IESC_release_2026-07-31.htm"
+  },
+  "release_note": "8-K of 2026-07-31, q32026pressrelease-june.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-11T01:29:39.659145+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0001048268.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 6,
+  "purchases_n": 0,
+  "purchases_usd": 0,
+  "sales_n": 144,
+  "sales_usd": 255792771,
+  "sellers": [
+   "Allen Matthew Michael",
+   "Cleveland Todd M",
+   "GENDELL JEFFREY L ET AL",
+   "Gendell David B.",
+   "Koshkin Joe D",
+   "McLauchlin Tracy",
+   "Newman Mary K",
+   "Simmes Matthew J",
+   "TONTINE ASSET ASSOCIATES, L.L.C.",
+   "TONTINE CAPITAL MANAGEMENT LLC",
+   "TONTINE CAPITAL OVERSEAS MASTER FUND II, L.P.",
+   "TONTINE CAPITAL PARTNERS L P",
+   "TONTINE MANAGEMENT LLC",
+   "Tontine Associates, LLC",
+   "Tontine Capital Overseas GP, LLC"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "IES Holdings, Inc.",
+ "prepayments_d6": {
+  "bear_return_10y_ex_prepayments": -0.32506796397036186,
+  "change_usd_m": 202.777,
+  "concept": "ContractWithCustomerLiabilityCurrent",
+  "from": "2025-06-30",
+  "owner_cash_ex_prepayments_usd_m": 10.972,
+  "to": "2026-06-30"
+ },
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   7.980000019073486
+  ],
+  "high": [
+   "2026-08-17",
+   396.9800109863281
+  ],
+  "last": [
+   "2026-11-13",
+   170.0449981689453
+  ],
+  "low": [
+   "2020-03-18",
+   7.005000114440918
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.0573,
+  "owner_cash_margin_ttm": 0.0536,
+  "owner_cash_needed_year10_usd_m": 912.4,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0696,
+    "owner_cash_margin_needed": 0.1168,
+    "revenue_y10_usd_m": 7811.3
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.1115,
+    "owner_cash_margin_needed": 0.0795,
+    "revenue_y10_usd_m": 11471.1
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.1689,
+    "owner_cash_margin_needed": 0.0481,
+    "revenue_y10_usd_m": 18975.2
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.0037,
+  "ttm_revenue_usd_m": 3985.742
+ },
+ "recheck": {
+  "owner_cash_m": 350.6,
+  "stored_m": 213.749,
+  "window": [
+   "2025-09-30",
+   "2026-06-30"
+  ]
+ },
+ "release_sentences": [
+  "Over the past twelve months we have begun to see growth in our multi-family backlog, which should benefit us in fiscal 2027.\" Our Communications segment\u2019s revenue was $453.1 million in the third quarter of fiscal 2026, an increase of $153.9 million or 51% compared with the third quarter of fiscal 2025.",
+  "The segment's operating income increased to $83.6 million for the third quarter of fiscal 2026, compared with $47.8 million for the third quarter of fiscal 2025, reflecting the increase in revenue and strong project execution.",
+  "Our Residential segment\u2019s revenue was $324.1 million in the third quarter of fiscal 2026, a decrease of $22.0 million or 6% compared with the third quarter of fiscal 2025, as a result of the ongoing softness in the housing market.",
+  "Our Infrastructure Solutions segment\u2019s revenue was $224.1 million in the third quarter of fiscal 2026, an increase of $94.6 million or 73% compared with the third quarter of fiscal 2025, driven by continued strong demand in our custom engineered solutions business, primarily in the data center end market, and our ability to meet that demand through expanded capacity.",
+  "Gulf Island, which we acquired in January 2026, contributed 2 $51.7 million of revenue during the quarter.",
+  "Our Commercial & Industrial segment\u2019s revenue was $241.4 million in the third quarter of fiscal 2026, an increase of $126.0 million or 109% compared with the third quarter of fiscal 2025, while segment operating income for the third quarter of fiscal 2026 was $54.2 million compared with $12.9 million for the third quarter of fiscal 2025."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "Electrical Work",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.1033,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.2961,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.0636,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.547,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Growing",
+  "Q3": "Variable margins",
+  "Q4": {
+   "label": "Unknown",
+   "why": "debt-like balance or interest present but no usable debt concept: "
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.1088
+   },
+   "upkeep": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.1535
+   }
+  },
+  "basis": "TTM to 2026-06-30",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquireProductiveAssets",
+   "COGS": "CostOfGoodsAndServicesSold",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "Revenues",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "d24_split_factor": 2.0,
+  "dep_ttm_usd_m": 57.957,
+  "flags": [],
+  "fy0_end": "2025-09-30",
+  "group": "Owner addition: electrical work",
+  "market_value_usd_b": 7.0357,
+  "name": "IES Holdings, Inc.",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 213.749,
+   "upkeep": 298.817
+  },
+  "owner_cash_usd_m": {
+   "strict": 213.749,
+   "upkeep": 298.817
+  },
+  "prepayments_d6": {
+   "bear_return_10y_ex_prepayments": -0.32506796397036186,
+   "change_usd_m": 202.777,
+   "concept": "ContractWithCustomerLiabilityCurrent",
+   "from": "2025-06-30",
+   "owner_cash_ex_prepayments_usd_m": 10.972,
+   "to": "2026-06-30"
+  },
+  "price": {
+   "close": 348.34,
+   "session": "2026-11-12"
+  },
+  "shares_m": 20.1977,
+  "sic": "Electrical Work",
+  "size_class": "Sales: $2,000-3,000 Mn",
+  "split_events": [],
+  "sq4": {
+   "D2": "debt facts missing or positive since the last 10-K",
+   "fx2": {},
+   "notes": [
+    "D24 split adjustment \u00d72 (price per pre-split share; splits after the share-count date 2026-06-30: 2026-08-24 2:1)"
+   ],
+   "share_scale_basis": "cover-page count 2026-07-27",
+   "share_scale_ratio": 1.0137
+  },
+  "status": "included",
+  "ticker": "IESC",
+  "ttm_usd_m": {
+   "CAPEX": 143.025,
+   "OCF": 371.422,
+   "REV": 3985.742,
+   "SBC": 14.648
+  }
+ },
+ "ticker": "IESC",
+ "uw": {
+  "ai_business_sentence": null,
+  "ai_mentions": 0,
+  "ai_risk_sentence": null,
+  "backing": {
+   "buybacks_pct_of_market_value": 0.0028,
+   "buybacks_ttm_usd_m": 19.6,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": 1.1631,
+   "rpo_latest_date": "2026-06-30",
+   "rpo_latest_usd_m": 2801.6
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "Revenues",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "label": "Unknown",
+   "why": "debt-like balance or interest present but no usable debt concept: "
+  },
+  "description": "IES Holdings, Inc. designs and installs integrated electrical and technology systems and provides infrastructure products and services to a variety of end markets, including data centers, residential housing and commercial and industrial facilities. Our operations are organized into four business segments, based upon the nature of our services: \u2022Communications \u2013 Nationwide provider of technology infrastructure services, including the design, build, and maintenance of the communications infrastructure within data centers for co-location and managed hosting customers, for both large corporations and independent businesses. \u2022Residential \u2013 Regional provider of electrical installation services for single-family housing and multi-family apartment complexes, as well as heating, ventilation and ai",
+  "group": "Owner addition: electrical work",
+  "history": {
+   "2020-09-30": {
+    "gross_margin": 0.1914,
+    "operating_margin": 0.0421,
+    "owner_cash_per_share": 3.2558,
+    "owner_cash_usd_m": 68.7,
+    "revenue_usd_m": 1190.9,
+    "shares_m_split_adj": 21.09
+   },
+   "2021-09-30": {
+    "gross_margin": 0.1874,
+    "operating_margin": 0.0557,
+    "owner_cash_per_share": 1.2805,
+    "owner_cash_usd_m": 27.0,
+    "revenue_usd_m": 1536.5,
+    "shares_m_split_adj": 21.09
+   },
+   "2022-09-30": {
+    "gross_margin": 0.1472,
+    "operating_margin": 0.0258,
+    "owner_cash_per_share": -0.8025,
+    "owner_cash_usd_m": -16.8,
+    "revenue_usd_m": 2166.8,
+    "shares_m_split_adj": 20.89
+   },
+   "2023-09-30": {
+    "gross_margin": 0.187,
+    "operating_margin": 0.0672,
+    "owner_cash_per_share": 6.4597,
+    "owner_cash_usd_m": 131.9,
+    "revenue_usd_m": 2377.2,
+    "shares_m_split_adj": 20.41
+   },
+   "2024-09-30": {
+    "gross_margin": 0.2415,
+    "operating_margin": 0.1043,
+    "owner_cash_per_share": 8.999,
+    "owner_cash_usd_m": 183.7,
+    "revenue_usd_m": 2884.4,
+    "shares_m_split_adj": 20.41
+   },
+   "2025-09-30": {
+    "gross_margin": 0.2549,
+    "operating_margin": 0.1138,
+    "owner_cash_per_share": 10.2024,
+    "owner_cash_usd_m": 205.9,
+    "revenue_usd_m": 3371.5,
+    "shares_m_split_adj": 20.18
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 7.0357,
+  "name": "IES Holdings, Inc.",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 213.749,
+   "upkeep": 298.817
+  },
+  "price": {
+   "close": 348.34,
+   "session": "2026-11-12"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0696,
+    "return_10y": 0.0638,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.067,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.1115,
+    "return_10y": 0.1292,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1033,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.2961,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0636,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.547,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": "Unknown",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1088
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1535
+    }
+   }
+  },
+  "size_class": "Sales: $2,000-3,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0001048268-25-000174",
+   "filingDate": "2025-11-21",
+   "form": "10-K",
+   "reportDate": "2025-09-30"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": 0.2567,
+   "revenue_cagr": 0.2314,
+   "share_count_cagr": -0.0088,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 0.0347,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.0894,
+   "S2_fiscal_years": [
+    "2023-09-30",
+    "2024-09-30",
+    "2025-09-30"
+   ],
+   "S2_mean3_usd_m": 173.8,
+   "S2_owner_cash_fy_usd_m": [
+    131.9,
+    183.7,
+    205.9
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.23,
+   "market_value_usd_b": 7.0357,
+   "owner_cash_used_usd_m": 213.749,
+   "price": {
+    "close": 348.34,
+    "session": "2026-11-12"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.067,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Unknown",
+    "net_cash_usd_m": null
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.949,
+    "change_usd_m": 202.8,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-06-30",
+    "from_usd_m": 154.8,
+    "to": "2026-06-30",
+    "to_usd_m": 357.6
+   },
+   "C2_ocf_over_net_income": {
+    "2023-09-30": 1.42,
+    "2024-09-30": 1.07,
+    "2025-09-30": 0.94
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2020-12-07",
+    "fy": "2020",
+    "multiple": 6.4,
+    "ocps": 3.2558,
+    "price": 20.96
+   },
+   {
+    "filed": "2021-12-03",
+    "fy": "2021",
+    "multiple": 18.9,
+    "ocps": 1.2805,
+    "price": 24.25
+   },
+   {
+    "filed": "2022-12-06",
+    "fy": "2022",
+    "multiple": null,
+    "ocps": -0.8025,
+    "price": 17.98
+   },
+   {
+    "filed": "2023-12-07",
+    "fy": "2023",
+    "multiple": 5.8,
+    "ocps": 6.4597,
+    "price": 37.35
+   },
+   {
+    "filed": "2024-11-22",
+    "fy": "2024",
+    "multiple": 15.4,
+    "ocps": 8.999,
+    "price": 139.01
+   },
+   {
+    "filed": "2025-11-21",
+    "fy": "2025",
+    "multiple": 18.2,
+    "ocps": 10.2024,
+    "price": 185.6
+   }
+  ],
+  "past_high": 18.9,
+  "past_low": 5.8,
+  "past_median": 15.4,
+  "today": 32.9
+ },
+ "vm": {
+  "G0": {
+   "r": 0.15663669188403573,
+   "status": "solved"
+  },
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": 0.17350068815723818,
+   "status": "solved"
+  },
+  "flags": [],
+  "inputs": {
+   "g_base": 0.0696421853625171,
+   "g_ind": 0.19219499237851356,
+   "m_ind": 0.080099319835404
+  },
+  "method": "VM-D",
+  "status": "ok",
+  "test_alone": {
+   "n": 706,
+   "range95": [
+    -0.10960679016852445,
+    0.11637099229172974
+   ],
+   "rho": 0.004025955450854657,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.03818568682701792,
+   "n": 494,
+   "range95": [
+    -0.1311602221148955,
+    0.05123024907003772
+   ],
+   "rho_G0": 0.05525483652523311,
+   "rho_method": 0.01706914969821519,
+   "verdict": "not distinguishable"
+  },
+  "type": "DEFAULT"
+ }
+}

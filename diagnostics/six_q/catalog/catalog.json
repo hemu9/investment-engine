@@ -14,14 +14,16 @@
   },
   "ADBE": {
    "ticker": "ADBE",
-   "name": "Adobe",
-   "date": "2026-11-10",
-   "pass": "UW-2 stress test; candidates page",
-   "verdict": "Lopsided on price; survives stress",
-   "summary": "One of two survivors. Review 3 (D15): it has net debt of about $0.72B, not net cash.",
-   "record": "diagnostics/six_q/uw2/UW2_RESULTS.md",
-   "commit": "1a5207a",
-   "page": "https://claude.ai/artifact/9r6NN4m8NuThG3xYXnCUEs"
+   "name": "ADOBE INC.",
+   "date": "2026-11-13",
+   "pass": "UW-B page builder (fx2)",
+   "verdict": "Yes: lopsided and survives stress",
+   "summary": "Price $238.54 (2026-11-12); 11.1\u00d7 owner cash; bear/base/bull +7.2%/+19.7%/+26.3%; type DEFAULT VM-D +18.0%",
+   "record": "diagnostics/six_q/uwb/runs/ADBE_2026-11-13_fx2.json",
+   "commit": null,
+   "page": null,
+   "auto": true,
+   "superseded": null
   },
   "GDDY": {
    "ticker": "GDDY",
@@ -122,6 +124,19 @@
    "commit": "dd96ff6",
    "page": "https://claude.ai/artifact/Jj1XFMVLDc2CPeepFz6fea"
   },
+  "FTNT": {
+   "ticker": "FTNT",
+   "name": "Fortinet, Inc.",
+   "date": "2026-11-13",
+   "pass": "UW-B page builder (fx2)",
+   "verdict": "Not lopsided",
+   "summary": "Price $127.22 (2026-11-13 16:00 New York); 50.0\u00d7 owner cash; bear/base/bull \u221211.1%/+0.6%/+6.7%; type DEFAULT VM-D +2.0%",
+   "record": "diagnostics/six_q/uwb/runs/FTNT_2026-11-13_fx2.json",
+   "commit": null,
+   "page": null,
+   "auto": true,
+   "superseded": null
+  },
   "IESC": {
    "ticker": "IESC",
    "name": "IES Holdings",
@@ -132,6 +147,19 @@
    "record": "diagnostics/six_q/ex1/EX1_RESULTS.md",
    "commit": "dd96ff6",
    "page": "https://claude.ai/artifact/Jj1XFMVLDc2CPeepFz6fea"
+  },
+  "INTU": {
+   "ticker": "INTU",
+   "name": "INTUIT INC.",
+   "date": "2026-11-13",
+   "pass": "UW-B page builder (fx2)",
+   "verdict": "Lopsided on price; fails stress",
+   "summary": "Price $341.70 (2026-11-13 16:00 New York); 14.4\u00d7 owner cash; bear/base/bull +3.4%/+15.6%/+22.1%; type DEFAULT VM-D +11.6%",
+   "record": "diagnostics/six_q/uwb/runs/INTU_2026-11-13_fx2.json",
+   "commit": null,
+   "page": null,
+   "auto": true,
+   "superseded": null
   },
   "KVYO": {
    "ticker": "KVYO",
@@ -189,6 +217,19 @@
    "record": "diagnostics/six_q/uw2/UW2_RESULTS.md",
    "commit": "1a5207a",
    "page": "https://claude.ai/artifact/9r6NN4m8NuThG3xYXnCUEs"
+  },
+  {
+   "ticker": "ADBE",
+   "name": "ADOBE INC.",
+   "date": "2026-11-13",
+   "pass": "UW-B page builder (fx2)",
+   "verdict": "Yes: lopsided and survives stress",
+   "summary": "Price $238.54 (2026-11-12); 11.1\u00d7 owner cash; bear/base/bull +7.2%/+19.7%/+26.3%; type DEFAULT VM-D +18.0%",
+   "record": "diagnostics/six_q/uwb/runs/ADBE_2026-11-13_fx2.json",
+   "commit": null,
+   "page": null,
+   "auto": true,
+   "superseded": null
   },
   {
    "ticker": "AMRC",
@@ -259,6 +300,32 @@
    "superseded": null
   },
   {
+   "ticker": "FIX",
+   "name": "COMFORT SYSTEMS USA INC",
+   "date": "2026-11-13",
+   "pass": "UW-B page builder (fx2)",
+   "verdict": "Lopsided on price; fails stress",
+   "summary": "Price $1,128.09 (2026-11-12); 16.5\u00d7 owner cash; bear/base/bull +1.6%/+14.1%/+20.7%; type DEFAULT VM-D \u22128.9%",
+   "record": "diagnostics/six_q/uwb/runs/FIX_2026-11-13_fx2.json",
+   "commit": null,
+   "page": null,
+   "auto": true,
+   "superseded": null
+  },
+  {
+   "ticker": "FTNT",
+   "name": "Fortinet, Inc.",
+   "date": "2026-11-13",
+   "pass": "UW-B page builder (fx2)",
+   "verdict": "Not lopsided",
+   "summary": "Price $127.22 (2026-11-13 16:00 New York); 50.0\u00d7 owner cash; bear/base/bull \u221211.1%/+0.6%/+6.7%; type DEFAULT VM-D +2.0%",
+   "record": "diagnostics/six_q/uwb/runs/FTNT_2026-11-13_fx2.json",
+   "commit": null,
+   "page": null,
+   "auto": true,
+   "superseded": null
+  },
+  {
    "ticker": "GDDY",
    "name": "GoDaddy",
    "date": "2026-11-10",
@@ -310,12 +377,38 @@
    "ticker": "IESC",
    "name": "IES Holdings, Inc.",
    "date": "2026-11-13",
+   "pass": "UW-B page builder (fx2)",
+   "verdict": "Not lopsided",
+   "summary": "Price $348.34 (2026-11-12); 32.9\u00d7 owner cash; bear/base/bull \u22126.7%/+6.4%/+12.9%; type DEFAULT VM-D +17.4%",
+   "record": "diagnostics/six_q/uwb/runs/IESC_2026-11-13_fx2.json",
+   "commit": null,
+   "page": null,
+   "auto": true,
+   "superseded": null
+  },
+  {
+   "ticker": "IESC",
+   "name": "IES Holdings, Inc.",
+   "date": "2026-11-13",
    "pass": "UW-B page builder (split_corrected)",
    "verdict": "Not lopsided",
    "summary": "Price $348.34 (2026-11-12); 32.9\u00d7 owner cash; bear/base/bull \u22126.7%/+6.4%/+12.9%; type DEFAULT VM-D +7.8%; split-corrected price",
    "record": "diagnostics/six_q/uwb/runs/IESC_2026-11-13_split_corrected.json",
    "commit": null,
    "page": "https://claude.ai/artifact/E1rZ8SntfrzeHLSJkHEdkw",
+   "auto": true,
+   "superseded": null
+  },
+  {
+   "ticker": "INTU",
+   "name": "INTUIT INC.",
+   "date": "2026-11-13",
+   "pass": "UW-B page builder (fx2)",
+   "verdict": "Lopsided on price; fails stress",
+   "summary": "Price $341.70 (2026-11-13 16:00 New York); 14.4\u00d7 owner cash; bear/base/bull +3.4%/+15.6%/+22.1%; type DEFAULT VM-D +11.6%",
+   "record": "diagnostics/six_q/uwb/runs/INTU_2026-11-13_fx2.json",
+   "commit": null,
+   "page": null,
    "auto": true,
    "superseded": null
   },

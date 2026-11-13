@@ -36,3 +36,7 @@ Industry targets come from the latest `vm/bench_<date>.json`. Market value uses 
 ## UWB-AM-4 (2026-11-13): results catalog
 
 After each run, `uwb.py` rebuilds `catalog/CATALOG.md` and `catalog.json`. After publishing a page, link it with `catalog.py link RUN_FILE URL`. Nothing else changes.
+
+## UWB-AM-5 (2026-11-13): FX-2 framework fixes
+
+The screen now carries FX-2's seven fixes (D5, D6, D13–D17; `fx1/FX2_PLAN.md`). In UW-B, D6 adds a condition to "survives stress": the UW-1 bear return must also be above 0 on owner cash excluding the 12-month change in customer prepayments. The page shows that figure. "Lopsided on price" is unchanged.

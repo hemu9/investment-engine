@@ -32008,5 +32008,71 @@
   "local_file": "data/six_q/raw/sec/13f/dsi_01jun2026-31aug2026_form13f.zip",
   "bytes": 100719015,
   "sha256": "4db97d5652e262de51617971104e06313211de4d092e6bcb5d7bf34ee7efe054"
+ },
+ {
+  "n": 2911,
+  "source": "sec",
+  "purpose": "8-K index FTNT 2026-10-28 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1262039/000126203926000024/index.json",
+  "fetched_at_utc": "2026-11-13T22:19:29.542338+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/FTNT_8k_2026-10-28_index.json",
+  "bytes": 1787,
+  "sha256": "b5836787c190c1c24f1e3035f9a1a4c020b9bcb7fc6a74c2eec38715a6c39c56"
+ },
+ {
+  "n": 2912,
+  "source": "sec",
+  "purpose": "8-K release FTNT 2026-10-28 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1262039/000126203926000024/ftntq3-2026ex991.htm",
+  "fetched_at_utc": "2026-11-13T22:19:30.160826+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/FTNT_release_2026-10-28.htm",
+  "bytes": 276075,
+  "sha256": "5c49166df7f8b13b23d80cd8759b871d135dd77e14743edf14ac92c187360086"
+ },
+ {
+  "n": 2913,
+  "source": "yahoo",
+  "purpose": "price FTNT since 2019 with events (UW-B)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/FTNT?period1=1546300800&period2=1794608370&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-13T22:19:31.111072+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/uwb/2026-11-13/FTNT.json",
+  "bytes": 215488,
+  "sha256": "67109b08fdc7ef4fd45715b601a89ed9d3325c9824293e1486dd4e12e61caafe"
+ },
+ {
+  "n": 2914,
+  "source": "sec",
+  "purpose": "8-K index INTU 2026-08-25 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000029/index.json",
+  "fetched_at_utc": "2026-11-13T22:19:37.486630+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/INTU_8k_2026-08-25_index.json",
+  "bytes": 1683,
+  "sha256": "b18c296c56f046af0e210c137bffcdc587caae6b629b46c148e44346ad489261"
+ },
+ {
+  "n": 2915,
+  "source": "sec",
+  "purpose": "8-K release INTU 2026-08-25 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000029/fy26q4earningspressrelease.htm",
+  "fetched_at_utc": "2026-11-13T22:19:38.123085+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/INTU_release_2026-08-25.htm",
+  "bytes": 534498,
+  "sha256": "9f950dd7e37daf28a07a850aaf5db6d286974e5dfbd9743db13cd1598ec8039a"
+ },
+ {
+  "n": 2916,
+  "source": "yahoo",
+  "purpose": "price INTU since 2019 with events (UW-B)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/INTU?period1=1546300800&period2=1794608378&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-13T22:19:39.165081+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/uwb/2026-11-13/INTU.json",
+  "bytes": 210261,
+  "sha256": "de25308b85abed27229e7f004d89b063568a66bc12c2ba7d4500361b1da0aae9"
  }
 ]
