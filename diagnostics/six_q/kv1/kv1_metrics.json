@@ -1,0 +1,17 @@
+{
+ "note": "KV-1 release quotes (8-K ex99.1, filed 2026-11-04), verified verbatim by kv1_check.py against the rendered text. SHADOW_ONLY.",
+ "quotes": [
+  {"key": "q3_revenue", "text": "Third quarter revenue of $387.2 million, representing 25% year-over-year growth"},
+  {"key": "guidance", "text": "Raises FY26 revenue guidance to $1.537 billion to $1.541 billion, for year-over-year growth of ~25%"},
+  {"key": "big_customers", "text": "390 customers generating over $250,000 of ARR, up 49% year-over-year"},
+  {"key": "customers", "text": "more than 211,000 other paying customers"},
+  {"key": "buyback_new", "text": "Today, Klaviyo also announced that its board of directors has authorized a new share repurchase program under which the company may repurchase up to $300 million of its Series A common stock."},
+  {"key": "buyback_done", "text": "The new program follows the completion of Klaviyo’s prior $500 million share repurchase authorization, which was completed in October."},
+  {"key": "fcf_q3", "text": "Free cash flow | $ | 24,797 | | $ | 47,055"},
+  {"key": "fcf_9m", "text": "Free cash flow | $ | 126,223 | | $ | 112,927"}
+ ],
+ "facts_from_companyfacts": {
+  "buybacks_9m2026_usd_m": 484.4, "concept": "PaymentsForRepurchaseOfCommonStock (2026-01-01 to 2026-09-30)",
+  "weighted_diluted_shares_m": {"2025-09-30": 300.8, "2026-03-31": 305.8, "2026-06-30": 296.9, "2026-09-30": 286.5}
+ }
+}

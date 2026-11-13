@@ -31381,5 +31381,71 @@
   "local_file": "data/six_q/raw/prices/nvda/NVDA_2026-11-13.json",
   "bytes": 1766,
   "sha256": "5309a47aa72aa264a72109b81e6c3a52f995a33c365ab5c9733f9900c012de0f"
+ },
+ {
+  "n": 2854,
+  "source": "sec",
+  "purpose": "submissions CIK1835830 (KV-1)",
+  "url": "https://data.sec.gov/submissions/CIK0001835830.json",
+  "fetched_at_utc": "2026-11-13T19:56:03.717119+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/submissions/CIK0001835830.json",
+  "bytes": 82334,
+  "sha256": "65be70532bfd2711c84b2caa6f21b660c714a9c890ad151c80ec882c1170670b"
+ },
+ {
+  "n": 2855,
+  "source": "sec",
+  "purpose": "companyfacts CIK1835830 (KV-1)",
+  "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001835830.json",
+  "fetched_at_utc": "2026-11-13T19:56:04.389838+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/companyfacts/CIK0001835830.json",
+  "bytes": 743340,
+  "sha256": "4f5d851d8278872007666fe94efba44688cc4dd9d3b1a0a1b0a35dce6f62c354"
+ },
+ {
+  "n": 2856,
+  "source": "sec",
+  "purpose": "10-K KVYO 2026-02-10 (KV-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1835830/000183583026000007/kvyo-20251231.htm",
+  "fetched_at_utc": "2026-11-13T19:56:05.149501+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uw1/KVYO_10k.htm",
+  "bytes": 2124014,
+  "sha256": "b1e57568a09ccd5adcabdb0c43d9912d912c6267e9a0f7aa873065f078235779"
+ },
+ {
+  "n": 2857,
+  "source": "sec",
+  "purpose": "8-K index KVYO 2026-11-04 (KV-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1835830/000183583026000045/index.json",
+  "fetched_at_utc": "2026-11-13T19:56:05.881385+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/kv1/KVYO_8k_2026-11-04_index.json",
+  "bytes": 1685,
+  "sha256": "d8239a17cdf969cdaafa3f33197d2e78aa615bc9ab9b56285859df0d4f9da7a6"
+ },
+ {
+  "n": 2858,
+  "source": "yahoo",
+  "purpose": "price KVYO since 2023-09 with events (KV-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/KVYO?period1=1693526400&period2=1794599766&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-13T19:56:06.554185+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/kv1/KVYO.json",
+  "bytes": 85841,
+  "sha256": "d002cdaf4b06ff3de2b6a8b8736e649916e8ec4391a087ea78bcf7f6471996be"
+ },
+ {
+  "n": 2859,
+  "source": "sec",
+  "purpose": "8-K ex99.1 KVYO 2026-11-04 (KV-1; the only exhibit document, not named ex99)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1835830/000183583026000045/confidentialfiscalq32026ea.htm",
+  "fetched_at_utc": "2026-11-13T19:56:40.940644+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/kv1/KVYO_ex991.htm",
+  "bytes": 373188,
+  "sha256": "96fd76fde88eaf90fa577da268c1426fb313a3ca05a85f59bff216ed80684384"
  }
 ]
