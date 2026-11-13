@@ -1993,9 +1993,9 @@
     "label": "Can't be priced on today's cash"
    },
    "upkeep": {
-    "growth_needed": -0.101,
+    "growth_needed": 0.0774,
     "label": "Price needs common growth",
-    "share_of_size_class": 0.987,
+    "share_of_size_class": 0.3401,
     "status": "solved",
     "upper_bound": false
    }
@@ -2013,7 +2013,7 @@
    },
    "upkeep": {
     "label": "Beats 10% if it does well",
-    "return_if_upper_quartile": 0.3576
+    "return_if_upper_quartile": 0.1203
    }
   },
   "basis": "FY0",
@@ -2037,7 +2037,7 @@
    "ttm_basis: FY0 (YTD missing for REV, OCF, SBC, CAPEX)"
   ],
   "fy0_end": "2025-12-31",
-  "market_value_usd_b": 12.1481,
+  "market_value_usd_b": 51.2469,
   "name": "SEMPRA",
   "not_screened_out": false,
   "owner_cash_basis": "TTM",
@@ -2050,8 +2050,8 @@
    "upkeep": 1938.0
   },
   "price": {
-   "close": 18.58,
-   "session": "2026-11-10 16:00 New York"
+   "close": 78.38,
+   "session": "2026-11-10"
   },
   "shares_m": 653.826,
   "sic": "Gas & Other Services Combined",
@@ -2072,7 +2072,7 @@
    "share_scale_ratio": 1.0002
   },
   "status": "included",
-  "ticker": "SREA",
+  "ticker": "SRE",
   "ttm_usd_m": {
    "CAPEX": 10612.0,
    "OCF": 4565.0,
@@ -7650,7 +7650,7 @@
    "notes": []
   },
   "status": "NOT_CHECKED: REIT or financial (SIC 6399)",
-  "ticker": "AIZN"
+  "ticker": "AIZ"
  },
  "1271833": {
   "cik": 1271833,
@@ -9553,13 +9553,8 @@
  },
  "1376986": {
   "cik": 1376986,
-  "name": "Tennessee Valley Authority",
-  "sic": "Electric Services",
-  "sq4": {
-   "notes": []
-  },
-  "status": "NOT_CHECKED: non-US accounting or no usable US GAAP facts (no USD us-gaap revenue fact in the latest 10-K)",
-  "ticker": "TVE"
+  "status": "no price",
+  "ticker": null
  },
  "1378453": {
   "cik": 1378453,
@@ -11256,8 +11251,13 @@
  },
  "1504461": {
   "cik": 1504461,
-  "status": "no 2026-11-10 price (2026-11-09)",
-  "ticker": "NGL-PC"
+  "name": "NGL Energy Partners LP",
+  "sic": "Natural Gas Transmission",
+  "sq4": {
+   "notes": []
+  },
+  "status": "NOT_EVALUABLE: diluted shares missing",
+  "ticker": "NGL"
  },
  "1506307": {
   "cik": 1506307,
@@ -11824,13 +11824,8 @@
  },
  "1527469": {
   "cik": 1527469,
-  "name": "Athene Holding Ltd.",
-  "sic": "Life Insurance",
-  "sq4": {
-   "notes": []
-  },
-  "status": "NOT_CHECKED: REIT or financial (SIC 6311)",
-  "ticker": "ATH-PA"
+  "status": "no price",
+  "ticker": null
  },
  "1527508": {
   "cik": 1527508,
@@ -20399,8 +20394,8 @@
  },
  "30554": {
   "cik": 30554,
-  "status": "no 2026-11-10 price (2026-11-09)",
-  "ticker": "CTA-PB"
+  "status": "no price",
+  "ticker": null
  },
  "310158": {
   "Q1": {
@@ -24982,13 +24977,8 @@
  },
  "68622": {
   "cik": 68622,
-  "name": "QWEST CORP",
-  "sic": "Telephone Communications (No Radiotelephone)",
-  "sq4": {
-   "notes": []
-  },
-  "status": "NOT_EVALUABLE: missing FY0 SBC",
-  "ticker": "CTGG"
+  "status": "no price",
+  "ticker": null
  },
  "6951": {
   "Q1": {
@@ -30536,13 +30526,8 @@
  },
  "823277": {
   "cik": 823277,
-  "name": "CHS INC",
-  "sic": "Wholesale-Farm Product Raw Materials",
-  "sq4": {
-   "notes": []
-  },
-  "status": "NOT_EVALUABLE: missing FY0 SBC",
-  "ticker": "CHSCP"
+  "status": "no price",
+  "ticker": null
  },
  "823768": {
   "Q1": {
@@ -36562,7 +36547,7 @@
    "notes": []
   },
   "status": "NOT_CHECKED: REIT or financial (SIC 6331)",
-  "ticker": "ACGLN"
+  "ticker": "ACGL"
  },
  "94845": {
   "Q1": {

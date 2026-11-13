@@ -410,7 +410,7 @@
    },
    "equity_weight": 0.9983,
    "holdings_date": "2026-06-30",
-   "lookthrough_owner_cash_yield": 0.0209,
+   "lookthrough_owner_cash_yield": 0.0214,
    "lopsided_weight": 0.0174,
    "matched_sample": [
     [
@@ -512,7 +512,7 @@
     "Price needs exceptional growth": 0.1569,
     "Price needs rare growth": 0.202
    },
-   "price_to_owner_cash": 47.8,
+   "price_to_owner_cash": 46.7,
    "reset": {
     "below_high": 0.0373,
     "close": 753.37,
@@ -653,7 +653,7 @@
    },
    "equity_weight": 0.9989,
    "holdings_date": "2026-08-31",
-   "lookthrough_owner_cash_yield": 0.0049,
+   "lookthrough_owner_cash_yield": 0.0227,
    "lopsided_weight": 0.0,
    "matched_sample": [
     [
@@ -755,7 +755,7 @@
     "Price needs exceptional growth": 0.0042,
     "Price needs rare growth": 0.1369
    },
-   "price_to_owner_cash": 204.6,
+   "price_to_owner_cash": 44.0,
    "reset": {
     "below_high": 0.1119,
     "close": 53.28,
@@ -897,7 +897,7 @@
    },
    "equity_weight": 1.0027,
    "holdings_date": "2026-07-31",
-   "lookthrough_owner_cash_yield": 0.0347,
+   "lookthrough_owner_cash_yield": 0.0361,
    "lopsided_weight": 0.0209,
    "matched_sample": [
     [
@@ -999,7 +999,7 @@
     "Price needs exceptional growth": 0.0664,
     "Price needs rare growth": 0.0765
    },
-   "price_to_owner_cash": 28.8,
+   "price_to_owner_cash": 27.7,
    "reset": {
     "below_high": 0.011,
     "close": 220.88,
@@ -1499,7 +1499,7 @@
    },
    "equity_weight": 0.9948,
    "holdings_date": "2026-06-30",
-   "lookthrough_owner_cash_yield": 0.0349,
+   "lookthrough_owner_cash_yield": 0.0365,
    "lopsided_weight": 0.0187,
    "matched_sample": [
     [
@@ -1601,7 +1601,7 @@
     "Price needs exceptional growth": 0.1613,
     "Price needs rare growth": 0.0289
    },
-   "price_to_owner_cash": 28.7,
+   "price_to_owner_cash": 27.4,
    "reset": {
     "below_high": 0.0143,
     "close": 227.68,
@@ -1621,7 +1621,7 @@
    },
    "equity_weight": 0.9967,
    "holdings_date": "2026-06-30",
-   "lookthrough_owner_cash_yield": -0.0502,
+   "lookthrough_owner_cash_yield": -0.0189,
    "lopsided_weight": 0.0,
    "matched_sample": [
     [
@@ -1692,7 +1692,7 @@
     ],
     [
      "Sempra",
-     "SREA",
+     "SRE",
      "IN-1 A",
      0.04267
     ],

@@ -2,6 +2,48 @@
 
 `SHADOW_ONLY`. This is an evaluation of a research filter. No significance is claimed. Plan: `AN2_PLAN.md` Part T (frozen at eaa64b3).
 
+
+## Version 2 (2026-11-12, after the owner-approved fixes): current result
+
+On 2026-11-12 the owner approved two fixes:
+- **AN1-AM-2:** the latest figure across concepts.
+- **BT1-AM-3:** preferred shares and notes skipped when choosing a ticker.
+
+Version 2 reruns both rule versions with the corrected tickers:
+- **"Adopted"** is the corrected scan, now in use.
+- **"As built"** is AN-1 as first frozen.
+- `flags_pit.py repro`: both rule versions reproduce their current scans (731 companies each, 0 differences; `an2_t_repro_v2.json`).
+
+**Scored:** 1,895 company-dates (346, 376, 395, 397, 381). Unpriced, mostly companies that no longer trade: 109, 105, 98, 75 and 59.
+
+| Group | As built: n | As built: middle | Adopted: n | Adopted: middle | Adopted: middle gap to N | Adopted: average gap | Adopted: 95% range of middle gap | Group ahead in |
+|---|---|---|---|---|---|---|---|---|
+| W any warning flag | 175 | −32.1% | 166 | −42.8% | −9.1 | +1.1 | −26.1 to +9.8 | 19% of draws |
+| A any flag | 488 | −33.8% | 482 | −36.2% | −2.4 | +6.7 | −13.5 to +10.1 | 36% |
+| B1 inventory | 55 | −32.1% | 48 | −48.4% | −14.6 | −8.1 | −38.7 to +19.4 | 18% |
+| B2 receivables | 50 | −18.0% | 43 | −50.4% | −16.6 | +8.5 | −43.8 to +23.5 | 23% |
+| B5 cash collapse | 62 | −42.8% | 63 | −42.6% | −8.8 | +3.2 | −28.6 to +25.2 | 27% |
+| B6 write-off | 205 | −41.1% | 205 | −41.1% | −7.3 | +15.1 | −28.4 to +15.1 | 25% |
+| B8 dilution | 82 | −43.8% | 82 | −43.8% | −10.1 | −30.6 | −39.4 to +17.2 | 18% |
+| B9 debt spike | 117 | −15.7% | 117 | −15.7% | +18.1 | +16.5 | −3.3 to +35.0 | 95% |
+| N no flag | 1,407 | −34.1% | 1,413 | −33.8% | | | | |
+
+**Robustness (adopted rules, middle 5-year result).**
+- W: −48.8% each company once (137), −42.2% without 2018, −10.0 points relative to each date's middle.
+- N: −21.4% (415), −34.1%, 0.0.
+
+**Reading.** It is unchanged from version 1:
+- No flag group shows a reliable difference.
+- With the adopted rules the warning group is about 9 points behind at the middle and about level on average, and the range spans zero.
+- Dilution leans worse and debt spikes lean better.
+- Companies that stopped trading cannot be seen.
+
+Files: `an2_t_v2_asbuilt.json`, `an2_t_v2_adopted.json`, `an2_t_v2_resample.json`.
+
+---
+
+**Version 1 (2026-11-11, commit d03d31d) follows, unchanged.** Its "corrected" run fixed the revenue lookup only. Version 2's "adopted" rules also fix the balance-sheet lookups, and use corrected tickers.
+
 ## Short answer
 
 **No flag group showed a reliable difference from unflagged companies.**

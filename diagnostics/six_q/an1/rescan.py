@@ -142,15 +142,15 @@ def changes(prev, cur, date, prev_name):
     return "\n".join(lines)
 
 
-def record(o, date):
-    out = SNAP / f"flags_{date}.json"
+def record(o, date, tag=""):
+    out = SNAP / f"flags_{date}{'_' + tag if tag else ''}.json"
     if out.exists():
         raise SystemExit(f"{out.name} exists; snapshots are append-only")
     prev = snapshots()
     SNAP.mkdir(exist_ok=True)
     out.write_text(json.dumps(o, indent=1, sort_keys=True) + "\n")
     if prev:
-        (SNAP / f"changes_{date}.md").write_text(changes(json.loads(prev[-1].read_text()), o, date, prev[-1].name))
+        (SNAP / f"changes_{date}{'_' + tag if tag else ''}.md").write_text(changes(json.loads(prev[-1].read_text()), o, date + (f" ({tag})" if tag else ""), prev[-1].name))
     print("wrote", out.name, "and changes" if prev else "(first snapshot)")
 
 
@@ -160,6 +160,8 @@ def main():
     ap.add_argument("--date", default=dt.date.today().isoformat())
     ap.add_argument("--no-refresh", action="store_true")
     ap.add_argument("--out", help="write the scan here instead of recording a snapshot (testing)")
+    ap.add_argument("--tag", default="", help="suffix for a same-date snapshot after a code change (e.g. am2)")
+    ap.add_argument("--note", default="", help="stored in the snapshot as 'note'")
     a = ap.parse_args()
     if a.cmd == "seed":
         o = json.loads((HERE / "an1_output.json").read_text())
@@ -169,10 +171,12 @@ def main():
     if a.cmd == "run" and not refresh(a.date):
         return
     o = scan(a.date, use_refresh=not a.no_refresh)
+    if a.note:
+        o["note"] = a.note
     if a.out:
         Path(a.out).write_text(json.dumps(o, indent=1, sort_keys=True) + "\n")
     else:
-        record(o, a.date)
+        record(o, a.date, a.tag)
 
 
 if __name__ == "__main__":

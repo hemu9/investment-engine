@@ -45,3 +45,7 @@
 - **Sempra is valued on a notes ticker (SREA).** Without it: RSP 27.3×, VTV 27.0×, IVV 46.3×. The conclusions are unchanged (D20).
 - **The "excluded" column covers 15 companies:** the 4 named plus 11 financial firms.
 - **Name-matching misses** move IVV from 47.8× to 47.5× and RSP from 28.8× to 28.4×.
+
+## After BT1-AM-3 (2026-11-12, owner-approved ticker fix)
+
+Sempra is now priced on SRE. New figures: IVV 46.7×, RSP 27.7×, VTV 27.4×, PAVE 44.0× (was 204.6×). Coverage is unchanged. The claims hold. Details: `bt1/BT1_AM3_EFFECT.md`.

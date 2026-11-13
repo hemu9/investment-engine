@@ -1,9 +1,11 @@
 """AN-2 Part T (AN2_PLAN.md): point-in-time test of AN-1's numeric flags B1-B9 at the BT-1 dates.
 
 Stages (run from the repository root):
-  python3 -I -B diagnostics/six_q/an2/flags_pit.py repro   reproduce an1_output.json's numeric flags on current data -> an2_t_repro.json
-  python3 -I -B diagnostics/six_q/an2/flags_pit.py run     flags at each BT-1 date T, outcomes -> an2_t_output.json (refuses without repro)
-  python3 -I -B diagnostics/six_q/an2/flags_pit.py run --revfix   sensitivity after review 4 C1 (post-hoc, labelled) -> an2_t_output_revfix.json
+  python3 -I -B diagnostics/six_q/an2/flags_pit.py repro             both rule versions reproduce their current scans -> an2_t_repro_v2.json
+  python3 -I -B diagnostics/six_q/an2/flags_pit.py run [--adopted]   flags at each BT-1 date T, outcomes -> an2_t_v2_<mode>.json (refuses unless repro is clean)
+
+Version 1 (commit d03d31d: an2_t_output.json, an2_t_output_revfix.json, an2_t_repro.json) is kept as it was. Version 2 follows the
+owner-approved fixes of 2026-11-12: AN1-AM-2 ('adopted' rules; 'asbuilt' keeps AN-1's frozen lookups) and BT1-AM-3 (tickers).
 
 Definitions are AN-1's (AN1_PLAN.md table, an1.py), re-typed here with the dates as parameters; the helper functions
 (latest_instant, quarter_rev, growth, debt_total, rc.ttm, s3.split_events) are imported from the same modules AN-1 uses.
@@ -40,22 +42,13 @@ d = an1.d
 usd = an1.usd
 
 
-REVFIX = False  # review 4 C1 sensitivity (post-hoc, labelled): latest revenue quarter across AN-1's concepts, and B1-B4 need it current
+MODE = "asbuilt"  # "asbuilt": AN-1 as frozen (first-concept lookups); "adopted": AN1-AM-2 (owner-approved 2026-11-12)
 
 
-def quarter_rev_latest(g):
-    """Like an1.quarter_rev, but takes the concept whose latest quarter (with a year-ago match) is the most recent."""
-    best = None
-    for i, c in enumerate(an1.REV):
-        xs = [x for x in usd(g, c) if x.get("start") and 80 <= (d(x["end"]) - d(x["start"])).days <= 100]
-        if not xs:
-            continue
-        last = max(xs, key=lambda x: (x["end"], x["filed"]))
-        prev = [x for x in xs if 355 <= (d(last["end"]) - d(x["end"])).days <= 375]
-        if prev and (best is None or last["end"] > best["end"]):
-            p = max(prev, key=lambda x: x["filed"])
-            best = {"concept": c, "end": last["end"], "val": last["val"], "prev": p["val"]}
-    return best
+def lookups():
+    if MODE == "adopted":
+        return an1.quarter_rev, an1.latest_instant
+    return an1.quarter_rev_first, an1.latest_instant_first
 
 
 def latest_end(g, concepts):
@@ -69,36 +62,37 @@ def numeric_flags(cf, T):
     b6_from = (T - dt.timedelta(days=B6_DAYS)).isoformat()
     g = cf["facts"].get("us-gaap", {})
     flags, cov = {}, {}
-    q = quarter_rev_latest(g) if REVFIX else an1.quarter_rev(g)
+    qrev, linst = lookups()
+    q = qrev(g)
     ann_rev = q["val"] * 4 if q else None
     rg = an1.growth(q["val"], q["prev"]) if q else None
-    assets = an1.latest_instant(g, ["Assets"])
+    assets = linst(g, ["Assets"])
     for k, cs in (("B1", ["InventoryNet", "InventoryGross"]), ("B2", ["AccountsReceivableNetCurrent", "ReceivablesNetCurrent"])):
-        x = an1.latest_instant(g, cs)
+        x = linst(g, cs)
         cov[k] = bool(x and q)
         if x and q and rg is not None and ann_rev and ann_rev > 0:
             ig = an1.growth(x["val"], x["prev"])
             if ig is not None and ig - rg >= 0.30 and x["val"] >= 0.05 * ann_rev:
                 flags[k] = {"growth": round(ig, 3), "revenue_growth": round(rg, 3), "value_usd_m": round(x["val"] / 1e6, 1), "end": x["end"], "concept": x["concept"]}
-    x = an1.latest_instant(g, ["ContractWithCustomerLiabilityCurrent", "ContractWithCustomerLiability"])
+    x = linst(g, ["ContractWithCustomerLiabilityCurrent", "ContractWithCustomerLiability"])
     cov["B3"] = bool(x and ann_rev)
     if x and ann_rev and ann_rev > 0 and abs(x["val"] - x["prev"]) >= 0.10 * ann_rev:
         flags["B3"] = {"change_usd_m": round((x["val"] - x["prev"]) / 1e6, 1), "share_of_annual_revenue": round((x["val"] - x["prev"]) / ann_rev, 3), "end": x["end"], "concept": x["concept"]}
-    x = an1.latest_instant(g, ["RevenueRemainingPerformanceObligation"])
+    x = linst(g, ["RevenueRemainingPerformanceObligation"])
     cov["B4"] = bool(x and ann_rev)
     if x and ann_rev and x["val"] >= 0.10 * ann_rev and x["prev"] > 0:
         ch = x["val"] / x["prev"] - 1
         if ch >= 0.50 or ch <= -0.25:
             flags["B4"] = {"change": round(ch, 3), "rpo_usd_m": round(x["val"] / 1e6, 1), "prev_usd_m": round(x["prev"] / 1e6, 1), "end": x["end"]}
-    c = an1.latest_instant(g, ["CashAndCashEquivalentsAtCarryingValue"])
-    sti = an1.latest_instant(g, ["ShortTermInvestments", "MarketableSecuritiesCurrent"])
+    c = linst(g, ["CashAndCashEquivalentsAtCarryingValue"])
+    sti = linst(g, ["ShortTermInvestments", "MarketableSecuritiesCurrent"])
     cov["B5"] = bool(c and assets)
     if c and assets:
         now = c["val"] + (sti["val"] if sti and sti["end"] == c["end"] else 0)
         was = c["prev"] + (sti["prev"] if sti and sti["end"] == c["end"] else 0)
         if was > 0 and now <= 0.5 * was and (was - now) >= 0.05 * assets["val"]:
             flags["B5"] = {"cash_now_usd_m": round(now / 1e6, 1), "cash_year_ago_usd_m": round(was / 1e6, 1), "end": c["end"]}
-    gw = an1.latest_instant(g, ["Goodwill"])
+    gw = linst(g, ["Goodwill"])
     imp = [x for x in usd(g, "GoodwillImpairmentLoss") if x.get("start") and x["end"] >= b6_from and x["val"] > 0]
     cov["B6"] = bool(gw)
     if gw and imp:
@@ -126,7 +120,7 @@ def numeric_flags(cf, T):
     cov["B9"] = bool(dt_ and assets)
     if dt_ and assets and dt_["prev"] > 0 and dt_["val"] / dt_["prev"] - 1 >= 0.50 and (dt_["val"] - dt_["prev"]) >= 0.10 * assets["val"]:
         flags["B9"] = {"debt_usd_m": round(dt_["val"] / 1e6, 1), "year_ago_usd_m": round(dt_["prev"] / 1e6, 1), "end": dt_["end"]}
-    if REVFIX and q:
+    if MODE == "adopted" and q:  # AN1-AM-2: B1-B4 count the revenue quarter in their end date
         for k in ("B1", "B2", "B3", "B4"):
             if k in flags:
                 flags[k]["end"] = min(flags[k]["end"], q["end"])
@@ -144,29 +138,32 @@ def sic_of(cik):
 
 
 def repro():
-    A = json.loads((SQ / "an1" / "an1_output.json").read_text())["companies"]
+    global MODE
     T = dt.date(2026, 11, 11)
-    diffs, n = [], 0
-    for k, r in sorted(A.items(), key=lambda kv: int(kv[0])):
-        if "numeric" in r or "error" in r:
-            continue
-        n += 1
-        cf = load_cf(int(k))
-        want = {f: v for f, v in (r.get("flags") or {}).items() if f.startswith("B")}
-        for label, src in (("no filter", cf), ("pit_cf(T)", bt1.pit_cf(cf, T))):
-            got, _, _ = numeric_flags(src, T)
-            if sorted(got) != sorted(want):
-                diffs.append({"cik": int(k), "name": r.get("name"), "mode": label, "an1": sorted(want), "pit": sorted(got)})
-    out = {"T": T.isoformat(), "companies_compared": n, "differences": diffs}
-    (HERE / "an2_t_repro.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(f"{n} companies compared (both modes); {len(diffs)} differences")
-    for x in diffs[:20]:
-        print(" ", x)
+    res = {}
+    for mode, src in (("asbuilt", SQ / "an1" / "an1_output.json"), ("adopted", SQ / "an1" / "snapshots" / "flags_2026-11-11_am2.json")):
+        MODE = mode
+        A = json.loads(src.read_text())["companies"]
+        diffs, n = [], 0
+        for k, r in sorted(A.items(), key=lambda kv: int(kv[0])):
+            if "numeric" in r or "error" in r:
+                continue
+            n += 1
+            cf = load_cf(int(k))
+            want = {f: v for f, v in (r.get("flags") or {}).items() if f.startswith("B")}
+            for label, srcf in (("no filter", cf), ("pit_cf(T)", bt1.pit_cf(cf, T))):
+                got, _, _ = numeric_flags(srcf, T)
+                if sorted(got) != sorted(want):
+                    diffs.append({"cik": int(k), "name": r.get("name"), "mode": label, "an1": sorted(want), "pit": sorted(got)})
+        res[mode] = {"against": src.name, "companies_compared": n, "differences": diffs}
+        print(f"{mode}: {n} companies compared against {src.name} (both filters); {len(diffs)} differences")
+    MODE = "asbuilt"
+    (HERE / "an2_t_repro_v2.json").write_text(json.dumps({"T": T.isoformat(), **res}, indent=1) + "\n")
 
 
 def run():
-    rp = HERE / "an2_t_repro.json"
-    if not rp.exists():
+    rp = HERE / "an2_t_repro_v2.json"
+    if not rp.exists() or any(v["differences"] for k, v in json.loads(rp.read_text()).items() if k != "T"):
         raise SystemExit("run repro first (AN2_PLAN: reproduce before any outcome)")
     U = json.loads((SQ / "bt1" / "bt1_universe.json").read_text())
     tk = bt1.tickers()
@@ -270,8 +267,9 @@ def run():
     rep["robustness"] = cuts
     rep["pooled_n_by_flag"] = pooled_n
     rep["N_without_any_computable_flag"] = sum(1 for x in rows if not x["flags"] and not x["coverage_any"])
-    (HERE / ("an2_t_output_revfix.json" if REVFIX else "an2_t_output.json")).write_text(json.dumps({"plan": "AN2_PLAN.md Part T", "influence": "SHADOW_ONLY (evaluation of a research filter)",
-                                                       "revenue_rule": "latest quarter across concepts, B1-B4 need it current (review 4 C1 sensitivity, post-hoc)" if REVFIX else "AN-1 as frozen (first concept with a year-ago match)",
+    (HERE / f"an2_t_v2_{MODE}.json").write_text(json.dumps({"plan": "AN2_PLAN.md Part T", "influence": "SHADOW_ONLY (evaluation of a research filter)",
+                                                       "rules": {"asbuilt": "AN-1 as frozen (first-concept lookups)", "adopted": "AN1-AM-2, owner-approved 2026-11-12 (latest figure across concepts; B1-B4 need a current revenue quarter)"}[MODE],
+                                                       "tickers": "BT1-AM-3 (owner-approved 2026-11-12): preferreds and notes skipped",
                                                        "status_by_date": status, "report": rep, "rows": rows}, indent=1, default=str) + "\n")
     print(json.dumps({g: {k: v for k, v in s.items() if k != "worst5"} for g, s in rep["pooled"].items()}, indent=1, default=str))
     print(json.dumps(cuts, indent=1, default=str))
@@ -279,5 +277,5 @@ def run():
 
 
 if __name__ == "__main__":
-    REVFIX = "--revfix" in sys.argv
+    MODE = "adopted" if "--adopted" in sys.argv else "asbuilt"
     {"repro": repro, "run": run}[sys.argv[1]]()

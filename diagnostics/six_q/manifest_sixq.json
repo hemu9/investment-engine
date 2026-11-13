@@ -31183,5 +31183,137 @@
   "local_file": "data/six_q/raw/sec/rescan/2026-11-11/companyfacts/CIK0000796343.json",
   "bytes": 4334956,
   "sha256": "86a5689aa9aa7b0f9e95be21b48b0305376e014c8dbf3b8bb3b4b131f1b6a0c4"
+ },
+ {
+  "n": 2836,
+  "source": "yahoo",
+  "purpose": "price CTA-PA since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/CTA-PA?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:03.125109+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/CTA-PA.json",
+  "bytes": 224755,
+  "sha256": "6e7a3d6e19af2cea2a02799c5ce196f85d0f60056f5ff42c1b8e3b6fc99bda5e"
+ },
+ {
+  "n": 2837,
+  "source": "yahoo",
+  "purpose": "price CTHH since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/CTHH?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:05.391532+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/CTHH.json",
+  "bytes": 12347,
+  "sha256": "474fd3efb47bad3b1db8616697ccf0b4376c1ec222830173b16cfddd26f0c43d"
+ },
+ {
+  "n": 2838,
+  "source": "yahoo",
+  "purpose": "price CHSCL since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/CHSCL?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:09.944370+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/CHSCL.json",
+  "bytes": 267738,
+  "sha256": "7ce6078f734ea1f278194759e58b5248c6e9880b71e9581d99a6f08659fc11e9"
+ },
+ {
+  "n": 2839,
+  "source": "yahoo",
+  "purpose": "price ACGL since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/ACGL?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:12.680560+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/ACGL.json",
+  "bytes": 267426,
+  "sha256": "45f9a034669ebcd90c9fa79c227ddc2559e397ea00f0bc5cb42652fdbd9ff3f2"
+ },
+ {
+  "n": 2840,
+  "source": "yahoo",
+  "purpose": "price SRE since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/SRE?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:14.132188+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/SRE.json",
+  "bytes": 266132,
+  "sha256": "bf6ac4b9afd0ab407405e32796680e97ecf732b674c039e0f720961828e2af92"
+ },
+ {
+  "n": 2841,
+  "source": "yahoo",
+  "purpose": "price AIZ since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/AIZ?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:17.514740+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/AIZ.json",
+  "bytes": 269635,
+  "sha256": "5a350cb80210f702a91ce4cdd824d16cc921481a58ad9f9b0b195bb7bfb99d9f"
+ },
+ {
+  "n": 2842,
+  "source": "yahoo",
+  "purpose": "price TVC since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/TVC?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:19.176217+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/TVC.json",
+  "bytes": 266464,
+  "sha256": "1b704ce694ba7c23c097dab4b824b4b9de29cf2d243931f1b7906b4adf0f6230"
+ },
+ {
+  "n": 2843,
+  "source": "yahoo",
+  "purpose": "price NGL since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/NGL?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:20.789428+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/NGL.json",
+  "bytes": 263183,
+  "sha256": "e1ef4545aec1c5556dad05fde4be1952937f9d8b9a6fb6966d004a07ed7d6826"
+ },
+ {
+  "n": 2844,
+  "source": "yahoo",
+  "purpose": "price ATHS since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/ATHS?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:21.914994+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/ATHS.json",
+  "bytes": 73261,
+  "sha256": "4b6f8b1852797fe674d362f6a9204903232e6e10481dd38b6769df25c040fc53"
+ },
+ {
+  "n": 2845,
+  "source": "yahoo",
+  "purpose": "price ATH-PB since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/ATH-PB?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:22.669004+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/ATH-PB.json",
+  "bytes": 195167,
+  "sha256": "c2d3e361914de405ef1e2091ad07021e39eb3996cb3e16a15ed004e17df17f09"
+ },
+ {
+  "n": 2846,
+  "source": "yahoo",
+  "purpose": "price ATH-PD since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/ATH-PD?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:23.448402+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/ATH-PD.json",
+  "bytes": 161753,
+  "sha256": "385ea54582d9303e63a23add179c49fc53591fd18b0d560df806ebe81fb057e6"
+ },
+ {
+  "n": 2847,
+  "source": "yahoo",
+  "purpose": "price ATH-PE since 2017 with events (BT1-AM-3 alternative ticker)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/ATH-PE?period1=1483228800&period2=1794355200&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-12T07:49:24.228547+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/bt1/ATH-PE.json",
+  "bytes": 107494,
+  "sha256": "b2cd7eeede93b44c0ea61cfebfbba333321fe21dd3cc039b2b7726c8cd42832d"
  }
 ]

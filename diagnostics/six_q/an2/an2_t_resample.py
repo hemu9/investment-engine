@@ -1,9 +1,11 @@
 """AN-2 Part T, descriptive add-on (post-hoc, after review 4 M1): mean and median gaps against group N, and a company-resampled
-95% range for the median gap (2,000 draws, seed 20261111). Not a significance test. Writes an2_t_resample.json."""
+95% range for the median gap (2,000 draws, seed 20261111). Not a significance test.
+No arguments: version 1 files -> an2_t_resample.json. With file names (version 2): -> an2_t_v2_resample.json."""
 
 import json
 import random
 import statistics
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -43,9 +45,11 @@ def gaps(rows):
 
 if __name__ == "__main__":
     res = {}
-    for fn in ("an2_t_output.json", "an2_t_output_revfix.json"):
+    files = sys.argv[1:] or ["an2_t_output.json", "an2_t_output_revfix.json"]
+    out = (HERE / "an2_t_v2_resample.json") if sys.argv[1:] else (HERE / "an2_t_resample.json")
+    for fn in files:
         res[fn] = gaps(json.loads((HERE / fn).read_text())["rows"])
-    (HERE / "an2_t_resample.json").write_text(json.dumps(res, indent=1) + "\n")
+    out.write_text(json.dumps(res, indent=1) + "\n")
     for fn, r in res.items():
         print("==", fn)
         for g, v in r.items():

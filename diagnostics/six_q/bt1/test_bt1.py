@@ -30,5 +30,20 @@ class PIT(unittest.TestCase):
         self.assertEqual(s["filings"]["recent"]["form"], ["10-K"])
 
 
+class TickerRule(unittest.TestCase):  # BT1-AM-3
+    def test_preferreds_and_notes(self):
+        for name in ("DBA Sempra 5.750% Junior Subord", "CHS Inc - 8%  Cumulative Redeem", "EIDP, Inc. Preferred Stock $4.5",
+                     "Assurant, Inc. 5.25% Subordinat", "Tennessee Valley Authority PARRS A 2029", "Qwest Corporation 6.500% Senior Notes due 2051"):
+            self.assertTrue(bt1.not_common(name, 2), name)
+
+    def test_common_shares_kept(self):
+        for name in ("Abbott Laboratories", "DBA Sempra Sempra", "Arch Capital Group Ltd.", "NGL ENERGY PARTNERS LP"):
+            self.assertFalse(bt1.not_common(name, 2), name)
+
+    def test_depositary_units_only_when_other_ticker(self):
+        self.assertFalse(bt1.not_common("Icahn Enterprises L.P. - Deposi", 1))
+        self.assertTrue(bt1.not_common("Arch Capital Group Ltd. - Depos", 3))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

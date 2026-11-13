@@ -26,3 +26,23 @@
   - (3) the SQ-4 defect fixes.
 - So `BT1_PLAN.md` and `SQ4_RULES.md` both rely on the same sentence: BT-1 under item 2, SQ-4 under item 3.
 - The owner separately chose the price source and approved the four SQ-4 rule changes.
+
+## BT1-AM-3: skip preferred shares and notes when choosing a ticker (owner-approved 2026-11-12; review 4 M2, D20)
+
+**Problem.** `tickers()` took the first ticker per company in the SEC file. For some companies that is a preferred share or a note: Sempra → SREA, Arch Capital → ACGLN, Assurant → AIZN and NGL → NGL-PC. Some companies have no listed common stock at all (CHS, TVA, EIDP, Athene, Qwest).
+
+**Rule.** Go through the company's SEC tickers in order and skip one whose Yahoo price file names a preferred share or note:
+- the name contains preferred, pfd, prf, notes, subord, junior, debenture, cumulative, PARRS or "%";
+- or it contains "depositary" and the company has another ticker. MLP units are "depositary units": Icahn's IEP is its common equity.
+
+Where a ticker was skipped and the company reports 0 common shares outstanding (latest `dei:EntityCommonStockSharesOutstanding`), no ticker is used. That covers CHS and TVA, whose other listings carry plain names. The frozen rule is kept as `tickers_first()`.
+
+**Data.** 12 Yahoo requests (985–996) for the alternative tickers.
+
+**Effect on the BT-1 universe:** 9 companies (`bt1_am3_tickers.json`).
+- **Now priced on their common shares:** Sempra (SRE), Arch Capital (ACGL), Assurant (AIZ) and NGL (NGL).
+- **Now unpriced, because no common stock is listed:** EIDP, Qwest, CHS, TVA and Athene.
+
+**Known gap.** PartnerRe's only ticker (PREJF) is a preferred with a plain name, so it is still used. It is a financial company, so it only enters IN-1 Part C.
+
+**Reruns:** BT-1 screen and outcomes, IN-1 Parts A and C, EF-1, and AN-2 Part T. The pre-AM-3 outputs are in commit 2910c31. The comparison is in `BT1_AM3_EFFECT.md`.

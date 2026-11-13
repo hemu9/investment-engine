@@ -1,4 +1,9 @@
-"""AN-1 (AN1_PLAN.md): filing anomaly scan over companies on disk. No new data. Writes an1_output.json."""
+"""AN-1 (AN1_PLAN.md): filing anomaly scan over companies on disk. No new data.
+
+AN1-AM-2 (owner-approved 2026-11-12, after review 4 C1/m13): quarter_rev and latest_instant take the most recent figure across
+their concepts, and B1-B4 count the revenue quarter in their 'end' (so AN1-AM-1 also tests it). The frozen versions are kept as
+quarter_rev_first / latest_instant_first. main() is not used for current output any more: the current scan is written by
+rescan.py (an1.scan + AN1-AM-1); an1_output_v1.json and an1_output.json are the pre-AM-2 record."""
 
 import datetime as dt
 import glob
@@ -28,8 +33,8 @@ def usd(g, c, unit="USD"):
     return g.get(c, {}).get("units", {}).get(unit, [])
 
 
-def latest_instant(g, cs):
-    """Latest instant across the first concept that has one; plus the value about one year earlier (355-375 days)."""
+def latest_instant_first(g, cs):
+    """As frozen (AN-1 v1, kept to reproduce an1_output.json): the first concept that has a year-ago match, however old. Review 4 C1/m13."""
     for c in cs:
         xs = [x for x in usd(g, c) if not x.get("start")]
         if not xs:
@@ -42,7 +47,8 @@ def latest_instant(g, cs):
     return None
 
 
-def quarter_rev(g):
+def quarter_rev_first(g):
+    """As frozen (AN-1 v1, kept to reproduce an1_output.json): the first concept with a year-ago match, however old. Review 4 C1."""
     for c in REV:
         xs = [x for x in usd(g, c) if x.get("start") and 80 <= (d(x["end"]) - d(x["start"])).days <= 100]
         if not xs:
@@ -53,6 +59,38 @@ def quarter_rev(g):
             p = max(prev, key=lambda x: x["filed"])
             return {"concept": c, "end": last["end"], "val": last["val"], "prev": p["val"]}
     return None
+
+
+def latest_instant(g, cs):
+    """AN1-AM-2 (owner-approved 2026-11-12, review 4 C1/m13): the most recent instant, with a value 355-375 days earlier,
+    across the listed concepts (ties go to the earlier concept in the list)."""
+    best = None
+    for c in cs:
+        xs = [x for x in usd(g, c) if not x.get("start")]
+        if not xs:
+            continue
+        last = max(xs, key=lambda x: (x["end"], x["filed"]))
+        prev = [x for x in xs if 355 <= (d(last["end"]) - d(x["end"])).days <= 375]
+        if prev and (best is None or last["end"] > best["end"]):
+            p = max(prev, key=lambda x: x["filed"])
+            best = {"concept": c, "end": last["end"], "val": last["val"], "prev_end": p["end"], "prev": p["val"]}
+    return best
+
+
+def quarter_rev(g):
+    """AN1-AM-2 (owner-approved 2026-11-12, review 4 C1): the latest quarter (80-100 days, with a year-ago quarter) across the
+    revenue concepts, as AN1_PLAN defines it ("the latest quarter's revenue growth")."""
+    best = None
+    for c in REV:
+        xs = [x for x in usd(g, c) if x.get("start") and 80 <= (d(x["end"]) - d(x["start"])).days <= 100]
+        if not xs:
+            continue
+        last = max(xs, key=lambda x: (x["end"], x["filed"]))
+        prev = [x for x in xs if 355 <= (d(last["end"]) - d(x["end"])).days <= 375]
+        if prev and (best is None or last["end"] > best["end"]):
+            p = max(prev, key=lambda x: x["filed"])
+            best = {"concept": c, "end": last["end"], "val": last["val"], "prev": p["val"]}
+    return best
 
 
 def growth(a, b):
@@ -125,19 +163,19 @@ def scan(cik):
         if x and q and rg is not None and ann_rev and ann_rev > 0:
             ig = growth(x["val"], x["prev"])
             if ig is not None and ig - rg >= 0.30 and x["val"] >= 0.05 * ann_rev:
-                flags[k] = {"growth": round(ig, 3), "revenue_growth": round(rg, 3), "value_usd_m": round(x["val"] / 1e6, 1), "end": x["end"], "concept": x["concept"]}
+                flags[k] = {"growth": round(ig, 3), "revenue_growth": round(rg, 3), "value_usd_m": round(x["val"] / 1e6, 1), "end": min(x["end"], q["end"]), "concept": x["concept"], "revenue_end": q["end"]}
     # B3 prepayments
     x = latest_instant(g, ["ContractWithCustomerLiabilityCurrent", "ContractWithCustomerLiability"])
     rec["coverage"]["B3"] = bool(x and ann_rev)
     if x and ann_rev and ann_rev > 0 and abs(x["val"] - x["prev"]) >= 0.10 * ann_rev:
-        flags["B3"] = {"change_usd_m": round((x["val"] - x["prev"]) / 1e6, 1), "share_of_annual_revenue": round((x["val"] - x["prev"]) / ann_rev, 3), "end": x["end"], "concept": x["concept"]}
+        flags["B3"] = {"change_usd_m": round((x["val"] - x["prev"]) / 1e6, 1), "share_of_annual_revenue": round((x["val"] - x["prev"]) / ann_rev, 3), "end": min(x["end"], q["end"]), "concept": x["concept"], "revenue_end": q["end"]}
     # B4 RPO
     x = latest_instant(g, ["RevenueRemainingPerformanceObligation"])
     rec["coverage"]["B4"] = bool(x and ann_rev)
     if x and ann_rev and x["val"] >= 0.10 * ann_rev and x["prev"] > 0:
         ch = x["val"] / x["prev"] - 1
         if ch >= 0.50 or ch <= -0.25:
-            flags["B4"] = {"change": round(ch, 3), "rpo_usd_m": round(x["val"] / 1e6, 1), "prev_usd_m": round(x["prev"] / 1e6, 1), "end": x["end"]}
+            flags["B4"] = {"change": round(ch, 3), "rpo_usd_m": round(x["val"] / 1e6, 1), "prev_usd_m": round(x["prev"] / 1e6, 1), "end": min(x["end"], q["end"]), "revenue_end": q["end"]}
     # B5 cash collapse
     c = latest_instant(g, ["CashAndCashEquivalentsAtCarryingValue"])
     sti = latest_instant(g, ["ShortTermInvestments", "MarketableSecuritiesCurrent"])
@@ -190,7 +228,7 @@ def main():
             out[str(cik)] = scan(cik)
         except Exception as exc:  # reported, not hidden
             out[str(cik)] = {"cik": cik, "error": f"{type(exc).__name__}: {exc}"}
-    (HERE / "an1_output.json").write_text(json.dumps({"plan": "AN1_PLAN.md", "influence": "SHADOW_ONLY (research leads)", "companies": out}, indent=1, sort_keys=True, default=str) + "\n")
+    (HERE / "an1_output_am2_raw.json").write_text(json.dumps({"plan": "AN1_PLAN.md", "influence": "SHADOW_ONLY (research leads)", "companies": out}, indent=1, sort_keys=True, default=str) + "\n")
     from collections import Counter
     cnt = Counter(k for r in out.values() for k in (r.get("flags") or {}))
     cov = Counter(k for r in out.values() for k, v in (r.get("coverage") or {}).items() if v)

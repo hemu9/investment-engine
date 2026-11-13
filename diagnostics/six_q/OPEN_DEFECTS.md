@@ -67,3 +67,11 @@ These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule 
 | D20 | `bt1.tickers()` takes the first SEC ticker per company, which can be a note or preferred share (Sempra → SREA). It affects BT-1, IN-1 and EF-1 | **Open.** Effect measured as small: EF-1 RSP 28.8× → 27.3× without Sempra; IN-1 Part C unchanged in direction. A fix is a rule change |
 | D21 | AN-1's `quarter_rev` (and `latest_instant`) take the first concept with any data, even years-old data. 17 B1–B4 flags rest on an old revenue quarter, 12 of them false; ADP's cash collapse is missed | **Open.** Marked on the page. "Corrected" sensitivity is in AN-2 Part T. A fix (AN1-AM-2) needs the owner's yes |
 | D22 | AN1-AM-1, the date filter on number flags, was made after the output was seen and hides 38 flags, some of them recent and real | **Open: owner decision.** All 38 are listed on the page |
+
+### Status after the owner's decisions of 2026-11-12
+
+| # | Status |
+|---|---|
+| D20 | **Fixed by BT1-AM-3** (owner-approved). Preferreds and notes are skipped. Known gap: PartnerRe's PREJF, a preferred with a plain name, which affects IN-1 Part C only |
+| D21 | **Fixed by AN1-AM-2** (owner-approved, revenue and balance-sheet lookups). 12 false flags removed; ADP B5 and Exxon B2 added |
+| D22 | **Resolved: the owner approved keeping AN1-AM-1.** The hidden flags stay listed on the page |

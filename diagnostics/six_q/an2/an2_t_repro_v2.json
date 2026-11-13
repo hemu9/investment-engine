@@ -1,0 +1,13 @@
+{
+ "T": "2026-11-11",
+ "asbuilt": {
+  "against": "an1_output.json",
+  "companies_compared": 731,
+  "differences": []
+ },
+ "adopted": {
+  "against": "flags_2026-11-11_am2.json",
+  "companies_compared": 731,
+  "differences": []
+ }
+}

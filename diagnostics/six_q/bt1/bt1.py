@@ -5,6 +5,7 @@
     python3 -I diagnostics/six_q/bt1/bt1.py universe    -> bt1_universe.json (threshold rule, plan §2)
     python3 -I diagnostics/six_q/bt1/bt1.py sec         submissions + companyfacts for the universe
     python3 -I diagnostics/six_q/bt1/bt1.py prices      Yahoo daily charts with dividend/split events, plus ^SP500TR
+    python3 -I diagnostics/six_q/bt1/bt1.py alt_prices  BT1-AM-3: charts for alternative tickers where the first is a preferred or note
     python3 -I diagnostics/six_q/bt1/bt1.py check       plan §6.1 rebuilt-filings check at T = 2026-11-10 -> bt1_check.json
     python3 -I diagnostics/six_q/bt1/bt1.py screen      compute4 at each T -> bt1_screen.json
     python3 -I diagnostics/six_q/bt1/bt1.py outcomes    -> bt1_output.json, BT1_RESULTS_DRAFT.md
@@ -13,7 +14,9 @@
 from __future__ import annotations
 
 import datetime as dt
+import functools
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -132,12 +135,105 @@ def sec():
                 f._get("sec", url, lf, f"{kind} CIK{cik} (BT-1)", f.SEC_UA, exc)
 
 
-def tickers():
+def tickers_first():
+    """As frozen (BT-1 before BT1-AM-3): the first ticker per CIK in SEC file order."""
     ct = json.loads(s1.load_verified("data/six_q/raw/sec/company_tickers.json"))
     out = {}
     for v in ct.values():  # file order: first ticker per CIK
         out.setdefault(int(v["cik_str"]), v["ticker"].upper())
     return out
+
+
+# BT1-AM-3 (owner-approved 2026-11-12, review 4 M2 / D20): skip a ticker whose price file names a preferred share or note.
+STRONG = re.compile(r"(?i)(preferred|pfd|\bprf\b|\bnotes?\b|subord|junior|debenture|cumulative|parrs|%)")
+WEAK = re.compile(r"(?i)(depositary|\bdepos)")  # MLP units are 'depositary units' (IEP), so this counts only if the company has another ticker
+TICKER_NOTES = {}
+
+
+def chart_name(t, files):
+    lf = f"data/six_q/raw/prices/bt1/{t.replace('/', '_')}.json"
+    if lf not in files:
+        return None
+    try:
+        m = json.loads(s1.load_verified(lf))["chart"]["result"][0]["meta"]
+    except (KeyError, IndexError, TypeError, json.JSONDecodeError):
+        return None
+    return f"{m.get('shortName') or ''} {m.get('longName') or ''}".strip()
+
+
+def not_common(name, n_tickers):
+    return bool(name) and bool(STRONG.search(name) or (n_tickers > 1 and WEAK.search(name)))
+
+
+@functools.lru_cache(maxsize=1)
+def tickers():
+    """BT1-AM-3: the first ticker per CIK in SEC file order whose price file is not a preferred share or note.
+    If the first ticker's price file names a preferred or note, the next tickers are tried in order; one without a price file
+    on disk ends the search (fetch it with `alt_prices`). A company with no common ticker gets none (its price is unknown)."""
+    ct = json.loads(s1.load_verified("data/six_q/raw/sec/company_tickers.json"))
+    by = {}
+    for v in ct.values():
+        by.setdefault(int(v["cik_str"]), []).append(v["ticker"].upper())
+    files = {e["local_file"] for e in s1.manifest() if e["http_status"] == 200}
+    out = {}
+    for cik, ts in by.items():
+        name0 = chart_name(ts[0], files)
+        if not not_common(name0, len(ts)):
+            out[cik] = ts[0]
+            continue
+        chosen, tried = None, [f"{ts[0]} ({name0})"]
+        for t in ts[1:]:
+            nm = chart_name(t, files)
+            if nm is None:
+                tried.append(f"{t} (no price file)")
+                break
+            if not not_common(nm, len(ts)):
+                chosen = t
+                break
+            tried.append(f"{t} ({nm})")
+        if chosen and zero_common_shares(cik, files):
+            tried.append(f"{chosen} (company reports 0 common shares outstanding: no listed common stock)")
+            chosen = None
+        TICKER_NOTES[cik] = {"chosen": chosen, "skipped": tried}
+        if chosen:
+            out[cik] = chosen
+    return out
+
+
+def zero_common_shares(cik, files):
+    """BT1-AM-3, applied only where a preferred or note was skipped: the latest dei:EntityCommonStockSharesOutstanding is 0
+    (a cooperative or a federal corporation, such as CHS or TVA, whose listed securities are all preferreds or bonds)."""
+    lf = f"data/six_q/raw/sec/companyfacts/CIK{cik:010d}.json"
+    if lf not in files:
+        return False
+    xs = json.loads(s1.load_verified(lf))["facts"].get("dei", {}).get("EntityCommonStockSharesOutstanding", {}).get("units", {}).get("shares", [])
+    return bool(xs) and max(xs, key=lambda x: (x["end"], x["filed"]))["val"] == 0
+
+
+def alt_prices():
+    """BT1-AM-3: fetch price files for the alternative tickers of universe companies whose first ticker is a preferred or note."""
+    U = json.loads((HERE / "bt1_universe.json").read_text())
+    ct = json.loads(s1.load_verified("data/six_q/raw/sec/company_tickers.json"))
+    by = {}
+    for v in ct.values():
+        by.setdefault(int(v["cik_str"]), []).append(v["ticker"].upper())
+    exc = excluded_ciks()
+    p1 = int(dt.datetime(2017, 1, 1, tzinfo=dt.timezone.utc).timestamp())
+    p2 = int(dt.datetime(2026, 11, 11, tzinfo=dt.timezone.utc).timestamp())
+    for cik in U["union"]:
+        ts = by.get(cik) or []
+        for i, t in enumerate(ts):
+            files = {e["local_file"] for e in s1.manifest() if e["http_status"] == 200}
+            nm = chart_name(t, files)
+            if nm is None and i == 0:
+                break  # first ticker has no price file: unchanged behaviour
+            if nm is None:
+                q = t.replace("^", "%5E")
+                f._get("yahoo", f"https://query1.finance.yahoo.com/v8/finance/chart/{q}?period1={p1}&period2={p2}&interval=1d&events=div%7Csplit",
+                       f"prices/bt1/{t.replace('/', '_')}.json", f"price {t} since 2017 with events (BT1-AM-3 alternative ticker)", f.YAHOO_UA, exc)
+                nm = chart_name(t, {e["local_file"] for e in s1.manifest() if e["http_status"] == 200})
+            if not not_common(nm, len(ts)):
+                break
 
 
 def prices():
@@ -419,5 +515,5 @@ def outcomes():
 
 
 if __name__ == "__main__":
-    {"frames": frames, "bls": bls, "universe": universe, "sec": sec, "prices": prices, "check": check,
+    {"frames": frames, "bls": bls, "universe": universe, "sec": sec, "prices": prices, "alt_prices": alt_prices, "check": check,
      "screen": screen, "outcomes": outcomes}[sys.argv[1]]()

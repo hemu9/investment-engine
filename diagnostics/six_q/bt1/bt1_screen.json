@@ -618,9 +618,8 @@
   },
   {
    "cik": 30554,
-   "ticker": "CTA-PB",
-   "status": "NOT_EVALUABLE: share scale",
-   "price_day": "2017-11-13"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 31462,
@@ -1209,9 +1208,8 @@
   },
   {
    "cik": 68622,
-   "ticker": "CTGG",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2026-06-17"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 70318,
@@ -3035,9 +3033,8 @@
   },
   {
    "cik": 823277,
-   "ticker": "CHSCP",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2017-11-13"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 823768,
@@ -4216,18 +4213,18 @@
   },
   {
    "cik": 1032208,
-   "ticker": "SREA",
+   "ticker": "SRE",
    "status": "included",
-   "price_day": "2019-06-27",
+   "price_day": "2017-11-13",
    "Q1": [
     "Can't be priced on today's cash",
-    "Price needs common growth"
+    "Price needs above-average growth"
    ],
    "Q2": "Growing",
    "Q4": "Heavy debt",
    "nso": false,
    "basis": "FY0",
-   "mv_b": 6.3115,
+   "mv_b": 30.6309,
    "oc_m": -1941.0,
    "green": false
   },
@@ -5214,9 +5211,9 @@
   },
   {
    "cik": 1267238,
-   "ticker": "AIZN",
+   "ticker": "AIZ",
    "status": "NOT_CHECKED: REIT or financial (SIC 6399)",
-   "price_day": "2020-11-25"
+   "price_day": "2017-11-13"
   },
   {
    "cik": 1271833,
@@ -5617,9 +5614,8 @@
   },
   {
    "cik": 1376986,
-   "ticker": "TVE",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2017-11-13"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 1378453,
@@ -5890,9 +5886,9 @@
   },
   {
    "cik": 1504461,
-   "ticker": "NGL-PC",
+   "ticker": "NGL",
    "status": "NOT_EVALUABLE: diluted shares missing",
-   "price_day": "2019-03-28"
+   "price_day": "2017-11-13"
   },
   {
    "cik": 1506307,
@@ -7786,9 +7782,8 @@
   },
   {
    "cik": 68622,
-   "ticker": "CTGG",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2026-06-17"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 70318,
@@ -9679,9 +9674,8 @@
   },
   {
    "cik": 823277,
-   "ticker": "CHSCP",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2018-11-12"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 823768,
@@ -10642,9 +10636,9 @@
   },
   {
    "cik": 947484,
-   "ticker": "ACGLN",
+   "ticker": "ACGL",
    "status": "NOT_CHECKED: REIT or financial (SIC 6331)",
-   "price_day": "2021-06-03"
+   "price_day": "2018-11-12"
   },
   {
    "cik": 1000228,
@@ -10978,9 +10972,9 @@
   },
   {
    "cik": 1032208,
-   "ticker": "SREA",
+   "ticker": "SRE",
    "status": "included",
-   "price_day": "2019-06-27",
+   "price_day": "2018-11-12",
    "Q1": [
     "Can't be priced on today's cash",
     "Price needs common growth"
@@ -10989,7 +10983,7 @@
    "Q4": "Heavy debt",
    "nso": false,
    "basis": "FY0",
-   "mv_b": 6.3403,
+   "mv_b": 29.1154,
    "oc_m": -402.0,
    "green": false
   },
@@ -11950,9 +11944,9 @@
   },
   {
    "cik": 1267238,
-   "ticker": "AIZN",
+   "ticker": "AIZ",
    "status": "NOT_CHECKED: REIT or financial (SIC 6399)",
-   "price_day": "2020-11-25"
+   "price_day": "2018-11-12"
   },
   {
    "cik": 1271833,
@@ -12365,9 +12359,8 @@
   },
   {
    "cik": 1376986,
-   "ticker": "TVE",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2018-11-12"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 1378453,
@@ -12647,9 +12640,9 @@
   },
   {
    "cik": 1504461,
-   "ticker": "NGL-PC",
+   "ticker": "NGL",
    "status": "NOT_EVALUABLE: diluted shares missing",
-   "price_day": "2019-03-28"
+   "price_day": "2018-11-12"
   },
   {
    "cik": 1506307,
@@ -12712,9 +12705,8 @@
   },
   {
    "cik": 1527469,
-   "ticker": "ATH-PA",
-   "status": "NOT_CHECKED: REIT or financial (SIC 6311)",
-   "price_day": "2019-06-10"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 1529192,
@@ -14894,9 +14886,8 @@
   },
   {
    "cik": 68622,
-   "ticker": "CTGG",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2026-06-17"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 70318,
@@ -16959,9 +16950,8 @@
   },
   {
    "cik": 823277,
-   "ticker": "CHSCP",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2019-11-11"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 823768,
@@ -18054,9 +18044,9 @@
   },
   {
    "cik": 947484,
-   "ticker": "ACGLN",
+   "ticker": "ACGL",
    "status": "NOT_CHECKED: REIT or financial (SIC 6331)",
-   "price_day": "2021-06-03"
+   "price_day": "2019-11-11"
   },
   {
    "cik": 1000228,
@@ -18454,18 +18444,18 @@
   },
   {
    "cik": 1032208,
-   "ticker": "SREA",
+   "ticker": "SRE",
    "status": "included",
    "price_day": "2019-11-11",
    "Q1": [
     "Can't be priced on today's cash",
-    "Price needs common growth"
+    "Price needs above-average growth"
    ],
    "Q2": "Insufficient history",
    "Q4": "Heavy debt",
    "nso": false,
    "basis": "TTM to 2019-09-30",
-   "mv_b": 7.7881,
+   "mv_b": 42.0996,
    "oc_m": -903.0,
    "green": false
   },
@@ -19644,9 +19634,9 @@
   },
   {
    "cik": 1267238,
-   "ticker": "AIZN",
+   "ticker": "AIZ",
    "status": "NOT_CHECKED: REIT or financial (SIC 6399)",
-   "price_day": "2020-11-25"
+   "price_day": "2019-11-11"
   },
   {
    "cik": 1271833,
@@ -20059,9 +20049,8 @@
   },
   {
    "cik": 1376986,
-   "ticker": "TVE",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2019-11-11"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 1378453,
@@ -20434,7 +20423,7 @@
   },
   {
    "cik": 1504461,
-   "ticker": "NGL-PC",
+   "ticker": "NGL",
    "status": "NOT_EVALUABLE: diluted shares missing",
    "price_day": "2019-11-11"
   },
@@ -20549,9 +20538,8 @@
   },
   {
    "cik": 1527469,
-   "ticker": "ATH-PA",
-   "status": "NOT_CHECKED: REIT or financial (SIC 6311)",
-   "price_day": "2019-11-11"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 1527508,
@@ -23003,9 +22991,8 @@
   },
   {
    "cik": 68622,
-   "ticker": "CTGG",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2026-06-17"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 70318,
@@ -25135,9 +25122,8 @@
   },
   {
    "cik": 823277,
-   "ticker": "CHSCP",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2020-11-11"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 823768,
@@ -26273,9 +26259,9 @@
   },
   {
    "cik": 947484,
-   "ticker": "ACGLN",
+   "ticker": "ACGL",
    "status": "NOT_CHECKED: REIT or financial (SIC 6331)",
-   "price_day": "2021-06-03"
+   "price_day": "2020-11-11"
   },
   {
    "cik": 1000228,
@@ -26668,18 +26654,18 @@
   },
   {
    "cik": 1032208,
-   "ticker": "SREA",
+   "ticker": "SRE",
    "status": "included",
    "price_day": "2020-11-11",
    "Q1": [
     "Can't be priced on today's cash",
-    "Price needs common growth"
+    "Price needs above-average growth"
    ],
    "Q2": "Diluting",
    "Q4": "Heavy debt",
    "nso": false,
    "basis": "TTM to 2020-09-30",
-   "mv_b": 7.8835,
+   "mv_b": 38.8334,
    "oc_m": -1908.0,
    "green": false
   },
@@ -27857,9 +27843,9 @@
   },
   {
    "cik": 1267238,
-   "ticker": "AIZN",
+   "ticker": "AIZ",
    "status": "NOT_CHECKED: REIT or financial (SIC 6399)",
-   "price_day": "2020-11-25"
+   "price_day": "2020-11-11"
   },
   {
    "cik": 1271833,
@@ -28245,9 +28231,8 @@
   },
   {
    "cik": 1376986,
-   "ticker": "TVE",
-   "status": "NOT_EVALUABLE: missing FY0 REV, OCF, CAPEX, SBC",
-   "price_day": "2020-11-11"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 1378453,
@@ -28636,7 +28621,7 @@
   },
   {
    "cik": 1504461,
-   "ticker": "NGL-PC",
+   "ticker": "NGL",
    "status": "NOT_EVALUABLE: diluted shares missing",
    "price_day": "2020-11-11"
   },
@@ -28754,9 +28739,8 @@
   },
   {
    "cik": 1527469,
-   "ticker": "ATH-PA",
-   "status": "NOT_CHECKED: REIT or financial (SIC 6311)",
-   "price_day": "2020-11-11"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 1529192,
@@ -31346,9 +31330,8 @@
   },
   {
    "cik": 68622,
-   "ticker": "CTGG",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2026-06-17"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 70318,
@@ -33305,9 +33288,8 @@
   },
   {
    "cik": 823277,
-   "ticker": "CHSCP",
-   "status": "NOT_EVALUABLE: missing FY0 SBC",
-   "price_day": "2021-11-11"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 823768,
@@ -34371,7 +34353,7 @@
   },
   {
    "cik": 947484,
-   "ticker": "ACGLN",
+   "ticker": "ACGL",
    "status": "NOT_CHECKED: REIT or financial (SIC 6331)",
    "price_day": "2021-11-11"
   },
@@ -34728,7 +34710,7 @@
   },
   {
    "cik": 1032208,
-   "ticker": "SREA",
+   "ticker": "SRE",
    "status": "included",
    "price_day": "2021-11-11",
    "Q1": [
@@ -34739,7 +34721,7 @@
    "Q4": "Heavy debt",
    "nso": false,
    "basis": "TTM to 2021-09-30",
-   "mv_b": 8.7669,
+   "mv_b": 38.8079,
    "oc_m": -1088.0,
    "green": false
   },
@@ -35789,7 +35771,7 @@
   },
   {
    "cik": 1267238,
-   "ticker": "AIZN",
+   "ticker": "AIZ",
    "status": "NOT_CHECKED: REIT or financial (SIC 6399)",
    "price_day": "2021-11-11"
   },
@@ -36116,9 +36098,8 @@
   },
   {
    "cik": 1376986,
-   "ticker": "TVE",
-   "status": "NOT_EVALUABLE: missing FY0 REV, OCF, CAPEX, SBC",
-   "price_day": "2021-11-11"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 1378992,
@@ -36555,9 +36536,8 @@
   },
   {
    "cik": 1527469,
-   "ticker": "ATH-PA",
-   "status": "NOT_CHECKED: REIT or financial (SIC 6311)",
-   "price_day": "2021-11-11"
+   "ticker": null,
+   "status": "no price history (outcome and market value unknown)"
   },
   {
    "cik": 1529192,

@@ -34,3 +34,11 @@ The "Reading" paragraph above says insider-bought companies "did slightly worse 
 **Supportable reading:** no evidence that insider buying alone helped large companies. The page now says this.
 
 Also corrected on the page: 512 companies were measured (402–466 per date), not "about 680".
+
+## After BT1-AM-3 (2026-11-12, owner-approved ticker fix)
+
+Preferred shares and notes are now skipped when choosing a ticker. Part C:
+- middle 5-year result −36.2% vs −31.3% (n 915 vs 1,303);
+- averages +2.4% vs −2.7%.
+
+Same reading. Details: `bt1/BT1_AM3_EFFECT.md`.

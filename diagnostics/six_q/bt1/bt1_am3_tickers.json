@@ -1,0 +1,64 @@
+{
+ "30554": {
+  "chosen": null,
+  "skipped": [
+   "CTA-PB (EIDP, Inc. Preferred Stock $4.5 EIDP, Inc.)",
+   "CTA-PA (EIDP, Inc. Preferred Stock $3.5 EIDP, Inc.)"
+  ]
+ },
+ "68622": {
+  "chosen": null,
+  "skipped": [
+   "CTGG (Qwest Corporation 6.500% Senior Notes due 2051 Qwest Corporation 6.500% Senior Notes due 2051)",
+   "CTHH (Qwest Corporation 6.750% Senior Notes due 2052 Qwest Corporation 6.750% Senior Notes due 2052)"
+  ]
+ },
+ "823277": {
+  "chosen": null,
+  "skipped": [
+   "CHSCP (CHS Inc - 8%  Cumulative Redeem CHS Inc.)",
+   "CHSCL (company reports 0 common shares outstanding: no listed common stock)"
+  ]
+ },
+ "947484": {
+  "chosen": "ACGL",
+  "skipped": [
+   "ACGLN (Arch Capital Group Ltd. - Depos Arch Capital Group Ltd.)"
+  ]
+ },
+ "1032208": {
+  "chosen": "SRE",
+  "skipped": [
+   "SREA (DBA Sempra 5.750% Junior Subord)"
+  ]
+ },
+ "1267238": {
+  "chosen": "AIZ",
+  "skipped": [
+   "AIZN (Assurant, Inc. 5.25% Subordinat)"
+  ]
+ },
+ "1376986": {
+  "chosen": null,
+  "skipped": [
+   "TVE (Tennessee Valley Authority Tennessee Valley Authority PARRS A 2029)",
+   "TVC (company reports 0 common shares outstanding: no listed common stock)"
+  ]
+ },
+ "1504461": {
+  "chosen": "NGL",
+  "skipped": [
+   "NGL-PC (NGL ENERGY PARTNERS LP 9.625% NGL Energy Partners LP)"
+  ]
+ },
+ "1527469": {
+  "chosen": null,
+  "skipped": [
+   "ATH-PA (Athene Holding Ltd. Depositary  Athene Holding Ltd.)",
+   "ATHS (Athene Holding Ltd. 7.250% Fixe)",
+   "ATH-PB (Athene Holding Ltd. Depositary  Athene Holding Ltd.)",
+   "ATH-PD (Athene Holding Ltd. Depositary  Athene Holding Ltd.)",
+   "ATH-PE (Athene Holding Ltd. Depositary  Athene Holding Ltd.)"
+  ]
+ }
+}
