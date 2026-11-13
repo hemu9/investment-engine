@@ -31315,5 +31315,60 @@
   "local_file": "data/six_q/raw/prices/bt1/ATH-PE.json",
   "bytes": 107494,
   "sha256": "b2cd7eeede93b44c0ea61cfebfbba333321fe21dd3cc039b2b7726c8cd42832d"
+ },
+ {
+  "n": 2848,
+  "source": "sec",
+  "purpose": "submissions CIK2021728 (CB-1)",
+  "url": "https://data.sec.gov/submissions/CIK0002021728.json",
+  "fetched_at_utc": "2026-11-13T06:58:24.455061+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/submissions/CIK0002021728.json",
+  "bytes": 22200,
+  "sha256": "36825293c3a1bb32c31d0f64edf7fe120cccac365b46bdb4aef3cf6683d804fb"
+ },
+ {
+  "n": 2849,
+  "source": "sec",
+  "purpose": "companyfacts CIK2021728 (CB-1)",
+  "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002021728.json",
+  "fetched_at_utc": "2026-11-13T06:58:25.031103+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/companyfacts/CIK0002021728.json",
+  "bytes": 203152,
+  "sha256": "399d71535b5ee9cf850a9022c4ff516e0be327faeb967a396de7b04741f7cf98"
+ },
+ {
+  "n": 2850,
+  "source": "sec",
+  "purpose": "10-Q CBRS 2026-11-12 (CB-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026073494/cbrs-20260930.htm",
+  "fetched_at_utc": "2026-11-13T06:58:37.991732+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/cb1/CBRS_10q_2026-11-12.htm",
+  "bytes": 2155313,
+  "sha256": "80aff7c6c849a4684c96491e912c8ead8949fb17dab936b0f16df73b224f647a"
+ },
+ {
+  "n": 2851,
+  "source": "sec",
+  "purpose": "424B4 CBRS 2026-05-14 (CB-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026035214/cerebras-424b4.htm",
+  "fetched_at_utc": "2026-11-13T06:58:38.691275+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/cb1/CBRS_424b4_2026-05-14.htm",
+  "bytes": 8534194,
+  "sha256": "272678992ac975a702a8eb6b1d8e180717cad92c115feafdca6209a89f0bb95b"
+ },
+ {
+  "n": 2852,
+  "source": "yahoo",
+  "purpose": "price CBRS since listing with events (CB-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/CBRS?period1=1704067200&period2=1794553119&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-13T06:58:39.910548+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/cb1/CBRS.json",
+  "bytes": 14430,
+  "sha256": "8d9771e9680f9a769ed040b282a296afef946ad513f3ea77fdb2bdddd3c3d684"
  }
 ]

@@ -1,0 +1,152 @@
+{
+ "S1": "not computed: owner cash is negative",
+ "cash_and_investments_usd_m": 7360.8,
+ "crosscheck_companyfacts_usd_k": {
+  "ocf_9m2026": [
+   -388894,
+   -388894.0
+  ],
+  "revenue_9m2025": [
+   338548,
+   338548.0
+  ],
+  "revenue_9m2026": [
+   584324,
+   584324.0
+  ],
+  "sbc_9m2026": [
+   541706,
+   541706.0
+  ]
+ },
+ "customer_warrant_assets_usd_m": 1092.0,
+ "enterprise_value_usd_m": 17221.9,
+ "ev_to_sales_ttm": 22.8,
+ "history": {
+  "fy2024": {
+   "capex": 23.435,
+   "forward_contract_gain_loss": 401.264,
+   "gross_profit": 122.738,
+   "net_income": -481.602,
+   "ocf": 451.978,
+   "operating_income": -101.438,
+   "revenue": 290.252,
+   "sbc": 58.564
+  },
+  "fy2025": {
+   "capex": 382.739,
+   "forward_contract_gain_loss": -363.336,
+   "gross_profit": 199.071,
+   "net_income": 237.827,
+   "ocf": -10.05,
+   "operating_income": -145.862,
+   "revenue": 509.991,
+   "sbc": 49.767
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "ipo": {
+  "first_close": 311.07,
+  "first_day": "2026-05-14",
+  "low_close": [
+   "2026-11-05",
+   81.70999908447266
+  ],
+  "price": 185.0,
+  "trading_days": 127
+ },
+ "lopsided_on_price": false,
+ "margins_ttm": {
+  "cash_before_stock_pay": -1.8423,
+  "gross": 0.2965,
+  "operating": -0.9926,
+  "owner_cash": -2.5803,
+  "sbc_share": 0.7379
+ },
+ "market_value_usd_m": 23753.6,
+ "net_cash_usd_m": 6531.7,
+ "owner_cash_ttm_usd_m": -1950.1,
+ "path": "B (compute4: NOT_CHECKED, no annual report)",
+ "plan": "CB1_PLAN.md",
+ "post_hoc_backlog": {
+  "backlog_usd_m": 26100.0,
+  "owner_cash_margin_needed_at_months_25_48_rate": 0.5365,
+  "per_year_months_1_24_usd_m": 4306.5,
+  "per_year_months_25_48_usd_m": 5742.0,
+  "status": "POST HOC illustration, not in CB1_PLAN.md: the year-10 owner cash needed, as a share of the yearly revenue implied by the backlog schedule, if revenue never grew past it"
+ },
+ "price": {
+  "close": 97.75,
+  "date": "2026-11-12",
+  "fetched_utc": "2026-11-13T06:58:39.910548+00:00",
+  "note": "Q3 results (8-K item 2.02) were accepted at 16:03:59 New York on 2026-11-12, after this close"
+ },
+ "price_requires": {
+  "owner_cash_needed_year10_usd_m": 3080.5,
+  "rows": [
+   {
+    "case": "UW-1 base growth (typical for its size)",
+    "growth": 0.0958,
+    "owner_cash_margin_needed": 1.633,
+    "revenue_y10_usd_m": 1886.4
+   },
+   {
+    "case": "UW-1 bull growth (top quarter for its size)",
+    "growth": 0.1359,
+    "owner_cash_margin_needed": 1.14,
+    "revenue_y10_usd_m": 2702.3
+   },
+   {
+    "case": "fiscal 2025 growth (+75.7%) kept up for ten years",
+    "growth": 0.7571,
+    "owner_cash_margin_needed": 0.0145,
+    "revenue_y10_usd_m": 211963.4
+   }
+  ]
+ },
+ "price_to_sales_ttm": 31.4,
+ "restricted_cash_usd_m": 444.042,
+ "sbc_q3_2026_annualised_usd_m": 620.42,
+ "scenarios": {
+  "base": {
+   "exit_yield": 0.05,
+   "growth": 0.0958,
+   "return_10y": null,
+   "status": "no owner cash"
+  },
+  "bear": {
+   "exit_yield": 0.07,
+   "growth": -0.03,
+   "return_10y": null,
+   "status": "no owner cash"
+  },
+  "bull": {
+   "exit_yield": 0.04,
+   "growth": 0.1359,
+   "return_10y": null,
+   "status": "no owner cash"
+  }
+ },
+ "shares": {
+  "as_of": "2026-11-05",
+  "class_a": 160084168,
+  "class_b": 69203688,
+  "class_n": 13715508,
+  "total": 243003364,
+  "warrants_up_to": {
+   "G42": 1857516,
+   "OpenAI": 33445026
+  }
+ },
+ "size_class": "Sales: $325-700 Mn",
+ "ttm_to_2026_09_30_usd_m": {
+  "capex": 1127.7,
+  "gross_profit": 224.1,
+  "net_income": -651.4,
+  "ocf": -264.7,
+  "operating_income": -750.2,
+  "revenue": 755.8,
+  "sbc": 557.7
+ },
+ "working_capital_loan_usd_m": 829.082
+}
