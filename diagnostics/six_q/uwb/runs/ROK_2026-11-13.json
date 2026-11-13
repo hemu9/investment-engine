@@ -1,0 +1,554 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 823.0,
+  "window_end": "2026-06-30"
+ },
+ "cik": 1024478,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-03-31",
+   113.3
+  ],
+  [
+   "2025-06-30",
+   113.0
+  ],
+  [
+   "2025-12-31",
+   112.9
+  ],
+  [
+   "2026-03-31",
+   112.6
+  ],
+  [
+   "2026-06-30",
+   111.6
+  ]
+ ],
+ "exchange": "NYSE",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-13T22:24:58.797878+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/ROK_10k_0001024478-25-000116.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-11T07:56:16.475350+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0001024478.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T22:25:01.389167+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-13/ROK.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-13T22:25:00.425001+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/ROK_release_2026-11-05.htm"
+  },
+  "release_note": "8-K of 2026-11-05, fy2026ex99.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-11T07:56:16.026696+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0001024478.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 14,
+  "purchases_n": 0,
+  "purchases_usd": 0,
+  "sales_n": 165,
+  "sales_usd": 64929527,
+  "sellers": [
+   "Bulho Matheus De A G Viera",
+   "Buttermore Robert L.",
+   "Fordenwalt Matthew W.",
+   "GENEREUX SCOTT",
+   "House Rebecca W",
+   "MILLER JOHN M",
+   "Moret Blake D.",
+   "Myers Tessa M.",
+   "Nardecchia Christopher",
+   "Perducat Cyril",
+   "Riesterer Terry L.",
+   "Rothe Christian E",
+   "Watson Patricia A",
+   "Woods Isaac"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "ROCKWELL AUTOMATION, INC",
+ "prepayments_d6": {
+  "bear_return_10y_ex_prepayments": -0.0793246043145876,
+  "change_usd_m": 37.0,
+  "concept": "ContractWithCustomerLiabilityCurrent",
+  "from": "2024-09-30",
+  "owner_cash_ex_prepayments_usd_m": 1236.0,
+  "to": "2025-09-30"
+ },
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   150.8699951171875
+  ],
+  "high": [
+   "2026-06-30",
+   495.0799865722656
+  ],
+  "last": [
+   "2026-11-13",
+   402.4599914550781
+  ],
+  "low": [
+   "2020-03-23",
+   120.68000030517578
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.1628,
+  "owner_cash_margin_ttm": 0.1526,
+  "owner_cash_needed_year10_usd_m": 5903.1,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0617,
+    "owner_cash_margin_needed": 0.3889,
+    "revenue_y10_usd_m": 15180.6
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.1021,
+    "owner_cash_margin_needed": 0.2677,
+    "revenue_y10_usd_m": 22053.6
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.0094,
+    "owner_cash_margin_needed": 0.6442,
+    "revenue_y10_usd_m": 9163.7
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.0102,
+  "ttm_revenue_usd_m": 8342.0
+ },
+ "recheck": {
+  "owner_cash_m": 1419.8,
+  "stored_m": 1273.0,
+  "window": [
+   "2025-09-30",
+   "2026-06-30"
+  ]
+ },
+ "release_sentences": [
+  "The Company recognized an accrual of $85 million for estimated refunds to be issued to customers as a reduction of sales in the Consolidated Statement of Operations for the three and twelve months ended September 30, 2026.",
+  "Free cash flow was $602 million, compared to $405 million in the fourth quarter of fiscal 2025.",
+  "Increases in cash flow provided by operating activities and free cash flow were primarily due to higher pre-tax income and $108 million of tariff refunds and related interest income.",
+  "Free cash flow was $1,701 million compared to $1,358 million last year.",
+  "Increases in cash flow provided by operating activities and free cash flow were driven by higher pre-tax income and $108 million of tariff refunds and related interest income.",
+  "At September 30, 2026, $673 million remained available under the existing share repurchase authorization."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "Measuring & Controlling Devices, NEC",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.1132,
+    "label": "Price needs above-average growth",
+    "share_of_size_class": 0.1927,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.1132,
+    "label": "Price needs above-average growth",
+    "share_of_size_class": 0.1927,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Growing",
+  "Q3": "Variable margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 3258.0,
+   "interest_cover": 10.9167,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -2779.0
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Index-like if it does well",
+    "return_if_upper_quartile": 0.0882
+   },
+   "upkeep": {
+    "label": "Index-like if it does well",
+    "return_if_upper_quartile": 0.0882
+   }
+  },
+  "basis": "FY0",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquireProductiveAssets",
+   "COGS": "CostOfGoodsAndServicesSold",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 325.0,
+  "flags": [
+   "ttm_basis: FY0 (YTD missing for CAPEX)",
+   "SQ-4: D10b bridge refused PaymentsToAcquireProductiveAssets->PaymentsToAcquirePropertyPlantAndEquipment (FY values 186000000 vs None)"
+  ],
+  "fy0_end": "2025-09-30",
+  "group": "Owner addition: measuring & controlling devices, nec",
+  "market_value_usd_b": 45.5182,
+  "name": "ROCKWELL AUTOMATION, INC",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 1273.0,
+   "upkeep": 1273.0
+  },
+  "owner_cash_usd_m": {
+   "strict": 1273.0,
+   "upkeep": 1273.0
+  },
+  "prepayments_d6": {
+   "bear_return_10y_ex_prepayments": -0.0793246043145876,
+   "change_usd_m": 37.0,
+   "concept": "ContractWithCustomerLiabilityCurrent",
+   "from": "2024-09-30",
+   "owner_cash_ex_prepayments_usd_m": 1236.0,
+   "to": "2025-09-30"
+  },
+  "price": {
+   "close": 402.46,
+   "session": "2026-11-13 16:01 New York"
+  },
+  "shares_m": 113.1,
+  "sic": "Measuring & Controlling Devices, NEC",
+  "size_class": "Sales: $4,500-7,000 Mn",
+  "split_events": [],
+  "sq4": {
+   "fx2": {},
+   "notes": [
+    "D10b bridge refused PaymentsToAcquireProductiveAssets->PaymentsToAcquirePropertyPlantAndEquipment (FY values 186000000 vs None)"
+   ],
+   "share_scale_basis": "cover-page count 2026-06-30",
+   "share_scale_ratio": 1.0185
+  },
+  "status": "included",
+  "ticker": "ROK",
+  "ttm_usd_m": {
+   "CAPEX": 186.0,
+   "OCF": 1544.0,
+   "REV": 8342.0,
+   "SBC": 85.0
+  }
+ },
+ "ticker": "ROK",
+ "uw": {
+  "ai_business_sentence": null,
+  "ai_mentions": 13,
+  "ai_risk_sentence": "We strive to stay competitive by continuously advancing technologies, including through the adoption and integration of artificial intelligence (AI), for new hardware and software products, product enhancements, and complete solutions that address our customers\u2019 business challenges.",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.0181,
+   "buybacks_ttm_usd_m": 823.0,
+   "dividends_ttm_usd_m": 611.0,
+   "rpo_growth": -0.0214,
+   "rpo_latest_date": "2026-06-30",
+   "rpo_latest_usd_m": 1375.0
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 3258.0,
+   "interest_cover": 10.9167,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -2779.0
+  },
+  "description": "Rockwell Automation, Inc. (Rockwell Automation or the Company) is the world\u2019s largest company dedicated to industrial automation and digital transformation. We understand and simplify our customers\u2019 complex production challenges and deliver the most valued solutions that combine technology and industry expertise. As a result, we make our customers more resilient, agile, and sustainable, creating more ways to win.",
+  "group": "Owner addition: measuring & controlling devices, nec",
+  "history": {
+   "2020-09-30": {
+    "gross_margin": 0.41,
+    "revenue_usd_m": 6329.8
+   },
+   "2021-09-30": {
+    "gross_margin": 0.4141,
+    "revenue_usd_m": 6997.4
+   },
+   "2022-09-30": {
+    "gross_margin": 0.3997,
+    "owner_cash_per_share": 5.2605,
+    "owner_cash_usd_m": 613.9,
+    "revenue_usd_m": 7760.4,
+    "shares_m_split_adj": 116.7
+   },
+   "2023-09-30": {
+    "gross_margin": 0.4883,
+    "operating_margin": 0.213,
+    "owner_cash_per_share": 9.7318,
+    "owner_cash_usd_m": 1125.0,
+    "revenue_usd_m": 9058.0,
+    "shares_m_split_adj": 115.6
+   },
+   "2024-09-30": {
+    "gross_margin": 0.466,
+    "operating_margin": 0.193,
+    "owner_cash_per_share": 4.7074,
+    "owner_cash_usd_m": 539.0,
+    "revenue_usd_m": 8264.0,
+    "shares_m_split_adj": 114.5
+   },
+   "2025-09-30": {
+    "gross_margin": 0.4814,
+    "operating_margin": 0.2041,
+    "owner_cash_per_share": 11.2555,
+    "owner_cash_usd_m": 1273.0,
+    "revenue_usd_m": 8342.0,
+    "shares_m_split_adj": 113.1
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 45.5182,
+  "name": "ROCKWELL AUTOMATION, INC",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 1273.0,
+   "upkeep": 1273.0
+  },
+  "price": {
+   "close": 402.46,
+   "session": "2026-11-13 16:01 New York"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0617,
+    "return_10y": 0.0451,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.0761,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.1021,
+    "return_10y": 0.1083,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1132,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1927,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1132,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1927,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": "Manageable debt",
+   "Q6": {
+    "strict": {
+     "label": "Index-like if it does well",
+     "return_if_upper_quartile": 0.0882
+    },
+    "upkeep": {
+     "label": "Index-like if it does well",
+     "return_if_upper_quartile": 0.0882
+    }
+   }
+  },
+  "size_class": "Sales: $4,500-7,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0001024478-25-000116",
+   "filingDate": "2025-11-12",
+   "form": "10-K",
+   "reportDate": "2025-09-30"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": null,
+   "revenue_cagr": 0.0568,
+   "share_count_cagr": null,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 0.0441,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.1039,
+   "S2_fiscal_years": [
+    "2023-09-30",
+    "2024-09-30",
+    "2025-09-30"
+   ],
+   "S2_mean3_usd_m": 979.0,
+   "S2_owner_cash_fy_usd_m": [
+    1125.0,
+    539.0,
+    1273.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.3,
+   "market_value_usd_b": 45.5182,
+   "owner_cash_used_usd_m": 1273.0,
+   "price": {
+    "close": 402.46,
+    "session": "2026-11-13 16:01 New York"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.0761,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Manageable debt",
+    "net_cash_usd_m": -2779.0
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.002,
+    "change_usd_m": 3.0,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-06-30",
+    "from_usd_m": 648.0,
+    "to": "2026-06-30",
+    "to_usd_m": 651.0
+   },
+   "C2_ocf_over_net_income": {
+    "2023-09-30": 0.99,
+    "2024-09-30": 0.91,
+    "2025-09-30": 1.78
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2020-11-10",
+    "fy": "2020",
+    "multiple": null,
+    "ocps": null,
+    "price": 249.05
+   },
+   {
+    "filed": "2021-11-09",
+    "fy": "2021",
+    "multiple": null,
+    "ocps": null,
+    "price": 335.64
+   },
+   {
+    "filed": "2022-11-08",
+    "fy": "2022",
+    "multiple": 48.3,
+    "ocps": 5.2605,
+    "price": 254.33
+   },
+   {
+    "filed": "2023-11-08",
+    "fy": "2023",
+    "multiple": 26.4,
+    "ocps": 9.7318,
+    "price": 257.12
+   },
+   {
+    "filed": "2024-11-12",
+    "fy": "2024",
+    "multiple": 59.0,
+    "ocps": 4.7074,
+    "price": 277.88
+   },
+   {
+    "filed": "2025-11-12",
+    "fy": "2025",
+    "multiple": 35.1,
+    "ocps": 11.2555,
+    "price": 394.54
+   }
+  ],
+  "past_high": 59.0,
+  "past_low": 26.4,
+  "past_median": 41.7,
+  "today": 35.8
+ },
+ "vm": {
+  "G0": null,
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": 0.019310504110664373,
+   "status": "solved"
+  },
+  "flags": [],
+  "inputs": {
+   "g_base": 0.061657762413576345,
+   "g_ind": 0.06699288544037874,
+   "m_ind": 0.12770513286849192
+  },
+  "method": "VM-D",
+  "status": "ok",
+  "test_alone": {
+   "n": 706,
+   "range95": [
+    -0.10960679016852445,
+    0.11637099229172974
+   ],
+   "rho": 0.004025955450854657,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.03818568682701792,
+   "n": 494,
+   "range95": [
+    -0.1311602221148955,
+    0.05123024907003772
+   ],
+   "rho_G0": 0.05525483652523311,
+   "rho_method": 0.01706914969821519,
+   "verdict": "not distinguishable"
+  },
+  "type": "DEFAULT"
+ }
+}

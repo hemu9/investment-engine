@@ -1,0 +1,531 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 356.9,
+  "window_end": "2026-09-27"
+ },
+ "cik": 97210,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-06-29",
+   160.1
+  ],
+  [
+   "2025-09-28",
+   159.1
+  ],
+  [
+   "2026-03-29",
+   157.6
+  ],
+  [
+   "2026-06-28",
+   157.7
+  ],
+  [
+   "2026-09-27",
+   157.5
+  ]
+ ],
+ "exchange": "Nasdaq",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-13T22:24:49.389683+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/TER_10k_0001193125-26-059002.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-11T01:30:10.662126+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0000097210.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T22:24:52.730484+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-13/TER.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-13T22:24:51.588165+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/TER_release_2026-10-28.htm"
+  },
+  "release_note": "8-K of 2026-10-28, ter-ex99_1.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-11T01:30:10.202945+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0000097210.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 6,
+  "purchases_n": 0,
+  "purchases_usd": 0,
+  "sales_n": 32,
+  "sales_usd": 14376993,
+  "sellers": [
+   "Driscoll Ryan",
+   "JOHNSON MERCEDES",
+   "MATZ MARILYN",
+   "Mills Regan",
+   "Poulin Shannon John",
+   "Smith Gregory Stephen"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "TERADYNE, INC",
+ "prepayments_d6": null,
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   31.739999771118164
+  ],
+  "high": [
+   "2026-06-30",
+   483.8399963378906
+  ],
+  "last": [
+   "2026-11-13",
+   249.5500030517578
+  ],
+  "low": [
+   "2019-01-03",
+   29.600000381469727
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.2049,
+  "owner_cash_margin_ttm": 0.0905,
+  "owner_cash_needed_year10_usd_m": 5097.3,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0652,
+    "owner_cash_margin_needed": 0.542,
+    "revenue_y10_usd_m": 9404.8
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.106,
+    "owner_cash_margin_needed": 0.3722,
+    "revenue_y10_usd_m": 13695.8
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.1312,
+    "owner_cash_margin_needed": 0.297,
+    "revenue_y10_usd_m": 17163.5
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.016,
+  "ttm_revenue_usd_m": 5000.771
+ },
+ "recheck": {
+  "owner_cash_m": 944.8,
+  "stored_m": 452.4636,
+  "window": [
+   "2025-12-31",
+   "2026-09-27"
+  ]
+ },
+ "release_sentences": [
+  "Revenue up 70% and earnings up over 150% from Q3'25, exceeding the high end of our Q3 Guidance \u2022",
+  "Robotics delivered its highest third quarter revenue to date and achieved profitability Q3'26 Q3'25 Q2'26 Revenue (mil) $ 1,306 $ 769 $ 1,329 GAAP EPS $ 2.17 $ 0.75 $ 2.38 Non-GAAP EPS $ 2.29 $ 0.85 $ 2.47 NORTH READING, Mass. \u2013 October 27, 2026 \u2013 Teradyne, Inc.",
+  "(NASDAQ: TER) reported revenue of $1,306 million for the third quarter of 2026 of which $1,072 million was in Semiconductor Test, $138 million in Product Test, and $96 million in Robotics.",
+  "With multiple growth engines across test and robotics, we approach 2027 with a more diversified business and an expanding set of opportunities.\u201d Guidance for the fourth quarter of 2026 is revenue of $1,250 million to $1,350 million, with GAAP net income attributable to Teradyne of $1.88 to $2.18 per diluted share and non-GAAP net income attributable to Teradyne of $1.95 to $2.25 per diluted share."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "Instruments For Meas & Testing of  Electricity & Elec Signals",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.2196,
+    "label": "Price needs rare growth",
+    "share_of_size_class": 0.0192,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.2058,
+    "label": "Price needs rare growth",
+    "share_of_size_class": 0.0279,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Shrinking",
+  "Q3": "Steady margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 0.0,
+   "interest_cover": 147.068,
+   "label": "Net cash",
+   "net_cash_usd_m": 556.431
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": -0.0106
+   },
+   "upkeep": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": 0.0017
+   }
+  },
+  "basis": "TTM to 2026-09-27",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": "CostOfGoodsAndServicesSold",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "Revenues",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": true,
+   "why": [
+    "fell 15.2% then recovered"
+   ]
+  },
+  "dep_ttm_usd_m": 138.955,
+  "flags": [
+   "securities: total AFS (may include non-current)"
+  ],
+  "fy0_end": "2025-12-31",
+  "group": "Owner addition: instruments for meas & testing of  electricity & elec signals",
+  "market_value_usd_b": 39.3046,
+  "name": "TERADYNE, INC",
+  "not_screened_out": false,
+  "owner_cash_basis": "through-cycle mean of 5 years",
+  "owner_cash_ttm_usd_m": {
+   "strict": 944.777,
+   "upkeep": 1110.472
+  },
+  "owner_cash_usd_m": {
+   "strict": 452.4636,
+   "upkeep": 506.8189
+  },
+  "price": {
+   "close": 249.55,
+   "session": "2026-11-13 16:00 New York"
+  },
+  "shares_m": 157.502,
+  "sic": "Instruments For Meas & Testing of  Electricity & Elec Signals",
+  "size_class": "Sales: $3,000-4,500 Mn",
+  "split_events": [],
+  "sq4": {
+   "fx2": {},
+   "notes": [],
+   "share_scale_basis": "cover-page count 2026-10-26",
+   "share_scale_ratio": 1.0088
+  },
+  "status": "included",
+  "ticker": "TER",
+  "ttm_usd_m": {
+   "CAPEX": 304.65,
+   "OCF": 1329.514,
+   "REV": 5000.771,
+   "SBC": 80.087
+  }
+ },
+ "ticker": "TER",
+ "uw": {
+  "ai_business_sentence": "In 2025, our Semiconductor Test segment achieved considerable growth driven by robust demand from Artificial Intelligence (\u201cAI\u201d) applications in networking and with vertically integrated producer (\u201cVIP\u201d) compute solutions.",
+  "ai_mentions": 37,
+  "ai_risk_sentence": "These threats are constantly evolving and expanding, such as through the increased use of artificial intelligence in our products and expanding remote work opportunities for our employees, thereby increasing the difficulty of defending against them or implementing adequate preventative measures.",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.0091,
+   "buybacks_ttm_usd_m": 356.9,
+   "dividends_ttm_usd_m": 79.8,
+   "rpo_growth": -0.9248,
+   "rpo_latest_date": "2026-09-27",
+   "rpo_latest_usd_m": 131.1
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "Revenues",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": true,
+   "why": [
+    "fell 15.2% then recovered"
+   ]
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 0.0,
+   "interest_cover": 147.068,
+   "label": "Net cash",
+   "net_cash_usd_m": 556.431
+  },
+  "description": "Teradyne's automated test systems are used to test semiconductors, wireless products, data storage, silicon photonics, and complex electronics systems in many industries including consumer electronics, wireless, automotive, industrial, computing, communications, and aerospace and defense industries. Teradyne's robotics product offerings consist primarily of collaborative robotic arms and autonomous mobile robots used by global manufacturing, logistics and industrial customers to improve quality, increase manufacturing and material handling efficiency while reducing costs.",
+  "group": "Owner addition: instruments for meas & testing of  electricity & elec signals",
+  "history": {
+   "2020-12-31": {
+    "gross_margin": 0.5721,
+    "operating_margin": 0.2974,
+    "owner_cash_per_share": 3.4913,
+    "owner_cash_usd_m": 639.1,
+    "revenue_usd_m": 3121.5,
+    "shares_m_split_adj": 183.04
+   },
+   "2021-12-31": {
+    "gross_margin": 0.5959,
+    "operating_margin": 0.3243,
+    "owner_cash_per_share": 5.0116,
+    "owner_cash_usd_m": 920.3,
+    "revenue_usd_m": 3702.9,
+    "shares_m_split_adj": 183.62
+   },
+   "2022-12-31": {
+    "gross_margin": 0.5918,
+    "operating_margin": 0.2637,
+    "owner_cash_per_share": 2.1589,
+    "owner_cash_usd_m": 366.4,
+    "revenue_usd_m": 3155.0,
+    "shares_m_split_adj": 169.73
+   },
+   "2023-12-31": {
+    "gross_margin": 0.5742,
+    "operating_margin": 0.1872,
+    "owner_cash_per_share": 2.2392,
+    "owner_cash_usd_m": 367.9,
+    "revenue_usd_m": 2676.3,
+    "shares_m_split_adj": 164.3
+   },
+   "2024-12-31": {
+    "gross_margin": 0.5848,
+    "operating_margin": 0.2106,
+    "owner_cash_per_share": 2.5347,
+    "owner_cash_usd_m": 414.0,
+    "revenue_usd_m": 2819.9,
+    "shares_m_split_adj": 163.31
+   },
+   "2025-12-31": {
+    "gross_margin": 0.5822,
+    "operating_margin": 0.2038,
+    "owner_cash_per_share": 2.4193,
+    "owner_cash_usd_m": 386.4,
+    "revenue_usd_m": 3190.0,
+    "shares_m_split_adj": 159.72
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 39.3046,
+  "name": "TERADYNE, INC",
+  "owner_cash_basis": "through-cycle mean of 5 years",
+  "owner_cash_used_usd_m": {
+   "strict": 452.4636,
+   "upkeep": 506.8189
+  },
+  "price": {
+   "close": 249.55,
+   "session": "2026-11-13 16:00 New York"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0652,
+    "return_10y": -0.0502,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.1649,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.106,
+    "return_10y": 0.0084,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.2196,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0192,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.2058,
+     "label": "Price needs rare growth",
+     "share_of_size_class": 0.0279,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Shrinking",
+   "Q3": "Steady margins",
+   "Q4": "Net cash",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0106
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0017
+    }
+   }
+  },
+  "size_class": "Sales: $3,000-4,500 Mn",
+  "ten_k": {
+   "accessionNumber": "0001193125-26-059002",
+   "filingDate": "2026-02-19",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": -0.0707,
+   "revenue_cagr": 0.0044,
+   "share_count_cagr": -0.0269,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 0.1461,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.1785,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 389.4,
+   "S2_owner_cash_fy_usd_m": [
+    367.9,
+    414.0,
+    386.4
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.162,
+   "market_value_usd_b": 39.3046,
+   "owner_cash_used_usd_m": 452.4636,
+   "price": {
+    "close": 249.55,
+    "session": "2026-11-13 16:00 New York"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.1649,
+   "uw1_flags": {
+    "Q2": "Shrinking",
+    "debt": "Net cash",
+    "net_cash_usd_m": 556.431
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+   "C2_ocf_over_net_income": {
+    "2023-12-31": 1.3,
+    "2024-12-31": 1.24,
+    "2025-12-31": 1.22
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-02-22",
+    "fy": "2020",
+    "multiple": 37.9,
+    "ocps": 3.4913,
+    "price": 132.39
+   },
+   {
+    "filed": "2022-02-23",
+    "fy": "2021",
+    "multiple": 22.3,
+    "ocps": 5.0116,
+    "price": 111.52
+   },
+   {
+    "filed": "2023-02-22",
+    "fy": "2022",
+    "multiple": 46.7,
+    "ocps": 2.1589,
+    "price": 100.77
+   },
+   {
+    "filed": "2024-02-22",
+    "fy": "2023",
+    "multiple": 45.8,
+    "ocps": 2.2392,
+    "price": 102.48
+   },
+   {
+    "filed": "2025-02-20",
+    "fy": "2024",
+    "multiple": 46.8,
+    "ocps": 2.5347,
+    "price": 118.55
+   },
+   {
+    "filed": "2026-02-19",
+    "fy": "2025",
+    "multiple": 130.6,
+    "ocps": 2.4193,
+    "price": 315.9
+   }
+  ],
+  "past_high": 130.6,
+  "past_low": 22.3,
+  "past_median": 46.25,
+  "today": 86.9
+ },
+ "vm": {
+  "G0": null,
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": -0.06475109575547427,
+   "status": "solved"
+  },
+  "flags": [],
+  "inputs": {
+   "g_base": 0.07693085748792261,
+   "g_ind": 0.06699288544037874,
+   "m_ind": 0.12770513286849192
+  },
+  "method": "VM-Y",
+  "status": "ok",
+  "test_alone": {
+   "n": 407,
+   "range95": [
+    -0.2155063802486291,
+    0.04599920938264833
+   ],
+   "rho": -0.0882294203795218,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.08755663439922828,
+   "n": 224,
+   "range95": [
+    -0.2504266504458632,
+    0.1081553617544534
+   ],
+   "rho_G0": -0.06709911760576426,
+   "rho_method": -0.15465575200499254,
+   "verdict": "not distinguishable"
+  },
+  "type": "CYCLICAL"
+ }
+}

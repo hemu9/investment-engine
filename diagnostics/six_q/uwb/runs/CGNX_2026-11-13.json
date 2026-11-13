@@ -1,0 +1,567 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 130.2,
+  "window_end": "2026-10-04"
+ },
+ "cik": 851205,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-06-29",
+   168.6
+  ],
+  [
+   "2025-09-28",
+   169.3
+  ],
+  [
+   "2026-04-05",
+   168.4
+  ],
+  [
+   "2026-07-05",
+   170.0
+  ],
+  [
+   "2026-10-04",
+   171.0
+  ]
+ ],
+ "exchange": "Nasdaq",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-13T22:25:08.424908+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/CGNX_10k_0000851205-26-000012.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-13T22:25:07.303812+00:00",
+   "file": "data/six_q/raw/sec/uwb/2026-11-13/companyfacts/CIK0000851205.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T22:25:11.153824+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-13/CGNX.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-13T22:25:09.924799+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/CGNX_release_2026-11-04.htm"
+  },
+  "release_note": "8-K of 2026-11-04, a10042026-xex991xq32026ear.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-13T22:25:06.619596+00:00",
+   "file": "data/six_q/raw/sec/uwb/2026-11-13/submissions/CIK0000851205.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 0,
+  "purchases_n": 0,
+  "purchases_usd": 0,
+  "sales_n": 43,
+  "sales_usd": 35098317,
+  "sellers": [
+   "Fennell Mark",
+   "Gerst Carl",
+   "Kuechen Joerg",
+   "Long Darren Marc",
+   "MACDONALD LAURA ANN",
+   "Moschner Matthew",
+   "PARROTTE DIANNE M",
+   "Papadimitriou Angelos",
+   "Willett Robert"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "COGNEX CORP",
+ "prepayments_d6": {
+  "bear_return_10y_ex_prepayments": -0.08554473718443995,
+  "change_usd_m": 18.683,
+  "concept": "ContractWithCustomerLiabilityCurrent",
+  "from": "2025-09-28",
+  "owner_cash_ex_prepayments_usd_m": 219.197,
+  "to": "2026-10-04"
+ },
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   38.59000015258789
+  ],
+  "high": [
+   "2021-02-12",
+   93.98999786376953
+  ],
+  "last": [
+   "2026-11-13",
+   50.0099983215332
+  ],
+  "low": [
+   "2025-04-08",
+   23.270000457763672
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.2542,
+  "owner_cash_margin_ttm": 0.2114,
+  "owner_cash_needed_year10_usd_m": 1109.2,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0848,
+    "owner_cash_margin_needed": 0.4367,
+    "revenue_y10_usd_m": 2539.9
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.1247,
+    "owner_cash_margin_needed": 0.3043,
+    "revenue_y10_usd_m": 3644.9
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.0874,
+    "owner_cash_margin_needed": 0.4265,
+    "revenue_y10_usd_m": 2600.7
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.0428,
+  "ttm_revenue_usd_m": 1125.425
+ },
+ "recheck": {
+  "owner_cash_m": 284.6,
+  "stored_m": 237.88,
+  "window": [
+   "2025-12-31",
+   "2026-10-04"
+  ]
+ },
+ "release_sentences": [
+  "Third-Quarter Financial and Operating Highlights \u2022Achieved record quarterly revenue of $313 million, an increase of 13% year over year, driven by broad-based strength across most major end markets; excluding the Q3 2025 one-time benefit from the commercial partnership with a medical lab automation channel partner (the \"Commercial Partnership\u201d or \u201cCP\u201d), revenue grew 19% year over year.",
+  "Record revenue, significant margin expansion, and Adjusted EBITDA flow-through above 100% demonstrate the progress we have made transforming our operating model.",
+  "\u2022Revenue was $313 million, compared with $277 million in the second quarter of 2025, an increase of 13%, driven by broad-based strength across most major end markets.",
+  "Excluding the one-time benefit from the Commercial Partnership, revenue grew 19% year over year.",
+  "\u2022During the third quarter, Cognex generated Free Cash Flow (FCF) of $104 million compared to $86 million in the third quarter of 2025, an increase of 21%."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "Industrial Instruments For Measurement, Display, and Control",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.1138,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.3184,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.1138,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.3184,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Shrinking",
+  "Q3": "Variable margins",
+  "Q4": {
+   "debt_basis": "no debt evident (no debt-like balance, no interest)",
+   "debt_usd_m": 0.0,
+   "interest_cover": null,
+   "label": "Net cash",
+   "net_cash_usd_m": 695.692
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.1117
+   },
+   "upkeep": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.1117
+   }
+  },
+  "basis": "TTM to 2026-10-04",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": "CostOfGoodsAndServicesSold",
+   "DEP": "Depreciation",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "AllocatedShareBasedCompensationExpense"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 18.605,
+  "flags": [],
+  "fy0_end": "2025-12-31",
+  "group": "Owner addition: industrial instruments for measurement, display, and control",
+  "market_value_usd_b": 8.5531,
+  "name": "COGNEX CORP",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 237.88,
+   "upkeep": 237.88
+  },
+  "owner_cash_usd_m": {
+   "strict": 237.88,
+   "upkeep": 237.88
+  },
+  "prepayments_d6": {
+   "bear_return_10y_ex_prepayments": -0.08554473718443995,
+   "change_usd_m": 18.683,
+   "concept": "ContractWithCustomerLiabilityCurrent",
+   "from": "2025-09-28",
+   "owner_cash_ex_prepayments_usd_m": 219.197,
+   "to": "2026-10-04"
+  },
+  "price": {
+   "close": 50.01,
+   "session": "2026-11-13 16:00 New York"
+  },
+  "shares_m": 171.027,
+  "sic": "Industrial Instruments For Measurement, Display, and Control",
+  "size_class": "Sales: $700-1,250 Mn",
+  "split_events": [
+   [
+    "2013-09-29",
+    2
+   ],
+   [
+    "2013-12-31",
+    2
+   ],
+   [
+    "2017-12-31",
+    2
+   ]
+  ],
+  "sq4": {
+   "fx2": {},
+   "notes": [],
+   "share_scale_basis": "cover-page count 2026-11-01",
+   "share_scale_ratio": 1.0157
+  },
+  "status": "included",
+  "ticker": "CGNX",
+  "ttm_usd_m": {
+   "CAPEX": 9.524,
+   "OCF": 295.563,
+   "REV": 1125.425,
+   "SBC": 48.159
+  }
+ },
+ "ticker": "CGNX",
+ "uw": {
+  "ai_business_sentence": "To address these challenges, our customers are increasingly deploying automated traceability, dimensioning, and detection solutions featuring Cognex machine vision, including barcode reading and artificial intelligence (\"AI\")-enabled vision technology, either directly or with the help of partners, such as original equipment manufacturers (\"OEM\"), machine builders, and system integrators.",
+  "ai_mentions": 33,
+  "ai_risk_sentence": "This includes continuing to introduce products embedded with AI technology that augments rule-based machine vision with image-based analysis.",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.0152,
+   "buybacks_ttm_usd_m": 130.2,
+   "dividends_ttm_usd_m": 57.0,
+   "rpo_growth": null,
+   "rpo_latest_date": null,
+   "rpo_latest_usd_m": null
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "AllocatedShareBasedCompensationExpense"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "no debt evident (no debt-like balance, no interest)",
+   "debt_usd_m": 0.0,
+   "interest_cover": null,
+   "label": "Net cash",
+   "net_cash_usd_m": 695.692
+  },
+  "description": "Our Company Founded in 1981, Cognex Corporation (the \"Company\u201d or \u201cCognex\u201d) makes advanced machine vision easy, paving the way for manufacturing and distribution companies to become faster, smarter, and more efficient through automation. We are a global technology leader in industrial machine vision systems that seek to improve efficiency and help solve critical manufacturing and distribution challenges, providing support across a diverse set of industrial end markets.",
+  "group": "Owner addition: industrial instruments for measurement, display, and control",
+  "history": {
+   "2020-12-31": {
+    "gross_margin": 0.7455,
+    "operating_margin": 0.2103,
+    "owner_cash_per_share": 1.0557,
+    "owner_cash_usd_m": 186.4,
+    "revenue_usd_m": 811.0,
+    "shares_m_split_adj": 176.59
+   },
+   "2021-12-31": {
+    "gross_margin": 0.7326,
+    "operating_margin": 0.3038,
+    "owner_cash_per_share": 1.4164,
+    "owner_cash_usd_m": 254.8,
+    "revenue_usd_m": 1037.1,
+    "shares_m_split_adj": 179.92
+   },
+   "2022-12-31": {
+    "gross_margin": 0.7175,
+    "operating_margin": 0.2447,
+    "owner_cash_per_share": 0.9678,
+    "owner_cash_usd_m": 169.2,
+    "revenue_usd_m": 1006.1,
+    "shares_m_split_adj": 174.87
+   },
+   "2023-12-31": {
+    "gross_margin": 0.7179,
+    "operating_margin": 0.1561,
+    "owner_cash_per_share": 0.2023,
+    "owner_cash_usd_m": 35.1,
+    "revenue_usd_m": 837.5,
+    "shares_m_split_adj": 173.4
+   },
+   "2024-12-31": {
+    "gross_margin": 0.6843,
+    "operating_margin": 0.1258,
+    "owner_cash_per_share": 0.4727,
+    "owner_cash_usd_m": 81.6,
+    "revenue_usd_m": 914.5,
+    "shares_m_split_adj": 172.61
+   },
+   "2025-12-31": {
+    "gross_margin": 0.6692,
+    "operating_margin": 0.1635,
+    "owner_cash_per_share": 1.1115,
+    "owner_cash_usd_m": 188.3,
+    "revenue_usd_m": 994.4,
+    "shares_m_split_adj": 169.37
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 8.5531,
+  "name": "COGNEX CORP",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 237.88,
+   "upkeep": 237.88
+  },
+  "price": {
+   "close": 50.01,
+   "session": "2026-11-13 16:00 New York"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0848,
+    "return_10y": 0.0691,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.0767,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.1247,
+    "return_10y": 0.1322,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1138,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.3184,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1138,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.3184,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Shrinking",
+   "Q3": "Variable margins",
+   "Q4": "Net cash",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1117
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1117
+    }
+   }
+  },
+  "size_class": "Sales: $700-1,250 Mn",
+  "ten_k": {
+   "accessionNumber": "0000851205-26-000012",
+   "filingDate": "2026-02-12",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": 0.0104,
+   "revenue_cagr": 0.0416,
+   "share_count_cagr": -0.0083,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 0.0448,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.1619,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 101.7,
+   "S2_owner_cash_fy_usd_m": [
+    35.1,
+    81.6,
+    188.3
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 2.34,
+   "market_value_usd_b": 8.5531,
+   "owner_cash_used_usd_m": 237.88,
+   "price": {
+    "close": 50.01,
+    "session": "2026-11-13 16:00 New York"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.0767,
+   "uw1_flags": {
+    "Q2": "Shrinking",
+    "debt": "Net cash",
+    "net_cash_usd_m": 695.692
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.079,
+    "change_usd_m": 18.7,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-09-28",
+    "from_usd_m": 23.8,
+    "to": "2026-10-04",
+    "to_usd_m": 42.5
+   },
+   "C2_ocf_over_net_income": {
+    "2023-12-31": 1.0,
+    "2024-12-31": 1.4,
+    "2025-12-31": 2.15
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-02-11",
+    "fy": "2020",
+    "multiple": 85.1,
+    "ocps": 1.0557,
+    "price": 89.84
+   },
+   {
+    "filed": "2022-02-17",
+    "fy": "2021",
+    "multiple": 43.5,
+    "ocps": 1.4164,
+    "price": 61.65
+   },
+   {
+    "filed": "2023-02-16",
+    "fy": "2022",
+    "multiple": 57.2,
+    "ocps": 0.9678,
+    "price": 55.31
+   },
+   {
+    "filed": "2024-02-15",
+    "fy": "2023",
+    "multiple": 190.4,
+    "ocps": 0.2023,
+    "price": 38.51
+   },
+   {
+    "filed": "2025-02-13",
+    "fy": "2024",
+    "multiple": 71.8,
+    "ocps": 0.4727,
+    "price": 33.92
+   },
+   {
+    "filed": "2026-02-12",
+    "fy": "2025",
+    "multiple": 52.8,
+    "ocps": 1.1115,
+    "price": 58.67
+   }
+  ],
+  "past_high": 190.4,
+  "past_low": 43.5,
+  "past_median": 64.5,
+  "today": 36.0
+ },
+ "vm": {
+  "G0": null,
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": 0.007384114937218356,
+   "status": "solved"
+  },
+  "flags": [
+   "ACQUIRER"
+  ],
+  "inputs": {
+   "g_base": 0.08478565140845062,
+   "g_ind": 0.06699288544037874,
+   "m_ind": 0.12770513286849192
+  },
+  "method": "VM-Y + VM-A",
+  "status": "ok",
+  "test_alone": {
+   "n": 407,
+   "range95": [
+    -0.2155063802486291,
+    0.04599920938264833
+   ],
+   "rho": -0.0882294203795218,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.08755663439922828,
+   "n": 224,
+   "range95": [
+    -0.2504266504458632,
+    0.1081553617544534
+   ],
+   "rho_G0": -0.06709911760576426,
+   "rho_method": -0.15465575200499254,
+   "verdict": "not distinguishable"
+  },
+  "type": "CYCLICAL"
+ }
+}

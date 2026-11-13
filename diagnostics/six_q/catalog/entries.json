@@ -251,6 +251,13 @@
    "finding": "FIX, SANM, IESC: none lopsided once cleaned up",
    "record": "diagnostics/six_q/ex1/EX1_RESULTS.md",
    "page": "https://claude.ai/artifact/Jj1XFMVLDc2CPeepFz6fea"
+  },
+  {
+   "name": "RB-1 robotics (UW-B group)",
+   "date": "2026-11-13",
+   "finding": "Jabil and 7 robotics companies: none lopsided at today's prices; closest ZBRA; SYM needs manual route",
+   "record": "diagnostics/six_q/rb1/RB1_SELECTION.md",
+   "page": "https://claude.ai/artifact/MJqMt5tW6DK3oEgUe9TPGw"
   }
  ],
  "corrections": [

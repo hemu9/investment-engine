@@ -1,0 +1,553 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 946.0,
+  "window_end": "2026-10-03"
+ },
+ "cik": 877212,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-06-28",
+   51.3
+  ],
+  [
+   "2025-09-27",
+   51.2
+  ],
+  [
+   "2026-04-04",
+   49.4
+  ],
+  [
+   "2026-07-04",
+   48.1
+  ],
+  [
+   "2026-10-03",
+   47.8
+  ]
+ ],
+ "exchange": "Nasdaq",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-13T22:25:19.330429+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/ZBRA_10k_0001628280-26-007668.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-13T22:25:18.114531+00:00",
+   "file": "data/six_q/raw/sec/uwb/2026-11-13/companyfacts/CIK0000877212.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T22:25:22.126174+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-13/ZBRA.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-13T22:25:21.101256+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/ZBRA_release_2026-11-03.htm"
+  },
+  "release_note": "8-K of 2026-11-03, zbraex99120261003.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-13T22:25:16.440045+00:00",
+   "file": "data/six_q/raw/sec/uwb/2026-11-13/submissions/CIK0000877212.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 1,
+  "purchases_n": 4,
+  "purchases_usd": 386823,
+  "sales_n": 6,
+  "sales_usd": 2413881,
+  "sellers": [
+   "Armstrong Robert John Jr",
+   "Cho Michael",
+   "Connly Linda",
+   "Kogl Cristen L",
+   "Luff Loizides Melissa",
+   "ROBERTS JANICE M"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "ZEBRA TECHNOLOGIES CORP",
+ "prepayments_d6": {
+  "bear_return_10y_ex_prepayments": 0.0013735074331294728,
+  "change_usd_m": -18.0,
+  "concept": "ContractWithCustomerLiabilityCurrent",
+  "from": "2025-09-27",
+  "owner_cash_ex_prepayments_usd_m": 837.0,
+  "to": "2026-10-03"
+ },
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   156.24000549316406
+  ],
+  "high": [
+   "2021-12-10",
+   614.5499877929688
+  ],
+  "last": [
+   "2026-11-13",
+   324.0
+  ],
+  "low": [
+   "2019-01-03",
+   146.8800048828125
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.1609,
+  "owner_cash_margin_ttm": 0.1334,
+  "owner_cash_needed_year10_usd_m": 2009.0,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0652,
+    "owner_cash_margin_needed": 0.174,
+    "revenue_y10_usd_m": 11549.2
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.106,
+    "owner_cash_margin_needed": 0.1195,
+    "revenue_y10_usd_m": 16818.6
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.0833,
+    "owner_cash_margin_needed": 0.147,
+    "revenue_y10_usd_m": 13670.8
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.0275,
+  "ttm_revenue_usd_m": 6141.0
+ },
+ "recheck": {
+  "owner_cash_m": 819.0,
+  "stored_m": 819.0,
+  "window": [
+   "2025-12-31",
+   "2026-10-03"
+  ]
+ },
+ "release_sentences": [
+  "For the first nine months of 2026, net cash provided by operating activities was $711 million and the Company invested $50 million in capital expenditures, resulting in free cash flow of $661 million.",
+  "Together, these efforts support our increased full-year outlook and position us well for sustainable profitable growth as we continue to benefit from trends in automation and Physical AI.\" The Company expects fourth quarter sales growth between 10% and 14% compared to the prior year.",
+  "Free Cash Flow for the full year is expected to be at least $1 billion."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "General Industrial Machinery & Equipment",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.0375,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.7165,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.0375,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.7165,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Shrinking",
+  "Q3": "Steady margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 2578.0,
+   "interest_cover": null,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -2396.0
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.1784
+   },
+   "upkeep": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.1784
+   }
+  },
+  "basis": "TTM to 2026-10-03",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": "CostOfGoodsAndServicesSold",
+   "DEP": "DepreciationAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 229.0,
+  "flags": [],
+  "fy0_end": "2025-12-31",
+  "group": "Owner addition: general industrial machinery & equipment",
+  "market_value_usd_b": 15.4915,
+  "name": "ZEBRA TECHNOLOGIES CORP",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 819.0,
+   "upkeep": 819.0
+  },
+  "owner_cash_usd_m": {
+   "strict": 819.0,
+   "upkeep": 819.0
+  },
+  "prepayments_d6": {
+   "bear_return_10y_ex_prepayments": 0.0013735074331294728,
+   "change_usd_m": -18.0,
+   "concept": "ContractWithCustomerLiabilityCurrent",
+   "from": "2025-09-27",
+   "owner_cash_ex_prepayments_usd_m": 837.0,
+   "to": "2026-10-03"
+  },
+  "price": {
+   "close": 324.0,
+   "session": "2026-11-13 16:00 New York"
+  },
+  "shares_m": 47.8132,
+  "sic": "General Industrial Machinery & Equipment",
+  "size_class": "Sales: $3,000-4,500 Mn",
+  "split_events": [],
+  "sq4": {
+   "fx2": {},
+   "notes": [],
+   "share_scale_basis": "cover-page count 2026-10-27",
+   "share_scale_ratio": 1.0154
+  },
+  "status": "included",
+  "ticker": "ZBRA",
+  "ttm_usd_m": {
+   "CAPEX": 80.0,
+   "OCF": 1068.0,
+   "REV": 6141.0,
+   "SBC": 169.0
+  }
+ },
+ "ticker": "ZBRA",
+ "uw": {
+  "ai_business_sentence": "The need to transform workflows is being driven by secular trends in technology, which include the creation of digital twins, cloud-based data analytics, automation, mobility, computer vision, artificial intelligence and machine learning.",
+  "ai_mentions": 30,
+  "ai_risk_sentence": "Emerging issues related to the development and use of artificial intelligence (\u201cAI\u201d) could give rise to legal or regulatory action, damage our reputation or otherwise materially harm our business.",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.0611,
+   "buybacks_ttm_usd_m": 946.0,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": null,
+   "rpo_latest_date": null,
+   "rpo_latest_usd_m": null,
+   "rpo_removed": "SQ-4 D4: RPO dated 2019-12-31 is more than 400 days old"
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 2578.0,
+   "interest_cover": null,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -2396.0
+  },
+  "description": "The Company We are a global leader in the Automatic Identification and Data Capture (\u201cAIDC\u201d) industry. The AIDC market consists of mobile computing, data capture, radio frequency identification devices (\u201cRFID\u201d), thermal barcode printing, and other workflow automation products and services. The Company\u2019s products, services, and software solutions (\u201cofferings\u201d) are proven to help our customers and end-users digitize and automate their workflows to achieve their critical business objectives, including improved productivity and operational efficiency, optimized regulatory compliance, and better customer experiences.",
+  "group": "Owner addition: general industrial machinery & equipment",
+  "history": {
+   "2020-12-31": {
+    "gross_margin": 0.4503,
+    "operating_margin": 0.1464,
+    "owner_cash_per_share": 15.6548,
+    "owner_cash_usd_m": 844.0,
+    "revenue_usd_m": 4448.0,
+    "shares_m_split_adj": 53.91
+   },
+   "2021-12-31": {
+    "gross_margin": 0.467,
+    "operating_margin": 0.174,
+    "owner_cash_per_share": 17.3276,
+    "owner_cash_usd_m": 934.0,
+    "revenue_usd_m": 5627.0,
+    "shares_m_split_adj": 53.9
+   },
+   "2022-12-31": {
+    "gross_margin": 0.4539,
+    "operating_margin": 0.0915,
+    "owner_cash_per_share": 6.1836,
+    "owner_cash_usd_m": 325.0,
+    "revenue_usd_m": 5781.0,
+    "shares_m_split_adj": 52.56
+   },
+   "2023-12-31": {
+    "gross_margin": 0.4631,
+    "operating_margin": 0.1049,
+    "owner_cash_per_share": -2.8234,
+    "owner_cash_usd_m": -146.0,
+    "revenue_usd_m": 4584.0,
+    "shares_m_split_adj": 51.71
+   },
+   "2024-12-31": {
+    "gross_margin": 0.4844,
+    "operating_margin": 0.149,
+    "owner_cash_per_share": 16.6732,
+    "owner_cash_usd_m": 865.0,
+    "revenue_usd_m": 4981.0,
+    "shares_m_split_adj": 51.88
+   },
+   "2025-12-31": {
+    "gross_margin": 0.4805,
+    "operating_margin": 0.1297,
+    "owner_cash_per_share": 13.0437,
+    "owner_cash_usd_m": 668.0,
+    "revenue_usd_m": 5396.0,
+    "shares_m_split_adj": 51.21
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 15.4915,
+  "name": "ZEBRA TECHNOLOGIES CORP",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 819.0,
+   "upkeep": 819.0
+  },
+  "price": {
+   "close": 324.0,
+   "session": "2026-11-13 16:00 New York"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0652,
+    "return_10y": 0.1316,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.0014,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.106,
+    "return_10y": 0.1991,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0375,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.7165,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0375,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.7165,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Shrinking",
+   "Q3": "Steady margins",
+   "Q4": "Manageable debt",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1784
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1784
+    }
+   }
+  },
+  "size_class": "Sales: $3,000-4,500 Mn",
+  "ten_k": {
+   "accessionNumber": "0001628280-26-007668",
+   "filingDate": "2026-02-12",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": -0.0358,
+   "revenue_cagr": 0.0394,
+   "share_count_cagr": -0.0102,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": -0.0287,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.069,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 462.3,
+   "S2_owner_cash_fy_usd_m": [
+    -146.0,
+    865.0,
+    668.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.771,
+   "market_value_usd_b": 15.4915,
+   "owner_cash_used_usd_m": 819.0,
+   "price": {
+    "close": 324.0,
+    "session": "2026-11-13 16:00 New York"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.0014,
+   "uw1_flags": {
+    "Q2": "Shrinking",
+    "debt": "Manageable debt",
+    "net_cash_usd_m": -2396.0
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": -0.022,
+    "change_usd_m": -18.0,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-09-27",
+    "from_usd_m": 456.0,
+    "to": "2026-10-03",
+    "to_usd_m": 438.0
+   },
+   "C2_ocf_over_net_income": {
+    "2023-12-31": -0.01,
+    "2024-12-31": 1.92,
+    "2025-12-31": 2.19
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-02-11",
+    "fy": "2020",
+    "multiple": 30.0,
+    "ocps": 15.6548,
+    "price": 470.08
+   },
+   {
+    "filed": "2022-02-10",
+    "fy": "2021",
+    "multiple": 26.9,
+    "ocps": 17.3276,
+    "price": 466.63
+   },
+   {
+    "filed": "2023-02-16",
+    "fy": "2022",
+    "multiple": 53.9,
+    "ocps": 6.1836,
+    "price": 333.44
+   },
+   {
+    "filed": "2024-02-15",
+    "fy": "2023",
+    "multiple": null,
+    "ocps": -2.8234,
+    "price": 283.75
+   },
+   {
+    "filed": "2025-02-13",
+    "fy": "2024",
+    "multiple": 19.4,
+    "ocps": 16.6732,
+    "price": 323.42
+   },
+   {
+    "filed": "2026-02-12",
+    "fy": "2025",
+    "multiple": 21.0,
+    "ocps": 13.0437,
+    "price": 274.15
+   }
+  ],
+  "past_high": 53.9,
+  "past_low": 19.4,
+  "past_median": 26.9,
+  "today": 18.9
+ },
+ "vm": {
+  "G0": {
+   "r": 0.13156148965941983,
+   "status": "solved"
+  },
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": 0.01304624623350581,
+   "status": "solved"
+  },
+  "flags": [
+   "ACQUIRER"
+  ],
+  "inputs": {
+   "g_base": 0.06515808344198182,
+   "g_ind": 0.05532012269212494,
+   "m_ind": 0.09332425561763659
+  },
+  "method": "VM-Y + VM-A",
+  "status": "ok",
+  "test_alone": {
+   "n": 407,
+   "range95": [
+    -0.2155063802486291,
+    0.04599920938264833
+   ],
+   "rho": -0.0882294203795218,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.08755663439922828,
+   "n": 224,
+   "range95": [
+    -0.2504266504458632,
+    0.1081553617544534
+   ],
+   "rho_G0": -0.06709911760576426,
+   "rho_method": -0.15465575200499254,
+   "verdict": "not distinguishable"
+  },
+  "type": "CYCLICAL"
+ }
+}

@@ -20,7 +20,7 @@ def stress(r):
     oc = r["owner_cash_used_usd_m"]["strict"] * 1e6
     g0, st0 = s1.solve_g(oc, mv, 0.0, BEAR_Y)
     fy = sorted(r["history"])[-3:]
-    vals = [r["history"][e]["owner_cash_usd_m"] for e in fy]
+    vals = [r["history"][e].get("owner_cash_usd_m") for e in fy]  # missing year -> unknown (2026-11-13 robustness)
     mean3 = sum(vals) / len(vals) * 1e6 if len(vals) == 3 and all(v is not None for v in vals) else None
     if mean3 and mean3 > 0:
         rb, stb = s1.solve_r(mean3, mv, BEAR_G, BEAR_Y)

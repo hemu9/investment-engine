@@ -1,0 +1,561 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 1060.0,
+  "window_end": "2026-08-31"
+ },
+ "cik": 898293,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-02-28",
+   111.1
+  ],
+  [
+   "2025-05-31",
+   109.3
+  ],
+  [
+   "2025-11-30",
+   108.3
+  ],
+  [
+   "2026-02-28",
+   106.9
+  ],
+  [
+   "2026-05-31",
+   106.5
+  ]
+ ],
+ "exchange": "NYSE",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-13T22:24:28.432147+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/JBL_10k_0001628280-26-067038.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-10T20:23:37.664256+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0000898293.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T22:24:30.922189+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-13/JBL.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-13T22:24:29.918734+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/JBL_release_2026-09-30.htm"
+  },
+  "release_note": "8-K of 2026-09-30, jbl-20260930ex991.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-10T20:23:37.123370+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0000898293.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 33,
+  "purchases_n": 1,
+  "purchases_usd": 149815,
+  "sales_n": 108,
+  "sales_usd": 81916794,
+  "sellers": [
+   "ANSARI ANOUSHEH",
+   "BORGES STEVEN D",
+   "Berry Adam E.",
+   "Crowley Matthew",
+   "Dastoor Michael",
+   "Hebard Gregory B",
+   "MONDELLO MARK T",
+   "McCoy Frederic E.",
+   "McKay Francis",
+   "Melachrino Kristine",
+   "Priestley Andrew",
+   "RAYMUND STEVEN A",
+   "Renno Rafael",
+   "Schick Gary K.",
+   "Yap May Yee"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "JABIL INC",
+ "prepayments_d6": {
+  "bear_return_10y_ex_prepayments": -0.09628086774165939,
+  "change_usd_m": 91.0,
+  "concept": "ContractWithCustomerLiabilityCurrent",
+  "from": "2025-08-31",
+  "owner_cash_ex_prepayments_usd_m": 629.3162,
+  "to": "2026-08-31"
+ },
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   24.760000228881836
+  ],
+  "high": [
+   "2026-06-15",
+   385.6300048828125
+  ],
+  "last": [
+   "2026-11-13",
+   254.25
+  ],
+  "low": [
+   "2020-03-20",
+   18.489999771118164
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.0382,
+  "owner_cash_margin_ttm": 0.02,
+  "owner_cash_needed_year10_usd_m": 3524.8,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.045,
+    "owner_cash_margin_needed": 0.0631,
+    "revenue_y10_usd_m": 55835.5
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.0824,
+    "owner_cash_margin_needed": 0.0444,
+    "revenue_y10_usd_m": 79364.3
+   },
+   {
+    "case": "Its fiscal 2026 growth kept up",
+    "growth": 0.2064,
+    "owner_cash_margin_needed": 0.015,
+    "revenue_y10_usd_m": 234836.3
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.0039,
+  "ttm_revenue_usd_m": 35954.0
+ },
+ "recheck": {
+  "owner_cash_m": 1305.6,
+  "stored_m": 720.3162,
+  "window": [
+   "2026-08-31",
+   null
+  ]
+ },
+ "release_sentences": [
+  "\u201cWe delivered a fourth quarter that exceeded our expectations, closing an exceptional fiscal 2026 in which we grew revenue 21%, expanded core operating margin 40 basis points and generated more than $1.5 billion in adjusted free cash flow,\u201d said CEO Mike Dastoor.",
+  "I\u2019m proud of our teams and the stronger business we\u2019re building together.\u201d Fourth Quarter of Fiscal Year 2026 Highlights: \u2022Net revenue: $10.6 billion \u2022U.S.",
+  "GAAP diluted earnings per share: $3.76 \u2022Core operating income (Non-GAAP): $675 million \u2022Core diluted earnings per share (Non-GAAP): $4.40 Fiscal Year 2026 Highlights: \u2022Net revenue: $36.0 billion \u2022U.S.",
+  "We expect revenue of $44.5 billion, up 24%, core operating margin expansion of 30 basis points to 6.1%, core diluted earnings per share growth of 34% to $17.55, and adjusted free cash flow of approximately $1.6 billion."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "Printed Circuit Boards",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.1195,
+    "label": "Price needs above-average growth",
+    "share_of_size_class": 0.1037,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.1041,
+    "label": "Price needs above-average growth",
+    "share_of_size_class": 0.1644,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Growing",
+  "Q3": "Steady margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 3379.0,
+   "interest_cover": null,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -1640.0
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": 0.0606
+   },
+   "upkeep": {
+    "label": "Index-like if it does well",
+    "return_if_upper_quartile": 0.0766
+   }
+  },
+  "basis": "FY0",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": "CostOfGoodsAndServicesSold",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "AllocatedShareBasedCompensationExpense"
+  },
+  "cyclical": {
+   "flag": true,
+   "why": [
+    "fell 16.8% then recovered"
+   ]
+  },
+  "dep_ttm_usd_m": 681.0,
+  "flags": [],
+  "fy0_end": "2026-08-31",
+  "group": "Owner addition: printed circuit boards",
+  "market_value_usd_b": 27.1793,
+  "name": "JABIL INC",
+  "not_screened_out": false,
+  "owner_cash_basis": "through-cycle mean of 5 years",
+  "owner_cash_ttm_usd_m": {
+   "strict": 1234.0,
+   "upkeep": 1234.0
+  },
+  "owner_cash_usd_m": {
+   "strict": 720.3162,
+   "upkeep": 820.2366
+  },
+  "prepayments_d6": {
+   "bear_return_10y_ex_prepayments": -0.09628086774165939,
+   "change_usd_m": 91.0,
+   "concept": "ContractWithCustomerLiabilityCurrent",
+   "from": "2025-08-31",
+   "owner_cash_ex_prepayments_usd_m": 629.3162,
+   "to": "2026-08-31"
+  },
+  "price": {
+   "close": 254.25,
+   "session": "2026-11-13 16:02 New York"
+  },
+  "shares_m": 106.9,
+  "sic": "Printed Circuit Boards",
+  "size_class": "Sales: >$25,000 Mn",
+  "split_events": [],
+  "sq4": {
+   "fx2": {},
+   "notes": [],
+   "share_scale_basis": "cover-page count 2026-10-20",
+   "share_scale_ratio": 1.0381
+  },
+  "status": "included",
+  "ticker": "JBL",
+  "ttm_usd_m": {
+   "CAPEX": 628.0,
+   "OCF": 2002.0,
+   "REV": 35954.0,
+   "SBC": 140.0
+  }
+ },
+ "ticker": "JBL",
+ "uw": {
+  "ai_business_sentence": "Our Intelligent Infrastructure segment is focused on the modern digital ecosystem including artificial intelligence (\u201cAI\u201d) infrastructure and includes revenues from customers primarily in the capital equipment, cloud and data center infrastructure, and networking and communications industries.",
+  "ai_mentions": 18,
+  "ai_risk_sentence": "If we are unable to offer technologically advanced, cost effective, quick response manufacturing services that are differentiated from our competition (including utilization of machine learning and artificial intelligence) and adapt those services as our customers\u2019 requirements change, demand for our services will decline.",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.039,
+   "buybacks_ttm_usd_m": 1060.0,
+   "dividends_ttm_usd_m": 35.0,
+   "rpo_growth": null,
+   "rpo_latest_date": null,
+   "rpo_latest_usd_m": null
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "AllocatedShareBasedCompensationExpense"
+  },
+  "cyclical": {
+   "flag": true,
+   "why": [
+    "fell 16.8% then recovered"
+   ]
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 3379.0,
+   "interest_cover": null,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -1640.0
+  },
+  "description": "The Company Jabil is one of the leading providers of engineering, supply chain, and manufacturing solutions. We deliver comprehensive design, production, and product management services to companies across a diverse range of industries and end markets. Our capabilities span the entire product lifecycle\u2014from innovation, design, and planning to fabrication, assembly, delivery, and post-production\u2014enabling seamless management of resources and materials across global supply chains.",
+  "group": "Owner addition: printed circuit boards",
+  "history": {
+   "2021-08-31": {
+    "gross_margin": 0.0806,
+    "operating_margin": 0.036,
+    "owner_cash_per_share": 1.1308,
+    "owner_cash_usd_m": 172.0,
+    "revenue_usd_m": 29285.0,
+    "shares_m_split_adj": 152.1
+   },
+   "2022-08-31": {
+    "gross_margin": 0.0786,
+    "operating_margin": 0.0416,
+    "owner_cash_per_share": 1.2812,
+    "owner_cash_usd_m": 185.0,
+    "revenue_usd_m": 33478.0,
+    "shares_m_split_adj": 144.4
+   },
+   "2023-08-31": {
+    "gross_margin": 0.0826,
+    "operating_margin": 0.0443,
+    "owner_cash_per_share": 4.4812,
+    "owner_cash_usd_m": 609.0,
+    "revenue_usd_m": 34702.0,
+    "shares_m_split_adj": 135.9
+   },
+   "2024-08-31": {
+    "gross_margin": 0.0926,
+    "operating_margin": 0.0697,
+    "owner_cash_per_share": 6.782,
+    "owner_cash_usd_m": 843.0,
+    "revenue_usd_m": 28883.0,
+    "shares_m_split_adj": 124.3
+   },
+   "2025-08-31": {
+    "gross_margin": 0.0888,
+    "operating_margin": 0.0397,
+    "owner_cash_per_share": 9.6032,
+    "owner_cash_usd_m": 1065.0,
+    "revenue_usd_m": 29802.0,
+    "shares_m_split_adj": 110.9
+   },
+   "2026-08-31": {
+    "gross_margin": 0.0923,
+    "operating_margin": 0.0474,
+    "owner_cash_per_share": 11.5435,
+    "owner_cash_usd_m": 1234.0,
+    "revenue_usd_m": 35954.0,
+    "shares_m_split_adj": 106.9
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 27.1793,
+  "name": "JABIL INC",
+  "owner_cash_basis": "through-cycle mean of 5 years",
+  "owner_cash_used_usd_m": {
+   "strict": 720.3162,
+   "upkeep": 820.2366
+  },
+  "price": {
+   "close": 254.25,
+   "session": "2026-11-13 16:02 New York"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.045,
+    "return_10y": 0.0211,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.0819,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.0824,
+    "return_10y": 0.0802,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1195,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1037,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1041,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1644,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": "Manageable debt",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0606
+    },
+    "upkeep": {
+     "label": "Index-like if it does well",
+     "return_if_upper_quartile": 0.0766
+    }
+   }
+  },
+  "size_class": "Sales: >$25,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0001628280-26-067038",
+   "filingDate": "2026-10-23",
+   "form": "10-K",
+   "reportDate": "2026-08-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": 0.5915,
+   "revenue_cagr": 0.0419,
+   "share_count_cagr": -0.0681,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 0.0503,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.04,
+   "S2_fiscal_years": [
+    "2024-08-31",
+    "2025-08-31",
+    "2026-08-31"
+   ],
+   "S2_mean3_usd_m": 1047.3,
+   "S2_owner_cash_fy_usd_m": [
+    843.0,
+    1065.0,
+    1234.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 0.688,
+   "market_value_usd_b": 27.1793,
+   "owner_cash_used_usd_m": 720.3162,
+   "price": {
+    "close": 254.25,
+    "session": "2026-11-13 16:02 New York"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.0819,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Manageable debt",
+    "net_cash_usd_m": -1640.0
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.126,
+    "change_usd_m": 91.0,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-08-31",
+    "from_usd_m": 1016.0,
+    "to": "2026-08-31",
+    "to_usd_m": 1107.0
+   },
+   "C2_ocf_over_net_income": {
+    "2024-08-31": 1.24,
+    "2025-08-31": 2.5,
+    "2026-08-31": 1.92
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-10-22",
+    "fy": "2021",
+    "multiple": 54.5,
+    "ocps": 1.1308,
+    "price": 61.62
+   },
+   {
+    "filed": "2022-10-25",
+    "fy": "2022",
+    "multiple": 50.5,
+    "ocps": 1.2812,
+    "price": 64.71
+   },
+   {
+    "filed": "2023-10-20",
+    "fy": "2023",
+    "multiple": 27.9,
+    "ocps": 4.4812,
+    "price": 125.02
+   },
+   {
+    "filed": "2024-10-28",
+    "fy": "2024",
+    "multiple": 18.4,
+    "ocps": 6.782,
+    "price": 124.79
+   },
+   {
+    "filed": "2025-10-17",
+    "fy": "2025",
+    "multiple": 21.8,
+    "ocps": 9.6032,
+    "price": 209.34
+   },
+   {
+    "filed": "2026-10-23",
+    "fy": "2026",
+    "multiple": 23.7,
+    "ocps": 11.5435,
+    "price": 273.97
+   }
+  ],
+  "past_high": 54.5,
+  "past_low": 18.4,
+  "past_median": 25.799999999999997,
+  "today": 37.7
+ },
+ "vm": {
+  "G0": null,
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": -0.09950352412127711,
+   "status": "solved"
+  },
+  "flags": [],
+  "inputs": {
+   "g_base": 0.04502102803738306,
+   "g_ind": 0.1046367018211416,
+   "m_ind": 0.10710572659183977
+  },
+  "method": "VM-Y",
+  "status": "ok",
+  "test_alone": {
+   "n": 407,
+   "range95": [
+    -0.2155063802486291,
+    0.04599920938264833
+   ],
+   "rho": -0.0882294203795218,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.08755663439922828,
+   "n": 224,
+   "range95": [
+    -0.2504266504458632,
+    0.1081553617544534
+   ],
+   "rho_G0": -0.06709911760576426,
+   "rho_method": -0.15465575200499254,
+   "verdict": "not distinguishable"
+  },
+  "type": "CYCLICAL"
+ }
+}

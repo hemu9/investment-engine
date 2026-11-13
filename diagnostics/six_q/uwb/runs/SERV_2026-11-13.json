@@ -1,0 +1,459 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "not determinable from the tags",
+  "usd_m": null,
+  "window_end": null
+ },
+ "cik": 1832483,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-06-30",
+   57.5
+  ],
+  [
+   "2025-09-30",
+   61.3
+  ],
+  [
+   "2026-03-31",
+   75.3
+  ],
+  [
+   "2026-06-30",
+   80.3
+  ],
+  [
+   "2026-09-30",
+   86.9
+  ]
+ ],
+ "exchange": "Nasdaq",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-13T22:25:37.883832+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/SERV_10k_0001832483-26-000010.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-13T22:25:37.050625+00:00",
+   "file": "data/six_q/raw/sec/uwb/2026-11-13/companyfacts/CIK0001832483.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-13T22:25:40.461946+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-13/SERV.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-13T22:25:39.420913+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/SERV_release_2026-11-05.htm"
+  },
+  "release_note": "8-K of 2026-11-05, serv-20260930_ex991earning.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-13T22:25:36.328771+00:00",
+   "file": "data/six_q/raw/sec/uwb/2026-11-13/submissions/CIK0001832483.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 3,
+  "purchases_n": 0,
+  "purchases_usd": 0,
+  "sales_n": 76,
+  "sales_usd": 5251228,
+  "sellers": [
+   "Abraham Euan",
+   "Armenta Anthony",
+   "Dunn Evan",
+   "Goldberg David Michael",
+   "Kashani Ali",
+   "Parang Touraj",
+   "Read Brian"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "Serve Robotics Inc. /DE/",
+ "prepayments_d6": {
+  "bear_return_10y_ex_prepayments": null,
+  "change_usd_m": 1.913,
+  "concept": "ContractWithCustomerLiabilityCurrent",
+  "from": "2025-09-30",
+  "owner_cash_ex_prepayments_usd_m": -220.217,
+  "to": "2026-09-30"
+ },
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2024-03-08",
+   23.799999237060547
+  ],
+  "high": [
+   "2024-03-08",
+   23.799999237060547
+  ],
+  "last": [
+   "2026-11-13",
+   2.619999885559082
+  ],
+  "low": [
+   "2024-06-26",
+   1.8200000524520874
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": -17.8486,
+  "owner_cash_margin_ttm": -21.9644,
+  "owner_cash_needed_year10_usd_m": 29.5,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.1257,
+    "owner_cash_margin_needed": 0.9097,
+    "revenue_y10_usd_m": 32.5
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.1965,
+    "owner_cash_margin_needed": 0.4943,
+    "revenue_y10_usd_m": 59.8
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.5,
+    "owner_cash_margin_needed": 0.0515,
+    "revenue_y10_usd_m": 573.1
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 4.1158,
+  "ttm_revenue_usd_m": 9.939
+ },
+ "recheck": {
+  "owner_cash_m": -218.3,
+  "stored_m": -218.304,
+  "window": [
+   "2025-12-31",
+   "2026-09-30"
+  ]
+ },
+ "release_sentences": [
+  "EX-99.1 2 serv-20260930_ex991earning.htm EX-99.1 Exhibit 99.1 Serve Robotics Announces Third Quarter 2026 Results \u2022Delivered over 300% revenue growth in Q3 year over year and raised full year revenue guidance for 2026 to $12 million.",
+  "\u2022Improved gross margin sequentially, as the mix of higher-margin recurring revenue jumped to nearly 70% of all revenues.",
+  "\u201cWe are raising our full-year revenue guidance to $12 million.",
+  "We believe the gains we made this quarter are structural, and they form the foundation for a long-term trend of improving unit economics.\u201d Business and Financial Highlights \u2022Revenue Growth: Reported revenue of $2.8 million, an increase of 313% year-over-year.",
+  "\u2022Revenue Mix: Recurring revenue accounted for 69% of total revenue in Q3 and continued to outpace non-recurring revenue, while branding revenue grew nearly 80% sequentially.",
+  "Outlook \u2022Full year 2026 revenue guidance increased to $12 million, from the previously provided range of $9 million to $10 million, reflecting strong robot demand and growth across a diversified portfolio of revenue streams."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-13",
+ "sic": "General Industrial Machinery & Equipment, NEC",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "label": "Can't be priced on today's cash"
+   },
+   "upkeep": {
+    "label": "Can't be priced on today's cash"
+   }
+  },
+  "Q2": "Negative",
+  "Q3": "Variable margins",
+  "Q4": {
+   "label": "Unknown",
+   "why": "debt-like balance or interest present but no usable debt concept: "
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Can't be priced on today's cash"
+   },
+   "upkeep": {
+    "label": "Can't be priced on today's cash"
+   }
+  },
+  "basis": "TTM to 2026-09-30",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment+PaymentsForSoftware",
+   "COGS": "CostOfGoodsAndServicesSold",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 8.213,
+  "flags": [
+   "D&A: FY0 annual",
+   "unexplained share change: 2022\u21922023 +106%; 2023\u21922024 +158%; 2024\u21922025 +70%",
+   "SQ-4: D10b bridge refused DepreciationDepletionAndAmortization->Depreciation (FY values 8213000 vs 4300000); FX-2 D5 software capex PaymentsForSoftware"
+  ],
+  "fy0_end": "2025-12-31",
+  "group": "Owner addition: general industrial machinery & equipment, nec",
+  "market_value_usd_b": 0.2278,
+  "name": "Serve Robotics Inc. /DE/",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": -218.304,
+   "upkeep": -202.291
+  },
+  "owner_cash_usd_m": {
+   "strict": -218.304,
+   "upkeep": -202.291
+  },
+  "prepayments_d6": {
+   "bear_return_10y_ex_prepayments": null,
+   "change_usd_m": 1.913,
+   "concept": "ContractWithCustomerLiabilityCurrent",
+   "from": "2025-09-30",
+   "owner_cash_ex_prepayments_usd_m": -220.217,
+   "to": "2026-09-30"
+  },
+  "price": {
+   "close": 2.62,
+   "session": "2026-11-13 16:00 New York"
+  },
+  "shares_m": 86.9344,
+  "sic": "General Industrial Machinery & Equipment, NEC",
+  "size_class": "Sales: $0-325 Mn",
+  "split_events": [],
+  "sq4": {
+   "D2": "debt facts missing or positive since the last 10-K",
+   "fx2": {},
+   "notes": [
+    "FX-2 D5 software capex PaymentsForSoftware",
+    "D10b bridge refused DepreciationDepletionAndAmortization->Depreciation (FY values 8213000 vs 4300000)"
+   ],
+   "share_scale_basis": "cover-page count 2026-11-03",
+   "share_scale_ratio": 0.9892
+  },
+  "status": "included",
+  "ticker": "SERV",
+  "ttm_usd_m": {
+   "CAPEX": 24.226,
+   "OCF": -153.171,
+   "REV": 9.939,
+   "SBC": 40.907
+  }
+ },
+ "ticker": "SERV",
+ "uw": {
+  "ai_business_sentence": "Our activities include the design, engineering, deployment, and operation of low-emission robotic systems built on our proprietary AI-enabled mobility platform.",
+  "ai_mentions": 88,
+  "ai_risk_sentence": "These risks are discussed more fully below and include, but are not limited to, risks related to: Risks Related to Our Business and Operations \u2022our status as an early-stage company with minimal revenue, a history of losses, and a limited operating history, which may make it difficult to evaluate the future of our business and prospects; \u2022our ability to execute our business strategy to expand our addressable market and effectively manage our growth; \u2022our use of AI and machine learning technologie",
+  "backing": {
+   "buybacks_pct_of_market_value": null,
+   "buybacks_ttm_usd_m": null,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": null,
+   "rpo_latest_date": "2026-09-30",
+   "rpo_latest_usd_m": 6.1
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "label": "Unknown",
+   "why": "debt-like balance or interest present but no usable debt concept: "
+  },
+  "description": "Unless otherwise stated or the context otherwise indicates, all references to \u201cServe,\u201d the \u201cCompany,\u201d \u201cwe,\u201d \u201cour,\u201d \u201cus,\u201d or similar terms refer to Serve Robotics Inc. together with its wholly-owned subsidiaries. Serve Operating Co. is our direct, wholly-owned subsidiary and holds all material assets and conducts all business activities and operations of Serve. Glossary of Terms and Abbreviations The following is a glossary of technical terms used in this Annual Report on Form 10-K: GPU \u2014 Graphical Processing Unit LiDAR \u2014 A digital sensor for measuring distance to objects which uses the principle of radar, but uses light from a laser ODD \u2014 Operating Design Domain describes the specific operating conditions in which the automated driving system is designed to properly operate, including but ",
+  "group": "Owner addition: general industrial machinery & equipment, nec",
+  "history": {
+   "2023-12-31": {
+    "gross_margin": -7.3368,
+    "operating_margin": -99.8704,
+    "revenue_usd_m": 0.2
+   },
+   "2024-12-31": {
+    "gross_margin": -0.0414,
+    "operating_margin": -21.1191,
+    "owner_cash_per_share": -1.2643,
+    "owner_cash_usd_m": -46.3,
+    "revenue_usd_m": 1.8,
+    "shares_m_split_adj": 36.66
+   },
+   "2025-12-31": {
+    "gross_margin": -5.8023,
+    "operating_margin": -42.5383,
+    "owner_cash_per_share": -2.2354,
+    "owner_cash_usd_m": -139.2,
+    "revenue_usd_m": 2.7,
+    "shares_m_split_adj": 62.28
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 0.2278,
+  "name": "Serve Robotics Inc. /DE/",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": -218.304,
+   "upkeep": -202.291
+  },
+  "price": {
+   "close": 2.62,
+   "session": "2026-11-13 16:00 New York"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.1257,
+    "return_10y": null,
+    "status": "no owner cash"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": null,
+    "status": "no owner cash"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.1965,
+    "return_10y": null,
+    "status": "no owner cash"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   },
+   "Q2": "Negative",
+   "Q3": "Variable margins",
+   "Q4": "Unknown",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Can't be priced on today's cash"
+    }
+   }
+  },
+  "size_class": "Sales: $0-325 Mn",
+  "ten_k": {
+   "accessionNumber": "0001832483-26-000010",
+   "filingDate": "2026-03-12",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": null,
+   "revenue_cagr": 2.671,
+   "share_count_cagr": null,
+   "years": 2.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 2.0,
+   "S1_status": "at_or_above_bound",
+   "S2_bear_return_from_mean3": null,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": null,
+   "S2_owner_cash_fy_usd_m": [
+    null,
+    -46.3,
+    -139.2
+   ],
+   "S2_status": "three-year mean not positive or not available",
+   "S2_ttm_over_mean3": null,
+   "market_value_usd_b": 0.2278,
+   "owner_cash_used_usd_m": -218.304,
+   "price": {
+    "close": 2.62,
+    "session": "2026-11-13 16:00 New York"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": null,
+   "uw1_flags": {
+    "Q2": "Negative",
+    "debt": "Unknown",
+    "net_cash_usd_m": null
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": -0.009,
+    "change_usd_m": 1.9,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-09-30",
+    "from_usd_m": 0.0,
+    "to": "2026-09-30",
+    "to_usd_m": 1.9
+   },
+   "C2_ocf_over_net_income": {}
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2025-03-06",
+    "fy": "2024",
+    "multiple": null,
+    "ocps": -1.2643,
+    "price": 7.92
+   },
+   {
+    "filed": "2026-03-12",
+    "fy": "2025",
+    "multiple": null,
+    "ocps": -2.2354,
+    "price": 9.6
+   }
+  ],
+  "past_high": null,
+  "past_low": null,
+  "past_median": null,
+  "today": null
+ },
+ "vm": {
+  "G0": null,
+  "bench": "bench_2026-11-13.json",
+  "est": null,
+  "flags": [],
+  "inputs": {
+   "g_base": 0.12573485748218527,
+   "g_ind": 0.05532012269212494,
+   "m_ind": 0.09332425561763659
+  },
+  "method": null,
+  "status": "ok",
+  "test_alone": {
+   "n": 0,
+   "verdict": "too few to judge"
+  },
+  "test_paired": {
+   "n": 0,
+   "verdict": "too few to judge"
+  },
+  "type": "PRE_REVENUE"
+ }
+}
