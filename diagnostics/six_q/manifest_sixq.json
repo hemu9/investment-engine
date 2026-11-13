@@ -31370,5 +31370,16 @@
   "local_file": "data/six_q/raw/prices/cb1/CBRS.json",
   "bytes": 14430,
   "sha256": "8d9771e9680f9a769ed040b282a296afef946ad513f3ea77fdb2bdddd3c3d684"
+ },
+ {
+  "n": 2853,
+  "source": "yahoo",
+  "purpose": "price NVDA 5d (NVDA downside)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?range=5d&interval=1d",
+  "fetched_at_utc": "2026-11-13T19:36:27.807247+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/nvda/NVDA_2026-11-13.json",
+  "bytes": 1766,
+  "sha256": "5309a47aa72aa264a72109b81e6c3a52f995a33c365ab5c9733f9900c012de0f"
  }
 ]

@@ -1,0 +1,99 @@
+{
+ "plan": "NVDA_DOWNSIDE_PLAN.md",
+ "influence": "SHADOW_ONLY",
+ "price": {
+  "label": "2026-11-13 14:36 New York",
+  "value": 162.415,
+  "fetched_utc": "2026-11-13T19:36:27.807247+00:00",
+  "source": "intraday"
+ },
+ "today_multiple": 32.6,
+ "market_value_usd_b": 3944.2,
+ "since_2026_11_10": {
+  "vs_intraday_167_98": -0.0331,
+  "vs_close_168_89": -0.0383
+ },
+ "inputs": {
+  "owner_cash_usd_m": 119765.0,
+  "net_cash_usd_m": 35977.0,
+  "diluted_shares_m": 24285.0,
+  "fy2023_owner_cash_change": -0.8206
+ },
+ "cases": [
+  {
+   "case": "D1 business holds, market pays less",
+   "owner_cash_usd_b": 119.8,
+   "multiple": 25,
+   "value_per_share": 124.77,
+   "change": -0.2318
+  },
+  {
+   "case": "D1 business holds, market pays less",
+   "owner_cash_usd_b": 119.8,
+   "multiple": 20,
+   "value_per_share": 100.11,
+   "change": -0.3836
+  },
+  {
+   "case": "D1 business holds, market pays less",
+   "owner_cash_usd_b": 119.8,
+   "multiple": 15,
+   "value_per_share": 75.46,
+   "change": -0.5354
+  },
+  {
+   "case": "D2 growth stalls, margins slip (owner cash -30%)",
+   "owner_cash_usd_b": 83.8,
+   "multiple": 25,
+   "value_per_share": 87.79,
+   "change": -0.4595
+  },
+  {
+   "case": "D2 growth stalls, margins slip (owner cash -30%)",
+   "owner_cash_usd_b": 83.8,
+   "multiple": 20,
+   "value_per_share": 70.52,
+   "change": -0.5658
+  },
+  {
+   "case": "D3 fiscal 2023 repeat (owner cash -82%)",
+   "owner_cash_usd_b": 21.5,
+   "multiple": 50,
+   "value_per_share": 45.73,
+   "change": -0.7184
+  },
+  {
+   "case": "D3 fiscal 2023 repeat (owner cash -82%)",
+   "owner_cash_usd_b": 21.5,
+   "multiple": 30,
+   "value_per_share": 28.03,
+   "change": -0.8274
+  }
+ ],
+ "D4_largest_falls": [
+  {
+   "fall": -0.6634,
+   "peak": "2021-11-29",
+   "trough": "2022-10-14",
+   "recovered": "2023-05-25",
+   "months_peak_to_trough": 10.5,
+   "months_trough_to_recovery": 7.3
+  },
+  {
+   "fall": -0.5604,
+   "peak": "2018-10-01",
+   "trough": "2018-12-24",
+   "recovered": "2020-02-14",
+   "months_peak_to_trough": 2.8,
+   "months_trough_to_recovery": 13.7
+  },
+  {
+   "fall": -0.3755,
+   "peak": "2020-02-19",
+   "trough": "2020-03-16",
+   "recovered": "2020-05-11",
+   "months_peak_to_trough": 0.9,
+   "months_trough_to_recovery": 1.8
+  }
+ ]
+}
