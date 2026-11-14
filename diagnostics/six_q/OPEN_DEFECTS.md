@@ -95,3 +95,5 @@ These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule 
 | D5, D6, D13, D14, D15, D16, D17 | **Fixed in the framework** (FX-2, `fx1/FX2_RESULTS.md`). Earlier outputs not rerun |
 | D23 | **Fixed in code** (`bt1.run_one`). BT-1 not rerun, at the owner's request |
 | D24 | **Fixed in the framework** (FX-1: clean splits after the share-count date restate the price per pre-split share). SQ-4 rerun (only IESC changed); cloud map republished; blind-spots note added |
+
+| D25 | **VM-1's year-by-year revenue merge can mix a partial-line tag with full revenue** (Conagra: `Revenues` about $1.6B in 2012–2016 against about $8–9.5B under the later concept), producing impossible margins | **Open.** QR-1 guards against it (QR1-AM-2). VM-1 and the UW-B type view are unchanged; a fix is the owner's decision |
