@@ -142,7 +142,10 @@ def evaluate(cik, sic, ticker, ch, cf, T, br, months, base15, spx):
 
 
 def main():
+    global DATES
     limit = int(sys.argv[sys.argv.index("--limit") + 1]) if "--limit" in sys.argv else None
+    if "--dates" in sys.argv:  # QR-2: same rules at other dates
+        DATES = [dt.date.fromisoformat(x) for x in sys.argv[sys.argv.index("--dates") + 1].split(",")]
     U = json.loads((SQ / "bt1" / "bt1_universe.json").read_text())
     union = U["union"][:limit] if limit else U["union"]
     tk, spx, months, br = bt1.tickers(), bt1.chart("SP500TR"), bt1.cpi_months(), s1.base_rates()
@@ -199,7 +202,8 @@ def main():
                                                    "drawdown_3y", "buyback_share", "quarter", "excess_to_now")}
         rep[T] = e
     out = {"plan": "QR1_PLAN.md", "influence": "SHADOW_ONLY", "skipped": skipped, "report": rep, "rows": res}
-    (HERE / ("qr1_output_sample.json" if limit else "qr1_output.json")).write_text(json.dumps(out, indent=1, default=str) + "\n")
+    name = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else ("qr1_output_sample.json" if limit else "qr1_output.json")
+    (HERE / name).write_text(json.dumps(out, indent=1, default=str) + "\n")
     print(json.dumps(rep, indent=1, default=str)[:7000])
 
 
