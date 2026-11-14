@@ -15,3 +15,5 @@
 **Limit stated in advance:** at 2018-12-24 the "3-year high" can only use prices from 2017-01 onwards (about 2 years).
 
 **Outcomes:** excess return to 2026-11-10, plus 3 years where available. Every passer is listed.
+
+**Run note (after the first run).** The 2023-10-27 run failed for every company: CPI data on disk has a gap in 2023, so the size-class deflator divided by nothing. The five tests do not use size class, so the deflator falls back to 1 when CPI is missing. No test value changes. 2023-10-27 was rerun.

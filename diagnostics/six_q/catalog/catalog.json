@@ -867,9 +867,16 @@
   {
    "name": "QR-1 quality rebound screen",
    "date": "2026-11-13",
-   "finding": "One pass per date: Booking 2020-03 (+28% excess over 3y, \u221215% to now), Meta 2022-11 (+374%), Adobe today. Rules designed with Meta in mind (hindsight); n far too small to judge",
-   "record": "diagnostics/six_q/qr1/QR1_RESULTS.md",
+   "finding": "Seven dates (2018-12 to today): passers Apple, Applied Materials (2018), Booking (2020), Lam, Meta (2022), Knight-Swift (2025), Adobe (today). Four of five rule-independent passers beat the index; n far too small; hindsight for Meta",
+   "record": "diagnostics/six_q/qr1/QR2_RESULTS.md",
    "page": null
+  },
+  {
+   "name": "AT-1 Adobe thesis tracker",
+   "date": "2026-11-14",
+   "finding": "Thesis strengthening; RPO growth slowed to 8.4%; price cushion 24% (passing price about $302)",
+   "record": "diagnostics/six_q/tracker/AT1_PLAN.md",
+   "page": "https://claude.ai/artifact/Uzy5c7L7h2UJ9Nv7tX3Yrw"
   }
  ],
  "corrections": [

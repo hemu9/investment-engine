@@ -92,7 +92,8 @@ def evaluate(cik, sic, ticker, ch, cf, T, br, months, base15, spx):
         return {"status": "no price within 7 days"}
     cft = bt1.pit_cf(cf, T)
     g = cft["facts"].get("us-gaap", {})
-    m = vm.metrics(cft, T, sic, None, base15 / bt1.cpi_avg(months, T), br)
+    cpi_t = bt1.cpi_avg(months, T)
+    m = vm.metrics(cft, T, sic, None, base15 / cpi_t if cpi_t else 1.0, br)  # QR-2 note: size class is not used by the five tests; CPI gap in 2023
     if m.get("status") != "ok":
         return {"status": m.get("status")}
     yrs = guarded_years(cft, m["years"])
