@@ -877,6 +877,13 @@
    "finding": "Thesis strengthening; RPO growth slowed to 8.4%; price cushion 24% (passing price about $302)",
    "record": "diagnostics/six_q/tracker/AT1_PLAN.md",
    "page": "https://claude.ai/artifact/Uzy5c7L7h2UJ9Nv7tX3Yrw"
+  },
+  {
+   "name": "BC-1 Adobe bear cases scored",
+   "date": "2026-11-14",
+   "finding": "9 bear cases: counterarguments 2 Strong (Acrobat growth, value-trap arithmetic), 3 Moderate, 3 Weak (AI compute costs, AI-first ARR has no base, RPO slowing), 1 Unresolved (paid seats). Supports 'not hurt yet', not 'won't be hurt'. Rubric post-hoc",
+   "record": "diagnostics/six_q/bc1/BC1_RESULTS.md",
+   "page": "https://claude.ai/artifact/8XW91VMDAkxByCvg9XN7bQ"
   }
  ],
  "corrections": [
