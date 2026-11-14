@@ -323,6 +323,19 @@
    "record": "diagnostics/six_q/nvda/",
    "commit": "72b50cf",
    "page": "https://claude.ai/artifact/Sr1eAaM789f4tvimQvcBDA"
+  },
+  "INTC": {
+   "ticker": "INTC",
+   "name": "INTEL CORP",
+   "date": "2026-11-14",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $59.66 (2026-11-13); 237.0\u00d7 owner cash; bear/base/bull \u221225.1%/\u221216.4%/\u221211.5%; type CYCLICAL VM-Y +0.9%",
+   "record": "diagnostics/six_q/uwb/runs/INTC_2026-11-14.json",
+   "commit": null,
+   "page": null,
+   "auto": true,
+   "superseded": null
   }
  },
  "history": [
@@ -552,6 +565,19 @@
    "record": "diagnostics/six_q/uwb/runs/IESC_2026-11-13_split_corrected.json",
    "commit": null,
    "page": "https://claude.ai/artifact/E1rZ8SntfrzeHLSJkHEdkw",
+   "auto": true,
+   "superseded": null
+  },
+  {
+   "ticker": "INTC",
+   "name": "INTEL CORP",
+   "date": "2026-11-14",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $59.66 (2026-11-13); 237.0\u00d7 owner cash; bear/base/bull \u221225.1%/\u221216.4%/\u221211.5%; type CYCLICAL VM-Y +0.9%",
+   "record": "diagnostics/six_q/uwb/runs/INTC_2026-11-14.json",
+   "commit": null,
+   "page": null,
    "auto": true,
    "superseded": null
   },

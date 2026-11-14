@@ -32800,5 +32800,49 @@
   "local_file": "data/six_q/raw/prices/uwb/2026-11-14/ADBE.json",
   "bytes": 207685,
   "sha256": "5028c1c26aef7744b7bed7f219af9ae1714725fe598fff18dc88637030d9fb83"
+ },
+ {
+  "n": 2983,
+  "source": "sec",
+  "purpose": "10-K INTC 2026-01-23 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm",
+  "fetched_at_utc": "2026-11-14T20:54:32.167632+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/INTC_10k_0000050863-26-000011.htm",
+  "bytes": 3320832,
+  "sha256": "c1f4be504ce636350da69a906983812b11a13b76d8fae24ed3c826fff24711f4"
+ },
+ {
+  "n": 2984,
+  "source": "sec",
+  "purpose": "8-K index INTC 2026-10-29 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/index.json",
+  "fetched_at_utc": "2026-11-14T20:54:33.006036+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/INTC_8k_2026-10-29_index.json",
+  "bytes": 1886,
+  "sha256": "4bb4c1a3c937a9f991618c38b7350464b48e0eefbd3eae298cbcaaac95c742b8"
+ },
+ {
+  "n": 2985,
+  "source": "sec",
+  "purpose": "8-K release INTC 2026-10-29 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000188/q326earningsrelease.htm",
+  "fetched_at_utc": "2026-11-14T20:54:33.489943+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/INTC_release_2026-10-29.htm",
+  "bytes": 422969,
+  "sha256": "64e9edc51a3743369282f10e1671072200d15f7b29f05cb45051bd870b1762dc"
+ },
+ {
+  "n": 2986,
+  "source": "yahoo",
+  "purpose": "price INTC since 2019 with events (UW-B)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/INTC?period1=1546300800&period2=1794689673&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-14T20:54:34.341050+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/uwb/2026-11-14/INTC.json",
+  "bytes": 218039,
+  "sha256": "bc7bd1391d702b7c97d1f4f64c8332965de13604281f01a0cda18cfddf0ac30b"
  }
 ]
