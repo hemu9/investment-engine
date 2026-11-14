@@ -32767,5 +32767,38 @@
   "local_file": "data/six_q/raw/prices/uwb/2026-11-13/CPRI.json",
   "bytes": 212893,
   "sha256": "4cc547fd7b2811016141d84e776b168dadd023aad95bc8913198c59dad30d9bf"
+ },
+ {
+  "n": 2980,
+  "source": "sec",
+  "purpose": "submissions CIK796343 (AT-1 ADBE)",
+  "url": "https://data.sec.gov/submissions/CIK0000796343.json",
+  "fetched_at_utc": "2026-11-14T08:15:33.342650+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/uwb/2026-11-14/submissions/CIK0000796343.json",
+  "bytes": 161886,
+  "sha256": "6123f46732dcf4665213439fb2ccfe9faab048df9e901faba05a8fd8372bac5f"
+ },
+ {
+  "n": 2981,
+  "source": "sec",
+  "purpose": "companyfacts CIK796343 (AT-1 ADBE)",
+  "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000796343.json",
+  "fetched_at_utc": "2026-11-14T08:15:34.266772+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/uwb/2026-11-14/companyfacts/CIK0000796343.json",
+  "bytes": 4334956,
+  "sha256": "86a5689aa9aa7b0f9e95be21b48b0305376e014c8dbf3b8bb3b4b131f1b6a0c4"
+ },
+ {
+  "n": 2982,
+  "source": "yahoo",
+  "purpose": "price ADBE since 2019 with events (UW-B)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/ADBE?period1=1546300800&period2=1794644134&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-14T08:15:35.425054+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/uwb/2026-11-14/ADBE.json",
+  "bytes": 207685,
+  "sha256": "5028c1c26aef7744b7bed7f219af9ae1714725fe598fff18dc88637030d9fb83"
  }
 ]

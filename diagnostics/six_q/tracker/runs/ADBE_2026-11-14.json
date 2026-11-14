@@ -1,0 +1,284 @@
+{
+ "plan": "AT1_PLAN.md",
+ "influence": "SHADOW_ONLY",
+ "ticker": "ADBE",
+ "name": "ADOBE INC.",
+ "run_date": "2026-11-14",
+ "thesis": "Adobe is priced to shrink (QR-1: implied owner-cash growth about \u22122% a year). The question is whether AI erodes its business faster than that, or not at all.",
+ "files": {
+  "submissions": "data/six_q/raw/sec/uwb/2026-11-14/submissions/CIK0000796343.json",
+  "companyfacts": "data/six_q/raw/sec/uwb/2026-11-14/companyfacts/CIK0000796343.json",
+  "price": "data/six_q/raw/prices/uwb/2026-11-14/ADBE.json"
+ },
+ "history": [
+  {
+   "as_of": "2024-01-17",
+   "quarter_end": "2023-12-01",
+   "S1_revenue_growth": 0.1155801104972376,
+   "gross_margin": 0.874405705229794,
+   "S4_gross_margin_change_pts": -0.006943289175298517,
+   "rpo": 17220000000,
+   "S2_rpo_growth": 0.13364055299539168,
+   "owner_cash_ttm": 5224000000,
+   "diluted_shares": 459500000,
+   "shares_end": "2023-09-01",
+   "owner_cash_per_share": 11.368879216539717,
+   "ttm_window": [
+    "2023-12-01",
+    null
+   ],
+   "filed": "2024-01-17",
+   "S3_owner_cash_per_share_change": null,
+   "S5_share_count_change": null
+  },
+  {
+   "as_of": "2024-03-27",
+   "quarter_end": "2024-03-01",
+   "S1_revenue_growth": 0.11321160042964551,
+   "gross_margin": 0.8861443458124276,
+   "S4_gross_margin_change_pts": 0.8163679861836859,
+   "rpo": 17580000000,
+   "S2_rpo_growth": 0.15581854043392496,
+   "owner_cash_ttm": 4734000000,
+   "diluted_shares": 456300000,
+   "shares_end": "2024-03-01",
+   "owner_cash_per_share": 10.37475345167653,
+   "ttm_window": [
+    "2023-12-01",
+    "2024-03-01"
+   ],
+   "filed": "2024-03-27",
+   "S3_owner_cash_per_share_change": null,
+   "S5_share_count_change": null
+  },
+  {
+   "as_of": "2024-06-26",
+   "quarter_end": "2024-05-31",
+   "S1_revenue_growth": 0.10236710963455153,
+   "gross_margin": 0.8873610849500848,
+   "S4_gross_margin_change_pts": 0.6131849069686113,
+   "rpo": 17860000000,
+   "S2_rpo_growth": 0.17345597897503295,
+   "owner_cash_ttm": 4581000000,
+   "diluted_shares": 451400000,
+   "shares_end": "2024-05-31",
+   "owner_cash_per_share": 10.14842711564023,
+   "ttm_window": [
+    "2023-12-01",
+    "2024-05-31"
+   ],
+   "filed": "2024-06-26",
+   "S3_owner_cash_per_share_change": null,
+   "S5_share_count_change": null
+  },
+  {
+   "as_of": "2024-09-25",
+   "quarter_end": "2024-08-30",
+   "S1_revenue_growth": 0.10593047034764824,
+   "gross_margin": 0.8975591715976331,
+   "S4_gross_margin_change_pts": 1.616857855059839,
+   "rpo": 18140000000,
+   "S2_rpo_growth": 0.1539440203562341,
+   "owner_cash_ttm": 4731000000,
+   "diluted_shares": 447600000,
+   "shares_end": "2024-08-30",
+   "owner_cash_per_share": 10.56970509383378,
+   "ttm_window": [
+    "2023-12-01",
+    "2024-08-30"
+   ],
+   "filed": "2024-09-25",
+   "S3_owner_cash_per_share_change": null,
+   "S5_share_count_change": null
+  },
+  {
+   "as_of": "2025-01-13",
+   "quarter_end": "2024-11-29",
+   "S1_revenue_growth": 0.1105388272583201,
+   "gross_margin": 0.8901177310024974,
+   "S4_gross_margin_change_pts": 1.5712025772703364,
+   "rpo": 19960000000,
+   "S2_rpo_growth": 0.1591173054587689,
+   "owner_cash_ttm": 6040000000,
+   "diluted_shares": 447600000,
+   "shares_end": "2024-08-30",
+   "owner_cash_per_share": 13.494191242180518,
+   "ttm_window": [
+    "2024-11-29",
+    null
+   ],
+   "filed": "2025-01-13",
+   "S3_owner_cash_per_share_change": 0.18694120899348166,
+   "S5_share_count_change": -0.02589771490750814
+  },
+  {
+   "as_of": "2025-03-26",
+   "quarter_end": "2025-02-28",
+   "S1_revenue_growth": 0.10266306445387885,
+   "gross_margin": 0.8911445572278613,
+   "S4_gross_margin_change_pts": 0.500021141543372,
+   "rpo": 19690000000,
+   "S2_rpo_growth": 0.12002275312855515,
+   "owner_cash_ttm": 7335000000,
+   "diluted_shares": 437600000,
+   "shares_end": "2025-02-28",
+   "owner_cash_per_share": 16.761882998171846,
+   "ttm_window": [
+    "2024-11-29",
+    "2025-02-28"
+   ],
+   "filed": "2025-03-26",
+   "S3_owner_cash_per_share_change": 0.6156415741583887,
+   "S5_share_count_change": -0.040981810212579406
+  },
+  {
+   "as_of": "2025-06-25",
+   "quarter_end": "2025-05-30",
+   "S1_revenue_growth": 0.10623469579958567,
+   "gross_margin": 0.8913672739656053,
+   "S4_gross_margin_change_pts": 0.40061890155205226,
+   "rpo": 19690000000,
+   "S2_rpo_growth": 0.10246360582306835,
+   "owner_cash_ttm": 7566000000,
+   "diluted_shares": 428900000,
+   "shares_end": "2025-05-30",
+   "owner_cash_per_share": 17.640475635346235,
+   "ttm_window": [
+    "2024-11-29",
+    "2025-05-30"
+   ],
+   "filed": "2025-06-25",
+   "S3_owner_cash_per_share_change": 0.7382472608153876,
+   "S5_share_count_change": -0.049844926894107244
+  },
+  {
+   "as_of": "2025-09-24",
+   "quarter_end": "2025-08-29",
+   "S1_revenue_growth": 0.10724852071005908,
+   "gross_margin": 0.8927855711422845,
+   "S4_gross_margin_change_pts": -0.4773600455348581,
+   "rpo": 20440000000,
+   "S2_rpo_growth": 0.12679162072767358,
+   "owner_cash_ttm": 7705000000,
+   "diluted_shares": 424100000,
+   "shares_end": "2025-08-29",
+   "owner_cash_per_share": 18.167884932798867,
+   "ttm_window": [
+    "2024-11-29",
+    "2025-08-29"
+   ],
+   "filed": "2025-09-24",
+   "S3_owner_cash_per_share_change": 0.7188639391081741,
+   "S5_share_count_change": -0.052502234137622894
+  },
+  {
+   "as_of": "2026-01-15",
+   "quarter_end": "2025-11-28",
+   "S1_revenue_growth": 0.10488762040670707,
+   "gross_margin": 0.8952211817888279,
+   "S4_gross_margin_change_pts": 0.5103450786330566,
+   "rpo": 22520000000,
+   "S2_rpo_growth": 0.128256513026052,
+   "owner_cash_ttm": 7910000000,
+   "diluted_shares": 424100000,
+   "shares_end": "2025-08-29",
+   "owner_cash_per_share": 18.65126149493044,
+   "ttm_window": [
+    "2025-11-28",
+    null
+   ],
+   "filed": "2026-01-15",
+   "S3_owner_cash_per_share_change": 0.38216964323358704,
+   "S5_share_count_change": -0.052502234137622894
+  },
+  {
+   "as_of": "2026-03-25",
+   "quarter_end": "2026-02-27",
+   "S1_revenue_growth": 0.11970598529926502,
+   "gross_margin": 0.8962175679899969,
+   "S4_gross_margin_change_pts": 0.507301076213551,
+   "rpo": 22220000000,
+   "S2_rpo_growth": 0.12849162011173187,
+   "owner_cash_ttm": 8341000000,
+   "diluted_shares": 410800000,
+   "shares_end": "2026-02-27",
+   "owner_cash_per_share": 20.304284323271666,
+   "ttm_window": [
+    "2025-11-28",
+    "2026-02-27"
+   ],
+   "filed": "2026-03-25",
+   "S3_owner_cash_per_share_change": 0.21133671709116308,
+   "S5_share_count_change": -0.06124314442413159
+  },
+  {
+   "as_of": "2026-06-15",
+   "quarter_end": "2026-05-29",
+   "S1_revenue_growth": 0.12685169419376807,
+   "gross_margin": 0.8919613176186159,
+   "S4_gross_margin_change_pts": 0.05940436530105231,
+   "rpo": 22270000000,
+   "S2_rpo_growth": 0.13103098019299142,
+   "owner_cash_ttm": 8251000000,
+   "diluted_shares": 402500000,
+   "shares_end": "2026-05-29",
+   "owner_cash_per_share": 20.499378881987578,
+   "ttm_window": [
+    "2025-11-28",
+    "2026-05-29"
+   ],
+   "filed": "2026-06-15",
+   "S3_owner_cash_per_share_change": 0.16206497521602858,
+   "S5_share_count_change": -0.06155280951270692
+  },
+  {
+   "as_of": "2026-09-22",
+   "quarter_end": "2026-08-28",
+   "S1_revenue_growth": 0.12892451569806274,
+   "gross_margin": 0.887130177514793,
+   "S4_gross_margin_change_pts": -0.5655393627491567,
+   "rpo": 22160000000,
+   "S2_rpo_growth": 0.08414872798434447,
+   "owner_cash_ttm": 8521000000,
+   "diluted_shares": 395500000,
+   "shares_end": "2026-08-28",
+   "owner_cash_per_share": 21.5448798988622,
+   "ttm_window": [
+    "2025-11-28",
+    "2026-08-28"
+   ],
+   "filed": "2026-09-22",
+   "S3_owner_cash_per_share_change": 0.18587716613983907,
+   "S5_share_count_change": -0.067436925253478
+  }
+ ],
+ "S6": {
+  "price": 243.0800018310547,
+  "price_label": "2026-11-13",
+  "passing_price": 302.3326052565833,
+  "cushion": 0.24375762291918335
+ },
+ "conditions": {
+  "weakening": {
+   "S1 below +3% two filings in a row": false,
+   "S2 contracted revenue shrinking": false,
+   "S3 owner cash per share down two filings in a row": false,
+   "S4 gross margin down 3+ points": false
+  },
+  "sell_rule": {
+   "S2 below 0 two filings in a row": false,
+   "S3 below 0 two filings in a row": false
+  },
+  "strengthening": {
+   "S1 \u2265 8%": true,
+   "S2 \u2265 8%": true,
+   "S3 above 0": true
+  }
+ },
+ "status": {
+  "weakening": false,
+  "sell_rule_triggered": false,
+  "strengthening": true,
+  "no_longer_passes_on_price": false
+ }
+}
