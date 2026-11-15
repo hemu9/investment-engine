@@ -97,3 +97,9 @@ These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule 
 | D24 | **Fixed in the framework** (FX-1: clean splits after the share-count date restate the price per pre-split share). SQ-4 rerun (only IESC changed); cloud map republished; blind-spots note added |
 
 | D25 | **VM-1's year-by-year revenue merge can mix a partial-line tag with full revenue** (Conagra: `Revenues` about $1.6B in 2012–2016 against about $8–9.5B under the later concept), producing impossible margins | **Open.** QR-1 guards against it (QR1-AM-2). VM-1 and the UW-B type view are unchanged; a fix is the owner's decision |
+
+## Found in AR-1 (2026-11-14)
+
+| # | Defect | Status |
+|---|---|---|
+| D26 | **A company that listed by merging with a SPAC can be evaluated on the shell's figures.** After a de-SPAC, the filer's CIK keeps the SPAC's 10-K and companyfacts history (trust income, no operating business) until the first post-merger 10-K. UW-B's refusals (§1) check only that the latest annual report is a 10-K, so it could price the operating company on the shell's numbers. Seen with Agility Robotics (former Churchill Capital Corp XI) | **Open.** AR-1 avoids it (path B). A guard (refuse when `formerNames` shows a name change after the latest 10-K, or an 8-K item 2.01 follows it) is a refusal rule and needs the owner's yes |
