@@ -165,6 +165,17 @@
    "record": "diagnostics/six_q/ex1/EX1_RESULTS.md",
    "commit": "dd96ff6",
    "page": "https://claude.ai/artifact/Jj1XFMVLDc2CPeepFz6fea"
+  },
+  {
+   "ticker": "AGLT",
+   "name": "Agility Robotics",
+   "date": "2026-11-14",
+   "pass": "AR-1 (path B, de-SPAC)",
+   "verdict": "Can't be priced on today's cash; not lopsided",
+   "summary": "$0.36M revenue in 9M 2026; burn $138M/9M; ~26 months runway; FD value $2.23B needs ~14-28K robots in service in 10 years; 75% of shares registered for resale; D26 logged.",
+   "record": "diagnostics/six_q/ar1/AR1_RESULTS.md",
+   "commit": null,
+   "page": "https://claude.ai/artifact/RGf7raE3A4Qo4LHiXqTE7M"
   }
  ],
  "studies": [

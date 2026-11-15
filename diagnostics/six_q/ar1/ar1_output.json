@@ -1,0 +1,188 @@
+{
+ "plan": "AR1_PLAN.md",
+ "influence": "SHADOW_ONLY",
+ "price": 7.36,
+ "price_day": "2026-11-13",
+ "shares_basic": 242089880,
+ "options_rsus": 61014692,
+ "mv_basic_usd_m": 1781.7815168000002,
+ "mv_fd_usd_m": 2230.84964992,
+ "revenue_9m_usd_m": 0.361,
+ "owner_cash_9m_usd_m": -453.21489299999996,
+ "cash_burn_9m_usd_m": 138.392187,
+ "cash_pro_forma_usd_m": 397.993,
+ "runway_months_at_9m_rate": 25.882508815327846,
+ "owner_cash_needed_y10_usd_m": {
+  "basic": 231.07411873727727,
+  "fd": 289.3124729548365
+ },
+ "revenue_needed_y10_usd_m_by_margin": {
+  "0.1": 2893.124729548365,
+  "0.15": 1928.74981969891,
+  "0.2": 1446.5623647741825
+ },
+ "robots_implied_at_mgmt_fee": {
+  "0.1": 28363.96793674868,
+  "0.15": 18909.31195783245,
+  "0.2": 14181.98396837434
+ },
+ "comparators": [
+  [
+   "CGNX",
+   1125.425,
+   0.2114
+  ],
+  [
+   "TER",
+   5000.771,
+   0.0905
+  ],
+  [
+   "ZBRA",
+   6141.0,
+   0.1334
+  ],
+  [
+   "ROK",
+   8342.0,
+   0.1526
+  ],
+  [
+   "ISRG",
+   11578.0,
+   0.2386
+  ]
+ ],
+ "resale_share_of_outstanding": 0.7472971773954368,
+ "deal_price": 10.287364,
+ "change_since_deal_price": -0.2845591932005128,
+ "high_close": 19.100000381469727,
+ "verdict": "Can't be priced on today's cash; not lopsided",
+ "quotes": {
+  "revenue": {
+   "doc": "Agility MD&A to 30 Sep 2026 (8-K/A ex. 99.4)",
+   "text": "| Total Net Sales | | 361 | | 1,739"
+  },
+  "net_loss": {
+   "doc": "Agility MD&A to 30 Sep 2026 (8-K/A ex. 99.4)",
+   "text": "During the nine months ended September 30, 2026, we incurred a net loss of $458.7 million."
+  },
+  "ocf": {
+   "doc": "Agility MD&A to 30 Sep 2026 (8-K/A ex. 99.4)",
+   "text": "Net cash used in operating activities amounted to $131.6 million for the nine months ended September 30, 2026 compared to $70.4 million for the nine months ended September 30, 2025."
+  },
+  "capex": {
+   "doc": "Agility financial statements to 30 Sep 2026 (8-K/A ex. 99.3)",
+   "text": "Purchase of property and equipment | | (6,752,095"
+  },
+  "sbc": {
+   "doc": "Agility financial statements to 30 Sep 2026 (8-K/A ex. 99.3)",
+   "text": "Stock compensation expense | | 314,822,706"
+  },
+  "sbc_why": {
+   "doc": "Agility MD&A to 30 Sep 2026 (8-K/A ex. 99.4)",
+   "text": "approximately $139.2 million of increased stock-based compensation expense tied to increased valuation of the previously liability classified awards"
+  },
+  "cash": {
+   "doc": "Agility MD&A to 30 Sep 2026 (8-K/A ex. 99.4)",
+   "text": "As of September 30, 2026, we had cash and cash equivalents of $64.9 million"
+  },
+  "proceeds": {
+   "doc": "Agility MD&A to 30 Sep 2026 (8-K/A ex. 99.4)",
+   "text": "The transaction generated approximately $334.1 million of net cash proceeds, excluding the $100.0 million of SAFE proceeds received during July 2026."
+  },
+  "pf_cash": {
+   "doc": "Pro forma combined financials (8-K/A ex. 99.5)",
+   "text": "| 332,883 | A | $ | 397,993"
+  },
+  "going_concern": {
+   "doc": "Agility MD&A to 30 Sep 2026 (8-K/A ex. 99.4)",
+   "text": "management concluded that the substantial doubt previously identified regarding our ability to continue as a going concern has been alleviated"
+  },
+  "rpo": {
+   "doc": "Agility financial statements to 30 Sep 2026 (8-K/A ex. 99.3)",
+   "text": "the Company had remaining performance obligations of $444,832 and $293,533, respectively"
+  },
+  "investor_sales": {
+   "doc": "Agility financial statements to 30 Sep 2026 (8-K/A ex. 99.3)",
+   "text": "net sales on the unaudited condensed statements of operations related to this investor were $0 and $1,050,000, respectively"
+  },
+  "cust_warrants": {
+   "doc": "Agility financial statements to 30 Sep 2026 (8-K/A ex. 99.3)",
+   "text": "the Company will issue 453 Common Stock purchase warrants per robot sourced, should the customer source a minimum of 1,000 robots"
+  },
+  "no_deploy": {
+   "doc": "Agility financial statements to 30 Sep 2026 (8-K/A ex. 99.3)",
+   "text": "no robots had been deployed under this arrangement"
+  },
+  "shares": {
+   "doc": "Closing 8-K, 6 Nov 2026",
+   "text": "there were 242,089,880 shares of Common Stock issued and outstanding immediately following the Closing"
+  },
+  "options": {
+   "doc": "Closing 8-K, 6 Nov 2026",
+   "text": "the Exchanged Options and the Legacy Agility restricted stock units assumed by the Company cover, in the aggregate, approximately 61,014,692 shares of Common Stock"
+  },
+  "warrants": {
+   "doc": "Closing 8-K, 6 Nov 2026",
+   "text": "4,212,500 Warrants outstanding"
+  },
+  "strike": {
+   "doc": "Closing 8-K, 6 Nov 2026",
+   "text": "Each whole Warrant entitles the holder to purchase one share of Common Stock at an initial exercise price of $11.50 per share"
+  },
+  "redeemed": {
+   "doc": "Closing 8-K, 6 Nov 2026",
+   "text": "approximately $10.287364 per share, or approximately $261.8 million in the aggregate"
+  },
+  "pipe": {
+   "doc": "Closing 8-K, 6 Nov 2026",
+   "text": "an aggregate of 20,102,500 shares (the “PIPE Shares”) of Common Stock at a purchase price of $10.00 per share"
+  },
+  "deal_value": {
+   "doc": "Closing 8-K, 6 Nov 2026",
+   "text": "was based on an equity value of $2,500,000,000"
+  },
+  "resale": {
+   "doc": "Resale S-1, 10 Nov 2026",
+   "text": "Up to 160,810,584 Shares of Common Stock"
+  },
+  "resale_pipe": {
+   "doc": "PIPE resale S-1, 10 Nov 2026",
+   "text": "Up to 20,102,500 Shares of Common Stock"
+  },
+  "lockup": {
+   "doc": "Resale S-1, 10 Nov 2026",
+   "text": "have agreed not to transfer their respective shares until the earlier of (a) 180 days following the date of Closing"
+  },
+  "lockup12": {
+   "doc": "Resale S-1, 10 Nov 2026",
+   "text": "equals or exceeds $12.00 per share during any 15 trading days within the 180-day period following the date of Closing"
+  },
+  "customers": {
+   "doc": "Merger proxy/prospectus (424B3, 13 Oct 2026)",
+   "text": "Schaeffler, GXO, Toyota Motor Manufacturing Canada and Mercado Libre, with additional deployments underway."
+  },
+  "schaeffler": {
+   "doc": "Merger proxy/prospectus (424B3, 13 Oct 2026)",
+   "text": "Schaeffler has committed to scaling its use of Digit 5, moving from pilot to full-scale integration across its manufacturing footprint."
+  },
+  "orders": {
+   "doc": "Merger proxy/prospectus (424B3, 13 Oct 2026)",
+   "text": "relates to 1,000 Digit 5 robots with three-year term RaaS contract"
+  },
+  "fee": {
+   "doc": "Merger proxy/prospectus (424B3, 13 Oct 2026)",
+   "text": "A deployed robot will generate a recurring monthly fee of $8,500"
+  },
+  "bom": {
+   "doc": "Merger proxy/prospectus (424B3, 13 Oct 2026)",
+   "text": "The cost to build a robot will be approximately $150,000 at commercial launch."
+  },
+  "schedule": {
+   "doc": "Merger proxy/prospectus (424B3, 13 Oct 2026)",
+   "text": "up to approximately 25,000 Digit 5 robots shipped in 2035"
+  }
+ },
+ "verbatim": "all found"
+}

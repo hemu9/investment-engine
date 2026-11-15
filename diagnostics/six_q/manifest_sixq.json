@@ -32844,5 +32844,170 @@
   "local_file": "data/six_q/raw/prices/uwb/2026-11-14/INTC.json",
   "bytes": 218039,
   "sha256": "bc7bd1391d702b7c97d1f4f64c8332965de13604281f01a0cda18cfddf0ac30b"
+ },
+ {
+  "n": 2987,
+  "source": "sec",
+  "purpose": "ticker list refresh (AR-1 Agility lookup)",
+  "url": "https://www.sec.gov/files/company_tickers.json",
+  "fetched_at_utc": "2026-11-15T03:40:48.962607+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/company_tickers_2026-11-14.json",
+  "bytes": 796319,
+  "sha256": "29e8eee5a85a68e837628b0e9623870af68db41e5427a154d17fe3b1af0a1b9a"
+ },
+ {
+  "n": 2988,
+  "source": "sec",
+  "purpose": "company name search (AR-1)",
+  "url": "https://efts.sec.gov/LATEST/search-index?keysTyped=agility%20robotics",
+  "fetched_at_utc": "2026-11-15T03:40:49.689857+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/search/agility_2026-11-14.json",
+  "bytes": 1679,
+  "sha256": "236b7fcfbc6c37650235861e63fb2c8617fb83ab07e18240d150eecbb5f1e98a"
+ },
+ {
+  "n": 2989,
+  "source": "sec",
+  "purpose": "submissions Agility (AR-1)",
+  "url": "https://data.sec.gov/submissions/CIK0002074973.json",
+  "fetched_at_utc": "2026-11-15T03:40:58.020625+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/submissions/CIK0002074973.json",
+  "bytes": 25489,
+  "sha256": "852c4be5eea433406e65ee5c2f23a7c93482135755db0642b98d438c6b786fb4"
+ },
+ {
+  "n": 2990,
+  "source": "sec",
+  "purpose": "companyfacts Agility (AR-1)",
+  "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0002074973.json",
+  "fetched_at_utc": "2026-11-15T03:42:10.571642+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/companyfacts/CIK0002074973.json",
+  "bytes": 95049,
+  "sha256": "f02220dcaa0a30b1c09ae7ddee038a89a4c4633537c04eef6d54de5372572083"
+ },
+ {
+  "n": 2991,
+  "source": "sec",
+  "purpose": "10q Agility (AR-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2074973/000121390026119801/ea0311936-10q_agility.htm",
+  "fetched_at_utc": "2026-11-15T03:42:11.491630+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ar1/AGLT_10q.htm",
+  "bytes": 720411,
+  "sha256": "3d87c39ac30657811bf643faadaf259ada0e7453289cc7d74634999fd3ea766d"
+ },
+ {
+  "n": 2992,
+  "source": "sec",
+  "purpose": "8k_close Agility (AR-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2074973/000121390026116898/ea0311204-8k_churchill11.htm",
+  "fetched_at_utc": "2026-11-15T03:42:12.250634+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ar1/AGLT_8k_close.htm",
+  "bytes": 198700,
+  "sha256": "cdf9adcf812093f42b75c12011f4b0183cc7c0b27dcf4ca852e2d26064549a41"
+ },
+ {
+  "n": 2993,
+  "source": "sec",
+  "purpose": "424b3 Agility (AR-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2074973/000121390026109058/ea0297114-07.htm",
+  "fetched_at_utc": "2026-11-15T03:42:12.763811+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ar1/AGLT_424b3.htm",
+  "bytes": 19315035,
+  "sha256": "407b103e0d9ac98e3003612ac066b433ea40fa880aca8af36f84690c529c4986"
+ },
+ {
+  "n": 2994,
+  "source": "sec",
+  "purpose": "s1a Agility (AR-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2074973/000121390026118037/ea0311221-s1_agility.htm",
+  "fetched_at_utc": "2026-11-15T03:42:15.735846+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ar1/AGLT_s1a.htm",
+  "bytes": 2715156,
+  "sha256": "66cf07e9500da34e167382155e07ba53a3aeea6d65975dddbc235e4faf70fea9"
+ },
+ {
+  "n": 2995,
+  "source": "sec",
+  "purpose": "s1b Agility (AR-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2074973/000121390026118025/ea0311220-s1_agility.htm",
+  "fetched_at_utc": "2026-11-15T03:42:16.588650+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ar1/AGLT_s1b.htm",
+  "bytes": 2960387,
+  "sha256": "bbcc00eed42fcf33141de942b0e301df5cece80d7e66bb927c81af28d97148e1"
+ },
+ {
+  "n": 2996,
+  "source": "sec",
+  "purpose": "8-K/A index Agility (AR-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2074973/000121390026119809/0001213900-26-119809-index.htm",
+  "fetched_at_utc": "2026-11-15T03:42:17.592707+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ar1/AGLT_8ka_index.htm",
+  "bytes": 11132,
+  "sha256": "bf390ea699fadfa2616a356ac3d0a7ad4b65f7fe6d6791a2319ae8cc90676e4a"
+ },
+ {
+  "n": 2997,
+  "source": "sec",
+  "purpose": "8-K/A exhibit ea031195901ex99-3.htm (AR-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2074973/000121390026119809/ea031195901ex99-3.htm",
+  "fetched_at_utc": "2026-11-15T03:42:18.029197+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ar1/AGLT_8ka_ea031195901ex99-3.htm",
+  "bytes": 325871,
+  "sha256": "4941c9e680a6865f259f49c1513587efab7963abb10cffe5cd46aa342c844b1b"
+ },
+ {
+  "n": 2998,
+  "source": "sec",
+  "purpose": "8-K/A exhibit ea031195901ex99-4.htm (AR-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2074973/000121390026119809/ea031195901ex99-4.htm",
+  "fetched_at_utc": "2026-11-15T03:42:18.587159+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ar1/AGLT_8ka_ea031195901ex99-4.htm",
+  "bytes": 93029,
+  "sha256": "dc5e64783c0deec7e987aae55542c900ec3b4b2388299cff0e4822861ef3d9a3"
+ },
+ {
+  "n": 2999,
+  "source": "sec",
+  "purpose": "8-K/A exhibit ea031195901ex99-5.htm (AR-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/2074973/000121390026119809/ea031195901ex99-5.htm",
+  "fetched_at_utc": "2026-11-15T03:42:19.068416+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/ar1/AGLT_8ka_ea031195901ex99-5.htm",
+  "bytes": 245319,
+  "sha256": "901ce3d063e0016efb33616f43b11f9ea4941dbb5bed6278628b39fb3c0d2036"
+ },
+ {
+  "n": 3000,
+  "source": "yahoo",
+  "purpose": "price AGLT (AR-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/AGLT?period1=1764547200&period2=1794714139&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-15T03:42:19.910508+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/ar1/AGLT.json",
+  "bytes": 21685,
+  "sha256": "affdf6296e1ccb7aebdfb5ec1112db5655de4397091d8db779b1bb282857fce9"
+ },
+ {
+  "n": 3001,
+  "source": "yahoo",
+  "purpose": "price AGLTW (AR-1)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/AGLTW?period1=1764547200&period2=1794714139&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-15T03:42:20.628147+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/ar1/AGLTW.json",
+  "bytes": 1195,
+  "sha256": "3a3022e44eac4cd79ffa975a8a256368d4ed257cd5934671b9419553a0eb807b"
  }
 ]
