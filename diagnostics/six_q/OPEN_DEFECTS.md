@@ -103,3 +103,13 @@ These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule 
 | # | Defect | Status |
 |---|---|---|
 | D26 | **A company that listed by merging with a SPAC can be evaluated on the shell's figures.** After a de-SPAC, the filer's CIK keeps the SPAC's 10-K and companyfacts history (trust income, no operating business) until the first post-merger 10-K. UW-B's refusals (§1) check only that the latest annual report is a 10-K, so it could price the operating company on the shell's numbers. Seen with Agility Robotics (former Churchill Capital Corp XI) | **Open.** AR-1 avoids it (path B). A guard (refuse when `formerNames` shows a name change after the latest 10-K, or an 8-K item 2.01 follows it) is a refusal rule and needs the owner's yes |
+
+## Found in WL-1 (2026-11-15)
+
+| # | Defect | Status |
+|---|---|---|
+| D26 (update) | Second live case: SharonAI (SHAZ), formerly Roth CH Holdings. UW-B ran to completion on figures spanning shell quarters, and its tagged cash ($1.86B) and convertible notes ($1.01B) don't fit the share count | **Open.** Withheld by hand (WL1-AM-1). The D26 guard still awaits the owner's yes |
+| D27 | When owner cash is not positive, UW-B's headline reads "No, not at this price" and the catalog says "Not lopsided". The page body correctly says "It can't be priced on today's cash" (Alphabet on strict owner cash, ServiceTitan, SharonAI). A lower price would not make these pass | **Open: owner decision** (a labelling rule) |
+| D28 | WL-1's eligibility rule treats every `FY0` basis as stale. Seven companies whose latest filing *is* the annual report have current figures (CSCO, INTU, JBL, MU, PANW, QCOM, ZS). Only INTU's place changes: a near miss at 11.9% | **Open: owner decision.** Applied as written; INTU will move to a 12-month basis after its next 10-Q anyway |
+| D29 | `catalog.py link` accepted any key and URL. A shell loop wrote "TICKER ID_date.json" keys with empty artifact ids, so 8 pages from 2026-11-13 had no link in the catalog | **Fixed:** 16 keys repaired; `link` refuses a missing run file or a malformed URL |
+| D30 | The tracked manifest (`manifest_sixq.json`) logs every request by URL, so routine fetches for a private watchlist would reveal it. `weekly.py` logs privately and counts both logs against the caps, but the research scripts count only the tracked log, so they undercount the caps by the private requests (18 so far) | **Open, small.** Fix: have `sixq_fetch._count` add the private count |

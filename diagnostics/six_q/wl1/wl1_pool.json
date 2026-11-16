@@ -1,0 +1,5141 @@
+{
+ "candidates": [
+  "ADBE",
+  "GDDY"
+ ],
+ "companies": {
+  "ACM": {
+   "S2_bear_return_from_mean3": 0.029,
+   "basis": "TTM to 2026-07-03",
+   "binding_gate": "bear",
+   "cik": 868857,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6671,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/ACM_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000868857.json",
+    "price": "data/six_q/raw/prices/bt1/ACM.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000868857.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 9.0805,
+   "name": "AECOM",
+   "owner_cash_strict_usd_m": 161.587,
+   "price": {
+    "close": 70.63,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0119,
+    "bear": -0.1231,
+    "bull": 0.0469
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 3.693,
+    "S2": 11.315,
+    "bear": 3.023,
+    "bull": 3.983
+   },
+   "why": null
+  },
+  "ADBE": {
+   "S2_bear_return_from_mean3": 0.0287,
+   "basis": "TTM to 2026-08-28",
+   "binding_gate": "S2",
+   "cik": 796343,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.0,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/ADBE_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/uwb/2026-11-14/companyfacts/CIK0000796343.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-14/ADBE.json",
+    "submissions": "data/six_q/raw/sec/uwb/2026-11-14/submissions/CIK0000796343.json"
+   },
+   "framework_flags": {
+    "answer": true,
+    "lopsided": true,
+    "survives": true
+   },
+   "market_value_usd_b": 96.1381,
+   "name": "ADOBE INC.",
+   "owner_cash_strict_usd_m": 8521.0,
+   "price": {
+    "close": 243.08,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.1939,
+    "bear": 0.0697,
+    "bull": 0.26
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 146.151,
+    "S2": 119.572,
+    "bear": 159.416,
+    "bull": 199.757
+   },
+   "why": null
+  },
+  "ADSK": {
+   "S2_bear_return_from_mean3": -0.118,
+   "basis": "TTM to 2026-07-31",
+   "binding_gate": "S2",
+   "cik": 769397,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6496,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/ADSK_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000769397.json",
+    "price": "data/six_q/raw/prices/sq3/ADSK.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000769397.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 54.8832,
+   "name": "Autodesk, Inc.",
+   "owner_cash_strict_usd_m": 2133.0,
+   "price": {
+    "close": 260.11,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0862,
+    "bear": -0.039,
+    "bull": 0.1513
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 30.813,
+    "S2": 19.232,
+    "bear": 39.905,
+    "bull": 55.411
+   },
+   "why": null
+  },
+  "AGX": {
+   "S2_bear_return_from_mean3": -0.0049,
+   "basis": "TTM to 2026-07-31",
+   "cik": 100591,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/AGX_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000100591.json",
+    "price": "data/six_q/raw/prices/bs1/AGX.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000100591.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 4.3381,
+   "name": "ARGAN INC",
+   "owner_cash_strict_usd_m": 132.2248,
+   "price": {
+    "close": 306.28,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.0804,
+    "bear": -0.0667,
+    "bull": 0.1442
+   },
+   "tenk_text": "on disk",
+   "why": "owner cash ex-prepayments not positive"
+  },
+  "AKAM": {
+   "S2_bear_return_from_mean3": -0.0814,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1086222,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001086222.json",
+    "price": "data/six_q/raw/prices/bs1/AKAM.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001086222.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 12.1371,
+   "name": "AKAMAI TECHNOLOGIES INC",
+   "owner_cash_strict_usd_m": -315.168,
+   "price": {
+    "close": 80.29,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "ALAB": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1736297,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001736297.json",
+    "price": "data/six_q/raw/prices/bs1/ALAB.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001736297.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 39.9208,
+   "name": "Astera Labs, Inc.",
+   "owner_cash_strict_usd_m": 107.821,
+   "price": {
+    "close": 216.87,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": -0.1693,
+    "bear": -0.2852,
+    "bull": -0.1186
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "three-year mean missing or not positive"
+  },
+  "AMAT": {
+   "S2_bear_return_from_mean3": -0.1049,
+   "basis": "TTM to 2026-07-26",
+   "binding_gate": "D6",
+   "cik": 6951,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7413,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000006951.json",
+    "price": "data/six_q/raw/prices/cl1/AMAT.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000006951.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 298.024,
+   "name": "APPLIED MATERIALS INC /DE",
+   "owner_cash_strict_usd_m": 4922.0,
+   "price": {
+    "close": 372.53,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0247,
+    "bear": -0.1305,
+    "bull": 0.0322
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 77.098,
+    "S2": 118.762,
+    "bear": 92.083,
+    "bull": 115.386
+   },
+   "why": null
+  },
+  "AMD": {
+   "S2_bear_return_from_mean3": -0.2981,
+   "basis": "TTM to 2026-09-26",
+   "binding_gate": "S2",
+   "cik": 2488,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.9575,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000002488.json",
+    "price": "data/six_q/raw/prices/cl1/AMD.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000002488.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 855.7638,
+   "name": "ADVANCED MICRO DEVICES INC",
+   "owner_cash_strict_usd_m": 5057.0,
+   "price": {
+    "close": 515.21,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.134,
+    "bear": -0.2233,
+    "bull": -0.0826
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "S2": 36.369,
+    "bear": 94.609,
+    "bull": 111.457
+   },
+   "why": null
+  },
+  "AMKR": {
+   "S2_bear_return_from_mean3": -0.0394,
+   "basis": "FY0",
+   "binding_gate": "D6",
+   "cik": 1047127,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.6538,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001047127.json",
+    "price": "data/six_q/raw/prices/bs1/AMKR.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001047127.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 8.6959,
+   "name": "AMKOR TECHNOLOGY, INC.",
+   "owner_cash_strict_usd_m": 170.893,
+   "price": {
+    "close": 35.0,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.004,
+    "bear": -0.1132,
+    "bull": 0.0651
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 3.011,
+    "S2": 6.297,
+    "bear": 3.197,
+    "bull": 4.439
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "AMZN": {
+   "S2_bear_return_from_mean3": -0.3684,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1018724,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001018724.json",
+    "price": "data/six_q/raw/prices/cl1/AMZN.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001018724.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 2960.3382,
+   "name": "AMAZON COM INC",
+   "owner_cash_strict_usd_m": -66765.0,
+   "price": {
+    "close": 270.87,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "ANET": {
+   "S2_bear_return_from_mean3": -0.1574,
+   "basis": "FY0",
+   "binding_gate": "D6",
+   "cik": 1596532,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.8781,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001596532.json",
+    "price": "data/six_q/raw/prices/cl1/ANET.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001596532.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 236.03,
+   "name": "Arista Networks, Inc.",
+   "owner_cash_strict_usd_m": 3813.2,
+   "price": {
+    "close": 185.02,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0177,
+    "bear": -0.1327,
+    "bull": 0.0423
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 28.772,
+    "S2": 55.108,
+    "bear": 71.339,
+    "bull": 99.059
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "APH": {
+   "S2_bear_return_from_mean3": -0.1502,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 820313,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7482,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000820313.json",
+    "price": "data/six_q/raw/prices/cl1/APH.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000820313.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 206.5028,
+   "name": "AMPHENOL CORP /DE/",
+   "owner_cash_strict_usd_m": 4954.2,
+   "price": {
+    "close": 79.95,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0171,
+    "bear": -0.0926,
+    "bull": 0.076
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "S2": 52.006,
+    "bear": 92.686,
+    "bull": 116.141
+   },
+   "why": null
+  },
+  "APLD": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-08-31",
+   "cik": 1144879,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001144879.json",
+    "price": "data/six_q/raw/prices/bs1/APLD.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001144879.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 4.8748,
+   "name": "Applied Digital Corp.",
+   "owner_cash_strict_usd_m": -4726.581,
+   "price": {
+    "close": 16.72,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "AVGO": {
+   "S2_bear_return_from_mean3": -0.1781,
+   "basis": "TTM to 2026-08-02",
+   "binding_gate": "S2",
+   "cik": 1730168,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.8136,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001730168.json",
+    "price": "data/six_q/raw/prices/cl1/AVGO.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001730168.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 1622.3863,
+   "name": "Broadcom Inc.",
+   "owner_cash_strict_usd_m": 30921.0,
+   "price": {
+    "close": 331.98,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0245,
+    "bear": -0.1163,
+    "bull": 0.029
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 593.529,
+    "S2": 302.336,
+    "bear": 578.487,
+    "bull": 619.798
+   },
+   "why": null
+  },
+  "BDC": {
+   "S2_bear_return_from_mean3": -0.0151,
+   "basis": "TTM to 2026-09-27",
+   "binding_gate": "D6",
+   "cik": 913142,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.5696,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/BDC_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000913142.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-15/BDC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000913142.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 3.9815,
+   "name": "BELDEN INC.",
+   "owner_cash_strict_usd_m": 191.904,
+   "price": {
+    "close": 101.88,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.1238,
+    "bear": -0.013,
+    "bull": 0.1921
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 1.714,
+    "S2": 3.53,
+    "bear": 3.59,
+    "bull": 5.392
+   },
+   "why": null
+  },
+  "BWXT": {
+   "S2_bear_return_from_mean3": -0.1125,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 1486957,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.8091,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/BWXT_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001486957.json",
+    "price": "data/six_q/raw/prices/bs1/BWXT.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001486957.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 11.774,
+   "name": "BWX Technologies, Inc.",
+   "owner_cash_strict_usd_m": 337.083,
+   "price": {
+    "close": 127.99,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.0565,
+    "bear": -0.0736,
+    "bull": 0.1215
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 2.248,
+    "S2": 4.357,
+    "bear": 6.306,
+    "bull": 9.472
+   },
+   "why": null
+  },
+  "CARR": {
+   "S2_bear_return_from_mean3": -0.064,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 1783180,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.563,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001783180.json",
+    "price": "data/six_q/raw/prices/bt1/CARR.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001783180.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 43.5636,
+   "name": "CARRIER GLOBAL Corp",
+   "owner_cash_strict_usd_m": 1372.4668,
+   "price": {
+    "close": 53.01,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0495,
+    "bear": -0.063,
+    "bull": 0.1099
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 19.035,
+    "S2": 25.444,
+    "bear": 25.677,
+    "bull": 32.175
+   },
+   "why": null
+  },
+  "CAT": {
+   "S2_bear_return_from_mean3": -0.046,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 18230,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.3703,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/CAT_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000018230.json",
+    "price": "data/six_q/raw/prices/bt1/CAT.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000018230.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 269.4283,
+   "name": "CATERPILLAR INC",
+   "owner_cash_strict_usd_m": 11007.0,
+   "price": {
+    "close": 584.57,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0654,
+    "bear": -0.0331,
+    "bull": 0.1228
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 169.668,
+    "S2": 184.466,
+    "bear": 205.925,
+    "bull": 220.63
+   },
+   "why": null
+  },
+  "CDNS": {
+   "S2_bear_return_from_mean3": -0.1764,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 813672,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.8101,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000813672.json",
+    "price": "data/six_q/raw/prices/cl1/CDNS.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000813672.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 91.2932,
+   "name": "CADENCE DESIGN SYSTEMS INC",
+   "owner_cash_strict_usd_m": 1220.636,
+   "price": {
+    "close": 331.64,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0346,
+    "bear": -0.1509,
+    "bull": 0.0249
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 18.402,
+    "S2": 17.335,
+    "bear": 22.836,
+    "bull": 32.759
+   },
+   "why": null
+  },
+  "CEG": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "FY0",
+   "cik": 1868275,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001868275.json",
+    "price": "data/six_q/raw/prices/cl1/CEG.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001868275.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 84.0766,
+   "name": "Constellation Energy Corp",
+   "owner_cash_strict_usd_m": 903.0,
+   "price": {
+    "close": 267.76,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0697,
+    "bear": -0.1712,
+    "bull": -0.0151
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "fiscal-year fallback (stale)"
+  },
+  "CGNX": {
+   "S2_bear_return_from_mean3": -0.1619,
+   "basis": "TTM to 2026-10-04",
+   "binding_gate": "S2",
+   "cik": 851205,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7775,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/CGNX_10k_0000851205-26-000012.htm",
+    "companyfacts": "data/six_q/raw/sec/uwb/2026-11-13/companyfacts/CIK0000851205.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/CGNX.json",
+    "submissions": "data/six_q/raw/sec/uwb/2026-11-13/submissions/CIK0000851205.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 8.5531,
+   "name": "COGNEX CORP",
+   "owner_cash_strict_usd_m": 237.88,
+   "price": {
+    "close": 50.01,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.0691,
+    "bear": -0.0767,
+    "bull": 0.1322
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 4.101,
+    "S2": 1.903,
+    "bear": 4.45,
+    "bull": 7.464
+   },
+   "why": null
+  },
+  "CIEN": {
+   "S2_bear_return_from_mean3": -0.232,
+   "basis": "TTM to 2026-08-01",
+   "binding_gate": "S2",
+   "cik": 936395,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.9005,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000936395.json",
+    "price": "data/six_q/raw/prices/cl1/CIEN.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000936395.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 39.7176,
+   "name": "CIENA CORP",
+   "owner_cash_strict_usd_m": 602.355,
+   "price": {
+    "close": 272.1,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0211,
+    "bear": -0.1388,
+    "bull": 0.0391
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 10.984,
+    "S2": 3.953,
+    "bear": 11.269,
+    "bull": 16.166
+   },
+   "why": null
+  },
+  "CLS": {
+   "S2_bear_return_from_mean3": -0.1817,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1030894,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.8209,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001030894.json",
+    "price": "data/six_q/raw/prices/bs1/CLS.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001030894.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 27.1517,
+   "name": "CELESTICA INC",
+   "owner_cash_strict_usd_m": 461.3,
+   "price": {
+    "close": 222.92,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": -0.0217,
+    "bear": -0.1277,
+    "bull": 0.0354
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "S2": 4.862,
+    "bear": 8.63,
+    "bull": 10.814
+   },
+   "why": null
+  },
+  "CMI": {
+   "S2_bear_return_from_mean3": -0.079,
+   "basis": "FY0",
+   "binding_gate": "S2",
+   "cik": 26172,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.4906,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/CMI_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000026172.json",
+    "price": "data/six_q/raw/prices/bt1/CMI.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000026172.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 62.9948,
+   "name": "CUMMINS INC",
+   "owner_cash_strict_usd_m": 2293.0,
+   "price": {
+    "close": 454.18,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0675,
+    "bear": -0.0466,
+    "bull": 0.1287
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 38.053,
+    "S2": 32.091,
+    "bear": 42.899,
+    "bull": 53.754
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "COHR": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-30",
+   "cik": 820318,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000820318.json",
+    "price": "data/six_q/raw/prices/cl1/COHR.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000820318.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 43.3669,
+   "name": "COHERENT CORP.",
+   "owner_cash_strict_usd_m": -2050.343,
+   "price": {
+    "close": 214.66,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "CPRI": {
+   "S2_bear_return_from_mean3": -0.0478,
+   "basis": "TTM to 2026-09-26",
+   "binding_gate": "S2",
+   "cik": 1530721,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.3262,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/CPRI_10k_0001530721-26-000047.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001530721.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/CPRI.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001530721.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": true,
+    "survives": false
+   },
+   "market_value_usd_b": 2.3684,
+   "name": "Capri Holdings Ltd",
+   "owner_cash_strict_usd_m": 151.0,
+   "price": {
+    "close": 21.46,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.1637,
+    "bear": 0.0231,
+    "bull": 0.2337
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 2.825,
+    "S2": 1.596,
+    "bear": 2.825,
+    "bull": 4.243
+   },
+   "why": null
+  },
+  "CRDO": {
+   "S2_bear_return_from_mean3": -0.3077,
+   "basis": "TTM to 2026-08-01",
+   "binding_gate": "S2",
+   "cik": 1807794,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.9628,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001807794.json",
+    "price": "data/six_q/raw/prices/bs1/CRDO.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001807794.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 25.8309,
+   "name": "Credo Technology Group Holding Ltd",
+   "owner_cash_strict_usd_m": 203.436,
+   "price": {
+    "close": 132.89,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": -0.0701,
+    "bear": -0.1989,
+    "bull": -0.0139
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "S2": 0.962,
+    "bear": 3.806,
+    "bull": 6.383
+   },
+   "why": null
+  },
+  "CRWD": {
+   "S2_bear_return_from_mean3": -0.3618,
+   "basis": "TTM to 2026-07-31",
+   "cik": 1535527,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001535527.json",
+    "price": "data/six_q/raw/prices/cl1/CRWD.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001535527.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 235.7993,
+   "name": "CrowdStrike Holdings, Inc.",
+   "owner_cash_strict_usd_m": 281.599,
+   "price": {
+    "close": 225.76,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.2516,
+    "bear": -0.3435,
+    "bull": -0.2043
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash ex-prepayments not positive"
+  },
+  "CRWV": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-06-30",
+   "cik": 1769628,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001769628.json",
+    "price": "data/six_q/raw/prices/cl1/CRWV.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001769628.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 26.8502,
+   "name": "CoreWeave, Inc.",
+   "owner_cash_strict_usd_m": -14274.0,
+   "price": {
+    "close": 48.73,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "CSCO": {
+   "S2_bear_return_from_mean3": -0.102,
+   "basis": "FY0",
+   "binding_gate": "D6",
+   "cik": 858877,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.6001,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000858877.json",
+    "price": "data/six_q/raw/prices/cl1/CSCO.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000858877.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 391.3241,
+   "name": "CISCO SYSTEMS, INC.",
+   "owner_cash_strict_usd_m": 8937.0,
+   "price": {
+    "close": 98.15,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0039,
+    "bear": -0.0977,
+    "bull": 0.0621
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 156.497,
+    "S2": 160.394,
+    "bear": 167.198,
+    "bull": 196.972
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "DDOG": {
+   "S2_bear_return_from_mean3": -0.2937,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1561550,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001561550.json",
+    "price": "data/six_q/raw/prices/cl1/DDOG.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001561550.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 66.9025,
+   "name": "Datadog, Inc.",
+   "owner_cash_strict_usd_m": 249.791,
+   "price": {
+    "close": 178.4,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.1576,
+    "bear": -0.2604,
+    "bull": -0.1049
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash ex-prepayments not positive"
+  },
+  "DELL": {
+   "S2_bear_return_from_mean3": -0.1048,
+   "basis": "TTM to 2026-07-31",
+   "binding_gate": "D6",
+   "cik": 1571996,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7866,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001571996.json",
+    "price": "data/six_q/raw/prices/cl1/DELL.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001571996.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 218.0158,
+   "name": "Dell Technologies Inc.",
+   "owner_cash_strict_usd_m": 3489.1091,
+   "price": {
+    "close": 334.38,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0433,
+    "bear": -0.1336,
+    "bull": 0.0093
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 46.53,
+    "S2": 87.027,
+    "bear": 65.276,
+    "bull": 69.938
+   },
+   "why": null
+  },
+  "DOCN": {
+   "S2_bear_return_from_mean3": -0.2485,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1582961,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.9187,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001582961.json",
+    "price": "data/six_q/raw/prices/bs1/DOCN.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001582961.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 8.9796,
+   "name": "DigitalOcean Holdings, Inc.",
+   "owner_cash_strict_usd_m": 109.336,
+   "price": {
+    "close": 78.3,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": -0.0253,
+    "bear": -0.1597,
+    "bull": 0.0332
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 1.22,
+    "S2": 0.73,
+    "bear": 2.046,
+    "bull": 3.431
+   },
+   "why": null
+  },
+  "DT": {
+   "S2_bear_return_from_mean3": -0.1509,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 1773383,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.8149,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001773383.json",
+    "price": "data/six_q/raw/prices/cl1/DT.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001773383.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 13.1197,
+   "name": "Dynatrace, Inc.",
+   "owner_cash_strict_usd_m": 276.078,
+   "price": {
+    "close": 43.49,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0275,
+    "bear": -0.1062,
+    "bull": 0.0901
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 2.429,
+    "S2": 3.281,
+    "bear": 5.165,
+    "bull": 8.191
+   },
+   "why": null
+  },
+  "DUOL": {
+   "S2_bear_return_from_mean3": -0.1156,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1562088,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.641,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/DUOL_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001562088.json",
+    "price": "data/six_q/raw/prices/sq3/DUOL.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001562088.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 7.8225,
+   "name": "Duolingo, Inc.",
+   "owner_cash_strict_usd_m": 250.429,
+   "price": {
+    "close": 156.67,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0866,
+    "bear": -0.0612,
+    "bull": 0.1506
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 3.341,
+    "S2": 2.808,
+    "bear": 4.685,
+    "bull": 7.857
+   },
+   "why": null
+  },
+  "ECL": {
+   "S2_bear_return_from_mean3": -0.1151,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 31462,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6732,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000031462.json",
+    "price": "data/six_q/raw/prices/bt1/ECL.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000031462.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 86.3311,
+   "name": "ECOLAB INC.",
+   "owner_cash_strict_usd_m": 1652.0,
+   "price": {
+    "close": 306.03,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0086,
+    "bear": -0.1159,
+    "bull": 0.0491
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 28.212,
+    "S2": 31.144,
+    "bear": 30.907,
+    "bull": 38.728
+   },
+   "why": null
+  },
+  "EME": {
+   "S2_bear_return_from_mean3": -0.0404,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 105634,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.5846,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/EME_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000105634.json",
+    "price": "data/six_q/raw/prices/cl1/EME.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000105634.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 28.5557,
+   "name": "EMCOR Group, Inc.",
+   "owner_cash_strict_usd_m": 1458.554,
+   "price": {
+    "close": 645.39,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.1121,
+    "bear": -0.0058,
+    "bull": 0.1751
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 11.863,
+    "S2": 20.512,
+    "bear": 27.287,
+    "bull": 34.193
+   },
+   "why": null
+  },
+  "ENTG": {
+   "S2_bear_return_from_mean3": -0.1701,
+   "basis": "TTM to 2026-09-26",
+   "binding_gate": "S2",
+   "cik": 1101302,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7965,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001101302.json",
+    "price": "data/six_q/raw/prices/bs1/ENTG.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001101302.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 21.5552,
+   "name": "ENTEGRIS INC",
+   "owner_cash_strict_usd_m": 542.3,
+   "price": {
+    "close": 140.06,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.0409,
+    "bear": -0.0875,
+    "bull": 0.1052
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 9.672,
+    "S2": 4.387,
+    "bear": 10.146,
+    "bull": 15.239
+   },
+   "why": null
+  },
+  "EQT": {
+   "S2_bear_return_from_mean3": -0.0246,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 33213,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.1801,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/EQT_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000033213.json",
+    "price": "data/six_q/raw/prices/vh1/EQT.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000033213.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": true,
+    "survives": false
+   },
+   "market_value_usd_b": 32.7169,
+   "name": "EQT Corp",
+   "owner_cash_strict_usd_m": 1857.7286,
+   "price": {
+    "close": 52.0,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.1376,
+    "bear": 0.0078,
+    "bull": 0.205
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 26.826,
+    "bear": 34.755,
+    "bull": 48.26
+   },
+   "why": null
+  },
+  "ESTC": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-07-31",
+   "cik": 1707753,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001707753.json",
+    "price": "data/six_q/raw/prices/cl1/ESTC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001707753.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 9.1299,
+   "name": "Elastic N.V.",
+   "owner_cash_strict_usd_m": 45.755,
+   "price": {
+    "close": 87.25,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.1207,
+    "bear": -0.2369,
+    "bull": -0.0661
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "three-year mean missing or not positive"
+  },
+  "EXE": {
+   "S2_bear_return_from_mean3": -0.0437,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 895126,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.302,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/EXE_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000895126.json",
+    "price": "data/six_q/raw/prices/bt1/EXE.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000895126.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": true,
+    "survives": false
+   },
+   "market_value_usd_b": 20.3784,
+   "name": "EXPAND ENERGY Corp",
+   "owner_cash_strict_usd_m": 2547.0,
+   "price": {
+    "close": 87.94,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.2588,
+    "bear": 0.1246,
+    "bull": 0.3289
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 14.224,
+    "bear": 47.651,
+    "bull": 62.775
+   },
+   "why": null
+  },
+  "FCX": {
+   "S2_bear_return_from_mean3": -0.1484,
+   "basis": "FY0",
+   "binding_gate": "D6",
+   "cik": 831259,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.7893,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000831259.json",
+    "price": "data/six_q/raw/prices/bt1/FCX.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000831259.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 87.0273,
+   "name": "FREEPORT-MCMORAN INC",
+   "owner_cash_strict_usd_m": 995.0,
+   "price": {
+    "close": 60.31,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0634,
+    "bear": -0.1655,
+    "bull": -0.0084
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 18.334,
+    "S2": 22.351,
+    "bear": 18.615,
+    "bull": 23.326
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "FIX": {
+   "S2_bear_return_from_mean3": -0.1165,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 1035983,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.8743,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/FIX_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001035983.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/FIX.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001035983.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": true,
+    "survives": false
+   },
+   "market_value_usd_b": 39.6546,
+   "name": "COMFORT SYSTEMS USA INC",
+   "owner_cash_strict_usd_m": 2404.082,
+   "price": {
+    "close": 1128.09,
+    "session": "2026-11-12"
+   },
+   "scenarios": {
+    "base": 0.1415,
+    "bear": 0.0163,
+    "bull": 0.2073
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 4.983,
+    "S2": 14.11,
+    "bear": 44.977,
+    "bull": 59.252
+   },
+   "why": null
+  },
+  "FLEX": {
+   "S2_bear_return_from_mean3": -0.0713,
+   "basis": "TTM to 2026-09-25",
+   "binding_gate": "D6",
+   "cik": 866374,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6654,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000866374.json",
+    "price": "data/six_q/raw/prices/bt1/FLEX.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000866374.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 28.4577,
+   "name": "FLEX LTD.",
+   "owner_cash_strict_usd_m": 618.0,
+   "price": {
+    "close": 76.09,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0056,
+    "bear": -0.1029,
+    "bull": 0.064
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 9.523,
+    "S2": 15.566,
+    "bear": 11.562,
+    "bull": 14.488
+   },
+   "why": null
+  },
+  "FLNC": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-06-30",
+   "cik": 1868941,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001868941.json",
+    "price": "data/six_q/raw/prices/bs1/FLNC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001868941.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 0.7459,
+   "name": "Fluence Energy, Inc.",
+   "owner_cash_strict_usd_m": -150.076,
+   "price": {
+    "close": 5.4,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "FN": {
+   "S2_bear_return_from_mean3": -0.1603,
+   "basis": "TTM to 2026-09-25",
+   "cik": 1408710,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001408710.json",
+    "price": "data/six_q/raw/prices/bs1/FN.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001408710.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 13.2591,
+   "name": "Fabrinet",
+   "owner_cash_strict_usd_m": -227.275,
+   "price": {
+    "close": 365.94,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "FORM": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-26",
+   "cik": 1039399,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001039399.json",
+    "price": "data/six_q/raw/prices/bs1/FORM.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001039399.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 6.7689,
+   "name": "FORMFACTOR INC",
+   "owner_cash_strict_usd_m": 12.2986,
+   "price": {
+    "close": 85.2,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": -0.2028,
+    "bear": -0.3143,
+    "bull": -0.154
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "three-year mean missing or not positive"
+  },
+  "FSLR": {
+   "S2_bear_return_from_mean3": -0.4503,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1274494,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001274494.json",
+    "price": "data/six_q/raw/prices/bs1/FSLR.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001274494.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 20.6368,
+   "name": "FIRST SOLAR, INC.",
+   "owner_cash_strict_usd_m": -74.7405,
+   "price": {
+    "close": 191.61,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "FTNT": {
+   "S2_bear_return_from_mean3": -0.1259,
+   "basis": "FY0",
+   "binding_gate": "D6",
+   "cik": 1262039,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.6949,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/FTNT_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001262039.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/FTNT.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001262039.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 97.2724,
+   "name": "Fortinet, Inc.",
+   "owner_cash_strict_usd_m": 1946.3,
+   "price": {
+    "close": 127.22,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.006,
+    "bear": -0.1113,
+    "bull": 0.0672
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 29.681,
+    "S2": 31.492,
+    "bear": 36.412,
+    "bull": 50.561
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "GDDY": {
+   "S2_bear_return_from_mean3": 0.0319,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1609711,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.0,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/GDDY_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001609711.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-15/GDDY.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001609711.json"
+   },
+   "framework_flags": {
+    "answer": true,
+    "lopsided": true,
+    "survives": true
+   },
+   "market_value_usd_b": 14.3444,
+   "name": "GoDaddy Inc.",
+   "owner_cash_strict_usd_m": 1454.2,
+   "price": {
+    "close": 114.12,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.232,
+    "bear": 0.0903,
+    "bull": 0.3035
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 24.996,
+    "S2": 18.261,
+    "bear": 27.206,
+    "bull": 39.028
+   },
+   "why": null
+  },
+  "GEV": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "FY0",
+   "cik": 1996810,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001996810.json",
+    "price": "data/six_q/raw/prices/cl1/GEV.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001996810.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 219.983,
+   "name": "GE Vernova Inc.",
+   "owner_cash_strict_usd_m": 3453.0,
+   "price": {
+    "close": 797.04,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0374,
+    "bear": -0.1355,
+    "bull": 0.0188
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "fiscal-year fallback (stale)"
+  },
+  "GNRC": {
+   "S2_bear_return_from_mean3": -0.056,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 1474735,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6032,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/GNRC_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001474735.json",
+    "price": "data/six_q/raw/prices/bs1/GNRC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001474735.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 11.2425,
+   "name": "GENERAC HOLDINGS INC.",
+   "owner_cash_strict_usd_m": 363.166,
+   "price": {
+    "close": 188.75,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.0665,
+    "bear": -0.0602,
+    "bull": 0.1311
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 4.461,
+    "S2": 7.051,
+    "bear": 6.794,
+    "bull": 9.747
+   },
+   "why": null
+  },
+  "GOOGL": {
+   "S2_bear_return_from_mean3": -0.1518,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1652044,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/GOOGL_10k_0001652044-26-000018.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001652044.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-15/GOOGL.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001652044.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 3658.0832,
+   "name": "Alphabet Inc.",
+   "owner_cash_strict_usd_m": -10662.0,
+   "price": {
+    "close": 295.77,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "on disk",
+   "why": "owner cash not positive"
+  },
+  "HPE": {
+   "S2_bear_return_from_mean3": -0.1538,
+   "basis": "TTM to 2026-07-31",
+   "binding_gate": "S2",
+   "cik": 1645590,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7576,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/HPE_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001645590.json",
+    "price": "data/six_q/raw/prices/cl1/HPE.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001645590.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 69.4506,
+   "name": "Hewlett Packard Enterprise Co",
+   "owner_cash_strict_usd_m": 3361.0,
+   "price": {
+    "close": 47.93,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0965,
+    "bear": -0.0125,
+    "bull": 0.1589
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 58.202,
+    "S2": 16.838,
+    "bear": 62.879,
+    "bull": 74.077
+   },
+   "why": null
+  },
+  "HUBB": {
+   "S2_bear_return_from_mean3": -0.0573,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 48898,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.3802,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/HUBB_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000048898.json",
+    "price": "data/six_q/raw/prices/cl1/HUBB.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000048898.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 23.2466,
+   "name": "HUBBELL INC",
+   "owner_cash_strict_usd_m": 892.0,
+   "price": {
+    "close": 437.79,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0846,
+    "bear": -0.0404,
+    "bull": 0.1496
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 16.664,
+    "S2": 14.409,
+    "bear": 16.688,
+    "bull": 23.172
+   },
+   "why": null
+  },
+  "HUBS": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1404655,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/HUBS_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001404655.json",
+    "price": "data/six_q/raw/prices/sq3/HUBS.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001404655.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 9.7579,
+   "name": "HUBSPOT INC",
+   "owner_cash_strict_usd_m": 195.483,
+   "price": {
+    "close": 196.99,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0144,
+    "bear": -0.1112,
+    "bull": 0.0773
+   },
+   "tenk_text": "on disk",
+   "why": "three-year mean missing or not positive"
+  },
+  "HWM": {
+   "S2_bear_return_from_mean3": -0.17,
+   "basis": "FY0",
+   "binding_gate": "S2",
+   "cik": 4281,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.7964,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000004281.json",
+    "price": "data/six_q/raw/prices/bt1/HWM.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000004281.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 88.9343,
+   "name": "Howmet Aerospace Inc.",
+   "owner_cash_strict_usd_m": 1358.0,
+   "price": {
+    "close": 219.05,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0238,
+    "bear": -0.1382,
+    "bull": 0.0359
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 21.795,
+    "S2": 18.11,
+    "bear": 25.406,
+    "bull": 35.278
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "IBM": {
+   "S2_bear_return_from_mean3": -0.0156,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 51143,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.1167,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/IBM_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000051143.json",
+    "price": "data/six_q/raw/prices/cl1/IBM.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000051143.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": true,
+    "survives": false
+   },
+   "market_value_usd_b": 233.1651,
+   "name": "INTERNATIONAL BUSINESS MACHINES CORP",
+   "owner_cash_strict_usd_m": 12687.0,
+   "price": {
+    "close": 244.53,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.1034,
+    "bear": 0.0023,
+    "bull": 0.1622
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 205.957,
+    "bear": 237.355,
+    "bull": 254.305
+   },
+   "why": null
+  },
+  "IESC": {
+   "S2_bear_return_from_mean3": -0.0894,
+   "basis": "TTM to 2026-06-30",
+   "binding_gate": "D6",
+   "cik": 1048268,
+   "d24": 2.0,
+   "eligible": true,
+   "fall_needed": 0.9708,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/IESC_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001048268.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/IESC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001048268.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 7.0357,
+   "name": "IES Holdings, Inc.",
+   "owner_cash_strict_usd_m": 213.749,
+   "price": {
+    "close": 348.34,
+    "session": "2026-11-12"
+   },
+   "scenarios": {
+    "base": 0.0638,
+    "bear": -0.067,
+    "bull": 0.1292
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 0.205,
+    "S2": 3.252,
+    "bear": 3.999,
+    "bull": 6.006
+   },
+   "why": null
+  },
+  "INTC": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-26",
+   "cik": 50863,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/INTC_10k_0000050863-26-000011.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000050863.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-14/INTC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000050863.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 316.6156,
+   "name": "INTEL CORP",
+   "owner_cash_strict_usd_m": 1336.0,
+   "price": {
+    "close": 59.66,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": -0.1643,
+    "bear": -0.2507,
+    "bull": -0.1145
+   },
+   "tenk_text": "on disk",
+   "why": "three-year mean missing or not positive"
+  },
+  "INTU": {
+   "S2_bear_return_from_mean3": -0.0159,
+   "basis": "FY0",
+   "binding_gate": "S2",
+   "cik": 896878,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.1191,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/INTU_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000896878.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/INTU.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000896878.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": true,
+    "survives": false
+   },
+   "market_value_usd_b": 94.6509,
+   "name": "INTUIT INC.",
+   "owner_cash_strict_usd_m": 6561.0,
+   "price": {
+    "close": 341.7,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.1557,
+    "bear": 0.0344,
+    "bull": 0.2205
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 121.755,
+    "S2": 83.378,
+    "bear": 122.747,
+    "bull": 153.809
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "IOT": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-08-01",
+   "cik": 1642896,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001642896.json",
+    "price": "data/six_q/raw/prices/sq3/IOT.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001642896.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 24.4748,
+   "name": "Samsara Inc.",
+   "owner_cash_strict_usd_m": -75.147,
+   "price": {
+    "close": 41.45,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "ISRG": {
+   "S2_bear_return_from_mean3": -0.2321,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1035267,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.9006,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/ISRG_10k_0001035267-26-000010.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001035267.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/ISRG.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001035267.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 155.9662,
+   "name": "INTUITIVE SURGICAL INC",
+   "owner_cash_strict_usd_m": 2762.7,
+   "price": {
+    "close": 443.59,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": -0.0124,
+    "bear": -0.1236,
+    "bull": 0.0464
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 49.836,
+    "S2": 15.506,
+    "bear": 51.686,
+    "bull": 68.091
+   },
+   "why": null
+  },
+  "J": {
+   "S2_bear_return_from_mean3": -0.0394,
+   "basis": "TTM to 2026-06-26",
+   "binding_gate": "D6",
+   "cik": 52988,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.4532,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000052988.json",
+    "price": "data/six_q/raw/prices/bt1/J.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000052988.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 18.6801,
+   "name": "JACOBS SOLUTIONS INC.",
+   "owner_cash_strict_usd_m": 574.123,
+   "price": {
+    "close": 157.11,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0515,
+    "bear": -0.0657,
+    "bull": 0.1134
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 10.213,
+    "S2": 13.524,
+    "bear": 10.741,
+    "bull": 14.15
+   },
+   "why": null
+  },
+  "JBL": {
+   "S2_bear_return_from_mean3": -0.04,
+   "basis": "FY0",
+   "binding_gate": "D6",
+   "cik": 898293,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.5668,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/JBL_10k_0001628280-26-067038.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000898293.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/JBL.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000898293.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 27.1793,
+   "name": "JABIL INC",
+   "owner_cash_strict_usd_m": 720.3162,
+   "price": {
+    "close": 254.25,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.0211,
+    "bear": -0.0819,
+    "bull": 0.0802
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 11.774,
+    "S2": 19.593,
+    "bear": 13.476,
+    "bull": 15.876
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "JCI": {
+   "S2_bear_return_from_mean3": -0.1377,
+   "basis": "FY0",
+   "binding_gate": "S2",
+   "cik": 833444,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.7129,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000833444.json",
+    "price": "data/six_q/raw/prices/bt1/JCI.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000833444.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 92.3066,
+   "name": "Johnson Controls International plc",
+   "owner_cash_strict_usd_m": 1980.0,
+   "price": {
+    "close": 141.12,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0042,
+    "bear": -0.1042,
+    "bull": 0.0625
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 31.243,
+    "S2": 26.504,
+    "bear": 37.043,
+    "bull": 46.417
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "KLAC": {
+   "S2_bear_return_from_mean3": -0.1323,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 319201,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6966,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000319201.json",
+    "price": "data/six_q/raw/prices/cl1/KLAC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000319201.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 200.5797,
+   "name": "KLA CORP",
+   "owner_cash_strict_usd_m": 3713.558,
+   "price": {
+    "close": 152.99,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0076,
+    "bear": -0.1192,
+    "bull": 0.0515
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 68.471,
+    "S2": 60.848,
+    "bear": 69.475,
+    "bull": 91.527
+   },
+   "why": null
+  },
+  "KVYO": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1835830,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/KVYO_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001835830.json",
+    "price": "data/six_q/raw/prices/kv1/KVYO.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001835830.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 6.1133,
+   "name": "Klaviyo, Inc.",
+   "owner_cash_strict_usd_m": 56.322,
+   "price": {
+    "close": 21.34,
+    "session": "2026-11-12"
+   },
+   "scenarios": {
+    "base": -0.0543,
+    "bear": -0.1851,
+    "bull": 0.0027
+   },
+   "tenk_text": "on disk",
+   "why": "three-year mean missing or not positive"
+  },
+  "LEU": {
+   "S2_bear_return_from_mean3": -0.1884,
+   "basis": "FY0",
+   "binding_gate": "S2",
+   "cik": 1065059,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.8344,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001065059.json",
+    "price": "data/six_q/raw/prices/bs1/LEU.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001065059.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 2.338,
+   "name": "CENTRUS ENERGY CORP",
+   "owner_cash_strict_usd_m": 25.6,
+   "price": {
+    "close": 117.34,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.003,
+    "bear": -0.1695,
+    "bull": 0.0925
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 2.075,
+    "S2": 0.387,
+    "bear": 0.479,
+    "bull": 1.459
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "LIN": {
+   "S2_bear_return_from_mean3": -0.1073,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "bear",
+   "cik": 1707925,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6166,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001707925.json",
+    "price": "data/six_q/raw/prices/bt1/LIN.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001707925.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 241.3295,
+   "name": "LINDE PLC",
+   "owner_cash_strict_usd_m": 4945.0,
+   "price": {
+    "close": 521.78,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0084,
+    "bear": -0.1089,
+    "bull": 0.0493
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 94.553,
+    "S2": 93.967,
+    "bear": 92.514,
+    "bull": 108.988
+   },
+   "why": null
+  },
+  "LITE": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-26",
+   "cik": 1633978,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001633978.json",
+    "price": "data/six_q/raw/prices/cl1/LITE.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001633978.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 59.5525,
+   "name": "Lumentum Holdings Inc.",
+   "owner_cash_strict_usd_m": -74.8974,
+   "price": {
+    "close": 585.57,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "LRCX": {
+   "S2_bear_return_from_mean3": -0.1327,
+   "basis": "TTM to 2026-09-27",
+   "binding_gate": "bear",
+   "cik": 707549,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7414,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000707549.json",
+    "price": "data/six_q/raw/prices/cl1/LRCX.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000707549.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 279.2702,
+   "name": "LAM RESEARCH CORP",
+   "owner_cash_strict_usd_m": 3859.9006,
+   "price": {
+    "close": 222.39,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0437,
+    "bear": -0.1477,
+    "bull": 0.0122
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 76.275,
+    "S2": 84.426,
+    "bear": 72.213,
+    "bull": 90.487
+   },
+   "why": null
+  },
+  "LUMN": {
+   "S2_bear_return_from_mean3": -0.0742,
+   "basis": "TTM to 2026-09-30",
+   "cik": 18926,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000018926.json",
+    "price": "data/six_q/raw/prices/bt1/LUMN.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000018926.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 4.7325,
+   "name": "Lumen Technologies, Inc.",
+   "owner_cash_strict_usd_m": -1049.0,
+   "price": {
+    "close": 4.71,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "MDB": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-07-31",
+   "cik": 1441816,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001441816.json",
+    "price": "data/six_q/raw/prices/cl1/MDB.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001441816.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 27.2209,
+   "name": "MongoDB, Inc.",
+   "owner_cash_strict_usd_m": 94.628,
+   "price": {
+    "close": 331.98,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.1539,
+    "bear": -0.266,
+    "bull": -0.1011
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "three-year mean missing or not positive"
+  },
+  "META": {
+   "S2_bear_return_from_mean3": -0.1176,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 1326801,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.9837,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001326801.json",
+    "price": "data/six_q/raw/prices/bt1/META.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001326801.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 1650.2965,
+   "name": "Meta Platforms, Inc.",
+   "owner_cash_strict_usd_m": 1706.0,
+   "price": {
+    "close": 641.39,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.2837,
+    "bear": -0.3532,
+    "bull": -0.2431
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 26.94,
+    "S2": 580.62,
+    "bear": 31.917,
+    "bull": 34.196
+   },
+   "why": null
+  },
+  "MKSI": {
+   "S2_bear_return_from_mean3": -0.1048,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1049502,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6008,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/MKSI_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001049502.json",
+    "price": "data/six_q/raw/prices/bs1/MKSI.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001049502.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 15.3403,
+   "name": "MKS INC",
+   "owner_cash_strict_usd_m": 494.0,
+   "price": {
+    "close": 211.59,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.0662,
+    "bear": -0.0605,
+    "bull": 0.1307
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 8.288,
+    "S2": 6.123,
+    "bear": 9.242,
+    "bull": 13.258
+   },
+   "why": null
+  },
+  "MLM": {
+   "S2_bear_return_from_mean3": -0.025,
+   "basis": "FY0",
+   "binding_gate": "S2",
+   "cik": 916076,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.1825,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/MLM_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000916076.json",
+    "price": "data/six_q/raw/prices/bs1/MLM.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000916076.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 32.1768,
+   "name": "MARTIN MARIETTA MATERIALS INC",
+   "owner_cash_strict_usd_m": 1589.0,
+   "price": {
+    "close": 530.97,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.1221,
+    "bear": -0.01,
+    "bull": 0.1892
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 26.304,
+    "bear": 29.728,
+    "bull": 42.646
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "MOD": {
+   "S2_bear_return_from_mean3": -0.1212,
+   "basis": "TTM to 2026-09-30",
+   "cik": 67347,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000067347.json",
+    "price": "data/six_q/raw/prices/cl1/MOD.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000067347.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 5.5555,
+   "name": "MODINE MANUFACTURING CO",
+   "owner_cash_strict_usd_m": -37.3,
+   "price": {
+    "close": 103.07,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "MPWR": {
+   "S2_bear_return_from_mean3": -0.215,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "bear",
+   "cik": 1280452,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.9005,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001280452.json",
+    "price": "data/six_q/raw/prices/cl1/MPWR.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001280452.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 66.7722,
+   "name": "MONOLITHIC POWER SYSTEMS, INC.",
+   "owner_cash_strict_usd_m": 355.196,
+   "price": {
+    "close": 1357.6,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.1217,
+    "bear": -0.232,
+    "bull": -0.0661
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "S2": 8.146,
+    "bear": 6.645,
+    "bull": 9.981
+   },
+   "why": null
+  },
+  "MRVL": {
+   "S2_bear_return_from_mean3": -0.2411,
+   "basis": "TTM to 2026-08-01",
+   "binding_gate": "S2",
+   "cik": 1835632,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.911,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001835632.json",
+    "price": "data/six_q/raw/prices/cl1/MRVL.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001835632.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 142.2241,
+   "name": "Marvell Technology, Inc.",
+   "owner_cash_strict_usd_m": 901.2,
+   "price": {
+    "close": 154.39,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.1125,
+    "bear": -0.2175,
+    "bull": -0.0575
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "S2": 12.654,
+    "bear": 16.86,
+    "bull": 23.411
+   },
+   "why": null
+  },
+  "MTZ": {
+   "S2_bear_return_from_mean3": -0.0411,
+   "basis": "TTM to 2026-09-30",
+   "cik": 15615,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000015615.json",
+    "price": "data/six_q/raw/prices/cl1/MTZ.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000015615.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 14.4346,
+   "name": "MASTEC INC",
+   "owner_cash_strict_usd_m": 365.214,
+   "price": {
+    "close": 180.84,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0233,
+    "bear": -0.0869,
+    "bull": 0.0824
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash ex-prepayments not positive"
+  },
+  "MU": {
+   "S2_bear_return_from_mean3": -0.0962,
+   "basis": "FY0",
+   "cik": 723125,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000723125.json",
+    "price": "data/six_q/raw/prices/cl1/MU.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000723125.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 828.8007,
+   "name": "MICRON TECHNOLOGY INC",
+   "owner_cash_strict_usd_m": 10647.5574,
+   "price": {
+    "close": 725.11,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0662,
+    "bear": -0.1546,
+    "bull": -0.0146
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "fiscal-year fallback (stale)"
+  },
+  "MYRG": {
+   "S2_bear_return_from_mean3": -0.1397,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 700923,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7187,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000700923.json",
+    "price": "data/six_q/raw/prices/bs1/MYRG.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000700923.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 4.3902,
+   "name": "MYR GROUP INC.",
+   "owner_cash_strict_usd_m": 118.687,
+   "price": {
+    "close": 279.26,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.0448,
+    "bear": -0.0798,
+    "bull": 0.1083
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 2.632,
+    "S2": 1.235,
+    "bear": 2.22,
+    "bull": 3.185
+   },
+   "why": null
+  },
+  "NET": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1477333,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001477333.json",
+    "price": "data/six_q/raw/prices/cl1/NET.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001477333.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 109.2091,
+   "name": "Cloudflare, Inc.",
+   "owner_cash_strict_usd_m": -205.888,
+   "price": {
+    "close": 305.8,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "NOV": {
+   "S2_bear_return_from_mean3": 0.0474,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "bear",
+   "cik": 1021860,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.4312,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/NOV_10k_0001193125-26-048350.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001021860.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/NOV.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001021860.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 6.5124,
+   "name": "NOV Inc.",
+   "owner_cash_strict_usd_m": 198.0,
+   "price": {
+    "close": 18.09,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.0553,
+    "bear": -0.0669,
+    "bull": 0.1189
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 4.621,
+    "S2": 9.266,
+    "bear": 3.704,
+    "bull": 5.144
+   },
+   "why": null
+  },
+  "NOW": {
+   "S2_bear_return_from_mean3": -0.126,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 1373715,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7886,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001373715.json",
+    "price": "data/six_q/raw/prices/sq3/NOW.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001373715.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 103.8943,
+   "name": "ServiceNow, Inc.",
+   "owner_cash_strict_usd_m": 2427.0,
+   "price": {
+    "close": 99.61,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0188,
+    "bear": -0.0954,
+    "bull": 0.0792
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 21.964,
+    "S2": 33.614,
+    "bear": 45.406,
+    "bull": 59.817
+   },
+   "why": null
+  },
+  "NRG": {
+   "S2_bear_return_from_mean3": -0.0943,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 1013871,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6183,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/NRG_10k_0001013871-26-000004.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001013871.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-15/NRG.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001013871.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 20.391,
+   "name": "NRG ENERGY, INC.",
+   "owner_cash_strict_usd_m": 529.0,
+   "price": {
+    "close": 97.1,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.0262,
+    "bear": -0.0842,
+    "bull": 0.0855
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 7.783,
+    "S2": 9.004,
+    "bear": 9.897,
+    "bull": 12.401
+   },
+   "why": null
+  },
+  "NTAP": {
+   "S2_bear_return_from_mean3": -0.0537,
+   "basis": "TTM to 2026-07-31",
+   "binding_gate": "S2",
+   "cik": 1002047,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.36,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/NTAP_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001002047.json",
+    "price": "data/six_q/raw/prices/bt1/NTAP.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001002047.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 35.198,
+   "name": "NetApp, Inc.",
+   "owner_cash_strict_usd_m": 1253.0,
+   "price": {
+    "close": 175.99,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.075,
+    "bear": -0.0491,
+    "bull": 0.1395
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 23.779,
+    "S2": 22.525,
+    "bear": 23.442,
+    "bull": 32.55
+   },
+   "why": null
+  },
+  "NTNX": {
+   "cik": 1618732,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/NTNX_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001618732.json",
+    "price": "data/six_q/raw/prices/bs1/NTNX.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001618732.json"
+   },
+   "why": "screen status: NOT_EVALUABLE: share scale"
+  },
+  "NVDA": {
+   "S2_bear_return_from_mean3": -0.1463,
+   "basis": "TTM to 2026-07-26",
+   "binding_gate": "S2",
+   "cik": 1045810,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7375,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001045810.json",
+    "price": "data/six_q/raw/prices/nvda/NVDA_2026-11-13.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001045810.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 4035.9242,
+   "name": "NVIDIA CORP",
+   "owner_cash_strict_usd_m": 119765.0,
+   "price": {
+    "close": 166.19,
+    "session": "2026-11-12"
+   },
+   "scenarios": {
+    "base": 0.026,
+    "bear": -0.0696,
+    "bull": 0.0817
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 2172.605,
+    "S2": 1059.39,
+    "bear": 2240.629,
+    "bull": 2400.636
+   },
+   "why": null
+  },
+  "NVT": {
+   "S2_bear_return_from_mean3": -0.0934,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1720635,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.5548,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/NVT_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001720635.json",
+    "price": "data/six_q/raw/prices/cl1/NVT.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001720635.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 18.4467,
+   "name": "nVent Electric plc",
+   "owner_cash_strict_usd_m": 605.0,
+   "price": {
+    "close": 112.48,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0684,
+    "bear": -0.0585,
+    "bull": 0.1331
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 11.949,
+    "S2": 8.213,
+    "bear": 11.319,
+    "bull": 16.237
+   },
+   "why": null
+  },
+  "ON": {
+   "S2_bear_return_from_mean3": -0.0607,
+   "basis": "TTM to 2026-10-02",
+   "binding_gate": "S2",
+   "cik": 1097864,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.3984,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/ON_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001097864.json",
+    "price": "data/six_q/raw/prices/bt1/ON.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001097864.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 27.6561,
+   "name": "ON SEMICONDUCTOR CORP",
+   "owner_cash_strict_usd_m": 1467.0,
+   "price": {
+    "close": 69.61,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.128,
+    "bear": -0.001,
+    "bull": 0.195
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 28.038,
+    "S2": 16.638,
+    "bear": 27.445,
+    "bull": 38.11
+   },
+   "why": null
+  },
+  "ONTO": {
+   "S2_bear_return_from_mean3": -0.11,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 704532,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7098,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000704532.json",
+    "price": "data/six_q/raw/prices/bs1/ONTO.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000704532.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 9.5576,
+   "name": "ONTO INNOVATION INC.",
+   "owner_cash_strict_usd_m": 162.9523,
+   "price": {
+    "close": 194.04,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.0115,
+    "bear": -0.1274,
+    "bull": 0.0719
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 2.774,
+    "S2": 3.626,
+    "bear": 3.049,
+    "bull": 5.113
+   },
+   "why": null
+  },
+  "ORCL": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-08-31",
+   "cik": 1341439,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001341439.json",
+    "price": "data/six_q/raw/prices/cl1/ORCL.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001341439.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 353.94,
+   "name": "ORACLE CORP",
+   "owner_cash_strict_usd_m": -33534.0,
+   "price": {
+    "close": 117.98,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "PANW": {
+   "S2_bear_return_from_mean3": -0.1897,
+   "basis": "FY0",
+   "binding_gate": "D6",
+   "cik": 1327567,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.9329,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001327567.json",
+    "price": "data/six_q/raw/prices/cl1/PANW.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001327567.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 249.339,
+   "name": "Palo Alto Networks Inc",
+   "owner_cash_strict_usd_m": 2339.0,
+   "price": {
+    "close": 326.36,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0789,
+    "bear": -0.1835,
+    "bull": -0.0234
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 16.725,
+    "S2": 40.772,
+    "bear": 43.759,
+    "bull": 57.648
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "PLTR": {
+   "S2_bear_return_from_mean3": -0.3232,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1321655,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.97,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001321655.json",
+    "price": "data/six_q/raw/prices/sq3/PLTR.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001321655.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 434.5302,
+   "name": "Palantir Technologies Inc.",
+   "owner_cash_strict_usd_m": 3071.861,
+   "price": {
+    "close": 168.82,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.102,
+    "bear": -0.2082,
+    "bull": -0.0465
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 48.685,
+    "S2": 13.017,
+    "bear": 57.47,
+    "bull": 79.8
+   },
+   "why": null
+  },
+  "POWL": {
+   "S2_bear_return_from_mean3": -0.0793,
+   "basis": "TTM to 2026-06-30",
+   "binding_gate": "D6",
+   "cik": 80420,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7342,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/POWL_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000080420.json",
+    "price": "data/six_q/raw/prices/cl1/POWL.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000080420.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 5.059,
+   "name": "POWELL INDUSTRIES INC",
+   "owner_cash_strict_usd_m": 238.718,
+   "price": {
+    "close": 138.21,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.138,
+    "bear": -0.0156,
+    "bull": 0.2043
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 1.345,
+    "S2": 2.571,
+    "bear": 4.466,
+    "bull": 7.49
+   },
+   "why": null
+  },
+  "PRIM": {
+   "S2_bear_return_from_mean3": 0.029,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1361538,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001361538.json",
+    "price": "data/six_q/raw/prices/bs1/PRIM.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001361538.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 3.8541,
+   "name": "Primoris Services Corp",
+   "owner_cash_strict_usd_m": 16.4,
+   "price": {
+    "close": 71.24,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": -0.149,
+    "bear": -0.2501,
+    "bull": -0.0962
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash ex-prepayments not positive"
+  },
+  "PTC": {
+   "S2_bear_return_from_mean3": -0.0987,
+   "basis": "TTM to 2026-06-30",
+   "binding_gate": "S2",
+   "cik": 857005,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.5769,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/PTC_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000857005.json",
+    "price": "data/six_q/raw/prices/sq3/PTC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000857005.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 22.5989,
+   "name": "PTC INC.",
+   "owner_cash_strict_usd_m": 694.826,
+   "price": {
+    "close": 196.55,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0652,
+    "bear": -0.0657,
+    "bull": 0.1307
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 14.076,
+    "S2": 9.562,
+    "bear": 12.999,
+    "bull": 19.525
+   },
+   "why": null
+  },
+  "PWR": {
+   "S2_bear_return_from_mean3": -0.1473,
+   "basis": "FY0",
+   "binding_gate": "D6",
+   "cik": 1050915,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.952,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001050915.json",
+    "price": "data/six_q/raw/prices/cl1/PWR.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001050915.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 88.2238,
+   "name": "QUANTA SERVICES, INC.",
+   "owner_cash_strict_usd_m": 1335.499,
+   "price": {
+    "close": 583.14,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0341,
+    "bear": -0.139,
+    "bull": 0.0223
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 4.235,
+    "S2": 22.927,
+    "bear": 24.985,
+    "bull": 31.308
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "QCOM": {
+   "S2_bear_return_from_mean3": -0.0283,
+   "basis": "FY0",
+   "binding_gate": "bear",
+   "cik": 804328,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.3051,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/QCOM_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000804328.json",
+    "price": "data/six_q/raw/prices/cl1/QCOM.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000804328.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 186.1977,
+   "name": "QUALCOMM INC/DE",
+   "owner_cash_strict_usd_m": 6915.98,
+   "price": {
+    "close": 173.53,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0621,
+    "bear": -0.0442,
+    "bull": 0.123
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 148.102,
+    "bear": 129.388,
+    "bull": 152.429
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "RDDT": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1713445,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/RDDT_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001713445.json",
+    "price": "data/six_q/raw/prices/sq3/RDDT.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001713445.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 19.9176,
+   "name": "Reddit, Inc.",
+   "owner_cash_strict_usd_m": 812.344,
+   "price": {
+    "close": 98.67,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.1014,
+    "bear": -0.0333,
+    "bull": 0.1686
+   },
+   "tenk_text": "on disk",
+   "why": "three-year mean missing or not positive"
+  },
+  "RMBS": {
+   "S2_bear_return_from_mean3": -0.1049,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 917273,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6015,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/RMBS_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000917273.json",
+    "price": "data/six_q/raw/prices/bs1/RMBS.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000917273.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 8.7835,
+   "name": "RAMBUS INC",
+   "owner_cash_strict_usd_m": 254.026,
+   "price": {
+    "close": 80.74,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.0857,
+    "bear": -0.0725,
+    "bull": 0.1495
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 4.592,
+    "S2": 3.5,
+    "bear": 4.752,
+    "bull": 8.752
+   },
+   "why": null
+  },
+  "ROK": {
+   "S2_bear_return_from_mean3": -0.1039,
+   "basis": "FY0",
+   "binding_gate": "S2",
+   "cik": 1024478,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.5976,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/ROK_10k_0001024478-25-000116.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001024478.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/ROK.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001024478.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 45.5182,
+   "name": "ROCKWELL AUTOMATION, INC",
+   "owner_cash_strict_usd_m": 1273.0,
+   "price": {
+    "close": 402.46,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.0451,
+    "bear": -0.0761,
+    "bull": 0.1083
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 23.124,
+    "S2": 18.316,
+    "bear": 23.816,
+    "bull": 33.07
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "SANM": {
+   "S2_bear_return_from_mean3": -0.1058,
+   "basis": "TTM to 2026-06-27",
+   "binding_gate": "S2",
+   "cik": 897723,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6047,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/SANM_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000897723.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/SANM.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000897723.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": true,
+    "survives": false
+   },
+   "market_value_usd_b": 9.0683,
+   "name": "SANMINA CORP",
+   "owner_cash_strict_usd_m": 505.413,
+   "price": {
+    "close": 164.48,
+    "session": "2026-11-12"
+   },
+   "scenarios": {
+    "base": 0.1295,
+    "bear": 0.0054,
+    "bull": 0.1948
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 3.585,
+    "bear": 9.456,
+    "bull": 12.457
+   },
+   "why": null
+  },
+  "SERV": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1832483,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/SERV_10k_0001832483-26-000010.htm",
+    "companyfacts": "data/six_q/raw/sec/uwb/2026-11-13/companyfacts/CIK0001832483.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/SERV.json",
+    "submissions": "data/six_q/raw/sec/uwb/2026-11-13/submissions/CIK0001832483.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 0.2278,
+   "name": "Serve Robotics Inc. /DE/",
+   "owner_cash_strict_usd_m": -218.304,
+   "price": {
+    "close": 2.62,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "on disk",
+   "why": "owner cash not positive"
+  },
+  "SHAZ": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-06-30",
+   "cik": 2068385,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/SHAZ_10k_0001493152-26-014068.htm",
+    "companyfacts": "data/six_q/raw/sec/uwb/2026-11-15/companyfacts/CIK0002068385.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-15/SHAZ.json",
+    "submissions": "data/six_q/raw/sec/uwb/2026-11-15/submissions/CIK0002068385.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 0.4231,
+   "name": "SharonAI Holdings Inc.",
+   "owner_cash_strict_usd_m": -5.0022,
+   "price": {
+    "close": 22.56,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "on disk",
+   "why": "withheld: D26: de-SPAC (formerly Roth CH Holdings); 12-month figures span shell quarters; cash and notes inconsistent with the share count"
+  },
+  "SHOP": {
+   "S2_bear_return_from_mean3": -0.2321,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1594805,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.9006,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001594805.json",
+    "price": "data/six_q/raw/prices/sq3/SHOP.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001594805.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 189.2334,
+   "name": "SHOPIFY INC.",
+   "owner_cash_strict_usd_m": 2146.0,
+   "price": {
+    "close": 146.61,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0598,
+    "bear": -0.1662,
+    "bull": -0.0033
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 39.307,
+    "S2": 18.802,
+    "bear": 40.149,
+    "bull": 52.892
+   },
+   "why": null
+  },
+  "SMCI": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1375365,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001375365.json",
+    "price": "data/six_q/raw/prices/cl1/SMCI.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001375365.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 20.8245,
+   "name": "Super Micro Computer, Inc.",
+   "owner_cash_strict_usd_m": -6920.9,
+   "price": {
+    "close": 27.79,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "SMR": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1822966,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001822966.json",
+    "price": "data/six_q/raw/prices/cl1/SMR.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001822966.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 2.1426,
+   "name": "NUSCALE POWER Corp",
+   "owner_cash_strict_usd_m": -630.267,
+   "price": {
+    "close": 5.22,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "SNDK": {
+   "S2_bear_return_from_mean3": -0.0839,
+   "basis": "TTM to 2026-10-02",
+   "binding_gate": "S2",
+   "cik": 2023554,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.5133,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/SNDK_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0002023554.json",
+    "price": "data/six_q/raw/prices/vh1/SNDK.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0002023554.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": true,
+    "survives": false
+   },
+   "market_value_usd_b": 132.4385,
+   "name": "Sandisk Corp",
+   "owner_cash_strict_usd_m": 17095.0,
+   "price": {
+    "close": 859.99,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.2589,
+    "bear": 0.1302,
+    "bull": 0.3272
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 64.457,
+    "bear": 319.823,
+    "bull": 400.756
+   },
+   "why": null
+  },
+  "SNOW": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "FY0",
+   "cik": 1640147,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001640147.json",
+    "price": "data/six_q/raw/prices/cl1/SNOW.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001640147.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 99.8169,
+   "name": "Snowflake Inc.",
+   "owner_cash_strict_usd_m": -479.233,
+   "price": {
+    "close": 295.76,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "fiscal-year fallback (stale)"
+  },
+  "SNPS": {
+   "S2_bear_return_from_mean3": -0.1896,
+   "basis": "FY0",
+   "cik": 883241,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/SNPS_10k_0000883241-25-000028.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000883241.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-15/SNPS.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000883241.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 75.4066,
+   "name": "SYNOPSYS INC",
+   "owner_cash_strict_usd_m": 455.86,
+   "price": {
+    "close": 455.2,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": -0.1169,
+    "bear": -0.2214,
+    "bull": -0.0622
+   },
+   "tenk_text": "on disk",
+   "why": "fiscal-year fallback (stale)"
+  },
+  "SPXC": {
+   "S2_bear_return_from_mean3": -0.0783,
+   "basis": "TTM to 2026-09-26",
+   "binding_gate": "D6",
+   "cik": 88205,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.567,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/SPXC_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000088205.json",
+    "price": "data/six_q/raw/prices/bs1/SPXC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000088205.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 7.6433,
+   "name": "SPX Technologies, Inc.",
+   "owner_cash_strict_usd_m": 209.4,
+   "price": {
+    "close": 150.92,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.0589,
+    "bear": -0.0784,
+    "bull": 0.123
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 3.31,
+    "S2": 3.919,
+    "bear": 3.918,
+    "bull": 6.212
+   },
+   "why": null
+  },
+  "STRL": {
+   "S2_bear_return_from_mean3": -0.0296,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 874238,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7143,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/STRL_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000874238.json",
+    "price": "data/six_q/raw/prices/cl1/STRL.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000874238.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 8.9969,
+   "name": "STERLING INFRASTRUCTURE, INC.",
+   "owner_cash_strict_usd_m": 438.563,
+   "price": {
+    "close": 289.56,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.1203,
+    "bear": -0.0116,
+    "bull": 0.1873
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 2.571,
+    "S2": 7.079,
+    "bear": 8.205,
+    "bull": 11.77
+   },
+   "why": null
+  },
+  "STX": {
+   "S2_bear_return_from_mean3": -0.1642,
+   "basis": "TTM to 2026-10-02",
+   "binding_gate": "bear",
+   "cik": 1137789,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.8096,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001137789.json",
+    "price": "data/six_q/raw/prices/bt1/STX.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001137789.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 116.3758,
+   "name": "Seagate Technology Holdings plc",
+   "owner_cash_strict_usd_m": 1184.4747,
+   "price": {
+    "close": 501.62,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.0707,
+    "bear": -0.1761,
+    "bull": -0.0149
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "S2": 25.238,
+    "bear": 22.16,
+    "bull": 29.193
+   },
+   "why": null
+  },
+  "TEAM": {
+   "S2_bear_return_from_mean3": -0.3648,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1650372,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001650372.json",
+    "price": "data/six_q/raw/prices/sq3/TEAM.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001650372.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 38.1679,
+   "name": "Atlassian Corp",
+   "owner_cash_strict_usd_m": 55.105,
+   "price": {
+    "close": 148.6,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.2395,
+    "bear": -0.3305,
+    "bull": -0.1919
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash ex-prepayments not positive"
+  },
+  "TER": {
+   "S2_bear_return_from_mean3": -0.1785,
+   "basis": "TTM to 2026-09-27",
+   "binding_gate": "S2",
+   "cik": 97210,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.8147,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/TER_10k_0001193125-26-059002.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000097210.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/TER.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000097210.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 39.3046,
+   "name": "TERADYNE, INC",
+   "owner_cash_strict_usd_m": 452.4636,
+   "price": {
+    "close": 249.55,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": -0.0502,
+    "bear": -0.1649,
+    "bull": 0.0084
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 7.285,
+    "bear": 8.465,
+    "bull": 12.143
+   },
+   "why": null
+  },
+  "TLN": {
+   "S2_bear_return_from_mean3": -0.2693,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1622536,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001622536.json",
+    "price": "data/six_q/raw/prices/cl1/TLN.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001622536.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 17.3269,
+   "name": "Talen Energy Corp",
+   "owner_cash_strict_usd_m": -208.0,
+   "price": {
+    "close": 361.18,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "owner cash not positive"
+  },
+  "TSLA": {
+   "S2_bear_return_from_mean3": -0.3143,
+   "basis": "TTM to 2026-09-30",
+   "cik": 1318605,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/TSLA_10k_0001628280-26-003952.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001318605.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/TSLA.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001318605.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 1381.769,
+   "name": "Tesla, Inc.",
+   "owner_cash_strict_usd_m": -997.0,
+   "price": {
+    "close": 390.22,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "on disk",
+   "why": "owner cash not positive"
+  },
+  "TT": {
+   "S2_bear_return_from_mean3": -0.0831,
+   "basis": "FY0",
+   "binding_gate": "S2",
+   "cik": 1466258,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.5097,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001466258.json",
+    "price": "data/six_q/raw/prices/cl1/TT.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001466258.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 94.6424,
+   "name": "Trane Technologies plc",
+   "owner_cash_strict_usd_m": 2724.9,
+   "price": {
+    "close": 420.82,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0386,
+    "bear": -0.0729,
+    "bull": 0.0985
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "S2": 46.407,
+    "bear": 50.979,
+    "bull": 63.879
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "TTAN": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-07-31",
+   "cik": 1638826,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/TTAN_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001638826.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-15/TTAN.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001638826.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 7.9193,
+   "name": "ServiceTitan, Inc.",
+   "owner_cash_strict_usd_m": -102.328,
+   "price": {
+    "close": 82.61,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "on disk",
+   "why": "owner cash not positive"
+  },
+  "TTD": {
+   "S2_bear_return_from_mean3": -0.1009,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1671933,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.5856,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/TTD_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001671933.json",
+    "price": "data/six_q/raw/prices/vh1/TTD.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001671933.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": true,
+    "survives": false
+   },
+   "market_value_usd_b": 7.2504,
+   "name": "Trade Desk, Inc.",
+   "owner_cash_strict_usd_m": 421.095,
+   "price": {
+    "close": 15.42,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.1501,
+    "bear": 0.0107,
+    "bull": 0.2195
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 3.005,
+    "bear": 7.878,
+    "bull": 11.833
+   },
+   "why": null
+  },
+  "TTMI": {
+   "S2_bear_return_from_mean3": null,
+   "basis": "TTM to 2026-09-28",
+   "cik": 1116942,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001116942.json",
+    "price": "data/six_q/raw/prices/bs1/TTMI.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001116942.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 8.113,
+   "name": "TTM TECHNOLOGIES INC",
+   "owner_cash_strict_usd_m": 43.1761,
+   "price": {
+    "close": 75.33,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": -0.1216,
+    "bear": -0.232,
+    "bull": -0.0661
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "three-year mean missing or not positive"
+  },
+  "UBER": {
+   "S2_bear_return_from_mean3": -0.0553,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1543151,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.3688,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/UBER_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001543151.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-15/UBER.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001543151.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": true,
+    "survives": false
+   },
+   "market_value_usd_b": 142.8871,
+   "name": "Uber Technologies, Inc",
+   "owner_cash_strict_usd_m": 8356.0,
+   "price": {
+    "close": 69.69,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.1226,
+    "bear": 0.0116,
+    "bull": 0.186
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 90.194,
+    "bear": 156.329,
+    "bull": 184.167
+   },
+   "why": null
+  },
+  "VICR": {
+   "S2_bear_return_from_mean3": -0.2206,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "bear",
+   "cik": 751978,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.9544,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000751978.json",
+    "price": "data/six_q/raw/prices/bs1/VICR.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000751978.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 7.7845,
+   "name": "VICOR CORP",
+   "owner_cash_strict_usd_m": 18.9933,
+   "price": {
+    "close": 163.51,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": -0.169,
+    "bear": -0.2928,
+    "bull": -0.1184
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "S2": 0.889,
+    "bear": 0.355,
+    "bull": 0.654
+   },
+   "why": null
+  },
+  "VMC": {
+   "S2_bear_return_from_mean3": -0.1036,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "bear",
+   "cik": 1396009,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.6333,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001396009.json",
+    "price": "data/six_q/raw/prices/bs1/VMC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001396009.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 37.4825,
+   "name": "Vulcan Materials CO",
+   "owner_cash_strict_usd_m": 734.7,
+   "price": {
+    "close": 289.44,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.0037,
+    "bear": -0.1134,
+    "bull": 0.0648
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 13.884,
+    "S2": 15.128,
+    "bear": 13.745,
+    "bull": 19.086
+   },
+   "why": null
+  },
+  "VRT": {
+   "S2_bear_return_from_mean3": -0.133,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "D6",
+   "cik": 1674101,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.977,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/VRT_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001674101.json",
+    "price": "data/six_q/raw/prices/cl1/VRT.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001674101.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 76.2667,
+   "name": "Vertiv Holdings Co",
+   "owner_cash_strict_usd_m": 3082.5,
+   "price": {
+    "close": 194.22,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.086,
+    "bear": -0.0343,
+    "bull": 0.1495
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 1.757,
+    "S2": 22.968,
+    "bear": 57.669,
+    "bull": 75.973
+   },
+   "why": null
+  },
+  "VST": {
+   "S2_bear_return_from_mean3": 0.0015,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "bear",
+   "cik": 1692819,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.5678,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/VST_10k_0001692819-26-000006.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001692819.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-15/VST.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001692819.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 44.9378,
+   "name": "Vistra Corp.",
+   "owner_cash_strict_usd_m": 1038.2068,
+   "price": {
+    "close": 133.01,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.0127,
+    "bear": -0.0965,
+    "bull": 0.0714
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 45.462,
+    "bear": 19.423,
+    "bull": 24.339
+   },
+   "why": null
+  },
+  "WCC": {
+   "S2_bear_return_from_mean3": -0.0757,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "bear",
+   "cik": 929008,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.5822,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000929008.json",
+    "price": "data/six_q/raw/prices/bt1/WCC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000929008.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 15.6133,
+   "name": "WESCO INTERNATIONAL INC",
+   "owner_cash_strict_usd_m": 348.7,
+   "price": {
+    "close": 316.7,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0088,
+    "bear": -0.1,
+    "bull": 0.0673
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "S2": 8.202,
+    "bear": 6.524,
+    "bull": 8.175
+   },
+   "why": null
+  },
+  "WDAY": {
+   "S2_bear_return_from_mean3": -0.1297,
+   "basis": "TTM to 2026-07-31",
+   "binding_gate": "D6",
+   "cik": 1327811,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7334,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001327811.json",
+    "price": "data/six_q/raw/prices/sq3/WDAY.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001327811.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 46.5249,
+   "name": "Workday, Inc.",
+   "owner_cash_strict_usd_m": 1198.0,
+   "price": {
+    "close": 188.89,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0302,
+    "bear": -0.085,
+    "bull": 0.0911
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 12.404,
+    "S2": 14.499,
+    "bear": 22.413,
+    "bull": 29.527
+   },
+   "why": null
+  },
+  "WDC": {
+   "S2_bear_return_from_mean3": -0.1801,
+   "basis": "TTM to 2026-10-02",
+   "binding_gate": "S2",
+   "cik": 106040,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.8178,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/WDC_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000106040.json",
+    "price": "data/six_q/raw/prices/bt1/WDC.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000106040.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 111.0528,
+   "name": "WESTERN DIGITAL CORP",
+   "owner_cash_strict_usd_m": 4059.0,
+   "price": {
+    "close": 289.2,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": 0.0731,
+    "bear": -0.0461,
+    "bull": 0.136
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "S2": 20.237,
+    "bear": 75.938,
+    "bull": 100.041
+   },
+   "why": null
+  },
+  "WMB": {
+   "S2_bear_return_from_mean3": -0.2393,
+   "basis": "FY0",
+   "binding_gate": "bear",
+   "cik": 107263,
+   "d24": null,
+   "eligible": false,
+   "fall_needed": 0.9137,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000107263.json",
+    "price": "data/six_q/raw/prices/bt1/WMB.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000107263.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 82.6385,
+   "name": "WILLIAMS COMPANIES, INC.",
+   "owner_cash_strict_usd_m": 381.0,
+   "price": {
+    "close": 67.46,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": -0.146,
+    "bear": -0.2437,
+    "bull": -0.0942
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 8.961,
+    "S2": 7.521,
+    "bear": 7.128,
+    "bull": 9.39
+   },
+   "why": "fiscal-year fallback (stale)"
+  },
+  "WWD": {
+   "S2_bear_return_from_mean3": -0.1495,
+   "basis": "TTM to 2026-06-30",
+   "binding_gate": "D6",
+   "cik": 108312,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.7616,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0000108312.json",
+    "price": "data/six_q/raw/prices/bs1/WWD.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0000108312.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 20.3135,
+   "name": "Woodward, Inc.",
+   "owner_cash_strict_usd_m": 262.3624,
+   "price": {
+    "close": 332.91,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": -0.0382,
+    "bear": -0.1541,
+    "bull": 0.0211
+   },
+   "tenk_text": "blank (not on disk)",
+   "thresholds_mv_usd_b": {
+    "D6": 4.843,
+    "S2": 5.158,
+    "bear": 4.908,
+    "bull": 7.041
+   },
+   "why": null
+  },
+  "XYL": {
+   "S2_bear_return_from_mean3": -0.0598,
+   "basis": "TTM to 2026-09-30",
+   "binding_gate": "S2",
+   "cik": 1524472,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.3937,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uw1/XYL_10k.htm",
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001524472.json",
+    "price": "data/six_q/raw/prices/bs1/XYL.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001524472.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 23.1316,
+   "name": "Xylem Inc.",
+   "owner_cash_strict_usd_m": 866.0,
+   "price": {
+    "close": 99.26,
+    "session": "2026-11-09"
+   },
+   "scenarios": {
+    "base": 0.0814,
+    "bear": -0.0433,
+    "bull": 0.1462
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 16.22,
+    "S2": 14.026,
+    "bear": 16.202,
+    "bull": 22.497
+   },
+   "why": null
+  },
+  "ZBRA": {
+   "S2_bear_return_from_mean3": -0.069,
+   "basis": "TTM to 2026-10-03",
+   "binding_gate": "S2",
+   "cik": 877212,
+   "d24": null,
+   "eligible": true,
+   "fall_needed": 0.4417,
+   "files": {
+    "10k": "data/six_q/raw/sec/filings/uwb/ZBRA_10k_0001628280-26-007668.htm",
+    "companyfacts": "data/six_q/raw/sec/uwb/2026-11-13/companyfacts/CIK0000877212.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-13/ZBRA.json",
+    "submissions": "data/six_q/raw/sec/uwb/2026-11-13/submissions/CIK0000877212.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 15.4915,
+   "name": "ZEBRA TECHNOLOGIES CORP",
+   "owner_cash_strict_usd_m": 819.0,
+   "price": {
+    "close": 324.0,
+    "session": "2026-11-13"
+   },
+   "scenarios": {
+    "base": 0.1316,
+    "bear": -0.0014,
+    "bull": 0.1991
+   },
+   "tenk_text": "on disk",
+   "thresholds_mv_usd_b": {
+    "D6": 15.659,
+    "S2": 8.649,
+    "bear": 15.322,
+    "bull": 21.98
+   },
+   "why": null
+  },
+  "ZS": {
+   "S2_bear_return_from_mean3": -0.366,
+   "basis": "FY0",
+   "cik": 1713683,
+   "d24": null,
+   "eligible": false,
+   "files": {
+    "10k": null,
+    "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001713683.json",
+    "price": "data/six_q/raw/prices/cl1/ZS.json",
+    "submissions": "data/six_q/raw/sec/submissions/CIK0001713683.json"
+   },
+   "framework_flags": {
+    "answer": false,
+    "lopsided": false,
+    "survives": false
+   },
+   "market_value_usd_b": 31.2299,
+   "name": "Zscaler, Inc.",
+   "owner_cash_strict_usd_m": -42.78,
+   "price": {
+    "close": 194.92,
+    "session": "2026-11-10"
+   },
+   "scenarios": {
+    "base": null,
+    "bear": null,
+    "bull": null
+   },
+   "tenk_text": "blank (not on disk)",
+   "why": "fiscal-year fallback (stale)"
+  }
+ },
+ "cutoff": 0.3,
+ "eligible": 75,
+ "influence": "SHADOW_ONLY",
+ "near_misses": [
+  {
+   "binding_gate": "S2",
+   "fall_needed": 0.1167,
+   "name": "INTERNATIONAL BUSINESS MACHINES CORP",
+   "price": {
+    "close": 244.53,
+    "session": "2026-11-10"
+   },
+   "ticker": "IBM"
+  },
+  {
+   "binding_gate": "S2",
+   "fall_needed": 0.1801,
+   "name": "EQT Corp",
+   "price": {
+    "close": 52.0,
+    "session": "2026-11-10"
+   },
+   "ticker": "EQT"
+  }
+ ],
+ "plan": "WL1_PLAN.md",
+ "pool_size": 137,
+ "run_date": "2026-11-15",
+ "tests": {
+  "A1_closed_form_matches_framework": true,
+  "A2_text_independent": true,
+  "A3_threshold_at_hurdle": true,
+  "A4_no_requests": true,
+  "a2_checked": 48,
+  "fails": {
+   "A1": [],
+   "A2": [],
+   "A3": []
+  },
+  "requests_after": {
+   "sec": 2000,
+   "yahoo": 1031
+  },
+  "requests_before": {
+   "sec": 2000,
+   "yahoo": 1031
+  }
+ }
+}
