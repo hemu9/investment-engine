@@ -1,6 +1,6 @@
-# QV-1: do strong companies priced as if average do better? (PROPOSED: not frozen, no data fetched)
+# QV-1: do strong companies priced as if average do better? (FROZEN 2026-11-16, before any QV-1 data)
 
-**Status: PROPOSED.** It is frozen only when the owner approves it. Nothing has been computed or fetched for QV-1. `SHADOW_ONLY`: this evaluates a method, not any company.
+**Status: FROZEN.** The owner approved it on 2026-11-16 ("approve as recommended"): thirds; primary outcome relative to the date's median; minimum G1 of 20; equal weights; Part A run. It was frozen before any QV-1 data was fetched or computed. `SHADOW_ONLY`: this evaluates a method, not any company.
 
 **Why.** The owner asked (2026-11-15) whether the framework has a weakness: weak companies look cheap, strong companies look priced for success, and the target is strong companies that are underpriced. Today's method has no measure of strength:
 - every company of a size class gets the same growth range;
