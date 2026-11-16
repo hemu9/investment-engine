@@ -1,0 +1,73 @@
+{
+ "label": "POST HOC (added after SB-1 results were seen; not criteria)",
+ "P1_shuffle": {
+  "observed_H1": 0.1708,
+  "observed_H2": 0.1202,
+  "shuffles": 5000,
+  "seed": 20261116,
+  "share_gap_at_least_observed": 0.3876,
+  "share_out_median_at_least_H1": 0.2396
+ },
+ "P2_strict_fall": {
+  "distinct": 65,
+  "once_median_5y": 0.1841,
+  "share_above_0": 0.5846,
+  "by_date": {
+   "2018-11-09": {
+    "n": 23,
+    "median": 0.2706
+   },
+   "2019-11-08": {
+    "n": 19,
+    "median": -0.0569
+   },
+   "2020-11-10": {
+    "n": 27,
+    "median": 0.0979
+   },
+   "2021-11-10": {
+    "n": 11,
+    "median": 0.1469
+   }
+  },
+  "h1_rows_with_positive_trailing_return": 31
+ },
+ "P3_survivorship": {
+  "strong_no_price_rows": 53,
+  "strong_no_price_distinct": 29,
+  "names": [
+   "20230930-DK-Butterfly-1, Inc. (2019, 2020)",
+   "Accenture Holdings plc (2018)",
+   "Activision Blizzard, Inc. (2018, 2019, 2021)",
+   "CELGENE CORP /DE/ (2018, 2019)",
+   "CERNER Corp (2019, 2020, 2021)",
+   "DISH DBS CORP (2021)",
+   "DISH Network CORP (2021)",
+   "ELECTRONIC ARTS INC. (2020, 2021)",
+   "Express Scripts Holding Co. (2018)",
+   "FOOT LOCKER, INC. (2018, 2019, 2020, 2021)",
+   "FORMER BL STORES INC (2021)",
+   "HD Supply Holdings, Inc. (2020)",
+   "MONSANTO CO /NEW/ (2018)",
+   "NORDSTROM INC (2018, 2019)",
+   "ODP Corp (2021)",
+   "PIONEER NATURAL RESOURCES CO (2019, 2020, 2021)",
+   "PUBLIX SUPER MARKETS INC (2018, 2019, 2020, 2021)",
+   "Paramount Global (2019)",
+   "RAYTHEON CO/ (2018, 2019, 2020)",
+   "Sinclair Broadcast Group, LLC (2021)",
+   "Spirit AeroSystems Holdings, Inc. (2019, 2020)",
+   "TWDC Enterprises 18 Corp. (2018, 2019)",
+   "TWENTY-FIRST CENTURY FOX, INC. (2019)",
+   "VMWARE LLC (2021)",
+   "Viacom Inc. (2018)",
+   "WARNER MEDIA, LLC (2018)",
+   "WHOLE FOODS MARKET INC (2018)",
+   "Walgreens Boots Alliance, Inc. (2019, 2020)",
+   "Warner Bros. Discovery, Inc. (2018, 2019, 2020, 2021)"
+  ],
+  "worst_case_added_to_flip_criterion_1": 4,
+  "worst_case_added_to_flip_criterion_3": 9,
+  "note": "Why each stopped trading is not in the archive. Takeovers (usually at a premium) and failures (losses) are both in the list."
+ }
+}

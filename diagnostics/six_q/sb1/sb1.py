@@ -258,6 +258,7 @@ def run():
     res = report(rows, med)
     out = {"plan": "SB1_PLAN.md (2e2c188)", "influence": "SHADOW_ONLY", "checks": chk, **res}
     (HERE / "sb1_report.json").write_text(json.dumps(out, indent=1) + "\n")
+    (HERE / "sb1_rows.json").write_text(json.dumps(rows, indent=0) + "\n")  # row-level audit file (added after the first run; logic unchanged)
     print(json.dumps(res["criteria"], indent=1))
     for g, s in res["groups"].items():
         print(f"{g:12} n={s['distinct']:4}  5y once {s['once_5y']['median']}  >0 {s['once_5y']['share_above_0']}  all {s['all_rows_5y']['median']}"

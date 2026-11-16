@@ -1,0 +1,85 @@
+{
+ "plan": "SB1_PLAN.md (2e2c188)",
+ "coverage": {
+  "2017-11-10": {
+   "evaluated": 239,
+   "sentiment_scored": 235,
+   "share": 0.9833
+  },
+  "2018-11-09": {
+   "evaluated": 251,
+   "sentiment_scored": 248,
+   "share": 0.988
+  },
+  "2019-11-08": {
+   "evaluated": 319,
+   "sentiment_scored": 316,
+   "share": 0.9906
+  },
+  "2020-11-10": {
+   "evaluated": 334,
+   "sentiment_scored": 331,
+   "share": 0.991
+  },
+  "2021-11-10": {
+   "evaluated": 325,
+   "sentiment_scored": 325,
+   "share": 1.0
+  }
+ },
+ "group_sizes": {
+  "2017-11-10": {
+   "H1": 27,
+   "H2": 33,
+   "H2m": 28,
+   "H3": 21,
+   "H5": 235
+  },
+  "2018-11-09": {
+   "H1": 23,
+   "H2": 41,
+   "H2m": 27,
+   "H3": 33,
+   "H5": 248,
+   "H1F": 20,
+   "H1F_undetermined": 0,
+   "H1_drawdown": 8,
+   "H1_sector": 22
+  },
+  "2019-11-08": {
+   "H1": 23,
+   "H2": 31,
+   "H2m": 41,
+   "H3": 30,
+   "H5": 316,
+   "H1F": 21,
+   "H1F_undetermined": 0,
+   "H1_drawdown": 4,
+   "H1_sector": 29
+  },
+  "2020-11-10": {
+   "H1": 28,
+   "H2": 50,
+   "H2m": 40,
+   "H3": 46,
+   "H5": 331,
+   "H1F": 18,
+   "H1F_undetermined": 0,
+   "H1_drawdown": 6,
+   "H1_sector": 31
+  },
+  "2021-11-10": {
+   "H1": 37,
+   "H2": 31,
+   "H2m": 43,
+   "H3": 30,
+   "H5": 325,
+   "H1F": 25,
+   "H1F_undetermined": 0,
+   "H1_drawdown": 2,
+   "H1_sector": 43
+  }
+ },
+ "coverage_ok": true,
+ "note": "written before any outcome was joined (plan \u00a74)"
+}
