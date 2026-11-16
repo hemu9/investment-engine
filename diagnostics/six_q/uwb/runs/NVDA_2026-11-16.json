@@ -1,0 +1,556 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 55315.0,
+  "window_end": "2026-07-26"
+ },
+ "cik": 1045810,
+ "d15_note": " But its filings also show $1.0B of current debt that the screen's rule doesn't add (2026-07). Counting it, it has net debt of about $11.9B. (Found by the independent review.)",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-04-27",
+   24611.0
+  ],
+  [
+   "2025-07-27",
+   24532.0
+  ],
+  [
+   "2025-10-26",
+   24483.0
+  ],
+  [
+   "2026-04-26",
+   24391.0
+  ],
+  [
+   "2026-07-26",
+   24285.0
+  ]
+ ],
+ "exchange": "Nasdaq",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-16T05:11:22.918121+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/NVDA_10k_0001045810-26-000021.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-10T05:02:55.207713+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0001045810.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-16T05:11:24.387920+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-16/NVDA.json"
+  },
+  "release": null,
+  "release_note": "8-K of 2026-08-26: no single clear release exhibit (17 files); not read",
+  "submissions": {
+   "fetched_utc": "2026-11-10T05:02:54.807700+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0001045810.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 2,
+  "purchases_n": 0,
+  "purchases_usd": 0,
+  "sales_n": 314,
+  "sales_usd": 2165443639,
+  "sellers": [
+   "Dabiri John",
+   "HUANG JEN HSUN",
+   "JONES HARVEY C",
+   "Kress Colette",
+   "Neal Stephen C",
+   "Puri Ajay K",
+   "Robertson Donald F Jr",
+   "SEAWELL A BROOKE",
+   "STEVENS MARK A",
+   "Shah Aarti S.",
+   "Shoquist Debora",
+   "Teter Timothy S."
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "NVIDIA CORP",
+ "prepayments_d6": {
+  "bear_return_10y_ex_prepayments": -0.07078857063539873,
+  "change_usd_m": 3636.0,
+  "concept": "ContractWithCustomerLiabilityCurrent",
+  "from": "2025-07-27",
+  "owner_cash_ex_prepayments_usd_m": 116129.0,
+  "to": "2026-07-26"
+ },
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   3.4054999351501465
+  ],
+  "high": [
+   "2026-10-06",
+   239.24000549316406
+  ],
+  "last": [
+   "2026-11-13",
+   162.85000610351562
+  ],
+  "low": [
+   "2019-01-03",
+   3.1997499465942383
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.4192,
+  "owner_cash_margin_ttm": 0.3953,
+  "owner_cash_needed_year10_usd_m": 512888.2,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.037,
+    "owner_cash_margin_needed": 1.1772,
+    "revenue_y10_usd_m": 435699.6
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.071,
+    "owner_cash_margin_needed": 0.8526,
+    "revenue_y10_usd_m": 601581.3
+   },
+   {
+    "case": "Its fiscal 2026 growth kept up",
+    "growth": 0.6547,
+    "owner_cash_margin_needed": 0.011,
+    "revenue_y10_usd_m": 46632113.1
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.0239,
+  "ttm_revenue_usd_m": 302970.0
+ },
+ "recheck": {
+  "owner_cash_m": 126938.3,
+  "stored_m": 119765.0,
+  "window": [
+   "2026-01-25",
+   "2026-07-26"
+  ]
+ },
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-16",
+ "sic": "Semiconductors & Related Devices",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.1037,
+    "label": "Price needs above-average growth",
+    "share_of_size_class": 0.1189,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.1001,
+    "label": "Price needs above-average growth",
+    "share_of_size_class": 0.1309,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Growing",
+  "Q3": "Variable margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 33366.0,
+   "interest_cover": 425.8168,
+   "label": "Net cash",
+   "net_cash_usd_m": 35977.0
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": 0.0648
+   },
+   "upkeep": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": 0.0685
+   }
+  },
+  "basis": "TTM to 2026-07-26",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquireProductiveAssets",
+   "COGS": "CostOfRevenue",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "Revenues",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 3687.0,
+  "flags": [
+   "securities: total AFS (may include non-current)"
+  ],
+  "fy0_end": "2026-01-25",
+  "group": "Owner addition: semiconductors & related devices",
+  "market_value_usd_b": 3954.8124,
+  "name": "NVIDIA CORP",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 119765.0,
+   "upkeep": 123432.0
+  },
+  "owner_cash_usd_m": {
+   "strict": 119765.0,
+   "upkeep": 123432.0
+  },
+  "prepayments_d6": {
+   "bear_return_10y_ex_prepayments": -0.07078857063539873,
+   "change_usd_m": 3636.0,
+   "concept": "ContractWithCustomerLiabilityCurrent",
+   "from": "2025-07-27",
+   "owner_cash_ex_prepayments_usd_m": 116129.0,
+   "to": "2026-07-26"
+  },
+  "price": {
+   "close": 162.85,
+   "session": "2026-11-13"
+  },
+  "shares_m": 24285.0,
+  "sic": "Semiconductors & Related Devices",
+  "size_class": "Sales: >$50,000 Mn",
+  "split_events": [
+   [
+    "2021-07-19",
+    4
+   ],
+   [
+    "2024-06-30",
+    10
+   ]
+  ],
+  "sq4": {
+   "fx2": {},
+   "notes": [],
+   "share_scale_basis": "cover-page count 2026-08-21",
+   "share_scale_ratio": 1.0077
+  },
+  "status": "included",
+  "ticker": "NVDA",
+  "ttm_usd_m": {
+   "CAPEX": 7354.0,
+   "OCF": 134360.0,
+   "REV": 302970.0,
+   "SBC": 7241.0
+  }
+ },
+ "ticker": "NVDA",
+ "uw": {
+  "ai_business_sentence": "NVIDIA is now a data center scale AI infrastructure company reshaping all industries.",
+  "ai_mentions": 164,
+  "ai_risk_sentence": "Compliance with existing or future governmental regulations, including, but not limited to, those pertaining to IP ownership and infringement, taxes, import and export requirements and tariffs, anti-corruption, business acquisitions, foreign exchange controls and cash repatriation restrictions, data privacy requirements, competition and antitrust, advertising, employment, product regulations, cybersecurity, environmental, health and safety requirements, the responsible use of AI, climate change,",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.014,
+   "buybacks_ttm_usd_m": 55315.0,
+   "dividends_ttm_usd_m": 6776.0,
+   "rpo_growth": 0.6842,
+   "rpo_latest_date": "2026-07-26",
+   "rpo_latest_usd_m": 3200.0
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "Revenues",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 33366.0,
+   "interest_cover": 425.8168,
+   "label": "Net cash",
+   "net_cash_usd_m": 35977.0
+  },
+  "description": "Our Company NVIDIA pioneered accelerated computing to help solve the most challenging computational problems. NVIDIA is now a data center scale AI infrastructure company reshaping all industries. Our technology stack includes the foundational NVIDIA CUDA development platform that runs on all NVIDIA GPUs, as well as hundreds of domain-specific software libraries, frameworks, algorithms, software development kits, or SDKs, and application programming interfaces, or APIs.",
+  "group": "Owner addition: semiconductors & related devices",
+  "history": {
+   "2021-01-31": {
+    "gross_margin": 0.6234,
+    "operating_margin": 0.2718,
+    "revenue_usd_m": 16675.0
+   },
+   "2022-01-30": {
+    "gross_margin": 0.6493,
+    "operating_margin": 0.3731,
+    "owner_cash_per_share": 0.2417,
+    "owner_cash_usd_m": 6128.0,
+    "revenue_usd_m": 26914.0,
+    "shares_m_split_adj": 25350.0
+   },
+   "2023-01-29": {
+    "gross_margin": 0.5693,
+    "operating_margin": 0.1566,
+    "owner_cash_per_share": 0.0438,
+    "owner_cash_usd_m": 1099.0,
+    "revenue_usd_m": 26974.0,
+    "shares_m_split_adj": 25070.0
+   },
+   "2024-01-28": {
+    "gross_margin": 0.7272,
+    "operating_margin": 0.5412,
+    "owner_cash_per_share": 0.9411,
+    "owner_cash_usd_m": 23472.0,
+    "revenue_usd_m": 60922.0,
+    "shares_m_split_adj": 24940.0
+   },
+   "2025-01-26": {
+    "gross_margin": 0.7499,
+    "operating_margin": 0.6242,
+    "owner_cash_per_share": 2.2624,
+    "owner_cash_usd_m": 56116.0,
+    "revenue_usd_m": 130497.0,
+    "shares_m_split_adj": 24804.0
+   },
+   "2026-01-25": {
+    "gross_margin": 0.7107,
+    "operating_margin": 0.6038,
+    "owner_cash_per_share": 3.6832,
+    "owner_cash_usd_m": 90290.0,
+    "revenue_usd_m": 215938.0,
+    "shares_m_split_adj": 24514.0
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 3954.8124,
+  "name": "NVIDIA CORP",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 119765.0,
+   "upkeep": 123432.0
+  },
+  "price": {
+   "close": 162.85,
+   "session": "2026-11-13"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.037,
+    "return_10y": 0.0284,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.0674,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.071,
+    "return_10y": 0.0842,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1037,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1189,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1001,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1309,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Variable margins",
+   "Q4": "Net cash",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0648
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0685
+    }
+   }
+  },
+  "size_class": "Sales: >$50,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0001045810-26-000021",
+   "filingDate": "2026-02-25",
+   "form": "10-K",
+   "reportDate": "2026-01-25"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": null,
+   "revenue_cagr": 0.6719,
+   "share_count_cagr": null,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 0.0351,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.1444,
+   "S2_fiscal_years": [
+    "2024-01-28",
+    "2025-01-26",
+    "2026-01-25"
+   ],
+   "S2_mean3_usd_m": 56626.0,
+   "S2_owner_cash_fy_usd_m": [
+    23472.0,
+    56116.0,
+    90290.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 2.115,
+   "market_value_usd_b": 3954.8124,
+   "owner_cash_used_usd_m": 119765.0,
+   "price": {
+    "close": 162.85,
+    "session": "2026-11-13"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.0674,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Net cash",
+    "net_cash_usd_m": 35977.0
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.03,
+    "change_usd_m": 3636.0,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-07-27",
+    "from_usd_m": 980.0,
+    "to": "2026-07-26",
+    "to_usd_m": 4616.0
+   },
+   "C2_ocf_over_net_income": {
+    "2024-01-28": 0.94,
+    "2025-01-26": 0.88,
+    "2026-01-25": 0.86
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-02-26",
+    "fy": "2021",
+    "multiple": null,
+    "ocps": null,
+    "price": 13.71
+   },
+   {
+    "filed": "2022-03-18",
+    "fy": "2022",
+    "multiple": 109.4,
+    "ocps": 0.2417,
+    "price": 26.45
+   },
+   {
+    "filed": "2023-02-24",
+    "fy": "2023",
+    "multiple": 531.6,
+    "ocps": 0.0438,
+    "price": 23.29
+   },
+   {
+    "filed": "2024-02-21",
+    "fy": "2024",
+    "multiple": 71.7,
+    "ocps": 0.9411,
+    "price": 67.47
+   },
+   {
+    "filed": "2025-02-26",
+    "fy": "2025",
+    "multiple": 58.0,
+    "ocps": 2.2624,
+    "price": 131.28
+   },
+   {
+    "filed": "2026-02-25",
+    "fy": "2026",
+    "multiple": 53.1,
+    "ocps": 3.6832,
+    "price": 195.56
+   }
+  ],
+  "past_high": 531.6,
+  "past_low": 53.1,
+  "past_median": 71.7,
+  "today": 33.0
+ },
+ "vm": {
+  "G0": {
+   "r": 0.04471591585048584,
+   "status": "solved"
+  },
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": -0.19341290896784186,
+   "status": "solved"
+  },
+  "flags": [],
+  "inputs": {
+   "g_base": 0.052260972989564225,
+   "g_ind": 0.1046367018211416,
+   "m_ind": 0.10710572659183977
+  },
+  "method": "VM-D",
+  "status": "ok",
+  "test_alone": {
+   "n": 706,
+   "range95": [
+    -0.10960679016852445,
+    0.11637099229172974
+   ],
+   "rho": 0.004025955450854657,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.03818568682701792,
+   "n": 494,
+   "range95": [
+    -0.1311602221148955,
+    0.05123024907003772
+   ],
+   "rho_G0": 0.05525483652523311,
+   "rho_method": 0.01706914969821519,
+   "verdict": "not distinguishable"
+  },
+  "type": "DEFAULT"
+ }
+}

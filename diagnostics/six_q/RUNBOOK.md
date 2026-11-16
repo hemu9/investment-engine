@@ -11,11 +11,12 @@ Approved by the owner on 2026-11-15 (WL-1). Everything here is `SHADOW_ONLY`, an
    Or tell Claude "weekly check".
 2. **Nothing but OK lines:** you're done.
 3. **For each ACTION line:**
-   - **Results in the next 7 days, for a watchlist name:** before the release, write a short note of which figures would change the verdict. Tell Claude "pre-release note for X". Commit it before the release.
+   - **Results in the next 7 days, for a watchlist name:** before the release, write a short note of which figures would change the verdict. Run `python3 -I -B diagnostics/six_q/wl1/prenote.py X --release <date>`, or tell Claude "pre-release note for X". Commit it before the release.
    - **New 10-Q or 10-K for a watchlist name:** rerun it with "underwrite X" (UW-B). Compare the result with the pre-release note.
    - **New 8-K:** read the item list. Only items 1.01, 2.01, 2.02, 2.05, 2.06, 3.01, 4.02 and 5.02 usually matter. Ignore the rest unless something stands out.
    - **A trigger was met:** reread that name's decision record.
-4. **If you made a decision:** fill in a decision record (`wl1/DECISION_TEMPLATE.md`) in the private folder.
+4. **Curiosity slot (row 4):** at most one name, with a question and an end date, kept in `curiosity.json` in the private folder. Confirmed results dates go in `results_dates.json` there.
+5. **If you made a decision:** fill in a decision record (`wl1/DECISION_TEMPLATE.md`) in the private folder.
 
 ## Monthly (first Monday, about 1 hour)
 

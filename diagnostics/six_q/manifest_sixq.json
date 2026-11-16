@@ -33405,5 +33405,38 @@
   "local_file": "data/six_q/raw/prices/uwb/2026-11-15/GDDY.json",
   "bytes": 209515,
   "sha256": "016ce2ba6e238053b1f4451ea7e04d28a513968a66e807f77f7894953bcb673a"
+ },
+ {
+  "n": 3038,
+  "source": "sec",
+  "purpose": "10-K NVDA 2026-02-25 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm",
+  "fetched_at_utc": "2026-11-16T05:11:22.918121+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/NVDA_10k_0001045810-26-000021.htm",
+  "bytes": 1967935,
+  "sha256": "9eacf925ad55b2ef1d0dec1fb4ec168e2a13646c80a0c27229be2b01cfd4e5b2"
+ },
+ {
+  "n": 3039,
+  "source": "sec",
+  "purpose": "8-K index NVDA 2026-08-26 (UW-B)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000073/index.json",
+  "fetched_at_utc": "2026-11-16T05:11:23.643716+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/uwb/NVDA_8k_2026-08-26_index.json",
+  "bytes": 1876,
+  "sha256": "31d3949ce26779c7711dce24d18bd4b5d0468546f735f6b8adfbecb8797d98b4"
+ },
+ {
+  "n": 3040,
+  "source": "yahoo",
+  "purpose": "price NVDA since 2019 with events (UW-B)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/NVDA?period1=1546300800&period2=1794805883&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-16T05:11:24.387920+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/uwb/2026-11-16/NVDA.json",
+  "bytes": 223726,
+  "sha256": "cbee37e0e459c3ac1f36cd5cffa07d6a4fab9fc6b38c3f292157752e1f309e92"
  }
 ]

@@ -158,7 +158,23 @@ def build():
     for n in pool["near_misses"]:
         if not any(x["ticker"] == n["ticker"] for x in wl):
             wl.append({"row": 3, "ticker": n["ticker"], "fall_needed": n["fall_needed"], "binding_gate": n["binding_gate"]})
-    wl = wl[:LIMIT]
+    cur_p = PRIV / "curiosity.json"  # row 4 (WL1-AM-2): at most one, with a question and an end date
+    cur = json.loads(cur_p.read_text()) if cur_p.exists() else []
+    if len(cur) > 1:
+        raise SystemExit("curiosity.json: at most one entry (WL1_PLAN.md row 4)")
+    for c in cur:
+        if not (c.get("ticker") and c.get("question") and c.get("ends")):
+            raise SystemExit("curiosity.json: each entry needs ticker, question and ends")
+        if c["ticker"] in ex:
+            raise SystemExit(f"curiosity.json: {c['ticker']} is an excluded company")
+        if not any(x["ticker"] == c["ticker"] for x in wl):
+            e = cat.get(c["ticker"], {})
+            wl.append({"row": 4, "ticker": c["ticker"], "question": c["question"], "ends": c["ends"], "note": c.get("note"),
+                       "verdict": e.get("verdict"), "verdict_date": e.get("date"), "page": e.get("page")})
+    wl = sorted(wl, key=lambda x: x["row"])
+    if len(wl) > LIMIT:  # the curiosity slot is kept; the limit trims row 3 first, then row 2
+        keep4 = [x for x in wl if x["row"] == 4]
+        wl = [x for x in wl if x["row"] != 4][:LIMIT - len(keep4)] + keep4
     for x in wl:  # pre-written price levels from the frozen gates (WL1_PLAN.md)
         r = pool["companies"].get(x["ticker"], {})
         x["cik"] = cmap.get(x["ticker"]) or r.get("cik")
@@ -180,7 +196,8 @@ def build():
     p.chmod(0o600)
     print(f"watchlist: {len(wl)} names -> {p}")
     for x in wl:
-        print(f"  row {x['row']} {x['ticker']:6} {x.get('verdict') or ''} {('level ' + str(x['level'])) if x.get('level') else x['level_meaning']}")
+        print(f"  row {x['row']} {x['ticker']:6} {x.get('verdict') or ''} {('level ' + str(x['level'])) if x.get('level') else x['level_meaning']}"
+              + (f" | question: {x['question']} (ends {x['ends']})" if x["row"] == 4 else ""))
     for x in outside:
         print(f"  outside {x['ticker']:6} {x['why']}")
 
@@ -278,12 +295,23 @@ def check(all_prices=False):
             lines.append(("ACTION", f"{tks:6} {what}  (watchlist)", " | ".join(f"https://www.sec.gov/Archives/{p}" for _, _, p in fs)))
         else:
             lines.append(("FILED", f"{tks:6} {what}  (holding)", ""))
+    rd_p = PRIV / "results_dates.json"  # WL1-AM-2: confirmed dates replace estimates, labelled
+    confirmed = json.loads(rd_p.read_text()) if rd_p.exists() else {}
     for t, x in wl.items():
-        sub = submissions(x["cik"]) if x.get("cik") else None
-        nr = next_results(sub, t0) if sub else None
+        if t in confirmed and dt.date.fromisoformat(confirmed[t]["date"]) >= t0 - dt.timedelta(days=1):
+            nr, how = dt.date.fromisoformat(confirmed[t]["date"]), "confirmed"
+        else:
+            sub = submissions(x["cik"]) if x.get("cik") else None
+            nr, how = (next_results(sub, t0) if sub else None), "estimated"
         if nr and t0 <= nr <= t0 + dt.timedelta(days=7):
-            lines.append(("ACTION", f"{t:6} results estimated {nr} (from last year's date; confirm on the company's site)", "write the pre-release note first"))
+            src = confirmed[t].get("source", "") if how == "confirmed" else "from last year's date; confirm on the company's site"
+            note = sorted(HERE.glob(f"notes/{t}_*_PRE.md"))
+            lines.append(("ACTION", f"{t:6} results {how} {nr} ({src})",
+                          f"pre-release note: {note[-1].relative_to(SQ.parent.parent)}" if note else f"write the pre-release note first: prenote.py {t}"))
         x["_next"] = nr
+        x["_how"] = how
+        if x["row"] == 4 and dt.date.fromisoformat(x["ends"]) < t0:
+            lines.append(("ACTION", f"{t:6} curiosity slot ended {x['ends']}: answer the question, then renew or remove it", x["question"]))
     px = {}
     for t in sorted(set(wl) | (held - ex if all_prices else set())):
         try:
@@ -311,7 +339,7 @@ def check(all_prices=False):
         if x.get("level"):
             bits.append(f"level ${x['level']:,.2f}")
         if x.get("_next"):
-            bits.append(f"results ~{x['_next']}")
+            bits.append(f"results {'' if x.get('_how') == 'confirmed' else '~'}{x['_next']}")
         ok.append(f"{t} ({', '.join(bits)})")
     print("OK      " + "; ".join(ok) if ok else "OK      —")
     if W.get("large_holdings_outside_framework"):

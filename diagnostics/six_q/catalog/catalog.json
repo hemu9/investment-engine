@@ -319,14 +319,16 @@
   },
   "NVDA": {
    "ticker": "NVDA",
-   "name": "Nvidia",
-   "date": "2026-11-13",
-   "pass": "Six-question valuation (8461f3e) + downside (72b50cf)",
-   "verdict": "Demanding; below the index at top-quarter growth",
-   "summary": "About 34\u00d7 owner cash at $168 (2026-11-10). Downside at $162: \u221223% to \u221254% if the market pays 25\u201315\u00d7; \u221272% to \u221283% in a fiscal-2023 repeat. Four of its AN-1 flags were false (AN1-AM-2).",
-   "record": "diagnostics/six_q/nvda/",
-   "commit": "72b50cf",
-   "page": "https://claude.ai/artifact/Sr1eAaM789f4tvimQvcBDA"
+   "name": "NVIDIA CORP",
+   "date": "2026-11-16",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $162.85 (2026-11-13); 33.0\u00d7 owner cash; bear/base/bull \u22126.7%/+2.8%/+8.4%; type DEFAULT VM-D \u221219.3%",
+   "record": "diagnostics/six_q/uwb/runs/NVDA_2026-11-16.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/4wGf3JjdH7VCBUUX9j9GRf",
+   "auto": true,
+   "superseded": null
   },
   "INTC": {
    "ticker": "INTC",
@@ -845,6 +847,19 @@
    "record": "diagnostics/six_q/nvda/",
    "commit": "72b50cf",
    "page": "https://claude.ai/artifact/Sr1eAaM789f4tvimQvcBDA"
+  },
+  {
+   "ticker": "NVDA",
+   "name": "NVIDIA CORP",
+   "date": "2026-11-16",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $162.85 (2026-11-13); 33.0\u00d7 owner cash; bear/base/bull \u22126.7%/+2.8%/+8.4%; type DEFAULT VM-D \u221219.3%",
+   "record": "diagnostics/six_q/uwb/runs/NVDA_2026-11-16.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/4wGf3JjdH7VCBUUX9j9GRf",
+   "auto": true,
+   "superseded": null
   },
   {
    "ticker": "ROK",
