@@ -4,8 +4,6 @@
 
 ## Summary: **Quality not established** (Q-A contradicted; Q-B contradicted)
 
-Hohn's technology caution: **flagged** (SIC 7372, Services-Prepackaged Software); shown separately, not part of the summary.
-
 QV-1 strength in the WL-1 pool (today's figures, 132 scored): primary: Strong, sector: Strong, upkeep_score: Strong.
 
 | Criterion | Status |
@@ -41,7 +39,7 @@ QV-1 strength in the WL-1 pool (today's figures, 132 scored): primary: Strong, s
 
 ## Q-C Exposure to disruption: not established
 
-**METRIC:** Real revenue never fell FY2016–FY2025 (worst year +3.3%, FY2022). SIC 7372 (prepackaged software): Hohn's technology caution applies.
+**METRIC:** Real revenue never fell FY2016–FY2025 (worst year +3.3%, FY2022). SIC 7372 (prepackaged software).
 
 **FACT** (10-K FY2025): “AI solutions may continue to modify workforce needs, result in negative publicity, reputational harm, liability and decreased demand for our solutions, all of which could adversely impact our business.”
 

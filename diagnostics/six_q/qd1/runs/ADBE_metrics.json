@@ -6,7 +6,7 @@
  "sic_description": "Services-Prepackaged Software",
  "files": {
   "sub": "data/six_q/raw/sec/uwb/2026-11-14/submissions/CIK0000796343.json",
-  "cf": "data/six_q/raw/sec/uwb/2026-11-14/companyfacts/CIK0000796343.json",
+  "cf": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts/CIK0000796343.json",
   "10k": "data/six_q/raw/sec/filings/uw1/ADBE_10k.htm"
  },
  "years": [
@@ -14,6 +14,7 @@
    "fy_end": "2016-12-02",
    "revenue_m": 5854.4,
    "gross_margin": 0.86,
+   "gross_margin_basis": "reported",
    "owner_cash_m": 1646.6,
    "owner_cash_margin": 0.2813,
    "upkeep_owner_cash_margin": 0.2813,
@@ -32,6 +33,7 @@
    "fy_end": "2017-12-01",
    "revenue_m": 7301.5,
    "gross_margin": 0.8616,
+   "gross_margin_basis": "reported",
    "owner_cash_m": 2280.3,
    "owner_cash_margin": 0.3123,
    "upkeep_owner_cash_margin": 0.3123,
@@ -50,6 +52,7 @@
    "fy_end": "2018-11-30",
    "revenue_m": 9030.0,
    "gross_margin": 0.8677,
+   "gross_margin_basis": "reported",
    "owner_cash_m": 3152.0,
    "owner_cash_margin": 0.3491,
    "upkeep_owner_cash_margin": 0.3491,
@@ -68,6 +71,7 @@
    "fy_end": "2019-11-29",
    "revenue_m": 11171.0,
    "gross_margin": 0.8502,
+   "gross_margin_basis": "reported",
    "owner_cash_m": 3239.0,
    "owner_cash_margin": 0.2899,
    "upkeep_owner_cash_margin": 0.2899,
@@ -86,6 +90,7 @@
    "fy_end": "2020-11-27",
    "revenue_m": 12868.0,
    "gross_margin": 0.8662,
+   "gross_margin_basis": "reported",
    "owner_cash_m": 4399.0,
    "owner_cash_margin": 0.3419,
    "upkeep_owner_cash_margin": 0.3419,
@@ -104,6 +109,7 @@
    "fy_end": "2021-12-03",
    "revenue_m": 15785.0,
    "gross_margin": 0.8818,
+   "gross_margin_basis": "reported",
    "owner_cash_m": 5813.0,
    "owner_cash_margin": 0.3683,
    "upkeep_owner_cash_margin": 0.3683,
@@ -122,6 +128,7 @@
    "fy_end": "2022-12-02",
    "revenue_m": 17606.0,
    "gross_margin": 0.877,
+   "gross_margin_basis": "reported",
    "owner_cash_m": 5956.0,
    "owner_cash_margin": 0.3383,
    "upkeep_owner_cash_margin": 0.3383,
@@ -140,6 +147,7 @@
    "fy_end": "2023-12-01",
    "revenue_m": 19409.0,
    "gross_margin": 0.8787,
+   "gross_margin_basis": "reported",
    "owner_cash_m": 5224.0,
    "owner_cash_margin": 0.2692,
    "upkeep_owner_cash_margin": 0.2692,
@@ -158,6 +166,7 @@
    "fy_end": "2024-11-29",
    "revenue_m": 21505.0,
    "gross_margin": 0.8904,
+   "gross_margin_basis": "reported",
    "owner_cash_m": 6040.0,
    "owner_cash_margin": 0.2809,
    "upkeep_owner_cash_margin": 0.2809,
@@ -176,6 +185,7 @@
    "fy_end": "2025-11-28",
    "revenue_m": 23769.0,
    "gross_margin": 0.8927,
+   "gross_margin_basis": "reported",
    "owner_cash_m": 7910.0,
    "owner_cash_margin": 0.3328,
    "upkeep_owner_cash_margin": 0.3328,
@@ -256,6 +266,5 @@
    "tier": "Strong"
   }
  },
- "pool_size_scored": 132,
- "hohn_tech_flag": true
+ "pool_size_scored": 132
 }

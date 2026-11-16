@@ -51,7 +51,7 @@
 - **"Quality partly established"** if one of Q-A or Q-B is established and none is contradicted.
 - **Otherwise "Quality not established"**, listing the reasons.
 
-**Hohn's technology caution** is shown as a separate flag, never folded into the summary. Adopting it as a rule (excluding technology) would be the owner's decision.
+**QD1-AM-1 (2026-11-16, owner decision): the separate technology flag is removed.** It was set from the SEC industry code, which cannot tell technology exposed to disruption from technology that is itself the barrier (TCI owned Alphabet). The owner judged it added little. Hohn's view on disruption remains a source for Q-C, which is judged per company.
 
 ## Where the dossier sits
 

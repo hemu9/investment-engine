@@ -33,6 +33,15 @@ API = {"companyfacts": "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}
 PRIV_MAN = Path.home() / "investment-engine-private" / "manifest.json"
 CAP = 2400
 _VERIFIED = {}
+_ZIPS = {}
+
+
+def _zip(e):
+    """Each archive is opened once per process: re-opening a 1.6 GB zip per company took several seconds each."""
+    lf = e["local_file"]
+    if lf not in _ZIPS:
+        _ZIPS[lf] = zipfile.ZipFile(s1.REPO / lf)
+    return _ZIPS[lf]
 
 
 def sec_used():
@@ -115,11 +124,10 @@ def extract(kind, cik, max_age_days=None):
         if x["local_file"] == lf and x["http_status"] == 200:
             return lf  # already extracted from this archive
     verify_archive(e)
-    with zipfile.ZipFile(s1.REPO / e["local_file"]) as z:
-        try:
-            body = z.read(f"CIK{cik:010d}.json")
-        except KeyError:
-            return None
+    try:
+        body = _zip(e).read(f"CIK{cik:010d}.json")
+    except KeyError:
+        return None
     path = s1.REPO / lf
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
@@ -140,11 +148,10 @@ def read_member(kind, cik, max_age_days=None):
     if e is None:
         return None
     verify_archive(e)
-    with zipfile.ZipFile(s1.REPO / e["local_file"]) as z:
-        try:
-            return z.read(f"CIK{cik:010d}.json")
-        except KeyError:
-            return None
+    try:
+        return _zip(e).read(f"CIK{cik:010d}.json")
+    except KeyError:
+        return None
 
 
 def try_extract(url, max_age_days):

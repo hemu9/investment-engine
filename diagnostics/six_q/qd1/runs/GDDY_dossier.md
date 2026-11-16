@@ -4,8 +4,6 @@
 
 ## Summary: **Quality partly established** (Q-B not established)
 
-Hohn's technology caution: **flagged** (SIC 7373, Services-Computer Integrated Systems Design); shown separately, not part of the summary.
-
 QV-1 strength in the WL-1 pool (today's figures, 132 scored): primary: Strong, sector: Middle, upkeep_score: Strong.
 
 | Criterion | Status |
@@ -39,7 +37,7 @@ QV-1 strength in the WL-1 pool (today's figures, 132 scored): primary: Strong, s
 
 ## Q-C Exposure to disruption: not established
 
-**METRIC:** Real revenue fell in only one year (−0.7%, 2022). SIC 7373 (computer integrated systems design): Hohn's technology caution applies.
+**METRIC:** Real revenue fell in only one year (−0.7%, 2022). SIC 7373 (computer integrated systems design).
 
 **FACT** (10-K FY2025): “If customers increasingly rely on third-party AI platforms, closed ecosystems or other competing services, including those that offer automated or natural-language-driven website creation and hosting capabilities, demand for our website building tools, hosting products, domain names or related services could decline or pricing pressure could increase, which could materially and adversely affect our business.”
 

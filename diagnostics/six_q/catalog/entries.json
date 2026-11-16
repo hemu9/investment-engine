@@ -326,7 +326,7 @@
   {
    "name": "QD-1 quality dossiers (Hohn/Ackman/Armitage criteria)",
    "date": "2026-11-16",
-   "finding": "Method fixed before dossiers; FACT/METRIC/JUDGMENT; no investor-ownership evidence. ADBE: quality not established (own 10-K: limited barriers to entry, customer price sensitivity; metrics strong). GDDY: partly established (85% retention; pricing power and financing not established). Hohn tech caution flagged for both. 17 quotes verified.",
+   "finding": "Method fixed before dossiers; FACT/METRIC/JUDGMENT; no investor-ownership evidence. ADBE: quality not established (own 10-K: limited barriers to entry, customer price sensitivity; metrics strong). GDDY: partly established (85% retention; pricing power and financing not established). Technology flag removed by the owner (QD1-AM-1). 17 quotes verified.",
    "record": "diagnostics/six_q/qd1/QD1_METHOD.md",
    "page": null
   },

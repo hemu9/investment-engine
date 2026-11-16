@@ -140,10 +140,10 @@ def metrics(t):
            "files": fl, "years": rows, "real_revenue_change": real, "worst_real_revenue_year": min(real, key=lambda x: x[1]) if real else None,
            "net_debt_m": round(nd / 1e6, 1), "net_debt_over_median_owner_cash_5y": round(nd / 1e6 / statistics.median(ocs), 2) if ocs and statistics.median(ocs) > 0 else None,
            "pool_percentiles": PS["percentiles"].get(t), "pool_tiers": {v: PS["tiers"][v].get(t) for v in PS["tiers"]},
-           "pool_size_scored": len(PS["tiers"]["primary"]), "hohn_tech_flag": str(sub.get("sic") or "")[:3] in ("737", "357", "367", "481", "489")}
+           "pool_size_scored": len(PS["tiers"]["primary"])}
     (HERE / "runs").mkdir(exist_ok=True)
     (HERE / "runs" / f"{t}_metrics.json").write_text(json.dumps(out, indent=1) + "\n")
-    print(json.dumps({k: out[k] for k in ("name", "sic_description", "pool_percentiles", "pool_tiers", "worst_real_revenue_year", "net_debt_over_median_owner_cash_5y", "hohn_tech_flag")}, default=str))
+    print(json.dumps({k: out[k] for k in ("name", "sic_description", "pool_percentiles", "pool_tiers", "worst_real_revenue_year", "net_debt_over_median_owner_cash_5y")}, default=str))
     for r in rows:
         print(r["fy_end"], {k: r[k] for k in ("revenue_m", "gross_margin", "owner_cash_margin", "upkeep_owner_cash_margin", "oc_on_assets", "capex_on_revenue",
                                               "sbc_on_revenue", "diluted_shares_m", "acquisitions_m", "buybacks_m")})
@@ -192,7 +192,6 @@ def build(t):
              f"**Method:** `QD1_METHOD.md`. **Metrics:** `runs/{t}_metrics.json` (stored companyfacts; no requests). "
              f"**Quotes:** {nq}, all verified verbatim against the stored filings ({', '.join(inp['documents'])}). `SHADOW_ONLY`: research for the owner's judgment, not a buy or sell call.", "",
              f"## Summary: **{summary}**" + (f" ({'; '.join(reasons)})" if reasons and summary != 'Quality established' else ""), "",
-             f"Hohn's technology caution: **{'flagged' if M['hohn_tech_flag'] else 'not flagged'}** (SIC {M['sic']}, {M['sic_description']}); shown separately, not part of the summary.", "",
              f"QV-1 strength in the WL-1 pool (today's figures, {M['pool_size_scored']} scored): " +
              ", ".join(f"{v}: {(M['pool_tiers'].get(v) or {}).get('tier', 'unscored')}" for v in ("primary", "sector", "upkeep_score")) + ".", "",
              "| Criterion | Status |", "|---|---|"] + [f"| {c['id']} {c['name']} | **{c['status']}** |" for c in inp["criteria"]] + [""]
