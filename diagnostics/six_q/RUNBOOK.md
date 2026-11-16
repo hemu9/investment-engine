@@ -30,7 +30,7 @@ Approved by the owner on 2026-11-15 (WL-1). Everything here is `SHADOW_ONLY`, an
 When most 10-Qs or 10-Ks are in: **early March, mid-May, mid-August, mid-November.**
 
 1. **Rebuild the watchlist:** "rebuild the watchlist (WL-1 rule)". This reruns the pool and rows 1–3, the only time membership changes.
-2. **Independent review** of any new row-2 candidate before acting on it.
+2. **Quality dossier (QD-1) for any new row-2 candidate or row-3 near miss**, two to five a quarter: quality first, then price (`qd1/QD1_METHOD.md`; `qd1.py metrics`, `find` and `build`). Then an **independent review** of any row-2 candidate before acting on it.
 3. **Framework fixes in one batch**, from `OPEN_DEFECTS.md`, each with your approval.
 
 ## Yearly (one session, with the March cycle)
