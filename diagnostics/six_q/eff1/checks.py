@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 SQ = HERE.parent
 REPO = SQ.parent.parent
 SUITES = ["test_sixq.py", "test_sixq2.py", "test_sixq3.py", "test_sixq4.py", "uwb/test_uwb.py", "fx1/test_fx2.py", "vm/test_vm.py",
-          "bt1/test_bt1.py", "an1/test_an1_am2.py", "wl1/test_wl1.py", "qv1/test_qv1.py", "eff1/test_eff1.py", "fx3/test_fx3.py"]
+          "bt1/test_bt1.py", "an1/test_an1_am2.py", "wl1/test_wl1.py", "qv1/test_qv1.py", "eff1/test_eff1.py", "fx3/test_fx3.py", "sb1/test_sb1.py"]
 
 
 def run(label, fn):
