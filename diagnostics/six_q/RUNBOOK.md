@@ -1,0 +1,47 @@
+# Runbook: what to do and when
+
+Approved by the owner on 2026-11-15 (WL-1). Everything here is `SHADOW_ONLY`, and nothing runs on a schedule: each step starts when you start it. Holdings and the watchlist live in `~/investment-engine-private/`, never in this repo.
+
+## Weekly (Monday, 5 to 30 minutes)
+
+1. Run the weekly check:
+   ```
+   python3 -I -B diagnostics/six_q/wl1/weekly.py
+   ```
+   Or tell Claude "weekly check".
+2. **Nothing but OK lines:** you're done.
+3. **For each ACTION line:**
+   - **Results in the next 7 days, for a watchlist name:** before the release, write a short note of which figures would change the verdict. Tell Claude "pre-release note for X". Commit it before the release.
+   - **New 10-Q or 10-K for a watchlist name:** rerun it with "underwrite X" (UW-B). Compare the result with the pre-release note.
+   - **New 8-K:** read the item list. Only items 1.01, 2.01, 2.02, 2.05, 2.06, 3.01, 4.02 and 5.02 usually matter. Ignore the rest unless something stands out.
+   - **A trigger was met:** reread that name's decision record.
+4. **If you made a decision:** fill in a decision record (`wl1/DECISION_TEMPLATE.md`) in the private folder.
+
+## Monthly (first Monday, about 1 hour)
+
+1. Run the weekly check with `--all-prices`. This refreshes prices for every holding.
+2. Paste fresh holdings if they have changed (save them as `holdings_<date>.txt` in the private folder).
+3. **At most one new company**, by the normal route ("underwrite X").
+4. **Check the request budget:** the check prints SEC and Yahoo counts against the project caps. Raising a cap is your decision.
+
+## Quarterly (the main cycle, 1 to 2 sessions)
+
+When most 10-Qs or 10-Ks are in: **early March, mid-May, mid-August, mid-November.**
+
+1. **Rebuild the watchlist:** "rebuild the watchlist (WL-1 rule)". This reruns the pool and rows 1–3, the only time membership changes.
+2. **Independent review** of any new row-2 candidate before acting on it.
+3. **Framework fixes in one batch**, from `OPEN_DEFECTS.md`, each with your approval.
+
+## Yearly (one session, with the March cycle)
+
+1. **Check the process:** did the names called lopsided beat the index, and did the ones called expensive lag it? Score every decision record against what followed.
+2. Retire studies that are no longer used.
+
+## Out of scope, by design
+
+Logged, not turned into studies:
+- next-day earnings moves;
+- short-selling;
+- daily price watching;
+- price-move alerts (not approved);
+- automatic scheduling (not approved).
