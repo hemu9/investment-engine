@@ -24,12 +24,13 @@ Approved by the owner on 2026-11-15 (WL-1). Everything here is `SHADOW_ONLY`, an
 2. Paste fresh holdings if they have changed (save them as `holdings_<date>.txt` in the private folder).
 3. **At most one new company**, by the normal route ("underwrite X").
 4. **Check the request budget:** the check prints SEC and Yahoo counts against the project caps. Raising a cap is your decision.
+5. **Run every check, one line each:** `python3 -I -B diagnostics/six_q/eff1/checks.py`. That covers the tests, the privacy guard, catalog links, inflation coverage and a sample of raw-file hashes.
 
 ## Quarterly (the main cycle, 1 to 2 sessions)
 
 When most 10-Qs or 10-Ks are in: **early March, mid-May, mid-August, mid-November.**
 
-1. **Rebuild the watchlist:** "rebuild the watchlist (WL-1 rule)". This reruns the pool and rows 1–3, the only time membership changes.
+1. **Refresh SEC data in bulk, then rebuild the watchlist.** Run `python3 -I -B diagnostics/six_q/eff1/bulk.py fetch`: 2 requests for every company's facts and filing history. Then run `bulk.py extract-pool`, then "rebuild the watchlist (WL-1 rule)". This reruns the pool and rows 1–3, the only time membership changes. UW-B serves from a bulk archive up to 7 days old without any requests.
 2. **Quality dossier (QD-1) for any new row-2 candidate or row-3 near miss**, two to five a quarter: quality first, then price (`qd1/QD1_METHOD.md`; `qd1.py metrics`, `find` and `build`). Then an **independent review** of any row-2 candidate before acting on it.
 3. **Framework fixes in one batch**, from `OPEN_DEFECTS.md`, each with your approval.
 

@@ -339,7 +339,7 @@
    "summary": "Price $59.66 (2026-11-13); 237.0\u00d7 owner cash; bear/base/bull \u221225.1%/\u221216.4%/\u221211.5%; type CYCLICAL VM-Y +0.9%",
    "record": "diagnostics/six_q/uwb/runs/INTC_2026-11-14.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/Fn8vYfR6q6ZEed2DKbYHXX",
    "auto": true,
    "superseded": null
   },
@@ -733,7 +733,7 @@
    "summary": "Price $59.66 (2026-11-13); 237.0\u00d7 owner cash; bear/base/bull \u221225.1%/\u221216.4%/\u221211.5%; type CYCLICAL VM-Y +0.9%",
    "record": "diagnostics/six_q/uwb/runs/INTC_2026-11-14.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/Fn8vYfR6q6ZEed2DKbYHXX",
    "auto": true,
    "superseded": null
   },
@@ -1188,6 +1188,13 @@
    "date": "2026-11-16",
    "finding": "Method fixed before dossiers; FACT/METRIC/JUDGMENT; no investor-ownership evidence. ADBE: quality not established (own 10-K: limited barriers to entry, customer price sensitivity; metrics strong). GDDY: partly established (85% retention; pricing power and financing not established). Hohn tech caution flagged for both. 17 quotes verified.",
    "record": "diagnostics/six_q/qd1/QD1_METHOD.md",
+   "page": null
+  },
+  {
+   "name": "EFF-1 cheaper checks (bulk data, sanity flags, privacy hook, check runner)",
+   "date": "2026-11-16",
+   "finding": "Bulk SEC archives: 20,588 companies for 2 requests, identical facts to the API (8/8). Sanity flags on every UW-B/WL-1 run (warnings only; de-SPAC rule narrowed after a noisy first run, now SharonAI only in the pool). Privacy pre-commit guard (caught a real value in its own docstring before commit). checks.py: all pass in ~10s; found the broken Intel catalog link (D31).",
+   "record": "diagnostics/six_q/eff1/EFF1_RESULTS.md",
    "page": null
   }
  ],

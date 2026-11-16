@@ -30,6 +30,12 @@
     "close": 70.63,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 0.27x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": -0.0119,
     "bear": -0.1231,
@@ -54,7 +60,7 @@
    "fall_needed": 0.0,
    "files": {
     "10k": "data/six_q/raw/sec/filings/uw1/ADBE_10k.htm",
-    "companyfacts": "data/six_q/raw/sec/uwb/2026-11-14/companyfacts/CIK0000796343.json",
+    "companyfacts": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts/CIK0000796343.json",
     "price": "data/six_q/raw/prices/uwb/2026-11-14/ADBE.json",
     "submissions": "data/six_q/raw/sec/uwb/2026-11-14/submissions/CIK0000796343.json"
    },
@@ -70,6 +76,7 @@
     "close": 243.08,
     "session": "2026-11-13"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.1939,
     "bear": 0.0697,
@@ -110,6 +117,12 @@
     "close": 260.11,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 2.08x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.0862,
     "bear": -0.039,
@@ -148,6 +161,12 @@
     "close": 306.28,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.0804,
     "bear": -0.0667,
@@ -180,6 +199,16 @@
     "close": 80.29,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is -0.97x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    },
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -212,6 +241,12 @@
     "close": 216.87,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": -0.1693,
     "bear": -0.2852,
@@ -246,6 +281,7 @@
     "close": 372.53,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.0247,
     "bear": -0.1305,
@@ -286,6 +322,12 @@
     "close": 515.21,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 2.60x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": -0.134,
     "bear": -0.2233,
@@ -325,6 +367,16 @@
     "close": 35.0,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    },
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.004,
     "bear": -0.1132,
@@ -363,6 +415,12 @@
     "close": 270.87,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is -27.48x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -397,6 +455,12 @@
     "close": 185.02,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": -0.0177,
     "bear": -0.1327,
@@ -437,6 +501,7 @@
     "close": 79.95,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0171,
     "bear": -0.0926,
@@ -474,6 +539,12 @@
     "close": 16.72,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -508,6 +579,7 @@
     "close": 331.98,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.0245,
     "bear": -0.1163,
@@ -548,6 +620,7 @@
     "close": 101.88,
     "session": "2026-11-13"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.1238,
     "bear": -0.013,
@@ -588,6 +661,12 @@
     "close": 127.99,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.0565,
     "bear": -0.0736,
@@ -628,6 +707,7 @@
     "close": 53.01,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0495,
     "bear": -0.063,
@@ -668,6 +748,7 @@
     "close": 584.57,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0654,
     "bear": -0.0331,
@@ -708,6 +789,7 @@
     "close": 331.64,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.0346,
     "bear": -0.1509,
@@ -746,6 +828,12 @@
     "close": 267.76,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": -0.0697,
     "bear": -0.1712,
@@ -780,6 +868,12 @@
     "close": 50.01,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 2.34x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.0691,
     "bear": -0.0767,
@@ -820,6 +914,12 @@
     "close": 272.1,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 2.85x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": -0.0211,
     "bear": -0.1388,
@@ -860,6 +960,12 @@
     "close": 222.92,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": -0.0217,
     "bear": -0.1277,
@@ -899,6 +1005,12 @@
     "close": 454.18,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": 0.0675,
     "bear": -0.0466,
@@ -937,6 +1049,7 @@
     "close": 214.66,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -971,6 +1084,7 @@
     "close": 21.46,
     "session": "2026-11-13"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.1637,
     "bear": 0.0231,
@@ -1011,6 +1125,16 @@
     "close": 132.89,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 3.96x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    },
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": -0.0701,
     "bear": -0.1989,
@@ -1048,6 +1172,7 @@
     "close": 225.76,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.2516,
     "bear": -0.3435,
@@ -1080,6 +1205,7 @@
     "close": 48.73,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -1114,6 +1240,12 @@
     "close": 98.15,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "current annual (no 10-Q since the 10-K)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": 0.0039,
     "bear": -0.0977,
@@ -1152,6 +1284,7 @@
     "close": 178.4,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.1576,
     "bear": -0.2604,
@@ -1186,6 +1319,7 @@
     "close": 334.38,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.0433,
     "bear": -0.1336,
@@ -1226,6 +1360,16 @@
     "close": 78.3,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 2.81x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    },
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": -0.0253,
     "bear": -0.1597,
@@ -1266,6 +1410,7 @@
     "close": 43.49,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0275,
     "bear": -0.1062,
@@ -1306,6 +1451,7 @@
     "close": 156.67,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0866,
     "bear": -0.0612,
@@ -1346,6 +1492,7 @@
     "close": 306.03,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.0086,
     "bear": -0.1159,
@@ -1386,6 +1533,7 @@
     "close": 645.39,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.1121,
     "bear": -0.0058,
@@ -1426,6 +1574,16 @@
     "close": 140.06,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 2.31x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    },
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.0409,
     "bear": -0.0875,
@@ -1466,6 +1624,7 @@
     "close": 52.0,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.1376,
     "bear": 0.0078,
@@ -1503,6 +1662,7 @@
     "close": 87.25,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.1207,
     "bear": -0.2369,
@@ -1537,6 +1697,12 @@
     "close": 87.94,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 3.35x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.2588,
     "bear": 0.1246,
@@ -1576,6 +1742,12 @@
     "close": 60.31,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": -0.0634,
     "bear": -0.1655,
@@ -1616,6 +1788,12 @@
     "close": 1128.09,
     "session": "2026-11-12"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 3.19x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.1415,
     "bear": 0.0163,
@@ -1656,6 +1834,7 @@
     "close": 76.09,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0056,
     "bear": -0.1029,
@@ -1694,6 +1873,12 @@
     "close": 5.4,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -1726,6 +1911,16 @@
     "close": 365.94,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is -1.42x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    },
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -1758,6 +1953,12 @@
     "close": 85.2,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": -0.2028,
     "bear": -0.3143,
@@ -1790,6 +1991,16 @@
     "close": 191.61,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is -17.12x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    },
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -1824,6 +2035,12 @@
     "close": 127.22,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": 0.006,
     "bear": -0.1113,
@@ -1864,6 +2081,7 @@
     "close": 114.12,
     "session": "2026-11-13"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.232,
     "bear": 0.0903,
@@ -1902,6 +2120,12 @@
     "close": 797.04,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": -0.0374,
     "bear": -0.1355,
@@ -1936,6 +2160,12 @@
     "close": 188.75,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.0665,
     "bear": -0.0602,
@@ -1974,6 +2204,12 @@
     "close": 295.77,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is -0.22x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -2008,6 +2244,12 @@
     "close": 47.93,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 3.73x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.0965,
     "bear": -0.0125,
@@ -2048,6 +2290,7 @@
     "close": 437.79,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0846,
     "bear": -0.0404,
@@ -2086,6 +2329,7 @@
     "close": 196.99,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0144,
     "bear": -0.1112,
@@ -2120,6 +2364,12 @@
     "close": 219.05,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": -0.0238,
     "bear": -0.1382,
@@ -2160,6 +2410,7 @@
     "close": 244.53,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.1034,
     "bear": 0.0023,
@@ -2199,6 +2450,7 @@
     "close": 348.34,
     "session": "2026-11-12"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0638,
     "bear": -0.067,
@@ -2237,6 +2489,7 @@
     "close": 59.66,
     "session": "2026-11-13"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.1643,
     "bear": -0.2507,
@@ -2271,6 +2524,12 @@
     "close": 341.7,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "current annual (no 10-Q since the 10-K)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": 0.1557,
     "bear": 0.0344,
@@ -2309,6 +2568,7 @@
     "close": 41.45,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -2343,6 +2603,12 @@
     "close": 443.59,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 3.33x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": -0.0124,
     "bear": -0.1236,
@@ -2383,6 +2649,7 @@
     "close": 157.11,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0515,
     "bear": -0.0657,
@@ -2423,6 +2690,12 @@
     "close": 254.25,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "current annual (no 10-Q since the 10-K)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": 0.0211,
     "bear": -0.0819,
@@ -2463,6 +2736,12 @@
     "close": 141.12,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": 0.0042,
     "bear": -0.1042,
@@ -2503,6 +2782,7 @@
     "close": 152.99,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.0076,
     "bear": -0.1192,
@@ -2541,6 +2821,7 @@
     "close": 21.34,
     "session": "2026-11-12"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.0543,
     "bear": -0.1851,
@@ -2575,6 +2856,20 @@
     "close": 117.34,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "cover shares 13.7M (2022-03-01) vs diluted weighted 22.2M (2026-09-30)",
+     "flag": "shares_mismatch"
+    },
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    },
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.003,
     "bear": -0.1695,
@@ -2615,6 +2910,7 @@
     "close": 521.78,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.0084,
     "bear": -0.1089,
@@ -2653,6 +2949,7 @@
     "close": 585.57,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -2687,6 +2984,7 @@
     "close": 222.39,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.0437,
     "bear": -0.1477,
@@ -2725,6 +3023,12 @@
     "close": 4.71,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is -7.79x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -2757,6 +3061,7 @@
     "close": 331.98,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.1539,
     "bear": -0.266,
@@ -2791,6 +3096,12 @@
     "close": 641.39,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 0.06x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": -0.2837,
     "bear": -0.3532,
@@ -2831,6 +3142,12 @@
     "close": 211.59,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.0662,
     "bear": -0.0605,
@@ -2871,6 +3188,16 @@
     "close": 530.97,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    },
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.1221,
     "bear": -0.01,
@@ -2908,6 +3235,12 @@
     "close": 103.07,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is -0.37x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -2942,6 +3275,7 @@
     "close": 1357.6,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.1217,
     "bear": -0.232,
@@ -2981,6 +3315,7 @@
     "close": 154.39,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.1125,
     "bear": -0.2175,
@@ -3018,6 +3353,7 @@
     "close": 180.84,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0233,
     "bear": -0.0869,
@@ -3050,6 +3386,12 @@
     "close": 725.11,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "current annual (no 10-Q since the 10-K)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": -0.0662,
     "bear": -0.1546,
@@ -3084,6 +3426,12 @@
     "close": 279.26,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.0448,
     "bear": -0.0798,
@@ -3122,6 +3470,7 @@
     "close": 305.8,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -3156,6 +3505,12 @@
     "close": 18.09,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 0.40x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.0553,
     "bear": -0.0669,
@@ -3196,6 +3551,7 @@
     "close": 99.61,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0188,
     "bear": -0.0954,
@@ -3236,6 +3592,7 @@
     "close": 97.1,
     "session": "2026-11-13"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0262,
     "bear": -0.0842,
@@ -3276,6 +3633,7 @@
     "close": 175.99,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.075,
     "bear": -0.0491,
@@ -3302,17 +3660,17 @@
    "why": "screen status: NOT_EVALUABLE: share scale"
   },
   "NVDA": {
-   "S2_bear_return_from_mean3": -0.1463,
+   "S2_bear_return_from_mean3": -0.1444,
    "basis": "TTM to 2026-07-26",
    "binding_gate": "S2",
    "cik": 1045810,
    "d24": null,
    "eligible": true,
-   "fall_needed": 0.7375,
+   "fall_needed": 0.7321,
    "files": {
-    "10k": null,
+    "10k": "data/six_q/raw/sec/filings/uwb/NVDA_10k_0001045810-26-000021.htm",
     "companyfacts": "data/six_q/raw/sec/companyfacts/CIK0001045810.json",
-    "price": "data/six_q/raw/prices/nvda/NVDA_2026-11-13.json",
+    "price": "data/six_q/raw/prices/uwb/2026-11-16/NVDA.json",
     "submissions": "data/six_q/raw/sec/submissions/CIK0001045810.json"
    },
    "framework_flags": {
@@ -3320,19 +3678,25 @@
     "lopsided": false,
     "survives": false
    },
-   "market_value_usd_b": 4035.9242,
+   "market_value_usd_b": 3954.8124,
    "name": "NVIDIA CORP",
    "owner_cash_strict_usd_m": 119765.0,
    "price": {
-    "close": 166.19,
-    "session": "2026-11-12"
+    "close": 162.85,
+    "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 2.12x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
-    "base": 0.026,
-    "bear": -0.0696,
-    "bull": 0.0817
+    "base": 0.0284,
+    "bear": -0.0674,
+    "bull": 0.0842
    },
-   "tenk_text": "blank (not on disk)",
+   "tenk_text": "on disk",
    "thresholds_mv_usd_b": {
     "D6": 2172.605,
     "S2": 1059.39,
@@ -3367,6 +3731,7 @@
     "close": 112.48,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0684,
     "bear": -0.0585,
@@ -3407,6 +3772,7 @@
     "close": 69.61,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.128,
     "bear": -0.001,
@@ -3447,6 +3813,12 @@
     "close": 194.04,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.0115,
     "bear": -0.1274,
@@ -3485,6 +3857,7 @@
     "close": 117.98,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -3519,6 +3892,12 @@
     "close": 326.36,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "current annual (no 10-Q since the 10-K)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": -0.0789,
     "bear": -0.1835,
@@ -3559,6 +3938,12 @@
     "close": 168.82,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 4.42x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": -0.102,
     "bear": -0.2082,
@@ -3599,6 +3984,7 @@
     "close": 138.21,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.138,
     "bear": -0.0156,
@@ -3637,6 +4023,16 @@
     "close": 71.24,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 0.06x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    },
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": -0.149,
     "bear": -0.2501,
@@ -3671,6 +4067,7 @@
     "close": 196.55,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0652,
     "bear": -0.0657,
@@ -3711,6 +4108,12 @@
     "close": 583.14,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": -0.0341,
     "bear": -0.139,
@@ -3751,6 +4154,12 @@
     "close": 173.53,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "current annual (no 10-Q since the 10-K)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": 0.0621,
     "bear": -0.0442,
@@ -3788,6 +4197,7 @@
     "close": 98.67,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.1014,
     "bear": -0.0333,
@@ -3822,6 +4232,12 @@
     "close": 80.74,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.0857,
     "bear": -0.0725,
@@ -3862,6 +4278,12 @@
     "close": 402.46,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": 0.0451,
     "bear": -0.0761,
@@ -3902,6 +4324,12 @@
     "close": 164.48,
     "session": "2026-11-12"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 2.64x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.1295,
     "bear": 0.0054,
@@ -3939,6 +4367,7 @@
     "close": 2.62,
     "session": "2026-11-13"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -3955,7 +4384,7 @@
    "eligible": false,
    "files": {
     "10k": "data/six_q/raw/sec/filings/uwb/SHAZ_10k_0001493152-26-014068.htm",
-    "companyfacts": "data/six_q/raw/sec/uwb/2026-11-15/companyfacts/CIK0002068385.json",
+    "companyfacts": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts/CIK0002068385.json",
     "price": "data/six_q/raw/prices/uwb/2026-11-15/SHAZ.json",
     "submissions": "data/six_q/raw/sec/uwb/2026-11-15/submissions/CIK0002068385.json"
    },
@@ -3971,6 +4400,24 @@
     "close": 22.56,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "tagged cash and short-term investments $1.87B vs market value $0.42B",
+     "flag": "cash_above_market_value"
+    },
+    {
+     "detail": "net cash $0.85B vs market value $0.42B",
+     "flag": "net_cash_above_market_value"
+    },
+    {
+     "detail": "merger filings (S-4, S-4/A) within a filing history under 3 years (D26: figures may span the shell period)",
+     "flag": "possible_despac"
+    },
+    {
+     "detail": "first filing on 2025-05-15 (under 3 years)",
+     "flag": "short_filing_history"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -4005,6 +4452,12 @@
     "close": 146.61,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 2.13x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": -0.0598,
     "bear": -0.1662,
@@ -4043,6 +4496,7 @@
     "close": 27.79,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -4075,6 +4529,7 @@
     "close": 5.22,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -4109,6 +4564,16 @@
     "close": 859.99,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "first filing on 2024-06-13 (under 3 years)",
+     "flag": "short_filing_history"
+    },
+    {
+     "detail": "12-month owner cash is 4.96x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.2589,
     "bear": 0.1302,
@@ -4146,6 +4611,12 @@
     "close": 295.76,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -4178,6 +4649,12 @@
     "close": 455.2,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": -0.1169,
     "bear": -0.2214,
@@ -4212,6 +4689,12 @@
     "close": 150.92,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.0589,
     "bear": -0.0784,
@@ -4252,6 +4735,7 @@
     "close": 289.56,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.1203,
     "bear": -0.0116,
@@ -4292,6 +4776,7 @@
     "close": 501.62,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.0707,
     "bear": -0.1761,
@@ -4329,6 +4814,7 @@
     "close": 148.6,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.2395,
     "bear": -0.3305,
@@ -4363,6 +4849,7 @@
     "close": 249.55,
     "session": "2026-11-13"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": -0.0502,
     "bear": -0.1649,
@@ -4400,6 +4887,12 @@
     "close": 361.18,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is -3.61x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -4432,6 +4925,12 @@
     "close": 390.22,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is -0.40x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -4466,6 +4965,12 @@
     "close": 420.82,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": 0.0386,
     "bear": -0.0729,
@@ -4503,6 +5008,7 @@
     "close": 82.61,
     "session": "2026-11-13"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -4537,6 +5043,12 @@
     "close": 15.42,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 2.62x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.1501,
     "bear": 0.0107,
@@ -4574,6 +5086,12 @@
     "close": 75.33,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": -0.1216,
     "bear": -0.232,
@@ -4608,6 +5126,7 @@
     "close": 69.69,
     "session": "2026-11-13"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.1226,
     "bear": 0.0116,
@@ -4647,6 +5166,20 @@
     "close": 163.51,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 0.40x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    },
+    {
+     "detail": "cover shares 27.0M (2015-04-24) vs diluted weighted 47.5M (2026-09-30)",
+     "flag": "shares_mismatch"
+    },
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": -0.169,
     "bear": -0.2928,
@@ -4686,6 +5219,12 @@
     "close": 289.44,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.0037,
     "bear": -0.1134,
@@ -4726,6 +5265,12 @@
     "close": 194.22,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 2.51x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.086,
     "bear": -0.0343,
@@ -4766,6 +5311,12 @@
     "close": 133.01,
     "session": "2026-11-13"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 0.43x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.0127,
     "bear": -0.0965,
@@ -4805,6 +5356,7 @@
     "close": 316.7,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0088,
     "bear": -0.1,
@@ -4844,6 +5396,7 @@
     "close": 188.89,
     "session": "2026-11-10"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.0302,
     "bear": -0.085,
@@ -4884,6 +5437,12 @@
     "close": 289.2,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is 3.75x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    }
+   ],
    "scenarios": {
     "base": 0.0731,
     "bear": -0.0461,
@@ -4923,6 +5482,12 @@
     "close": 67.46,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "fallback (a 10-Q after FY0 exists; fiscal-year figures used)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": -0.146,
     "bear": -0.2437,
@@ -4963,6 +5528,12 @@
     "close": 332.91,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": -0.0382,
     "bear": -0.1541,
@@ -5003,6 +5574,12 @@
     "close": 99.26,
     "session": "2026-11-09"
    },
+   "sanity_flags": [
+    {
+     "detail": "price from 2026-11-09, 6 days before the run date",
+     "flag": "stale_price"
+    }
+   ],
    "scenarios": {
     "base": 0.0814,
     "bear": -0.0433,
@@ -5043,6 +5620,7 @@
     "close": 324.0,
     "session": "2026-11-13"
    },
+   "sanity_flags": [],
    "scenarios": {
     "base": 0.1316,
     "bear": -0.0014,
@@ -5081,6 +5659,16 @@
     "close": 194.92,
     "session": "2026-11-10"
    },
+   "sanity_flags": [
+    {
+     "detail": "12-month owner cash is -1.61x its three-fiscal-year mean",
+     "flag": "owner_cash_spike"
+    },
+    {
+     "detail": "current annual (no 10-Q since the 10-K)",
+     "flag": "annual_basis_kind"
+    }
+   ],
    "scenarios": {
     "base": null,
     "bear": null,
@@ -5123,19 +5711,19 @@
   "A2_text_independent": true,
   "A3_threshold_at_hurdle": true,
   "A4_no_requests": true,
-  "a2_checked": 48,
+  "a2_checked": 49,
   "fails": {
    "A1": [],
    "A2": [],
    "A3": []
   },
   "requests_after": {
-   "sec": 2000,
-   "yahoo": 1031
+   "sec": 2309,
+   "yahoo": 1032
   },
   "requests_before": {
-   "sec": 2000,
-   "yahoo": 1031
+   "sec": 2309,
+   "yahoo": 1032
   }
  }
 }

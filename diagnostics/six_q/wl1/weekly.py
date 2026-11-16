@@ -240,7 +240,12 @@ def submissions(cik, max_age_days=30):
     e = latest_local(lambda e: e["url"] == url)
     if e and (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(e["fetched_at_utc"])).days <= max_age_days:
         return json.loads(s1.load_verified(e["local_file"]))
-    body = plocal(url, max_age_days) or pget("sec", url, f"sec/submissions/{today()}/CIK{cik:010d}.json", f"submissions CIK{cik}")
+    body = plocal(url, max_age_days)
+    if body is None:
+        sys.path.insert(0, str(SQ / "eff1"))
+        import bulk  # EFF-1: in memory, nothing logged in the tracked manifest
+        body = bulk.read_member("submissions", cik, max_age_days)
+    body = body or pget("sec", url, f"sec/submissions/{today()}/CIK{cik:010d}.json", f"submissions CIK{cik}")
     return json.loads(body) if body else None
 
 

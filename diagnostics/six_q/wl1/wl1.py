@@ -94,6 +94,9 @@ def run_one(t, cik, files, blank_text=False):
         sq["group"] = "WL-1 pool"  # a label only; underwrite reads it for naming
         r = s4.underwrite4(t, sq, "close", br, RUN)
         r["uw2"] = uw2.stress(r)
+        sys.path.insert(0, str(SQ / "eff1"))
+        import sanity  # EFF-1: warnings only
+        sq["sanity_flags"] = sanity.flags(sq, sub, cf, r, RUN)
         return sq, r
     finally:
         s1.load_verified, s1.has_file = load0, has0
@@ -169,7 +172,8 @@ def main():
         rec.update({"name": r["name"], "price": sq["price"], "market_value_usd_b": sq["market_value_usd_b"], "basis": sq.get("basis"),
                     "owner_cash_strict_usd_m": sq["owner_cash_usd_m"]["strict"], "tenk_text": "on disk" if fl["10k"] else "blank (not on disk)",
                     "scenarios": {k: v["return_10y"] for k, v in r["scenarios"].items()},
-                    "S2_bear_return_from_mean3": r["uw2"]["S2_bear_return_from_mean3"], "d24": sq.get("d24_split_factor")})
+                    "S2_bear_return_from_mean3": r["uw2"]["S2_bear_return_from_mean3"], "d24": sq.get("d24_split_factor"),
+                    "sanity_flags": sq.get("sanity_flags")})
         g = gates(sq, r)
         rec["framework_flags"] = g["framework"]
         why = None
@@ -224,6 +228,9 @@ def main():
             k = (r.get("why") or "?").split(":")[0]
             reasons[k] = reasons.get(k, 0) + 1
     print("ineligible by reason", reasons)
+    fl = {t: [x["flag"] for x in (r.get("sanity_flags") or []) if x["flag"] != "annual_basis_kind"] for t, r in out.items()}
+    fl = {t: v for t, v in fl.items() if v}
+    print(f"sanity flags (warnings) on {len(fl)} companies:", "; ".join(f"{t}: {', '.join(v)}" for t, v in sorted(fl.items())))
 
 
 if __name__ == "__main__":

@@ -113,3 +113,12 @@ These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule 
 | D28 | WL-1's eligibility rule treats every `FY0` basis as stale. Seven companies whose latest filing *is* the annual report have current figures (CSCO, INTU, JBL, MU, PANW, QCOM, ZS). Only INTU's place changes: a near miss at 11.9% | **Open: owner decision.** Applied as written; INTU will move to a 12-month basis after its next 10-Q anyway |
 | D29 | `catalog.py link` accepted any key and URL. A shell loop wrote "TICKER ID_date.json" keys with empty artifact ids, so 8 pages from 2026-11-13 had no link in the catalog | **Fixed:** 16 keys repaired; `link` refuses a missing run file or a malformed URL |
 | D30 | The tracked manifest (`manifest_sixq.json`) logs every request by URL, so routine fetches for a private watchlist would reveal it. `weekly.py` logs privately and counts both logs against the caps, but the research scripts count only the tracked log, so they undercount the caps by the private requests (18 so far) | **Open, small.** Fix: have `sixq_fetch._count` add the private count |
+
+## EFF-1 (2026-11-16)
+
+| # | Defect | Status |
+|---|---|---|
+| D26 (update) | A de-SPAC can be evaluated on shell figures | **Warned on every run** by `sanity.possible_despac`: a SPAC former name renamed after the latest 10-K, or merger filings or an 8-K item 2.01 within a filing history under 3 years. Withholding still awaits the owner's yes |
+| D28 (update) | The FY0 basis is ambiguous | The `annual_basis_kind` flag labels it "current annual" or "fallback". The WL-1 rule is unchanged (owner decision pending) |
+| D30 (update) | Tracked-manifest privacy, and an undercounted cap | The weekly check reads bulk archives in memory (not logged). The research scripts' undercount of the cap is still open |
+| D31 | Intel's catalog link was stored under `INTC` instead of its run file | **Fixed.** `checks.py` now verifies every catalog link |

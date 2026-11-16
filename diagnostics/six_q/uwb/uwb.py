@@ -27,6 +27,9 @@ import sixq4 as s4  # noqa: E402
 import sixq_fetch as f  # noqa: E402
 import textify  # noqa: E402
 import textsplit  # noqa: E402
+sys.path.insert(0, str(SQ / "eff1"))
+import bulk  # noqa: E402
+import sanity  # noqa: E402
 
 f.CAPS.update({"sec": 2400, "yahoo": 1300})
 RAW = "data/six_q/raw/"
@@ -56,6 +59,10 @@ def reuse_or_get(source, url, lf, purpose, max_age_days=None, same_ny_day=False)
         day_ok = not same_ny_day or best[0].astimezone(s1.NY).date() == now_utc().astimezone(s1.NY).date()
         if age_ok and day_ok:
             return best[1]
+    if source == "sec" and max_age_days is not None:  # EFF-1: a fresh SEC bulk archive serves companyfacts/submissions without a request
+        lf_bulk = bulk.try_extract(url, max_age_days)
+        if lf_bulk:
+            return lf_bulk
     body = f._get(source, url, lf, purpose, f.SEC_UA if source == "sec" else f.YAHOO_UA, f._excluded_ciks())
     if body is None:
         raise Stop(f"fetch failed: {url}")
@@ -211,6 +218,7 @@ def compute(t, cik, files, run_date, price_factor=None):
     out["prepayments_d6"] = pp
     out["asymmetric"]["answer"] = out["asymmetric"]["lopsided_on_price"] and out["asymmetric"]["survives_stress"]
     out["vm"] = vm_view(cf, sub, sq, price, cpi, br, run_date)
+    out["sanity_flags"] = sanity.flags(sq, sub, cf, r, run_date)  # EFF-1: warnings only; the verdict is unchanged
     if files.get("release"):
         tx = re.sub(r"\s+", " ", textify.render(s1.load_verified(files["release"])))
         sents = release_sentences(tx)
@@ -518,6 +526,8 @@ def main():
     import catalog  # UWB-AM-4: keep the results catalog current after every run
     catalog.build()
     print(summary(o))
+    for fl in o.get("sanity_flags") or []:
+        print(f"  CHECK {fl['flag']}: {fl['detail']}")
 
 
 if __name__ == "__main__":
