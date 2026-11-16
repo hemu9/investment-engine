@@ -1,0 +1,1138 @@
+{
+ "plan": "MG1_PLAN.md (59b804a)",
+ "influence": "SHADOW_ONLY",
+ "run_date": "2026-11-16",
+ "archives": {
+  "companyfacts": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts.zip",
+  "submissions": "data/six_q/raw/sec/bulk/2026-11-16/submissions.zip"
+ },
+ "R1": {
+  "market_value_usd_m": 7919.3,
+  "price": {
+   "close": 82.61,
+   "session": "2026-11-13"
+  },
+  "N_usd_m": 1027.0,
+  "N_at_8pct": 854.9,
+  "N_at_12pct": 1229.8,
+  "ttm_revenue_usd_m": 1064.73,
+  "ttm_owner_cash_usd_m": -102.328,
+  "bar_N_over_R0": 0.9646
+ },
+ "R2_R3": [
+  {
+   "case": "UW-1 base: typical growth for its size",
+   "growth": 0.0848,
+   "real_growth_pct": 5.83,
+   "revenue_y10_usd_m": 2402.6,
+   "margin_needed": 0.4275,
+   "base_rate_share_reaching": 0.5,
+   "share_is_upper_bound": false,
+   "r4_companies_at_or_above": 1
+  },
+  {
+   "case": "UW-1 bull: top-quarter growth for its size",
+   "growth": 0.1247,
+   "real_growth_pct": 9.73,
+   "revenue_y10_usd_m": 3448.3,
+   "margin_needed": 0.2978,
+   "base_rate_share_reaching": 0.2503,
+   "share_is_upper_bound": false,
+   "r4_companies_at_or_above": 4
+  },
+  {
+   "case": "15% a year",
+   "growth": 0.15,
+   "real_growth_pct": 12.2,
+   "revenue_y10_usd_m": 4307.4,
+   "margin_needed": 0.2384,
+   "base_rate_share_reaching": 0.1679,
+   "share_is_upper_bound": false,
+   "r4_companies_at_or_above": 10
+  },
+  {
+   "case": "20% a year",
+   "growth": 0.2,
+   "real_growth_pct": 17.07,
+   "revenue_y10_usd_m": 6592.5,
+   "margin_needed": 0.1558,
+   "base_rate_share_reaching": 0.0648,
+   "share_is_upper_bound": false,
+   "r4_companies_at_or_above": 21
+  },
+  {
+   "case": "24.5% a year (its FY2026 growth)",
+   "growth": 0.245,
+   "real_growth_pct": 21.46,
+   "revenue_y10_usd_m": 9526.5,
+   "margin_needed": 0.1078,
+   "base_rate_share_reaching": 0.0304,
+   "share_is_upper_bound": false,
+   "r4_companies_at_or_above": 27
+  }
+ ],
+ "R4": {
+  "distribution": {
+   "owner_margin": {
+    "n": 52,
+    "q25": 0.0482,
+    "median": 0.1137,
+    "q75": 0.2207,
+    "max": 0.6862
+   },
+   "cash_before_sbc": {
+    "n": 52,
+    "q25": 0.1754,
+    "median": 0.2602,
+    "q75": 0.3061,
+    "max": 0.7246
+   },
+   "sbc": {
+    "n": 52,
+    "q25": 0.0379,
+    "median": 0.1083,
+    "q75": 0.1689,
+    "max": 0.3415
+   }
+  },
+  "not_computable": [
+   {
+    "ticker": "DOCU",
+    "name": "DOCUSIGN, INC.",
+    "missing": [
+     "SBC"
+    ]
+   },
+   {
+    "ticker": "SHOP",
+    "name": "SHOPIFY INC.",
+    "missing": [
+     "SBC"
+    ]
+   },
+   {
+    "ticker": "SABR",
+    "name": "Sabre Corp",
+    "missing": [
+     "OCF"
+    ]
+   },
+   {
+    "ticker": "PPLI",
+    "name": "People Inc",
+    "missing": [
+     "OCF",
+     "SBC"
+    ]
+   },
+   {
+    "ticker": "PLTK",
+    "name": "Playtika Holding Corp.",
+    "missing": [
+     "SBC"
+    ]
+   }
+  ],
+  "companies": [
+   {
+    "cik": 1751008,
+    "ticker": "APP",
+    "name": "AppLovin Corp",
+    "fy_end": "2025-12-31",
+    "rev": 5480717000,
+    "computable": true,
+    "cash_before_sbc": 0.7246,
+    "sbc": 0.0384,
+    "owner_margin": 0.6862,
+    "flags": [
+     "no ppe tagged (0)",
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1442145,
+    "ticker": "VRSK",
+    "name": "Verisk Analytics, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 3072700000,
+    "computable": true,
+    "cash_before_sbc": 0.3879,
+    "sbc": 0.0176,
+    "owner_margin": 0.3703,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1321655,
+    "ticker": "PLTR",
+    "name": "Palantir Technologies Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 4475446000,
+    "computable": true,
+    "cash_before_sbc": 0.4694,
+    "sbc": 0.1528,
+    "owner_margin": 0.3165,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1013237,
+    "ticker": "FDS",
+    "name": "FACTSET RESEARCH SYSTEMS INC",
+    "fy_end": "2026-08-31",
+    "rev": 2476256000,
+    "computable": true,
+    "cash_before_sbc": 0.332,
+    "sbc": 0.034,
+    "owner_margin": 0.2981,
+    "flags": [
+     "no ppe tagged (0)",
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1393052,
+    "ticker": "VEEV",
+    "name": "VEEVA SYSTEMS INC",
+    "fy_end": "2026-01-31",
+    "rev": 3195311000,
+    "computable": true,
+    "cash_before_sbc": 0.4429,
+    "sbc": 0.1479,
+    "owner_margin": 0.295,
+    "flags": [
+     "no ppe tagged (0)",
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 849399,
+    "ticker": "GEN",
+    "name": "Gen Digital Inc.",
+    "fy_end": "2026-04-03",
+    "rev": 5000000000,
+    "computable": true,
+    "cash_before_sbc": 0.3046,
+    "sbc": 0.0474,
+    "owner_margin": 0.2572,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1609711,
+    "ticker": "GDDY",
+    "name": "GoDaddy Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 4951100000,
+    "computable": true,
+    "cash_before_sbc": 0.3182,
+    "sbc": 0.0642,
+    "owner_margin": 0.254,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 712515,
+    "ticker": null,
+    "name": "ELECTRONIC ARTS INC.",
+    "fy_end": "2026-03-31",
+    "rev": 7531000000,
+    "computable": true,
+    "cash_before_sbc": 0.339,
+    "sbc": 0.0871,
+    "owner_margin": 0.2519,
+    "flags": [
+     "no ppe tagged (0)",
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1467623,
+    "ticker": "DBX",
+    "name": "DROPBOX, INC.",
+    "fy_end": "2025-12-31",
+    "rev": 2521000000,
+    "computable": true,
+    "cash_before_sbc": 0.3692,
+    "sbc": 0.1193,
+    "owner_margin": 0.2499,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1585521,
+    "ticker": "ZM",
+    "name": "Zoom Communications, Inc.",
+    "fy_end": "2026-01-31",
+    "rev": 4868769000,
+    "computable": true,
+    "cash_before_sbc": 0.3952,
+    "sbc": 0.1563,
+    "owner_margin": 0.2389,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 857005,
+    "ticker": "PTC",
+    "name": "PTC INC.",
+    "fy_end": "2025-09-30",
+    "rev": 2739226000,
+    "computable": true,
+    "cash_before_sbc": 0.3127,
+    "sbc": 0.0789,
+    "owner_margin": 0.2338,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 769397,
+    "ticker": "ADSK",
+    "name": "Autodesk, Inc.",
+    "fy_end": "2026-01-31",
+    "rev": 7206000000,
+    "computable": true,
+    "cash_before_sbc": 0.3343,
+    "sbc": 0.1094,
+    "owner_margin": 0.225,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1402436,
+    "ticker": "SSNC",
+    "name": "SS&C Technologies Holdings Inc",
+    "fy_end": "2025-12-31",
+    "rev": 6272200000,
+    "computable": true,
+    "cash_before_sbc": 0.2653,
+    "sbc": 0.0411,
+    "owner_margin": 0.2242,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 891103,
+    "ticker": "MTCH",
+    "name": "Match Group, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 3487197000,
+    "computable": true,
+    "cash_before_sbc": 0.2935,
+    "sbc": 0.074,
+    "owner_margin": 0.2195,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 813672,
+    "ticker": "CDNS",
+    "name": "CADENCE DESIGN SYSTEMS INC",
+    "fy_end": "2025-12-31",
+    "rev": 5296759000,
+    "computable": true,
+    "cash_before_sbc": 0.2996,
+    "sbc": 0.0859,
+    "owner_margin": 0.2137,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 860731,
+    "ticker": "TYL",
+    "name": "TYLER TECHNOLOGIES INC",
+    "fy_end": "2025-12-31",
+    "rev": 2332340000,
+    "computable": true,
+    "cash_before_sbc": 0.2733,
+    "sbc": 0.0649,
+    "owner_margin": 0.2085,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 750004,
+    "ticker": "LAWIL",
+    "name": "Light & Wonder, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 3314000000,
+    "computable": true,
+    "cash_before_sbc": 0.2396,
+    "sbc": 0.0365,
+    "owner_margin": 0.2031,
+    "flags": [
+     "no ppe tagged (0)",
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1373715,
+    "ticker": "NOW",
+    "name": "ServiceNow, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 13278000000,
+    "computable": true,
+    "cash_before_sbc": 0.3446,
+    "sbc": 0.1472,
+    "owner_margin": 0.1974,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 779152,
+    "ticker": "JKHY",
+    "name": "JACK HENRY & ASSOCIATES INC",
+    "fy_end": "2026-06-30",
+    "rev": 2544339000,
+    "computable": true,
+    "cash_before_sbc": 0.2007,
+    "sbc": 0.0128,
+    "owner_margin": 0.1879,
+    "flags": []
+   },
+   {
+    "cik": 1002638,
+    "ticker": "OTEX",
+    "name": "OPEN TEXT CORP",
+    "fy_end": "2026-06-30",
+    "rev": 5246401000,
+    "computable": true,
+    "cash_before_sbc": 0.1919,
+    "sbc": 0.0154,
+    "owner_margin": 0.1765,
+    "flags": [
+     "no ppe tagged (0)",
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1618732,
+    "ticker": "NTNX",
+    "name": "Nutanix, Inc.",
+    "fy_end": "2026-07-31",
+    "rev": 2853545000,
+    "computable": true,
+    "cash_before_sbc": 0.2946,
+    "sbc": 0.1253,
+    "owner_margin": 0.1693,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1713445,
+    "ticker": "RDDT",
+    "name": "Reddit, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 2202506000,
+    "computable": true,
+    "cash_before_sbc": 0.3106,
+    "sbc": 0.1558,
+    "owner_margin": 0.1548,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1590955,
+    "ticker": "PAYC",
+    "name": "Paycom Software, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 2051700000,
+    "computable": true,
+    "cash_before_sbc": 0.1989,
+    "sbc": 0.0579,
+    "owner_margin": 0.141,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1764046,
+    "ticker": "CLVT",
+    "name": "CLARIVATE PLC",
+    "fy_end": "2025-12-31",
+    "rev": 2455200000,
+    "computable": true,
+    "cash_before_sbc": 0.1488,
+    "sbc": 0.0257,
+    "owner_margin": 0.1231,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1327811,
+    "ticker": "WDAY",
+    "name": "Workday, Inc.",
+    "fy_end": "2026-01-31",
+    "rev": 9552000000,
+    "computable": true,
+    "cash_before_sbc": 0.2907,
+    "sbc": 0.1702,
+    "owner_margin": 0.1205,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1773383,
+    "ticker": "DT",
+    "name": "Dynatrace, Inc.",
+    "fy_end": "2026-03-31",
+    "rev": 2018387000,
+    "computable": true,
+    "cash_before_sbc": 0.2624,
+    "sbc": 0.1484,
+    "owner_margin": 0.114,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1660134,
+    "ticker": "OKTA",
+    "name": "Okta, Inc.",
+    "fy_end": "2026-01-31",
+    "rev": 2919000000,
+    "computable": true,
+    "cash_before_sbc": 0.2998,
+    "sbc": 0.1864,
+    "owner_margin": 0.1134,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1384905,
+    "ticker": "RNG",
+    "name": "RingCentral, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 2515142000,
+    "computable": true,
+    "cash_before_sbc": 0.2085,
+    "sbc": 0.1072,
+    "owner_margin": 0.1013,
+    "flags": []
+   },
+   {
+    "cik": 1671933,
+    "ticker": "TTD",
+    "name": "Trade Desk, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 2896284000,
+    "computable": true,
+    "cash_before_sbc": 0.2703,
+    "sbc": 0.1694,
+    "owner_margin": 0.1009,
+    "flags": []
+   },
+   {
+    "cik": 1506293,
+    "ticker": "PINS",
+    "name": "PINTEREST, INC.",
+    "fy_end": "2025-12-31",
+    "rev": 4221767000,
+    "computable": true,
+    "cash_before_sbc": 0.2965,
+    "sbc": 0.2086,
+    "owner_margin": 0.088,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 16058,
+    "ticker": "CACI",
+    "name": "CACI INTERNATIONAL INC /DE/",
+    "fy_end": "2026-06-30",
+    "rev": 9567779000,
+    "computable": true,
+    "cash_before_sbc": 0.0927,
+    "sbc": 0.0083,
+    "owner_margin": 0.0844,
+    "flags": [
+     "no ppe tagged (0)",
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1352010,
+    "ticker": "EPAM",
+    "name": "EPAM Systems, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 5457056000,
+    "computable": true,
+    "cash_before_sbc": 0.1123,
+    "sbc": 0.0324,
+    "owner_margin": 0.0799,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1688568,
+    "ticker": "DXC",
+    "name": "DXC Technology Co",
+    "fy_end": "2026-03-31",
+    "rev": 12644000000,
+    "computable": true,
+    "cash_before_sbc": 0.0819,
+    "sbc": 0.0068,
+    "owner_margin": 0.0751,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1571123,
+    "ticker": "SAIC",
+    "name": "Science Applications International Corp",
+    "fy_end": "2026-01-30",
+    "rev": 7262000000,
+    "computable": true,
+    "cash_before_sbc": 0.0795,
+    "sbc": 0.0088,
+    "owner_margin": 0.0706,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1447669,
+    "ticker": "TWLO",
+    "name": "TWILIO INC",
+    "fy_end": "2025-12-31",
+    "rev": 5067220000,
+    "computable": true,
+    "cash_before_sbc": 0.1877,
+    "sbc": 0.1185,
+    "owner_margin": 0.0692,
+    "flags": [
+     "no ppe tagged (0)"
+    ]
+   },
+   {
+    "cik": 275880,
+    "ticker": "PSN",
+    "name": "PARSONS CORP",
+    "fy_end": "2025-12-31",
+    "rev": 6364245000,
+    "computable": true,
+    "cash_before_sbc": 0.0752,
+    "sbc": 0.0068,
+    "owner_margin": 0.0684,
+    "flags": [
+     "no ppe tagged (0)",
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1650164,
+    "ticker": "TOST",
+    "name": "Toast, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 6153000000,
+    "computable": true,
+    "cash_before_sbc": 0.1074,
+    "sbc": 0.0393,
+    "owner_margin": 0.0681,
+    "flags": [
+     "no ppe tagged (0)",
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 883241,
+    "ticker": "SNPS",
+    "name": "SYNOPSYS INC",
+    "fy_end": "2025-10-31",
+    "rev": 7054178000,
+    "computable": true,
+    "cash_before_sbc": 0.1913,
+    "sbc": 0.1266,
+    "owner_margin": 0.0646,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 2054696,
+    "ticker": "NIQ",
+    "name": "NIQ Global Intelligence plc",
+    "fy_end": "2025-12-31",
+    "rev": 4198400000,
+    "computable": true,
+    "cash_before_sbc": 0.0629,
+    "sbc": 0.0146,
+    "owner_margin": 0.0483,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1561550,
+    "ticker": "DDOG",
+    "name": "Datadog, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 3427158000,
+    "computable": true,
+    "cash_before_sbc": 0.2669,
+    "sbc": 0.219,
+    "owner_margin": 0.0479,
+    "flags": []
+   },
+   {
+    "cik": 1315098,
+    "ticker": "RBLX",
+    "name": "Roblox Corp",
+    "fy_end": "2025-12-31",
+    "rev": 4890551000,
+    "computable": true,
+    "cash_before_sbc": 0.2771,
+    "sbc": 0.2309,
+    "owner_margin": 0.0463,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1535527,
+    "ticker": "CRWD",
+    "name": "CrowdStrike Holdings, Inc.",
+    "fy_end": "2026-01-31",
+    "rev": 4812005000,
+    "computable": true,
+    "cash_before_sbc": 0.258,
+    "sbc": 0.2279,
+    "owner_margin": 0.0301,
+    "flags": []
+   },
+   {
+    "cik": 946581,
+    "ticker": "TTWO",
+    "name": "TAKE TWO INTERACTIVE SOFTWARE INC",
+    "fy_end": "2026-03-31",
+    "rev": 6656400000,
+    "computable": true,
+    "cash_before_sbc": 0.0693,
+    "sbc": 0.0459,
+    "owner_margin": 0.0235,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1810019,
+    "ticker": "RXT",
+    "name": "Rackspace Technology, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 2685700000,
+    "computable": true,
+    "cash_before_sbc": 0.0337,
+    "sbc": 0.0168,
+    "owner_margin": 0.0169,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1404655,
+    "ticker": "HUBS",
+    "name": "HUBSPOT INC",
+    "fy_end": "2025-12-31",
+    "rev": 3131266000,
+    "computable": true,
+    "cash_before_sbc": 0.1842,
+    "sbc": 0.1687,
+    "owner_margin": 0.0156,
+    "flags": []
+   },
+   {
+    "cik": 1713683,
+    "ticker": "ZS",
+    "name": "Zscaler, Inc.",
+    "fy_end": "2026-07-31",
+    "rev": 3352523000,
+    "computable": true,
+    "cash_before_sbc": 0.2324,
+    "sbc": 0.2452,
+    "owner_margin": -0.0128,
+    "flags": []
+   },
+   {
+    "cik": 1441816,
+    "ticker": "MDB",
+    "name": "MongoDB, Inc.",
+    "fy_end": "2026-01-31",
+    "rev": 2463797000,
+    "computable": true,
+    "cash_before_sbc": 0.203,
+    "sbc": 0.2234,
+    "owner_margin": -0.0204,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1650372,
+    "ticker": "TEAM",
+    "name": "Atlassian Corp",
+    "fy_end": "2026-06-30",
+    "rev": 6572308000,
+    "computable": true,
+    "cash_before_sbc": 0.2007,
+    "sbc": 0.2444,
+    "owner_margin": -0.0437,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1477333,
+    "ticker": "NET",
+    "name": "Cloudflare, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 2167937000,
+    "computable": true,
+    "cash_before_sbc": 0.1326,
+    "sbc": 0.2082,
+    "owner_margin": -0.0756,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1564408,
+    "ticker": "SNAP",
+    "name": "Snap Inc",
+    "fy_end": "2025-12-31",
+    "rev": 5931447000,
+    "computable": true,
+    "cash_before_sbc": 0.0737,
+    "sbc": 0.1714,
+    "owner_margin": -0.0977,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   },
+   {
+    "cik": 1640147,
+    "ticker": "SNOW",
+    "name": "Snowflake Inc.",
+    "fy_end": "2026-01-31",
+    "rev": 4683946000,
+    "computable": true,
+    "cash_before_sbc": 0.2392,
+    "sbc": 0.3415,
+    "owner_margin": -0.1023,
+    "flags": []
+   },
+   {
+    "cik": 1769628,
+    "ticker": "CRWV",
+    "name": "CoreWeave, Inc.",
+    "fy_end": "2025-12-31",
+    "rev": 5131000000,
+    "computable": true,
+    "cash_before_sbc": -1.4132,
+    "sbc": 0.1228,
+    "owner_margin": -1.536,
+    "flags": [
+     "no sw tagged (0)"
+    ]
+   }
+  ],
+  "excluded_skipped_in_scan": 15
+ },
+ "R5": {
+  "cohort": [
+   {
+    "cik": 1066026,
+    "ticker": null,
+    "name": "CONCUR TECHNOLOGIES INC",
+    "base_end": "2014-09-30",
+    "base_rev_usd_m": 702.6,
+    "base_growth": 0.2873,
+    "base_owner_margin": -0.089,
+    "base_sbc": 0.1286,
+    "latest_end": "2014-09-30",
+    "status": "stopped reporting"
+   },
+   {
+    "cik": 1016125,
+    "ticker": null,
+    "name": "ULTIMATE SOFTWARE GROUP INC",
+    "base_end": "2014-12-31",
+    "base_rev_usd_m": 505.9,
+    "base_growth": 0.2328,
+    "base_owner_margin": -0.0073,
+    "base_sbc": 0.0913,
+    "latest_end": "2018-12-31",
+    "status": "stopped reporting"
+   },
+   {
+    "cik": 1117106,
+    "ticker": null,
+    "name": "NETSUITE INC",
+    "base_end": "2014-12-31",
+    "base_rev_usd_m": 556.3,
+    "base_growth": 0.342,
+    "base_owner_margin": -0.0814,
+    "base_sbc": 0.1734,
+    "latest_end": "2015-12-31",
+    "status": "stopped reporting"
+   },
+   {
+    "cik": 1373715,
+    "ticker": "NOW",
+    "name": "ServiceNow, Inc.",
+    "base_end": "2014-12-31",
+    "base_rev_usd_m": 682.6,
+    "base_growth": 0.6074,
+    "base_owner_margin": -0.1023,
+    "base_sbc": 0.2261,
+    "latest_end": "2025-12-31",
+    "status": "still reporting",
+    "years": 11.0,
+    "latest_rev_usd_m": 13278.0,
+    "cagr": 0.3097,
+    "latest_owner_margin": 0.1974,
+    "latest_cash_before_sbc": 0.3446,
+    "latest_sbc": 0.1472,
+    "S": 2.9314
+   },
+   {
+    "cik": 1327811,
+    "ticker": "WDAY",
+    "name": "Workday, Inc.",
+    "base_end": "2015-01-31",
+    "base_rev_usd_m": 787.9,
+    "base_growth": 0.6801,
+    "base_owner_margin": -0.0686,
+    "base_sbc": 0.1981,
+    "latest_end": "2026-01-31",
+    "status": "still reporting",
+    "years": 11.0,
+    "latest_rev_usd_m": 9552.0,
+    "cagr": 0.2546,
+    "latest_owner_margin": 0.1205,
+    "latest_cash_before_sbc": 0.2907,
+    "latest_sbc": 0.1702,
+    "S": 1.1643
+   },
+   {
+    "cik": 1383871,
+    "ticker": null,
+    "name": "LIFELOCK, INC.",
+    "base_end": "2015-12-31",
+    "base_rev_usd_m": 587.5,
+    "base_growth": 0.2341,
+    "base_owner_margin": -0.0769,
+    "base_sbc": 0.0463,
+    "latest_end": "2015-12-31",
+    "status": "stopped reporting"
+   },
+   {
+    "cik": 1512673,
+    "ticker": "XYZ",
+    "name": "Block, Inc.",
+    "base_end": "2015-12-31",
+    "base_rev_usd_m": 1267.1,
+    "base_growth": 0.4904,
+    "base_owner_margin": -0.0778,
+    "base_sbc": 0.0649,
+    "latest_end": "2025-12-31",
+    "status": "still reporting",
+    "years": 10.0,
+    "latest_rev_usd_m": 24193.7,
+    "cagr": 0.343,
+    "latest_owner_margin": 0.05,
+    "latest_cash_before_sbc": 0.1002,
+    "latest_sbc": 0.0502,
+    "S": 0.9539
+   },
+   {
+    "cik": 1353283,
+    "ticker": null,
+    "name": "SPLUNK INC",
+    "base_end": "2016-01-31",
+    "base_rev_usd_m": 668.4,
+    "base_growth": 0.4825,
+    "base_owner_margin": -0.2044,
+    "base_sbc": 0.4372,
+    "latest_end": "2023-01-31",
+    "status": "stopped reporting"
+   },
+   {
+    "cik": 1618732,
+    "ticker": "NTNX",
+    "name": "Nutanix, Inc.",
+    "base_end": "2016-07-31",
+    "base_rev_usd_m": 503.4,
+    "base_growth": 1.0851,
+    "base_owner_margin": -0.1166,
+    "base_sbc": 0.0398,
+    "latest_end": "2026-07-31",
+    "status": "still reporting",
+    "years": 10.0,
+    "latest_rev_usd_m": 2853.5,
+    "cagr": 0.1895,
+    "latest_owner_margin": 0.1693,
+    "latest_cash_before_sbc": 0.2946,
+    "latest_sbc": 0.1253,
+    "S": 0.9597
+   },
+   {
+    "cik": 1584423,
+    "ticker": null,
+    "name": "APX Group Holdings, Inc.",
+    "base_end": "2016-12-31",
+    "base_rev_usd_m": 757.9,
+    "base_growth": 0.1594,
+    "base_owner_margin": -0.4876,
+    "base_sbc": 0.0051,
+    "latest_end": "2019-12-31",
+    "status": "stopped reporting"
+   }
+  ],
+  "n": 10,
+  "still_reporting": 4,
+  "stopped_reporting": 6,
+  "reached_bar": [
+   "WDAY",
+   "NOW"
+  ],
+  "scored": 4
+ },
+ "R6": {
+  "yearly": {
+   "2023-01-31": {
+    "rev": 467734000,
+    "computable": true,
+    "cash_before_sbc": -0.4494,
+    "sbc": 0.1371,
+    "owner_margin": -0.5865,
+    "flags": []
+   },
+   "2024-01-31": {
+    "rev": 614341000,
+    "computable": true,
+    "cash_before_sbc": -0.1364,
+    "sbc": 0.1668,
+    "owner_margin": -0.3032,
+    "flags": []
+   },
+   "2025-01-31": {
+    "rev": 771878000,
+    "computable": true,
+    "cash_before_sbc": 0.02,
+    "sbc": 0.2121,
+    "owner_margin": -0.1921,
+    "flags": []
+   },
+   "2026-01-31": {
+    "rev": 960965000,
+    "computable": true,
+    "cash_before_sbc": 0.089,
+    "sbc": 0.2051,
+    "owner_margin": -0.1161,
+    "flags": []
+   }
+  },
+  "ttm": {
+   "rev_usd_m": 1064.73,
+   "cash_before_sbc": 0.1098,
+   "sbc": 0.2059,
+   "owner_margin": -0.0961
+  },
+  "q2_fy27": {
+   "gtv_bn": 26.8,
+   "gtv_bn_prior": 22.9,
+   "gtv_growth": 0.17,
+   "gtv_growth_prior_year": 0.19,
+   "revenue_usd_m": 292.8,
+   "revenue_growth": 0.21,
+   "revenue_growth_prior_year": 0.25,
+   "subscription_usd_m": 212.373,
+   "usage_usd_m": 72.123,
+   "usage_share_of_platform": 0.2535,
+   "subscription_growth": 0.2153,
+   "usage_growth": 0.2441,
+   "revenue_per_gtv_quarter": 0.01093,
+   "revenue_per_gtv_quarter_prior": 0.01057
+  },
+  "guidance": {
+   "q3_rev_usd_m": [
+    285.0,
+    287.0
+   ],
+   "fy27_rev_usd_m": [
+    1139.0,
+    1144.0
+   ],
+   "q3_nongaap_opinc_usd_m": [
+    29.0,
+    30.0
+   ],
+   "fy27_nongaap_opinc_usd_m": [
+    152.0,
+    154.0
+   ],
+   "q3_fy26_rev_usd_m": 249.2,
+   "q3_growth_implied": [
+    0.1438,
+    0.1519
+   ],
+   "fy27_growth_implied": [
+    0.1853,
+    0.1905
+   ]
+  },
+  "quotes": {
+   "nrr": "Our net dollar retention rate 2 was over 110% for each of the fiscal years ended January 31, 2026, 2025 and 2024",
+   "active_customers": "As of January 31, 2026, we had approximately 10,800 Active Customers representing over 97% of our annualized billings for fiscal 2026",
+   "competitors": "Examples of these software vendors include Salesforce, SAP, FieldEdge, Workwave, ServiceTrade, AccuLynx, BuildOps, HouseCall Pro, JobNimbus and Jobber."
+  },
+  "insiders": {
+   "forms4_after_window": 2,
+   "purchases_n": 0,
+   "purchases_usd": 0,
+   "sales_n": 251,
+   "sales_usd": 97184147,
+   "sellers": 15,
+   "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+  },
+  "price_history": {
+   "first": [
+    "2024-12-12",
+    101.0
+   ],
+   "high": [
+    "2025-05-19",
+    129.3699951171875
+   ],
+   "last": [
+    "2026-11-13",
+    82.61000061035156
+   ],
+   "low": [
+    "2026-09-17",
+    54.25
+   ]
+  }
+ }
+}
