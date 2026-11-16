@@ -27,14 +27,16 @@
   },
   "GDDY": {
    "ticker": "GDDY",
-   "name": "GoDaddy",
-   "date": "2026-11-10",
-   "pass": "UW-2 stress test; candidates page",
-   "verdict": "Lopsided on price; survives stress",
-   "summary": "One of two survivors. Its own forecasts are on the watch list (GD-1).",
-   "record": "diagnostics/six_q/uw2/UW2_RESULTS.md",
-   "commit": "1a5207a",
-   "page": "https://claude.ai/artifact/9r6NN4m8NuThG3xYXnCUEs"
+   "name": "GoDaddy Inc.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Yes: lopsided and survives stress",
+   "summary": "Price $114.12 (2026-11-13); 9.9\u00d7 owner cash; bear/base/bull +9.0%/+23.2%/+30.3%; type DEFAULT VM-D +18.5%",
+   "record": "diagnostics/six_q/uwb/runs/GDDY_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/5xeDVWg6q9wHFmvPqRobPp",
+   "auto": true,
+   "superseded": null
   },
   "ACM": {
    "ticker": "ACM",
@@ -49,14 +51,16 @@
   },
   "TTAN": {
    "ticker": "TTAN",
-   "name": "ServiceTitan",
-   "date": "2026-11-10",
-   "pass": "TTAN underwriting + review 2",
-   "verdict": "Can't be priced on today's cash",
-   "summary": "12-month owner cash \u2212$82.4M; growth and margin needed shown after the fact (post hoc).",
-   "record": "diagnostics/six_q/ttan/TTAN_RESULTS.md",
-   "commit": "1eb15da",
-   "page": "https://claude.ai/artifact/H8ZadUV9eG87cSe4oeZSaB"
+   "name": "ServiceTitan, Inc.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $82.61 (2026-11-13); None\u00d7 owner cash; bear/base/bull \u2014/\u2014/\u2014; type FAST_GROWER VM-F +11.0%",
+   "record": "diagnostics/six_q/uwb/runs/TTAN_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/LRoKNKNu9drFup2x2WWxEv",
+   "auto": true,
+   "superseded": null
   },
   "AMRC": {
    "ticker": "AMRC",
@@ -122,7 +126,7 @@
    "summary": "Price $50.01 (2026-11-13 16:00 New York); 36.0\u00d7 owner cash; bear/base/bull \u22127.7%/+6.9%/+13.2%; type CYCLICAL VM-Y + VM-A +0.7%",
    "record": "diagnostics/six_q/uwb/runs/CGNX_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/DzsnS2wzYCh1JaMnV3CdvW",
    "auto": true,
    "superseded": null
   },
@@ -196,7 +200,7 @@
    "summary": "Price $443.59 (2026-11-13 16:00 New York); 56.5\u00d7 owner cash; bear/base/bull \u221212.4%/\u22121.2%/+4.6%; type DEFAULT VM-D \u221211.3%",
    "record": "diagnostics/six_q/uwb/runs/ISRG_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/5JY3jysKnrqDpoTYVv1A7i",
    "auto": true,
    "superseded": null
   },
@@ -209,7 +213,7 @@
    "summary": "Price $254.25 (2026-11-13 16:02 New York); 37.7\u00d7 owner cash; bear/base/bull \u22128.2%/+2.1%/+8.0%; type CYCLICAL VM-Y \u221210.0%",
    "record": "diagnostics/six_q/uwb/runs/JBL_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/Lk5obzPZYmCX5HLDQmLu44",
    "auto": true,
    "superseded": null
   },
@@ -246,7 +250,7 @@
    "summary": "Price $402.46 (2026-11-13 16:01 New York); 35.8\u00d7 owner cash; bear/base/bull \u22127.6%/+4.5%/+10.8%; type DEFAULT VM-D +1.9%",
    "record": "diagnostics/six_q/uwb/runs/ROK_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/DuZYXY1yiajkDARREq1B8L",
    "auto": true,
    "superseded": null
   },
@@ -270,7 +274,7 @@
    "summary": "Price $2.62 (2026-11-13 16:00 New York); None\u00d7 owner cash; bear/base/bull \u2014/\u2014/\u2014; type PRE_REVENUE None \u2014",
    "record": "diagnostics/six_q/uwb/runs/SERV_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/6o2tFDpzdnEJ42hre9ZsK1",
    "auto": true,
    "superseded": null
   },
@@ -283,7 +287,7 @@
    "summary": "Price $249.55 (2026-11-13 16:00 New York); 86.9\u00d7 owner cash; bear/base/bull \u221216.5%/\u22125.0%/+0.8%; type CYCLICAL VM-Y \u22126.5%",
    "record": "diagnostics/six_q/uwb/runs/TER_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/W3Q4hcE9wRFMtoGYHPTLzm",
    "auto": true,
    "superseded": null
   },
@@ -296,7 +300,7 @@
    "summary": "Price $390.22 (2026-11-13 16:00 New York); None\u00d7 owner cash; bear/base/bull \u2014/\u2014/\u2014; type DEFAULT VM-D \u221223.5%",
    "record": "diagnostics/six_q/uwb/runs/TSLA_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/UZrz9BKs6uxRZR9jEgz5Kz",
    "auto": true,
    "superseded": null
   },
@@ -309,7 +313,7 @@
    "summary": "Price $324.00 (2026-11-13 16:00 New York); 18.9\u00d7 owner cash; bear/base/bull \u22120.1%/+13.2%/+19.9%; type CYCLICAL VM-Y + VM-A +1.3%",
    "record": "diagnostics/six_q/uwb/runs/ZBRA_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/FEWYB8CLuet2PJoR6KgjRc",
    "auto": true,
    "superseded": null
   },
@@ -347,6 +351,95 @@
    "record": "diagnostics/six_q/ar1/AR1_RESULTS.md",
    "commit": null,
    "page": "https://claude.ai/artifact/RGf7raE3A4Qo4LHiXqTE7M"
+  },
+  "BDC": {
+   "ticker": "BDC",
+   "name": "BELDEN INC.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $101.88 (2026-11-13); 20.7\u00d7 owner cash; bear/base/bull \u22121.3%/+12.4%/+19.2%; type CYCLICAL VM-Y +12.4%",
+   "record": "diagnostics/six_q/uwb/runs/BDC_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/GaGmYsgP1uES2g2dbrKa5a",
+   "auto": true,
+   "superseded": null
+  },
+  "GOOGL": {
+   "ticker": "GOOGL",
+   "name": "Alphabet Inc.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $295.77 (2026-11-13); None\u00d7 owner cash; bear/base/bull \u2014/\u2014/\u2014; type DEFAULT VM-D \u22126.0%",
+   "record": "diagnostics/six_q/uwb/runs/GOOGL_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/64HtbaJCNQKjeS3chktf97",
+   "auto": true,
+   "superseded": null
+  },
+  "NRG": {
+   "ticker": "NRG",
+   "name": "NRG ENERGY, INC.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $97.10 (2026-11-13); 38.5\u00d7 owner cash; bear/base/bull \u22128.4%/+2.6%/+8.6%; type UTILITY VM-U +2.0%",
+   "record": "diagnostics/six_q/uwb/runs/NRG_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/9YpZScMzVGNxFxHynzyoaN",
+   "auto": true,
+   "superseded": null
+  },
+  "SNPS": {
+   "ticker": "SNPS",
+   "name": "SYNOPSYS INC",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $455.20 (2026-11-13); 165.4\u00d7 owner cash; bear/base/bull \u221222.1%/\u221211.7%/\u22126.2%; type DEFAULT VM-D \u22123.3%",
+   "record": "diagnostics/six_q/uwb/runs/SNPS_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/Pe3A4mcv8LqZtTHnq72bAo",
+   "auto": true,
+   "superseded": null
+  },
+  "UBER": {
+   "ticker": "UBER",
+   "name": "Uber Technologies, Inc",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Lopsided on price; fails stress",
+   "summary": "Price $69.69 (2026-11-13); 17.1\u00d7 owner cash; bear/base/bull +1.2%/+12.3%/+18.6%; type CYCLICAL VM-Y \u2014",
+   "record": "diagnostics/six_q/uwb/runs/UBER_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/KPJhbfMxaU9d6jjNfBhvab",
+   "auto": true,
+   "superseded": null
+  },
+  "VST": {
+   "ticker": "VST",
+   "name": "Vistra Corp.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $133.01 (2026-11-13); 43.3\u00d7 owner cash; bear/base/bull \u22129.7%/+1.3%/+7.1%; type UTILITY VM-U +8.7%",
+   "record": "diagnostics/six_q/uwb/runs/VST_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/VSuiALPivjD6fdMwHMk1tQ",
+   "auto": true,
+   "superseded": null
+  },
+  "SHAZ": {
+   "ticker": "SHAZ",
+   "name": "SharonAI Holdings",
+   "date": "2026-11-15",
+   "pass": "UW-B run withheld (WL-1)",
+   "verdict": "Withheld: needs a manual record (D26)",
+   "summary": "Withheld (D26): de-SPAC (formerly Roth CH Holdings). The 12 months to 2026-06-30 mix pre-merger shell quarters with post-merger ones, and the tagged cash ($1.86B) and convertible notes ($1.01B) at 2026-06-30 don't fit an $0.42B market value on 18.8M shares, so the share count is suspect. Needs a manual record (path B, as AR-1). No page published.",
+   "record": "diagnostics/six_q/uwb/runs/SHAZ_2026-11-15.json",
+   "commit": null,
+   "page": null
   }
  },
  "history": [
@@ -408,6 +501,19 @@
    "page": "https://claude.ai/artifact/6DjGgXWnMhJiJwUrPhP31U"
   },
   {
+   "ticker": "BDC",
+   "name": "BELDEN INC.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $101.88 (2026-11-13); 20.7\u00d7 owner cash; bear/base/bull \u22121.3%/+12.4%/+19.2%; type CYCLICAL VM-Y +12.4%",
+   "record": "diagnostics/six_q/uwb/runs/BDC_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/GaGmYsgP1uES2g2dbrKa5a",
+   "auto": true,
+   "superseded": null
+  },
+  {
    "ticker": "BSX",
    "name": "Boston Scientific",
    "date": "2026-11-11",
@@ -438,7 +544,7 @@
    "summary": "Price $50.01 (2026-11-13 16:00 New York); 36.0\u00d7 owner cash; bear/base/bull \u22127.7%/+6.9%/+13.2%; type CYCLICAL VM-Y + VM-A +0.7%",
    "record": "diagnostics/six_q/uwb/runs/CGNX_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/DzsnS2wzYCh1JaMnV3CdvW",
    "auto": true,
    "superseded": null
   },
@@ -526,6 +632,32 @@
    "record": "diagnostics/six_q/uw2/UW2_RESULTS.md",
    "commit": "1a5207a",
    "page": "https://claude.ai/artifact/9r6NN4m8NuThG3xYXnCUEs"
+  },
+  {
+   "ticker": "GDDY",
+   "name": "GoDaddy Inc.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Yes: lopsided and survives stress",
+   "summary": "Price $114.12 (2026-11-13); 9.9\u00d7 owner cash; bear/base/bull +9.0%/+23.2%/+30.3%; type DEFAULT VM-D +18.5%",
+   "record": "diagnostics/six_q/uwb/runs/GDDY_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/5xeDVWg6q9wHFmvPqRobPp",
+   "auto": true,
+   "superseded": null
+  },
+  {
+   "ticker": "GOOGL",
+   "name": "Alphabet Inc.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $295.77 (2026-11-13); None\u00d7 owner cash; bear/base/bull \u2014/\u2014/\u2014; type DEFAULT VM-D \u22126.0%",
+   "record": "diagnostics/six_q/uwb/runs/GOOGL_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/64HtbaJCNQKjeS3chktf97",
+   "auto": true,
+   "superseded": null
   },
   {
    "ticker": "IESC",
@@ -625,7 +757,7 @@
    "summary": "Price $443.59 (2026-11-13 16:00 New York); 56.5\u00d7 owner cash; bear/base/bull \u221212.4%/\u22121.2%/+4.6%; type DEFAULT VM-D \u221211.3%",
    "record": "diagnostics/six_q/uwb/runs/ISRG_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/5JY3jysKnrqDpoTYVv1A7i",
    "auto": true,
    "superseded": null
   },
@@ -638,7 +770,7 @@
    "summary": "Price $254.25 (2026-11-13 16:02 New York); 37.7\u00d7 owner cash; bear/base/bull \u22128.2%/+2.1%/+8.0%; type CYCLICAL VM-Y \u221210.0%",
    "record": "diagnostics/six_q/uwb/runs/JBL_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/Lk5obzPZYmCX5HLDQmLu44",
    "auto": true,
    "superseded": null
   },
@@ -691,6 +823,19 @@
    "superseded": null
   },
   {
+   "ticker": "NRG",
+   "name": "NRG ENERGY, INC.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $97.10 (2026-11-13); 38.5\u00d7 owner cash; bear/base/bull \u22128.4%/+2.6%/+8.6%; type UTILITY VM-U +2.0%",
+   "record": "diagnostics/six_q/uwb/runs/NRG_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/9YpZScMzVGNxFxHynzyoaN",
+   "auto": true,
+   "superseded": null
+  },
+  {
    "ticker": "NVDA",
    "name": "Nvidia",
    "date": "2026-11-13",
@@ -710,7 +855,7 @@
    "summary": "Price $402.46 (2026-11-13 16:01 New York); 35.8\u00d7 owner cash; bear/base/bull \u22127.6%/+4.5%/+10.8%; type DEFAULT VM-D +1.9%",
    "record": "diagnostics/six_q/uwb/runs/ROK_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/DuZYXY1yiajkDARREq1B8L",
    "auto": true,
    "superseded": null
   },
@@ -747,7 +892,44 @@
    "summary": "Price $2.62 (2026-11-13 16:00 New York); None\u00d7 owner cash; bear/base/bull \u2014/\u2014/\u2014; type PRE_REVENUE None \u2014",
    "record": "diagnostics/six_q/uwb/runs/SERV_2026-11-13.json",
    "commit": null,
+   "page": "https://claude.ai/artifact/6o2tFDpzdnEJ42hre9ZsK1",
+   "auto": true,
+   "superseded": null
+  },
+  {
+   "ticker": "SHAZ",
+   "name": "SharonAI Holdings",
+   "date": "2026-11-15",
+   "pass": "UW-B run withheld (WL-1)",
+   "verdict": "Withheld: needs a manual record (D26)",
+   "summary": "Withheld (D26): de-SPAC (formerly Roth CH Holdings). The 12 months to 2026-06-30 mix pre-merger shell quarters with post-merger ones, and the tagged cash ($1.86B) and convertible notes ($1.01B) at 2026-06-30 don't fit an $0.42B market value on 18.8M shares, so the share count is suspect. Needs a manual record (path B, as AR-1). No page published.",
+   "record": "diagnostics/six_q/uwb/runs/SHAZ_2026-11-15.json",
+   "commit": null,
+   "page": null
+  },
+  {
+   "ticker": "SHAZ",
+   "name": "SharonAI Holdings Inc.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $22.56 (2026-11-13); None\u00d7 owner cash; bear/base/bull \u2014/\u2014/\u2014; type PRE_REVENUE None \u2014",
+   "record": "diagnostics/six_q/uwb/runs/SHAZ_2026-11-15.json",
+   "commit": null,
    "page": null,
+   "auto": true,
+   "superseded": "Withheld (D26): de-SPAC (formerly Roth CH Holdings). The 12 months to 2026-06-30 mix pre-merger shell quarters with post-merger ones, and the tagged cash ($1.86B) and convertible notes ($1.01B) at 2026-06-30 don't fit an $0.42B market value on 18.8M shares, so the share count is suspect. Needs a manual record (path B, as AR-1). No page published."
+  },
+  {
+   "ticker": "SNPS",
+   "name": "SYNOPSYS INC",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $455.20 (2026-11-13); 165.4\u00d7 owner cash; bear/base/bull \u221222.1%/\u221211.7%/\u22126.2%; type DEFAULT VM-D \u22123.3%",
+   "record": "diagnostics/six_q/uwb/runs/SNPS_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/Pe3A4mcv8LqZtTHnq72bAo",
    "auto": true,
    "superseded": null
   },
@@ -760,7 +942,7 @@
    "summary": "Price $249.55 (2026-11-13 16:00 New York); 86.9\u00d7 owner cash; bear/base/bull \u221216.5%/\u22125.0%/+0.8%; type CYCLICAL VM-Y \u22126.5%",
    "record": "diagnostics/six_q/uwb/runs/TER_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/W3Q4hcE9wRFMtoGYHPTLzm",
    "auto": true,
    "superseded": null
   },
@@ -773,7 +955,7 @@
    "summary": "Price $390.22 (2026-11-13 16:00 New York); None\u00d7 owner cash; bear/base/bull \u2014/\u2014/\u2014; type DEFAULT VM-D \u221223.5%",
    "record": "diagnostics/six_q/uwb/runs/TSLA_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/UZrz9BKs6uxRZR9jEgz5Kz",
    "auto": true,
    "superseded": null
   },
@@ -789,6 +971,32 @@
    "page": "https://claude.ai/artifact/H8ZadUV9eG87cSe4oeZSaB"
   },
   {
+   "ticker": "TTAN",
+   "name": "ServiceTitan, Inc.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $82.61 (2026-11-13); None\u00d7 owner cash; bear/base/bull \u2014/\u2014/\u2014; type FAST_GROWER VM-F +11.0%",
+   "record": "diagnostics/six_q/uwb/runs/TTAN_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/LRoKNKNu9drFup2x2WWxEv",
+   "auto": true,
+   "superseded": null
+  },
+  {
+   "ticker": "UBER",
+   "name": "Uber Technologies, Inc",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Lopsided on price; fails stress",
+   "summary": "Price $69.69 (2026-11-13); 17.1\u00d7 owner cash; bear/base/bull +1.2%/+12.3%/+18.6%; type CYCLICAL VM-Y \u2014",
+   "record": "diagnostics/six_q/uwb/runs/UBER_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/KPJhbfMxaU9d6jjNfBhvab",
+   "auto": true,
+   "superseded": null
+  },
+  {
    "ticker": "VISN",
    "name": "Vistance Networks (ex-CommScope)",
    "date": "2026-11-11",
@@ -800,6 +1008,19 @@
    "page": null
   },
   {
+   "ticker": "VST",
+   "name": "Vistra Corp.",
+   "date": "2026-11-15",
+   "pass": "UW-B page builder",
+   "verdict": "Not lopsided",
+   "summary": "Price $133.01 (2026-11-13); 43.3\u00d7 owner cash; bear/base/bull \u22129.7%/+1.3%/+7.1%; type UTILITY VM-U +8.7%",
+   "record": "diagnostics/six_q/uwb/runs/VST_2026-11-15.json",
+   "commit": null,
+   "page": "https://claude.ai/artifact/VSuiALPivjD6fdMwHMk1tQ",
+   "auto": true,
+   "superseded": null
+  },
+  {
    "ticker": "ZBRA",
    "name": "ZEBRA TECHNOLOGIES CORP",
    "date": "2026-11-13",
@@ -808,7 +1029,7 @@
    "summary": "Price $324.00 (2026-11-13 16:00 New York); 18.9\u00d7 owner cash; bear/base/bull \u22120.1%/+13.2%/+19.9%; type CYCLICAL VM-Y + VM-A +1.3%",
    "record": "diagnostics/six_q/uwb/runs/ZBRA_2026-11-13.json",
    "commit": null,
-   "page": null,
+   "page": "https://claude.ai/artifact/FEWYB8CLuet2PJoR6KgjRc",
    "auto": true,
    "superseded": null
   }
@@ -932,6 +1153,13 @@
    "finding": "9 bear cases: counterarguments 2 Strong (Acrobat growth, value-trap arithmetic), 3 Moderate, 3 Weak (AI compute costs, AI-first ARR has no base, RPO slowing), 1 Unresolved (paid seats). Supports 'not hurt yet', not 'won't be hurt'. Rubric post-hoc",
    "record": "diagnostics/six_q/bc1/BC1_RESULTS.md",
    "page": "https://claude.ai/artifact/8XW91VMDAkxByCvg9XN7bQ"
+  },
+  {
+   "name": "WL-1 watchlist rule and weekly check",
+   "date": "2026-11-15",
+   "finding": "Pool 137, eligible 75 (stored files, no requests; A1-A4 pass). Candidates: ADBE, GDDY (+CHKP from CK-1, labelled). Near misses <=30%: IBM 11.7%, EQT 18.0% (S2 binding); just outside: EXE 30.2%, CPRI 32.6%. SHAZ withheld (D26). D27-D30 logged; D29 fixed. Holdings rows private.",
+   "record": "diagnostics/six_q/wl1/WL1_RESULTS.md",
+   "page": null
   }
  ],
  "corrections": [

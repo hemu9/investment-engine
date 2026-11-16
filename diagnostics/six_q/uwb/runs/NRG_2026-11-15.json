@@ -1,0 +1,537 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 1326.0,
+  "window_end": "2026-09-30"
+ },
+ "cik": 1013871,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-06-30",
+   196.0
+  ],
+  [
+   "2025-09-30",
+   195.0
+  ],
+  [
+   "2026-03-31",
+   208.0
+  ],
+  [
+   "2026-06-30",
+   212.0
+  ],
+  [
+   "2026-09-30",
+   210.0
+  ]
+ ],
+ "exchange": "NYSE",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-16T04:25:28.901976+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/NRG_10k_0001013871-26-000004.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-10T20:23:45.880199+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0001013871.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-16T04:25:31.247259+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-15/NRG.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-16T04:25:30.274959+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/NRG_release_2026-11-09.htm"
+  },
+  "release_note": "8-K of 2026-11-09, nrgq32026ex991.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-10T20:23:45.382542+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0001013871.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 18,
+  "purchases_n": 0,
+  "purchases_usd": 0,
+  "sales_n": 15,
+  "sales_usd": 5326319144,
+  "sellers": [
+   "Chung Bruce",
+   "Curci Brian",
+   "Gaudette Robert J",
+   "Kinney Virginia",
+   "LS Power Equity Advisors, LLC",
+   "Nanus David",
+   "Spencer Gerald Alfred"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "NRG ENERGY, INC.",
+ "prepayments_d6": {
+  "bear_return_10y_ex_prepayments": -0.10936901582773556,
+  "change_usd_m": 113.0,
+  "concept": "ContractWithCustomerLiabilityCurrent",
+  "from": "2025-09-30",
+  "owner_cash_ex_prepayments_usd_m": 416.0,
+  "to": "2026-09-30"
+ },
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   38.11000061035156
+  ],
+  "high": [
+   "2026-02-24",
+   184.02999877929688
+  ],
+  "last": [
+   "2026-11-13",
+   97.0999984741211
+  ],
+  "low": [
+   "2020-03-18",
+   21.989999771118164
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.02,
+  "owner_cash_margin_ttm": 0.0153,
+  "owner_cash_needed_year10_usd_m": 2644.5,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0523,
+    "owner_cash_margin_needed": 0.0461,
+    "revenue_y10_usd_m": 57393.4
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.0898,
+    "owner_cash_margin_needed": 0.0325,
+    "revenue_y10_usd_m": 81458.1
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.0937,
+    "owner_cash_margin_needed": 0.0313,
+    "revenue_y10_usd_m": 84393.2
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.0046,
+  "ttm_revenue_usd_m": 34472.0
+ },
+ "recheck": {
+  "owner_cash_m": 529.0,
+  "stored_m": 529.0,
+  "window": [
+   "2025-12-31",
+   "2026-09-30"
+  ]
+ },
+ "release_sentences": [
+  "The Company's non-GAAP metrics are Adjusted Net Income of $983 million, Adjusted EPS of $4.68, Adjusted EBITDA of $2,013 million, and Free Cash Flow before Growth Investments (FCFbG) of $1,242 million for the third quarter of 2026."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-15",
+ "sic": "Electric Services",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.1221,
+    "label": "Price needs above-average growth",
+    "share_of_size_class": 0.1188,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.1221,
+    "label": "Price needs above-average growth",
+    "share_of_size_class": 0.1188,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Growing",
+  "Q3": "Steady margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 23052.0,
+   "interest_cover": 2.3553,
+   "label": "Heavy debt",
+   "net_cash_usd_m": -22871.0
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": 0.0658
+   },
+   "upkeep": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": 0.0658
+   }
+  },
+  "basis": "TTM to 2026-09-30",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": null,
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": null,
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 1812.0,
+  "flags": [
+   "securities: total AFS (may include non-current)"
+  ],
+  "fy0_end": "2025-12-31",
+  "group": "Owner addition: electric services",
+  "market_value_usd_b": 20.391,
+  "name": "NRG ENERGY, INC.",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 529.0,
+   "upkeep": 529.0
+  },
+  "owner_cash_usd_m": {
+   "strict": 529.0,
+   "upkeep": 529.0
+  },
+  "prepayments_d6": {
+   "bear_return_10y_ex_prepayments": -0.10936901582773556,
+   "change_usd_m": 113.0,
+   "concept": "ContractWithCustomerLiabilityCurrent",
+   "from": "2025-09-30",
+   "owner_cash_ex_prepayments_usd_m": 416.0,
+   "to": "2026-09-30"
+  },
+  "price": {
+   "close": 97.1,
+   "session": "2026-11-13"
+  },
+  "shares_m": 210.0,
+  "sic": "Electric Services",
+  "size_class": "Sales: $12,000-25,000 Mn",
+  "split_events": [],
+  "sq4": {
+   "fx2": {},
+   "notes": [],
+   "share_scale_basis": "cover-page count 2026-10-31",
+   "share_scale_ratio": 0.9999
+  },
+  "status": "included",
+  "ticker": "NRG",
+  "ttm_usd_m": {
+   "CAPEX": 1479.0,
+   "OCF": 2168.0,
+   "REV": 34472.0,
+   "SBC": 160.0
+  }
+ },
+ "ticker": "NRG",
+ "uw": {
+  "ai_business_sentence": "A smart home has multiple devices integrated into a single expandable platform that incorporates artificial intelligence (\u201cAI\u201d) and machine-learning in its operating system, which allows customers to interact with and manage their home from anywhere via the Vivint app on their smart device.",
+  "ai_mentions": 20,
+  "ai_risk_sentence": "The electricity industry is expected to experience a surge in demand driven primarily by new manufacturing, industrial and data center facilities (including to support the expected increase in demand for AI and generative AI (\u201cGenAI\u201d)).",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.065,
+   "buybacks_ttm_usd_m": 1326.0,
+   "dividends_ttm_usd_m": 411.0,
+   "rpo_growth": null,
+   "rpo_latest_date": null,
+   "rpo_latest_usd_m": null
+  },
+  "concepts": {
+   "gross": null,
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 23052.0,
+   "interest_cover": 2.3553,
+   "label": "Heavy debt",
+   "net_cash_usd_m": -22871.0
+  },
+  "description": "NRG Energy, Inc., or NRG or the Company, serves electricity, natural gas, and smart-home technology solutions to approximately 8 million residential customers (comprised of 6 million retail energy and 2 million smart home), in addition to large commercial and industrial, data center, and wholesale customers. Across North America, NRG is redefining customers\u2019 experience with energy under brand names such as NRG, Reliant, Direct Energy, Green Mountain Energy, and Vivint.",
+  "group": "Owner addition: electric services",
+  "history": {
+   "2020-12-31": {
+    "operating_margin": 0.1272,
+    "owner_cash_per_share": 6.4431,
+    "owner_cash_usd_m": 1585.0,
+    "revenue_usd_m": 8690.0,
+    "shares_m_split_adj": 246.0
+   },
+   "2021-12-31": {
+    "operating_margin": 0.1248,
+    "owner_cash_per_share": 0.8286,
+    "owner_cash_usd_m": 203.0,
+    "revenue_usd_m": 26777.0,
+    "shares_m_split_adj": 245.0
+   },
+   "2022-12-31": {
+    "operating_margin": 0.0641,
+    "owner_cash_per_share": -0.1483,
+    "owner_cash_usd_m": -35.0,
+    "revenue_usd_m": 31488.0,
+    "shares_m_split_adj": 236.0
+   },
+   "2023-12-31": {
+    "operating_margin": 0.0136,
+    "owner_cash_per_share": -4.0351,
+    "owner_cash_usd_m": -920.0,
+    "revenue_usd_m": 28256.0,
+    "shares_m_split_adj": 228.0
+   },
+   "2024-12-31": {
+    "operating_margin": 0.0874,
+    "owner_cash_per_share": 8.1698,
+    "owner_cash_usd_m": 1732.0,
+    "revenue_usd_m": 27748.0,
+    "shares_m_split_adj": 212.0
+   },
+   "2025-12-31": {
+    "operating_margin": 0.0608,
+    "owner_cash_per_share": 3.1759,
+    "owner_cash_usd_m": 632.0,
+    "revenue_usd_m": 30347.0,
+    "shares_m_split_adj": 199.0
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 20.391,
+  "name": "NRG ENERGY, INC.",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 529.0,
+   "upkeep": 529.0
+  },
+  "price": {
+   "close": 97.1,
+   "session": "2026-11-13"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0523,
+    "return_10y": 0.0262,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.0842,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.0898,
+    "return_10y": 0.0855,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.1221,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1188,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.1221,
+     "label": "Price needs above-average growth",
+     "share_of_size_class": 0.1188,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Growing",
+   "Q3": "Steady margins",
+   "Q4": "Heavy debt",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0658
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": 0.0658
+    }
+   }
+  },
+  "size_class": "Sales: $12,000-25,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0001013871-26-000004",
+   "filingDate": "2026-02-24",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": -0.1319,
+   "revenue_cagr": 0.2842,
+   "share_count_cagr": -0.0415,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 0.0527,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.0943,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 481.3,
+   "S2_owner_cash_fy_usd_m": [
+    -920.0,
+    1732.0,
+    632.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.099,
+   "market_value_usd_b": 20.391,
+   "owner_cash_used_usd_m": 529.0,
+   "price": {
+    "close": 97.1,
+    "session": "2026-11-13"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.0842,
+   "uw1_flags": {
+    "Q2": "Growing",
+    "debt": "Heavy debt",
+    "net_cash_usd_m": -22871.0
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.214,
+    "change_usd_m": 113.0,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-09-30",
+    "from_usd_m": 710.0,
+    "to": "2026-09-30",
+    "to_usd_m": 823.0
+   },
+   "C2_ocf_over_net_income": {
+    "2024-12-31": 2.05,
+    "2025-12-31": 2.21
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-03-01",
+    "fy": "2020",
+    "multiple": 6.3,
+    "ocps": 6.4431,
+    "price": 40.36
+   },
+   {
+    "filed": "2022-02-24",
+    "fy": "2021",
+    "multiple": 46.1,
+    "ocps": 0.8286,
+    "price": 38.18
+   },
+   {
+    "filed": "2023-02-23",
+    "fy": "2022",
+    "multiple": null,
+    "ocps": -0.1483,
+    "price": 33.51
+   },
+   {
+    "filed": "2024-02-28",
+    "fy": "2023",
+    "multiple": null,
+    "ocps": -4.0351,
+    "price": 54.7
+   },
+   {
+    "filed": "2025-02-26",
+    "fy": "2024",
+    "multiple": 13.9,
+    "ocps": 8.1698,
+    "price": 113.33
+   },
+   {
+    "filed": "2026-02-24",
+    "fy": "2025",
+    "multiple": 57.9,
+    "ocps": 3.1759,
+    "price": 184.03
+   }
+  ],
+  "past_high": 57.9,
+  "past_low": 6.3,
+  "past_median": 30.0,
+  "today": 38.5
+ },
+ "vm": {
+  "G0": {
+   "r": 0.026219172110779287,
+   "status": "solved"
+  },
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": 0.020155951471662187,
+   "status": "formula"
+  },
+  "flags": [],
+  "inputs": {
+   "g_base": 0.052260972989564225,
+   "g_ind": 0.07721102899843224,
+   "m_ind": 0.052049811109556456
+  },
+  "method": "VM-U",
+  "status": "ok",
+  "test_alone": {
+   "n": 118,
+   "range95": [
+    -0.1966933761918982,
+    0.38899681846676243
+   ],
+   "rho": 0.10106348012183275,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "n": 10,
+   "verdict": "too few to judge"
+  },
+  "type": "UTILITY"
+ }
+}

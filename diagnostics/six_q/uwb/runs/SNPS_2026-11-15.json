@@ -1,0 +1,555 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 300.0,
+  "window_end": "2026-07-31"
+ },
+ "cik": 883241,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-04-30",
+   156.1
+  ],
+  [
+   "2025-07-31",
+   161.7
+  ],
+  [
+   "2026-01-31",
+   190.8
+  ],
+  [
+   "2026-04-30",
+   192.1
+  ],
+  [
+   "2026-07-31",
+   192.3
+  ]
+ ],
+ "exchange": "Nasdaq",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-16T04:25:53.328145+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/SNPS_10k_0000883241-25-000028.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-10T05:03:37.081511+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0000883241.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-16T04:25:55.233796+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-15/SNPS.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-16T04:25:54.464915+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/SNPS_release_2026-08-26.htm"
+  },
+  "release_note": "8-K of 2026-08-26, d157153dex991.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-10T05:03:36.616960+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0000883241.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 3,
+  "purchases_n": 0,
+  "purchases_usd": 0,
+  "sales_n": 10,
+  "sales_usd": 48167515,
+  "sellers": [
+   "DE GEUS AART",
+   "Ghazi Sassine",
+   "Glaser Shelagh",
+   "LEE JANET"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "SYNOPSYS INC",
+ "prepayments_d6": {
+  "bear_return_10y_ex_prepayments": null,
+  "change_usd_m": 854.224,
+  "concept": "ContractWithCustomerLiabilityCurrent",
+  "from": "2024-10-31",
+  "owner_cash_ex_prepayments_usd_m": -398.364,
+  "to": "2025-10-31"
+ },
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   84.05000305175781
+  ],
+  "high": [
+   "2025-07-30",
+   645.3499755859375
+  ],
+  "last": [
+   "2026-11-13",
+   455.20001220703125
+  ],
+  "low": [
+   "2019-01-03",
+   81.11000061035156
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.1913,
+  "owner_cash_margin_ttm": 0.0646,
+  "owner_cash_needed_year10_usd_m": 9779.3,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0617,
+    "owner_cash_margin_needed": 0.7618,
+    "revenue_y10_usd_m": 12837.0
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.1021,
+    "owner_cash_margin_needed": 0.5244,
+    "revenue_y10_usd_m": 18649.0
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.1513,
+    "owner_cash_margin_needed": 0.339,
+    "revenue_y10_usd_m": 28851.1
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.1266,
+  "ttm_revenue_usd_m": 7054.178
+ },
+ "recheck": {
+  "owner_cash_m": 1797.7,
+  "stored_m": 455.86,
+  "window": [
+   "2025-10-31",
+   "2026-07-31"
+  ]
+ },
+ "release_sentences": [
+  "Raising expectations for full-year total revenue to $9.715 billion at the midpoint and full-year non-GAAP EPS guidance to $15.07 at the midpoint on continued AI-driven demand strength SUNNYVALE, Calif. \u2013 Aug. 26, 2026 \u2013 Synopsys, Inc.",
+  "Revenue for the third quarter of fiscal year 2026 was $2.477 billion, compared to $1.740 billion for the third quarter of fiscal year 2025."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-15",
+ "sic": "Services-Prepackaged Software",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.2994,
+    "label": "Price needs exceptional growth",
+    "share_of_size_class": 0.0049,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.2994,
+    "label": "Price needs exceptional growth",
+    "share_of_size_class": 0.0049,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Shrinking",
+  "Q3": "Steady margins",
+  "Q4": {
+   "debt_basis": "tagged; FX-2 D15 a: long-term figure excludes current portion",
+   "debt_usd_m": 10059.477,
+   "interest_cover": 2.0481,
+   "label": "Heavy debt",
+   "net_cash_usd_m": -6451.808
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": -0.0803
+   },
+   "upkeep": {
+    "label": "Below index if it does well",
+    "return_if_upper_quartile": -0.0803
+   }
+  },
+  "basis": "FY0",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment+PaymentsToAcquireOtherProductiveAssets",
+   "COGS": "CostOfRevenue",
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 660.43,
+  "flags": [
+   "ttm_basis: FY0 (YTD missing for CAPEX)"
+  ],
+  "fy0_end": "2025-10-31",
+  "group": "Owner addition: services-prepackaged software",
+  "market_value_usd_b": 75.4066,
+  "name": "SYNOPSYS INC",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 455.86,
+   "upkeep": 455.86
+  },
+  "owner_cash_usd_m": {
+   "strict": 455.86,
+   "upkeep": 455.86
+  },
+  "prepayments_d6": {
+   "bear_return_10y_ex_prepayments": null,
+   "change_usd_m": 854.224,
+   "concept": "ContractWithCustomerLiabilityCurrent",
+   "from": "2024-10-31",
+   "owner_cash_ex_prepayments_usd_m": -398.364,
+   "to": "2025-10-31"
+  },
+  "price": {
+   "close": 455.2,
+   "session": "2026-11-13"
+  },
+  "shares_m": 165.656,
+  "sic": "Services-Prepackaged Software",
+  "size_class": "Sales: $4,500-7,000 Mn",
+  "split_events": [],
+  "sq4": {
+   "fx2": {
+    "D15": {
+     "case": "a: long-term figure excludes current portion",
+     "debt_after_usd_m": 10059.477,
+     "debt_before_usd_m": 10037.36
+    }
+   },
+   "notes": [],
+   "share_scale_basis": "cover-page count 2026-08-24",
+   "share_scale_ratio": 0.8644
+  },
+  "status": "included",
+  "ticker": "SNPS",
+  "ttm_usd_m": {
+   "CAPEX": 169.454,
+   "OCF": 1518.608,
+   "REV": 7054.178,
+   "SBC": 893.294
+  }
+ },
+ "ticker": "SNPS",
+ "uw": {
+  "ai_business_sentence": "(Synopsys, we, our or us) is the leader in engineering solutions from silicon to systems, enabling customers to rapidly innovate AI-powered products.",
+  "ai_mentions": 51,
+  "ai_risk_sentence": "For example, while we have seen continued strength in the artificial intelligence and high-performance computing sectors, certain industries such as industrial, automotive and consumer electronics have recovered more slowly from recent macroeconomic uncertainty, which have affected our business and operating results.",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.004,
+   "buybacks_ttm_usd_m": 300.0,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": 0.0792,
+   "rpo_latest_date": "2026-07-31",
+   "rpo_latest_usd_m": 10900.0
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged; FX-2 D15 a: long-term figure excludes current portion",
+   "debt_usd_m": 10059.477,
+   "interest_cover": 2.0481,
+   "label": "Heavy debt",
+   "net_cash_usd_m": -6451.808
+  },
+  "description": "Company and Segment Overview Synopsys, Inc. (Synopsys, we, our or us) is the leader in engineering solutions from silicon to systems, enabling customers to rapidly innovate AI-powered products. We deliver trusted and comprehensive solutions spanning silicon design, silicon intellectual property (IP), simulation and analysis (S&A) as well as design services. We partner closely with our customers across a wide range of industries to maximize their R&D capability and productivity, powering innovation today that ignites the ingenuity of tomorrow.",
+  "group": "Owner addition: services-prepackaged software",
+  "history": {
+   "2020-10-31": {
+    "gross_margin": 0.7844,
+    "operating_margin": 0.1683,
+    "owner_cash_per_share": 3.7504,
+    "owner_cash_usd_m": 584.0,
+    "revenue_usd_m": 3685.3,
+    "shares_m_split_adj": 155.71
+   },
+   "2021-10-31": {
+    "gross_margin": 0.795,
+    "operating_margin": 0.1748,
+    "owner_cash_per_share": 6.6837,
+    "owner_cash_usd_m": 1051.6,
+    "revenue_usd_m": 4204.2,
+    "shares_m_split_adj": 157.34
+   },
+   "2022-10-31": {
+    "gross_margin": 0.8054,
+    "operating_margin": 0.2489,
+    "owner_cash_per_share": 7.2901,
+    "owner_cash_usd_m": 1140.8,
+    "revenue_usd_m": 4615.7,
+    "shares_m_split_adj": 156.49
+   },
+   "2023-10-31": {
+    "gross_margin": 0.8062,
+    "operating_margin": 0.2394,
+    "owner_cash_per_share": 6.1095,
+    "owner_cash_usd_m": 948.2,
+    "revenue_usd_m": 5318.0,
+    "shares_m_split_adj": 155.19
+   },
+   "2024-10-31": {
+    "gross_margin": 0.7968,
+    "operating_margin": 0.2213,
+    "owner_cash_per_share": 3.6886,
+    "owner_cash_usd_m": 575.2,
+    "revenue_usd_m": 6127.4,
+    "shares_m_split_adj": 155.94
+   },
+   "2025-10-31": {
+    "gross_margin": 0.7698,
+    "operating_margin": 0.1297,
+    "owner_cash_per_share": 2.7518,
+    "owner_cash_usd_m": 455.9,
+    "revenue_usd_m": 7054.2,
+    "shares_m_split_adj": 165.66
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 75.4066,
+  "name": "SYNOPSYS INC",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 455.86,
+   "upkeep": 455.86
+  },
+  "price": {
+   "close": 455.2,
+   "session": "2026-11-13"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.0617,
+    "return_10y": -0.1169,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": -0.2214,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.1021,
+    "return_10y": -0.0622,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.2994,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0049,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.2994,
+     "label": "Price needs exceptional growth",
+     "share_of_size_class": 0.0049,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Shrinking",
+   "Q3": "Steady margins",
+   "Q4": "Heavy debt",
+   "Q6": {
+    "strict": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0803
+    },
+    "upkeep": {
+     "label": "Below index if it does well",
+     "return_if_upper_quartile": -0.0803
+    }
+   }
+  },
+  "size_class": "Sales: $4,500-7,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0000883241-25-000028",
+   "filingDate": "2025-12-22",
+   "form": "10-K",
+   "reportDate": "2025-10-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": -0.0601,
+   "revenue_cagr": 0.1387,
+   "share_count_cagr": 0.0125,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 0.2223,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.1896,
+   "S2_fiscal_years": [
+    "2023-10-31",
+    "2024-10-31",
+    "2025-10-31"
+   ],
+   "S2_mean3_usd_m": 659.8,
+   "S2_owner_cash_fy_usd_m": [
+    948.2,
+    575.2,
+    455.9
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 0.691,
+   "market_value_usd_b": 75.4066,
+   "owner_cash_used_usd_m": 455.86,
+   "price": {
+    "close": 455.2,
+    "session": "2026-11-13"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": -0.2214,
+   "uw1_flags": {
+    "Q2": "Shrinking",
+    "debt": "Heavy debt",
+    "net_cash_usd_m": -6451.808
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": {
+    "change_over_ttm_owner_cash": 0.745,
+    "change_usd_m": 339.7,
+    "concept": "ContractWithCustomerLiabilityCurrent",
+    "from": "2025-07-31",
+    "from_usd_m": 1991.4,
+    "to": "2026-07-31",
+    "to_usd_m": 2331.2
+   },
+   "C2_ocf_over_net_income": {
+    "2023-10-31": 1.38,
+    "2024-10-31": 0.62,
+    "2025-10-31": 1.14
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2020-12-15",
+    "fy": "2020",
+    "multiple": 64.7,
+    "ocps": 3.7504,
+    "price": 242.74
+   },
+   {
+    "filed": "2021-12-13",
+    "fy": "2021",
+    "multiple": 54.2,
+    "ocps": 6.6837,
+    "price": 362.23
+   },
+   {
+    "filed": "2022-12-12",
+    "fy": "2022",
+    "multiple": 45.9,
+    "ocps": 7.2901,
+    "price": 334.34
+   },
+   {
+    "filed": "2023-12-12",
+    "fy": "2023",
+    "multiple": 92.8,
+    "ocps": 6.1095,
+    "price": 567.06
+   },
+   {
+    "filed": "2024-12-19",
+    "fy": "2024",
+    "multiple": 133.7,
+    "ocps": 3.6886,
+    "price": 493.35
+   },
+   {
+    "filed": "2025-12-22",
+    "fy": "2025",
+    "multiple": 174.9,
+    "ocps": 2.7518,
+    "price": 481.24
+   }
+  ],
+  "past_high": 174.9,
+  "past_low": 45.9,
+  "past_median": 78.75,
+  "today": 165.4
+ },
+ "vm": {
+  "G0": {
+   "r": 0.02616513361182704,
+   "status": "solved"
+  },
+  "bench": "bench_2026-11-13.json",
+  "est": {
+   "r": -0.032978479704620034,
+   "status": "solved"
+  },
+  "flags": [],
+  "inputs": {
+   "g_base": 0.061657762413576345,
+   "g_ind": 0.13645189195144858,
+   "m_ind": 0.1438942234436607
+  },
+  "method": "VM-D",
+  "status": "ok",
+  "test_alone": {
+   "n": 706,
+   "range95": [
+    -0.10960679016852445,
+    0.11637099229172974
+   ],
+   "rho": 0.004025955450854657,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.03818568682701792,
+   "n": 494,
+   "range95": [
+    -0.1311602221148955,
+    0.05123024907003772
+   ],
+   "rho_G0": 0.05525483652523311,
+   "rho_method": 0.01706914969821519,
+   "verdict": "not distinguishable"
+  },
+  "type": "DEFAULT"
+ }
+}

@@ -6,6 +6,7 @@ catalog.json and CATALOG.md (latest verdict per company, studies, corrections).
 """
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -68,6 +69,12 @@ def build():
 
 
 def link(run, url):
+    # D29: refuse malformed input (an unsplit "TICKER ID" argument once wrote keys like "SERV 6o2t..._date.json" with an empty id)
+    run = Path(run).name
+    if not (RUNS / run).exists():
+        raise SystemExit(f"no such run record: {run}")
+    if not re.fullmatch(r"https://claude\.ai/artifact/[A-Za-z0-9]{22}", url):
+        raise SystemExit(f"not an artifact URL: {url!r}")
     links = json.loads(LINKS.read_text()) if LINKS.exists() else {}
     links[run] = url
     LINKS.write_text(json.dumps(links, indent=1, sort_keys=True) + "\n")

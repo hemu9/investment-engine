@@ -1,0 +1,424 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": false,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "not determinable from the tags",
+  "usd_m": null,
+  "window_end": null
+ },
+ "cik": 2068385,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-03-31",
+   1.1
+  ],
+  [
+   "2025-06-30",
+   9.7
+  ],
+  [
+   "2026-03-31",
+   14.0
+  ],
+  [
+   "2026-06-30",
+   18.8
+  ]
+ ],
+ "exchange": "Nasdaq",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-16T04:26:12.259488+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/SHAZ_10k_0001493152-26-014068.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-16T04:26:11.241739+00:00",
+   "file": "data/six_q/raw/sec/uwb/2026-11-15/companyfacts/CIK0002068385.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-16T04:26:13.144789+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-15/SHAZ.json"
+  },
+  "release": null,
+  "release_note": "no Item 2.02 8-K",
+  "submissions": {
+   "fetched_utc": "2026-11-16T04:26:10.094059+00:00",
+   "file": "data/six_q/raw/sec/uwb/2026-11-15/submissions/CIK0002068385.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 0,
+  "purchases_n": 0,
+  "purchases_usd": 0,
+  "sales_n": 0,
+  "sales_usd": 0,
+  "sellers": [],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "SharonAI Holdings Inc.",
+ "prepayments_d6": null,
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2026-02-18",
+   31.700000762939453
+  ],
+  "high": [
+   "2026-06-18",
+   92.69999694824219
+  ],
+  "last": [
+   "2026-11-13",
+   22.559999465942383
+  ],
+  "low": [
+   "2026-03-03",
+   17.520000457763672
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": -0.3704,
+  "owner_cash_margin_ttm": -1.6189,
+  "owner_cash_needed_year10_usd_m": 54.9,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.1257,
+    "owner_cash_margin_needed": 5.4346,
+    "revenue_y10_usd_m": 10.1
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.1965,
+    "owner_cash_margin_needed": 2.953,
+    "revenue_y10_usd_m": 18.6
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 3.0,
+    "owner_cash_margin_needed": 0.0,
+    "revenue_y10_usd_m": 3239995.0
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 1.2485,
+  "ttm_revenue_usd_m": 3.0899
+ },
+ "recheck": {
+  "owner_cash_m": -5.0,
+  "stored_m": -5.0022,
+  "window": [
+   "2025-12-31",
+   "2026-06-30"
+  ]
+ },
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-15",
+ "sic": "Services-Computer Processing & Data Preparation",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "label": "Can't be priced on today's cash"
+   },
+   "upkeep": {
+    "growth_needed": 0.0745,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.7891,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Insufficient history",
+  "Q3": "Insufficient history",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 1006.515,
+   "interest_cover": -10.8563,
+   "label": "Net cash",
+   "net_cash_usd_m": 854.8328
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Can't be priced on today's cash"
+   },
+   "upkeep": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.2354
+   }
+  },
+  "basis": "TTM to 2026-06-30",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": "CostOfRevenue",
+   "DEP": "Depreciation",
+   "GP": "GrossProfit",
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": null,
+   "why": [
+    "insufficient history"
+   ]
+  },
+  "dep_ttm_usd_m": 2.0524,
+  "flags": [
+   "D&A: FY0 annual",
+   "unexplained share change: 2024\u21922025 +94%",
+   "SQ-4: D10b bridge refused Depreciation->DepreciationDepletionAndAmortization (FY values 2052411 vs None)"
+  ],
+  "fy0_end": "2025-12-31",
+  "group": "Owner addition: services-computer processing & data preparation",
+  "market_value_usd_b": 0.4231,
+  "name": "SharonAI Holdings Inc.",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": -5.0022,
+   "upkeep": 16.4007
+  },
+  "owner_cash_usd_m": {
+   "strict": -5.0022,
+   "upkeep": 16.4007
+  },
+  "price": {
+   "close": 22.56,
+   "session": "2026-11-13"
+  },
+  "shares_m": 18.7552,
+  "sic": "Services-Computer Processing & Data Preparation",
+  "size_class": "Sales: $0-325 Mn",
+  "split_events": [],
+  "sq4": {
+   "fx2": {},
+   "notes": [
+    "D10b bridge refused Depreciation->DepreciationDepletionAndAmortization (FY values 2052411 vs None)"
+   ],
+   "share_scale_basis": "public float 2025-12-31 older than 400 days: no check (FX-2 D17)",
+   "share_scale_ratio": null
+  },
+  "status": "included",
+  "ticker": "SHAZ",
+  "ttm_usd_m": {
+   "CAPEX": 23.4553,
+   "OCF": 22.3107,
+   "REV": 3.0899,
+   "SBC": 3.8576
+  }
+ },
+ "ticker": "SHAZ",
+ "uw": {
+  "ai_business_sentence": "is an Australian neocloud operator, purpose-built to power the next generation of artificial intelligence (\u2018AI\u2019) and high-performance computing (\u2018HPC\u2019).",
+  "ai_mentions": 289,
+  "ai_risk_sentence": "With the expansion of our two main businesses, our HPC/AI cloud platform and the development of data center assets, no certainty exists that we will become profitable and, even if we do achieve profitability, we may not be able to sustain or increase profitability on a quarterly or annual basis.",
+  "backing": {
+   "buybacks_pct_of_market_value": null,
+   "buybacks_ttm_usd_m": null,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": null,
+   "rpo_latest_date": null,
+   "rpo_latest_usd_m": null
+  },
+  "concepts": {
+   "gross": "GrossProfit",
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": null,
+   "why": [
+    "insufficient history"
+   ]
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 1006.515,
+   "interest_cover": -10.8563,
+   "label": "Net cash",
+   "net_cash_usd_m": 854.8328
+  },
+  "description": "Introduction SharonAI Holdings, Inc. is an Australian neocloud operator, purpose-built to power the next generation of artificial intelligence (\u2018AI\u2019) and high-performance computing (\u2018HPC\u2019). The Company\u2019s infrastructure is architected from the ground up to meet the specific, intensive and complex demands of modern AI training and inference workloads, machine learning, and Generative AI. The Company provides enterprise, government and research organizations with sovereign, low-latency access to advanced accelerated computing hardware, including NVIDIA Corporation\u2019s (\u2018NVIDIA\u2019) B200, B300 and anticipated GB300 GPUs.",
+  "group": "Owner addition: services-computer processing & data preparation",
+  "history": {
+   "2024-12-31": {
+    "gross_margin": -0.6427,
+    "operating_margin": -9.1947,
+    "owner_cash_per_share": -1.0692,
+    "owner_cash_usd_m": -5.4,
+    "revenue_usd_m": 0.4,
+    "shares_m_split_adj": 5.06
+   },
+   "2025-12-31": {
+    "gross_margin": 0.0643,
+    "operating_margin": -8.7997,
+    "owner_cash_per_share": -1.5658,
+    "owner_cash_usd_m": -15.4,
+    "revenue_usd_m": 1.6,
+    "shares_m_split_adj": 9.8
+   }
+  },
+  "lopsided_on_price": false,
+  "market_value_usd_b": 0.4231,
+  "name": "SharonAI Holdings Inc.",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": -5.0022,
+   "upkeep": 16.4007
+  },
+  "price": {
+   "close": 22.56,
+   "session": "2026-11-13"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.1257,
+    "return_10y": null,
+    "status": "no owner cash"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": null,
+    "status": "no owner cash"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.1965,
+    "return_10y": null,
+    "status": "no owner cash"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "growth_needed": 0.0745,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.7891,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Insufficient history",
+   "Q3": "Insufficient history",
+   "Q4": "Net cash",
+   "Q6": {
+    "strict": {
+     "label": "Can't be priced on today's cash"
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.2354
+    }
+   }
+  },
+  "size_class": "Sales: $0-325 Mn",
+  "ten_k": {
+   "accessionNumber": "0001493152-26-014068",
+   "filingDate": "2026-03-31",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": null,
+   "revenue_cagr": 3.0038,
+   "share_count_cagr": 0.9376,
+   "years": 1.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": 2.0,
+   "S1_status": "at_or_above_bound",
+   "S2_bear_return_from_mean3": null,
+   "S2_fiscal_years": [
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": null,
+   "S2_owner_cash_fy_usd_m": [
+    -5.4,
+    -15.4
+   ],
+   "S2_status": "three-year mean not positive or not available",
+   "S2_ttm_over_mean3": null,
+   "market_value_usd_b": 0.4231,
+   "owner_cash_used_usd_m": -5.0022,
+   "price": {
+    "close": 22.56,
+    "session": "2026-11-13"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": null,
+   "uw1_flags": {
+    "Q2": "Insufficient history",
+    "debt": "Net cash",
+    "net_cash_usd_m": 854.8328
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+   "C2_ocf_over_net_income": {}
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2026-03-31",
+    "fy": "2024",
+    "multiple": null,
+    "ocps": -1.0692,
+    "price": 22.73
+   },
+   {
+    "filed": "2026-03-31",
+    "fy": "2025",
+    "multiple": null,
+    "ocps": -1.5658,
+    "price": 22.73
+   }
+  ],
+  "past_high": null,
+  "past_low": null,
+  "past_median": null,
+  "today": null
+ },
+ "vm": {
+  "G0": null,
+  "bench": "bench_2026-11-13.json",
+  "est": null,
+  "flags": [],
+  "inputs": {
+   "g_base": 0.12573485748218527,
+   "g_ind": 0.13645189195144858,
+   "m_ind": 0.1438942234436607
+  },
+  "method": null,
+  "status": "ok",
+  "test_alone": {
+   "n": 0,
+   "verdict": "too few to judge"
+  },
+  "test_paired": {
+   "n": 0,
+   "verdict": "too few to judge"
+  },
+  "type": "PRE_REVENUE"
+ }
+}

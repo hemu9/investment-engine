@@ -176,6 +176,17 @@
    "record": "diagnostics/six_q/ar1/AR1_RESULTS.md",
    "commit": null,
    "page": "https://claude.ai/artifact/RGf7raE3A4Qo4LHiXqTE7M"
+  },
+  {
+   "ticker": "SHAZ",
+   "name": "SharonAI Holdings",
+   "date": "2026-11-15",
+   "pass": "UW-B run withheld (WL-1)",
+   "verdict": "Withheld: needs a manual record (D26)",
+   "summary": "Withheld (D26): de-SPAC (formerly Roth CH Holdings). The 12 months to 2026-06-30 mix pre-merger shell quarters with post-merger ones, and the tagged cash ($1.86B) and convertible notes ($1.01B) at 2026-06-30 don't fit an $0.42B market value on 18.8M shares, so the share count is suspect. Needs a manual record (path B, as AR-1). No page published.",
+   "record": "diagnostics/six_q/uwb/runs/SHAZ_2026-11-15.json",
+   "commit": null,
+   "page": null
   }
  ],
  "studies": [
@@ -297,6 +308,13 @@
    "finding": "9 bear cases: counterarguments 2 Strong (Acrobat growth, value-trap arithmetic), 3 Moderate, 3 Weak (AI compute costs, AI-first ARR has no base, RPO slowing), 1 Unresolved (paid seats). Supports 'not hurt yet', not 'won't be hurt'. Rubric post-hoc",
    "record": "diagnostics/six_q/bc1/BC1_RESULTS.md",
    "page": "https://claude.ai/artifact/8XW91VMDAkxByCvg9XN7bQ"
+  },
+  {
+   "name": "WL-1 watchlist rule and weekly check",
+   "date": "2026-11-15",
+   "finding": "Pool 137, eligible 75 (stored files, no requests; A1-A4 pass). Candidates: ADBE, GDDY (+CHKP from CK-1, labelled). Near misses <=30%: IBM 11.7%, EQT 18.0% (S2 binding); just outside: EXE 30.2%, CPRI 32.6%. SHAZ withheld (D26). D27-D30 logged; D29 fixed. Holdings rows private.",
+   "record": "diagnostics/six_q/wl1/WL1_RESULTS.md",
+   "page": null
   }
  ],
  "corrections": [
@@ -368,6 +386,7 @@
   }
  ],
  "superseded_runs": {
-  "IESC_2026-11-13.json": "Split error (D24): post-split price with pre-split shares; see IESC_2026-11-13_split_corrected.json"
+  "IESC_2026-11-13.json": "Split error (D24): post-split price with pre-split shares; see IESC_2026-11-13_split_corrected.json",
+  "SHAZ_2026-11-15.json": "Withheld (D26): de-SPAC (formerly Roth CH Holdings). The 12 months to 2026-06-30 mix pre-merger shell quarters with post-merger ones, and the tagged cash ($1.86B) and convertible notes ($1.01B) at 2026-06-30 don't fit an $0.42B market value on 18.8M shares, so the share count is suspect. Needs a manual record (path B, as AR-1). No page published."
  }
 }

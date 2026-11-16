@@ -1,0 +1,518 @@
+{
+ "asymmetric": {
+  "answer": false,
+  "lopsided_on_price": true,
+  "survives_stress": false
+ },
+ "buybacks": {
+  "basis": "12 months",
+  "usd_m": 6191.0,
+  "window_end": "2026-09-30"
+ },
+ "cik": 1543151,
+ "d15_note": "",
+ "diluted_shares_m_last5q": [
+  [
+   "2025-06-30",
+   2125.6
+  ],
+  [
+   "2025-09-30",
+   2124.4
+  ],
+  [
+   "2026-03-31",
+   2071.4
+  ],
+  [
+   "2026-06-30",
+   2050.2
+  ],
+  [
+   "2026-09-30",
+   2050.3
+  ]
+ ],
+ "exchange": "NYSE",
+ "files": {
+  "10k": {
+   "fetched_utc": "2026-11-10T20:36:21.859775+00:00",
+   "file": "data/six_q/raw/sec/filings/uw1/UBER_10k.htm"
+  },
+  "companyfacts": {
+   "fetched_utc": "2026-11-10T05:03:51.508706+00:00",
+   "file": "data/six_q/raw/sec/companyfacts/CIK0001543151.json"
+  },
+  "price": {
+   "fetched_utc": "2026-11-16T04:25:16.125190+00:00",
+   "file": "data/six_q/raw/prices/uwb/2026-11-15/UBER.json"
+  },
+  "release": {
+   "fetched_utc": "2026-11-16T04:25:15.325506+00:00",
+   "file": "data/six_q/raw/sec/filings/uwb/UBER_release_2026-11-04.htm"
+  },
+  "release_note": "8-K of 2026-11-04, uberq326earningspressrelea.htm",
+  "submissions": {
+   "fetched_utc": "2026-11-10T05:03:51.048210+00:00",
+   "file": "data/six_q/raw/sec/submissions/CIK0001543151.json"
+  }
+ },
+ "influence": "SHADOW_ONLY",
+ "insiders": {
+  "forms4_after_window": 9,
+  "purchases_n": 6,
+  "purchases_usd": 16913488,
+  "sales_n": 7,
+  "sales_usd": 5852058,
+  "sellers": [
+   "Hazelbaker Jill",
+   "Krishnamurthy Nikki",
+   "Mahendra-Rajah Prashanth",
+   "West Tony"
+  ],
+  "window": "Forms 3/4/5 filed 2025-10-01 to 2026-09-30"
+ },
+ "name": "Uber Technologies, Inc",
+ "prepayments_d6": null,
+ "price_factor": null,
+ "price_history": {
+  "first": [
+   "2019-05-10",
+   41.56999969482422
+  ],
+  "high": [
+   "2025-10-06",
+   100.0999984741211
+  ],
+  "last": [
+   "2026-11-13",
+   69.69000244140625
+  ],
+  "low": [
+   "2020-03-18",
+   14.819999694824219
+  ]
+ },
+ "price_requires": {
+  "cash_before_stock_pay_margin_ttm": 0.1844,
+  "owner_cash_margin_ttm": 0.1478,
+  "owner_cash_needed_year10_usd_m": 18530.6,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.045,
+    "owner_cash_margin_needed": 0.2111,
+    "revenue_y10_usd_m": 87783.1
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.0824,
+    "owner_cash_margin_needed": 0.1485,
+    "revenue_y10_usd_m": 124774.6
+   },
+   {
+    "case": "Its fiscal 2025 growth kept up",
+    "growth": 0.1828,
+    "owner_cash_margin_needed": 0.0612,
+    "revenue_y10_usd_m": 302933.0
+   }
+  ],
+  "sbc_share_of_revenue_ttm": 0.0365,
+  "ttm_revenue_usd_m": 56526.0
+ },
+ "recheck": {
+  "owner_cash_m": 8356.0,
+  "stored_m": 8356.0,
+  "window": [
+   "2025-12-31",
+   "2026-09-30"
+  ]
+ },
+ "release_sentences": [
+  "\u2022Revenue grew 10% YoY to $14.8 billion, and 10% on a constant currency basis.",
+  "\u2022Net cash provided by operating activities was $2.6 billion and free cash flow, defined as net cash flows from operating activities less capital expenditures, was $2.5 billion.",
+  "Outlook for Q4 2026 For Q4 2026, we anticipate: \u2022Gross Bookings of $63.25 billion to $65.25 billion, representing growth of 18% to 22% YoY on a constant-currency basis. \u25e6Our outlook assumes a roughly 1 percentage-point currency headwind to total reported YoY growth.",
+  "\u2022Non-GAAP EPS of $0.95 to $0.99, representing growth of 34% to 39% YoY. \u25e6Our outlook translates to Adjusted EBITDA of $3.13 billion to $3.23 billion."
+ ],
+ "rules": "UWB_RULES.md",
+ "rules_commit": "154c58d",
+ "run_date": "2026-11-15",
+ "sic": "Services-Business Services, NEC",
+ "sq": {
+  "Q1": {
+   "strict": {
+    "growth_needed": 0.0254,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.6417,
+    "status": "solved",
+    "upper_bound": false
+   },
+   "upkeep": {
+    "growth_needed": 0.0254,
+    "label": "Price needs common growth",
+    "share_of_size_class": 0.6417,
+    "status": "solved",
+    "upper_bound": false
+   }
+  },
+  "Q2": "Diluting",
+  "Q3": "Variable margins",
+  "Q4": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 15664.0,
+   "interest_cover": 14.012,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -5596.0
+  },
+  "Q5": "Yours",
+  "Q6": {
+   "strict": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.1658
+   },
+   "upkeep": {
+    "label": "Beats 10% if it does well",
+    "return_if_upper_quartile": 0.1658
+   }
+  },
+  "basis": "TTM to 2026-09-30",
+  "concepts": {
+   "CAPEX": "PaymentsToAcquirePropertyPlantAndEquipment",
+   "COGS": null,
+   "DEP": "DepreciationDepletionAndAmortization",
+   "GP": null,
+   "OCF": "NetCashProvidedByUsedInOperatingActivities",
+   "OPINC": "OperatingIncomeLoss",
+   "REV": "Revenues",
+   "SBC": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "dep_ttm_usd_m": 769.0,
+  "flags": [],
+  "fy0_end": "2025-12-31",
+  "group": "Owner addition: services-business services, nec",
+  "market_value_usd_b": 142.8871,
+  "name": "Uber Technologies, Inc",
+  "not_screened_out": false,
+  "owner_cash_basis": "TTM",
+  "owner_cash_ttm_usd_m": {
+   "strict": 8356.0,
+   "upkeep": 8356.0
+  },
+  "owner_cash_usd_m": {
+   "strict": 8356.0,
+   "upkeep": 8356.0
+  },
+  "price": {
+   "close": 69.69,
+   "session": "2026-11-13"
+  },
+  "shares_m": 2050.324,
+  "sic": "Services-Business Services, NEC",
+  "size_class": "Sales: >$25,000 Mn",
+  "split_events": [],
+  "sq4": {
+   "fx2": {},
+   "notes": [],
+   "share_scale_basis": "cover-page count 2026-10-30",
+   "share_scale_ratio": 1.0041
+  },
+  "status": "included",
+  "ticker": "UBER",
+  "ttm_usd_m": {
+   "CAPEX": 314.0,
+   "OCF": 10735.0,
+   "REV": 56526.0,
+   "SBC": 2065.0
+  }
+ },
+ "ticker": "UBER",
+ "uw": {
+  "ai_business_sentence": null,
+  "ai_mentions": 24,
+  "ai_risk_sentence": "\u2022Our growing use of artificial intelligence (\u201cAI\u201d) and machine learning may present additional risks, including risks associated with algorithm development or use, the tools and data sets used, and/or a complex, developing regulatory environment.",
+  "backing": {
+   "buybacks_pct_of_market_value": 0.0433,
+   "buybacks_ttm_usd_m": 6191.0,
+   "dividends_ttm_usd_m": null,
+   "rpo_growth": null,
+   "rpo_latest_date": null,
+   "rpo_latest_usd_m": null,
+   "rpo_removed": "SQ-4 D4: RPO dated 2023-12-31 is more than 400 days old"
+  },
+  "concepts": {
+   "gross": null,
+   "ocf": "NetCashProvidedByUsedInOperatingActivities",
+   "opinc": "OperatingIncomeLoss",
+   "revenue": "Revenues",
+   "sbc": "ShareBasedCompensation"
+  },
+  "cyclical": {
+   "flag": false,
+   "why": []
+  },
+  "debt": {
+   "debt_basis": "tagged",
+   "debt_usd_m": 15664.0,
+   "interest_cover": 14.012,
+   "label": "Manageable debt",
+   "net_cash_usd_m": -5596.0
+  },
+  "description": "Uber Technologies, Inc. (\u201cUber,\u201d the \u201cCompany,\u201d \u201cwe,\u201d \u201cour,\u201d or \u201cus\u201d) is a technology platform that uses a massive network, leading technology, operational excellence and product expertise to power movement from point A to point B. We develop and operate proprietary technology applications supporting a variety of offerings on our platform (\u201cplatform(s)\u201d or \u201cPlatform(s)\u201d). We connect consumers (\u201cRider(s)\u201d) with independent providers of ride services (\u201cMobility Driver(s)\u201d) for ridesharing services, and connect Riders and other consumers (\u201cEater(s)\u201d) with restaurants, grocers and other stores (collectively, \u201cMerchants\u201d) with delivery service providers (\u201cCouriers\u201d) for meal preparation, grocery and other delivery services.",
+  "group": "Owner addition: services-business services, nec",
+  "history": {
+   "2020-12-31": {
+    "operating_margin": -0.4366,
+    "owner_cash_per_share": -2.3891,
+    "owner_cash_usd_m": -4188.0,
+    "revenue_usd_m": 11139.0,
+    "shares_m_split_adj": 1752.96
+   },
+   "2021-12-31": {
+    "operating_margin": -0.2197,
+    "owner_cash_per_share": -1.0082,
+    "owner_cash_usd_m": -1911.0,
+    "revenue_usd_m": 17455.0,
+    "shares_m_split_adj": 1895.52
+   },
+   "2022-12-31": {
+    "operating_margin": -0.0575,
+    "owner_cash_per_share": -0.7104,
+    "owner_cash_usd_m": -1403.0,
+    "revenue_usd_m": 31877.0,
+    "shares_m_split_adj": 1974.93
+   },
+   "2023-12-31": {
+    "operating_margin": 0.0298,
+    "owner_cash_per_share": 0.6822,
+    "owner_cash_usd_m": 1427.0,
+    "revenue_usd_m": 37281.0,
+    "shares_m_split_adj": 2091.78
+   },
+   "2024-12-31": {
+    "operating_margin": 0.0636,
+    "owner_cash_per_share": 2.3711,
+    "owner_cash_usd_m": 5099.0,
+    "revenue_usd_m": 43978.0,
+    "shares_m_split_adj": 2150.51
+   },
+   "2025-12-31": {
+    "operating_margin": 0.107,
+    "owner_cash_per_share": 3.7444,
+    "owner_cash_usd_m": 7937.0,
+    "revenue_usd_m": 52017.0,
+    "shares_m_split_adj": 2119.69
+   }
+  },
+  "lopsided_on_price": true,
+  "market_value_usd_b": 142.8871,
+  "name": "Uber Technologies, Inc",
+  "owner_cash_basis": "TTM",
+  "owner_cash_used_usd_m": {
+   "strict": 8356.0,
+   "upkeep": 8356.0
+  },
+  "price": {
+   "close": 69.69,
+   "session": "2026-11-13"
+  },
+  "price_source": "close",
+  "scenarios": {
+   "base": {
+    "exit_yield": 0.05,
+    "growth": 0.045,
+    "return_10y": 0.1226,
+    "status": "solved"
+   },
+   "bear": {
+    "exit_yield": 0.07,
+    "growth": -0.03,
+    "return_10y": 0.0116,
+    "status": "solved"
+   },
+   "bull": {
+    "exit_yield": 0.04,
+    "growth": 0.0824,
+    "return_10y": 0.186,
+    "status": "solved"
+   }
+  },
+  "sections_found": [
+   true,
+   true
+  ],
+  "six_q": {
+   "Q1": {
+    "strict": {
+     "growth_needed": 0.0254,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.6417,
+     "status": "solved",
+     "upper_bound": false
+    },
+    "upkeep": {
+     "growth_needed": 0.0254,
+     "label": "Price needs common growth",
+     "share_of_size_class": 0.6417,
+     "status": "solved",
+     "upper_bound": false
+    }
+   },
+   "Q2": "Diluting",
+   "Q3": "Variable margins",
+   "Q4": "Manageable debt",
+   "Q6": {
+    "strict": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1658
+    },
+    "upkeep": {
+     "label": "Beats 10% if it does well",
+     "return_if_upper_quartile": 0.1658
+    }
+   }
+  },
+  "size_class": "Sales: >$25,000 Mn",
+  "ten_k": {
+   "accessionNumber": "0001543151-26-000015",
+   "filingDate": "2026-02-13",
+   "form": "10-K",
+   "reportDate": "2025-12-31"
+  },
+  "track": {
+   "owner_cash_per_share_cagr": null,
+   "revenue_cagr": 0.3611,
+   "share_count_cagr": 0.0387,
+   "years": 5.0
+  },
+  "uw2": {
+   "S1_breakeven_yearly_change": -0.0404,
+   "S1_status": "solved",
+   "S2_bear_return_from_mean3": -0.0553,
+   "S2_fiscal_years": [
+    "2023-12-31",
+    "2024-12-31",
+    "2025-12-31"
+   ],
+   "S2_mean3_usd_m": 4821.0,
+   "S2_owner_cash_fy_usd_m": [
+    1427.0,
+    5099.0,
+    7937.0
+   ],
+   "S2_status": "solved",
+   "S2_ttm_over_mean3": 1.733,
+   "market_value_usd_b": 142.8871,
+   "owner_cash_used_usd_m": 8356.0,
+   "price": {
+    "close": 69.69,
+    "session": "2026-11-13"
+   },
+   "price_source": "close",
+   "uw1_bear_return_10y": 0.0116,
+   "uw1_flags": {
+    "Q2": "Diluting",
+    "debt": "Manageable debt",
+    "net_cash_usd_m": -5596.0
+   }
+  },
+  "uw2_checks": {
+   "C1_prepayments": "no current customer-prepayment concept within the last 400 days",
+   "C2_ocf_over_net_income": {
+    "2023-12-31": 1.9,
+    "2024-12-31": 0.72,
+    "2025-12-31": 1.0
+   }
+  }
+ },
+ "valuation_history": {
+  "past": [
+   {
+    "filed": "2021-03-01",
+    "fy": "2020",
+    "multiple": null,
+    "ocps": -2.3891,
+    "price": 54.4
+   },
+   {
+    "filed": "2022-02-24",
+    "fy": "2021",
+    "multiple": null,
+    "ocps": -1.0082,
+    "price": 34.87
+   },
+   {
+    "filed": "2023-02-21",
+    "fy": "2022",
+    "multiple": null,
+    "ocps": -0.7104,
+    "price": 34.2
+   },
+   {
+    "filed": "2024-02-15",
+    "fy": "2023",
+    "multiple": 119.3,
+    "ocps": 0.6822,
+    "price": 81.39
+   },
+   {
+    "filed": "2025-02-14",
+    "fy": "2024",
+    "multiple": 33.5,
+    "ocps": 2.3711,
+    "price": 79.42
+   },
+   {
+    "filed": "2026-02-13",
+    "fy": "2025",
+    "multiple": 18.7,
+    "ocps": 3.7444,
+    "price": 69.99
+   }
+  ],
+  "past_high": 119.3,
+  "past_low": 18.7,
+  "past_median": 33.5,
+  "today": 17.1
+ },
+ "vm": {
+  "G0": {
+   "r": 0.12260962859846358,
+   "status": "solved"
+  },
+  "bench": "bench_2026-11-13.json",
+  "est": null,
+  "flags": [],
+  "inputs": {
+   "g_base": 0.04502102803738306,
+   "g_ind": 0.13645189195144858,
+   "m_ind": 0.1438942234436607
+  },
+  "method": "VM-Y",
+  "status": "ok",
+  "test_alone": {
+   "n": 407,
+   "range95": [
+    -0.2155063802486291,
+    0.04599920938264833
+   ],
+   "rho": -0.0882294203795218,
+   "verdict": "not shown to be informative"
+  },
+  "test_paired": {
+   "difference": -0.08755663439922828,
+   "n": 224,
+   "range95": [
+    -0.2504266504458632,
+    0.1081553617544534
+   ],
+   "rho_G0": -0.06709911760576426,
+   "rho_method": -0.15465575200499254,
+   "verdict": "not distinguishable"
+  },
+  "type": "CYCLICAL"
+ }
+}
