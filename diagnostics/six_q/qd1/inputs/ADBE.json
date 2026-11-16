@@ -1,0 +1,125 @@
+{
+ "documents": {
+  "10-K FY2025": "data/six_q/raw/sec/filings/uw1/ADBE_10k.htm"
+ },
+ "criteria": [
+  {
+   "id": "Q-A",
+   "name": "Barriers to entry that last",
+   "status": "contradicted",
+   "metrics": "Owner cash on assets 13.0–26.8% every year FY2016–FY2025 (98th percentile of the pool on M1); owner-cash margin 26.9–36.8% every year; gross margin 85–89%.",
+   "facts": [
+    {
+     "doc": "10-K FY2025",
+     "quote": "The markets for our solutions are characterized by rapid technological innovation, new industry standards, evolving distribution and sales models, limited barriers to entry, short product lifecycles, customer price sensitivity, global economic conditions and the frequent entry of new solutions or competitors."
+    },
+    {
+     "doc": "10-K FY2025",
+     "quote": "We participate in a highly competitive and rapidly evolving environment where our competitors include companies of various sizes and both public and private companies, including large, global companies and smaller companies with more specialized focuses, new entrants, and AI or cloud-native companies."
+    }
+   ],
+   "judgment": "Ten years of top-2% cash returns are what lasting barriers produce, but Adobe's own description of its markets says barriers to entry are limited and names AI-native entrants. Under the method's rule a contradicting FACT makes this 'contradicted'. The record shows the barriers have held; it does not show they will last, which is Hohn's test."
+  },
+  {
+   "id": "Q-B",
+   "name": "Pricing power",
+   "status": "contradicted",
+   "metrics": "Gross margin 88.2% (FY2021), 87.7%, 87.9%, 89.0%, 89.3% (FY2025): it held and rose through the 2021–23 cost inflation.",
+   "facts": [
+    {
+     "doc": "10-K FY2025",
+     "quote": "New industry standards, evolving distribution and sales models, limited barriers to entry, short product life cycles, customer price sensitivity, global economic conditions and the frequent entry of new solutions or competitors may increase downward pressure on pricing and gross margins and adversely affect our renewal, upsell and cross-sell rates as well as our ability to attract new customers."
+    }
+   ],
+   "judgment": "The margin record is the strongest pricing-power evidence here, but no filing statement of a price increase sticking was found, and the filing names customer price sensitivity as a feature of its markets. METRIC for, FACT against: 'contradicted' under the rule, with the conflict stated."
+  },
+  {
+   "id": "Q-C",
+   "name": "Exposure to disruption",
+   "status": "not established",
+   "metrics": "Real revenue never fell FY2016–FY2025 (worst year +3.3%, FY2022). SIC 7372 (prepackaged software): Hohn's technology caution applies.",
+   "facts": [
+    {
+     "doc": "10-K FY2025",
+     "quote": "AI solutions may continue to modify workforce needs, result in negative publicity, reputational harm, liability and decreased demand for our solutions, all of which could adversely impact our business."
+    }
+   ],
+   "judgment": "BC-1 (`bc1/BC1_RESULTS.md`) scored the generative-AI bear case as only Moderately answered and left paid seats Unresolved. The exposure is real and not yet resolved either way."
+  },
+  {
+   "id": "Q-D",
+   "name": "Predictable and resilient",
+   "status": "established",
+   "metrics": "Worst real revenue year +3.3%; owner-cash margin between 26.9% and 36.8% in every year FY2016–FY2025.",
+   "facts": [
+    {
+     "doc": "10-K FY2025",
+     "quote": "As a result, most of the subscription revenue we report each quarter is the result of subscription agreements entered into during previous quarters."
+    }
+   ]
+  },
+  {
+   "id": "Q-E",
+   "name": "Conservatively financed",
+   "status": "established",
+   "metrics": "Tagged balances show net cash of $0.87B; FX-2's D15 reading (current debt counted) gives net debt of about $0.72B. Either way under 0.1x a year's owner cash (about $7.9B in FY2025). Interest cover 33–59x.",
+   "facts": [
+    {
+     "doc": "10-K FY2025",
+     "quote": "We also had a $1.5 billion senior unsecured revolving credit agreement, which was undrawn."
+    }
+   ]
+  },
+  {
+   "id": "Q-F",
+   "name": "Reinvestment need and capital allocation",
+   "status": "established",
+   "metrics": "Capex 0.75–3.5% of revenue; acquisitions $6.3B (FY2018) and $2.7B (FY2021), little since; buybacks $11.3B in FY2025, above that year's owner cash of about $7.9B; diluted shares 504M (FY2016) to 427M (FY2025).",
+   "facts": [
+    {
+     "doc": "10-K FY2025",
+     "quote": "Our primary uses of cash are general business expenses including payroll and related benefits costs, income taxes, marketing and third-party hosting services, as well as our stock repurchase program as described below."
+    }
+   ],
+   "judgment": "Little reinvestment is needed to run the business. FY2025 buybacks exceeded owner cash, so part came from the balance sheet."
+  },
+  {
+   "id": "Q-G",
+   "name": "Stock-pay discipline",
+   "status": "established",
+   "metrics": "Stock pay rose from 6.0% to 8.2% of revenue (FY2016–FY2025), about a quarter of owner cash, but diluted shares fell 15%: buybacks more than offset it.",
+   "judgment": "Rising stock pay is the trend Hohn objected to at Alphabet; here the share count still falls."
+  },
+  {
+   "id": "Q-H",
+   "name": "Governance",
+   "status": "established",
+   "facts": [
+    {
+     "doc": "10-K FY2025",
+     "quote": "As of January 9, 2026, 410.5 million shares of the registrant’s common stock, $0.0001 par value per share, were issued and outstanding."
+    }
+   ],
+   "judgment": "One class of common stock; no controlling holder named in the 10-K."
+  },
+  {
+   "id": "Q-I",
+   "name": "Accounting red flags",
+   "status": "established",
+   "metrics": "Operating cash flow 1.09–1.65x net income every year FY2020–FY2025.",
+   "facts": [
+    {
+     "doc": "10-K FY2025",
+     "quote": "In our opinion, the consolidated financial statements referred to above present fairly, in all material respects, the financial position of the Company as of November 28, 2025 and November 29, 2024, and the results of its operations and its cash flows for each of the fiscal years in the three fiscal year period ended November 28, 2025, in conformity with U.S. generally accepted accounting principles."
+    }
+   ]
+  },
+  {
+   "id": "Q-J",
+   "name": "Management candour and culture",
+   "status": "not assessed",
+   "judgment": "Filings alone cannot speak to this (needs calls or interviews)."
+  }
+ ],
+ "against": "The two contradicting quotes are standard risk language Adobe has carried for years while its margins rose. Ten years of top-2% cash returns, no real revenue decline and 89% gross margins are stronger evidence of barriers and pricing power than a disclosure sentence; on that reading Q-A and Q-B would be established and the summary would be 'Quality established'. Against that reading: the warning is now specific (AI-native rivals, AI changing demand), BC-1 left paid seats unresolved, and a ten-year record is exactly the backward-looking evidence Hohn says not to rely on in technology."
+}

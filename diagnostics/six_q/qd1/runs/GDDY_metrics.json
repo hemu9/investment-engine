@@ -1,0 +1,270 @@
+{
+ "ticker": "GDDY",
+ "cik": 1609711,
+ "name": "GoDaddy Inc.",
+ "sic": "7373",
+ "sic_description": "Services-Computer Integrated Systems Design",
+ "files": {
+  "sub": "data/six_q/raw/sec/submissions/CIK0001609711.json",
+  "cf": "data/six_q/raw/sec/companyfacts/CIK0001609711.json",
+  "10k": "data/six_q/raw/sec/filings/uw1/GDDY_10k.htm"
+ },
+ "years": [
+  {
+   "fy_end": "2016-12-31",
+   "revenue_m": 1847.9,
+   "gross_margin": null,
+   "gross_margin_basis": null,
+   "owner_cash_m": 268.2,
+   "owner_cash_margin": 0.1451,
+   "upkeep_owner_cash_margin": 0.1451,
+   "oc_on_assets": 0.0708,
+   "capex_on_revenue": 0.0333,
+   "sbc_on_revenue": 0.0307,
+   "sbc_on_owner_cash": 0.212,
+   "ocf_over_net_income": null,
+   "acquisitions_m": 118.5,
+   "buybacks_m": 18.8,
+   "interest_cover": 0.88,
+   "diluted_shares_m": 79.83,
+   "receivables_m": 8.0
+  },
+  {
+   "fy_end": "2017-12-31",
+   "revenue_m": 2231.9,
+   "gross_margin": 0.6525,
+   "gross_margin_basis": "excl. D&A",
+   "owner_cash_m": 316.0,
+   "owner_cash_margin": 0.1416,
+   "upkeep_owner_cash_margin": 0.1416,
+   "oc_on_assets": 0.0551,
+   "capex_on_revenue": 0.0373,
+   "sbc_on_revenue": 0.0342,
+   "sbc_on_owner_cash": 0.242,
+   "ocf_over_net_income": 3.487,
+   "acquisitions_m": 1876.9,
+   "buybacks_m": 0.0,
+   "interest_cover": 0.81,
+   "diluted_shares_m": null,
+   "receivables_m": 18.4
+  },
+  {
+   "fy_end": "2018-12-31",
+   "revenue_m": 2660.1,
+   "gross_margin": 0.664,
+   "gross_margin_basis": "excl. D&A",
+   "owner_cash_m": 346.6,
+   "owner_cash_margin": 0.1303,
+   "upkeep_owner_cash_margin": 0.1303,
+   "oc_on_assets": 0.057,
+   "capex_on_revenue": 0.033,
+   "sbc_on_revenue": 0.0472,
+   "sbc_on_owner_cash": 0.362,
+   "ocf_over_net_income": 7.261,
+   "acquisitions_m": 147.2,
+   "buybacks_m": 0.0,
+   "interest_cover": 1.52,
+   "diluted_shares_m": null,
+   "receivables_m": 26.4
+  },
+  {
+   "fy_end": "2019-12-31",
+   "revenue_m": 2988.1,
+   "gross_margin": 0.6564,
+   "gross_margin_basis": "excl. D&A",
+   "owner_cash_m": 488.8,
+   "owner_cash_margin": 0.1636,
+   "upkeep_owner_cash_margin": 0.1636,
+   "oc_on_assets": 0.0776,
+   "capex_on_revenue": 0.0293,
+   "sbc_on_revenue": 0.0492,
+   "sbc_on_owner_cash": 0.301,
+   "ocf_over_net_income": 5.28,
+   "acquisitions_m": 40.3,
+   "buybacks_m": 458.6,
+   "interest_cover": 2.2,
+   "diluted_shares_m": null,
+   "receivables_m": 30.2
+  },
+  {
+   "fy_end": "2020-12-31",
+   "revenue_m": 3316.7,
+   "gross_margin": 0.6507,
+   "gross_margin_basis": "excl. D&A",
+   "owner_cash_m": 506.6,
+   "owner_cash_margin": 0.1527,
+   "upkeep_owner_cash_margin": 0.1527,
+   "oc_on_assets": 0.0788,
+   "capex_on_revenue": 0.0201,
+   "sbc_on_revenue": 0.0577,
+   "sbc_on_owner_cash": 0.378,
+   "ocf_over_net_income": null,
+   "acquisitions_m": 424.7,
+   "buybacks_m": 541.7,
+   "interest_cover": 2.98,
+   "diluted_shares_m": null,
+   "receivables_m": 41.8
+  },
+  {
+   "fy_end": "2021-12-31",
+   "revenue_m": 3815.7,
+   "gross_margin": 0.6404,
+   "gross_margin_basis": "excl. D&A",
+   "owner_cash_m": 570.3,
+   "owner_cash_margin": 0.1495,
+   "upkeep_owner_cash_margin": 0.1495,
+   "oc_on_assets": 0.0769,
+   "capex_on_revenue": 0.0134,
+   "sbc_on_revenue": 0.0545,
+   "sbc_on_owner_cash": 0.365,
+   "ocf_over_net_income": 3.423,
+   "acquisitions_m": 367.7,
+   "buybacks_m": 526.0,
+   "interest_cover": 3.03,
+   "diluted_shares_m": null,
+   "receivables_m": 63.6
+  },
+  {
+   "fy_end": "2022-12-31",
+   "revenue_m": 4091.3,
+   "gross_margin": 0.6372,
+   "gross_margin_basis": "excl. D&A",
+   "owner_cash_m": 655.6,
+   "owner_cash_margin": 0.1602,
+   "upkeep_owner_cash_margin": 0.1602,
+   "oc_on_assets": 0.094,
+   "capex_on_revenue": 0.0146,
+   "sbc_on_revenue": 0.0646,
+   "sbc_on_owner_cash": 0.403,
+   "ocf_over_net_income": 2.782,
+   "acquisitions_m": 72.5,
+   "buybacks_m": 1294.6,
+   "interest_cover": 3.41,
+   "diluted_shares_m": null,
+   "receivables_m": 60.1
+  },
+  {
+   "fy_end": "2023-12-31",
+   "revenue_m": 4254.1,
+   "gross_margin": 0.6301,
+   "gross_margin_basis": "excl. D&A",
+   "owner_cash_m": 709.3,
+   "owner_cash_margin": 0.1667,
+   "upkeep_owner_cash_margin": 0.1667,
+   "oc_on_assets": 0.0938,
+   "capex_on_revenue": 0.0099,
+   "sbc_on_revenue": 0.0697,
+   "sbc_on_owner_cash": 0.418,
+   "ocf_over_net_income": 0.762,
+   "acquisitions_m": 0.0,
+   "buybacks_m": 1270.2,
+   "interest_cover": 3.06,
+   "diluted_shares_m": 151.45,
+   "receivables_m": 76.6
+  },
+  {
+   "fy_end": "2024-12-31",
+   "revenue_m": 4573.2,
+   "gross_margin": 0.6388,
+   "gross_margin_basis": "excl. D&A",
+   "owner_cash_m": 961.2,
+   "owner_cash_margin": 0.2102,
+   "upkeep_owner_cash_margin": 0.2102,
+   "oc_on_assets": 0.1167,
+   "capex_on_revenue": 0.0058,
+   "sbc_on_revenue": 0.0656,
+   "sbc_on_owner_cash": 0.312,
+   "ocf_over_net_income": 1.374,
+   "acquisitions_m": 0.0,
+   "buybacks_m": 676.5,
+   "interest_cover": 5.64,
+   "diluted_shares_m": 145.29,
+   "receivables_m": 91.1
+  },
+  {
+   "fy_end": "2025-12-31",
+   "revenue_m": 4951.1,
+   "gross_margin": 0.6361,
+   "gross_margin_basis": "excl. D&A",
+   "owner_cash_m": 1257.7,
+   "owner_cash_margin": 0.254,
+   "upkeep_owner_cash_margin": 0.254,
+   "oc_on_assets": 0.1565,
+   "capex_on_revenue": 0.0048,
+   "sbc_on_revenue": 0.0642,
+   "sbc_on_owner_cash": 0.253,
+   "ocf_over_net_income": 1.828,
+   "acquisitions_m": null,
+   "buybacks_m": 1601.9,
+   "interest_cover": 7.47,
+   "diluted_shares_m": 140.62,
+   "receivables_m": 83.1
+  }
+ ],
+ "real_revenue_change": [
+  [
+   "2017-12-31",
+   0.1826
+  ],
+  [
+   "2018-12-31",
+   0.1635
+  ],
+  [
+   "2019-12-31",
+   0.1033
+  ],
+  [
+   "2020-12-31",
+   0.0962
+  ],
+  [
+   "2021-12-31",
+   0.099
+  ],
+  [
+   "2022-12-31",
+   -0.0071
+  ],
+  [
+   "2023-12-31",
+   -0.0014
+  ],
+  [
+   "2024-12-31",
+   0.0442
+  ],
+  [
+   "2025-12-31",
+   0.0548
+  ]
+ ],
+ "worst_real_revenue_year": [
+  "2022-12-31",
+  -0.0071
+ ],
+ "net_debt_m": 2804.6,
+ "net_debt_over_median_owner_cash_5y": 3.95,
+ "pool_percentiles": {
+  "M1": 0.768,
+  "M2": 0.939,
+  "M3": 0.557,
+  "M4": 0.435
+ },
+ "pool_tiers": {
+  "primary": {
+   "score": 0.6748,
+   "tier": "Strong"
+  },
+  "sector": {
+   "score": 0.5318,
+   "tier": "Middle"
+  },
+  "upkeep_score": {
+   "score": 0.6613,
+   "tier": "Strong"
+  }
+ },
+ "pool_size_scored": 132,
+ "hohn_tech_flag": true
+}

@@ -1,0 +1,261 @@
+{
+ "ticker": "ADBE",
+ "cik": 796343,
+ "name": "ADOBE INC.",
+ "sic": "7372",
+ "sic_description": "Services-Prepackaged Software",
+ "files": {
+  "sub": "data/six_q/raw/sec/uwb/2026-11-14/submissions/CIK0000796343.json",
+  "cf": "data/six_q/raw/sec/uwb/2026-11-14/companyfacts/CIK0000796343.json",
+  "10k": "data/six_q/raw/sec/filings/uw1/ADBE_10k.htm"
+ },
+ "years": [
+  {
+   "fy_end": "2016-12-02",
+   "revenue_m": 5854.4,
+   "gross_margin": 0.86,
+   "owner_cash_m": 1646.6,
+   "owner_cash_margin": 0.2813,
+   "upkeep_owner_cash_margin": 0.2813,
+   "oc_on_assets": 0.1297,
+   "capex_on_revenue": 0.0348,
+   "sbc_on_revenue": 0.0597,
+   "sbc_on_owner_cash": 0.212,
+   "ocf_over_net_income": 1.882,
+   "acquisitions_m": 48.4,
+   "buybacks_m": 1075.0,
+   "interest_cover": 21.2,
+   "diluted_shares_m": 504.3,
+   "receivables_m": 833.0
+  },
+  {
+   "fy_end": "2017-12-01",
+   "revenue_m": 7301.5,
+   "gross_margin": 0.8616,
+   "owner_cash_m": 2280.3,
+   "owner_cash_margin": 0.3123,
+   "upkeep_owner_cash_margin": 0.3123,
+   "oc_on_assets": 0.1569,
+   "capex_on_revenue": 0.0244,
+   "sbc_on_revenue": 0.0622,
+   "sbc_on_owner_cash": 0.199,
+   "ocf_over_net_income": 1.72,
+   "acquisitions_m": 459.6,
+   "buybacks_m": 1100.0,
+   "interest_cover": 29.14,
+   "diluted_shares_m": 501.12,
+   "receivables_m": 1218.0
+  },
+  {
+   "fy_end": "2018-11-30",
+   "revenue_m": 9030.0,
+   "gross_margin": 0.8677,
+   "owner_cash_m": 3152.0,
+   "owner_cash_margin": 0.3491,
+   "upkeep_owner_cash_margin": 0.3491,
+   "oc_on_assets": 0.1679,
+   "capex_on_revenue": 0.0296,
+   "sbc_on_revenue": 0.0676,
+   "sbc_on_owner_cash": 0.194,
+   "ocf_over_net_income": 1.555,
+   "acquisitions_m": 6314.0,
+   "buybacks_m": 2050.0,
+   "interest_cover": 31.91,
+   "diluted_shares_m": 497.8,
+   "receivables_m": 1315.6
+  },
+  {
+   "fy_end": "2019-11-29",
+   "revenue_m": 11171.0,
+   "gross_margin": 0.8502,
+   "owner_cash_m": 3239.0,
+   "owner_cash_margin": 0.2899,
+   "upkeep_owner_cash_margin": 0.2899,
+   "oc_on_assets": 0.156,
+   "capex_on_revenue": 0.0354,
+   "sbc_on_revenue": 0.0705,
+   "sbc_on_owner_cash": 0.243,
+   "ocf_over_net_income": 1.498,
+   "acquisitions_m": 101.0,
+   "buybacks_m": 2750.0,
+   "interest_cover": 20.82,
+   "diluted_shares_m": 491.6,
+   "receivables_m": 1535.0
+  },
+  {
+   "fy_end": "2020-11-27",
+   "revenue_m": 12868.0,
+   "gross_margin": 0.8662,
+   "owner_cash_m": 4399.0,
+   "owner_cash_margin": 0.3419,
+   "upkeep_owner_cash_margin": 0.3419,
+   "oc_on_assets": 0.1811,
+   "capex_on_revenue": 0.0326,
+   "sbc_on_revenue": 0.0706,
+   "sbc_on_owner_cash": 0.207,
+   "ocf_over_net_income": 1.089,
+   "acquisitions_m": 0.0,
+   "buybacks_m": 3050.0,
+   "interest_cover": 36.53,
+   "diluted_shares_m": 485.5,
+   "receivables_m": 1398.0
+  },
+  {
+   "fy_end": "2021-12-03",
+   "revenue_m": 15785.0,
+   "gross_margin": 0.8818,
+   "owner_cash_m": 5813.0,
+   "owner_cash_margin": 0.3683,
+   "upkeep_owner_cash_margin": 0.3683,
+   "oc_on_assets": 0.2134,
+   "capex_on_revenue": 0.022,
+   "sbc_on_revenue": 0.0677,
+   "sbc_on_owner_cash": 0.184,
+   "ocf_over_net_income": 1.499,
+   "acquisitions_m": 2682.0,
+   "buybacks_m": 3950.0,
+   "interest_cover": 51.35,
+   "diluted_shares_m": 481.0,
+   "receivables_m": 1878.0
+  },
+  {
+   "fy_end": "2022-12-02",
+   "revenue_m": 17606.0,
+   "gross_margin": 0.877,
+   "owner_cash_m": 5956.0,
+   "owner_cash_margin": 0.3383,
+   "upkeep_owner_cash_margin": 0.3383,
+   "oc_on_assets": 0.2193,
+   "capex_on_revenue": 0.0251,
+   "sbc_on_revenue": 0.0818,
+   "sbc_on_owner_cash": 0.242,
+   "ocf_over_net_income": 1.648,
+   "acquisitions_m": 126.0,
+   "buybacks_m": 6550.0,
+   "interest_cover": 54.45,
+   "diluted_shares_m": 470.9,
+   "receivables_m": 2065.0
+  },
+  {
+   "fy_end": "2023-12-01",
+   "revenue_m": 19409.0,
+   "gross_margin": 0.8787,
+   "owner_cash_m": 5224.0,
+   "owner_cash_margin": 0.2692,
+   "upkeep_owner_cash_margin": 0.2692,
+   "oc_on_assets": 0.1754,
+   "capex_on_revenue": 0.0185,
+   "sbc_on_revenue": 0.0885,
+   "sbc_on_owner_cash": 0.329,
+   "ocf_over_net_income": 1.345,
+   "acquisitions_m": 0.0,
+   "buybacks_m": 4400.0,
+   "interest_cover": 58.85,
+   "diluted_shares_m": 459.1,
+   "receivables_m": 2224.0
+  },
+  {
+   "fy_end": "2024-11-29",
+   "revenue_m": 21505.0,
+   "gross_margin": 0.8904,
+   "owner_cash_m": 6040.0,
+   "owner_cash_margin": 0.2809,
+   "upkeep_owner_cash_margin": 0.2809,
+   "oc_on_assets": 0.1998,
+   "capex_on_revenue": 0.0085,
+   "sbc_on_revenue": 0.0852,
+   "sbc_on_owner_cash": 0.303,
+   "ocf_over_net_income": 1.449,
+   "acquisitions_m": 0.0,
+   "buybacks_m": 9500.0,
+   "interest_cover": 39.89,
+   "diluted_shares_m": 449.7,
+   "receivables_m": 2072.0
+  },
+  {
+   "fy_end": "2025-11-28",
+   "revenue_m": 23769.0,
+   "gross_margin": 0.8927,
+   "owner_cash_m": 7910.0,
+   "owner_cash_margin": 0.3328,
+   "upkeep_owner_cash_margin": 0.3328,
+   "oc_on_assets": 0.2682,
+   "capex_on_revenue": 0.0075,
+   "sbc_on_revenue": 0.0817,
+   "sbc_on_owner_cash": 0.246,
+   "ocf_over_net_income": 1.407,
+   "acquisitions_m": 17.0,
+   "buybacks_m": 11281.0,
+   "interest_cover": 33.1,
+   "diluted_shares_m": 427.0,
+   "receivables_m": 2344.0
+  }
+ ],
+ "real_revenue_change": [
+  [
+   "2017-12-01",
+   0.2212
+  ],
+  [
+   "2018-11-30",
+   0.2093
+  ],
+  [
+   "2019-11-29",
+   0.2154
+  ],
+  [
+   "2020-11-27",
+   0.1367
+  ],
+  [
+   "2021-12-03",
+   0.1705
+  ],
+  [
+   "2022-12-02",
+   0.0328
+  ],
+  [
+   "2023-12-01",
+   0.0587
+  ],
+  [
+   "2024-11-29",
+   0.0788
+  ],
+  [
+   "2025-11-28",
+   0.0769
+  ]
+ ],
+ "worst_real_revenue_year": [
+  "2022-12-02",
+  0.0328
+ ],
+ "net_debt_m": -873.0,
+ "net_debt_over_median_owner_cash_5y": -0.15,
+ "pool_percentiles": {
+  "M1": 0.984,
+  "M2": 0.985,
+  "M3": 0.649,
+  "M4": 0.687,
+  "M5": 0.885
+ },
+ "pool_tiers": {
+  "primary": {
+   "score": 0.8378,
+   "tier": "Strong"
+  },
+  "sector": {
+   "score": 0.7645,
+   "tier": "Strong"
+  },
+  "upkeep_score": {
+   "score": 0.8362,
+   "tier": "Strong"
+  }
+ },
+ "pool_size_scored": 132,
+ "hohn_tech_flag": true
+}

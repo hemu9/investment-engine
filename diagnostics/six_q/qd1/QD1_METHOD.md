@@ -21,7 +21,7 @@
 
    A JUDGMENT never becomes a FACT.
 3. **Statuses:**
-   - **established:** at least one FACT supports it, plus at least one METRIC where the criterion's table row lists METRIC evidence (Q-H and Q-J have none), and nothing contradicts it;
+   - **established:** the evidence types the criterion's table row lists all support it (a FACT where FACT evidence is listed, a METRIC where METRIC evidence is listed: Q-G lists no FACT, Q-H and Q-J list no METRIC), and nothing contradicts it;
    - **contradicted:** a FACT or METRIC points the other way;
    - **not established:** everything else, including thin evidence;
    - **not assessed:** the filings cannot speak to it, for example culture.
