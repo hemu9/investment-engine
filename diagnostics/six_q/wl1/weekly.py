@@ -28,7 +28,7 @@ import sixq as s1  # noqa: E402
 import sixq3 as s3  # noqa: E402
 import sixq_fetch as f  # noqa: E402
 
-f.CAPS.update({"sec": 2400, "yahoo": 1300})
+f.CAPS.update(f.PROJECT_CAPS)
 PRIV = Path.home() / "investment-engine-private"
 RAW = "data/six_q/raw/"
 THRESHOLD, LIMIT = 0.03, 15

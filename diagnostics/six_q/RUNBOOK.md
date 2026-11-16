@@ -23,7 +23,7 @@ Approved by the owner on 2026-11-15 (WL-1). Everything here is `SHADOW_ONLY`, an
 1. Run the weekly check with `--all-prices`. This refreshes prices for every holding.
 2. Paste fresh holdings if they have changed (save them as `holdings_<date>.txt` in the private folder).
 3. **At most one new company**, by the normal route ("underwrite X").
-4. **Check the request budget:** the check prints SEC and Yahoo counts against the project caps. Raising a cap is your decision.
+4. **Check the request budget:** the check prints SEC and Yahoo counts against the project caps. Raising a cap is your decision. Current project caps (`sixq_fetch.PROJECT_CAPS`): SEC 3,000 (owner raised it from 2,400 on 2026-11-16), Yahoo 1,300.
 5. **Run every check, one line each:** `python3 -I -B diagnostics/six_q/eff1/checks.py`. That covers the tests, the privacy guard, catalog links, inflation coverage and a sample of raw-file hashes.
 
 ## Quarterly (the main cycle, 1 to 2 sessions)

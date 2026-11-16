@@ -31,7 +31,7 @@ ARCHIVES = {"companyfacts": "https://www.sec.gov/Archives/edgar/daily-index/xbrl
 API = {"companyfacts": "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json",
        "submissions": "https://data.sec.gov/submissions/CIK{cik:010d}.json"}
 PRIV_MAN = Path.home() / "investment-engine-private" / "manifest.json"
-CAP = 2400
+CAP = f.PROJECT_CAPS["sec"]
 _VERIFIED = {}
 _ZIPS = {}
 

@@ -18,7 +18,7 @@ import sixq as s1  # noqa: E402
 import sixq_fetch as f  # noqa: E402
 import bt1  # noqa: E402
 
-f.CAPS.update({"sec": 2400, "bls": 4})
+f.CAPS.update({"sec": f.PROJECT_CAPS["sec"], "bls": 5})
 RAW = "data/six_q/raw/"
 PRIV_MAN = Path.home() / "investment-engine-private" / "manifest.json"
 S_DATES = [dt.date(2012, 11, 9), dt.date(2013, 11, 8), dt.date(2014, 11, 10), dt.date(2015, 11, 10), dt.date(2016, 11, 10)]
@@ -93,7 +93,7 @@ def universe():
     out = {"threshold_2015usd": THRESHOLD, "dates": per, "union": union, "stored": len(have), "new": new}
     (HERE / "qv1_universe.json").write_text(json.dumps(out, indent=1) + "\n")
     need = sum((not s1.has_file(f"{RAW}sec/companyfacts/CIK{c:010d}.json")) + (not s1.has_file(f"{RAW}sec/submissions/CIK{c:010d}.json")) for c in new)
-    left = 2400 - sec_used()
+    left = f.PROJECT_CAPS["sec"] - sec_used()
     print("per date", {k: len(v) for k, v in per.items()}, "| union", len(union), "| stored", len(have), "| new", len(new),
           f"| requests needed {need}, SEC left {left}, after {left - need}", "(stop rule: keep >= 50)")
 
@@ -113,7 +113,7 @@ def sec():
     # submissions first; companyfacts only for non-financial companies (a saving, no change to the study)
     need = [(c, "submissions") for c in U["new"] if not s1.has_file(f"{RAW}sec/submissions/CIK{c:010d}.json")]
     need += [(c, "companyfacts") for c in U["new"] if not s1.has_file(f"{RAW}sec/companyfacts/CIK{c:010d}.json")]
-    left = 2400 - sec_used()
+    left = f.PROJECT_CAPS["sec"] - sec_used()
     if left - len(need) < KEEP_FREE:
         raise SystemExit(f"stop rule (QV1_PLAN §6): {len(need)} requests needed, {left} left; would leave fewer than {KEEP_FREE}. Ask the owner.")
     for c, k in need:

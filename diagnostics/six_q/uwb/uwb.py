@@ -31,7 +31,7 @@ sys.path.insert(0, str(SQ / "eff1"))
 import bulk  # noqa: E402
 import sanity  # noqa: E402
 
-f.CAPS.update({"sec": 2400, "yahoo": 1300})
+f.CAPS.update(f.PROJECT_CAPS)
 RAW = "data/six_q/raw/"
 FRESH_DAYS = 7
 KW = ["revenue", "guidance", "outlook", "customers", "free cash flow", "repurchase", "net revenue retention"]

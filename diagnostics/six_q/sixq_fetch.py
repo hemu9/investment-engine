@@ -27,6 +27,9 @@ RAW = sixq.REPO / "data" / "six_q" / "raw"
 SEC_UA = "investment-engine research she.i.engine@gmail.com"  # owner-supplied contact (2026-11-07), as in the NET pilot
 YAHOO_UA = "Mozilla/5.0"  # the shipped producer's header
 CAPS = {"sec": 300, "yahoo": 150, "fred": 2, "bls": 2}  # bls: amendment AM-2
+# Project-wide caps for the scripts in current use (owner raised SEC from 2,400 to 3,000 on 2026-11-16). Older study
+# scripts keep the cap they ran under; a rerun of one should switch to PROJECT_CAPS first.
+PROJECT_CAPS = {"sec": 3000, "yahoo": 1300}
 SPACING = {"sec": 0.25, "yahoo": 0.5, "fred": 0.5, "bls": 1.0}
 
 
