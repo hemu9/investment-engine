@@ -49,13 +49,17 @@ def cpi():
 
 def cpi_months():
     out = bt1.cpi_months()
-    d = json.loads(s1.load_verified(RAW + "bls/CUSR0000SA0_2006_2015.json"))
-    for x in d["Results"]["series"][0]["data"]:
-        if x["period"].startswith("M") and x["period"] != "M13":
-            try:
-                out.setdefault((int(x["year"]), int(x["period"][1:])), float(x["value"]))
-            except ValueError:
-                pass
+    for name in ("CUSR0000SA0_2006_2015", "CUSR0000SA0_2023"):  # 2023: QD-1 gap fill (QV-1's dates need data only to 2022)
+        lf = RAW + f"bls/{name}.json"
+        if not s1.has_file(lf):
+            continue
+        d = json.loads(s1.load_verified(lf))
+        for x in d["Results"]["series"][0]["data"]:
+            if x["period"].startswith("M") and x["period"] != "M13":
+                try:
+                    out.setdefault((int(x["year"]), int(x["period"][1:])), float(x["value"]))
+                except ValueError:
+                    pass
     return out
 
 

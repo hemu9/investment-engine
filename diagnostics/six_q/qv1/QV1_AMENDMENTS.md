@@ -52,3 +52,9 @@ Each variant gets its own Part A tiers, its own Δ (same timing rule) and its ow
 - Weak: −2.2 to −2.7 points a year.
 
 Those are Part A growth spreads. **No stock return had been joined or seen.** Part B was stopped and both parts are rerun with the variant fields.
+
+## QV1-AM-5 (2026-11-16, during the rerun; no effect on QV-1): CPI 2023 added to the loader
+
+QD-1 found that the stored CPI skips 2023 (noted earlier in QR-2), so M3 was missing for every company scored on today's figures. One BLS request fetched 2023 and `qv1_fetch.cpi_months` now includes it.
+
+QV-1's own dates use fiscal years ending no later than early 2022, so no QV-1 measure or outcome uses a 2023 month. Part A was already running on the old loader; Part B starts on the new one. The results are identical either way.

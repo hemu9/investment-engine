@@ -36804,5 +36804,16 @@
   "local_file": "data/six_q/raw/sec/companyfacts/CIK0001674862.json",
   "bytes": 2807170,
   "sha256": "8d4289d492726150f37f23f244638a84b8efe77166b0068a603dbb578292ec02"
+ },
+ {
+  "n": 3347,
+  "source": "bls",
+  "purpose": "BLS CPI-U SA 2023 (QD-1: fills the stored gap)",
+  "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+  "fetched_at_utc": "2026-11-16T05:52:47.108452+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/bls/CUSR0000SA0_2023.json",
+  "bytes": 1181,
+  "sha256": "985f88a7390c8ba59663cccbac6491b5b920c682ea37f7e368a7baea9d210d4f"
  }
 ]
