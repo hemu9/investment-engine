@@ -36,7 +36,7 @@
 |---|---|---|---|---|
 | Q-A | **Barriers to entry that last** | Hohn: "barriers to entry to competition, and sustainable value add", their persistence over a long horizon; Ackman: "formidable barriers to entry" | 10-year owner-cash margin and return on assets (strict and upkeep); pool percentile of QV-1's M1 | The company's own description of why customers stay or rivals can't copy it: switching costs, network effects, scale, licences |
 | Q-B | **Pricing power** | Armitage: "pricing power matters more than almost anything" | Gross margin by year, especially 2021–2023 when costs rose | Statements of price increases and what happened to customers or volume afterwards |
-| Q-C | **Exposure to disruption** | Hohn: avoids such sectors, "one of those sectors is technology" | Sector (SIC); trend in revenue growth | Risk factors on substitutes (for example AI), and the company's own words on new entrants |
+| Q-C | **Exposure to disruption** | Hohn: disruption is what erodes barriers; he avoids exposed businesses, "you're asking for trouble" | Trend in revenue growth | Risk factors on substitutes (for example AI), and the company's own words on new entrants |
 | Q-D | **Predictable and resilient** | Ackman: "simple, predictable … non-cyclical, economically resilient" | Worst real revenue year; owner-cash swings | Share of recurring or subscription revenue; customer concentration |
 | Q-E | **Conservatively financed** | Ackman | Net debt ÷ owner cash; interest cover | Debt maturities; covenants |
 | Q-F | **Reinvestment need and capital allocation** | Ackman: little reinvestment; Hohn: management "matters for reinvestment risk"; Armitage: capital allocation | Capex ÷ revenue; acquisitions over 5 years; buybacks against stock pay | The stated capital-return policy; large acquisitions |
@@ -51,7 +51,7 @@
 - **"Quality partly established"** if one of Q-A or Q-B is established and none is contradicted.
 - **Otherwise "Quality not established"**, listing the reasons.
 
-**QD1-AM-1 (2026-11-16, owner decision): the separate technology flag is removed.** It was set from the SEC industry code, which cannot tell technology exposed to disruption from technology that is itself the barrier (TCI owned Alphabet). The owner judged it added little. Hohn's view on disruption remains a source for Q-C, which is judged per company.
+**QD1-AM-1 (2026-11-16, owner decision): the separate technology flag is removed.** It was set from the SEC industry code, which cannot tell technology exposed to disruption from technology that is itself the barrier (TCI owned Alphabet). The owner judged it added little; only the avoid-technology element is dropped. Hohn's other criteria stay: barriers that last (Q-A), disruption judged per company (Q-C, whose source line no longer cites the sector), stock-pay discipline (Q-G) and entry price.
 
 ## Where the dossier sits
 
