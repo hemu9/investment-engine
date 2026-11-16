@@ -63,6 +63,26 @@ class T(unittest.TestCase):
             _, used = qv1.delta_for(A, T)
             self.assertTrue(all(dt.date.fromisoformat(w).replace(year=int(w[:4]) + 5) <= T for w in used))
 
+    def test_sector_variant_ranks_within_division(self):
+        self.assertEqual((qv1.division("7372"), qv1.division("3711"), qv1.division("4911"), qv1.division(None)), ("I", "D", "E", "?"))
+        rows = {}
+        for i in range(15):  # software: all high M1; industrial: all low M1 -> primary puts all software on top
+            rows[f"s{i}"] = {"status": "ok", "sic": "7372", "M1": 1.0 + i, "M2": i, "M3": i, "M4": -i, "M5": -i}
+            rows[f"m{i}"] = {"status": "ok", "sic": "3711", "M1": 0.01 * i, "M2": i, "M3": i, "M4": -i, "M5": -i}
+        _, tp = qv1.tiers(rows)
+        _, ts = qv1.tiers(rows, "sector")
+        strong_m_primary = sum(1 for k, t in tp.items() if k.startswith("m") and t == "Strong")
+        strong_m_sector = sum(1 for k, t in ts.items() if k.startswith("m") and t == "Strong")
+        self.assertLess(strong_m_primary, strong_m_sector)
+        self.assertEqual(strong_m_sector, 5)
+
+    def test_upkeep_variant_uses_upkeep_fields(self):
+        rows = {i: {"status": "ok", "M1": -i, "M2": -i, "M1u": i, "M2u": i, "M3": 0, "M4": 0, "M5": 0} for i in range(9)}
+        _, tp = qv1.tiers(rows)
+        _, tu = qv1.tiers(rows, "upkeep_score")
+        self.assertEqual(tp[0], "Strong")
+        self.assertEqual(tu[8], "Strong")
+
 
 if __name__ == "__main__":
     unittest.main()

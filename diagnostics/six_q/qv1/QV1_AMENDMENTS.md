@@ -37,3 +37,18 @@ All of these were decided when the code was written, before any QV-1 measure, ti
 5. **Strong companies with owner cash not positive:** g\* is undefined for them, so they are in neither G1 nor G2. They are counted and reported.
 6. **"Date's median":** the median 5-year return of BT-1's evaluated rows at that T (`bt1_output.json`). "Each company once" means the first date the company is in the group, as BT-1.
 7. **Financials** (SIC 6000–6999) are not scored, in either part.
+
+## QV1-AM-4 (2026-11-16, owner decision, before any return was joined): two labelled variants of the strength score
+
+The owner pointed out that the strength score is subjective and approved two variants ("let's make these changes"). They are **robustness only**: they are reported beside the result and can never change the verdict.
+
+- **(a) sector:** percentile ranks within SIC divisions. A division with fewer than 15 scored companies at a date is ranked in one pooled "small divisions" group. This removes the tilt toward asset-light industries.
+- **(b) upkeep_score:** M1 and M2 use upkeep owner cash (operating cash − min(capex, D&A) − stock pay, the framework's upkeep basis) in place of strict owner cash. This removes the penalty on reinvestment.
+
+Each variant gets its own Part A tiers, its own Δ (same timing rule) and its own G1–G3, scored on the same three criteria. The result is shown as "would read".
+
+**Disclosure.** Part B's progress lines had already printed the primary definition's Δ values for 2017–2020 when this was decided:
+- Strong: +1.3 to +1.5 points a year;
+- Weak: −2.2 to −2.7 points a year.
+
+Those are Part A growth spreads. **No stock return had been joined or seen.** Part B was stopped and both parts are rerun with the variant fields.

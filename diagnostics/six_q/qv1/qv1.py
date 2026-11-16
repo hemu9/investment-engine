@@ -56,11 +56,23 @@ def measures(cf_t, T, sic, months, br):
     yrs = qr1.guarded_years(cf_t, m["years"])[:5]  # FY0..FY-4, newest first; QR1-AM-2 revenue-break guard
     g = cf_t["facts"].get("us-gaap", {})
     assets = vm.series_inst(g, "Assets")
-    out = {"status": "ok", "fy0": m["fy0"]}
+    out = {"status": "ok", "fy0": m["fy0"], "sic": sic}
     r1 = [y["oc"] / assets[y["end"]] for y in yrs if y["end"] and y["oc"] is not None and (assets.get(y["end"]) or 0) > 0]
     out["M1"] = statistics.median(r1) if len(r1) >= 4 else None
     r2 = [y["oc"] / y["rev"] for y in yrs if y["end"] and y["oc"] is not None and (y["rev"] or 0) > 0]
     out["M2"] = min(r2) if len(r2) >= 4 else None
+    # QV1-AM-4 variant (b): upkeep owner cash = OCF - min(capex, D&A) - stock pay (the framework's upkeep basis; no D&A -> strict)
+    cap = vm.capex_series(cf_t, [y["end"] for y in yrs if y["end"]])
+    for y in yrs:
+        if y["end"] and y["oc"] is not None and y["end"] in cap:
+            cx, dp = cap[y["end"]], y.get("dep")
+            y["oc_u"] = y["oc"] + cx - (cx if dp is None else min(cx, dp))
+        else:
+            y["oc_u"] = None
+    r1u = [y["oc_u"] / assets[y["end"]] for y in yrs if y["end"] and y["oc_u"] is not None and (assets.get(y["end"]) or 0) > 0]
+    out["M1u"] = statistics.median(r1u) if len(r1u) >= 4 else None
+    r2u = [y["oc_u"] / y["rev"] for y in yrs if y["end"] and y["oc_u"] is not None and (y["rev"] or 0) > 0]
+    out["M2u"] = min(r2u) if len(r2u) >= 4 else None
     ch = []
     for a, b in zip(yrs, yrs[1:]):  # a newer, b one year older
         if a["end"] and b["end"] and (a["rev"] or 0) > 0 and (b["rev"] or 0) > 0 and 330 <= (d(a["end"]) - d(b["end"])).days <= 400:
@@ -102,14 +114,49 @@ def pct_ranks(vals, higher):
     return out
 
 
-def tiers(rows):
-    """rows: {key: measures}. Score = mean of available percentile ranks (at least 4 of 5); thirds by score."""
-    scored = {k: r for k, r in rows.items() if r.get("status") == "ok" and r["n_measures"] >= 4}
+def division(sic):
+    """SIC division (A-J) from the SIC code; finance (H) is excluded before scoring."""
+    try:
+        n = int(str(sic)[:2])
+    except (TypeError, ValueError):
+        return "?"
+    for lo, hi, dv in ((1, 9, "A"), (10, 14, "B"), (15, 17, "C"), (20, 39, "D"), (40, 49, "E"), (50, 51, "F"), (52, 59, "G"),
+                       (60, 67, "H"), (70, 89, "I"), (90, 99, "J")):
+        if lo <= n <= hi:
+            return dv
+    return "?"
+
+
+MIN_DIV = 15  # QV1-AM-4 (a): a division with fewer scored companies is ranked in one pooled "small divisions" group
+VARIANTS = ("primary", "sector", "upkeep_score")
+
+
+def tiers(rows, variant="primary"):
+    """rows: {key: measures}. Score = mean of available percentile ranks (at least 4 of 5); thirds by score.
+    QV1-AM-4 variants (labelled robustness): 'sector' ranks within SIC divisions; 'upkeep_score' uses upkeep owner cash in M1, M2."""
+    keymap = {"M1": "M1u", "M2": "M2u"} if variant == "upkeep_score" else {}
+
+    def val(r, mk):
+        return r.get(keymap.get(mk, mk))
+
+    def n_meas(r):
+        return sum(val(r, mk) is not None for mk in HIGHER)
+    scored = {k: r for k, r in rows.items() if r.get("status") == "ok" and n_meas(r) >= 4}
+    if variant == "sector":
+        divs = {k: division(r.get("sic")) for k, r in scored.items()}
+        size = {}
+        for dv in divs.values():
+            size[dv] = size.get(dv, 0) + 1
+        groups = {k: (dv if size[dv] >= MIN_DIV else "small") for k, dv in divs.items()}
+    else:
+        groups = {k: "all" for k in scored}
     ranks = {}
-    for mk, hi in HIGHER.items():
-        vals = {k: r[mk] for k, r in scored.items() if r[mk] is not None}
-        for k, p in pct_ranks(vals, hi).items():
-            ranks.setdefault(k, {})[mk] = p
+    for gname in set(groups.values()):
+        members = {k: r for k, r in scored.items() if groups[k] == gname}
+        for mk, hi in HIGHER.items():
+            vals = {k: val(r, mk) for k, r in members.items() if val(r, mk) is not None}
+            for k, p in pct_ranks(vals, hi).items():
+                ranks.setdefault(k, {})[mk] = p
     score = {k: sum(v.values()) / len(v) for k, v in ranks.items()}
     order = sorted(score, key=lambda k: (score[k], str(k)))
     n = len(order)
@@ -224,18 +271,24 @@ def partA():
                     if S.replace(year=S.year + 5) <= T:
                         gt, wt = outcome(pit_rev(cf, T), ms["fy0"], months)
                         rec["by_cutoff"][T.isoformat()] = [gt, wt]
-                rec.update({k: ms.get(k) for k in HIGHER})
+                rec.update({k: ms.get(k) for k in list(HIGHER) + ["M1u", "M2u"]})
             meta[cik] = rec
         score, tier = tiers(rows)
         for k in meta:
             meta[k]["score"], meta[k]["tier"] = score.get(k), tier.get(k)
+            if k in rows:
+                meta[k]["sic"] = rows[k].get("sic")
+        for vname in VARIANTS[1:]:
+            _, tv = tiers(rows, vname)
+            for k in meta:
+                meta[k]["tier_" + vname] = tv.get(k)
         out[S.isoformat()] = {str(k): v for k, v in meta.items()}
         n_sc = len(score)
         print(S, "universe", len(U["dates"][S.isoformat()]), "non-financial", len(rows), "scored", n_sc, flush=True)
     (HERE / "qv1_partA.json").write_text(json.dumps({"plan": "QV1_PLAN.md", "influence": "SHADOW_ONLY", "dates": out}, indent=1, default=str) + "\n")
 
 
-def deltas(A, cutoff=None, ended_early_p25=False):
+def deltas(A, cutoff=None, ended_early_p25=False, tier_key="tier"):
     """Δ(tier, S) = tier median 5-year real revenue CAGR − all scored median. cutoff=None: as reported today (descriptive);
     cutoff=T: as reported by T (Part B, QV1-AM-3)."""
     res = {}
@@ -244,13 +297,13 @@ def deltas(A, cutoff=None, ended_early_p25=False):
             continue
         vals = {}
         for k, r in rows.items():
-            if not r.get("tier"):
+            if not r.get(tier_key):
                 continue
             if cutoff:
                 g, why = (r.get("by_cutoff") or {}).get(cutoff.isoformat(), [None, "n/a"])
             else:
                 g, why = r.get("growth5"), r.get("why")
-            vals.setdefault(r["tier"], []).append((g, why))
+            vals.setdefault(r[tier_key], []).append((g, why))
         if ended_early_p25:
             for t, xs in vals.items():
                 p25 = q([g for g, _ in xs if g is not None], 0.25)
@@ -266,8 +319,8 @@ def deltas(A, cutoff=None, ended_early_p25=False):
     return res
 
 
-def delta_for(A, T, ended_early_p25=False):
-    ds = deltas(A, cutoff=T, ended_early_p25=ended_early_p25)
+def delta_for(A, T, ended_early_p25=False, tier_key="tier"):
+    ds = deltas(A, cutoff=T, ended_early_p25=ended_early_p25, tier_key=tier_key)
     out = {}
     for t in ("Strong", "Middle", "Weak"):
         xs = [v[t]["delta"] for S, v in ds.items() if t in v and v[t]["delta"] is not None]
@@ -337,7 +390,17 @@ def partB():
             if r.get("g_base") is not None and r["tier"]:
                 r["g_base_adj"] = r["g_base"] + dl[r["tier"]]
                 r["g_base_adj_p25"] = r["g_base"] + dl25[r["tier"]]
-        out[T.isoformat()] = {"delta": dl, "delta_windows": used, "delta_ended_early_p25": dl25, "rows": {str(k): v for k, v in rows.items()}}
+        dv_all = {}
+        for vname in VARIANTS[1:]:
+            _, tv = tiers({k: (r.get("strength") or {"status": "not scored"}) for k, r in rows.items()}, vname)
+            dv, _ = delta_for(A, T, tier_key="tier_" + vname)
+            dv_all[vname] = dv
+            for k, r in rows.items():
+                r["tier_" + vname] = tv.get(k)
+                if r.get("g_base") is not None and tv.get(k):
+                    r["g_base_adj_" + vname] = r["g_base"] + dv[tv[k]]
+        out[T.isoformat()] = {"delta": dl, "delta_windows": used, "delta_ended_early_p25": dl25, "delta_variants": dv_all,
+                              "rows": {str(k): v for k, v in rows.items()}}
         ev = [r for r in rows.values() if r.get("status") == "included"]
         print(T, "universe", len(rows), "evaluated", len(ev), "scored", len(score), "evaluated and scored", sum(1 for r in ev if r.get("tier")),
               "delta", {k: round(v, 4) for k, v in dl.items()}, "windows", used, flush=True)
@@ -348,6 +411,7 @@ def partB():
 def checks():
     B = json.loads((HERE / "qv1_partB.json").read_text())
     S = json.loads((HERE.parent / "bt1" / "bt1_screen.json").read_text())
+    O = json.loads((HERE.parent / "bt1" / "bt1_output.json").read_text())
     rep = {"coverage": {}, "g4_reproduction": {}}
     ok = True
     for T, v in B["dates"].items():
@@ -356,8 +420,12 @@ def checks():
         share = len(sc) / len(ev) if ev else 0
         rep["coverage"][T] = {"universe": len(v["rows"]), "evaluated": len(ev), "evaluated_and_scored": len(sc), "share": round(share, 3)}
         ok &= share >= 0.60
-        g4 = sorted(r["cik"] for r in S[T] if r.get("survivor"))
-        rep["g4_reproduction"][T] = {"bt1_screen_survivors": len(g4)}
+        g4 = {r["cik"] for r in S[T] if r.get("survivor")}
+        g4_rows = {r["cik"] for r in O["rows"] if r["T"] == T} & g4  # survivors with a BT-1 outcome row
+        n_rep = O["report"][T]["C_survivor_vs_lopsided_not_survivor"]["in"]["n"]
+        rep["g4_reproduction"][T] = {"bt1_screen_survivors": len(g4), "with_outcome_row": len(g4_rows), "bt1_report_n": n_rep,
+                                     "match": len(g4_rows) == n_rep}
+        ok &= len(g4_rows) == n_rep
         for w in v["delta_windows"]:  # Δ timing: no window may end after T
             ok &= dt.date.fromisoformat(w).replace(year=int(w[:4]) + 5) <= dt.date.fromisoformat(T)
     rep["coverage_ok"] = ok
@@ -375,7 +443,8 @@ def report():
     (HERE / "qv1_checks.json").write_text(json.dumps(chk, indent=1) + "\n")  # written before outcomes are joined (§5.4)
     outc = {(r["T"], r["cik"]): r for r in O["rows"]}
     med = {T: statistics.median([r["ret5"] for (t, _), r in outc.items() if t == T and r.get("ret5") is not None]) for T in B["dates"]}
-    G = {g: [] for g in ("G1", "G2", "G3", "G4", "G5", "G4_fixed", "G1_upkeep", "G1_p25")}
+    G = {g: [] for g in ("G1", "G2", "G3", "G4", "G5", "G4_fixed", "G1_upkeep", "G1_p25",
+                         "G1_sector", "G2_sector", "G3_sector", "G1_upkeep_score", "G2_upkeep_score", "G3_upkeep_score")}
     strong_no_cash = 0
     for T, v in B["dates"].items():
         surv = {r["cik"] for r in S[T] if r.get("survivor")}
@@ -405,6 +474,12 @@ def report():
                     G["G1_p25"].append(x)
             if t == "Weak" and gs is not None and gs <= r["g_base"]:
                 G["G3"].append(x)
+            for vname in VARIANTS[1:]:  # QV1-AM-4: labelled robustness, never a criterion
+                tv, adj = r.get("tier_" + vname), r.get("g_base_adj_" + vname)
+                if tv == "Strong" and gs is not None and adj is not None:
+                    G[("G1_" if gs <= adj else "G2_") + vname].append(x)
+                if tv == "Weak" and gs is not None and gs <= r["g_base"]:
+                    G["G3_" + vname].append(x)
 
     def once(sel):
         seen, res = set(), []
@@ -430,7 +505,16 @@ def report():
     c3 = g1["distinct"]
     verdict = "inconclusive" if c3 < 20 else ("evidence for" if c1 and c2 >= 4 else "no evidence")
     res["criteria"] = {"1_G1_beats_G2_G3_G4_once": c1, "2_dates_G1_above_date_median": c2, "3_G1_distinct": c3, "verdict": verdict}
+    res["variant_criteria"] = {}
+    for vname in VARIANTS[1:]:
+        gv = res["groups"]["G1_" + vname]
+        v1 = all(gv["once"]["median"] is not None and res["groups"][o]["once"]["median"] is not None and gv["once"]["median"] > res["groups"][o]["once"]["median"]
+                 for o in ("G2_" + vname, "G3_" + vname, "G4"))
+        v2 = sum(1 for T, sm in gv["by_date"].items() if sm["median"] is not None and sm["median"] > 0)
+        res["variant_criteria"][vname] = {"1": v1, "2": v2, "3": gv["distinct"],
+                                          "would_read": "inconclusive" if gv["distinct"] < 20 else ("evidence for" if v1 and v2 >= 4 else "no evidence")}
     res["partA_today"] = deltas(A)
+    res["partA_today_variants"] = {v: deltas(A, tier_key="tier_" + v) for v in VARIANTS[1:]}
     res["partA_oc_improved"] = {S: {t: (lambda xs: (sum(xs) / len(xs), len(xs)) if xs else None)(
         [r["oc_improved"] for r in rows.values() if r.get("tier") == t and r.get("oc_improved") is not None]) for t in ("Strong", "Middle", "Weak")}
         for S, rows in A["dates"].items()}
