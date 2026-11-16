@@ -1,0 +1,67 @@
+{
+ "coverage": {
+  "2017-11-10": {
+   "universe": 539,
+   "evaluated": 239,
+   "evaluated_and_scored": 224,
+   "share": 0.937
+  },
+  "2018-11-09": {
+   "universe": 572,
+   "evaluated": 251,
+   "evaluated_and_scored": 238,
+   "share": 0.948
+  },
+  "2019-11-08": {
+   "universe": 583,
+   "evaluated": 319,
+   "evaluated_and_scored": 262,
+   "share": 0.821
+  },
+  "2020-11-10": {
+   "universe": 564,
+   "evaluated": 334,
+   "evaluated_and_scored": 318,
+   "share": 0.952
+  },
+  "2021-11-10": {
+   "universe": 527,
+   "evaluated": 325,
+   "evaluated_and_scored": 312,
+   "share": 0.96
+  }
+ },
+ "g4_reproduction": {
+  "2017-11-10": {
+   "bt1_screen_survivors": 45,
+   "with_outcome_row": 44,
+   "bt1_report_n": 44,
+   "match": true
+  },
+  "2018-11-09": {
+   "bt1_screen_survivors": 59,
+   "with_outcome_row": 58,
+   "bt1_report_n": 58,
+   "match": true
+  },
+  "2019-11-08": {
+   "bt1_screen_survivors": 77,
+   "with_outcome_row": 76,
+   "bt1_report_n": 76,
+   "match": true
+  },
+  "2020-11-10": {
+   "bt1_screen_survivors": 87,
+   "with_outcome_row": 85,
+   "bt1_report_n": 85,
+   "match": true
+  },
+  "2021-11-10": {
+   "bt1_screen_survivors": 67,
+   "with_outcome_row": 67,
+   "bt1_report_n": 67,
+   "match": true
+  }
+ },
+ "coverage_ok": true
+}
