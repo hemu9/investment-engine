@@ -32,3 +32,9 @@ Row 4 exists for this case. On 2026-11-15 the plan recorded it as "not used"; th
 - a written prediction.
 
 The figures follow exactly from the frozen gates. The year-ago quarter is rebuilt from year-to-date facts. A check confirms the four quarters add up to the stored 12-month owner cash.
+
+## WL1-AM-4 (2026-11-16, owner decision): an FY0 basis is stale only when a 10-Q followed it (D28)
+
+The owner approved the FX-3 fixes. WL-1's "fiscal-year fallback (stale)" exclusion now applies only when `sanity.basis_kind` says a 10-Q followed FY0. A company whose latest filing is its annual report is current and eligible.
+
+Effect: eligibility went from 75 to 80, and INTU became a near miss at 11.9%. D26 withholding now follows `sanity.possible_despac`: the hand-kept list is empty, and SharonAI is caught by the flag.

@@ -29,6 +29,8 @@ def uwb_entries(superseded):
         r = json.loads(f.read_text())
         a, sq, s = r["asymmetric"], r["sq"], r["uw"]["scenarios"]
         verdict = "Yes: lopsided and survives stress" if a["answer"] else ("Lopsided on price; fails stress" if a["lopsided_on_price"] else "Not lopsided")
+        if (sq.get("owner_cash_usd_m") or {}).get("strict") is not None and sq["owner_cash_usd_m"]["strict"] <= 0:
+            verdict = "Can't be priced on today's cash"  # FX-3 D27
         v = r.get("vm") or {}
         out.append({"ticker": r["ticker"], "name": r["name"], "date": r["run_date"], "pass": "UW-B page builder" + (f" ({f.stem.split('_', 2)[2]})" if f.stem.count("_") >= 2 else ""),
                     "verdict": verdict,

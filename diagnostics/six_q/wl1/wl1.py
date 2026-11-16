@@ -29,7 +29,7 @@ CUTOFF = 0.30
 BEAR_G, BEAR_Y, BULL_Y, BULL_HURDLE = -0.03, 0.07, 0.04, 0.15
 BLANK = b"<html><body></body></html>"
 # Post-hoc withholding (WL1_RESULTS.md, WL1-AM-1): de-SPAC figures span the shell period (D26)
-WITHHELD = {"SHAZ": "D26: de-SPAC (formerly Roth CH Holdings); 12-month figures span shell quarters; cash and notes inconsistent with the share count"}
+WITHHELD = {}  # FX-3: D26 withholding now follows sanity.possible_despac (SharonAI is caught by it); this stays for hand-kept cases
 
 
 def latest_local(pred):
@@ -177,10 +177,13 @@ def main():
         g = gates(sq, r)
         rec["framework_flags"] = g["framework"]
         why = None
+        sf = {x["flag"]: x["detail"] for x in (sq.get("sanity_flags") or [])}
         if t in WITHHELD:
             why = "withheld: " + WITHHELD[t]
-        elif str(sq.get("basis") or "").startswith("FY0"):
-            why = "fiscal-year fallback (stale)"
+        elif "possible_despac" in sf:
+            why = "withheld: possible de-SPAC (D26): " + sf["possible_despac"]
+        elif str(sq.get("basis") or "").startswith("FY0") and not sf.get("annual_basis_kind", "").startswith("current annual"):
+            why = "fiscal-year fallback (stale)"  # FX-3 D28: an FY0 basis whose latest filing is the annual report is current
         elif g.get("undefined"):
             why = g["undefined"]
         if g.get("undefined") is None:

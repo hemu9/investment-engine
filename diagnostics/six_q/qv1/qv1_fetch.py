@@ -27,9 +27,8 @@ KEEP_FREE = 50
 
 
 def sec_used():
-    """Tracked plus the weekly check's private log (D30)."""
-    priv = json.loads(PRIV_MAN.read_text()) if PRIV_MAN.exists() else []
-    return f._count("sec") + sum(1 for e in priv if e["source"] == "sec")
+    """Tracked plus the weekly check's private log: sixq_fetch._count includes both since FX-3 (D30)."""
+    return f._count("sec")
 
 
 def frames():

@@ -119,6 +119,9 @@ def gather(t, cik):
                       ("companyfacts", f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik:010d}.json")):
         files[kind] = reuse_or_get("sec", url, f"sec/uwb/{day}/{kind}/CIK{cik:010d}.json", f"{kind} CIK{cik} (UW-B {t})", max_age_days=FRESH_DAYS)
     sub = json.loads(s1.load_verified(files["submissions"]))
+    sig = sanity.despac_signals(sub, now_utc().astimezone(s1.NY).date())  # FX-3 D26: stop before fetching more
+    if sig:
+        raise Stop("path B: possible de-SPAC (D26: " + "; ".join(sig) + "). Needs a manual record (as AR-1) until a 10-K follows the merger")
     rows = s1.recent_filings(sub)
     annual = s1.latest(rows, ("10-K", "20-F", "40-F"))
     if annual is None or annual["form"] != "10-K":
@@ -346,7 +349,9 @@ def m(x):
     return "—" if x is None else ("−" if x < 0 else "") + (f"${abs(x) / 1000:,.2f}B" if abs(x) >= 1000 else f"${abs(x):,.0f}M")
 
 
-def verdict(a):
+def verdict(a, oc_m=None):
+    if oc_m is not None and oc_m <= 0:  # FX-3 D27: a lower price would not make it pass
+        return "Can't be priced on today's cash."
     if a["answer"]:
         return "Yes, on these numbers."
     if a["lopsided_on_price"]:
@@ -368,7 +373,7 @@ def page(o):
     mv = sq["market_value_usd_b"] * 1000
     oc = sq["owner_cash_usd_m"]["strict"]
     # answer
-    p1 = [f"<strong>{verdict(a)}</strong>"]
+    p1 = [f"<strong>{verdict(a, oc)}</strong>"]
     if oc <= 0:
         p1.append(f"It can't be priced on today's cash: owner cash over the past 12 months was {m(oc)}, against a market value of {m(mv)}.")
     else:
@@ -479,7 +484,7 @@ def page(o):
 def summary(o):
     sq, uw, a = o["sq"], o["uw"], o["asymmetric"]
     s = uw["scenarios"]
-    return (f"{o['ticker']} {o['name']}: {verdict(a)} price ${sq['price']['close']} ({sq['price'].get('session')}), MV ${sq['market_value_usd_b']:.2f}B, "
+    return (f"{o['ticker']} {o['name']}: {verdict(a, sq['owner_cash_usd_m']['strict'])} price ${sq['price']['close']} ({sq['price'].get('session')}), MV ${sq['market_value_usd_b']:.2f}B, "
             f"owner cash ${sq['owner_cash_usd_m']['strict']}M ({o['valuation_history']['today']}x); bear/base/bull "
             f"{s['bear']['return_10y']}/{s['base']['return_10y']}/{s['bull']['return_10y']}; S1 {uw['uw2']['S1_breakeven_yearly_change']}; "
             f"S2 {uw['uw2']['S2_bear_return_from_mean3']}; net cash ${sq['Q4'].get('net_cash_usd_m')}M; buybacks {o['buybacks']}; "

@@ -32,7 +32,7 @@ f.CAPS.update({"sec": 2400, "yahoo": 1300})
 PRIV = Path.home() / "investment-engine-private"
 RAW = "data/six_q/raw/"
 THRESHOLD, LIMIT = 0.03, 15
-KEEP_FORMS = ("10-Q", "10-K", "20-F", "8-K", "10-Q/A", "10-K/A", "20-F/A", "8-K/A")  # as WL1_PLAN.md lists them (no 6-K / 40-F)
+KEEP_FORMS = ("10-Q", "10-K", "20-F", "8-K", "10-Q/A", "10-K/A", "20-F/A", "8-K/A", "6-K", "6-K/A", "40-F", "40-F/A")  # FX-3: foreign filers' results
 # Row 2 entry from a per-company plan (WL1_PLAN.md): stands as it is, labelled
 MANUAL_CANDIDATES = {"CHKP": "CK-1 (2026-11-11, 20-F per-company plan): lopsided on price, survives stress (thin; fiscal-2025 figures; predates FX-2)"}
 
@@ -79,7 +79,7 @@ def _pman():
 
 
 def count(source):
-    return f._count(source) + sum(1 for e in _pman() if e["source"] == source)
+    return f._count(source)  # FX-3 D30: _count already includes this private log
 
 
 def plocal(url, max_age_days=None):

@@ -30,8 +30,13 @@ CAPS = {"sec": 300, "yahoo": 150, "fred": 2, "bls": 2}  # bls: amendment AM-2
 SPACING = {"sec": 0.25, "yahoo": 0.5, "fred": 0.5, "bls": 1.0}
 
 
+PRIV_MANIFEST = Path.home() / "investment-engine-private" / "manifest.json"
+
+
 def _count(source: str) -> int:
-    return sum(1 for e in sixq.manifest() if e["source"] == source)
+    """FX-3 D30: requests in the tracked manifest plus the weekly check's private log, so every cap check sees both."""
+    priv = json.loads(PRIV_MANIFEST.read_text()) if PRIV_MANIFEST.exists() else []
+    return sum(1 for e in sixq.manifest() if e["source"] == source) + sum(1 for e in priv if e["source"] == source)
 
 
 def _forbidden(url: str, cik_of_excluded: set[int]) -> bool:

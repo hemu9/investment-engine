@@ -127,6 +127,18 @@ def metrics(cf, T, sic, price, deflator_to_2015, br, shares_override=None):
         return None if e is None or any(e not in s for s in (ocf, capex, sbc)) else ocf[e] - capex[e] - sbc[e]
     yrs = [{"end": e, "rev": rev.get(e) if e else None, "oc": oc(e), "ocf": ocf.get(e) if e else None, "ni": ni.get(e) if e else None,
             "acq": acq.get(e, 0) if e else None, "dep": dep.get(e) if e else None} for e in ends]
+    # FX-3 D25 (QR1-AM-2's rule): stop the history at the first change of revenue concept whose value jumps outside 0.5-2x
+    conc = {}
+    for c in s3.REV:
+        for e in s3.annual_last(cf, c):
+            conc.setdefault(e, c)
+    revenue_break = None
+    for i in range(1, len(yrs)):
+        a, b = yrs[i - 1], yrs[i]  # a is the newer year
+        if a["end"] and b["end"] and a["rev"] and b["rev"] and conc.get(a["end"]) != conc.get(b["end"]) and not 0.5 <= b["rev"] / a["rev"] <= 2:
+            revenue_break = {"newer": a["end"], "older": b["end"], "concepts": [conc.get(a["end"]), conc.get(b["end"])]}
+            yrs = yrs[:i] + [{"end": None, "rev": None, "oc": None, "ocf": None, "ni": None, "acq": None, "dep": None} for _ in yrs[i:]]
+            break
     # VM-AM-1: 12-month figures use the annual series' concept lists, and owner cash needs one common window
     t_rev = rc.ttm(g, s3.REV)[0]
     o_, c_, s_ = rc.ttm(g, s3.OCF), rc.ttm(g, CAPEX_TTM), rc.ttm(g, s3.SBC)
@@ -161,7 +173,7 @@ def metrics(cf, T, sic, price, deflator_to_2015, br, shares_override=None):
         gw, ia = at(["Goodwill"]) or 0, at(["IntangibleAssetsNetExcludingGoodwill"]) or 0
         eq_hist.append({"end": y["end"], "ni": y["ni"], "equity": eq, "tangible": eq - gw - ia})
     ppe = series_inst(g, "PropertyPlantAndEquipmentNet")
-    return {"status": "ok", "T": T.isoformat(), "sic": sic, "fy0": fy0, "years": yrs,
+    return {"status": "ok", "T": T.isoformat(), "sic": sic, "fy0": fy0, "years": yrs, "revenue_break": revenue_break,
             "ttm": {"rev": t_rev, "ocf": t_ocf, "capex": t_cx, "sbc": t_sbc, "div": t_div,
                     "oc": t_ocf - t_cx - t_sbc if same else None, "window": list(o_[2:]) if same else None},
             "price": price, "shares": shares, "shares_source": sh_src, "mv": mv, "size_class": size["name"] if size else None,

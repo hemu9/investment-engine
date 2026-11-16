@@ -1220,7 +1220,7 @@
    "binding_gate": "D6",
    "cik": 858877,
    "d24": null,
-   "eligible": false,
+   "eligible": true,
    "fall_needed": 0.6001,
    "files": {
     "10k": null,
@@ -1258,7 +1258,7 @@
     "bear": 167.198,
     "bull": 196.972
    },
-   "why": "fiscal-year fallback (stale)"
+   "why": null
   },
   "DDOG": {
    "S2_bear_return_from_mean3": -0.2937,
@@ -2504,7 +2504,7 @@
    "binding_gate": "S2",
    "cik": 896878,
    "d24": null,
-   "eligible": false,
+   "eligible": true,
    "fall_needed": 0.1191,
    "files": {
     "10k": "data/six_q/raw/sec/filings/uw1/INTU_10k.htm",
@@ -2542,7 +2542,7 @@
     "bear": 122.747,
     "bull": 153.809
    },
-   "why": "fiscal-year fallback (stale)"
+   "why": null
   },
   "IOT": {
    "S2_bear_return_from_mean3": null,
@@ -2670,7 +2670,7 @@
    "binding_gate": "D6",
    "cik": 898293,
    "d24": null,
-   "eligible": false,
+   "eligible": true,
    "fall_needed": 0.5668,
    "files": {
     "10k": "data/six_q/raw/sec/filings/uwb/JBL_10k_0001628280-26-067038.htm",
@@ -2708,7 +2708,7 @@
     "bear": 13.476,
     "bull": 15.876
    },
-   "why": "fiscal-year fallback (stale)"
+   "why": null
   },
   "JCI": {
    "S2_bear_return_from_mean3": -0.1377,
@@ -3398,7 +3398,7 @@
     "bull": -0.0146
    },
    "tenk_text": "blank (not on disk)",
-   "why": "fiscal-year fallback (stale)"
+   "why": "owner cash ex-prepayments not positive"
   },
   "MYRG": {
    "S2_bear_return_from_mean3": -0.1397,
@@ -3872,7 +3872,7 @@
    "binding_gate": "D6",
    "cik": 1327567,
    "d24": null,
-   "eligible": false,
+   "eligible": true,
    "fall_needed": 0.9329,
    "files": {
     "10k": null,
@@ -3910,7 +3910,7 @@
     "bear": 43.759,
     "bull": 57.648
    },
-   "why": "fiscal-year fallback (stale)"
+   "why": null
   },
   "PLTR": {
    "S2_bear_return_from_mean3": -0.3232,
@@ -4134,7 +4134,7 @@
    "binding_gate": "bear",
    "cik": 804328,
    "d24": null,
-   "eligible": false,
+   "eligible": true,
    "fall_needed": 0.3051,
    "files": {
     "10k": "data/six_q/raw/sec/filings/uw1/QCOM_10k.htm",
@@ -4171,7 +4171,7 @@
     "bear": 129.388,
     "bull": 152.429
    },
-   "why": "fiscal-year fallback (stale)"
+   "why": null
   },
   "RDDT": {
    "S2_bear_return_from_mean3": null,
@@ -4424,7 +4424,7 @@
     "bull": null
    },
    "tenk_text": "on disk",
-   "why": "withheld: D26: de-SPAC (formerly Roth CH Holdings); 12-month figures span shell quarters; cash and notes inconsistent with the share count"
+   "why": "withheld: possible de-SPAC (D26): merger filings (S-4, S-4/A) within a filing history under 3 years (D26: figures may span the shell period)"
   },
   "SHOP": {
    "S2_bear_return_from_mean3": -0.2321,
@@ -5675,11 +5675,11 @@
     "bull": null
    },
    "tenk_text": "blank (not on disk)",
-   "why": "fiscal-year fallback (stale)"
+   "why": "owner cash not positive"
   }
  },
  "cutoff": 0.3,
- "eligible": 75,
+ "eligible": 80,
  "influence": "SHADOW_ONLY",
  "near_misses": [
   {
@@ -5691,6 +5691,16 @@
     "session": "2026-11-10"
    },
    "ticker": "IBM"
+  },
+  {
+   "binding_gate": "S2",
+   "fall_needed": 0.1191,
+   "name": "INTUIT INC.",
+   "price": {
+    "close": 341.7,
+    "session": "2026-11-13"
+   },
+   "ticker": "INTU"
   },
   {
    "binding_gate": "S2",
@@ -5718,12 +5728,12 @@
    "A3": []
   },
   "requests_after": {
-   "sec": 2309,
-   "yahoo": 1032
+   "sec": 2315,
+   "yahoo": 1044
   },
   "requests_before": {
-   "sec": 2309,
-   "yahoo": 1032
+   "sec": 2315,
+   "yahoo": 1044
   }
  }
 }

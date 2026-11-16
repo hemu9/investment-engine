@@ -45,8 +45,7 @@ def _zip(e):
 
 
 def sec_used():
-    priv = json.loads(PRIV_MAN.read_text()) if PRIV_MAN.exists() else []
-    return f._count("sec") + sum(1 for e in priv if e["source"] == "sec")
+    return f._count("sec")  # FX-3 D30: includes the private log
 
 
 def fetch_stream(kind):

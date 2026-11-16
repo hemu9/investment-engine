@@ -66,12 +66,32 @@ def main():
     rp = latest_run(t)
     o = json.loads(rp.read_text())
     sq, uw = o["sq"], o["uw"]
-    if not str(sq.get("basis") or "").startswith("TTM to "):
-        raise SystemExit(f"{t}: basis {sq.get('basis')!r}; this note needs a 12-month basis")
-    end = dt.date.fromisoformat(sq["basis"][7:17])
+    ocb = str(sq.get("owner_cash_basis") or "")
+    if ocb.startswith("through-cycle"):  # FX-3: a cyclical company is valued on a multi-year mean; one quarter barely moves it
+        raise SystemExit(f"{t}: owner cash used is the {ocb} (cyclical: {', '.join((sq.get('cyclical') or {}).get('why') or [])}); "
+                         "a single quarter does not decide the verdict, so no note. Rerun UW-B after the 10-K instead")
+    basis = str(sq.get("basis") or "")
+    if basis.startswith("TTM to "):
+        end = dt.date.fromisoformat(basis[7:17])
+    else:  # FX-3: an FY0 basis is the 12 months when the latest filing is the annual report
+        sys.path.insert(0, str(SQ / "eff1"))
+        import sanity
+        sub = json.loads(s1.load_verified(o["files"]["submissions"]["file"]))
+        kind = sanity.basis_kind(sq, sub) or ""
+        if not kind.startswith("current annual"):
+            raise SystemExit(f"{t}: basis {basis!r} ({kind or 'unknown'}); this note needs a current 12-month basis")
+        end = dt.date.fromisoformat(sq["fy0_end"])
     cf = json.loads(s1.load_verified(o["files"]["companyfacts"]["file"]))
     c = sq["concepts"]
-    q = {k: quarters(cf, c[k]) for k in ("OCF", "CAPEX", "SBC")}
+    def summed(concepts):
+        """FX-3: a concept like 'A+B' (FX-2 D5 adds capitalised software to capex) is the sum, quarter by quarter, of its parts."""
+        parts = [quarters(cf, x) for x in concepts.split("+")]
+        missing = [x for x, p in zip(concepts.split("+"), parts) if not p]
+        if missing:  # never split an annual figure into invented quarters
+            raise SystemExit(f"{t}: {', '.join(missing)} has no quarterly figures, so quarterly owner cash cannot be rebuilt exactly; no note")
+        common = set.intersection(*(set(p) for p in parts)) if parts else set()
+        return {k: sum(p[k] for p in parts) for k in common}
+    q = {k: summed(c[k]) for k in ("OCF", "CAPEX", "SBC")}
     ends = sorted({e for (s, e) in q["OCF"]} & {e for (s, e) in q["CAPEX"]} & {e for (s, e) in q["SBC"]})
 
     def oc_q(e):

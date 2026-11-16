@@ -122,3 +122,13 @@ These are post-hoc observations. No AN-1 rule is changed; a fix would be a rule 
 | D28 (update) | The FY0 basis is ambiguous | The `annual_basis_kind` flag labels it "current annual" or "fallback". The WL-1 rule is unchanged (owner decision pending) |
 | D30 (update) | Tracked-manifest privacy, and an undercounted cap | The weekly check reads bulk archives in memory (not logged). The research scripts' undercount of the cap is still open |
 | D31 | Intel's catalog link was stored under `INTC` instead of its run file | **Fixed.** `checks.py` now verifies every catalog link |
+
+## FX-3 (2026-11-16, owner-approved fixes)
+
+| # | Status |
+|---|---|
+| D25 | **Fixed** in `vm.metrics`: the history stops at a revenue-concept break (QR1-AM-2's rule) |
+| D26 | **Fixed:** UW-B stops and WL-1 withholds on `sanity.possible_despac`, until a 10-K follows the merger |
+| D27 | **Fixed:** "Can't be priced on today's cash" when strict owner cash is not positive; two pages republished |
+| D28 | **Fixed** (WL1-AM-4): an FY0 basis is stale only when a 10-Q followed it. INTU is a near miss |
+| D30 | **Fixed:** `sixq_fetch._count` includes the private log |

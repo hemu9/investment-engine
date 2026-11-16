@@ -19,7 +19,7 @@ class T(unittest.TestCase):
         m2 = weekly.LINE.match("SC 13D/A          SOME CO  INC                                                  12345       20261109    edgar/data/12345/x.txt")
         self.assertEqual(m2.group(1), "SC 13D/A")
         self.assertNotIn("SC 13D/A", weekly.KEEP_FORMS)
-        self.assertNotIn("6-K", weekly.KEEP_FORMS)
+        self.assertIn("6-K", weekly.KEEP_FORMS)  # FX-3: foreign filers' results are reported (was excluded before FX-3)
 
     def test_next_results(self):
         sub = {"filings": {"recent": {"form": ["8-K", "8-K", "8-K"], "items": ["2.02,9.01", "5.02", "2.02"],
