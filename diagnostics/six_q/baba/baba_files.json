@@ -1,0 +1,46 @@
+{
+ "submissions": "data/six_q/raw/sec/bulk/2026-11-16/submissions/CIK0001577552.json",
+ "companyfacts": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts/CIK0001577552.json",
+ "20f": "data/six_q/raw/sec/filings/baba/BABA_20f_0001193125-26-231755.htm",
+ "release": {
+  "file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-08-20_tm2623667d1_ex99-1.htm",
+  "filed": "2026-08-20",
+  "accession": "0001104659-26-099220",
+  "exhibit": "tm2623667d1_ex99-1.htm"
+ },
+ "release_tries": [
+  {
+   "filed": "2026-09-29",
+   "accession": "0001104659-26-111915",
+   "exhibit": "tm2626567d1_ex99-1.htm",
+   "head": "EX-99.1 2 tm2626567d1_ex99-1.htm EXHIBIT 99.1 Exhibit 99.1 FF305 Page 1 of 5 v 1.3.0 Next Day Disclosure Return (Equity issuer - changes in issued shares or treasury shares, share buybacks and/or on-market sales of treas",
+   "accepted": false
+  },
+  {
+   "filed": "2026-08-26",
+   "accession": "0001104659-26-101020",
+   "exhibit": "tm2624074d1_ex99-1.htm",
+   "head": "EX-99.1 2 tm2624074d1_ex99-1.htm EXHIBIT 99.1 Exhibit 99.1 FF305 Page 1 of 5 v 1.3.0 Next Day Disclosure Return (Equity issuer - changes in issued shares or treasury shares, share buybacks and/or on-market sales of treas",
+   "accepted": false
+  },
+  {
+   "filed": "2026-08-24",
+   "accession": "0001193125-26-361715",
+   "exhibit": "baba-ex99_1.htm",
+   "head": "EX-99.1 2 baba-ex99_1.htm EX-99.1 Exhibit 99.1 Alibaba Group Announced Proposed Placing of New Shares in Hong Kong Hong Kong, China, August 23, 2026 \u2014 Alibaba Group Holding Limited (NYSE: BABA and HKEX: 9988 (HKD Counter",
+   "accepted": false
+  },
+  {
+   "filed": "2026-08-20",
+   "accession": "0001104659-26-099220",
+   "exhibit": "tm2623667d1_ex99-1.htm",
+   "head": "EX-99.1 2 tm2623667d1_ex99-1.htm EXHIBIT 99.1 Exhibit 99.1 Alibaba Group Announces June Quarter 2026 Results Hong Kong, China, August 20, 2026 - Alibaba Group Holding Limited (NYSE: BABA and HKEX: 9988 (HKD Counter) and ",
+   "accepted": true
+  }
+ ],
+ "date_notices": {
+  "2026-11-06": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-11-06_primary.htm",
+  "2026-11-10": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-11-10_primary.htm"
+ },
+ "price": "data/six_q/raw/prices/uwb/2026-11-17/BABA.json"
+}

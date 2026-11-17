@@ -1,0 +1,393 @@
+{
+ "plan": "BABA_PLAN.md (+ BABA-AM-1)",
+ "influence": "SHADOW_ONLY",
+ "ticker": "BABA",
+ "cik": 1577552,
+ "name": "Alibaba Group Holding Ltd",
+ "run_date": "2026-11-17",
+ "files": {
+  "submissions": "data/six_q/raw/sec/bulk/2026-11-16/submissions/CIK0001577552.json",
+  "companyfacts": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts/CIK0001577552.json",
+  "20f": "data/six_q/raw/sec/filings/baba/BABA_20f_0001193125-26-231755.htm",
+  "release": {
+   "file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-08-20_tm2623667d1_ex99-1.htm",
+   "filed": "2026-08-20",
+   "accession": "0001104659-26-099220",
+   "exhibit": "tm2623667d1_ex99-1.htm"
+  },
+  "release_tries": [
+   {
+    "filed": "2026-09-29",
+    "accession": "0001104659-26-111915",
+    "exhibit": "tm2626567d1_ex99-1.htm",
+    "head": "EX-99.1 2 tm2626567d1_ex99-1.htm EXHIBIT 99.1 Exhibit 99.1 FF305 Page 1 of 5 v 1.3.0 Next Day Disclosure Return (Equity issuer - changes in issued shares or treasury shares, share buybacks and/or on-market sales of treas",
+    "accepted": false
+   },
+   {
+    "filed": "2026-08-26",
+    "accession": "0001104659-26-101020",
+    "exhibit": "tm2624074d1_ex99-1.htm",
+    "head": "EX-99.1 2 tm2624074d1_ex99-1.htm EXHIBIT 99.1 Exhibit 99.1 FF305 Page 1 of 5 v 1.3.0 Next Day Disclosure Return (Equity issuer - changes in issued shares or treasury shares, share buybacks and/or on-market sales of treas",
+    "accepted": false
+   },
+   {
+    "filed": "2026-08-24",
+    "accession": "0001193125-26-361715",
+    "exhibit": "baba-ex99_1.htm",
+    "head": "EX-99.1 2 baba-ex99_1.htm EX-99.1 Exhibit 99.1 Alibaba Group Announced Proposed Placing of New Shares in Hong Kong Hong Kong, China, August 23, 2026 \u2014 Alibaba Group Holding Limited (NYSE: BABA and HKEX: 9988 (HKD Counter",
+    "accepted": false
+   },
+   {
+    "filed": "2026-08-20",
+    "accession": "0001104659-26-099220",
+    "exhibit": "tm2623667d1_ex99-1.htm",
+    "head": "EX-99.1 2 tm2623667d1_ex99-1.htm EXHIBIT 99.1 Exhibit 99.1 Alibaba Group Announces June Quarter 2026 Results Hong Kong, China, August 20, 2026 - Alibaba Group Holding Limited (NYSE: BABA and HKEX: 9988 (HKD Counter) and ",
+    "accepted": true
+   }
+  ],
+  "date_notices": {
+   "2026-11-06": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-11-06_primary.htm",
+   "2026-11-10": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-11-10_primary.htm"
+  },
+  "price": "data/six_q/raw/prices/uwb/2026-11-17/BABA.json"
+ },
+ "quotes_checked": {
+  "rate": true,
+  "ads_ratio": true,
+  "us_gaap": true,
+  "capex_statement": true,
+  "capex_fcf_reconciliation": true,
+  "fcf_company_fy": true,
+  "intangibles": true,
+  "sbc_statement": true,
+  "release_diluted": true,
+  "release_ads": true,
+  "release_ocf_fcf": true,
+  "release_capex": true,
+  "release_liquid": true,
+  "release_revenue": true,
+  "release_opinc": true,
+  "release_buyback": true,
+  "release_bs_columns": true,
+  "placing_return": true,
+  "placing_use": true,
+  "issued_0929": true,
+  "notice_board": true,
+  "notice_thead": true
+ },
+ "rate_cny_per_usd": 6.898,
+ "rate_cross_check": 6.897999,
+ "basis": "FY2026 (year to 2026-03-31), 20-F 0001193125-26-231755",
+ "concepts": {
+  "REV": "Revenues",
+  "OCF": "NetCashProvidedByUsedInOperatingActivities",
+  "SBC": "AllocatedShareBasedCompensationExpense",
+  "DDA": "DepreciationDepletionAndAmortization",
+  "COGS": "CostOfRevenue",
+  "OPINC": "OperatingIncomeLoss"
+ },
+ "capex_source": "20-F cash-flow statement line (BABA-AM-1)",
+ "fy2026_usd_m": {
+  "REV": 148401.0,
+  "OCF": 11048.6,
+  "CAPEX": 18275.3,
+  "SBC": 1620.8,
+  "DDA": 5068.6
+ },
+ "owner_cash_usd_m": {
+  "strict": -8847.5,
+  "upkeep": 4359.2
+ },
+ "history": {
+  "2024-03-31": {
+   "revenue_usd_m": 136440.7,
+   "ocf_usd_m": 26470.4,
+   "capex_usd_m": 4651.6,
+   "sbc_usd_m": 2688.6,
+   "dda_usd_m": 3384.2,
+   "owner_cash_usd_m": 19130.2,
+   "owner_cash_margin": 0.1402,
+   "gross_margin": 0.377,
+   "operating_margin": 0.1204,
+   "company_fcf_usd_m": 22645.7,
+   "capex_company_fcf_definition_usd_m": 3998.1
+  },
+  "2025-03-31": {
+   "revenue_usd_m": 144440.0,
+   "ocf_usd_m": 23703.8,
+   "capex_usd_m": 12463.3,
+   "sbc_usd_m": 2025.2,
+   "dda_usd_m": 3553.9,
+   "owner_cash_usd_m": 9215.3,
+   "owner_cash_margin": 0.0638,
+   "gross_margin": 0.3995,
+   "operating_margin": 0.1414,
+   "company_fcf_usd_m": 10708.9,
+   "capex_company_fcf_definition_usd_m": 12217.7
+  },
+  "2026-03-31": {
+   "revenue_usd_m": 148401.0,
+   "ocf_usd_m": 11048.6,
+   "capex_usd_m": 18275.3,
+   "sbc_usd_m": 1620.8,
+   "dda_usd_m": 5068.6,
+   "owner_cash_usd_m": -8847.5,
+   "owner_cash_margin": -0.0596,
+   "gross_margin": 0.3981,
+   "operating_margin": 0.049,
+   "company_fcf_usd_m": -6756.9,
+   "capex_company_fcf_definition_usd_m": 17689.3
+  }
+ },
+ "price": {
+  "date": "2026-11-16",
+  "close": 90.62000274658203
+ },
+ "ads_ratio": 8,
+ "shares": {
+  "release_diluted_plus_placing": 20034000000.0,
+  "release_diluted_q_2026_06": 19324000000.0,
+  "tagged_diluted_fy2026": 19235000000
+ },
+ "placing": {
+  "shares": 710000000,
+  "price_hkd": 112.7,
+  "proceeds_hkd_m": 80017
+ },
+ "by_share_count": {
+  "release_diluted_plus_placing": {
+   "market_value_usd_b": 226.94,
+   "scenarios": {
+    "bear": {
+     "growth": -0.03,
+     "exit_yield": 0.07,
+     "return_10y": null,
+     "status": "no owner cash"
+    },
+    "base": {
+     "growth": 0.037,
+     "exit_yield": 0.05,
+     "return_10y": null,
+     "status": "no owner cash"
+    },
+    "bull": {
+     "growth": 0.071,
+     "exit_yield": 0.04,
+     "return_10y": null,
+     "status": "no owner cash"
+    }
+   },
+   "lopsided_on_price": false,
+   "S2_bear_return_from_mean3": -0.0735,
+   "S2_status": "solved",
+   "survives_stress": false,
+   "answer": false
+  },
+  "release_diluted_q_2026_06": {
+   "market_value_usd_b": 218.89,
+   "scenarios": {
+    "bear": {
+     "growth": -0.03,
+     "exit_yield": 0.07,
+     "return_10y": null,
+     "status": "no owner cash"
+    },
+    "base": {
+     "growth": 0.037,
+     "exit_yield": 0.05,
+     "return_10y": null,
+     "status": "no owner cash"
+    },
+    "bull": {
+     "growth": 0.071,
+     "exit_yield": 0.04,
+     "return_10y": null,
+     "status": "no owner cash"
+    }
+   },
+   "lopsided_on_price": false,
+   "S2_bear_return_from_mean3": -0.0696,
+   "S2_status": "solved",
+   "survives_stress": false,
+   "answer": false
+  },
+  "tagged_diluted_fy2026": {
+   "market_value_usd_b": 217.88,
+   "scenarios": {
+    "bear": {
+     "growth": -0.03,
+     "exit_yield": 0.07,
+     "return_10y": null,
+     "status": "no owner cash"
+    },
+    "base": {
+     "growth": 0.037,
+     "exit_yield": 0.05,
+     "return_10y": null,
+     "status": "no owner cash"
+    },
+    "bull": {
+     "growth": 0.071,
+     "exit_yield": 0.04,
+     "return_10y": null,
+     "status": "no owner cash"
+    }
+   },
+   "lopsided_on_price": false,
+   "S2_bear_return_from_mean3": -0.0691,
+   "S2_status": "solved",
+   "survives_stress": false,
+   "answer": false
+  }
+ },
+ "asymmetric": {
+  "lopsided_on_price": false,
+  "survives_stress": false,
+  "answer": false
+ },
+ "size_class": "Sales: >$50,000 Mn",
+ "S2_mean3_usd_m": 6499.3,
+ "lopsided_bar_owner_cash_usd_m": 12130.0,
+ "balance_sheet_release": {
+  "2026-03-31": {
+   "cash_and_short_term_usd_m": 47677.3,
+   "borrowings_notes_bonds_usd_m": 37691.5,
+   "net_cash_usd_m": 9985.8,
+   "noncurrent_investments_book_usd_m": 95208.0,
+   "net_cash_plus_noncurrent_investments_usd_m": 105193.8,
+   "display_only_current_equity_securities_usd_m": 4356.9
+  },
+  "2026-06-30": {
+   "cash_and_short_term_usd_m": 49311.7,
+   "borrowings_notes_bonds_usd_m": 38638.7,
+   "net_cash_usd_m": 10672.9,
+   "noncurrent_investments_book_usd_m": 79186.0,
+   "net_cash_plus_noncurrent_investments_usd_m": 89858.9,
+   "display_only_current_equity_securities_usd_m": 12776.2
+  },
+  "lines_rmb_m": [
+   {
+    "label": "Cash and cash equivalents",
+    "occurrence": 0,
+    "group": "cash",
+    "2026-03-31": 131530.0,
+    "2026-06-30": 142914.0
+   },
+   {
+    "label": "Short-term investments",
+    "occurrence": 0,
+    "group": "cash",
+    "2026-03-31": 155310.0,
+    "2026-06-30": 154653.0
+   },
+   {
+    "label": "Restricted cash and escrow receivables",
+    "occurrence": 0,
+    "group": "cash",
+    "2026-03-31": 42038.0,
+    "2026-06-30": 42585.0
+   },
+   {
+    "label": "Current bank borrowings",
+    "occurrence": 0,
+    "group": "debt",
+    "2026-03-31": 28224.0,
+    "2026-06-30": 30614.0
+   },
+   {
+    "label": "Non-current bank borrowings",
+    "occurrence": 0,
+    "group": "debt",
+    "2026-03-31": 47450.0,
+    "2026-06-30": 56007.0
+   },
+   {
+    "label": "Non-current unsecured senior notes",
+    "occurrence": 0,
+    "group": "debt",
+    "2026-03-31": 117485.0,
+    "2026-06-30": 115716.0
+   },
+   {
+    "label": "Non-current convertible unsecured senior notes",
+    "occurrence": 0,
+    "group": "debt",
+    "2026-03-31": 55861.0,
+    "2026-06-30": 54905.0
+   },
+   {
+    "label": "Non-current exchangeable bonds",
+    "occurrence": 0,
+    "group": "debt",
+    "2026-03-31": 10976.0,
+    "2026-06-30": 9288.0
+   },
+   {
+    "label": "Equity securities and other investments",
+    "occurrence": 1,
+    "group": "context",
+    "2026-03-31": 449942.0,
+    "2026-06-30": 343018.0
+   },
+   {
+    "label": "Investment in equity method investees",
+    "occurrence": 0,
+    "group": "context",
+    "2026-03-31": 206803.0,
+    "2026-06-30": 203207.0
+   },
+   {
+    "label": "Equity securities and other investments",
+    "occurrence": 0,
+    "group": "display_only_current",
+    "2026-03-31": 30054.0,
+    "2026-06-30": 88130.0
+   }
+  ]
+ },
+ "price_requires": {
+  "owner_cash_needed_year10_usd_m": 29430.6,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.037,
+    "revenue_y10_usd_m": 213414.7,
+    "owner_cash_margin_needed": 0.1379
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.071,
+    "revenue_y10_usd_m": 294667.0,
+    "owner_cash_margin_needed": 0.0999
+   }
+  ]
+ },
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   136.6999969482422
+  ],
+  "high": [
+   "2020-10-27",
+   317.1400146484375
+  ],
+  "low": [
+   "2022-10-24",
+   63.150001525878906
+  ],
+  "last": [
+   "2026-11-17",
+   86.7750015258789
+  ]
+ },
+ "release_sentences": [
+  "\u201cAlibaba Cloud\u2019s external revenue growth accelerated to 45%, with AI-related product revenue delivering triple-digit growth for the twelfth consecutive quarter.",
+  "Cloud segment revenue growth continued to accelerate, with quality earnings and operating leverage increasing EBITA margin to 12%.",
+  "Free cash flow, a non-GAAP measurement of liquidity, was an outflow of RMB44,670 million (US$6,584 million), compared to an outflow of RMB18,815 million in the same quarter of 2025.",
+  "Excluding the contra revenue impact from the new business development program, on a like-for-like basis, CMR would have grown 1% year-over-year.",
+  "AI Cloud and Compute Services For the quarter ended June 30, 2026, revenue from AI Cloud and Compute Services was RMB48,437 million (US$7,139 million).",
+  "The year-over-year growth of total revenue and revenue from external customers both accelerated to 45%."
+ ],
+ "prepayments_d6": "not tagged; not applied (A-H)",
+ "insiders": "not applicable (A-G)"
+}

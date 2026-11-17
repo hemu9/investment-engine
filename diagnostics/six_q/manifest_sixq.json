@@ -37079,5 +37079,167 @@
   "local_file": "data/six_q/raw/prices/uwb/2026-11-17/BIDU.json",
   "bytes": 212540,
   "sha256": "788cea2cf8dbb29f24629ab6326976595abc83d7406937b2f86968c62a451818"
+ },
+ {
+  "n": 3368,
+  "source": "sec-bulk",
+  "purpose": "submissions CIK1577552 extracted from bulk submissions.zip (EFF-1)",
+  "url": "https://data.sec.gov/submissions/CIK0001577552.json",
+  "fetched_at_utc": "2026-11-16T06:11:42.330529+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/bulk/2026-11-16/submissions/CIK0001577552.json",
+  "bytes": 109377,
+  "sha256": "da6ba2118ff4901f60b4222ecbbbfd110ae1e1eeb46adb4b52b8f62786df9ebc",
+  "via": {
+   "archive": "data/six_q/raw/sec/bulk/2026-11-16/submissions.zip",
+   "archive_sha256": "509f4566353cdfb90b0ebc1cabadccaf43bef4a22d82570cd8d39013b945571a"
+  }
+ },
+ {
+  "n": 3369,
+  "source": "sec-bulk",
+  "purpose": "companyfacts CIK1577552 extracted from bulk companyfacts.zip (EFF-1)",
+  "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001577552.json",
+  "fetched_at_utc": "2026-11-16T06:11:17.405939+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts/CIK0001577552.json",
+  "bytes": 1398174,
+  "sha256": "f279f7ebed84764698a3a232290c428d2f5afa094dcaee5c9537b7e0affe26fd",
+  "via": {
+   "archive": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts.zip",
+   "archive_sha256": "92356aaca39e7fc8074b056eb5a53ec882b43165d68cbd51c70a8a1823586c69"
+  }
+ },
+ {
+  "n": 3370,
+  "source": "sec",
+  "purpose": "20-F BABA 2026-05-20 (BABA-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577552/000119312526231755/baba-20260331.htm",
+  "fetched_at_utc": "2026-11-17T20:33:38.781182+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/baba/BABA_20f_0001193125-26-231755.htm",
+  "bytes": 11745275,
+  "sha256": "eb4c7c75b4a4aec989b96a9516128f14d63c44d7098b2f2d757f253903128e2c"
+ },
+ {
+  "n": 3371,
+  "source": "sec",
+  "purpose": "6-K index BABA 2026-09-29 (BABA-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926111915/index.json",
+  "fetched_at_utc": "2026-11-17T20:33:40.584423+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-09-29_0001104659-26-111915_index.json",
+  "bytes": 1244,
+  "sha256": "70e0124796ed4050fac13668a54527d1d6221169d8863bc10207f42da447dcad"
+ },
+ {
+  "n": 3372,
+  "source": "sec",
+  "purpose": "6-K exhibit BABA 2026-09-29 (BABA-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926111915/tm2626567d1_ex99-1.htm",
+  "fetched_at_utc": "2026-11-17T20:33:41.181845+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-09-29_tm2626567d1_ex99-1.htm",
+  "bytes": 11713,
+  "sha256": "125bfac6a87a7dea5d1b8862167d654d3df3b01e10df5d7dc871f72a7ba0e089"
+ },
+ {
+  "n": 3373,
+  "source": "sec",
+  "purpose": "6-K index BABA 2026-08-26 (BABA-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926101020/index.json",
+  "fetched_at_utc": "2026-11-17T20:33:41.901016+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-08-26_0001104659-26-101020_index.json",
+  "bytes": 1245,
+  "sha256": "4d509ca4144afe9e25736ac9dcceeb956fb12a5fab443730c49a532b2ff678f1"
+ },
+ {
+  "n": 3374,
+  "source": "sec",
+  "purpose": "6-K exhibit BABA 2026-08-26 (BABA-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926101020/tm2624074d1_ex99-1.htm",
+  "fetched_at_utc": "2026-11-17T20:33:42.446556+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-08-26_tm2624074d1_ex99-1.htm",
+  "bytes": 10369,
+  "sha256": "7c7c76a336a6732c08c9c2f30eb74c009c6aa02e272c52db008044add34cfc33"
+ },
+ {
+  "n": 3375,
+  "source": "sec",
+  "purpose": "6-K index BABA 2026-08-24 (BABA-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577552/000119312526361715/index.json",
+  "fetched_at_utc": "2026-11-17T20:33:42.940607+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-08-24_0001193125-26-361715_index.json",
+  "bytes": 1388,
+  "sha256": "f4c3d0143ab8419e416c376da14e083408974fc25162a4aa1cfae1e3c189afda"
+ },
+ {
+  "n": 3376,
+  "source": "sec",
+  "purpose": "6-K exhibit BABA 2026-08-24 (BABA-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577552/000119312526361715/baba-ex99_1.htm",
+  "fetched_at_utc": "2026-11-17T20:33:44.444236+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-08-24_baba-ex99_1.htm",
+  "bytes": 13592,
+  "sha256": "1c749858230a518daf324d3010a134dea30b14a965f1c6acbd3df15ca6d388dc"
+ },
+ {
+  "n": 3377,
+  "source": "sec",
+  "purpose": "6-K index BABA 2026-08-20 (BABA-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926099220/index.json",
+  "fetched_at_utc": "2026-11-17T20:33:45.145673+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-08-20_0001104659-26-099220_index.json",
+  "bytes": 789,
+  "sha256": "b7223d0b8a9c423c899e26d3215caf9c68132626b3afbde08e427bed89ab91b4"
+ },
+ {
+  "n": 3378,
+  "source": "sec",
+  "purpose": "6-K exhibit BABA 2026-08-20 (BABA-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926099220/tm2623667d1_ex99-1.htm",
+  "fetched_at_utc": "2026-11-17T20:33:45.689863+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-08-20_tm2623667d1_ex99-1.htm",
+  "bytes": 464056,
+  "sha256": "1a8700be561b14e6b35180a2de896275552e30a5e849dd9cbc55ca93c44350cd"
+ },
+ {
+  "n": 3379,
+  "source": "sec",
+  "purpose": "6-K primary BABA 2026-11-06 (BABA-1, results date)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926123545/tm2629189d1_6k.htm",
+  "fetched_at_utc": "2026-11-17T20:33:46.395390+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-11-06_primary.htm",
+  "bytes": 9242,
+  "sha256": "1299119d220fa2aec3e821d9c7c9323806a18a155d34481e47ac648a7218647f"
+ },
+ {
+  "n": 3380,
+  "source": "sec",
+  "purpose": "6-K primary BABA 2026-11-10 (BABA-1, results date)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1577552/000110465926124859/tm2629456d1_6k.htm",
+  "fetched_at_utc": "2026-11-17T20:33:46.873404+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/baba/BABA_6k_2026-11-10_primary.htm",
+  "bytes": 9096,
+  "sha256": "163b4a044245793d20e67e6c7d0e9333d9f3cbb6445e733100064f6385fda9bd"
+ },
+ {
+  "n": 3381,
+  "source": "yahoo",
+  "purpose": "price BABA since 2019 with events (UW-B)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/BABA?period1=1546300800&period2=1794947627&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-17T20:33:47.635645+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/uwb/2026-11-17/BABA.json",
+  "bytes": 214446,
+  "sha256": "545f58246073f4089b3f3df84a741c1b7b140aedbbdc68aa7e92bfd68242eaa3"
  }
 ]
