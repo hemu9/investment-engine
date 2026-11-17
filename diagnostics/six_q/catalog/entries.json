@@ -379,6 +379,13 @@
    "finding": "Pre-set verdict: Evidence for, narrowly (H1 strong + bottom-third 12-month return +17.1 vs H2 strong + top third +12.0, everyone -5.4; 3 of 4 dates; 55.7% above median; 79 companies). POST HOC: shuffle test cannot tell H1 from a random third of strong companies (24% / 39%); all rows H2 ahead (+19.1 vs +15.2); 4 missing failures would flip H1>H2 (29 strong companies with no price today). Holds up: among hated companies strong beat weak (+17.1 vs +4.7; within industries +18.4 vs -6.6, all 4 dates). Reading: bad sentiment is not a reason to avoid quality, nor by itself a reason to buy. No RFC; no flag.",
    "record": "diagnostics/six_q/sb1/SB1_RESULTS.md",
    "page": "https://claude.ai/artifact/WpxUYgCrbNJhsup4yJQkN2"
+  },
+  {
+   "name": "AL-1 stress test of alert defaults",
+   "date": "2026-11-17",
+   "finding": "On 14 names, a close 30% below the 52-week high fires ~0.3 a month (about 10 in March 2020) and caught NOW, NVDA and BIDU; the pre-set rule picked 40%, which missed NVDA's 32% fall (rule flaw, post hoc). Level alert ~2 a year on the watchlist. Proposals: keep 30%, summarise same-day bunches, mark levels on figures older than 120 days stale. Nothing built.",
+   "record": "diagnostics/six_q/al1/AL1_RESULTS.md",
+   "page": "https://claude.ai/artifact/8aT7KCdp3nhnKn1MSapZnb"
   }
  ],
  "corrections": [
