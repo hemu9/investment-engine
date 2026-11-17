@@ -442,6 +442,17 @@
    "record": "diagnostics/six_q/uwb/runs/SHAZ_2026-11-15.json",
    "commit": null,
    "page": null
+  },
+  "BIDU": {
+   "ticker": "BIDU",
+   "name": "Baidu",
+   "date": "2026-11-17",
+   "pass": "BIDU-1 (manual, 20-F in RMB)",
+   "verdict": "Can't be priced on today's cash; not lopsided",
+   "summary": "FY2025 owner cash \u2212$2.67B; H1 2026 free cash flow \u2212RMB 11.2B; net cash plus long-term holdings about equal to the $25.5B market value (book, consolidated). Lopsided bar $1.36B a year, which it beat in 2022\u201323.",
+   "record": "diagnostics/six_q/bidu/BIDU_RESULTS.md",
+   "commit": "7531ec0",
+   "page": "https://claude.ai/artifact/5wfgsZK4Fepz7MkoUJTuhN"
   }
  },
  "history": [
@@ -514,6 +525,17 @@
    "page": "https://claude.ai/artifact/GaGmYsgP1uES2g2dbrKa5a",
    "auto": true,
    "superseded": null
+  },
+  {
+   "ticker": "BIDU",
+   "name": "Baidu",
+   "date": "2026-11-17",
+   "pass": "BIDU-1 (manual, 20-F in RMB)",
+   "verdict": "Can't be priced on today's cash; not lopsided",
+   "summary": "FY2025 owner cash \u2212$2.67B; H1 2026 free cash flow \u2212RMB 11.2B; net cash plus long-term holdings about equal to the $25.5B market value (book, consolidated). Lopsided bar $1.36B a year, which it beat in 2022\u201323.",
+   "record": "diagnostics/six_q/bidu/BIDU_RESULTS.md",
+   "commit": "7531ec0",
+   "page": "https://claude.ai/artifact/5wfgsZK4Fepz7MkoUJTuhN"
   },
   {
    "ticker": "BSX",
