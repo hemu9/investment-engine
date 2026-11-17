@@ -120,8 +120,16 @@ def last_session_due(now_ny):
 
 
 # ------------------------------------------------------------------ side effects
+def _priv_dir():
+    ALERTS.mkdir(parents=True, exist_ok=True)
+    os.chmod(ALERTS, 0o700)
+    for f in ("launchd.out", "launchd.err"):
+        if (ALERTS / f).exists():
+            os.chmod(ALERTS / f, 0o600)
+
+
 def _priv_write(path, text, append=False):
-    path.parent.mkdir(parents=True, exist_ok=True)
+    _priv_dir()
     with open(path, "a" if append else "w") as fh:
         fh.write(text)
     os.chmod(path, 0o600)
@@ -211,7 +219,7 @@ def install():
   <key>StandardErrorPath</key><string>{ALERTS / "launchd.err"}</string>
 </dict></plist>
 '''
-    ALERTS.mkdir(parents=True, exist_ok=True)
+    _priv_dir()
     PLIST.parent.mkdir(parents=True, exist_ok=True)
     PLIST.write_text(plist)
     uid = os.getuid()
