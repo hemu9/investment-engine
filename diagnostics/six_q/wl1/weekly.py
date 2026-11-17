@@ -362,6 +362,11 @@ def check(all_prices=False):
                 moved.append((pr[1] * sh, t))
         print(f"PRICES  {len(moved)} of {len(rows)} holdings priced (values kept in the private folder only)")
         (PRIV / f"prices_{t0}.json").write_text(json.dumps({t: px.get(t) for t, _, _ in rows}, indent=0) + "\n")
+    da = PRIV / "alerts" / "state.json"  # WL1-AM-6: is the daily alert alive?
+    if da.exists():
+        lr = json.loads(da.read_text()).get("last_run")
+        stale = not lr or (dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(lr)).days > 4
+        print(f"{'NOTE  ' if stale else 'OK    '}  daily alert last ran {lr or 'never'}" + ("  -> check: python3 -I -B diagnostics/six_q/wl1/alert.py status" if stale else ""))
     c1 = {s: count(s) for s in ("sec", "yahoo")}
     print(f"BUDGET  SEC {c1['sec']}/{f.CAPS['sec']} (+{c1['sec'] - c0['sec']}), Yahoo {c1['yahoo']}/{f.CAPS['yahoo']} (+{c1['yahoo'] - c0['yahoo']})")
     state.update({"last_check": end.isoformat(), "checked_at": dt.datetime.now(dt.timezone.utc).isoformat()})

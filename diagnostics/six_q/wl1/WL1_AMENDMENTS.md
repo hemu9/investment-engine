@@ -52,3 +52,21 @@ The NVDA note asked for $112.1B of owner cash in one quarter, 2.4× its best qua
 Notes also show the four-quarter version of the bar (the 12-month need ÷ 4). Where S2 fails, the prediction adds that S2 stays failed until the next 10-K.
 
 This is wording only: no gate, threshold or verdict changes. Notes already committed, including `NVDA_2026-10-25_PRE.md`, are left as written.
+
+## WL1-AM-6 (2026-11-17, owner decision): a daily watchlist alert
+
+After AL-1 (`al1/AL1_RESULTS.md`), the owner said "okay let's build it" to option B with the proposed defaults:
+- a close **30% or more below the 52-week high** (AL-1 rule R30: fires once, re-arms within 15% of the high);
+- the **watchlist** only;
+- **one notification per run**;
+- levels on figures more than **120 days** old marked stale;
+- **completed closes** only;
+- the no-schedule rule lifted **for this one job**.
+
+`wl1/alert.py` runs from a launchd job on weekdays at 13:30 local and at login. Each run makes one Yahoo `spark` request per 20 names. The single-request test was done 2026-11-17 on four public names. Requests are logged privately (the D30 path) and counted against the cap.
+
+The job's state, log and alert text live only in `~/investment-engine-private/alerts/`. The tracked code holds no names.
+
+**First-run dry run (2026-11-17):** 14 of 14 names priced; 6 names already 30% or more below their 52-week high (reported once, marked "already true"); no level crossed. The weekly check prints when the alert last ran.
+
+`SHADOW_ONLY`: an alert means re-underwrite, never buy.

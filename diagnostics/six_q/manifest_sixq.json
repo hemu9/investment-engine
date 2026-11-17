@@ -37315,5 +37315,16 @@
   "local_file": "data/six_q/raw/prices/uwb/2026-11-17/NOW.json",
   "bytes": 215831,
   "sha256": "c4c06e054eab2a6dc6a48d0b8c9bbee0de79e13b5aa3bc43d74fa42ac3cfaa11"
+ },
+ {
+  "n": 3388,
+  "source": "yahoo",
+  "purpose": "AL-1 build: Yahoo multi-ticker (spark) test, 4 public names",
+  "url": "https://query1.finance.yahoo.com/v7/finance/spark?symbols=NOW,NVDA,BIDU,ADBE&range=1y&interval=1d",
+  "fetched_at_utc": "2026-11-17T21:20:05.436525+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/spark_test/2026-11-17_4.json",
+  "bytes": 22386,
+  "sha256": "8c98a7846b884862abc8fe859620ed5eb4bce87853a4b844b9075f5fbbbeeec1"
  }
 ]
