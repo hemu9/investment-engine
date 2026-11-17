@@ -453,6 +453,17 @@
    "record": "diagnostics/six_q/bidu/BIDU_RESULTS.md",
    "commit": "7531ec0",
    "page": "https://claude.ai/artifact/5wfgsZK4Fepz7MkoUJTuhN"
+  },
+  "BABA": {
+   "ticker": "BABA",
+   "name": "Alibaba",
+   "date": "2026-11-17",
+   "pass": "BABA-1 (manual, 20-F in RMB)",
+   "verdict": "Can't be priced on today's cash; not lopsided",
+   "summary": "FY2026 owner cash \u2212$8.85B (capex $18.3B); June-quarter free cash flow \u2212RMB 44.7B; 710M shares placed Aug 2026 for AI. Lopsided bar $12.1B a year (FY2024: $19.1B). Market value $227B vs $90B net cash plus investments.",
+   "record": "diagnostics/six_q/baba/BABA_RESULTS.md",
+   "commit": "ee009d7",
+   "page": "https://claude.ai/artifact/VJmDMWz9CrgRNANHDuKZoe"
   }
  },
  "history": [
@@ -512,6 +523,17 @@
    "record": "diagnostics/six_q/amrc/AMRC_VALUATION.md",
    "commit": "1c930c5",
    "page": "https://claude.ai/artifact/6DjGgXWnMhJiJwUrPhP31U"
+  },
+  {
+   "ticker": "BABA",
+   "name": "Alibaba",
+   "date": "2026-11-17",
+   "pass": "BABA-1 (manual, 20-F in RMB)",
+   "verdict": "Can't be priced on today's cash; not lopsided",
+   "summary": "FY2026 owner cash \u2212$8.85B (capex $18.3B); June-quarter free cash flow \u2212RMB 44.7B; 710M shares placed Aug 2026 for AI. Lopsided bar $12.1B a year (FY2024: $19.1B). Market value $227B vs $90B net cash plus investments.",
+   "record": "diagnostics/six_q/baba/BABA_RESULTS.md",
+   "commit": "ee009d7",
+   "page": "https://claude.ai/artifact/VJmDMWz9CrgRNANHDuKZoe"
   },
   {
    "ticker": "BDC",
