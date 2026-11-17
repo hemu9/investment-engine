@@ -56,6 +56,26 @@ def m(x):
     return f"${x / 1e9:,.1f}B" if abs(x) >= 1e9 else f"${x / 1e6:,.0f}M"
 
 
+OUT_OF_REACH = 2.0  # owner-approved 2026-11-17: a bar above twice the best quarter on record is called out of reach for one quarter
+
+
+def reach(need_q, best_q, when=""):
+    """Plain reading of the quarter needed against the best quarter in the stored series. Wording only: no gate changes.
+    Returns (label, sentence); label is 'within', 'above', 'out of reach' or 'met'."""
+    if need_q <= 0:
+        return "met", f"The 12 months left after the old quarter drops already meet the bar, so any quarter of at least {m(need_q)} does it."
+    w = f", {when}" if when else ""
+    if best_q <= 0:
+        return "above", f"That is above anything it has produced in a quarter: its best quarter on record was {m(best_q)}{w}."
+    x = need_q / best_q
+    if x > OUT_OF_REACH:
+        return "out of reach", (f"**Out of reach this quarter:** that is {x:.1f}× its best quarter on record ({m(best_q)}{w}). "
+                                "The realistic routes are a lower price (item 3) or several quarters of growth.")
+    if x > 1:
+        return "above", f"That is above its best quarter on record ({m(best_q)}{w}): {x:.1f}× it."
+    return "within", f"That is within its record: its best quarter was {m(best_q)}{w}."
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ticker")
@@ -121,6 +141,14 @@ def main():
     lop_level = price * min(k_bear, k_bull) * oc / mv if oc > 0 else None
     s2_level = price * k_bear * mean3 / mv if mean3 > 0 else None
     lop_now = bool(uw["lopsided_on_price"])
+    reach_lab, reach_txt = reach(need_q, best[1], best[0])
+    if lop_now:
+        pred = f"The verdict stays **lopsided** unless the new 12-month owner cash falls below {m(need_ttm)}."
+    else:
+        ratio = f" ({reach_lab}: {need_q / best[1]:.1f}× its best quarter)" if reach_lab != "met" and best[1] > 0 else ""
+        pred = f"The verdict stays **not lopsided** after this quarter unless the new quarter owner cash reaches {m(need_q)}{ratio}."
+        if not o["asymmetric"]["survives_stress"]:
+            pred += " Even then the stress test (S2) would still fail until the next 10-K."
     rows = "\n".join(f"| {e} | {m(v)} |" for e, v in series[-6:])
     rel = a.release or "not confirmed"
     md = f"""# Pre-release note: {o['name']} ({t}), quarter ending about {nxt}
@@ -143,7 +171,8 @@ When the next 10-Q is filed, the quarter ending {drop} ({m(drop_v)}) leaves the 
 
 ## What would change the verdict
 
-1. **Lopsided at today's price** needs 12-month owner cash of at least **{m(need_ttm)}**, which means the new quarter must produce **{m(need_q)}** or more. Its best quarter so far is {m(best[1])} ({best[0]}).
+1. **Lopsided at today's price** needs 12-month owner cash of at least **{m(need_ttm)}**, which means the new quarter must produce **{m(need_q)}** or more. {reach_txt}
+   - Over a full year instead, at today's price: about **{m(need_ttm / 4)} a quarter for four quarters**.
 2. **The stress test (S2)** uses the last three *fiscal years* of owner cash (average {m(mean3)}). A quarterly result cannot move it; it changes only with the next 10-K.
 3. **Price levels**, holding today's figures:
    - lopsided at or below **${lop_level:,.2f}** ({lop_level / price - 1:+.1%});
@@ -151,7 +180,7 @@ When the next 10-Q is filed, the quarter ending {drop} ({m(drop_v)}) leaves the 
 
 ## Prediction, written down now
 
-{'The verdict stays **not lopsided** after this quarter unless the new quarter owner cash reaches ' + m(need_q) + '.' if not lop_now else 'The verdict stays **lopsided** unless the new 12-month owner cash falls below ' + m(need_ttm) + '.'}
+{pred}
 
 Checked after the 10-Q lands with "underwrite {t}" (UW-B), not against the press release. The release is labelled preliminary: its cash-flow lines can differ from the tagged 10-Q.
 
@@ -166,7 +195,7 @@ Checked after the 10-Q lands with "underwrite {t}" (UW-B), not against the press
     out.parent.mkdir(exist_ok=True)
     out.write_text(md)
     print(out)
-    print(f"{t}: need 12-month owner cash {m(need_ttm)} -> new quarter {m(need_q)} (best so far {m(best[1])}); lopsided at ${lop_level:,.2f}, all gates at ${s2_level:,.2f}")
+    print(f"{t}: need 12-month owner cash {m(need_ttm)} -> new quarter {m(need_q)} (best so far {m(best[1])}; {reach_lab}); lopsided at ${lop_level:,.2f}, all gates at ${s2_level:,.2f}")
 
 
 if __name__ == "__main__":

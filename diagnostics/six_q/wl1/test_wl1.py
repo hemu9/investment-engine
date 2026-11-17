@@ -7,6 +7,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent), str(HERE.parent.parent / "net_pilot")]
 import sixq as s1  # noqa: E402
+import prenote  # noqa: E402
 import weekly  # noqa: E402
 import wl1  # noqa: E402
 
@@ -63,6 +64,16 @@ class T(unittest.TestCase):
                     self.assertIn(want, buf.getvalue())
             finally:
                 weekly.PRIV, weekly.PMAN, weekly.filings, weekly.price, weekly.submissions, weekly.today = saved
+
+
+    def test_prenote_reach(self):  # owner-approved 2026-11-17: wording only, no gate changes
+        self.assertEqual(prenote.reach(112.1e9, 46.7e9)[0], "out of reach")  # NVDA's 2026-11-17 bar: 2.4x its best quarter
+        self.assertEqual(prenote.reach(93.4e9, 46.7e9)[0], "above")  # exactly 2x is not yet out of reach
+        self.assertEqual(prenote.reach(50e9, 46.7e9)[0], "above")
+        self.assertEqual(prenote.reach(46.7e9, 46.7e9)[0], "within")
+        self.assertEqual(prenote.reach(-1e9, 46.7e9)[0], "met")
+        self.assertEqual(prenote.reach(1e9, -2e9)[0], "above")  # never "out of reach" against a negative record
+        self.assertIn("2.4×", prenote.reach(112.1e9, 46.7e9)[1])
 
 
 if __name__ == "__main__":

@@ -38,3 +38,17 @@ The figures follow exactly from the frozen gates. The year-ago quarter is rebuil
 The owner approved the FX-3 fixes. WL-1's "fiscal-year fallback (stale)" exclusion now applies only when `sanity.basis_kind` says a 10-Q followed FY0. A company whose latest filing is its annual report is current and eligible.
 
 Effect: eligibility went from 75 to 80, and INTU became a near miss at 11.9%. D26 withholding now follows `sanity.possible_despac`: the hand-kept list is empty, and SharonAI is caught by the flag.
+
+## WL1-AM-5 (2026-11-17, owner decision): pre-release notes say when a one-quarter bar is out of reach
+
+The NVDA note asked for $112.1B of owner cash in one quarter, 2.4× its best quarter on record ($46.7B). The note stated that bar without saying it was out of reach.
+
+`prenote.reach` now labels the bar against the best quarter in the stored series:
+- **out of reach this quarter:** more than 2× the best quarter (`OUT_OF_REACH = 2.0`);
+- **above its best quarter:** between 1× and 2×, or any positive bar when no quarter has been positive;
+- **within its record;**
+- **already met.**
+
+Notes also show the four-quarter version of the bar (the 12-month need ÷ 4). Where S2 fails, the prediction adds that S2 stays failed until the next 10-K.
+
+This is wording only: no gate, threshold or verdict changes. Notes already committed, including `NVDA_2026-10-25_PRE.md`, are left as written.
