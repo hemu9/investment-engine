@@ -98,3 +98,19 @@ No page is published if:
 ## Output
 
 `baba/baba_fetch.py`, `baba/baba.py`, `baba/baba_output.json`, `baba/baba_page.py`, `baba/BABA_RESULTS.md`, and the page, linked in the catalog.
+
+## Amendment BABA-AM-1 (2026-11-17, AFTER the data was fetched and read, BEFORE any owner-cash computation: post hoc, labelled)
+
+**1. Capex line wording (A-D).** The plan's expected labels match no line in the consolidated cash-flow statement, which would stop the run.
+- The statement's capex line is **"Acquisitions of: Land use rights, property and equipment"** (FY2024–26: RMB 32,087M / 85,972M / 126,063M).
+- The only line matching the planned wording is in the non-GAAP free-cash-flow reconciliation: "Purchase of property and equipment (excluding land use rights and construction in progress relating to office campuses)". That is narrower: it excludes office-campus land and building.
+
+**Change:** capex = the statement line above, quoted, which keeps A-D's stated intent (property, plant and equipment plus land use rights, from the cash-flow statement). The reconciliation line and Alibaba's own free cash flow are shown as context.
+
+**2. Shares (A-E).** The June-quarter diluted count (19,324M) predates the **placing of 710,000,000 new shares on 26 August 2026**, shown in the Hong Kong "Next Day Disclosure Return" exhibit already fetched (6-K of 2026-08-26).
+- **Change:** the verdict and market value are given on both counts: the plan's count, and the plan's count plus 710,000,000.
+- **Primary:** the second, because those shares exist now.
+
+**3. Context, display only.** The current asset line "Equity securities and other investments" falls in neither A-F group (not cash by the rule, and not non-current). It is shown on its own line and counted in no total.
+
+No figure of owner cash, scenario or verdict had been computed when this amendment was written. The values seen were the capex line, Alibaba's own free cash flow (from the same reconciliation table), and the release's headline cash-flow sentences.
