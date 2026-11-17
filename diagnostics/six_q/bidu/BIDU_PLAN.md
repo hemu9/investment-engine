@@ -114,3 +114,21 @@ This was seen in the stored submissions list (filing dates and sizes only), not 
 **Context, 1 SEC request.** The primary document of the 2026-10-27 6-K (27 KB), to see whether it announces the next results date.
 
 The SEC request ceiling becomes 1 + 6 + 1 = 8.
+
+## Amendment BIDU-AM-2 (2026-11-17, AFTER the first run: post hoc, labelled)
+
+**What was seen.** Step 6's tag-based net cash found $5.2B of debt at 2025-12-31.
+- The company's own balance sheet (the release's 2025-12-31 column) shows RMB 89.5B ($12.8B) of short-term loans, long-term loans, notes payable and convertible senior notes.
+- The tags overlap (`LongTermDebt`, `SeniorLongTermNotes`, `LoansPayableToBankCurrent`, `ShortTermBorrowings` ...), and none of them is cleanly "notes payable".
+- Cash and short-term investments agree exactly with the tags (RMB 24,606M and 90,661M).
+
+**Change.** Net cash is taken from the balance-sheet lines printed in the latest release, both columns (2025-12-31 and 2026-06-30), each line checked word for word:
+- **cash:** cash and equivalents, restricted cash, short-term investments;
+- **debt:** short-term loans, long-term loans and their current portion, notes payable and its current portion, convertible senior notes and their current portion;
+- **context:** long-term time deposits and held-to-maturity investments, and long-term investments.
+
+The tag sum is kept in the output, marked unreliable.
+
+**Effect on the verdict: none.** FY2025 owner cash is negative, so the framework cannot price Baidu, and net cash feeds no gate.
+
+**Also added as context (release, verbatim):** operating cash flow and capex for the two quarters of 2026.

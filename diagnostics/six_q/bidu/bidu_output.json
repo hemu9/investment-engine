@@ -1,0 +1,345 @@
+{
+ "plan": "BIDU_PLAN.md (+ BIDU-AM-1)",
+ "influence": "SHADOW_ONLY",
+ "ticker": "BIDU",
+ "cik": 1329099,
+ "name": "Baidu, Inc.",
+ "run_date": "2026-11-17",
+ "files": {
+  "submissions": "data/six_q/raw/sec/bulk/2026-11-16/submissions/CIK0001329099.json",
+  "companyfacts": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts/CIK0001329099.json",
+  "20f": "data/six_q/raw/sec/filings/bidu/BIDU_20f_0001193125-26-109289.htm",
+  "release": {
+   "file": "data/six_q/raw/sec/filings/bidu/BIDU_6k_2026-08-18_d112854dex991.htm",
+   "filed": "2026-08-18",
+   "accession": "0001193125-26-355431",
+   "exhibit": "d112854dex991.htm"
+  },
+  "release_tries": [
+   {
+    "filed": "2026-08-27",
+    "accession": "0001193125-26-369462",
+    "exhibit": "d117226dex991.htm",
+    "head": "EX-99.1 3 d117226dex991.htm EX-99.1 Exhibit 99.1 Baidu Provides Update on Voluntary Conversion to Dual-Primary Listing on the Main Board of the Hong Kong Stock Exchange BEIJING, China, August 26, 2026",
+    "accepted": false
+   },
+   {
+    "filed": "2026-08-18",
+    "accession": "0001193125-26-355431",
+    "exhibit": "d112854dex991.htm",
+    "head": "EX-99.1 2 d112854dex991.htm EX-99.1 Exhibit 99.1 Baidu Announces Second Quarter 2026 Results BEIJING, China, August 18, 2026 \u2013 Baidu, Inc. (NASDAQ: BIDU and HKEX: 9888 (HKD Counter) and 89888 (RMB Cou",
+    "accepted": true
+   }
+  ],
+  "date_notice": "data/six_q/raw/sec/filings/bidu/BIDU_6k_2026-10-27_primary.htm",
+  "price": "data/six_q/raw/prices/uwb/2026-11-17/BIDU.json"
+ },
+ "quotes_checked": {
+  "ads_ratio": true,
+  "us_gaap": true,
+  "rate": true,
+  "cover_shares": true,
+  "release_diluted": true,
+  "release_columns": true,
+  "release_fcf": true,
+  "release_ocf_capex": true,
+  "release_cash": true,
+  "date_notice": true,
+  "release_ocf": true,
+  "release_redeemable_nci": true,
+  "release_bs_columns": true
+ },
+ "rate_cny_per_usd": 6.9931,
+ "rate_cross_check_revenue_pair": 6.99312,
+ "basis": "FY2025 (year to 2025-12-31), 20-F 0001193125-26-109289",
+ "capex_concepts": [
+  "PaymentsToAcquirePropertyPlantAndEquipment"
+ ],
+ "fy2025_usd_m": {
+  "REV": 18458.1,
+  "OCF": -430.9,
+  "CAPEX": 1726.4,
+  "SBC": 515.5,
+  "DDA": 1058.2
+ },
+ "owner_cash_usd_m": {
+  "strict": -2672.8,
+  "upkeep": -2004.5
+ },
+ "history": {
+  "2021-12-31": {
+   "revenue_usd_m": 17802.3,
+   "ocf_usd_m": 2877.4,
+   "capex_usd_m": 1558.1,
+   "sbc_usd_m": 1009.0,
+   "owner_cash_usd_m": 310.3,
+   "owner_cash_margin": 0.0174,
+   "gross_margin": 0.4834,
+   "operating_margin": 0.0845,
+   "revenue_concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "first_reported_in": "0001193125-22-086036"
+  },
+  "2022-12-31": {
+   "revenue_usd_m": 17685.3,
+   "ocf_usd_m": 3742.3,
+   "capex_usd_m": 1184.9,
+   "sbc_usd_m": 970.7,
+   "owner_cash_usd_m": 1586.7,
+   "owner_cash_margin": 0.0897,
+   "gross_margin": 0.483,
+   "operating_margin": 0.1287,
+   "revenue_concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "first_reported_in": "0001193125-23-076192"
+  },
+  "2023-12-31": {
+   "revenue_usd_m": 19247.3,
+   "ocf_usd_m": 5235.9,
+   "capex_usd_m": 1600.1,
+   "sbc_usd_m": 907.3,
+   "owner_cash_usd_m": 2728.4,
+   "owner_cash_margin": 0.1418,
+   "gross_margin": 0.5169,
+   "operating_margin": 0.1624,
+   "revenue_concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "first_reported_in": "0001193125-24-068527"
+  },
+  "2024-12-31": {
+   "revenue_usd_m": 19036.6,
+   "ocf_usd_m": 3036.4,
+   "capex_usd_m": 1163.1,
+   "sbc_usd_m": 684.1,
+   "owner_cash_usd_m": 1189.2,
+   "owner_cash_margin": 0.0625,
+   "gross_margin": 0.5035,
+   "operating_margin": 0.1598,
+   "revenue_concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "first_reported_in": "0001193125-25-066199"
+  },
+  "2025-12-31": {
+   "revenue_usd_m": 18458.1,
+   "ocf_usd_m": -430.9,
+   "capex_usd_m": 1726.4,
+   "sbc_usd_m": 515.5,
+   "owner_cash_usd_m": -2672.8,
+   "owner_cash_margin": -0.1448,
+   "gross_margin": 0.4388,
+   "operating_margin": -0.0451,
+   "revenue_concept": "RevenueFromContractWithCustomerExcludingAssessedTax",
+   "first_reported_in": "0001193125-26-109289"
+  }
+ },
+ "price": {
+  "date": "2026-11-16",
+  "close": 73.94000244140625
+ },
+ "ads_ratio": 8,
+ "shares": {
+  "release_diluted_q2_2026": 2755000000.0,
+  "cover_2025_12_31": 2722014080
+ },
+ "share_count_difference": 0.0121,
+ "market_value_usd_b": {
+  "release_diluted_q2_2026": 25.46,
+  "cover_2025_12_31": 25.16
+ },
+ "size_class": "Sales: $12,000-25,000 Mn",
+ "scenarios": {
+  "bear": {
+   "growth": -0.03,
+   "exit_yield": 0.07,
+   "return_10y": null,
+   "status": "no owner cash"
+  },
+  "base": {
+   "growth": 0.0523,
+   "exit_yield": 0.05,
+   "return_10y": null,
+   "status": "no owner cash"
+  },
+  "bull": {
+   "growth": 0.0898,
+   "exit_yield": 0.04,
+   "return_10y": null,
+   "status": "no owner cash"
+  }
+ },
+ "verdict_on_cover_count": null,
+ "S1_breakeven_yearly_change": null,
+ "S1_status": "no owner cash",
+ "S2_fiscal_years": [
+  "2023-12-31",
+  "2024-12-31",
+  "2025-12-31"
+ ],
+ "S2_mean3_usd_m": 414.9,
+ "S2_bear_return_from_mean3": -0.1318,
+ "S2_status": "solved",
+ "prepayments_d6": null,
+ "asymmetric": {
+  "lopsided_on_price": false,
+  "survives_stress": false,
+  "answer": false
+ },
+ "price_levels": {
+  "at_D-B_rate": {
+   "lopsided_at_or_below": null,
+   "all_gates_at_or_below": null
+  },
+  "yuan_10pct_weaker": {
+   "lopsided_at_or_below": null,
+   "all_gates_at_or_below": null
+  },
+  "yuan_10pct_stronger": {
+   "lopsided_at_or_below": null,
+   "all_gates_at_or_below": null
+  }
+ },
+ "balance_sheet_release_BIDU_AM_2": {
+  "2025-12-31": {
+   "cash_and_short_term_investments_usd_m": 16515.1,
+   "loans_notes_convertibles_usd_m": 12800.0,
+   "net_cash_usd_m": 3715.1,
+   "long_term_deposits_htm_and_investments_usd_m": 24135.2,
+   "net_cash_plus_long_term_usd_m": 27850.3
+  },
+  "2026-06-30": {
+   "cash_and_short_term_investments_usd_m": 23797.9,
+   "loans_notes_convertibles_usd_m": 14851.8,
+   "net_cash_usd_m": 8946.1,
+   "long_term_deposits_htm_and_investments_usd_m": 16754.5,
+   "net_cash_plus_long_term_usd_m": 25700.6
+  },
+  "lines_rmb_m": {
+   "Cash and cash equivalents": {
+    "group": "cash",
+    "2025-12-31": 24606.0,
+    "2026-06-30": 24524.0
+   },
+   "Restricted cash": {
+    "group": "cash",
+    "2025-12-31": 225.0,
+    "2026-06-30": 170.0
+   },
+   "Short-term investments, net": {
+    "group": "cash",
+    "2025-12-31": 90661.0,
+    "2026-06-30": 141727.0
+   },
+   "Short-term loans": {
+    "group": "debt",
+    "2025-12-31": 7626.0,
+    "2026-06-30": 26311.0
+   },
+   "Long-term loans, current portion": {
+    "group": "debt",
+    "2025-12-31": 14765.0,
+    "2026-06-30": 2027.0
+   },
+   "Convertible senior notes, current portion": {
+    "group": "debt",
+    "2025-12-31": 1459.0,
+    "2026-06-30": 1.0
+   },
+   "Notes payable, current portion": {
+    "group": "debt",
+    "2025-12-31": 4560.0,
+    "2026-06-30": 2038.0
+   },
+   "Long-term loans": {
+    "group": "debt",
+    "2025-12-31": 3369.0,
+    "2026-06-30": 20779.0
+   },
+   "Notes payable": {
+    "group": "debt",
+    "2025-12-31": 51021.0,
+    "2026-06-30": 46089.0
+   },
+   "Convertible senior notes": {
+    "group": "debt",
+    "2025-12-31": 6712.0,
+    "2026-06-30": 6615.0
+   },
+   "Long-term time deposits and held-to-maturity investments": {
+    "group": "context",
+    "2025-12-31": 123862.0,
+    "2026-06-30": 74311.0
+   },
+   "Long-term investments, net": {
+    "group": "context",
+    "2025-12-31": 44918.0,
+    "2026-06-30": 42855.0
+   }
+  }
+ },
+ "h1_2026_release_rmb_m": {
+  "ocf": 6106,
+  "capex": 17306,
+  "free_cash_flow": -11200,
+  "note": "Baidu, Inc. columns, Q1 + Q2 2026; quotes release_ocf, release_ocf_capex, release_fcf"
+ },
+ "net_cash_2025_12_31_usd_m_tags_UNRELIABLE": {
+  "cash_parts": {
+   "CashAndCashEquivalentsAtCarryingValue": 3518.6,
+   "RestrictedCashAndCashEquivalentsAtCarryingValue": 32.2,
+   "ShortTermInvestments": 12964.4
+  },
+  "debt_parts": {
+   "ConvertibleDebtCurrent": 208.6,
+   "ConvertibleDebtNoncurrent": 959.8,
+   "LongTermNotesPayable": 2040.7,
+   "SeniorNotesCurrent": 652.1,
+   "ShortTermBorrowings": 1090.5,
+   "LongTermDebtCurrent": 208.5
+  },
+  "net": 11354.9,
+  "context_long_term": {
+   "LongTermInvestments": 6423.2
+  }
+ },
+ "price_requires": {
+  "owner_cash_needed_year10_usd_m": 3302.2,
+  "rows": [
+   {
+    "case": "Typical growth for its size (UW-1 base)",
+    "growth": 0.0523,
+    "revenue_y10_usd_m": 30731.3,
+    "owner_cash_margin_needed": 0.1075
+   },
+   {
+    "case": "Top-quarter growth for its size (UW-1 bull)",
+    "growth": 0.0898,
+    "revenue_y10_usd_m": 43616.8,
+    "owner_cash_margin_needed": 0.0757
+   }
+  ],
+  "owner_cash_margin_fy2025": -0.1448,
+  "cash_before_stock_pay_margin_fy2025": -0.1169,
+  "sbc_share_of_revenue_fy2025": 0.0279
+ },
+ "price_history": {
+  "first": [
+   "2019-01-02",
+   162.25
+  ],
+  "high": [
+   "2021-02-19",
+   339.9100036621094
+  ],
+  "low": [
+   "2026-11-17",
+   71.33000183105469
+  ],
+  "last": [
+   "2026-11-17",
+   71.33000183105469
+  ]
+ },
+ "release_sentences": [
+  "Baidu has returned US$259 million to shareholders since the beginning of Q1 2026 through repurchases of its shares under the current share repurchase program.",
+  "Within AI Cloud Infra, revenue from GPU Cloud1 increased by 283% year over year in the second quarter of 2026, further accelerating from 184% growth in the previous quarter.",
+  "Revenue from Baidu General Business was RMB25.2 billion ($3.71 billion), decreasing 3% quarter over quarter and 4% year over year.",
+  "Revenue from iQIYI was RMB6.3 billion ($927 million), increasing 1% quarter over quarter and decreasing 5% year over year.",
+  "Cost of revenue was RMB19.1 billion ($2.82 billion), decreasing 3% quarter over quarter, primarily due to a decrease in costs related to AI Cloud business, partially offset by an increase in traffic acquisition costs, and increasing 4% year over year, primarily due to increases in costs related to AI Cloud business."
+ ]
+}

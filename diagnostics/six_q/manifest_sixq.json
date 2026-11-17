@@ -36972,5 +36972,112 @@
    "archive": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts.zip",
    "archive_sha256": "92356aaca39e7fc8074b056eb5a53ec882b43165d68cbd51c70a8a1823586c69"
   }
+ },
+ {
+  "n": 3359,
+  "source": "sec-bulk",
+  "purpose": "submissions CIK1329099 extracted from bulk submissions.zip (EFF-1)",
+  "url": "https://data.sec.gov/submissions/CIK0001329099.json",
+  "fetched_at_utc": "2026-11-16T06:11:42.330529+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/bulk/2026-11-16/submissions/CIK0001329099.json",
+  "bytes": 96088,
+  "sha256": "29c886329dd43a701dfd5d9cbca6f5c09fa0a9d873fe4e3470a9e00d2068e601",
+  "via": {
+   "archive": "data/six_q/raw/sec/bulk/2026-11-16/submissions.zip",
+   "archive_sha256": "509f4566353cdfb90b0ebc1cabadccaf43bef4a22d82570cd8d39013b945571a"
+  }
+ },
+ {
+  "n": 3360,
+  "source": "sec-bulk",
+  "purpose": "companyfacts CIK1329099 extracted from bulk companyfacts.zip (EFF-1)",
+  "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0001329099.json",
+  "fetched_at_utc": "2026-11-16T06:11:17.405939+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts/CIK0001329099.json",
+  "bytes": 2277193,
+  "sha256": "2ea7659af468d1708f51fa4d20f8cba0ddcd403d9849ba0f8c8ec4cac903b44b",
+  "via": {
+   "archive": "data/six_q/raw/sec/bulk/2026-11-16/companyfacts.zip",
+   "archive_sha256": "92356aaca39e7fc8074b056eb5a53ec882b43165d68cbd51c70a8a1823586c69"
+  }
+ },
+ {
+  "n": 3361,
+  "source": "sec",
+  "purpose": "20-F BIDU 2026-03-17 (BIDU-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1329099/000119312526109289/d38065d20f.htm",
+  "fetched_at_utc": "2026-11-17T20:20:40.263609+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/bidu/BIDU_20f_0001193125-26-109289.htm",
+  "bytes": 6674920,
+  "sha256": "614229f883fcf4e158bc55366c7a01fde700054b87238b46c8766f239a704288"
+ },
+ {
+  "n": 3362,
+  "source": "sec",
+  "purpose": "6-K index BIDU 2026-08-27 (BIDU-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1329099/000119312526369462/index.json",
+  "fetched_at_utc": "2026-11-17T20:20:42.030633+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/bidu/BIDU_6k_2026-08-27_index.json",
+  "bytes": 1077,
+  "sha256": "f817433e80d94238c5557d713b014d86aa246501902fdcca83acda9c70610fbd"
+ },
+ {
+  "n": 3363,
+  "source": "sec",
+  "purpose": "6-K exhibit BIDU 2026-08-27 (BIDU-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1329099/000119312526369462/d117226dex991.htm",
+  "fetched_at_utc": "2026-11-17T20:20:42.706657+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/bidu/BIDU_6k_2026-08-27_d117226dex991.htm",
+  "bytes": 7273,
+  "sha256": "3075b13a343ddc3a2c6157178b5adf12ab08c55a48e178e8d7b379142a3876ed"
+ },
+ {
+  "n": 3364,
+  "source": "sec",
+  "purpose": "6-K index BIDU 2026-08-18 (BIDU-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1329099/000119312526355431/index.json",
+  "fetched_at_utc": "2026-11-17T20:20:43.273609+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/bidu/BIDU_6k_2026-08-18_index.json",
+  "bytes": 664,
+  "sha256": "4426736686715fb0e9edcb723a346bd6ddd66b239b979edc4fa6125260ed8894"
+ },
+ {
+  "n": 3365,
+  "source": "sec",
+  "purpose": "6-K exhibit BIDU 2026-08-18 (BIDU-1)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1329099/000119312526355431/d112854dex991.htm",
+  "fetched_at_utc": "2026-11-17T20:20:43.867120+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/bidu/BIDU_6k_2026-08-18_d112854dex991.htm",
+  "bytes": 381279,
+  "sha256": "378bf3676375586293123cab12927faff1956694367baf7b0ff9bebca4707aa3"
+ },
+ {
+  "n": 3366,
+  "source": "sec",
+  "purpose": "6-K primary BIDU 2026-10-27 (BIDU-1, results date)",
+  "url": "https://www.sec.gov/Archives/edgar/data/1329099/000119312526432580/d179452d6k.htm",
+  "fetched_at_utc": "2026-11-17T20:20:44.537629+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/sec/filings/bidu/BIDU_6k_2026-10-27_primary.htm",
+  "bytes": 8381,
+  "sha256": "04e62e6ca53f0d80f88270b7c385a01edac1e26ffa0cbfeaa08e62d9b711f502"
+ },
+ {
+  "n": 3367,
+  "source": "yahoo",
+  "purpose": "price BIDU since 2019 with events (UW-B)",
+  "url": "https://query1.finance.yahoo.com/v8/finance/chart/BIDU?period1=1546300800&period2=1794946844&interval=1d&events=div%7Csplit",
+  "fetched_at_utc": "2026-11-17T20:20:45.280556+00:00",
+  "http_status": 200,
+  "local_file": "data/six_q/raw/prices/uwb/2026-11-17/BIDU.json",
+  "bytes": 212540,
+  "sha256": "788cea2cf8dbb29f24629ab6326976595abc83d7406937b2f86968c62a451818"
  }
 ]
