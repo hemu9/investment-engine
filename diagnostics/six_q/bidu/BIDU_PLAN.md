@@ -97,3 +97,20 @@ No page is published, and the reason is reported, if:
 - `bidu/bidu.py`, writing `bidu/bidu_output.json`;
 - `bidu/BIDU_RESULTS.md`;
 - the page, linked in the catalog.
+
+## Amendment BIDU-AM-1 (2026-11-17, before any request)
+
+**Problem.** The frozen release rule ("newest first, at most 5 indexes") can't reach a results release. Baidu filed 33 6-Ks between 2026-05-18 and 2026-11-04.
+- 23 of them are 1.2–1.7 MB filings from September to November, which look like Hong Kong exchange filings.
+- The rest are small notices under 50 KB.
+
+This was seen in the stored submissions list (filing dates and sizes only), not in any figure.
+
+**Amended rule.**
+- **Candidates:** 2026 6-Ks between 300 KB and 500 KB. That is 2026-08-27, 2026-08-18 and 2026-05-18 in the stored list.
+- **Selection:** newest first, fetch the index, then the exhibit chosen by UW-B's `choose_exhibit`. Accept the first whose text has "Quarter" and "Results" within its first 400 characters.
+- **Limit:** at most 3 candidates (6 SEC requests).
+
+**Context, 1 SEC request.** The primary document of the 2026-10-27 6-K (27 KB), to see whether it announces the next results date.
+
+The SEC request ceiling becomes 1 + 6 + 1 = 8.
