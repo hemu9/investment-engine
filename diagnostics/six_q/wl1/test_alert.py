@@ -63,6 +63,26 @@ class T(unittest.TestCase):
         self.assertEqual(alert.figures_age("pool price 1 on 2026-11-13, figures TTM to 2026-09-30", dt.date(2026, 11, 17)), 48)
         self.assertIsNone(alert.figures_age("pool price 1 on 2026-11-13, figures FY0 (fallback)", dt.date(2026, 11, 17)))
 
+    def test_plain_words_and_popup_text(self):
+        d = {"ticker": "ABC", "date": "2026-11-18", "kind": "drop", "close": 48.2, "high": 69.8, "below": 48.2 / 69.8 - 1, "already": False}
+        lv = {"ticker": "XYZ", "date": "2026-11-18", "kind": "level", "close": 301.1, "level": 302.33, "meaning": "now passes every gate",
+              "figures_age_days": 140, "stale": True, "already": True}
+        self.assertEqual(alert.plain(d), "closed at $48.20 on 2026-11-18, 31% below its 52-week high of $69.80")
+        self.assertIn("at or below its price level of $302.33: on its last figures it now passes every gate", alert.plain(lv))
+        t = alert.dialog_text([d, lv] + [d] * 6, limit=5)
+        self.assertTrue(t.startswith("ABC: down 31% from its 52-week high\nXYZ: now passes every gate (STALE figures) (already true)"))
+        self.assertIn("+3 more", t)
+        self.assertIn("stale", alert.next_step(lv))
+
+    def test_page(self):
+        d = {"ticker": "ABC", "date": "2026-11-18", "kind": "drop", "close": 48.2, "high": 69.8, "below": -0.31, "already": False}
+        cat = {"ABC": {"name": "Abc Corp", "date": "2026-11-13", "verdict": "Not lopsided", "page": "https://claude.ai/artifact/x"}}
+        h = alert.render([{"run": "2026-11-18T16:30:00-05:00", "alerts": [d]}], cat, dt.date(2026, 11, 18), "2026-11-18T16:30:00-05:00", 14)
+        for want in ("Newest: 2026-11-18 16:30", "Abc Corp", "Latest verdict (2026-11-13): Not lopsided", "underwriting page",
+                     "<code>underwrite ABC</code>", "cp(this,'underwrite ABC')", "14 names watched", "never buy"):
+            self.assertIn(want, h)
+        self.assertIn("No alerts yet.", alert.render([], {}, dt.date(2026, 11, 18)))
+
 
 if __name__ == "__main__":
     unittest.main()

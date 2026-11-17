@@ -4,13 +4,19 @@ Approved by the owner on 2026-11-15 (WL-1). Everything here is `SHADOW_ONLY`. No
 
 ## Daily (automatic): the watchlist alert (WL1-AM-6)
 
-A Mac job runs `wl1/alert.py run` on weekdays at 1:30 p.m. local time (after the US close), and again at login to catch up. It sends **one notification** when something fires:
+A Mac job runs `wl1/alert.py run` on weekdays at 1:30 p.m. local time (after the US close), and again at login to catch up. When something fires, **one pop-up** appears and waits for you. Click **Open details** to see the alerts page:
+- what happened, in plain words;
+- the latest verdict, with its page link;
+- what to paste to Claude.
+
+The rules:
 - a watchlist name closes **30% or more below its 52-week high** (it fires once, then waits until the close is back within 15% of the high);
 - a name **crosses its price level** (now passes every gate, or no longer does). Levels on figures more than 120 days old are marked STALE.
 
 Details go to `~/investment-engine-private/alerts/` (one file per day, and `alerts.log`). It uses one Yahoo request a day, logged privately and counted against the cap. **An alert means look again (re-underwrite), never buy.**
 
-- **Check it:** `python3 -I -B diagnostics/six_q/wl1/alert.py status`. The Monday check also prints when it last ran.
+- **See alerts any time:** `python3 -I -B diagnostics/six_q/wl1/alert.py open`.
+- **Check it's running:** `… alert.py status`. The Monday check also prints when it last ran.
 - **Turn it off:** `python3 -I -B diagnostics/six_q/wl1/alert.py uninstall`. **Turn it back on:** `… alert.py install`.
 - **The Mac must be on.** If it was asleep, the job runs at wake or login and catches up on missed closes.
 

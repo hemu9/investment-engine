@@ -70,3 +70,9 @@ The job's state, log and alert text live only in `~/investment-engine-private/al
 **First-run dry run (2026-11-17):** 14 of 14 names priced; 6 names already 30% or more below their 52-week high (reported once, marked "already true"); no level crossed. The weekly check prints when the alert last ran.
 
 `SHADOW_ONLY`: an alert means re-underwrite, never buy.
+
+**Delivery update (2026-11-17, owner's choice "Pop-up that waits for you"):** the macOS notification is replaced by a dialog, because clicking the notification opened Script Editor.
+- **The dialog** has Open details / Later. It runs detached, so the job never blocks on it.
+- **Open details** opens a private local page (`alerts/index.html`) with the history, each alert in plain words, its latest catalog verdict and page link, a copyable "underwrite X", and a stale warning.
+- **Added:** `alert.py open`.
+- **Presentation only:** rules unchanged.
