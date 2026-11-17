@@ -97,13 +97,15 @@ def bucket(x, edges=(0.25, 0.5, 0.75)):
 
 # ------------------------------------------------------------------ data
 def load(path):
+    if not s1.has_file(path):  # as bt1.chart: only files with a successful manifest entry
+        return None
     try:
         r = json.loads(s1.load_verified(path))["chart"]["result"][0]
-    except Exception:  # noqa: BLE001
+        ts = r.get("timestamp") or []
+        q = r["indicators"]["quote"][0]["close"]
+        adj = (r["indicators"].get("adjclose") or [{}])[0].get("adjclose") or q
+    except Exception:  # noqa: BLE001  (an empty or malformed history counts as no history)
         return None
-    ts = r.get("timestamp") or []
-    q = r["indicators"]["quote"][0]["close"]
-    adj = (r["indicators"].get("adjclose") or [{}])[0].get("adjclose") or q
     rows = [(dt.datetime.fromtimestamp(a, s1.NY).date(), c, ac) for a, c, ac in zip(ts, q, adj) if c is not None and ac is not None]
     return rows or None
 
@@ -379,11 +381,28 @@ def watch_levels(wl, bt):
     return falls, ages, already, none
 
 
+def paths(o, needle, at="$"):
+    """JSON paths where `needle` is a key or a string value (for the privacy stop; the needle itself is never printed)."""
+    out = []
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k == needle:
+                out.append(f"{at}.<key>")
+            out += paths(v, needle, f"{at}.{k if k != needle else '<key>'}")
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            out += paths(v, needle, f"{at}[{i}]")
+    elif o == needle:
+        out.append(at)
+    return out
+
+
 def run():
     bt = histories()
     wl = json.loads(PRIVATE.read_text())["watchlist"] if PRIVATE.exists() else []
     cat = json.loads((SQ / "catalog" / "catalog.json").read_text())
-    tickers = sorted({c["ticker"] for c in cat.get("companies", []) if c.get("ticker")})
+    tickers = sorted(cat["latest_by_company"])  # the catalog's companies (keyed by ticker)
+    assert tickers, "no underwritten companies found in catalog.json"
     out = {"plan": "AL1_PLAN.md (frozen 544f6ee)", "influence": "SHADOW_ONLY", "window": [START.isoformat(), END.isoformat()]}
     out["T1"] = t1(bt)
     out["T1_watchlist_aggregate"] = t1_watch(bt, wl)
@@ -429,8 +448,8 @@ def run():
                      "level_alert": "near-silent" if out["T4"]["watchlist_aggregate"]["expected_level_alerts_per_year"] < 0.5 else "audible"}
     text = json.dumps(out, indent=1, default=str)
     for x in wl:  # privacy: no watchlist ticker may appear except as an underwritten (public) name
-        if x["ticker"] not in tickers:
-            assert f'"{x["ticker"]}"' not in text, "private ticker in output"
+        if x["ticker"] not in tickers and f'"{x["ticker"]}"' in text:
+            raise SystemExit("privacy stop: a watchlist ticker appears at " + "; ".join(paths(out, x["ticker"])[:5]) + " (ticker not shown)")
     (HERE / "al1_output.json").write_text(text + "\n")
     return out
 
